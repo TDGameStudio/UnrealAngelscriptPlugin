@@ -19,12 +19,12 @@
  */
 interface ITransientAuditVisitor
 {
-	void VisitActorName(const FString&in ActorName);
+	void VisitActorName(const FString& ActorName);
 	int32 GetVisitedCount() const;
 }
 
 void Main()
 {
-	Log("Transient script interface declaration must be rejected fail-closed.");
+	UE_LOGFMT(LogAngelscript, Log, "Transient script interface declaration must be rejected fail-closed.");
 }
 /** @end */

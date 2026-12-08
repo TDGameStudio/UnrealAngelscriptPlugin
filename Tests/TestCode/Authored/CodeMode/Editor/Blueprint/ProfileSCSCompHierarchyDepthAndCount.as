@@ -20,7 +20,7 @@ const int32 MaxSCSComponents = 40;
 const int32 MaxAttachDepth = 8;
 
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/"), BlueprintAssets, true);
 
 FJsonArray BloatedPrefabs;
 
@@ -53,6 +53,6 @@ Report.SetNumberField("maxAllowedDepth", MaxAttachDepth);
 Report.SetNumberField("bloatedPrefabCount", BloatedPrefabs.Num());
 Report.SetArrayField("bloatedPrefabs", BloatedPrefabs);
 
-Log(f"SCS complexity audit complete: {BloatedPrefabs.Num()} Blueprints exceeded {MaxSCSComponents} components or depth {MaxAttachDepth}.");
+UE_LOGFMT(LogAngelscript, Log, "SCS complexity audit complete: {} Blueprints exceeded {} components or depth {}.", BloatedPrefabs.Num(), MaxSCSComponents, MaxAttachDepth);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

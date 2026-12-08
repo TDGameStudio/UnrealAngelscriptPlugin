@@ -1,13 +1,13 @@
 /**
  * @version v1
- * @summary An &inout TMap<int, UObject> Adds one handle after visiting existing pairs.
+ * @summary An & TMap<int, UObject> Adds one handle after visiting existing pairs.
  * @topic Containers
  *
  * MutateForEachPairUObject
  */
 /**
  * @begin MutateForEachPairUObject
- * @summary An &inout TMap<int, UObject> Adds one handle after visiting existing pairs.
+ * @summary An & TMap<int, UObject> Adds one handle after visiting existing pairs.
  * @topic Containers
  */
 UCLASS()
@@ -15,16 +15,18 @@ class UTMapMutateForEachPairUObjectHost : UObject
 {
 }
 
-void MutateForEachPairUObject(TMap<int, UObject>&inout Values)
+void MutateForEachPairUObject(TMap<int, UObject>& Values)
 {
 	int Count = 0;
-	for (int Key, UObject Value : Values)
+	for (auto& __Pair : Values)
 	{
+		int Key = __Pair.Key;
+		UObject Value = __Pair.Value;
 		if (Value != nullptr)
 		{
 			Count += 1;
 		}
 	}
-	Values.Add(30, NewObject(GetTransientPackage(), UTMapMutateForEachPairUObjectHost::StaticClass(), n"ForEach_Mutate", true));
+	Values.Add(30, NewObject(GetTransientPackage(), UTMapMutateForEachPairUObjectHost::StaticClass(), FName("ForEach_Mutate"), true));
 }
 /** @end */

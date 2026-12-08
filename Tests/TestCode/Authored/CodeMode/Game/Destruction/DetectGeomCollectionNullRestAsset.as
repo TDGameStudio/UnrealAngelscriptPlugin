@@ -73,7 +73,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 		{
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Geo.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Geo.GetName()));
 			Item.SetBoolField("missingRestCollection", bNullAsset);
 			Item.SetBoolField("emptyTransforms", bEmpty);
 			Item.SetBoolField("simulationNotRunning", bNoSim);
@@ -83,7 +83,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalComponents", TotalComponents);
 Report.SetNumberField("nullAssetCount", NullAssetCount);
 Report.SetNumberField("emptyCollectionCount", EmptyCollectionCount);
@@ -92,11 +92,11 @@ Report.SetArrayField("findings", Findings);
 
 if (Findings.Num() > 0)
 {
-	Warning(f"Found {Findings.Num()} misconfigured GeometryCollection components (null={NullAssetCount}, empty={EmptyCollectionCount}, inactiveSim={DisabledSimCount}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} misconfigured GeometryCollection components (null={}, empty={}, inactiveSim={}).", Findings.Num(), NullAssetCount, EmptyCollectionCount, DisabledSimCount);
 }
 else
 {
-	Log(f"All {TotalComponents} GeometryCollection components have valid RestCollection assets and simulation state.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} GeometryCollection components have valid RestCollection assets and simulation state.", TotalComponents);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -90,6 +90,6 @@ Report.SetStringField("sequencePath", Sequence.GetPathName());
 Report.SetNumberField("skeletalTracksAdded", TracksAdded);
 Report.SetArrayField("assignedTracks", AssignedTracks);
 
-Log(f"Assigned {TracksAdded} skeletal and facial animation tracks in {Sequence.GetPathName()}.");
+UE_LOGFMT(LogAngelscript, Log, "Assigned {} skeletal and facial animation tracks in {}.", TracksAdded, Sequence.GetPathName());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

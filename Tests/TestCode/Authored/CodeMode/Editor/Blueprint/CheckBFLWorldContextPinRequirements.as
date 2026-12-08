@@ -65,11 +65,11 @@ Report.SetArrayField("missingWorldContextMeta", MissingWorldContextMeta);
 
 if (MissingWorldContextMeta.Num() > 0)
 {
-	Warning(f"Found {MissingWorldContextMeta.Num()} library functions with unannotated WorldContextObject parameters.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} library functions with unannotated WorldContextObject parameters.", MissingWorldContextMeta.Num());
 }
 else
 {
-	Log(f"All {WorldContextFunctions} world-context library functions declare proper WorldContext metadata.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} world-context library functions declare proper WorldContext metadata.", WorldContextFunctions);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

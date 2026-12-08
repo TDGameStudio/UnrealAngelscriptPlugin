@@ -39,7 +39,7 @@ for (int32 Index = 0; Index < ActorDescs.Num(); ++Index)
 	}
 
 	TotalAlwaysLoaded += 1;
-	FString ClassName = f"{Desc.NativeClass}";
+	FString ClassName = FString::Format("{}", Desc.NativeClass);
 	int32 Count = 0;
 	AlwaysLoadedByClass.Find(ClassName, Count);
 	AlwaysLoadedByClass.Add(ClassName, Count + 1);
@@ -52,21 +52,23 @@ for (int32 Index = 0; Index < ActorDescs.Num(); ++Index)
 	if (bIsDisallowedHeavyActor)
 	{
 		FJsonObject Entry;
-		Entry.SetStringField("actorLabel", f"{Desc.ActorLabel}");
+		Entry.SetStringField("actorLabel", FString::Format("{}", Desc.ActorLabel));
 		Entry.SetStringField("nativeClass", ClassName);
-		Entry.SetStringField("actorPackage", f"{Desc.ActorPackage}");
+		Entry.SetStringField("actorPackage", FString::Format("{}", Desc.ActorPackage));
 		SuspiciousAlwaysLoaded.AddObject(Entry);
 	}
 }
 
 FJsonObject ClassHistogram;
-for (auto Key, auto Value : AlwaysLoadedByClass)
+for (auto& __Pair : AlwaysLoadedByClass)
 {
+	auto Key = __Pair.Key;
+	auto Value = __Pair.Value;
 	ClassHistogram.SetNumberField(Key, Value);
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalDescriptors", ActorDescs.Num());
 Report.SetNumberField("alwaysLoadedCount", TotalAlwaysLoaded);
 Report.SetNumberField("suspiciousCount", SuspiciousAlwaysLoaded.Num());
@@ -75,11 +77,11 @@ Report.SetArrayField("suspiciousAlwaysLoaded", SuspiciousAlwaysLoaded);
 
 if (SuspiciousAlwaysLoaded.Num() > 0)
 {
-	Warning(f"Found {SuspiciousAlwaysLoaded.Num()} heavy static mesh or light actors set to Always Loaded out of {TotalAlwaysLoaded} non-spatial actors.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} heavy static mesh or light actors set to Always Loaded out of {} non-spatial actors.", SuspiciousAlwaysLoaded.Num(), TotalAlwaysLoaded);
 }
 else
 {
-	Log(f"Audited {TotalAlwaysLoaded} Always-Loaded World Partition actors with zero disallowed heavy geometry actors.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} Always-Loaded World Partition actors with zero disallowed heavy geometry actors.", TotalAlwaysLoaded);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

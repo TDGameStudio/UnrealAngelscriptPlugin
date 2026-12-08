@@ -52,9 +52,9 @@ for (int32 Index = 0; Index < ActorClasses.Num(); ++Index)
 		ReplicatedBPCount += 1;
 	}
 
-	bool bHasOnRepOwner = Cls.FindFunctionByName(n"OnRep_Owner") != nullptr;
-	bool bHasOnRepInstigator = Cls.FindFunctionByName(n"OnRep_Instigator") != nullptr;
-	bool bHasNetMulticastInit = Cls.FindFunctionByName(n"Multicast_InitializeState") != nullptr;
+	bool bHasOnRepOwner = Cls.FindFunctionByName(FName("OnRep_Owner")) != nullptr;
+	bool bHasOnRepInstigator = Cls.FindFunctionByName(FName("OnRep_Instigator")) != nullptr;
+	bool bHasNetMulticastInit = Cls.FindFunctionByName(FName("Multicast_InitializeState")) != nullptr;
 
 	FJsonObject Entry;
 	Entry.SetStringField("className", Cls.GetName().ToString());
@@ -73,6 +73,6 @@ Report.SetNumberField("replicatedAngelScriptCount", ReplicatedASCount);
 Report.SetNumberField("replicatedBlueprintCount", ReplicatedBPCount);
 Report.SetArrayField("replicatedActors", ReplicatedActors);
 
-Log(f"Audited {ReplicatedActors.Num()} replicated project actor classes (AS={ReplicatedASCount}, BP={ReplicatedBPCount}).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} replicated project actor classes (AS={}, BP={}).", ReplicatedActors.Num(), ReplicatedASCount, ReplicatedBPCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

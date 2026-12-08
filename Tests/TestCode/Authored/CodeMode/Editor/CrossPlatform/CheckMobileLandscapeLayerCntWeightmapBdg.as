@@ -93,11 +93,11 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"Mobile landscape audit flagged {OverLayerComponents} components exceeding {MaxMobileLayersPerComponent} layers (peak {PeakLayersObserved}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Mobile landscape audit flagged {} components exceeding {} layers (peak {}).", OverLayerComponents, MaxMobileLayersPerComponent, PeakLayersObserved);
 }
 else
 {
-	Log(f"Mobile landscape audit passed across {ComponentsChecked} components (peak {PeakLayersObserved} layers).");
+	UE_LOGFMT(LogAngelscript, Log, "Mobile landscape audit passed across {} components (peak {} layers).", ComponentsChecked, PeakLayersObserved);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

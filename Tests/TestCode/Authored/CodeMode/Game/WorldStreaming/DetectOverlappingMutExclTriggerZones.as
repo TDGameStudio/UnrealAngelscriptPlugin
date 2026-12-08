@@ -23,10 +23,10 @@ if (World == nullptr)
 }
 
 TArray<ATriggerVolume> SafeZones;
-GetAllActorsOfClassWithTag(n"Zone:Safe", SafeZones);
+GetAllActorsOfClassWithTag(FName("Zone:Safe"), SafeZones);
 
 TArray<ATriggerVolume> HazardZones;
-GetAllActorsOfClassWithTag(n"Zone:Hazard", HazardZones);
+GetAllActorsOfClassWithTag(FName("Zone:Hazard"), HazardZones);
 
 int32 ConflictCount = 0;
 FJsonArray Conflicts;
@@ -77,6 +77,6 @@ Report.SetNumberField("hazardZoneCount", HazardZones.Num());
 Report.SetNumberField("conflictCount", ConflictCount);
 Report.SetArrayField("conflicts", Conflicts);
 
-Log(f"Mutually exclusive trigger zone audit: {ConflictCount} safe/hazard overlap conflicts across {SafeZones.Num()} safe and {HazardZones.Num()} hazard volumes.");
+UE_LOGFMT(LogAngelscript, Log, "Mutually exclusive trigger zone audit: {} safe/hazard overlap conflicts across {} safe and {} hazard volumes.", ConflictCount, SafeZones.Num(), HazardZones.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

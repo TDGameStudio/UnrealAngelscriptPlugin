@@ -17,9 +17,9 @@
  * @topic CodeMode
  */
 TArray<FName> DisposableTags;
-DisposableTags.Add(n"TempProp");
-DisposableTags.Add(n"QAPlaceholder");
-DisposableTags.Add(n"TestRig");
+DisposableTags.Add(FName("TempProp"));
+DisposableTags.Add(FName("QAPlaceholder"));
+DisposableTags.Add(FName("TestRig"));
 
 TArray<AActor> AllActors;
 GetAllActorsOfClass(AllActors);
@@ -51,7 +51,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 		continue;
 	}
 
-	if (Candidate.ActorHasTag(n"KeepInLevel"))
+	if (Candidate.ActorHasTag(FName("KeepInLevel")))
 	{
 		ProtectedSkipCount += 1;
 		continue;
@@ -59,7 +59,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 
 	FJsonObject Entry;
 	Entry.SetStringField("actor", Candidate.GetActorNameOrLabel());
-	Entry.SetStringField("class", f"{Candidate.GetClass().GetName()}");
+	Entry.SetStringField("class", FString::Format("{}", Candidate.GetClass().GetName()));
 	RemovedActors.AddObject(Entry);
 
 	Candidate.DestroyActor();
@@ -72,6 +72,6 @@ Report.SetNumberField("destroyedCount", DestroyedCount);
 Report.SetNumberField("protectedSkipCount", ProtectedSkipCount);
 Report.SetArrayField("removedActors", RemovedActors);
 
-Log(f"Destroyed {DestroyedCount} temporary test props ({ProtectedSkipCount} protected actors preserved).");
+UE_LOGFMT(LogAngelscript, Log, "Destroyed {} temporary test props ({} protected actors preserved).", DestroyedCount, ProtectedSkipCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

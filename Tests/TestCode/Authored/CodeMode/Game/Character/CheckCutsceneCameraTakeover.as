@@ -60,11 +60,11 @@ for (int32 Idx = 0; Idx < Controllers.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("controllerCount", Controllers.Num());
 Report.SetNumberField("findingCount", Findings.Num());
 Report.SetArrayField("findings", Findings);
 
-Log(f"Cutscene camera takeover check: {Controllers.Num()} PCs, {Findings.Num()} findings.");
+UE_LOGFMT(LogAngelscript, Log, "Cutscene camera takeover check: {} PCs, {} findings.", Controllers.Num(), Findings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

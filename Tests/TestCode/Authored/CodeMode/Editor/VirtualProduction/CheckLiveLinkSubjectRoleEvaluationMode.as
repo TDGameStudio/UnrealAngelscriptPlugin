@@ -69,8 +69,10 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 }
 
 FJsonArray DuplicateSubjects;
-for (auto SubjKey, auto BindCount : SubjectBindings)
+for (auto& __Pair : SubjectBindings)
 {
+	auto SubjKey = __Pair.Key;
+	auto BindCount = __Pair.Value;
 	if (BindCount > 1)
 	{
 		FJsonObject DupEntry;
@@ -90,11 +92,11 @@ Report.SetArrayField("duplicateSubjects", DuplicateSubjects);
 
 if (ControllerIssues.Num() > 0 || DuplicateSubjects.Num() > 0)
 {
-	Warning(f"LiveLink audit flagged {ControllerIssues.Num()} controller binding issues and {DuplicateSubjects.Num()} shared subjects.");
+	UE_LOGFMT(LogAngelscript, Warning, "LiveLink audit flagged {} controller binding issues and {} shared subjects.", ControllerIssues.Num(), DuplicateSubjects.Num());
 }
 else
 {
-	Log(f"Verified {InspectedControllers} LiveLink controllers with unique subjects and matching actor roles.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} LiveLink controllers with unique subjects and matching actor roles.", InspectedControllers);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

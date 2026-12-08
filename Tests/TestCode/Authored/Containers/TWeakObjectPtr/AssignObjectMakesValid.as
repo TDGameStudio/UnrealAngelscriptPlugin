@@ -17,7 +17,7 @@ class UTWeakObjectPtrAssignObject : UObject
 
 bool AssignObjectMakesValid()
 {
-	UObject Target = NewObject(GetTransientPackage(), UTWeakObjectPtrAssignObject::StaticClass(), n"TWeakObjAssign_First", true);
+	UObject Target = NewObject(GetTransientPackage(), UTWeakObjectPtrAssignObject::StaticClass(), FName("TWeakObjAssign_First"), true);
 	if (Target == nullptr)
 	{
 		return false;

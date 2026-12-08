@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> NiagaraAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/VFX"), NiagaraAssets, true);
 
 FJsonArray GridUsages;
 int32 AuditedSystems = 0;
@@ -80,6 +80,6 @@ Report.SetNumberField("auditedSystems", AuditedSystems);
 Report.SetNumberField("gridEmitterCount", GridUsages.Num());
 Report.SetArrayField("gridEmitters", GridUsages);
 
-Log(f"Audited {AuditedSystems} Niagara systems; found {GridUsages.Num()} emitters using Grid2D, Grid3D, or NeighborGrid modules.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Niagara systems; found {} emitters using Grid2D, Grid3D, or NeighborGrid modules.", AuditedSystems, GridUsages.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

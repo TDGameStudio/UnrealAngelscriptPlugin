@@ -22,7 +22,7 @@ FJsonObject Report;
 
 if (Selected.Num() < 3)
 {
-	Warning("Select at least three actors to distribute evenly between anchors.");
+	UE_LOGFMT(LogAngelscript, Warning, "Select at least three actors to distribute evenly between anchors.");
 	Report.SetNumberField("selectedCount", Selected.Num());
 	Report.SetNumberField("distributedCount", 0);
 	CodeMode::SetResultJson(Report.SaveToString(false));
@@ -105,7 +105,7 @@ else
 	Report.SetStringField("endAnchor", Ordered[Ordered.Num() - 1].GetActorNameOrLabel());
 	Report.SetNumberField("distributedCount", MovedCount);
 
-	Log(f"Distributed {MovedCount} actors evenly along the {AxisLabel} axis between endpoints.");
+	UE_LOGFMT(LogAngelscript, Log, "Distributed {} actors evenly along the {} axis between endpoints.", MovedCount, AxisLabel);
 	CodeMode::SetResultJson(Report.SaveToString(false));
 }
 /** @end */

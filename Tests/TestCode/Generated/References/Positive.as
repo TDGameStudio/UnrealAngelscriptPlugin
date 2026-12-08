@@ -1,17 +1,17 @@
 /**
  * @version v1
- * @summary [Generated/References] &in/&out/&inout directions, const vs mutable refs, handle aliasing/lifetime, and overload resolution. (Positive cohesive groups).
+ * @summary [Generated/References] const T& / T& directions, const vs mutable refs, handle aliasing/lifetime, and overload resolution. (Positive cohesive groups).
  * @topic Generated
  * @topic References
  * @topic GeneratedPositive
  *
- * ref-direction-and-aliasing // &in/&out/&inout parameter directions, handle null transitions, and local reference aliasing.
+ * ref-direction-and-aliasing // const T& / T& parameter directions, handle null transitions, and local reference aliasing.
  * ref-lifetime-and-source-ops // Multi-alias lifetime retention, returned aliases, const handle views, and base/derived sharing.
  * ref-resolution // Overload resolution across ref types, const methods, base/derived handles, and helper forwarding.
  */
 /**
  * @begin ref-direction-and-aliasing
- * @summary &in/&out/&inout parameter directions, handle null transitions, and local reference aliasing.
+ * @summary const T& / T& parameter directions, handle null transitions, and local reference aliasing.
  * @topic Generated
  * @topic References
  * @topic GeneratedPositive
@@ -35,46 +35,46 @@ class CRefNode
 	CRefNode(int V) { Value = V; }
 }
 
-int ReadInInt(const int&in V) { return V * 3; }
-void WriteOutInt(int&out V, int Seed) { V = Seed + 10; }
-void MutateInOutInt(int&inout V) { V = V * 2 + 5; }
+int ReadInInt(const int& V) { return V * 3; }
+void WriteOutInt(int& V, int Seed) { V = Seed + 10; }
+void MutateInOutInt(int& V) { V = V * 2 + 5; }
 void ShorthandRefAdd(int& V, int Delta) { V += Delta; }
 
-void SwapInts(int&inout A, int&inout B)
+void SwapInts(int& A, int& B)
 {
 	int Tmp = A;
 	A = B;
 	B = Tmp;
 }
 
-void AliasTwoParams(int&inout A, int&inout B)
+void AliasTwoParams(int& A, int& B)
 {
 	A += 10;
 	B += 20;
 }
 
-void WriteOutStruct(SRefPair&out P)
+void WriteOutStruct(SRefPair& P)
 {
 	P = SRefPair(4, 9);
 }
 
-void MutateInOutStruct(SRefPair&inout P)
+void MutateInOutStruct(SRefPair& P)
 {
 	P.Left += 1;
 	P.Right += 2;
 }
 
-void ReplaceHandleOut(CRefNode@&out H, int NewVal)
+void ReplaceHandleOut(CRefNode@& H, int NewVal)
 {
 	H = CRefNode(NewVal);
 }
 
-void ClearHandleOut(CRefNode@&out H)
+void ClearHandleOut(CRefNode@& H)
 {
 	H = nullptr;
 }
 
-void MutateOrCreateHandleInOut(CRefNode@&inout H, int Delta)
+void MutateOrCreateHandleInOut(CRefNode@& H, int Delta)
 {
 	if (H == nullptr)
 	{
@@ -339,18 +339,18 @@ class CResBase
 
 class CResDerived : CResBase { int SubId = 2; }
 
-int PickInOutByType(int&inout V) { V += 1; return 201; }
-int PickInOutByType(double&inout V) { V += 1.0; return 202; }
+int PickInOutByType(int& V) { V += 1; return 201; }
+int PickInOutByType(double& V) { V += 1.0; return 202; }
 
-int ReadConstInOnly(const int&in V) { return 300 + V; }
+int ReadConstInOnly(const int& V) { return 300 + V; }
 
 int PickHandleHierarchy(CResBase@ H) { return 401; }
 int PickHandleHierarchy(CResDerived@ H) { return 402; }
 
-int PickInRefNumeric(const double&in V) { return 701 + int(V); }
+int PickInRefNumeric(const double& V) { return 701 + int(V); }
 
-int ForwardConstInt(const int&in V) { return ReadConstInOnly(V); }
-int ForwardMutInt(int&inout V) { return PickInOutByType(V); }
+int ForwardConstInt(const int& V) { return ReadConstInOnly(V); }
+int ForwardMutInt(int& V) { return PickInOutByType(V); }
 
 int RefResInOutSelectsIntOverload()
 {

@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TArray<FString> reports membership after RemoveSwap deleted every match.
+ * @summary A const& TArray<FString> reports membership after RemoveSwap deleted every match.
  * @topic Containers
  *
  * ReadRemoveSwapFString
  */
 /**
  * @begin ReadRemoveSwapFString
- * @summary A const&in TArray<FString> reports membership after RemoveSwap deleted every match.
+ * @summary A const& TArray<FString> reports membership after RemoveSwap deleted every match.
  * @topic Containers
  */
-bool ReadRemoveSwapFString(const TArray<FString>&in Values)
+bool ReadRemoveSwapFString(const TArray<FString>& Values)
 {
 	return Values.Num() == 2
 		&& !Values.Contains("b")

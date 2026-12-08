@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TextureAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Props", TextureAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Props"), TextureAssets, true);
 
 FJsonArray BloatedSources;
 int32 AuditedCount = 0;
@@ -49,7 +49,7 @@ for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 		Entry.SetNumberField("sourceWidth", Meta.SourceWidth);
 		Entry.SetNumberField("sourceHeight", Meta.SourceHeight);
 		Entry.SetNumberField("cookedMaxTextureSize", EffectiveCookMax);
-		Entry.SetStringField("sourceFormat", f"{Meta.SourceFormat}");
+		Entry.SetStringField("sourceFormat", FString::Format("{}", Meta.SourceFormat));
 		Entry.SetNumberField("rawSourceMB", float64(Meta.RawSourceBytes) / (1024.0 * 1024.0));
 		Entry.SetBoolField("excessiveDownscale", bExcessiveDownscale);
 		Entry.SetBoolField("unneededHighBitDepth", bUnneededHighBitDepth);
@@ -63,6 +63,6 @@ Report.SetNumberField("bloatedSourceCount", BloatedSources.Num());
 Report.SetNumberField("flaggedRawSourceMB", float64(TotalWastedSourceBytes) / (1024.0 * 1024.0));
 Report.SetArrayField("bloatedSources", BloatedSources);
 
-Log(f"Flagged {BloatedSources.Num()} prop textures with oversized source art or unnecessary 16-bit formats.");
+UE_LOGFMT(LogAngelscript, Log, "Flagged {} prop textures with oversized source art or unnecessary 16-bit formats.", BloatedSources.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

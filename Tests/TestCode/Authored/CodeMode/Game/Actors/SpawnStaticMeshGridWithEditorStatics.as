@@ -38,13 +38,13 @@ for (int32 Row = 0; Row < Rows; ++Row)
 		AStaticMeshActor MeshActor = Cast<AStaticMeshActor>(SpawnActor(AStaticMeshActor::StaticClass(), Location, FRotator::ZeroRotator));
 		if (MeshActor == nullptr)
 		{
-			Warning(f"Failed to spawn static mesh actor at row {Row}, column {Col}.");
+			UE_LOGFMT(LogAngelscript, Warning, "Failed to spawn static mesh actor at row {}, column {}.", Row, Col);
 			continue;
 		}
 
-		MeshActor.Tags.Add(n"CalibrationGrid");
-		MeshActor.Tags.Add(FName(f"GridRow_{Row}"));
-		MeshActor.Tags.Add(FName(f"GridCol_{Col}"));
+		MeshActor.Tags.Add(FName("CalibrationGrid"));
+		MeshActor.Tags.Add(FName(FString::Format("GridRow_{}", Row)));
+		MeshActor.Tags.Add(FName(FString::Format("GridCol_{}", Col)));
 		MeshActor.SetActorScale3D(FVector(1.0, 1.0, 1.0));
 
 		FJsonObject Entry;
@@ -60,13 +60,13 @@ for (int32 Row = 0; Row < Rows; ++Row)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("rows", Rows);
 Report.SetNumberField("columns", Columns);
 Report.SetNumberField("spacingCm", SpacingCm);
 Report.SetNumberField("spawnedCount", SpawnedCount);
 Report.SetArrayField("actors", SpawnedEntries);
 
-Log(f"Spawned {SpawnedCount} calibration grid static mesh actors in {World.GetName()}.");
+UE_LOGFMT(LogAngelscript, Log, "Spawned {} calibration grid static mesh actors in {}.", SpawnedCount, World.GetName());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

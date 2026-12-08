@@ -64,7 +64,7 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 	IAssetRegistry::GetAssetsByPackageName(FName(PackageName), Assets);
 	if (Assets.Num() > 0)
 	{
-		PrimaryClass = f"{Assets[0].AssetClassPath.AssetName}";
+		PrimaryClass = FString::Format("{}", Assets[0].AssetClassPath.AssetName);
 	}
 
 	float AllowedMB = DefaultCeilingMB;
@@ -91,11 +91,11 @@ Report.SetArrayField("oversizedItems", OversizedItems);
 
 if (!bGatePassed)
 {
-	Warning(f"Binary size gate blocked submit: {OversizedItems.Num()} changelist files exceed class disk ceilings.");
+	UE_LOGFMT(LogAngelscript, Warning, "Binary size gate blocked submit: {} changelist files exceed class disk ceilings.", OversizedItems.Num());
 }
 else
 {
-	Log(f"Binary size gate passed across {AuditedFiles} files ({float(TotalClBytes) / (1024.0f * 1024.0f)} MB total).");
+	UE_LOGFMT(LogAngelscript, Log, "Binary size gate passed across {} files ({} MB total).", AuditedFiles, float(TotalClBytes) / (1024.0f * 1024.0f));
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

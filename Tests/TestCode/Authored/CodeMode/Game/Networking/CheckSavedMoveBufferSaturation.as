@@ -73,6 +73,6 @@ Report.SetNumberField("autonomousClientsInspected", InspectedAutonomousClients);
 Report.SetNumberField("peakSavedMoves", PeakSavedMoves);
 Report.SetArrayField("pressuredBuffers", PressuredBuffers);
 
-Log(f"Client SavedMoves buffer: {InspectedAutonomousClients} autonomous characters inspected, peak={PeakSavedMoves} moves, {PressuredBuffers.Num()} under pressure.");
+UE_LOGFMT(LogAngelscript, Log, "Client SavedMoves buffer: {} autonomous characters inspected, peak={} moves, {} under pressure.", InspectedAutonomousClients, PeakSavedMoves, PressuredBuffers.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

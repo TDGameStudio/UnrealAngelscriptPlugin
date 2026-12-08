@@ -72,6 +72,6 @@ Report.SetNumberField("scannedCDOs", ActorCDOs.Num());
 Report.SetNumberField("brokenSoftPathCount", BrokenPaths.Num());
 Report.SetArrayField("brokenSoftPaths", BrokenPaths);
 
-Log(f"Audited Blueprint CDO soft path overrides across {ActorCDOs.Num()} classes; found {BrokenPaths.Num()} broken or deprecated references.");
+UE_LOGFMT(LogAngelscript, Log, "Audited Blueprint CDO soft path overrides across {} classes; found {} broken or deprecated references.", ActorCDOs.Num(), BrokenPaths.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -72,7 +72,7 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 			Issue.SetStringField("proxyLabel", Proxy.GetActorNameOrLabel());
 			Issue.SetStringField("elementType", "Segment");
 			Issue.SetStringField("elementName", Segment.GetName());
-			Issue.SetStringField("missingLayerName", f"{Segment.LayerName}");
+			Issue.SetStringField("missingLayerName", FString::Format("{}", Segment.LayerName));
 			InvalidLayerAssignments.AddObject(Issue);
 		}
 	}
@@ -94,25 +94,25 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 			Issue.SetStringField("proxyLabel", Proxy.GetActorNameOrLabel());
 			Issue.SetStringField("elementType", "ControlPoint");
 			Issue.SetStringField("elementName", Point.GetName());
-			Issue.SetStringField("missingLayerName", f"{Point.LayerName}");
+			Issue.SetStringField("missingLayerName", FString::Format("{}", Point.LayerName));
 			InvalidLayerAssignments.AddObject(Issue);
 		}
 	}
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("splineElementsChecked", SplineElementsChecked);
 Report.SetNumberField("invalidLayerCount", InvalidLayerAssignments.Num());
 Report.SetArrayField("invalidLayerAssignments", InvalidLayerAssignments);
 
 if (InvalidLayerAssignments.Num() > 0)
 {
-	Warning(f"Found {InvalidLayerAssignments.Num()} landscape spline elements referencing unregistered paint layers.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} landscape spline elements referencing unregistered paint layers.", InvalidLayerAssignments.Num());
 }
 else
 {
-	Log(f"Verified {SplineElementsChecked} landscape spline paint layer assignments against ULandscapeInfo.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} landscape spline paint layer assignments against ULandscapeInfo.", SplineElementsChecked);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

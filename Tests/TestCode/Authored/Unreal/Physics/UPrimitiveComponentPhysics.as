@@ -22,7 +22,7 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	UBoxComponent Box = UBoxComponent::Create(Host, n"PhysicsBox");
+	UBoxComponent Box = UBoxComponent::Create(Host, FName("PhysicsBox"));
 	if (Box == nullptr)
 	{
 		return 3;
@@ -96,7 +96,7 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	UBoxComponent Box = UBoxComponent::Create(Host, n"VelocityBox");
+	UBoxComponent Box = UBoxComponent::Create(Host, FName("VelocityBox"));
 	if (Box == nullptr)
 	{
 		return 3;
@@ -152,8 +152,8 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	UBoxComponent FirstBox = UBoxComponent::Create(FirstActor, n"FirstOverlapBox");
-	UBoxComponent SecondBox = UBoxComponent::Create(SecondActor, n"SecondOverlapBox");
+	UBoxComponent FirstBox = UBoxComponent::Create(FirstActor, FName("FirstOverlapBox"));
+	UBoxComponent SecondBox = UBoxComponent::Create(SecondActor, FName("SecondOverlapBox"));
 	if (FirstBox == nullptr || SecondBox == nullptr)
 	{
 		return 3;
@@ -162,8 +162,8 @@ int VerifyGroup(UWorld World)
 	FirstBox.SetBoxExtent(FVector(60.0, 60.0, 60.0), true);
 	SecondBox.SetBoxExtent(FVector(60.0, 60.0, 60.0), true);
 
-	FirstBox.SetCollisionProfileName(n"OverlapAllDynamic", true);
-	SecondBox.SetCollisionProfileName(n"OverlapAllDynamic", true);
+	FirstBox.SetCollisionProfileName(FName("OverlapAllDynamic"), true);
+	SecondBox.SetCollisionProfileName(FName("OverlapAllDynamic"), true);
 	if (FirstBox.GetCollisionProfileName() == NAME_None)
 	{
 		return 4;

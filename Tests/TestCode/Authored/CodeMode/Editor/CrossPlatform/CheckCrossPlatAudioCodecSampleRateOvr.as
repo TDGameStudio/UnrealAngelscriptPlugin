@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AudioAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio", AudioAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio"), AudioAssets, true);
 
 const int32 MobileSfxMaxSampleRateHz = 24000;
 const float32 StreamingDurationThresholdSec = 8.0f;
@@ -32,7 +32,7 @@ FJsonArray Violations;
 for (int32 Index = 0; Index < AudioAssets.Num(); ++Index)
 {
 	FAssetData Asset = AudioAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"SoundWave")
+	if (Asset.AssetClassPath.AssetName != FName("SoundWave"))
 	{
 		continue;
 	}
@@ -50,7 +50,7 @@ for (int32 Index = 0; Index < AudioAssets.Num(); ++Index)
 	float32 DurationSec = 0.0f;
 	AudioAudit::GetPlatformCompressionSettings(Wave, "Android", MobileSampleRate, MobileCodec, bStreamingEnabled, DurationSec);
 
-	FString PkgStr = f"{Asset.PackageName}";
+	FString PkgStr = FString::Format("{}", Asset.PackageName);
 	bool bIsSfx = PkgStr.Contains("/SFX/") || PkgStr.Contains("/Foley/");
 	bool bHighRate = bIsSfx && MobileSampleRate > MobileSfxMaxSampleRateHz;
 	bool bIsPcm = MobileCodec == "PCM" || MobileCodec == "Uncompressed";
@@ -90,11 +90,11 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"Cross-platform audio audit flagged {Violations.Num()} SoundWaves ({HighMobileSampleRateCount} >24kHz SFX, {UncompressedPcmCount} PCM, {LongNonStreamedCount} non-streamed long clips).");
+	UE_LOGFMT(LogAngelscript, Warning, "Cross-platform audio audit flagged {} SoundWaves ({} >24kHz SFX, {} PCM, {} non-streamed long clips).", Violations.Num(), HighMobileSampleRateCount, UncompressedPcmCount, LongNonStreamedCount);
 }
 else
 {
-	Log(f"Cross-platform audio audit passed across {SoundWavesScanned} SoundWaves.");
+	UE_LOGFMT(LogAngelscript, Log, "Cross-platform audio audit passed across {} SoundWaves.", SoundWavesScanned);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -40,6 +40,6 @@ Report.SetNumberField("hlodActorCount", HlodStatus.HlodActorCount);
 Report.SetBoolField("hlodNeedsRebuild", HlodStatus.bHlodNeedsRebuild);
 Report.SetBoolField("dispatchedBuildHLODs", bDispatchedHlodBuild);
 
-Log(f"World Partition HLOD status on '{World.GetName()}': wp={bIsWorldPartition}, layers={HlodStatus.HlodLayerCount}, needsRebuild={HlodStatus.bHlodNeedsRebuild}, dispatched={bDispatchedHlodBuild}.");
+UE_LOGFMT(LogAngelscript, Log, "World Partition HLOD status on '{}': wp={}, layers={}, needsRebuild={}, dispatched={}.", World.GetName(), bIsWorldPartition, HlodStatus.HlodLayerCount, HlodStatus.bHlodNeedsRebuild, bDispatchedHlodBuild);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

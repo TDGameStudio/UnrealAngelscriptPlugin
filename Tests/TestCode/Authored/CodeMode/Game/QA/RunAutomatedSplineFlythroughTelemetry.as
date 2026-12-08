@@ -62,6 +62,6 @@ Report.SetNumberField("splineComponentCount", SplineComponentCount);
 Report.SetArrayField("samples", Samples);
 
 CodeMode::WriteArtifact("spline_flythrough_telemetry.json", Report.SaveToString(false));
-Log(f"Spline flythrough telemetry scanned {Actors.Num()} actors, found {SplineComponentCount} spline components.");
+UE_LOGFMT(LogAngelscript, Log, "Spline flythrough telemetry scanned {} actors, found {} spline components.", Actors.Num(), SplineComponentCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

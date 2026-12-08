@@ -69,11 +69,11 @@ Report.SetArrayField("anomalies", Anomalies);
 
 if (Anomalies.Num() > 0)
 {
-	Warning(f"Detected {Anomalies.Num()} UCanvasPanelSlot layout anomalies across {TotalCanvasSlots} slots.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} UCanvasPanelSlot layout anomalies across {} slots.", Anomalies.Num(), TotalCanvasSlots);
 }
 else
 {
-	Log(f"Verified {TotalCanvasSlots} UCanvasPanelSlot instances with no layout anomalies.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} UCanvasPanelSlot instances with no layout anomalies.", TotalCanvasSlots);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

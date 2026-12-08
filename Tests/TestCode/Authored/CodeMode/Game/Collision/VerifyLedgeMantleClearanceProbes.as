@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Ledges;
-GetAllActorsOfClassWithTag(n"LedgeMarker", Ledges);
+GetAllActorsOfClassWithTag(FName("LedgeMarker"), Ledges);
 
 const float64 MantleHeight = 140.0;
 const float64 ForwardReach = 90.0;
@@ -102,6 +102,6 @@ Report.SetNumberField("missingWallFace", FailedWallTrace);
 Report.SetNumberField("blockedLandings", BlockedLanding);
 Report.SetArrayField("failures", Failures);
 
-Log(f"Ledge mantle audit: {ValidLedges} valid, {FailedWallTrace} missing wall, {BlockedLanding} blocked landings.");
+UE_LOGFMT(LogAngelscript, Log, "Ledge mantle audit: {} valid, {} missing wall, {} blocked landings.", ValidLedges, FailedWallTrace, BlockedLanding);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

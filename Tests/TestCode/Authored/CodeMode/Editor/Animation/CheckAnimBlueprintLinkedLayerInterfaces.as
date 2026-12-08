@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 int32 ScannedCount = 0;
 int32 AuditedLayers = 0;
@@ -48,7 +48,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		{
 			FJsonObject Entry;
 			Entry.SetStringField("animBlueprint", AnimBp.GetPathName());
-			Entry.SetStringField("layerName", f"{LayerName}");
+			Entry.SetStringField("layerName", FString::Format("{}", LayerName));
 			Entry.SetBoolField("outputConnected", bOutputConnected);
 			Entry.SetNumberField("nodeCount", NodeCount);
 			Issues.AddObject(Entry);
@@ -62,6 +62,6 @@ Report.SetNumberField("auditedLayers", AuditedLayers);
 Report.SetNumberField("issueCount", Issues.Num());
 Report.SetArrayField("issues", Issues);
 
-Log(f"Audited {AuditedLayers} AnimLayerInterface graphs across {ScannedCount} AnimBlueprints; found {Issues.Num()} disconnected or stub layers.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} AnimLayerInterface graphs across {} AnimBlueprints; found {} disconnected or stub layers.", AuditedLayers, ScannedCount, Issues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

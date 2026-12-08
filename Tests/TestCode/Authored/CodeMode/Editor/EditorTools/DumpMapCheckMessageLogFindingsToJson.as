@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FMessageLogEntryInfo> Entries;
-EditorMessageLog::GetMessages(n"MapCheck", Entries);
+EditorMessageLog::GetMessages(FName("MapCheck"), Entries);
 
 int32 ErrorCount = 0;
 int32 PerfWarningCount = 0;
@@ -65,6 +65,6 @@ Report.SetNumberField("warningCount", WarningCount);
 Report.SetNumberField("infoCount", InfoCount);
 Report.SetArrayField("findings", StructuredFindings);
 
-Log(f"Dumped MapCheck FMessageLog: {Entries.Num()} total ({ErrorCount} errors, {PerfWarningCount} perf warnings, {WarningCount} warnings).");
+UE_LOGFMT(LogAngelscript, Log, "Dumped MapCheck FMessageLog: {} total ({} errors, {} perf warnings, {} warnings).", Entries.Num(), ErrorCount, PerfWarningCount, WarningCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

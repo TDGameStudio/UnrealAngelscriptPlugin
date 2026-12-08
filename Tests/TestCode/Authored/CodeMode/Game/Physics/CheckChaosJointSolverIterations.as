@@ -62,7 +62,7 @@ for (int32 Idx = 0; Idx < TotalJoints; ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalJointConstraints", TotalJoints);
 Report.SetNumberField("activeJointConstraints", ActiveJoints);
 Report.SetNumberField("brokenJointConstraints", BrokenJoints);
@@ -72,6 +72,6 @@ Report.SetNumberField("solverPositionIterations", Solver.GetPositionIterations()
 Report.SetNumberField("solverVelocityIterations", Solver.GetVelocityIterations());
 Report.SetNumberField("solverProjectionIterations", Solver.GetProjectionIterations());
 
-Log(f"Chaos joint audit: {ActiveJoints} active, {BrokenJoints} broken, {HighStretchJoints} high-stress unprojected.");
+UE_LOGFMT(LogAngelscript, Log, "Chaos joint audit: {} active, {} broken, {} high-stress unprojected.", ActiveJoints, BrokenJoints, HighStretchJoints);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

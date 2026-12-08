@@ -51,6 +51,6 @@ Report.SetNumberField("totalVolumes", Volumes.Num());
 Report.SetNumberField("flaggedCount", Flagged.Num());
 Report.SetArrayField("flagged", Flagged);
 
-Log(f"Checked {Volumes.Num()} PostProcessVolumes ({Flagged.Num()} disabled or zero-weight).");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} PostProcessVolumes ({} disabled or zero-weight).", Volumes.Num(), Flagged.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -94,11 +94,11 @@ Report.SetArrayField("findings", MaterialFindings);
 
 if (MaterialFindings.Num() > 0)
 {
-	Warning(f"USD material audit found {UnboundSlotCount} unbound prims, {FallbackMaterialCount} MaterialX/PreviewSurface fallbacks, and {BrokenTextureCount} missing textures.");
+	UE_LOGFMT(LogAngelscript, Warning, "USD material audit found {} unbound prims, {} MaterialX/PreviewSurface fallbacks, and {} missing textures.", UnboundSlotCount, FallbackMaterialCount, BrokenTextureCount);
 }
 else
 {
-	Log(f"USD material audit passed across {MeshPrimsChecked} mesh prims.");
+	UE_LOGFMT(LogAngelscript, Log, "USD material audit passed across {} mesh prims.", MeshPrimsChecked);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

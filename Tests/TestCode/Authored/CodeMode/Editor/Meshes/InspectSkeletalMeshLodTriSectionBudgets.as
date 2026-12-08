@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 int32 MaxLod0Triangles = 65000;
 int32 MaxSections = 6;
@@ -65,6 +65,6 @@ Report.SetNumberField("auditedCharacters", AuditedCount);
 Report.SetNumberField("violationCount", Violations.Num());
 Report.SetArrayField("violations", Violations);
 
-Log(f"Audited LOD triangle and section budgets on {AuditedCount} skeletal meshes; found {Violations.Num()} violations.");
+UE_LOGFMT(LogAngelscript, Log, "Audited LOD triangle and section budgets on {} skeletal meshes; found {} violations.", AuditedCount, Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

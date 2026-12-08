@@ -24,13 +24,13 @@ class UTObjectPtrKeepsTargetHolder : UObject
 
 bool ObjectPropertyKeepsTarget()
 {
-	UTObjectPtrKeepsTargetHolder Holder = NewObject(GetTransientPackage(), UTObjectPtrKeepsTargetHolder::StaticClass(), n"TObjPtrProp_Set", true);
+	UTObjectPtrKeepsTargetHolder Holder = NewObject(GetTransientPackage(), UTObjectPtrKeepsTargetHolder::StaticClass(), FName("TObjPtrProp_Set"), true);
 	if (Holder == nullptr)
 	{
 		return false;
 	}
 
-	UTObjectPtrKeepsTargetObject Target = NewObject(GetTransientPackage(), UTObjectPtrKeepsTargetObject::StaticClass(), n"TObjPtrProp_Target", true);
+	UTObjectPtrKeepsTargetObject Target = NewObject(GetTransientPackage(), UTObjectPtrKeepsTargetObject::StaticClass(), FName("TObjPtrProp_Target"), true);
 	if (Target == nullptr)
 	{
 		return false;

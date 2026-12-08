@@ -72,6 +72,6 @@ Report.SetNumberField("checkedTagValues", CheckedProperties);
 Report.SetNumberField("invalidTagCount", InvalidTagProps.Num());
 Report.SetArrayField("invalidTagProperties", InvalidTagProps);
 
-Log(f"Actor GameplayTag property audit in {World.GetName()}: checked {CheckedProperties} tag values across {AllActors.Num()} actors; {InvalidTagProps.Num()} unregistered.");
+UE_LOGFMT(LogAngelscript, Log, "Actor GameplayTag property audit in {}: checked {} tag values across {} actors; {} unregistered.", World.GetName(), CheckedProperties, AllActors.Num(), InvalidTagProps.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

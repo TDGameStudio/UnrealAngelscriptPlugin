@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Gameplay"), Assets, true);
 
 int32 MigratedToASCount = 0;
 int32 StillLegacyNativeCount = 0;
@@ -86,6 +86,6 @@ Report.SetNumberField("stillLegacyNativeCount", StillLegacyNativeCount);
 Report.SetNumberField("missingCDOOrClassCount", MissingCDOOrClassCount);
 Report.SetArrayField("legacyHoldouts", LegacyHoldouts);
 
-Log(f"Post-reparent verification: {MigratedToASCount} Blueprints inherit from AngelScript bases, {StillLegacyNativeCount} legacy holdouts remain.");
+UE_LOGFMT(LogAngelscript, Log, "Post-reparent verification: {} Blueprints inherit from AngelScript bases, {} legacy holdouts remain.", MigratedToASCount, StillLegacyNativeCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

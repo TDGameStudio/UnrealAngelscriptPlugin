@@ -63,6 +63,6 @@ Report.SetNumberField("clientBeaconCount", ActiveClientBeacons);
 Report.SetNumberField("unhealthyBeaconCount", StaleOrTimedOutBeacons);
 Report.SetArrayField("beaconIssues", BeaconIssues);
 
-Log(f"OnlineBeacons: {ActiveHostBeacons} hosts, {ActiveClientBeacons} clients, {StaleOrTimedOutBeacons} unhealthy or stale.");
+UE_LOGFMT(LogAngelscript, Log, "OnlineBeacons: {} hosts, {} clients, {} unhealthy or stale.", ActiveHostBeacons, ActiveClientBeacons, StaleOrTimedOutBeacons);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

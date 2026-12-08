@@ -17,11 +17,11 @@
  * @topic CodeMode
  */
 TArray<FAssetData> FallbackAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Shared/Textures", FallbackAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Shared/Textures"), FallbackAssets, true);
 UTexture FallbackTexture = nullptr;
 for (int32 FIdx = 0; FIdx < FallbackAssets.Num(); ++FIdx)
 {
-	if (f"{FallbackAssets[FIdx].AssetName}" == "T_Default_Neutral_D")
+	if (FString::Format("{}", FallbackAssets[FIdx].AssetName) == "T_Default_Neutral_D")
 	{
 		FallbackTexture = Cast<UTexture>(FallbackAssets[FIdx].GetAsset());
 		break;
@@ -29,7 +29,7 @@ for (int32 FIdx = 0; FIdx < FallbackAssets.Num(); ++FIdx)
 }
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Props", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Props"), Assets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -80,6 +80,6 @@ Report.SetNumberField("checkedInstances", CheckedInstances);
 Report.SetNumberField("remappedSlots", RemappedSlots);
 Report.SetArrayField("remapped", RemappedEntries);
 
-Log(f"Remapped {RemappedSlots} temporary texture parameter bindings across {CheckedInstances} prop material instances.");
+UE_LOGFMT(LogAngelscript, Log, "Remapped {} temporary texture parameter bindings across {} prop material instances.", RemappedSlots, CheckedInstances);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

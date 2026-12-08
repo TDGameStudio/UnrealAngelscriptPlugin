@@ -100,18 +100,18 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("componentsInspected", ComponentsInspected);
 Report.SetNumberField("quantizedComponentCount", QuantizedComponents.Num());
 Report.SetArrayField("quantizedComponents", QuantizedComponents);
 
 if (QuantizedComponents.Num() > 0)
 {
-	Warning(f"Detected {QuantizedComponents.Num()} landscape components showing 8-bit heightmap quantization terracing.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} landscape components showing 8-bit heightmap quantization terracing.", QuantizedComponents.Num());
 }
 else
 {
-	Log(f"Audited {ComponentsInspected} landscape components with full 16-bit heightmap precision.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} landscape components with full 16-bit heightmap precision.", ComponentsInspected);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

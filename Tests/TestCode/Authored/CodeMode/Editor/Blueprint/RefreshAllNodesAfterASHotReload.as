@@ -21,7 +21,7 @@ FString ReloadedModule = CodeMode::SessionHas("ReloadedASModule")
 	: "Gameplay.Weapons";
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray RefreshedResults;
 int32 RefreshedCount = 0;
@@ -30,7 +30,7 @@ int32 BrokenAfterRefreshCount = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -70,7 +70,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	FJsonObject Entry;
 	Entry.SetStringField("blueprintPath", Asset.PackageName.ToString());
 	Entry.SetNumberField("reconstructedNodes", ReconstructedNodes);
-	Entry.SetStringField("status", f"{CompileReport.Status}");
+	Entry.SetStringField("status", FString::Format("{}", CompileReport.Status));
 	Entry.SetNumberField("errorCount", CompileReport.ErrorCount);
 	Entry.SetNumberField("warningCount", CompileReport.WarningCount);
 	RefreshedResults.AddObject(Entry);
@@ -84,11 +84,11 @@ Report.SetArrayField("results", RefreshedResults);
 
 if (BrokenAfterRefreshCount > 0)
 {
-	Warning(f"Hot-reload refresh for {ReloadedModule}: {BrokenAfterRefreshCount} of {RefreshedCount} Blueprints have compile errors.");
+	UE_LOGFMT(LogAngelscript, Warning, "Hot-reload refresh for {}: {} of {} Blueprints have compile errors.", ReloadedModule, BrokenAfterRefreshCount, RefreshedCount);
 }
 else
 {
-	Log(f"Refreshed and compiled {RefreshedCount} Blueprints for module {ReloadedModule} cleanly.");
+	UE_LOGFMT(LogAngelscript, Log, "Refreshed and compiled {} Blueprints for module {} cleanly.", RefreshedCount, ReloadedModule);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

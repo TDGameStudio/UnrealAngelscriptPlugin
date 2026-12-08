@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<AActor> MirrorActors;
-GetAllActorsOfClassWithTag(n"SymmetricalProp", MirrorActors);
+GetAllActorsOfClassWithTag(FName("SymmetricalProp"), MirrorActors);
 
 FTransform MirrorPlaneFrame;
 MirrorPlaneFrame.SetLocation(FVector::ZeroVector);
@@ -59,7 +59,7 @@ for (int32 Index = 0; Index < MirrorActors.Num(); ++Index)
 	if (OpenLoops > 0)
 	{
 		SeamGapWarnings += 1;
-		Warning(f"{Actor.GetActorNameOrLabel()} has {OpenLoops} open boundary loops after mirror-and-weld.");
+		UE_LOGFMT(LogAngelscript, Warning, "{} has {} open boundary loops after mirror-and-weld.", Actor.GetActorNameOrLabel(), OpenLoops);
 	}
 
 	MirroredCount += 1;
@@ -77,6 +77,6 @@ Report.SetNumberField("mirroredCount", MirroredCount);
 Report.SetNumberField("seamGapWarnings", SeamGapWarnings);
 Report.SetArrayField("mirroredActors", MirroredResults);
 
-Log(f"Mirrored and welded {MirroredCount} symmetrical props ({SeamGapWarnings} with open seam warnings).");
+UE_LOGFMT(LogAngelscript, Log, "Mirrored and welded {} symmetrical props ({} with open seam warnings).", MirroredCount, SeamGapWarnings);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

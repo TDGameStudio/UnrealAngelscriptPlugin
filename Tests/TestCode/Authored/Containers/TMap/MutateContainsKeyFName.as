@@ -1,17 +1,17 @@
 /**
  * @version v1
- * @summary An &inout TMap<FName, int> Adds one pair so Contains can see a new key.
+ * @summary An & TMap<FName, int> Adds one pair so Contains can see a new key.
  * @topic Containers
  *
  * MutateContainsKeyFName
  */
 /**
  * @begin MutateContainsKeyFName
- * @summary An &inout TMap<FName, int> Adds one pair so Contains can see a new key.
+ * @summary An & TMap<FName, int> Adds one pair so Contains can see a new key.
  * @topic Containers
  */
-void MutateContainsKeyFName(TMap<FName, int>&inout Values)
+void MutateContainsKeyFName(TMap<FName, int>& Values)
 {
-	Values.Add(n"Blue", 3);
+	Values.Add(FName("Blue"), 3);
 }
 /** @end */

@@ -27,7 +27,7 @@ void Main()
 	auto PredicateRef = @EvaluateTransientPredicate;
 	if (PredicateRef != nullptr)
 	{
-		Log("Captured transient function pointer must never pass bytecode verification.");
+		UE_LOGFMT(LogAngelscript, Log, "Captured transient function pointer must never pass bytecode verification.");
 	}
 }
 /** @end */

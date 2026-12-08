@@ -60,9 +60,9 @@ for (int32 EdgeIdx = 0; EdgeIdx < Edges.Num(); ++EdgeIdx)
 			{
 				FJsonObject Item;
 				Item.SetStringField("dependentOwner", DepNode.OwnerName);
-				Item.SetStringField("dependentGroup", f"{DepNode.TickGroup}");
+				Item.SetStringField("dependentGroup", FString::Format("{}", DepNode.TickGroup));
 				Item.SetStringField("prerequisiteOwner", PrereqNode.OwnerName);
-				Item.SetStringField("prerequisiteGroup", f"{PrereqNode.TickGroup}");
+				Item.SetStringField("prerequisiteGroup", FString::Format("{}", PrereqNode.TickGroup));
 				Demotions.AddObject(Item);
 			}
 		}
@@ -76,6 +76,6 @@ Report.SetNumberField("crossGroupEdgeCount", CrossGroupCount);
 Report.SetNumberField("forcedDemotionEdgeCount", BackwardGroupDemotionCount);
 Report.SetArrayField("forcedDemotions", Demotions);
 
-Log(f"Cross-group tick prerequisites: {CrossGroupCount} cross-group edges, {BackwardGroupDemotionCount} forced tick group demotions.");
+UE_LOGFMT(LogAngelscript, Log, "Cross-group tick prerequisites: {} cross-group edges, {} forced tick group demotions.", CrossGroupCount, BackwardGroupDemotionCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

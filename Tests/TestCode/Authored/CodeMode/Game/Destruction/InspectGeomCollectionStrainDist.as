@@ -56,7 +56,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			NearCollapseCount++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Geo.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Geo.GetName()));
 			Item.SetNumberField("intactClusters", Strain.IntactClusterCount);
 			Item.SetNumberField("peakExternalStrain", Strain.PeakExternalStrain);
 			Item.SetNumberField("minInternalThreshold", Strain.MinInternalThreshold);
@@ -67,18 +67,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("inspectedCollections", InspectedCount);
 Report.SetNumberField("nearCollapseCount", NearCollapseCount);
 Report.SetArrayField("stressedStructures", StressedStructures);
 
 if (NearCollapseCount > 0)
 {
-	Warning(f"Found {NearCollapseCount} GeometryCollections above {WarningRatio * 100.0f}% fracture strain capacity.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} GeometryCollections above {}% fracture strain capacity.", NearCollapseCount, WarningRatio * 100.0f);
 }
 else
 {
-	Log(f"Inspected strain distribution across {InspectedCount} GeometryCollections; none near spontaneous collapse.");
+	UE_LOGFMT(LogAngelscript, Log, "Inspected strain distribution across {} GeometryCollections; none near spontaneous collapse.", InspectedCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -37,19 +37,19 @@ bool bUsesEnhancedComponent = DefaultInputComponentClass.Contains("EnhancedInput
 FJsonArray Warnings;
 if (!bUsesEnhancedPlayerInput)
 {
-	Warnings.AddString(f"DefaultPlayerInputClass is '{DefaultPlayerInputClass}' instead of EnhancedPlayerInput.");
+	Warnings.AddString(FString::Format("DefaultPlayerInputClass is '{}' instead of EnhancedPlayerInput.", DefaultPlayerInputClass));
 }
 if (!bUsesEnhancedComponent)
 {
-	Warnings.AddString(f"DefaultInputComponentClass is '{DefaultInputComponentClass}' instead of EnhancedInputComponent.");
+	Warnings.AddString(FString::Format("DefaultInputComponentClass is '{}' instead of EnhancedInputComponent.", DefaultInputComponentClass));
 }
 if (LegacyActions.Num() > 0)
 {
-	Warnings.AddString(f"Found {LegacyActions.Num()} legacy ActionMappings still present in DefaultInput.ini.");
+	Warnings.AddString(FString::Format("Found {} legacy ActionMappings still present in DefaultInput.ini.", LegacyActions.Num()));
 }
 if (LegacyAxes.Num() > 0)
 {
-	Warnings.AddString(f"Found {LegacyAxes.Num()} legacy AxisMappings still present in DefaultInput.ini.");
+	Warnings.AddString(FString::Format("Found {} legacy AxisMappings still present in DefaultInput.ini.", LegacyAxes.Num()));
 }
 
 FJsonObject Report;
@@ -60,6 +60,6 @@ Report.SetNumberField("legacyActionCount", LegacyActions.Num());
 Report.SetNumberField("legacyAxisCount", LegacyAxes.Num());
 Report.SetArrayField("warnings", Warnings);
 
-Log(f"Audited DefaultInput.ini Enhanced Input migration: {LegacyActions.Num()} actions, {LegacyAxes.Num()} axes remaining.");
+UE_LOGFMT(LogAngelscript, Log, "Audited DefaultInput.ini Enhanced Input migration: {} actions, {} axes remaining.", LegacyActions.Num(), LegacyAxes.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

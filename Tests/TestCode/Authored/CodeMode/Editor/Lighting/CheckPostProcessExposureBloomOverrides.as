@@ -58,7 +58,7 @@ for (int32 Index = 0; Index < Volumes.Num(); ++Index)
 	}
 }
 
-Log(f"Audited {Volumes.Num()} PostProcessVolumes: {ExposureOverrideCount} override exposure, {BloomOverrideCount} override bloom.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} PostProcessVolumes: {} override exposure, {} override bloom.", Volumes.Num(), ExposureOverrideCount, BloomOverrideCount);
 
 FJsonObject Report;
 Report.SetNumberField("totalVolumes", Volumes.Num());

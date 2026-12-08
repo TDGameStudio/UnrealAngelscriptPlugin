@@ -64,6 +64,6 @@ Report.SetNumberField("selectedContentAssetCount", SelectedAssets.Num());
 Report.SetArrayField("sublevels", SublevelEntries);
 Report.SetArrayField("selectedFolders", FolderList);
 
-Log(f"WorldBrowser: {Sublevels.Num()} sublevels ({LoadedCount} loaded, {LockedCount} locked); ContentBrowser: {SelectedFolders.Num()} folders, {SelectedAssets.Num()} assets selected.");
+UE_LOGFMT(LogAngelscript, Log, "WorldBrowser: {} sublevels ({} loaded, {} locked); ContentBrowser: {} folders, {} assets selected.", Sublevels.Num(), LoadedCount, LockedCount, SelectedFolders.Num(), SelectedAssets.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

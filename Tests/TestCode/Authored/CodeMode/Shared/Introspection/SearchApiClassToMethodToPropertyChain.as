@@ -100,6 +100,6 @@ Report.SetNumberField("pairedGetterPropertyCount", MatchedGetters.Num());
 Report.SetArrayField("properties", PropList);
 Report.SetArrayField("pairedGetters", MatchedGetters);
 
-Log(f"Progressive chain on {SelectedOwner}: {PropertyNames.Num()} properties, {MethodCount} getters, {MatchedGetters.Num()} paired.");
+UE_LOGFMT(LogAngelscript, Log, "Progressive chain on {}: {} properties, {} getters, {} paired.", SelectedOwner, PropertyNames.Num(), MethodCount, MatchedGetters.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

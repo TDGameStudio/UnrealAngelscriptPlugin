@@ -20,7 +20,7 @@ FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
-const FName RootPackage = n"/Game/Maps/MainLevel";
+const FName RootPackage = FName("/Game/Maps/MainLevel");
 const int32 MaxDepthLimit = 12;
 
 TArray<FName> QueuePackages;
@@ -70,7 +70,7 @@ while (QueueHead < QueuePackages.Num())
 	for (int32 DepIndex = 0; DepIndex < DirectDeps.Num(); ++DepIndex)
 	{
 		FName DepPkg = DirectDeps[DepIndex];
-		FString DepPath = f"{DepPkg}";
+		FString DepPath = FString::Format("{}", DepPkg);
 		if (!DepPath.StartsWith("/Game/"))
 		{
 			continue;
@@ -97,13 +97,13 @@ for (int32 Depth = 0; Depth <= MaxDepthObserved; ++Depth)
 }
 
 FJsonObject Report;
-Report.SetStringField("rootPackage", f"{RootPackage}");
+Report.SetStringField("rootPackage", FString::Format("{}", RootPackage));
 Report.SetNumberField("transitivePackageCount", Visited.Num() - 1);
 Report.SetNumberField("maxDepth", MaxDepthObserved);
-Report.SetStringField("deepestPackage", f"{DeepestPackage}");
+Report.SetStringField("deepestPackage", FString::Format("{}", DeepestPackage));
 Report.SetNumberField("depthTruncatedNodes", TruncatedNodes);
 Report.SetArrayField("depthHistogram", DepthHistogram);
 
-Log(f"BFS dependency audit for {RootPackage}: {Visited.Num() - 1} transitive packages, max depth {MaxDepthObserved}.");
+UE_LOGFMT(LogAngelscript, Log, "BFS dependency audit for {}: {} transitive packages, max depth {}.", RootPackage, Visited.Num() - 1, MaxDepthObserved);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

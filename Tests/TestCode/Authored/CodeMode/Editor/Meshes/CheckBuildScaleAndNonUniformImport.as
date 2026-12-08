@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray Offenders;
 int32 AuditedCount = 0;
@@ -47,7 +47,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	{
 		FJsonObject Item;
 		Item.SetStringField("asset", StaticMesh.GetPathName());
-		Item.SetStringField("buildScale3D", f"({BuildScale.X}, {BuildScale.Y}, {BuildScale.Z})");
+		Item.SetStringField("buildScale3D", FString::Format("({}, {}, {})", BuildScale.X, BuildScale.Y, BuildScale.Z));
 		Item.SetBoolField("hasNegativeAxis", bHasNegative);
 		Item.SetBoolField("isNonUniform", bNonUniform);
 		Item.SetBoolField("isExtremeScale", bExtremeScale);
@@ -60,6 +60,6 @@ Report.SetNumberField("auditedMeshes", AuditedCount);
 Report.SetNumberField("offenderCount", Offenders.Num());
 Report.SetArrayField("offenders", Offenders);
 
-Log(f"Audited {AuditedCount} static mesh BuildScale3D transforms; flagged {Offenders.Num()} negative, non-uniform, or extreme import scales.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} static mesh BuildScale3D transforms; flagged {} negative, non-uniform, or extreme import scales.", AuditedCount, Offenders.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

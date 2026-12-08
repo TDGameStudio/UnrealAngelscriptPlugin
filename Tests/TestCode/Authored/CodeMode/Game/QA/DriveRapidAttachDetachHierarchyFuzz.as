@@ -57,6 +57,6 @@ Report.SetNumberField("cycles", Cycles);
 Report.SetNumberField("transformChecksPassed", TransformChecksPassed);
 Report.SetBoolField("passed", TransformChecksPassed == Cycles);
 
-Log(f"Hierarchy fuzz completed: {TransformChecksPassed}/{Cycles} cycles passed.");
+UE_LOGFMT(LogAngelscript, Log, "Hierarchy fuzz completed: {}/{} cycles passed.", TransformChecksPassed, Cycles);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

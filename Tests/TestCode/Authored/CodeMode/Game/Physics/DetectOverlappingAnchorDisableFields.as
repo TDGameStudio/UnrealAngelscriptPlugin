@@ -47,7 +47,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			continue;
 		}
 
-		FieldNames.Add(f"{Actor.GetActorNameOrLabel()}:{FieldComp.GetName()}");
+		FieldNames.Add(FString::Format("{}:{}", Actor.GetActorNameOrLabel(), FieldComp.GetName()));
 		FieldOrigins.Add(FieldComp.GetBoundsOrigin());
 		FieldExtents.Add(FieldComp.GetBoundsExtent());
 	}
@@ -79,18 +79,18 @@ for (int32 I = 0; I < FieldOrigins.Num(); ++I)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalFieldVolumes", FieldOrigins.Num());
 Report.SetNumberField("overlappingPairs", OverlapPairs);
 Report.SetArrayField("pairs", Pairs);
 
 if (OverlapPairs > 0)
 {
-	Warning(f"Detected {OverlapPairs} overlapping FieldSystem volume pairs across {FieldOrigins.Num()} field components.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} overlapping FieldSystem volume pairs across {} field components.", OverlapPairs, FieldOrigins.Num());
 }
 else
 {
-	Log(f"No overlapping FieldSystem volumes detected across {FieldOrigins.Num()} components.");
+	UE_LOGFMT(LogAngelscript, Log, "No overlapping FieldSystem volumes detected across {} components.", FieldOrigins.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

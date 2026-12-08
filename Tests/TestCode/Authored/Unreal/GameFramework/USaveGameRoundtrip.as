@@ -36,8 +36,8 @@ int VerifyGroup()
 	Source.PlayerCallsign = "Vanguard";
 	Source.HighScore = 9850;
 	Source.LastCheckpoint = FVector(125.0, -40.0, 12.5);
-	Source.UnlockedBadges.Add(n"FirstWin");
-	Source.UnlockedBadges.Add(n"SpeedRun");
+	Source.UnlockedBadges.Add(FName("FirstWin"));
+	Source.UnlockedBadges.Add(FName("SpeedRun"));
 
 	if (Source.PlayerCallsign != "Vanguard" || Source.HighScore != 9850)
 	{
@@ -49,7 +49,7 @@ int VerifyGroup()
 		return 3;
 	}
 
-	if (Source.UnlockedBadges.Num() != 2 || Source.UnlockedBadges[0] != n"FirstWin" || Source.UnlockedBadges[1] != n"SpeedRun")
+	if (Source.UnlockedBadges.Num() != 2 || Source.UnlockedBadges[0] != FName("FirstWin") || Source.UnlockedBadges[1] != FName("SpeedRun"))
 	{
 		return 4;
 	}

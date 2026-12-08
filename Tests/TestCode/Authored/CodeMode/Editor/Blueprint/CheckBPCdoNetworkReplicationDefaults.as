@@ -63,6 +63,6 @@ Report.SetNumberField("replicatedActorCDOs", ReplicatedCDOs);
 Report.SetNumberField("networkDefaultWarnings", NetWarnings.Num());
 Report.SetArrayField("warnings", NetWarnings);
 
-Log(f"Audited {ReplicatedCDOs} replicated Actor Blueprint CDOs out of {AuditedCDOs}: flagged {NetWarnings.Num()} bandwidth/relevancy risks.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} replicated Actor Blueprint CDOs out of {}: flagged {} bandwidth/relevancy risks.", ReplicatedCDOs, AuditedCDOs, NetWarnings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -102,11 +102,11 @@ Report.SetArrayField("grownClasses", GrownClasses);
 
 if (NetGrowth > 0)
 {
-	Warning(f"Actor leak diff detected +{NetGrowth} actors across {GrownClasses.Num()} classes compared to baseline.");
+	UE_LOGFMT(LogAngelscript, Warning, "Actor leak diff detected +{} actors across {} classes compared to baseline.", NetGrowth, GrownClasses.Num());
 }
 else
 {
-	Log(f"Actor leak diff clean: zero positive per-class actor growth across {CurrentActors.Num()} live actors.");
+	UE_LOGFMT(LogAngelscript, Log, "Actor leak diff clean: zero positive per-class actor growth across {} live actors.", CurrentActors.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

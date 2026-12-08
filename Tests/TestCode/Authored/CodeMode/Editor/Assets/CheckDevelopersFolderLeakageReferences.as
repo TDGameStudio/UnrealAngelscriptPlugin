@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> DevAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Developers", DevAssets, true, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Developers"), DevAssets, true, true);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -35,15 +35,15 @@ for (int32 Index = 0; Index < DevAssets.Num(); ++Index)
 	bool bHasLeak = false;
 	for (int32 RefIdx = 0; RefIdx < Referencers.Num(); ++RefIdx)
 	{
-		FString RefStr = f"{Referencers[RefIdx]}";
+		FString RefStr = FString::Format("{}", Referencers[RefIdx]);
 		if (RefStr.StartsWith("/Game/") && !RefStr.StartsWith("/Game/Developers"))
 		{
 			bHasLeak = true;
 			FJsonObject Leak;
 			Leak.SetStringField("productionPackage", RefStr);
-			Leak.SetStringField("developerAsset", f"{DevAsset.PackageName}");
+			Leak.SetStringField("developerAsset", FString::Format("{}", DevAsset.PackageName));
 			LeakageLinks.AddObject(Leak);
-			Warning(f"Production package {RefStr} references developer asset {DevAsset.PackageName}.");
+			UE_LOGFMT(LogAngelscript, Warning, "Production package {} references developer asset {}.", RefStr, DevAsset.PackageName);
 		}
 	}
 
@@ -59,6 +59,6 @@ Report.SetNumberField("cleanDeveloperAssets", CleanDevAssets);
 Report.SetNumberField("leakageLinkCount", LeakageLinks.Num());
 Report.SetArrayField("leakageLinks", LeakageLinks);
 
-Log(f"Developer leakage audit scanned {DevAssets.Num()} sandbox assets and found {LeakageLinks.Num()} production leaks.");
+UE_LOGFMT(LogAngelscript, Log, "Developer leakage audit scanned {} sandbox assets and found {} production leaks.", DevAssets.Num(), LeakageLinks.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

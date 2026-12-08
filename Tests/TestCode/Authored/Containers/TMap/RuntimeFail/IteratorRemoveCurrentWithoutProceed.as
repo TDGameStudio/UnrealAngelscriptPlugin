@@ -13,7 +13,7 @@
 void IteratorRemoveCurrentWithoutProceed()
 {
 	TMap<FName, int32> Map;
-	Map.Add(n"Alpha", 1);
+	Map.Add(FName("Alpha"), 1);
 	TMapIterator<FName, int32> It = Map.Iterator();
 	It.RemoveCurrent();
 }

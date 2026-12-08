@@ -44,7 +44,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	}
 
 	FString Label = Actor.GetActorNameOrLabel();
-	bool bIsUsdScoped = Actor.ActorHasTag(n"USD") || Label.StartsWith("USD_") || Label.Contains("UsdStage");
+	bool bIsUsdScoped = Actor.ActorHasTag(FName("USD")) || Label.StartsWith("USD_") || Label.Contains("UsdStage");
 	if (!bIsUsdScoped)
 	{
 		continue;
@@ -65,7 +65,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 		{
 			FJsonObject Issue;
 			Issue.SetStringField("actorLabel", Label);
-			Issue.SetStringField("component", f"{LightComp.GetName()}");
+			Issue.SetStringField("component", FString::Format("{}", LightComp.GetName()));
 			Issue.SetBoolField("isVisible", LightComp.IsVisible());
 			Issue.SetNumberField("scaleX", ActorScale.X);
 			Issue.SetBoolField("suspectedMeterToCmError", bHas100xScale);
@@ -105,11 +105,11 @@ Report.SetArrayField("cameraAnomalies", CameraAnomalies);
 
 if (LightAnomalies.Num() > 0 || CameraAnomalies.Num() > 0)
 {
-	Warning(f"USD unit-scale audit found {LightAnomalies.Num()} light anomalies and {CameraAnomalies.Num()} camera anomalies.");
+	UE_LOGFMT(LogAngelscript, Warning, "USD unit-scale audit found {} light anomalies and {} camera anomalies.", LightAnomalies.Num(), CameraAnomalies.Num());
 }
 else
 {
-	Log(f"USD unit-scale audit passed: {UsdLightsChecked} lights and {UsdCamerasChecked} CineCameras within valid physical ranges.");
+	UE_LOGFMT(LogAngelscript, Log, "USD unit-scale audit passed: {} lights and {} CineCameras within valid physical ranges.", UsdLightsChecked, UsdCamerasChecked);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

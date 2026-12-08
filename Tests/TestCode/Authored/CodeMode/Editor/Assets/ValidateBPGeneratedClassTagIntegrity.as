@@ -18,7 +18,7 @@
  */
 FARFilter Filter;
 Filter.bRecursivePaths = true;
-Filter.PackagePaths.Add(n"/Game");
+Filter.PackagePaths.Add(FName("/Game"));
 Filter.ClassPaths.Add(FTopLevelAssetPath("/Script/Engine.Blueprint"));
 
 TArray<FAssetData> Blueprints;
@@ -40,7 +40,7 @@ for (int32 Index = 0; Index < Blueprints.Num(); ++Index)
 	else
 	{
 		MissingTagAssets.AddString(Asset.GetObjectPathString());
-		Warning(f"Blueprint missing valid GeneratedClass registry tag: {Asset.GetObjectPathString()}");
+		UE_LOGFMT(LogAngelscript, Warning, "Blueprint missing valid GeneratedClass registry tag: {}", Asset.GetObjectPathString());
 	}
 }
 
@@ -50,6 +50,6 @@ Report.SetNumberField("validGeneratedClassCount", ValidTagCount);
 Report.SetNumberField("missingTagCount", MissingTagAssets.Num());
 Report.SetArrayField("missingTagAssets", MissingTagAssets);
 
-Log(f"Blueprint GeneratedClass tag integrity check: {ValidTagCount}/{Blueprints.Num()} valid.");
+UE_LOGFMT(LogAngelscript, Log, "Blueprint GeneratedClass tag integrity check: {}/{} valid.", ValidTagCount, Blueprints.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

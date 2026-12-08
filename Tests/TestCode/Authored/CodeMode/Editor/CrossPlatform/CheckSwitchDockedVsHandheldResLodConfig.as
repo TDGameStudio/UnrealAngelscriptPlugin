@@ -43,11 +43,11 @@ Report.SetBoolField("minExceedsMaxError", bMinExceedsMax);
 
 if (bMinExceedsMax)
 {
-	Warning("Switch dynamic resolution config has min screen percentage exceeding max.");
+	UE_LOGFMT(LogAngelscript, Warning, "Switch dynamic resolution config has min screen percentage exceeding max.");
 }
 else
 {
-	Log(f"Switch resolution/LOD config check passed (min={MinRes}%, max={MaxRes}%, shadow={ShadowQuality}).");
+	UE_LOGFMT(LogAngelscript, Log, "Switch resolution/LOD config check passed (min={}%, max={}%, shadow={}).", MinRes, MaxRes, ShadowQuality);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

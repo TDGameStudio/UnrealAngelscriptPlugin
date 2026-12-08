@@ -65,6 +65,6 @@ Report.SetNumberField("passedWaypoints", PassedWaypoints);
 Report.SetBoolField("usedTempActor", bSpawnedTemp);
 Report.SetBoolField("passed", PassedWaypoints == Waypoints.Num());
 
-Log(f"Waypoint path replay passed {PassedWaypoints}/{Waypoints.Num()} waypoints.");
+UE_LOGFMT(LogAngelscript, Log, "Waypoint path replay passed {}/{} waypoints.", PassedWaypoints, Waypoints.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

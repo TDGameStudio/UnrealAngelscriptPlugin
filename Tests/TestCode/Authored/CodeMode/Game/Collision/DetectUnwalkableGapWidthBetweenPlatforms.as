@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Edges;
-GetAllActorsOfClassWithTag(n"PlatformEdge", Edges);
+GetAllActorsOfClassWithTag(FName("PlatformEdge"), Edges);
 
 const float64 MaxJumpDistanceCm = 380.0;
 const float64 ProbeIntervalCm = 25.0;
@@ -94,6 +94,6 @@ Report.SetNumberField("exceedingGaps", ExceedingGaps);
 Report.SetNumberField("unboundedDrops", UnboundedDrops);
 Report.SetArrayField("gapFindings", GapFindings);
 
-Log(f"Platform gap audit checked {Edges.Num()} edges: {ExceedingGaps} too wide, {UnboundedDrops} unbounded.");
+UE_LOGFMT(LogAngelscript, Log, "Platform gap audit checked {} edges: {} too wide, {} unbounded.", Edges.Num(), ExceedingGaps, UnboundedDrops);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -28,8 +28,9 @@ bool ForEachElementFloat()
 		ConstSum += Value;
 	}
 	float IndexedMutable = 0.0f;
-	for (int Index, float& Value : Values)
+	for (int Index = 0; Index < Values.Num(); ++Index)
 	{
+		float& Value = Values[Index];
 		IndexedMutable += Value + float(Index);
 	}
 	return MutableSum == 60.0f && ConstSum == 60.0f && IndexedMutable == 63.0f;

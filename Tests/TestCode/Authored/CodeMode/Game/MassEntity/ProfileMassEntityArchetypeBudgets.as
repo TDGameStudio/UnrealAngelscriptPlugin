@@ -63,7 +63,7 @@ for (int32 Index = 0; Index < Archetypes.Num(); ++Index)
 		Entry.SetBoolField("exceedsEntityBudget", bTooManyEntities);
 		Entry.SetBoolField("exceedsFragmentBudget", bTooManyFragments);
 		OverBudgetArchetypes.AddObject(Entry);
-		Warning(f"Mass archetype {Info.ArchetypeHashHex} exceeds budget: entities={Info.EntityCount}, fragments={Info.FragmentCount}.");
+		UE_LOGFMT(LogAngelscript, Warning, "Mass archetype {} exceeds budget: entities={}, fragments={}.", Info.ArchetypeHashHex, Info.EntityCount, Info.FragmentCount);
 	}
 }
 
@@ -75,6 +75,6 @@ Report.SetNumberField("totalEntities", TotalEntities);
 Report.SetNumberField("overBudgetCount", OverBudgetArchetypes.Num());
 Report.SetArrayField("overBudgetArchetypes", OverBudgetArchetypes);
 
-Log(f"MassEntity archetype audit: {Archetypes.Num()} archetypes, {TotalEntities} entities, {OverBudgetArchetypes.Num()} over budget.");
+UE_LOGFMT(LogAngelscript, Log, "MassEntity archetype audit: {} archetypes, {} entities, {} over budget.", Archetypes.Num(), TotalEntities, OverBudgetArchetypes.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

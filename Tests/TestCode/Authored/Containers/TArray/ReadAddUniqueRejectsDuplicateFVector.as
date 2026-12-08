@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TArray<FVector> reports unique AddUnique order.
+ * @summary A const& TArray<FVector> reports unique AddUnique order.
  * @topic Containers
  *
  * ReadAddUniqueRejectsDuplicateFVector
  */
 /**
  * @begin ReadAddUniqueRejectsDuplicateFVector
- * @summary A const&in TArray<FVector> reports unique AddUnique order.
+ * @summary A const& TArray<FVector> reports unique AddUnique order.
  * @topic Containers
  */
-bool ReadAddUniqueRejectsDuplicateFVector(const TArray<FVector>&in Values)
+bool ReadAddUniqueRejectsDuplicateFVector(const TArray<FVector>& Values)
 {
 	return Values.Num() == 3
 		&& Values[0].Equals(FVector(1.0f, 0.0f, 0.0f))

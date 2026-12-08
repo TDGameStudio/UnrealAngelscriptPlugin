@@ -51,6 +51,6 @@ Report.SetNumberField("activeNetworkObjects", ActiveNetObjects);
 Report.SetNumberField("dormantNetworkObjects", DormantNetObjects);
 Report.SetNumberField("clientConnections", NetDriver.ClientConnections.Num());
 
-Log(f"NetDriver tick profile: {ActiveNetObjects}/{AllNetObjects} active net objects, frame={WorldDeltaMs} ms vs target={TargetTickMs} ms.");
+UE_LOGFMT(LogAngelscript, Log, "NetDriver tick profile: {}/{} active net objects, frame={} ms vs target={} ms.", ActiveNetObjects, AllNetObjects, WorldDeltaMs, TargetTickMs);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<float> is filled then walked with an iterator.
+ * @summary An & TArray<float> is filled then walked with an iterator.
  * @topic Containers
  *
  * FillByConstIteratorWalkFloat
  */
 /**
  * @begin FillByConstIteratorWalkFloat
- * @summary An &out TArray<float> is filled then walked with an iterator.
+ * @summary An & TArray<float> is filled then walked with an iterator.
  * @topic Containers
  */
-void FillByConstIteratorWalkFloat(TArray<float>&out Result)
+void FillByConstIteratorWalkFloat(TArray<float>& Result)
 {
 	Result.Add(1.0f);
 	Result.Add(2.0f);

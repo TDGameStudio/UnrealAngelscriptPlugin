@@ -62,5 +62,5 @@ Report.SetBoolField("hasActiveModalWindow", ActiveModal != nullptr);
 Report.SetArrayField("focusPath", FocusAncestry);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Slate user 0 focus: {FocusedType} (path depth={FocusAncestry.Num()}, modalActive={ActiveModal != nullptr}).");
+UE_LOGFMT(LogAngelscript, Log, "Slate user 0 focus: {} (path depth={}, modalActive={}).", FocusedType, FocusAncestry.Num(), ActiveModal != nullptr);
 /** @end */

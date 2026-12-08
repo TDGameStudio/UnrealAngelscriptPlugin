@@ -51,20 +51,20 @@ for (int32 Idx = 0; Idx < Pawns.Num(); ++Idx)
 		Uncontrolled += 1;
 		FJsonObject Item;
 		Item.SetStringField("pawn", Pawn.GetActorNameOrLabel());
-		Item.SetStringField("class", f"{Pawn.GetClass().GetName()}");
+		Item.SetStringField("class", FString::Format("{}", Pawn.GetClass().GetName()));
 		Item.SetBoolField("hasController", Pawn.GetController() != nullptr);
 		UncontrolledPawns.AddObject(Item);
 	}
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("pawnCount", Pawns.Num());
 Report.SetNumberField("playerControlled", PlayerControlled);
 Report.SetNumberField("botControlled", BotControlled);
 Report.SetNumberField("uncontrolled", Uncontrolled);
 Report.SetArrayField("uncontrolledPawns", UncontrolledPawns);
 
-Log(f"Pawn possession check: {Pawns.Num()} pawns ({PlayerControlled} player, {BotControlled} bot, {Uncontrolled} uncontrolled).");
+UE_LOGFMT(LogAngelscript, Log, "Pawn possession check: {} pawns ({} player, {} bot, {} uncontrolled).", Pawns.Num(), PlayerControlled, BotControlled, Uncontrolled);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

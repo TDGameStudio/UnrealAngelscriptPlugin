@@ -99,7 +99,7 @@ int KismetTextConversionsAndInvariantFlags()
 \tFText FromStr = UKismetTextLibrary::Conv_StringToText("HelloWorld");
 \tif (UKismetTextLibrary::Conv_TextToString(FromStr) != "HelloWorld") return 1;
 
-\tFText FromName = UKismetTextLibrary::Conv_NameToText(n"TestIdentifier");
+\tFText FromName = UKismetTextLibrary::Conv_NameToText(FName("TestIdentifier"));
 \tif (UKismetTextLibrary::Conv_TextToString(FromName) != "TestIdentifier") return 2;
 
 \tFText Invariant = UKismetTextLibrary::MakeInvariantText("Invariant42");

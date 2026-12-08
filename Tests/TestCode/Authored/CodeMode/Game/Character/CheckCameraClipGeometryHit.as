@@ -59,7 +59,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 		{
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("camera", f"{Cam.GetName()}");
+			Item.SetStringField("camera", FString::Format("{}", Cam.GetName()));
 			Item.SetNumberField("hitDistanceCm", CamLoc.Distance(Hit.ImpactPoint));
 			Findings.AddObject(Item);
 		}
@@ -67,11 +67,11 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("activeCameraCount", ActiveCameras);
 Report.SetNumberField("clippingCameraCount", Findings.Num());
 Report.SetArrayField("findings", Findings);
 
-Log(f"Camera clip check: {ActiveCameras} active cameras, {Findings.Num()} near-clip intersections.");
+UE_LOGFMT(LogAngelscript, Log, "Camera clip check: {} active cameras, {} near-clip intersections.", ActiveCameras, Findings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -62,8 +62,8 @@ Report.SetArrayField("topMaterialBins", TopBins);
 
 if (bHighProgrammableCost || bClusterBudgetExceeded)
 {
-	Warning(f"Nanite raster pressure: {TotalClusters} clusters ({SwClusterPct}% SW), {RasterStats.ProgrammableRasterBins}/{RasterStats.TotalRasterBins} programmable bins.");
+	UE_LOGFMT(LogAngelscript, Warning, "Nanite raster pressure: {} clusters ({}% SW), {}/{} programmable bins.", TotalClusters, SwClusterPct, RasterStats.ProgrammableRasterBins, RasterStats.TotalRasterBins);
 }
-Log(f"Nanite raster telemetry: {TotalClusters} visible clusters, {RasterStats.TotalRasterBins} bins ({ProgrammableBinPct}% programmable).");
+UE_LOGFMT(LogAngelscript, Log, "Nanite raster telemetry: {} visible clusters, {} bins ({}% programmable).", TotalClusters, RasterStats.TotalRasterBins, ProgrammableBinPct);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

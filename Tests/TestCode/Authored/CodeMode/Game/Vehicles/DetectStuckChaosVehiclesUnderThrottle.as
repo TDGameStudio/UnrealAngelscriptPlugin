@@ -65,25 +65,25 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			Item.SetNumberField("throttleInput", Motion.ThrottleInput);
 			Item.SetNumberField("forwardSpeedCmPerSec", Motion.ForwardSpeedCmPerSec);
 			Item.SetNumberField("engineRpm", Motion.EngineRpm);
-			Item.SetStringField("location", f"{Loc.X:.1f},{Loc.Y:.1f},{Loc.Z:.1f}");
+			Item.SetStringField("location", FString::Format("{:.1f},{:.1f},{:.1f}", Loc.X, Loc.Y, Loc.Z));
 			StuckVehicles.AddObject(Item);
 		}
 	}
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("activeThrottledVehicles", ActiveThrottledVehicles);
 Report.SetNumberField("stuckVehiclesCount", StuckCount);
 Report.SetArrayField("stuckVehicles", StuckVehicles);
 
 if (StuckCount > 0)
 {
-	Warning(f"Detected {StuckCount} Chaos Vehicles applying throttle with forward speed below {StuckSpeedThresholdCmPerSec} cm/s.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} Chaos Vehicles applying throttle with forward speed below {} cm/s.", StuckCount, StuckSpeedThresholdCmPerSec);
 }
 else
 {
-	Log(f"All {ActiveThrottledVehicles} throttled Chaos Vehicles are moving freely.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} throttled Chaos Vehicles are moving freely.", ActiveThrottledVehicles);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

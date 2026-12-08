@@ -42,7 +42,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	}
 
 	FString Label = Actor.GetActorNameOrLabel();
-	if (!Actor.ActorHasTag(n"Datasmith") && !Label.StartsWith("DSM_"))
+	if (!Actor.ActorHasTag(FName("Datasmith")) && !Label.StartsWith("DSM_"))
 	{
 		continue;
 	}
@@ -102,11 +102,11 @@ Report.SetArrayField("issues", LightIssues);
 
 if (LightIssues.Num() > 0)
 {
-	Warning(f"Datasmith photometric audit flagged {LightIssues.Num()} lights ({MissingIesTextureCount} missing IES, {UnitlessModeCount} unitless, {OversizedAttenuationCount} oversized radius).");
+	UE_LOGFMT(LogAngelscript, Warning, "Datasmith photometric audit flagged {} lights ({} missing IES, {} unitless, {} oversized radius).", LightIssues.Num(), MissingIesTextureCount, UnitlessModeCount, OversizedAttenuationCount);
 }
 else
 {
-	Log(f"Datasmith photometric audit passed across {LightsInspected} local lights.");
+	UE_LOGFMT(LogAngelscript, Log, "Datasmith photometric audit passed across {} local lights.", LightsInspected);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

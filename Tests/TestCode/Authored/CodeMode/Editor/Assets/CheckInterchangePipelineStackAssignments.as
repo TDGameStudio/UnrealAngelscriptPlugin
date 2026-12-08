@@ -68,11 +68,11 @@ Report.SetArrayField("brokenPipelineRefs", BrokenPipelineRefs);
 
 if (BrokenPipelineRefs.Num() > 0)
 {
-	Warning(f"Interchange pipeline stack audit found {BrokenPipelineRefs.Num()} missing pipeline asset references across {Stacks.Num()} stacks.");
+	UE_LOGFMT(LogAngelscript, Warning, "Interchange pipeline stack audit found {} missing pipeline asset references across {} stacks.", BrokenPipelineRefs.Num(), Stacks.Num());
 }
 else
 {
-	Log(f"All {TotalPipelineEntries} pipeline entries across {Stacks.Num()} Interchange stacks resolve cleanly.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} pipeline entries across {} Interchange stacks resolve cleanly.", TotalPipelineEntries, Stacks.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

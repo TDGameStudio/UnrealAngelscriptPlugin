@@ -97,8 +97,8 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	First.Tags.Add(n"BeaconAlpha");
-	Third.Tags.Add(n"BeaconAlpha");
+	First.Tags.Add(FName("BeaconAlpha"));
+	Third.Tags.Add(FName("BeaconAlpha"));
 
 	AActor SingleFound = UGameplayStatics::GetActorOfClass(AGameplayStaticsBeaconActor::StaticClass());
 	if (SingleFound == nullptr || !SingleFound.IsA(AGameplayStaticsBeaconActor::StaticClass()))
@@ -114,7 +114,7 @@ int VerifyGroup(UWorld World)
 	}
 
 	TArray<AActor> TaggedBeacons;
-	UGameplayStatics::GetAllActorsWithTag(n"BeaconAlpha", TaggedBeacons);
+	UGameplayStatics::GetAllActorsWithTag(FName("BeaconAlpha"), TaggedBeacons);
 	if (TaggedBeacons.Num() != 2)
 	{
 		return 5;

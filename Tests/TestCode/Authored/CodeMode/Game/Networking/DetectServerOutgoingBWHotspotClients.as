@@ -71,6 +71,6 @@ Report.SetNumberField("meanClientOutBytesPerSec", MeanOutBytesPerSec);
 Report.SetNumberField("hotspotCount", HotspotClients.Num());
 Report.SetArrayField("hotspots", HotspotClients);
 
-Log(f"Server egress hotspot audit: total={TotalOutBytesPerSec} B/s, mean={MeanOutBytesPerSec} B/s, {HotspotClients.Num()} hotspot clients.");
+UE_LOGFMT(LogAngelscript, Log, "Server egress hotspot audit: total={} B/s, mean={} B/s, {} hotspot clients.", TotalOutBytesPerSec, MeanOutBytesPerSec, HotspotClients.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

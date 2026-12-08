@@ -21,7 +21,7 @@ int32 ExcessivePrecisionStep = 4;
 int32 CoarsePrecisionStep = -4;
 
 TArray<FAssetData> MeshAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"StaticMesh"), MeshAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("StaticMesh")), MeshAssets);
 
 FJsonArray PrecisionAnomalies;
 int32 NaniteMeshCount = 0;
@@ -29,7 +29,7 @@ int32 CustomTrimCount = 0;
 
 for (int32 Index = 0; Index < MeshAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{MeshAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", MeshAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -76,11 +76,11 @@ Report.SetArrayField("precisionAnomalies", PrecisionAnomalies);
 
 if (PrecisionAnomalies.Num() > 0)
 {
-	Warning(f"Found {PrecisionAnomalies.Num()} Nanite meshes with extreme PositionPrecision or TrimRelativeError overrides.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Nanite meshes with extreme PositionPrecision or TrimRelativeError overrides.", PrecisionAnomalies.Num());
 }
 else
 {
-	Log(f"All {NaniteMeshCount} Nanite meshes use healthy PositionPrecision and TrimRelativeError settings.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} Nanite meshes use healthy PositionPrecision and TrimRelativeError settings.", NaniteMeshCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

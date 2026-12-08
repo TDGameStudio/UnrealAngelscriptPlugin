@@ -1111,13 +1111,13 @@ class ACoverageHandleUObjectFlagsActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		TransientObject = NewObject(GetTransientPackage(), UTexture2D::StaticClass(), n"CoverageHandleTransientObject", true);
+		TransientObject = NewObject(GetTransientPackage(), UTexture2D::StaticClass(), FName("CoverageHandleTransientObject"), true);
 		ScriptTransientMatched = TransientObject != nullptr && TransientObject.IsTransient();
 
-		TransactionalObject = NewObject(this, UTexture2D::StaticClass(), n"CoverageHandleTransactionalObject");
+		TransactionalObject = NewObject(this, UTexture2D::StaticClass(), FName("CoverageHandleTransactionalObject"));
 		TransactionalObject.SetTransactional(true);
 
-		ClearedTransactionalObject = NewObject(this, UTexture2D::StaticClass(), n"CoverageHandleClearedTransactionalObject");
+		ClearedTransactionalObject = NewObject(this, UTexture2D::StaticClass(), FName("CoverageHandleClearedTransactionalObject"));
 		ClearedTransactionalObject.SetTransactional(true);
 		ClearedTransactionalObject.SetTransactional(false);
 	}
@@ -1253,9 +1253,9 @@ class ACoverageHandleUObjectOuterChainActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		ChainRoot = NewObject(GetTransientPackage(), UTexture2D::StaticClass(), n"CoverageHandleChainRoot");
-		ChainChild = NewObject(ChainRoot, UTexture2D::StaticClass(), n"CoverageHandleChainChild");
-		ChainLeaf = NewObject(ChainChild, UTexture2D::StaticClass(), n"CoverageHandleChainLeaf");
+		ChainRoot = NewObject(GetTransientPackage(), UTexture2D::StaticClass(), FName("CoverageHandleChainRoot"));
+		ChainChild = NewObject(ChainRoot, UTexture2D::StaticClass(), FName("CoverageHandleChainChild"));
+		ChainLeaf = NewObject(ChainChild, UTexture2D::StaticClass(), FName("CoverageHandleChainLeaf"));
 
 		ChainOutersMatched =
 			ChainRoot.GetOuter() == GetTransientPackage() &&

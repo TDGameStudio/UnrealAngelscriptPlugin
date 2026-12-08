@@ -73,6 +73,6 @@ Report.SetNumberField("corruptedSlotCount", CorruptedCount);
 Report.SetBoolField("passed", CorruptedCount == 0);
 Report.SetArrayField("slots", SlotAudits);
 
-Log(f"Save slot integrity scan checked {ExpectedSlots.Num()} slots in {SaveDir} ({CorruptedCount} corrupted).");
+UE_LOGFMT(LogAngelscript, Log, "Save slot integrity scan checked {} slots in {} ({} corrupted).", ExpectedSlots.Num(), SaveDir, CorruptedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

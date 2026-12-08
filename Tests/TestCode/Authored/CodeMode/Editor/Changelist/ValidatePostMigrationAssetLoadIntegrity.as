@@ -16,7 +16,7 @@
  * @summary Scans a freshly migrated destination folder, verifies every hard dependency exists in the receiving AssetRegistry, and test-loads migrated assets.
  * @topic CodeMode
  */
-FName MigratedFolder = n"/Game/Weapons/ModularPistol";
+FName MigratedFolder = FName("/Game/Weapons/ModularPistol");
 TArray<FAssetData> MigratedAssets;
 IAssetRegistry::GetAssetsByPath(MigratedFolder, MigratedAssets, true);
 
@@ -40,7 +40,7 @@ for (int32 Idx = 0; Idx < MigratedAssets.Num(); ++Idx)
 	IAssetRegistry::GetDependencies(PkgName, HardOpts, Deps);
 	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)
 	{
-		FString DepStr = f"{Deps[DepIdx]}";
+		FString DepStr = FString::Format("{}", Deps[DepIdx]);
 		if (DepStr.StartsWith("/Script/") || DepStr.StartsWith("/Engine/"))
 		{
 			continue;
@@ -51,7 +51,7 @@ for (int32 Idx = 0; Idx < MigratedAssets.Num(); ++Idx)
 		if (TargetAssets.Num() == 0)
 		{
 			FJsonObject Miss;
-			Miss.SetStringField("migratedPackage", f"{PkgName}");
+			Miss.SetStringField("migratedPackage", FString::Format("{}", PkgName));
 			Miss.SetStringField("missingDependency", DepStr);
 			MissingDeps.AddObject(Miss);
 		}
@@ -61,7 +61,7 @@ for (int32 Idx = 0; Idx < MigratedAssets.Num(); ++Idx)
 	if (LoadedObj == nullptr)
 	{
 		FJsonObject Fail;
-		Fail.SetStringField("packageName", f"{PkgName}");
+		Fail.SetStringField("packageName", FString::Format("{}", PkgName));
 		Fail.SetStringField("assetClass", Asset.AssetClassPath.ToString());
 		Fail.SetStringField("reason", "GetAssetReturnedNull");
 		LoadFailures.AddObject(Fail);
@@ -74,7 +74,7 @@ for (int32 Idx = 0; Idx < MigratedAssets.Num(); ++Idx)
 
 bool bIntegrityPassed = LoadFailures.Num() == 0 && MissingDeps.Num() == 0;
 FJsonObject Report;
-Report.SetStringField("migratedFolder", f"{MigratedFolder}");
+Report.SetStringField("migratedFolder", FString::Format("{}", MigratedFolder));
 Report.SetBoolField("integrityPassed", bIntegrityPassed);
 Report.SetNumberField("totalMigratedAssets", MigratedAssets.Num());
 Report.SetNumberField("loadedOkCount", LoadedOkCount);
@@ -85,11 +85,11 @@ Report.SetArrayField("missingDependencies", MissingDeps);
 
 if (!bIntegrityPassed)
 {
-	Warning(f"Post-migration integrity failed: {LoadFailures.Num()} load failures and {MissingDeps.Num()} missing dependencies.");
+	UE_LOGFMT(LogAngelscript, Warning, "Post-migration integrity failed: {} load failures and {} missing dependencies.", LoadFailures.Num(), MissingDeps.Num());
 }
 else
 {
-	Log(f"Post-migration integrity passed: all {LoadedOkCount} assets in {MigratedFolder} loaded cleanly.");
+	UE_LOGFMT(LogAngelscript, Log, "Post-migration integrity passed: all {} assets in {} loaded cleanly.", LoadedOkCount, MigratedFolder);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

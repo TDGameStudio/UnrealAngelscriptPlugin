@@ -20,7 +20,7 @@
 const int32 MaxPreloadFanout = 128;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 TSet<FName> SeenPackages;
 FJsonArray FanoutHotspots;
@@ -62,8 +62,8 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		if (TotalDeps > MaxPreloadFanout)
 		{
 			FJsonObject Hotspot;
-			Hotspot.SetStringField("packageName", f"{PackageName}");
-			Hotspot.SetStringField("exportName", f"{Exp.ObjectName}");
+			Hotspot.SetStringField("packageName", FString::Format("{}", PackageName));
+			Hotspot.SetStringField("exportName", FString::Format("{}", Exp.ObjectName));
 			Hotspot.SetNumberField("totalPreloadDeps", TotalDeps);
 			Hotspot.SetNumberField("serBeforeSer", Exp.SerializationBeforeSerializationDependencies);
 			Hotspot.SetNumberField("createBeforeSer", Exp.CreateBeforeSerializationDependencies);
@@ -84,11 +84,11 @@ Report.SetArrayField("hotspots", FanoutHotspots);
 
 if (FanoutHotspots.Num() > 0)
 {
-	Warning(f"EDL preload audit found {FanoutHotspots.Num()} exports exceeding {MaxPreloadFanout} preload dependencies (peak {MaxObservedFanout}).");
+	UE_LOGFMT(LogAngelscript, Warning, "EDL preload audit found {} exports exceeding {} preload dependencies (peak {}).", FanoutHotspots.Num(), MaxPreloadFanout, MaxObservedFanout);
 }
 else
 {
-	Log(f"All {TotalExportsScanned} exports across {SeenPackages.Num()} packages stay within the {MaxPreloadFanout} preload fan-out budget.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} exports across {} packages stay within the {} preload fan-out budget.", TotalExportsScanned, SeenPackages.Num(), MaxPreloadFanout);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

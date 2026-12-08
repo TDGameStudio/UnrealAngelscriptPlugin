@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/"), BlueprintAssets, true);
 
 FJsonArray Hazards;
 int32 TotalChildActorComps = 0;
@@ -72,11 +72,11 @@ Report.SetArrayField("hazards", Hazards);
 
 if (Hazards.Num() > 0)
 {
-	Warning(f"Found {Hazards.Num()} UChildActorComponent hazards out of {TotalChildActorComps} SCS templates.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} UChildActorComponent hazards out of {} SCS templates.", Hazards.Num(), TotalChildActorComps);
 }
 else
 {
-	Log(f"All {TotalChildActorComps} SCS UChildActorComponent templates passed nesting validation.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} SCS UChildActorComponent templates passed nesting validation.", TotalChildActorComps);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -86,6 +86,6 @@ Report.SetNumberField("gameClasses", GamePrefixCount);
 Report.SetNumberField("otherClasses", OtherPrefixCount);
 Report.SetArrayField("highDensityPackages", TopPackages);
 
-Log(f"Scanned {AllClasses.Num()} registered UClasses across {PackageCounts.Num()} packages.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} registered UClasses across {} packages.", AllClasses.Num(), PackageCounts.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

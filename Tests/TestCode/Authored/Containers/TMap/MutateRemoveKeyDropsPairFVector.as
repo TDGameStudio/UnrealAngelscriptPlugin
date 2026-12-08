@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TMap<int, FVector> Removes one present key in place.
+ * @summary An & TMap<int, FVector> Removes one present key in place.
  * @topic Containers
  *
  * MutateRemoveKeyDropsPairFVector
  */
 /**
  * @begin MutateRemoveKeyDropsPairFVector
- * @summary An &inout TMap<int, FVector> Removes one present key in place.
+ * @summary An & TMap<int, FVector> Removes one present key in place.
  * @topic Containers
  */
-void MutateRemoveKeyDropsPairFVector(TMap<int, FVector>&inout Values)
+void MutateRemoveKeyDropsPairFVector(TMap<int, FVector>& Values)
 {
 	Values.Remove(2);
 }

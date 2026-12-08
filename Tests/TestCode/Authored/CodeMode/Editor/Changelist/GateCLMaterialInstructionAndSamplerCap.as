@@ -41,7 +41,7 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 	IAssetRegistry::GetAssetsByPackageName(FName(PackageName), Assets);
 	for (int32 AssetIdx = 0; AssetIdx < Assets.Num(); ++AssetIdx)
 	{
-		FString ClassName = f"{Assets[AssetIdx].AssetClassPath.AssetName}";
+		FString ClassName = FString::Format("{}", Assets[AssetIdx].AssetClassPath.AssetName);
 		if (ClassName != "Material" && ClassName != "MaterialInstanceConstant")
 		{
 			continue;
@@ -95,11 +95,11 @@ Report.SetArrayField("overBudgetMaterials", OverBudgetMaterials);
 
 if (!bGatePassed)
 {
-	Warning(f"Changelist material shader budget gate failed: {OverBudgetMaterials.Num()} materials exceed instruction/sampler caps.");
+	UE_LOGFMT(LogAngelscript, Warning, "Changelist material shader budget gate failed: {} materials exceed instruction/sampler caps.", OverBudgetMaterials.Num());
 }
 else
 {
-	Log(f"Changelist material shader budget gate passed ({AuditedMaterials} checked, peak {PeakInstructions} instr / {PeakSamplers} samplers).");
+	UE_LOGFMT(LogAngelscript, Log, "Changelist material shader budget gate passed ({} checked, peak {} instr / {} samplers).", AuditedMaterials, PeakInstructions, PeakSamplers);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -100,7 +100,7 @@ class UDefaultFNameCarrier : UObject
 	UPROPERTY()
 	FName MyName;
 
-	default MyName = n"TestName";
+	default MyName = FName("TestName");
 
 	/**
 	 * Observe that the CDO default name was applied.
@@ -113,7 +113,7 @@ class UDefaultFNameCarrier : UObject
 	UFUNCTION()
 	bool DefaultFNameAppliesTestName()
 	{
-		return MyName == n"TestName";
+		return MyName == FName("TestName");
 	}
 
 	/**
@@ -145,7 +145,7 @@ class UDefaultFNameCarrier : UObject
 	{
 		UDefaultFNameCarrier Other =
 			Cast<UDefaultFNameCarrier>(
-				NewObject(GetTransientPackage(), UDefaultFNameCarrier::StaticClass(), n"DefaultFNameCarrierOther"));
+				NewObject(GetTransientPackage(), UDefaultFNameCarrier::StaticClass(), FName("DefaultFNameCarrierOther")));
 		if (Other == nullptr)
 		{
 			throw("Test_DefaultFNamePropertyApplied setup: NewObject returned null");
@@ -158,7 +158,7 @@ class UDefaultFNameCarrier : UObject
 			return false;
 		}
 
-		return Other.MyName == n"TestName";
+		return Other.MyName == FName("TestName");
 	}
 }
 /** @end */
@@ -170,8 +170,8 @@ class UDefaultFNameCarrier : UObject
 UCLASS()
 class ADefaultTagsActor : AActor
 {
-	default Tags.Add(n"Alpha");
-	default Tags.Add(n"Beta");
+	default Tags.Add(FName("Alpha"));
+	default Tags.Add(FName("Beta"));
 
 	/**
 	 * Verifies that both default tags were added.
@@ -183,11 +183,11 @@ class ADefaultTagsActor : AActor
 	UFUNCTION()
 	int VerifyTags()
 	{
-		if (!Tags.Contains(n"Alpha"))
+		if (!Tags.Contains(FName("Alpha")))
 		{
 			return 1;
 		}
-		if (!Tags.Contains(n"Beta"))
+		if (!Tags.Contains(FName("Beta")))
 		{
 			return 2;
 		}

@@ -19,7 +19,7 @@
 int32 PlannedLines = 600;
 for (int32 LineIdx = 0; LineIdx < PlannedLines; ++LineIdx)
 {
-	Log(f"AuditStreamEntry index={LineIdx} bucket={LineIdx % 16} status=ok payload=diagnostic-line-volume-check");
+	UE_LOGFMT(LogAngelscript, Log, "AuditStreamEntry index={} bucket={} status=ok payload=diagnostic-line-volume-check", LineIdx, LineIdx % 16);
 }
 
 FJsonObject Report;

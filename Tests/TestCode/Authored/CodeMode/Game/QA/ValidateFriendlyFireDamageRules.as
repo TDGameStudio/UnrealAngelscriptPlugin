@@ -86,6 +86,6 @@ Report.SetNumberField("mismatchCount", Mismatches.Num());
 Report.SetBoolField("passed", Mismatches.Num() == 0);
 Report.SetArrayField("mismatches", Mismatches);
 
-Log(f"Friendly-fire audit checked {PairsChecked} actor pairs (FF={bFriendlyFireEnabled}, mismatches={Mismatches.Num()}).");
+UE_LOGFMT(LogAngelscript, Log, "Friendly-fire audit checked {} actor pairs (FF={}, mismatches={}).", PairsChecked, bFriendlyFireEnabled, Mismatches.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

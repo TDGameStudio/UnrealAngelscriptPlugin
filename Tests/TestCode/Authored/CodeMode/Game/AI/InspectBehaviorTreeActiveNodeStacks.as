@@ -66,8 +66,10 @@ for (int32 Index = 0; Index < Controllers.Num(); ++Index)
 }
 
 FJsonObject TaskDistJson;
-for (auto TaskName, auto Count : ActiveTaskHistogram)
+for (auto& __Pair : ActiveTaskHistogram)
 {
+	auto TaskName = __Pair.Key;
+	auto Count = __Pair.Value;
 	TaskDistJson.SetNumberField(TaskName, Count);
 }
 
@@ -76,6 +78,6 @@ Report.SetNumberField("runningBehaviorTrees", RunningTrees);
 Report.SetObjectField("activeTaskDistribution", TaskDistJson);
 Report.SetArrayField("agentStacks", AgentStacks);
 
-Log(f"BehaviorTree stack inspection: {RunningTrees} active trees across {ActiveTaskHistogram.Num()} distinct leaf tasks.");
+UE_LOGFMT(LogAngelscript, Log, "BehaviorTree stack inspection: {} active trees across {} distinct leaf tasks.", RunningTrees, ActiveTaskHistogram.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

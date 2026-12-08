@@ -86,11 +86,11 @@ Report.SetArrayField("leakedEntries", LeakedEntries);
 
 if (LeakedPCs > 0 || LeakedHUDs > 0)
 {
-	Warning(f"Detected {LeakedPCs} leaked PlayerControllers and {LeakedHUDs} leaked HUDs outside active world.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} leaked PlayerControllers and {} leaked HUDs outside active world.", LeakedPCs, LeakedHUDs);
 }
 else
 {
-	Log("PlayerController and HUD leak audit clean: zero instances outside the active world.");
+	UE_LOGFMT(LogAngelscript, Log, "PlayerController and HUD leak audit clean: zero instances outside the active world.");
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

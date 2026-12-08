@@ -54,15 +54,15 @@ Report.SetArrayField("namespaces", NamespaceArray);
 
 if (!bQueried || !ZenHealth.bIsRunning)
 {
-	Warning("Zen storage server is unreachable or not running; local DDC and cook-on-the-fly performance will degrade.");
+	UE_LOGFMT(LogAngelscript, Warning, "Zen storage server is unreachable or not running; local DDC and cook-on-the-fly performance will degrade.");
 }
 else if (bQuotaCritical)
 {
-	Warning(f"Zen storage server at {ZenHealth.EndpointUrl} is at {QuotaUsedPct}% disk quota utilization.");
+	UE_LOGFMT(LogAngelscript, Warning, "Zen storage server at {} is at {}% disk quota utilization.", ZenHealth.EndpointUrl, QuotaUsedPct);
 }
 else
 {
-	Log(f"Zen storage server ({ZenHealth.ServerVersion}) is healthy at {QuotaUsedPct}% quota across {Namespaces.Num()} namespaces.");
+	UE_LOGFMT(LogAngelscript, Log, "Zen storage server ({}) is healthy at {}% quota across {} namespaces.", ZenHealth.ServerVersion, QuotaUsedPct, Namespaces.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

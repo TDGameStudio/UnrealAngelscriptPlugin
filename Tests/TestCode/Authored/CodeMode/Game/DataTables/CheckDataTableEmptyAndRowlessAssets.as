@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TableAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"DataTable"), TableAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("DataTable")), TableAssets);
 
 FJsonArray EmptyTables;
 FJsonArray LargeTables;
@@ -65,6 +65,6 @@ Report.SetNumberField("largeTableCount", LargeTables.Num());
 Report.SetArrayField("emptyTables", EmptyTables);
 Report.SetArrayField("largeTables", LargeTables);
 
-Log(f"DataTable census: {TotalTables} tables ({TotalRows} rows), {EmptyTables.Num()} empty, {LargeTables.Num()} >= {LargeRowThreshold} rows.");
+UE_LOGFMT(LogAngelscript, Log, "DataTable census: {} tables ({} rows), {} empty, {} >= {} rows.", TotalTables, TotalRows, EmptyTables.Num(), LargeTables.Num(), LargeRowThreshold);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

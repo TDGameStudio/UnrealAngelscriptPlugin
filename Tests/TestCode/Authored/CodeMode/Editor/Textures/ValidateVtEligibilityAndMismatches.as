@@ -19,7 +19,7 @@
  */
 int32 VtThresholdDimension = 4096;
 TArray<FAssetData> TextureAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", TextureAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), TextureAssets, true);
 
 FJsonArray MissingVtCandidates;
 FJsonArray VtSamplerMismatches;
@@ -65,6 +65,6 @@ Report.SetNumberField("vtSamplerMismatchCount", VtSamplerMismatches.Num());
 Report.SetArrayField("missingVtCandidates", MissingVtCandidates);
 Report.SetArrayField("vtSamplerMismatches", VtSamplerMismatches);
 
-Log(f"VT audit across {AuditedCount} textures: {MissingVtCandidates.Num()} 4K+ non-VT candidates, {VtSamplerMismatches.Num()} sampler mismatches.");
+UE_LOGFMT(LogAngelscript, Log, "VT audit across {} textures: {} 4K+ non-VT candidates, {} sampler mismatches.", AuditedCount, MissingVtCandidates.Num(), VtSamplerMismatches.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

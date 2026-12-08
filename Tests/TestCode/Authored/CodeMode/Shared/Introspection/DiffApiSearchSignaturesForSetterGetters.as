@@ -55,8 +55,10 @@ FJsonArray ReadWriteStems;
 FJsonArray ReadOnlyStems;
 FJsonArray WriteOnlyStems;
 
-for (auto Stem, auto bHasGet : GetterStems)
+for (auto& __Pair : GetterStems)
 {
+	auto Stem = __Pair.Key;
+	auto bHasGet = __Pair.Value;
 	if (SetterStems.Contains(Stem))
 	{
 		if (ReadWriteStems.Num() < 40)
@@ -70,8 +72,10 @@ for (auto Stem, auto bHasGet : GetterStems)
 	}
 }
 
-for (auto Stem, auto bHasSet : SetterStems)
+for (auto& __Pair : SetterStems)
 {
+	auto Stem = __Pair.Key;
+	auto bHasSet = __Pair.Value;
 	if (!GetterStems.Contains(Stem) && WriteOnlyStems.Num() < 40)
 	{
 		WriteOnlyStems.AddString(Stem);
@@ -86,6 +90,6 @@ Report.SetArrayField("readWriteStems", ReadWriteStems);
 Report.SetArrayField("readOnlyStems", ReadOnlyStems);
 Report.SetArrayField("writeOnlyStems", WriteOnlyStems);
 
-Log(f"UPrimitiveComponent accessor diff: {GetterStems.Num()} getters, {SetterStems.Num()} setters.");
+UE_LOGFMT(LogAngelscript, Log, "UPrimitiveComponent accessor diff: {} getters, {} setters.", GetterStems.Num(), SetterStems.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

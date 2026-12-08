@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<float> is filled then RemoveAt drops the first index.
+ * @summary An & TArray<float> is filled then RemoveAt drops the first index.
  * @topic Containers
  *
  * FillByRemoveAtIndexFloat
  */
 /**
  * @begin FillByRemoveAtIndexFloat
- * @summary An &out TArray<float> is filled then RemoveAt drops the first index.
+ * @summary An & TArray<float> is filled then RemoveAt drops the first index.
  * @topic Containers
  */
-void FillByRemoveAtIndexFloat(TArray<float>&out Result)
+void FillByRemoveAtIndexFloat(TArray<float>& Result)
 {
 	Result.Add(1.0f);
 	Result.Add(2.0f);

@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Props;
-GetAllActorsOfClassWithTag(n"DecorativeProp", Props);
+GetAllActorsOfClassWithTag(FName("DecorativeProp"), Props);
 
 int32 ComponentsUpdated = 0;
 int32 SkippedTriggers = 0;
@@ -48,7 +48,7 @@ for (int32 Index = 0; Index < Props.Num(); ++Index)
 		}
 
 		FName Profile = Prim.GetCollisionProfileName();
-		if (Profile == n"Trigger" || Profile == n"OverlapAll" || Profile == n"OverlapAllDynamic")
+		if (Profile == FName("Trigger") || Profile == FName("OverlapAll") || Profile == FName("OverlapAllDynamic"))
 		{
 			SkippedTriggers += 1;
 			continue;
@@ -72,6 +72,6 @@ Report.SetNumberField("componentsUpdated", ComponentsUpdated);
 Report.SetNumberField("skippedTriggerComponents", SkippedTriggers);
 Report.SetArrayField("updatedComponents", UpdatedList);
 
-Log(f"Disabled overlap events on {ComponentsUpdated} decorative prop components ({SkippedTriggers} trigger profiles preserved).");
+UE_LOGFMT(LogAngelscript, Log, "Disabled overlap events on {} decorative prop components ({} trigger profiles preserved).", ComponentsUpdated, SkippedTriggers);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

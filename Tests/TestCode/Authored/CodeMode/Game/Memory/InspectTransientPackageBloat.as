@@ -54,8 +54,10 @@ for (int32 Idx = 0; Idx < ArrayNum; ++Idx)
 }
 
 FJsonArray HotClasses;
-for (auto Key, auto Value : TransientByClass)
+for (auto& __Pair : TransientByClass)
 {
+	auto Key = __Pair.Key;
+	auto Value = __Pair.Value;
 	if (Value >= 16)
 	{
 		FJsonObject Row;
@@ -74,11 +76,11 @@ Report.SetArrayField("hotClasses", HotClasses);
 
 if (TotalTransientObjects > 5000)
 {
-	Warning(f"Transient package bloat warning: {TotalTransientObjects} objects ({RootedTransientObjects} rooted) across {TransientByClass.Num()} classes.");
+	UE_LOGFMT(LogAngelscript, Warning, "Transient package bloat warning: {} objects ({} rooted) across {} classes.", TotalTransientObjects, RootedTransientObjects, TransientByClass.Num());
 }
 else
 {
-	Log(f"Transient package audit: {TotalTransientObjects} objects ({RootedTransientObjects} rooted) across {TransientByClass.Num()} classes.");
+	UE_LOGFMT(LogAngelscript, Log, "Transient package audit: {} objects ({} rooted) across {} classes.", TotalTransientObjects, RootedTransientObjects, TransientByClass.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -62,11 +62,11 @@ for (int32 Index = 0; Index < LevelInstances.Num(); ++Index)
 	if (Depth > MaxAllowedNestingDepth)
 	{
 		ExceedingCount += 1;
-		Warning(f"{Instance.GetActorNameOrLabel()} is nested at depth {Depth}, exceeding max budget {MaxAllowedNestingDepth}.");
+		UE_LOGFMT(LogAngelscript, Warning, "{} is nested at depth {}, exceeding max budget {}.", Instance.GetActorNameOrLabel(), Depth, MaxAllowedNestingDepth);
 
 		FJsonObject Entry;
 		Entry.SetStringField("actor", Instance.GetActorNameOrLabel());
-		Entry.SetStringField("className", f"{Instance.GetClass().GetName()}");
+		Entry.SetStringField("className", FString::Format("{}", Instance.GetClass().GetName()));
 		Entry.SetNumberField("nestingDepth", Depth);
 		Entry.SetBoolField("isPackedLevelActor", Cast<APackedLevelActor>(Instance) != nullptr);
 		DeepNestings.AddObject(Entry);
@@ -74,13 +74,13 @@ for (int32 Index = 0; Index < LevelInstances.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("levelInstanceCount", LevelInstances.Num());
 Report.SetNumberField("maxAllowedNestingDepth", MaxAllowedNestingDepth);
 Report.SetNumberField("maxObservedDepth", MaxObservedDepth);
 Report.SetNumberField("exceedingDepthCount", ExceedingCount);
 Report.SetArrayField("deepNestings", DeepNestings);
 
-Log(f"Audited {LevelInstances.Num()} LevelInstances (max depth {MaxObservedDepth}; {ExceedingCount} exceed depth {MaxAllowedNestingDepth}).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} LevelInstances (max depth {}; {} exceed depth {}).", LevelInstances.Num(), MaxObservedDepth, ExceedingCount, MaxAllowedNestingDepth);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

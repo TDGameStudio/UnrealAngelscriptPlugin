@@ -36,7 +36,7 @@ if (BaseFloor != nullptr)
 {
 	BaseFloor.Modify();
 	BaseFloor.Tags.Add(FName("Atrium_GroundFloor"));
-	BaseFloor.Tags.Add(n"GreyboxAtrium");
+	BaseFloor.Tags.Add(FName("GreyboxAtrium"));
 	BaseFloor.SetActorScale3D(FVector(OuterSpanCm / 100.0, OuterSpanCm / 100.0, 0.4));
 	SlabCount += 1;
 }
@@ -70,8 +70,8 @@ for (int32 Story = 1; Story < StoryCount; ++Story)
 		if (Deck != nullptr)
 		{
 			Deck.Modify();
-			Deck.Tags.Add(FName(f"Atrium_L{Story}_Walkway_{SideIdx}"));
-			Deck.Tags.Add(n"GreyboxAtrium");
+			Deck.Tags.Add(FName(FString::Format("Atrium_L{}_Walkway_{}", Story, SideIdx)));
+			Deck.Tags.Add(FName("GreyboxAtrium"));
 			Deck.SetActorScale3D(StripScales[SideIdx]);
 			SlabCount += 1;
 		}
@@ -88,8 +88,8 @@ for (int32 Story = 1; Story < StoryCount; ++Story)
 			if (Pillar != nullptr)
 			{
 				Pillar.Modify();
-				Pillar.Tags.Add(FName(f"Atrium_L{Story}_Pillar_{Row}_{BayIdx}"));
-				Pillar.Tags.Add(n"GreyboxColonnade");
+				Pillar.Tags.Add(FName(FString::Format("Atrium_L{}_Pillar_{}_{}", Story, Row, BayIdx)));
+				Pillar.Tags.Add(FName("GreyboxColonnade"));
 				Pillar.SetActorScale3D(FVector(PillarWidthCm / 100.0, PillarWidthCm / 100.0, StoryHeightCm / 100.0));
 				PillarCount += 1;
 			}
@@ -103,7 +103,7 @@ if (CenterPlatform != nullptr)
 {
 	CenterPlatform.Modify();
 	CenterPlatform.Tags.Add(FName("Atrium_CenterShowcasePlatform"));
-	CenterPlatform.Tags.Add(n"GreyboxAtrium");
+	CenterPlatform.Tags.Add(FName("GreyboxAtrium"));
 	CenterPlatform.SetActorScale3D(FVector(5.0, 5.0, 0.9));
 	PlatformCount += 1;
 }
@@ -115,6 +115,6 @@ Report.SetNumberField("slabCount", SlabCount);
 Report.SetNumberField("pillarCount", PillarCount);
 Report.SetNumberField("raisedPlatforms", PlatformCount);
 
-Log(f"Constructed {StoryCount}-story atrium greybox with {SlabCount} slabs, {PillarCount} colonnade pillars, and {PlatformCount} central platform.");
+UE_LOGFMT(LogAngelscript, Log, "Constructed {}-story atrium greybox with {} slabs, {} colonnade pillars, and {} central platform.", StoryCount, SlabCount, PillarCount, PlatformCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

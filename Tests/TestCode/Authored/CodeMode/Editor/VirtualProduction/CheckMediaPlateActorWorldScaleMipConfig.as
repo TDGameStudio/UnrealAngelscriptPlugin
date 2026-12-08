@@ -66,11 +66,11 @@ Report.SetArrayField("plateViolations", PlateViolations);
 
 if (PlateViolations.Num() > 0)
 {
-	Warning(f"MediaPlate audit flagged {PlateViolations.Num()} plates with missing playlists, disabled mipmaps, or bad aspect ratios.");
+	UE_LOGFMT(LogAngelscript, Warning, "MediaPlate audit flagged {} plates with missing playlists, disabled mipmaps, or bad aspect ratios.", PlateViolations.Num());
 }
 else
 {
-	Log(f"Verified {InspectedPlates} AMediaPlate actors with valid playlists, mipmaps, and aspect ratios.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} AMediaPlate actors with valid playlists, mipmaps, and aspect ratios.", InspectedPlates);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

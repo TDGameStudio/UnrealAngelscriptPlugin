@@ -84,7 +84,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	else
 	{
 		MissingOwnerCount += 1;
-		if (Actor.ActorHasTag(n"RequiresRpcOwner"))
+		if (Actor.ActorHasTag(FName("RequiresRpcOwner")))
 		{
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
@@ -102,6 +102,6 @@ Report.SetNumberField("missingPlayerControllerOwnerCount", MissingOwnerCount);
 Report.SetNumberField("cyclicOrDeepChainCount", CyclicOrDeepChainCount);
 Report.SetArrayField("criticalUnownedActors", UnownedOwnerRelevantActors);
 
-Log(f"RPC owner validation: {ReadyForRpcCount} ready, {MissingOwnerCount} unowned, {UnownedOwnerRelevantActors.Num()} critical owner-relevant actors missing connection owner.");
+UE_LOGFMT(LogAngelscript, Log, "RPC owner validation: {} ready, {} unowned, {} critical owner-relevant actors missing connection owner.", ReadyForRpcCount, MissingOwnerCount, UnownedOwnerRelevantActors.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

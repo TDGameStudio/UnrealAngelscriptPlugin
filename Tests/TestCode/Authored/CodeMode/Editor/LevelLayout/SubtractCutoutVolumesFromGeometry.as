@@ -18,10 +18,10 @@
  * @topic CodeMode
  */
 TArray<AActor> BaseActors;
-GetAllActorsOfClassWithTag(n"ArchBase", BaseActors);
+GetAllActorsOfClassWithTag(FName("ArchBase"), BaseActors);
 
 TArray<AActor> CutterActors;
-GetAllActorsOfClassWithTag(n"ArchCutter", CutterActors);
+GetAllActorsOfClassWithTag(FName("ArchCutter"), CutterActors);
 
 FGeometryScriptMeshBooleanOptions BoolOpts;
 BoolOpts.bFillHoles = true;
@@ -90,7 +90,7 @@ for (int32 BaseIdx = 0; BaseIdx < BaseActors.Num(); ++BaseIdx)
 		if (OpenBorders > 0)
 		{
 			OpenSeamWarnings += 1;
-			Warning(f"{BaseActor.GetActorNameOrLabel()} has {OpenBorders} open border loops after boolean cutout.");
+			UE_LOGFMT(LogAngelscript, Warning, "{} has {} open border loops after boolean cutout.", BaseActor.GetActorNameOrLabel(), OpenBorders);
 		}
 
 		BaseComp.NotifyMeshUpdated();
@@ -111,6 +111,6 @@ Report.SetNumberField("totalCutsApplied", CutsApplied);
 Report.SetNumberField("openSeamWarnings", OpenSeamWarnings);
 Report.SetArrayField("cutResults", CutResults);
 
-Log(f"Executed {CutsApplied} architectural boolean cutouts across {CutResults.Num()} walls ({OpenSeamWarnings} open-seam warnings).");
+UE_LOGFMT(LogAngelscript, Log, "Executed {} architectural boolean cutouts across {} walls ({} open-seam warnings).", CutsApplied, CutResults.Num(), OpenSeamWarnings);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

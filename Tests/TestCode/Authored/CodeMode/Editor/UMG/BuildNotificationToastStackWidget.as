@@ -26,15 +26,15 @@ UWidgetBlueprint WidgetBP = Cast<UWidgetBlueprint>(
 );
 if (WidgetBP == nullptr || WidgetBP.WidgetTree == nullptr)
 {
-	Throw(f"Failed to create toast stack WidgetBlueprint at {TargetFolder}/{AssetName}.");
+	Throw(FString::Format("Failed to create toast stack WidgetBlueprint at {}/{}.", TargetFolder, AssetName));
 }
 
 UWidgetTree Tree = WidgetBP.WidgetTree;
-UCanvasPanel RootCanvas = Tree.ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass(), n"RootCanvas");
+UCanvasPanel RootCanvas = Tree.ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass(), FName("RootCanvas"));
 RootCanvas.SetVisibility(ESlateVisibility::SelfHitTestInvisible);
 Tree.RootWidget = RootCanvas;
 
-UVerticalBox ToastQueue = Tree.ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), n"ToastQueueBox");
+UVerticalBox ToastQueue = Tree.ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), FName("ToastQueueBox"));
 ToastQueue.SetVisibility(ESlateVisibility::HitTestInvisible);
 ToastQueue.bIsVariable = true;
 
@@ -58,26 +58,26 @@ FJsonArray ToastSlots;
 for (int32 Index = 0; Index < Severities.Num(); ++Index)
 {
 	FString Tag = Severities[Index];
-	UBorder ToastCard = Tree.ConstructWidget<UBorder>(UBorder::StaticClass(), FName(f"ToastCard_{Tag}"));
+	UBorder ToastCard = Tree.ConstructWidget<UBorder>(UBorder::StaticClass(), FName(FString::Format("ToastCard_{}", Tag)));
 	ToastCard.SetBrushColor(TintColors[Index]);
 	ToastCard.SetPadding(FMargin(14.0f, 10.0f, 14.0f, 10.0f));
 	ToastCard.SetVisibility(ESlateVisibility::Collapsed);
 	ToastCard.bIsVariable = true;
 
-	UHorizontalBox CardRow = Tree.ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(), FName(f"Row_{Tag}"));
+	UHorizontalBox CardRow = Tree.ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(), FName(FString::Format("Row_{}", Tag)));
 	ToastCard.SetContent(CardRow);
 
-	USizeBox IconBox = Tree.ConstructWidget<USizeBox>(USizeBox::StaticClass(), FName(f"IconSize_{Tag}"));
+	USizeBox IconBox = Tree.ConstructWidget<USizeBox>(USizeBox::StaticClass(), FName(FString::Format("IconSize_{}", Tag)));
 	IconBox.SetWidthOverride(28.0f);
 	IconBox.SetHeightOverride(28.0f);
-	UImage ToastIcon = Tree.ConstructWidget<UImage>(UImage::StaticClass(), FName(f"Img_Toast_{Tag}"));
+	UImage ToastIcon = Tree.ConstructWidget<UImage>(UImage::StaticClass(), FName(FString::Format("Img_Toast_{}", Tag)));
 	ToastIcon.bIsVariable = true;
 	IconBox.SetContent(ToastIcon);
 	UHorizontalBoxSlot IconSlot = CardRow.AddChildToHorizontalBox(IconBox);
 	IconSlot.SetPadding(FMargin(0.0f, 0.0f, 10.0f, 0.0f));
 
-	UTextBlock MsgText = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName(f"Txt_Toast_{Tag}"));
-	MsgText.SetText(FText::FromString(f"{Tag} notification message"));
+	UTextBlock MsgText = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName(FString::Format("Txt_Toast_{}", Tag)));
+	MsgText.SetText(FText::FromString(FString::Format("{} notification message", Tag)));
 	MsgText.SetAutoWrapText(true);
 	MsgText.bIsVariable = true;
 	UHorizontalBoxSlot MsgSlot = CardRow.AddChildToHorizontalBox(MsgText);
@@ -89,8 +89,8 @@ for (int32 Index = 0; Index < Severities.Num(); ++Index)
 }
 
 // Register slide-in fade animation on the WidgetBlueprint
-UWidgetAnimation SlideInAnim = NewObject<UWidgetAnimation>(WidgetBP, n"Anim_ToastSlideIn");
-SlideInAnim.MovieScene = NewObject<UMovieScene>(SlideInAnim, n"Anim_ToastSlideIn_MovieScene");
+UWidgetAnimation SlideInAnim = NewObject<UWidgetAnimation>(WidgetBP, FName("Anim_ToastSlideIn"));
+SlideInAnim.MovieScene = NewObject<UMovieScene>(SlideInAnim, FName("Anim_ToastSlideIn_MovieScene"));
 SlideInAnim.MovieScene.SetDisplayRate(FFrameRate(60, 1));
 SlideInAnim.MovieScene.SetPlaybackRange(FFrameNumber(0), 24);
 WidgetBP.Animations.Add(SlideInAnim);
@@ -104,6 +104,6 @@ Report.SetNumberField("toastTemplateCount", ToastSlots.Num());
 Report.SetArrayField("toastTemplates", ToastSlots);
 Report.SetNumberField("animationCount", WidgetBP.Animations.Num());
 
-Log(f"Built notification toast stack {WidgetBP.GetPathName()} with {ToastSlots.Num()} severity cards and slide-in animation.");
+UE_LOGFMT(LogAngelscript, Log, "Built notification toast stack {} with {} severity cards and slide-in animation.", WidgetBP.GetPathName(), ToastSlots.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

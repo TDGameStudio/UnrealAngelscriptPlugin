@@ -88,6 +88,6 @@ Summary.SetNumberField("fullyCollapsedCount", FullyCollapsedCount);
 Summary.SetNumberField("flattenedCount", FlattenedAxisCount);
 Summary.SetArrayField("degenerateActors", DegenerateList);
 
-Log(f"Zero/tiny scale audit complete: {FullyCollapsedCount} collapsed, {FlattenedAxisCount} flattened.");
+UE_LOGFMT(LogAngelscript, Log, "Zero/tiny scale audit complete: {} collapsed, {} flattened.", FullyCollapsedCount, FlattenedAxisCount);
 CodeMode::SetResultJson(Summary.SaveToString(false));
 /** @end */

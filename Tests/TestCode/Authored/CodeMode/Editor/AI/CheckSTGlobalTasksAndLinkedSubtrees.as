@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 TArray<FString> TreePaths;
 TMap<FString, int32> PathToId;
@@ -33,7 +33,7 @@ int32 CycleCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"StateTree")
+	if (Assets[Index].AssetClassPath.AssetName != FName("StateTree"))
 	{
 		continue;
 	}
@@ -163,11 +163,11 @@ Report.SetArrayField("issues", Issues);
 
 if (Issues.Num() > 0)
 {
-	Warning(f"Found {Issues.Num()} StateTree linked-subtree issues ({NullLinkCount} null, {SchemaMismatchCount} schema mismatches, {CycleCount} cycles).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} StateTree linked-subtree issues ({} null, {} schema mismatches, {} cycles).", Issues.Num(), NullLinkCount, SchemaMismatchCount, CycleCount);
 }
 else
 {
-	Log(f"All {TreePaths.Num()} UStateTree assets have valid, schema-compatible, acyclic linked subtrees.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} UStateTree assets have valid, schema-compatible, acyclic linked subtrees.", TreePaths.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

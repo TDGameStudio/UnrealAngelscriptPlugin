@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Cinematics", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Cinematics"), Assets, true);
 
 FJsonArray SequenceFindings;
 int32 ScannedSequences = 0;
@@ -130,6 +130,6 @@ Report.SetNumberField("scannedCameraCutSequences", ScannedSequences);
 Report.SetNumberField("sequencesWithIssues", SequenceFindings.Num());
 Report.SetArrayField("findings", SequenceFindings);
 
-Log(f"Audited CameraCutTracks on {ScannedSequences} LevelSequences; flagged {SequenceFindings.Num()} with gaps, overlaps, or unbound cameras.");
+UE_LOGFMT(LogAngelscript, Log, "Audited CameraCutTracks on {} LevelSequences; flagged {} with gaps, overlaps, or unbound cameras.", ScannedSequences, SequenceFindings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

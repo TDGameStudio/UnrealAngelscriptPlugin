@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> AllAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), AllAssets, true);
 
 TArray<FString> ForbiddenPrefixes;
 ForbiddenPrefixes.Add("/Game/Tests/");
@@ -41,7 +41,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 	}
 	VisitedPackages.Add(PkgName);
 
-	FString PkgPath = f"{PkgName}";
+	FString PkgPath = FString::Format("{}", PkgName);
 	bool bIsTestOwned = false;
 	for (int32 PrefixIdx = 0; PrefixIdx < ForbiddenPrefixes.Num(); ++PrefixIdx)
 	{
@@ -63,7 +63,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 	IAssetRegistry::GetDependencies(PkgName, DepOptions, Deps);
 	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)
 	{
-		FString DepPath = f"{Deps[DepIdx]}";
+		FString DepPath = FString::Format("{}", Deps[DepIdx]);
 		for (int32 PrefixIdx = 0; PrefixIdx < ForbiddenPrefixes.Num(); ++PrefixIdx)
 		{
 			if (DepPath.StartsWith(ForbiddenPrefixes[PrefixIdx]))
@@ -86,11 +86,11 @@ Report.SetArrayField("reverseLeaks", ReverseLeaks);
 
 if (ReverseLeaks.Num() > 0)
 {
-	Warning(f"Detected {ReverseLeaks.Num()} shipping-to-test reverse leaks.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} shipping-to-test reverse leaks.", ReverseLeaks.Num());
 }
 else
 {
-	Log(f"Clean shipping boundary across {ShippingPackageCount} packages.");
+	UE_LOGFMT(LogAngelscript, Log, "Clean shipping boundary across {} packages.", ShippingPackageCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

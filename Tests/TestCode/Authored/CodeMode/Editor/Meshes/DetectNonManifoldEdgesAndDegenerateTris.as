@@ -20,7 +20,7 @@
 const float64 DegenerateAreaThresholdCm2 = 0.0001;
 
 TArray<FAssetData> MeshAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", MeshAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), MeshAssets, true);
 
 FGeometryScriptCopyMeshFromAssetOptions ReadOpts;
 ReadOpts.bApplyBuildSettings = false;
@@ -57,7 +57,7 @@ for (int32 Index = 0; Index < MeshAssets.Num(); ++Index)
 	if (NonManifoldEdges > 0 || BowtieVertices > 0 || DegenerateTris > 0)
 	{
 		FlaggedMeshCount += 1;
-		Warning(f"{StaticMesh.GetName()} topology defects: {NonManifoldEdges} non-manifold edges, {BowtieVertices} bowties, {DegenerateTris} degenerate tris.");
+		UE_LOGFMT(LogAngelscript, Warning, "{} topology defects: {} non-manifold edges, {} bowties, {} degenerate tris.", StaticMesh.GetName(), NonManifoldEdges, BowtieVertices, DegenerateTris);
 
 		FJsonObject Entry;
 		Entry.SetStringField("assetPath", StaticMesh.GetPathName());
@@ -75,6 +75,6 @@ Report.SetNumberField("flaggedMeshCount", FlaggedMeshCount);
 Report.SetNumberField("degenerateAreaThresholdCm2", DegenerateAreaThresholdCm2);
 Report.SetArrayField("topologyIssues", TopologyIssues);
 
-Log(f"Audited {AuditedCount} environment meshes for manifold hygiene; flagged {FlaggedMeshCount} with topological defects.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} environment meshes for manifold hygiene; flagged {} with topological defects.", AuditedCount, FlaggedMeshCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -73,6 +73,6 @@ Report.SetNumberField("actorTickEnabledCount", ActorTickEnabledCount);
 Report.SetNumberField("componentTickEnabledCount", ComponentTickEnabledCount);
 Report.SetArrayField("offenders", Offenders);
 
-Log(f"StaticMeshActor tick audit: {ActorTickEnabledCount} actor-ticking and {ComponentTickEnabledCount} component-ticking out of {MeshActors.Num()}.");
+UE_LOGFMT(LogAngelscript, Log, "StaticMeshActor tick audit: {} actor-ticking and {} component-ticking out of {}.", ActorTickEnabledCount, ComponentTickEnabledCount, MeshActors.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

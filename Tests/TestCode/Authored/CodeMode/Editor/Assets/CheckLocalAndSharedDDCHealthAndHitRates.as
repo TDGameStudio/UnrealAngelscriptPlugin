@@ -71,11 +71,11 @@ Report.SetArrayField("degradedNodes", DegradedNodes);
 
 if (DegradedNodes.Num() > 0)
 {
-	Warning(f"DDC health audit detected {DegradedNodes.Num()} offline or low-hit-rate cache nodes (overall hit rate: {OverallHitRatePct}%).");
+	UE_LOGFMT(LogAngelscript, Warning, "DDC health audit detected {} offline or low-hit-rate cache nodes (overall hit rate: {}%).", DegradedNodes.Num(), OverallHitRatePct);
 }
 else
 {
-	Log(f"All {BackendStats.Num()} DDC backends are healthy with {OverallHitRatePct}% overall hit rate.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} DDC backends are healthy with {}% overall hit rate.", BackendStats.Num(), OverallHitRatePct);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

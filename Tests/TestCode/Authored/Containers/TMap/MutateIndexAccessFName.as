@@ -1,17 +1,17 @@
 /**
  * @version v1
- * @summary An &inout TMap<FName, int> writes an existing key through bracket access.
+ * @summary An & TMap<FName, int> writes an existing key through bracket access.
  * @topic Containers
  *
  * MutateIndexAccessFName
  */
 /**
  * @begin MutateIndexAccessFName
- * @summary An &inout TMap<FName, int> writes an existing key through bracket access.
+ * @summary An & TMap<FName, int> writes an existing key through bracket access.
  * @topic Containers
  */
-void MutateIndexAccessFName(TMap<FName, int>&inout Values)
+void MutateIndexAccessFName(TMap<FName, int>& Values)
 {
-	Values[n"Red"] = 9;
+	Values[FName("Red")] = 9;
 }
 /** @end */

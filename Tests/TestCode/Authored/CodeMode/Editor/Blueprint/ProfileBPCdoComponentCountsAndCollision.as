@@ -75,6 +75,6 @@ Report.SetNumberField("overlapEnabledComponents", OverlapEnabledComponents);
 Report.SetNumberField("flaggedActorCount", FlaggedActors.Num());
 Report.SetArrayField("flaggedActors", FlaggedActors);
 
-Log(f"Audited {TotalPrimitiveComponents} primitive components across {AuditedCDOs} Actor CDOs: {OverlapEnabledComponents} have overlaps enabled.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} primitive components across {} Actor CDOs: {} have overlaps enabled.", TotalPrimitiveComponents, AuditedCDOs, OverlapEnabledComponents);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

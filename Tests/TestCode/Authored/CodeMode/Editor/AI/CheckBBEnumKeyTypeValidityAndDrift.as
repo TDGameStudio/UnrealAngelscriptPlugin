@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray BrokenEnums;
 int32 ScannedBlackboards = 0;
@@ -26,7 +26,7 @@ int32 EnumKeysChecked = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"BlackboardData")
+	if (Assets[Index].AssetClassPath.AssetName != FName("BlackboardData"))
 	{
 		continue;
 	}
@@ -75,11 +75,11 @@ Report.SetArrayField("brokenEnumKeys", BrokenEnums);
 
 if (BrokenEnums.Num() > 0)
 {
-	Warning(f"Detected {BrokenEnums.Num()} invalid or drifted Enum Blackboard keys out of {EnumKeysChecked} inspected.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} invalid or drifted Enum Blackboard keys out of {} inspected.", BrokenEnums.Num(), EnumKeysChecked);
 }
 else
 {
-	Log(f"All {EnumKeysChecked} Enum Blackboard keys across {ScannedBlackboards} assets resolve cleanly.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} Enum Blackboard keys across {} assets resolve cleanly.", EnumKeysChecked, ScannedBlackboards);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

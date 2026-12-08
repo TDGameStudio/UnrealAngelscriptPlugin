@@ -1512,7 +1512,7 @@ namespace FRotatorTest
 	 * @Param r the rotator to convert
 	 */
 	UFUNCTION()
-	FVector AcceptRotatorIn(FRotator&in r)
+	FVector AcceptRotatorIn(const FRotator& r)
 	{
 		return r.Vector();
 	}
@@ -1585,7 +1585,7 @@ namespace FRotatorTest
 	 * @Param scale the factor to scale by
 	 */
 	UFUNCTION()
-	void ScaleRotator(FRotator&inout r, float scale)
+	void ScaleRotator(FRotator& r, float scale)
 	{
 		r = r * scale;
 	}
@@ -1658,7 +1658,7 @@ namespace FRotatorTest
 	 * @Param r the rotator to write into
 	 */
 	UFUNCTION()
-	void WriteRotator(FRotator&out r)
+	void WriteRotator(FRotator& r)
 	{
 		r = FRotator(45, 90, 180);
 	}
@@ -1674,7 +1674,7 @@ namespace FRotatorTest
 	 * @Param b the second rotator to write into
 	 */
 	UFUNCTION()
-	void WriteMultipleRotators(FRotator&out a, FRotator&out b)
+	void WriteMultipleRotators(FRotator& a, FRotator& b)
 	{
 		a = FRotator::ZeroRotator;
 		b = FRotator(10, 20, 30);

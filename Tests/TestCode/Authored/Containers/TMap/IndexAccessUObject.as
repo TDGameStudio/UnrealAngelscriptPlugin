@@ -18,8 +18,8 @@ class UTMapIndexObject : UObject
 bool IndexAccessUObject()
 {
 	TMap<int, UObject> Map;
-	UObject First = NewObject(GetTransientPackage(), UTMapIndexObject::StaticClass(), n"TMapIndex_First", true);
-	UObject Second = NewObject(GetTransientPackage(), UTMapIndexObject::StaticClass(), n"TMapIndex_Second", true);
+	UObject First = NewObject(GetTransientPackage(), UTMapIndexObject::StaticClass(), FName("TMapIndex_First"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTMapIndexObject::StaticClass(), FName("TMapIndex_Second"), true);
 	if (First == nullptr || Second == nullptr || First == Second)
 	{
 		return false;

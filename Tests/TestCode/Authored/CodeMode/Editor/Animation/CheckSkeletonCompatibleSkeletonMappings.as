@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 int32 ScannedSkeletons = 0;
 FJsonArray Issues;
@@ -67,8 +67,8 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 			Issue.SetStringField("skeleton", SourceSkel.GetPathName());
 			Issue.SetStringField("reason", "RootBoneNameMismatch");
 			Issue.SetStringField("targetPath", TargetSkel.GetPathName());
-			Issue.SetStringField("sourceRoot", f"{SourceRoot}");
-			Issue.SetStringField("targetRoot", f"{TargetRoot}");
+			Issue.SetStringField("sourceRoot", FString::Format("{}", SourceRoot));
+			Issue.SetStringField("targetRoot", FString::Format("{}", TargetRoot));
 			Issues.AddObject(Issue);
 		}
 	}
@@ -79,6 +79,6 @@ Report.SetNumberField("scannedSkeletons", ScannedSkeletons);
 Report.SetNumberField("issueCount", Issues.Num());
 Report.SetArrayField("issues", Issues);
 
-Log(f"Audited compatible skeleton lists across {ScannedSkeletons} skeletons; found {Issues.Num()} issues.");
+UE_LOGFMT(LogAngelscript, Log, "Audited compatible skeleton lists across {} skeletons; found {} issues.", ScannedSkeletons, Issues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

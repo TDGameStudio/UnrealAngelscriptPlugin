@@ -63,7 +63,7 @@ for (int32 Idx = 0; Idx < Actors.Num(); ++Idx)
 	OutlierCount += 1;
 	FJsonObject Entry;
 	Entry.SetStringField("actor", Actor.GetActorNameOrLabel());
-	Entry.SetStringField("className", f"{Actor.GetClass().GetName()}");
+	Entry.SetStringField("className", FString::Format("{}", Actor.GetClass().GetName()));
 	Entry.SetNumberField("extentX", BoxExtent.X);
 	Entry.SetNumberField("extentY", BoxExtent.Y);
 	Entry.SetNumberField("extentZ", BoxExtent.Z);
@@ -79,6 +79,6 @@ Report.SetNumberField("largestHalfExtent", LargestExtent);
 Report.SetStringField("largestActor", LargestActorLabel);
 Report.SetArrayField("outliers", Outliers);
 
-Log(f"Bounds outlier audit: {OutlierCount} non-volume actors exceed {MaxExtentThreshold} cm half-extent (largest={LargestExtent}).");
+UE_LOGFMT(LogAngelscript, Log, "Bounds outlier audit: {} non-volume actors exceed {} cm half-extent (largest={}).", OutlierCount, MaxExtentThreshold, LargestExtent);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

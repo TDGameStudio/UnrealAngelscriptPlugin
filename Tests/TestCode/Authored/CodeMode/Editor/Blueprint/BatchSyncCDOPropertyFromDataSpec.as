@@ -40,14 +40,14 @@ for (int32 Index = 0; Index < ActorCDOs.Num(); ++Index)
 
 	FString CurrentDormancy;
 	FString CurrentFreq;
-	CodeMode::Reflection::GetPropertyText(ActorCDO, n"NetDormancy", CurrentDormancy);
-	CodeMode::Reflection::GetPropertyText(ActorCDO, n"NetUpdateFrequency", CurrentFreq);
+	CodeMode::Reflection::GetPropertyText(ActorCDO, FName("NetDormancy"), CurrentDormancy);
+	CodeMode::Reflection::GetPropertyText(ActorCDO, FName("NetUpdateFrequency"), CurrentFreq);
 
 	if (CurrentDormancy != TargetDormancy || CurrentFreq != TargetUpdateFreq)
 	{
 		ActorCDO.Modify();
-		bool bDormancySet = CodeMode::Reflection::SetPropertyText(ActorCDO, n"NetDormancy", TargetDormancy);
-		bool bFreqSet = CodeMode::Reflection::SetPropertyText(ActorCDO, n"NetUpdateFrequency", TargetUpdateFreq);
+		bool bDormancySet = CodeMode::Reflection::SetPropertyText(ActorCDO, FName("NetDormancy"), TargetDormancy);
+		bool bFreqSet = CodeMode::Reflection::SetPropertyText(ActorCDO, FName("NetUpdateFrequency"), TargetUpdateFreq);
 
 		FJsonObject Entry;
 		Entry.SetStringField("classPath", ClassPath);
@@ -65,6 +65,6 @@ Report.SetStringField("targetUpdateFrequency", TargetUpdateFreq);
 Report.SetNumberField("updatedBlueprintCount", UpdatedAssets.Num());
 Report.SetArrayField("updatedBlueprints", UpdatedAssets);
 
-Log(f"Synchronized networking CDO defaults on {UpdatedAssets.Num()} interactive environment Blueprints.");
+UE_LOGFMT(LogAngelscript, Log, "Synchronized networking CDO defaults on {} interactive environment Blueprints.", UpdatedAssets.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

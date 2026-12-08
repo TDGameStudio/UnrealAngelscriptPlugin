@@ -56,6 +56,6 @@ Report.SetStringField("afterSha256", AfterHash);
 Report.SetNumberField("diffFieldCount", DiffFieldCount);
 Report.SetBoolField("roundTripPassed", bReloadedOk && bParityMatch && DiffFieldCount == 0);
 
-Log(f"USaveGame round-trip check serialized {SerializedBytes} bytes (parity={bParityMatch}, diffs={DiffFieldCount}).");
+UE_LOGFMT(LogAngelscript, Log, "USaveGame round-trip check serialized {} bytes (parity={}, diffs={}).", SerializedBytes, bParityMatch, DiffFieldCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

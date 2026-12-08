@@ -14,7 +14,7 @@
  */
 void LocalCallback()
 {
-	Log("Transient local callback must never escape.");
+	UE_LOGFMT(LogAngelscript, Log, "Transient local callback must never escape.");
 }
 
 void Main()
@@ -22,7 +22,7 @@ void Main()
 	auto CallbackHandle = @LocalCallback;
 	if (CallbackHandle != nullptr)
 	{
-		Log("Captured transient function handle.");
+		UE_LOGFMT(LogAngelscript, Log, "Captured transient function handle.");
 	}
 }
 /** @end */
@@ -39,7 +39,7 @@ int32 ComputeDirectChecksum(int32 Seed, int32 Factor)
 FString Main()
 {
 	int32 Checksum = ComputeDirectChecksum(11, 3);
-	Log(f"Direct local helper call checksum={Checksum}");
-	return f"{Checksum}";
+	UE_LOGFMT(LogAngelscript, Log, "Direct local helper call checksum={}", Checksum);
+	return FString::Format("{}", Checksum);
 }
 /** @end */

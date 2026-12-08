@@ -42,7 +42,7 @@ for (int32 Index = 0; Index < Patches.Num(); ++Index)
 	else
 	{
 		FailedCount += 1;
-		Warning(f"HotReload layout migration failed for {Patch.ClassName}: {Patch.Reason}.");
+		UE_LOGFMT(LogAngelscript, Warning, "HotReload layout migration failed for {}: {}.", Patch.ClassName, Patch.Reason);
 		if (ProblemClasses.Num() < 40)
 		{
 			FJsonObject Item;
@@ -64,6 +64,6 @@ Report.SetNumberField("failedCount", FailedCount);
 Report.SetNumberField("totalMigratedInstances", TotalMigratedInstances);
 Report.SetArrayField("problemClasses", ProblemClasses);
 
-Log(f"HotReload layout audit: {InPlaceCount} in-place, {ReinstancedCount} reinstanced, {FailedCount} failed ({TotalMigratedInstances} instances migrated).");
+UE_LOGFMT(LogAngelscript, Log, "HotReload layout audit: {} in-place, {} reinstanced, {} failed ({} instances migrated).", InPlaceCount, ReinstancedCount, FailedCount, TotalMigratedInstances);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -18,11 +18,11 @@
  */
 if (IAssetRegistry::IsLoadingAssets())
 {
-	Warning("AssetRegistry is still discovering assets; orphan results may be incomplete.");
+	UE_LOGFMT(LogAngelscript, Warning, "AssetRegistry is still discovering assets; orphan results may be incomplete.");
 }
 
 TArray<FAssetData> CandidateAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Art", CandidateAssets, true, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Art"), CandidateAssets, true, true);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -52,7 +52,7 @@ for (int32 Index = 0; Index < CandidateAssets.Num(); ++Index)
 	if (ExternalRefCount == 0)
 	{
 		OrphanPaths.AddString(Asset.GetObjectPathString());
-		Warning(f"Orphan asset with no referencers: {Asset.GetObjectPathString()}");
+		UE_LOGFMT(LogAngelscript, Warning, "Orphan asset with no referencers: {}", Asset.GetObjectPathString());
 	}
 	else
 	{
@@ -67,6 +67,6 @@ Report.SetNumberField("referencedAssets", ReferencedCount);
 Report.SetNumberField("orphanCount", OrphanPaths.Num());
 Report.SetArrayField("orphanAssets", OrphanPaths);
 
-Log(f"Orphan audit under /Game/Art found {OrphanPaths.Num()} unreferenced assets out of {CandidateAssets.Num()}.");
+UE_LOGFMT(LogAngelscript, Log, "Orphan audit under /Game/Art found {} unreferenced assets out of {}.", OrphanPaths.Num(), CandidateAssets.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

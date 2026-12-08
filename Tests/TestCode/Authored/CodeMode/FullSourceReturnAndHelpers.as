@@ -40,9 +40,9 @@ FString Main()
 	float64 Ratio = ComputeClampedRatio(72.0, 100.0);
 	FString Tier = ClassifyLoadTier(Ratio);
 
-	Log(f"Evaluated memory pressure ratio={Ratio} tier={Tier}.");
+	UE_LOGFMT(LogAngelscript, Log, "Evaluated memory pressure ratio={} tier={}.", Ratio, Tier);
 
-	return "{" + f"\"ratio\":{Ratio},\"tier\":\"{Tier}\"" + "}";
+	return "{" + FString::Format("\"ratio\":{},\"tier\":\"{}\"", Ratio, Tier) + "}";
 }
 /** @end */
 /**
@@ -74,7 +74,7 @@ FString Main()
 	FVector Location = Placement.GetLocation();
 	FLinearColor Accent = BlendAccentColor(FLinearColor(1.0f, 0.2f, 0.1f, 1.0f), FLinearColor(0.1f, 0.6f, 1.0f, 1.0f), 0.5f);
 
-	return "{" + f"\"locX\":{Location.X},\"locY\":{Location.Y},\"locZ\":{Location.Z},\"colorR\":{Accent.R},\"colorG\":{Accent.G},\"colorB\":{Accent.B}" + "}";
+	return "{" + FString::Format("\"locX\":{},\"locY\":{},\"locZ\":{},\"colorR\":{},\"colorG\":{},\"colorB\":{}", Location.X, Location.Y, Location.Z, Accent.R, Accent.G, Accent.B) + "}";
 }
 /** @end */
 /**
@@ -104,8 +104,8 @@ void Main()
 	Deltas.Add(5);
 
 	int32 PositiveTotal = SumPositiveValues(Deltas);
-	Log(f"Positive delta sum: {PositiveTotal}");
+	UE_LOGFMT(LogAngelscript, Log, "Positive delta sum: {}", PositiveTotal);
 
-	CodeMode::SetResultJson("{" + f"\"positiveTotal\":{PositiveTotal},\"inputCount\":{Deltas.Num()}" + "}");
+	CodeMode::SetResultJson("{" + FString::Format("\"positiveTotal\":{},\"inputCount\":{}", PositiveTotal, Deltas.Num()) + "}");
 }
 /** @end */

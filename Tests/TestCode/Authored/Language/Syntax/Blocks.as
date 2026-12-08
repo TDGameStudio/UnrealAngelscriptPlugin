@@ -91,13 +91,13 @@ void Test()
  * @summary Positive language form retained from legacy short circuit skips right hand side.
  * @topic Syntax
  */
-bool RecordTrue(int&inout Calls)
+bool RecordTrue(int& Calls)
 	{
 		Calls += 1;
 		return true;
 	}
 
-	bool RecordFalse(int&inout Calls)
+	bool RecordFalse(int& Calls)
 	{
 		Calls += 1;
 		return false;

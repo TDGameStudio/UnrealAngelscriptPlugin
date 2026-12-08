@@ -75,6 +75,6 @@ Report.SetNumberField("auditedPcgComponents", AuditedPcgComps);
 Report.SetNumberField("flaggedCount", FlaggedComponents.Num());
 Report.SetArrayField("flaggedComponents", FlaggedComponents);
 
-Log(f"Audited {AuditedPcgComps} PCG components in {World.GetName()}; flagged {FlaggedComponents.Num()} unpartitioned or misconfigured volumes.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} PCG components in {}; flagged {} unpartitioned or misconfigured volumes.", AuditedPcgComps, World.GetName(), FlaggedComponents.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -62,9 +62,11 @@ for (int32 Idx = 0; Idx < LodEntries.Num(); ++Idx)
 }
 
 FJsonObject HistogramJson;
-for (auto LodLevel, auto Count : LodHistogram)
+for (auto& __Pair : LodHistogram)
 {
-	HistogramJson.SetNumberField(f"LOD{LodLevel}", Count);
+	auto LodLevel = __Pair.Key;
+	auto Count = __Pair.Value;
+	HistogramJson.SetNumberField(FString::Format("LOD{}", LodLevel), Count);
 }
 
 FJsonObject Report;
@@ -76,6 +78,6 @@ Report.SetNumberField("distantLod0Offenders", DistantLod0Count);
 Report.SetObjectField("lodDistribution", HistogramJson);
 Report.SetArrayField("distantLod0Samples", DistantLod0Samples);
 
-Log(f"SkeletalMesh LOD audit: {LodEntries.Num()} components ({TotalActiveBones} active bones), {DistantLod0Count} stuck at LOD0 > 25m.");
+UE_LOGFMT(LogAngelscript, Log, "SkeletalMesh LOD audit: {} components ({} active bones), {} stuck at LOD0 > 25m.", LodEntries.Num(), TotalActiveBones, DistantLod0Count);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

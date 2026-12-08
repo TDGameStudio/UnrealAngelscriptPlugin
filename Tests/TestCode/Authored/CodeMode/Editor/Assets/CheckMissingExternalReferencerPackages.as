@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> LevelAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Maps", LevelAssets, true, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Maps"), LevelAssets, true, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -36,7 +36,7 @@ for (int32 Index = 0; Index < LevelAssets.Num(); ++Index)
 	for (int32 DepIdx = 0; DepIdx < Dependencies.Num(); ++DepIdx)
 	{
 		FName DepPkg = Dependencies[DepIdx];
-		FString DepStr = f"{DepPkg}";
+		FString DepStr = FString::Format("{}", DepPkg);
 		if (!DepStr.StartsWith("/Game/"))
 		{
 			continue;
@@ -56,10 +56,10 @@ for (int32 Index = 0; Index < LevelAssets.Num(); ++Index)
 		if (MissingDeps.Contains(DepPkg))
 		{
 			FJsonObject Entry;
-			Entry.SetStringField("sourcePackage", f"{LevelAsset.PackageName}");
+			Entry.SetStringField("sourcePackage", FString::Format("{}", LevelAsset.PackageName));
 			Entry.SetStringField("missingDependency", DepStr);
 			BrokenLinks.AddObject(Entry);
-			Warning(f"Missing dependency {DepStr} referenced by {LevelAsset.PackageName}.");
+			UE_LOGFMT(LogAngelscript, Warning, "Missing dependency {} referenced by {}.", DepStr, LevelAsset.PackageName);
 		}
 	}
 }
@@ -70,6 +70,6 @@ Report.SetNumberField("uniqueDependenciesChecked", CheckedDeps.Num());
 Report.SetNumberField("brokenLinkCount", BrokenLinks.Num());
 Report.SetArrayField("brokenLinks", BrokenLinks);
 
-Log(f"Checked {CheckedDeps.Num()} unique dependencies across {LevelAssets.Num()} map assets; found {BrokenLinks.Num()} broken links.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} unique dependencies across {} map assets; found {} broken links.", CheckedDeps.Num(), LevelAssets.Num(), BrokenLinks.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

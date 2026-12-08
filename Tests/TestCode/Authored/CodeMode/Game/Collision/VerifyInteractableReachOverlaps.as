@@ -23,10 +23,10 @@ if (World == nullptr)
 }
 
 TArray<AActor> Interactables;
-GetAllActorsOfClassWithTag(n"Interactable", Interactables);
+GetAllActorsOfClassWithTag(FName("Interactable"), Interactables);
 
 TArray<AActor> Anchors;
-GetAllActorsOfClassWithTag(n"PlayerAnchor", Anchors);
+GetAllActorsOfClassWithTag(FName("PlayerAnchor"), Anchors);
 
 const float32 ReachRadius = 180.0f;
 FCollisionShape ReachSphere = FCollisionShape::MakeSphere(ReachRadius);
@@ -103,6 +103,6 @@ Report.SetNumberField("reachableCount", ReachableCount);
 Report.SetNumberField("blockedCount", BlockedInteractables);
 Report.SetArrayField("blockedInteractables", BlockedList);
 
-Log(f"Interactable reach audit: {ReachableCount} reachable, {BlockedInteractables} blocked from player anchors.");
+UE_LOGFMT(LogAngelscript, Log, "Interactable reach audit: {} reachable, {} blocked from player anchors.", ReachableCount, BlockedInteractables);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

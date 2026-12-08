@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TSet<bool> is filled so Contains can miss an absent member.
+ * @summary An & TSet<bool> is filled so Contains can miss an absent member.
  * @topic Containers
  *
  * FillByContainsMissingBool
  */
 /**
  * @begin FillByContainsMissingBool
- * @summary An &out TSet<bool> is filled so Contains can miss an absent member.
+ * @summary An & TSet<bool> is filled so Contains can miss an absent member.
  * @topic Containers
  */
-void FillByContainsMissingBool(TSet<bool>&out Result)
+void FillByContainsMissingBool(TSet<bool>& Result)
 {
 	Result.Add(true);
 }

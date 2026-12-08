@@ -88,6 +88,6 @@ Report.SetNumberField("connectionTimeoutSec", ConnTimeout);
 Report.SetNumberField("initialConnectTimeoutSec", InitTimeout);
 Report.SetArrayField("stallingConnections", StallingConnections);
 
-Log(f"Connection state audit: Open={OpenCount}, Pending={PendingCount}, Closed={ClosedCount}, Stalling={StallingConnections.Num()}.");
+UE_LOGFMT(LogAngelscript, Log, "Connection state audit: Open={}, Pending={}, Closed={}, Stalling={}.", OpenCount, PendingCount, ClosedCount, StallingConnections.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

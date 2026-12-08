@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<bool> is filled by MoveAssignFrom of a local source.
+ * @summary An & TArray<bool> is filled by MoveAssignFrom of a local source.
  * @topic Containers
  *
  * FillByMoveAssignFromBool
  */
 /**
  * @begin FillByMoveAssignFromBool
- * @summary An &out TArray<bool> is filled by MoveAssignFrom of a local source.
+ * @summary An & TArray<bool> is filled by MoveAssignFrom of a local source.
  * @topic Containers
  */
-void FillByMoveAssignFromBool(TArray<bool>&out Result)
+void FillByMoveAssignFromBool(TArray<bool>& Result)
 {
 	TArray<bool> Source;
 	Source.Add(false);

@@ -17,7 +17,7 @@
  * @summary Counts MakeStruct, BreakStruct, SetFieldsInStruct, and split struct pins referencing a target UserDefinedStruct to forecast schema breakages.
  * @topic CodeMode
  */
-FName TargetStructPkg = n"/Game/Data/Structs/S_ItemDefinition";
+FName TargetStructPkg = FName("/Game/Data/Structs/S_ItemDefinition");
 FString TargetFieldName = "LegacyRarityTier";
 
 FAssetRegistryDependencyOptions RefOptions;
@@ -120,6 +120,6 @@ Report.SetNumberField("splitPinNodes", SplitPinNodes);
 Report.SetNumberField("wiredTargetFieldHits", WiredTargetFieldHits);
 Report.SetArrayField("affectedBlueprints", AffectedBlueprints);
 
-Log(f"Struct impact scan for {TargetStructPkg}: {BreakStructCount} Break, {MakeStructCount} Make, {SetFieldsCount} SetFields, {SplitPinNodes} split-pin nodes ({WiredTargetFieldHits} wired hits on {TargetFieldName}).");
+UE_LOGFMT(LogAngelscript, Log, "Struct impact scan for {}: {} Break, {} Make, {} SetFields, {} split-pin nodes ({} wired hits on {}).", TargetStructPkg, BreakStructCount, MakeStructCount, SetFieldsCount, SplitPinNodes, WiredTargetFieldHits, TargetFieldName);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

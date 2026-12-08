@@ -73,6 +73,6 @@ Report.SetNumberField("nanCount", NaNCount);
 Report.SetNumberField("infCount", InfCount);
 Report.SetArrayField("entries", SanitizedEntries);
 
-Log(f"Sanitized floats: finite={FiniteCount}, nan={NaNCount}, inf={InfCount}");
+UE_LOGFMT(LogAngelscript, Log, "Sanitized floats: finite={}, nan={}, inf={}", FiniteCount, NaNCount, InfCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

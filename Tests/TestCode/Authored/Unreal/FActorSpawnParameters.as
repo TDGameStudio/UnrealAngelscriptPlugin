@@ -54,9 +54,9 @@ bool ObserveParamsNominal()
 {
 	FActorSpawnParameters Params;
 	bool bDefaultNameNone = Params.Name == NAME_None;
-	Params.Name = n"CopiedParams";
+	Params.Name = FName("CopiedParams");
 	FActorSpawnParameters Copied(Params);
-	return bDefaultNameNone && Copied.Name == n"CopiedParams" && Params.Name == n"CopiedParams";
+	return bDefaultNameNone && Copied.Name == FName("CopiedParams") && Params.Name == FName("CopiedParams");
 }
 /** @end */
 /**
@@ -77,10 +77,10 @@ bool ObserveSurface005Nominal()
 {
 	FActorSpawnParameters Params;
 	FName DefaultName = Params.Name;
-	Params.Name = n"TemplateActor";
+	Params.Name = FName("TemplateActor");
 	FName Assigned = Params.Name;
 	Params.Name = NAME_None;
-	return DefaultName == NAME_None && Assigned == n"TemplateActor" && Params.Name == NAME_None;
+	return DefaultName == NAME_None && Assigned == FName("TemplateActor") && Params.Name == NAME_None;
 }
 /** @end */
 /**
@@ -272,11 +272,11 @@ bool ObserveSurface001Nominal()
 bool ObserveAssignmentNominal()
 {
 	FActorSpawnParameters Source;
-	Source.Name = n"Assigned";
+	Source.Name = FName("Assigned");
 	Source.NameMode = ESpawnActorNameMode::Requested;
 	FActorSpawnParameters Params;
 	Params = Source;
-	return Params.Name == n"Assigned" && Params.NameMode == ESpawnActorNameMode::Requested && Source.Name == n"Assigned";
+	return Params.Name == FName("Assigned") && Params.NameMode == ESpawnActorNameMode::Requested && Source.Name == FName("Assigned");
 }
 /** @end */
 /**

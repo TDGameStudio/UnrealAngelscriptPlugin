@@ -44,8 +44,10 @@ for (int32 Index = 0; Index < DeoptRecords.Num(); ++Index)
 }
 
 FJsonArray ReasonHistogram;
-for (auto ReasonName, auto Count : ReasonCounts)
+for (auto& __Pair : ReasonCounts)
 {
+	auto ReasonName = __Pair.Key;
+	auto Count = __Pair.Value;
 	FJsonObject Bucket;
 	Bucket.SetStringField("reason", ReasonName);
 	Bucket.SetNumberField("count", Count);
@@ -64,6 +66,6 @@ Report.SetNumberField("totalDeoptRecords", DeoptRecords.Num());
 Report.SetArrayField("bailoutReasons", ReasonHistogram);
 Report.SetArrayField("deoptSamples", DeoptSamples);
 
-Log(f"RuntimeJIT status: enabled={bJitEnabled}, compiled={JitStats.JitCompiledFunctions}, fallback={JitStats.InterpreterFallbackFunctions}, deopts={DeoptRecords.Num()}.");
+UE_LOGFMT(LogAngelscript, Log, "RuntimeJIT status: enabled={}, compiled={}, fallback={}, deopts={}.", bJitEnabled, JitStats.JitCompiledFunctions, JitStats.InterpreterFallbackFunctions, DeoptRecords.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

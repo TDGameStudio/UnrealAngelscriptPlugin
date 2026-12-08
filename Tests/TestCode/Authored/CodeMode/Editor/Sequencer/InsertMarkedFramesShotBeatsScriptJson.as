@@ -75,6 +75,6 @@ Report.SetStringField("sequencePath", Sequence.GetPathName());
 Report.SetNumberField("markerCount", AddedMarkers.Num());
 Report.SetArrayField("markers", AddedMarkers);
 
-Log(f"Inserted {AddedMarkers.Num()} color-coded shot beat markers onto {Sequence.GetPathName()}.");
+UE_LOGFMT(LogAngelscript, Log, "Inserted {} color-coded shot beat markers onto {}.", AddedMarkers.Num(), Sequence.GetPathName());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

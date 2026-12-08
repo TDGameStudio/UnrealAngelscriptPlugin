@@ -19,13 +19,13 @@ class UTWeakObjectPtrPropertyHolder : UObject
 
 bool WeakPropertyKeepsTarget()
 {
-	UTWeakObjectPtrPropertyHolder Holder = NewObject(GetTransientPackage(), UTWeakObjectPtrPropertyHolder::StaticClass(), n"TWeakObjProp_Set", true);
+	UTWeakObjectPtrPropertyHolder Holder = NewObject(GetTransientPackage(), UTWeakObjectPtrPropertyHolder::StaticClass(), FName("TWeakObjProp_Set"), true);
 	if (Holder == nullptr)
 	{
 		return false;
 	}
 
-	UObject Target = NewObject(GetTransientPackage(), UTWeakObjectPtrPropertyHolder::StaticClass(), n"TWeakObjProp_Target", true);
+	UObject Target = NewObject(GetTransientPackage(), UTWeakObjectPtrPropertyHolder::StaticClass(), FName("TWeakObjProp_Target"), true);
 	if (Target == nullptr)
 	{
 		return false;

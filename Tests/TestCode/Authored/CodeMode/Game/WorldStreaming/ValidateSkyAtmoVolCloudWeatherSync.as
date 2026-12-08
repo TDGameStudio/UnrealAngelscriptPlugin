@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> WeatherManagers;
-GetAllActorsOfClassWithTag(n"WeatherManager", WeatherManagers);
+GetAllActorsOfClassWithTag(FName("WeatherManager"), WeatherManagers);
 
 TArray<ASkyAtmosphere> Skies;
 GetAllActorsOfClass(Skies);
@@ -71,6 +71,6 @@ Report.SetNumberField("volumetricCloudCount", Clouds.Num());
 Report.SetNumberField("desyncCount", DesyncCount);
 Report.SetArrayField("findings", Findings);
 
-Log(f"Sky/cloud weather sync audit: preset={ActivePreset}, {Skies.Num()} skies, {Clouds.Num()} clouds, {DesyncCount} desyncs.");
+UE_LOGFMT(LogAngelscript, Log, "Sky/cloud weather sync audit: preset={}, {} skies, {} clouds, {} desyncs.", ActivePreset, Skies.Num(), Clouds.Num(), DesyncCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

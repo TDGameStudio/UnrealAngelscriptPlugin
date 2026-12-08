@@ -49,6 +49,6 @@ Report.SetNumberField("targetScreenSize", TargetScreenSize);
 Report.SetBoolField("proxyReady", ValidActors >= 2);
 Report.SetArrayField("candidates", CandidateClusters);
 
-Log(f"Collected {ValidActors} static mesh actors for distant proxy HLOD clustering.");
+UE_LOGFMT(LogAngelscript, Log, "Collected {} static mesh actors for distant proxy HLOD clustering.", ValidActors);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -75,6 +75,6 @@ Report.SetNumberField("legacySubobjectOverrideCount", LegacySubobjectOverrideCou
 Report.SetNumberField("missingRegisteredSubObjectListCount", MissingRegisteredListCount);
 Report.SetArrayField("migrationBlockers", Blockers);
 
-Log(f"Iris migration readiness: {ReadyCount}/{ReplicatedActors} replicated actors ready ({LegacySubobjectOverrideCount} legacy ReplicateSubobjects overrides, {MissingRegisteredListCount} missing RegisteredSubObjectList).");
+UE_LOGFMT(LogAngelscript, Log, "Iris migration readiness: {}/{} replicated actors ready ({} legacy ReplicateSubobjects overrides, {} missing RegisteredSubObjectList).", ReadyCount, ReplicatedActors, LegacySubobjectOverrideCount, MissingRegisteredListCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -53,7 +53,7 @@ for (int32 ActorIndex = 0; ActorIndex < AllActors.Num(); ++ActorIndex)
 		{
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Comp.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Comp.GetName()));
 			Item.SetNumberField("relativeDistanceCm", OffsetCm);
 			Item.SetNumberField("relX", RelLoc.X);
 			Item.SetNumberField("relY", RelLoc.Y);
@@ -69,6 +69,6 @@ Report.SetNumberField("largestOffsetCm", LargestOffsetCm);
 Report.SetNumberField("outlierCount", OutlierComponents.Num());
 Report.SetArrayField("outliers", OutlierComponents);
 
-Log(f"Relative offset audit found {OutlierComponents.Num()} child components farther than {MaxAllowedOffsetCm} cm from parent (max: {LargestOffsetCm} cm).");
+UE_LOGFMT(LogAngelscript, Log, "Relative offset audit found {} child components farther than {} cm from parent (max: {} cm).", OutlierComponents.Num(), MaxAllowedOffsetCm, LargestOffsetCm);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

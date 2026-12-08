@@ -44,8 +44,8 @@ for (int32 Corner = 0; Corner < 4; ++Corner)
 	if (Bastion != nullptr)
 	{
 		Bastion.Modify();
-		Bastion.Tags.Add(FName(f"Courtyard_Bastion_{Corner}"));
-		Bastion.Tags.Add(n"GreyboxCourtyard");
+		Bastion.Tags.Add(FName(FString::Format("Courtyard_Bastion_{}", Corner)));
+		Bastion.Tags.Add(FName("GreyboxCourtyard"));
 		Bastion.SetActorScale3D(FVector(BastionSizeCm / 100.0, BastionSizeCm / 100.0, (WallHeightCm + 140.0) / 100.0));
 		BastionCount += 1;
 	}
@@ -68,8 +68,8 @@ for (int32 WallIdx = 0; WallIdx < CurtainCenters.Num(); ++WallIdx)
 	if (Wall != nullptr)
 	{
 		Wall.Modify();
-		Wall.Tags.Add(FName(f"Courtyard_CurtainWall_{WallIdx}"));
-		Wall.Tags.Add(n"GreyboxCourtyard");
+		Wall.Tags.Add(FName(FString::Format("Courtyard_CurtainWall_{}", WallIdx)));
+		Wall.Tags.Add(FName("GreyboxCourtyard"));
 		Wall.SetActorScale3D(CurtainScales[WallIdx]);
 		CurtainWallCount += 1;
 	}
@@ -86,8 +86,8 @@ for (int32 MIdx = 0; MIdx < MerlonsPerWall; ++MIdx)
 	if (Merlon != nullptr)
 	{
 		Merlon.Modify();
-		Merlon.Tags.Add(FName(f"Courtyard_NorthMerlon_{MIdx}"));
-		Merlon.Tags.Add(n"GreyboxBattlement");
+		Merlon.Tags.Add(FName(FString::Format("Courtyard_NorthMerlon_{}", MIdx)));
+		Merlon.Tags.Add(FName("GreyboxBattlement"));
 		Merlon.SetActorScale3D(FVector(1.2, 0.45, 1.0));
 		MerlonCount += 1;
 	}
@@ -103,8 +103,8 @@ for (int32 Side = 0; Side < 2; ++Side)
 	if (Wing != nullptr)
 	{
 		Wing.Modify();
-		Wing.Tags.Add(FName(f"Courtyard_SouthWing_{Side}"));
-		Wing.Tags.Add(n"GreyboxCourtyard");
+		Wing.Tags.Add(FName(FString::Format("Courtyard_SouthWing_{}", Side)));
+		Wing.Tags.Add(FName("GreyboxCourtyard"));
 		Wing.SetActorScale3D(FVector(SouthWingLen / 100.0, WallThicknessCm / 100.0, WallHeightCm / 100.0));
 		CurtainWallCount += 1;
 	}
@@ -113,8 +113,8 @@ for (int32 Side = 0; Side < 2; ++Side)
 	if (GateTower != nullptr)
 	{
 		GateTower.Modify();
-		GateTower.Tags.Add(FName(f"Courtyard_GatehouseTower_{Side}"));
-		GateTower.Tags.Add(n"GreyboxGatehouse");
+		GateTower.Tags.Add(FName(FString::Format("Courtyard_GatehouseTower_{}", Side)));
+		GateTower.Tags.Add(FName("GreyboxGatehouse"));
 		GateTower.SetActorScale3D(FVector(3.2, 3.6, (WallHeightCm + 220.0) / 100.0));
 		GatehouseParts += 1;
 	}
@@ -126,7 +126,7 @@ if (GateLintel != nullptr)
 {
 	GateLintel.Modify();
 	GateLintel.Tags.Add(FName("Courtyard_GatehouseLintel"));
-	GateLintel.Tags.Add(n"GreyboxGatehouse");
+	GateLintel.Tags.Add(FName("GreyboxGatehouse"));
 	GateLintel.SetActorScale3D(FVector(GateWidthCm / 100.0, 2.8, LintelHeight / 100.0));
 	GatehouseParts += 1;
 }
@@ -138,6 +138,6 @@ Report.SetNumberField("merlonCount", MerlonCount);
 Report.SetNumberField("gatehouseParts", GatehouseParts);
 Report.SetNumberField("gateOpeningWidthCm", GateWidthCm);
 
-Log(f"Constructed courtyard perimeter: {BastionCount} bastions, {CurtainWallCount} curtain walls, {MerlonCount} merlons, and {GatehouseParts} gatehouse pieces.");
+UE_LOGFMT(LogAngelscript, Log, "Constructed courtyard perimeter: {} bastions, {} curtain walls, {} merlons, and {} gatehouse pieces.", BastionCount, CurtainWallCount, MerlonCount, GatehouseParts);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

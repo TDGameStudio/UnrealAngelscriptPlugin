@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Materials;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("Material")), Materials);
 
 FJsonArray Violations;
 int32 AuditedMaterials = 0;
@@ -26,7 +26,7 @@ int32 TotalCustomNodes = 0;
 
 for (int32 MatIdx = 0; MatIdx < Materials.Num(); ++MatIdx)
 {
-	FString PkgStr = f"{Materials[MatIdx].PackageName}";
+	FString PkgStr = FString::Format("{}", Materials[MatIdx].PackageName);
 	if (!PkgStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -74,7 +74,7 @@ for (int32 MatIdx = 0; MatIdx < Materials.Num(); ++MatIdx)
 			FString IncPath = CustomNode.IncludeFilePaths[IncIdx];
 			if (!IncPath.StartsWith("/Project/Shaders/"))
 			{
-				Flags.AddString(f"UnapprovedIncludePath:{IncPath}");
+				Flags.AddString(FString::Format("UnapprovedIncludePath:{}", IncPath));
 			}
 		}
 
@@ -99,11 +99,11 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"Flagged {Violations.Num()} Custom HLSL nodes out of {TotalCustomNodes} inspected across {AuditedMaterials} materials.");
+	UE_LOGFMT(LogAngelscript, Warning, "Flagged {} Custom HLSL nodes out of {} inspected across {} materials.", Violations.Num(), TotalCustomNodes, AuditedMaterials);
 }
 else
 {
-	Log(f"All {TotalCustomNodes} Custom HLSL nodes across {AuditedMaterials} materials passed sandbox checks.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} Custom HLSL nodes across {} materials passed sandbox checks.", TotalCustomNodes, AuditedMaterials);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

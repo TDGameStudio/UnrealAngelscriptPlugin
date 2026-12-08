@@ -17,10 +17,10 @@
  * @summary Exports SDR UI icon textures under /Game/UI/Icons to PNG files in Saved/Exports/PNG and reports exported dimensions and file sizes.
  * @topic CodeMode
  */
-FString PngExportDir = f"{FPaths::ProjectSavedDir()}Exports/PNG";
+FString PngExportDir = FString::Format("{}Exports/PNG", FPaths::ProjectSavedDir());
 
 TArray<FAssetData> IconAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI/Icons", IconAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI/Icons"), IconAssets, true);
 
 FJsonArray ExportedTextures;
 int32 ExportedCount = 0;
@@ -40,7 +40,7 @@ for (int32 Index = 0; Index < IconAssets.Num(); ++Index)
 		continue;
 	}
 
-	FString OutputPng = f"{PngExportDir}/{Texture.GetName()}.png";
+	FString OutputPng = FString::Format("{}/{}.png", PngExportDir, Texture.GetName());
 	UAssetExportTask Task = ExportAudit::CreateExportTask(Texture, OutputPng, nullptr);
 	Task.bAutomated = true;
 	Task.bPrompt = false;
@@ -68,6 +68,6 @@ Report.SetNumberField("exportedCount", ExportedCount);
 Report.SetNumberField("skippedHdrCount", SkippedHdrCount);
 Report.SetArrayField("exportedTextures", ExportedTextures);
 
-Log(f"Batch PNG export complete: {ExportedCount} UI textures exported, {SkippedHdrCount} HDR textures skipped.");
+UE_LOGFMT(LogAngelscript, Log, "Batch PNG export complete: {} UI textures exported, {} HDR textures skipped.", ExportedCount, SkippedHdrCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

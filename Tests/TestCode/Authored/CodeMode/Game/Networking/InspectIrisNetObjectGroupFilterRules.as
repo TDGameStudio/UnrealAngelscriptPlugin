@@ -80,6 +80,6 @@ Report.SetNumberField("exclusionGroups", ExclusionGroups);
 Report.SetNumberField("emptyLeakedGroups", EmptyLeakedGroups);
 Report.SetArrayField("anomalousGroups", AnomalousGroups);
 
-Log(f"Iris group rules: {GroupRules.Num()} total ({InclusionGroups} inclusion, {ExclusionGroups} exclusion), {EmptyLeakedGroups} leaked empty, {AnomalousGroups.Num()} anomalous.");
+UE_LOGFMT(LogAngelscript, Log, "Iris group rules: {} total ({} inclusion, {} exclusion), {} leaked empty, {} anomalous.", GroupRules.Num(), InclusionGroups, ExclusionGroups, EmptyLeakedGroups, AnomalousGroups.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

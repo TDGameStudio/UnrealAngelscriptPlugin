@@ -23,9 +23,9 @@ if (AssetSubsys == nullptr)
 }
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/AI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/AI"), Assets, true);
 TArray<FAssetData> AbilityAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Abilities", AbilityAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Abilities"), AbilityAssets, true);
 Assets.Append(AbilityAssets);
 
 int32 SoftClassPathsChecked = 0;
@@ -35,7 +35,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
 	FString SoftClassesRaw;
-	if (!IAssetRegistry::GetAssetTagValue(Asset, n"SoftClassPaths", SoftClassesRaw) || SoftClassesRaw.IsEmpty())
+	if (!IAssetRegistry::GetAssetTagValue(Asset, FName("SoftClassPaths"), SoftClassesRaw) || SoftClassesRaw.IsEmpty())
 	{
 		continue;
 	}
@@ -56,7 +56,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		if (!AssetSubsys.DoesAssetExist(BlueprintPkg))
 		{
 			FJsonObject Missing;
-			Missing.SetStringField("sourcePackage", f"{Asset.PackageName}");
+			Missing.SetStringField("sourcePackage", FString::Format("{}", Asset.PackageName));
 			Missing.SetStringField("softClassPath", ClassPath);
 			Missing.SetStringField("missingBlueprintPackage", BlueprintPkg);
 			MissingBlueprintTargets.AddObject(Missing);
@@ -72,11 +72,11 @@ Report.SetArrayField("missingBlueprintTargets", MissingBlueprintTargets);
 
 if (MissingBlueprintTargets.Num() > 0)
 {
-	Warning(f"SoftClassPath audit found {MissingBlueprintTargets.Num()} missing Blueprint _C targets.");
+	UE_LOGFMT(LogAngelscript, Warning, "SoftClassPath audit found {} missing Blueprint _C targets.", MissingBlueprintTargets.Num());
 }
 else
 {
-	Log(f"Verified {SoftClassPathsChecked} Blueprint SoftClassPath references across /Game/AI/ and /Game/Abilities/.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} Blueprint SoftClassPath references across /Game/AI/ and /Game/Abilities/.", SoftClassPathsChecked);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

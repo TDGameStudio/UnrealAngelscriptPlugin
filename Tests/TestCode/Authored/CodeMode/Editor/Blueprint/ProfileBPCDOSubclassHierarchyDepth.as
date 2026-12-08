@@ -70,6 +70,6 @@ Report.SetNumberField("maxObservedDepth", MaxObservedDepth);
 Report.SetNumberField("deepClassCount", DeepClasses.Num());
 Report.SetArrayField("deepClasses", DeepClasses);
 
-Log(f"Evaluated {Subclasses.Num()} AActor subclasses; max depth is {MaxObservedDepth}, with {DeepClasses.Num()} exceeding depth {MaxRecommendedDepth}.");
+UE_LOGFMT(LogAngelscript, Log, "Evaluated {} AActor subclasses; max depth is {}, with {} exceeding depth {}.", Subclasses.Num(), MaxObservedDepth, DeepClasses.Num(), MaxRecommendedDepth);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

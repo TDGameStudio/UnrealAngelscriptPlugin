@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TSet<FVector> receives Empty in place.
+ * @summary An & TSet<FVector> receives Empty in place.
  * @topic Containers
  *
  * MutateEmptyClearsNumFVector
  */
 /**
  * @begin MutateEmptyClearsNumFVector
- * @summary An &inout TSet<FVector> receives Empty in place.
+ * @summary An & TSet<FVector> receives Empty in place.
  * @topic Containers
  */
-void MutateEmptyClearsNumFVector(TSet<FVector>&inout Values)
+void MutateEmptyClearsNumFVector(TSet<FVector>& Values)
 {
 	Values.Empty();
 }

@@ -67,7 +67,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			AnomalyCount++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Skel.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Skel.GetName()));
 			Item.SetNumberField("windSpeedCmPerSec", WindSpeed);
 			Item.SetNumberField("dragCoefficient", Aero.DragCoefficient);
 			Item.SetNumberField("liftCoefficient", Aero.LiftCoefficient);
@@ -78,18 +78,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedClothMeshes", AuditedCloth);
 Report.SetNumberField("aeroAnomalyCount", AnomalyCount);
 Report.SetArrayField("anomalies", Anomalies);
 
 if (AnomalyCount > 0)
 {
-	Warning(f"Found {AnomalyCount} Chaos Cloth components with extreme wind velocity or invalid drag and lift coefficients.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Chaos Cloth components with extreme wind velocity or invalid drag and lift coefficients.", AnomalyCount);
 }
 else
 {
-	Log(f"Audited aerodynamic wind and drag parameters across {AuditedCloth} active Chaos Cloth meshes.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited aerodynamic wind and drag parameters across {} active Chaos Cloth meshes.", AuditedCloth);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

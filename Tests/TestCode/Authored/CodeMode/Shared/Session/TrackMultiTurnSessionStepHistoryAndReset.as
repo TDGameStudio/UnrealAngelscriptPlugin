@@ -31,11 +31,11 @@ if (CodeMode::SessionHas("step_history"))
 {
 	PriorHistory = CodeMode::SessionGet("step_history");
 }
-FString StepEntry = f"turn_{CurrentTurn}";
+FString StepEntry = FString::Format("turn_{}", CurrentTurn);
 FString UpdatedHistory = StepEntry;
 if (!PriorHistory.IsEmpty())
 {
-	UpdatedHistory = f"{PriorHistory};{StepEntry}";
+	UpdatedHistory = FString::Format("{};{}", PriorHistory, StepEntry);
 }
 
 bool bCleared = false;
@@ -46,7 +46,7 @@ if (CurrentTurn >= MaxTurns)
 }
 else
 {
-	CodeMode::SessionSet("turn_counter", f"{CurrentTurn}");
+	CodeMode::SessionSet("turn_counter", FString::Format("{}", CurrentTurn));
 	CodeMode::SessionSet("step_history", UpdatedHistory);
 }
 
@@ -66,6 +66,6 @@ Report.SetBoolField("sessionCleared", bCleared);
 Report.SetNumberField("historyLength", HistoryTokens.Num());
 Report.SetArrayField("history", StepsJson);
 
-Log(f"Session step history turn {CurrentTurn}/{MaxTurns} (cleared={bCleared}, entries={HistoryTokens.Num()}).");
+UE_LOGFMT(LogAngelscript, Log, "Session step history turn {}/{} (cleared={}, entries={}).", CurrentTurn, MaxTurns, bCleared, HistoryTokens.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

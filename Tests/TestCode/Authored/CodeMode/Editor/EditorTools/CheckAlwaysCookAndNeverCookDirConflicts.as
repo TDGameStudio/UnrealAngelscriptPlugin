@@ -58,6 +58,6 @@ Report.SetNumberField("missingDirCount", MissingDirs.Num());
 Report.SetArrayField("conflicts", Conflicts);
 Report.SetArrayField("missingAlwaysCookDirs", MissingDirs);
 
-Log(f"Audited AlwaysCook ({AlwaysCookDirs.Num()}) vs NeverCook ({NeverCookDirs.Num()}) rules: {Conflicts.Num()} conflicts, {MissingDirs.Num()} missing.");
+UE_LOGFMT(LogAngelscript, Log, "Audited AlwaysCook ({}) vs NeverCook ({}) rules: {} conflicts, {} missing.", AlwaysCookDirs.Num(), NeverCookDirs.Num(), Conflicts.Num(), MissingDirs.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

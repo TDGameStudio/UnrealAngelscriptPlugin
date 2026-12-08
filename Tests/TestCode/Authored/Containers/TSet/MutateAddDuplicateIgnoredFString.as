@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TSet<FString> receives a duplicate Add.
+ * @summary An & TSet<FString> receives a duplicate Add.
  * @topic Containers
  *
  * MutateAddDuplicateIgnoredFString
  */
 /**
  * @begin MutateAddDuplicateIgnoredFString
- * @summary An &inout TSet<FString> receives a duplicate Add.
+ * @summary An & TSet<FString> receives a duplicate Add.
  * @topic Containers
  */
-void MutateAddDuplicateIgnoredFString(TSet<FString>&inout Values)
+void MutateAddDuplicateIgnoredFString(TSet<FString>& Values)
 {
 	Values.Add("alpha");
 }

@@ -297,7 +297,7 @@ bool ObserveAssignmentNominal()
 	FBox Right(FVector(1, 1, 1), FVector(2, 2, 2));
 	FBox Original = Left;
 	FBox Union = Left + Right;
-	FString Text = f"{Union}";
+	FString Text = FString::Format("{}", Union);
 	return Union.Max.X == 2.0 && Original.Max.X == 1.0 && Text.Len() > 0;
 }
 /** @end */

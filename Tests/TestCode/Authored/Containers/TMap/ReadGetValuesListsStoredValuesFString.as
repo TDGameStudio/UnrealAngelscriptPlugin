@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TMap<FString, int> reports GetValues membership without writing the map back.
+ * @summary A const& TMap<FString, int> reports GetValues membership without writing the map back.
  * @topic Containers
  *
  * ReadGetValuesListsStoredValuesFString
  */
 /**
  * @begin ReadGetValuesListsStoredValuesFString
- * @summary A const&in TMap<FString, int> reports GetValues membership without writing the map back.
+ * @summary A const& TMap<FString, int> reports GetValues membership without writing the map back.
  * @topic Containers
  */
-bool ReadGetValuesListsStoredValuesFString(const TMap<FString, int>&in Values)
+bool ReadGetValuesListsStoredValuesFString(const TMap<FString, int>& Values)
 {
 	TArray<int> OutValues;
 	Values.GetValues(OutValues);

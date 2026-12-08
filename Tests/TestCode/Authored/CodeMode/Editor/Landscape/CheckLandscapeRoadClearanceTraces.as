@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> RoadMarkers;
-GetAllActorsOfClassWithTag(n"RoadWayPoint", RoadMarkers);
+GetAllActorsOfClassWithTag(FName("RoadWayPoint"), RoadMarkers);
 
 TArray<ALandscapeProxy> Landscapes;
 GetAllActorsOfClass(Landscapes);
@@ -76,7 +76,7 @@ for (int32 Index = 0; Index < RoadMarkers.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("roadMarkerCount", RoadMarkers.Num());
 Report.SetNumberField("requiredClearanceCm", RequiredClearanceCm);
 Report.SetNumberField("overheadClearanceViolations", ClearanceViolations.Num());
@@ -84,6 +84,6 @@ Report.SetNumberField("terrainPokeViolations", TerrainPokeViolations.Num());
 Report.SetArrayField("clearanceViolations", ClearanceViolations);
 Report.SetArrayField("terrainPokeViolations", TerrainPokeViolations);
 
-Log(f"Checked {RoadMarkers.Num()} road markers: {ClearanceViolations.Num()} overhead clearance issues, {TerrainPokeViolations.Num()} terrain poke-throughs.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} road markers: {} overhead clearance issues, {} terrain poke-throughs.", RoadMarkers.Num(), ClearanceViolations.Num(), TerrainPokeViolations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

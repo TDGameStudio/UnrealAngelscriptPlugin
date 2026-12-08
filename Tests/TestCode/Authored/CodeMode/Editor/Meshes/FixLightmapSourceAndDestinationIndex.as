@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Architecture", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Architecture"), Assets, true);
 
 FJsonArray RepairedAssets;
 int32 AuditedCount = 0;
@@ -71,6 +71,6 @@ Report.SetNumberField("auditedMeshes", AuditedCount);
 Report.SetNumberField("repairedCount", RepairedAssets.Num());
 Report.SetArrayField("repairedAssets", RepairedAssets);
 
-Log(f"Repaired lightmap UV generation indices on {RepairedAssets.Num()} of {AuditedCount} architectural static meshes.");
+UE_LOGFMT(LogAngelscript, Log, "Repaired lightmap UV generation indices on {} of {} architectural static meshes.", RepairedAssets.Num(), AuditedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

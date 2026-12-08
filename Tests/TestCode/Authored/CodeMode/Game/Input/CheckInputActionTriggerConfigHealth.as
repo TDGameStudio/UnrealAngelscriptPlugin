@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ActionAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/EnhancedInput", n"InputAction"), ActionAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/EnhancedInput"), FName("InputAction")), ActionAssets);
 
 FJsonArray TriggerIssues;
 int32 InspectedActions = 0;
@@ -88,6 +88,6 @@ Report.SetNumberField("inspectedTriggers", InspectedTriggers);
 Report.SetNumberField("issueCount", TriggerIssues.Num());
 Report.SetArrayField("triggerIssues", TriggerIssues);
 
-Log(f"EnhancedInput trigger audit: {InspectedTriggers} triggers across {InspectedActions} actions; {TriggerIssues.Num()} configuration issues found.");
+UE_LOGFMT(LogAngelscript, Log, "EnhancedInput trigger audit: {} triggers across {} actions; {} configuration issues found.", InspectedTriggers, InspectedActions, TriggerIssues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

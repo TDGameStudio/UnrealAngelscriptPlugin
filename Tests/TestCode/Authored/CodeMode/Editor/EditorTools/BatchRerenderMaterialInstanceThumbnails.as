@@ -17,7 +17,7 @@
  * @summary Updates USceneThumbnailInfoWithPrimitive preview shape on Material assets and re-caches thumbnails after shader changes.
  * @topic CodeMode
  */
-FName MaterialFolder = n"/Game/Materials/Environment";
+FName MaterialFolder = FName("/Game/Materials/Environment");
 int32 ThumbnailSize = 256;
 
 TArray<FAssetData> Assets;
@@ -30,7 +30,7 @@ FJsonArray RefreshedList;
 
 for (int32 Idx = 0; Idx < Assets.Num(); ++Idx)
 {
-	FString ClassName = f"{Assets[Idx].AssetClassPath.AssetName}";
+	FString ClassName = FString::Format("{}", Assets[Idx].AssetClassPath.AssetName);
 	if (ClassName != "Material" && ClassName != "MaterialInstanceConstant")
 	{
 		continue;
@@ -66,7 +66,7 @@ for (int32 Idx = 0; Idx < Assets.Num(); ++Idx)
 			RefreshedInstances += 1;
 		}
 		FJsonObject Entry;
-		Entry.SetStringField("packageName", f"{Assets[Idx].PackageName}");
+		Entry.SetStringField("packageName", FString::Format("{}", Assets[Idx].PackageName));
 		Entry.SetStringField("assetClass", ClassName);
 		Entry.SetStringField("primitiveShape", bIsDecalOrUI ? "Plane" : "Sphere");
 		RefreshedList.AddObject(Entry);
@@ -74,12 +74,12 @@ for (int32 Idx = 0; Idx < Assets.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("materialFolder", f"{MaterialFolder}");
+Report.SetStringField("materialFolder", FString::Format("{}", MaterialFolder));
 Report.SetNumberField("refreshedMaterials", RefreshedMaterials);
 Report.SetNumberField("refreshedMaterialInstances", RefreshedInstances);
 Report.SetNumberField("skippedUncompiled", SkippedUncompiled);
 Report.SetArrayField("refreshedAssets", RefreshedList);
 
-Log(f"Material thumbnail refresh complete: {RefreshedMaterials} Materials and {RefreshedInstances} MaterialInstances updated ({SkippedUncompiled} skipped).");
+UE_LOGFMT(LogAngelscript, Log, "Material thumbnail refresh complete: {} Materials and {} MaterialInstances updated ({} skipped).", RefreshedMaterials, RefreshedInstances, SkippedUncompiled);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

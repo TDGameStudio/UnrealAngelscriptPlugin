@@ -26,7 +26,7 @@ if (CurrentStage == "init")
 	TArray<UClass> AllClasses;
 	UClass::GetAllClasses(AllClasses);
 	StageMetric = AllClasses.Num();
-	CodeMode::SessionSet("pipeline_total_classes", f"{StageMetric}");
+	CodeMode::SessionSet("pipeline_total_classes", FString::Format("{}", StageMetric));
 	NextStage = "scan_actors";
 }
 else if (CurrentStage == "scan_actors")
@@ -39,7 +39,7 @@ else if (CurrentStage == "scan_actors")
 		if (AllClasses[Idx] != nullptr && AllClasses[Idx].IsChildOf(AActor::StaticClass())) { ActorClasses.Add(AllClasses[Idx]); }
 	}
 	StageMetric = ActorClasses.Num();
-	CodeMode::SessionSet("pipeline_actor_classes", f"{StageMetric}");
+	CodeMode::SessionSet("pipeline_actor_classes", FString::Format("{}", StageMetric));
 	NextStage = "scan_components";
 }
 else if (CurrentStage == "scan_components")
@@ -52,7 +52,7 @@ else if (CurrentStage == "scan_components")
 		if (AllClasses[Idx] != nullptr && AllClasses[Idx].IsChildOf(UActorComponent::StaticClass())) { CompClasses.Add(AllClasses[Idx]); }
 	}
 	StageMetric = CompClasses.Num();
-	CodeMode::SessionSet("pipeline_component_classes", f"{StageMetric}");
+	CodeMode::SessionSet("pipeline_component_classes", FString::Format("{}", StageMetric));
 	NextStage = "done";
 }
 
@@ -71,6 +71,6 @@ Report.SetStringField("nextStage", NextStage);
 Report.SetNumberField("stageMetric", StageMetric);
 Report.SetBoolField("pipelineComplete", NextStage == "done");
 
-Log(f"Advanced reflection pipeline from '{CurrentStage}' to '{NextStage}' (metric={StageMetric}).");
+UE_LOGFMT(LogAngelscript, Log, "Advanced reflection pipeline from '{}' to '{}' (metric={}).", CurrentStage, NextStage, StageMetric);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Blueprints", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Blueprints"), BlueprintAssets, true);
 
 FJsonArray OrphanBlueprints;
 int32 AuditedBlueprints = 0;
@@ -50,8 +50,8 @@ for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 	if (ExternalReferencers == 0)
 	{
 		FJsonObject Entry;
-		Entry.SetStringField("package", f"{Asset.PackageName}");
-		Entry.SetStringField("assetName", f"{Asset.AssetName}");
+		Entry.SetStringField("package", FString::Format("{}", Asset.PackageName));
+		Entry.SetStringField("assetName", FString::Format("{}", Asset.AssetName));
 		OrphanBlueprints.AddObject(Entry);
 	}
 }
@@ -61,6 +61,6 @@ Report.SetNumberField("auditedBlueprints", AuditedBlueprints);
 Report.SetNumberField("orphanBlueprintCount", OrphanBlueprints.Num());
 Report.SetArrayField("orphanBlueprints", OrphanBlueprints);
 
-Log(f"Audited {AuditedBlueprints} Blueprints under /Game/Blueprints: found {OrphanBlueprints.Num()} unreferenced orphan Blueprints.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Blueprints under /Game/Blueprints: found {} unreferenced orphan Blueprints.", AuditedBlueprints, OrphanBlueprints.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

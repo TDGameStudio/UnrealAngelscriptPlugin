@@ -1,17 +1,17 @@
 /**
  * @version v1
- * @summary An &inout TOptional<FName> is overwritten by Set.
+ * @summary An & TOptional<FName> is overwritten by Set.
  * @topic Containers
  *
  * MutateSetValueFName
  */
 /**
  * @begin MutateSetValueFName
- * @summary An &inout TOptional<FName> is overwritten by Set.
+ * @summary An & TOptional<FName> is overwritten by Set.
  * @topic Containers
  */
-void MutateSetValueFName(TOptional<FName>&inout Value)
+void MutateSetValueFName(TOptional<FName>& Value)
 {
-	Value.Set(n"Green");
+	Value.Set(FName("Green"));
 }
 /** @end */

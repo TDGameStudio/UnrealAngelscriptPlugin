@@ -16,11 +16,11 @@
  * @summary Queries actors tagged QuestPhase_Boss, resolves matching DataLayer assets in AssetRegistry, and tags actors under transaction safety.
  * @topic CodeMode
  */
-const FName SourceTag = n"QuestPhase_Boss";
-const FName LayerTag = n"DataLayer:QuestPhase_Boss";
+const FName SourceTag = FName("QuestPhase_Boss");
+const FName LayerTag = FName("DataLayer:QuestPhase_Boss");
 
 TArray<FAssetData> DataLayerAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"DataLayerAsset"), DataLayerAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("DataLayerAsset")), DataLayerAssets);
 
 TArray<AActor> TaggedActors;
 GetAllActorsOfClassWithTag(SourceTag, TaggedActors);
@@ -45,13 +45,13 @@ for (int32 Index = 0; Index < TaggedActors.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("sourceTag", f"{SourceTag}");
-Report.SetStringField("layerTag", f"{LayerTag}");
+Report.SetStringField("sourceTag", FString::Format("{}", SourceTag));
+Report.SetStringField("layerTag", FString::Format("{}", LayerTag));
 Report.SetNumberField("dataLayerAssetCount", DataLayerAssets.Num());
 Report.SetNumberField("matchedActors", TaggedActors.Num());
 Report.SetNumberField("updatedCount", UpdatedCount);
 Report.SetArrayField("assignedActors", AssignedActorLabels);
 
-Log(f"Assigned {UpdatedCount} of {TaggedActors.Num()} actors tagged '{SourceTag}' to '{LayerTag}'.");
+UE_LOGFMT(LogAngelscript, Log, "Assigned {} of {} actors tagged '{}' to '{}'.", UpdatedCount, TaggedActors.Num(), SourceTag, LayerTag);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

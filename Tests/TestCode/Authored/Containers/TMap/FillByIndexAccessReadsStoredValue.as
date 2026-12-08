@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TMap<int, int> is filled so bracket access can read stored values.
+ * @summary An & TMap<int, int> is filled so bracket access can read stored values.
  * @topic Containers
  *
  * FillByIndexAccessReadsStoredValue
  */
 /**
  * @begin FillByIndexAccessReadsStoredValue
- * @summary An &out TMap<int, int> is filled so bracket access can read stored values.
+ * @summary An & TMap<int, int> is filled so bracket access can read stored values.
  * @topic Containers
  */
-void FillByIndexAccessReadsStoredValue(TMap<int, int>&out Result)
+void FillByIndexAccessReadsStoredValue(TMap<int, int>& Result)
 {
 	Result.Add(10, 100);
 	Result.Add(20, 200);

@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), AllAssets, true);
 
 TMap<FName, FName> PackageClassIndex;
 for (int32 Idx = 0; Idx < AllAssets.Num(); ++Idx)
@@ -56,15 +56,15 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 		{
 			continue;
 		}
-		if (RefClass == n"Blueprint" || RefClass == n"WidgetBlueprint" || RefClass == n"AnimBlueprint")
+		if (RefClass == FName("Blueprint") || RefClass == FName("WidgetBlueprint") || RefClass == FName("AnimBlueprint"))
 		{
 			BlueprintConsumers += 1;
 		}
-		else if (RefClass == n"DataTable")
+		else if (RefClass == FName("DataTable"))
 		{
 			TableConsumers += 1;
 		}
-		else if (RefClass == n"DataAsset" || RefClass == n"PrimaryDataAsset")
+		else if (RefClass == FName("DataAsset") || RefClass == FName("PrimaryDataAsset"))
 		{
 			DataAssetConsumers += 1;
 		}
@@ -91,6 +91,6 @@ Report.SetNumberField("userDefinedEnumCount", EnumCount);
 Report.SetNumberField("promotionCandidates", PromotionCandidates);
 Report.SetArrayField("enumImpacts", EnumImpactList);
 
-Log(f"Scanned {EnumCount} UserDefinedEnums; {PromotionCandidates} have 8+ consumers and are strong candidates for native AngelScript UENUM promotion.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} UserDefinedEnums; {} have 8+ consumers and are strong candidates for native AngelScript UENUM promotion.", EnumCount, PromotionCandidates);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -75,6 +75,6 @@ Report.SetNumberField("checkedStructRedirects", CheckedStructRedirects);
 Report.SetNumberField("staleCount", StaleRedirects.Num());
 Report.SetArrayField("staleRedirects", StaleRedirects);
 
-Log(f"Audited {CheckedClassRedirects} ClassRedirects and {CheckedStructRedirects} StructRedirects: {StaleRedirects.Num()} stale targets.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} ClassRedirects and {} StructRedirects: {} stale targets.", CheckedClassRedirects, CheckedStructRedirects, StaleRedirects.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

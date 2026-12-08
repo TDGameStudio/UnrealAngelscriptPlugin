@@ -58,6 +58,6 @@ Report.SetNumberField("captureCount", Captures.Num());
 Report.SetNumberField("snappedCount", Snapped.Num());
 Report.SetArrayField("snapped", Snapped);
 
-Log(f"Snapped {Snapped.Num()} of {Captures.Num()} reflection captures to {GridSnapCm} cm height grid.");
+UE_LOGFMT(LogAngelscript, Log, "Snapped {} of {} reflection captures to {} cm height grid.", Snapped.Num(), Captures.Num(), GridSnapCm);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

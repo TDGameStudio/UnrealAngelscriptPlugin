@@ -18,8 +18,8 @@ class UTMapRemoveKeyDropsPairUObjectHost : UObject
 bool RemoveKeyDropsPairUObject()
 {
 	TMap<int, UObject> Map;
-	UObject First = NewObject(GetTransientPackage(), UTMapRemoveKeyDropsPairUObjectHost::StaticClass(), n"RemoveKey_First", true);
-	UObject Second = NewObject(GetTransientPackage(), UTMapRemoveKeyDropsPairUObjectHost::StaticClass(), n"RemoveKey_Second", true);
+	UObject First = NewObject(GetTransientPackage(), UTMapRemoveKeyDropsPairUObjectHost::StaticClass(), FName("RemoveKey_First"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTMapRemoveKeyDropsPairUObjectHost::StaticClass(), FName("RemoveKey_Second"), true);
 	if (First == nullptr || Second == nullptr)
 	{
 		return false;

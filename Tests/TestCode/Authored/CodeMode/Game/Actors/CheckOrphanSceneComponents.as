@@ -49,7 +49,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 			MissingRootCount += 1;
 			FJsonObject NoRootItem;
 			NoRootItem.SetStringField("actor", Actor.GetActorNameOrLabel());
-			NoRootItem.SetStringField("className", f"{Actor.GetClass().GetName()}");
+			NoRootItem.SetStringField("className", FString::Format("{}", Actor.GetClass().GetName()));
 			NoRootItem.SetNumberField("floatingSceneComponents", SceneComps.Num());
 			MissingRootActors.AddObject(NoRootItem);
 		}
@@ -69,8 +69,8 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 			OrphanSceneCompCount += 1;
 			FJsonObject OrphanItem;
 			OrphanItem.SetStringField("actor", Actor.GetActorNameOrLabel());
-			OrphanItem.SetStringField("component", f"{Comp.GetName()}");
-			OrphanItem.SetStringField("componentClass", f"{Comp.GetClass().GetName()}");
+			OrphanItem.SetStringField("component", FString::Format("{}", Comp.GetName()));
+			OrphanItem.SetStringField("componentClass", FString::Format("{}", Comp.GetClass().GetName()));
 			OrphanComponents.AddObject(OrphanItem);
 		}
 	}
@@ -83,6 +83,6 @@ Report.SetNumberField("orphanSceneComponentCount", OrphanSceneCompCount);
 Report.SetArrayField("missingRootActors", MissingRootActors);
 Report.SetArrayField("orphanComponents", OrphanComponents);
 
-Log(f"Scene component hygiene: {MissingRootCount} rootless actors with scene components, {OrphanSceneCompCount} unattached scene components.");
+UE_LOGFMT(LogAngelscript, Log, "Scene component hygiene: {} rootless actors with scene components, {} unattached scene components.", MissingRootCount, OrphanSceneCompCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

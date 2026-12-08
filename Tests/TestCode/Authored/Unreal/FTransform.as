@@ -729,7 +729,7 @@ bool ObserveRotatorNominal()
 bool ObserveInitFromStringNominal()
 {
 	FTransform Source(FRotator(0.0, 90.0, 0.0), FVector(1.0, 2.0, 3.0), FVector::OneVector);
-	FString Text = f"{Source}";
+	FString Text = FString::Format("{}", Source);
 	FTransform Parsed;
 	bool bValid = Parsed.InitFromString(Text);
 	FTransform Failed;
@@ -761,7 +761,7 @@ bool ObserveAssignmentNominal()
 	FQuat Yaw90 = FQuat(FRotator(0.0, 90.0, 0.0));
 	FTransform Rotated = FTransform::Identity * Yaw90;
 	Right.SetTranslation(FVector(9.0, 0.0, 0.0));
-	FString Text = f"{Left}";
+	FString Text = FString::Format("{}", Left);
 	return Left.GetTranslation().X == 1.0 &&
 		Combined.GetTranslation().X == 3.0 &&
 		Rotated.Rotator().Equals(FRotator(0.0, 90.0, 0.0)) &&

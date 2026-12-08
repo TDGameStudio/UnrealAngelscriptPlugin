@@ -22,7 +22,7 @@ int32 CrowdStrandBudget = 25000;
 int32 MaxControlPointsPerAsset = 1800000;
 
 TArray<FAssetData> GroomAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/HairStrandsCore", n"GroomAsset"), GroomAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/HairStrandsCore"), FName("GroomAsset")), GroomAssets);
 
 FJsonArray OverBudgetGrooms;
 int32 InspectedGrooms = 0;
@@ -30,7 +30,7 @@ int32 TotalGroupsAudited = 0;
 
 for (int32 Index = 0; Index < GroomAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{GroomAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", GroomAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -78,11 +78,11 @@ Report.SetArrayField("overBudgetGrooms", OverBudgetGrooms);
 
 if (OverBudgetGrooms.Num() > 0)
 {
-	Warning(f"Groom strand budget audit flagged {OverBudgetGrooms.Num()} assets exceeding curve or control point limits.");
+	UE_LOGFMT(LogAngelscript, Warning, "Groom strand budget audit flagged {} assets exceeding curve or control point limits.", OverBudgetGrooms.Num());
 }
 else
 {
-	Log(f"Verified {InspectedGrooms} UGroomAsset files ({TotalGroupsAudited} groups) within strand and point budgets.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} UGroomAsset files ({} groups) within strand and point budgets.", InspectedGrooms, TotalGroupsAudited);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

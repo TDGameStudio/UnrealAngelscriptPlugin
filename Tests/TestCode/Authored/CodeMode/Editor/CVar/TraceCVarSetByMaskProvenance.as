@@ -39,7 +39,7 @@ for (int32 Idx = 0; Idx < SuspectCVars.Num(); ++Idx)
 	FConsoleVariableInfo Info;
 	if (!Console::FindCVar(CVarName, Info))
 	{
-		Warning(f"CVar not found during provenance trace: {CVarName}");
+		UE_LOGFMT(LogAngelscript, Warning, "CVar not found during provenance trace: {}", CVarName);
 		continue;
 	}
 
@@ -74,8 +74,10 @@ for (int32 Idx = 0; Idx < SuspectCVars.Num(); ++Idx)
 }
 
 FJsonObject HistogramJson;
-for (auto Key, auto Value : ProvenanceHistogram)
+for (auto& __Pair : ProvenanceHistogram)
 {
+	auto Key = __Pair.Key;
+	auto Value = __Pair.Value;
 	HistogramJson.SetNumberField(Key, Value);
 }
 
@@ -85,6 +87,6 @@ Report.SetNumberField("overriddenCount", OverriddenCount);
 Report.SetObjectField("provenanceHistogram", HistogramJson);
 Report.SetArrayField("trace", ProvenanceTrace);
 
-Log(f"Traced ECVF_SetByMask provenance for {ProvenanceTrace.Num()} CVars; {OverriddenCount} differ from Constructor default.");
+UE_LOGFMT(LogAngelscript, Log, "Traced ECVF_SetByMask provenance for {} CVars; {} differ from Constructor default.", ProvenanceTrace.Num(), OverriddenCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

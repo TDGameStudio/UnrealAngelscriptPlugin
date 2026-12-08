@@ -34,6 +34,6 @@ Report.SetBoolField("checkpointPresent", CodeMode::SessionHas(CheckpointKey));
 Report.SetBoolField("roundTripExactMatch", bExactMatch);
 Report.SetNumberField("checkpointChars", RestoredCheckpoint.Len());
 
-Log(f"Checkpoint persisted ({RestoredCheckpoint.Len()} chars), exactMatch={bExactMatch}");
+UE_LOGFMT(LogAngelscript, Log, "Checkpoint persisted ({} chars), exactMatch={}", RestoredCheckpoint.Len(), bExactMatch);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

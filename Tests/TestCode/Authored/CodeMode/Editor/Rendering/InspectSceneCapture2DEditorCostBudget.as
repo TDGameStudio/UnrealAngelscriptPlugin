@@ -39,7 +39,7 @@ for (int32 Idx = 0; Idx < Captures.Num(); ++Idx)
 
 	FJsonObject Entry;
 	Entry.SetStringField("actor", Actor.GetActorNameOrLabel());
-	Entry.SetStringField("component", f"{Comps[0].GetName()}");
+	Entry.SetStringField("component", FString::Format("{}", Comps[0].GetName()));
 	Entries.AddObject(Entry);
 }
 
@@ -49,6 +49,6 @@ Report.SetNumberField("budgetLimit", MaxCapture2DBudget);
 Report.SetBoolField("overBudget", Entries.Num() > MaxCapture2DBudget);
 Report.SetArrayField("captures", Entries);
 
-Log(f"Inspected {Entries.Num()} active SceneCapture2D actors (budget={MaxCapture2DBudget}).");
+UE_LOGFMT(LogAngelscript, Log, "Inspected {} active SceneCapture2D actors (budget={}).", Entries.Num(), MaxCapture2DBudget);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

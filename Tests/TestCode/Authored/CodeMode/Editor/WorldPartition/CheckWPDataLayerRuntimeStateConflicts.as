@@ -70,7 +70,7 @@ for (int32 Index = 0; Index < ActorDescs.Num(); ++Index)
 	if (bMixedEditorRuntime || bTooManyLayers || BrokenLayerCount > 0)
 	{
 		FJsonObject Entry;
-		Entry.SetStringField("actorLabel", f"{Desc.ActorLabel}");
+		Entry.SetStringField("actorLabel", FString::Format("{}", Desc.ActorLabel));
 		Entry.SetNumberField("totalLayers", LayerCount);
 		Entry.SetNumberField("runtimeLayers", RuntimeLayerCount);
 		Entry.SetNumberField("editorLayers", EditorLayerCount);
@@ -81,18 +81,18 @@ for (int32 Index = 0; Index < ActorDescs.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("actorsWithDataLayers", ActorsWithLayers);
 Report.SetNumberField("conflictCount", LayerConflicts.Num());
 Report.SetArrayField("layerConflicts", LayerConflicts);
 
 if (LayerConflicts.Num() > 0)
 {
-	Warning(f"Found {LayerConflicts.Num()} World Partition actors with mixed, broken, or excessive Data Layer assignments.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} World Partition actors with mixed, broken, or excessive Data Layer assignments.", LayerConflicts.Num());
 }
 else
 {
-	Log(f"Audited Data Layer assignments on {ActorsWithLayers} World Partition actors with zero conflicts.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited Data Layer assignments on {} World Partition actors with zero conflicts.", ActorsWithLayers);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

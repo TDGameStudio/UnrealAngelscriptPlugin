@@ -22,8 +22,8 @@ if (!FSlateApplication::IsInitialized())
 	Throw("FSlateApplication is not initialized.");
 }
 
-SWidget SearchInput = SlateInspector::FindWidgetByTag(n"Input_InventorySearch");
-SWidget ResultsList = SlateInspector::FindWidgetByTag(n"List_InventoryItems");
+SWidget SearchInput = SlateInspector::FindWidgetByTag(FName("Input_InventorySearch"));
+SWidget ResultsList = SlateInspector::FindWidgetByTag(FName("List_InventoryItems"));
 if (SearchInput == nullptr || ResultsList == nullptr)
 {
 	Throw("Required search input or results list widget not found in active Slate tree.");
@@ -49,5 +49,5 @@ Report.SetBoolField("filterSettled", bFilterSettled);
 Report.SetBoolField("filterReducedOrMatchedRows", FilteredVisibleRows <= InitialVisibleRows && ObservedInputText == "HealthPotion");
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"SlateInspector search flow: rows {InitialVisibleRows} -> {FilteredVisibleRows}, input='{ObservedInputText}'.");
+UE_LOGFMT(LogAngelscript, Log, "SlateInspector search flow: rows {} -> {}, input='{}'.", InitialVisibleRows, FilteredVisibleRows, ObservedInputText);
 /** @end */

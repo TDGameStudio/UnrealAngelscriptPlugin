@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray DeprecatedUsages;
 TMap<FString, int32> UsageCountByClass;
@@ -26,7 +26,7 @@ int32 ScannedTrees = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"BehaviorTree")
+	if (Assets[Index].AssetClassPath.AssetName != FName("BehaviorTree"))
 	{
 		continue;
 	}
@@ -73,8 +73,10 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 }
 
 FJsonArray ClassHistogram;
-for (auto ClassPath, auto Count : UsageCountByClass)
+for (auto& __Pair : UsageCountByClass)
 {
+	auto ClassPath = __Pair.Key;
+	auto Count = __Pair.Value;
 	FJsonObject Bin;
 	Bin.SetStringField("classPath", ClassPath);
 	Bin.SetNumberField("usageCount", Count);
@@ -89,11 +91,11 @@ Report.SetArrayField("usages", DeprecatedUsages);
 
 if (DeprecatedUsages.Num() > 0)
 {
-	Warning(f"Found {DeprecatedUsages.Num()} deprecated BT node usages across {ClassHistogram.Num()} classes in {ScannedTrees} BehaviorTrees.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} deprecated BT node usages across {} classes in {} BehaviorTrees.", DeprecatedUsages.Num(), ClassHistogram.Num(), ScannedTrees);
 }
 else
 {
-	Log(f"No deprecated BT task, decorator, or service classes found across {ScannedTrees} BehaviorTrees.");
+	UE_LOGFMT(LogAngelscript, Log, "No deprecated BT task, decorator, or service classes found across {} BehaviorTrees.", ScannedTrees);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

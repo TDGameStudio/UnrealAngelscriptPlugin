@@ -69,18 +69,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedVehicles", AuditedVehicles);
 Report.SetNumberField("configErrorCount", ConfigErrorCount);
 Report.SetArrayField("configErrors", Errors);
 
 if (ConfigErrorCount > 0)
 {
-	Warning(f"Found {ConfigErrorCount} Chaos Vehicles with invalid steering curves, torque splits, or zero engine torque.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Chaos Vehicles with invalid steering curves, torque splits, or zero engine torque.", ConfigErrorCount);
 }
 else
 {
-	Log(f"Validated steering curves and differential torque splits cleanly across {AuditedVehicles} Chaos Vehicles.");
+	UE_LOGFMT(LogAngelscript, Log, "Validated steering curves and differential torque splits cleanly across {} Chaos Vehicles.", AuditedVehicles);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

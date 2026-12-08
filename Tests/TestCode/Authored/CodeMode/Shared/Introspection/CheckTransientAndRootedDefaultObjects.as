@@ -74,6 +74,6 @@ Report.SetNumberField("rootedCdoCount", RootedCdoCount);
 Report.SetNumberField("orphanedOuterCount", OrphanedOuterCount);
 Report.SetArrayField("transientSamples", TransientSamples);
 
-Log(f"Audited {ValidCdoCount} CDOs across {AllClasses.Num()} UClasses ({TransientCdoCount} transient, {RootedCdoCount} rooted, {OrphanedOuterCount} orphaned).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} CDOs across {} UClasses ({} transient, {} rooted, {} orphaned).", ValidCdoCount, AllClasses.Num(), TransientCdoCount, RootedCdoCount, OrphanedOuterCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

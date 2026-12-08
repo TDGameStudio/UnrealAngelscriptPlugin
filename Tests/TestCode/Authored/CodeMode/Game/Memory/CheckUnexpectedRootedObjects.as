@@ -75,8 +75,10 @@ for (int32 Idx = 0; Idx < ArrayNum; ++Idx)
 }
 
 FJsonArray ClassBreakdown;
-for (auto Key, auto Value : SuspectByClass)
+for (auto& __Pair : SuspectByClass)
 {
+	auto Key = __Pair.Key;
+	auto Value = __Pair.Value;
 	FJsonObject Row;
 	Row.SetStringField("className", Key);
 	Row.SetNumberField("suspectRootedCount", Value);
@@ -91,11 +93,11 @@ Report.SetArrayField("samples", SuspectSamples);
 
 if (SuspectRooted > 0)
 {
-	Warning(f"AddToRoot audit flagged {SuspectRooted} non-core RootSet objects out of {TotalRooted} total RootSet entries.");
+	UE_LOGFMT(LogAngelscript, Warning, "AddToRoot audit flagged {} non-core RootSet objects out of {} total RootSet entries.", SuspectRooted, TotalRooted);
 }
 else
 {
-	Log(f"AddToRoot audit clean: all {TotalRooted} RootSet objects match allowed core engine classes.");
+	UE_LOGFMT(LogAngelscript, Log, "AddToRoot audit clean: all {} RootSet objects match allowed core engine classes.", TotalRooted);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

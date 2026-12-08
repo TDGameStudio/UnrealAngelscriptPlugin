@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> CombatVfxAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/VFX/Combat", CombatVfxAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/VFX/Combat"), CombatVfxAssets, true);
 
 FJsonArray NonDeterministicSystems;
 int32 AuditedSystems = 0;
@@ -66,6 +66,6 @@ Report.SetNumberField("auditedCombatSystems", AuditedSystems);
 Report.SetNumberField("nonDeterministicCount", NonDeterministicSystems.Num());
 Report.SetArrayField("nonDeterministicSystems", NonDeterministicSystems);
 
-Log(f"Audited {AuditedSystems} combat Niagara systems; {NonDeterministicSystems.Num()} lack fixed tick delta or full emitter determinism.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} combat Niagara systems; {} lack fixed tick delta or full emitter determinism.", AuditedSystems, NonDeterministicSystems.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -42,7 +42,7 @@ if (EditorStartupMap.IsEmpty())
 }
 else if (!UEditorAssetSubsystem::Get().DoesAssetExist(EditorStartupMap))
 {
-	Findings.AddString(f"EditorStartupMap '{EditorStartupMap}' does not exist in AssetRegistry.");
+	Findings.AddString(FString::Format("EditorStartupMap '{}' does not exist in AssetRegistry.", EditorStartupMap));
 }
 
 if (!bAutoSaveEnable)
@@ -51,7 +51,7 @@ if (!bAutoSaveEnable)
 }
 else if (AutoSaveTimeMinutes < 5 || AutoSaveTimeMinutes > 30)
 {
-	Findings.AddString(f"AutoSaveTimeMinutes={AutoSaveTimeMinutes} is outside recommended 5-30 minute range.");
+	Findings.AddString(FString::Format("AutoSaveTimeMinutes={} is outside recommended 5-30 minute range.", AutoSaveTimeMinutes));
 }
 
 if (!bPromptForCheckout)
@@ -68,6 +68,6 @@ Report.SetBoolField("monitorContentDirectories", bMonitorContentDirs);
 Report.SetBoolField("promptForCheckout", bPromptForCheckout);
 Report.SetArrayField("findings", Findings);
 
-Log(f"Audited DefaultEditor.ini workflow policy: {Findings.Num()} findings.");
+UE_LOGFMT(LogAngelscript, Log, "Audited DefaultEditor.ini workflow policy: {} findings.", Findings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -71,6 +71,6 @@ Report.SetNumberField("preservedDirtyCount", SkippedDirtyAssets.Num());
 Report.SetArrayField("closedAssets", ClosedAssets);
 Report.SetArrayField("preservedDirtyAssets", SkippedDirtyAssets);
 
-Log(f"Closed {ClosedEditorTabs} clean asset editor tabs across {ClosedAssets.Num()} assets; preserved {SkippedDirtyAssets.Num()} dirty assets.");
+UE_LOGFMT(LogAngelscript, Log, "Closed {} clean asset editor tabs across {} assets; preserved {} dirty assets.", ClosedEditorTabs, ClosedAssets.Num(), SkippedDirtyAssets.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

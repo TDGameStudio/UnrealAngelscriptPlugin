@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TOptional<FVector> copies by assignment and compares equal.
+ * @summary A const& TOptional<FVector> copies by assignment and compares equal.
  * @topic Containers
  *
  * ReadCopyAssignFVector
  */
 /**
  * @begin ReadCopyAssignFVector
- * @summary A const&in TOptional<FVector> copies by assignment and compares equal.
+ * @summary A const& TOptional<FVector> copies by assignment and compares equal.
  * @topic Containers
  */
-bool ReadCopyAssignFVector(const TOptional<FVector>&in Value)
+bool ReadCopyAssignFVector(const TOptional<FVector>& Value)
 {
 	TOptional<FVector> Copy;
 	Copy = Value;

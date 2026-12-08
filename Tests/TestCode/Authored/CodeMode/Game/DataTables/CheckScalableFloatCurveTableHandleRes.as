@@ -86,6 +86,6 @@ Report.SetNumberField("checkedScalableFloats", CheckedScalableFloats);
 Report.SetNumberField("brokenHandleCount", BrokenHandles.Num());
 Report.SetArrayField("brokenHandles", BrokenHandles);
 
-Log(f"FScalableFloat audit in {World.GetName()}: checked {CheckedScalableFloats} curve-backed values, found {BrokenHandles.Num()} broken or non-finite handles.");
+UE_LOGFMT(LogAngelscript, Log, "FScalableFloat audit in {}: checked {} curve-backed values, found {} broken or non-finite handles.", World.GetName(), CheckedScalableFloats, BrokenHandles.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

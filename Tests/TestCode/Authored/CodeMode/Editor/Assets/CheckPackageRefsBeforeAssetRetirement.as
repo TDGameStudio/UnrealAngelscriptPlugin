@@ -21,7 +21,7 @@ RefOpts.bIncludeHardPackageReferences = true;
 RefOpts.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> QueuedAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/RetirementQueue", QueuedAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/RetirementQueue"), QueuedAssets, true);
 
 FJsonArray SafeToDelete;
 FJsonArray BlockedAssets;
@@ -36,7 +36,7 @@ for (int32 Index = 0; Index < QueuedAssets.Num(); ++Index)
 	}
 	ProcessedPkgs.Add(PkgName);
 
-	FString PkgPath = f"{PkgName}";
+	FString PkgPath = FString::Format("{}", PkgName);
 	TArray<FName> Referencers;
 	IAssetRegistry::GetReferencers(PkgName, RefOpts, Referencers);
 
@@ -45,7 +45,7 @@ for (int32 Index = 0; Index < QueuedAssets.Num(); ++Index)
 	{
 		if (Referencers[RefIdx] != PkgName)
 		{
-			ExternalRefs.AddString(f"{Referencers[RefIdx]}");
+			ExternalRefs.AddString(FString::Format("{}", Referencers[RefIdx]));
 		}
 	}
 
@@ -72,11 +72,11 @@ Report.SetArrayField("blockedAssets", BlockedAssets);
 
 if (BlockedAssets.Num() > 0)
 {
-	Warning(f"Retirement queue audit found {BlockedAssets.Num()} packages still referenced by live content ({SafeToDelete.Num()} safe to delete).");
+	UE_LOGFMT(LogAngelscript, Warning, "Retirement queue audit found {} packages still referenced by live content ({} safe to delete).", BlockedAssets.Num(), SafeToDelete.Num());
 }
 else
 {
-	Log(f"All {SafeToDelete.Num()} packages in /Game/RetirementQueue/ have zero external referencers and are safe to delete.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} packages in /Game/RetirementQueue/ have zero external referencers and are safe to delete.", SafeToDelete.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

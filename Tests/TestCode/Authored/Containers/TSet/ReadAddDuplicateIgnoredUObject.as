@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TSet<UObject> reports a single unique member after duplicate Add.
+ * @summary A const& TSet<UObject> reports a single unique member after duplicate Add.
  * @topic Containers
  *
  * ReadAddDuplicateIgnoredUObject
  */
 /**
  * @begin ReadAddDuplicateIgnoredUObject
- * @summary A const&in TSet<UObject> reports a single unique member after duplicate Add.
+ * @summary A const& TSet<UObject> reports a single unique member after duplicate Add.
  * @topic Containers
  */
-bool ReadAddDuplicateIgnoredUObject(const TSet<UObject>&in Values)
+bool ReadAddDuplicateIgnoredUObject(const TSet<UObject>& Values)
 {
 	int32 Count = 0;
 	for (UObject Item : Values)

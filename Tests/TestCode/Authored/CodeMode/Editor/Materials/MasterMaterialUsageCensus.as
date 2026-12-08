@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllMaterials;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), AllMaterials);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("Material")), AllMaterials);
 
 FJsonArray CensusEntries;
 int32 TotalMasters = 0;
@@ -26,7 +26,7 @@ int32 SingleUseMasters = 0;
 
 for (int32 Index = 0; Index < AllMaterials.Num(); ++Index)
 {
-	FString PackageStr = f"{AllMaterials[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", AllMaterials[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -61,6 +61,6 @@ Report.SetNumberField("orphanedMasters", OrphanedMasters);
 Report.SetNumberField("singleUseMasters", SingleUseMasters);
 Report.SetArrayField("masters", CensusEntries);
 
-Log(f"Master material census completed: {TotalMasters} total, {OrphanedMasters} orphaned, {SingleUseMasters} single-use.");
+UE_LOGFMT(LogAngelscript, Log, "Master material census completed: {} total, {} orphaned, {} single-use.", TotalMasters, OrphanedMasters, SingleUseMasters);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Animations", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Animations"), Assets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -89,6 +89,6 @@ Report.SetNumberField("nonCompliantCount", NonCompliant.Num());
 Report.SetObjectField("settingsUsage", UsageJson);
 Report.SetArrayField("nonCompliant", NonCompliant);
 
-Log(f"Audited bone compression settings on {ScannedCount} sequences; {NonCompliant.Num()} do not use project compression presets.");
+UE_LOGFMT(LogAngelscript, Log, "Audited bone compression settings on {} sequences; {} do not use project compression presets.", ScannedCount, NonCompliant.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

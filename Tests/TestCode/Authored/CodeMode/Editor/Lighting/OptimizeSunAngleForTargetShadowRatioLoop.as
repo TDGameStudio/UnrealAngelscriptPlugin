@@ -105,6 +105,6 @@ if (BestCandidateIdx >= 0)
 }
 Report.SetArrayField("sweepResults", SweepResults);
 
-Log(f"Sun-angle optimization selected candidate {BestCandidateIdx} (shadowFrac={BestShadowFrac}, target={TargetShadowFraction}).");
+UE_LOGFMT(LogAngelscript, Log, "Sun-angle optimization selected candidate {} (shadowFrac={}, target={}).", BestCandidateIdx, BestShadowFrac, TargetShadowFraction);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> CoverActors;
-GetAllActorsOfClassWithTag(n"TacticalCover", CoverActors);
+GetAllActorsOfClassWithTag(FName("TacticalCover"), CoverActors);
 
 const float64 CrouchHeightCm = 85.0;
 const float64 StandFireHeightCm = 155.0;
@@ -95,6 +95,6 @@ Report.SetNumberField("fullHeightCover", FullHeightCover);
 Report.SetNumberField("brokenLowCover", BrokenLowCover);
 Report.SetArrayField("results", CoverResults);
 
-Log(f"Tactical cover audit: {ValidWaistCover} waist-high, {FullHeightCover} full-height, {BrokenLowCover} broken.");
+UE_LOGFMT(LogAngelscript, Log, "Tactical cover audit: {} waist-high, {} full-height, {} broken.", ValidWaistCover, FullHeightCover, BrokenLowCover);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<FVector> is filled then overwritten by Copy.
+ * @summary An & TArray<FVector> is filled then overwritten by Copy.
  * @topic Containers
  *
  * FillByCopyRangeFVector
  */
 /**
  * @begin FillByCopyRangeFVector
- * @summary An &out TArray<FVector> is filled then overwritten by Copy.
+ * @summary An & TArray<FVector> is filled then overwritten by Copy.
  * @topic Containers
  */
-void FillByCopyRangeFVector(TArray<FVector>&out Result)
+void FillByCopyRangeFVector(TArray<FVector>& Result)
 {
 	Result.Add(FVector(0.0f, 0.0f, 0.0f));
 	Result.Add(FVector(0.0f, 0.0f, 0.0f));

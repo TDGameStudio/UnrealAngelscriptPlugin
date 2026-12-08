@@ -34,7 +34,7 @@ for (int32 Index = 0; Index < Groups.Num(); ++Index)
 	if (Grp.MaxCount > 0 && Grp.ActiveCount >= Grp.MaxCount)
 	{
 		FJsonObject Item;
-		Item.SetStringField("groupName", f"{Grp.GroupName}");
+		Item.SetStringField("groupName", FString::Format("{}", Grp.GroupName));
 		Item.SetNumberField("activeCount", Grp.ActiveCount);
 		Item.SetNumberField("maxCount", Grp.MaxCount);
 		Item.SetNumberField("rejectedCount", Grp.RejectedCount);
@@ -51,6 +51,6 @@ Report.SetNumberField("concurrencyGroupCount", Groups.Num());
 Report.SetNumberField("saturatedGroupCount", SaturatedGroups.Num());
 Report.SetArrayField("saturatedGroups", SaturatedGroups);
 
-Log(f"Audio device audit: {DeviceStats.ActiveSoundCount}/{DeviceStats.MaxChannels} active sounds, {DeviceStats.VirtualizedSoundCount} virtualized, {SaturatedGroups.Num()} saturated concurrency groups.");
+UE_LOGFMT(LogAngelscript, Log, "Audio device audit: {}/{} active sounds, {} virtualized, {} saturated concurrency groups.", DeviceStats.ActiveSoundCount, DeviceStats.MaxChannels, DeviceStats.VirtualizedSoundCount, SaturatedGroups.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

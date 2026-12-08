@@ -49,8 +49,8 @@ for (int32 i = 0; i < ExternalFiles.Num(); ++i)
 	{
 		if (Imports[imp].OuterIndex.IsNull())
 		{
-			FString ImpName = f"{Imports[imp].ObjectName}";
-			if (ImpName.StartsWith("/Game/") && Imports[imp].ClassName == n"Package")
+			FString ImpName = FString::Format("{}", Imports[imp].ObjectName);
+			if (ImpName.StartsWith("/Game/") && Imports[imp].ClassName == FName("Package"))
 			{
 				if (FPackageName::DoesPackageExist(ImpName))
 				{
@@ -99,11 +99,11 @@ Report.SetArrayField("invalidHeaderActors", InvalidHeaderActors);
 
 if (OrphanedExternalActors.Num() > 0 || InvalidHeaderActors.Num() > 0)
 {
-	Warning(f"OFPA header audit found {OrphanedExternalActors.Num()} orphaned __ExternalActors__ files and {InvalidHeaderActors.Num()} invalid headers.");
+	UE_LOGFMT(LogAngelscript, Warning, "OFPA header audit found {} orphaned __ExternalActors__ files and {} invalid headers.", OrphanedExternalActors.Num(), InvalidHeaderActors.Num());
 }
 else
 {
-	Log(f"All {ValidExternalActors} __ExternalActors__ OFPA package files have valid map headers and existing owning worlds.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} __ExternalActors__ OFPA package files have valid map headers and existing owning worlds.", ValidExternalActors);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

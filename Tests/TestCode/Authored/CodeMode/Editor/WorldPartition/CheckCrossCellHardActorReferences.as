@@ -34,7 +34,7 @@ for (int32 Index = 0; Index < ActorDescs.Num(); ++Index)
 {
 	FWorldPartitionActorDesc Desc = ActorDescs[Index];
 	CenterByPackage.Add(Desc.ActorPackage, Desc.Bounds.GetCenter());
-	LabelByPackage.Add(Desc.ActorPackage, f"{Desc.ActorLabel}");
+	LabelByPackage.Add(Desc.ActorPackage, FString::Format("{}", Desc.ActorLabel));
 }
 
 FAssetRegistryDependencyOptions HardOnlyOptions;
@@ -68,21 +68,21 @@ for (int32 Index = 0; Index < ActorDescs.Num(); ++Index)
 		float64 DistCm = SourceCenter.Distance(TargetCenter);
 		if (DistCm > MaxSafeHardRefDistanceCm)
 		{
-			FString TargetLabel = f"{TargetPkg}";
+			FString TargetLabel = FString::Format("{}", TargetPkg);
 			LabelByPackage.Find(TargetPkg, TargetLabel);
 
 			FJsonObject Entry;
-			Entry.SetStringField("sourceActor", f"{SourceDesc.ActorLabel}");
+			Entry.SetStringField("sourceActor", FString::Format("{}", SourceDesc.ActorLabel));
 			Entry.SetStringField("targetActor", TargetLabel);
 			Entry.SetNumberField("distanceCm", DistCm);
-			Entry.SetStringField("sourceGrid", f"{SourceDesc.RuntimeGrid}");
+			Entry.SetStringField("sourceGrid", FString::Format("{}", SourceDesc.RuntimeGrid));
 			CrossCellViolations.AddObject(Entry);
 		}
 	}
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("maxSafeHardRefDistanceCm", MaxSafeHardRefDistanceCm);
 Report.SetNumberField("actorToActorHardEdgesChecked", HardEdgesChecked);
 Report.SetNumberField("crossCellViolationCount", CrossCellViolations.Num());
@@ -90,11 +90,11 @@ Report.SetArrayField("crossCellViolations", CrossCellViolations);
 
 if (CrossCellViolations.Num() > 0)
 {
-	Warning(f"Found {CrossCellViolations.Num()} cross-cell hard actor references exceeding {MaxSafeHardRefDistanceCm} cm.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} cross-cell hard actor references exceeding {} cm.", CrossCellViolations.Num(), MaxSafeHardRefDistanceCm);
 }
 else
 {
-	Log(f"Checked {HardEdgesChecked} actor-to-actor hard references with zero distant cross-cell links.");
+	UE_LOGFMT(LogAngelscript, Log, "Checked {} actor-to-actor hard references with zero distant cross-cell links.", HardEdgesChecked);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

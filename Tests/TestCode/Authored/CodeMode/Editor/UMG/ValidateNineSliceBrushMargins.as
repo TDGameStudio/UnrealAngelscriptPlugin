@@ -18,14 +18,14 @@
  * @topic CodeMode
  */
 TArray<FAssetData> WidgetAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), WidgetAssets, true);
 
 FJsonArray InvalidMargins;
 int32 NineSliceBrushesChecked = 0;
 
 for (int32 i = 0; i < WidgetAssets.Num(); ++i)
 {
-	if (WidgetAssets[i].AssetClassPath.GetAssetName() != n"WidgetBlueprint")
+	if (WidgetAssets[i].AssetClassPath.GetAssetName() != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -92,5 +92,5 @@ Report.SetNumberField("invalidMarginCount", InvalidMargins.Num());
 Report.SetArrayField("invalidMargins", InvalidMargins);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Validated {NineSliceBrushesChecked} 9-slice brushes; detected {InvalidMargins.Num()} invalid margin configurations.");
+UE_LOGFMT(LogAngelscript, Log, "Validated {} 9-slice brushes; detected {} invalid margin configurations.", NineSliceBrushesChecked, InvalidMargins.Num());
 /** @end */

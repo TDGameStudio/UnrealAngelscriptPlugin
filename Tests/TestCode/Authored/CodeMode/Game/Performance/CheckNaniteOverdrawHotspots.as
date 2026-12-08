@@ -62,6 +62,6 @@ Report.SetNumberField("hotspotInstanceCount", HighOverdrawCount);
 Report.SetBoolField("overdrawBudgetExceeded", AvgOverdraw > 2.5 || OverdrawStats.PixelsAbove4xPct > 12.0);
 Report.SetArrayField("hotspotInstances", HotspotInstances);
 
-Log(f"Nanite overdraw audit: avg={AvgOverdraw}x, max={OverdrawStats.MaxOverdrawLayers}x, sub-pixel tris={SubPixelTriPct}%, hotspots={HighOverdrawCount}.");
+UE_LOGFMT(LogAngelscript, Log, "Nanite overdraw audit: avg={}x, max={}x, sub-pixel tris={}%, hotspots={}.", AvgOverdraw, OverdrawStats.MaxOverdrawLayers, SubPixelTriPct, HighOverdrawCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

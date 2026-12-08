@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllGameAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", AllGameAssets, true, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), AllGameAssets, true, true);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -42,8 +42,8 @@ for (int32 Index = 0; Index < AllGameAssets.Num(); ++Index)
 	{
 		TotalReclaimableBytes += DiskBytes;
 		FJsonObject Item;
-		Item.SetStringField("package", f"{Asset.PackageName}");
-		Item.SetStringField("class", f"{Asset.AssetClassPath}");
+		Item.SetStringField("package", FString::Format("{}", Asset.PackageName));
+		Item.SetStringField("class", FString::Format("{}", Asset.AssetClassPath));
 		Item.SetNumberField("diskBytes", float64(DiskBytes));
 		HeavyOrphans.AddObject(Item);
 	}
@@ -55,6 +55,6 @@ Report.SetNumberField("heavyOrphanCount", HeavyOrphans.Num());
 Report.SetNumberField("reclaimableMegabytes", float64(TotalReclaimableBytes) / (1024.0 * 1024.0));
 Report.SetArrayField("heavyOrphans", HeavyOrphans);
 
-Log(f"Found {HeavyOrphans.Num()} orphan packages >= 5 MB totaling {float64(TotalReclaimableBytes) / (1024.0 * 1024.0)} MB.");
+UE_LOGFMT(LogAngelscript, Log, "Found {} orphan packages >= 5 MB totaling {} MB.", HeavyOrphans.Num(), float64(TotalReclaimableBytes) / (1024.0 * 1024.0));
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

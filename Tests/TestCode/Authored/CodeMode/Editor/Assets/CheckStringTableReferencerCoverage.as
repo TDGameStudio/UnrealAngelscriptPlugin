@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> StringTables;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"StringTable"), StringTables);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("StringTable")), StringTables);
 
 int32 GameTablesAudited = 0;
 FJsonArray UnusedTables;
@@ -30,7 +30,7 @@ FJsonArray HighFanInHubs;
 for (int32 Index = 0; Index < StringTables.Num(); ++Index)
 {
 	FName PkgName = StringTables[Index].PackageName;
-	FString PkgStr = f"{PkgName}";
+	FString PkgStr = FString::Format("{}", PkgName);
 	if (!PkgStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -71,11 +71,11 @@ Report.SetArrayField("highFanInHubs", HighFanInHubs);
 
 if (UnusedTables.Num() > 0)
 {
-	Warning(f"StringTable coverage audit found {UnusedTables.Num()} unreferenced StringTables out of {GameTablesAudited}.");
+	UE_LOGFMT(LogAngelscript, Warning, "StringTable coverage audit found {} unreferenced StringTables out of {}.", UnusedTables.Num(), GameTablesAudited);
 }
 else
 {
-	Log(f"All {GameTablesAudited} game StringTables are actively referenced ({HighFanInHubs.Num()} shared hubs).");
+	UE_LOGFMT(LogAngelscript, Log, "All {} game StringTables are actively referenced ({} shared hubs).", GameTablesAudited, HighFanInHubs.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

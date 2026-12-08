@@ -12,7 +12,7 @@
  * @summary A non-const reference cannot bind a literal.
  * @topic Negative
  */
-void Write(int&out Value)
+void Write(int& Value)
 {
 	Value = 1;
 }

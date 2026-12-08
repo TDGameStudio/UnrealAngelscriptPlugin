@@ -65,11 +65,11 @@ for (int32 Index = 0; Index < SkyLights.Num(); ++Index)
 bool bDuplicateSkyLights = ActiveSkyLights > 1;
 if (bDuplicateSkyLights)
 {
-	Warning(f"Detected {ActiveSkyLights} active SkyLight actors in the same world; only one active SkyLight is supported.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} active SkyLight actors in the same world; only one active SkyLight is supported.", ActiveSkyLights);
 }
 else
 {
-	Log(f"Audited {ActiveSkyLights} active SkyLight ({RealTimeCaptureCount} using RealTimeCapture).");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} active SkyLight ({} using RealTimeCapture).", ActiveSkyLights, RealTimeCaptureCount);
 }
 
 FJsonObject Report;

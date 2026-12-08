@@ -50,7 +50,7 @@ for (int32 Idx = 0; Idx < Actors.Num(); ++Idx)
 	int32 CellX = FMath::FloorToInt(Loc.X / CellSize);
 	int32 CellY = FMath::FloorToInt(Loc.Y / CellSize);
 	int32 CellZ = FMath::FloorToInt(Loc.Z / CellSize);
-	FString BucketKey = f"{Actor.GetClass().GetName()}|{CellX}|{CellY}|{CellZ}";
+	FString BucketKey = FString::Format("{}|{}|{}|{}", Actor.GetClass().GetName(), CellX, CellY, CellZ);
 
 	int32 PrevHead = -1;
 	if (BucketHead.Find(BucketKey, PrevHead))
@@ -106,7 +106,7 @@ for (int32 BucketKeyIdx = 0; BucketKeyIdx < BucketHeadKeys.Num(); ++BucketKeyIdx
 
 			PairCount += 1;
 			FJsonObject Pair;
-			Pair.SetStringField("className", f"{ActorA.GetClass().GetName()}");
+			Pair.SetStringField("className", FString::Format("{}", ActorA.GetClass().GetName()));
 			Pair.SetStringField("actorA", ActorA.GetActorNameOrLabel());
 			Pair.SetStringField("actorB", ActorB.GetActorNameOrLabel());
 			Pair.SetNumberField("x", LocA.X);
@@ -122,6 +122,6 @@ Report.SetNumberField("scannedActors", Actors.Num());
 Report.SetNumberField("duplicatePairCount", PairCount);
 Report.SetArrayField("duplicatePairs", DuplicatePairs);
 
-Log(f"Duplicate overlap audit found {PairCount} overlapping same-class actor pairs.");
+UE_LOGFMT(LogAngelscript, Log, "Duplicate overlap audit found {} overlapping same-class actor pairs.", PairCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

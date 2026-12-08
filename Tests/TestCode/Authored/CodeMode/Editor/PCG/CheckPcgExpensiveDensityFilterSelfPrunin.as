@@ -20,7 +20,7 @@
 float32 MaxDistanceQueryRadius = 2500.0f;
 
 TArray<FAssetData> PcgAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/PCG", PcgAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/PCG"), PcgAssets, true);
 
 FJsonArray ExpensiveSpatialNodes;
 int32 AuditedSpatialNodes = 0;
@@ -80,6 +80,6 @@ Report.SetNumberField("auditedSpatialNodes", AuditedSpatialNodes);
 Report.SetNumberField("flaggedCount", ExpensiveSpatialNodes.Num());
 Report.SetArrayField("flaggedSpatialNodes", ExpensiveSpatialNodes);
 
-Log(f"Audited {AuditedSpatialNodes} PCG spatial pruning and distance nodes; flagged {ExpensiveSpatialNodes.Num()} expensive configurations.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} PCG spatial pruning and distance nodes; flagged {} expensive configurations.", AuditedSpatialNodes, ExpensiveSpatialNodes.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

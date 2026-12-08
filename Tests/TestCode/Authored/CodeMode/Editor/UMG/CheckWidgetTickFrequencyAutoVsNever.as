@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 FJsonObject Report;
 FJsonArray CandidatesForNever;
@@ -44,7 +44,7 @@ for (int32 Idx = 0; Idx < Assets.Num(); ++Idx)
 	}
 
 	AutoTickCount += 1;
-	bool bHasTickNode = BlueprintAudit::HasEventNode(WidgetBP, n"Tick");
+	bool bHasTickNode = BlueprintAudit::HasEventNode(WidgetBP, FName("Tick"));
 	bool bHasActiveAnimations = WidgetBP.Animations.Num() > 0;
 	bool bHasBindings = UMGAudit::GetPropertyBindings(WidgetBP).Num() > 0;
 
@@ -66,6 +66,6 @@ Report.SetNumberField("neverTickCount", NeverTickCount);
 Report.SetNumberField("neverTickCandidateCount", CandidatesForNever.Num());
 Report.SetArrayField("neverTickCandidates", CandidatesForNever);
 
-Log(f"Audited {ScannedBlueprints} WidgetBlueprints ({AutoTickCount} Auto, {NeverTickCount} Never, {CandidatesForNever.Num()} safe to set Never).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} WidgetBlueprints ({} Auto, {} Never, {} safe to set Never).", ScannedBlueprints, AutoTickCount, NeverTickCount, CandidatesForNever.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

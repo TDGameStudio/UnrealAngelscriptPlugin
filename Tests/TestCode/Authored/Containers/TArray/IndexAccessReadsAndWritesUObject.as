@@ -18,9 +18,9 @@ class UTArrayIndexAccessReadsAndWritesUObjectHost : UObject
 bool IndexAccessReadsAndWritesUObject()
 {
 	TArray<UObject> Values;
-	UObject First = NewObject(GetTransientPackage(), UTArrayIndexAccessReadsAndWritesUObjectHost::StaticClass(), n"IndexAccess_First", true);
-	UObject Second = NewObject(GetTransientPackage(), UTArrayIndexAccessReadsAndWritesUObjectHost::StaticClass(), n"IndexAccess_Second", true);
-	UObject Wrote = NewObject(GetTransientPackage(), UTArrayIndexAccessReadsAndWritesUObjectHost::StaticClass(), n"IndexAccess_Wrote", true);
+	UObject First = NewObject(GetTransientPackage(), UTArrayIndexAccessReadsAndWritesUObjectHost::StaticClass(), FName("IndexAccess_First"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTArrayIndexAccessReadsAndWritesUObjectHost::StaticClass(), FName("IndexAccess_Second"), true);
+	UObject Wrote = NewObject(GetTransientPackage(), UTArrayIndexAccessReadsAndWritesUObjectHost::StaticClass(), FName("IndexAccess_Wrote"), true);
 	Values.Add(First);
 	Values.Add(Second);
 	UObject& Mutable = Values[0];

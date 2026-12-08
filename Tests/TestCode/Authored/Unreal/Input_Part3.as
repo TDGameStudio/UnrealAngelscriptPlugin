@@ -42,7 +42,7 @@ bool ObserveSetMousePosNominal()
  */
 bool ObserveSetNavigationNominal()
 {
-	UWidget Destination = Cast<UWidget>(NewObject(GetTransientPackage(), UTextBlock::StaticClass(), n"TestSource.InputEvents.NavWidget", true));
+	UWidget Destination = Cast<UWidget>(NewObject(GetTransientPackage(), UTextBlock::StaticClass(), FName("TestSource.InputEvents.NavWidget"), true));
 	if (Destination == nullptr)
 	{
 		throw("TS_InputEvents_MutationAndLifecycle_01 setup: required Destination is null");
@@ -52,7 +52,7 @@ bool ObserveSetNavigationNominal()
 	DirectionAlias.SetNavigation(EUINavigation::Down, ENavigationGenesis::Controller, ENavigationSource::FocusedWidget);
 	FEventReply& WidgetAlias = DirectionAlias.SetNavigation(Destination, ENavigationGenesis::User);
 	WidgetAlias.SetNavigation(Destination, ENavigationGenesis::Keyboard, ENavigationSource::FocusedWidget);
-	return Destination.GetName() == n"TestSource.InputEvents.NavWidget";
+	return Destination.GetName() == FName("TestSource.InputEvents.NavWidget");
 }
 /** @end */
 /**
@@ -132,7 +132,7 @@ bool ObserveSurface127Nominal()
 		EKeys::Pause.IsValid() &&
 		EKeys::CapsLock.IsValid() &&
 		EKeys::Escape.IsValid() &&
-		EKeys::SpaceBar.GetKeyName() == n"SpaceBar" &&
+		EKeys::SpaceBar.GetKeyName() == FName("SpaceBar") &&
 		EKeys::PageUp.IsValid() &&
 		EKeys::PageDown.IsValid() &&
 		EKeys::End.IsValid() &&
@@ -350,9 +350,9 @@ bool ObserveSurface127Nominal()
  */
 bool ObserveEqualityNominal()
 {
-	FKey Left = n"SpaceBar";
-	FKey Right = n"SpaceBar";
-	FKey Other = n"Enter";
+	FKey Left = FName("SpaceBar");
+	FKey Right = FName("SpaceBar");
+	FKey Other = FName("Enter");
 	FKey Empty;
 	FKey OtherEmpty;
 	return (Left == Right) && !(Left == Other) && !(Left == Empty) && (Empty == OtherEmpty);
@@ -426,8 +426,8 @@ bool ObserveIsGamepadKeyNominal()
  */
 bool ObserveIsTouchNominal()
 {
-	FKey NamedTouch(n"Touch");
-	FKey Touch1(n"Touch1");
+	FKey NamedTouch(FName("Touch"));
+	FKey Touch1(FName("Touch1"));
 	FKey Empty;
 	return !NamedTouch.IsValid() &&
 		!NamedTouch.IsTouch() &&
@@ -544,7 +544,7 @@ bool ObserveGetDisplayNameNominal()
  */
 bool ObserveGetKeyNameNominal()
 {
-	return EKeys::SpaceBar.GetKeyName() == n"SpaceBar" && FKey().GetKeyName().IsNone() && EKeys::Invalid.GetKeyName().IsNone();
+	return EKeys::SpaceBar.GetKeyName() == FName("SpaceBar") && FKey().GetKeyName().IsNone() && EKeys::Invalid.GetKeyName().IsNone();
 }
 /** @end */
 /**

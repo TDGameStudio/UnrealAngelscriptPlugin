@@ -88,11 +88,11 @@ Report.SetArrayField("healthyAbstracts", HealthyAbstracts);
 
 if (OrphanedAbstracts.Num() > 0)
 {
-	Warning(f"Detected {OrphanedAbstracts.Num()} abstract project classes with zero concrete subclasses.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} abstract project classes with zero concrete subclasses.", OrphanedAbstracts.Num());
 }
 else
 {
-	Log(f"All {AbstractClasses.Num()} abstract project classes have concrete subclasses.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} abstract project classes have concrete subclasses.", AbstractClasses.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

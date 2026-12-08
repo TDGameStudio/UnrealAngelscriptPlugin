@@ -13,12 +13,12 @@
 bool CopyAssign()
 {
 	TMap<FName, int32> Other;
-	Other.Add(n"Alpha", 1);
+	Other.Add(FName("Alpha"), 1);
 	TMap<FName, int32> Map;
 	Map = Other;
-	bool bCopied = Map.Num() == 1 && Map.Contains(n"Alpha") && Map[n"Alpha"] == 1;
-	Other.Add(n"Beta", 2);
-	bool bCopyIndependent = !Map.Contains(n"Beta") && Map.Num() == 1 && Other.Num() == 2;
+	bool bCopied = Map.Num() == 1 && Map.Contains(FName("Alpha")) && Map[FName("Alpha")] == 1;
+	Other.Add(FName("Beta"), 2);
+	bool bCopyIndependent = !Map.Contains(FName("Beta")) && Map.Num() == 1 && Other.Num() == 2;
 	TMap<FString, int32> StringOther;
 	StringOther.Add("Key", 7);
 	TMap<FString, int32> StringMap;

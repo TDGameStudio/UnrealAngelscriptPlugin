@@ -205,7 +205,7 @@ int32 Perf_DelegateBroadcast(int32 Loop)
 	UPerfDelegateReceiver Recv = Cast<UPerfDelegateReceiver>(NewObject(nullptr, UPerfDelegateReceiver::StaticClass()));
 	Recv.Total = 0;
 	FPerfIntEvent OnValue;
-	OnValue.AddDynamic(Recv, n"HandleValue");
+	OnValue.AddDynamic(Recv, FName("HandleValue"));
 	for (int32 i = 0; i < Loop; ++i)
 	{
 		OnValue.Broadcast(i);

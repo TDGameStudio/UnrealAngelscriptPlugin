@@ -45,7 +45,7 @@ for (int32 GroupIdx = 0; GroupIdx < Groups.Num(); ++GroupIdx)
 
 	for (int32 Tier = 0; Tier <= 3; ++Tier)
 	{
-		FString Section = f"{GroupName}@{Tier}";
+		FString Section = FString::Format("{}@{}", GroupName, Tier);
 		float32 TierVal = 0.0f;
 		if (Config::GetFloat(Section, CVarName, TierVal, "DefaultScalability.ini"))
 		{
@@ -84,6 +84,6 @@ Report.SetNumberField("inversionCount", Inversions.Num());
 Report.SetArrayField("inversions", Inversions);
 Report.SetArrayField("groups", GroupSummaries);
 
-Log(f"Audited DefaultScalability.ini monotonicity across {Groups.Num()} groups: {Inversions.Num()} inversions.");
+UE_LOGFMT(LogAngelscript, Log, "Audited DefaultScalability.ini monotonicity across {} groups: {} inversions.", Groups.Num(), Inversions.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -52,12 +52,14 @@ for (int32 Index = 0; Index < RunningQueries.Num(); ++Index)
 bool bQueueOverloaded = RunningQueries.Num() > MaxConcurrentQueries;
 if (bQueueOverloaded)
 {
-	Warning(f"UEnvQueryManager has {RunningQueries.Num()} concurrent running queries (budget {MaxConcurrentQueries}).");
+	UE_LOGFMT(LogAngelscript, Warning, "UEnvQueryManager has {} concurrent running queries (budget {}).", RunningQueries.Num(), MaxConcurrentQueries);
 }
 
 FJsonObject ByTemplate;
-for (auto TemplateName, auto Count : TemplateCounts)
+for (auto& __Pair : TemplateCounts)
 {
+	auto TemplateName = __Pair.Key;
+	auto Count = __Pair.Value;
 	ByTemplate.SetNumberField(TemplateName, Count);
 }
 
@@ -67,6 +69,6 @@ Report.SetNumberField("uniqueTemplateCount", TemplateCounts.Num());
 Report.SetBoolField("queueOverloaded", bQueueOverloaded);
 Report.SetObjectField("queriesByTemplate", ByTemplate);
 
-Log(f"EQS running query audit: {RunningQueries.Num()} active queries across {TemplateCounts.Num()} templates.");
+UE_LOGFMT(LogAngelscript, Log, "EQS running query audit: {} active queries across {} templates.", RunningQueries.Num(), TemplateCounts.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

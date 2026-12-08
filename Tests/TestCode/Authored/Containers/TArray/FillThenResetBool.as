@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<bool> is filled then emptied by Reset.
+ * @summary An & TArray<bool> is filled then emptied by Reset.
  * @topic Containers
  *
  * FillThenResetBool
  */
 /**
  * @begin FillThenResetBool
- * @summary An &out TArray<bool> is filled then emptied by Reset.
+ * @summary An & TArray<bool> is filled then emptied by Reset.
  * @topic Containers
  */
-void FillThenResetBool(TArray<bool>&out Result)
+void FillThenResetBool(TArray<bool>& Result)
 {
 	Result.Add(true);
 	Result.Add(false);

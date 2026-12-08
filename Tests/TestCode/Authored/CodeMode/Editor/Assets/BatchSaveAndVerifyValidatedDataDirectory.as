@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> RedirectorAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/CoreUObject", n"ObjectRedirector"), RedirectorAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/CoreUObject"), FName("ObjectRedirector")), RedirectorAssets);
 TSet<FName> RedirectorSet;
 for (int32 Index = 0; Index < RedirectorAssets.Num(); ++Index)
 {
@@ -43,8 +43,8 @@ for (int32 Index = 0; Index < ItemAssets.Num(); ++Index)
 		if (RedirectorSet.Contains(DirectDeps[DepIdx]))
 		{
 			FJsonObject Blocker;
-			Blocker.SetStringField("itemPackage", f"{PkgName}");
-			Blocker.SetStringField("redirectorDependency", f"{DirectDeps[DepIdx]}");
+			Blocker.SetStringField("itemPackage", FString::Format("{}", PkgName));
+			Blocker.SetStringField("redirectorDependency", FString::Format("{}", DirectDeps[DepIdx]));
 			RedirectorBlockers.AddObject(Blocker);
 		}
 	}
@@ -71,11 +71,11 @@ Report.SetArrayField("redirectorBlockers", RedirectorBlockers);
 
 if (RedirectorBlockers.Num() > 0)
 {
-	Warning(f"Skipped SaveDirectory on {TargetDir} because {RedirectorBlockers.Num()} redirector dependencies were detected.");
+	UE_LOGFMT(LogAngelscript, Warning, "Skipped SaveDirectory on {} because {} redirector dependencies were detected.", TargetDir, RedirectorBlockers.Num());
 }
 else
 {
-	Log(f"Validated {ItemAssets.Num()} item assets redirector-clean and saved {TargetDir} (success={bDirectorySaved}).");
+	UE_LOGFMT(LogAngelscript, Log, "Validated {} item assets redirector-clean and saved {} (success={}).", ItemAssets.Num(), TargetDir, bDirectorySaved);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

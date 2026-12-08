@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Core/Macros", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Core/Macros"), Assets, true);
 
 int32 WildcardBlockerMacros = 0;
 int32 MultiExecBlockerMacros = 0;
@@ -28,7 +28,7 @@ FJsonArray BlockerDetails;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -59,11 +59,11 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 				for (int32 PIdx = 0; PIdx < Tunnel.Pins.Num(); ++PIdx)
 				{
 					UEdGraphPin Pin = Tunnel.Pins[PIdx];
-					if (Pin.PinType.PinCategory == n"wildcard")
+					if (Pin.PinType.PinCategory == FName("wildcard"))
 					{
 						WildcardPinNames.AddString(Pin.PinName.ToString());
 					}
-					if (Tunnel.bCanHaveInputs && Pin.PinType.PinCategory == n"exec")
+					if (Tunnel.bCanHaveInputs && Pin.PinType.PinCategory == FName("exec"))
 					{
 						OutExecCount += 1;
 					}
@@ -114,6 +114,6 @@ Report.SetNumberField("multiExecBlockerMacros", MultiExecBlockerMacros);
 Report.SetNumberField("latentBlockerMacros", LatentBlockerMacros);
 Report.SetArrayField("blockers", BlockerDetails);
 
-Log(f"Detected macro BFL blockers: {WildcardBlockerMacros} wildcard, {MultiExecBlockerMacros} multi-exec, {LatentBlockerMacros} latent.");
+UE_LOGFMT(LogAngelscript, Log, "Detected macro BFL blockers: {} wildcard, {} multi-exec, {} latent.", WildcardBlockerMacros, MultiExecBlockerMacros, LatentBlockerMacros);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

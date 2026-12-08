@@ -88,6 +88,6 @@ Report.SetStringField("deepestClass", DeepestClassName);
 Report.SetArrayField("depthHistogram", DepthBuckets);
 Report.SetArrayField("deepClasses", DeepestClasses);
 
-Log(f"Audited {ActorClasses.Num()} AActor subclasses (max depth={MaxDepth}, deepest={DeepestClassName}).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} AActor subclasses (max depth={}, deepest={}).", ActorClasses.Num(), MaxDepth, DeepestClassName);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

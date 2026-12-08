@@ -81,8 +81,8 @@ Report.SetArrayField("offenderSamples", Offenders);
 
 if (UnboundedWpoCount > 0)
 {
-	Warning(f"Found {UnboundedWpoCount} visible static mesh components with unbounded WPO evaluation.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} visible static mesh components with unbounded WPO evaluation.", UnboundedWpoCount);
 }
-Log(f"WPO disable distance audit: {UnboundedWpoCount}/{WpoEnabledCount} WPO-active components lack a distance cutoff.");
+UE_LOGFMT(LogAngelscript, Log, "WPO disable distance audit: {}/{} WPO-active components lack a distance cutoff.", UnboundedWpoCount, WpoEnabledCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Cinematics/Transitions", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Cinematics/Transitions"), Assets, true);
 
 FJsonArray UpdatedSequences;
 int32 ScannedSequences = 0;
@@ -77,6 +77,6 @@ Report.SetNumberField("updatedSequenceCount", UpdatedSequences.Num());
 Report.SetNumberField("totalUpdatedSections", TotalUpdatedSections);
 Report.SetArrayField("updatedSequences", UpdatedSequences);
 
-Log(f"Set KeepState on {TotalUpdatedSections} sections across {UpdatedSequences.Num()} of {ScannedSequences} transition sequences.");
+UE_LOGFMT(LogAngelscript, Log, "Set KeepState on {} sections across {} of {} transition sequences.", TotalUpdatedSections, UpdatedSequences.Num(), ScannedSequences);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

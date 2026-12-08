@@ -58,7 +58,7 @@ for (int32 Index = 0; Index < Characters.Num(); ++Index)
 			continue;
 		}
 
-		FString ClassName = f"{Linked.GetClass().GetName()}";
+		FString ClassName = FString::Format("{}", Linked.GetClass().GetName());
 		if (LayerClassCounts.Contains(ClassName))
 		{
 			LayerClassCounts[ClassName] = LayerClassCounts[ClassName] + 1;
@@ -97,12 +97,12 @@ for (int32 Index = 0; Index < Characters.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("characterCount", Characters.Num());
 Report.SetNumberField("totalLinkedInstances", TotalLinkedInstances);
 Report.SetNumberField("issueCount", Issues.Num());
 Report.SetArrayField("issues", Issues);
 
-Log(f"Linked anim instance audit checked {TotalLinkedInstances} linked graphs across {Characters.Num()} characters ({Issues.Num()} issues).");
+UE_LOGFMT(LogAngelscript, Log, "Linked anim instance audit checked {} linked graphs across {} characters ({} issues).", TotalLinkedInstances, Characters.Num(), Issues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

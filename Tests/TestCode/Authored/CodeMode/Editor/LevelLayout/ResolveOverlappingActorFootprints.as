@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<AActor> Props;
-GetAllActorsOfClassWithTag(n"SpawnableProp", Props);
+GetAllActorsOfClassWithTag(FName("SpawnableProp"), Props);
 
 float64 ExtraClearanceCm = 20.0;
 int32 MaxPasses = 6;
@@ -89,6 +89,6 @@ Report.SetNumberField("passesRun", PassesRun);
 Report.SetNumberField("totalSeparationNudges", TotalNudges);
 Report.SetNumberField("extraClearanceCm", ExtraClearanceCm);
 
-Log(f"Resolved overlapping prop footprints in {PassesRun} passes with {TotalNudges} pairwise nudges.");
+UE_LOGFMT(LogAngelscript, Log, "Resolved overlapping prop footprints in {} passes with {} pairwise nudges.", PassesRun, TotalNudges);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

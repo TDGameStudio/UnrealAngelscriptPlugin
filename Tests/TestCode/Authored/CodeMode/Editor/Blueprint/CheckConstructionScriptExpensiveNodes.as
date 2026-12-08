@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), BlueprintAssets, true);
 
 TArray<FString> ExpensiveConstructionCalls;
 ExpensiveConstructionCalls.Add("GetAllActorsOfClass");
@@ -32,13 +32,13 @@ int32 AuditedBlueprints = 0;
 for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 {
 	FAssetData Asset = BlueprintAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
 
 	AuditedBlueprints += 1;
-	FString PackagePath = f"{Asset.PackageName}";
+	FString PackagePath = FString::Format("{}", Asset.PackageName);
 	TArray<FBlueprintNodeInfo> Nodes = BlueprintAudit::GetGraphNodes(PackagePath, "UserConstructionScript");
 
 	for (int32 NodeIdx = 0; NodeIdx < Nodes.Num(); ++NodeIdx)
@@ -59,7 +59,7 @@ for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 		Finding.SetStringField("function", Node.TargetMemberName);
 		Finding.SetBoolField("dmiInsideLoop", bDmiInLoop);
 		Violations.AddObject(Finding);
-		Warning(f"Expensive ConstructionScript node {Node.TargetMemberName} in {PackagePath}.");
+		UE_LOGFMT(LogAngelscript, Warning, "Expensive ConstructionScript node {} in {}.", Node.TargetMemberName, PackagePath);
 	}
 }
 
@@ -68,6 +68,6 @@ Report.SetNumberField("auditedBlueprints", AuditedBlueprints);
 Report.SetNumberField("constructionViolations", Violations.Num());
 Report.SetArrayField("violations", Violations);
 
-Log(f"Audited ConstructionScripts across {AuditedBlueprints} Blueprints; found {Violations.Num()} expensive or unsafe nodes.");
+UE_LOGFMT(LogAngelscript, Log, "Audited ConstructionScripts across {} Blueprints; found {} expensive or unsafe nodes.", AuditedBlueprints, Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -75,13 +75,13 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("inspectedStaticMeshActors", MeshActors.Num());
 Report.SetNumberField("largeMissingHlodCount", LargeMissingHlod.Num());
 Report.SetNumberField("smallIncludedInHlodCount", SmallIncludedInHlod.Num());
 Report.SetArrayField("largeMissingHlod", LargeMissingHlod);
 Report.SetArrayField("smallIncludedInHlod", SmallIncludedInHlod);
 
-Log(f"HLOD audit inspected {MeshActors.Num()} mesh actors: {LargeMissingHlod.Num()} large actors missing HLOD, {SmallIncludedInHlod.Num()} small props bloating HLOD.");
+UE_LOGFMT(LogAngelscript, Log, "HLOD audit inspected {} mesh actors: {} large actors missing HLOD, {} small props bloating HLOD.", MeshActors.Num(), LargeMissingHlod.Num(), SmallIncludedInHlod.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

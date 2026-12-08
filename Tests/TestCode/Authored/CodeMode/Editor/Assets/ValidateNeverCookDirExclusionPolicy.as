@@ -21,9 +21,9 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FName> ShippingRoots;
-ShippingRoots.Add(n"/Game/Characters");
-ShippingRoots.Add(n"/Game/Environment");
-ShippingRoots.Add(n"/Game/UI");
+ShippingRoots.Add(FName("/Game/Characters"));
+ShippingRoots.Add(FName("/Game/Environment"));
+ShippingRoots.Add(FName("/Game/UI"));
 
 TArray<FString> NeverCookPrefixes;
 NeverCookPrefixes.Add("/Game/ArtSource/");
@@ -51,13 +51,13 @@ for (int32 RootIdx = 0; RootIdx < ShippingRoots.Num(); ++RootIdx)
 		IAssetRegistry::GetDependencies(PkgName, DepOptions, DirectDeps);
 		for (int32 DepIdx = 0; DepIdx < DirectDeps.Num(); ++DepIdx)
 		{
-			FString DepStr = f"{DirectDeps[DepIdx]}";
+			FString DepStr = FString::Format("{}", DirectDeps[DepIdx]);
 			for (int32 NeverIdx = 0; NeverIdx < NeverCookPrefixes.Num(); ++NeverIdx)
 			{
 				if (DepStr.StartsWith(NeverCookPrefixes[NeverIdx]))
 				{
 					FJsonObject Violation;
-					Violation.SetStringField("shippingPackage", f"{PkgName}");
+					Violation.SetStringField("shippingPackage", FString::Format("{}", PkgName));
 					Violation.SetStringField("neverCookDependency", DepStr);
 					Violation.SetStringField("matchedPolicyPrefix", NeverCookPrefixes[NeverIdx]);
 					PolicyViolations.AddObject(Violation);
@@ -75,11 +75,11 @@ Report.SetArrayField("violations", PolicyViolations);
 
 if (PolicyViolations.Num() > 0)
 {
-	Warning(f"NeverCook policy audit found {PolicyViolations.Num()} shipping assets referencing excluded source directories.");
+	UE_LOGFMT(LogAngelscript, Warning, "NeverCook policy audit found {} shipping assets referencing excluded source directories.", PolicyViolations.Num());
 }
 else
 {
-	Log(f"Verified {AuditedPackages.Num()} shipping packages obey all NeverCook directory exclusion rules.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} shipping packages obey all NeverCook directory exclusion rules.", AuditedPackages.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

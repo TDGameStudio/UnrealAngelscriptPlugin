@@ -51,7 +51,7 @@ for (int32 Index = 0; Index < Timings.Num(); ++Index)
 		Item.SetNumberField("rollingAvgMs", Entry.RollingAvgMs);
 		Item.SetBoolField("ticksWhenPaused", Entry.bTicksWhenPaused);
 		FlaggedSubsystems.AddObject(Item);
-		Warning(f"TickableWorldSubsystem {Entry.ClassName} took {Entry.LastTickMs} ms (tickType={Entry.TickTypeLabel}).");
+		UE_LOGFMT(LogAngelscript, Warning, "TickableWorldSubsystem {} took {} ms (tickType={}).", Entry.ClassName, Entry.LastTickMs, Entry.TickTypeLabel);
 	}
 }
 
@@ -62,6 +62,6 @@ Report.SetNumberField("totalTickMs", TotalSubsystemTickMs);
 Report.SetNumberField("flaggedCount", FlaggedSubsystems.Num());
 Report.SetArrayField("flaggedSubsystems", FlaggedSubsystems);
 
-Log(f"TickableWorldSubsystem audit: {Timings.Num()} subsystems, total={TotalSubsystemTickMs} ms, {FlaggedSubsystems.Num()} flagged.");
+UE_LOGFMT(LogAngelscript, Log, "TickableWorldSubsystem audit: {} subsystems, total={} ms, {} flagged.", Timings.Num(), TotalSubsystemTickMs, FlaggedSubsystems.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

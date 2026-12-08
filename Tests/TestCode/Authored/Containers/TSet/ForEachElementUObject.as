@@ -18,8 +18,8 @@ class UTSetForEachElementUObjectHost : UObject
 bool ForEachElementUObject()
 {
 	TSet<UObject> Values;
-	UObject First = NewObject(GetTransientPackage(), UTSetForEachElementUObjectHost::StaticClass(), n"ForEachElement_First", true);
-	UObject Second = NewObject(GetTransientPackage(), UTSetForEachElementUObjectHost::StaticClass(), n"ForEachElement_Second", true);
+	UObject First = NewObject(GetTransientPackage(), UTSetForEachElementUObjectHost::StaticClass(), FName("ForEachElement_First"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTSetForEachElementUObjectHost::StaticClass(), FName("ForEachElement_Second"), true);
 	Values.Add(First);
 	Values.Add(Second);
 	int32 VisitCount = 0;

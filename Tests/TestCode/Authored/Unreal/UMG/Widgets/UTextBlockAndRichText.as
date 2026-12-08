@@ -35,7 +35,7 @@ int VerifyGroup(UWorld World)
 	FSlateFontInfo FontInfo;
 	FontInfo.Size = 22.0f;
 	FontInfo.LetterSpacing = 40;
-	FontInfo.TypefaceFontName = n"Bold";
+	FontInfo.TypefaceFontName = FName("Bold");
 	TextBlock.SetFont(FontInfo);
 	TextBlock.SetFontSize(28.0f);
 	TextBlock.SetMinDesiredWidth(240.0f);

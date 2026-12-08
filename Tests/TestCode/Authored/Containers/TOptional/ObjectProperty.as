@@ -20,7 +20,7 @@ class UTOptionalPropertyHolder : UObject
 bool ObjectProperty()
 {
 	UTOptionalPropertyHolder Holder = Cast<UTOptionalPropertyHolder>(
-		NewObject(GetTransientPackage(), UTOptionalPropertyHolder::StaticClass(), n"TOptionalProperty_Host", true));
+		NewObject(GetTransientPackage(), UTOptionalPropertyHolder::StaticClass(), FName("TOptionalProperty_Host"), true));
 	if (Holder == nullptr)
 	{
 		return false;

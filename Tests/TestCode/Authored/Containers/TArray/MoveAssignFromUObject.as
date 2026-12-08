@@ -17,9 +17,9 @@ class UTArrayMoveAssignFromUObjectHost : UObject
 
 bool MoveAssignFromUObject()
 {
-	UObject First = NewObject(GetTransientPackage(), UTArrayMoveAssignFromUObjectHost::StaticClass(), n"MoveAssignFrom_First", true);
-	UObject Second = NewObject(GetTransientPackage(), UTArrayMoveAssignFromUObjectHost::StaticClass(), n"MoveAssignFrom_Second", true);
-	UObject Keep = NewObject(GetTransientPackage(), UTArrayMoveAssignFromUObjectHost::StaticClass(), n"MoveAssignFrom_Keep", true);
+	UObject First = NewObject(GetTransientPackage(), UTArrayMoveAssignFromUObjectHost::StaticClass(), FName("MoveAssignFrom_First"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTArrayMoveAssignFromUObjectHost::StaticClass(), FName("MoveAssignFrom_Second"), true);
+	UObject Keep = NewObject(GetTransientPackage(), UTArrayMoveAssignFromUObjectHost::StaticClass(), FName("MoveAssignFrom_Keep"), true);
 	TArray<UObject> Source;
 	Source.Add(First);
 	Source.Add(Second);

@@ -35,11 +35,11 @@
 bool ObserveParamsNominal()
 {
 	FCollisionQueryParams QueryParams;
-	QueryParams.TraceTag = n"CopiedQuery";
+	QueryParams.TraceTag = FName("CopiedQuery");
 	FCollisionQueryParams QueryCopy(QueryParams);
 
 	FComponentQueryParams ComponentParams;
-	ComponentParams.TraceTag = n"CopiedComponent";
+	ComponentParams.TraceTag = FName("CopiedComponent");
 	FComponentQueryParams ComponentCopy(ComponentParams);
 
 	FCollisionResponseParams DefaultResponseParams;
@@ -48,7 +48,7 @@ bool ObserveParamsNominal()
 	Container.SetResponse(ECollisionChannel::Visibility, ECollisionResponse::ECR_Block);
 	FCollisionResponseParams ContainerResponseParams(Container);
 	FCollisionResponseParams EngineDefault = FCollisionResponseParams::DefaultResponseParam;
-	return QueryCopy.TraceTag == n"CopiedQuery" && ComponentCopy.TraceTag == n"CopiedComponent" && Container.GetResponse(ECollisionChannel::Visibility) == ECollisionResponse::ECR_Block;
+	return QueryCopy.TraceTag == FName("CopiedQuery") && ComponentCopy.TraceTag == FName("CopiedComponent") && Container.GetResponse(ECollisionChannel::Visibility) == ECollisionResponse::ECR_Block;
 }
 /** @end */
 /**
@@ -134,9 +134,9 @@ bool ObserveParamsNominal(AActor IgnoreActor)
 	}
 	FCollisionObjectQueryParams Empty;
 	FCollisionObjectQueryParams WorldStatic(ECollisionChannel::WorldStatic);
-	FCollisionQueryParams Tagged(n"ConstructorQuery", true, IgnoreActor);
-	FCollisionQueryParams Simple(n"SimpleQuery", false, IgnoreActor);
-	return !Empty.IsValid() && WorldStatic.IsValid() && Tagged.TraceTag == n"ConstructorQuery" && Tagged.bTraceComplex && Tagged.GetIgnoredActors().Num() == 1 && Simple.bTraceComplex == false;
+	FCollisionQueryParams Tagged(FName("ConstructorQuery"), true, IgnoreActor);
+	FCollisionQueryParams Simple(FName("SimpleQuery"), false, IgnoreActor);
+	return !Empty.IsValid() && WorldStatic.IsValid() && Tagged.TraceTag == FName("ConstructorQuery") && Tagged.bTraceComplex && Tagged.GetIgnoredActors().Num() == 1 && Simple.bTraceComplex == false;
 }
 /** @end */
 /**
@@ -156,10 +156,10 @@ bool ObserveParamsNominal(AActor IgnoreActor)
 bool ObserveSurface033Nominal()
 {
 	FCollisionQueryParams Params;
-	Params.TraceTag = n"TraceTag";
+	Params.TraceTag = FName("TraceTag");
 	FName Assigned = Params.TraceTag;
 	Params.TraceTag = NAME_None;
-	return Assigned == n"TraceTag" && Params.TraceTag == NAME_None;
+	return Assigned == FName("TraceTag") && Params.TraceTag == NAME_None;
 }
 /** @end */
 /**
@@ -179,10 +179,10 @@ bool ObserveSurface033Nominal()
 bool ObserveSurface034Nominal()
 {
 	FCollisionQueryParams Params;
-	Params.OwnerTag = n"OwnerTag";
+	Params.OwnerTag = FName("OwnerTag");
 	FName Assigned = Params.OwnerTag;
 	Params.OwnerTag = NAME_None;
-	return Assigned == n"OwnerTag" && Params.OwnerTag == NAME_None;
+	return Assigned == FName("OwnerTag") && Params.OwnerTag == NAME_None;
 }
 /** @end */
 /**
@@ -431,11 +431,11 @@ bool ObserveParamsNominal(AActor IgnoreActor)
 		throw("TS_FCollisionQueryParams_Behavior_03 setup: required IgnoreActor is null");
 	}
 	FCollisionEnabledMask QueryOnlyMask(ECollisionEnabled::QueryOnly);
-	FComponentQueryParams Params(n"ConstructorComponent", IgnoreActor, QueryOnlyMask);
+	FComponentQueryParams Params(FName("ConstructorComponent"), IgnoreActor, QueryOnlyMask);
 	AActor NullActor;
 	FCollisionEnabledMask EmptyMask;
-	FComponentQueryParams NullIgnore(n"NullIgnore", NullActor, EmptyMask);
-	return Params.TraceTag == n"ConstructorComponent" && Params.ShapeCollisionMask.Bits == QueryOnlyMask.Bits && Params.GetIgnoredActors().Num() == 1 && NullIgnore.GetIgnoredActors().Num() == 0;
+	FComponentQueryParams NullIgnore(FName("NullIgnore"), NullActor, EmptyMask);
+	return Params.TraceTag == FName("ConstructorComponent") && Params.ShapeCollisionMask.Bits == QueryOnlyMask.Bits && Params.GetIgnoredActors().Num() == 1 && NullIgnore.GetIgnoredActors().Num() == 0;
 }
 /** @end */
 /**
@@ -455,10 +455,10 @@ bool ObserveParamsNominal(AActor IgnoreActor)
 bool ObserveSurface058Nominal()
 {
 	FComponentQueryParams Params;
-	Params.TraceTag = n"ComponentTrace";
+	Params.TraceTag = FName("ComponentTrace");
 	FName Assigned = Params.TraceTag;
 	Params.TraceTag = NAME_None;
-	return Assigned == n"ComponentTrace" && Params.TraceTag == NAME_None;
+	return Assigned == FName("ComponentTrace") && Params.TraceTag == NAME_None;
 }
 /** @end */
 /**
@@ -478,10 +478,10 @@ bool ObserveSurface058Nominal()
 bool ObserveSurface059Nominal()
 {
 	FComponentQueryParams Params;
-	Params.OwnerTag = n"ComponentOwner";
+	Params.OwnerTag = FName("ComponentOwner");
 	FName Assigned = Params.OwnerTag;
 	Params.OwnerTag = NAME_None;
-	return Assigned == n"ComponentOwner" && Params.OwnerTag == NAME_None;
+	return Assigned == FName("ComponentOwner") && Params.OwnerTag == NAME_None;
 }
 /** @end */
 /**
@@ -1036,16 +1036,16 @@ bool ObserveSurface013Nominal()
 bool ObserveAssignmentNominal()
 {
 	FCollisionQueryParams Source;
-	Source.TraceTag = n"AssignedQuery";
+	Source.TraceTag = FName("AssignedQuery");
 	Source.bTraceComplex = true;
 	FCollisionQueryParams Params;
 	Params = Source;
 
 	FComponentQueryParams ComponentSource;
-	ComponentSource.TraceTag = n"AssignedComponent";
+	ComponentSource.TraceTag = FName("AssignedComponent");
 	FComponentQueryParams ComponentParams;
 	ComponentParams = ComponentSource;
-	return Params.TraceTag == n"AssignedQuery" && Params.bTraceComplex && Source.TraceTag == n"AssignedQuery" && ComponentParams.TraceTag == n"AssignedComponent";
+	return Params.TraceTag == FName("AssignedQuery") && Params.bTraceComplex && Source.TraceTag == FName("AssignedQuery") && ComponentParams.TraceTag == FName("AssignedComponent");
 }
 /** @end */
 /**
@@ -1064,13 +1064,13 @@ bool ObserveToStringNominal()
 {
 	FCollisionQueryParams QueryParams;
 	FString DefaultQuery = QueryParams.ToString();
-	QueryParams.TraceTag = n"QueryTag";
+	QueryParams.TraceTag = FName("QueryTag");
 	QueryParams.bTraceComplex = true;
 	FString NamedQuery = QueryParams.ToString();
 
 	FComponentQueryParams ComponentParams;
 	FString DefaultComponent = ComponentParams.ToString();
-	ComponentParams.TraceTag = n"ComponentTag";
+	ComponentParams.TraceTag = FName("ComponentTag");
 	FString NamedComponent = ComponentParams.ToString();
 	return NamedQuery.Len() > 0 && NamedComponent.Len() > 0;
 }

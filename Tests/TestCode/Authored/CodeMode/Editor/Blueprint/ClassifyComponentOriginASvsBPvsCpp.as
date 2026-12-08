@@ -66,6 +66,6 @@ Report.SetNumberField("nativeCppComponents", CppComponents);
 Report.SetNumberField("migrationCandidateCount", MigrationCandidates.Num());
 Report.SetArrayField("bpToAsMigrationCandidates", MigrationCandidates);
 
-Log(f"Component origins: AS={ASComponents}, BP={BPComponents}, C++={CppComponents}; {MigrationCandidates.Num()} BP migration candidates.");
+UE_LOGFMT(LogAngelscript, Log, "Component origins: AS={}, BP={}, C++={}; {} BP migration candidates.", ASComponents, BPComponents, CppComponents, MigrationCandidates.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

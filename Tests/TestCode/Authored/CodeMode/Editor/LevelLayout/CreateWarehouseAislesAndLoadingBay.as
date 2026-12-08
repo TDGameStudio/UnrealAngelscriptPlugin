@@ -53,8 +53,8 @@ for (int32 RowIdx = 0; RowIdx < AisleRowCount; ++RowIdx)
 				if (Shelf != nullptr)
 				{
 					Shelf.Modify();
-					Shelf.Tags.Add(FName(f"Warehouse_RackR{RowIdx}_S{HalfSide}_B{BayIdx}_T{Tier}"));
-					Shelf.Tags.Add(n"GreyboxWarehouseRack");
+					Shelf.Tags.Add(FName(FString::Format("Warehouse_RackR{}_S{}_B{}_T{}", RowIdx, HalfSide, BayIdx, Tier)));
+					Shelf.Tags.Add(FName("GreyboxWarehouseRack"));
 					Shelf.SetActorScale3D(FVector((BayLengthCm - 16.0) / 100.0, RackDepthCm / 100.0, 0.14));
 					ShelfSlabsSpawned += 1;
 				}
@@ -66,8 +66,8 @@ for (int32 RowIdx = 0; RowIdx < AisleRowCount; ++RowIdx)
 			if (Upright != nullptr)
 			{
 				Upright.Modify();
-				Upright.Tags.Add(FName(f"Warehouse_Upright_R{RowIdx}_S{HalfSide}_B{BayIdx}"));
-				Upright.Tags.Add(n"GreyboxWarehouseRack");
+				Upright.Tags.Add(FName(FString::Format("Warehouse_Upright_R{}_S{}_B{}", RowIdx, HalfSide, BayIdx)));
+				Upright.Tags.Add(FName("GreyboxWarehouseRack"));
 				Upright.SetActorScale3D(FVector(0.16, RackDepthCm / 100.0, RackHeightCm / 100.0));
 				RackUnitsSpawned += 1;
 			}
@@ -83,7 +83,7 @@ if (LoadingDock != nullptr)
 {
 	LoadingDock.Modify();
 	LoadingDock.Tags.Add(FName("Warehouse_LoadingBayPlatform"));
-	LoadingDock.Tags.Add(n"GreyboxLoadingBay");
+	LoadingDock.Tags.Add(FName("GreyboxLoadingBay"));
 	LoadingDock.SetActorScale3D(FVector(DockWidthX / 100.0, 5.4, 1.2));
 }
 
@@ -94,6 +94,6 @@ Report.SetNumberField("rackUprightsSpawned", RackUnitsSpawned);
 Report.SetNumberField("shelfSlabsSpawned", ShelfSlabsSpawned);
 Report.SetBoolField("loadingDockSpawned", LoadingDock != nullptr);
 
-Log(f"Blocked out warehouse with {AisleRowCount} racking rows ({ShelfSlabsSpawned} shelves, {RackUnitsSpawned} uprights) and raised loading bay.");
+UE_LOGFMT(LogAngelscript, Log, "Blocked out warehouse with {} racking rows ({} shelves, {} uprights) and raised loading bay.", AisleRowCount, ShelfSlabsSpawned, RackUnitsSpawned);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -51,12 +51,12 @@ for (int32 Idx = 0; Idx < Actors.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalActors", Actors.Num());
 Report.SetNumberField("hiddenActorCount", HiddenActorCount);
 Report.SetNumberField("hiddenCharacterCount", HiddenCharacterCount);
 Report.SetArrayField("hiddenCharacters", HiddenCharacters);
 
-Log(f"Cutscene hidden visibility check: {HiddenActorCount} hidden actors ({HiddenCharacterCount} characters).");
+UE_LOGFMT(LogAngelscript, Log, "Cutscene hidden visibility check: {} hidden actors ({} characters).", HiddenActorCount, HiddenCharacterCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

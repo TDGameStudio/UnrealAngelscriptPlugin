@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ArtAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Art", ArtAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Art"), ArtAssets, true);
 
 FJsonArray StaleAssets;
 int32 AuditedAssets = 0;
@@ -68,6 +68,6 @@ Report.SetNumberField("md5ChangedCount", Md5ChangedCount);
 Report.SetNumberField("timestampOnlyChangedCount", TimestampOnlyChangedCount);
 Report.SetArrayField("staleAssets", StaleAssets);
 
-Log(f"Diffed {AuditedAssets} assets against disk: {Md5ChangedCount} have changed MD5 hashes and {TimestampOnlyChangedCount} have timestamp-only updates.");
+UE_LOGFMT(LogAngelscript, Log, "Diffed {} assets against disk: {} have changed MD5 hashes and {} have timestamp-only updates.", AuditedAssets, Md5ChangedCount, TimestampOnlyChangedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

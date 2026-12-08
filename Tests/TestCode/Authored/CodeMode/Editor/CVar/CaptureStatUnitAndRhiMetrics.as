@@ -78,6 +78,6 @@ Report.SetNumberField("gpuMs", GpuMs);
 Report.SetStringField("bottleneck", Bottleneck);
 Report.SetNumberField("rhiLineCount", RhiRaw.Len());
 
-Log(f"Captured stat unit for {World.GetName()}: Frame={FrameMs}ms, Game={GameMs}ms, Draw={DrawMs}ms, GPU={GpuMs}ms ({Bottleneck}).");
+UE_LOGFMT(LogAngelscript, Log, "Captured stat unit for {}: Frame={}ms, Game={}ms, Draw={}ms, GPU={}ms ({}).", World.GetName(), FrameMs, GameMs, DrawMs, GpuMs, Bottleneck);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

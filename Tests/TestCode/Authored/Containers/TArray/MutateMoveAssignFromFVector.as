@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<FVector> is replaced by MoveAssignFrom.
+ * @summary An & TArray<FVector> is replaced by MoveAssignFrom.
  * @topic Containers
  *
  * MutateMoveAssignFromFVector
  */
 /**
  * @begin MutateMoveAssignFromFVector
- * @summary An &inout TArray<FVector> is replaced by MoveAssignFrom.
+ * @summary An & TArray<FVector> is replaced by MoveAssignFrom.
  * @topic Containers
  */
-void MutateMoveAssignFromFVector(TArray<FVector>&inout Values)
+void MutateMoveAssignFromFVector(TArray<FVector>& Values)
 {
 	TArray<FVector> Source;
 	Source.Add(FVector(1.0f, 0.0f, 0.0f));

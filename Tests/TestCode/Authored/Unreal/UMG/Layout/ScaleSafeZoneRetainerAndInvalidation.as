@@ -84,7 +84,7 @@ int VerifyGroup(UWorld World)
 
 	Retainer.SetRenderingPhase(1, 3);
 	Retainer.SetEffectMaterial(EffectMat);
-	Retainer.SetTextureParameter(n"RenderTex");
+	Retainer.SetTextureParameter(FName("RenderTex"));
 	Retainer.SetRetainRendering(true);
 	Retainer.RequestRender();
 

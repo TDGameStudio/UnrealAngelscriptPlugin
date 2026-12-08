@@ -13,9 +13,9 @@
 bool FindValueReturnsStoredValue()
 {
 	TMap<FName, int32> Map;
-	Map.Add(n"Alpha", 1);
+	Map.Add(FName("Alpha"), 1);
 	int32 Found = -1;
-	bool bFound = Map.Find(n"Alpha", Found);
+	bool bFound = Map.Find(FName("Alpha"), Found);
 	return bFound && Found == 1;
 }
 /** @end */

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio"), Assets, true);
 
 FJsonArray DirtyGraphs;
 int32 ScannedGraphs = 0;
@@ -48,7 +48,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		FMetasoundFrontendClassInput InputPin = Doc.RootGraph.Interface.Inputs[InIdx];
 		if (!ConnectedFromVertices.Contains(InputPin.VertexID))
 		{
-			UnusedInputs.AddString(f"{InputPin.Name}");
+			UnusedInputs.AddString(FString::Format("{}", InputPin.Name));
 		}
 	}
 
@@ -58,7 +58,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		FMetasoundFrontendClassOutput OutputPin = Doc.RootGraph.Interface.Outputs[OutIdx];
 		if (!ConnectedToVertices.Contains(OutputPin.VertexID))
 		{
-			UnconnectedOutputs.AddString(f"{OutputPin.Name}");
+			UnconnectedOutputs.AddString(FString::Format("{}", OutputPin.Name));
 		}
 	}
 
@@ -77,6 +77,6 @@ Report.SetNumberField("scannedMetaSounds", ScannedGraphs);
 Report.SetNumberField("graphsWithDeadPins", DirtyGraphs.Num());
 Report.SetArrayField("dirtyGraphs", DirtyGraphs);
 
-Log(f"Scanned {ScannedGraphs} MetaSound graphs; found {DirtyGraphs.Num()} with unused inputs or unconnected outputs.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} MetaSound graphs; found {} with unused inputs or unconnected outputs.", ScannedGraphs, DirtyGraphs.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

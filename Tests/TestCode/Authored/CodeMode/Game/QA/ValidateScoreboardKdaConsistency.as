@@ -39,9 +39,9 @@ for (int32 Idx = 0; Idx < PlayerStates.Num(); ++Idx)
 		continue;
 	}
 
-	int32 Kills = String::Conv_StringToInt(CodeMode::Reflection::GetPropertyText(PS, n"Kills"));
-	int32 Deaths = String::Conv_StringToInt(CodeMode::Reflection::GetPropertyText(PS, n"Deaths"));
-	int32 Assists = String::Conv_StringToInt(CodeMode::Reflection::GetPropertyText(PS, n"Assists"));
+	int32 Kills = String::Conv_StringToInt(CodeMode::Reflection::GetPropertyText(PS, FName("Kills")));
+	int32 Deaths = String::Conv_StringToInt(CodeMode::Reflection::GetPropertyText(PS, FName("Deaths")));
+	int32 Assists = String::Conv_StringToInt(CodeMode::Reflection::GetPropertyText(PS, FName("Assists")));
 
 	SumKills += Kills;
 	SumDeaths += Deaths;
@@ -73,6 +73,6 @@ Report.SetNumberField("negativeCounterCount", NegativeCounterCount);
 Report.SetBoolField("passed", !bKillTotalMismatch && NegativeCounterCount == 0);
 Report.SetArrayField("anomalies", Anomalies);
 
-Log(f"Scoreboard consistency audit summed {SumKills} kills vs {ReportedMatchKills} match total ({NegativeCounterCount} negative counters).");
+UE_LOGFMT(LogAngelscript, Log, "Scoreboard consistency audit summed {} kills vs {} match total ({} negative counters).", SumKills, ReportedMatchKills, NegativeCounterCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

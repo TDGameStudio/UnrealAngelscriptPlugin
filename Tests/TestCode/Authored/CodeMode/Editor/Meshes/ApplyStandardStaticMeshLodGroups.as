@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), Assets, true);
 
 FJsonArray Assignments;
 int32 SmallPropCount = 0;
@@ -32,7 +32,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		continue;
 	}
 
-	FString PkgStr = f"{Assets[Index].PackageName}";
+	FString PkgStr = FString::Format("{}", Assets[Index].PackageName);
 	FString TargetGroup = "SmallProp";
 	if (PkgStr.Contains("Architecture") || PkgStr.Contains("Building"))
 	{
@@ -62,6 +62,6 @@ Report.SetNumberField("largePropCount", LargePropCount);
 Report.SetNumberField("architectureCount", ArchitectureCount);
 Report.SetArrayField("assignments", Assignments);
 
-Log(f"Categorized {Assignments.Num()} static meshes into LOD groups (Small={SmallPropCount}, Large={LargePropCount}, Arch={ArchitectureCount}).");
+UE_LOGFMT(LogAngelscript, Log, "Categorized {} static meshes into LOD groups (Small={}, Large={}, Arch={}).", Assignments.Num(), SmallPropCount, LargePropCount, ArchitectureCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

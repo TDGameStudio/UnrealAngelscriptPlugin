@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<bool> is filled then walked with an iterator.
+ * @summary An & TArray<bool> is filled then walked with an iterator.
  * @topic Containers
  *
  * FillByConstIteratorWalkBool
  */
 /**
  * @begin FillByConstIteratorWalkBool
- * @summary An &out TArray<bool> is filled then walked with an iterator.
+ * @summary An & TArray<bool> is filled then walked with an iterator.
  * @topic Containers
  */
-void FillByConstIteratorWalkBool(TArray<bool>&out Result)
+void FillByConstIteratorWalkBool(TArray<bool>& Result)
 {
 	Result.Add(false);
 	Result.Add(true);

@@ -44,11 +44,11 @@ Report.SetBoolField("virtualOverBudget", bVirtualOverBudget);
 
 if (bPhysicalOverBudget || bVirtualOverBudget)
 {
-	Warning(f"Platform memory budget exceeded: Physical {UsedPhysicalMB}/{PhysicalBudgetMB} MB, Virtual {UsedVirtualMB}/{VirtualBudgetMB} MB.");
+	UE_LOGFMT(LogAngelscript, Warning, "Platform memory budget exceeded: Physical {}/{} MB, Virtual {}/{} MB.", UsedPhysicalMB, PhysicalBudgetMB, UsedVirtualMB, VirtualBudgetMB);
 }
 else
 {
-	Log(f"Platform memory within budget: Physical {UsedPhysicalMB} MB (peak {PeakPhysicalMB} MB), Virtual {UsedVirtualMB} MB.");
+	UE_LOGFMT(LogAngelscript, Log, "Platform memory within budget: Physical {} MB (peak {} MB), Virtual {} MB.", UsedPhysicalMB, PeakPhysicalMB, UsedVirtualMB);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

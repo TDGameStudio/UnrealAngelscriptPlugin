@@ -73,7 +73,7 @@ REQUIRED_BEGINS = {
         "foreach-container-mutation",
         "foreach-value-reference",
         "foreach-empty-range",
-        "foreach-keyword-syntax",
+        "foreach-identifier",
     ),
     "Language/ControlFlow/Switch": (
         "switch",
@@ -85,9 +85,9 @@ REQUIRED_BEGINS = {
         "switch-default-only",
         "switch-no-default",
         "switch-empty-case-fallthrough",
-        "switch-explicit-fallthrough",
+        "switch-fallthrough-identifier",
     ),
-    "Language/ControlFlow/SwitchCompileFail": ("invalid-fallthrough-outside-switch",),
+    "Language/ControlFlow/SwitchCompileFail": ("invalid-bare-fallthrough-undeclared",),
 }
 
 

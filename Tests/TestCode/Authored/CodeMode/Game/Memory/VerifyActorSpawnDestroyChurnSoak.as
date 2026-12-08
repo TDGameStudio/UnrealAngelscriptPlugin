@@ -83,11 +83,11 @@ Report.SetBoolField("cleanTeardown", ResidualDelta <= 0);
 
 if (ResidualDelta > 0)
 {
-	Warning(f"Actor churn soak ended with {ResidualDelta} residual actors (baseline {BaselineCount}, final {FinalCount}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Actor churn soak ended with {} residual actors (baseline {}, final {}).", ResidualDelta, BaselineCount, FinalCount);
 }
 else
 {
-	Log(f"Actor churn soak passed: spawned/destroyed {TotalSpawned} actors across {WaveCount} waves with delta {ResidualDelta}.");
+	UE_LOGFMT(LogAngelscript, Log, "Actor churn soak passed: spawned/destroyed {} actors across {} waves with delta {}.", TotalSpawned, WaveCount, ResidualDelta);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

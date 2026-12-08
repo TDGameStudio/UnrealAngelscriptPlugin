@@ -16,7 +16,7 @@ int VerifyGroup(UWorld World)
 		return 1;
 	}
 
-	UStaticMeshComponent MeshComp = UStaticMeshComponent::Create(Host, n"ConfigStaticMesh");
+	UStaticMeshComponent MeshComp = UStaticMeshComponent::Create(Host, FName("ConfigStaticMesh"));
 	if (MeshComp == nullptr)
 	{
 		return 2;
@@ -84,7 +84,7 @@ int VerifyGroup(UWorld World)
 		return 1;
 	}
 
-	UStaticMeshComponent MeshComp = UStaticMeshComponent::Create(Host, n"SlotStaticMesh");
+	UStaticMeshComponent MeshComp = UStaticMeshComponent::Create(Host, FName("SlotStaticMesh"));
 	UMaterial SlotMat = Cast<UMaterial>(NewObject(GetTransientPackage(), UMaterial::StaticClass()));
 	if (MeshComp == nullptr || SlotMat == nullptr)
 	{
@@ -103,7 +103,7 @@ int VerifyGroup(UWorld World)
 		return 4;
 	}
 
-	UMaterialInstanceDynamic SlotMid = MeshComp.CreateDynamicMaterialInstance(0, SlotMat, n"SlotZeroMid");
+	UMaterialInstanceDynamic SlotMid = MeshComp.CreateDynamicMaterialInstance(0, SlotMat, FName("SlotZeroMid"));
 	if (SlotMid == nullptr)
 	{
 		return 5;
@@ -120,7 +120,7 @@ int VerifyGroup(UWorld World)
 		return 7;
 	}
 
-	int32 MissingIndex = MeshComp.GetMaterialIndex(n"NonExistentSlotName");
+	int32 MissingIndex = MeshComp.GetMaterialIndex(FName("NonExistentSlotName"));
 	if (MissingIndex != -1)
 	{
 		return 8;
@@ -141,7 +141,7 @@ int VerifyGroup(UWorld World)
 		return 1;
 	}
 
-	UStaticMeshComponent MeshComp = UStaticMeshComponent::Create(Host, n"CustomDataMesh");
+	UStaticMeshComponent MeshComp = UStaticMeshComponent::Create(Host, FName("CustomDataMesh"));
 	if (MeshComp == nullptr)
 	{
 		return 2;

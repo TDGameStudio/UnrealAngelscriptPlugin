@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> HlodAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"HLODLayer"), HlodAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("HLODLayer")), HlodAssets);
 
 TMap<FString, int32> BuilderCounts;
 FJsonArray MisconfiguredLayers;
@@ -76,8 +76,10 @@ for (int32 Index = 0; Index < HlodAssets.Num(); ++Index)
 }
 
 FJsonObject TypeBreakdown;
-for (auto Key, auto Value : BuilderCounts)
+for (auto& __Pair : BuilderCounts)
 {
+	auto Key = __Pair.Key;
+	auto Value = __Pair.Value;
 	TypeBreakdown.SetNumberField(Key, Value);
 }
 
@@ -89,11 +91,11 @@ Report.SetArrayField("misconfiguredLayers", MisconfiguredLayers);
 
 if (MisconfiguredLayers.Num() > 0)
 {
-	Warning(f"Detected {MisconfiguredLayers.Num()} misconfigured UHLODLayer assets across {HlodAssets.Num()} layers.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} misconfigured UHLODLayer assets across {} layers.", MisconfiguredLayers.Num(), HlodAssets.Num());
 }
 else
 {
-	Log(f"Audited {HlodAssets.Num()} UHLODLayer assets with valid builder settings.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} UHLODLayer assets with valid builder settings.", HlodAssets.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

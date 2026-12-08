@@ -85,7 +85,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			InvalidThresholdCount++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Geo.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Geo.GetName()));
 			Item.SetNumberField("levelCount", Thresholds.Num());
 			Item.SetNumberField("minThreshold", MinVal);
 			Item.SetNumberField("maxThreshold", MaxVal);
@@ -98,18 +98,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedCollections", AuditedCount);
 Report.SetNumberField("invalidThresholdCount", InvalidThresholdCount);
 Report.SetArrayField("anomalies", Anomalies);
 
 if (InvalidThresholdCount > 0)
 {
-	Warning(f"Found {InvalidThresholdCount} GeometryCollections with empty, zero, or extreme damage thresholds.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} GeometryCollections with empty, zero, or extreme damage thresholds.", InvalidThresholdCount);
 }
 else
 {
-	Log(f"Validated damage threshold curves cleanly across {AuditedCount} GeometryCollections.");
+	UE_LOGFMT(LogAngelscript, Log, "Validated damage threshold curves cleanly across {} GeometryCollections.", AuditedCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

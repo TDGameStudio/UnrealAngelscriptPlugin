@@ -58,18 +58,18 @@ struct FOpAssignField
 \tFOpAssignField(int InVal) { Value = InVal; }
 }
 
-int OpApplyAddAlias(int& inout Target, int Rhs)
+int OpApplyAddAlias(int& Target, int Rhs)
 {
 \tTarget += Rhs;
 \treturn Target;
 }
 
-int OpApplyPreIncAlias(int& inout Target)
+int OpApplyPreIncAlias(int& Target)
 {
 \treturn ++Target;
 }
 
-int OpApplyPostDecAlias(int& inout Target)
+int OpApplyPostDecAlias(int& Target)
 {
 \treturn Target--;
 }"""

@@ -15,16 +15,16 @@
  */
 int32 ValidCounter = 10;
 int32 ScaledCounter = ValidCounter * 2;
-Log(f"Pre-error line value={ScaledCounter}");
+UE_LOGFMT(LogAngelscript, Log, "Pre-error line value={}", ScaledCounter);
 int32 BrokenResult = UndefinedMetricSymbol + ScaledCounter;
-CodeMode::Emit(f"result={BrokenResult}");
+CodeMode::Emit(FString::Format("result={}", BrokenResult));
 /** @end */
 /**
  * @begin dry-run-non-execution
  * @summary Valid Statements snippet that logs and emits when executed, verifying bCompileOnly dry-run compiles cleanly without running side effects.
  * @topic CodeMode
  */
-Log("Dry-run side-effect log must not fire when bCompileOnly is true.");
+UE_LOGFMT(LogAngelscript, Log, "Dry-run side-effect log must not fire when bCompileOnly is true.");
 CodeMode::Emit("dry-run-executed");
 /** @end */
 /**
@@ -34,7 +34,7 @@ CodeMode::Emit("dry-run-executed");
  */
 int32 Threshold = 50;
 int32 Observed = 75;
-Log(f"Validating observed={Observed} against threshold={Threshold}.");
+UE_LOGFMT(LogAngelscript, Log, "Validating observed={} against threshold={}.", Observed, Threshold);
 Throw("Observed metric exceeded safety threshold.");
 CodeMode::Emit("unreachable-after-throw");
 /** @end */

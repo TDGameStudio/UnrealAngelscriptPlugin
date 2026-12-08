@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TSet<bool> is filled so Num becomes 2.
+ * @summary An & TSet<bool> is filled so Num becomes 2.
  * @topic Containers
  *
  * FillByNumCountsElementsBool
  */
 /**
  * @begin FillByNumCountsElementsBool
- * @summary An &out TSet<bool> is filled so Num becomes 2.
+ * @summary An & TSet<bool> is filled so Num becomes 2.
  * @topic Containers
  */
-void FillByNumCountsElementsBool(TSet<bool>&out Result)
+void FillByNumCountsElementsBool(TSet<bool>& Result)
 {
 	Result.Add(true);
 	Result.Add(false);

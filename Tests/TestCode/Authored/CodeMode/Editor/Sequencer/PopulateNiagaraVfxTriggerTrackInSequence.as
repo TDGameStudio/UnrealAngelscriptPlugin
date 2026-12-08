@@ -32,7 +32,7 @@ if (Sequence == nullptr || Sequence.GetMovieScene() == nullptr)
 }
 
 TArray<AActor> VfxActors;
-GetAllActorsOfClassWithTag(n"SequenceVfx", VfxActors);
+GetAllActorsOfClassWithTag(FName("SequenceVfx"), VfxActors);
 if (VfxActors.Num() == 0)
 {
 	Throw("No ANiagaraActor actors tagged SequenceVfx were found in the level.");
@@ -85,6 +85,6 @@ Report.SetStringField("sequencePath", Sequence.GetPathName());
 Report.SetNumberField("boundEmitterCount", TriggeredEmitters.Num());
 Report.SetArrayField("emitters", TriggeredEmitters);
 
-Log(f"Populated {TriggeredEmitters.Num()} staggered Niagara VFX life-cycle tracks in {Sequence.GetPathName()}.");
+UE_LOGFMT(LogAngelscript, Log, "Populated {} staggered Niagara VFX life-cycle tracks in {}.", TriggeredEmitters.Num(), Sequence.GetPathName());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

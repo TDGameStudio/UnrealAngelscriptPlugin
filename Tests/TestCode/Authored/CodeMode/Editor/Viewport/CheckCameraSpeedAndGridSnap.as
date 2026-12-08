@@ -60,6 +60,6 @@ Report.SetNumberField("staticMeshActorsChecked", MeshActors.Num());
 Report.SetNumberField("offGridActorCount", OffGridActors);
 Report.SetBoolField("isPlaying", World.IsGameWorld());
 
-Log(f"Active grid size is {GridSize} cm; {OffGridActors} of {MeshActors.Num()} static mesh actors are off-grid.");
+UE_LOGFMT(LogAngelscript, Log, "Active grid size is {} cm; {} of {} static mesh actors are off-grid.", GridSize, OffGridActors, MeshActors.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

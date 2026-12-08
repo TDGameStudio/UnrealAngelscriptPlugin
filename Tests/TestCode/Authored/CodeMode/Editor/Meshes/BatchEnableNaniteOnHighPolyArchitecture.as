@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment/Architecture", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment/Architecture"), Assets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -68,6 +68,6 @@ Report.SetNumberField("enabledCount", EnabledMeshes.Num());
 Report.SetNumberField("skippedNonOpaqueCount", SkippedTranslucent);
 Report.SetArrayField("enabledMeshes", EnabledMeshes);
 
-Log(f"Evaluated architecture meshes for Nanite: {EnabledMeshes.Num()} eligible, {SkippedTranslucent} skipped.");
+UE_LOGFMT(LogAngelscript, Log, "Evaluated architecture meshes for Nanite: {} eligible, {} skipped.", EnabledMeshes.Num(), SkippedTranslucent);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

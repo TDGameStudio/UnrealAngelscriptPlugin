@@ -37,7 +37,7 @@ for (int32 i = 0; i < Characters.Num(); ++i)
 		continue;
 	}
 
-	if (Char.GetAttachParentActor() != nullptr || Char.ActorHasTag(n"SeatedOccupant") || Char.ActorHasTag(n"MountedRider"))
+	if (Char.GetAttachParentActor() != nullptr || Char.ActorHasTag(FName("SeatedOccupant")) || Char.ActorHasTag(FName("MountedRider")))
 	{
 		continue;
 	}
@@ -73,11 +73,11 @@ Report.SetArrayField("brokenCharacters", BrokenCharacters);
 
 if (BrokenCharacters.Num() > 0)
 {
-	Warning(f"Vehicle exit collision audit found {BrokenCharacters.Num()} dismounted characters with disabled collision or movement.");
+	UE_LOGFMT(LogAngelscript, Warning, "Vehicle exit collision audit found {} dismounted characters with disabled collision or movement.", BrokenCharacters.Num());
 }
 else
 {
-	Log(f"Vehicle exit collision re-enablement audit passed across {UnmountedAudited} unmounted characters.");
+	UE_LOGFMT(LogAngelscript, Log, "Vehicle exit collision re-enablement audit passed across {} unmounted characters.", UnmountedAudited);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

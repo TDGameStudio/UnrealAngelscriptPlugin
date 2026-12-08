@@ -1,17 +1,17 @@
 /**
  * @version v1
- * @summary An &out TOptional<FName> is filled so Get returns the stored value.
+ * @summary An & TOptional<FName> is filled so Get returns the stored value.
  * @topic Containers
  *
  * FillByGetReturnsStoredValueFName
  */
 /**
  * @begin FillByGetReturnsStoredValueFName
- * @summary An &out TOptional<FName> is filled so Get returns the stored value.
+ * @summary An & TOptional<FName> is filled so Get returns the stored value.
  * @topic Containers
  */
-void FillByGetReturnsStoredValueFName(TOptional<FName>&out Result)
+void FillByGetReturnsStoredValueFName(TOptional<FName>& Result)
 {
-	Result.Set(n"Red");
+	Result.Set(FName("Red"));
 }
 /** @end */

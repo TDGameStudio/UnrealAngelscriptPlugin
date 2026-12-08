@@ -62,7 +62,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			BloatedCount++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Skel.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Skel.GetName()));
 			Item.SetNumberField("totalCollisionShapes", TotalShapes);
 			Item.SetNumberField("taperedCapsules", ShapeStats.TaperedCapsuleCount);
 			Item.SetNumberField("convexShapes", ShapeStats.ConvexCount);
@@ -73,18 +73,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedClothMeshes", AuditedCount);
 Report.SetNumberField("bloatedOrEnvCollidingCount", BloatedCount);
 Report.SetArrayField("flaggedMeshes", BloatedList);
 
 if (BloatedCount > 0)
 {
-	Warning(f"Found {BloatedCount} Chaos Cloth meshes with over {MaxRecommendedShapes} collision shapes or environment collision enabled.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Chaos Cloth meshes with over {} collision shapes or environment collision enabled.", BloatedCount, MaxRecommendedShapes);
 }
 else
 {
-	Log(f"Audited {AuditedCount} Chaos Cloth meshes with lean collision primitive budgets.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} Chaos Cloth meshes with lean collision primitive budgets.", AuditedCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -35,7 +35,7 @@ bool D5_StringOps()
 	FString B = "World";
 	FString C = A + " " + B;
 	FString Empty = "";
-	FString Formatted = f"{A}:{42}";
+	FString Formatted = FString::Format("{}:{}", A, 42);
 	return C == "Hello World"
 		&& C.Len() == 11
 		&& Empty.IsEmpty()
@@ -44,9 +44,9 @@ bool D5_StringOps()
 
 bool D5_NameAndTextOps()
 {
-	FName N1 = n"Alpha";
-	FName N2 = n"Alpha";
-	FName N3 = n"Beta";
+	FName N1 = FName("Alpha");
+	FName N2 = FName("Alpha");
+	FName N3 = FName("Beta");
 	FText T1 = FText::FromString("Hi");
 	return (N1 == N2) && (N1 != N3) && !T1.IsEmpty();
 }

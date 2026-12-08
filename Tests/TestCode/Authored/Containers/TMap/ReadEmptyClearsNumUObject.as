@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TMap<int, UObject> reports Empty as Num 0.
+ * @summary A const& TMap<int, UObject> reports Empty as Num 0.
  * @topic Containers
  *
  * ReadEmptyClearsNumUObject
  */
 /**
  * @begin ReadEmptyClearsNumUObject
- * @summary A const&in TMap<int, UObject> reports Empty as Num 0.
+ * @summary A const& TMap<int, UObject> reports Empty as Num 0.
  * @topic Containers
  */
-bool ReadEmptyClearsNumUObject(const TMap<int, UObject>&in Values)
+bool ReadEmptyClearsNumUObject(const TMap<int, UObject>& Values)
 {
 	return Values.IsEmpty() && Values.Num() == 0;
 }

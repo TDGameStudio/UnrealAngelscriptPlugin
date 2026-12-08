@@ -21,7 +21,7 @@ const float64 GridSpacingCm = 350.0;
 const float64 WallMarginCm = 120.0;
 
 TArray<AActor> RoomFloors;
-GetAllActorsOfClassWithTag(n"InteriorRoomFloor", RoomFloors);
+GetAllActorsOfClassWithTag(FName("InteriorRoomFloor"), RoomFloors);
 
 FVector FloorOrigin(0.0, 0.0, 0.0);
 FVector FloorExtent(400.0, 400.0, 10.0);
@@ -65,6 +65,6 @@ Report.SetNumberField("ceilingZ", CeilingZ);
 Report.SetNumberField("fixtureCount", GridSlots.Num());
 Report.SetArrayField("fixtures", GridSlots);
 
-Log(f"Computed {ColsX}x{RowsY} ceiling light grid ({GridSlots.Num()} fixtures) at Z={CeilingZ}.");
+UE_LOGFMT(LogAngelscript, Log, "Computed {}x{} ceiling light grid ({} fixtures) at Z={}.", ColsX, RowsY, GridSlots.Num(), CeilingZ);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

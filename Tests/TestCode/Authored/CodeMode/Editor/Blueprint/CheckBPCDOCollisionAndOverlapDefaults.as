@@ -47,7 +47,7 @@ for (int32 ActorIndex = 0; ActorIndex < ActorCDOs.Num(); ++ActorIndex)
 		FName ProfileName = Prim.GetCollisionProfileName();
 
 		bool bOverlapWithNoCollision = bGenOverlaps && CollisionMode == ECollisionEnabled::NoCollision;
-		bool bOverlapOnBlockAll = bGenOverlaps && ProfileName == n"BlockAll";
+		bool bOverlapOnBlockAll = bGenOverlaps && ProfileName == FName("BlockAll");
 
 		if (bOverlapWithNoCollision || bOverlapOnBlockAll)
 		{
@@ -68,6 +68,6 @@ Report.SetNumberField("checkedPrimitiveComponents", CheckedComponents);
 Report.SetNumberField("mismatchCount", Mismatches.Num());
 Report.SetArrayField("mismatches", Mismatches);
 
-Log(f"Checked {CheckedComponents} CDO primitive components across {ActorCDOs.Num()} Blueprints; found {Mismatches.Num()} overlap/collision mismatches.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} CDO primitive components across {} Blueprints; found {} overlap/collision mismatches.", CheckedComponents, ActorCDOs.Num(), Mismatches.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

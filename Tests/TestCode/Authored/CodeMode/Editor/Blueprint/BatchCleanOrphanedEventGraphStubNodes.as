@@ -18,14 +18,14 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 TSet<FName> GhostEventTargets;
-GhostEventTargets.Add(n"ReceiveTick");
-GhostEventTargets.Add(n"ReceiveBeginPlay");
-GhostEventTargets.Add(n"ReceiveActorBeginOverlap");
-GhostEventTargets.Add(n"Tick");
-GhostEventTargets.Add(n"Construct");
+GhostEventTargets.Add(FName("ReceiveTick"));
+GhostEventTargets.Add(FName("ReceiveBeginPlay"));
+GhostEventTargets.Add(FName("ReceiveActorBeginOverlap"));
+GhostEventTargets.Add(FName("Tick"));
+GhostEventTargets.Add(FName("Construct"));
 
 int32 RemovedStubs = 0;
 int32 TickStubsRemoved = 0;
@@ -35,7 +35,7 @@ FJsonArray CleanedBPs;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint" && Asset.AssetClassPath.AssetName != n"WidgetBlueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint") && Asset.AssetClassPath.AssetName != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -70,7 +70,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 				continue;
 			}
 
-			UEdGraphPin ThenPin = EventNode.FindPin(n"then");
+			UEdGraphPin ThenPin = EventNode.FindPin(FName("then"));
 			if (ThenPin != nullptr && ThenPin.LinkedTo.Num() > 0)
 			{
 				continue;
@@ -81,7 +81,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 			FBlueprintEditorUtils::RemoveNode(BP, EventNode, true);
 			RemovedInBP += 1;
 			RemovedStubs += 1;
-			if (EventName == n"ReceiveTick" || EventName == n"Tick")
+			if (EventName == FName("ReceiveTick") || EventName == FName("Tick"))
 			{
 				TickStubsRemoved += 1;
 			}
@@ -107,6 +107,6 @@ Report.SetNumberField("removedTickStubs", TickStubsRemoved);
 Report.SetNumberField("modifiedBlueprints", ModifiedBlueprints);
 Report.SetArrayField("cleanedBlueprints", CleanedBPs);
 
-Log(f"Removed {RemovedStubs} disconnected ghost event stubs ({TickStubsRemoved} Tick stubs) across {ModifiedBlueprints} Blueprints.");
+UE_LOGFMT(LogAngelscript, Log, "Removed {} disconnected ghost event stubs ({} Tick stubs) across {} Blueprints.", RemovedStubs, TickStubsRemoved, ModifiedBlueprints);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

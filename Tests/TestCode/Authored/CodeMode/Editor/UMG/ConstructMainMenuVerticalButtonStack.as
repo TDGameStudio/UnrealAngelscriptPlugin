@@ -26,23 +26,23 @@ UWidgetBlueprint WidgetBP = Cast<UWidgetBlueprint>(
 );
 if (WidgetBP == nullptr || WidgetBP.WidgetTree == nullptr)
 {
-	Throw(f"Failed to create main menu WidgetBlueprint at {TargetFolder}/{AssetName}.");
+	Throw(FString::Format("Failed to create main menu WidgetBlueprint at {}/{}.", TargetFolder, AssetName));
 }
 
 UWidgetTree Tree = WidgetBP.WidgetTree;
-UCanvasPanel RootCanvas = Tree.ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass(), n"MainMenuCanvas");
+UCanvasPanel RootCanvas = Tree.ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass(), FName("MainMenuCanvas"));
 Tree.RootWidget = RootCanvas;
 
-UVerticalBox MenuColumn = Tree.ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), n"MainMenuColumn");
+UVerticalBox MenuColumn = Tree.ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), FName("MainMenuColumn"));
 UCanvasPanelSlot ColumnSlot = RootCanvas.AddChildToCanvas(MenuColumn);
 ColumnSlot.SetAnchors(FAnchors(0.0f, 0.5f, 0.0f, 0.5f));
 ColumnSlot.SetAlignment(FVector2D(0.0f, 0.5f));
 ColumnSlot.SetPosition(FVector2D(96.0f, 0.0f));
 ColumnSlot.SetSize(FVector2D(320.0f, 520.0f));
 
-USizeBox LogoBox = Tree.ConstructWidget<USizeBox>(USizeBox::StaticClass(), n"GameLogoSizeBox");
+USizeBox LogoBox = Tree.ConstructWidget<USizeBox>(USizeBox::StaticClass(), FName("GameLogoSizeBox"));
 LogoBox.SetHeightOverride(110.0f);
-UImage LogoImage = Tree.ConstructWidget<UImage>(UImage::StaticClass(), n"Img_GameTitleLogo");
+UImage LogoImage = Tree.ConstructWidget<UImage>(UImage::StaticClass(), FName("Img_GameTitleLogo"));
 LogoImage.bIsVariable = true;
 LogoBox.SetContent(LogoImage);
 UVerticalBoxSlot LogoSlot = MenuColumn.AddChildToVerticalBox(LogoBox);
@@ -61,10 +61,10 @@ FJsonArray ButtonNames;
 for (int32 Index = 0; Index < ButtonLabels.Num(); ++Index)
 {
 	FString CleanName = ButtonLabels[Index].Replace(" ", "");
-	UButton NavBtn = Tree.ConstructWidget<UButton>(UButton::StaticClass(), FName(f"Btn_Menu_{CleanName}"));
+	UButton NavBtn = Tree.ConstructWidget<UButton>(UButton::StaticClass(), FName(FString::Format("Btn_Menu_{}", CleanName)));
 	NavBtn.bIsVariable = true;
 
-	UTextBlock BtnText = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName(f"Txt_Menu_{CleanName}"));
+	UTextBlock BtnText = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName(FString::Format("Txt_Menu_{}", CleanName)));
 	BtnText.SetText(FText::FromString(ButtonLabels[Index]));
 	NavBtn.SetContent(BtnText);
 
@@ -83,7 +83,7 @@ if (CreatedButtons.Num() >= 2)
 	LastBtn.SetNavigationRuleExplicit(EUINavigation::Down, FirstBtn.GetFName());
 }
 
-UTextBlock BuildVersionText = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), n"Txt_BuildVersion");
+UTextBlock BuildVersionText = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName("Txt_BuildVersion"));
 BuildVersionText.SetText(FText::FromString("v1.0.0-UE5.8"));
 BuildVersionText.bIsVariable = true;
 UCanvasPanelSlot VersionSlot = RootCanvas.AddChildToCanvas(BuildVersionText);
@@ -101,6 +101,6 @@ Report.SetNumberField("buttonCount", ButtonNames.Num());
 Report.SetArrayField("buttons", ButtonNames);
 Report.SetBoolField("hasGamepadWrapNavigation", true);
 
-Log(f"Constructed main menu {WidgetBP.GetPathName()} with {ButtonNames.Num()} buttons and wrap navigation.");
+UE_LOGFMT(LogAngelscript, Log, "Constructed main menu {} with {} buttons and wrap navigation.", WidgetBP.GetPathName(), ButtonNames.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

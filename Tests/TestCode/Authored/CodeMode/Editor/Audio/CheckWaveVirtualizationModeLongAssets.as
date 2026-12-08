@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio"), Assets, true);
 
 FJsonArray Mismatches;
 int32 ScannedCount = 0;
@@ -40,7 +40,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	{
 		FJsonObject Entry;
 		Entry.SetStringField("asset", Path);
-		Entry.SetStringField("currentMode", f"{Wave.VirtualizationMode}");
+		Entry.SetStringField("currentMode", FString::Format("{}", Wave.VirtualizationMode));
 		Entry.SetStringField("expectedMode", "PlayWhenSilent");
 		Entry.SetStringField("reason", "Music and long loops should remain time-synced when culled.");
 		Mismatches.AddObject(Entry);
@@ -49,7 +49,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	{
 		FJsonObject Entry;
 		Entry.SetStringField("asset", Path);
-		Entry.SetStringField("currentMode", f"{Wave.VirtualizationMode}");
+		Entry.SetStringField("currentMode", FString::Format("{}", Wave.VirtualizationMode));
 		Entry.SetStringField("expectedMode", "Disabled");
 		Entry.SetStringField("reason", "Short one-shot SFX should not occupy virtual voice slots.");
 		Mismatches.AddObject(Entry);
@@ -61,6 +61,6 @@ Report.SetNumberField("scannedSoundWaves", ScannedCount);
 Report.SetNumberField("mismatchCount", Mismatches.Num());
 Report.SetArrayField("mismatches", Mismatches);
 
-Log(f"Audited virtualization modes across {ScannedCount} SoundWaves; found {Mismatches.Num()} policy mismatches.");
+UE_LOGFMT(LogAngelscript, Log, "Audited virtualization modes across {} SoundWaves; found {} policy mismatches.", ScannedCount, Mismatches.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -17,7 +17,7 @@ class UTObjectPtrGetAssignedTarget : UObject
 
 bool GetReturnsTheAssignedObject()
 {
-	UObject Target = NewObject(GetTransientPackage(), UTObjectPtrGetAssignedTarget::StaticClass(), n"TObjPtrValid_Get", true);
+	UObject Target = NewObject(GetTransientPackage(), UTObjectPtrGetAssignedTarget::StaticClass(), FName("TObjPtrValid_Get"), true);
 	if (Target == nullptr)
 	{
 		return false;

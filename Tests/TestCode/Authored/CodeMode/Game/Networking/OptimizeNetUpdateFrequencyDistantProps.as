@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> AmbientProps;
-GetAllActorsOfClassWithTag(n"AmbientProp", AmbientProps);
+GetAllActorsOfClassWithTag(FName("AmbientProp"), AmbientProps);
 
 int32 TunedCount = 0;
 FJsonArray Changes;
@@ -67,6 +67,6 @@ Report.SetNumberField("matchedTagActors", AmbientProps.Num());
 Report.SetNumberField("tunedCount", TunedCount);
 Report.SetArrayField("changes", Changes);
 
-Log(f"Tuned NetUpdateFrequency on {TunedCount} of {AmbientProps.Num()} AmbientProp actors.");
+UE_LOGFMT(LogAngelscript, Log, "Tuned NetUpdateFrequency on {} of {} AmbientProp actors.", TunedCount, AmbientProps.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -1,17 +1,17 @@
 /**
  * @version v1
- * @summary An &out TOptional<FName> is filled by Set.
+ * @summary An & TOptional<FName> is filled by Set.
  * @topic Containers
  *
  * FillBySetValueFName
  */
 /**
  * @begin FillBySetValueFName
- * @summary An &out TOptional<FName> is filled by Set.
+ * @summary An & TOptional<FName> is filled by Set.
  * @topic Containers
  */
-void FillBySetValueFName(TOptional<FName>&out Result)
+void FillBySetValueFName(TOptional<FName>& Result)
 {
-	Result.Set(n"Red");
+	Result.Set(FName("Red"));
 }
 /** @end */

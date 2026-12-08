@@ -73,11 +73,11 @@ Report.SetArrayField("reinstSamples", ReinstSamples);
 
 if (SkelOrReinstClasses > 0)
 {
-	Warning(f"Class audit found {SkelOrReinstClasses} REINST/SKEL/TRASHCLASS entries among {AllClasses.Num()} loaded UClasses.");
+	UE_LOGFMT(LogAngelscript, Warning, "Class audit found {} REINST/SKEL/TRASHCLASS entries among {} loaded UClasses.", SkelOrReinstClasses, AllClasses.Num());
 }
 else
 {
-	Log(f"Class audit completed across {AllClasses.Num()} UClasses ({BlueprintGeneratedClasses} BP generated, {RootedClasses} rooted).");
+	UE_LOGFMT(LogAngelscript, Log, "Class audit completed across {} UClasses ({} BP generated, {} rooted).", AllClasses.Num(), BlueprintGeneratedClasses, RootedClasses);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

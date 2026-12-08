@@ -63,7 +63,7 @@ for (int32 ClassCountsIdx = 0; ClassCountsIdx < ClassCountsKeys.Num(); ++ClassCo
 	{
 		SerializedClasses += ";";
 	}
-	SerializedClasses += f"{Key}={Value}";
+	SerializedClasses += FString::Format("{}={}", Key, Value);
 
 	FJsonObject Entry;
 	Entry.SetStringField("className", Key);
@@ -72,8 +72,8 @@ for (int32 ClassCountsIdx = 0; ClassCountsIdx < ClassCountsKeys.Num(); ++ClassCo
 }
 
 CodeMode::SessionSet("LeakBaseline.World", World.GetName().ToString());
-CodeMode::SessionSet("LeakBaseline.TotalActors", f"{Actors.Num()}");
-CodeMode::SessionSet("LeakBaseline.TotalComponents", f"{TotalComponents}");
+CodeMode::SessionSet("LeakBaseline.TotalActors", FString::Format("{}", Actors.Num()));
+CodeMode::SessionSet("LeakBaseline.TotalComponents", FString::Format("{}", TotalComponents));
 CodeMode::SessionSet("LeakBaseline.ClassMap", SerializedClasses);
 
 FJsonObject Report;
@@ -83,6 +83,6 @@ Report.SetNumberField("totalComponents", TotalComponents);
 Report.SetNumberField("uniqueClasses", ClassCounts.Num());
 Report.SetArrayField("classes", ClassEntries);
 
-Log(f"Stored actor leak baseline in session: {Actors.Num()} actors across {ClassCounts.Num()} classes and {TotalComponents} components.");
+UE_LOGFMT(LogAngelscript, Log, "Stored actor leak baseline in session: {} actors across {} classes and {} components.", Actors.Num(), ClassCounts.Num(), TotalComponents);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

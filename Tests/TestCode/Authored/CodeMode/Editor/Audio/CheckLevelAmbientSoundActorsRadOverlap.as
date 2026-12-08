@@ -78,6 +78,6 @@ Report.SetNumberField("overlappingDuplicateCount", DuplicatePairs.Num());
 Report.SetArrayField("nullSoundActors", NullSoundActors);
 Report.SetArrayField("overlappingDuplicates", DuplicatePairs);
 
-Log(f"Audited {AmbientActors.Num()} AAmbientSound actors: {NullSoundActors.Num()} null sounds, {DuplicatePairs.Num()} overlapping duplicates.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} AAmbientSound actors: {} null sounds, {} overlapping duplicates.", AmbientActors.Num(), NullSoundActors.Num(), DuplicatePairs.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

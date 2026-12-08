@@ -25,7 +25,7 @@ FJsonArray AlreadyCheckedOut;
 
 for (int32 Index = 0; Index < SelectedAssets.Num(); ++Index)
 {
-	FString PkgPath = f"{SelectedAssets[Index].PackageName}";
+	FString PkgPath = FString::Format("{}", SelectedAssets[Index].PackageName);
 	FSourceControlFileState State;
 	if (!SourceControl::GetFileState(PkgPath, State))
 	{
@@ -88,6 +88,6 @@ Report.SetBoolField("checkoutSucceeded", bCheckoutSucceeded);
 Report.SetArrayField("checkedOutPackages", CheckedOutList);
 Report.SetArrayField("skippedBlocked", SkippedBlocked);
 
-Log(f"Source Control checkout processed {SelectedAssets.Num()} selected assets: {EligiblePackages.Num()} requested, {SkippedBlocked.Num()} blocked.");
+UE_LOGFMT(LogAngelscript, Log, "Source Control checkout processed {} selected assets: {} requested, {} blocked.", SelectedAssets.Num(), EligiblePackages.Num(), SkippedBlocked.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

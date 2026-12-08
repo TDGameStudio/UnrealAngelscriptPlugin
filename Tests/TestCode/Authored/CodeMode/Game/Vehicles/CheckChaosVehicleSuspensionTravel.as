@@ -87,7 +87,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedVehicles", AuditedVehicles);
 Report.SetNumberField("bottomedOutWheels", BottomedOutWheels);
 Report.SetNumberField("airborneVehicles", AirborneVehicles);
@@ -95,11 +95,11 @@ Report.SetArrayField("anomalies", Anomalies);
 
 if (Anomalies.Num() > 0)
 {
-	Warning(f"Found {Anomalies.Num()} Chaos Vehicles with bottomed-out suspension ({BottomedOutWheels} wheels) or zero ground contact.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Chaos Vehicles with bottomed-out suspension ({} wheels) or zero ground contact.", Anomalies.Num(), BottomedOutWheels);
 }
 else
 {
-	Log(f"Audited suspension travel and raycast contact cleanly across {AuditedVehicles} Chaos Vehicles.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited suspension travel and raycast contact cleanly across {} Chaos Vehicles.", AuditedVehicles);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

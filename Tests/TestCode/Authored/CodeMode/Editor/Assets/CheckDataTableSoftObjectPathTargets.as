@@ -23,7 +23,7 @@ if (AssetSubsys == nullptr)
 }
 
 TArray<FAssetData> TableAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Data/Tables", TableAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Data/Tables"), TableAssets, true);
 
 int32 TablesAudited = 0;
 int32 SoftPathsChecked = 0;
@@ -32,14 +32,14 @@ FJsonArray BrokenTargets;
 for (int32 Index = 0; Index < TableAssets.Num(); ++Index)
 {
 	FAssetData Asset = TableAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"DataTable")
+	if (Asset.AssetClassPath.AssetName != FName("DataTable"))
 	{
 		continue;
 	}
 
 	TablesAudited += 1;
 	FString SoftPathsRaw;
-	if (!IAssetRegistry::GetAssetTagValue(Asset, n"SoftObjectPaths", SoftPathsRaw) || SoftPathsRaw.IsEmpty())
+	if (!IAssetRegistry::GetAssetTagValue(Asset, FName("SoftObjectPaths"), SoftPathsRaw) || SoftPathsRaw.IsEmpty())
 	{
 		continue;
 	}
@@ -61,7 +61,7 @@ for (int32 Index = 0; Index < TableAssets.Num(); ++Index)
 		if (!AssetSubsys.DoesAssetExist(PackagePath))
 		{
 			FJsonObject Broken;
-			Broken.SetStringField("dataTable", f"{Asset.PackageName}");
+			Broken.SetStringField("dataTable", FString::Format("{}", Asset.PackageName));
 			Broken.SetStringField("softObjectPath", Candidate);
 			Broken.SetStringField("missingPackage", PackagePath);
 			BrokenTargets.AddObject(Broken);
@@ -77,11 +77,11 @@ Report.SetArrayField("brokenTargets", BrokenTargets);
 
 if (BrokenTargets.Num() > 0)
 {
-	Warning(f"DataTable SoftObjectPath audit found {BrokenTargets.Num()} broken target references across {TablesAudited} tables.");
+	UE_LOGFMT(LogAngelscript, Warning, "DataTable SoftObjectPath audit found {} broken target references across {} tables.", BrokenTargets.Num(), TablesAudited);
 }
 else
 {
-	Log(f"Verified {SoftPathsChecked} DataTable SoftObjectPath targets across {TablesAudited} tables exist cleanly.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} DataTable SoftObjectPath targets across {} tables exist cleanly.", SoftPathsChecked, TablesAudited);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

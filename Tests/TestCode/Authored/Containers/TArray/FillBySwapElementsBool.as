@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<bool> is filled then Swap exchanges ends.
+ * @summary An & TArray<bool> is filled then Swap exchanges ends.
  * @topic Containers
  *
  * FillBySwapElementsBool
  */
 /**
  * @begin FillBySwapElementsBool
- * @summary An &out TArray<bool> is filled then Swap exchanges ends.
+ * @summary An & TArray<bool> is filled then Swap exchanges ends.
  * @topic Containers
  */
-void FillBySwapElementsBool(TArray<bool>&out Result)
+void FillBySwapElementsBool(TArray<bool>& Result)
 {
 	Result.Add(false);
 	Result.Add(true);

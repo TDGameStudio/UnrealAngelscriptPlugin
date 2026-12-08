@@ -24,13 +24,13 @@ class UTObjectPtrClearPropertyHolder : UObject
 
 bool ClearingObjectPropertyReturnsToNull()
 {
-	UTObjectPtrClearPropertyHolder Holder = NewObject(GetTransientPackage(), UTObjectPtrClearPropertyHolder::StaticClass(), n"TObjPtrProp_Clear", true);
+	UTObjectPtrClearPropertyHolder Holder = NewObject(GetTransientPackage(), UTObjectPtrClearPropertyHolder::StaticClass(), FName("TObjPtrProp_Clear"), true);
 	if (Holder == nullptr)
 	{
 		return false;
 	}
 
-	Holder.TypedRef = NewObject(GetTransientPackage(), UTObjectPtrClearPropertyObject::StaticClass(), n"TObjPtrProp_ClearTarget", true);
+	Holder.TypedRef = NewObject(GetTransientPackage(), UTObjectPtrClearPropertyObject::StaticClass(), FName("TObjPtrProp_ClearTarget"), true);
 	if (Holder.TypedRef.Get() == nullptr)
 	{
 		return false;

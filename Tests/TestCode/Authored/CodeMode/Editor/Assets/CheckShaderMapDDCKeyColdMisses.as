@@ -20,7 +20,7 @@
 const FString TargetShaderPlatform = "PCD3D_SM6";
 
 TArray<FAssetData> MaterialAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Materials", MaterialAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Materials"), MaterialAssets, true);
 
 FJsonArray ColdMaterials;
 int32 AuditedMaterials = 0;
@@ -30,7 +30,7 @@ int32 ColdShaderMaps = 0;
 for (int32 Index = 0; Index < MaterialAssets.Num(); ++Index)
 {
 	FName ClassName = MaterialAssets[Index].AssetClassPath.AssetName;
-	if (ClassName != n"Material" && ClassName != n"MaterialInstanceConstant")
+	if (ClassName != FName("Material") && ClassName != FName("MaterialInstanceConstant"))
 	{
 		continue;
 	}
@@ -83,11 +83,11 @@ Report.SetArrayField("coldMaterials", ColdMaterials);
 
 if (ColdShaderMaps > 0)
 {
-	Warning(f"Shader DDC probe for {TargetShaderPlatform} found {ColdShaderMaps} cold shader maps across {ColdMaterials.Num()} materials ({WarmRatioPct}% warm).");
+	UE_LOGFMT(LogAngelscript, Warning, "Shader DDC probe for {} found {} cold shader maps across {} materials ({}% warm).", TargetShaderPlatform, ColdShaderMaps, ColdMaterials.Num(), WarmRatioPct);
 }
 else
 {
-	Log(f"All {WarmShaderMaps} shader maps across {AuditedMaterials} materials are warm in DDC for {TargetShaderPlatform}.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} shader maps across {} materials are warm in DDC for {}.", WarmShaderMaps, AuditedMaterials, TargetShaderPlatform);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

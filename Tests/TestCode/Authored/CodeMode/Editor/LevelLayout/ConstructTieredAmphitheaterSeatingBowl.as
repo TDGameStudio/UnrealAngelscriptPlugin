@@ -32,7 +32,7 @@ if (Stage != nullptr)
 {
 	Stage.Modify();
 	Stage.Tags.Add(FName("Amphitheater_StageFloor"));
-	Stage.Tags.Add(n"GreyboxAmphitheater");
+	Stage.Tags.Add(FName("GreyboxAmphitheater"));
 	Stage.SetActorScale3D(FVector(8.0, 8.0, 0.4));
 }
 
@@ -72,8 +72,8 @@ for (int32 TierIdx = 0; TierIdx < TierCount; ++TierIdx)
 		if (Bench != nullptr)
 		{
 			Bench.Modify();
-			Bench.Tags.Add(FName(f"Amphitheater_T{TierIdx}_Seg{SegIdx}"));
-			Bench.Tags.Add(n"GreyboxAmphitheater");
+			Bench.Tags.Add(FName(FString::Format("Amphitheater_T{}_Seg{}", TierIdx, SegIdx)));
+			Bench.Tags.Add(FName("GreyboxAmphitheater"));
 			Bench.SetActorScale3D(FVector(ChordLenCm / 100.0, TierDepthCm / 100.0, TierRiseCm / 100.0));
 			BenchSegmentsSpawned += 1;
 		}
@@ -87,6 +87,6 @@ Report.SetNumberField("aisleSlotsCarved", AisleSlotsSkipped);
 Report.SetNumberField("minSightlineAngleDeg", MinSightlineDeg);
 Report.SetNumberField("outerRadiusCm", InnerRadiusCm + float64(TierCount) * TierDepthCm);
 
-Log(f"Built {TierCount}-tier amphitheater bowl with {BenchSegmentsSpawned} seating arcs and {AisleSlotsSkipped} radial aisle gaps (min sightline {MinSightlineDeg} deg).");
+UE_LOGFMT(LogAngelscript, Log, "Built {}-tier amphitheater bowl with {} seating arcs and {} radial aisle gaps (min sightline {} deg).", TierCount, BenchSegmentsSpawned, AisleSlotsSkipped, MinSightlineDeg);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

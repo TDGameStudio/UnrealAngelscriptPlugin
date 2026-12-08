@@ -52,8 +52,8 @@ Report.SetBoolField("nonStreamingShareHigh", bNonStreamingHeavy);
 
 if (bPoolOverBudget)
 {
-	Warning(f"Texture streaming pool over budget by {OverBudgetMB} MB (wanted={Pool.WantedMemoryMB} MB, budget={Pool.PoolBudgetMB} MB, droppedMips={Pool.DroppedMipTextureCount}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Texture streaming pool over budget by {} MB (wanted={} MB, budget={} MB, droppedMips={}).", OverBudgetMB, Pool.WantedMemoryMB, Pool.PoolBudgetMB, Pool.DroppedMipTextureCount);
 }
-Log(f"Texture streaming pool: {Pool.AllocatedMemoryMB}/{Pool.PoolBudgetMB} MB ({ResidentPct}%), non-streaming={Pool.NonStreamingMemoryMB} MB.");
+UE_LOGFMT(LogAngelscript, Log, "Texture streaming pool: {}/{} MB ({}%), non-streaming={} MB.", Pool.AllocatedMemoryMB, Pool.PoolBudgetMB, ResidentPct, Pool.NonStreamingMemoryMB);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

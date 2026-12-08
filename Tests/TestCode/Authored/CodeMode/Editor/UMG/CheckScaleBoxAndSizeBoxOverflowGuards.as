@@ -18,14 +18,14 @@
  * @topic CodeMode
  */
 TArray<FAssetData> WidgetAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), WidgetAssets, true);
 
 FJsonArray UnguardedBoxes;
 int32 ScaleBoxesChecked = 0;
 
 for (int32 i = 0; i < WidgetAssets.Num(); ++i)
 {
-	if (WidgetAssets[i].AssetClassPath.GetAssetName() != n"WidgetBlueprint")
+	if (WidgetAssets[i].AssetClassPath.GetAssetName() != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -65,5 +65,5 @@ Report.SetNumberField("unguardedCount", UnguardedBoxes.Num());
 Report.SetArrayField("unguardedScaleBoxes", UnguardedBoxes);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Checked {ScaleBoxesChecked} UScaleBox containers; flagged {UnguardedBoxes.Num()} aspect-distortion or unbounded overflow risks.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} UScaleBox containers; flagged {} aspect-distortion or unbounded overflow risks.", ScaleBoxesChecked, UnguardedBoxes.Num());
 /** @end */

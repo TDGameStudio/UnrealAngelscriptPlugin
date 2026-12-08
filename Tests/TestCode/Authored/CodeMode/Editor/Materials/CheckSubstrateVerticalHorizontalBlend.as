@@ -19,14 +19,14 @@
  */
 int32 MaxOperatorDepthBudget = 3;
 TArray<FAssetData> Materials;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("Material")), Materials);
 
 FJsonArray DeepTopologyMaterials;
 int32 InspectedCount = 0;
 
 for (int32 Index = 0; Index < Materials.Num(); ++Index)
 {
-	FString PackageStr = f"{Materials[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", Materials[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -65,11 +65,11 @@ Report.SetArrayField("deepTopologyMaterials", DeepTopologyMaterials);
 
 if (DeepTopologyMaterials.Num() > 0)
 {
-	Warning(f"Found {DeepTopologyMaterials.Num()} Substrate materials with deep vertical layering or horizontal blending trees.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Substrate materials with deep vertical layering or horizontal blending trees.", DeepTopologyMaterials.Num());
 }
 else
 {
-	Log(f"All {InspectedCount} Substrate operator graphs stayed within the depth-{MaxOperatorDepthBudget} topology budget.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} Substrate operator graphs stayed within the depth-{} topology budget.", InspectedCount, MaxOperatorDepthBudget);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 FJsonObject Report;
 FJsonArray MutualCycles;
@@ -87,6 +87,6 @@ Report.SetArrayField("mutualCycles", MutualCycles);
 Report.SetNumberField("highCompositionCount", HighCompositionWidgets.Num());
 Report.SetArrayField("highCompositionWidgets", HighCompositionWidgets);
 
-Log(f"Audited {ScannedBlueprints} WidgetBlueprints for nested UUserWidget composition ({MutualCycles.Num()} mutual cycles, {HighCompositionWidgets.Num()} high fan-out assets).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} WidgetBlueprints for nested UUserWidget composition ({} mutual cycles, {} high fan-out assets).", ScannedBlueprints, MutualCycles.Num(), HighCompositionWidgets.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

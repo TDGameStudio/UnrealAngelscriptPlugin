@@ -37,7 +37,7 @@ for (int32 Index = 0; Index < QueuedMaterials.Num(); ++Index)
 		Item.SetStringField("qualityLevel", Info.QualityLevelName);
 		Item.SetBoolField("hasStaticSwitchBranches", Info.bHasStaticSwitches);
 		HeavyBacklogMaterials.AddObject(Item);
-		Warning(f"Material {Info.MaterialAssetPath} queued {Info.NumPendingShaders} shader permutations.");
+		UE_LOGFMT(LogAngelscript, Warning, "Material {} queued {} shader permutations.", Info.MaterialAssetPath, Info.NumPendingShaders);
 	}
 }
 
@@ -47,6 +47,6 @@ Report.SetNumberField("totalQueuedShaders", TotalQueuedShaders);
 Report.SetNumberField("heavyMaterialCount", HeavyBacklogMaterials.Num());
 Report.SetArrayField("heavyMaterials", HeavyBacklogMaterials);
 
-Log(f"Inspected {QueuedMaterials.Num()} compiling materials totaling {TotalQueuedShaders} shaders ({HeavyBacklogMaterials.Num()} heavy).");
+UE_LOGFMT(LogAngelscript, Log, "Inspected {} compiling materials totaling {} shaders ({} heavy).", QueuedMaterials.Num(), TotalQueuedShaders, HeavyBacklogMaterials.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

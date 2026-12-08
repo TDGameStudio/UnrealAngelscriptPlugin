@@ -65,7 +65,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 				Entry.SetStringField("actorLabel", Actor.GetActorNameOrLabel());
 				Entry.SetStringField("componentName", Prim.GetName());
 				Entry.SetStringField("materialPath", MatInterface.GetPathName());
-				Entry.SetStringField("blendMode", f"{BlendMode}");
+				Entry.SetStringField("blendMode", FString::Format("{}", BlendMode));
 				Entry.SetNumberField("slotIndex", SlotIdx);
 				TranslucentRtEntries.AddObject(Entry);
 			}
@@ -81,11 +81,11 @@ Report.SetArrayField("translucentRtEntries", TranslucentRtEntries);
 
 if (TranslucentRtEntries.Num() > 0)
 {
-	Warning(f"Found {TranslucentRtEntries.Num()} translucent or additive material slots visible in the Ray Tracing scene.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} translucent or additive material slots visible in the Ray Tracing scene.", TranslucentRtEntries.Num());
 }
 else
 {
-	Log(f"No translucent or additive material slots found in Ray Tracing across {InspectedRtComponents} components.");
+	UE_LOGFMT(LogAngelscript, Log, "No translucent or additive material slots found in Ray Tracing across {} components.", InspectedRtComponents);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

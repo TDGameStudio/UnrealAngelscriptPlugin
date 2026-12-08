@@ -29,15 +29,15 @@ class AMouseInputPawn : APawn
 	UFUNCTION()
 	void SetupInput(UInputComponent PlayerInputComponent)
 	{
-		BindPressedKey(PlayerInputComponent, EKeys::LeftMouseButton, n"OnLeftMouse");
-		BindPressedKey(PlayerInputComponent, EKeys::RightMouseButton, n"OnRightMouse");
-		BindPressedKey(PlayerInputComponent, EKeys::MiddleMouseButton, n"OnMiddleMouse");
-		BindPressedKey(PlayerInputComponent, EKeys::ThumbMouseButton, n"OnThumbMouse");
-		BindPressedKey(PlayerInputComponent, EKeys::ThumbMouseButton2, n"OnThumbMouse2");
-		BindPressedKey(PlayerInputComponent, EKeys::MouseScrollUp, n"OnScrollUp");
-		BindPressedKey(PlayerInputComponent, EKeys::MouseScrollDown, n"OnScrollDown");
-		BindAxisName(PlayerInputComponent, n"MouseX", n"OnMouseX");
-		BindAxisName(PlayerInputComponent, n"MouseY", n"OnMouseY");
+		BindPressedKey(PlayerInputComponent, EKeys::LeftMouseButton, FName("OnLeftMouse"));
+		BindPressedKey(PlayerInputComponent, EKeys::RightMouseButton, FName("OnRightMouse"));
+		BindPressedKey(PlayerInputComponent, EKeys::MiddleMouseButton, FName("OnMiddleMouse"));
+		BindPressedKey(PlayerInputComponent, EKeys::ThumbMouseButton, FName("OnThumbMouse"));
+		BindPressedKey(PlayerInputComponent, EKeys::ThumbMouseButton2, FName("OnThumbMouse2"));
+		BindPressedKey(PlayerInputComponent, EKeys::MouseScrollUp, FName("OnScrollUp"));
+		BindPressedKey(PlayerInputComponent, EKeys::MouseScrollDown, FName("OnScrollDown"));
+		BindAxisName(PlayerInputComponent, FName("MouseX"), FName("OnMouseX"));
+		BindAxisName(PlayerInputComponent, FName("MouseY"), FName("OnMouseY"));
 	}
 
 	/**
@@ -453,8 +453,8 @@ bool ObserveEqualityNominal()
 	FInputActionKeyMapping Right;
 	bool bDefaultsEqual = Left == Right;
 
-	Left.ActionName = n"Jump";
-	Left.Key = n"SpaceBar";
+	Left.ActionName = FName("Jump");
+	Left.Key = FName("SpaceBar");
 	bool bNamedDiffersFromDefault = !(Left == Right);
 
 	FInputActionKeyMapping Copy = Left;
@@ -464,13 +464,13 @@ bool ObserveEqualityNominal()
 	bool bShiftDiffers = !(Copy == Left);
 
 	FInputActionKeyMapping Other;
-	Other.ActionName = n"Fire";
-	Other.Key = n"SpaceBar";
+	Other.ActionName = FName("Fire");
+	Other.Key = FName("SpaceBar");
 	bool bActionNameDiffers = !(Left == Other);
 
 	FInputActionKeyMapping DifferentKey;
-	DifferentKey.ActionName = n"Jump";
-	DifferentKey.Key = n"Enter";
+	DifferentKey.ActionName = FName("Jump");
+	DifferentKey.Key = FName("Enter");
 	bool bKeyDiffers = !(Left == DifferentKey);
 
 	return bDefaultsEqual && bNamedDiffersFromDefault && bCopyEqualsSource && bShiftDiffers && bActionNameDiffers && bKeyDiffers;
@@ -753,8 +753,8 @@ bool ObserveGetAxis3DNominal()
 bool ObserveGetValueTypeFromKeyNominal()
 {
 	FKey EmptyKey;
-	FKey SpaceBar = n"SpaceBar";
-	FKey MouseX = n"MouseX";
+	FKey SpaceBar = FName("SpaceBar");
+	FKey MouseX = FName("MouseX");
 	EInputActionValueType EmptyType = FInputActionValue::GetValueTypeFromKey(EmptyKey);
 	EInputActionValueType SpaceType = FInputActionValue::GetValueTypeFromKey(SpaceBar);
 	EInputActionValueType MouseType = FInputActionValue::GetValueTypeFromKey(MouseX);
@@ -1015,11 +1015,11 @@ bool ObserveAddActionMappingNominal()
 	APlayerController PlayerController;
 	UPlayerInput PlayerInput;
 	FInputActionKeyMapping Mapping;
-	Mapping.ActionName = n"Jump";
-	Mapping.Key = n"SpaceBar";
+	Mapping.ActionName = FName("Jump");
+	Mapping.Key = FName("SpaceBar");
 	PlayerInput.AddActionMapping(Mapping);
 	PlayerInput.AddActionMapping(Mapping);
-	return PlayerController == nullptr && PlayerInput == nullptr && Mapping.ActionName == n"Jump";
+	return PlayerController == nullptr && PlayerInput == nullptr && Mapping.ActionName == FName("Jump");
 }
 /** @end */
 /**
@@ -1038,12 +1038,12 @@ bool ObserveAddAxisMappingNominal()
 {
 	UPlayerInput PlayerInput;
 	FInputAxisKeyMapping Mapping;
-	Mapping.AxisName = n"MoveForward";
-	Mapping.Key = n"W";
+	Mapping.AxisName = FName("MoveForward");
+	Mapping.Key = FName("W");
 	Mapping.Scale = 1.0;
 	PlayerInput.AddAxisMapping(Mapping);
 	PlayerInput.AddAxisMapping(Mapping);
-	return PlayerInput == nullptr && Mapping.AxisName == n"MoveForward" && Mapping.Scale == 1.0;
+	return PlayerInput == nullptr && Mapping.AxisName == FName("MoveForward") && Mapping.Scale == 1.0;
 }
 /** @end */
 /**
@@ -1062,12 +1062,12 @@ bool ObserveRemoveActionMappingNominal()
 {
 	UPlayerInput PlayerInput;
 	FInputActionKeyMapping Mapping;
-	Mapping.ActionName = n"Jump";
-	Mapping.Key = n"SpaceBar";
+	Mapping.ActionName = FName("Jump");
+	Mapping.Key = FName("SpaceBar");
 	PlayerInput.AddActionMapping(Mapping);
 	PlayerInput.RemoveActionMapping(Mapping);
 	PlayerInput.RemoveActionMapping(Mapping);
-	return PlayerInput == nullptr && Mapping.ActionName == n"Jump";
+	return PlayerInput == nullptr && Mapping.ActionName == FName("Jump");
 }
 /** @end */
 /**
@@ -1086,13 +1086,13 @@ bool ObserveRemoveAxisMappingNominal()
 {
 	UPlayerInput PlayerInput;
 	FInputAxisKeyMapping Mapping;
-	Mapping.AxisName = n"MoveForward";
-	Mapping.Key = n"W";
+	Mapping.AxisName = FName("MoveForward");
+	Mapping.Key = FName("W");
 	Mapping.Scale = 1.0;
 	PlayerInput.AddAxisMapping(Mapping);
 	PlayerInput.RemoveAxisMapping(Mapping);
 	PlayerInput.RemoveAxisMapping(Mapping);
-	return PlayerInput == nullptr && Mapping.AxisName == n"MoveForward";
+	return PlayerInput == nullptr && Mapping.AxisName == FName("MoveForward");
 }
 /** @end */
 /**
@@ -1125,7 +1125,7 @@ bool ObserveRemoveAxisMappingNominal()
 // when the widget has a cached Slate widget.
 bool ObserveKeyNominal()
 {
-	FKey Space(n"SpaceBar");
+	FKey Space(FName("SpaceBar"));
 	FKey Empty(NAME_None);
 	return Space == EKeys::SpaceBar && Space.IsValid() && !Empty.IsValid();
 }
@@ -1220,7 +1220,7 @@ bool ObservePreventThrottlingNominal()
 
 bool ObserveCaptureMouseNominal()
 {
-	UWidget CaptureWidget = Cast<UWidget>(NewObject(GetTransientPackage(), UTextBlock::StaticClass(), n"TestSource.InputEvents.CaptureWidget", true));
+	UWidget CaptureWidget = Cast<UWidget>(NewObject(GetTransientPackage(), UTextBlock::StaticClass(), FName("TestSource.InputEvents.CaptureWidget"), true));
 	if (CaptureWidget == nullptr)
 	{
 		throw("TS_InputEvents_Behavior_01 setup: required CaptureWidget is null");
@@ -1228,7 +1228,7 @@ bool ObserveCaptureMouseNominal()
 	FEventReply Reply = FEventReply::Handled();
 	FEventReply& Alias = Reply.CaptureMouse(CaptureWidget);
 	Alias.CaptureMouse(CaptureWidget);
-	return CaptureWidget.GetName() == n"TestSource.InputEvents.CaptureWidget";
+	return CaptureWidget.GetName() == FName("TestSource.InputEvents.CaptureWidget");
 }
 /** @end */
 /**
@@ -1247,7 +1247,7 @@ bool ObserveCaptureMouseNominal()
 
 bool ObserveUseHighPrecisionMouseMovementNominal()
 {
-	UWidget CaptureWidget = Cast<UWidget>(NewObject(GetTransientPackage(), UTextBlock::StaticClass(), n"TestSource.InputEvents.HighPrecisionWidget", true));
+	UWidget CaptureWidget = Cast<UWidget>(NewObject(GetTransientPackage(), UTextBlock::StaticClass(), FName("TestSource.InputEvents.HighPrecisionWidget"), true));
 	if (CaptureWidget == nullptr)
 	{
 		throw("TS_InputEvents_Behavior_01 setup: required CaptureWidget is null");
@@ -1255,7 +1255,7 @@ bool ObserveUseHighPrecisionMouseMovementNominal()
 	FEventReply Reply = FEventReply::Handled();
 	FEventReply& Alias = Reply.UseHighPrecisionMouseMovement(CaptureWidget);
 	Alias.UseHighPrecisionMouseMovement(CaptureWidget);
-	return CaptureWidget.GetName() == n"TestSource.InputEvents.HighPrecisionWidget";
+	return CaptureWidget.GetName() == FName("TestSource.InputEvents.HighPrecisionWidget");
 }
 /** @end */
 /**
@@ -1296,7 +1296,7 @@ bool ObserveReleaseMouseCaptureNominal()
 
 bool ObserveLockMouseToWidgetNominal()
 {
-	UWidget LockWidget = Cast<UWidget>(NewObject(GetTransientPackage(), UTextBlock::StaticClass(), n"TestSource.InputEvents.LockWidget", true));
+	UWidget LockWidget = Cast<UWidget>(NewObject(GetTransientPackage(), UTextBlock::StaticClass(), FName("TestSource.InputEvents.LockWidget"), true));
 	if (LockWidget == nullptr)
 	{
 		throw("TS_InputEvents_Behavior_01 setup: required LockWidget is null");
@@ -1304,7 +1304,7 @@ bool ObserveLockMouseToWidgetNominal()
 	FEventReply Reply = FEventReply::Handled();
 	FEventReply& Alias = Reply.LockMouseToWidget(LockWidget);
 	Alias.LockMouseToWidget(LockWidget);
-	return LockWidget.GetName() == n"TestSource.InputEvents.LockWidget";
+	return LockWidget.GetName() == FName("TestSource.InputEvents.LockWidget");
 }
 /** @end */
 /**
@@ -1362,16 +1362,16 @@ bool ObserveAreCapsLockedNominal()
  */
 bool ObserveAssignmentNominal()
 {
-	FName Name = n"SpaceBar";
+	FName Name = FName("SpaceBar");
 	FKey Key = Name;
 	FKey Copied = Key;
 	FKey Empty;
-	FString Text = f"{Key}";
-	FString CopiedText = f"{Copied}";
-	FString EmptyText = f"{Empty}";
+	FString Text = FString::Format("{}", Key);
+	FString CopiedText = FString::Format("{}", Copied);
+	FString EmptyText = FString::Format("{}", Empty);
 	FKey Assigned;
 	Assigned = Name;
-	FString AssignedText = f"{Assigned}";
+	FString AssignedText = FString::Format("{}", Assigned);
 	return Text.Contains("SpaceBar") && CopiedText == Text && AssignedText == Text && EmptyText == "None";
 }
 /** @end */
@@ -1451,7 +1451,7 @@ bool ObserveGetTouchpadIndexNominal()
  */
 bool ObserveSetUserFocusNominal()
 {
-	UWidget FocusWidget = Cast<UWidget>(NewObject(GetTransientPackage(), UTextBlock::StaticClass(), n"TestSource.InputEvents.FocusWidget", true));
+	UWidget FocusWidget = Cast<UWidget>(NewObject(GetTransientPackage(), UTextBlock::StaticClass(), FName("TestSource.InputEvents.FocusWidget"), true));
 	if (FocusWidget == nullptr)
 	{
 		throw("TS_InputEvents_MutationAndLifecycle_01 setup: required FocusWidget is null");
@@ -1461,7 +1461,7 @@ bool ObserveSetUserFocusNominal()
 	Alias.SetUserFocus(FocusWidget, EFocusCause::SetDirectly);
 	Alias.SetUserFocus(FocusWidget, EFocusCause::Mouse, true);
 	FEventReply& Again = Alias.SetUserFocus(FocusWidget, EFocusCause::SetDirectly, false);
-	return FocusWidget.GetName() == n"TestSource.InputEvents.FocusWidget";
+	return FocusWidget.GetName() == FName("TestSource.InputEvents.FocusWidget");
 }
 /** @end */
 /**

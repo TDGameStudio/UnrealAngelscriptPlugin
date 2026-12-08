@@ -65,8 +65,8 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			PhantomBlockers++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Geo.GetName()}");
-			Item.SetStringField("collisionProfile", f"{Geo.GetCollisionProfileName()}");
+			Item.SetStringField("component", FString::Format("{}", Geo.GetName()));
+			Item.SetStringField("collisionProfile", FString::Format("{}", Geo.GetCollisionProfileName()));
 			Item.SetNumberField("boundsRadiusCm", Radius);
 			PhantomList.AddObject(Item);
 		}
@@ -74,18 +74,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("probedDestructibles", ProbedDestructibles);
 Report.SetNumberField("phantomBlockerCount", PhantomBlockers);
 Report.SetArrayField("phantomBlockers", PhantomList);
 
 if (PhantomBlockers > 0)
 {
-	Warning(f"Detected {PhantomBlockers} hidden GeometryCollection components still blocking ECC_Visibility line traces.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} hidden GeometryCollection components still blocking ECC_Visibility line traces.", PhantomBlockers);
 }
 else
 {
-	Log(f"Probed {ProbedDestructibles} GeometryCollection components with zero phantom visibility blockers.");
+	UE_LOGFMT(LogAngelscript, Log, "Probed {} GeometryCollection components with zero phantom visibility blockers.", ProbedDestructibles);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

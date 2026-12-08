@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MapAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Maps/Shipping", MapAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Maps/Shipping"), MapAssets, true);
 
 int32 WorldsAudited = 0;
 int32 RegisteredWorlds = 0;
@@ -26,7 +26,7 @@ FJsonArray UnregisteredMaps;
 for (int32 Index = 0; Index < MapAssets.Num(); ++Index)
 {
 	FAssetData Asset = MapAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"World")
+	if (Asset.AssetClassPath.AssetName != FName("World"))
 	{
 		continue;
 	}
@@ -34,13 +34,13 @@ for (int32 Index = 0; Index < MapAssets.Num(); ++Index)
 	WorldsAudited += 1;
 	FString PrimaryType;
 	FString PrimaryName;
-	bool bHasType = IAssetRegistry::GetAssetTagValue(Asset, n"PrimaryAssetType", PrimaryType);
-	bool bHasName = IAssetRegistry::GetAssetTagValue(Asset, n"PrimaryAssetName", PrimaryName);
+	bool bHasType = IAssetRegistry::GetAssetTagValue(Asset, FName("PrimaryAssetType"), PrimaryType);
+	bool bHasName = IAssetRegistry::GetAssetTagValue(Asset, FName("PrimaryAssetName"), PrimaryName);
 
 	if (!bHasType || PrimaryType != "Map" || !bHasName || PrimaryName.IsEmpty())
 	{
 		FJsonObject Violation;
-		Violation.SetStringField("mapPackage", f"{Asset.PackageName}");
+		Violation.SetStringField("mapPackage", FString::Format("{}", Asset.PackageName));
 		Violation.SetStringField("primaryAssetType", PrimaryType);
 		Violation.SetStringField("primaryAssetName", PrimaryName);
 		Violation.SetStringField("reason", !bHasType ? "MissingPrimaryAssetType" : (PrimaryType != "Map" ? "UnexpectedPrimaryAssetType" : "EmptyPrimaryAssetName"));
@@ -60,11 +60,11 @@ Report.SetArrayField("unregisteredMaps", UnregisteredMaps);
 
 if (UnregisteredMaps.Num() > 0)
 {
-	Warning(f"Shipping map audit found {UnregisteredMaps.Num()} maps missing valid Map PrimaryAssetId registration.");
+	UE_LOGFMT(LogAngelscript, Warning, "Shipping map audit found {} maps missing valid Map PrimaryAssetId registration.", UnregisteredMaps.Num());
 }
 else
 {
-	Log(f"All {RegisteredWorlds} shipping maps have valid Map PrimaryAssetId tags.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} shipping maps have valid Map PrimaryAssetId tags.", RegisteredWorlds);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

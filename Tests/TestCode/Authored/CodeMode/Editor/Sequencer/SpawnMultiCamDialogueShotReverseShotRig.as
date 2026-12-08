@@ -24,9 +24,9 @@ if (EditorWorld == nullptr)
 }
 
 TArray<AActor> SpeakerAList;
-GetAllActorsOfClassWithTag(n"DialogueSpeakerA", SpeakerAList);
+GetAllActorsOfClassWithTag(FName("DialogueSpeakerA"), SpeakerAList);
 TArray<AActor> SpeakerBList;
-GetAllActorsOfClassWithTag(n"DialogueSpeakerB", SpeakerBList);
+GetAllActorsOfClassWithTag(FName("DialogueSpeakerB"), SpeakerBList);
 
 FVector PosA = FVector(-150.0, 0.0, 155.0);
 FVector PosB = FVector(150.0, 0.0, 155.0);
@@ -74,11 +74,11 @@ for (int32 Index = 0; Index < CamLabels.Num(); ++Index)
 	ACineCameraActor Cam = SpawnActor(ACineCameraActor::StaticClass(), CamLocations[Index], AimRot);
 	if (Cam == nullptr)
 	{
-		Warning(f"Failed to spawn {CamLabels[Index]}.");
+		UE_LOGFMT(LogAngelscript, Warning, "Failed to spawn {}.", CamLabels[Index]);
 		continue;
 	}
 
-	Cam.Tags.Add(n"DialogueCameraRig");
+	Cam.Tags.Add(FName("DialogueCameraRig"));
 	Cam.Tags.Add(FName(CamLabels[Index]));
 
 	FJsonObject CamJson;
@@ -94,6 +94,6 @@ Report.SetStringField("speakerB", SpeakerBName);
 Report.SetNumberField("spawnedCameraCount", SpawnedCams.Num());
 Report.SetArrayField("cameras", SpawnedCams);
 
-Log(f"Spawned {SpawnedCams.Num()}-camera dialogue shot/reverse-shot rig on the same 180-degree axis side.");
+UE_LOGFMT(LogAngelscript, Log, "Spawned {}-camera dialogue shot/reverse-shot rig on the same 180-degree axis side.", SpawnedCams.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

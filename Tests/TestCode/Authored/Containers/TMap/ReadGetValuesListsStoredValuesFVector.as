@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TMap<int, FVector> reports GetValues membership without writing the map back.
+ * @summary A const& TMap<int, FVector> reports GetValues membership without writing the map back.
  * @topic Containers
  *
  * ReadGetValuesListsStoredValuesFVector
  */
 /**
  * @begin ReadGetValuesListsStoredValuesFVector
- * @summary A const&in TMap<int, FVector> reports GetValues membership without writing the map back.
+ * @summary A const& TMap<int, FVector> reports GetValues membership without writing the map back.
  * @topic Containers
  */
-bool ReadGetValuesListsStoredValuesFVector(const TMap<int, FVector>&in Values)
+bool ReadGetValuesListsStoredValuesFVector(const TMap<int, FVector>& Values)
 {
 	TArray<FVector> OutValues;
 	Values.GetValues(OutValues);

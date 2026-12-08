@@ -70,8 +70,10 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject LeafDistJson;
-for (auto LeafName, auto LeafCount : LeafStateHistogram)
+for (auto& __Pair : LeafStateHistogram)
 {
+	auto LeafName = __Pair.Key;
+	auto LeafCount = __Pair.Value;
 	LeafDistJson.SetNumberField(LeafName, LeafCount);
 }
 
@@ -80,6 +82,6 @@ Report.SetNumberField("runningStateTrees", RunningCount);
 Report.SetObjectField("leafStateDistribution", LeafDistJson);
 Report.SetArrayField("activeInstances", ActiveInstances);
 
-Log(f"StateTree active chain inspection: {RunningCount} running instances across {LeafStateHistogram.Num()} leaf states.");
+UE_LOGFMT(LogAngelscript, Log, "StateTree active chain inspection: {} running instances across {} leaf states.", RunningCount, LeafStateHistogram.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

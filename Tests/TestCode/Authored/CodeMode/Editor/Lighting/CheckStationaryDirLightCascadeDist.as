@@ -48,6 +48,6 @@ FJsonObject Report;
 Report.SetNumberField("stationaryDirectionalCount", StationaryDirCount);
 Report.SetArrayField("lights", LightReports);
 
-Log(f"Checked {StationaryDirCount} stationary DirectionalLight actors.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} stationary DirectionalLight actors.", StationaryDirCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

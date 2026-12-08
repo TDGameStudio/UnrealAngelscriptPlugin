@@ -26,6 +26,6 @@ class UTransientAuditPayload : UObject
 
 void Main()
 {
-	Log("Transient UObject subclass declaration must fail closed before execution.");
+	UE_LOGFMT(LogAngelscript, Log, "Transient UObject subclass declaration must fail closed before execution.");
 }
 /** @end */

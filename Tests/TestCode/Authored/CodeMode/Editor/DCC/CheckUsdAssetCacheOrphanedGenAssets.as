@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> CachedAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/USD/AssetCache", CachedAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/USD/AssetCache"), CachedAssets, true);
 
 TSet<FName> LiveStageOwnedPackages;
 TArray<AActor> StageActors;
@@ -64,7 +64,7 @@ for (int32 Index = 0; Index < CachedAssets.Num(); ++Index)
 	bool bHasExternalRef = false;
 	for (int32 RefIdx = 0; RefIdx < Referencers.Num(); ++RefIdx)
 	{
-		FString RefStr = f"{Referencers[RefIdx]}";
+		FString RefStr = FString::Format("{}", Referencers[RefIdx]);
 		if (!RefStr.StartsWith("/Game/USD/AssetCache/"))
 		{
 			bHasExternalRef = true;
@@ -80,7 +80,7 @@ for (int32 Index = 0; Index < CachedAssets.Num(); ++Index)
 	int64 DiskBytes = IAssetRegistry::GetPackageDiskSize(Asset.PackageName);
 	OrphanBytesTotal += DiskBytes > 0 ? DiskBytes : 0;
 
-	FString ClassName = f"{Asset.AssetClassPath.AssetName}";
+	FString ClassName = FString::Format("{}", Asset.AssetClassPath.AssetName);
 	int32 PrevCount = 0;
 	if (OrphanCountByClass.Find(ClassName, PrevCount))
 	{
@@ -92,15 +92,17 @@ for (int32 Index = 0; Index < CachedAssets.Num(); ++Index)
 	}
 
 	FJsonObject Entry;
-	Entry.SetStringField("packageName", f"{Asset.PackageName}");
+	Entry.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
 	Entry.SetStringField("assetClass", ClassName);
 	Entry.SetNumberField("diskKB", float64(DiskBytes) / 1024.0);
 	OrphanEntries.AddObject(Entry);
 }
 
 FJsonObject ClassSummary;
-for (auto ClassKey, auto ClassCount : OrphanCountByClass)
+for (auto& __Pair : OrphanCountByClass)
 {
+	auto ClassKey = __Pair.Key;
+	auto ClassCount = __Pair.Value;
 	ClassSummary.SetNumberField(ClassKey, ClassCount);
 }
 
@@ -114,11 +116,11 @@ Report.SetArrayField("orphans", OrphanEntries);
 
 if (OrphanEntries.Num() > 0)
 {
-	Warning(f"Found {OrphanEntries.Num()} orphaned USD cache assets occupying {OrphanBytesTotal / (1024 * 1024)} MB.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} orphaned USD cache assets occupying {} MB.", OrphanEntries.Num(), OrphanBytesTotal / (1024 * 1024));
 }
 else
 {
-	Log(f"USD AssetCache hygiene clean: all {TotalCachedChecked} cached assets are actively referenced.");
+	UE_LOGFMT(LogAngelscript, Log, "USD AssetCache hygiene clean: all {} cached assets are actively referenced.", TotalCachedChecked);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

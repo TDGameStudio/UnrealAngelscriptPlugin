@@ -75,6 +75,6 @@ Report.SetNumberField("blueprintWithOverrides", DiffSummaries.Num());
 Report.SetNumberField("totalOverriddenProperties", TotalOverrides);
 Report.SetArrayField("diffs", DiffSummaries);
 
-Log(f"Diffed Blueprint CDOs under /Game/Gameplay: {DiffSummaries.Num()} Blueprints contain {TotalOverrides} FProperty overrides.");
+UE_LOGFMT(LogAngelscript, Log, "Diffed Blueprint CDOs under /Game/Gameplay: {} Blueprints contain {} FProperty overrides.", DiffSummaries.Num(), TotalOverrides);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

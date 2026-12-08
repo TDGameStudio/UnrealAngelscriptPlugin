@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> PcgAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/PCG", PcgAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/PCG"), PcgAssets, true);
 
 FJsonArray LoopRisks;
 int32 AuditedLoopNodes = 0;
@@ -66,6 +66,6 @@ Report.SetNumberField("auditedLoopAndPartitionNodes", AuditedLoopNodes);
 Report.SetNumberField("flaggedRiskCount", LoopRisks.Num());
 Report.SetArrayField("loopRisks", LoopRisks);
 
-Log(f"Audited {AuditedLoopNodes} PCG loop and partition nodes; flagged {LoopRisks.Num()} unbounded or nested fan-out risks.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} PCG loop and partition nodes; flagged {} unbounded or nested fan-out risks.", AuditedLoopNodes, LoopRisks.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

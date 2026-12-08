@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio"), Assets, true);
 
 FJsonArray MissingClassAssets;
 TMap<FString, int32> MissingByType;
@@ -56,8 +56,10 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 }
 
 FJsonObject TypeBreakdown;
-for (auto TypeName, auto Count : MissingByType)
+for (auto& __Pair : MissingByType)
 {
+	auto TypeName = __Pair.Key;
+	auto Count = __Pair.Value;
 	TypeBreakdown.SetNumberField(TypeName, Count);
 }
 
@@ -67,6 +69,6 @@ Report.SetNumberField("missingSoundClassCount", MissingClassAssets.Num());
 Report.SetObjectField("missingByType", TypeBreakdown);
 Report.SetArrayField("missingAssets", MissingClassAssets);
 
-Log(f"Audited {ScannedSounds} USoundBase assets; {MissingClassAssets.Num()} are missing a SoundClassObject.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} USoundBase assets; {} are missing a SoundClassObject.", ScannedSounds, MissingClassAssets.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

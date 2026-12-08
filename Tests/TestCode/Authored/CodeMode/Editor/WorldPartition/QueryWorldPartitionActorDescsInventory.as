@@ -75,6 +75,6 @@ Report.SetNumberField("persistentActorCount", PersistentCount);
 Report.SetNumberField("streamedActorCount", StreamedCount);
 Report.SetObjectField("classCounts", ClassJson);
 
-Log(f"World actor inventory: {AllActors.Num()} total ({PersistentCount} persistent, {StreamedCount} streamed, {StreamingLevels.Num()} streaming levels).");
+UE_LOGFMT(LogAngelscript, Log, "World actor inventory: {} total ({} persistent, {} streamed, {} streaming levels).", AllActors.Num(), PersistentCount, StreamedCount, StreamingLevels.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

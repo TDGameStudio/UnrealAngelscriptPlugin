@@ -21,7 +21,7 @@ float32 MaxFallbackPercent = 0.25f;
 float32 MaxRelativeError = 2.0f;
 
 TArray<FAssetData> MeshAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"StaticMesh"), MeshAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("StaticMesh")), MeshAssets);
 
 FJsonArray BloatedFallbacks;
 FJsonArray CoarseFallbacks;
@@ -29,7 +29,7 @@ int32 NaniteMeshCount = 0;
 
 for (int32 Index = 0; Index < MeshAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{MeshAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", MeshAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -79,11 +79,11 @@ Report.SetArrayField("coarseFallbacks", CoarseFallbacks);
 
 if (BloatedFallbacks.Num() > 0 || CoarseFallbacks.Num() > 0)
 {
-	Warning(f"Nanite fallback audit flagged {BloatedFallbacks.Num()} bloated proxies and {CoarseFallbacks.Num()} coarse fallback error configs.");
+	UE_LOGFMT(LogAngelscript, Warning, "Nanite fallback audit flagged {} bloated proxies and {} coarse fallback error configs.", BloatedFallbacks.Num(), CoarseFallbacks.Num());
 }
 else
 {
-	Log(f"All {NaniteMeshCount} Nanite static meshes have balanced fallback proxy configurations.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} Nanite static meshes have balanced fallback proxy configurations.", NaniteMeshCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

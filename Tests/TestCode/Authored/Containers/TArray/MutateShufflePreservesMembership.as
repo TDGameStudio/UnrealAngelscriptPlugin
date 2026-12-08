@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<int32> receives Shuffle in place.
+ * @summary An & TArray<int32> receives Shuffle in place.
  * @topic Containers
  *
  * MutateShufflePreservesMembership
  */
 /**
  * @begin MutateShufflePreservesMembership
- * @summary An &inout TArray<int32> receives Shuffle in place.
+ * @summary An & TArray<int32> receives Shuffle in place.
  * @topic Containers
  */
-void MutateShufflePreservesMembership(TArray<int32>&inout Values)
+void MutateShufflePreservesMembership(TArray<int32>& Values)
 {
 	Values.Shuffle();
 }

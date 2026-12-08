@@ -62,7 +62,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			HighBandwidthCount++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Geo.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Geo.GetName()));
 			Item.SetNumberField("replicatedDynamicPieces", RepStats.ReplicatedDynamicPieces);
 			Item.SetNumberField("estimatedBytesPerUpdate", RepStats.EstimatedBytesPerUpdate);
 			Item.SetNumberField("netUpdateFrequency", NetUpdateFreq);
@@ -72,18 +72,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("replicatedCollections", ReplicatedCollections);
 Report.SetNumberField("highBandwidthCount", HighBandwidthCount);
 Report.SetArrayField("bandwidthSpikes", Spikes);
 
 if (HighBandwidthCount > 0)
 {
-	Warning(f"Found {HighBandwidthCount} replicated GeometryCollections exceeding piece or frequency bandwidth budgets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} replicated GeometryCollections exceeding piece or frequency bandwidth budgets.", HighBandwidthCount);
 }
 else
 {
-	Log(f"Audited {ReplicatedCollections} replicated GeometryCollections within bandwidth thresholds.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} replicated GeometryCollections within bandwidth thresholds.", ReplicatedCollections);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

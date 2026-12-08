@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Triggers;
-GetAllActorsOfClassWithTag(n"QuestTrigger", Triggers);
+GetAllActorsOfClassWithTag(FName("QuestTrigger"), Triggers);
 
 FJsonArray BrokenTriggers;
 int32 LinksValidated = 0;
@@ -86,6 +86,6 @@ Report.SetNumberField("brokenTriggerCount", BrokenTriggers.Num());
 Report.SetBoolField("passed", BrokenTriggers.Num() == 0);
 Report.SetArrayField("brokenTriggers", BrokenTriggers);
 
-Log(f"Quest trigger chain audit checked {Triggers.Num()} triggers and {LinksValidated} links ({BrokenTriggers.Num()} broken).");
+UE_LOGFMT(LogAngelscript, Log, "Quest trigger chain audit checked {} triggers and {} links ({} broken).", Triggers.Num(), LinksValidated, BrokenTriggers.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

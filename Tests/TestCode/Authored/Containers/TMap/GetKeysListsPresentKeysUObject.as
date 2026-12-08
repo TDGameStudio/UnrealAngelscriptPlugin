@@ -18,7 +18,7 @@ class UTMapGetKeysListsPresentKeysUObjectHost : UObject
 bool GetKeysListsPresentKeysUObject()
 {
 	TMap<int, UObject> Map;
-	UObject First = NewObject(GetTransientPackage(), UTMapGetKeysListsPresentKeysUObjectHost::StaticClass(), n"GetKeys_First", true);
+	UObject First = NewObject(GetTransientPackage(), UTMapGetKeysListsPresentKeysUObjectHost::StaticClass(), FName("GetKeys_First"), true);
 	if (First == nullptr)
 	{
 		return false;

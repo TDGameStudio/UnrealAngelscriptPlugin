@@ -73,6 +73,6 @@ Report.SetNumberField("survivingInstanceCount", MatchedCount);
 Report.SetNumberField("tracedSampleCount", TracedObjects.Num());
 Report.SetArrayField("tracedObjects", TracedObjects);
 
-Log(f"GC root chain trace for {TargetClassName}: {MatchedCount} surviving instances, extracted chains for {TracedObjects.Num()} samples.");
+UE_LOGFMT(LogAngelscript, Log, "GC root chain trace for {}: {} surviving instances, extracted chains for {} samples.", TargetClassName, MatchedCount, TracedObjects.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

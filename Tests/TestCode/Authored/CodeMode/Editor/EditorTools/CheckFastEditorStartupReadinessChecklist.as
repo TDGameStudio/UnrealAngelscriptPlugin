@@ -36,22 +36,22 @@ FJsonArray Recommendations;
 if (StartupActors.Num() > 250)
 {
 	Score -= 25;
-	Recommendations.AddString(f"Startup level has {StartupActors.Num()} actors; switch EditorStartupMap to a lightweight empty or gym map.");
+	Recommendations.AddString(FString::Format("Startup level has {} actors; switch EditorStartupMap to a lightweight empty or gym map.", StartupActors.Num()));
 }
 if (EnabledPlugins.Num() > 140)
 {
 	Score -= 25;
-	Recommendations.AddString(f"{EnabledPlugins.Num()} plugins enabled; disable unused engine plugins in .uproject.");
+	Recommendations.AddString(FString::Format("{} plugins enabled; disable unused engine plugins in .uproject.", EnabledPlugins.Num()));
 }
 if (LoadedModules > 450)
 {
 	Score -= 25;
-	Recommendations.AddString(f"{LoadedModules} DLL modules loaded at startup; defer optional editor tools to PostEngineInit.");
+	Recommendations.AddString(FString::Format("{} DLL modules loaded at startup; defer optional editor tools to PostEngineInit.", LoadedModules));
 }
 if (LocalDdcHitRate < 0.85f)
 {
 	Score -= 25;
-	Recommendations.AddString(f"Local DDC hit rate ({LocalDdcHitRate}) is below 85%; verify shared Zen/DDC endpoint.");
+	Recommendations.AddString(FString::Format("Local DDC hit rate ({}) is below 85%; verify shared Zen/DDC endpoint.", LocalDdcHitRate));
 }
 
 FJsonObject Report;
@@ -63,6 +63,6 @@ Report.SetNumberField("loadedModuleCount", LoadedModules);
 Report.SetNumberField("localDdcHitRate", LocalDdcHitRate);
 Report.SetArrayField("recommendations", Recommendations);
 
-Log(f"Fast-editor-startup readiness score: {Score}/100 ({Recommendations.Num()} recommendations).");
+UE_LOGFMT(LogAngelscript, Log, "Fast-editor-startup readiness score: {}/100 ({} recommendations).", Score, Recommendations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

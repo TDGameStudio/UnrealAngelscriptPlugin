@@ -92,7 +92,7 @@ for (int32 Index = 0; Index < DetailVolumes.Num(); ++Index)
 	}
 }
 
-Log(f"Audited {DetailVolumes.Num()} character indirect detail volumes (total {TotalDetailCubicMeters} m3, {FlaggedVolumes.Num()} flagged).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} character indirect detail volumes (total {} m3, {} flagged).", DetailVolumes.Num(), TotalDetailCubicMeters, FlaggedVolumes.Num());
 
 FJsonObject Report;
 Report.SetNumberField("detailVolumeCount", DetailVolumes.Num());

@@ -56,8 +56,10 @@ for (int32 DIdx = 0; DIdx < Disconnects.Num(); ++DIdx)
 }
 
 FJsonObject ReasonBreakdown;
-for (auto Reason, auto Cnt : ReasonCounts)
+for (auto& __Pair : ReasonCounts)
 {
+	auto Reason = __Pair.Key;
+	auto Cnt = __Pair.Value;
 	ReasonBreakdown.SetNumberField(Reason, Cnt);
 }
 
@@ -67,6 +69,6 @@ Report.SetNumberField("incompleteCleanupCount", IncompleteCleanupCount);
 Report.SetObjectField("disconnectReasons", ReasonBreakdown);
 Report.SetArrayField("lingeringTeardowns", LingeringTeardowns);
 
-Log(f"Disconnect cleanup: {Disconnects.Num()} recent disconnects, {IncompleteCleanupCount} with lingering controllers, pawns, or open channels.");
+UE_LOGFMT(LogAngelscript, Log, "Disconnect cleanup: {} recent disconnects, {} with lingering controllers, pawns, or open channels.", Disconnects.Num(), IncompleteCleanupCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

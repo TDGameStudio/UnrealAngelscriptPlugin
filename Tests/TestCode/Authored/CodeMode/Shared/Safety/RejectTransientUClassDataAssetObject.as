@@ -21,7 +21,7 @@ UCLASS()
 class UTransientGuardDataAsset : UDataAsset
 {
 	UPROPERTY()
-	FName ProfileId = n"DefaultGuard";
+	FName ProfileId = FName("DefaultGuard");
 
 	UPROPERTY()
 	int32 MaxBudget = 64;
@@ -29,6 +29,6 @@ class UTransientGuardDataAsset : UDataAsset
 
 void Main()
 {
-	Log("Transient UDataAsset subclass declaration must fail closed before execution.");
+	UE_LOGFMT(LogAngelscript, Log, "Transient UDataAsset subclass declaration must fail closed before execution.");
 }
 /** @end */

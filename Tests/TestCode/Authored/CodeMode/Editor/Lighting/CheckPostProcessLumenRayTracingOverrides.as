@@ -63,7 +63,7 @@ for (int32 Index = 0; Index < Volumes.Num(); ++Index)
 	}
 }
 
-Log(f"Audited {Volumes.Num()} PostProcessVolumes: LumenGI={LumenGIOverrideCount}, LumenRefl={LumenReflectionOverrideCount}, Translucency={TranslucencyOverrideCount}.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} PostProcessVolumes: LumenGI={}, LumenRefl={}, Translucency={}.", Volumes.Num(), LumenGIOverrideCount, LumenReflectionOverrideCount, TranslucencyOverrideCount);
 
 FJsonObject Report;
 Report.SetNumberField("totalVolumes", Volumes.Num());

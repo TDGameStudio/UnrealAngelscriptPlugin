@@ -36,10 +36,10 @@ for (int32 Index = 0; Index < PawnClasses.Num(); ++Index)
 		continue;
 	}
 
-	bool bHasBeginPlayFn = Cls.FindFunctionByName(n"ReceiveBeginPlay") != nullptr;
-	bool bHasPossessedFn = Cls.FindFunctionByName(n"ReceivePossessed") != nullptr;
-	bool bBeginPlayInScript = Cls.IsFunctionImplementedInScript(n"ReceiveBeginPlay");
-	bool bPossessedInScript = Cls.IsFunctionImplementedInScript(n"ReceivePossessed");
+	bool bHasBeginPlayFn = Cls.FindFunctionByName(FName("ReceiveBeginPlay")) != nullptr;
+	bool bHasPossessedFn = Cls.FindFunctionByName(FName("ReceivePossessed")) != nullptr;
+	bool bBeginPlayInScript = Cls.IsFunctionImplementedInScript(FName("ReceiveBeginPlay"));
+	bool bPossessedInScript = Cls.IsFunctionImplementedInScript(FName("ReceivePossessed"));
 
 	if (bBeginPlayInScript)
 	{
@@ -66,6 +66,6 @@ Report.SetNumberField("scriptBeginPlayOverrides", ScriptBeginPlayCount);
 Report.SetNumberField("scriptPossessedOverrides", ScriptPossessedCount);
 Report.SetArrayField("coverage", CoverageRows);
 
-Log(f"Audited {CoverageRows.Num()} Pawn classes: {ScriptBeginPlayCount} override BeginPlay and {ScriptPossessedCount} override Possessed in script.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Pawn classes: {} override BeginPlay and {} override Possessed in script.", CoverageRows.Num(), ScriptBeginPlayCount, ScriptPossessedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

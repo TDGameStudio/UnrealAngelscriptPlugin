@@ -47,7 +47,7 @@ for (int32 Index = 0; Index < ActorClasses.Num(); ++Index)
 		ErrorCount += 1;
 		if (ErrorCount <= 5)
 		{
-			Error(f"Transient or reinstanced actor class detected in registry: {ClsName}");
+			UE_LOGFMT(LogAngelscript, Error, "Transient or reinstanced actor class detected in registry: {}", ClsName);
 		}
 		if (Anomalies.Num() < 50)
 		{
@@ -62,7 +62,7 @@ for (int32 Index = 0; Index < ActorClasses.Num(); ++Index)
 		WarningCount += 1;
 		if (WarningCount <= 5)
 		{
-			Warning(f"Skeleton Blueprint actor class encountered: {ClsName}");
+			UE_LOGFMT(LogAngelscript, Warning, "Skeleton Blueprint actor class encountered: {}", ClsName);
 		}
 	}
 	else
@@ -78,7 +78,7 @@ Report.SetNumberField("warningCount", WarningCount);
 Report.SetNumberField("errorCount", ErrorCount);
 Report.SetArrayField("anomalies", Anomalies);
 
-Log(f"Naming hygiene sweep complete: info={InfoCount}, warnings={WarningCount}, errors={ErrorCount}.");
-CodeMode::Emit(f"summary:info={InfoCount},warn={WarningCount},err={ErrorCount}");
+UE_LOGFMT(LogAngelscript, Log, "Naming hygiene sweep complete: info={}, warnings={}, errors={}.", InfoCount, WarningCount, ErrorCount);
+CodeMode::Emit(FString::Format("summary:info={},warn={},err={}", InfoCount, WarningCount, ErrorCount));
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

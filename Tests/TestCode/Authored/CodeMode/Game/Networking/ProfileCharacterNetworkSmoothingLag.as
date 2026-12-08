@@ -76,6 +76,6 @@ Report.SetNumberField("disabledSmoothingCount", DisabledSmoothingCount);
 Report.SetNumberField("highSmoothLagCount", HighLagCount);
 Report.SetArrayField("flaggedCharacters", FlaggedCharacters);
 
-Log(f"Character network smoothing: {CharacterActors.Num()} evaluated, {DisabledSmoothingCount} disabled, {HighLagCount} high lag, {FlaggedCharacters.Num()} flagged.");
+UE_LOGFMT(LogAngelscript, Log, "Character network smoothing: {} evaluated, {} disabled, {} high lag, {} flagged.", CharacterActors.Num(), DisabledSmoothingCount, HighLagCount, FlaggedCharacters.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

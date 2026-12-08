@@ -30,7 +30,7 @@ if (ViewportSize.X <= 0 || ViewportSize.Y <= 0)
 }
 
 TArray<AActor> Landmarks;
-GetAllActorsOfClassWithTag(n"Waypoint", Landmarks);
+GetAllActorsOfClassWithTag(FName("Waypoint"), Landmarks);
 
 const float64 MarginRatio = 0.10;
 float64 SafeMinX = float64(ViewportSize.X) * MarginRatio;
@@ -82,6 +82,6 @@ Report.SetNumberField("inTitleSafeCount", InSafeZoneCount);
 Report.SetNumberField("offScreenCount", OffScreenCount);
 Report.SetArrayField("landmarks", ProjectedItems);
 
-Log(f"Projected {Landmarks.Num()} Waypoint actor(s): {InSafeZoneCount} in title-safe zone, {OffScreenCount} off-screen.");
+UE_LOGFMT(LogAngelscript, Log, "Projected {} Waypoint actor(s): {} in title-safe zone, {} off-screen.", Landmarks.Num(), InSafeZoneCount, OffScreenCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

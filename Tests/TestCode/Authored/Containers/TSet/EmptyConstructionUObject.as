@@ -18,7 +18,7 @@ class UTSetEmptyConstructionUObjectHost : UObject
 bool EmptyConstructionUObject()
 {
 	TSet<UObject> Values;
-	UObject Probe = NewObject(GetTransientPackage(), UTSetEmptyConstructionUObjectHost::StaticClass(), n"EmptyConstruction_Probe", true);
+	UObject Probe = NewObject(GetTransientPackage(), UTSetEmptyConstructionUObjectHost::StaticClass(), FName("EmptyConstruction_Probe"), true);
 	return Values.IsEmpty() && Values.Num() == 0 && !Values.Contains(Probe);
 }
 /** @end */

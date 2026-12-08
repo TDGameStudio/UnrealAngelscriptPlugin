@@ -61,7 +61,7 @@ for (int32 Idx = 0; Idx < Characters.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("characterCount", Characters.Num());
 Report.SetNumberField("walkingCount", WalkingCount);
 Report.SetNumberField("fallingCount", FallingCount);
@@ -69,6 +69,6 @@ Report.SetNumberField("swimmingCount", SwimmingCount);
 Report.SetNumberField("flyingCount", FlyingCount);
 Report.SetArrayField("anomalies", Anomalies);
 
-Log(f"Movement mode check: {Characters.Num()} characters (walk={WalkingCount}, fall={FallingCount}, swim={SwimmingCount}, fly={FlyingCount}).");
+UE_LOGFMT(LogAngelscript, Log, "Movement mode check: {} characters (walk={}, fall={}, swim={}, fly={}).", Characters.Num(), WalkingCount, FallingCount, SwimmingCount, FlyingCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

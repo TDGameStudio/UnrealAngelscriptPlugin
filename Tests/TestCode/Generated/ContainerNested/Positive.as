@@ -39,9 +39,9 @@ int NestedMapOfArrays()
 	Vals.Add(7);
 	Vals.Add(14);
 	Vals.Add(21);
-	Buckets.Add(n"Prime", Vals);
+	Buckets.Add(FName("Prime"), Vals);
 	TArray<int32> Out;
-	bool bFound = Buckets.Find(n"Prime", Out);
+	bool bFound = Buckets.Find(FName("Prime"), Out);
 	return bFound ? (Out[0] + Out[1] + Out[2]) : -1;
 }
 
@@ -68,11 +68,11 @@ int NestedMapOfSetsCopyIsolation()
 {
 	TMap<int32, TSet<FName>> M1;
 	TSet<FName> Tags;
-	Tags.Add(n"A");
+	Tags.Add(FName("A"));
 	M1.Add(1, Tags);
 	TMap<int32, TSet<FName>> M2 = M1;
 	TSet<FName> Extra;
-	Extra.Add(n"B");
+	Extra.Add(FName("B"));
 	M2.Add(2, Extra);
 	return M1.Num() * 10 + M2.Num();
 }

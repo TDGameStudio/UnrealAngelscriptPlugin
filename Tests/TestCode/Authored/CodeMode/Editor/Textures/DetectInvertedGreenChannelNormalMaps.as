@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TextureAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", TextureAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), TextureAssets, true);
 
 FJsonArray SuspectedInversions;
 int32 AuditedNormals = 0;
@@ -61,11 +61,11 @@ Report.SetArrayField("suspectedInversions", SuspectedInversions);
 
 if (SuspectedInversions.Num() > 0)
 {
-	Warning(f"Detected {SuspectedInversions.Num()} normal maps with suspected OpenGL/DirectX green-channel inversion.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} normal maps with suspected OpenGL/DirectX green-channel inversion.", SuspectedInversions.Num());
 }
 else
 {
-	Log(f"All {AuditedNormals} character normal maps passed green-channel convention checks.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} character normal maps passed green-channel convention checks.", AuditedNormals);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -43,7 +43,7 @@ bool bSubstepStarved = bSubstepping && RequiredSubsteps > float64(MaxSubsteps);
 bool bAsyncStepTooCoarse = bAsyncTick && AsyncStepSize > 0.0334;
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("frameDeltaSeconds", FrameDt);
 Report.SetBoolField("substeppingEnabled", bSubstepping);
 Report.SetNumberField("maxSubstepDeltaTime", MaxSubstepDt);
@@ -57,11 +57,11 @@ Report.SetBoolField("asyncStepTooCoarse", bAsyncStepTooCoarse);
 
 if (bSubstepStarved || bAsyncStepTooCoarse)
 {
-	Warning(f"Physics stepping risk: substepStarved={bSubstepStarved}, asyncStepTooCoarse={bAsyncStepTooCoarse} at dt={FrameDt}.");
+	UE_LOGFMT(LogAngelscript, Warning, "Physics stepping risk: substepStarved={}, asyncStepTooCoarse={} at dt={}.", bSubstepStarved, bAsyncStepTooCoarse, FrameDt);
 }
 else
 {
-	Log(f"Physics stepping configuration healthy (async={bAsyncTick}, substepping={bSubstepping}, dt={FrameDt}).");
+	UE_LOGFMT(LogAngelscript, Log, "Physics stepping configuration healthy (async={}, substepping={}, dt={}).", bAsyncTick, bSubstepping, FrameDt);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

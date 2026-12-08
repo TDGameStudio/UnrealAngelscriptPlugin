@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Components", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Components"), Assets, true);
 
 UClass TargetASCompClass = FindObject<UClass>(nullptr, "/Script/AngelscriptCode.ASGameplayComponentBase");
 FAssetRegistryDependencyOptions RefOptions;
@@ -34,7 +34,7 @@ FJsonArray MigratedCompList;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -102,6 +102,6 @@ Report.SetNumberField("reparentedComponents", ReparentedComponents);
 Report.SetNumberField("recompiledReferencers", RecompiledReferencers);
 Report.SetArrayField("migratedComponents", MigratedCompList);
 
-Log(f"Reparented {ReparentedComponents} ActorComponent Blueprints to ASGameplayComponentBase and recompiled {RecompiledReferencers} dependent Blueprints.");
+UE_LOGFMT(LogAngelscript, Log, "Reparented {} ActorComponent Blueprints to ASGameplayComponentBase and recompiled {} dependent Blueprints.", ReparentedComponents, RecompiledReferencers);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

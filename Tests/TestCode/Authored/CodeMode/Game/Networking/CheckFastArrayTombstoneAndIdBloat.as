@@ -69,6 +69,6 @@ Report.SetNumberField("highIdCounterCount", HighIdCount);
 Report.SetNumberField("bloatedItemMapCount", BloatedMapCount);
 Report.SetArrayField("flaggedInstances", FlaggedInstances);
 
-Log(f"FastArray internals: {HealthList.Num()} checked, {HighIdCount} high IDCounter, {BloatedMapCount} bloated ItemMaps.");
+UE_LOGFMT(LogAngelscript, Log, "FastArray internals: {} checked, {} high IDCounter, {} bloated ItemMaps.", HealthList.Num(), HighIdCount, BloatedMapCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -70,11 +70,11 @@ Report.SetArrayField("deviations", Deviations);
 
 if (!bCompliant)
 {
-	Warning(f"Editor performance preferences deviated on {Deviations.Num()} studio workstation guidelines.");
+	UE_LOGFMT(LogAngelscript, Warning, "Editor performance preferences deviated on {} studio workstation guidelines.", Deviations.Num());
 }
 else
 {
-	Log("Editor performance and throttling preferences match studio workstation standards.");
+	UE_LOGFMT(LogAngelscript, Log, "Editor performance and throttling preferences match studio workstation standards.");
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

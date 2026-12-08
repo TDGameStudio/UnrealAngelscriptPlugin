@@ -93,6 +93,6 @@ Report.SetNumberField("clientWorldCount", ClientWorlds.Num());
 Report.SetNumberField("missingAlwaysRelevantOnClientCount", MissingOnClientCount);
 Report.SetArrayField("missingActors", MissingEntries);
 
-Log(f"PIE actor existence parity check: {MissingOnClientCount} always-relevant server actors missing on PIE clients.");
+UE_LOGFMT(LogAngelscript, Log, "PIE actor existence parity check: {} always-relevant server actors missing on PIE clients.", MissingOnClientCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

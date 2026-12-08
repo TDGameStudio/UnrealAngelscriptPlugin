@@ -38,7 +38,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 		continue;
 	}
 
-	FString ClassName = f"{Actor.GetClass().GetName()}";
+	FString ClassName = FString::Format("{}", Actor.GetClass().GetName());
 	bool bIsPacked = ClassName.Contains("PackedLevelActor");
 	bool bIsLevelInstance = ClassName.Contains("LevelInstance");
 	if (!bIsPacked && !bIsLevelInstance)
@@ -72,13 +72,13 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("levelInstanceCount", LevelInstanceCount);
 Report.SetNumberField("packedLevelActorCount", PackedLevelActorCount);
 Report.SetNumberField("nonUniformScaleCount", NonUniformScaledInstances.Num());
 Report.SetArrayField("nonUniformScaledInstances", NonUniformScaledInstances);
 Report.SetArrayField("inventory", Inventory);
 
-Log(f"Found {LevelInstanceCount} LevelInstances and {PackedLevelActorCount} PackedLevelActors ({NonUniformScaledInstances.Num()} with non-uniform scale).");
+UE_LOGFMT(LogAngelscript, Log, "Found {} LevelInstances and {} PackedLevelActors ({} with non-uniform scale).", LevelInstanceCount, PackedLevelActorCount, NonUniformScaledInstances.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

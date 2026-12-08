@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 int32 TotalAssets = Assets.Num();
 int32 Processed = 0;
@@ -33,12 +33,12 @@ for (int32 Index = 0; Index < TotalAssets; ++Index)
 	if (SlowTask.ShouldCancel())
 	{
 		bWasCancelled = true;
-		Warning(f"Asset sweep cancelled by user at item {Processed}/{TotalAssets}.");
+		UE_LOGFMT(LogAngelscript, Warning, "Asset sweep cancelled by user at item {}/{}.", Processed, TotalAssets);
 		break;
 	}
 
 	FAssetData Entry = Assets[Index];
-	SlowTask.EnterProgressFrame(1.0f, f"Inspecting {Entry.AssetName} ({Index + 1}/{TotalAssets})");
+	SlowTask.EnterProgressFrame(1.0f, FString::Format("Inspecting {} ({}/{})", Entry.AssetName, Index + 1, TotalAssets));
 
 	if (Entry.IsRedirector())
 	{
@@ -54,6 +54,6 @@ Report.SetNumberField("redirectorCount", RedirectorCount);
 Report.SetBoolField("cancelled", bWasCancelled);
 Report.SetNumberField("completionPercent", TotalAssets > 0 ? (float32(Processed) * 100.0f) / float32(TotalAssets) : 100.0f);
 
-Log(f"SlowTask sweep processed {Processed}/{TotalAssets} assets (redirectors={RedirectorCount}, cancelled={bWasCancelled}).");
+UE_LOGFMT(LogAngelscript, Log, "SlowTask sweep processed {}/{} assets (redirectors={}, cancelled={}).", Processed, TotalAssets, RedirectorCount, bWasCancelled);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

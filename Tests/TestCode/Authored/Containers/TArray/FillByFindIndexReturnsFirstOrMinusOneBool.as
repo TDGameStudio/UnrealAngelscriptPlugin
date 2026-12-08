@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<bool> is filled with a FindIndex sequence that repeats false.
+ * @summary An & TArray<bool> is filled with a FindIndex sequence that repeats false.
  * @topic Containers
  *
  * FillByFindIndexReturnsFirstOrMinusOneBool
  */
 /**
  * @begin FillByFindIndexReturnsFirstOrMinusOneBool
- * @summary An &out TArray<bool> is filled with a FindIndex sequence that repeats false.
+ * @summary An & TArray<bool> is filled with a FindIndex sequence that repeats false.
  * @topic Containers
  */
-void FillByFindIndexReturnsFirstOrMinusOneBool(TArray<bool>&out Result)
+void FillByFindIndexReturnsFirstOrMinusOneBool(TArray<bool>& Result)
 {
 	Result.Add(false);
 	Result.Add(true);

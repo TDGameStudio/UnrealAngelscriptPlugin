@@ -53,7 +53,7 @@ for (int32 Idx = 0; Idx < Actors.Num(); ++Idx)
 		FJsonArray TagNames;
 		for (int32 TagIdx = 0; TagIdx < TagCount; ++TagIdx)
 		{
-			TagNames.AddString(f"{Actor.Tags[TagIdx]}");
+			TagNames.AddString(FString::Format("{}", Actor.Tags[TagIdx]));
 		}
 
 		FJsonObject Entry;
@@ -71,6 +71,6 @@ Report.SetNumberField("singleTagActors", SingleTagCount);
 Report.SetNumberField("multiTagActors", MultiTagCount);
 Report.SetArrayField("multiTagDetails", MultiTagActors);
 
-Log(f"Actor layer/tag assignment check: {UnassignedCount} unassigned, {SingleTagCount} single-tag, {MultiTagCount} multi-tag actors.");
+UE_LOGFMT(LogAngelscript, Log, "Actor layer/tag assignment check: {} unassigned, {} single-tag, {} multi-tag actors.", UnassignedCount, SingleTagCount, MultiTagCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -54,6 +54,6 @@ FJsonObject Report;
 Report.SetNumberField("totalSplineMeshes", TotalSplineMeshes);
 Report.SetNumberField("stretchedCount", StretchedCount);
 Report.SetArrayField("findings", Findings);
-Log(f"Checked {TotalSplineMeshes} spline mesh components for deformation ratios ({StretchedCount} flagged).");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} spline mesh components for deformation ratios ({} flagged).", TotalSplineMeshes, StretchedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

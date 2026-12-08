@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 TMap<FString, FString> IdToFirstAssetPath;
 FJsonArray InvalidIds;
@@ -43,7 +43,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		continue;
 	}
 
-	FString IdString = f"{AssetType.GetName()}:{PrimaryAsset.GetName()}";
+	FString IdString = FString::Format("{}:{}", AssetType.GetName(), PrimaryAsset.GetName());
 	FString ExistingPath;
 	if (IdToFirstAssetPath.Find(IdString, ExistingPath))
 	{
@@ -69,11 +69,11 @@ Report.SetArrayField("collisions", Collisions);
 
 if (InvalidIds.Num() > 0 || Collisions.Num() > 0)
 {
-	Warning(f"Detected {InvalidIds.Num()} invalid PrimaryAssetIds and {Collisions.Num()} ID collisions across {ScannedPrimaryAssets} assets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} invalid PrimaryAssetIds and {} ID collisions across {} assets.", InvalidIds.Num(), Collisions.Num(), ScannedPrimaryAssets);
 }
 else
 {
-	Log(f"All {ScannedPrimaryAssets} UPrimaryDataAsset instances expose unique, valid PrimaryAssetIds.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} UPrimaryDataAsset instances expose unique, valid PrimaryAssetIds.", ScannedPrimaryAssets);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -53,6 +53,6 @@ Report.SetNumberField("serialGameThreadMs", SerialTimings.GameThreadMs);
 Report.SetNumberField("asyncGameThreadMs", AsyncTimings.GameThreadMs);
 Report.SetNumberField("gameThreadSavingsMs", GameThreadSavingsMs);
 
-Log(f"Async tick sweep: Serial GT={SerialTimings.GameThreadMs} ms vs Async GT={AsyncTimings.GameThreadMs} ms (savings={GameThreadSavingsMs} ms).");
+UE_LOGFMT(LogAngelscript, Log, "Async tick sweep: Serial GT={} ms vs Async GT={} ms (savings={} ms).", SerialTimings.GameThreadMs, AsyncTimings.GameThreadMs, GameThreadSavingsMs);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

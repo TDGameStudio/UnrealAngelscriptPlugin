@@ -72,6 +72,6 @@ Report.SetNumberField("floorHits", FloorHits);
 Report.SetBoolField("usedTempActor", bSpawnedTemp);
 Report.SetBoolField("passed", true);
 
-Log(f"PlaytestPOI teleport sweep visited {SweptCount}/{PoiActors.Num()} POIs ({FloorHits} floor hits).");
+UE_LOGFMT(LogAngelscript, Log, "PlaytestPOI teleport sweep visited {}/{} POIs ({} floor hits).", SweptCount, PoiActors.Num(), FloorHits);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

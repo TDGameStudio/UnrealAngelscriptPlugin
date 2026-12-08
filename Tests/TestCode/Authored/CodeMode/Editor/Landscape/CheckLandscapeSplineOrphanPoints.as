@@ -98,7 +98,7 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalControlPoints", TotalControlPoints);
 Report.SetNumberField("totalSegments", TotalSegments);
 Report.SetNumberField("orphanControlPointCount", OrphanControlPoints.Num());
@@ -108,11 +108,11 @@ Report.SetArrayField("degenerateSegments", DegenerateSegments);
 
 if (OrphanControlPoints.Num() > 0 || DegenerateSegments.Num() > 0)
 {
-	Warning(f"Found {OrphanControlPoints.Num()} orphaned spline control points and {DegenerateSegments.Num()} degenerate segments.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} orphaned spline control points and {} degenerate segments.", OrphanControlPoints.Num(), DegenerateSegments.Num());
 }
 else
 {
-	Log(f"Checked {TotalControlPoints} control points and {TotalSegments} segments with clean spline topology.");
+	UE_LOGFMT(LogAngelscript, Log, "Checked {} control points and {} segments with clean spline topology.", TotalControlPoints, TotalSegments);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

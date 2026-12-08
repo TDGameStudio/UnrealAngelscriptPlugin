@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> PathNodes;
-GetAllActorsOfClassWithTag(n"PathNode", PathNodes);
+GetAllActorsOfClassWithTag(FName("PathNode"), PathNodes);
 
 const float32 PathClearRadius = 120.0f;
 const float64 SmallPropMaxRadius = 85.0;
@@ -63,7 +63,7 @@ for (int32 Index = 0; Index < PathNodes.Num(); ++Index)
 		}
 
 		FName Profile = Comp.GetCollisionProfileName();
-		bool bBlocksMovement = (Profile == n"BlockAll" || Profile == n"BlockAllDynamic");
+		bool bBlocksMovement = (Profile == FName("BlockAll") || Profile == FName("BlockAllDynamic"));
 		if (bBlocksMovement && Comp.GetBoundsRadius() <= SmallPropMaxRadius)
 		{
 			Encroachments += 1;
@@ -82,6 +82,6 @@ Report.SetNumberField("pathNodesAudited", PathNodes.Num());
 Report.SetNumberField("smallBlockingEncroachments", Encroachments);
 Report.SetArrayField("encroachments", EncroachingItems);
 
-Log(f"Walkable path foliage audit checked {PathNodes.Num()} nodes: {Encroachments} small blocking encroachments found.");
+UE_LOGFMT(LogAngelscript, Log, "Walkable path foliage audit checked {} nodes: {} small blocking encroachments found.", PathNodes.Num(), Encroachments);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

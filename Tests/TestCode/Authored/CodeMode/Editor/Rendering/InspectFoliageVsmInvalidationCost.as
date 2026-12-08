@@ -63,11 +63,11 @@ Report.SetArrayField("riskyFoliageTypes", RiskyFoliageTypes);
 
 if (RiskyFoliageTypes.Num() > 0)
 {
-	Warning(f"Found {RiskyFoliageTypes.Num()} foliage types posing VSM cache invalidation or shadow overdraw risks.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} foliage types posing VSM cache invalidation or shadow overdraw risks.", RiskyFoliageTypes.Num());
 }
 else
 {
-	Log(f"All {FoliageStats.Num()} foliage types passed VSM shadow invalidation checks.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} foliage types passed VSM shadow invalidation checks.", FoliageStats.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -67,6 +67,6 @@ Report.SetNumberField("onlineSessionCount", Sessions.Num());
 Report.SetNumberField("parityMismatchCount", ParityMismatchCount);
 Report.SetArrayField("sessions", SessionReports);
 
-Log(f"OnlineSubsystem sessions: {Sessions.Num()} active, liveGameStatePlayers={LiveGameStatePlayers}, mismatches={ParityMismatchCount}.");
+UE_LOGFMT(LogAngelscript, Log, "OnlineSubsystem sessions: {} active, liveGameStatePlayers={}, mismatches={}.", Sessions.Num(), LiveGameStatePlayers, ParityMismatchCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

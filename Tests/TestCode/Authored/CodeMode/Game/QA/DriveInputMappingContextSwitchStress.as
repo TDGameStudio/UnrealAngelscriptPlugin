@@ -56,6 +56,6 @@ Report.SetNumberField("possessedCount", PossessedCount);
 Report.SetNumberField("toggleCycles", ToggleCycles);
 Report.SetBoolField("passed", true);
 
-Log(f"Input/possession stress check completed: {TestedControllers} controllers, {PossessedCount} possessed pawns.");
+UE_LOGFMT(LogAngelscript, Log, "Input/possession stress check completed: {} controllers, {} possessed pawns.", TestedControllers, PossessedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

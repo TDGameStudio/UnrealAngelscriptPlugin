@@ -93,6 +93,6 @@ Report.SetNumberField("scriptWarningCount", ScriptWarningCount);
 Report.SetBoolField("passed", bPassed);
 Report.SetArrayField("violations", Violations);
 
-Log(f"Wave spawn log gate checked {TempActors.Num()} actors (errors={ErrorCount}, ensures={EnsureCount}, scriptWarnings={ScriptWarningCount}).");
+UE_LOGFMT(LogAngelscript, Log, "Wave spawn log gate checked {} actors (errors={}, ensures={}, scriptWarnings={}).", TempActors.Num(), ErrorCount, EnsureCount, ScriptWarningCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

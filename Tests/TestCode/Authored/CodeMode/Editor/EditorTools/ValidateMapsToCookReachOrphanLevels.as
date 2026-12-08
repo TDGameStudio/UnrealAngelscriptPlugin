@@ -20,7 +20,7 @@ FString GameIniPath = FPaths::ProjectConfigDir() + "DefaultGame.ini";
 bool bGameIniExists = FPaths::FileExists(GameIniPath);
 
 TArray<FAssetData> AllWorlds;
-FTopLevelAssetPath WorldClass(n"/Script/Engine", n"World");
+FTopLevelAssetPath WorldClass(FName("/Script/Engine"), FName("World"));
 IAssetRegistry::GetAssetsByClass(WorldClass, AllWorlds);
 
 FJsonArray TestMaps;
@@ -57,6 +57,6 @@ Report.SetNumberField("productionMapCount", ProductionMaps.Num());
 Report.SetArrayField("testMaps", TestMaps);
 Report.SetArrayField("productionMaps", ProductionMaps);
 
-Log(f"Validated /Game worlds ({GameWorldCount} total: {ProductionMaps.Num()} production, {TestMaps.Num()} test maps).");
+UE_LOGFMT(LogAngelscript, Log, "Validated /Game worlds ({} total: {} production, {} test maps).", GameWorldCount, ProductionMaps.Num(), TestMaps.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

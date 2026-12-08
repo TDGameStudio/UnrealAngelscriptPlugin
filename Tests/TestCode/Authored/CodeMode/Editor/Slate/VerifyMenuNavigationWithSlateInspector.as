@@ -22,7 +22,7 @@ if (!FSlateApplication::IsInitialized())
 	Throw("FSlateApplication is not initialized for SlateInspector UI verification.");
 }
 
-SWidget SettingsBtn = SlateInspector::FindWidgetByTag(n"Btn_OpenSettings");
+SWidget SettingsBtn = SlateInspector::FindWidgetByTag(FName("Btn_OpenSettings"));
 if (SettingsBtn == nullptr)
 {
 	Throw("Expected menu button 'Btn_OpenSettings' was not found in the active Slate tree.");
@@ -35,9 +35,9 @@ SlateInspector::HoverWidget(SettingsBtn);
 bool bHoveredState = SettingsBtn.IsHovered();
 
 SlateInspector::ClickWidget(SettingsBtn);
-bool bModalOpened = SlateInspector::WaitForWidgetByTag(n"Panel_SettingsModal", 2.0f);
+bool bModalOpened = SlateInspector::WaitForWidgetByTag(FName("Panel_SettingsModal"), 2.0f);
 
-SWidget ModalPanel = SlateInspector::FindWidgetByTag(n"Panel_SettingsModal");
+SWidget ModalPanel = SlateInspector::FindWidgetByTag(FName("Panel_SettingsModal"));
 SWidget FocusedAfterClick = FSlateApplication::Get().GetUserFocusedWidget(0);
 bool bFocusMovedInsideModal = ModalPanel != nullptr && FocusedAfterClick != nullptr && SlateInspector::IsDescendantOf(FocusedAfterClick, ModalPanel);
 
@@ -50,5 +50,5 @@ Report.SetBoolField("focusTransferredToModal", bFocusMovedInsideModal);
 Report.SetStringField("focusedWidgetType", FocusedAfterClick != nullptr ? FocusedAfterClick.GetTypeAsString() : "None");
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"SlateInspector menu navigation check: modalOpened={bModalOpened}, focusTransferred={bFocusMovedInsideModal}.");
+UE_LOGFMT(LogAngelscript, Log, "SlateInspector menu navigation check: modalOpened={}, focusTransferred={}.", bModalOpened, bFocusMovedInsideModal);
 /** @end */

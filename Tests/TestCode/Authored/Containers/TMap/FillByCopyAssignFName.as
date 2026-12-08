@@ -1,21 +1,21 @@
 /**
  * @version v1
- * @summary An &out TMap<FName, int> is filled by assigning a local source map.
+ * @summary An & TMap<FName, int> is filled by assigning a local source map.
  * @topic Containers
  *
  * FillByCopyAssignFName
  */
 /**
  * @begin FillByCopyAssignFName
- * @summary An &out TMap<FName, int> is filled by assigning a local source map.
+ * @summary An & TMap<FName, int> is filled by assigning a local source map.
  * @topic Containers
  */
-void FillByCopyAssignFName(TMap<FName, int>&out Result)
+void FillByCopyAssignFName(TMap<FName, int>& Result)
 {
 	TMap<FName, int> Source;
-	Source.Add(n"Red", 1);
-	Source.Add(n"Green", 2);
-	Source.Add(n"Blue", 3);
+	Source.Add(FName("Red"), 1);
+	Source.Add(FName("Green"), 2);
+	Source.Add(FName("Blue"), 3);
 	Result = Source;
 }
 /** @end */

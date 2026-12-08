@@ -181,7 +181,7 @@ bool ObserveAssignmentNominal()
 	FBoxSphereBounds3f Right(FVector3f(2, 0, 0), FVector3f(1, 1, 1), 1.0);
 	FBoxSphereBounds3f Original = Left;
 	FBoxSphereBounds3f Combined = Left + Right;
-	FString Text = f"{Combined}";
+	FString Text = FString::Format("{}", Combined);
 	return Combined.SphereRadius >= Original.SphereRadius && Left.Origin.X == 0.0 && Text.Len() > 0;
 }
 /** @end */

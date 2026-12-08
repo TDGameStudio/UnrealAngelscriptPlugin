@@ -170,7 +170,7 @@ bool ObserveGetIndexByNameNominal()
 	FName FirstName = EnumObject.GetNameByIndex(0);
 	int32 FirstIndex = EnumObject.GetIndexByName(FirstName);
 	int32 FirstDefaultFlags = EnumObject.GetIndexByName(FirstName, EGetByNameFlags::None);
-	int32 MissingIndex = EnumObject.GetIndexByName(n"DefinitelyMissing");
+	int32 MissingIndex = EnumObject.GetIndexByName(FName("DefinitelyMissing"));
 	int32 CaseIndex = EnumObject.GetIndexByName(FirstName, EGetByNameFlags::CaseSensitive);
 	int32 AuthoredIndex = EnumObject.GetIndexByName(FirstName, EGetByNameFlags::CheckAuthoredName);
 	return FirstIndex == 0 &&
@@ -421,7 +421,7 @@ bool ObserveGetValueByNameNominal()
 	FName FirstName = EnumObject.GetNameByIndex(0);
 	int64 FirstValue = EnumObject.GetValueByName(FirstName);
 	int64 FirstNone = EnumObject.GetValueByName(FirstName, EGetByNameFlags::None);
-	int64 MissingValue = EnumObject.GetValueByName(n"DefinitelyMissing");
+	int64 MissingValue = EnumObject.GetValueByName(FName("DefinitelyMissing"));
 	int64 CaseValue = EnumObject.GetValueByName(FirstName, EGetByNameFlags::CaseSensitive);
 	return FirstValue == FirstNone &&
 		FirstValue >= 0 &&
@@ -599,7 +599,7 @@ bool ObserveIsValidEnumNameNominal()
 	}
 	FName FirstName = EnumObject.GetNameByIndex(0);
 	return EnumObject.IsValidEnumName(FirstName) &&
-		!EnumObject.IsValidEnumName(n"DefinitelyMissing") &&
+		!EnumObject.IsValidEnumName(FName("DefinitelyMissing")) &&
 		!EnumObject.IsValidEnumName(NAME_None);
 }
 /** @end */

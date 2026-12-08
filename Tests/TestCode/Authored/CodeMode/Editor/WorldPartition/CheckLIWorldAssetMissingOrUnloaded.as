@@ -52,7 +52,7 @@ for (int32 Index = 0; Index < LevelInstances.Num(); ++Index)
 	if (bEmptyPath || !bExists)
 	{
 		MissingAssetCount += 1;
-		Warning(f"LevelInstance {Instance.GetActorNameOrLabel()} references missing or empty WorldAsset '{WorldAssetPath}'.");
+		UE_LOGFMT(LogAngelscript, Warning, "LevelInstance {} references missing or empty WorldAsset '{}'.", Instance.GetActorNameOrLabel(), WorldAssetPath);
 
 		FJsonObject Entry;
 		Entry.SetStringField("actor", Instance.GetActorNameOrLabel());
@@ -65,12 +65,12 @@ for (int32 Index = 0; Index < LevelInstances.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("levelInstanceCount", LevelInstances.Num());
 Report.SetNumberField("missingAssetCount", MissingAssetCount);
 Report.SetNumberField("unloadedInstanceCount", UnloadedCount);
 Report.SetArrayField("brokenInstances", BrokenInstances);
 
-Log(f"Audited {LevelInstances.Num()} LevelInstances: {MissingAssetCount} missing WorldAssets, {UnloadedCount} currently unloaded.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} LevelInstances: {} missing WorldAssets, {} currently unloaded.", LevelInstances.Num(), MissingAssetCount, UnloadedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -66,12 +66,14 @@ for (int32 Idx = 0; Idx < EditedAssets.Num(); ++Idx)
 bool bRamBloatWarning = HeavyEditorCount >= 12;
 if (bRamBloatWarning)
 {
-	Warning(f"High open heavy asset editor count ({HeavyEditorCount} Blueprint/Material/Anim editors) may bloat Editor RAM.");
+	UE_LOGFMT(LogAngelscript, Warning, "High open heavy asset editor count ({} Blueprint/Material/Anim editors) may bloat Editor RAM.", HeavyEditorCount);
 }
 
 FJsonObject ClassCountsJson;
-for (auto Key, auto Value : ClassHistogram)
+for (auto& __Pair : ClassHistogram)
 {
+	auto Key = __Pair.Key;
+	auto Value = __Pair.Value;
 	ClassCountsJson.SetNumberField(Key, Value);
 }
 
@@ -83,6 +85,6 @@ Report.SetBoolField("ramBloatWarning", bRamBloatWarning);
 Report.SetObjectField("byClass", ClassCountsJson);
 Report.SetArrayField("openAssets", OpenEditors);
 
-Log(f"Found {OpenEditors.Num()} open asset editors ({HeavyEditorCount} heavy, {DirtyAssetCount} dirty).");
+UE_LOGFMT(LogAngelscript, Log, "Found {} open asset editors ({} heavy, {} dirty).", OpenEditors.Num(), HeavyEditorCount, DirtyAssetCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

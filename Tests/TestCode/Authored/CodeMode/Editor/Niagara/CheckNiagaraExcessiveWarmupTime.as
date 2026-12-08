@@ -21,7 +21,7 @@ float32 MaxWarmupSeconds = 2.0f;
 int32 MaxWarmupTicks = 30;
 
 TArray<FAssetData> NiagaraAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/VFX"), NiagaraAssets, true);
 
 FJsonArray HeavyWarmupSystems;
 int32 AuditedSystems = 0;
@@ -58,6 +58,6 @@ Report.SetNumberField("maxWarmupTicks", MaxWarmupTicks);
 Report.SetNumberField("heavyWarmupCount", HeavyWarmupSystems.Num());
 Report.SetArrayField("heavyWarmupSystems", HeavyWarmupSystems);
 
-Log(f"Audited {AuditedSystems} Niagara systems; {HeavyWarmupSystems.Num()} exceed warmup time or tick count thresholds.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Niagara systems; {} exceed warmup time or tick count thresholds.", AuditedSystems, HeavyWarmupSystems.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -78,7 +78,7 @@ bool Verify_UF_18_UPropertyVisible_Runtime()
 bool Verify_UF_18_UPropertyVisible_Format()
 {
 	int32 N = 18;
-	FString Msg = f"Features_{N}";
+	FString Msg = FString::Format("Features_{}", N);
 	return Msg.Len() > 0 && Msg.Contains("Features");
 }
 /** @end */

@@ -21,7 +21,7 @@ int32 MaxSubmixDepth = 5;
 int32 MaxEffectsPerSubmix = 4;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio"), Assets, true);
 
 FJsonArray SubmixIssues;
 int32 ScannedSubmixes = 0;
@@ -80,6 +80,6 @@ Report.SetNumberField("scannedSubmixes", ScannedSubmixes);
 Report.SetNumberField("flaggedSubmixCount", SubmixIssues.Num());
 Report.SetArrayField("submixIssues", SubmixIssues);
 
-Log(f"Audited {ScannedSubmixes} USoundSubmix assets; flagged {SubmixIssues.Num()} with routing or DSP chain issues.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} USoundSubmix assets; flagged {} with routing or DSP chain issues.", ScannedSubmixes, SubmixIssues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

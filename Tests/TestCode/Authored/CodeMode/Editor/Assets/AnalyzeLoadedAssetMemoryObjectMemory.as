@@ -20,9 +20,9 @@
 const int64 InclusiveWarnBytes = 16 * 1024 * 1024;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 TArray<FAssetData> EnvAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", EnvAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), EnvAssets, true);
 Assets.Append(EnvAssets);
 
 FJsonArray HeavyAssets;
@@ -72,11 +72,11 @@ Report.SetArrayField("heavyAssets", HeavyAssets);
 
 if (HeavyAssets.Num() > 0)
 {
-	Warning(f"FObjectMemoryAnalyzer flagged {HeavyAssets.Num()} loaded assets with high inclusive footprint or heavy shared-reference fan-out.");
+	UE_LOGFMT(LogAngelscript, Warning, "FObjectMemoryAnalyzer flagged {} loaded assets with high inclusive footprint or heavy shared-reference fan-out.", HeavyAssets.Num());
 }
 else
 {
-	Log(f"Analyzed {LoadedCount} loaded assets totaling {TotalExclusiveBytes / (1024 * 1024)} MB exclusive memory with no outliers.");
+	UE_LOGFMT(LogAngelscript, Log, "Analyzed {} loaded assets totaling {} MB exclusive memory with no outliers.", LoadedCount, TotalExclusiveBytes / (1024 * 1024));
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

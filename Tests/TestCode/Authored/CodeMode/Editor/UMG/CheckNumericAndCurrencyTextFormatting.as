@@ -18,14 +18,14 @@
  * @topic CodeMode
  */
 TArray<FAssetData> StringTables;
-IAssetRegistry::GetAssetsByPath(n"/Game/Localization", StringTables, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Localization"), StringTables, true);
 
 FJsonArray HardcodedNumerics;
 int32 EntriesScanned = 0;
 
 for (int32 i = 0; i < StringTables.Num(); ++i)
 {
-	if (StringTables[i].AssetClassPath.GetAssetName() != n"StringTable")
+	if (StringTables[i].AssetClassPath.GetAssetName() != FName("StringTable"))
 	{
 		continue;
 	}
@@ -67,5 +67,5 @@ Report.SetNumberField("hardcodedNumericCount", HardcodedNumerics.Num());
 Report.SetArrayField("hardcodedNumerics", HardcodedNumerics);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Scanned {EntriesScanned} StringTable entries; found {HardcodedNumerics.Num()} locale-rigid currency or numeric literals.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} StringTable entries; found {} locale-rigid currency or numeric literals.", EntriesScanned, HardcodedNumerics.Num());
 /** @end */

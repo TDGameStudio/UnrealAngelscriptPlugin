@@ -47,13 +47,13 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 }
 
 int32 SelectedCount = CodeMode::Editor::SetSelectedActors(RegionActors);
-CodeMode::SessionSet("PinnedRegionActorCount", f"{RegionActors.Num()}");
+CodeMode::SessionSet("PinnedRegionActorCount", FString::Format("{}", RegionActors.Num()));
 
 FJsonObject Report;
 Report.SetStringField("worldName", World.GetName().ToString());
 Report.SetNumberField("regionActorCount", RegionActors.Num());
 Report.SetNumberField("selectedActorCount", SelectedCount);
 
-Log(f"Pinned and selected {SelectedCount} actors inside working region.");
+UE_LOGFMT(LogAngelscript, Log, "Pinned and selected {} actors inside working region.", SelectedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

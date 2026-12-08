@@ -19,7 +19,7 @@ class UTSSoftObjectPtrObjectPropertyHolder : UObject
 bool ObjectProperty()
 {
 	UTSSoftObjectPtrObjectPropertyHolder Holder = Cast<UTSSoftObjectPtrObjectPropertyHolder>(
-		NewObject(GetTransientPackage(), UTSSoftObjectPtrObjectPropertyHolder::StaticClass(), n"TSSoftObjectPtrProperty_Unset", true));
+		NewObject(GetTransientPackage(), UTSSoftObjectPtrObjectPropertyHolder::StaticClass(), FName("TSSoftObjectPtrProperty_Unset"), true));
 	if (Holder == nullptr)
 	{
 		return false;

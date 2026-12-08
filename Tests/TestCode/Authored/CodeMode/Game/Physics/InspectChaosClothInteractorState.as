@@ -64,7 +64,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			OverriddenCount++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Skel.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Skel.GetName()));
 			Item.SetNumberField("gravityScale", State.GravityScale);
 			Item.SetNumberField("animDriveStiffness", State.AnimDriveStiffness);
 			Item.SetNumberField("velocityScaleMag", State.LinearVelocityScale.Size());
@@ -74,18 +74,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("activeInteractors", InteractorCount);
 Report.SetNumberField("overriddenCount", OverriddenCount);
 Report.SetArrayField("overriddenInteractors", OverriddenList);
 
 if (OverriddenCount > 0)
 {
-	Warning(f"Found {OverriddenCount} Chaos Cloth interactors with non-default gravity, anim-drive, or zeroed velocity scale.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Chaos Cloth interactors with non-default gravity, anim-drive, or zeroed velocity scale.", OverriddenCount);
 }
 else
 {
-	Log(f"Audited {InteractorCount} Chaos Cloth interactors with clean default runtime parameters.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} Chaos Cloth interactors with clean default runtime parameters.", InteractorCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

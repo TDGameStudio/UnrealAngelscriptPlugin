@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Materials/Master", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Materials/Master"), Assets, true);
 
 TArray<UMaterial> BatchMaterials;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
@@ -57,6 +57,6 @@ Report.SetNumberField("batchedMaterialCount", RecompiledCount);
 Report.SetBoolField("usedMaterialUpdateContext", true);
 Report.SetArrayField("materials", ProcessedEntries);
 
-Log(f"Batched layout and recompile for {RecompiledCount} master materials inside a single FMaterialUpdateContext.");
+UE_LOGFMT(LogAngelscript, Log, "Batched layout and recompile for {} master materials inside a single FMaterialUpdateContext.", RecompiledCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 FJsonObject Report;
 FJsonArray ShadowedSlots;
@@ -77,6 +77,6 @@ Report.SetArrayField("shadowedSlots", ShadowedSlots);
 Report.SetNumberField("emptyNonExposedSlotCount", NonExposedSlots.Num());
 Report.SetArrayField("emptyNonExposedSlots", NonExposedSlots);
 
-Log(f"Audited {TotalNamedSlots} UNamedSlot widgets ({ShadowedSlots.Num()} shadowed parent slots, {NonExposedSlots.Num()} empty non-exposed slots).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} UNamedSlot widgets ({} shadowed parent slots, {} empty non-exposed slots).", TotalNamedSlots, ShadowedSlots.Num(), NonExposedSlots.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

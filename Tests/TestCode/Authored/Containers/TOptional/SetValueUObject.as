@@ -18,7 +18,7 @@ class UTOptionalSetValueUObjectHost : UObject
 bool SetValueUObject()
 {
 	TOptional<UObject> Optional;
-	UObject First = NewObject(GetTransientPackage(), UTOptionalSetValueUObjectHost::StaticClass(), n"SetValue_First", true);
+	UObject First = NewObject(GetTransientPackage(), UTOptionalSetValueUObjectHost::StaticClass(), FName("SetValue_First"), true);
 	if (First == nullptr)
 	{
 		return false;

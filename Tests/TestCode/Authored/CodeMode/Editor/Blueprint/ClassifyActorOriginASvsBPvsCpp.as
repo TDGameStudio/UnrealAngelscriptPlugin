@@ -78,6 +78,6 @@ Report.SetNumberField("nativeCppCount", NativeCppCount);
 Report.SetObjectField("angelScriptModuleBreakdown", ModuleSummary);
 Report.SetArrayField("angelScriptActors", AngelScriptActors);
 
-Log(f"Actor class origins: AS={AngelScriptCount}, BP={BlueprintCount}, C++={NativeCppCount} (Total={ActorClasses.Num()}).");
+UE_LOGFMT(LogAngelscript, Log, "Actor class origins: AS={}, BP={}, C++={} (Total={}).", AngelScriptCount, BlueprintCount, NativeCppCount, ActorClasses.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

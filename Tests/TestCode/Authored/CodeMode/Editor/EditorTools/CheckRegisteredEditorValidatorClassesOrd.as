@@ -86,11 +86,11 @@ Report.SetArrayField("registeredValidators", ValidatorList);
 
 if (!bCompliant)
 {
-	Warning(f"Validator registry audit failed: {MissingRequired.Num()} required studio validators are disabled or unregistered.");
+	UE_LOGFMT(LogAngelscript, Warning, "Validator registry audit failed: {} required studio validators are disabled or unregistered.", MissingRequired.Num());
 }
 else
 {
-	Log(f"Validator registry audit passed: {EnabledCount} enabled ({DisabledCount} disabled), all required studio validators active.");
+	UE_LOGFMT(LogAngelscript, Log, "Validator registry audit passed: {} enabled ({} disabled), all required studio validators active.", EnabledCount, DisabledCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

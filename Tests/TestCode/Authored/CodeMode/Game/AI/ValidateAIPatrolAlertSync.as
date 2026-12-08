@@ -26,10 +26,10 @@ if (World == nullptr)
 const float32 CalloutRadiusCm = 1800.0f;
 
 TArray<AActor> AlertedUnits;
-GetAllActorsOfClassWithTag(n"AIState:CombatAlert", AlertedUnits);
+GetAllActorsOfClassWithTag(FName("AIState:CombatAlert"), AlertedUnits);
 
 TArray<AActor> IdleUnits;
-GetAllActorsOfClassWithTag(n"AIState:IdlePatrol", IdleUnits);
+GetAllActorsOfClassWithTag(FName("AIState:IdlePatrol"), IdleUnits);
 
 FJsonArray UnalertedNeighbors;
 
@@ -80,11 +80,11 @@ Report.SetArrayField("missedEscalations", UnalertedNeighbors);
 
 if (UnalertedNeighbors.Num() > 0)
 {
-	Warning(f"AI alert escalation audit found {UnalertedNeighbors.Num()} idle units within {CalloutRadiusCm}cm of active combat.");
+	UE_LOGFMT(LogAngelscript, Warning, "AI alert escalation audit found {} idle units within {}cm of active combat.", UnalertedNeighbors.Num(), CalloutRadiusCm);
 }
 else
 {
-	Log(f"AI alert escalation audit clean ({AlertedUnits.Num()} alerted, {IdleUnits.Num()} idle patrol units).");
+	UE_LOGFMT(LogAngelscript, Log, "AI alert escalation audit clean ({} alerted, {} idle patrol units).", AlertedUnits.Num(), IdleUnits.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

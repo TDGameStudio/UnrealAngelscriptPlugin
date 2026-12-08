@@ -94,11 +94,11 @@ Report.SetArrayField("sampleOffenders", Offenders);
 
 if (HiddenTickingComponentsTotal > 0)
 {
-	Warning(f"Found {HiddenTickingComponentsTotal} ticking components across {ActorsWithTickingComps} hidden actors.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} ticking components across {} hidden actors.", HiddenTickingComponentsTotal, ActorsWithTickingComps);
 }
 else
 {
-	Log(f"Hidden actor component tick audit clean across {HiddenActors} hidden actors.");
+	UE_LOGFMT(LogAngelscript, Log, "Hidden actor component tick audit clean across {} hidden actors.", HiddenActors);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

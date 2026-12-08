@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FName> CueTags;
-GameplayTagsDebug::GetChildTagsOf(n"GameplayCue", CueTags);
+GameplayTagsDebug::GetChildTagsOf(FName("GameplayCue"), CueTags);
 
 FJsonArray UnhandledCueTags;
 FJsonArray MultiHandlerCueTags;
@@ -62,6 +62,6 @@ Report.SetNumberField("multiHandlerCueTagCount", MultiHandlerCueTags.Num());
 Report.SetArrayField("unhandledCueTags", UnhandledCueTags);
 Report.SetArrayField("multiHandlerCueTags", MultiHandlerCueTags);
 
-Log(f"GameplayCue routing audit: {CueTags.Num()} GameplayCue tags; {HandledCount} handled, {UnhandledCueTags.Num()} unhandled, {MultiHandlerCueTags.Num()} with multiple handlers.");
+UE_LOGFMT(LogAngelscript, Log, "GameplayCue routing audit: {} GameplayCue tags; {} handled, {} unhandled, {} with multiple handlers.", CueTags.Num(), HandledCount, UnhandledCueTags.Num(), MultiHandlerCueTags.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

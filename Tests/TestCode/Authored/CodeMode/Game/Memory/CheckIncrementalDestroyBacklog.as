@@ -37,11 +37,11 @@ Report.SetBoolField("backlogAlert", bBacklogAlert);
 
 if (bBacklogAlert)
 {
-	Warning(f"Incremental destroy backlog alert: {PendingDestroyCount} objects pending over {FramesSincePurgeStart} frames ({WaitingForRenderFenceCount} waiting on render fence).");
+	UE_LOGFMT(LogAngelscript, Warning, "Incremental destroy backlog alert: {} objects pending over {} frames ({} waiting on render fence).", PendingDestroyCount, FramesSincePurgeStart, WaitingForRenderFenceCount);
 }
 else
 {
-	Log(f"Incremental destroy queue healthy: {PendingDestroyCount} pending objects, {FramesSincePurgeStart} frames elapsed, last slice {LastSliceTimeMs} ms.");
+	UE_LOGFMT(LogAngelscript, Log, "Incremental destroy queue healthy: {} pending objects, {} frames elapsed, last slice {} ms.", PendingDestroyCount, FramesSincePurgeStart, LastSliceTimeMs);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

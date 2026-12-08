@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<FString> Adds one value so Num grows by one.
+ * @summary An & TArray<FString> Adds one value so Num grows by one.
  * @topic Containers
  *
  * MutateNumCountsElementsFString
  */
 /**
  * @begin MutateNumCountsElementsFString
- * @summary An &inout TArray<FString> Adds one value so Num grows by one.
+ * @summary An & TArray<FString> Adds one value so Num grows by one.
  * @topic Containers
  */
-void MutateNumCountsElementsFString(TArray<FString>&inout Values)
+void MutateNumCountsElementsFString(TArray<FString>& Values)
 {
 	Values.Add("gamma");
 }

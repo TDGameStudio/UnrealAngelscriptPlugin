@@ -17,9 +17,9 @@
  * @summary Rewrites machine-specific ArtSource absolute paths inside UAssetImportData into clean relative paths and marks modified assets dirty.
  * @topic CodeMode
  */
-FString ProjectArtSourceRoot = f"{FPaths::ProjectDir()}ArtSource/";
+FString ProjectArtSourceRoot = FString::Format("{}ArtSource/", FPaths::ProjectDir());
 TArray<FAssetData> ArtAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Art", ArtAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Art"), ArtAssets, true);
 
 FJsonArray UpdatedAssets;
 int32 AuditedAssets = 0;
@@ -47,7 +47,7 @@ for (int32 Index = 0; Index < ArtAssets.Num(); ++Index)
 	}
 
 	FString RelativeSuffix = RawPath.RightChop(MarkerIdx + 10);
-	FString CanonicalDiskPath = f"{ProjectArtSourceRoot}{RelativeSuffix}";
+	FString CanonicalDiskPath = FString::Format("{}{}", ProjectArtSourceRoot, RelativeSuffix);
 
 	if (RawPath != CanonicalDiskPath && FileSystem::FileExists(CanonicalDiskPath))
 	{
@@ -67,6 +67,6 @@ Report.SetNumberField("auditedAssets", AuditedAssets);
 Report.SetNumberField("normalizedCount", UpdatedAssets.Num());
 Report.SetArrayField("normalizedAssets", UpdatedAssets);
 
-Log(f"Normalized source import paths on {UpdatedAssets.Num()} of {AuditedAssets} audited art assets.");
+UE_LOGFMT(LogAngelscript, Log, "Normalized source import paths on {} of {} audited art assets.", UpdatedAssets.Num(), AuditedAssets);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

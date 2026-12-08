@@ -31,8 +31,8 @@ int32 PrevMaxClusters = MaxClustersCvar.GetInt();
 
 if (!CodeMode::SessionHas("nanite_orig_max_pixels_per_edge"))
 {
-	CodeMode::SessionSet("nanite_orig_max_pixels_per_edge", f"{PrevMaxPixels}");
-	CodeMode::SessionSet("nanite_orig_max_visible_clusters", f"{PrevMaxClusters}");
+	CodeMode::SessionSet("nanite_orig_max_pixels_per_edge", FString::Format("{}", PrevMaxPixels));
+	CodeMode::SessionSet("nanite_orig_max_visible_clusters", FString::Format("{}", PrevMaxClusters));
 }
 
 float32 TargetMaxPixels = PrevMaxPixels;
@@ -74,6 +74,6 @@ Report.SetNumberField("previousMaxVisibleClusters", PrevMaxClusters);
 Report.SetNumberField("appliedMaxVisibleClusters", TargetMaxClusters);
 Report.SetBoolField("originalSavedInSession", CodeMode::SessionHas("nanite_orig_max_pixels_per_edge"));
 
-Log(f"Nanite CVar tuning ({ActionTaken}): frame={FrameMs}ms, MaxPixelsPerEdge {PrevMaxPixels} -> {TargetMaxPixels}.");
+UE_LOGFMT(LogAngelscript, Log, "Nanite CVar tuning ({}): frame={}ms, MaxPixelsPerEdge {} -> {}.", ActionTaken, FrameMs, PrevMaxPixels, TargetMaxPixels);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

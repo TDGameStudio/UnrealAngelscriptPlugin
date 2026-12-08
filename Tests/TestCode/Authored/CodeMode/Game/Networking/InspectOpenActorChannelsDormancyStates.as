@@ -84,6 +84,6 @@ Report.SetNumberField("pendingDormancyChannels", PendingDormancyChannels);
 Report.SetNumberField("temporaryChannels", TemporaryChannels);
 Report.SetArrayField("pendingDormancySamples", StuckPendingSamples);
 
-Log(f"ActorChannel dormancy audit: {TotalActorChannels} channels (Dormant={DormantChannels}, Pending={PendingDormancyChannels}, Temp={TemporaryChannels}).");
+UE_LOGFMT(LogAngelscript, Log, "ActorChannel dormancy audit: {} channels (Dormant={}, Pending={}, Temp={}).", TotalActorChannels, DormantChannels, PendingDormancyChannels, TemporaryChannels);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

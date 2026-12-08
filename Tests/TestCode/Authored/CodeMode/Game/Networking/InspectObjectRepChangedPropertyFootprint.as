@@ -77,8 +77,10 @@ for (int32 Index = 0; Index < Clients.Num(); ++Index)
 }
 
 FJsonArray ClassBreakdown;
-for (auto ClassName, auto TotalBytes : ShadowBytesByClass)
+for (auto& __Pair : ShadowBytesByClass)
 {
+	auto ClassName = __Pair.Key;
+	auto TotalBytes = __Pair.Value;
 	int32 Instances = 1;
 	InstanceCountByClass.Find(ClassName, Instances);
 
@@ -94,6 +96,6 @@ FJsonObject Report;
 Report.SetNumberField("totalShadowStateBytes", TotalShadowBytes);
 Report.SetArrayField("classBreakdown", ClassBreakdown);
 
-Log(f"FObjectReplicator shadow-state footprint: {TotalShadowBytes} bytes across {ClassBreakdown.Num()} actor classes.");
+UE_LOGFMT(LogAngelscript, Log, "FObjectReplicator shadow-state footprint: {} bytes across {} actor classes.", TotalShadowBytes, ClassBreakdown.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

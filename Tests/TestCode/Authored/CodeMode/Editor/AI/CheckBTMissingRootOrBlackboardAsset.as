@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray Violations;
 int32 ScannedTrees = 0;
@@ -28,7 +28,7 @@ int32 SubtreeMismatchCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"BehaviorTree")
+	if (Assets[Index].AssetClassPath.AssetName != FName("BehaviorTree"))
 	{
 		continue;
 	}
@@ -94,11 +94,11 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"Found {Violations.Num()} root or Blackboard assignment issues across {ScannedTrees} BehaviorTrees.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} root or Blackboard assignment issues across {} BehaviorTrees.", Violations.Num(), ScannedTrees);
 }
 else
 {
-	Log(f"All {ScannedTrees} BehaviorTrees have valid RootNode and compatible BlackboardAsset assignments.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} BehaviorTrees have valid RootNode and compatible BlackboardAsset assignments.", ScannedTrees);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

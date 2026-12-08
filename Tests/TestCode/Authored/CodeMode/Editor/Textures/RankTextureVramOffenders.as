@@ -19,7 +19,7 @@
  */
 int64 ThresholdBytes = 16 * 1024 * 1024;
 TArray<FAssetData> TextureAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Texture2D"), TextureAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("Texture2D")), TextureAssets);
 
 FJsonArray Offenders;
 int64 TotalAllMipsBytes = 0;
@@ -28,7 +28,7 @@ int32 AuditedCount = 0;
 
 for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{TextureAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", TextureAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -54,7 +54,7 @@ for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 		Entry.SetNumberField("height", Texture.GetSizeY());
 		Entry.SetNumberField("allMipsMB", float64(AllMipsBytes) / (1024.0 * 1024.0));
 		Entry.SetNumberField("residentMipsMB", float64(ResidentBytes) / (1024.0 * 1024.0));
-		Entry.SetStringField("compressionSettings", f"{Texture.CompressionSettings}");
+		Entry.SetStringField("compressionSettings", FString::Format("{}", Texture.CompressionSettings));
 		Offenders.AddObject(Entry);
 	}
 }
@@ -66,6 +66,6 @@ Report.SetNumberField("totalResidentMipsMB", float64(TotalResidentBytes) / (1024
 Report.SetNumberField("offenderCount", Offenders.Num());
 Report.SetArrayField("offenders", Offenders);
 
-Log(f"Audited {AuditedCount} Texture2D assets ({float64(TotalAllMipsBytes) / (1024.0 * 1024.0)} MB total); {Offenders.Num()} exceed 16 MB.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Texture2D assets ({} MB total); {} exceed 16 MB.", AuditedCount, float64(TotalAllMipsBytes) / (1024.0 * 1024.0), Offenders.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

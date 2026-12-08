@@ -64,6 +64,6 @@ Report.SetNumberField("collidingLabelCount", Collisions.Num());
 Report.SetNumberField("totalCollidingActors", TotalCollidingActors);
 Report.SetArrayField("collisions", Collisions);
 
-Log(f"Actor label audit scanned {AllActors.Num()} actors: {Collisions.Num()} duplicate labels affecting {TotalCollidingActors} actors.");
+UE_LOGFMT(LogAngelscript, Log, "Actor label audit scanned {} actors: {} duplicate labels affecting {} actors.", AllActors.Num(), Collisions.Num(), TotalCollidingActors);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

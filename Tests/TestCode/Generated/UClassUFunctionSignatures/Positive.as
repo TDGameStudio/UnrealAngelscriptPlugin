@@ -36,14 +36,14 @@ class UGenSigHost : UObject
 	int32 SigValAndDefault(int32 A, int32 B = 7) const { return A + B; }
 
 	UFUNCTION()
-	void SigOutStruct(int32 Seed, FGenSigPair& out OutPair) const
+	void SigOutStruct(int32 Seed, FGenSigPair& OutPair) const
 	{
 		OutPair.A = Seed;
 		OutPair.B = Seed * 2;
 	}
 
 	UFUNCTION()
-	int32 SigInOutArray(TArray<int32>& inout Arr) const
+	int32 SigInOutArray(TArray<int32>& Arr) const
 	{
 		Arr.Add(9);
 		int32 Total = 0;
@@ -90,7 +90,7 @@ int SigInOutTArray()
 int SigFStringFName()
 {
 	UGenSigHost H = Cast<UGenSigHost>(NewObject(nullptr, UGenSigHost::StaticClass()));
-	return H.SigStringAndName("Hello", n"Tag");
+	return H.SigStringAndName("Hello", FName("Tag"));
 }
 
 int SigFVectorReturn()

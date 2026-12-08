@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> WallSegments;
-GetAllActorsOfClassWithTag(n"ModularWall", WallSegments);
+GetAllActorsOfClassWithTag(FName("ModularWall"), WallSegments);
 
 const float64 SeamProbeOffset = 3.0;
 const float64 RayHalfDepth = 80.0;
@@ -97,8 +97,8 @@ Report.SetArrayField("gapLocations", GapLocations);
 
 if (OpenSeamCount > 0)
 {
-	Warning(f"Detected {OpenSeamCount} open seams adjacent to modular wall edges.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} open seams adjacent to modular wall edges.", OpenSeamCount);
 }
-Log(f"Modular wall gap audit complete: {SealedEdgeCount} sealed edges, {OpenSeamCount} open seams.");
+UE_LOGFMT(LogAngelscript, Log, "Modular wall gap audit complete: {} sealed edges, {} open seams.", SealedEdgeCount, OpenSeamCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

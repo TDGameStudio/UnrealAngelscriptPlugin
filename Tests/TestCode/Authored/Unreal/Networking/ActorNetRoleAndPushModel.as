@@ -78,8 +78,8 @@ int VerifyGroup(UWorld World)
 		return 7;
 	}
 
-	TargetActor.Tags.Add(n"NetProbeTag");
-	if (!TargetActor.ActorHasTag(n"NetProbeTag"))
+	TargetActor.Tags.Add(FName("NetProbeTag"));
+	if (!TargetActor.ActorHasTag(FName("NetProbeTag")))
 	{
 		TargetActor.DestroyActor();
 		OwnerActor.DestroyActor();
@@ -118,7 +118,7 @@ int VerifyGroup(UWorld World)
 
 	Actor.SetReplicates(true);
 	Actor.PushScore = 42;
-	UNetPushModelHelpers::MarkPropertyDirty(Actor, n"PushScore");
+	UNetPushModelHelpers::MarkPropertyDirty(Actor, FName("PushScore"));
 
 	APlayerState TalkerState = Cast<APlayerState>(
 		SpawnActor(APlayerState::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator));

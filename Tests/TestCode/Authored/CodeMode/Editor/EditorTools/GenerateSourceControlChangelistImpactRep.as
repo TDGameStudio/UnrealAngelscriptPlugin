@@ -50,7 +50,7 @@ for (int32 Index = 0; Index < ModifiedPackages.Num(); ++Index)
 
 	if (Referencers.Num() >= 20)
 	{
-		Warning(f"High blast radius modification: {PkgStr} is referenced by {Referencers.Num()} packages.");
+		UE_LOGFMT(LogAngelscript, Warning, "High blast radius modification: {} is referenced by {} packages.", PkgStr, Referencers.Num());
 	}
 }
 
@@ -59,6 +59,6 @@ Report.SetNumberField("modifiedPackageCount", ModifiedPackages.Num());
 Report.SetNumberField("uniqueImpactedReferencers", UniqueImpactedReferencers.Num());
 Report.SetArrayField("modifiedAssets", PerAssetImpact);
 
-Log(f"Changelist impact report: {ModifiedPackages.Num()} modified packages impact {UniqueImpactedReferencers.Num()} unique referencers.");
+UE_LOGFMT(LogAngelscript, Log, "Changelist impact report: {} modified packages impact {} unique referencers.", ModifiedPackages.Num(), UniqueImpactedReferencers.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

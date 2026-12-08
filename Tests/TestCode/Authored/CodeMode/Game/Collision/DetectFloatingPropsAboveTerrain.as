@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> GroundProps;
-GetAllActorsOfClassWithTag(n"GroundProp", GroundProps);
+GetAllActorsOfClassWithTag(FName("GroundProp"), GroundProps);
 
 const float64 MaxAirGapCm = 3.0;
 const float64 TraceDepthCm = 1500.0;
@@ -87,6 +87,6 @@ Report.SetNumberField("floatingCount", FloatingCount);
 Report.SetNumberField("maxAirGapCm", MaxObservedGap);
 Report.SetArrayField("floatingProps", FloatingProps);
 
-Log(f"Floating prop audit checked {GroundProps.Num()} props: {FloatingCount} floating (max gap {MaxObservedGap} cm).");
+UE_LOGFMT(LogAngelscript, Log, "Floating prop audit checked {} props: {} floating (max gap {} cm).", GroundProps.Num(), FloatingCount, MaxObservedGap);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

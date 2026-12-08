@@ -23,10 +23,10 @@
  */
 bool ObserveEntryNominal()
 {
-	FAssetBundleEntry Entry(n"Bundle");
+	FAssetBundleEntry Entry(FName("Bundle"));
 	FAssetBundleEntry NoneEntry(NAME_None);
 	FAssetBundleEntry DefaultEntry;
-	return Entry.BundleName == n"Bundle" &&
+	return Entry.BundleName == FName("Bundle") &&
 		Entry.AssetPaths.Num() == 0 &&
 		NoneEntry.BundleName == NAME_None &&
 		DefaultEntry.BundleName == NAME_None;
@@ -47,31 +47,31 @@ bool ObserveEntryNominal()
 bool ObserveAddBundleAssetNominal()
 {
 	FAssetBundleData Data;
-	FTopLevelAssetPath AssetPath(n"/Game/Test", n"Asset");
+	FTopLevelAssetPath AssetPath(FName("/Game/Test"), FName("Asset"));
 	FAssetBundleEntry Before;
-	bool bBeforeFound = Data.FindEntry(n"Bundle", Before);
+	bool bBeforeFound = Data.FindEntry(FName("Bundle"), Before);
 
-	Data.AddBundleAsset(n"Bundle", AssetPath);
+	Data.AddBundleAsset(FName("Bundle"), AssetPath);
 	FAssetBundleEntry AfterFirst;
-	bool bAfterFirst = Data.FindEntry(n"Bundle", AfterFirst);
+	bool bAfterFirst = Data.FindEntry(FName("Bundle"), AfterFirst);
 
-	Data.AddBundleAsset(n"Bundle", AssetPath);
+	Data.AddBundleAsset(FName("Bundle"), AssetPath);
 	FAssetBundleEntry AfterRepeat;
-	bool bAfterRepeat = Data.FindEntry(n"Bundle", AfterRepeat);
+	bool bAfterRepeat = Data.FindEntry(FName("Bundle"), AfterRepeat);
 
-	FTopLevelAssetPath OtherPath(n"/Game/Test", n"Other");
-	Data.AddBundleAsset(n"OtherBundle", OtherPath);
+	FTopLevelAssetPath OtherPath(FName("/Game/Test"), FName("Other"));
+	Data.AddBundleAsset(FName("OtherBundle"), OtherPath);
 	FAssetBundleEntry OtherEntry;
-	bool bOtherFound = Data.FindEntry(n"OtherBundle", OtherEntry);
+	bool bOtherFound = Data.FindEntry(FName("OtherBundle"), OtherEntry);
 
 	return !bBeforeFound &&
 		bAfterFirst &&
-		AfterFirst.BundleName == n"Bundle" &&
+		AfterFirst.BundleName == FName("Bundle") &&
 		AfterFirst.AssetPaths.Num() >= 1 &&
 		bAfterRepeat &&
-		AfterRepeat.BundleName == n"Bundle" &&
+		AfterRepeat.BundleName == FName("Bundle") &&
 		bOtherFound &&
-		OtherEntry.BundleName == n"OtherBundle";
+		OtherEntry.BundleName == FName("OtherBundle");
 }
 /** @end */
 /**
@@ -89,36 +89,36 @@ bool ObserveAddBundleAssetNominal()
 bool ObserveSetBundleAssetsNominal()
 {
 	FAssetBundleData Data;
-	FTopLevelAssetPath First(n"/Game/Test", n"A");
-	Data.AddBundleAsset(n"Bundle", First);
+	FTopLevelAssetPath First(FName("/Game/Test"), FName("A"));
+	Data.AddBundleAsset(FName("Bundle"), First);
 
 	TArray<FTopLevelAssetPath> Paths;
-	Paths.Add(FTopLevelAssetPath(n"/Game/Test", n"A"));
-	Paths.Add(FTopLevelAssetPath(n"/Game/Test", n"B"));
-	Data.SetBundleAssets(n"Bundle", Paths);
+	Paths.Add(FTopLevelAssetPath(FName("/Game/Test"), FName("A")));
+	Paths.Add(FTopLevelAssetPath(FName("/Game/Test"), FName("B")));
+	Data.SetBundleAssets(FName("Bundle"), Paths);
 
 	FAssetBundleEntry Replaced;
-	bool bReplacedFound = Data.FindEntry(n"Bundle", Replaced);
+	bool bReplacedFound = Data.FindEntry(FName("Bundle"), Replaced);
 	int32 ReplacedCount = Replaced.AssetPaths.Num();
 
 	TArray<FTopLevelAssetPath> EmptyPaths;
-	Data.SetBundleAssets(n"Bundle", EmptyPaths);
+	Data.SetBundleAssets(FName("Bundle"), EmptyPaths);
 	FAssetBundleEntry Cleared;
-	bool bClearedFound = Data.FindEntry(n"Bundle", Cleared);
+	bool bClearedFound = Data.FindEntry(FName("Bundle"), Cleared);
 	int32 ClearedCount = Cleared.AssetPaths.Num();
 
-	Data.SetBundleAssets(n"Bundle", EmptyPaths);
+	Data.SetBundleAssets(FName("Bundle"), EmptyPaths);
 	FAssetBundleEntry Repeated;
-	bool bRepeatedFound = Data.FindEntry(n"Bundle", Repeated);
+	bool bRepeatedFound = Data.FindEntry(FName("Bundle"), Repeated);
 
 	return bReplacedFound &&
-		Replaced.BundleName == n"Bundle" &&
+		Replaced.BundleName == FName("Bundle") &&
 		ReplacedCount == 2 &&
 		bClearedFound &&
-		Cleared.BundleName == n"Bundle" &&
+		Cleared.BundleName == FName("Bundle") &&
 		ClearedCount == 0 &&
 		bRepeatedFound &&
-		Repeated.BundleName == n"Bundle";
+		Repeated.BundleName == FName("Bundle");
 }
 /** @end */
 /**
@@ -138,28 +138,28 @@ bool ObserveFindEntryNominal()
 	FAssetBundleData Empty;
 	FAssetBundleEntry EmptyOut;
 	FName EmptyOutBefore = EmptyOut.BundleName;
-	bool bEmptyFound = Empty.FindEntry(n"Bundle", EmptyOut);
+	bool bEmptyFound = Empty.FindEntry(FName("Bundle"), EmptyOut);
 	bool bEmptyUnchanged = EmptyOut.BundleName == EmptyOutBefore;
 
 	FAssetBundleData Data;
-	FTopLevelAssetPath AssetPath(n"/Game/Test", n"Asset");
-	Data.AddBundleAsset(n"Bundle", AssetPath);
+	FTopLevelAssetPath AssetPath(FName("/Game/Test"), FName("Asset"));
+	Data.AddBundleAsset(FName("Bundle"), AssetPath);
 
 	FAssetBundleEntry OutEntry;
 	FName OutBefore = OutEntry.BundleName;
-	bool bFound = Data.FindEntry(n"Bundle", OutEntry);
-	bool bCopyWroteBundle = bFound && OutEntry.BundleName == n"Bundle";
+	bool bFound = Data.FindEntry(FName("Bundle"), OutEntry);
+	bool bCopyWroteBundle = bFound && OutEntry.BundleName == FName("Bundle");
 	bool bOutChangedFromDefault = OutEntry.BundleName != OutBefore;
 
 	FName CopiedName = OutEntry.BundleName;
-	OutEntry.BundleName = n"Mutated";
+	OutEntry.BundleName = FName("Mutated");
 	FAssetBundleEntry Second;
-	bool bFoundAgain = Data.FindEntry(n"Bundle", Second);
-	bool bCopyIndependent = bFoundAgain && Second.BundleName == n"Bundle" && CopiedName == n"Bundle";
+	bool bFoundAgain = Data.FindEntry(FName("Bundle"), Second);
+	bool bCopyIndependent = bFoundAgain && Second.BundleName == FName("Bundle") && CopiedName == FName("Bundle");
 
 	FAssetBundleEntry MissingOut;
 	FName MissingBefore = MissingOut.BundleName;
-	bool bMissingFound = Data.FindEntry(n"Missing", MissingOut);
+	bool bMissingFound = Data.FindEntry(FName("Missing"), MissingOut);
 	bool bMissingUnchanged = !bMissingFound && MissingOut.BundleName == MissingBefore;
 
 	FAssetBundleEntry NoneOut;

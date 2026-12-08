@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ProjectAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", ProjectAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), ProjectAssets, true);
 
 int32 SampleLimit = ProjectAssets.Num() < 200 ? ProjectAssets.Num() : 200;
 int32 NotificationHandle = EditorNotifications::BeginProgressNotification("CodeMode: Auditing /Game asset metadata...");
@@ -36,12 +36,12 @@ for (int32 Idx = 0; Idx < SampleLimit; ++Idx)
 
 	if (Idx > 0 && (Idx % StepInterval) == 0)
 	{
-		EditorNotifications::UpdateProgressNotification(NotificationHandle, f"CodeMode: Audited {Idx}/{SampleLimit} assets...");
+		EditorNotifications::UpdateProgressNotification(NotificationHandle, FString::Format("CodeMode: Audited {}/{} assets...", Idx, SampleLimit));
 	}
 }
 
 bool bClean = MissingClassCount == 0;
-FString FinalText = f"CodeMode Audit Complete: {SampleLimit} assets checked, {MissingClassCount} invalid class paths.";
+FString FinalText = FString::Format("CodeMode Audit Complete: {} assets checked, {} invalid class paths.", SampleLimit, MissingClassCount);
 EditorNotifications::CompleteProgressNotification(
 	NotificationHandle,
 	FinalText,
@@ -54,6 +54,6 @@ Report.SetNumberField("auditedAssetCount", SampleLimit);
 Report.SetNumberField("missingClassCount", MissingClassCount);
 Report.SetBoolField("clean", bClean);
 
-Log(FinalText);
+UE_LOGFMT(LogAngelscript, Log, "{}", FinalText);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

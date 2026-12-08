@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI/Generated/HUD", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI/Generated/HUD"), Assets, true);
 
 int32 ScannedBPs = 0;
 int32 SafeZonesAdded = 0;
@@ -45,7 +45,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	if (Cast<USafeZone>(OldRoot) == nullptr)
 	{
 		WidgetBP.Modify();
-		USafeZone SafeZoneRoot = Tree.ConstructWidget<USafeZone>(USafeZone::StaticClass(), n"RootResponsiveSafeZone");
+		USafeZone SafeZoneRoot = Tree.ConstructWidget<USafeZone>(USafeZone::StaticClass(), FName("RootResponsiveSafeZone"));
 		SafeZoneRoot.PadLeft = true;
 		SafeZoneRoot.PadRight = true;
 		SafeZoneRoot.PadTop = true;
@@ -118,6 +118,6 @@ Report.SetNumberField("safeZonesAdded", SafeZonesAdded);
 Report.SetNumberField("anchorsSnapped", AnchorsSnapped);
 Report.SetArrayField("normalizedAssets", NormalizedAssets);
 
-Log(f"Normalized {NormalizedAssets.Num()} of {ScannedBPs} HUD WidgetBlueprints ({SafeZonesAdded} SafeZones added, {AnchorsSnapped} anchors snapped).");
+UE_LOGFMT(LogAngelscript, Log, "Normalized {} of {} HUD WidgetBlueprints ({} SafeZones added, {} anchors snapped).", NormalizedAssets.Num(), ScannedBPs, SafeZonesAdded, AnchorsSnapped);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Curves/Normalized", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Curves/Normalized"), Assets, true);
 
 FJsonArray RemappedCurves;
 int32 ScannedCurves = 0;
@@ -29,7 +29,7 @@ FScopedTransaction Transaction(FText::FromString("Normalize UCurveFloat Time Dom
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"CurveFloat")
+	if (Asset.AssetClassPath.AssetName != FName("CurveFloat"))
 	{
 		continue;
 	}
@@ -85,6 +85,6 @@ Report.SetNumberField("remappedCount", RemappedCurves.Num());
 Report.SetNumberField("skippedSingleKeyCount", SkippedSingleKey);
 Report.SetArrayField("remappedCurves", RemappedCurves);
 
-Log(f"Normalized time domains on {RemappedCurves.Num()} of {ScannedCurves} UCurveFloat assets.");
+UE_LOGFMT(LogAngelscript, Log, "Normalized time domains on {} of {} UCurveFloat assets.", RemappedCurves.Num(), ScannedCurves);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

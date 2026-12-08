@@ -31,7 +31,7 @@ FJsonArray FailedCreations;
 for (int32 Index = 0; Index < RequiredBiomes.Num(); ++Index)
 {
 	FString AssetName = RequiredBiomes[Index];
-	FString FullPkgPath = f"{TargetFolder}/{AssetName}";
+	FString FullPkgPath = FString::Format("{}/{}", TargetFolder, AssetName);
 
 	TArray<FAssetData> Existing;
 	IAssetRegistry::GetAssetsByPackageName(FName(FullPkgPath), Existing);
@@ -63,11 +63,11 @@ Report.SetArrayField("failedCreations", FailedCreations);
 
 if (FailedCreations.Num() > 0)
 {
-	Warning(f"Biome DataAsset scaffolding failed for {FailedCreations.Num()} packages.");
+	UE_LOGFMT(LogAngelscript, Warning, "Biome DataAsset scaffolding failed for {} packages.", FailedCreations.Num());
 }
 else
 {
-	Log(f"Biome DataAsset scaffolding complete: created {CreatedAssets.Num()}, preserved {SkippedExisting.Num()} existing.");
+	UE_LOGFMT(LogAngelscript, Log, "Biome DataAsset scaffolding complete: created {}, preserved {} existing.", CreatedAssets.Num(), SkippedExisting.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TArray<FRotator> reports Zero, yaw 90, and (10,20,30).
+ * @summary A const& TArray<FRotator> reports Zero, yaw 90, and (10,20,30).
  * @topic Containers
  *
  * ReadFRotatorArray
  */
 /**
  * @begin ReadFRotatorArray
- * @summary A const&in TArray<FRotator> reports Zero, yaw 90, and (10,20,30).
+ * @summary A const& TArray<FRotator> reports Zero, yaw 90, and (10,20,30).
  * @topic Containers
  */
-bool ReadFRotatorArray(const TArray<FRotator>&in Values)
+bool ReadFRotatorArray(const TArray<FRotator>& Values)
 {
 	return Values.Num() == 3
 		&& Values[0].Equals(FRotator::ZeroRotator, 0.001f)

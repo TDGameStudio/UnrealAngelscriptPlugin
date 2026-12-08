@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<FVector> is emptied by Reset.
+ * @summary An & TArray<FVector> is emptied by Reset.
  * @topic Containers
  *
  * MutateResetClearsNumFVector
  */
 /**
  * @begin MutateResetClearsNumFVector
- * @summary An &inout TArray<FVector> is emptied by Reset.
+ * @summary An & TArray<FVector> is emptied by Reset.
  * @topic Containers
  */
-void MutateResetClearsNumFVector(TArray<FVector>&inout Values)
+void MutateResetClearsNumFVector(TArray<FVector>& Values)
 {
 	Values.Reset();
 }

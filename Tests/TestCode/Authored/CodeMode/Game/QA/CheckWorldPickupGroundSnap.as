@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Pickups;
-GetAllActorsOfClassWithTag(n"WorldPickup", Pickups);
+GetAllActorsOfClassWithTag(FName("WorldPickup"), Pickups);
 
 const double MaxHoverHeight = 120.0;
 const double TraceDepth = 2000.0;
@@ -76,6 +76,6 @@ Report.SetNumberField("issueCount", PlacementIssues.Num());
 Report.SetBoolField("passed", PlacementIssues.Num() == 0);
 Report.SetArrayField("issues", PlacementIssues);
 
-Log(f"World pickup audit checked {Pickups.Num()} drops ({PlacementIssues.Num()} ground-snap issues).");
+UE_LOGFMT(LogAngelscript, Log, "World pickup audit checked {} drops ({} ground-snap issues).", Pickups.Num(), PlacementIssues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray Anomalies;
 int32 ScannedQueries = 0;
@@ -27,7 +27,7 @@ int32 InvertedClampCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"EnvQuery")
+	if (Assets[Index].AssetClassPath.AssetName != FName("EnvQuery"))
 	{
 		continue;
 	}
@@ -102,11 +102,11 @@ Report.SetArrayField("anomalies", Anomalies);
 
 if (Anomalies.Num() > 0)
 {
-	Warning(f"Detected {Anomalies.Num()} EQS scoring anomalies ({ZeroWeightCount} zero-weight, {InvertedClampCount} inverted clamps) across {ScannedQueries} queries.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} EQS scoring anomalies ({} zero-weight, {} inverted clamps) across {} queries.", Anomalies.Num(), ZeroWeightCount, InvertedClampCount, ScannedQueries);
 }
 else
 {
-	Log(f"All scoring EQS tests across {ScannedQueries} UEnvQuery assets have non-zero weights and valid clamp ranges.");
+	UE_LOGFMT(LogAngelscript, Log, "All scoring EQS tests across {} UEnvQuery assets have non-zero weights and valid clamp ranges.", ScannedQueries);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

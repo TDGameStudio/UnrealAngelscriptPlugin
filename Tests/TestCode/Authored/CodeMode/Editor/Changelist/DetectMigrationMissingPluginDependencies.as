@@ -17,7 +17,7 @@
  * @summary Walks transitive dependencies of migration roots, extracts third-party plugin mount points, and compares them against the target uproject plugin list.
  * @topic CodeMode
  */
-FName MigrationRoot = n"/Game/Characters/HeroPack";
+FName MigrationRoot = FName("/Game/Characters/HeroPack");
 TSet<FString> TargetProjectPlugins;
 TargetProjectPlugins.Add("EnhancedInput");
 TargetProjectPlugins.Add("Niagara");
@@ -58,7 +58,7 @@ while (Cursor < Queue.Num())
 	IAssetRegistry::GetDependencies(Current, DepOpts, Deps);
 	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)
 	{
-		FString DepStr = f"{Deps[DepIdx]}";
+		FString DepStr = FString::Format("{}", Deps[DepIdx]);
 		if (DepStr.StartsWith("/Game/") || DepStr.StartsWith("/Engine/"))
 		{
 			if (!Visited.Contains(Deps[DepIdx]))
@@ -106,8 +106,10 @@ while (Cursor < Queue.Num())
 }
 
 FJsonArray MissingPluginsJson;
-for (auto PluginName, auto RefCount : MissingPluginRefCounts)
+for (auto& __Pair : MissingPluginRefCounts)
 {
+	auto PluginName = __Pair.Key;
+	auto RefCount = __Pair.Value;
 	FJsonObject Entry;
 	Entry.SetStringField("pluginName", PluginName);
 	Entry.SetNumberField("referenceCount", RefCount);
@@ -115,14 +117,16 @@ for (auto PluginName, auto RefCount : MissingPluginRefCounts)
 }
 
 FJsonObject SatisfiedPluginsJson;
-for (auto PluginName, auto RefCount : SatisfiedPluginRefCounts)
+for (auto& __Pair : SatisfiedPluginRefCounts)
 {
+	auto PluginName = __Pair.Key;
+	auto RefCount = __Pair.Value;
 	SatisfiedPluginsJson.SetNumberField(PluginName, RefCount);
 }
 
 bool bCompatible = MissingPluginsJson.Num() == 0;
 FJsonObject Report;
-Report.SetStringField("migrationRoot", f"{MigrationRoot}");
+Report.SetStringField("migrationRoot", FString::Format("{}", MigrationRoot));
 Report.SetBoolField("targetProjectCompatible", bCompatible);
 Report.SetNumberField("closurePackageCount", Queue.Num());
 Report.SetNumberField("missingPluginCount", MissingPluginsJson.Num());
@@ -131,11 +135,11 @@ Report.SetObjectField("satisfiedPlugins", SatisfiedPluginsJson);
 
 if (!bCompatible)
 {
-	Warning(f"Migration blocked: {MissingPluginsJson.Num()} required plugins are missing from the target project.");
+	UE_LOGFMT(LogAngelscript, Warning, "Migration blocked: {} required plugins are missing from the target project.", MissingPluginsJson.Num());
 }
 else
 {
-	Log(f"Migration plugin compatibility check passed across {Queue.Num()} closure packages.");
+	UE_LOGFMT(LogAngelscript, Log, "Migration plugin compatibility check passed across {} closure packages.", Queue.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

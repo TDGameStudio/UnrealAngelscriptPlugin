@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TOptional<int32> reports the value stored by Set.
+ * @summary A const& TOptional<int32> reports the value stored by Set.
  * @topic Containers
  *
  * ReadSetValue
  */
 /**
  * @begin ReadSetValue
- * @summary A const&in TOptional<int32> reports the value stored by Set.
+ * @summary A const& TOptional<int32> reports the value stored by Set.
  * @topic Containers
  */
-bool ReadSetValue(const TOptional<int32>&in Value)
+bool ReadSetValue(const TOptional<int32>& Value)
 {
 	return Value.IsSet() && Value.GetValue() == 7;
 }

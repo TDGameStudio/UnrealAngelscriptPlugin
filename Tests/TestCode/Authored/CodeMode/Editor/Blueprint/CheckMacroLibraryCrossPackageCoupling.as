@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -78,11 +78,11 @@ Report.SetArrayField("couplingReport", CouplingReport);
 
 if (BloatedLibraries > 0)
 {
-	Warning(f"Found {BloatedLibraries} of {LibrariesAudited} MacroLibraries pulling heavy UI/Character/VFX dependencies into consumers.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} of {} MacroLibraries pulling heavy UI/Character/VFX dependencies into consumers.", BloatedLibraries, LibrariesAudited);
 }
 else
 {
-	Log(f"All {LibrariesAudited} MacroLibraries have clean, lightweight dependency graphs.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} MacroLibraries have clean, lightweight dependency graphs.", LibrariesAudited);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

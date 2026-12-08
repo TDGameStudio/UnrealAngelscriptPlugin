@@ -70,11 +70,11 @@ Report.SetArrayField("controllers", ControllerList);
 
 if (UnpossessedControllers > 0)
 {
-	Warning(f"Found {UnpossessedControllers} PlayerController(s) without a possessed Pawn in {World.GetName()}.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} PlayerController(s) without a possessed Pawn in {}.", UnpossessedControllers, World.GetName());
 }
 else
 {
-	Log(f"Audited {Controllers.Num()} PlayerController(s) and {Pawns.Num()} Pawn(s) in {World.GetName()}.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} PlayerController(s) and {} Pawn(s) in {}.", Controllers.Num(), Pawns.Num(), World.GetName());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

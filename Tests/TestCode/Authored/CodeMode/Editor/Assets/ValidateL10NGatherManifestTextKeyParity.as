@@ -22,9 +22,9 @@ TMap<FString, FString> ManifestSourceByKey;
 bool bLoadedManifest = LocalizationAudit::LoadManifestEntries(ManifestPath, ManifestSourceByKey);
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 TArray<FAssetData> DataAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Data", DataAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Data"), DataAssets, true);
 Assets.Append(DataAssets);
 
 TSet<FName> SeenPackages;
@@ -55,7 +55,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 
 	for (int32 t = 0; t < TextEntries.Num(); ++t)
 	{
-		FString CompositeKey = f"{TextEntries[t].NamespaceName}::{TextEntries[t].KeyName}";
+		FString CompositeKey = FString::Format("{}::{}", TextEntries[t].NamespaceName, TextEntries[t].KeyName);
 		PackageKeysFound.Add(CompositeKey);
 
 		FString ManifestSource;
@@ -64,7 +64,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 			if (MissingFromManifest.Num() < 150)
 			{
 				FJsonObject Miss;
-				Miss.SetStringField("packageName", f"{PackageName}");
+				Miss.SetStringField("packageName", FString::Format("{}", PackageName));
 				Miss.SetStringField("textKey", CompositeKey);
 				Miss.SetStringField("sourceString", TextEntries[t].SourceString);
 				MissingFromManifest.AddObject(Miss);
@@ -75,7 +75,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 			if (SourceTextMismatches.Num() < 150)
 			{
 				FJsonObject Mismatch;
-				Mismatch.SetStringField("packageName", f"{PackageName}");
+				Mismatch.SetStringField("packageName", FString::Format("{}", PackageName));
 				Mismatch.SetStringField("textKey", CompositeKey);
 				Mismatch.SetStringField("packageSource", TextEntries[t].SourceString);
 				Mismatch.SetStringField("manifestSource", ManifestSource);
@@ -86,8 +86,10 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 }
 
 int32 OrphanedManifestKeyCount = 0;
-for (auto KeyStr, auto SourceStr : ManifestSourceByKey)
+for (auto& __Pair : ManifestSourceByKey)
 {
+	auto KeyStr = __Pair.Key;
+	auto SourceStr = __Pair.Value;
 	if (!PackageKeysFound.Contains(KeyStr))
 	{
 		OrphanedManifestKeyCount += 1;
@@ -108,11 +110,11 @@ Report.SetArrayField("sourceTextMismatches", SourceTextMismatches);
 
 if (!bLoadedManifest || MissingFromManifest.Num() > 0 || SourceTextMismatches.Num() > 0)
 {
-	Warning(f"Localization parity audit found {MissingFromManifest.Num()} ungathered keys and {SourceTextMismatches.Num()} source-string mismatches.");
+	UE_LOGFMT(LogAngelscript, Warning, "Localization parity audit found {} ungathered keys and {} source-string mismatches.", MissingFromManifest.Num(), SourceTextMismatches.Num());
 }
 else
 {
-	Log(f"Localization manifest is in parity with {PackageKeysFound.Num()} gatherable text keys across {SeenPackages.Num()} packages.");
+	UE_LOGFMT(LogAngelscript, Log, "Localization manifest is in parity with {} gatherable text keys across {} packages.", PackageKeysFound.Num(), SeenPackages.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

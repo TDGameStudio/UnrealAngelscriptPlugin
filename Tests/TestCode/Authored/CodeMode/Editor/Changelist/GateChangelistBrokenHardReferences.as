@@ -50,7 +50,7 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 
 	for (int32 DepIdx = 0; DepIdx < HardDeps.Num(); ++DepIdx)
 	{
-		FString DepPath = f"{HardDeps[DepIdx]}";
+		FString DepPath = FString::Format("{}", HardDeps[DepIdx]);
 		TotalHardEdges += 1;
 		if (DepPath.StartsWith("/Script/") || DepPath.StartsWith("/Temp/"))
 		{
@@ -78,11 +78,11 @@ Report.SetArrayField("brokenLinks", BrokenLinks);
 
 if (!bGatePassed)
 {
-	Warning(f"Changelist hard-reference gate blocked submit: {BrokenLinks.Num()} missing package targets detected.");
+	UE_LOGFMT(LogAngelscript, Warning, "Changelist hard-reference gate blocked submit: {} missing package targets detected.", BrokenLinks.Num());
 }
 else
 {
-	Log(f"Changelist hard-reference gate passed: all {TotalHardEdges} edges resolved across {AuditedPackages} packages.");
+	UE_LOGFMT(LogAngelscript, Log, "Changelist hard-reference gate passed: all {} edges resolved across {} packages.", TotalHardEdges, AuditedPackages);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

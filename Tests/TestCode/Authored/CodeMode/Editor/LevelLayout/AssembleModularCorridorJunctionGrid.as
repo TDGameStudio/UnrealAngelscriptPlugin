@@ -90,8 +90,8 @@ for (int32 Row = 0; Row < GridHeight; ++Row)
 		if (FloorTile != nullptr)
 		{
 			FloorTile.Modify();
-			FloorTile.Tags.Add(FName(f"Corridor_{Col}_{Row}_{JunctionType}_Floor"));
-			FloorTile.Tags.Add(n"GreyboxCorridor");
+			FloorTile.Tags.Add(FName(FString::Format("Corridor_{}_{}_{}_Floor", Col, Row, JunctionType)));
+			FloorTile.Tags.Add(FName("GreyboxCorridor"));
 			FloorTile.SetActorScale3D(FVector(CellSizeCm / 100.0, CellSizeCm / 100.0, 0.2));
 		}
 
@@ -99,8 +99,8 @@ for (int32 Row = 0; Row < GridHeight; ++Row)
 		if (CeilTile != nullptr)
 		{
 			CeilTile.Modify();
-			CeilTile.Tags.Add(FName(f"Corridor_{Col}_{Row}_{JunctionType}_Ceiling"));
-			CeilTile.Tags.Add(n"GreyboxCorridor");
+			CeilTile.Tags.Add(FName(FString::Format("Corridor_{}_{}_{}_Ceiling", Col, Row, JunctionType)));
+			CeilTile.Tags.Add(FName("GreyboxCorridor"));
 			CeilTile.SetActorScale3D(FVector(CellSizeCm / 100.0, CellSizeCm / 100.0, 0.2));
 		}
 
@@ -133,8 +133,8 @@ for (int32 Row = 0; Row < GridHeight; ++Row)
 			if (Wall != nullptr)
 			{
 				Wall.Modify();
-				Wall.Tags.Add(FName(f"Corridor_{Col}_{Row}_Wall_{DirIdx}"));
-				Wall.Tags.Add(n"GreyboxCorridor");
+				Wall.Tags.Add(FName(FString::Format("Corridor_{}_{}_Wall_{}", Col, Row, DirIdx)));
+				Wall.Tags.Add(FName("GreyboxCorridor"));
 				Wall.SetActorScale3D(EdgeScales[DirIdx]);
 				SpawnedWallSegments += 1;
 			}
@@ -150,6 +150,6 @@ Report.SetNumberField("xCrossModules", XCrossCount);
 Report.SetNumberField("deadEndModules", DeadEndCount);
 Report.SetNumberField("spawnedWallSegments", SpawnedWallSegments);
 
-Log(f"Assembled corridor grid: {StraightCount} straight, {LTurnCount} L-turn, {TJunctionCount} T-junction, {XCrossCount} X-cross, {SpawnedWallSegments} wall panels.");
+UE_LOGFMT(LogAngelscript, Log, "Assembled corridor grid: {} straight, {} L-turn, {} T-junction, {} X-cross, {} wall panels.", StraightCount, LTurnCount, TJunctionCount, XCrossCount, SpawnedWallSegments);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

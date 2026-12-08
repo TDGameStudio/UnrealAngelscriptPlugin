@@ -78,7 +78,7 @@ bool Verify_UF_99_DynamicDelegateC_Runtime()
 bool Verify_UF_99_DynamicDelegateC_Format()
 {
 	int32 N = 99;
-	FString Msg = f"Features_{N}";
+	FString Msg = FString::Format("Features_{}", N);
 	return Msg.Len() > 0 && Msg.Contains("Features");
 }
 /** @end */

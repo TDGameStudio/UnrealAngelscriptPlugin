@@ -20,14 +20,14 @@
 int32 MinDnaFormatGeneration = 2;
 
 TArray<FAssetData> DnaAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/RigLogicModule", n"DNAAsset"), DnaAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/RigLogicModule"), FName("DNAAsset")), DnaAssets);
 
 FJsonArray InvalidDnaAssets;
 int32 InspectedCount = 0;
 
 for (int32 Index = 0; Index < DnaAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{DnaAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", DnaAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -65,11 +65,11 @@ Report.SetArrayField("invalidDnaAssets", InvalidDnaAssets);
 
 if (InvalidDnaAssets.Num() > 0)
 {
-	Warning(f"DNA calibration audit found {InvalidDnaAssets.Num()} UDNAAsset files with outdated versions or missing RigLogic layers.");
+	UE_LOGFMT(LogAngelscript, Warning, "DNA calibration audit found {} UDNAAsset files with outdated versions or missing RigLogic layers.", InvalidDnaAssets.Num());
 }
 else
 {
-	Log(f"All {InspectedCount} UDNAAsset files pass DNA generation and RigLogic layer completeness checks.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} UDNAAsset files pass DNA generation and RigLogic layer completeness checks.", InspectedCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

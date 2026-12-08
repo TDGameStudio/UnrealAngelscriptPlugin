@@ -18,10 +18,10 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Gameplay"), Assets, true);
 
 UClass LogLibClass = FindObject<UClass>(nullptr, "/Script/AngelscriptCode.ProjectLogLibrary");
-UFunction StructuredLogFn = LogLibClass != nullptr ? LogLibClass.FindFunctionByName(n"LogGameplayMessage") : nullptr;
+UFunction StructuredLogFn = LogLibClass != nullptr ? LogLibClass.FindFunctionByName(FName("LogGameplayMessage")) : nullptr;
 
 int32 RewrittenCount = 0;
 int32 ModifiedBlueprints = 0;
@@ -30,7 +30,7 @@ FJsonArray RewrittenNodes;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -57,7 +57,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 				continue;
 			}
 
-			if (PrintNode.FunctionReference.GetMemberName() != n"PrintString")
+			if (PrintNode.FunctionReference.GetMemberName() != FName("PrintString"))
 			{
 				continue;
 			}
@@ -72,8 +72,8 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 			Graph.AddNode(LogNode, false, false);
 			LogNode.AllocateDefaultPins();
 
-			UEdGraphPin OldExecIn = PrintNode.FindPin(n"execute");
-			UEdGraphPin NewExecIn = LogNode.FindPin(n"execute");
+			UEdGraphPin OldExecIn = PrintNode.FindPin(FName("execute"));
+			UEdGraphPin NewExecIn = LogNode.FindPin(FName("execute"));
 			if (OldExecIn != nullptr && NewExecIn != nullptr)
 			{
 				for (int32 LIdx = 0; LIdx < OldExecIn.LinkedTo.Num(); ++LIdx)
@@ -82,8 +82,8 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 				}
 			}
 
-			UEdGraphPin OldExecOut = PrintNode.FindPin(n"then");
-			UEdGraphPin NewExecOut = LogNode.FindPin(n"then");
+			UEdGraphPin OldExecOut = PrintNode.FindPin(FName("then"));
+			UEdGraphPin NewExecOut = LogNode.FindPin(FName("then"));
 			if (OldExecOut != nullptr && NewExecOut != nullptr)
 			{
 				for (int32 LIdx = 0; LIdx < OldExecOut.LinkedTo.Num(); ++LIdx)
@@ -92,8 +92,8 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 				}
 			}
 
-			UEdGraphPin OldMsgPin = PrintNode.FindPin(n"InString");
-			UEdGraphPin NewMsgPin = LogNode.FindPin(n"Message");
+			UEdGraphPin OldMsgPin = PrintNode.FindPin(FName("InString"));
+			UEdGraphPin NewMsgPin = LogNode.FindPin(FName("Message"));
 			if (OldMsgPin != nullptr && NewMsgPin != nullptr)
 			{
 				if (OldMsgPin.LinkedTo.Num() > 0)
@@ -106,7 +106,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 				}
 			}
 
-			UEdGraphPin CategoryPin = LogNode.FindPin(n"Category");
+			UEdGraphPin CategoryPin = LogNode.FindPin(FName("Category"));
 			if (CategoryPin != nullptr)
 			{
 				CategoryPin.DefaultValue = Asset.AssetName.ToString();
@@ -137,6 +137,6 @@ Report.SetNumberField("rewrittenPrintNodes", RewrittenCount);
 Report.SetNumberField("modifiedBlueprints", ModifiedBlueprints);
 Report.SetArrayField("rewrittenNodes", RewrittenNodes);
 
-Log(f"Rewrote {RewrittenCount} PrintString nodes into structured logs across {ModifiedBlueprints} Blueprints.");
+UE_LOGFMT(LogAngelscript, Log, "Rewrote {} PrintString nodes into structured logs across {} Blueprints.", RewrittenCount, ModifiedBlueprints);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

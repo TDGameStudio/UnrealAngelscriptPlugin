@@ -96,6 +96,6 @@ Report.SetNumberField("sessionMaxSpectators", MaxSpectatorsAllowed);
 Report.SetBoolField("exceededSessionMaxPlayers", bExceededMaxPlayers);
 Report.SetArrayField("parityIssues", ParityIssues);
 
-Log(f"PlayerState/Session parity: PlayerArray={PlayerArrayCount}, Controllers={ControllerActors.Num()}, MaxPlayers={MaxPlayersAllowed}, Issues={ParityIssues.Num()}.");
+UE_LOGFMT(LogAngelscript, Log, "PlayerState/Session parity: PlayerArray={}, Controllers={}, MaxPlayers={}, Issues={}.", PlayerArrayCount, ControllerActors.Num(), MaxPlayersAllowed, ParityIssues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

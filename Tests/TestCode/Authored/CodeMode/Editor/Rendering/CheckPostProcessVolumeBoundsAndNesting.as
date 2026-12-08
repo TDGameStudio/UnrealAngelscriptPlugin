@@ -67,6 +67,6 @@ Report.SetNumberField("boundedVolumeCount", Bounded.Num());
 Report.SetNumberField("nestedPairCount", NestedPairs.Num());
 Report.SetArrayField("nestedPairs", NestedPairs);
 
-Log(f"Checked {Bounded.Num()} bounded PostProcessVolumes ({NestedPairs.Num()} nested pairs).");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} bounded PostProcessVolumes ({} nested pairs).", Bounded.Num(), NestedPairs.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

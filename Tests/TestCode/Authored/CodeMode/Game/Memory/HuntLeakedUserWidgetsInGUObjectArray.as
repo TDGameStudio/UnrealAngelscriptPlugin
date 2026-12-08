@@ -68,8 +68,10 @@ for (int32 Idx = 0; Idx < ArrayNum; ++Idx)
 }
 
 FJsonArray ClassSummary;
-for (auto Key, auto Value : DetachedByClass)
+for (auto& __Pair : DetachedByClass)
 {
+	auto Key = __Pair.Key;
+	auto Value = __Pair.Value;
 	FJsonObject Row;
 	Row.SetStringField("widgetClass", Key);
 	Row.SetNumberField("detachedCount", Value);
@@ -85,11 +87,11 @@ Report.SetArrayField("samples", DetachedSamples);
 
 if (DetachedWidgetCount > 20)
 {
-	Warning(f"Widget leak hunt found {DetachedWidgetCount} detached UUserWidgets out of {TotalWidgets} live widgets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Widget leak hunt found {} detached UUserWidgets out of {} live widgets.", DetachedWidgetCount, TotalWidgets);
 }
 else
 {
-	Log(f"Widget leak hunt: {InViewportCount} in-viewport, {DetachedWidgetCount} detached across {TotalWidgets} live UUserWidgets.");
+	UE_LOGFMT(LogAngelscript, Log, "Widget leak hunt: {} in-viewport, {} detached across {} live UUserWidgets.", InViewportCount, DetachedWidgetCount, TotalWidgets);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

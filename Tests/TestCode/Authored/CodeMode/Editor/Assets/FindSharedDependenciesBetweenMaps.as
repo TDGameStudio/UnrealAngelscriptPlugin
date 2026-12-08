@@ -20,8 +20,8 @@ FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
-const FName FirstMap = n"/Game/Maps/MainMenu";
-const FName SecondMap = n"/Game/Maps/GameplayArena";
+const FName FirstMap = FName("/Game/Maps/MainMenu");
+const FName SecondMap = FName("/Game/Maps/GameplayArena");
 
 TSet<FName> FirstClosure;
 TArray<FName> QueueA;
@@ -33,7 +33,7 @@ for (int32 Head = 0; Head < QueueA.Num(); ++Head)
 	IAssetRegistry::GetDependencies(QueueA[Head], DepOptions, Deps);
 	for (int32 Idx = 0; Idx < Deps.Num(); ++Idx)
 	{
-		FString DepPath = f"{Deps[Idx]}";
+		FString DepPath = FString::Format("{}", Deps[Idx]);
 		if (DepPath.StartsWith("/Game/") && !FirstClosure.Contains(Deps[Idx]))
 		{
 			FirstClosure.Add(Deps[Idx]);
@@ -52,7 +52,7 @@ for (int32 Head = 0; Head < QueueB.Num(); ++Head)
 	IAssetRegistry::GetDependencies(QueueB[Head], DepOptions, Deps);
 	for (int32 Idx = 0; Idx < Deps.Num(); ++Idx)
 	{
-		FString DepPath = f"{Deps[Idx]}";
+		FString DepPath = FString::Format("{}", Deps[Idx]);
 		if (DepPath.StartsWith("/Game/") && !SecondClosure.Contains(Deps[Idx]))
 		{
 			SecondClosure.Add(Deps[Idx]);
@@ -67,7 +67,7 @@ for (FName Pkg : FirstClosure)
 {
 	if (SecondClosure.Contains(Pkg))
 	{
-		SharedPackages.AddString(f"{Pkg}");
+		SharedPackages.AddString(FString::Format("{}", Pkg));
 	}
 	else
 	{
@@ -80,8 +80,8 @@ int32 UnionCount = ExclusiveFirst + ExclusiveSecond + SharedPackages.Num();
 float64 JaccardRatio = UnionCount > 0 ? float64(SharedPackages.Num()) / float64(UnionCount) : 0.0;
 
 FJsonObject Report;
-Report.SetStringField("firstMap", f"{FirstMap}");
-Report.SetStringField("secondMap", f"{SecondMap}");
+Report.SetStringField("firstMap", FString::Format("{}", FirstMap));
+Report.SetStringField("secondMap", FString::Format("{}", SecondMap));
 Report.SetNumberField("firstClosureCount", FirstClosure.Num());
 Report.SetNumberField("secondClosureCount", SecondClosure.Num());
 Report.SetNumberField("sharedCount", SharedPackages.Num());
@@ -90,6 +90,6 @@ Report.SetNumberField("exclusiveSecondCount", ExclusiveSecond);
 Report.SetNumberField("jaccardOverlapRatio", JaccardRatio);
 Report.SetArrayField("sharedPackages", SharedPackages);
 
-Log(f"Map overlap between {FirstMap} and {SecondMap}: {SharedPackages.Num()} shared packages (Jaccard {JaccardRatio}).");
+UE_LOGFMT(LogAngelscript, Log, "Map overlap between {} and {}: {} shared packages (Jaccard {}).", FirstMap, SecondMap, SharedPackages.Num(), JaccardRatio);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/"), BlueprintAssets, true);
 
 FJsonArray MobilityConflicts;
 int32 CheckedPrimitives = 0;
@@ -67,6 +67,6 @@ Report.SetNumberField("checkedPrimitiveTemplates", CheckedPrimitives);
 Report.SetNumberField("mobilityConflictCount", MobilityConflicts.Num());
 Report.SetArrayField("mobilityConflicts", MobilityConflicts);
 
-Log(f"Checked {CheckedPrimitives} SCS primitive templates; found {MobilityConflicts.Num()} physics-vs-mobility conflicts.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} SCS primitive templates; found {} physics-vs-mobility conflicts.", CheckedPrimitives, MobilityConflicts.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -67,8 +67,10 @@ for (int32 Index = 0; Index < Assignments.Num(); ++Index)
 }
 
 FJsonObject FilterHistogram;
-for (auto FilterName, auto Count : CountByFilterName)
+for (auto& __Pair : CountByFilterName)
 {
+	auto FilterName = __Pair.Key;
+	auto Count = __Pair.Value;
 	FilterHistogram.SetNumberField(FilterName, Count);
 }
 
@@ -78,6 +80,6 @@ Report.SetNumberField("unfilteredNonInfoCount", UnfilteredCount);
 Report.SetObjectField("countsByFilter", FilterHistogram);
 Report.SetArrayField("unfilteredNonInfoSamples", UnfilteredNonInfoActors);
 
-Log(f"Iris filter audit: {Assignments.Num()} objects across {CountByFilterName.Num()} filters ({UnfilteredCount} unfiltered non-Info actors).");
+UE_LOGFMT(LogAngelscript, Log, "Iris filter audit: {} objects across {} filters ({} unfiltered non-Info actors).", Assignments.Num(), CountByFilterName.Num(), UnfilteredCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

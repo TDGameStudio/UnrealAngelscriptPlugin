@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), BlueprintAssets, true);
 
 FJsonArray Violations;
 int32 ScannedMeshTemplates = 0;
@@ -78,6 +78,6 @@ Report.SetNumberField("scannedMeshTemplates", ScannedMeshTemplates);
 Report.SetNumberField("violationCount", Violations.Num());
 Report.SetArrayField("violations", Violations);
 
-Log(f"Scanned {ScannedMeshTemplates} SCS static mesh templates; found {Violations.Num()} missing mesh or placeholder material issues.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} SCS static mesh templates; found {} missing mesh or placeholder material issues.", ScannedMeshTemplates, Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

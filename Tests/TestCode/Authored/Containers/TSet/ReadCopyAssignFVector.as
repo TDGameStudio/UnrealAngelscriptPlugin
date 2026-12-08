@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TSet<FVector> reports assigned membership.
+ * @summary A const& TSet<FVector> reports assigned membership.
  * @topic Containers
  *
  * ReadCopyAssignFVector
  */
 /**
  * @begin ReadCopyAssignFVector
- * @summary A const&in TSet<FVector> reports assigned membership.
+ * @summary A const& TSet<FVector> reports assigned membership.
  * @topic Containers
  */
-bool ReadCopyAssignFVector(const TSet<FVector>&in Values)
+bool ReadCopyAssignFVector(const TSet<FVector>& Values)
 {
 	return Values.Num() == 2
 		&& Values.Contains(FVector(1.0f, 0.0f, 0.0f))

@@ -57,12 +57,12 @@ for (int32 Idx = 0; Idx < StreamingLevels.Num(); ++Idx)
 		}
 
 		FJsonObject Item;
-		Item.SetStringField("packageName", f"{Sublevel.GetWorldAssetPackageFName()}");
+		Item.SetStringField("packageName", FString::Format("{}", Sublevel.GetWorldAssetPackageFName()));
 		Item.SetNumberField("unloadPendingSeconds", UnloadPendingSeconds);
 		Item.SetNumberField("referencerCount", ReferencerChains.Num());
 		Item.SetArrayField("referencerChains", ChainsJson);
 		LeakedSublevels.AddObject(Item);
-		Warning(f"Unloaded sublevel {Sublevel.GetWorldAssetPackageFName()} still retained after {UnloadPendingSeconds}s with {ReferencerChains.Num()} referencers.");
+		UE_LOGFMT(LogAngelscript, Warning, "Unloaded sublevel {} still retained after {}s with {} referencers.", Sublevel.GetWorldAssetPackageFName(), UnloadPendingSeconds, ReferencerChains.Num());
 	}
 }
 
@@ -71,6 +71,6 @@ Report.SetNumberField("unloadRequestedCount", UnloadRequestedCount);
 Report.SetNumberField("leakedSublevelCount", LeakedSublevelCount);
 Report.SetArrayField("leakedSublevels", LeakedSublevels);
 
-Log(f"Sublevel unload cleanup audit: {LeakedSublevelCount} of {UnloadRequestedCount} unloaded sublevels show lingering retention.");
+UE_LOGFMT(LogAngelscript, Log, "Sublevel unload cleanup audit: {} of {} unloaded sublevels show lingering retention.", LeakedSublevelCount, UnloadRequestedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

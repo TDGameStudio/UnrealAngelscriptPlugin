@@ -57,8 +57,10 @@ for (int32 PrefixIdx = 0; PrefixIdx < Prefixes.Num(); ++PrefixIdx)
 }
 
 FJsonObject PrefixSummary;
-for (auto Key, auto Value : TotalByPrefix)
+for (auto& __Pair : TotalByPrefix)
 {
+	auto Key = __Pair.Key;
+	auto Value = __Pair.Value;
 	FJsonObject Stats;
 	Stats.SetNumberField("total", Value);
 	Stats.SetNumberField("modified", ModifiedByPrefix.Contains(Key) ? ModifiedByPrefix[Key] : 0);
@@ -70,6 +72,6 @@ Report.SetObjectField("prefixSummary", PrefixSummary);
 Report.SetNumberField("recordedOverrides", ModifiedEntries.Num());
 Report.SetArrayField("overrides", ModifiedEntries);
 
-Log(f"Audited au.* and s.* CVars; captured {ModifiedEntries.Num()} active configuration overrides.");
+UE_LOGFMT(LogAngelscript, Log, "Audited au.* and s.* CVars; captured {} active configuration overrides.", ModifiedEntries.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -60,6 +60,6 @@ Report.SetNumberField("feedbackOverflowCount", RvtStats.FeedbackOverflowCount);
 Report.SetBoolField("feedbackOverflowDetected", RvtStats.FeedbackOverflowCount > 0);
 Report.SetArrayField("physicalPools", PoolArray);
 
-Log(f"RVT pool audit: {RvtStats.PhysicalPools.Num()} pools ({RvtStats.TotalVramMB} MB), {SaturatedPoolCount} saturated, {RvtStats.TilesUploadedThisFrame} tiles uploaded.");
+UE_LOGFMT(LogAngelscript, Log, "RVT pool audit: {} pools ({} MB), {} saturated, {} tiles uploaded.", RvtStats.PhysicalPools.Num(), RvtStats.TotalVramMB, SaturatedPoolCount, RvtStats.TilesUploadedThisFrame);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

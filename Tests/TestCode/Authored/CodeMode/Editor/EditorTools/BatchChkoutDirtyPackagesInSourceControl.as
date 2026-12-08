@@ -19,7 +19,7 @@
  */
 if (!SourceControl::IsEnabled())
 {
-	Warning("Source control provider is not enabled; skipping batch checkout.");
+	UE_LOGFMT(LogAngelscript, Warning, "Source control provider is not enabled; skipping batch checkout.");
 	FJsonObject DisabledReport;
 	DisabledReport.SetBoolField("enabled", false);
 	DisabledReport.SetNumberField("checkedOutCount", 0);
@@ -50,7 +50,7 @@ else
 		else if (State.bIsCheckedOutOther)
 		{
 			LockedByOthers.AddString(Pkg);
-			Warning(f"Cannot checkout {Pkg}: currently locked by {State.OtherUserBranchCheckedOut}.");
+			UE_LOGFMT(LogAngelscript, Warning, "Cannot checkout {}: currently locked by {}.", Pkg, State.OtherUserBranchCheckedOut);
 		}
 		else if (State.bCanCheckout)
 		{
@@ -73,7 +73,7 @@ else
 	Report.SetBoolField("checkoutSucceeded", bCheckoutOk);
 	Report.SetArrayField("lockedByOthers", LockedByOthers);
 
-	Log(f"Source control batch checkout: {ToCheckOut.Num()} checked out, {LockedByOthers.Num()} locked by others.");
+	UE_LOGFMT(LogAngelscript, Log, "Source control batch checkout: {} checked out, {} locked by others.", ToCheckOut.Num(), LockedByOthers.Num());
 	CodeMode::SetResultJson(Report.SaveToString(false));
 }
 /** @end */

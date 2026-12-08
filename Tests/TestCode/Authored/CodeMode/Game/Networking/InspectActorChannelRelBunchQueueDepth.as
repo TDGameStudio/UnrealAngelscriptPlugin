@@ -84,8 +84,10 @@ for (int32 Index = 0; Index < Clients.Num(); ++Index)
 }
 
 FJsonObject ClassBacklog;
-for (auto ClassName, auto TotalOutRec : OutRecByClass)
+for (auto& __Pair : OutRecByClass)
 {
+	auto ClassName = __Pair.Key;
+	auto TotalOutRec = __Pair.Value;
 	ClassBacklog.SetNumberField(ClassName, TotalOutRec);
 }
 
@@ -95,6 +97,6 @@ Report.SetNumberField("deepQueueCount", DeepQueues.Num());
 Report.SetObjectField("outRecByClass", ClassBacklog);
 Report.SetArrayField("deepQueues", DeepQueues);
 
-Log(f"Reliable bunch queue audit: peak NumOutRec={MaxOutRec}, {DeepQueues.Num()} channels >= {WarningQueueDepth} queued bunches.");
+UE_LOGFMT(LogAngelscript, Log, "Reliable bunch queue audit: peak NumOutRec={}, {} channels >= {} queued bunches.", MaxOutRec, DeepQueues.Num(), WarningQueueDepth);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -25,7 +25,7 @@ UMaterialFunction ReplacementFunc = Cast<UMaterialFunction>(UEditorAssetSubsyste
 
 if (DeprecatedFunc == nullptr || ReplacementFunc == nullptr)
 {
-	Warning(f"Missing required material function asset: deprecated={DeprecatedFuncPath}, replacement={ReplacementFuncPath}.");
+	UE_LOGFMT(LogAngelscript, Warning, "Missing required material function asset: deprecated={}, replacement={}.", DeprecatedFuncPath, ReplacementFuncPath);
 	FJsonObject FailReport;
 	FailReport.SetBoolField("ready", false);
 	FailReport.SetBoolField("deprecatedLoaded", DeprecatedFunc != nullptr);
@@ -35,14 +35,14 @@ if (DeprecatedFunc == nullptr || ReplacementFunc == nullptr)
 else
 {
 	TArray<FAssetData> Materials;
-	IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
+	IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("Material")), Materials);
 
 	FJsonArray MigratedEntries;
 	int32 TotalSwappedCalls = 0;
 
 	for (int32 MatIdx = 0; MatIdx < Materials.Num(); ++MatIdx)
 	{
-		FString PkgStr = f"{Materials[MatIdx].PackageName}";
+		FString PkgStr = FString::Format("{}", Materials[MatIdx].PackageName);
 		if (!PkgStr.StartsWith("/Game/"))
 		{
 			continue;
@@ -96,7 +96,7 @@ else
 	Report.SetNumberField("totalReplacedCalls", TotalSwappedCalls);
 	Report.SetArrayField("migratedMaterials", MigratedEntries);
 
-	Log(f"Replaced {TotalSwappedCalls} deprecated material function calls across {MigratedEntries.Num()} materials.");
+	UE_LOGFMT(LogAngelscript, Log, "Replaced {} deprecated material function calls across {} materials.", TotalSwappedCalls, MigratedEntries.Num());
 	CodeMode::SetResultJson(Report.SaveToString(false));
 }
 /** @end */

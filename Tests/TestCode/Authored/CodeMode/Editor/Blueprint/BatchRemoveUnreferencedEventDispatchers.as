@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -31,7 +31,7 @@ FJsonArray RemovedEntries;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint" && Asset.AssetClassPath.AssetName != n"WidgetBlueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint") && Asset.AssetClassPath.AssetName != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -45,7 +45,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	TArray<FName> CandidateDispatchers;
 	for (int32 VIdx = 0; VIdx < BP.NewVariables.Num(); ++VIdx)
 	{
-		if (BP.NewVariables[VIdx].VarType.PinCategory == n"mcdelegate")
+		if (BP.NewVariables[VIdx].VarType.PinCategory == FName("mcdelegate"))
 		{
 			CandidateDispatchers.Add(BP.NewVariables[VIdx].VarName);
 		}
@@ -124,6 +124,6 @@ Report.SetNumberField("removedDispatchers", RemovedDispatchers);
 Report.SetNumberField("modifiedBlueprints", ModifiedBlueprints);
 Report.SetArrayField("removedEntries", RemovedEntries);
 
-Log(f"Removed {RemovedDispatchers} unreferenced Event Dispatchers across {ModifiedBlueprints} Blueprints.");
+UE_LOGFMT(LogAngelscript, Log, "Removed {} unreferenced Event Dispatchers across {} Blueprints.", RemovedDispatchers, ModifiedBlueprints);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

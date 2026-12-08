@@ -50,7 +50,7 @@ for (int32 Index = 0; Index < Records.Num(); ++Index)
 		Item.SetNumberField("distanceToViewerCm", Rec.DistanceToNearestViewerCm);
 		Item.SetNumberField("configuredBufferHysteresis", Rec.ConfiguredBufferHysteresis);
 		OscillatingEntities.AddObject(Item);
-		Warning(f"Mass entity {Rec.EntityHandleLabel} flipped LOD {Rec.TierFlipCountLastFiveSec} times in 5s.");
+		UE_LOGFMT(LogAngelscript, Warning, "Mass entity {} flipped LOD {} times in 5s.", Rec.EntityHandleLabel, Rec.TierFlipCountLastFiveSec);
 	}
 }
 
@@ -60,6 +60,6 @@ Report.SetNumberField("totalFlipsObserved", TotalFlipsObserved);
 Report.SetNumberField("oscillatingCount", OscillatingEntities.Num());
 Report.SetArrayField("oscillatingEntities", OscillatingEntities);
 
-Log(f"Mass LOD hysteresis audit: {OscillatingEntities.Num()} oscillating entities across {Records.Num()} tracked.");
+UE_LOGFMT(LogAngelscript, Log, "Mass LOD hysteresis audit: {} oscillating entities across {} tracked.", OscillatingEntities.Num(), Records.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

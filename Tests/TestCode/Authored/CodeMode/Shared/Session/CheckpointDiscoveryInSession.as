@@ -47,7 +47,7 @@ Checkpoint.SetArrayField("sampleCandidates", CandidateNames);
 
 FString CheckpointPayload = Checkpoint.SaveToString(false);
 CodeMode::SessionSet("pipeline_stage", "discovery");
-CodeMode::SessionSet("pipeline_cursor", f"{CandidateNames.Num()}");
+CodeMode::SessionSet("pipeline_cursor", FString::Format("{}", CandidateNames.Num()));
 CodeMode::SessionSet("pipeline_checkpoint", CheckpointPayload);
 
 bool bAllStored = CodeMode::SessionHas("pipeline_stage")
@@ -60,6 +60,6 @@ Report.SetNumberField("totalDiscovered", ComponentClasses.Num());
 Report.SetNumberField("savedSamples", CandidateNames.Num());
 Report.SetNumberField("payloadBytes", CheckpointPayload.Len());
 
-Log(f"Saved discovery checkpoint ({CandidateNames.Num()} samples, {CheckpointPayload.Len()} chars) to session scratchpad.");
+UE_LOGFMT(LogAngelscript, Log, "Saved discovery checkpoint ({} samples, {} chars) to session scratchpad.", CandidateNames.Num(), CheckpointPayload.Len());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

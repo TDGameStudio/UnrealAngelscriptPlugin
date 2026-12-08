@@ -18,8 +18,8 @@ class UTSetContainsMissingUObjectHost : UObject
 bool ContainsMissingUObject()
 {
 	TSet<UObject> Values;
-	UObject First = NewObject(GetTransientPackage(), UTSetContainsMissingUObjectHost::StaticClass(), n"ContainsMissing_First", true);
-	UObject Missing = NewObject(GetTransientPackage(), UTSetContainsMissingUObjectHost::StaticClass(), n"ContainsMissing_Missing", true);
+	UObject First = NewObject(GetTransientPackage(), UTSetContainsMissingUObjectHost::StaticClass(), FName("ContainsMissing_First"), true);
+	UObject Missing = NewObject(GetTransientPackage(), UTSetContainsMissingUObjectHost::StaticClass(), FName("ContainsMissing_Missing"), true);
 	Values.Add(First);
 	return !Values.Contains(Missing) && Values.Contains(First);
 }

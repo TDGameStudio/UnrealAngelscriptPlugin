@@ -18,9 +18,9 @@ class UTArrayAppendOtherArrayUObjectHost : UObject
 bool AppendOtherArrayUObject()
 {
 	TArray<UObject> Values;
-	UObject First = NewObject(GetTransientPackage(), UTArrayAppendOtherArrayUObjectHost::StaticClass(), n"AppendOther_First", true);
-	UObject Second = NewObject(GetTransientPackage(), UTArrayAppendOtherArrayUObjectHost::StaticClass(), n"AppendOther_Second", true);
-	UObject Third = NewObject(GetTransientPackage(), UTArrayAppendOtherArrayUObjectHost::StaticClass(), n"AppendOther_Third", true);
+	UObject First = NewObject(GetTransientPackage(), UTArrayAppendOtherArrayUObjectHost::StaticClass(), FName("AppendOther_First"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTArrayAppendOtherArrayUObjectHost::StaticClass(), FName("AppendOther_Second"), true);
+	UObject Third = NewObject(GetTransientPackage(), UTArrayAppendOtherArrayUObjectHost::StaticClass(), FName("AppendOther_Third"), true);
 	Values.Add(First);
 	TArray<UObject> Other;
 	Other.Add(Second);

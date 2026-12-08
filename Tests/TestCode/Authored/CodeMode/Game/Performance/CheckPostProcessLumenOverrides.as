@@ -71,6 +71,6 @@ Report.SetNumberField("expensiveLumenOverrideVolumes", ExpensiveOverrideCount);
 Report.SetBoolField("multipleUnboundConflict", UnboundCount > 1);
 Report.SetArrayField("flaggedVolumes", FlaggedVolumes);
 
-Log(f"PostProcessVolume Lumen audit: {EnabledCount} enabled ({UnboundCount} unbound), {ExpensiveOverrideCount} with quality overrides > 1.25.");
+UE_LOGFMT(LogAngelscript, Log, "PostProcessVolume Lumen audit: {} enabled ({} unbound), {} with quality overrides > 1.25.", EnabledCount, UnboundCount, ExpensiveOverrideCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

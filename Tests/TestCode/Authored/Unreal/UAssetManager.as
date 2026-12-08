@@ -43,10 +43,10 @@
 // Null AssetManager is setup failure.
 bool ObserveTypeNominal()
 {
-	FPrimaryAssetType Type(n"Weapon");
+	FPrimaryAssetType Type(FName("Weapon"));
 	FPrimaryAssetType NoneType(NAME_None);
 	FPrimaryAssetType Empty;
-	return Type.IsValid() && Type.GetName() == n"Weapon" && !NoneType.IsValid() && !Empty.IsValid();
+	return Type.IsValid() && Type.GetName() == FName("Weapon") && !NoneType.IsValid() && !Empty.IsValid();
 }
 /** @end */
 /**
@@ -145,26 +145,26 @@ bool ObserveUnloadPrimaryAssetsNominal()
  */
 bool ObserveAssignmentNominal()
 {
-	FPrimaryAssetType Type(n"Weapon");
-	FString TypeText = f"{Type}";
+	FPrimaryAssetType Type(FName("Weapon"));
+	FString TypeText = FString::Format("{}", Type);
 	FPrimaryAssetType CopiedType = Type;
-	FString CopiedTypeText = f"{CopiedType}";
+	FString CopiedTypeText = FString::Format("{}", CopiedType);
 	FPrimaryAssetType EmptyType;
-	FString EmptyTypeText = f"{EmptyType}";
+	FString EmptyTypeText = FString::Format("{}", EmptyType);
 
 	FPrimaryAssetId Id("Weapon:Sword");
-	FString IdText = f"{Id}";
+	FString IdText = FString::Format("{}", Id);
 	FPrimaryAssetId CopiedId = Id;
-	FString CopiedIdText = f"{CopiedId}";
+	FString CopiedIdText = FString::Format("{}", CopiedId);
 	FPrimaryAssetId EmptyId;
-	FString EmptyIdText = f"{EmptyId}";
+	FString EmptyIdText = FString::Format("{}", EmptyId);
 
-	Type = FPrimaryAssetType(n"Armor");
+	Type = FPrimaryAssetType(FName("Armor"));
 	Id = FPrimaryAssetId("Armor:Shield");
 	return TypeText.Len() > 0 &&
 		TypeText.Contains("Weapon") &&
 		CopiedTypeText.Contains("Weapon") &&
-		CopiedType.GetName() == n"Weapon" &&
+		CopiedType.GetName() == FName("Weapon") &&
 		IdText.Len() > 0 &&
 		IdText.Contains("Weapon") &&
 		IdText.Contains("Sword") &&
@@ -204,9 +204,9 @@ bool ObserveLoadPrimaryAssetNominal()
 	}
 	FPrimaryAssetId AssetToLoad("Weapon:Sword");
 	TArray<FName> LoadBundles;
-	LoadBundles.Add(n"Bundle");
+	LoadBundles.Add(FName("Bundle"));
 	UTSAssetManagerLoadReceiver Receiver = Cast<UTSAssetManagerLoadReceiver>(
-		NewObject(GetTransientPackage(), UTSAssetManagerLoadReceiver::StaticClass(), n"TSAssetManagerLoadReceiver", true));
+		NewObject(GetTransientPackage(), UTSAssetManagerLoadReceiver::StaticClass(), FName("TSAssetManagerLoadReceiver"), true));
 	if (Receiver == nullptr)
 	{
 		throw("TS_UAssetManager_MutationAndLifecycle_01 setup: required Receiver is null");
@@ -214,7 +214,7 @@ bool ObserveLoadPrimaryAssetNominal()
 
 	AssetManager.LoadPrimaryAsset(AssetToLoad, LoadBundles);
 	AssetManager.LoadPrimaryAsset(AssetToLoad, LoadBundles, 0);
-	AssetManager.LoadPrimaryAsset(AssetToLoad, LoadBundles, 1, Receiver, n"OnLoadFinished", n"OnLoadCanceled");
+	AssetManager.LoadPrimaryAsset(AssetToLoad, LoadBundles, 1, Receiver, FName("OnLoadFinished"), FName("OnLoadCanceled"));
 	AssetManager.LoadPrimaryAsset(AssetToLoad, LoadBundles, 0, Receiver, NAME_None, NAME_None);
 	return AssetManager == UAssetManager::Get() && Receiver.FinishedCount == 0 && Receiver.CanceledCount == 0;
 }
@@ -251,11 +251,11 @@ bool ObserveLoadPrimaryAssetsNominal()
 	AssetsToLoad.Add(FPrimaryAssetId("Weapon:Sword"));
 	AssetsToLoad.Add(FPrimaryAssetId("Weapon:Axe"));
 	TArray<FName> LoadBundles;
-	LoadBundles.Add(n"Bundle");
+	LoadBundles.Add(FName("Bundle"));
 	TArray<FPrimaryAssetId> EmptyAssets;
 	TArray<FName> EmptyBundles;
 	UTSAssetManagerLoadReceiver Receiver = Cast<UTSAssetManagerLoadReceiver>(
-		NewObject(GetTransientPackage(), UTSAssetManagerLoadReceiver::StaticClass(), n"TSAssetManagerLoadReceiverList", true));
+		NewObject(GetTransientPackage(), UTSAssetManagerLoadReceiver::StaticClass(), FName("TSAssetManagerLoadReceiverList"), true));
 	if (Receiver == nullptr)
 	{
 		throw("TS_UAssetManager_MutationAndLifecycle_01 setup: required Receiver is null");
@@ -263,7 +263,7 @@ bool ObserveLoadPrimaryAssetsNominal()
 
 	AssetManager.LoadPrimaryAssets(AssetsToLoad, LoadBundles);
 	AssetManager.LoadPrimaryAssets(EmptyAssets, EmptyBundles, 0);
-	AssetManager.LoadPrimaryAssets(AssetsToLoad, LoadBundles, 1, Receiver, n"OnLoadFinished", n"OnLoadCanceled");
+	AssetManager.LoadPrimaryAssets(AssetsToLoad, LoadBundles, 1, Receiver, FName("OnLoadFinished"), FName("OnLoadCanceled"));
 	return AssetManager == UAssetManager::Get() && Receiver.FinishedCount == 0 && Receiver.CanceledCount == 0;
 }
 /** @end */
@@ -281,9 +281,9 @@ bool ObserveLoadPrimaryAssetsNominal()
  */
 bool ObserveEqualityNominal()
 {
-	FPrimaryAssetType LeftType(n"Weapon");
-	FPrimaryAssetType RightType(n"Weapon");
-	FPrimaryAssetType OtherType(n"Armor");
+	FPrimaryAssetType LeftType(FName("Weapon"));
+	FPrimaryAssetType RightType(FName("Weapon"));
+	FPrimaryAssetType OtherType(FName("Armor"));
 	FPrimaryAssetType EmptyType;
 	FPrimaryAssetType AnotherEmptyType;
 
@@ -325,11 +325,11 @@ bool ObserveEqualityNominal()
 // referenced asset. Null AssetManager is setup failure.
 bool ObserveGetNameNominal()
 {
-	FPrimaryAssetType Type(n"Weapon");
+	FPrimaryAssetType Type(FName("Weapon"));
 	FName Name = Type.GetName();
 	FPrimaryAssetType Empty;
 	FName EmptyName = Empty.GetName();
-	return Name == n"Weapon" && EmptyName.IsNone();
+	return Name == FName("Weapon") && EmptyName.IsNone();
 }
 /** @end */
 /**
@@ -348,7 +348,7 @@ bool ObserveGetNameNominal()
 
 bool ObserveIsValidNominal()
 {
-	FPrimaryAssetType Type(n"Weapon");
+	FPrimaryAssetType Type(FName("Weapon"));
 	FPrimaryAssetType EmptyType;
 	FPrimaryAssetId Id("Weapon:Sword");
 	FPrimaryAssetId EmptyId;

@@ -17,7 +17,7 @@ class UTWeakObjectPtrInvalidationObject : UObject
 
 bool HandClearedIsExplicitlyNull()
 {
-	UObject Target = NewObject(GetTransientPackage(), UTWeakObjectPtrInvalidationObject::StaticClass(), n"TWeakObjInvalid_Cleared", true);
+	UObject Target = NewObject(GetTransientPackage(), UTWeakObjectPtrInvalidationObject::StaticClass(), FName("TWeakObjInvalid_Cleared"), true);
 	if (Target == nullptr)
 	{
 		return false;

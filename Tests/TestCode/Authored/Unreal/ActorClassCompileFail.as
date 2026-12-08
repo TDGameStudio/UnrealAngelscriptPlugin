@@ -126,7 +126,7 @@ class UBrokenCarrier : UObject
 	{
 		UBrokenCarrier Second =
 			Cast<UBrokenCarrier>(
-				NewObject(GetTransientPackage(), UBrokenCarrier::StaticClass(), n"SyntaxErrorInitialSecond"));
+				NewObject(GetTransientPackage(), UBrokenCarrier::StaticClass(), FName("SyntaxErrorInitialSecond")));
 		if (Second == nullptr)
 		{
 			throw("Test_SyntaxErrorFailsWithoutResidualReflection_01 setup: NewObject returned null");
@@ -190,7 +190,7 @@ class UBrokenCarrier : UObject
 	{
 		UBrokenCarrier Second =
 			Cast<UBrokenCarrier>(
-				NewObject(GetTransientPackage(), UBrokenCarrier::StaticClass(), n"SyntaxErrorFixedSecond"));
+				NewObject(GetTransientPackage(), UBrokenCarrier::StaticClass(), FName("SyntaxErrorFixedSecond")));
 		if (Second == nullptr)
 		{
 			throw("Test_SyntaxErrorFailsWithoutResidualReflection_03 setup: NewObject returned null");

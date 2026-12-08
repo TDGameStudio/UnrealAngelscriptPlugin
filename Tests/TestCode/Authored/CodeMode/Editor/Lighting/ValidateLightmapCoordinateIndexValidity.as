@@ -92,11 +92,11 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 
 if (BrokenMeshes.Num() > 0)
 {
-	Warning(f"Lightmap UV audit found {BrokenMeshes.Num()} meshes with broken or overlapping lightmap UVs out of {UniqueMeshesChecked}.");
+	UE_LOGFMT(LogAngelscript, Warning, "Lightmap UV audit found {} meshes with broken or overlapping lightmap UVs out of {}.", BrokenMeshes.Num(), UniqueMeshesChecked);
 }
 else
 {
-	Log(f"All {UniqueMeshesChecked} unique static meshes have valid non-overlapping lightmap UV channels.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} unique static meshes have valid non-overlapping lightmap UV channels.", UniqueMeshesChecked);
 }
 
 FJsonObject Report;

@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<bool> receives Empty in place.
+ * @summary An & TArray<bool> receives Empty in place.
  * @topic Containers
  *
  * MutateEmptyClearsNumBool
  */
 /**
  * @begin MutateEmptyClearsNumBool
- * @summary An &inout TArray<bool> receives Empty in place.
+ * @summary An & TArray<bool> receives Empty in place.
  * @topic Containers
  */
-void MutateEmptyClearsNumBool(TArray<bool>&inout Values)
+void MutateEmptyClearsNumBool(TArray<bool>& Values)
 {
 	Values.Empty();
 }

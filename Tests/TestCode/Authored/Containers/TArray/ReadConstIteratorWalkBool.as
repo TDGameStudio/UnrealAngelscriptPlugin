@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TArray<bool> is walked with TArrayConstIterator.
+ * @summary A const& TArray<bool> is walked with TArrayConstIterator.
  * @topic Containers
  *
  * ReadConstIteratorWalkBool
  */
 /**
  * @begin ReadConstIteratorWalkBool
- * @summary A const&in TArray<bool> is walked with TArrayConstIterator.
+ * @summary A const& TArray<bool> is walked with TArrayConstIterator.
  * @topic Containers
  */
-bool ReadConstIteratorWalkBool(const TArray<bool>&in Values)
+bool ReadConstIteratorWalkBool(const TArray<bool>& Values)
 {
 	TArrayConstIterator<bool> ConstIterator = Values.Iterator();
 	const bool& First = ConstIterator.Proceed();

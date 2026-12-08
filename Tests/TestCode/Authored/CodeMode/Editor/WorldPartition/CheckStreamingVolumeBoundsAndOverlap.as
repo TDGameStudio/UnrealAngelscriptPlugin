@@ -83,7 +83,7 @@ for (int32 A = 0; A < Origins.Num(); ++A)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalStreamingVolumes", Volumes.Num());
 Report.SetNumberField("volumeIssueCount", VolumeIssues.Num());
 Report.SetNumberField("overlappingPairCount", OverlapPairs.Num());
@@ -92,11 +92,11 @@ Report.SetArrayField("overlappingPairs", OverlapPairs);
 
 if (VolumeIssues.Num() > 0)
 {
-	Warning(f"Found {VolumeIssues.Num()} degenerate or unlinked LevelStreamingVolumes and {OverlapPairs.Num()} overlapping pairs.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} degenerate or unlinked LevelStreamingVolumes and {} overlapping pairs.", VolumeIssues.Num(), OverlapPairs.Num());
 }
 else
 {
-	Log(f"Audited {Volumes.Num()} LevelStreamingVolumes ({OverlapPairs.Num()} overlapping pairs, zero invalid volumes).");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} LevelStreamingVolumes ({} overlapping pairs, zero invalid volumes).", Volumes.Num(), OverlapPairs.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

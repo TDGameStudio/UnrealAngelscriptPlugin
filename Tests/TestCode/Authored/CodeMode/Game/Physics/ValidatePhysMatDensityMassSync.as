@@ -59,7 +59,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			OutlierCount++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Prim.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Prim.GetName()));
 			Item.SetStringField("physMaterial", MassProf.PhysMaterialName);
 			Item.SetNumberField("density", MassProf.Density);
 			Item.SetNumberField("computedMassKg", MassProf.ComputedMassKg);
@@ -70,18 +70,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedSimulatingPrimitives", AuditedPrimitives);
 Report.SetNumberField("outlierCount", OutlierCount);
 Report.SetArrayField("outliers", Outliers);
 
 if (OutlierCount > 0)
 {
-	Warning(f"Found {OutlierCount} simulating primitives with extreme PhysicalMaterial density, mass, or zero damage threshold scale.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} simulating primitives with extreme PhysicalMaterial density, mass, or zero damage threshold scale.", OutlierCount);
 }
 else
 {
-	Log(f"Validated PhysicalMaterial density and mass profiles across {AuditedPrimitives} simulating primitives.");
+	UE_LOGFMT(LogAngelscript, Log, "Validated PhysicalMaterial density and mass profiles across {} simulating primitives.", AuditedPrimitives);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -63,8 +63,10 @@ for (int32 PrefixIdx = 0; PrefixIdx < Prefixes.Num(); ++PrefixIdx)
 }
 
 FJsonObject PrefixSummary;
-for (auto Key, auto Value : ReadOnlyByPrefix)
+for (auto& __Pair : ReadOnlyByPrefix)
 {
+	auto Key = __Pair.Key;
+	auto Value = __Pair.Value;
 	PrefixSummary.SetNumberField(Key, Value);
 }
 
@@ -74,6 +76,6 @@ Report.SetNumberField("customizedReadOnlyCount", CustomizedReadOnly.Num());
 Report.SetObjectField("readOnlyByPrefix", PrefixSummary);
 Report.SetArrayField("customizedReadOnly", CustomizedReadOnly);
 
-Log(f"Found {TotalReadOnly} ECVF_ReadOnly CVars across r./gc./s./wp.; {CustomizedReadOnly.Num()} have non-constructor startup values.");
+UE_LOGFMT(LogAngelscript, Log, "Found {} ECVF_ReadOnly CVars across r./gc./s./wp.; {} have non-constructor startup values.", TotalReadOnly, CustomizedReadOnly.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -39,7 +39,7 @@ for (int32 Index = 0; Index < Lights.Num(); ++Index)
 		{
 			FJsonObject Item;
 			Item.SetStringField("actor", LightActor.GetActorNameOrLabel());
-			Item.SetStringField("class", f"{LightActor.GetClass().GetName()}");
+			Item.SetStringField("class", FString::Format("{}", LightActor.GetClass().GetName()));
 			MovableLights.AddObject(Item);
 		}
 	}
@@ -51,6 +51,6 @@ Report.SetNumberField("budgetLimit", MaxMovableLights);
 Report.SetBoolField("overBudget", MovableLights.Num() > MaxMovableLights);
 Report.SetArrayField("movableLights", MovableLights);
 
-Log(f"Checked movable lights: {MovableLights.Num()}/{MaxMovableLights}.");
+UE_LOGFMT(LogAngelscript, Log, "Checked movable lights: {}/{}.", MovableLights.Num(), MaxMovableLights);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

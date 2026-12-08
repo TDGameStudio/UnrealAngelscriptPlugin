@@ -21,10 +21,10 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> CandidateAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Art", CandidateAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Art"), CandidateAssets, true);
 
 TArray<FAssetData> AudioAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio", AudioAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio"), AudioAssets, true);
 for (int32 AudioIdx = 0; AudioIdx < AudioAssets.Num(); ++AudioIdx)
 {
 	CandidateAssets.Add(AudioAssets[AudioIdx]);
@@ -62,8 +62,8 @@ for (int32 Index = 0; Index < CandidateAssets.Num(); ++Index)
 	if (ExternalRefCount == 0)
 	{
 		FJsonObject Orphan;
-		Orphan.SetStringField("packageName", f"{Asset.PackageName}");
-		Orphan.SetStringField("assetName", f"{Asset.AssetName}");
+		Orphan.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
+		Orphan.SetStringField("assetName", FString::Format("{}", Asset.AssetName));
 		Orphan.SetStringField("assetClass", ClassName);
 		OrphanAssets.AddObject(Orphan);
 	}
@@ -80,6 +80,6 @@ Report.SetNumberField("skippedRootClasses", SkippedRootClasses);
 Report.SetNumberField("orphanCount", OrphanAssets.Num());
 Report.SetArrayField("orphans", OrphanAssets);
 
-Log(f"Orphan audit inspected {CandidateAssets.Num()} assets and found {OrphanAssets.Num()} unreferenced candidates.");
+UE_LOGFMT(LogAngelscript, Log, "Orphan audit inspected {} assets and found {} unreferenced candidates.", CandidateAssets.Num(), OrphanAssets.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

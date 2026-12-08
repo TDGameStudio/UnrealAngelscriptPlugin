@@ -21,7 +21,7 @@ FString SavedDir = FPaths::ProjectSavedDir();
 FString ConfigDir = FPaths::ProjectConfigDir();
 
 TArray<FAssetData> AllGameAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", AllGameAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), AllGameAssets, true);
 
 int32 MapCount = 0;
 int32 TextureCount = 0;
@@ -60,9 +60,9 @@ FString Payload = Report.SaveToString(false);
 bool bWroteManifest = CodeMode::WriteArtifact("workspace_hygiene_manifest.json", Payload);
 if (!bWroteManifest)
 {
-	Warning(f"Unable to write hygiene manifest to {ManifestPath}.");
+	UE_LOGFMT(LogAngelscript, Warning, "Unable to write hygiene manifest to {}.", ManifestPath);
 }
 
-Log(f"Workspace hygiene audit: {AllGameAssets.Num()} /Game/ assets ({MapCount} maps, {TextureCount} textures, {BlueprintCount} blueprints).");
+UE_LOGFMT(LogAngelscript, Log, "Workspace hygiene audit: {} /Game/ assets ({} maps, {} textures, {} blueprints).", AllGameAssets.Num(), MapCount, TextureCount, BlueprintCount);
 CodeMode::SetResultJson(Payload);
 /** @end */

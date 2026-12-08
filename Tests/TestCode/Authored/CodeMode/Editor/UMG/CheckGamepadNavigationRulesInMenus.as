@@ -18,14 +18,14 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MenuAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI/Menus", MenuAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI/Menus"), MenuAssets, true);
 
 FJsonArray NavigationGaps;
 int32 FocusableControlsAudited = 0;
 
 for (int32 i = 0; i < MenuAssets.Num(); ++i)
 {
-	if (MenuAssets[i].AssetClassPath.GetAssetName() != n"WidgetBlueprint")
+	if (MenuAssets[i].AssetClassPath.GetAssetName() != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -86,5 +86,5 @@ Report.SetNumberField("navigationGapCount", NavigationGaps.Num());
 Report.SetArrayField("navigationGaps", NavigationGaps);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Audited {FocusableControlsAudited} menu controls; detected {NavigationGaps.Num()} gamepad navigation traps or broken explicit targets.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} menu controls; detected {} gamepad navigation traps or broken explicit targets.", FocusableControlsAudited, NavigationGaps.Num());
 /** @end */

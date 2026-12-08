@@ -69,6 +69,6 @@ Report.SetArrayField("heavyScrollBoxes", HeavyScrollBoxes);
 Report.SetNumberField("alwaysVisibleBarCount", AlwaysVisibleBars.Num());
 Report.SetArrayField("alwaysVisibleBars", AlwaysVisibleBars);
 
-Log(f"Audited {TotalScrollBoxes} UScrollBox widgets ({HeavyScrollBoxes.Num()} heavy static lists, {AlwaysVisibleBars.Num()} always-visible bars).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} UScrollBox widgets ({} heavy static lists, {} always-visible bars).", TotalScrollBoxes, HeavyScrollBoxes.Num(), AlwaysVisibleBars.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -64,6 +64,6 @@ Report.SetNumberField("protocolCount", Protocols.Num());
 Report.SetNumberField("estimatedTotalStateKB", float32(TotalInternalStateBytes) / 1024.0f);
 Report.SetArrayField("heavyProtocols", HeavyProtocols);
 
-Log(f"Iris protocols: {Protocols.Num()} registered, est. {float32(TotalInternalStateBytes) / 1024.0f} KB total state, {HeavyProtocols.Num()} heavy protocols.");
+UE_LOGFMT(LogAngelscript, Log, "Iris protocols: {} registered, est. {} KB total state, {} heavy protocols.", Protocols.Num(), float32(TotalInternalStateBytes) / 1024.0f, HeavyProtocols.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

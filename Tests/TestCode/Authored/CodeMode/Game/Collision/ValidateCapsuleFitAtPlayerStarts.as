@@ -100,6 +100,6 @@ Report.SetNumberField("encroachedStarts", EncroachedStarts);
 Report.SetNumberField("floatingStarts", FloatingStarts);
 Report.SetArrayField("issues", Issues);
 
-Log(f"PlayerStart capsule fit audit: {ValidStarts} valid, {EncroachedStarts} encroached, {FloatingStarts} floating.");
+UE_LOGFMT(LogAngelscript, Log, "PlayerStart capsule fit audit: {} valid, {} encroached, {} floating.", ValidStarts, EncroachedStarts, FloatingStarts);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

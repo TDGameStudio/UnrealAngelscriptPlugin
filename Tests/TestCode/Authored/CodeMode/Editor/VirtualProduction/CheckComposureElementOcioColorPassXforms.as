@@ -69,11 +69,11 @@ Report.SetArrayField("passDiscrepancies", PassDiscrepancies);
 
 if (PassDiscrepancies.Num() > 0)
 {
-	Warning(f"Composure OCIO audit flagged {PassDiscrepancies.Num()} compositing elements with missing or disabled OCIO passes.");
+	UE_LOGFMT(LogAngelscript, Warning, "Composure OCIO audit flagged {} compositing elements with missing or disabled OCIO passes.", PassDiscrepancies.Num());
 }
 else
 {
-	Log(f"All {InspectedElements} Composure elements have enabled OpenColorIO transform passes.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} Composure elements have enabled OpenColorIO transform passes.", InspectedElements);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

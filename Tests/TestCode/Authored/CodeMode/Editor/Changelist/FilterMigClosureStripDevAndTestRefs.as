@@ -16,7 +16,7 @@
  * @summary Separates clean production packages from /Game/Developers/, /Game/Tests/, and /Game/Temp/ contamination in a migration closure.
  * @topic CodeMode
  */
-FName MigrationRoot = n"/Game/Props/SciFiCratePack";
+FName MigrationRoot = FName("/Game/Props/SciFiCratePack");
 TArray<FAssetData> RootAssets;
 IAssetRegistry::GetAssetsByPath(MigrationRoot, RootAssets, true);
 
@@ -48,7 +48,7 @@ while (Cursor < Queue.Num())
 {
 	FName Current = Queue[Cursor];
 	Cursor += 1;
-	FString CurrentStr = f"{Current}";
+	FString CurrentStr = FString::Format("{}", Current);
 
 	bool bIsExcluded = CurrentStr.StartsWith("/Game/Developers/")
 		|| CurrentStr.StartsWith("/Game/Tests/")
@@ -67,7 +67,7 @@ while (Cursor < Queue.Num())
 	IAssetRegistry::GetDependencies(Current, AllOpts, Deps);
 	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)
 	{
-		FString DepStr = f"{Deps[DepIdx]}";
+		FString DepStr = FString::Format("{}", Deps[DepIdx]);
 		if (!DepStr.StartsWith("/Game/"))
 		{
 			continue;
@@ -102,7 +102,7 @@ for (int32 EdgeIdx = 0; EdgeIdx < ContaminationEdgesSrc.Num(); ++EdgeIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("migrationRoot", f"{MigrationRoot}");
+Report.SetStringField("migrationRoot", FString::Format("{}", MigrationRoot));
 Report.SetNumberField("exportablePackageCount", ExportablePackages.Num());
 Report.SetNumberField("strippedPackageCount", StrippedPackages.Num());
 Report.SetNumberField("contaminationEdgeCount", ContaminationLinks.Num());
@@ -111,11 +111,11 @@ Report.SetArrayField("contaminationLinks", ContaminationLinks);
 
 if (StrippedPackages.Num() > 0)
 {
-	Warning(f"Stripped {StrippedPackages.Num()} Developer/Test/Temp packages across {ContaminationLinks.Num()} contamination links prior to migration.");
+	UE_LOGFMT(LogAngelscript, Warning, "Stripped {} Developer/Test/Temp packages across {} contamination links prior to migration.", StrippedPackages.Num(), ContaminationLinks.Num());
 }
 else
 {
-	Log(f"Migration closure is clean: {ExportablePackages.Num()} exportable packages with zero Dev/Test references.");
+	UE_LOGFMT(LogAngelscript, Log, "Migration closure is clean: {} exportable packages with zero Dev/Test references.", ExportablePackages.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

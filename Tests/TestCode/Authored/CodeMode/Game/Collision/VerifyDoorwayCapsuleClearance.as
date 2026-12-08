@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Doorways;
-GetAllActorsOfClassWithTag(n"Doorway", Doorways);
+GetAllActorsOfClassWithTag(FName("Doorway"), Doorways);
 
 const float32 CapsuleRadius = 42.0f;
 const float32 CapsuleHalfHeight = 96.0f;
@@ -70,7 +70,7 @@ for (int32 Index = 0; Index < Doorways.Num(); ++Index)
 		Entry.SetNumberField("hitDistance", Hit.Distance);
 		Entry.SetStringField("blocker", Hit.GetActor() != nullptr ? Hit.GetActor().GetActorNameOrLabel() : "Unknown");
 		Obstructions.AddObject(Entry);
-		Warning(f"Doorway {Door.GetActorNameOrLabel()} blocked during capsule sweep at {Hit.Distance} cm.");
+		UE_LOGFMT(LogAngelscript, Warning, "Doorway {} blocked during capsule sweep at {} cm.", Door.GetActorNameOrLabel(), Hit.Distance);
 	}
 	else
 	{
@@ -84,6 +84,6 @@ Report.SetNumberField("clearDoorways", ClearDoorways);
 Report.SetNumberField("blockedDoorways", BlockedDoorways);
 Report.SetArrayField("obstructions", Obstructions);
 
-Log(f"Doorway clearance audit complete: {ClearDoorways} clear, {BlockedDoorways} blocked.");
+UE_LOGFMT(LogAngelscript, Log, "Doorway clearance audit complete: {} clear, {} blocked.", ClearDoorways, BlockedDoorways);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

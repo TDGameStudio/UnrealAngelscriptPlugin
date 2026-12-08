@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<AActor> HelperActors;
-GetAllActorsOfClassWithTag(n"GreyboxHelper", HelperActors);
+GetAllActorsOfClassWithTag(FName("GreyboxHelper"), HelperActors);
 
 int32 HiddenCount = 0;
 int32 ShownCount = 0;
@@ -59,6 +59,6 @@ Report.SetNumberField("nowHiddenCount", HiddenCount);
 Report.SetNumberField("nowShownCount", ShownCount);
 Report.SetArrayField("toggledActors", ToggledActors);
 
-Log(f"Toggled visibility on {HelperActors.Num()} GreyboxHelper actors ({HiddenCount} hidden, {ShownCount} shown).");
+UE_LOGFMT(LogAngelscript, Log, "Toggled visibility on {} GreyboxHelper actors ({} hidden, {} shown).", HelperActors.Num(), HiddenCount, ShownCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

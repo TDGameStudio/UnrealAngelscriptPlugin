@@ -57,7 +57,7 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("smallPropRadiusThresholdCm", SmallPropRadiusThresholdCm);
 Report.SetNumberField("smallPropsInspected", SmallPropsInspected);
 Report.SetNumberField("includedSmallPropCount", BloatProps.Num());
@@ -65,11 +65,11 @@ Report.SetArrayField("includedSmallProps", BloatProps);
 
 if (BloatProps.Num() > 0)
 {
-	Warning(f"Found {BloatProps.Num()} tiny props under {SmallPropRadiusThresholdCm} cm radius still included in HLOD generation.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} tiny props under {} cm radius still included in HLOD generation.", BloatProps.Num(), SmallPropRadiusThresholdCm);
 }
 else
 {
-	Log(f"Audited {SmallPropsInspected} small static mesh props; all are excluded from HLOD generation.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} small static mesh props; all are excluded from HLOD generation.", SmallPropsInspected);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

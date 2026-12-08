@@ -87,6 +87,6 @@ Report.SetNumberField("sunkenActorCount", SunkenCount);
 Report.SetNumberField("floatingActorCount", FloatingCount);
 Report.SetArrayField("anomalies", Anomalies);
 
-Log(f"Terrain clearance audit: {SampledCount} props sampled, {SunkenCount} sunken, {FloatingCount} floating.");
+UE_LOGFMT(LogAngelscript, Log, "Terrain clearance audit: {} props sampled, {} sunken, {} floating.", SampledCount, SunkenCount, FloatingCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

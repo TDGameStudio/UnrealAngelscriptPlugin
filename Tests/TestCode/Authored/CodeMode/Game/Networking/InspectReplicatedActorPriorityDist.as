@@ -68,6 +68,6 @@ Report.SetNumberField("maxPriority", MaxPrioritySeen);
 Report.SetNumberField("elevatedNonPlayerCount", ElevatedNonPlayerActors.Num());
 Report.SetArrayField("elevatedNonPlayerActors", ElevatedNonPlayerActors);
 
-Log(f"NetPriority audit: {ReplicatedCount} replicated actors, avg={AveragePriority}, max={MaxPrioritySeen}, elevated non-player={ElevatedNonPlayerActors.Num()}.");
+UE_LOGFMT(LogAngelscript, Log, "NetPriority audit: {} replicated actors, avg={}, max={}, elevated non-player={}.", ReplicatedCount, AveragePriority, MaxPrioritySeen, ElevatedNonPlayerActors.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

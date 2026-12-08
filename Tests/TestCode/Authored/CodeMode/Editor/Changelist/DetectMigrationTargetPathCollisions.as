@@ -17,7 +17,7 @@
  * @summary Maps every package in a migration closure to its destination file path in the target project Content directory and flags existing files that would be overwritten.
  * @topic CodeMode
  */
-FName MigrationRoot = n"/Game/Environments/ModularRuins";
+FName MigrationRoot = FName("/Game/Environments/ModularRuins");
 FString TargetProjectContentDir = "D:/TargetProjects/SequelGame/Content/";
 
 TArray<FAssetData> RootAssets;
@@ -51,7 +51,7 @@ while (Cursor < ClosureQueue.Num())
 	IAssetRegistry::GetDependencies(Current, DepOpts, Deps);
 	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)
 	{
-		FString DepStr = f"{Deps[DepIdx]}";
+		FString DepStr = FString::Format("{}", Deps[DepIdx]);
 		if (DepStr.StartsWith("/Game/") && !Visited.Contains(Deps[DepIdx]))
 		{
 			Visited.Add(Deps[DepIdx]);
@@ -65,15 +65,15 @@ int32 CleanNewFiles = 0;
 
 for (int32 PkgIdx = 0; PkgIdx < ClosureQueue.Num(); ++PkgIdx)
 {
-	FString PkgStr = f"{ClosureQueue[PkgIdx]}";
+	FString PkgStr = FString::Format("{}", ClosureQueue[PkgIdx]);
 	if (!PkgStr.StartsWith("/Game/"))
 	{
 		continue;
 	}
 
 	FString RelativeSubpath = PkgStr.Mid(6);
-	FString TargetUAssetPath = f"{TargetProjectContentDir}{RelativeSubpath}.uasset";
-	FString TargetUMapPath = f"{TargetProjectContentDir}{RelativeSubpath}.umap";
+	FString TargetUAssetPath = FString::Format("{}{}.uasset", TargetProjectContentDir, RelativeSubpath);
+	FString TargetUMapPath = FString::Format("{}{}.umap", TargetProjectContentDir, RelativeSubpath);
 
 	bool bUAssetExists = PlatformFile::FileExists(TargetUAssetPath);
 	bool bUMapExists = PlatformFile::FileExists(TargetUMapPath);
@@ -96,7 +96,7 @@ for (int32 PkgIdx = 0; PkgIdx < ClosureQueue.Num(); ++PkgIdx)
 
 bool bZeroCollisions = Collisions.Num() == 0;
 FJsonObject Report;
-Report.SetStringField("migrationRoot", f"{MigrationRoot}");
+Report.SetStringField("migrationRoot", FString::Format("{}", MigrationRoot));
 Report.SetStringField("targetContentDir", TargetProjectContentDir);
 Report.SetBoolField("zeroCollisions", bZeroCollisions);
 Report.SetNumberField("closurePackageCount", ClosureQueue.Num());
@@ -106,11 +106,11 @@ Report.SetArrayField("collisions", Collisions);
 
 if (!bZeroCollisions)
 {
-	Warning(f"Target collision check found {Collisions.Num()} existing files in {TargetProjectContentDir} that would be overwritten.");
+	UE_LOGFMT(LogAngelscript, Warning, "Target collision check found {} existing files in {} that would be overwritten.", Collisions.Num(), TargetProjectContentDir);
 }
 else
 {
-	Log(f"Target collision check passed: all {CleanNewFiles} migrated files have clean destination paths.");
+	UE_LOGFMT(LogAngelscript, Log, "Target collision check passed: all {} migrated files have clean destination paths.", CleanNewFiles);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -61,7 +61,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			CorruptedMeshes++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Skel.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Skel.GetName()));
 			Item.SetNumberField("totalParticles", Health.TotalParticleCount);
 			Item.SetNumberField("nanPositions", Health.NanPositionCount);
 			Item.SetNumberField("explodedVelocities", Health.ExplodedVelocityCount);
@@ -72,18 +72,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("scannedClothMeshes", ScannedMeshes);
 Report.SetNumberField("corruptedClothMeshes", CorruptedMeshes);
 Report.SetArrayField("corruptedMeshes", CorruptedList);
 
 if (CorruptedMeshes > 0)
 {
-	Warning(f"Detected {CorruptedMeshes} Chaos Cloth meshes with NaN particle positions or exploded vertex velocities.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} Chaos Cloth meshes with NaN particle positions or exploded vertex velocities.", CorruptedMeshes);
 }
 else
 {
-	Log(f"Scanned {ScannedMeshes} Chaos Cloth particle buffers with zero NaN or velocity explosions.");
+	UE_LOGFMT(LogAngelscript, Log, "Scanned {} Chaos Cloth particle buffers with zero NaN or velocity explosions.", ScannedMeshes);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

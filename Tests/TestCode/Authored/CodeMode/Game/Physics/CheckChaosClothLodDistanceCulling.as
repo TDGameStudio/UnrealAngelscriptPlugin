@@ -63,7 +63,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			LodMismatchCount++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Skel.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Skel.GetName()));
 			Item.SetNumberField("renderLod", LodState.RenderLodIndex);
 			Item.SetNumberField("clothSimLod", LodState.ClothSimLodIndex);
 			Item.SetNumberField("clothDisableDistance", LodState.ClothDisableDistance);
@@ -73,18 +73,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedClothMeshes", AuditedMeshes);
 Report.SetNumberField("lodMismatchCount", LodMismatchCount);
 Report.SetArrayField("mismatches", Mismatches);
 
 if (LodMismatchCount > 0)
 {
-	Warning(f"Found {LodMismatchCount} Chaos Cloth meshes stuck on LOD0 at distance or lacking cloth distance culling.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Chaos Cloth meshes stuck on LOD0 at distance or lacking cloth distance culling.", LodMismatchCount);
 }
 else
 {
-	Log(f"Verified Chaos Cloth LOD switching cleanly across {AuditedMeshes} active cloth meshes.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified Chaos Cloth LOD switching cleanly across {} active cloth meshes.", AuditedMeshes);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

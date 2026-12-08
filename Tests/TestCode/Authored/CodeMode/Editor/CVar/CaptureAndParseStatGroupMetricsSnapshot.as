@@ -51,6 +51,6 @@ Report.SetNumberField("threadSections", ThreadHeaders);
 Report.SetNumberField("capturedHotScopes", HotScopes.Num());
 Report.SetArrayField("hotScopes", HotScopes);
 
-Log(f"Captured stat dumpframe: {Lines.Num()} lines across {ThreadHeaders} thread sections, {HotScopes.Num()} hot scopes.");
+UE_LOGFMT(LogAngelscript, Log, "Captured stat dumpframe: {} lines across {} thread sections, {} hot scopes.", Lines.Num(), ThreadHeaders, HotScopes.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

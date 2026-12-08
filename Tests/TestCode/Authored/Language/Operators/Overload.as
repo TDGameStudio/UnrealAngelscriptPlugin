@@ -132,7 +132,7 @@ struct FValCmp
 	{
 		int Value = 0;
 
-		int opCmp(const FValCmp&in Other) const
+		int opCmp(const FValCmp& Other) const
 		{
 			return Value - Other.Value;
 		}
@@ -148,7 +148,7 @@ struct FVecAddAssign
 		int X = 0;
 		int Y = 0;
 
-		FVecAddAssign& opAddAssign(const FVecAddAssign&in Other)
+		FVecAddAssign& opAddAssign(const FVecAddAssign& Other)
 		{
 			X += Other.X;
 			Y += Other.Y;
@@ -166,7 +166,7 @@ struct FVecAdd
 		int X = 0;
 		int Y = 0;
 
-		FVecAdd opAdd(const FVecAdd&in Other) const
+		FVecAdd opAdd(const FVecAdd& Other) const
 		{
 			FVecAdd Result;
 			Result.X = X + Other.X;
@@ -185,7 +185,7 @@ struct FVecEquals
 		int X = 0;
 		int Y = 0;
 
-		bool opEquals(const FVecEquals&in Other) const
+		bool opEquals(const FVecEquals& Other) const
 		{
 			if (X != Other.X)
 			{
@@ -243,7 +243,7 @@ struct FVecSub
 		int X = 0;
 		int Y = 0;
 
-		FVecSub opSub(const FVecSub&in Other) const
+		FVecSub opSub(const FVecSub& Other) const
 		{
 			FVecSub Result;
 			Result.X = X - Other.X;
@@ -262,7 +262,7 @@ struct FVecUsage
 		int X = 0;
 		int Y = 0;
 
-		FVecUsage opAdd(const FVecUsage&in Other) const
+		FVecUsage opAdd(const FVecUsage& Other) const
 		{
 			FVecUsage Result;
 			Result.X = X + Other.X;
@@ -270,7 +270,7 @@ struct FVecUsage
 			return Result;
 		}
 
-		bool opEquals(const FVecUsage&in Other) const
+		bool opEquals(const FVecUsage& Other) const
 		{
 			if (X != Other.X)
 			{
@@ -289,14 +289,14 @@ struct FScoreValue
 	{
 		int Value = 0;
 
-		FScoreValue opAdd(const FScoreValue&in Other) const
+		FScoreValue opAdd(const FScoreValue& Other) const
 		{
 			FScoreValue Result;
 			Result.Value = Value + Other.Value;
 			return Result;
 		}
 
-		FScoreValue opSub(const FScoreValue&in Other) const
+		FScoreValue opSub(const FScoreValue& Other) const
 		{
 			FScoreValue Result;
 			Result.Value = Value - Other.Value;
@@ -310,18 +310,18 @@ struct FScoreValue
 			return Result;
 		}
 
-		FScoreValue& opAddAssign(const FScoreValue&in Other)
+		FScoreValue& opAddAssign(const FScoreValue& Other)
 		{
 			Value += Other.Value;
 			return this;
 		}
 
-		bool opEquals(const FScoreValue&in Other) const
+		bool opEquals(const FScoreValue& Other) const
 		{
 			return Value == Other.Value;
 		}
 
-		int opCmp(const FScoreValue&in Other) const
+		int opCmp(const FScoreValue& Other) const
 		{
 			if (Value < Other.Value)
 			{

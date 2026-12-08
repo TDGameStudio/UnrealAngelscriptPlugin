@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 int32 MaxBodiesBudget = 24;
 int32 MaxPrimitivesBudget = 32;
@@ -66,7 +66,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		Entry.SetNumberField("capsules", TotalCapsules);
 		Entry.SetNumberField("convexHulls", TotalConvexes);
 		Violations.AddObject(Entry);
-		Warning(f"PhysicsAsset {PhysAsset.GetName()} exceeds ragdoll budget: bodies={Bodies.Num()}, prims={TotalPrimitives}, convex={TotalConvexes}.");
+		UE_LOGFMT(LogAngelscript, Warning, "PhysicsAsset {} exceeds ragdoll budget: bodies={}, prims={}, convex={}.", PhysAsset.GetName(), Bodies.Num(), TotalPrimitives, TotalConvexes);
 	}
 }
 
@@ -75,6 +75,6 @@ Report.SetNumberField("scannedPhysicsAssets", ScannedAssets);
 Report.SetNumberField("violationCount", Violations.Num());
 Report.SetArrayField("violations", Violations);
 
-Log(f"Audited body primitive budgets across {ScannedAssets} PhysicsAssets; flagged {Violations.Num()} assets.");
+UE_LOGFMT(LogAngelscript, Log, "Audited body primitive budgets across {} PhysicsAssets; flagged {} assets.", ScannedAssets, Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

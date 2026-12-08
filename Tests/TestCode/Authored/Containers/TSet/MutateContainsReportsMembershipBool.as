@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TSet<bool> receives Add so Contains becomes true.
+ * @summary An & TSet<bool> receives Add so Contains becomes true.
  * @topic Containers
  *
  * MutateContainsReportsMembershipBool
  */
 /**
  * @begin MutateContainsReportsMembershipBool
- * @summary An &inout TSet<bool> receives Add so Contains becomes true.
+ * @summary An & TSet<bool> receives Add so Contains becomes true.
  * @topic Containers
  */
-void MutateContainsReportsMembershipBool(TSet<bool>&inout Values)
+void MutateContainsReportsMembershipBool(TSet<bool>& Values)
 {
 	Values.Add(false);
 }

@@ -78,11 +78,11 @@ Report.SetArrayField("flaggedAscs", StaleAscs);
 
 if (StaleAscs.Num() > 0)
 {
-	Warning(f"GAS prediction key audit flagged {StaleAscs.Num()} ASCs with stale or unbalanced prediction chains.");
+	UE_LOGFMT(LogAngelscript, Warning, "GAS prediction key audit flagged {} ASCs with stale or unbalanced prediction chains.", StaleAscs.Num());
 }
 else
 {
-	Log(f"GAS prediction key audit passed across {AuditedAscs} ASCs.");
+	UE_LOGFMT(LogAngelscript, Log, "GAS prediction key audit passed across {} ASCs.", AuditedAscs);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

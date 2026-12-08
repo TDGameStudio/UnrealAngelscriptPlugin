@@ -28,7 +28,7 @@ class UTArrayPropertyHost : UObject
 
 bool ObjectProperty()
 {
-	UTArrayPropertyHost Host = Cast<UTArrayPropertyHost>(NewObject(GetTransientPackage(), UTArrayPropertyHost::StaticClass(), n"TArrayProperty_Host", true));
+	UTArrayPropertyHost Host = Cast<UTArrayPropertyHost>(NewObject(GetTransientPackage(), UTArrayPropertyHost::StaticClass(), FName("TArrayProperty_Host"), true));
 	if (Host == nullptr)
 	{
 		return false;
@@ -54,9 +54,9 @@ bool ObjectProperty()
 		return false;
 	}
 
-	Host.Names.Add(n"Player");
-	Host.Names.Add(n"Enemy");
-	if (Host.Names.Num() != 2 || Host.Names[0] != n"Player" || Host.Names[1] != n"Enemy")
+	Host.Names.Add(FName("Player"));
+	Host.Names.Add(FName("Enemy"));
+	if (Host.Names.Num() != 2 || Host.Names[0] != FName("Player") || Host.Names[1] != FName("Enemy"))
 	{
 		return false;
 	}

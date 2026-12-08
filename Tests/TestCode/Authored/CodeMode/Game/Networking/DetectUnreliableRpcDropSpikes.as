@@ -66,6 +66,6 @@ Output.SetNumberField("droppedDueToNoChannel", DroppedDueToNoChannel);
 Output.SetNumberField("droppedDueToDormancy", DroppedDueToDormancy);
 Output.SetArrayField("spikingFunctions", TopDroppedFunctions);
 
-Log(f"Unreliable RPC drops: total={GrandTotalDrops} (saturation={DroppedDueToSaturation}, noChannel={DroppedDueToNoChannel}, dormancy={DroppedDueToDormancy}).");
+UE_LOGFMT(LogAngelscript, Log, "Unreliable RPC drops: total={} (saturation={}, noChannel={}, dormancy={}).", GrandTotalDrops, DroppedDueToSaturation, DroppedDueToNoChannel, DroppedDueToDormancy);
 CodeMode::SetResultJson(Output.SaveToString(false));
 /** @end */

@@ -60,6 +60,6 @@ Report.SetNumberField("possessedControllers", PossessedCount);
 Report.SetNumberField("issueCount", Issues.Num());
 Report.SetArrayField("issues", Issues);
 
-Log(f"Checked {PossessedCount} possessed AIControllers: {Issues.Num()} with null or inactive BrainComponents.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} possessed AIControllers: {} with null or inactive BrainComponents.", PossessedCount, Issues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

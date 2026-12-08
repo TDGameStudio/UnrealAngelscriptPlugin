@@ -20,7 +20,7 @@
 const int64 UncompressedWarnBytes = 1024 * 1024;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 TSet<FName> SeenPackages;
 FJsonArray UncompressedOutliers;
@@ -69,7 +69,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 			if (SizeBytes > UncompressedWarnBytes)
 			{
 				FJsonObject Item;
-				Item.SetStringField("packageName", f"{PackageName}");
+				Item.SetStringField("packageName", FString::Format("{}", PackageName));
 				Item.SetNumberField("bulkChunkIndex", b);
 				Item.SetNumberField("uncompressedMB", float64(SizeBytes) / (1024.0 * 1024.0));
 				Item.SetNumberField("rawBulkFlags", float64(Flags));
@@ -90,11 +90,11 @@ Report.SetArrayField("largeUncompressedOutliers", UncompressedOutliers);
 
 if (UncompressedOutliers.Num() > 0)
 {
-	Warning(f"Bulk compression audit found {UncompressedOutliers.Num()} uncompressed bulk chunks exceeding 1 MB.");
+	UE_LOGFMT(LogAngelscript, Warning, "Bulk compression audit found {} uncompressed bulk chunks exceeding 1 MB.", UncompressedOutliers.Num());
 }
 else
 {
-	Log(f"All large bulk payloads across {SeenPackages.Num()} packages are properly compressed.");
+	UE_LOGFMT(LogAngelscript, Log, "All large bulk payloads across {} packages are properly compressed.", SeenPackages.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TableAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"DataTable"), TableAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("DataTable")), TableAssets);
 
 TMap<FString, int32> StructUsageCounts;
 FJsonArray DefaultOnlyRows;
@@ -57,8 +57,10 @@ for (int32 i = 0; i < TableAssets.Num(); ++i)
 	}
 
 	TMap<FName, FDataTableRowView> RowMap = Table.GetRowMap();
-	for (auto RowName, auto RowView : RowMap)
+	for (auto& __Pair : RowMap)
 	{
+		auto RowName = __Pair.Key;
+		auto RowView = __Pair.Value;
 		if (!RowView.IsValid())
 		{
 			continue;
@@ -76,8 +78,10 @@ for (int32 i = 0; i < TableAssets.Num(); ++i)
 }
 
 FJsonObject StructHistogram;
-for (auto Key, auto Value : StructUsageCounts)
+for (auto& __Pair : StructUsageCounts)
 {
+	auto Key = __Pair.Key;
+	auto Value = __Pair.Value;
 	StructHistogram.SetNumberField(Key, Value);
 }
 
@@ -90,6 +94,6 @@ Report.SetObjectField("rowStructUsage", StructHistogram);
 Report.SetArrayField("userDefinedStructTables", LegacyBlueprintStructTables);
 Report.SetArrayField("defaultOnlyRows", DefaultOnlyRows);
 
-Log(f"DataTable schema audit: {ScannedTables} tables across {StructUsageCounts.Num()} RowStructs; {LegacyBlueprintStructTables.Num()} UserDefinedStruct tables, {DefaultOnlyRows.Num()} unedited default rows.");
+UE_LOGFMT(LogAngelscript, Log, "DataTable schema audit: {} tables across {} RowStructs; {} UserDefinedStruct tables, {} unedited default rows.", ScannedTables, StructUsageCounts.Num(), LegacyBlueprintStructTables.Num(), DefaultOnlyRows.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

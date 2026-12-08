@@ -52,7 +52,7 @@ for (int32 Index = 0; Index < Candidates.Num(); ++Index)
 		Item.SetNumberField("staleDelegateBindings", Cand.StaleDelegateBindingCount);
 		Item.SetBoolField("duplicateInstance", Cand.bDuplicateInstanceDetected);
 		LeakEntries.AddObject(Item);
-		Warning(f"Subsystem {Cand.SubsystemClassName} ({Cand.ScopeLabel}) has stale world/delegate leak.");
+		UE_LOGFMT(LogAngelscript, Warning, "Subsystem {} ({}) has stale world/delegate leak.", Cand.SubsystemClassName, Cand.ScopeLabel);
 	}
 }
 
@@ -63,6 +63,6 @@ Report.SetNumberField("danglingDelegateCount", DanglingDelegateCount);
 Report.SetNumberField("leakEntryCount", LeakEntries.Num());
 Report.SetArrayField("leakEntries", LeakEntries);
 
-Log(f"Stale subsystem audit: {LeakEntries.Num()} leaky subsystems ({StaleWorldRefCount} stale worlds, {DanglingDelegateCount} stale delegates).");
+UE_LOGFMT(LogAngelscript, Log, "Stale subsystem audit: {} leaky subsystems ({} stale worlds, {} stale delegates).", LeakEntries.Num(), StaleWorldRefCount, DanglingDelegateCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

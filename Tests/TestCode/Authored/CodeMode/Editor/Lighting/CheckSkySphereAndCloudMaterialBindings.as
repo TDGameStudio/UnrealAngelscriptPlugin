@@ -48,7 +48,7 @@ for (int32 Index = 0; Index < Clouds.Num(); ++Index)
 	if (CloudMat == nullptr)
 	{
 		InvalidCloudMaterialCount += 1;
-		CloudMaterialIssues.AddString(f"{CloudActor.GetActorNameOrLabel()}: Missing VolumetricCloud material.");
+		CloudMaterialIssues.AddString(FString::Format("{}: Missing VolumetricCloud material.", CloudActor.GetActorNameOrLabel()));
 		continue;
 	}
 
@@ -57,7 +57,7 @@ for (int32 Index = 0; Index < Clouds.Num(); ++Index)
 	if (DomainName != "MD_Volume" || !bUsedWithClouds)
 	{
 		InvalidCloudMaterialCount += 1;
-		CloudMaterialIssues.AddString(f"{CloudActor.GetActorNameOrLabel()}: Material {CloudMat.GetName()} has domain={DomainName}, UsedWithVolumetricCloud={bUsedWithClouds}.");
+		CloudMaterialIssues.AddString(FString::Format("{}: Material {} has domain={}, UsedWithVolumetricCloud={}.", CloudActor.GetActorNameOrLabel(), CloudMat.GetName(), DomainName, bUsedWithClouds));
 	}
 }
 
@@ -81,11 +81,11 @@ if (Atmospheres.Num() > 0)
 
 if (InvalidCloudMaterialCount > 0 || LegacySkySpheres.Num() > 0)
 {
-	Warning(f"Sky/cloud binding audit found {InvalidCloudMaterialCount} invalid cloud materials and {LegacySkySpheres.Num()} legacy sky spheres.");
+	UE_LOGFMT(LogAngelscript, Warning, "Sky/cloud binding audit found {} invalid cloud materials and {} legacy sky spheres.", InvalidCloudMaterialCount, LegacySkySpheres.Num());
 }
 else
 {
-	Log(f"All {Clouds.Num()} VolumetricCloud materials valid and zero conflicting legacy SkySphere actors found.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} VolumetricCloud materials valid and zero conflicting legacy SkySphere actors found.", Clouds.Num());
 }
 
 FJsonObject Report;

@@ -61,6 +61,6 @@ Report.SetNumberField("testedSamples", TestedSamples);
 Report.SetNumberField("groundHits", GroundHits);
 Report.SetBoolField("passed", true);
 
-Log(f"Pawn teleport/slope probe completed: {TestedSamples} samples ({GroundHits} ground hits).");
+UE_LOGFMT(LogAngelscript, Log, "Pawn teleport/slope probe completed: {} samples ({} ground hits).", TestedSamples, GroundHits);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

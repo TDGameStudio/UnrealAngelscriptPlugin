@@ -19,7 +19,7 @@
  */
 const int32 MaxUnvirtualizedScrollChildren = 25;
 TArray<FAssetData> WidgetAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), WidgetAssets, true);
 
 FJsonArray ListFindings;
 int32 ListViewsAudited = 0;
@@ -27,7 +27,7 @@ int32 ScrollBoxesAudited = 0;
 
 for (int32 i = 0; i < WidgetAssets.Num(); ++i)
 {
-	if (WidgetAssets[i].AssetClassPath.GetAssetName() != n"WidgetBlueprint")
+	if (WidgetAssets[i].AssetClassPath.GetAssetName() != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -83,5 +83,5 @@ Report.SetNumberField("findingCount", ListFindings.Num());
 Report.SetArrayField("findings", ListFindings);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Audited {ListViewsAudited} ListViews and {ScrollBoxesAudited} ScrollBoxes; flagged {ListFindings.Num()} pooling issues.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} ListViews and {} ScrollBoxes; flagged {} pooling issues.", ListViewsAudited, ScrollBoxesAudited, ListFindings.Num());
 /** @end */

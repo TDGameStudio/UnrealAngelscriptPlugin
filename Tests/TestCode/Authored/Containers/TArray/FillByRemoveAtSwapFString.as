@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<FString> is filled then RemoveAtSwap drops the first index.
+ * @summary An & TArray<FString> is filled then RemoveAtSwap drops the first index.
  * @topic Containers
  *
  * FillByRemoveAtSwapFString
  */
 /**
  * @begin FillByRemoveAtSwapFString
- * @summary An &out TArray<FString> is filled then RemoveAtSwap drops the first index.
+ * @summary An & TArray<FString> is filled then RemoveAtSwap drops the first index.
  * @topic Containers
  */
-void FillByRemoveAtSwapFString(TArray<FString>&out Result)
+void FillByRemoveAtSwapFString(TArray<FString>& Result)
 {
 	Result.Add("a");
 	Result.Add("b");

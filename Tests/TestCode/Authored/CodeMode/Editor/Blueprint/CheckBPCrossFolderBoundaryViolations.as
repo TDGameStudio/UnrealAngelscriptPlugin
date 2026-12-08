@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> CoreAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Core", CoreAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Core"), CoreAssets, true);
 
 FJsonArray BoundaryViolations;
 int32 AuditedCoreBlueprints = 0;
@@ -41,7 +41,7 @@ for (int32 Index = 0; Index < CoreAssets.Num(); ++Index)
 	FJsonArray ForbiddenDeps;
 	for (int32 DepIdx = 0; DepIdx < Dependencies.Num(); ++DepIdx)
 	{
-		FString DepPath = f"{Dependencies[DepIdx]}";
+		FString DepPath = FString::Format("{}", Dependencies[DepIdx]);
 		if (DepPath.StartsWith("/Game/Maps/")
 			|| DepPath.StartsWith("/Game/Prototypes/")
 			|| DepPath.StartsWith("/Game/Developers/")
@@ -54,11 +54,11 @@ for (int32 Index = 0; Index < CoreAssets.Num(); ++Index)
 	if (ForbiddenDeps.Num() > 0)
 	{
 		FJsonObject Violation;
-		Violation.SetStringField("coreBlueprint", f"{Asset.PackageName}");
+		Violation.SetStringField("coreBlueprint", FString::Format("{}", Asset.PackageName));
 		Violation.SetNumberField("forbiddenDependencyCount", ForbiddenDeps.Num());
 		Violation.SetArrayField("forbiddenDependencies", ForbiddenDeps);
 		BoundaryViolations.AddObject(Violation);
-		Warning(f"Core Blueprint {Asset.PackageName} has {ForbiddenDeps.Num()} forbidden upward dependencies.");
+		UE_LOGFMT(LogAngelscript, Warning, "Core Blueprint {} has {} forbidden upward dependencies.", Asset.PackageName, ForbiddenDeps.Num());
 	}
 }
 
@@ -67,6 +67,6 @@ Report.SetNumberField("auditedCoreBlueprints", AuditedCoreBlueprints);
 Report.SetNumberField("boundaryViolationCount", BoundaryViolations.Num());
 Report.SetArrayField("violations", BoundaryViolations);
 
-Log(f"Audited {AuditedCoreBlueprints} Core Blueprints and found {BoundaryViolations.Num()} cross-folder boundary violations.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Core Blueprints and found {} cross-folder boundary violations.", AuditedCoreBlueprints, BoundaryViolations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

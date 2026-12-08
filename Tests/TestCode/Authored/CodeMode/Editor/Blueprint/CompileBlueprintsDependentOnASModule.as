@@ -21,7 +21,7 @@ FString TargetModule = CodeMode::SessionHas("TargetASModule")
 	: "Gameplay.Characters";
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray CompiledDependents;
 int32 DependentCount = 0;
@@ -30,7 +30,7 @@ int32 FailedCount = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -68,7 +68,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 
 	FJsonObject Entry;
 	Entry.SetStringField("blueprintPath", Asset.PackageName.ToString());
-	Entry.SetStringField("status", f"{CompileReport.Status}");
+	Entry.SetStringField("status", FString::Format("{}", CompileReport.Status));
 	Entry.SetNumberField("errorCount", CompileReport.ErrorCount);
 	Entry.SetNumberField("warningCount", CompileReport.WarningCount);
 	CompiledDependents.AddObject(Entry);
@@ -82,11 +82,11 @@ Report.SetArrayField("compiledDependents", CompiledDependents);
 
 if (FailedCount > 0)
 {
-	Warning(f"Module {TargetModule} verification failed: {FailedCount} of {DependentCount} dependent Blueprints have compile errors.");
+	UE_LOGFMT(LogAngelscript, Warning, "Module {} verification failed: {} of {} dependent Blueprints have compile errors.", TargetModule, FailedCount, DependentCount);
 }
 else
 {
-	Log(f"Verified {DependentCount} Blueprints dependent on AngelScript module {TargetModule} with zero compile errors.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} Blueprints dependent on AngelScript module {} with zero compile errors.", DependentCount, TargetModule);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TMap<int, FVector> is filled by assigning a local source map.
+ * @summary An & TMap<int, FVector> is filled by assigning a local source map.
  * @topic Containers
  *
  * FillByCopyAssignFVector
  */
 /**
  * @begin FillByCopyAssignFVector
- * @summary An &out TMap<int, FVector> is filled by assigning a local source map.
+ * @summary An & TMap<int, FVector> is filled by assigning a local source map.
  * @topic Containers
  */
-void FillByCopyAssignFVector(TMap<int, FVector>&out Result)
+void FillByCopyAssignFVector(TMap<int, FVector>& Result)
 {
 	TMap<int, FVector> Source;
 	Source.Add(1, FVector(1.0f, 0.0f, 0.0f));

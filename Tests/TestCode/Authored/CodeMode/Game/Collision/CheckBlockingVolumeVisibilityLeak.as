@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> BlockingVolumes;
-GetAllActorsOfClassWithTag(n"BlockingVolume", BlockingVolumes);
+GetAllActorsOfClassWithTag(FName("BlockingVolume"), BlockingVolumes);
 
 int32 VisibilityBlockingCount = 0;
 int32 CameraBlockingCount = 0;
@@ -84,6 +84,6 @@ Report.SetNumberField("blocksVisibilityCount", VisibilityBlockingCount);
 Report.SetNumberField("blocksCameraCount", CameraBlockingCount);
 Report.SetArrayField("leakingVolumes", LeakingVolumes);
 
-Log(f"Blocking volume trace audit: {VisibilityBlockingCount} block Visibility, {CameraBlockingCount} block Camera.");
+UE_LOGFMT(LogAngelscript, Log, "Blocking volume trace audit: {} block Visibility, {} block Camera.", VisibilityBlockingCount, CameraBlockingCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

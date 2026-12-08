@@ -19,7 +19,7 @@
  */
 bool bAutoFixCompressionNoAlpha = false;
 TArray<FAssetData> TextureAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", TextureAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), TextureAssets, true);
 
 FJsonArray OpaqueAlphaOffenders;
 int32 InspectedCount = 0;
@@ -75,6 +75,6 @@ Report.SetNumberField("solidWhiteAlphaCount", OpaqueAlphaOffenders.Num());
 Report.SetNumberField("estimatedTotalSavingsMB", float64(EstimatedSavingsBytes) / (1024.0 * 1024.0));
 Report.SetArrayField("offenders", OpaqueAlphaOffenders);
 
-Log(f"Found {OpaqueAlphaOffenders.Num()} textures with solid-white alpha channels; enabling CompressionNoAlpha saves {float64(EstimatedSavingsBytes) / (1024.0 * 1024.0)} MB.");
+UE_LOGFMT(LogAngelscript, Log, "Found {} textures with solid-white alpha channels; enabling CompressionNoAlpha saves {} MB.", OpaqueAlphaOffenders.Num(), float64(EstimatedSavingsBytes) / (1024.0 * 1024.0));
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

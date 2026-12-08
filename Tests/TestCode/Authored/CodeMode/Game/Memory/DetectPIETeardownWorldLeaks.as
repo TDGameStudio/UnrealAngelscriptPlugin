@@ -78,11 +78,11 @@ Report.SetArrayField("leakedWorlds", LeakedWorlds);
 
 if (LeakedWorlds.Num() > 0)
 {
-	Warning(f"PIE/World leak detected: {LeakedWorlds.Num()} zombie UWorld objects survived GC outside Engine::GetAllWorlds().");
+	UE_LOGFMT(LogAngelscript, Warning, "PIE/World leak detected: {} zombie UWorld objects survived GC outside Engine::GetAllWorlds().", LeakedWorlds.Num());
 }
 else
 {
-	Log(f"World teardown audit clean: all {TotalUWorldsInMemory} UWorlds in memory belong to Engine::GetAllWorlds().");
+	UE_LOGFMT(LogAngelscript, Log, "World teardown audit clean: all {} UWorlds in memory belong to Engine::GetAllWorlds().", TotalUWorldsInMemory);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), AllAssets, true);
 
 const int32 MaxPeakVertices = 150000;
 const int64 MaxCacheDiskBytes = 64 * 1024 * 1024;
@@ -30,7 +30,7 @@ FJsonArray OverBudgetCaches;
 for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 {
 	FAssetData Asset = AllAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"GeometryCache")
+	if (Asset.AssetClassPath.AssetName != FName("GeometryCache"))
 	{
 		continue;
 	}
@@ -62,7 +62,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 	if (bOverVerts || bOverDisk)
 	{
 		FJsonObject Hit;
-		Hit.SetStringField("packageName", f"{Asset.PackageName}");
+		Hit.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
 		Hit.SetNumberField("peakVertices", PeakVerts);
 		Hit.SetNumberField("trackCount", TrackCount);
 		Hit.SetBoolField("varyingTopology", bHasVaryingTopology);
@@ -80,11 +80,11 @@ Report.SetArrayField("overBudgetCaches", OverBudgetCaches);
 
 if (OverBudgetCaches.Num() > 0)
 {
-	Warning(f"Alembic budget audit flagged {OverBudgetCaches.Num()} caches exceeding {MaxPeakVertices} vertices or 64 MB disk footprint.");
+	UE_LOGFMT(LogAngelscript, Warning, "Alembic budget audit flagged {} caches exceeding {} vertices or 64 MB disk footprint.", OverBudgetCaches.Num(), MaxPeakVertices);
 }
 else
 {
-	Log(f"Alembic budget audit passed across {CachesAudited} caches totaling {TotalCacheDiskBytes / (1024 * 1024)} MB.");
+	UE_LOGFMT(LogAngelscript, Log, "Alembic budget audit passed across {} caches totaling {} MB.", CachesAudited, TotalCacheDiskBytes / (1024 * 1024));
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

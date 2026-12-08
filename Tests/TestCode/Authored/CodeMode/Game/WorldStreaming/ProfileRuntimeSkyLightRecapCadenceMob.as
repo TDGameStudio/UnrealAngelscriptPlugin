@@ -72,6 +72,6 @@ Report.SetNumberField("auditedSkyLights", AuditedSkyLights);
 Report.SetNumberField("issueCount", IssueCount);
 Report.SetArrayField("findings", Findings);
 
-Log(f"Runtime SkyLight audit: {IssueCount} of {AuditedSkyLights} visible sky lights have dynamic Time-of-Day configuration issues.");
+UE_LOGFMT(LogAngelscript, Log, "Runtime SkyLight audit: {} of {} visible sky lights have dynamic Time-of-Day configuration issues.", IssueCount, AuditedSkyLights);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

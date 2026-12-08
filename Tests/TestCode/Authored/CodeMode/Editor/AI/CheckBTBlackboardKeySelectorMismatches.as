@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray Mismatches;
 int32 ScannedTrees = 0;
@@ -28,7 +28,7 @@ int32 TypeMismatchCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"BehaviorTree")
+	if (Assets[Index].AssetClassPath.AssetName != FName("BehaviorTree"))
 	{
 		continue;
 	}
@@ -87,11 +87,11 @@ Report.SetArrayField("mismatches", Mismatches);
 
 if (Mismatches.Num() > 0)
 {
-	Warning(f"Detected {Mismatches.Num()} BlackboardKeySelector issues ({MissingKeyCount} missing, {TypeMismatchCount} type mismatches) across {ScannedTrees} BehaviorTrees.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} BlackboardKeySelector issues ({} missing, {} type mismatches) across {} BehaviorTrees.", Mismatches.Num(), MissingKeyCount, TypeMismatchCount, ScannedTrees);
 }
 else
 {
-	Log(f"Verified {CheckedSelectors} BlackboardKeySelector bindings across {ScannedTrees} BehaviorTrees with zero mismatches.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} BlackboardKeySelector bindings across {} BehaviorTrees with zero mismatches.", CheckedSelectors, ScannedTrees);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

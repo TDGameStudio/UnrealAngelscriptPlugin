@@ -68,6 +68,6 @@ Report.SetNumberField("negativeSlowClockDriftCount", NegativeDriftPlayers);
 Report.SetNumberField("activeDiscrepancyResolutions", ResolutionTriggeredCount);
 Report.SetArrayField("driftingClients", DriftingClients);
 
-Log(f"Client timestamp skew: {DriftStats.Num()} players checked, {PositiveDriftPlayers} fast drift, {NegativeDriftPlayers} slow drift, {ResolutionTriggeredCount} actively resolving.");
+UE_LOGFMT(LogAngelscript, Log, "Client timestamp skew: {} players checked, {} fast drift, {} slow drift, {} actively resolving.", DriftStats.Num(), PositiveDriftPlayers, NegativeDriftPlayers, ResolutionTriggeredCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

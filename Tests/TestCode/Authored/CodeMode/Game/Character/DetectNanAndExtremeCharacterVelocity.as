@@ -56,11 +56,11 @@ for (int32 Idx = 0; Idx < Characters.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("characterCount", Characters.Num());
 Report.SetNumberField("anomalyCount", Anomalies.Num());
 Report.SetArrayField("anomalies", Anomalies);
 
-Log(f"Velocity check: {Characters.Num()} characters, {Anomalies.Num()} NaN/extreme speed anomalies.");
+UE_LOGFMT(LogAngelscript, Log, "Velocity check: {} characters, {} NaN/extreme speed anomalies.", Characters.Num(), Anomalies.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

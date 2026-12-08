@@ -36,7 +36,7 @@ float64 TotalStepMs = Timings.BroadphaseMs + Timings.NarrowphaseMs + Timings.Int
 bool bSpikeDetected = TotalStepMs > 4.0;
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("solverFrame", CurrentFrame);
 Report.SetNumberField("solverTimeSec", SolverTime);
 Report.SetNumberField("lastDeltaTimeSec", LastDt);
@@ -51,11 +51,11 @@ Report.SetBoolField("spikeDetected", bSpikeDetected);
 
 if (bSpikeDetected)
 {
-	Warning(f"Chaos solver step took {TotalStepMs} ms (broadphase {Timings.BroadphaseMs} ms, solve {Timings.SolveConstraintsMs} ms).");
+	UE_LOGFMT(LogAngelscript, Warning, "Chaos solver step took {} ms (broadphase {} ms, solve {} ms).", TotalStepMs, Timings.BroadphaseMs, Timings.SolveConstraintsMs);
 }
 else
 {
-	Log(f"Chaos solver step timing nominal: {TotalStepMs} ms on frame {CurrentFrame}.");
+	UE_LOGFMT(LogAngelscript, Log, "Chaos solver step timing nominal: {} ms on frame {}.", TotalStepMs, CurrentFrame);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

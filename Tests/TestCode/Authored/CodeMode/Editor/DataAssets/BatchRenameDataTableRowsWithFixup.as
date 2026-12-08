@@ -24,7 +24,7 @@ const FString ReplacementPrefix = "LOOT_";
 UDataTable TargetTable = Cast<UDataTable>(UEditorAssetSubsystem::Get().LoadAsset(TargetTablePath));
 if (TargetTable == nullptr)
 {
-	Throw(f"Failed to load DataTable: {TargetTablePath}");
+	Throw(FString::Format("Failed to load DataTable: {}", TargetTablePath));
 }
 
 TArray<FName> RowNames = TargetTable.GetRowNames();
@@ -103,11 +103,11 @@ Report.SetArrayField("referencerPackages", ReferencersJson);
 
 if (CollisionEntries.Num() > 0)
 {
-	Warning(f"Renamed {RenamedEntries.Num()} rows with {CollisionEntries.Num()} name collisions; {ReferencerPackages.Num()} packages reference this table.");
+	UE_LOGFMT(LogAngelscript, Warning, "Renamed {} rows with {} name collisions; {} packages reference this table.", RenamedEntries.Num(), CollisionEntries.Num(), ReferencerPackages.Num());
 }
 else
 {
-	Log(f"Renamed {RenamedEntries.Num()} rows cleanly; {ReferencerPackages.Num()} referencing packages flagged for handle verification.");
+	UE_LOGFMT(LogAngelscript, Log, "Renamed {} rows cleanly; {} referencing packages flagged for handle verification.", RenamedEntries.Num(), ReferencerPackages.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

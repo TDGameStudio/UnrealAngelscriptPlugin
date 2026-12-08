@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TMap<int, int> Removes one present key in place.
+ * @summary An & TMap<int, int> Removes one present key in place.
  * @topic Containers
  *
  * MutateRemoveKeyDropsPair
  */
 /**
  * @begin MutateRemoveKeyDropsPair
- * @summary An &inout TMap<int, int> Removes one present key in place.
+ * @summary An & TMap<int, int> Removes one present key in place.
  * @topic Containers
  */
-void MutateRemoveKeyDropsPair(TMap<int, int>&inout Values)
+void MutateRemoveKeyDropsPair(TMap<int, int>& Values)
 {
 	Values.Remove(20);
 }

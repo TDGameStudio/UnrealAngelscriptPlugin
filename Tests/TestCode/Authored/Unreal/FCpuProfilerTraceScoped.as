@@ -22,7 +22,7 @@ bool ObserveEventNominal()
 {
 	int Sum = 0;
 	{
-		FCpuProfilerTraceScoped Event(n"TestSource.CpuProfiler.Nominal");
+		FCpuProfilerTraceScoped Event(FName("TestSource.CpuProfiler.Nominal"));
 		for (int I = 0; I < 10; I++)
 		{
 			Sum += I;

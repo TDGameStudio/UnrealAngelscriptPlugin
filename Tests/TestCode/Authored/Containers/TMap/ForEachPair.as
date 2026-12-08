@@ -13,8 +13,8 @@
 bool ForEachPair()
 {
 	TMap<FName, int32> Map;
-	Map.Add(n"Alpha", 1);
-	Map.Add(n"Beta", 2);
+	Map.Add(FName("Alpha"), 1);
+	Map.Add(FName("Beta"), 2);
 	int32 ValueSum = 0;
 	for (int32 Value : Map)
 	{
@@ -22,11 +22,13 @@ bool ForEachPair()
 	}
 	int32 PairCount = 0;
 	int32 PairSum = 0;
-	for (FName Key, int32 Value : Map)
+	for (auto& __Pair : Map)
 	{
+		FName Key = __Pair.Key;
+		int32 Value = __Pair.Value;
 		PairCount += 1;
 		PairSum += Value;
-		if (Key != n"Alpha" && Key != n"Beta")
+		if (Key != FName("Alpha") && Key != FName("Beta"))
 		{
 			PairCount = -1;
 		}

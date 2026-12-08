@@ -55,11 +55,11 @@ for (int32 Idx = 0; Idx < Characters.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("characterCount", Characters.Num());
 Report.SetNumberField("issueCount", Issues.Num());
 Report.SetArrayField("issues", Issues);
 
-Log(f"Character slope/capsule validation: {Characters.Num()} characters, {Issues.Num()} issues.");
+UE_LOGFMT(LogAngelscript, Log, "Character slope/capsule validation: {} characters, {} issues.", Characters.Num(), Issues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

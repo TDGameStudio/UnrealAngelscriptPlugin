@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray FailedTrees;
 int32 ScannedTrees = 0;
@@ -27,7 +27,7 @@ int32 TotalWarnings = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"StateTree")
+	if (Assets[Index].AssetClassPath.AssetName != FName("StateTree"))
 	{
 		continue;
 	}
@@ -67,11 +67,11 @@ Report.SetArrayField("flaggedTrees", FailedTrees);
 
 if (TotalErrors > 0 || FailedTrees.Num() > 0)
 {
-	Warning(f"StateTree compilation audit flagged {FailedTrees.Num()} of {ScannedTrees} assets ({TotalErrors} errors, {TotalWarnings} warnings).");
+	UE_LOGFMT(LogAngelscript, Warning, "StateTree compilation audit flagged {} of {} assets ({} errors, {} warnings).", FailedTrees.Num(), ScannedTrees, TotalErrors, TotalWarnings);
 }
 else
 {
-	Log(f"All {ScannedTrees} UStateTree assets compiled cleanly with zero errors or warnings.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} UStateTree assets compiled cleanly with zero errors or warnings.", ScannedTrees);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

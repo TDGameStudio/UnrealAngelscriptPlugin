@@ -73,9 +73,9 @@ if (bHasBaseline)
 
 if (!bHasBaseline)
 {
-	CodeMode::SessionSet("TickBudget.TickingActors", f"{TickingActors}");
-	CodeMode::SessionSet("TickBudget.ZeroIntervalActors", f"{ZeroIntervalActors}");
-	CodeMode::SessionSet("TickBudget.TickingComponents", f"{TickingComponents}");
+	CodeMode::SessionSet("TickBudget.TickingActors", FString::Format("{}", TickingActors));
+	CodeMode::SessionSet("TickBudget.ZeroIntervalActors", FString::Format("{}", ZeroIntervalActors));
+	CodeMode::SessionSet("TickBudget.TickingComponents", FString::Format("{}", TickingComponents));
 }
 
 int32 ActorDelta = TickingActors - BaseTickingActors;
@@ -92,6 +92,6 @@ Report.SetNumberField("tickingActorDelta", ActorDelta);
 Report.SetNumberField("zeroIntervalActorDelta", ZeroIntervalDelta);
 Report.SetNumberField("tickingComponentDelta", ComponentDelta);
 
-Log(f"Tick budget comparison (baselineExists={bHasBaseline}): actors delta={ActorDelta}, zero-interval delta={ZeroIntervalDelta}, comps delta={ComponentDelta}.");
+UE_LOGFMT(LogAngelscript, Log, "Tick budget comparison (baselineExists={}): actors delta={}, zero-interval delta={}, comps delta={}.", bHasBaseline, ActorDelta, ZeroIntervalDelta, ComponentDelta);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

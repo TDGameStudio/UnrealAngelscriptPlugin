@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<UObject> has its first index deleted by RemoveAtSwap.
+ * @summary An & TArray<UObject> has its first index deleted by RemoveAtSwap.
  * @topic Containers
  *
  * MutateRemoveAtSwapUObject
  */
 /**
  * @begin MutateRemoveAtSwapUObject
- * @summary An &inout TArray<UObject> has its first index deleted by RemoveAtSwap.
+ * @summary An & TArray<UObject> has its first index deleted by RemoveAtSwap.
  * @topic Containers
  */
-void MutateRemoveAtSwapUObject(TArray<UObject>&inout Values)
+void MutateRemoveAtSwapUObject(TArray<UObject>& Values)
 {
 	Values.RemoveAtSwap(0);
 }

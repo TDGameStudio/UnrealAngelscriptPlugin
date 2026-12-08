@@ -55,7 +55,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			MismatchCount++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Skel.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Skel.GetName()));
 			Item.SetStringField("issue", "MissingPhysicsAsset");
 			Mismatches.AddObject(Item);
 			continue;
@@ -78,8 +78,8 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			MismatchCount++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Skel.GetName()}");
-			Item.SetStringField("physicsAsset", f"{PhysAsset.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Skel.GetName()));
+			Item.SetStringField("physicsAsset", FString::Format("{}", PhysAsset.GetName()));
 			Item.SetNumberField("expectedBodies", ExpectedBodies);
 			Item.SetNumberField("actualBodies", ActualBodies);
 			Item.SetNumberField("invalidBodyHandles", InvalidHandles);
@@ -89,11 +89,11 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedSkeletalMeshes", AuditedSkelMeshes);
 Report.SetNumberField("mismatchCount", MismatchCount);
 Report.SetArrayField("mismatches", Mismatches);
 
-Log(f"PhysicsAsset coverage audit checked {AuditedSkelMeshes} skeletal meshes and found {MismatchCount} mismatches.");
+UE_LOGFMT(LogAngelscript, Log, "PhysicsAsset coverage audit checked {} skeletal meshes and found {} mismatches.", AuditedSkelMeshes, MismatchCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -51,6 +51,6 @@ Report.SetNumberField("excludedCount", ExcludedLabels.Num());
 Report.SetArrayField("retainedActors", RetainedLabels);
 Report.SetArrayField("excludedActors", ExcludedLabels);
 
-Log(f"Filtered editor selection from {InitialSelection.Num()} actors down to {FilteredActors.Num()} movable StaticMeshActors.");
+UE_LOGFMT(LogAngelscript, Log, "Filtered editor selection from {} actors down to {} movable StaticMeshActors.", InitialSelection.Num(), FilteredActors.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

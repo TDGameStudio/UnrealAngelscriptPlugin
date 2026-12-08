@@ -55,7 +55,7 @@ for (FString DeletedPkg : DeletedPackages)
 	FJsonArray SurvivingRefs;
 	for (int32 RefIdx = 0; RefIdx < Referencers.Num(); ++RefIdx)
 	{
-		FString RefPkg = f"{Referencers[RefIdx]}";
+		FString RefPkg = FString::Format("{}", Referencers[RefIdx]);
 		if (DeletedPackages.Contains(RefPkg))
 		{
 			continue;
@@ -84,11 +84,11 @@ Report.SetArrayField("brokenConsumers", BrokenConsumers);
 
 if (!bGatePassed)
 {
-	Warning(f"Delete-safety gate blocked submit: {BrokenConsumers.Num()} deleted assets still have {TotalOrphanEdges} live referencers.");
+	UE_LOGFMT(LogAngelscript, Warning, "Delete-safety gate blocked submit: {} deleted assets still have {} live referencers.", BrokenConsumers.Num(), TotalOrphanEdges);
 }
 else
 {
-	Log(f"Delete-safety gate passed for all {DeletedPackages.Num()} deleted packages.");
+	UE_LOGFMT(LogAngelscript, Log, "Delete-safety gate passed for all {} deleted packages.", DeletedPackages.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

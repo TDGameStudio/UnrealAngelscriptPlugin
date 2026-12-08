@@ -37,7 +37,7 @@ for (int32 Idx = 0; Idx < Characters.Num(); ++Idx)
 		continue;
 	}
 
-	if (!GASDebug::HasGameplayTag(CharActor, n"State.Dead"))
+	if (!GASDebug::HasGameplayTag(CharActor, FName("State.Dead")))
 	{
 		continue;
 	}
@@ -45,7 +45,7 @@ for (int32 Idx = 0; Idx < Characters.Num(); ++Idx)
 	DeadCount += 1;
 	UCapsuleComponent Capsule = CharActor.CapsuleComponent;
 	bool bCapsuleBlocksPawns = (Capsule != nullptr && Capsule.GetCollisionEnabled() != ECollisionEnabled::NoCollision);
-	int32 RemainingBuffs = GASDebug::GetActiveEffectCountWithTag(CharActor, n"Effect.Buff");
+	int32 RemainingBuffs = GASDebug::GetActiveEffectCountWithTag(CharActor, FName("Effect.Buff"));
 	bool bCombatMontageActive = false;
 	if (CharActor.Mesh != nullptr && CharActor.Mesh.GetAnimInstance() != nullptr)
 	{
@@ -70,6 +70,6 @@ Report.SetNumberField("cleanupLeakCount", Leaks.Num());
 Report.SetBoolField("passed", Leaks.Num() == 0);
 Report.SetArrayField("cleanupLeaks", Leaks);
 
-Log(f"Death cleanup audit checked {DeadCount} dead characters ({Leaks.Num()} state leaks).");
+UE_LOGFMT(LogAngelscript, Log, "Death cleanup audit checked {} dead characters ({} state leaks).", DeadCount, Leaks.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

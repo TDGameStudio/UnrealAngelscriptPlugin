@@ -93,11 +93,11 @@ int32 EstimatedCells = int32(TotalVisAreaM2 / (CellSizeM * CellSizeM));
 
 if (bPrecomputeVisibility && (VisVolumes.Num() == 0 || UncoveredNavVolumes.Num() > 0))
 {
-	Warning(f"PrecomputedVisibility enabled but {UncoveredNavVolumes.Num()} NavMesh zones lack visibility volume coverage.");
+	UE_LOGFMT(LogAngelscript, Warning, "PrecomputedVisibility enabled but {} NavMesh zones lack visibility volume coverage.", UncoveredNavVolumes.Num());
 }
 else
 {
-	Log(f"PrecomputedVisibility audit: enabled={bPrecomputeVisibility}, volumes={VisVolumes.Num()}, estCells={EstimatedCells}.");
+	UE_LOGFMT(LogAngelscript, Log, "PrecomputedVisibility audit: enabled={}, volumes={}, estCells={}.", bPrecomputeVisibility, VisVolumes.Num(), EstimatedCells);
 }
 
 FJsonObject Report;

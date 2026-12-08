@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TSet<UObject> reports Add membership by identity.
+ * @summary A const& TSet<UObject> reports Add membership by identity.
  * @topic Containers
  *
  * ReadAddElementIsContainedUObject
  */
 /**
  * @begin ReadAddElementIsContainedUObject
- * @summary A const&in TSet<UObject> reports Add membership by identity.
+ * @summary A const& TSet<UObject> reports Add membership by identity.
  * @topic Containers
  */
-bool ReadAddElementIsContainedUObject(const TSet<UObject>&in Values)
+bool ReadAddElementIsContainedUObject(const TSet<UObject>& Values)
 {
 	int32 Count = 0;
 	for (UObject Item : Values)

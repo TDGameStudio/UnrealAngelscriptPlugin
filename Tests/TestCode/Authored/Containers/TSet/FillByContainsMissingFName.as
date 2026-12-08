@@ -1,17 +1,17 @@
 /**
  * @version v1
- * @summary An &out TSet<FName> is filled so Contains can miss an absent member.
+ * @summary An & TSet<FName> is filled so Contains can miss an absent member.
  * @topic Containers
  *
  * FillByContainsMissingFName
  */
 /**
  * @begin FillByContainsMissingFName
- * @summary An &out TSet<FName> is filled so Contains can miss an absent member.
+ * @summary An & TSet<FName> is filled so Contains can miss an absent member.
  * @topic Containers
  */
-void FillByContainsMissingFName(TSet<FName>&out Result)
+void FillByContainsMissingFName(TSet<FName>& Result)
 {
-	Result.Add(n"Red");
+	Result.Add(FName("Red"));
 }
 /** @end */

@@ -84,7 +84,7 @@ int VerifyGroup(UWorld World)
 		FPlatformUserId DefaultUser = UInputDeviceLibrary::GetPrimaryPlatformUser();
 		FHardwareDeviceIdentifier LastDevice = DeviceSub.GetMostRecentlyUsedHardwareDevice(DefaultUser);
 		// Headless environment may have no physical input device; ensure query returns cleanly.
-		if (LastDevice.InputClassName == n"DefinitelyInvalidSentinelName")
+		if (LastDevice.InputClassName == FName("DefinitelyInvalidSentinelName"))
 		{
 			return 4;
 		}

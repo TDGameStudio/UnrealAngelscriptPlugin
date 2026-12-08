@@ -17,8 +17,8 @@ class UTObjectPtrAssignPointerCopyTarget : UObject
 
 bool AssignPointerCopiesTargetAndStaysIndependent()
 {
-	UObject First = NewObject(GetTransientPackage(), UTObjectPtrAssignPointerCopyTarget::StaticClass(), n"TObjPtrAssign_Copy0", true);
-	UObject Second = NewObject(GetTransientPackage(), UTObjectPtrAssignPointerCopyTarget::StaticClass(), n"TObjPtrAssign_Copy1", true);
+	UObject First = NewObject(GetTransientPackage(), UTObjectPtrAssignPointerCopyTarget::StaticClass(), FName("TObjPtrAssign_Copy0"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTObjectPtrAssignPointerCopyTarget::StaticClass(), FName("TObjPtrAssign_Copy1"), true);
 	if (First == nullptr || Second == nullptr || First == Second)
 	{
 		return false;

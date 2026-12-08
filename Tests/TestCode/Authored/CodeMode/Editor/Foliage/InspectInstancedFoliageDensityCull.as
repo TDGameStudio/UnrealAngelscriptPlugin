@@ -58,7 +58,7 @@ for (int32 Index = 0; Index < FoliageStats.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("foliageTypeCount", FoliageStats.Num());
 Report.SetNumberField("totalFoliageInstances", TotalInstances);
 Report.SetNumberField("unculledTypeCount", UnculledTypes.Num());
@@ -68,11 +68,11 @@ Report.SetArrayField("denseShadowCasters", DenseShadowCasters);
 
 if (UnculledTypes.Num() > 0 || DenseShadowCasters.Num() > 0)
 {
-	Warning(f"Foliage audit found {UnculledTypes.Num()} unculled foliage types and {DenseShadowCasters.Num()} dense groundcover shadow casters.");
+	UE_LOGFMT(LogAngelscript, Warning, "Foliage audit found {} unculled foliage types and {} dense groundcover shadow casters.", UnculledTypes.Num(), DenseShadowCasters.Num());
 }
 else
 {
-	Log(f"Audited {FoliageStats.Num()} foliage types totaling {TotalInstances} instances with healthy culling and shadow flags.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} foliage types totaling {} instances with healthy culling and shadow flags.", FoliageStats.Num(), TotalInstances);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

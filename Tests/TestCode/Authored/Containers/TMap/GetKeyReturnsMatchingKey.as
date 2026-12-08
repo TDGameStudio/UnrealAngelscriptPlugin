@@ -13,12 +13,12 @@
 bool GetKeyReturnsMatchingKey()
 {
 	TMap<FName, int32> Map;
-	Map.Add(n"Alpha", 1);
+	Map.Add(FName("Alpha"), 1);
 	TMapIterator<FName, int32> It = Map.Iterator();
 	It.Proceed();
 	const TMap<FName, int32> ConstMap = Map;
 	TMapConstIterator<FName, int32> ConstIt = ConstMap.Iterator();
 	ConstIt.Proceed();
-	return It.GetKey() == n"Alpha" && ConstIt.GetKey() == n"Alpha";
+	return It.GetKey() == FName("Alpha") && ConstIt.GetKey() == FName("Alpha");
 }
 /** @end */

@@ -54,6 +54,6 @@ Report.SetNumberField("syncOrBubbleOverheadMs", SyncOverheadMs);
 Report.SetNumberField("syncOverheadRatio", SyncOverheadRatio);
 Report.SetBoolField("syncBubbleDetected", bBubbleDetected);
 
-Log(f"Sync/RHI bubble audit: Frame={Timings.FrameTimeMs} ms, slowest stage={MaxStage} ms, sync overhead={SyncOverheadMs} ms.");
+UE_LOGFMT(LogAngelscript, Log, "Sync/RHI bubble audit: Frame={} ms, slowest stage={} ms, sync overhead={} ms.", Timings.FrameTimeMs, MaxStage, SyncOverheadMs);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

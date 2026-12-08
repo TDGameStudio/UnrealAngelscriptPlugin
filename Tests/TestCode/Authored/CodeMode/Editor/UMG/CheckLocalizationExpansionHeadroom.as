@@ -21,14 +21,14 @@ const float32 ExpansionFactor = 1.40f;
 const float32 AvgGlyphWidthRatio = 0.58f;
 
 TArray<FAssetData> WidgetAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), WidgetAssets, true);
 
 FJsonArray OverflowRisks;
 int32 FixedContainersChecked = 0;
 
 for (int32 i = 0; i < WidgetAssets.Num(); ++i)
 {
-	if (WidgetAssets[i].AssetClassPath.GetAssetName() != n"WidgetBlueprint")
+	if (WidgetAssets[i].AssetClassPath.GetAssetName() != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -76,5 +76,5 @@ Report.SetNumberField("overflowRiskCount", OverflowRisks.Num());
 Report.SetArrayField("overflowRisks", OverflowRisks);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Checked {FixedContainersChecked} fixed-width text containers; flagged {OverflowRisks.Num()} localization overflow risks.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} fixed-width text containers; flagged {} localization overflow risks.", FixedContainersChecked, OverflowRisks.Num());
 /** @end */

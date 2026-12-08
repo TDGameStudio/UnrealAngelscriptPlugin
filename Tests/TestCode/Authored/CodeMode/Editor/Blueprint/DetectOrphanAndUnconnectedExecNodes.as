@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Blueprints", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Blueprints"), BlueprintAssets, true);
 
 FJsonArray DeadIslands;
 int32 AuditedBlueprints = 0;
@@ -26,13 +26,13 @@ int32 TotalOrphanExecNodes = 0;
 for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 {
 	FAssetData Asset = BlueprintAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
 
 	AuditedBlueprints += 1;
-	FString PackagePath = f"{Asset.PackageName}";
+	FString PackagePath = FString::Format("{}", Asset.PackageName);
 	TArray<FBlueprintNodeInfo> Nodes = BlueprintAudit::GetAllNodes(PackagePath);
 
 	int32 OrphanCountInBp = 0;
@@ -77,6 +77,6 @@ Report.SetNumberField("blueprintsWithOrphans", DeadIslands.Num());
 Report.SetNumberField("totalOrphanExecNodes", TotalOrphanExecNodes);
 Report.SetArrayField("blueprints", DeadIslands);
 
-Log(f"Found {TotalOrphanExecNodes} orphan unconnected exec nodes across {DeadIslands.Num()} of {AuditedBlueprints} Blueprints.");
+UE_LOGFMT(LogAngelscript, Log, "Found {} orphan unconnected exec nodes across {} of {} Blueprints.", TotalOrphanExecNodes, DeadIslands.Num(), AuditedBlueprints);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

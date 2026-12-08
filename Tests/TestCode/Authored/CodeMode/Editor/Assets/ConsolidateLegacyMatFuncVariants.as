@@ -26,7 +26,7 @@ if (CanonicalMatches.Num() > 0)
 }
 
 TArray<FAssetData> FunctionAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Materials/Functions", FunctionAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Materials/Functions"), FunctionAssets, true);
 
 TArray<UObject> LegacyVariants;
 FJsonArray ConsolidatedPaths;
@@ -39,8 +39,8 @@ for (int32 Index = 0; Index < FunctionAssets.Num(); ++Index)
 		continue;
 	}
 
-	FString PkgPath = f"{Asset.PackageName}";
-	FString AssetName = f"{Asset.AssetName}";
+	FString PkgPath = FString::Format("{}", Asset.PackageName);
+	FString AssetName = FString::Format("{}", Asset.AssetName);
 	if (PkgPath == CanonicalFnPath)
 	{
 		continue;
@@ -72,11 +72,11 @@ Report.SetArrayField("consolidatedPackages", ConsolidatedPaths);
 
 if (bMerged)
 {
-	Log(f"Consolidated {LegacyVariants.Num()} legacy RimLight MaterialFunctions onto {CanonicalFnPath}.");
+	UE_LOGFMT(LogAngelscript, Log, "Consolidated {} legacy RimLight MaterialFunctions onto {}.", LegacyVariants.Num(), CanonicalFnPath);
 }
 else
 {
-	Log(f"No legacy RimLight MaterialFunction variants required consolidation.");
+	UE_LOGFMT(LogAngelscript, Log, "No legacy RimLight MaterialFunction variants required consolidation.");
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

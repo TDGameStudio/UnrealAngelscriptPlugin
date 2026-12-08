@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), AllAssets, true, true);
 
 FTopLevelAssetPath WorldClass("/Script/Engine.World");
 FTopLevelAssetPath TextureClass("/Script/Engine.Texture2D");
@@ -29,7 +29,7 @@ FJsonArray MisplacedAssets;
 for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 {
 	FAssetData Asset = AllAssets[Index];
-	FString PkgPath = f"{Asset.PackagePath}";
+	FString PkgPath = FString::Format("{}", Asset.PackagePath);
 	if (PkgPath.StartsWith("/Game/Developers"))
 	{
 		continue;
@@ -70,8 +70,8 @@ Report.SetArrayField("misplacedAssets", MisplacedAssets);
 
 if (MisplacedAssets.Num() > 0)
 {
-	Warning(f"Detected {MisplacedAssets.Num()} assets placed in mismatched content folders.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} assets placed in mismatched content folders.", MisplacedAssets.Num());
 }
-Log(f"Folder placement audit scanned {AllAssets.Num()} assets.");
+UE_LOGFMT(LogAngelscript, Log, "Folder placement audit scanned {} assets.", AllAssets.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

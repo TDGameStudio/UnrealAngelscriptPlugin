@@ -91,6 +91,6 @@ Report.SetNumberField("zeroIntervalComponents", ZeroIntervalComponents);
 Report.SetNumberField("uniqueTickingComponentClasses", ZeroIntervalByClass.Num());
 Report.SetArrayField("hotComponentClasses", HotComponentClasses);
 
-Log(f"Component tick census: {ZeroIntervalComponents} zero-interval ticking out of {TotalComponents} total components.");
+UE_LOGFMT(LogAngelscript, Log, "Component tick census: {} zero-interval ticking out of {} total components.", ZeroIntervalComponents, TotalComponents);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

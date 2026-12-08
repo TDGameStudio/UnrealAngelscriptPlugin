@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), AllAssets, true);
 
 TMap<FName, FName> PackageToClassMap;
 for (int32 Idx = 0; Idx < AllAssets.Num(); ++Idx)
@@ -59,15 +59,15 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 			continue;
 		}
 
-		if (RefClass == n"Blueprint" || RefClass == n"AnimBlueprint")
+		if (RefClass == FName("Blueprint") || RefClass == FName("AnimBlueprint"))
 		{
 			BPRefs += 1;
 		}
-		else if (RefClass == n"WidgetBlueprint")
+		else if (RefClass == FName("WidgetBlueprint"))
 		{
 			WidgetRefs += 1;
 		}
-		else if (RefClass == n"DataTable")
+		else if (RefClass == FName("DataTable"))
 		{
 			DataTableRefs += 1;
 		}
@@ -99,6 +99,6 @@ Report.SetNumberField("userDefinedStructCount", StructCount);
 Report.SetNumberField("highRiskStructCount", HighRiskStructCount);
 Report.SetArrayField("structImpacts", StructImpacts);
 
-Log(f"Scanned {StructCount} UserDefinedStructs across /Game; {HighRiskStructCount} have high schema-change blast radius across BPs and DataTables.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} UserDefinedStructs across /Game; {} have high schema-change blast radius across BPs and DataTables.", StructCount, HighRiskStructCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

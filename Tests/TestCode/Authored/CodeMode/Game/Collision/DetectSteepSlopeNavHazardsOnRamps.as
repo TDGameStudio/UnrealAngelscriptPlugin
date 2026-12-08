@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Ramps;
-GetAllActorsOfClassWithTag(n"RampSurface", Ramps);
+GetAllActorsOfClassWithTag(FName("RampSurface"), Ramps);
 
 const float64 MinWalkableCosine = 0.7071;
 const int32 SampleCount = 5;
@@ -85,6 +85,6 @@ Report.SetNumberField("samplesTaken", SamplesTaken);
 Report.SetNumberField("steepSamples", SteepSamples);
 Report.SetArrayField("hazards", Hazards);
 
-Log(f"Ramp slope audit sampled {SamplesTaken} points across {Ramps.Num()} ramps: {SteepSamples} exceed 45 degrees.");
+UE_LOGFMT(LogAngelscript, Log, "Ramp slope audit sampled {} points across {} ramps: {} exceed 45 degrees.", SamplesTaken, Ramps.Num(), SteepSamples);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

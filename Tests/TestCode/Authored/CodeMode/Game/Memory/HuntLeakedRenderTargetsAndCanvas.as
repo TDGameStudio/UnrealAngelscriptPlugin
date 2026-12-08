@@ -76,6 +76,6 @@ Report.SetNumberField("rootedRT2D", RootedRT2D);
 Report.SetNumberField("totalEstimatedMB", TotalMB);
 Report.SetArrayField("renderTargets", RenderTargets);
 
-Log(f"RenderTarget leak hunt: {TotalRT2D} live RT2D surfaces ({TransientRT2D} transient, {RootedRT2D} rooted), est. {TotalMB} MB.");
+UE_LOGFMT(LogAngelscript, Log, "RenderTarget leak hunt: {} live RT2D surfaces ({} transient, {} rooted), est. {} MB.", TotalRT2D, TransientRT2D, RootedRT2D, TotalMB);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

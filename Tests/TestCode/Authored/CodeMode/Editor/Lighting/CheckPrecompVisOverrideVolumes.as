@@ -84,7 +84,7 @@ for (int32 Index = 0; Index < OverrideVolumes.Num(); ++Index)
 	}
 }
 
-Log(f"Audited {OverrideVolumes.Num()} PrecomputedVisibilityOverrideVolumes: {EmptyVolumeCount} empty, {StaleReferenceCount} stale refs, {ConflictCount} conflicts.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} PrecomputedVisibilityOverrideVolumes: {} empty, {} stale refs, {} conflicts.", OverrideVolumes.Num(), EmptyVolumeCount, StaleReferenceCount, ConflictCount);
 
 FJsonObject Report;
 Report.SetNumberField("overrideVolumeCount", OverrideVolumes.Num());

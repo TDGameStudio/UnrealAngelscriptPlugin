@@ -64,7 +64,7 @@ for (int32 Index = 0; Index < Controllers.Num(); ++Index)
 		Entry.SetNumberField("invalidTypeKeys", Audit.InvalidTypeKeyCount);
 		Entry.SetNumberField("parentChainDepth", Audit.ParentChainDepth);
 		SchemaIssues.AddObject(Entry);
-		Warning(f"BlackboardData {AssetPath} has {Audit.ShadowedKeyCount} shadowed keys and {Audit.InvalidTypeKeyCount} invalid types.");
+		UE_LOGFMT(LogAngelscript, Warning, "BlackboardData {} has {} shadowed keys and {} invalid types.", AssetPath, Audit.ShadowedKeyCount, Audit.InvalidTypeKeyCount);
 	}
 }
 
@@ -73,6 +73,6 @@ Report.SetNumberField("uniqueBlackboardAssets", UniqueAssetsAudited);
 Report.SetNumberField("assetsWithIssues", SchemaIssues.Num());
 Report.SetArrayField("schemaIssues", SchemaIssues);
 
-Log(f"Blackboard schema audit: {SchemaIssues.Num()} assets with issues out of {UniqueAssetsAudited} unique BlackboardData assets.");
+UE_LOGFMT(LogAngelscript, Log, "Blackboard schema audit: {} assets with issues out of {} unique BlackboardData assets.", SchemaIssues.Num(), UniqueAssetsAudited);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

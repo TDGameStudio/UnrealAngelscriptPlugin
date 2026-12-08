@@ -24,7 +24,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Targets;
-GetAllActorsOfClassWithTag(n"SnapshotSubject", Targets);
+GetAllActorsOfClassWithTag(FName("SnapshotSubject"), Targets);
 AActor Subject = (Targets.Num() > 0) ? Targets[0] : nullptr;
 bool bSpawnedTemp = false;
 
@@ -73,6 +73,6 @@ Report.SetNumberField("changedFieldCount", ChangedFields.Num());
 Report.SetBoolField("detectedMutation", ChangedFields.Num() > 0);
 Report.SetArrayField("changedFields", DiffArray);
 
-Log(f"Actor property JSON snapshot diff detected {ChangedFields.Num()} mutated fields.");
+UE_LOGFMT(LogAngelscript, Log, "Actor property JSON snapshot diff detected {} mutated fields.", ChangedFields.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -80,11 +80,11 @@ Report.SetArrayField("lightCardFindings", LightCardFindings);
 
 if (LightCardFindings.Num() > 0)
 {
-	Warning(f"nDisplay LightCard audit found {LightCardFindings.Num()} cards unattached, casting shadows, or with invalid scale.");
+	UE_LOGFMT(LogAngelscript, Warning, "nDisplay LightCard audit found {} cards unattached, casting shadows, or with invalid scale.", LightCardFindings.Num());
 }
 else
 {
-	Log(f"Verified {InspectedCards} nDisplay LightCard/ChromaCard actors with clean attachment and shadow hygiene.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} nDisplay LightCard/ChromaCard actors with clean attachment and shadow hygiene.", InspectedCards);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -22,7 +22,7 @@ int32 MaxWrinkleMapDim = 4096;
 float32 MaxFaceTextureVramMb = 96.0f;
 
 TArray<FAssetData> TextureAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/MetaHumans", TextureAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/MetaHumans"), TextureAssets, true);
 
 FJsonArray OversizedWrinkleMaps;
 int32 InspectedFaceTextures = 0;
@@ -30,7 +30,7 @@ float32 TotalFaceVramMb = 0.0f;
 
 for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 {
-	FString AssetNameStr = f"{TextureAssets[Index].AssetName}";
+	FString AssetNameStr = FString::Format("{}", TextureAssets[Index].AssetName);
 	if (!AssetNameStr.Contains("WM") && !AssetNameStr.Contains("Wrinkle") && !AssetNameStr.Contains("Cavity"))
 	{
 		continue;
@@ -70,11 +70,11 @@ Report.SetArrayField("oversizedWrinkleMaps", OversizedWrinkleMaps);
 
 if (OversizedWrinkleMaps.Num() > 0 || TotalFaceVramMb > MaxFaceTextureVramMb)
 {
-	Warning(f"FaceRig wrinkle map audit flagged {OversizedWrinkleMaps.Num()} textures (total {TotalFaceVramMb} MB VRAM).");
+	UE_LOGFMT(LogAngelscript, Warning, "FaceRig wrinkle map audit flagged {} textures (total {} MB VRAM).", OversizedWrinkleMaps.Num(), TotalFaceVramMb);
 }
 else
 {
-	Log(f"Verified {InspectedFaceTextures} MetaHuman wrinkle/cavity textures within {MaxFaceTextureVramMb} MB VRAM budget.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} MetaHuman wrinkle/cavity textures within {} MB VRAM budget.", InspectedFaceTextures, MaxFaceTextureVramMb);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

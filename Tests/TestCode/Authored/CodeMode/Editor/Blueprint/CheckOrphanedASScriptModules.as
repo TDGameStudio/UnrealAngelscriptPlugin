@@ -71,6 +71,6 @@ Report.SetNumberField("concreteASActorClasses", TotalASActors);
 Report.SetNumberField("unreferencedASActorCount", UnusedASActors.Num());
 Report.SetArrayField("unreferencedASActors", UnusedASActors);
 
-Log(f"Audited {TotalASActors} concrete AngelScript actor classes; {UnusedASActors.Num()} have no derived Blueprints or world placements.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} concrete AngelScript actor classes; {} have no derived Blueprints or world placements.", TotalASActors, UnusedASActors.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -17,10 +17,10 @@ class UTArrayCopyRangeUObjectHost : UObject
 
 bool CopyRangeUObject()
 {
-	UObject A = NewObject(GetTransientPackage(), UTArrayCopyRangeUObjectHost::StaticClass(), n"CopyRange_A", true);
-	UObject B = NewObject(GetTransientPackage(), UTArrayCopyRangeUObjectHost::StaticClass(), n"CopyRange_B", true);
-	UObject C = NewObject(GetTransientPackage(), UTArrayCopyRangeUObjectHost::StaticClass(), n"CopyRange_C", true);
-	UObject D = NewObject(GetTransientPackage(), UTArrayCopyRangeUObjectHost::StaticClass(), n"CopyRange_D", true);
+	UObject A = NewObject(GetTransientPackage(), UTArrayCopyRangeUObjectHost::StaticClass(), FName("CopyRange_A"), true);
+	UObject B = NewObject(GetTransientPackage(), UTArrayCopyRangeUObjectHost::StaticClass(), FName("CopyRange_B"), true);
+	UObject C = NewObject(GetTransientPackage(), UTArrayCopyRangeUObjectHost::StaticClass(), FName("CopyRange_C"), true);
+	UObject D = NewObject(GetTransientPackage(), UTArrayCopyRangeUObjectHost::StaticClass(), FName("CopyRange_D"), true);
 	TArray<UObject> Source;
 	Source.Add(A);
 	Source.Add(B);

@@ -63,11 +63,11 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0 || UnboundVolumeCount > 1)
 {
-	Warning(f"Mobile post-process audit flagged {Violations.Num()} volumes with expensive mobile effects and {UnboundVolumeCount} unbounded volumes.");
+	UE_LOGFMT(LogAngelscript, Warning, "Mobile post-process audit flagged {} volumes with expensive mobile effects and {} unbounded volumes.", Violations.Num(), UnboundVolumeCount);
 }
 else
 {
-	Log(f"Mobile post-process audit passed across {EnabledVolumes} enabled PostProcessVolumes.");
+	UE_LOGFMT(LogAngelscript, Log, "Mobile post-process audit passed across {} enabled PostProcessVolumes.", EnabledVolumes);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

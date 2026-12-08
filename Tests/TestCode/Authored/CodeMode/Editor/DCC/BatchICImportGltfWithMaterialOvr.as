@@ -17,7 +17,7 @@
  * @summary Runs automated Interchange imports on staged GLB assets with material instance parenting and texture import enabled.
  * @topic CodeMode
  */
-FString GltfStagingDir = f"{FPaths::ProjectDir()}ArtSource/Staging/Lookdev";
+FString GltfStagingDir = FString::Format("{}ArtSource/Staging/Lookdev", FPaths::ProjectDir());
 FString DestContentPath = "/Game/Art/Lookdev/Imported";
 FString MasterMaterialPath = "/Game/Materials/Master/M_MasterPBR.M_MasterPBR";
 
@@ -64,6 +64,6 @@ Report.SetNumberField("discoveredGlbCount", GlbFiles.Num());
 Report.SetNumberField("importedCount", ImportedCount);
 Report.SetArrayField("results", Results);
 
-Log(f"Imported {ImportedCount} of {GlbFiles.Num()} GLB assets via Interchange with master material parenting.");
+UE_LOGFMT(LogAngelscript, Log, "Imported {} of {} GLB assets via Interchange with master material parenting.", ImportedCount, GlbFiles.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

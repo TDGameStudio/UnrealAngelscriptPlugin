@@ -30,7 +30,7 @@ GetAllActorsOfClass(Players);
 bool bInNarrativeMode = false;
 for (int32 p = 0; p < Players.Num(); ++p)
 {
-	if (Players[p] != nullptr && (Players[p].ActorHasTag(n"State:InCutscene") || Players[p].ActorHasTag(n"State:InDialogue")))
+	if (Players[p] != nullptr && (Players[p].ActorHasTag(FName("State:InCutscene")) || Players[p].ActorHasTag(FName("State:InDialogue"))))
 	{
 		bInNarrativeMode = true;
 		break;
@@ -68,11 +68,11 @@ Report.SetArrayField("leakedDuckingMixes", LeakedDuckingMixes);
 
 if (LeakedDuckingMixes.Num() > 0)
 {
-	Warning(f"Cutscene audio ducking audit found {LeakedDuckingMixes.Num()} leaked SoundMix overrides muffling gameplay audio.");
+	UE_LOGFMT(LogAngelscript, Warning, "Cutscene audio ducking audit found {} leaked SoundMix overrides muffling gameplay audio.", LeakedDuckingMixes.Num());
 }
 else
 {
-	Log(f"Cutscene audio mix and ducking audit clean ({ActiveMixes.Num()} active mixes).");
+	UE_LOGFMT(LogAngelscript, Log, "Cutscene audio mix and ducking audit clean ({} active mixes).", ActiveMixes.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

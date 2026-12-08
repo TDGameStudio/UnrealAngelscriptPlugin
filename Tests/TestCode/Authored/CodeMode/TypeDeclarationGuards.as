@@ -25,7 +25,7 @@ class ATransientLeak : AActor
 
 void Main()
 {
-	Log("UCLASS declaration in transient module must never execute.");
+	UE_LOGFMT(LogAngelscript, Log, "UCLASS declaration in transient module must never execute.");
 }
 /** @end */
 /**
@@ -42,7 +42,7 @@ struct FTransientData
 
 void Main()
 {
-	Log("USTRUCT declaration in transient module must never execute.");
+	UE_LOGFMT(LogAngelscript, Log, "USTRUCT declaration in transient module must never execute.");
 }
 /** @end */
 /**
@@ -59,7 +59,7 @@ enum ETransientMode
 
 void Main()
 {
-	Log("UENUM declaration in transient module must never execute.");
+	UE_LOGFMT(LogAngelscript, Log, "UENUM declaration in transient module must never execute.");
 }
 /** @end */
 /**
@@ -75,7 +75,7 @@ class FPlainHelper
 void Main()
 {
 	FPlainHelper Helper;
-	Log(f"Plain script class value={Helper.Value}");
+	UE_LOGFMT(LogAngelscript, Log, "Plain script class value={}", Helper.Value);
 }
 /** @end */
 /**
@@ -90,7 +90,7 @@ interface ITransientIface
 
 void Main()
 {
-	Log("Interface declaration in transient module must never execute.");
+	UE_LOGFMT(LogAngelscript, Log, "Interface declaration in transient module must never execute.");
 }
 /** @end */
 /**
@@ -102,6 +102,6 @@ funcdef void FTransientCallback();
 
 void Main()
 {
-	Log("Funcdef declaration in transient module must never execute.");
+	UE_LOGFMT(LogAngelscript, Log, "Funcdef declaration in transient module must never execute.");
 }
 /** @end */

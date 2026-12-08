@@ -96,6 +96,6 @@ Report.SetNumberField("attachedActorCount", AttachedTotal);
 Report.SetNumberField("treeRootCount", Trees.Num());
 Report.SetArrayField("trees", Trees);
 
-Log(f"Attached actor tree inspection: {Trees.Num()} root trees owning {AttachedTotal} attached descendants.");
+UE_LOGFMT(LogAngelscript, Log, "Attached actor tree inspection: {} root trees owning {} attached descendants.", Trees.Num(), AttachedTotal);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

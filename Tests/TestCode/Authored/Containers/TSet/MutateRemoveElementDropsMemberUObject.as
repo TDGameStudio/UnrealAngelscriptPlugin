@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TSet<UObject> receives Remove of a present member.
+ * @summary An & TSet<UObject> receives Remove of a present member.
  * @topic Containers
  *
  * MutateRemoveElementDropsMemberUObject
  */
 /**
  * @begin MutateRemoveElementDropsMemberUObject
- * @summary An &inout TSet<UObject> receives Remove of a present member.
+ * @summary An & TSet<UObject> receives Remove of a present member.
  * @topic Containers
  */
-void MutateRemoveElementDropsMemberUObject(TSet<UObject>&inout Values)
+void MutateRemoveElementDropsMemberUObject(TSet<UObject>& Values)
 {
 	UObject Drop = nullptr;
 	for (UObject Item : Values)

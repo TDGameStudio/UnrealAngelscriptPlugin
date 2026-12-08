@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Spawns;
-GetAllActorsOfClassWithTag(n"EnemySpawn", Spawns);
+GetAllActorsOfClassWithTag(FName("EnemySpawn"), Spawns);
 
 const float64 MaxDropCm = 300.0;
 int32 SolidSupportCount = 0;
@@ -85,6 +85,6 @@ Report.SetNumberField("queryOnlyFloorCount", QueryOnlyFloorCount);
 Report.SetNumberField("noFloorCount", NoFloorCount);
 Report.SetArrayField("riskSpawns", RiskSpawns);
 
-Log(f"Ragdoll floor support audit: {SolidSupportCount} solid, {QueryOnlyFloorCount} query-only, {NoFloorCount} missing floor.");
+UE_LOGFMT(LogAngelscript, Log, "Ragdoll floor support audit: {} solid, {} query-only, {} missing floor.", SolidSupportCount, QueryOnlyFloorCount, NoFloorCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

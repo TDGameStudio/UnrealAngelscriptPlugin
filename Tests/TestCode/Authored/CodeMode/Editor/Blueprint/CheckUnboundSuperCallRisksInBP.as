@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray MissingSuperCalls;
 int32 AuditedASDerivedBPs = 0;
@@ -25,7 +25,7 @@ int32 AuditedASDerivedBPs = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -90,11 +90,11 @@ Report.SetArrayField("missingSuperCalls", MissingSuperCalls);
 
 if (MissingSuperCalls.Num() > 0)
 {
-	Warning(f"Found {MissingSuperCalls.Num()} AngelScript-derived Blueprints overriding lifecycle events without calling Super.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} AngelScript-derived Blueprints overriding lifecycle events without calling Super.", MissingSuperCalls.Num());
 }
 else
 {
-	Log(f"All {AuditedASDerivedBPs} AngelScript-derived Blueprints properly invoke parent lifecycle events.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} AngelScript-derived Blueprints properly invoke parent lifecycle events.", AuditedASDerivedBPs);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

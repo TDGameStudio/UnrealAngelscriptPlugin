@@ -70,12 +70,12 @@ for (int32 Idx = 0; Idx < SkyLights.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("activePostProcessVolumes", PpEntries.Num());
 Report.SetNumberField("skyLightCount", SkyEntries.Num());
 Report.SetArrayField("postProcessVolumes", PpEntries);
 Report.SetArrayField("skyLights", SkyEntries);
 
-Log(f"Checked {PpEntries.Num()} PostProcessVolumes and {SkyEntries.Num()} SkyLights for Lumen setup.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} PostProcessVolumes and {} SkyLights for Lumen setup.", PpEntries.Num(), SkyEntries.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

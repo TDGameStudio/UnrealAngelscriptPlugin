@@ -1,13 +1,13 @@
 /**
  * @version v1
- * @summary An &out TArray<UObject> is filled then Remove deletes every matching handle.
+ * @summary An & TArray<UObject> is filled then Remove deletes every matching handle.
  * @topic Containers
  *
  * FillByRemoveAllMatchesUObject
  */
 /**
  * @begin FillByRemoveAllMatchesUObject
- * @summary An &out TArray<UObject> is filled then Remove deletes every matching handle.
+ * @summary An & TArray<UObject> is filled then Remove deletes every matching handle.
  * @topic Containers
  */
 UCLASS()
@@ -15,13 +15,13 @@ class UTArrayFillByRemoveAllMatchesUObjectHost : UObject
 {
 }
 
-void FillByRemoveAllMatchesUObject(TArray<UObject>&out Result)
+void FillByRemoveAllMatchesUObject(TArray<UObject>& Result)
 {
-	UObject First = NewObject(GetTransientPackage(), UTArrayFillByRemoveAllMatchesUObjectHost::StaticClass(), n"FillByRemoveAllMatches_A", true);
-	UObject Match = NewObject(GetTransientPackage(), UTArrayFillByRemoveAllMatchesUObjectHost::StaticClass(), n"FillByRemoveAllMatches_B", true);
-	UObject Third = NewObject(GetTransientPackage(), UTArrayFillByRemoveAllMatchesUObjectHost::StaticClass(), n"FillByRemoveAllMatches_C", true);
-	UObject Fourth = NewObject(GetTransientPackage(), UTArrayFillByRemoveAllMatchesUObjectHost::StaticClass(), n"FillByRemoveAllMatches_D", true);
-	UObject Fifth = NewObject(GetTransientPackage(), UTArrayFillByRemoveAllMatchesUObjectHost::StaticClass(), n"FillByRemoveAllMatches_E", true);
+	UObject First = NewObject(GetTransientPackage(), UTArrayFillByRemoveAllMatchesUObjectHost::StaticClass(), FName("FillByRemoveAllMatches_A"), true);
+	UObject Match = NewObject(GetTransientPackage(), UTArrayFillByRemoveAllMatchesUObjectHost::StaticClass(), FName("FillByRemoveAllMatches_B"), true);
+	UObject Third = NewObject(GetTransientPackage(), UTArrayFillByRemoveAllMatchesUObjectHost::StaticClass(), FName("FillByRemoveAllMatches_C"), true);
+	UObject Fourth = NewObject(GetTransientPackage(), UTArrayFillByRemoveAllMatchesUObjectHost::StaticClass(), FName("FillByRemoveAllMatches_D"), true);
+	UObject Fifth = NewObject(GetTransientPackage(), UTArrayFillByRemoveAllMatchesUObjectHost::StaticClass(), FName("FillByRemoveAllMatches_E"), true);
 	Result.Add(First);
 	Result.Add(Match);
 	Result.Add(Third);

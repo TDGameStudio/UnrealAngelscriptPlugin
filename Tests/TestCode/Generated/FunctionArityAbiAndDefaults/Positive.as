@@ -90,7 +90,7 @@ int ComputeWeighted(int A = 1, int B = 2, int C = 3, int D = 4)
 	return A * 1000 + B * 100 + C * 10 + D;
 }
 
-void RefDirections(const int& in A, int& out B, int& inout C)
+void RefDirections(const int& A, int& B, int& C)
 {
 	B = A * 2;
 	C += A;

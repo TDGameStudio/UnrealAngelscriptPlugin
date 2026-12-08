@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Pickups;
-GetAllActorsOfClassWithTag(n"PickupSpawn", Pickups);
+GetAllActorsOfClassWithTag(FName("PickupSpawn"), Pickups);
 
 const float32 InteractionRadius = 90.0f;
 const int32 MaxAllowedOverlaps = 2;
@@ -68,6 +68,6 @@ Report.SetNumberField("pickupsAudited", Pickups.Num());
 Report.SetNumberField("crowdedPickups", CrowdedCount);
 Report.SetArrayField("crowdedList", CrowdedList);
 
-Log(f"Pickup crowding audit checked {Pickups.Num()} spawns; {CrowdedCount} exceeded {MaxAllowedOverlaps} overlaps.");
+UE_LOGFMT(LogAngelscript, Log, "Pickup crowding audit checked {} spawns; {} exceeded {} overlaps.", Pickups.Num(), CrowdedCount, MaxAllowedOverlaps);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

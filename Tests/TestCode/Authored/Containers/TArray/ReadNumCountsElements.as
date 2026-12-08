@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TArray<int32> reports Num of three elements.
+ * @summary A const& TArray<int32> reports Num of three elements.
  * @topic Containers
  *
  * ReadNumCountsElements
  */
 /**
  * @begin ReadNumCountsElements
- * @summary A const&in TArray<int32> reports Num of three elements.
+ * @summary A const& TArray<int32> reports Num of three elements.
  * @topic Containers
  */
-bool ReadNumCountsElements(const TArray<int32>&in Values)
+bool ReadNumCountsElements(const TArray<int32>& Values)
 {
 	return Values.Num() == 3;
 }

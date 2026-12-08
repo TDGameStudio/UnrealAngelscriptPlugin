@@ -26,7 +26,7 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	UTextBlock Label = Cast<UTextBlock>(Host.ConstructWidget(UTextBlock::StaticClass(), n"StatusLabel"));
+	UTextBlock Label = Cast<UTextBlock>(Host.ConstructWidget(UTextBlock::StaticClass(), FName("StatusLabel")));
 	if (Label == nullptr)
 	{
 		return 3;
@@ -99,8 +99,8 @@ int VerifyGroup(UWorld World)
 		return 3;
 	}
 
-	UVerticalBox Container = Cast<UVerticalBox>(Host.ConstructWidget(UVerticalBox::StaticClass(), n"FocusContainer"));
-	UButton ActionButton = Cast<UButton>(Host.ConstructWidget(UButton::StaticClass(), n"ActionButton"));
+	UVerticalBox Container = Cast<UVerticalBox>(Host.ConstructWidget(UVerticalBox::StaticClass(), FName("FocusContainer")));
+	UButton ActionButton = Cast<UButton>(Host.ConstructWidget(UButton::StaticClass(), FName("ActionButton")));
 	if (Container == nullptr || ActionButton == nullptr)
 	{
 		return 4;
@@ -179,9 +179,9 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	UVerticalBox RootPanel = Cast<UVerticalBox>(Host.ConstructWidget(UVerticalBox::StaticClass(), n"NavRoot"));
-	UButton TopButton = Cast<UButton>(Host.ConstructWidget(UButton::StaticClass(), n"TopNavButton"));
-	UButton BottomButton = Cast<UButton>(Host.ConstructWidget(UButton::StaticClass(), n"BottomNavButton"));
+	UVerticalBox RootPanel = Cast<UVerticalBox>(Host.ConstructWidget(UVerticalBox::StaticClass(), FName("NavRoot")));
+	UButton TopButton = Cast<UButton>(Host.ConstructWidget(UButton::StaticClass(), FName("TopNavButton")));
+	UButton BottomButton = Cast<UButton>(Host.ConstructWidget(UButton::StaticClass(), FName("BottomNavButton")));
 	if (RootPanel == nullptr || TopButton == nullptr || BottomButton == nullptr)
 	{
 		return 3;

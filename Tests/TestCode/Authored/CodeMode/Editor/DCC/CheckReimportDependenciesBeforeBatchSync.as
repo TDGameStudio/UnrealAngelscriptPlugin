@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ArtAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Art/Environment", ArtAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Art/Environment"), ArtAssets, true);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -64,6 +64,6 @@ Report.SetNumberField("staleAssetCount", StaleAssetCount);
 Report.SetNumberField("highImpactCount", HighImpactCount);
 Report.SetArrayField("impactReports", ImpactReports);
 
-Log(f"Found {StaleAssetCount} stale environment assets prior to batch reimport; {HighImpactCount} have 10 or more referencers.");
+UE_LOGFMT(LogAngelscript, Log, "Found {} stale environment assets prior to batch reimport; {} have 10 or more referencers.", StaleAssetCount, HighImpactCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

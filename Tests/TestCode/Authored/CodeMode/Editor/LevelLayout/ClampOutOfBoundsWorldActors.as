@@ -45,7 +45,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	OutOfBoundsCount += 1;
 	bool bWasClamped = false;
 
-	if (Actor.ActorHasTag(n"AutoClamp"))
+	if (Actor.ActorHasTag(FName("AutoClamp")))
 	{
 		FVector ClampedLoc(
 			FMath::Clamp(Loc.X, -MaxSafeExtentCm, MaxSafeExtentCm),
@@ -74,11 +74,11 @@ Report.SetArrayField("offenders", Offenders);
 
 if (OutOfBoundsCount > 0)
 {
-	Warning(f"Found {OutOfBoundsCount} out-of-bounds actors beyond {MaxSafeExtentCm} cm ({ClampedCount} auto-clamped).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} out-of-bounds actors beyond {} cm ({} auto-clamped).", OutOfBoundsCount, MaxSafeExtentCm, ClampedCount);
 }
 else
 {
-	Log(f"All {AllActors.Num()} scanned world actors are within safe playable bounds.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} scanned world actors are within safe playable bounds.", AllActors.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

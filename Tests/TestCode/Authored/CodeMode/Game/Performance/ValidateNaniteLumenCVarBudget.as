@@ -57,6 +57,6 @@ Report.SetNumberField("reflectionMethod", ReflectionMethod);
 Report.SetNumberField("lumenHardwareRayTracing", HardwareRt);
 Report.SetArrayField("scalabilityNotes", Notes);
 
-Log(f"Nanite/Lumen CVar audit: Nanite={NaniteEnabled}, MaxPx={MaxPixelsPerEdge}, GI={GiMethod}, Refl={ReflectionMethod}, HWRT={HardwareRt}.");
+UE_LOGFMT(LogAngelscript, Log, "Nanite/Lumen CVar audit: Nanite={}, MaxPx={}, GI={}, Refl={}, HWRT={}.", NaniteEnabled, MaxPixelsPerEdge, GiMethod, ReflectionMethod, HardwareRt);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

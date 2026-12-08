@@ -394,7 +394,7 @@ class ATestActorInterfaceBoundMethods : AActor
 UCLASS()
 class ATestActorInterfaceSpawned : AActor
 {
-	default Tags.Add(n"ActorInterfaceSpawned");
+	default Tags.Add(FName("ActorInterfaceSpawned"));
 
 	UPROPERTY(DefaultComponent, RootComponent)
 	USceneComponent RootScene;
@@ -417,19 +417,19 @@ class ATestActorInterfaceSpawnAndQuery : AActor
 	UFUNCTION()
 	int RunSpawnAndQuery()
 	{
-		AActor NativeSpawned = AActor::Spawn(FVector(100.0, 0.0, 0.0), FRotator::ZeroRotator, n"ActorInterfaceNativeSpawned");
+		AActor NativeSpawned = AActor::Spawn(FVector(100.0, 0.0, 0.0), FRotator::ZeroRotator, FName("ActorInterfaceNativeSpawned"));
 		if (!IsValid(NativeSpawned))
 		{
 			return 10;
 		}
 
-		AActor GenericSpawned = SpawnActor(ATestActorInterfaceSpawned::StaticClass(), FVector(200.0, 0.0, 0.0), FRotator::ZeroRotator, n"ActorInterfaceGenericSpawned");
+		AActor GenericSpawned = SpawnActor(ATestActorInterfaceSpawned::StaticClass(), FVector(200.0, 0.0, 0.0), FRotator::ZeroRotator, FName("ActorInterfaceGenericSpawned"));
 		if (!IsValid(GenericSpawned))
 		{
 			return 20;
 		}
 
-		AActor DeferredSpawned = SpawnActor(ATestActorInterfaceSpawned::StaticClass(), FVector(300.0, 0.0, 0.0), FRotator::ZeroRotator, n"ActorInterfaceDeferredSpawned", true);
+		AActor DeferredSpawned = SpawnActor(ATestActorInterfaceSpawned::StaticClass(), FVector(300.0, 0.0, 0.0), FRotator::ZeroRotator, FName("ActorInterfaceDeferredSpawned"), true);
 		if (!IsValid(DeferredSpawned))
 		{
 			return 30;
@@ -440,7 +440,7 @@ class ATestActorInterfaceSpawnAndQuery : AActor
 			return 40;
 		}
 
-		AActor DeferredTransformSpawned = SpawnActor(ATestActorInterfaceSpawned::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, n"ActorInterfaceDeferredTransformSpawned", true);
+		AActor DeferredTransformSpawned = SpawnActor(ATestActorInterfaceSpawned::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, FName("ActorInterfaceDeferredTransformSpawned"), true);
 		if (!IsValid(DeferredTransformSpawned))
 		{
 			return 45;
@@ -451,13 +451,13 @@ class ATestActorInterfaceSpawnAndQuery : AActor
 			return 46;
 		}
 
-		AActor PersistentSpawned = SpawnPersistentActor(ATestActorInterfaceSpawned::StaticClass(), FVector(400.0, 0.0, 0.0), FRotator::ZeroRotator, n"ActorInterfacePersistentSpawned");
+		AActor PersistentSpawned = SpawnPersistentActor(ATestActorInterfaceSpawned::StaticClass(), FVector(400.0, 0.0, 0.0), FRotator::ZeroRotator, FName("ActorInterfacePersistentSpawned"));
 		if (!IsValid(PersistentSpawned))
 		{
 			return 50;
 		}
 
-		AActor PersistentDeferredSpawned = SpawnPersistentActor(ATestActorInterfaceSpawned::StaticClass(), FVector(450.0, 0.0, 0.0), FRotator::ZeroRotator, n"ActorInterfacePersistentDeferredSpawned", true);
+		AActor PersistentDeferredSpawned = SpawnPersistentActor(ATestActorInterfaceSpawned::StaticClass(), FVector(450.0, 0.0, 0.0), FRotator::ZeroRotator, FName("ActorInterfacePersistentDeferredSpawned"), true);
 		if (!IsValid(PersistentDeferredSpawned))
 		{
 			return 55;
@@ -483,7 +483,7 @@ class ATestActorInterfaceSpawnAndQuery : AActor
 		}
 
 		TArray<AActor> TaggedActors;
-		GetAllActorsOfClassWithTag(n"ActorInterfaceSpawned", TaggedActors);
+		GetAllActorsOfClassWithTag(FName("ActorInterfaceSpawned"), TaggedActors);
 		if (TaggedActors.Num() < 5)
 		{
 			return 80;
@@ -691,7 +691,7 @@ class AFunctionalTimerActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		LoopingHandle = UKismetSystemLibrary::SetTimer(this, n"NoopTimerCallback", 0.5f, true);
+		LoopingHandle = UKismetSystemLibrary::SetTimer(this, FName("NoopTimerCallback"), 0.5f, true);
 		bAfterSetIsPaused = UKismetSystemLibrary::IsTimerPausedHandle(LoopingHandle);
 
 		UKismetSystemLibrary::PauseTimerHandle(LoopingHandle);
@@ -1162,7 +1162,7 @@ class ATestActorSpawnInvalidClass : AActor
 	UFUNCTION()
 	void RunSpawnInvalidClassTest()
 	{
-		AActor Spawned = SpawnActor(nullptr, FVector::ZeroVector, FRotator::ZeroRotator, n"InvalidSpawn");
+		AActor Spawned = SpawnActor(nullptr, FVector::ZeroVector, FRotator::ZeroRotator, FName("InvalidSpawn"));
 	}
 }
 /** @end */
@@ -1200,7 +1200,7 @@ class ASpawnParametersSourceActor : AActor
 	void BeginPlay()
 	{
 		FActorSpawnParameters Parameters;
-		Parameters.Name = n"SpawnParametersTarget";
+		Parameters.Name = FName("SpawnParametersTarget");
 		Parameters.Owner = this;
 		Parameters.NameMode = ESpawnActorNameMode::Requested;
 		Parameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
@@ -1232,7 +1232,7 @@ class ASpawnParametersSourceActor : AActor
 		}
 
 		FActorSpawnParameters GlobalParameters = Parameters;
-		GlobalParameters.Name = n"GlobalSpawnParametersTarget";
+		GlobalParameters.Name = FName("GlobalSpawnParametersTarget");
 		GlobalParameters.SetbDeferConstruction(false);
 		AActor GlobalSpawned = SpawnActor(ASpawnParametersTargetActor::StaticClass(), SpawnTransform, GlobalParameters);
 		if (GlobalSpawned == nullptr || GlobalSpawned.GetOwner() != this)
@@ -1242,7 +1242,7 @@ class ASpawnParametersSourceActor : AActor
 		}
 
 		FActorSpawnParameters WorldParameters;
-		WorldParameters.Name = n"WorldSpawnParametersTarget";
+		WorldParameters.Name = FName("WorldSpawnParametersTarget");
 		WorldParameters.Owner = this;
 		AActor WorldSpawned = GetWorld().SpawnActor(ASpawnParametersTargetActor::StaticClass(), SpawnTransform, WorldParameters);
 		if (WorldSpawned == nullptr || WorldSpawned.GetOwner() != this)
@@ -1252,7 +1252,7 @@ class ASpawnParametersSourceActor : AActor
 		}
 
 		FActorSpawnParameters PersistentParameters;
-		PersistentParameters.Name = n"PersistentSpawnParametersTarget";
+		PersistentParameters.Name = FName("PersistentSpawnParametersTarget");
 		PersistentParameters.Owner = this;
 		AActor PersistentSpawned = SpawnPersistentActor(ASpawnParametersTargetActor::StaticClass(), SpawnTransform, PersistentParameters);
 		SpawnParametersResult = PersistentSpawned != nullptr && PersistentSpawned.GetOwner() == this ? 1 : 70;
@@ -1417,7 +1417,7 @@ class ACoverageTimerDestroyCleanupActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		DestroyCleanupHandle = UKismetSystemLibrary::SetTimer(this, n"CleanupCallback", 0.1f, true);
+		DestroyCleanupHandle = UKismetSystemLibrary::SetTimer(this, FName("CleanupCallback"), 0.1f, true);
 		bTimerActiveBeforeDestroy = UKismetSystemLibrary::IsTimerActiveHandle(DestroyCleanupHandle);
 	}
 

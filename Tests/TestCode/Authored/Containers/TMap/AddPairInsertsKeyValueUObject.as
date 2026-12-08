@@ -18,8 +18,8 @@ class UTMapAddPairInsertsKeyValueUObjectHost : UObject
 bool AddPairInsertsKeyValueUObject()
 {
 	TMap<int, UObject> Map;
-	UObject First = NewObject(GetTransientPackage(), UTMapAddPairInsertsKeyValueUObjectHost::StaticClass(), n"AddPair_First", true);
-	UObject Second = NewObject(GetTransientPackage(), UTMapAddPairInsertsKeyValueUObjectHost::StaticClass(), n"AddPair_Second", true);
+	UObject First = NewObject(GetTransientPackage(), UTMapAddPairInsertsKeyValueUObjectHost::StaticClass(), FName("AddPair_First"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTMapAddPairInsertsKeyValueUObjectHost::StaticClass(), FName("AddPair_Second"), true);
 	if (First == nullptr || Second == nullptr || First == Second)
 	{
 		return false;

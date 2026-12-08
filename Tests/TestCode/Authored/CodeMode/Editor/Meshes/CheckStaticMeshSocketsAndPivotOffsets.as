@@ -54,6 +54,6 @@ Report.SetNumberField("maxPivotOffsetCm", MaxPivotOffsetCm);
 Report.SetNumberField("flaggedCount", FlaggedActors.Num());
 Report.SetArrayField("flaggedMeshes", FlaggedActors);
 
-Log(f"Checked pivot offsets across {AuditedCount} static mesh actors ({FlaggedActors.Num()} exceeded {MaxPivotOffsetCm} cm).");
+UE_LOGFMT(LogAngelscript, Log, "Checked pivot offsets across {} static mesh actors ({} exceeded {} cm).", AuditedCount, FlaggedActors.Num(), MaxPivotOffsetCm);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

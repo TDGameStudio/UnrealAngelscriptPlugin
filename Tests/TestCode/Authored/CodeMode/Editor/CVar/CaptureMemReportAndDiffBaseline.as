@@ -63,14 +63,14 @@ if (bHadBaseline)
 }
 else
 {
-	FFileHelper::SaveStringToFile(f"{UsedPhysicalMb}", BaselinePath);
+	FFileHelper::SaveStringToFile(FString::Format("{}", UsedPhysicalMb), BaselinePath);
 }
 
 float32 DeltaMb = UsedPhysicalMb - BaselinePhysicalMb;
 bool bRegressed = bHadBaseline && DeltaMb > 128.0f;
 if (bRegressed)
 {
-	Warning(f"Physical memory regressed by +{DeltaMb} MB over baseline ({BaselinePhysicalMb} MB -> {UsedPhysicalMb} MB).");
+	UE_LOGFMT(LogAngelscript, Warning, "Physical memory regressed by +{} MB over baseline ({} MB -> {} MB).", DeltaMb, BaselinePhysicalMb, UsedPhysicalMb);
 }
 
 FJsonObject Report;
@@ -82,6 +82,6 @@ Report.SetNumberField("deltaPhysicalMb", DeltaMb);
 Report.SetNumberField("sectionHeaders", SectionHeaders);
 Report.SetBoolField("regressedOver128Mb", bRegressed);
 
-Log(f"Captured memreport ({Lines.Num()} lines): Physical={UsedPhysicalMb} MB, Delta={DeltaMb} MB.");
+UE_LOGFMT(LogAngelscript, Log, "Captured memreport ({} lines): Physical={} MB, Delta={} MB.", Lines.Num(), UsedPhysicalMb, DeltaMb);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

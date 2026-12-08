@@ -52,7 +52,7 @@ for (int32 CtxIdx = 0; CtxIdx < ContextNames.Num(); ++CtxIdx)
 			if (ExistingCmd != Rec.CommandName)
 			{
 				FJsonObject Conflict;
-				Conflict.SetStringField("contextName", f"{ContextName}");
+				Conflict.SetStringField("contextName", FString::Format("{}", ContextName));
 				Conflict.SetStringField("chord", Rec.ChordText);
 				Conflict.SetStringField("firstCommand", ExistingCmd);
 				Conflict.SetStringField("conflictingCommand", Rec.CommandName);
@@ -74,11 +74,11 @@ Report.SetArrayField("conflicts", Conflicts);
 
 if (Conflicts.Num() > 0)
 {
-	Warning(f"Editor keybinding audit detected {Conflicts.Num()} intra-context shortcut chord conflicts across {AuditedContexts} contexts.");
+	UE_LOGFMT(LogAngelscript, Warning, "Editor keybinding audit detected {} intra-context shortcut chord conflicts across {} contexts.", Conflicts.Num(), AuditedContexts);
 }
 else
 {
-	Log(f"Editor keybinding audit passed: zero conflicts across {TotalActiveChords} active chords in {AuditedContexts} contexts.");
+	UE_LOGFMT(LogAngelscript, Log, "Editor keybinding audit passed: zero conflicts across {} active chords in {} contexts.", TotalActiveChords, AuditedContexts);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

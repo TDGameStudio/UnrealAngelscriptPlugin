@@ -62,9 +62,9 @@ FString Payload = Report.SaveToString(false);
 bool bSaved = CodeMode::WriteArtifact("scalability_baseline.json", Payload);
 if (!bSaved)
 {
-	Warning(f"Failed to persist scalability baseline to {OutputPath}.");
+	UE_LOGFMT(LogAngelscript, Warning, "Failed to persist scalability baseline to {}.", OutputPath);
 }
 
-Log(f"Exported {ValidCount} scalability groups (min={MinTier}, max={MaxTier}, saved={bSaved}).");
+UE_LOGFMT(LogAngelscript, Log, "Exported {} scalability groups (min={}, max={}, saved={}).", ValidCount, MinTier, MaxTier, bSaved);
 CodeMode::SetResultJson(Payload);
 /** @end */

@@ -76,14 +76,18 @@ for (int32 Index = 0; Index < Clients.Num(); ++Index)
 }
 
 FJsonObject ChannelCountsJson;
-for (auto ChannelType, auto Count : ChannelCountByType)
+for (auto& __Pair : ChannelCountByType)
 {
+	auto ChannelType = __Pair.Key;
+	auto Count = __Pair.Value;
 	ChannelCountsJson.SetNumberField(ChannelType, Count);
 }
 
 FJsonObject OutRecJson;
-for (auto ChannelType, auto Bunches : OutRecBunchesByType)
+for (auto& __Pair : OutRecBunchesByType)
 {
+	auto ChannelType = __Pair.Key;
+	auto Bunches = __Pair.Value;
 	OutRecJson.SetNumberField(ChannelType, Bunches);
 }
 
@@ -93,6 +97,6 @@ Report.SetNumberField("totalOpenChannels", TotalOpenChannels);
 Report.SetObjectField("channelCountsByType", ChannelCountsJson);
 Report.SetObjectField("queuedReliableBunchesByType", OutRecJson);
 
-Log(f"Channel category audit scanned {TotalOpenChannels} open channels across {Clients.Num()} connections.");
+UE_LOGFMT(LogAngelscript, Log, "Channel category audit scanned {} open channels across {} connections.", TotalOpenChannels, Clients.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

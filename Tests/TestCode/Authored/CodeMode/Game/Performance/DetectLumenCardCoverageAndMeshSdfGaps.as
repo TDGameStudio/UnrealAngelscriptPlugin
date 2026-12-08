@@ -75,6 +75,6 @@ Report.SetNumberField("missingMeshSdfCount", MissingSdfCount);
 Report.SetNumberField("extremeNonUniformScaleCount", NonUniformScaleCount);
 Report.SetArrayField("coverageGapSamples", GapSamples);
 
-Log(f"Lumen coverage audit: {MissingCardsCount} missing cards, {MissingSdfCount} missing SDFs, {NonUniformScaleCount} extreme scale ratios.");
+UE_LOGFMT(LogAngelscript, Log, "Lumen coverage audit: {} missing cards, {} missing SDFs, {} extreme scale ratios.", MissingCardsCount, MissingSdfCount, NonUniformScaleCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

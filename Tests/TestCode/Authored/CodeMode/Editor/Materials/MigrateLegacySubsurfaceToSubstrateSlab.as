@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Materials;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("Material")), Materials);
 
 FJsonArray MigrationPlan;
 int32 AuditedCount = 0;
@@ -26,7 +26,7 @@ int32 LegacyShadingCount = 0;
 
 for (int32 MatIdx = 0; MatIdx < Materials.Num(); ++MatIdx)
 {
-	FString PkgStr = f"{Materials[MatIdx].PackageName}";
+	FString PkgStr = FString::Format("{}", Materials[MatIdx].PackageName);
 	if (!PkgStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -72,7 +72,7 @@ for (int32 MatIdx = 0; MatIdx < Materials.Num(); ++MatIdx)
 
 	FJsonObject Entry;
 	Entry.SetStringField("materialPath", Material.GetPathName());
-	Entry.SetStringField("legacyShadingModel", f"{Model}");
+	Entry.SetStringField("legacyShadingModel", FString::Format("{}", Model));
 	Entry.SetStringField("recommendedSubstrateNode", TargetSlabStrategy);
 	Entry.SetBoolField("usesSubsurfaceColorPin", bHasSubsurfacePin);
 	Entry.SetBoolField("usesCustomData0", bHasCustomData0);
@@ -86,6 +86,6 @@ Report.SetNumberField("auditedMaterials", AuditedCount);
 Report.SetNumberField("legacyShadingMaterials", LegacyShadingCount);
 Report.SetArrayField("substrateMigrationPlan", MigrationPlan);
 
-Log(f"Generated Substrate Slab migration plan for {LegacyShadingCount} legacy shading-model materials out of {AuditedCount} audited.");
+UE_LOGFMT(LogAngelscript, Log, "Generated Substrate Slab migration plan for {} legacy shading-model materials out of {} audited.", LegacyShadingCount, AuditedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

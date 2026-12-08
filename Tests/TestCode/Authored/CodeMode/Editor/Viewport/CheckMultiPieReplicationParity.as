@@ -81,11 +81,11 @@ Report.SetArrayField("pieWorlds", WorldSummaries);
 
 if (ParityMismatches > 0)
 {
-	Warning(f"Detected {ParityMismatches} PIE client world(s) whose pawn count differs from server ({ServerPawnCount}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} PIE client world(s) whose pawn count differs from server ({}).", ParityMismatches, ServerPawnCount);
 }
 else
 {
-	Log(f"Verified pawn replication parity across server and {ClientWorldCount} PIE client world(s).");
+	UE_LOGFMT(LogAngelscript, Log, "Verified pawn replication parity across server and {} PIE client world(s).", ClientWorldCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

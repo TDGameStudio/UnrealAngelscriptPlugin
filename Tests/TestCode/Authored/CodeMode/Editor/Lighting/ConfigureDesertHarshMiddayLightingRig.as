@@ -118,6 +118,6 @@ Report.SetNumberField("atmosphereConfigured", AtmosphereConfigured);
 Report.SetNumberField("fogConfigured", FogConfigured);
 Report.SetNumberField("postConfigured", PostConfigured);
 
-Log(f"Configured harsh desert midday rig ({SunConfigured} sun at 14 lux, {AtmosphereConfigured} sky atmosphere, {FogConfigured} dust fog, {PostConfigured} PPVs).");
+UE_LOGFMT(LogAngelscript, Log, "Configured harsh desert midday rig ({} sun at 14 lux, {} sky atmosphere, {} dust fog, {} PPVs).", SunConfigured, AtmosphereConfigured, FogConfigured, PostConfigured);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

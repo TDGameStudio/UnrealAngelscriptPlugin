@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MaterialAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Materials", MaterialAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Materials"), MaterialAssets, true);
 
 const int32 MaxStaticSwitchesPerMaster = 6;
 const int32 MaxUniquePermutationsPerMaster = 32;
@@ -30,7 +30,7 @@ FJsonArray PermutationHotspots;
 for (int32 Index = 0; Index < MaterialAssets.Num(); ++Index)
 {
 	FAssetData Asset = MaterialAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Material")
+	if (Asset.AssetClassPath.AssetName != FName("Material"))
 	{
 		continue;
 	}
@@ -62,7 +62,7 @@ for (int32 Index = 0; Index < MaterialAssets.Num(); ++Index)
 	if (bTooManySwitches || bTooManyCombos)
 	{
 		FJsonObject Hit;
-		Hit.SetStringField("packageName", f"{Asset.PackageName}");
+		Hit.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
 		Hit.SetNumberField("staticSwitchCount", StaticSwitchCount);
 		Hit.SetNumberField("observedUniqueCombos", ObservedUniqueCombos);
 		Hit.SetNumberField("estimatedShaderCount", EstimatedShaderCount);
@@ -78,11 +78,11 @@ Report.SetArrayField("permutationHotspots", PermutationHotspots);
 
 if (PermutationHotspots.Num() > 0)
 {
-	Warning(f"Console shader permutation audit flagged {PermutationHotspots.Num()} master materials with excessive static switch combinations.");
+	UE_LOGFMT(LogAngelscript, Warning, "Console shader permutation audit flagged {} master materials with excessive static switch combinations.", PermutationHotspots.Num());
 }
 else
 {
-	Log(f"Console shader permutation audit passed across {MasterMaterialsScanned} master materials.");
+	UE_LOGFMT(LogAngelscript, Log, "Console shader permutation audit passed across {} master materials.", MasterMaterialsScanned);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

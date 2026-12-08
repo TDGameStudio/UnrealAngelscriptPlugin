@@ -66,9 +66,9 @@ int UStructContainerRoundTrip()
 \tHost.Payload.Scores.Add(7);
 \tHost.Payload.UniqueIds.Add(100);
 \tHost.Payload.UniqueIds.Add(200);
-\tHost.Payload.Lookup.Add(n"Alpha", 18);
+\tHost.Payload.Lookup.Add(FName("Alpha"), 18);
 \tint32 Found = 0;
-\tHost.Payload.Lookup.Find(n"Alpha", Found);
+\tHost.Payload.Lookup.Find(FName("Alpha"), Found);
 \treturn Host.Summarize(Host.Payload) + Found;
 }""",
             str(10 + 2 + 5 + 7 + 18),

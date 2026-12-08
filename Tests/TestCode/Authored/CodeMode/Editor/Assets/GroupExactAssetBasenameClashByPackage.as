@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllGameAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", AllGameAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), AllGameAssets, true);
 
 TMap<FName, int32> HeadIdxByAssetName;
 TArray<int32> NextIdxByAsset;
@@ -52,7 +52,7 @@ for (int32 HeadIdxByAssetName_Idx = 0; HeadIdxByAssetName_Idx < HeadIdxByAssetNa
 	int32 Cursor = HeadIdx;
 	while (Cursor >= 0)
 	{
-		FString PkgPath = f"{AllGameAssets[Cursor].PackageName}";
+		FString PkgPath = FString::Format("{}", AllGameAssets[Cursor].PackageName);
 		if (!UniquePaths.Contains(PkgPath))
 		{
 			UniquePaths.Add(PkgPath);
@@ -70,7 +70,7 @@ for (int32 HeadIdxByAssetName_Idx = 0; HeadIdxByAssetName_Idx < HeadIdxByAssetNa
 		}
 
 		FJsonObject Group;
-		Group.SetStringField("assetName", f"{BaseName}");
+		Group.SetStringField("assetName", FString::Format("{}", BaseName));
 		Group.SetNumberField("occurrenceCount", UniquePaths.Num());
 		Group.SetArrayField("packages", PathArray);
 		DuplicateGroups.AddObject(Group);
@@ -86,11 +86,11 @@ Report.SetArrayField("duplicateGroups", DuplicateGroups);
 
 if (DuplicateGroups.Num() > 0)
 {
-	Warning(f"Found {DuplicateGroups.Num()} duplicate asset basenames spanning {TotalConflictingAssets} packages.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} duplicate asset basenames spanning {} packages.", DuplicateGroups.Num(), TotalConflictingAssets);
 }
 else
 {
-	Log(f"All {AllGameAssets.Num()} /Game/ assets have globally unique basenames.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} /Game/ assets have globally unique basenames.", AllGameAssets.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

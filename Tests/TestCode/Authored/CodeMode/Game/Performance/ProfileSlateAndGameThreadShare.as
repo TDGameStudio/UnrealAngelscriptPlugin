@@ -50,6 +50,6 @@ Report.SetNumberField("otherGameThreadMs", OtherGtMs);
 Report.SetBoolField("slateHeavyWarning", SlateSharePct > 25.0);
 Report.SetBoolField("tickHeavyWarning", TickSharePct > 55.0);
 
-Log(f"GameThread breakdown ({Timings.GameThreadMs} ms): Tickables={TickTotalMs} ms ({TickSharePct}%), Slate={SlateTotalMs} ms ({SlateSharePct}%).");
+UE_LOGFMT(LogAngelscript, Log, "GameThread breakdown ({} ms): Tickables={} ms ({}%), Slate={} ms ({}%).", Timings.GameThreadMs, TickTotalMs, TickSharePct, SlateTotalMs, SlateSharePct);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

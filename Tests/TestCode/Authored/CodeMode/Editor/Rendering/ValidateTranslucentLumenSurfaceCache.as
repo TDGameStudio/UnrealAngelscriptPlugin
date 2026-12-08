@@ -90,11 +90,11 @@ Report.SetArrayField("wastedPrimitives", WastedLumenPrimitives);
 
 if (WastedLumenPrimitives.Num() > 0)
 {
-	Warning(f"Found {WastedLumenPrimitives.Num()} purely translucent mesh components with bAffectDistanceFieldLighting still enabled.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} purely translucent mesh components with bAffectDistanceFieldLighting still enabled.", WastedLumenPrimitives.Num());
 }
 else
 {
-	Log(f"All {InspectedCount} Lumen-contributing static mesh components include opaque surface coverage.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} Lumen-contributing static mesh components include opaque surface coverage.", InspectedCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

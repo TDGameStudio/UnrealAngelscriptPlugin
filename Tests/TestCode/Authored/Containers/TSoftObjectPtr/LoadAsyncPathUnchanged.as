@@ -21,7 +21,7 @@ class UTSSoftObjectPtrLoadAsyncPathReceiver : UObject
 bool LoadAsyncPathUnchanged()
 {
 	UTSSoftObjectPtrLoadAsyncPathReceiver Receiver = Cast<UTSSoftObjectPtrLoadAsyncPathReceiver>(
-		NewObject(GetTransientPackage(), UTSSoftObjectPtrLoadAsyncPathReceiver::StaticClass(), n"TSSoftObjectPtrLoadAsyncPathReceiver", true));
+		NewObject(GetTransientPackage(), UTSSoftObjectPtrLoadAsyncPathReceiver::StaticClass(), FName("TSSoftObjectPtrLoadAsyncPathReceiver"), true));
 	if (Receiver == nullptr)
 	{
 		return false;
@@ -32,7 +32,7 @@ bool LoadAsyncPathUnchanged()
 	Soft = Original;
 
 	FOnSoftObjectLoaded ObjectDelegate;
-	ObjectDelegate.BindUFunction(Receiver, n"HandleObjectLoaded");
+	ObjectDelegate.BindUFunction(Receiver, FName("HandleObjectLoaded"));
 	Soft.LoadAsync(ObjectDelegate);
 	return Soft.ToSoftObjectPath() == Original;
 }

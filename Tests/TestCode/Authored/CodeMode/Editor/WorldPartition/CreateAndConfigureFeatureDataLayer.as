@@ -19,7 +19,7 @@
 const FString TargetLayerName = "Feature_DynamicEvents";
 
 TArray<FAssetData> DataLayerAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"DataLayerAsset"), DataLayerAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("DataLayerAsset")), DataLayerAssets);
 
 bool bAssetFound = false;
 FString MatchedPath = "";
@@ -43,6 +43,6 @@ Report.SetStringField("matchedAssetPath", MatchedPath);
 Report.SetNumberField("totalDataLayerAssets", DataLayerAssets.Num());
 Report.SetBoolField("configuredInSession", CodeMode::SessionHas("ActiveFeatureDataLayer"));
 
-Log(f"Configured feature DataLayer '{TargetLayerName}' (assetFound={bAssetFound}, totalAssets={DataLayerAssets.Num()}).");
+UE_LOGFMT(LogAngelscript, Log, "Configured feature DataLayer '{}' (assetFound={}, totalAssets={}).", TargetLayerName, bAssetFound, DataLayerAssets.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

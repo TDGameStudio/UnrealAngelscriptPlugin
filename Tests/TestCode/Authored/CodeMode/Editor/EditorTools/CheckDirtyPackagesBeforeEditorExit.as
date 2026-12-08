@@ -48,7 +48,7 @@ for (int32 Index = 0; Index < DirtyPackages.Num(); ++Index)
 	else
 	{
 		UncheckedOutDirty.AddString(Pkg);
-		Warning(f"Dirty package is not checked out in source control: {Pkg}");
+		UE_LOGFMT(LogAngelscript, Warning, "Dirty package is not checked out in source control: {}", Pkg);
 	}
 }
 
@@ -59,6 +59,6 @@ Report.SetNumberField("checkedOutDirtyCount", CheckedOutDirty.Num());
 Report.SetNumberField("uncheckedOutDirtyCount", UncheckedOutDirty.Num());
 Report.SetArrayField("uncheckedOutDirty", UncheckedOutDirty);
 
-Log(f"Pre-exit dirty audit: {DirtyPackages.Num()} dirty packages ({UncheckedOutDirty.Num()} not checked out).");
+UE_LOGFMT(LogAngelscript, Log, "Pre-exit dirty audit: {} dirty packages ({} not checked out).", DirtyPackages.Num(), UncheckedOutDirty.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

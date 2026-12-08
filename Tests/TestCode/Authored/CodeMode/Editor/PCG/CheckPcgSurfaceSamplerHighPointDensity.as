@@ -20,7 +20,7 @@
 float32 MaxPointsPerSqMeter = 2.5f;
 
 TArray<FAssetData> PcgAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/PCG", PcgAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/PCG"), PcgAssets, true);
 
 FJsonArray DenseSamplers;
 int32 AuditedSamplers = 0;
@@ -68,6 +68,6 @@ Report.SetNumberField("maxPointsPerSqMeter", MaxPointsPerSqMeter);
 Report.SetNumberField("flaggedSamplerCount", DenseSamplers.Num());
 Report.SetArrayField("flaggedSamplers", DenseSamplers);
 
-Log(f"Audited {AuditedSamplers} PCG surface samplers; {DenseSamplers.Num()} exceed density limits or enable unbounded sampling.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} PCG surface samplers; {} exceed density limits or enable unbounded sampling.", AuditedSamplers, DenseSamplers.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

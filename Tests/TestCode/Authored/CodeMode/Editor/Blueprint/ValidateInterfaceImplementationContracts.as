@@ -80,6 +80,6 @@ Report.SetNumberField("candidateImplementorCount", CandidateImplementors.Num());
 Report.SetNumberField("totalInterfaceBindings", TotalBindings);
 Report.SetArrayField("interfaces", InterfaceSummaries);
 
-Log(f"Audited {ProjectInterfaces.Num()} project interfaces across {CandidateImplementors.Num()} actors/components ({TotalBindings} implementations).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} project interfaces across {} actors/components ({} implementations).", ProjectInterfaces.Num(), CandidateImplementors.Num(), TotalBindings);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

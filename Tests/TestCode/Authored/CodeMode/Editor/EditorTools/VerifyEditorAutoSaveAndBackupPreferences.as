@@ -60,7 +60,7 @@ if (AutoSaveMinutes < MinAutoSaveMinutes || AutoSaveMinutes > MaxAutoSaveMinutes
 {
 	FJsonObject Drift;
 	Drift.SetStringField("setting", "AutoSaveTimeMinutes");
-	Drift.SetStringField("expected", f"{MinAutoSaveMinutes}..{MaxAutoSaveMinutes}");
+	Drift.SetStringField("expected", FString::Format("{}..{}", MinAutoSaveMinutes, MaxAutoSaveMinutes));
 	Drift.SetStringField("actual", AutoSaveMinutesStr);
 	DriftItems.AddObject(Drift);
 }
@@ -69,7 +69,7 @@ if (!bAutoSaveMaps || !bAutoSaveContent)
 	FJsonObject Drift;
 	Drift.SetStringField("setting", "bAutoSaveMaps/bAutoSaveContent");
 	Drift.SetStringField("expected", "True/True");
-	Drift.SetStringField("actual", f"{AutoSaveMapsStr}/{AutoSaveContentStr}");
+	Drift.SetStringField("actual", FString::Format("{}/{}", AutoSaveMapsStr, AutoSaveContentStr));
 	DriftItems.AddObject(Drift);
 }
 if (!bMonitorContentDirs)
@@ -94,11 +94,11 @@ Report.SetArrayField("drifts", DriftItems);
 
 if (!bCompliant)
 {
-	Warning(f"Editor autosave preference audit found {DriftItems.Num()} deviations from studio defaults.");
+	UE_LOGFMT(LogAngelscript, Warning, "Editor autosave preference audit found {} deviations from studio defaults.", DriftItems.Num());
 }
 else
 {
-	Log(f"Editor autosave preferences match studio baseline (enabled, interval={AutoSaveMinutes}m).");
+	UE_LOGFMT(LogAngelscript, Log, "Editor autosave preferences match studio baseline (enabled, interval={}m).", AutoSaveMinutes);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

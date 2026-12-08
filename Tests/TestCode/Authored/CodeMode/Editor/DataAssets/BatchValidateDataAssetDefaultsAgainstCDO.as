@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Data", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Data"), Assets, true);
 
 FJsonArray UnconfiguredAssets;
 int32 ScannedDataAssets = 0;
@@ -51,11 +51,11 @@ Report.SetArrayField("unconfiguredAssets", UnconfiguredAssets);
 
 if (UnconfiguredAssets.Num() > 0)
 {
-	Warning(f"Found {UnconfiguredAssets.Num()} UDataAsset instances with zero property overrides vs their class CDO.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} UDataAsset instances with zero property overrides vs their class CDO.", UnconfiguredAssets.Num());
 }
 else
 {
-	Log(f"All {ScannedDataAssets} UDataAsset instances contain deliberate property customizations.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} UDataAsset instances contain deliberate property customizations.", ScannedDataAssets);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

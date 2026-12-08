@@ -60,7 +60,7 @@ for (int32 Idx = 0; Idx < Checks.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("checkedSurfaces", Checks.Num());
 Report.SetNumberField("missingAudioCount", MissingAudioCount);
 Report.SetNumberField("missingDecalCount", MissingDecalCount);
@@ -69,11 +69,11 @@ Report.SetArrayField("responseGaps", Gaps);
 
 if (Gaps.Num() > 0)
 {
-	Warning(f"Found {Gaps.Num()} EPhysicalSurface entries missing impact audio ({MissingAudioCount}), decal ({MissingDecalCount}), or VFX ({MissingVfxCount}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} EPhysicalSurface entries missing impact audio ({}), decal ({}), or VFX ({}).", Gaps.Num(), MissingAudioCount, MissingDecalCount, MissingVfxCount);
 }
 else
 {
-	Log(f"Verified complete audio, decal, and VFX impact responses across {Checks.Num()} physical surfaces.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified complete audio, decal, and VFX impact responses across {} physical surfaces.", Checks.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

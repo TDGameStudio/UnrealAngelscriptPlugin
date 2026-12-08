@@ -36,7 +36,7 @@ for (int32 v = 0; v < NavVolumes.Num(); ++v)
 }
 
 TArray<AActor> Objectives;
-GetAllActorsOfClassWithTag(n"Objective", Objectives);
+GetAllActorsOfClassWithTag(FName("Objective"), Objectives);
 FJsonArray Unreachable;
 
 for (int32 i = 0; i < Objectives.Num(); ++i)
@@ -75,6 +75,6 @@ Report.SetNumberField("objectivesChecked", Objectives.Num());
 Report.SetNumberField("unreachableCount", Unreachable.Num());
 Report.SetArrayField("unreachable", Unreachable);
 
-Log(f"Verified {Objectives.Num()} Objective actors: {Unreachable.Num()} outside nav bounds or unsupported.");
+UE_LOGFMT(LogAngelscript, Log, "Verified {} Objective actors: {} outside nav bounds or unsupported.", Objectives.Num(), Unreachable.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

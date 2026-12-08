@@ -478,7 +478,7 @@ bool ObserveRotatorNominal()
  */
 bool ObserveInitFromStringNominal()
 {
-	FString Text = f"{FQuat4f::Identity}";
+	FString Text = FString::Format("{}", FQuat4f::Identity);
 	FQuat4f Parsed;
 	bool bParsed = Parsed.InitFromString(Text);
 	FQuat4f Failed;

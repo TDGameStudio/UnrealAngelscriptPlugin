@@ -36,6 +36,6 @@ Report.SetStringField("overwrittenValue", OverwrittenValue);
 Report.SetBoolField("hasAfterClear", bHasAfterClear);
 Report.SetBoolField("emptyAfterClear", ValueAfterClear.IsEmpty());
 
-Log(f"Session lifecycle check: initial={InitialValue}, overwritten={OverwrittenValue}, cleared={!bHasAfterClear}");
+UE_LOGFMT(LogAngelscript, Log, "Session lifecycle check: initial={}, overwritten={}, cleared={}", InitialValue, OverwrittenValue, !bHasAfterClear);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

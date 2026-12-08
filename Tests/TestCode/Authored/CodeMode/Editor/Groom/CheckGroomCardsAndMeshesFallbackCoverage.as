@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> GroomAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/HairStrandsCore", n"GroomAsset"), GroomAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/HairStrandsCore"), FName("GroomAsset")), GroomAssets);
 
 FJsonArray MissingFallbacks;
 int32 InspectedGrooms = 0;
@@ -26,7 +26,7 @@ int32 StrandsOnlyGrooms = 0;
 
 for (int32 Index = 0; Index < GroomAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{GroomAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", GroomAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -95,11 +95,11 @@ Report.SetArrayField("missingFallbacks", MissingFallbacks);
 
 if (MissingFallbacks.Num() > 0)
 {
-	Warning(f"Groom fallback audit found {MissingFallbacks.Num()} LOD slots referencing empty Cards or Meshes geometry.");
+	UE_LOGFMT(LogAngelscript, Warning, "Groom fallback audit found {} LOD slots referencing empty Cards or Meshes geometry.", MissingFallbacks.Num());
 }
 else
 {
-	Log(f"Verified {InspectedGrooms} grooms ({StrandsOnlyGrooms} strands-only) with valid Cards and Meshes fallback data.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} grooms ({} strands-only) with valid Cards and Meshes fallback data.", InspectedGrooms, StrandsOnlyGrooms);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

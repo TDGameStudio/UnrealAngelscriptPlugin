@@ -67,6 +67,6 @@ Report.SetNumberField("activePathCount", ActivePathCount);
 Report.SetNumberField("pathsUsingOffMeshLinks", PathsWithOffMeshLinks);
 Report.SetArrayField("corridors", PathSummaries);
 
-Log(f"Navigation corridor inspection: {ActivePathCount} active paths ({PathsWithOffMeshLinks} traversing off-mesh links).");
+UE_LOGFMT(LogAngelscript, Log, "Navigation corridor inspection: {} active paths ({} traversing off-mesh links).", ActivePathCount, PathsWithOffMeshLinks);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

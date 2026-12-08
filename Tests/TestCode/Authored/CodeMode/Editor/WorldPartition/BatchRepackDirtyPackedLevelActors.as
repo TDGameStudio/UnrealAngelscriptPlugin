@@ -58,7 +58,7 @@ for (int32 Index = 0; Index < PackedActors.Num(); ++Index)
 	if (!bSuccess)
 	{
 		FailedRepacks += 1;
-		Warning(f"Failed to repack PackedLevelActor blueprint {ClassPath}.");
+		UE_LOGFMT(LogAngelscript, Warning, "Failed to repack PackedLevelActor blueprint {}.", ClassPath);
 		continue;
 	}
 
@@ -87,6 +87,6 @@ Report.SetNumberField("repackedBlueprintCount", RepackedCount);
 Report.SetNumberField("failedRepackCount", FailedRepacks);
 Report.SetArrayField("repackedBlueprints", RepackEntries);
 
-Log(f"Batch-repacked {RepackedCount} stale PackedLevelActor blueprints ({FailedRepacks} failures).");
+UE_LOGFMT(LogAngelscript, Log, "Batch-repacked {} stale PackedLevelActor blueprints ({} failures).", RepackedCount, FailedRepacks);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

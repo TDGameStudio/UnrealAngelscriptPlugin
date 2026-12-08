@@ -67,11 +67,11 @@ if (bForceNoPrecomputed)
 {
 	if (StaticLightCount > 0)
 	{
-		Contradictions.AddString(f"Found {StaticLightCount} Static lights while bForceNoPrecomputedLighting is true.");
+		Contradictions.AddString(FString::Format("Found {} Static lights while bForceNoPrecomputedLighting is true.", StaticLightCount));
 	}
 	if (ImportanceVolumes.Num() > 0)
 	{
-		Contradictions.AddString(f"Found {ImportanceVolumes.Num()} redundant LightmassImportanceVolumes in dynamic-only level.");
+		Contradictions.AddString(FString::Format("Found {} redundant LightmassImportanceVolumes in dynamic-only level.", ImportanceVolumes.Num()));
 	}
 }
 else if (StaticLightCount == 0 && StationaryLightCount == 0 && MovableLightCount > 0)
@@ -81,11 +81,11 @@ else if (StaticLightCount == 0 && StationaryLightCount == 0 && MovableLightCount
 
 if (Contradictions.Num() > 0)
 {
-	Warning(f"Precomputed lighting audit found {Contradictions.Num()} contradictions.");
+	UE_LOGFMT(LogAngelscript, Warning, "Precomputed lighting audit found {} contradictions.", Contradictions.Num());
 }
 else
 {
-	Log(f"Precomputed lighting flag ({bForceNoPrecomputed}) aligns with level light mobility distribution.");
+	UE_LOGFMT(LogAngelscript, Log, "Precomputed lighting flag ({}) aligns with level light mobility distribution.", bForceNoPrecomputed);
 }
 
 FJsonObject Report;

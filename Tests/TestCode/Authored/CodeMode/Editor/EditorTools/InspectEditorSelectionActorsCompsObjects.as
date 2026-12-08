@@ -51,8 +51,10 @@ for (int32 Idx = 0; Idx < SelectedActors.Num(); ++Idx)
 }
 
 FJsonObject ClassHistogramJson;
-for (auto Key, auto Value : ActorClassHistogram)
+for (auto& __Pair : ActorClassHistogram)
 {
+	auto Key = __Pair.Key;
+	auto Value = __Pair.Value;
 	ClassHistogramJson.SetNumberField(Key, Value);
 }
 
@@ -63,6 +65,6 @@ Report.SetNumberField("selectedObjectCount", SelectedObjects.Num());
 Report.SetObjectField("actorClasses", ClassHistogramJson);
 Report.SetArrayField("selectedActors", ActorList);
 
-Log(f"GEditor selection: {SelectedActors.Num()} actors, {SelectedComponents.Num()} components, {SelectedObjects.Num()} objects.");
+UE_LOGFMT(LogAngelscript, Log, "GEditor selection: {} actors, {} components, {} objects.", SelectedActors.Num(), SelectedComponents.Num(), SelectedObjects.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

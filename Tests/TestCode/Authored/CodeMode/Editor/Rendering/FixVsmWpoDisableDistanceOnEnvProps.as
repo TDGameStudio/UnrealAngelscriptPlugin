@@ -34,7 +34,7 @@ for (int32 Idx = 0; Idx < MeshActors.Num(); ++Idx)
 		continue;
 	}
 
-	if (!Actor.ActorHasTag(n"WPO") && !Actor.ActorHasTag(n"Foliage"))
+	if (!Actor.ActorHasTag(FName("WPO")) && !Actor.ActorHasTag(FName("Foliage")))
 	{
 		continue;
 	}
@@ -54,10 +54,10 @@ for (int32 Idx = 0; Idx < MeshActors.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("updatedCount", Updated.Num());
 Report.SetArrayField("updated", Updated);
 
-Log(f"Processed VSM WPO disable distance on {Updated.Num()} tagged environment props.");
+UE_LOGFMT(LogAngelscript, Log, "Processed VSM WPO disable distance on {} tagged environment props.", Updated.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

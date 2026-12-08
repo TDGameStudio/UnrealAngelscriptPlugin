@@ -73,11 +73,11 @@ Report.SetArrayField("physicsConflicts", PhysicsConflicts);
 
 if (PhysicsConflicts.Num() > 0)
 {
-	Warning(f"Mount physics conflict audit detected {PhysicsConflicts.Num()} seated riders with conflicting simulation or capsule collision.");
+	UE_LOGFMT(LogAngelscript, Warning, "Mount physics conflict audit detected {} seated riders with conflicting simulation or capsule collision.", PhysicsConflicts.Num());
 }
 else
 {
-	Log(f"Mount physics and ragdoll conflict audit clean across {MountedRidersAudited} mounted riders.");
+	UE_LOGFMT(LogAngelscript, Log, "Mount physics and ragdoll conflict audit clean across {} mounted riders.", MountedRidersAudited);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), AllAssets, true);
 
 const int64 AndroidBaseApkLimitBytes = 200 * 1024 * 1024;
 const int64 AndroidPadChunkLimitBytes = 512 * 1024 * 1024;
@@ -38,7 +38,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 
 	FString ChunkTag;
 	int32 ChunkId = 0;
-	if (IAssetRegistry::GetAssetTagValue(Asset, n"ChunkId", ChunkTag) && !ChunkTag.IsEmpty())
+	if (IAssetRegistry::GetAssetTagValue(Asset, FName("ChunkId"), ChunkTag) && !ChunkTag.IsEmpty())
 	{
 		ChunkId = String::Conv_StringToInt(ChunkTag);
 	}
@@ -69,8 +69,10 @@ FJsonArray OverBudgetChunks;
 int64 BaseChunkBytes = 0;
 BytesByChunk.Find(0, BaseChunkBytes);
 
-for (auto ChunkKey, auto ChunkBytes : BytesByChunk)
+for (auto& __Pair : BytesByChunk)
 {
+	auto ChunkKey = __Pair.Key;
+	auto ChunkBytes = __Pair.Value;
 	int64 Limit = ChunkKey == 0 ? AndroidBaseApkLimitBytes : AndroidPadChunkLimitBytes;
 	if (ChunkBytes > Limit)
 	{
@@ -94,11 +96,11 @@ Report.SetArrayField("overBudgetChunks", OverBudgetChunks);
 
 if (OverBudgetChunks.Num() > 0 || bInstallTimeOver)
 {
-	Warning(f"Android APK/PAD chunk audit flagged {OverBudgetChunks.Num()} oversized chunks (Chunk 0 = {BaseChunkBytes / (1024 * 1024)} MB).");
+	UE_LOGFMT(LogAngelscript, Warning, "Android APK/PAD chunk audit flagged {} oversized chunks (Chunk 0 = {} MB).", OverBudgetChunks.Num(), BaseChunkBytes / (1024 * 1024));
 }
 else
 {
-	Log(f"Android APK/PAD chunk budgets passed across {BytesByChunk.Num()} chunks (Chunk 0 = {BaseChunkBytes / (1024 * 1024)} MB).");
+	UE_LOGFMT(LogAngelscript, Log, "Android APK/PAD chunk budgets passed across {} chunks (Chunk 0 = {} MB).", BytesByChunk.Num(), BaseChunkBytes / (1024 * 1024));
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

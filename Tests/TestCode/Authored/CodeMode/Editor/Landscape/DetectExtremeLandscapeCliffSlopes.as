@@ -124,7 +124,7 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("maxAllowedSlopeDegrees", MaxAllowedSlopeDegrees);
 Report.SetNumberField("quadsEvaluated", QuadsEvaluated);
 Report.SetNumberField("extremeSlopeQuads", ExtremeSlopeQuads);
@@ -133,11 +133,11 @@ Report.SetArrayField("hotspotComponents", HotspotComponents);
 
 if (ExtremeSlopeQuads > 0)
 {
-	Warning(f"Found {ExtremeSlopeQuads} landscape quads exceeding {MaxAllowedSlopeDegrees} degrees (peak {PeakSlopeDegrees} deg).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} landscape quads exceeding {} degrees (peak {} deg).", ExtremeSlopeQuads, MaxAllowedSlopeDegrees, PeakSlopeDegrees);
 }
 else
 {
-	Log(f"Evaluated {QuadsEvaluated} landscape quads; peak slope {PeakSlopeDegrees} degrees is within limit.");
+	UE_LOGFMT(LogAngelscript, Log, "Evaluated {} landscape quads; peak slope {} degrees is within limit.", QuadsEvaluated, PeakSlopeDegrees);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TSet<FVector> is replaced by assigning a new set.
+ * @summary An & TSet<FVector> is replaced by assigning a new set.
  * @topic Containers
  *
  * MutateCopyAssignFVector
  */
 /**
  * @begin MutateCopyAssignFVector
- * @summary An &inout TSet<FVector> is replaced by assigning a new set.
+ * @summary An & TSet<FVector> is replaced by assigning a new set.
  * @topic Containers
  */
-void MutateCopyAssignFVector(TSet<FVector>&inout Values)
+void MutateCopyAssignFVector(TSet<FVector>& Values)
 {
 	TSet<FVector> Source;
 	Source.Add(FVector(1.0f, 0.0f, 0.0f));

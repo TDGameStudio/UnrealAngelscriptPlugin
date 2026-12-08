@@ -20,5 +20,5 @@
 int32 ValidPrefixCount = 10;
 FString DiagnosticLabel = "dry-run-syntax-line-probe";
 int32 BrokenStatement = ValidPrefixCount + 5
-Log(f"Unreachable after syntax error: {DiagnosticLabel} {BrokenStatement}");
+UE_LOGFMT(LogAngelscript, Log, "Unreachable after syntax error: {} {}", DiagnosticLabel, BrokenStatement);
 /** @end */

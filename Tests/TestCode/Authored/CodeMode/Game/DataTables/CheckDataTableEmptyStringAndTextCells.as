@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TableAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"DataTable"), TableAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("DataTable")), TableAssets);
 
 FJsonArray EmptyCells;
 FJsonArray PlaceholderCells;
@@ -39,8 +39,10 @@ for (int32 i = 0; i < TableAssets.Num(); ++i)
 	UScriptStruct RowStruct = Table.GetRowStruct();
 	TMap<FName, FDataTableRowView> RowMap = Table.GetRowMap();
 
-	for (auto RowName, auto RowView : RowMap)
+	for (auto& __Pair : RowMap)
 	{
+		auto RowName = __Pair.Key;
+		auto RowView = __Pair.Value;
 		if (!RowView.IsValid())
 		{
 			continue;
@@ -88,6 +90,6 @@ Report.SetNumberField("placeholderCellCount", PlaceholderCells.Num());
 Report.SetArrayField("emptyDisplayCells", EmptyCells);
 Report.SetArrayField("placeholderCells", PlaceholderCells);
 
-Log(f"DataTable text hygiene: scanned {ScannedCells} cells across {ScannedTables} tables; {EmptyCells.Num()} empty display fields, {PlaceholderCells.Num()} placeholder strings.");
+UE_LOGFMT(LogAngelscript, Log, "DataTable text hygiene: scanned {} cells across {} tables; {} empty display fields, {} placeholder strings.", ScannedCells, ScannedTables, EmptyCells.Num(), PlaceholderCells.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

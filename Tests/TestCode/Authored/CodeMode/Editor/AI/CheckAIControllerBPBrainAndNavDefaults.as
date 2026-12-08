@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray Issues;
 int32 ScannedControllers = 0;
@@ -28,7 +28,7 @@ int32 TickEnabledNoIntervalCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"Blueprint")
+	if (Assets[Index].AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -87,11 +87,11 @@ Report.SetArrayField("issues", Issues);
 
 if (Issues.Num() > 0)
 {
-	Warning(f"Flagged {Issues.Num()} of {ScannedControllers} AAIController Blueprints ({MissingBrainAssetCount} missing brain asset, {MissingPathFollowingCount} missing path following, {TickEnabledNoIntervalCount} unthrottled tick).");
+	UE_LOGFMT(LogAngelscript, Warning, "Flagged {} of {} AAIController Blueprints ({} missing brain asset, {} missing path following, {} unthrottled tick).", Issues.Num(), ScannedControllers, MissingBrainAssetCount, MissingPathFollowingCount, TickEnabledNoIntervalCount);
 }
 else
 {
-	Log(f"All {ScannedControllers} AAIController Blueprints have valid brain, navigation, and tick-budget defaults.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} AAIController Blueprints have valid brain, navigation, and tick-budget defaults.", ScannedControllers);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

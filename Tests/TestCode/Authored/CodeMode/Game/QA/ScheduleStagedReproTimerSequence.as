@@ -42,7 +42,7 @@ for (int32 Idx = 0; Idx < StageNames.Num(); ++Idx)
 }
 
 CodeMode::SessionSet("QA.StagedSequence.LastScheduledUtc", NowUtc.ToString());
-CodeMode::SessionSet("QA.StagedSequence.StageCount", f"{StageNames.Num()}");
+CodeMode::SessionSet("QA.StagedSequence.StageCount", FString::Format("{}", StageNames.Num()));
 
 FJsonObject Report;
 Report.SetStringField("world", World.GetName().ToString());
@@ -51,6 +51,6 @@ Report.SetNumberField("scheduledStages", Stages.Num());
 Report.SetStringField("scheduledUtc", NowUtc.ToString());
 Report.SetArrayField("stages", Stages);
 
-Log(f"Staged repro sequence scheduled {Stages.Num()} stages at {NowUtc.ToString()}.");
+UE_LOGFMT(LogAngelscript, Log, "Staged repro sequence scheduled {} stages at {}.", Stages.Num(), NowUtc.ToString());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

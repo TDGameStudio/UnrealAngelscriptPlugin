@@ -67,7 +67,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			Entry.SetNumberField("speed", ActorSpeed);
 			Entry.SetNumberField("recentDirtyCount", DirtyCount);
 			ThrashingObstacles.AddObject(Entry);
-			Warning(f"Dynamic nav obstacle {Actor.GetActorNameOrLabel()}.{Prim.GetName()} triggered {DirtyCount} nav dirty updates.");
+			UE_LOGFMT(LogAngelscript, Warning, "Dynamic nav obstacle {}.{} triggered {} nav dirty updates.", Actor.GetActorNameOrLabel(), Prim.GetName(), DirtyCount);
 		}
 	}
 }
@@ -77,6 +77,6 @@ Report.SetNumberField("navRelevantPrimitives", TotalNavRelevantPrimitives);
 Report.SetNumberField("thrashingObstacleCount", ThrashingObstacles.Num());
 Report.SetArrayField("thrashingObstacles", ThrashingObstacles);
 
-Log(f"Dynamic nav obstacle audit: {ThrashingObstacles.Num()} thrashing obstacles out of {TotalNavRelevantPrimitives} nav-relevant primitives.");
+UE_LOGFMT(LogAngelscript, Log, "Dynamic nav obstacle audit: {} thrashing obstacles out of {} nav-relevant primitives.", ThrashingObstacles.Num(), TotalNavRelevantPrimitives);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

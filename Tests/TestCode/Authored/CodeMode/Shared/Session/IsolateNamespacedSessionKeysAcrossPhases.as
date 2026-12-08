@@ -39,6 +39,6 @@ Report.SetStringField("lightingDigest", CodeMode::SessionGet(LightingDigestKey))
 Report.SetStringField("foliageDigest", CodeMode::SessionGet(FoliageDigestKey));
 Report.SetBoolField("namespacesIsolated", bIsolated);
 
-Log(f"Namespaced session isolation verified: lighting={ReadLightingCursor}, foliage={ReadFoliageCursor}");
+UE_LOGFMT(LogAngelscript, Log, "Namespaced session isolation verified: lighting={}, foliage={}", ReadLightingCursor, ReadFoliageCursor);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

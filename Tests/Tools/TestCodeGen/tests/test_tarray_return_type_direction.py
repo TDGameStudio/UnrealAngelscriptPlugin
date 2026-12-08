@@ -46,7 +46,7 @@ class TArrayReturnTypeDirectionTests(unittest.TestCase):
         parentless = [version for version in parsed.versions if version.parent is None]
         self.assertEqual(1, len(parentless))
         self.assertEqual("ReadFRotatorArray", parentless[0].tag)
-        self.assertIn(b"const TArray<FRotator>&in", parentless[0].clean_source)
+        self.assertIn(b"const TArray<FRotator>&", parentless[0].clean_source)
 
     def test_ReturnFLinearColorParses(self) -> None:
         parsed = parse_author("Containers/TArray/ReturnFLinearColorArray.as")

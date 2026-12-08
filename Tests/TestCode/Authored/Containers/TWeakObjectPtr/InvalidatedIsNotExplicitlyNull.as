@@ -20,7 +20,7 @@ bool InvalidatedIsNotExplicitlyNull()
 	TWeakObjectPtr<UObject> Weak;
 
 	{
-		UObject Target = NewObject(GetTransientPackage(), UTWeakObjectPtrInvalidationObject::StaticClass(), n"TWeakObjInvalid_NotNull", true);
+		UObject Target = NewObject(GetTransientPackage(), UTWeakObjectPtrInvalidationObject::StaticClass(), FName("TWeakObjInvalid_NotNull"), true);
 		if (Target == nullptr)
 		{
 			return false;

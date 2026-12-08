@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<AActor> DecorativeLights;
-GetAllActorsOfClassWithTag(n"DecorativeLight", DecorativeLights);
+GetAllActorsOfClassWithTag(FName("DecorativeLight"), DecorativeLights);
 
 FJsonArray Updated;
 for (int32 Index = 0; Index < DecorativeLights.Num(); ++Index)
@@ -41,7 +41,7 @@ for (int32 Index = 0; Index < DecorativeLights.Num(); ++Index)
 		CodeMode::Editor::Modify(Comp);
 		FJsonObject Item;
 		Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-		Item.SetStringField("component", f"{Comp.GetName()}");
+		Item.SetStringField("component", FString::Format("{}", Comp.GetName()));
 		Updated.AddObject(Item);
 	}
 }
@@ -51,6 +51,6 @@ Report.SetNumberField("decorativeLightCount", DecorativeLights.Num());
 Report.SetNumberField("updatedCount", Updated.Num());
 Report.SetArrayField("updated", Updated);
 
-Log(f"Processed {Updated.Num()} small decorative light components.");
+UE_LOGFMT(LogAngelscript, Log, "Processed {} small decorative light components.", Updated.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

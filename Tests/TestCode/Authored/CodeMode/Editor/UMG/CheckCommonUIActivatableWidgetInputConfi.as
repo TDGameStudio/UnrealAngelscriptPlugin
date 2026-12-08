@@ -62,6 +62,6 @@ Report.SetNumberField("autoActivateCount", AutoActivateCount);
 Report.SetNumberField("configIssueCount", FocusConfigIssues.Num());
 Report.SetArrayField("configIssues", FocusConfigIssues);
 
-Log(f"Audited {ActivatableCDOs.Num()} UCommonActivatableWidget CDOs ({FocusConfigIssues.Num()} focus/back-handler configuration issues).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} UCommonActivatableWidget CDOs ({} focus/back-handler configuration issues).", ActivatableCDOs.Num(), FocusConfigIssues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

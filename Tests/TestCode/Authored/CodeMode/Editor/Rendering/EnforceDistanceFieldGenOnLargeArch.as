@@ -88,6 +88,6 @@ Report.SetNumberField("uniqueMeshesChecked", ProcessedMeshPaths.Num());
 Report.SetNumberField("updatedMeshCount", UpdatedMeshes.Num());
 Report.SetArrayField("updatedMeshes", UpdatedMeshes);
 
-Log(f"Enabled Mesh Distance Field generation on {UpdatedMeshes.Num()} large architectural static meshes.");
+UE_LOGFMT(LogAngelscript, Log, "Enabled Mesh Distance Field generation on {} large architectural static meshes.", UpdatedMeshes.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

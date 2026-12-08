@@ -63,7 +63,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			DisabledSleepCount++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Prim.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Prim.GetName()));
 			Item.SetNumberField("customSleepMultiplier", Body.CustomSleepThresholdMultiplier);
 			Item.SetBoolField("startAwake", bStartAwake);
 			Findings.AddObject(Item);
@@ -72,12 +72,12 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedBodies", AuditedBodies);
 Report.SetNumberField("startAwakeCount", StartAwakeCount);
 Report.SetNumberField("disabledSleepCount", DisabledSleepCount);
 Report.SetArrayField("findings", Findings);
 
-Log(f"Sleep family audit: {StartAwakeCount} start-awake bodies, {DisabledSleepCount} effectively sleep-disabled.");
+UE_LOGFMT(LogAngelscript, Log, "Sleep family audit: {} start-awake bodies, {} effectively sleep-disabled.", StartAwakeCount, DisabledSleepCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -69,8 +69,8 @@ Report.SetArrayField("invisibleWalls", InvisibleWalls);
 
 if (InvisibleColliderCount > 0)
 {
-	Warning(f"Found {InvisibleColliderCount} hidden primitive components with active collision.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} hidden primitive components with active collision.", InvisibleColliderCount);
 }
-Log(f"Scanned {HiddenActorCount} hidden actors; detected {InvisibleColliderCount} active invisible colliders.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} hidden actors; detected {} active invisible colliders.", HiddenActorCount, InvisibleColliderCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

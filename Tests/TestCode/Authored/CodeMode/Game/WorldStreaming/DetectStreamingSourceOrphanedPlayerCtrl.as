@@ -94,7 +94,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 			OrphanedSources += 1;
 			FJsonObject Entry;
 			Entry.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Entry.SetStringField("component", f"{Comp.GetName()}");
+			Entry.SetStringField("component", FString::Format("{}", Comp.GetName()));
 			Entry.SetBoolField("ownerIsHidden", bHiddenOwner);
 			Entry.SetNumberField("nearestPlayerDistCm", PlayerLocations.Num() > 0 ? NearestPlayerDist : -1.0);
 			Orphans.AddObject(Entry);
@@ -108,6 +108,6 @@ Report.SetNumberField("enabledStreamingSources", EnabledSources);
 Report.SetNumberField("orphanedStreamingSources", OrphanedSources);
 Report.SetArrayField("orphans", Orphans);
 
-Log(f"Orphaned streaming source audit: {OrphanedSources} of {EnabledSources} active sources are hidden or far from any player.");
+UE_LOGFMT(LogAngelscript, Log, "Orphaned streaming source audit: {} of {} active sources are hidden or far from any player.", OrphanedSources, EnabledSources);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

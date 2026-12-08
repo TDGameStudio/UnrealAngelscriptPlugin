@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 FJsonObject Report;
 FJsonArray RetainerIssues;
@@ -95,6 +95,6 @@ Report.SetArrayField("retainerIssues", RetainerIssues);
 Report.SetNumberField("invalidationIssueCount", InvalidationIssues.Num());
 Report.SetArrayField("invalidationIssues", InvalidationIssues);
 
-Log(f"Audited {TotalRetainerBoxes} URetainerBox and {TotalInvalidationBoxes} UInvalidationBox widgets ({RetainerIssues.Num()} retainer issues, {InvalidationIssues.Num()} invalidation issues).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} URetainerBox and {} UInvalidationBox widgets ({} retainer issues, {} invalidation issues).", TotalRetainerBoxes, TotalInvalidationBoxes, RetainerIssues.Num(), InvalidationIssues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

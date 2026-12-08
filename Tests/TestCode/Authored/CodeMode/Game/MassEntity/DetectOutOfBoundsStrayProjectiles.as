@@ -79,7 +79,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 		Item.SetNumberField("y", Loc.Y);
 		Item.SetNumberField("z", Loc.Z);
 		StrayProjectiles.AddObject(Item);
-		Warning(f"Stray projectile {Actor.GetActorNameOrLabel()} is {DistFromPlayers} cm from players (origin dist={DistFromOrigin} cm).");
+		UE_LOGFMT(LogAngelscript, Warning, "Stray projectile {} is {} cm from players (origin dist={} cm).", Actor.GetActorNameOrLabel(), DistFromPlayers, DistFromOrigin);
 	}
 }
 
@@ -88,6 +88,6 @@ Report.SetNumberField("checkedProjectiles", CheckedProjectiles);
 Report.SetNumberField("strayProjectileCount", StrayProjectiles.Num());
 Report.SetArrayField("strayProjectiles", StrayProjectiles);
 
-Log(f"Out-of-bounds projectile audit: {StrayProjectiles.Num()} stray projectiles out of {CheckedProjectiles} checked.");
+UE_LOGFMT(LogAngelscript, Log, "Out-of-bounds projectile audit: {} stray projectiles out of {} checked.", StrayProjectiles.Num(), CheckedProjectiles);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

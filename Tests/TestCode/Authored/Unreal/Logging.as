@@ -49,8 +49,8 @@ bool ObserveLogInfoNominal()
 {
 	FString Text = "nominal";
 	FString Empty;
-	LogInfo(Text);
-	LogInfo(Empty);
+	UE_LOGFMT(LogAngelscript, Log, "{}", Text);
+	UE_LOGFMT(LogAngelscript, Log, "{}", Empty);
 	return Text == "nominal" && Empty.Len() == 0;
 }
 /** @end */
@@ -72,8 +72,8 @@ bool ObserveLogDisplayNominal()
 {
 	FString Text = "nominal";
 	FString Empty;
-	LogDisplay(Text);
-	LogDisplay(Empty);
+	UE_LOGFMT(LogAngelscript, Display, "{}", Text);
+	UE_LOGFMT(LogAngelscript, Display, "{}", Empty);
 	return Text == "nominal" && Empty.Len() == 0;
 }
 /** @end */
@@ -94,7 +94,7 @@ bool ObserveLogDisplayNominal()
 bool ObserveErrorNominal()
 {
 	FString Text = "nominal";
-	Error(Text);
+	UE_LOGFMT(LogAngelscript, Error, "{}", Text);
 	return Text == "nominal";
 }
 /** @end */
@@ -115,7 +115,7 @@ bool ObserveErrorNominal()
 bool ObserveWarningNominal()
 {
 	FString Text = "nominal";
-	Warning(Text);
+	UE_LOGFMT(LogAngelscript, Warning, "{}", Text);
 	return Text == "nominal";
 }
 /** @end */
@@ -137,8 +137,8 @@ bool ObserveLogIfNominal()
 {
 	FString Emitted = "nominal";
 	FString Suppressed = "suppressed";
-	LogIf(true, Emitted);
-	LogIf(false, Suppressed);
+	UE_CLOGFMT(true, LogAngelscript, Log, "{}", Emitted);
+	UE_CLOGFMT(false, LogAngelscript, Log, "{}", Suppressed);
 	return Emitted == "nominal" && Suppressed == "suppressed";
 }
 /** @end */
@@ -160,8 +160,8 @@ bool ObserveLogInfoIfNominal()
 {
 	FString Emitted = "nominal";
 	FString Suppressed = "suppressed";
-	LogInfoIf(true, Emitted);
-	LogInfoIf(false, Suppressed);
+	UE_CLOGFMT(true, LogAngelscript, Log, "{}", Emitted);
+	UE_CLOGFMT(false, LogAngelscript, Log, "{}", Suppressed);
 	return Emitted == "nominal" && Suppressed == "suppressed";
 }
 /** @end */
@@ -183,8 +183,8 @@ bool ObserveLogDisplayIfNominal()
 {
 	FString Emitted = "nominal";
 	FString Suppressed = "suppressed";
-	LogDisplayIf(true, Emitted);
-	LogDisplayIf(false, Suppressed);
+	UE_CLOGFMT(true, LogAngelscript, Display, "{}", Emitted);
+	UE_CLOGFMT(false, LogAngelscript, Display, "{}", Suppressed);
 	return Emitted == "nominal" && Suppressed == "suppressed";
 }
 /** @end */
@@ -206,8 +206,8 @@ bool ObserveErrorIfNominal()
 {
 	FString Emitted = "nominal";
 	FString Suppressed = "suppressed";
-	ErrorIf(true, Emitted);
-	ErrorIf(false, Suppressed);
+	UE_CLOGFMT(true, LogAngelscript, Error, "{}", Emitted);
+	UE_CLOGFMT(false, LogAngelscript, Error, "{}", Suppressed);
 	return Emitted == "nominal" && Suppressed == "suppressed";
 }
 /** @end */
@@ -229,8 +229,8 @@ bool ObserveWarningIfNominal()
 {
 	FString Emitted = "nominal";
 	FString Suppressed = "suppressed";
-	WarningIf(true, Emitted);
-	WarningIf(false, Suppressed);
+	UE_CLOGFMT(true, LogAngelscript, Warning, "{}", Emitted);
+	UE_CLOGFMT(false, LogAngelscript, Warning, "{}", Suppressed);
 	return Emitted == "nominal" && Suppressed == "suppressed";
 }
 /** @end */
@@ -250,10 +250,10 @@ bool ObserveWarningIfNominal()
 
 bool ObserveLogInfoNominal()
 {
-	FName Category = n"LogAngelscript";
+	FName Category = FName("LogAngelscript");
 	FString Text = "nominal";
-	LogInfo(Category, Text);
-	return Category == n"LogAngelscript" && Text == "nominal";
+	UE_LOGFMT(LogAngelscript, Log, "{}", Text);
+	return Category == FName("LogAngelscript") && Text == "nominal";
 }
 /** @end */
 /**
@@ -272,10 +272,10 @@ bool ObserveLogInfoNominal()
 
 bool ObserveLogDisplayNominal()
 {
-	FName Category = n"LogAngelscript";
+	FName Category = FName("LogAngelscript");
 	FString Text = "nominal";
-	LogDisplay(Category, Text);
-	return Category == n"LogAngelscript" && Text == "nominal";
+	UE_LOGFMT(LogAngelscript, Display, "{}", Text);
+	return Category == FName("LogAngelscript") && Text == "nominal";
 }
 /** @end */
 /**
@@ -294,10 +294,10 @@ bool ObserveLogDisplayNominal()
 
 bool ObserveErrorNominal()
 {
-	FName Category = n"LogAngelscript";
+	FName Category = FName("LogAngelscript");
 	FString Text = "nominal";
-	Error(Category, Text);
-	return Category == n"LogAngelscript" && Text == "nominal";
+	UE_LOGFMT(LogAngelscript, Error, "{}", Text);
+	return Category == FName("LogAngelscript") && Text == "nominal";
 }
 /** @end */
 /**
@@ -316,10 +316,10 @@ bool ObserveErrorNominal()
 
 bool ObserveWarningNominal()
 {
-	FName Category = n"LogAngelscript";
+	FName Category = FName("LogAngelscript");
 	FString Text = "nominal";
-	Warning(Category, Text);
-	return Category == n"LogAngelscript" && Text == "nominal";
+	UE_LOGFMT(LogAngelscript, Warning, "{}", Text);
+	return Category == FName("LogAngelscript") && Text == "nominal";
 }
 /** @end */
 /**
@@ -338,12 +338,12 @@ bool ObserveWarningNominal()
 
 bool ObserveLogIfNominal()
 {
-	FName Category = n"LogAngelscript";
+	FName Category = FName("LogAngelscript");
 	FString Emitted = "nominal";
 	FString Suppressed = "suppressed";
-	LogIf(true, Category, Emitted);
-	LogIf(false, Category, Suppressed);
-	return Category == n"LogAngelscript" && Emitted == "nominal" && Suppressed == "suppressed";
+	UE_CLOGFMT(true, LogAngelscript, Log, "{}", Emitted);
+	UE_CLOGFMT(false, LogAngelscript, Log, "{}", Suppressed);
+	return Category == FName("LogAngelscript") && Emitted == "nominal" && Suppressed == "suppressed";
 }
 /** @end */
 /**
@@ -362,12 +362,12 @@ bool ObserveLogIfNominal()
 
 bool ObserveLogInfoIfNominal()
 {
-	FName Category = n"LogAngelscript";
+	FName Category = FName("LogAngelscript");
 	FString Emitted = "nominal";
 	FString Suppressed = "suppressed";
-	LogInfoIf(true, Category, Emitted);
-	LogInfoIf(false, Category, Suppressed);
-	return Category == n"LogAngelscript" && Emitted == "nominal" && Suppressed == "suppressed";
+	UE_CLOGFMT(true, LogAngelscript, Log, "{}", Emitted);
+	UE_CLOGFMT(false, LogAngelscript, Log, "{}", Suppressed);
+	return Category == FName("LogAngelscript") && Emitted == "nominal" && Suppressed == "suppressed";
 }
 /** @end */
 /**
@@ -386,12 +386,12 @@ bool ObserveLogInfoIfNominal()
 
 bool ObserveLogDisplayIfNominal()
 {
-	FName Category = n"LogAngelscript";
+	FName Category = FName("LogAngelscript");
 	FString Emitted = "nominal";
 	FString Suppressed = "suppressed";
-	LogDisplayIf(true, Category, Emitted);
-	LogDisplayIf(false, Category, Suppressed);
-	return Category == n"LogAngelscript" && Emitted == "nominal" && Suppressed == "suppressed";
+	UE_CLOGFMT(true, LogAngelscript, Display, "{}", Emitted);
+	UE_CLOGFMT(false, LogAngelscript, Display, "{}", Suppressed);
+	return Category == FName("LogAngelscript") && Emitted == "nominal" && Suppressed == "suppressed";
 }
 /** @end */
 /**
@@ -410,12 +410,12 @@ bool ObserveLogDisplayIfNominal()
 
 bool ObserveErrorIfNominal()
 {
-	FName Category = n"LogAngelscript";
+	FName Category = FName("LogAngelscript");
 	FString Emitted = "nominal";
 	FString Suppressed = "suppressed";
-	ErrorIf(true, Category, Emitted);
-	ErrorIf(false, Category, Suppressed);
-	return Category == n"LogAngelscript" && Emitted == "nominal" && Suppressed == "suppressed";
+	UE_CLOGFMT(true, LogAngelscript, Error, "{}", Emitted);
+	UE_CLOGFMT(false, LogAngelscript, Error, "{}", Suppressed);
+	return Category == FName("LogAngelscript") && Emitted == "nominal" && Suppressed == "suppressed";
 }
 /** @end */
 /**
@@ -434,12 +434,12 @@ bool ObserveErrorIfNominal()
 
 bool ObserveWarningIfNominal()
 {
-	FName Category = n"LogAngelscript";
+	FName Category = FName("LogAngelscript");
 	FString Emitted = "nominal";
 	FString Suppressed = "suppressed";
-	WarningIf(true, Category, Emitted);
-	WarningIf(false, Category, Suppressed);
-	return Category == n"LogAngelscript" && Emitted == "nominal" && Suppressed == "suppressed";
+	UE_CLOGFMT(true, LogAngelscript, Warning, "{}", Emitted);
+	UE_CLOGFMT(false, LogAngelscript, Warning, "{}", Suppressed);
+	return Category == FName("LogAngelscript") && Emitted == "nominal" && Suppressed == "suppressed";
 }
 /** @end */
 /**

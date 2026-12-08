@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> NiagaraAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/VFX"), NiagaraAssets, true);
 
 FJsonArray MissingBoundsModules;
 int32 AuditedEmitters = 0;
@@ -75,6 +75,6 @@ Report.SetNumberField("auditedDynamicBoundsEmitters", AuditedEmitters);
 Report.SetNumberField("missingModuleCount", MissingBoundsModules.Num());
 Report.SetArrayField("missingBoundsModules", MissingBoundsModules);
 
-Log(f"Audited {AuditedEmitters} dynamic-bounds emitters; {MissingBoundsModules.Num()} lack a CalculateSizeAndBounds module.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} dynamic-bounds emitters; {} lack a CalculateSizeAndBounds module.", AuditedEmitters, MissingBoundsModules.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

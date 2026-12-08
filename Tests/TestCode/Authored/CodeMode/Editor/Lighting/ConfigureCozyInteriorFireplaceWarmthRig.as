@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<AActor> HearthAnchors;
-GetAllActorsOfClassWithTag(n"HearthAnchor", HearthAnchors);
+GetAllActorsOfClassWithTag(FName("HearthAnchor"), HearthAnchors);
 FVector HearthPos = (HearthAnchors.Num() > 0 && HearthAnchors[0] != nullptr) ? HearthAnchors[0].GetActorLocation() : FVector(0.0, -320.0, 55.0);
 FRotator HearthRot = (HearthAnchors.Num() > 0 && HearthAnchors[0] != nullptr) ? HearthAnchors[0].GetActorRotation() : FRotator::ZeroRotator;
 
@@ -31,8 +31,8 @@ if (FireCore != nullptr)
 {
 	FireCore.Modify();
 	FireCore.SetActorLabel("CozyRig_HearthFireCore");
-	FireCore.Tags.Add(n"MoodLightingRig");
-	FireCore.Tags.Add(n"FlickerProfile:GentleEmbers");
+	FireCore.Tags.Add(FName("MoodLightingRig"));
+	FireCore.Tags.Add(FName("FlickerProfile:GentleEmbers"));
 	if (FireCore.PointLightComponent != nullptr)
 	{
 		FireCore.PointLightComponent.SetIntensity(3200.0);
@@ -52,7 +52,7 @@ if (HearthBounce != nullptr)
 {
 	HearthBounce.Modify();
 	HearthBounce.SetActorLabel("CozyRig_HearthRoomBounce");
-	HearthBounce.Tags.Add(n"MoodLightingRig");
+	HearthBounce.Tags.Add(FName("MoodLightingRig"));
 	if (HearthBounce.RectLightComponent != nullptr)
 	{
 		HearthBounce.RectLightComponent.SetIntensity(1450.0);
@@ -67,7 +67,7 @@ if (HearthBounce != nullptr)
 
 // 3. Cool moonlight window fill RectLights on WindowPortal anchors for warm-vs-cool contrast
 TArray<AActor> WindowPortals;
-GetAllActorsOfClassWithTag(n"WindowPortal", WindowPortals);
+GetAllActorsOfClassWithTag(FName("WindowPortal"), WindowPortals);
 for (int32 WIdx = 0; WIdx < WindowPortals.Num(); ++WIdx)
 {
 	AActor Win = WindowPortals[WIdx];
@@ -77,8 +77,8 @@ for (int32 WIdx = 0; WIdx < WindowPortals.Num(); ++WIdx)
 	if (MoonFill != nullptr)
 	{
 		MoonFill.Modify();
-		MoonFill.SetActorLabel(f"CozyRig_WindowMoonFill_{WIdx}");
-		MoonFill.Tags.Add(n"MoodLightingRig");
+		MoonFill.SetActorLabel(FString::Format("CozyRig_WindowMoonFill_{}", WIdx));
+		MoonFill.Tags.Add(FName("MoodLightingRig"));
 		if (MoonFill.RectLightComponent != nullptr)
 		{
 			MoonFill.RectLightComponent.SetIntensity(680.0);
@@ -99,6 +99,6 @@ Report.SetNumberField("coolWindowFillLights", CoolWindowLightsSpawned);
 Report.SetNumberField("hearthColorTempK", 2200.0);
 Report.SetNumberField("moonFillColorTempK", 7800.0);
 
-Log(f"Configured cozy fireplace rig with {WarmLightsSpawned} warm hearth lights and {CoolWindowLightsSpawned} cool moonlight window fills.");
+UE_LOGFMT(LogAngelscript, Log, "Configured cozy fireplace rig with {} warm hearth lights and {} cool moonlight window fills.", WarmLightsSpawned, CoolWindowLightsSpawned);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

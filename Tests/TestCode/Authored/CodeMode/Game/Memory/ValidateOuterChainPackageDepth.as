@@ -90,6 +90,6 @@ Report.SetNumberField("deepChainCount", DeepChainCount);
 Report.SetNumberField("foreignOuterCount", ForeignOuterCount);
 Report.SetArrayField("anomalies", Anomalies);
 
-Log(f"Outer chain audit: max depth {MaxDepthObserved}, {DeepChainCount} deep chains, {ForeignOuterCount} foreign outers across {Actors.Num()} actors.");
+UE_LOGFMT(LogAngelscript, Log, "Outer chain audit: max depth {}, {} deep chains, {} foreign outers across {} actors.", MaxDepthObserved, DeepChainCount, ForeignOuterCount, Actors.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

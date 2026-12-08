@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ArtAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Art", ArtAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Art"), ArtAssets, true);
 
 TSet<FName> SeenPackages;
 TArray<FString> SamplePayloadHashes;
@@ -44,7 +44,7 @@ for (int32 Index = 0; Index < ArtAssets.Num(); ++Index)
 		if (SamplePayloadHashes.Num() < 512)
 		{
 			SamplePayloadHashes.Add(PkgHashes[h]);
-			SampleOwnerPackages.Add(f"{PackageName}");
+			SampleOwnerPackages.Add(FString::Format("{}", PackageName));
 		}
 	}
 }
@@ -81,11 +81,11 @@ Report.SetArrayField("missingPayloads", MissingPayloads);
 
 if (!bProbeOk || MissingPayloads.Num() > 0)
 {
-	Warning(f"Virtualized payload check reported {MissingPayloads.Num()} missing remote payloads (probe latency: {ProbeElapsedMs} ms).");
+	UE_LOGFMT(LogAngelscript, Warning, "Virtualized payload check reported {} missing remote payloads (probe latency: {} ms).", MissingPayloads.Num(), ProbeElapsedMs);
 }
 else
 {
-	Log(f"All {PresentCount} sampled virtualized payloads are reachable in {ProbeElapsedMs} ms.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} sampled virtualized payloads are reachable in {} ms.", PresentCount, ProbeElapsedMs);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -39,7 +39,7 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 	IAssetRegistry::GetAssetsByPackageName(FName(PackageName), Assets);
 	for (int32 AssetIdx = 0; AssetIdx < Assets.Num(); ++AssetIdx)
 	{
-		if (f"{Assets[AssetIdx].AssetClassPath.AssetName}" != "SoundWave")
+		if (FString::Format("{}", Assets[AssetIdx].AssetClassPath.AssetName) != "SoundWave")
 		{
 			continue;
 		}
@@ -59,7 +59,7 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 		FJsonArray Issues;
 		if (SampleRate > MaxSampleRateHz)
 		{
-			Issues.AddString(f"SampleRate {SampleRate}Hz exceeds {MaxSampleRateHz}Hz ceiling");
+			Issues.AddString(FString::Format("SampleRate {}Hz exceeds {}Hz ceiling", SampleRate, MaxSampleRateHz));
 		}
 		if (!bHasSoundClass)
 		{
@@ -67,7 +67,7 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 		}
 		if (Duration >= MinStreamDurationSec && bForceInline)
 		{
-			Issues.AddString(f"Long audio clip ({Duration}s) uses ForceInline instead of RetainOnLoad/LoadOnDemand");
+			Issues.AddString(FString::Format("Long audio clip ({}s) uses ForceInline instead of RetainOnLoad/LoadOnDemand", Duration));
 		}
 
 		if (Issues.Num() > 0)
@@ -92,11 +92,11 @@ Report.SetArrayField("violations", Violations);
 
 if (!bGatePassed)
 {
-	Warning(f"Audio changelist gate failed: {Violations.Num()} of {AuditedWaves} SoundWaves violated audio production policy.");
+	UE_LOGFMT(LogAngelscript, Warning, "Audio changelist gate failed: {} of {} SoundWaves violated audio production policy.", Violations.Num(), AuditedWaves);
 }
 else
 {
-	Log(f"Audio changelist gate passed for all {AuditedWaves} SoundWave assets.");
+	UE_LOGFMT(LogAngelscript, Log, "Audio changelist gate passed for all {} SoundWave assets.", AuditedWaves);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

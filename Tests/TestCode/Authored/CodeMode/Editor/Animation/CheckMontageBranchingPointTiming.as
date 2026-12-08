@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Animations/Combat", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Animations/Combat"), Assets, true);
 
 int32 ScannedMontages = 0;
 FJsonArray Violations;
@@ -38,7 +38,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	for (int32 EvIdx = 0; EvIdx < Events.Num(); ++EvIdx)
 	{
 		FAnimNotifyEvent Event = Events[EvIdx];
-		FString Label = f"{Event.NotifyName}";
+		FString Label = FString::Format("{}", Event.NotifyName);
 		if (Event.Notify != nullptr)
 		{
 			Label = Event.Notify.GetClass().GetName();
@@ -67,7 +67,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		Entry.SetNumberField("branchingPointCount", Montage.BranchingPointMarkers.Num());
 		Entry.SetArrayField("misconfiguredNotifies", MisconfiguredNotifies);
 		Violations.AddObject(Entry);
-		Warning(f"Combat montage {Montage.GetName()} has {MisconfiguredNotifies.Num()} critical notifies using Queued tick type.");
+		UE_LOGFMT(LogAngelscript, Warning, "Combat montage {} has {} critical notifies using Queued tick type.", Montage.GetName(), MisconfiguredNotifies.Num());
 	}
 }
 
@@ -76,6 +76,6 @@ Report.SetNumberField("scannedCombatMontages", ScannedMontages);
 Report.SetNumberField("violationCount", Violations.Num());
 Report.SetArrayField("violations", Violations);
 
-Log(f"Audited branching points across {ScannedMontages} combat montages; {Violations.Num()} need tick type fixes.");
+UE_LOGFMT(LogAngelscript, Log, "Audited branching points across {} combat montages; {} need tick type fixes.", ScannedMontages, Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

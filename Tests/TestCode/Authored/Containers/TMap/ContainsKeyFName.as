@@ -13,9 +13,9 @@
 bool ContainsKeyFName()
 {
 	TMap<FName, int> Map;
-	Map.Add(n"Red", 1);
-	Map.Add(n"Green", 2);
-	Map.Add(n"Blue", 3);
-	return Map.Contains(n"Red") && Map.Contains(n"Green") && Map.Contains(n"Blue");
+	Map.Add(FName("Red"), 1);
+	Map.Add(FName("Green"), 2);
+	Map.Add(FName("Blue"), 3);
+	return Map.Contains(FName("Red")) && Map.Contains(FName("Green")) && Map.Contains(FName("Blue"));
 }
 /** @end */

@@ -65,7 +65,7 @@ for (int32 Index = 0; Index < Controllers.Num(); ++Index)
 		Issue.SetBoolField("blindCone", bBlindCone);
 		Issue.SetBoolField("detectsNothing", bDetectsNothing);
 		InvalidSightConfigs.AddObject(Issue);
-		Warning(f"Invalid SightConfig on {AI.GetActorNameOrLabel()} (R={Sight.SightRadius}, LoseR={Sight.LoseSightRadius}, Angle={Sight.PeripheralVisionHalfAngleDegrees}).");
+		UE_LOGFMT(LogAngelscript, Warning, "Invalid SightConfig on {} (R={}, LoseR={}, Angle={}).", AI.GetActorNameOrLabel(), Sight.SightRadius, Sight.LoseSightRadius, Sight.PeripheralVisionHalfAngleDegrees);
 	}
 }
 
@@ -74,6 +74,6 @@ Report.SetNumberField("sightComponentsChecked", SightComponentsChecked);
 Report.SetNumberField("invalidSightConfigCount", InvalidSightConfigs.Num());
 Report.SetArrayField("invalidSightConfigs", InvalidSightConfigs);
 
-Log(f"AI Sight config validation: {InvalidSightConfigs.Num()} misconfigured sight senses out of {SightComponentsChecked}.");
+UE_LOGFMT(LogAngelscript, Log, "AI Sight config validation: {} misconfigured sight senses out of {}.", InvalidSightConfigs.Num(), SightComponentsChecked);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Gameplay"), Assets, true);
 
 UClass TargetInterfaceClass = FindObject<UClass>(nullptr, "/Script/AngelscriptCode.DamageableInterface");
 TSet<FString> HeavyLegacyCastTargets;
@@ -33,7 +33,7 @@ FJsonArray RewrittenSites;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -91,8 +91,8 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 
 			UEdGraphPin ObjectInPin = CastNode.GetCastSourcePin();
 			UEdGraphPin CastExecIn = CastNode.GetExecPin();
-			UEdGraphPin CallSelfPin = DownstreamCall.FindPin(n"self");
-			UEdGraphPin CallExecIn = DownstreamCall.FindPin(n"execute");
+			UEdGraphPin CallSelfPin = DownstreamCall.FindPin(FName("self"));
+			UEdGraphPin CallExecIn = DownstreamCall.FindPin(FName("execute"));
 
 			DownstreamCall.SetFromFunction(InterfaceFunc);
 			DownstreamCall.bIsInterfaceCall = true;
@@ -140,6 +140,6 @@ Report.SetNumberField("castsDeferredMultiUse", CastsDeferredMultiUse);
 Report.SetNumberField("modifiedBlueprints", ModifiedBlueprints);
 Report.SetArrayField("rewrittenSites", RewrittenSites);
 
-Log(f"Converted {CastsReplaced} heavy DynamicCast chains to interface calls across {ModifiedBlueprints} Blueprints ({CastsDeferredMultiUse} multi-use casts left for manual review).");
+UE_LOGFMT(LogAngelscript, Log, "Converted {} heavy DynamicCast chains to interface calls across {} Blueprints ({} multi-use casts left for manual review).", CastsReplaced, ModifiedBlueprints, CastsDeferredMultiUse);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

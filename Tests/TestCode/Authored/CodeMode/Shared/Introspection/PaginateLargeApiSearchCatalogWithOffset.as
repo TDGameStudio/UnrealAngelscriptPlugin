@@ -82,6 +82,6 @@ Report.SetBoolField("exhaustedCatalog", bExhaustedCatalog);
 Report.SetArrayField("pages", PageSummaries);
 Report.SetArrayField("sampleDeclarations", SampleDeclarations);
 
-Log(f"Paginated AActor methods across {PagesFetched} pages ({CollectedEntries}/{TotalMatches} entries, exhausted={bExhaustedCatalog}).");
+UE_LOGFMT(LogAngelscript, Log, "Paginated AActor methods across {} pages ({}/{} entries, exhausted={}).", PagesFetched, CollectedEntries, TotalMatches, bExhaustedCatalog);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -50,7 +50,7 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 
 	for (int32 DepIdx = 0; DepIdx < DirectDeps.Num(); ++DepIdx)
 	{
-		FString DepPkg = f"{DirectDeps[DepIdx]}";
+		FString DepPkg = FString::Format("{}", DirectDeps[DepIdx]);
 		if (!DepPkg.StartsWith("/Game/") || CheckedDepPackages.Contains(DepPkg))
 		{
 			continue;
@@ -86,11 +86,11 @@ Report.SetArrayField("untrackedDependencies", UntrackedDeps);
 
 if (!bGatePassed)
 {
-	Warning(f"Untracked dependency gate blocked submit: {UntrackedDeps.Num()} referenced local assets are missing from source control.");
+	UE_LOGFMT(LogAngelscript, Warning, "Untracked dependency gate blocked submit: {} referenced local assets are missing from source control.", UntrackedDeps.Num());
 }
 else
 {
-	Log(f"Untracked dependency gate passed: all {CheckedDepPackages.Num()} direct dependencies are tracked.");
+	UE_LOGFMT(LogAngelscript, Log, "Untracked dependency gate passed: all {} direct dependencies are tracked.", CheckedDepPackages.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

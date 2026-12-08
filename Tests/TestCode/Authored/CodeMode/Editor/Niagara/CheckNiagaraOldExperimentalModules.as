@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> NiagaraAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/VFX"), NiagaraAssets, true);
 
 FJsonArray DeprecatedUsages;
 TMap<FString, int32> UsageByScript;
@@ -62,8 +62,10 @@ for (int32 Index = 0; Index < NiagaraAssets.Num(); ++Index)
 }
 
 FJsonObject ScriptHistogram;
-for (auto ScriptPath, auto UseCount : UsageByScript)
+for (auto& __Pair : UsageByScript)
 {
+	auto ScriptPath = __Pair.Key;
+	auto UseCount = __Pair.Value;
 	ScriptHistogram.SetNumberField(ScriptPath, UseCount);
 }
 
@@ -73,6 +75,6 @@ Report.SetNumberField("deprecatedUsageCount", DeprecatedUsages.Num());
 Report.SetObjectField("usageByScript", ScriptHistogram);
 Report.SetArrayField("deprecatedUsages", DeprecatedUsages);
 
-Log(f"Audited {AuditedSystems} Niagara systems; found {DeprecatedUsages.Num()} deprecated or experimental module usages.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Niagara systems; found {} deprecated or experimental module usages.", AuditedSystems, DeprecatedUsages.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

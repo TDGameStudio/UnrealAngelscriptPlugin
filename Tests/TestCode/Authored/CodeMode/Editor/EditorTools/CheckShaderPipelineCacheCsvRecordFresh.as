@@ -30,6 +30,6 @@ Report.SetBoolField("collectedDirExists", bDirExists);
 Report.SetBoolField("manifestFound", bHasManifest);
 Report.SetBoolField("shaderPipelineCacheEnabled", bCacheEnabled);
 
-Log(f"Checked Saved/CollectedPSOs state: dirExists={bDirExists}, manifestFound={bHasManifest}, cacheEnabled={bCacheEnabled}.");
+UE_LOGFMT(LogAngelscript, Log, "Checked Saved/CollectedPSOs state: dirExists={}, manifestFound={}, cacheEnabled={}.", bDirExists, bHasManifest, bCacheEnabled);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

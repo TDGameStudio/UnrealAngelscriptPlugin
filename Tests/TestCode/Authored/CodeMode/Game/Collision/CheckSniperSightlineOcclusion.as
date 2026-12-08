@@ -23,10 +23,10 @@ if (World == nullptr)
 }
 
 TArray<AActor> Vantages;
-GetAllActorsOfClassWithTag(n"VantagePoint", Vantages);
+GetAllActorsOfClassWithTag(FName("VantagePoint"), Vantages);
 
 TArray<AActor> Objectives;
-GetAllActorsOfClassWithTag(n"ObjectiveMarker", Objectives);
+GetAllActorsOfClassWithTag(FName("ObjectiveMarker"), Objectives);
 
 int32 ClearLongSightlines = 0;
 int32 SingleOccluderLanes = 0;
@@ -88,6 +88,6 @@ Report.SetNumberField("singleOccluderLanes", SingleOccluderLanes);
 Report.SetNumberField("heavilyOccludedLanes", HeavilyOccludedLanes);
 Report.SetArrayField("lanes", LaneDetails);
 
-Log(f"Sniper sightline audit: {ClearLongSightlines} clear, {SingleOccluderLanes} single-occluder, {HeavilyOccludedLanes} multi-occluder.");
+UE_LOGFMT(LogAngelscript, Log, "Sniper sightline audit: {} clear, {} single-occluder, {} multi-occluder.", ClearLongSightlines, SingleOccluderLanes, HeavilyOccludedLanes);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -51,8 +51,10 @@ for (int32 Idx = 0; Idx < TickFunctions.Num(); ++Idx)
 }
 
 FJsonArray TopDisabledClasses;
-for (auto Key, auto Value : DisabledByClass)
+for (auto& __Pair : DisabledByClass)
 {
+	auto Key = __Pair.Key;
+	auto Value = __Pair.Value;
 	if (Value >= 20)
 	{
 		FJsonObject Entry;
@@ -72,6 +74,6 @@ Report.SetNumberField("coolingDownCount", CoolingDownCount);
 Report.SetNumberField("dormantRegistryShare", DormantShare);
 Report.SetArrayField("topDisabledClasses", TopDisabledClasses);
 
-Log(f"Tick registry bloat: {DisabledRegisteredCount}/{TickFunctions.Num()} disabled registered entries ({CoolingDownCount} cooling down).");
+UE_LOGFMT(LogAngelscript, Log, "Tick registry bloat: {}/{} disabled registered entries ({} cooling down).", DisabledRegisteredCount, TickFunctions.Num(), CoolingDownCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

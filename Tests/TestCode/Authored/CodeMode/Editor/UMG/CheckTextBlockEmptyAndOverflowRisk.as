@@ -75,11 +75,11 @@ Report.SetArrayField("zeroOpacityVisibleFindings", InvisibleOpacityFindings);
 
 if (PlaceholderFindings.Num() > 0)
 {
-	Warning(f"Found {PlaceholderFindings.Num()} UTextBlock widgets with placeholder text out of {TotalTextBlocks} scanned.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} UTextBlock widgets with placeholder text out of {} scanned.", PlaceholderFindings.Num(), TotalTextBlocks);
 }
 else
 {
-	Log(f"Scanned {TotalTextBlocks} UTextBlock widgets with no placeholder text detected.");
+	UE_LOGFMT(LogAngelscript, Log, "Scanned {} UTextBlock widgets with no placeholder text detected.", TotalTextBlocks);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

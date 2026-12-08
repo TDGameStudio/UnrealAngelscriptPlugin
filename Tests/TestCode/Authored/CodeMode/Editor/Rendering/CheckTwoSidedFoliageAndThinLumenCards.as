@@ -18,14 +18,14 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MeshAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"StaticMesh"), MeshAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("StaticMesh")), MeshAssets);
 
 FJsonArray MissingTwoSidedSdf;
 int32 TwoSidedMeshCount = 0;
 
 for (int32 Index = 0; Index < MeshAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{MeshAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", MeshAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -80,11 +80,11 @@ Report.SetArrayField("missingTwoSidedSdf", MissingTwoSidedSdf);
 
 if (MissingTwoSidedSdf.Num() > 0)
 {
-	Warning(f"Found {MissingTwoSidedSdf.Num()} two-sided static meshes without bGenerateDistanceFieldAsIfTwoSided enabled.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} two-sided static meshes without bGenerateDistanceFieldAsIfTwoSided enabled.", MissingTwoSidedSdf.Num());
 }
 else
 {
-	Log(f"All {TwoSidedMeshCount} two-sided static meshes are configured for two-sided distance field baking.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} two-sided static meshes are configured for two-sided distance field baking.", TwoSidedMeshCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

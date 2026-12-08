@@ -71,6 +71,6 @@ Report.SetNumberField("scannedActors", AllActors.Num());
 Report.SetNumberField("conflictCount", Conflicts.Num());
 Report.SetArrayField("conflicts", Conflicts);
 
-Log(f"Scanned {AllActors.Num()} actors for DataLayer conflicts: {Conflicts.Num()} found.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} actors for DataLayer conflicts: {} found.", AllActors.Num(), Conflicts.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

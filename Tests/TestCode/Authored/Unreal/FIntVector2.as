@@ -86,7 +86,7 @@ bool ObserveAssignmentNominal()
 	FIntVector2 Right(5, 6);
 	Left = Right;
 	Right.X = 0;
-	FString Text = f"{Left}";
+	FString Text = FString::Format("{}", Left);
 	return Left.X == 5 && Left.Y == 6 && Text.Len() > 0;
 }
 /** @end */

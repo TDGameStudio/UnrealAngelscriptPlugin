@@ -108,11 +108,11 @@ Report.SetArrayField("leakedActors", LeakedCosmeticActors);
 
 if (bIsDedicatedServer && LeakedCosmeticActors.Num() > 0)
 {
-	Warning(f"Dedicated Server holds {LeakedCosmeticActors.Num()} cosmetic-only non-replicated actors.");
+	UE_LOGFMT(LogAngelscript, Warning, "Dedicated Server holds {} cosmetic-only non-replicated actors.", LeakedCosmeticActors.Num());
 }
 else
 {
-	Log(f"Cosmetic leak audit scanned {AllActors.Num()} actors; found {LeakedCosmeticActors.Num()} cosmetic-only candidates (DedicatedServer={bIsDedicatedServer}).");
+	UE_LOGFMT(LogAngelscript, Log, "Cosmetic leak audit scanned {} actors; found {} cosmetic-only candidates (DedicatedServer={}).", AllActors.Num(), LeakedCosmeticActors.Num(), bIsDedicatedServer);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -282,7 +282,7 @@ class UCompilerExecutionCarrier : UObject
 	{
 		UCompilerExecutionCarrier Other =
 			Cast<UCompilerExecutionCarrier>(
-				NewObject(GetTransientPackage(), UCompilerExecutionCarrier::StaticClass(), n"CompilerExecutionCarrierOther"));
+				NewObject(GetTransientPackage(), UCompilerExecutionCarrier::StaticClass(), FName("CompilerExecutionCarrierOther")));
 		if (Other == nullptr)
 		{
 			throw("Test_AnnotatedMethodExecutes setup: NewObject returned null");
@@ -382,7 +382,7 @@ class UCompilerBlueprintEventWrapperCarrier : UObject
 	{
 		UCompilerBlueprintEventWrapperCarrier Other =
 			Cast<UCompilerBlueprintEventWrapperCarrier>(
-				NewObject(GetTransientPackage(), UCompilerBlueprintEventWrapperCarrier::StaticClass(), n"CompilerBlueprintEventWrapperCarrierOther"));
+				NewObject(GetTransientPackage(), UCompilerBlueprintEventWrapperCarrier::StaticClass(), FName("CompilerBlueprintEventWrapperCarrierOther")));
 		if (Other == nullptr)
 		{
 			throw("TS-LANG-0001 setup: NewObject returned null");
@@ -415,7 +415,7 @@ class UCompilerBlueprintEventMixedPushCarrier : UObject
 	 * @Param TypeValue the class compared against AActor
 	 */
 	UFUNCTION(BlueprintEvent)
-	int EvaluateMixedPush(const FString&in Label, TSubclassOf<AActor> TypeValue)
+	int EvaluateMixedPush(const FString& Label, TSubclassOf<AActor> TypeValue)
 	{
 		return TypeValue == AActor::StaticClass() ? 42 : 0;
 	}
@@ -524,8 +524,8 @@ class ACoverageEventBindTriggerActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		OnCustomEvent.AddUFunction(this, n"HandleCustomEvent");
-		OnDataChanged.AddUFunction(this, n"HandleDataChanged");
+		OnCustomEvent.AddUFunction(this, FName("HandleCustomEvent"));
+		OnDataChanged.AddUFunction(this, FName("HandleDataChanged"));
 
 		OnCustomEvent.Broadcast();
 		OnDataChanged.Broadcast(42, "TestData");
@@ -615,7 +615,7 @@ class ACoverageEventBindTriggerActor : AActor
  * @Inputs the payload Value and Label
  * @Return nothing when broadcast
  */
-event void FCoverageEventBusMessage(int Value, const FString&in Label);
+event void FCoverageEventBusMessage(int Value, const FString& Label);
 
 UCLASS()
 class UCoverageEventBusReceiver : UObject
@@ -636,7 +636,7 @@ class UCoverageEventBusReceiver : UObject
 	 * @Param Label the string payload
 	 */
 	UFUNCTION()
-	void HandleMessage(int Value, const FString&in Label)
+	void HandleMessage(int Value, const FString& Label)
 	{
 		Total += Value;
 		Log += Label;
@@ -674,12 +674,12 @@ class ACoverageEventBusActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		Receiver = Cast<UCoverageEventBusReceiver>(NewObject(this, UCoverageEventBusReceiver::StaticClass(), n"CoverageEventBusReceiver"));
-		OnMessage.AddUFunction(Receiver, n"HandleMessage");
+		Receiver = Cast<UCoverageEventBusReceiver>(NewObject(this, UCoverageEventBusReceiver::StaticClass(), FName("CoverageEventBusReceiver")));
+		OnMessage.AddUFunction(Receiver, FName("HandleMessage"));
 		WasBoundBeforeUnbind = OnMessage.IsBound();
 
 		OnMessage.Broadcast(7, "A");
-		OnMessage.Unbind(Receiver, n"HandleMessage");
+		OnMessage.Unbind(Receiver, FName("HandleMessage"));
 		WasBoundAfterUnbind = OnMessage.IsBound();
 		OnMessage.Broadcast(11, "B");
 
@@ -760,9 +760,9 @@ class ACoverageEventChainingActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		OnFirstEvent.AddUFunction(this, n"HandleFirstEvent");
-		OnSecondEvent.AddUFunction(this, n"HandleSecondEvent");
-		OnThirdEvent.AddUFunction(this, n"HandleThirdEvent");
+		OnFirstEvent.AddUFunction(this, FName("HandleFirstEvent"));
+		OnSecondEvent.AddUFunction(this, FName("HandleSecondEvent"));
+		OnThirdEvent.AddUFunction(this, FName("HandleThirdEvent"));
 
 		OnFirstEvent.Broadcast();
 	}
@@ -920,9 +920,9 @@ class ACoverageEventCustomGameActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		OnHealthChanged.AddUFunction(this, n"HandleHealthChanged");
-		OnDeath.AddUFunction(this, n"HandleDeath");
-		OnStateChanged.AddUFunction(this, n"HandleStateChanged");
+		OnHealthChanged.AddUFunction(this, FName("HandleHealthChanged"));
+		OnDeath.AddUFunction(this, FName("HandleDeath"));
+		OnStateChanged.AddUFunction(this, FName("HandleStateChanged"));
 
 		TakeDamage(30.0f);
 		TakeDamage(70.0f); // Should trigger death
@@ -1103,7 +1103,7 @@ class ACoverageEventLifecycleActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		OnLifecycle.AddUFunction(this, n"HandleLifecycle");
+		OnLifecycle.AddUFunction(this, FName("HandleLifecycle"));
 		BeginPlayCount += 1;
 		OnLifecycle.Broadcast();
 	}
@@ -1237,9 +1237,9 @@ class ACoverageEventMultipleHandlersActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		OnGameEvent.AddUFunction(this, n"Handler1");
-		OnGameEvent.AddUFunction(this, n"Handler2");
-		OnGameEvent.AddUFunction(this, n"Handler3");
+		OnGameEvent.AddUFunction(this, FName("Handler1"));
+		OnGameEvent.AddUFunction(this, FName("Handler2"));
+		OnGameEvent.AddUFunction(this, FName("Handler3"));
 
 		OnGameEvent.Broadcast();
 	}
@@ -1360,12 +1360,12 @@ class ACoverageEventUnbindingActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		OnEvent.AddUFunction(this, n"Handler1");
-		OnEvent.AddUFunction(this, n"Handler2");
+		OnEvent.AddUFunction(this, FName("Handler1"));
+		OnEvent.AddUFunction(this, FName("Handler2"));
 
 		OnEvent.Broadcast();
 
-		OnEvent.Unbind(this, n"Handler1");
+		OnEvent.Unbind(this, FName("Handler1"));
 
 		OnEvent.Broadcast();
 	}
@@ -1447,10 +1447,10 @@ class UAsyncSaveLoadImmediateFailureScriptHarness : UObject
 	 * @Param UserIndex the platform user index
 	 */
 	UFUNCTION()
-	void StartAsyncSave(USaveGame SaveGameObject, UObject Receiver, const FString&in SlotName, int32 UserIndex)
+	void StartAsyncSave(USaveGame SaveGameObject, UObject Receiver, const FString& SlotName, int32 UserIndex)
 	{
 		FAsyncSaveGameToSlotDynamicDelegate SaveDelegate;
-		SaveDelegate.BindUFunction(Receiver, n"OnSaveComplete");
+		SaveDelegate.BindUFunction(Receiver, FName("OnSaveComplete"));
 		UGameplayLibrary::AsyncSaveGameToSlot(SaveGameObject, SlotName, UserIndex, SaveDelegate);
 	}
 
@@ -1465,10 +1465,10 @@ class UAsyncSaveLoadImmediateFailureScriptHarness : UObject
 	 * @Param UserIndex the platform user index
 	 */
 	UFUNCTION()
-	void StartAsyncLoad(UObject Receiver, const FString&in SlotName, int32 UserIndex)
+	void StartAsyncLoad(UObject Receiver, const FString& SlotName, int32 UserIndex)
 	{
 		FAsyncLoadGameFromSlotDynamicDelegate LoadDelegate;
-		LoadDelegate.BindUFunction(Receiver, n"OnLoadComplete");
+		LoadDelegate.BindUFunction(Receiver, FName("OnLoadComplete"));
 		UGameplayLibrary::AsyncLoadGameFromSlot(SlotName, UserIndex, LoadDelegate);
 	}
 

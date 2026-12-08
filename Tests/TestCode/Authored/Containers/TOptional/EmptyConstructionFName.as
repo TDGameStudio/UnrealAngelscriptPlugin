@@ -15,7 +15,7 @@ bool EmptyConstructionFName()
 	TOptional<FName> First;
 	TOptional<FName> Second;
 	bool bDefaultUnset = !First.IsSet() && !Second.IsSet();
-	First.Set(n"Red");
+	First.Set(FName("Red"));
 	return bDefaultUnset && First.IsSet() && !Second.IsSet();
 }
 /** @end */

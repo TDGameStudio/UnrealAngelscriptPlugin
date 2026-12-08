@@ -53,6 +53,6 @@ Report.SetNumberField("decalActorCount", Decals.Num());
 Report.SetNumberField("updatedCount", Updated.Num());
 Report.SetArrayField("updated", Updated);
 
-Log(f"Processed FadeScreenSize on {Updated.Num()} DecalActors.");
+UE_LOGFMT(LogAngelscript, Log, "Processed FadeScreenSize on {} DecalActors.", Updated.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

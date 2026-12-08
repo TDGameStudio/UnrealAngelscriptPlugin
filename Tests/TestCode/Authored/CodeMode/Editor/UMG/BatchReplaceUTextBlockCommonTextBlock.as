@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 UClass CommonTextClass = FindObject<UClass>(nullptr, "/Script/CommonUI.CommonTextBlock");
 UClass HeadingStyleClass = FindObject<UClass>(nullptr, "/Game/UI/Styles/TextStyle_Heading.TextStyle_Heading_C");
@@ -32,7 +32,7 @@ FJsonArray StyleAssignments;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"WidgetBlueprint")
+	if (Asset.AssetClassPath.AssetName != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -120,6 +120,6 @@ Report.SetNumberField("convertedTextBlocks", ConvertedTextBlocks);
 Report.SetNumberField("modifiedWidgetBPs", ModifiedWidgetBPs);
 Report.SetArrayField("styleAssignments", StyleAssignments);
 
-Log(f"Converted {ConvertedTextBlocks} UTextBlock widgets to UCommonTextBlock across {ModifiedWidgetBPs} WidgetBlueprints.");
+UE_LOGFMT(LogAngelscript, Log, "Converted {} UTextBlock widgets to UCommonTextBlock across {} WidgetBlueprints.", ConvertedTextBlocks, ModifiedWidgetBPs);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -8,24 +8,24 @@
  * function-reference-parameter-combinations    // Positive language form retained from legacy function reference parameter combinations.
  * ref-to-local                                 // A reference parameter writes through a local.
  * ref-inout-chain                              // Two inout references update the same local in sequence.
- * ref-out-parameter                            // An &out parameter writes back into the caller's local.
+ * ref-out-parameter                            // An & parameter writes back into the caller's local.
  * ref-to-member                                // A local reference aliases a struct member.
  */
 /**
  * @begin references
  * @summary In, out, and inout references plus a local alias.
  */
-void WriteRef(int&out Value)
+void WriteRef(int& Value)
 {
 	Value = 5;
 }
 
-void AdjustRef(int&inout Value)
+void AdjustRef(int& Value)
 {
 	Value += 2;
 }
 
-int ReadRef(const int&in Value)
+int ReadRef(const int& Value)
 {
 	return Value;
 }
@@ -45,30 +45,30 @@ int UseReferences()
  * @summary Positive language form retained from legacy function reference parameter combinations.
  * @topic Syntax
  */
-void DefaultAndOut(int&out Result, int Value = 10)
+void DefaultAndOut(int& Result, int Value = 10)
 	{
 		Result = Value * 2;
 	}
 
-	void DefaultAndOutUsingDefault(int&out Result)
+	void DefaultAndOutUsingDefault(int& Result)
 	{
 		DefaultAndOut(Result);
 	}
 
-	void MultipleOutOrder(int Seed, int&out A, int&out B, int&out C)
+	void MultipleOutOrder(int Seed, int& A, int& B, int& C)
 	{
 		A = Seed + 1;
 		B = Seed + 2;
 		C = Seed + 3;
 	}
 
-	void PreserveInOut(int&inout Value)
+	void PreserveInOut(int& Value)
 	{
 		int Original = Value;
 		Value = Original * 2 + 1;
 	}
 
-	int ConstInValue(const int&in Value)
+	int ConstInValue(const int& Value)
 	{
 		return Value + 1;
 	}
@@ -95,12 +95,12 @@ int UseRef()
  * @summary Two inout references update the same local in sequence.
  * @topic Syntax
  */
-void AddOne(int&inout Amount)
+void AddOne(int& Amount)
 {
 	Amount += 1;
 }
 
-void AddTwo(int&inout Amount)
+void AddTwo(int& Amount)
 {
 	Amount += 2;
 }
@@ -115,10 +115,10 @@ int UseChain()
 /** @end */
 /**
  * @begin ref-out-parameter
- * @summary An &out parameter writes back into the caller's local.
+ * @summary An & parameter writes back into the caller's local.
  * @topic Syntax
  */
-void Write(int&out Result)
+void Write(int& Result)
 {
 	Result = 7;
 }

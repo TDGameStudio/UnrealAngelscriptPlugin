@@ -100,13 +100,13 @@ for (int32 Y = 0; Y < MapRows; ++Y)
 			if (Floor != nullptr)
 			{
 				Floor.Modify();
-				FString FloorTag = f"Dungeon_HallFloor_{X}_{Y}";
+				FString FloorTag = FString::Format("Dungeon_HallFloor_{}_{}", X, Y);
 				if (TileType == 1)
 				{
-					FloorTag = f"Dungeon_RoomFloor_{X}_{Y}";
+					FloorTag = FString::Format("Dungeon_RoomFloor_{}_{}", X, Y);
 				}
 				Floor.Tags.Add(FName(FloorTag));
-				Floor.Tags.Add(n"GreyboxDungeon");
+				Floor.Tags.Add(FName("GreyboxDungeon"));
 				Floor.SetActorScale3D(FVector(TileSizeCm / 100.0, TileSizeCm / 100.0, 0.3));
 				FloorActorsSpawned += 1;
 			}
@@ -126,8 +126,8 @@ for (int32 Y = 0; Y < MapRows; ++Y)
 				if (Wall != nullptr)
 				{
 					Wall.Modify();
-					Wall.Tags.Add(FName(f"Dungeon_WallBlock_{X}_{Y}"));
-					Wall.Tags.Add(n"GreyboxDungeon");
+					Wall.Tags.Add(FName(FString::Format("Dungeon_WallBlock_{}_{}", X, Y)));
+					Wall.Tags.Add(FName("GreyboxDungeon"));
 					Wall.SetActorScale3D(FVector(TileSizeCm / 100.0, TileSizeCm / 100.0, WallHeightCm / 100.0));
 					WallActorsSpawned += 1;
 				}
@@ -142,6 +142,6 @@ Report.SetNumberField("hallwayTilesCarved", HallwayTilesCarved);
 Report.SetNumberField("floorActorsSpawned", FloorActorsSpawned);
 Report.SetNumberField("perimeterWallBlocksSpawned", WallActorsSpawned);
 
-Log(f"Generated dungeon grid with {RoomX.Num()} rooms, {FloorActorsSpawned} floor tiles, and {WallActorsSpawned} perimeter wall blocks.");
+UE_LOGFMT(LogAngelscript, Log, "Generated dungeon grid with {} rooms, {} floor tiles, and {} perimeter wall blocks.", RoomX.Num(), FloorActorsSpawned, WallActorsSpawned);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

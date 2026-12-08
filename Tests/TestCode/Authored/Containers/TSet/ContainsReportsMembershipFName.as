@@ -13,8 +13,8 @@
 bool ContainsReportsMembershipFName()
 {
 	TSet<FName> Values;
-	Values.Add(n"Red");
-	Values.Add(n"Green");
-	return Values.Contains(n"Green");
+	Values.Add(FName("Red"));
+	Values.Add(FName("Green"));
+	return Values.Contains(FName("Green"));
 }
 /** @end */

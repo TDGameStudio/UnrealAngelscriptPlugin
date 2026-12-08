@@ -80,6 +80,6 @@ Report.SetNumberField("totalAccumulatedCount", OrderedNames.Num());
 Report.SetNumberField("serializedBytes", MergedCsv.Len());
 Report.SetArrayField("addedThisTurn", AddedThisTurn);
 
-Log(f"Accumulated {OrderedNames.Num()} unique component classes in session (+{NewlyAddedCount} this turn).");
+UE_LOGFMT(LogAngelscript, Log, "Accumulated {} unique component classes in session (+{} this turn).", OrderedNames.Num(), NewlyAddedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

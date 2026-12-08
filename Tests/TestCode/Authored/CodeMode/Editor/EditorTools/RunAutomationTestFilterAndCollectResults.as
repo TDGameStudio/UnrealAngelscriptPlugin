@@ -45,7 +45,7 @@ for (int32 Index = 0; Index < DiscoveredTests.Num(); ++Index)
 bool bFrameworkBusy = AutomationTest::IsExecutingTests();
 if (DiscoveredTests.Num() == 0)
 {
-	Warning(f"No automation tests matched filter '{TestFilter}'.");
+	UE_LOGFMT(LogAngelscript, Warning, "No automation tests matched filter '{}'.", TestFilter);
 }
 
 FJsonObject Report;
@@ -56,6 +56,6 @@ Report.SetNumberField("editorContextTests", EditorOnlyCount);
 Report.SetBoolField("frameworkBusy", bFrameworkBusy);
 Report.SetArrayField("sampleTests", SampleNames);
 
-Log(f"Automation discovery for '{TestFilter}': {DiscoveredTests.Num()} tests ({SmokeCount} smoke, busy={bFrameworkBusy}).");
+UE_LOGFMT(LogAngelscript, Log, "Automation discovery for '{}': {} tests ({} smoke, busy={}).", TestFilter, DiscoveredTests.Num(), SmokeCount, bFrameworkBusy);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

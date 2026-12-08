@@ -68,6 +68,6 @@ Report.SetNumberField("evaluatedStreams", StreamStats.Num());
 Report.SetNumberField("totalResentPackets", TotalResentPackets);
 Report.SetArrayField("saturatedStreams", SaturatedStreams);
 
-Log(f"Iris DataStreams: {StreamStats.Num()} streams checked, {TotalResentPackets} resent packets, {SaturatedStreams.Num()} saturated windows.");
+UE_LOGFMT(LogAngelscript, Log, "Iris DataStreams: {} streams checked, {} resent packets, {} saturated windows.", StreamStats.Num(), TotalResentPackets, SaturatedStreams.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

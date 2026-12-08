@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Blueprints", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Blueprints"), BlueprintAssets, true);
 
 FJsonArray UnusedGraphs;
 int32 AuditedBlueprints = 0;
@@ -27,13 +27,13 @@ int32 UnusedMacroCount = 0;
 for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 {
 	FAssetData Asset = BlueprintAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
 
 	AuditedBlueprints += 1;
-	FString PackagePath = f"{Asset.PackageName}";
+	FString PackagePath = FString::Format("{}", Asset.PackageName);
 	TArray<FBlueprintGraphSummary> Graphs = BlueprintAudit::GetGraphSummaries(PackagePath);
 
 	for (int32 GraphIdx = 0; GraphIdx < Graphs.Num(); ++GraphIdx)
@@ -84,6 +84,6 @@ Report.SetNumberField("unusedFunctionCount", UnusedFunctionCount);
 Report.SetNumberField("unusedMacroCount", UnusedMacroCount);
 Report.SetArrayField("unusedGraphs", UnusedGraphs);
 
-Log(f"Audited {AuditedBlueprints} Blueprints: found {UnusedFunctionCount} unused functions and {UnusedMacroCount} unused macros.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Blueprints: found {} unused functions and {} unused macros.", AuditedBlueprints, UnusedFunctionCount, UnusedMacroCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

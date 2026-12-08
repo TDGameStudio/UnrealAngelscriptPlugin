@@ -64,6 +64,6 @@ Report.SetNumberField("totalQueuedRpcs", TotalQueuedRpcs);
 Report.SetNumberField("staleQueueCount", StaleQueues);
 Report.SetArrayField("blockedChannels", BlockedChannels);
 
-Log(f"Pending unmapped RPC queues: {TotalQueuedRpcs} RPCs across {BlockedChannels.Num()} channels ({StaleQueues} older than {StaleQueueAgeSeconds}s).");
+UE_LOGFMT(LogAngelscript, Log, "Pending unmapped RPC queues: {} RPCs across {} channels ({} older than {}s).", TotalQueuedRpcs, BlockedChannels.Num(), StaleQueues, StaleQueueAgeSeconds);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

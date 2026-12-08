@@ -208,7 +208,7 @@ int VerifyGroup(UWorld World)
 	}
 
 	FEnhancedInputActionHandlerDynamicSignature ActionDelegate;
-	ActionDelegate.BindUFunction(Receiver, n"OnActionTriggered");
+	ActionDelegate.BindUFunction(Receiver, FName("OnActionTriggered"));
 	FEnhancedInputActionEventBinding& EventBinding = EnhancedComp.BindAction(FireAction, ETriggerEvent::Triggered, ActionDelegate);
 	uint32 EventHandle = EventBinding.GetHandle();
 	if (EventHandle == 0 || EventBinding.GetAction() != FireAction || EventBinding.GetTriggerEvent() != ETriggerEvent::Triggered)

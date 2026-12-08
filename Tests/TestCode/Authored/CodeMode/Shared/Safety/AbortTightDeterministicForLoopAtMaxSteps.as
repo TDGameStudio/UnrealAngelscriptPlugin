@@ -17,7 +17,7 @@
  * @summary Runs a deterministic 500-million-iteration XOR accumulation loop after logging a start marker to trigger LineCallback MaxSteps abort.
  * @topic CodeMode
  */
-Log("Starting deterministic tight-loop step-limit verification.");
+UE_LOGFMT(LogAngelscript, Log, "Starting deterministic tight-loop step-limit verification.");
 
 int64 Accumulator = 17;
 for (int32 Step = 0; Step < 500000000; ++Step)
@@ -27,6 +27,6 @@ for (int32 Step = 0; Step < 500000000; ++Step)
 
 FJsonObject Report;
 Report.SetNumberField("accumulator", float64(Accumulator));
-Log(f"Completed tight loop with accumulator={Accumulator}.");
+UE_LOGFMT(LogAngelscript, Log, "Completed tight loop with accumulator={}.", Accumulator);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

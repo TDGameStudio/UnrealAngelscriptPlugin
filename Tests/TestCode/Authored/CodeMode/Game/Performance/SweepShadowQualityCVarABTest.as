@@ -52,6 +52,6 @@ Report.SetNumberField("gpuDeltaMs", GpuDeltaMs);
 Report.SetNumberField("renderThreadDeltaMs", RenderDeltaMs);
 Report.SetNumberField("drawCallDelta", DrawCallDelta);
 
-Log(f"ShadowQuality A/B ({OriginalQuality} to {TestQuality}): GPU delta {GpuDeltaMs} ms, RenderThread delta {RenderDeltaMs} ms, DrawCalls delta {DrawCallDelta}.");
+UE_LOGFMT(LogAngelscript, Log, "ShadowQuality A/B ({} to {}): GPU delta {} ms, RenderThread delta {} ms, DrawCalls delta {}.", OriginalQuality, TestQuality, GpuDeltaMs, RenderDeltaMs, DrawCallDelta);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

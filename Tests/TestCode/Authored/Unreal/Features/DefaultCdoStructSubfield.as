@@ -78,7 +78,7 @@ bool Verify_UF_88_DefaultCdoStruct_Runtime()
 bool Verify_UF_88_DefaultCdoStruct_Format()
 {
 	int32 N = 88;
-	FString Msg = f"Features_{N}";
+	FString Msg = FString::Format("Features_{}", N);
 	return Msg.Len() > 0 && Msg.Contains("Features");
 }
 /** @end */

@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TMap<int, bool> is replaced by assigning a new map.
+ * @summary An & TMap<int, bool> is replaced by assigning a new map.
  * @topic Containers
  *
  * MutateCopyAssignBool
  */
 /**
  * @begin MutateCopyAssignBool
- * @summary An &inout TMap<int, bool> is replaced by assigning a new map.
+ * @summary An & TMap<int, bool> is replaced by assigning a new map.
  * @topic Containers
  */
-void MutateCopyAssignBool(TMap<int, bool>&inout Values)
+void MutateCopyAssignBool(TMap<int, bool>& Values)
 {
 	TMap<int, bool> Source;
 	Source.Add(1, true);

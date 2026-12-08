@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TArray<FVector> reports a copied run.
+ * @summary A const& TArray<FVector> reports a copied run.
  * @topic Containers
  *
  * ReadCopyRangeFVector
  */
 /**
  * @begin ReadCopyRangeFVector
- * @summary A const&in TArray<FVector> reports a copied run.
+ * @summary A const& TArray<FVector> reports a copied run.
  * @topic Containers
  */
-bool ReadCopyRangeFVector(const TArray<FVector>&in Values)
+bool ReadCopyRangeFVector(const TArray<FVector>& Values)
 {
 	return Values.Num() == 3
 		&& Values[0].Equals(FVector(0.0f, 0.0f, 0.0f))

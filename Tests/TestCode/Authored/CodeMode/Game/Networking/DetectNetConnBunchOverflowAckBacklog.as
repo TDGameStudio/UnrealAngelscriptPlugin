@@ -63,6 +63,6 @@ Report.SetNumberField("inspectedClients", Clients.Num());
 Report.SetNumberField("atRiskCount", AtRiskConnections.Num());
 Report.SetArrayField("atRiskConnections", AtRiskConnections);
 
-Log(f"Ack backlog audit checked {Clients.Num()} connections; {AtRiskConnections.Num()} approaching reliable buffer saturation.");
+UE_LOGFMT(LogAngelscript, Log, "Ack backlog audit checked {} connections; {} approaching reliable buffer saturation.", Clients.Num(), AtRiskConnections.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

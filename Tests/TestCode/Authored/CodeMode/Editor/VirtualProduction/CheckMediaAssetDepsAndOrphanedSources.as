@@ -17,10 +17,10 @@
  * @topic CodeMode
  */
 TArray<FAssetData> FileMediaAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/MediaAssets", n"FileMediaSource"), FileMediaAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/MediaAssets"), FName("FileMediaSource")), FileMediaAssets);
 
 TArray<FAssetData> ImgMediaAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/ImgMedia", n"ImgMediaSource"), ImgMediaAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/ImgMedia"), FName("ImgMediaSource")), ImgMediaAssets);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -32,7 +32,7 @@ int32 InspectedImgSources = 0;
 
 for (int32 Index = 0; Index < FileMediaAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{FileMediaAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", FileMediaAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -52,7 +52,7 @@ for (int32 Index = 0; Index < FileMediaAssets.Num(); ++Index)
 
 for (int32 Index = 0; Index < ImgMediaAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{ImgMediaAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", ImgMediaAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -78,11 +78,11 @@ Report.SetArrayField("orphanSources", OrphanSources);
 
 if (OrphanSources.Num() > 0)
 {
-	Warning(f"Found {OrphanSources.Num()} orphaned media source assets with zero AssetRegistry referencers.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} orphaned media source assets with zero AssetRegistry referencers.", OrphanSources.Num());
 }
 else
 {
-	Log(f"All {InspectedFileSources + InspectedImgSources} media source assets have active package referencers.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} media source assets have active package referencers.", InspectedFileSources + InspectedImgSources);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

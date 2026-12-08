@@ -63,6 +63,6 @@ Report.SetNumberField("fxOverrideCount", FxOverrides.Num());
 Report.SetArrayField("animOverrides", AnimOverrides);
 Report.SetArrayField("fxOverrides", FxOverrides);
 
-Log(f"Audited {AnimVars.Num()} a.* and {FxVars.Num()} fx.* CVars; found {AnimOverrides.Num()} anim and {FxOverrides.Num()} fx overrides.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} a.* and {} fx.* CVars; found {} anim and {} fx overrides.", AnimVars.Num(), FxVars.Num(), AnimOverrides.Num(), FxOverrides.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

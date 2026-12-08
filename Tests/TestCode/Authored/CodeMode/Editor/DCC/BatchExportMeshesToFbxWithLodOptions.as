@@ -17,10 +17,10 @@
  * @summary Configures UFbxExportOption and executes automated headless FBX exports for queued static meshes to Saved/Exports/FBX.
  * @topic CodeMode
  */
-FString ExportRootDir = f"{FPaths::ProjectSavedDir()}Exports/FBX";
+FString ExportRootDir = FString::Format("{}Exports/FBX", FPaths::ProjectSavedDir());
 
 TArray<FAssetData> MeshAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Art/ExportQueue", MeshAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Art/ExportQueue"), MeshAssets, true);
 
 UFbxExportOption FbxOptions = ExportAudit::CreateDefaultFbxExportOption();
 FbxOptions.bLevelOfDetail = true;
@@ -40,7 +40,7 @@ for (int32 Index = 0; Index < MeshAssets.Num(); ++Index)
 		continue;
 	}
 
-	FString OutputPath = f"{ExportRootDir}/{Mesh.GetName()}.fbx";
+	FString OutputPath = FString::Format("{}/{}.fbx", ExportRootDir, Mesh.GetName());
 	UAssetExportTask Task = ExportAudit::CreateExportTask(Mesh, OutputPath, FbxOptions);
 	Task.bAutomated = true;
 	Task.bPrompt = false;
@@ -70,6 +70,6 @@ Report.SetNumberField("succeededCount", SucceededCount);
 Report.SetNumberField("failedCount", FailedCount);
 Report.SetArrayField("exportedFiles", ExportedFiles);
 
-Log(f"Batch FBX export complete: {SucceededCount} succeeded, {FailedCount} failed to {ExportRootDir}.");
+UE_LOGFMT(LogAngelscript, Log, "Batch FBX export complete: {} succeeded, {} failed to {}.", SucceededCount, FailedCount, ExportRootDir);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

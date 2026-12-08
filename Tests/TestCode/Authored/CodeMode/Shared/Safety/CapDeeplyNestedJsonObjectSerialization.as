@@ -34,7 +34,7 @@ void Main()
 	int32 TargetDepth = 40;
 	FJsonObject RootNode = BuildNestedNode(0, TargetDepth);
 	FString Serialized = RootNode.SaveToString(false);
-	Log(f"Serialized {TargetDepth}-level nested JSON object ({Serialized.Len()} chars).");
+	UE_LOGFMT(LogAngelscript, Log, "Serialized {}-level nested JSON object ({} chars).", TargetDepth, Serialized.Len());
 	CodeMode::SetResultJson(Serialized);
 }
 /** @end */

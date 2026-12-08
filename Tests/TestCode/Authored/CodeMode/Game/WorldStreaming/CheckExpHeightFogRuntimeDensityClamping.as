@@ -82,6 +82,6 @@ Report.SetBoolField("duplicateActiveFog", bDuplicateActiveFog);
 Report.SetNumberField("anomalyCount", AnomalyCount);
 Report.SetArrayField("anomalies", Anomalies);
 
-Log(f"Runtime height fog audit: {ActiveFogCount} active fog actors, {AnomalyCount} density/clamping warnings.");
+UE_LOGFMT(LogAngelscript, Log, "Runtime height fog audit: {} active fog actors, {} density/clamping warnings.", ActiveFogCount, AnomalyCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

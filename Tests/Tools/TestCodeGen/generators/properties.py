@@ -195,7 +195,7 @@ int PropIndexedBoolOverload()
 
 
 def _build_value_ops_and_copy_group() -> PositiveGroup:
-    """Stored property value operations (`+=`, `++`, `&inout`) and value-vs-handle copy independence.
+    """Stored property value operations (`+=`, `++`, `T&`) and value-vs-handle copy independence.
 
     Axes (LANG-PROP-VALUE-OP, LANG-PROP-COPY-INDEPENDENCE):
       - Stored field default read, write, compound write, increment, reference mutation.
@@ -230,7 +230,7 @@ class CPropDerived : CPropBase
 	}
 }
 
-void MutateFieldByRef(int&inout Target)
+void MutateFieldByRef(int& Target)
 {
 	Target += 18;
 }
@@ -366,7 +366,7 @@ int PropConstStructFieldCopyRead()
 
     return PositiveGroup(
         version_tag="prop-value-ops-and-copy",
-        summary="Stored property value ops (+=, ++, &inout) and value-struct vs handle copy independence.",
+        summary="Stored property value ops (+=, ++, &) and value-struct vs handle copy independence.",
         helpers_code=helpers,
         cases=cases,
         extra_topics=("PropertyValueOp", "CopyIndependence"),

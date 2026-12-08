@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio"), Assets, true);
 
 FJsonArray OutdatedAssets;
 int32 ScannedCount = 0;
@@ -47,7 +47,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		{
 			DeprecatedDepTotal += 1;
 			FJsonObject DepJson;
-			DepJson.SetStringField("className", f"{Meta.GetClassName().ToString()}");
+			DepJson.SetStringField("className", FString::Format("{}", Meta.GetClassName().ToString()));
 			DepJson.SetNumberField("majorVersion", Meta.GetVersion().Major);
 			DepJson.SetNumberField("minorVersion", Meta.GetVersion().Minor);
 			DepJson.SetBoolField("deprecated", bDeprecated);
@@ -72,6 +72,6 @@ Report.SetNumberField("outdatedAssetCount", OutdatedAssets.Num());
 Report.SetNumberField("totalBadDependencies", DeprecatedDepTotal);
 Report.SetArrayField("outdatedAssets", OutdatedAssets);
 
-Log(f"Audited {ScannedCount} MetaSounds for node versions; {OutdatedAssets.Num()} assets reference {DeprecatedDepTotal} deprecated or missing nodes.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} MetaSounds for node versions; {} assets reference {} deprecated or missing nodes.", ScannedCount, OutdatedAssets.Num(), DeprecatedDepTotal);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

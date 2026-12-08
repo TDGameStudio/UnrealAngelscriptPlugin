@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TSet<int32> is filled then Empty clears Num.
+ * @summary An & TSet<int32> is filled then Empty clears Num.
  * @topic Containers
  *
  * FillByEmptyClearsNum
  */
 /**
  * @begin FillByEmptyClearsNum
- * @summary An &out TSet<int32> is filled then Empty clears Num.
+ * @summary An & TSet<int32> is filled then Empty clears Num.
  * @topic Containers
  */
-void FillByEmptyClearsNum(TSet<int32>&out Result)
+void FillByEmptyClearsNum(TSet<int32>& Result)
 {
 	Result.Add(1);
 	Result.Add(2);

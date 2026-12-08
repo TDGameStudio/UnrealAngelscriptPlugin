@@ -20,7 +20,7 @@
 const bool bExecuteDeletion = false;
 
 TArray<FAssetData> DeprecatedAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Deprecated", DeprecatedAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Deprecated"), DeprecatedAssets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeSoftPackageReferences = true;
@@ -42,7 +42,7 @@ for (int32 Index = 0; Index < DeprecatedAssets.Num(); ++Index)
 	FJsonArray ExternalRefs;
 	for (int32 r = 0; r < Referencers.Num(); ++r)
 	{
-		FString RefStr = f"{Referencers[r]}";
+		FString RefStr = FString::Format("{}", Referencers[r]);
 		if (!RefStr.StartsWith("/Game/Deprecated/"))
 		{
 			ExternalRefs.AddString(RefStr);
@@ -52,14 +52,14 @@ for (int32 Index = 0; Index < DeprecatedAssets.Num(); ++Index)
 	if (ExternalRefs.Num() > 0)
 	{
 		FJsonObject Blocked;
-		Blocked.SetStringField("packageName", f"{AssetData.PackageName}");
+		Blocked.SetStringField("packageName", FString::Format("{}", AssetData.PackageName));
 		Blocked.SetNumberField("externalReferencerCount", ExternalRefs.Num());
 		Blocked.SetArrayField("externalReferencers", ExternalRefs);
 		BlockedCandidates.AddObject(Blocked);
 	}
 	else
 	{
-		SafeCandidates.AddString(f"{AssetData.PackageName}");
+		SafeCandidates.AddString(FString::Format("{}", AssetData.PackageName));
 		if (bExecuteDeletion)
 		{
 			UObject Obj = AssetData.GetAsset();
@@ -88,11 +88,11 @@ Report.SetArrayField("blockedCandidates", BlockedCandidates);
 
 if (BlockedCandidates.Num() > 0)
 {
-	Warning(f"Headless ForceDelete governance blocked {BlockedCandidates.Num()} deprecated assets still referenced outside /Game/Deprecated/; {SafeCandidates.Num()} are safe.");
+	UE_LOGFMT(LogAngelscript, Warning, "Headless ForceDelete governance blocked {} deprecated assets still referenced outside /Game/Deprecated/; {} are safe.", BlockedCandidates.Num(), SafeCandidates.Num());
 }
 else
 {
-	Log(f"Headless ForceDelete governance verified all {SafeCandidates.Num()} deprecated assets have zero external referencers.");
+	UE_LOGFMT(LogAngelscript, Log, "Headless ForceDelete governance verified all {} deprecated assets have zero external referencers.", SafeCandidates.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

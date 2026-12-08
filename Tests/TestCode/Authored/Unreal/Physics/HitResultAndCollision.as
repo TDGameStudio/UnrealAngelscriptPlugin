@@ -22,7 +22,7 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	UBoxComponent HitBox = UBoxComponent::Create(HitActor, n"HitTargetBox");
+	UBoxComponent HitBox = UBoxComponent::Create(HitActor, FName("HitTargetBox"));
 	UPhysicalMaterial PhysMat = Cast<UPhysicalMaterial>(
 		NewObject(GetTransientPackage(), UPhysicalMaterial::StaticClass()));
 	if (HitBox == nullptr || PhysMat == nullptr)
@@ -84,7 +84,7 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	UBoxComponent HitBox = UBoxComponent::Create(HitActor, n"FlagHitBox");
+	UBoxComponent HitBox = UBoxComponent::Create(HitActor, FName("FlagHitBox"));
 	if (HitBox == nullptr)
 	{
 		return 3;
@@ -142,7 +142,7 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	UBoxComponent Box = UBoxComponent::Create(Host, n"PhysicsObjectBox");
+	UBoxComponent Box = UBoxComponent::Create(Host, FName("PhysicsObjectBox"));
 	if (Box == nullptr)
 	{
 		return 3;

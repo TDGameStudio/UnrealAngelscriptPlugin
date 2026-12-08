@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Cinematics/Shots", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Cinematics/Shots"), Assets, true);
 
 FJsonArray ShiftedSequences;
 int32 ScannedSequences = 0;
@@ -81,6 +81,6 @@ Report.SetNumberField("scannedShotSequences", ScannedSequences);
 Report.SetNumberField("rebasedSequenceCount", ShiftedSequences.Num());
 Report.SetArrayField("rebasedSequences", ShiftedSequences);
 
-Log(f"Re-based {ShiftedSequences.Num()} of {ScannedSequences} shot sequences from negative start frames to tick 0.");
+UE_LOGFMT(LogAngelscript, Log, "Re-based {} of {} shot sequences from negative start frames to tick 0.", ShiftedSequences.Num(), ScannedSequences);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

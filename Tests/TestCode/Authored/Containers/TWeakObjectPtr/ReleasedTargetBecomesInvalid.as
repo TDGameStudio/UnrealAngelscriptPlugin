@@ -20,7 +20,7 @@ bool ReleasedTargetBecomesInvalid()
 	TWeakObjectPtr<UObject> Weak;
 
 	{
-		UObject Target = NewObject(GetTransientPackage(), UTWeakObjectPtrInvalidationObject::StaticClass(), n"TWeakObjInvalid_Target", true);
+		UObject Target = NewObject(GetTransientPackage(), UTWeakObjectPtrInvalidationObject::StaticClass(), FName("TWeakObjInvalid_Target"), true);
 		if (Target == nullptr)
 		{
 			return false;

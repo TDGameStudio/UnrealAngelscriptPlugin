@@ -47,7 +47,7 @@ int32 D6_DelegateAndEventDispatch(int32 Seed)
 {
 	UD6Listener Listener = Cast<UD6Listener>(NewObject(nullptr, UD6Listener::StaticClass()));
 	FD6SingleDelegate SingleDel;
-	SingleDel.BindUFunction(Listener, n"OnSingle");
+	SingleDel.BindUFunction(Listener, FName("OnSingle"));
 	if (SingleDel.IsBound())
 	{
 		SingleDel.Execute(Seed);
@@ -56,8 +56,8 @@ int32 D6_DelegateAndEventDispatch(int32 Seed)
 	int32 AfterClearBonus = SingleDel.IsBound() ? -100 : 1;
 
 	FD6MultiEvent MultiEv;
-	MultiEv.AddDynamic(Listener, n"OnMultiA");
-	MultiEv.AddDynamic(Listener, n"OnMultiB");
+	MultiEv.AddDynamic(Listener, FName("OnMultiA"));
+	MultiEv.AddDynamic(Listener, FName("OnMultiB"));
 	MultiEv.Broadcast(Seed + 1);
 	MultiEv.Clear();
 	return Listener.Total + AfterClearBonus;

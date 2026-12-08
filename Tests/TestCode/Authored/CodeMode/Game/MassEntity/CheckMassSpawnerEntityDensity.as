@@ -57,7 +57,7 @@ for (int32 Index = 0; Index < Spawners.Num(); ++Index)
 		Item.SetNumberField("generatorCount", Info.SpawnDataGeneratorCount);
 		Item.SetBoolField("overBudget", bOverBudget);
 		FlaggedSpawners.AddObject(Item);
-		Warning(f"MassSpawner {Spawner.GetActorNameOrLabel()} flagged: configured={Info.ConfiguredCount}, types={Info.EntityTypeCount}.");
+		UE_LOGFMT(LogAngelscript, Warning, "MassSpawner {} flagged: configured={}, types={}.", Spawner.GetActorNameOrLabel(), Info.ConfiguredCount, Info.EntityTypeCount);
 	}
 }
 
@@ -68,6 +68,6 @@ Report.SetNumberField("totalLiveSpawnedEntities", TotalSpawnedCount);
 Report.SetNumberField("flaggedCount", FlaggedSpawners.Num());
 Report.SetArrayField("flaggedSpawners", FlaggedSpawners);
 
-Log(f"MassSpawner audit: {Spawners.Num()} spawners, {TotalSpawnedCount}/{TotalConfiguredCount} live, {FlaggedSpawners.Num()} flagged.");
+UE_LOGFMT(LogAngelscript, Log, "MassSpawner audit: {} spawners, {}/{} live, {} flagged.", Spawners.Num(), TotalSpawnedCount, TotalConfiguredCount, FlaggedSpawners.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

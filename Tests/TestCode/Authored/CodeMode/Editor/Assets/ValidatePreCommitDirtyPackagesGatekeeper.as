@@ -26,7 +26,7 @@ FJsonArray BlockingAssets;
 
 for (int32 Index = 0; Index < SelectedAssets.Num(); ++Index)
 {
-	FString PkgPath = f"{SelectedAssets[Index].PackageName}";
+	FString PkgPath = FString::Format("{}", SelectedAssets[Index].PackageName);
 	FString FileState;
 	bool bQueried = SourceControl::GetFileState(PkgPath, FileState);
 
@@ -54,11 +54,11 @@ Report.SetArrayField("blockingAssets", BlockingAssets);
 
 if (!bGatePassed)
 {
-	Warning(f"Pre-commit gatekeeper failed: dirtySaved={bSavedDirty}, blockers={BlockingAssets.Num()}.");
+	UE_LOGFMT(LogAngelscript, Warning, "Pre-commit gatekeeper failed: dirtySaved={}, blockers={}.", bSavedDirty, BlockingAssets.Num());
 }
 else
 {
-	Log(f"Pre-commit gatekeeper passed for all {ReadyForSubmit} selected assets.");
+	UE_LOGFMT(LogAngelscript, Log, "Pre-commit gatekeeper passed for all {} selected assets.", ReadyForSubmit);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

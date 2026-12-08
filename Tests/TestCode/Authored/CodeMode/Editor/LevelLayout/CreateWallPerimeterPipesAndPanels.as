@@ -24,7 +24,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> RoomProbes;
-GetAllActorsOfClassWithTag(n"InteriorRoomProbe", RoomProbes);
+GetAllActorsOfClassWithTag(FName("InteriorRoomProbe"), RoomProbes);
 FVector ProbeOrigin = (RoomProbes.Num() > 0 && RoomProbes[0] != nullptr) ? RoomProbes[0].GetActorLocation() : FVector(0.0, 0.0, 150.0);
 
 float64 MaxWallProbeDistCm = 1400.0;
@@ -71,9 +71,9 @@ for (int32 RIdx = 0; RIdx < RayCount; ++RIdx)
 		if (Panel != nullptr)
 		{
 			Panel.Modify();
-			Panel.Tags.Add(FName(f"WallDressing_JunctionPanel_{RIdx}"));
-			Panel.Tags.Add(n"SetDressing");
-			Panel.Tags.Add(n"WallConduit");
+			Panel.Tags.Add(FName(FString::Format("WallDressing_JunctionPanel_{}", RIdx)));
+			Panel.Tags.Add(FName("SetDressing"));
+			Panel.Tags.Add(FName("WallConduit"));
 			Panel.SetActorScale3D(FVector(0.22, 0.65, 0.95));
 			PanelsMounted += 1;
 
@@ -90,9 +90,9 @@ for (int32 RIdx = 0; RIdx < RayCount; ++RIdx)
 		if (Pipe != nullptr)
 		{
 			Pipe.Modify();
-			Pipe.Tags.Add(FName(f"WallDressing_ConduitRun_{RIdx}"));
-			Pipe.Tags.Add(n"SetDressing");
-			Pipe.Tags.Add(n"WallConduit");
+			Pipe.Tags.Add(FName(FString::Format("WallDressing_ConduitRun_{}", RIdx)));
+			Pipe.Tags.Add(FName("SetDressing"));
+			Pipe.Tags.Add(FName("WallConduit"));
 			Pipe.SetActorScale3D(FVector(0.14, 0.14, 2.2));
 			ConduitsMounted += 1;
 
@@ -111,6 +111,6 @@ Report.SetNumberField("panelsMounted", PanelsMounted);
 Report.SetNumberField("conduitsMounted", ConduitsMounted);
 Report.SetArrayField("mountedProps", MountedItems);
 
-Log(f"Mounted {PanelsMounted} junction panels and {ConduitsMounted} conduit pipes across {WallsDetected} detected wall surfaces.");
+UE_LOGFMT(LogAngelscript, Log, "Mounted {} junction panels and {} conduit pipes across {} detected wall surfaces.", PanelsMounted, ConduitsMounted, WallsDetected);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

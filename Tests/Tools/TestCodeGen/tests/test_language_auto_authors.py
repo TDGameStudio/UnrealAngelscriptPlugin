@@ -84,7 +84,6 @@ REQUIRED_VERSION_TAGS = {
             "infer-for-increment-use",
             "infer-foreach-value",
             "infer-foreach-reference",
-            "infer-foreach-key-value",
         }
     ),
     "Language/Auto/Qualifiers": frozenset(

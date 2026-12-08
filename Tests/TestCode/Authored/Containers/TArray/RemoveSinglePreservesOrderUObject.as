@@ -17,9 +17,9 @@ class UTArrayRemoveSinglePreservesOrderUObjectHost : UObject
 
 bool RemoveSinglePreservesOrderUObject()
 {
-	UObject First = NewObject(GetTransientPackage(), UTArrayRemoveSinglePreservesOrderUObjectHost::StaticClass(), n"RemoveSingle_First", true);
-	UObject Second = NewObject(GetTransientPackage(), UTArrayRemoveSinglePreservesOrderUObjectHost::StaticClass(), n"RemoveSingle_Second", true);
-	UObject MissingHandle = NewObject(GetTransientPackage(), UTArrayRemoveSinglePreservesOrderUObjectHost::StaticClass(), n"RemoveSingle_Missing", true);
+	UObject First = NewObject(GetTransientPackage(), UTArrayRemoveSinglePreservesOrderUObjectHost::StaticClass(), FName("RemoveSingle_First"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTArrayRemoveSinglePreservesOrderUObjectHost::StaticClass(), FName("RemoveSingle_Second"), true);
+	UObject MissingHandle = NewObject(GetTransientPackage(), UTArrayRemoveSinglePreservesOrderUObjectHost::StaticClass(), FName("RemoveSingle_Missing"), true);
 	TArray<UObject> Values;
 	Values.Add(First);
 	Values.Add(Second);

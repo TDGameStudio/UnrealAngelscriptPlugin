@@ -76,6 +76,6 @@ Report.SetNumberField("totalSwitchers", TotalSwitchers);
 Report.SetNumberField("issueCount", SwitcherIssues.Num());
 Report.SetArrayField("issues", SwitcherIssues);
 
-Log(f"Audited {TotalSwitchers} UWidgetSwitcher instances ({SwitcherIssues.Num()} configuration issues).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} UWidgetSwitcher instances ({} configuration issues).", TotalSwitchers, SwitcherIssues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

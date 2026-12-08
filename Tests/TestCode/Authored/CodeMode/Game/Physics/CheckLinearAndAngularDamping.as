@@ -66,8 +66,8 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 
 			FJsonObject Entry;
 			Entry.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Entry.SetStringField("component", f"{Prim.GetName()}");
-			Entry.SetStringField("profile", f"{Profile}");
+			Entry.SetStringField("component", FString::Format("{}", Prim.GetName()));
+			Entry.SetStringField("profile", FString::Format("{}", Profile));
 			Entry.SetNumberField("linearDamping", LinDamp);
 			Entry.SetNumberField("angularDamping", AngDamp);
 			Entry.SetBoolField("negative", bInvalidNegative);
@@ -85,16 +85,16 @@ for (int32 MapIdx = 0; MapIdx < AnomaliesByProfileKeys.Num(); ++MapIdx)
 {
 	FName Key = AnomaliesByProfileKeys[MapIdx];
 	int32 Value = AnomaliesByProfile[Key];
-	ProfileBreakdown.SetNumberField(f"{Key}", Value);
+	ProfileBreakdown.SetNumberField(FString::Format("{}", Key), Value);
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedBodies", AuditedBodies);
 Report.SetNumberField("anomalyCount", AnomalyCount);
 Report.SetObjectField("anomaliesByProfile", ProfileBreakdown);
 Report.SetArrayField("anomalies", Anomalies);
 
-Log(f"Damping audit scanned {AuditedBodies} simulating bodies and flagged {AnomalyCount} anomalies.");
+UE_LOGFMT(LogAngelscript, Log, "Damping audit scanned {} simulating bodies and flagged {} anomalies.", AuditedBodies, AnomalyCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

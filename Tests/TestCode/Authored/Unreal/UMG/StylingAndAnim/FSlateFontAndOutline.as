@@ -26,7 +26,7 @@ int VerifyGroup()
 	FSlateFontInfo FontInfo;
 	FontInfo.FontObject = FontHolder;
 	FontInfo.FontMaterial = FontMat;
-	FontInfo.TypefaceFontName = n"SemiBold";
+	FontInfo.TypefaceFontName = FName("SemiBold");
 	FontInfo.Size = 26.5f;
 	FontInfo.LetterSpacing = 75;
 	FontInfo.SkewAmount = 0.35f;
@@ -38,7 +38,7 @@ int VerifyGroup()
 	{
 		return 2;
 	}
-	if (FontInfo.TypefaceFontName != n"SemiBold")
+	if (FontInfo.TypefaceFontName != FName("SemiBold"))
 	{
 		return 3;
 	}

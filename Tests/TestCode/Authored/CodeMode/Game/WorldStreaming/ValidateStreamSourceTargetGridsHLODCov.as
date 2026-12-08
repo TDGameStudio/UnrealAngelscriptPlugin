@@ -74,7 +74,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 				InvalidGridRefCount += 1;
 				FJsonObject Item;
 				Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-				Item.SetStringField("component", f"{Comp.GetName()}");
+				Item.SetStringField("component", FString::Format("{}", Comp.GetName()));
 				Item.SetStringField("missingTargetGrid", TargetGrid);
 				Item.SetNumberField("hlodLayerCount", TargetHLODs.Num());
 				InvalidRefs.AddObject(Item);
@@ -89,6 +89,6 @@ Report.SetNumberField("auditedStreamingSources", AuditedSources);
 Report.SetNumberField("invalidGridRefCount", InvalidGridRefCount);
 Report.SetArrayField("invalidReferences", InvalidRefs);
 
-Log(f"Streaming source target grid audit: {InvalidGridRefCount} invalid grid references found across {AuditedSources} components.");
+UE_LOGFMT(LogAngelscript, Log, "Streaming source target grid audit: {} invalid grid references found across {} components.", InvalidGridRefCount, AuditedSources);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

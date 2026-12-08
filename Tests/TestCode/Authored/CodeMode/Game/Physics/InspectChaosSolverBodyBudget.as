@@ -49,7 +49,7 @@ bool bOverBudget = ActiveDynamicCount > ActiveBudget;
 float64 AwakeRatio = NonDisabledDynamicCount > 0 ? (float64(ActiveDynamicCount) / float64(NonDisabledDynamicCount)) : 0.0;
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("activeDynamicParticles", ActiveDynamicCount);
 Report.SetNumberField("sleepingDynamicParticles", SleepingDynamicCount);
 Report.SetNumberField("activeKinematicParticles", KinematicCount);
@@ -60,11 +60,11 @@ Report.SetBoolField("overBudget", bOverBudget);
 
 if (bOverBudget)
 {
-	Warning(f"Chaos solver active dynamic particle count ({ActiveDynamicCount}) exceeds budget ({ActiveBudget}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Chaos solver active dynamic particle count ({}) exceeds budget ({}).", ActiveDynamicCount, ActiveBudget);
 }
 else
 {
-	Log(f"Chaos solver particles: {ActiveDynamicCount} active, {SleepingDynamicCount} sleeping, {KinematicCount} kinematic, {StaticCount} static.");
+	UE_LOGFMT(LogAngelscript, Log, "Chaos solver particles: {} active, {} sleeping, {} kinematic, {} static.", ActiveDynamicCount, SleepingDynamicCount, KinematicCount, StaticCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -22,7 +22,7 @@ FString TargetProperty = CodeMode::SessionHas("RenameTargetProperty")
 	: "MaxStamina";
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray GraphReferences;
 FJsonArray CDOOverrideReferences;
@@ -31,7 +31,7 @@ int32 ScannedBlueprints = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -89,6 +89,6 @@ Report.SetNumberField("cdoOverrideReferenceCount", CDOOverrideReferences.Num());
 Report.SetArrayField("graphReferences", GraphReferences);
 Report.SetArrayField("cdoOverrideReferences", CDOOverrideReferences);
 
-Log(f"Property rename scan for {TargetProperty}: {GraphReferences.Num()} graph refs and {CDOOverrideReferences.Num()} CDO overrides across {ScannedBlueprints} Blueprints.");
+UE_LOGFMT(LogAngelscript, Log, "Property rename scan for {}: {} graph refs and {} CDO overrides across {} Blueprints.", TargetProperty, GraphReferences.Num(), CDOOverrideReferences.Num(), ScannedBlueprints);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

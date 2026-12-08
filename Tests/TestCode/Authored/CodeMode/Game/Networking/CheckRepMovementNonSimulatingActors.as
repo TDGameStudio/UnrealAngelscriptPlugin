@@ -70,6 +70,6 @@ Report.SetNumberField("totalReplicateMovementActors", ReplicateMovementCount);
 Report.SetNumberField("wastefulCount", WastefulMovementActors.Num());
 Report.SetArrayField("wastefulActors", WastefulMovementActors);
 
-Log(f"Scanned {ReplicateMovementCount} actors with bReplicateMovement=true; found {WastefulMovementActors.Num()} non-moving candidates.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} actors with bReplicateMovement=true; found {} non-moving candidates.", ReplicateMovementCount, WastefulMovementActors.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

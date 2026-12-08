@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI/Screens", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI/Screens"), Assets, true);
 
 int32 CommittedAssets = 0;
 int32 SkippedReadOnly = 0;
@@ -29,7 +29,7 @@ FJsonArray PipelineLog;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"WidgetBlueprint")
+	if (Asset.AssetClassPath.AssetName != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -52,7 +52,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	WidgetBP.WidgetTree.GetAllWidgets(AllWidgets);
 	int32 EditsInAsset = 0;
 
-	int32 TxId = EditorTransactions::BeginTransaction("BatchUMGMigration", f"Migrate {Asset.AssetName}");
+	int32 TxId = EditorTransactions::BeginTransaction("BatchUMGMigration", FString::Format("Migrate {}", Asset.AssetName));
 	WidgetBP.Modify();
 	WidgetBP.WidgetTree.Modify();
 
@@ -107,6 +107,6 @@ Report.SetNumberField("rolledBackOnError", RolledBackOnError);
 Report.SetBoolField("savedDirtyPackages", bSavedClean);
 Report.SetArrayField("pipelineLog", PipelineLog);
 
-Log(f"Transactional UMG pipeline complete: {CommittedAssets} committed, {SkippedReadOnly} read-only skipped, {RolledBackOnError} rolled back.");
+UE_LOGFMT(LogAngelscript, Log, "Transactional UMG pipeline complete: {} committed, {} read-only skipped, {} rolled back.", CommittedAssets, SkippedReadOnly, RolledBackOnError);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

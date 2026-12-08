@@ -58,6 +58,6 @@ Report.SetNumberField("shadowTier", ShadowVar.GetInt());
 Report.SetNumberField("effectsTier", EffectsVar.GetInt());
 Report.SetArrayField("profiles", CheckedFiles);
 
-Log(f"Validated device profile config paths across {PlatformRoots.Num()} platforms ({PresentCount} present).");
+UE_LOGFMT(LogAngelscript, Log, "Validated device profile config paths across {} platforms ({} present).", PlatformRoots.Num(), PresentCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -19,14 +19,14 @@
  */
 int32 MaxSafeStaticSwitches = 8;
 TArray<FAssetData> Materials;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("Material")), Materials);
 
 FJsonArray PermutationBombs;
 int32 AuditedCount = 0;
 
 for (int32 Index = 0; Index < Materials.Num(); ++Index)
 {
-	FString PackageStr = f"{Materials[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", Materials[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -65,11 +65,11 @@ Report.SetArrayField("permutationBombs", PermutationBombs);
 
 if (PermutationBombs.Num() > 0)
 {
-	Warning(f"Detected {PermutationBombs.Num()} master materials with more than {MaxSafeStaticSwitches} static switches risking shader permutation explosion.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} master materials with more than {} static switches risking shader permutation explosion.", PermutationBombs.Num(), MaxSafeStaticSwitches);
 }
 else
 {
-	Log(f"All {AuditedCount} master materials stay within {MaxSafeStaticSwitches} static switches.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} master materials stay within {} static switches.", AuditedCount, MaxSafeStaticSwitches);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

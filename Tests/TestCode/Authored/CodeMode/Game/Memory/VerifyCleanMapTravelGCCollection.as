@@ -68,8 +68,10 @@ for (int32 Idx = 0; Idx < ArrayNum; ++Idx)
 }
 
 FJsonArray ClassBreakdown;
-for (auto Key, auto Value : LingeringByClass)
+for (auto& __Pair : LingeringByClass)
 {
+	auto Key = __Pair.Key;
+	auto Value = __Pair.Value;
 	FJsonObject Row;
 	Row.SetStringField("className", Key);
 	Row.SetNumberField("lingeringCount", Value);
@@ -85,11 +87,11 @@ Report.SetArrayField("samples", LingeringSamples);
 
 if (LingeringCount > 0)
 {
-	Warning(f"Map travel GC verification failed: {LingeringCount} objects from {PreviousMapPkg} survived two full GC passes.");
+	UE_LOGFMT(LogAngelscript, Warning, "Map travel GC verification failed: {} objects from {} survived two full GC passes.", LingeringCount, PreviousMapPkg);
 }
 else
 {
-	Log(f"Map travel GC verification passed: zero objects remain from {PreviousMapPkg}.");
+	UE_LOGFMT(LogAngelscript, Log, "Map travel GC verification passed: zero objects remain from {}.", PreviousMapPkg);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

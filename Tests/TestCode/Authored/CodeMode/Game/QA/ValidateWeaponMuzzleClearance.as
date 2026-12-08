@@ -43,7 +43,7 @@ for (int32 Idx = 0; Idx < Characters.Num(); ++Idx)
 	for (int32 AIdx = 0; AIdx < Attached.Num(); ++AIdx)
 	{
 		AActor Weapon = Attached[AIdx];
-		if (Weapon == nullptr || !Weapon.ActorHasTag(n"Weapon"))
+		if (Weapon == nullptr || !Weapon.ActorHasTag(FName("Weapon")))
 		{
 			continue;
 		}
@@ -71,6 +71,6 @@ Report.SetNumberField("occlusionCount", Occlusions.Num());
 Report.SetBoolField("passed", Occlusions.Num() == 0);
 Report.SetArrayField("occlusions", Occlusions);
 
-Log(f"Weapon muzzle clearance check tested {WeaponsChecked} attached weapons ({Occlusions.Num()} wall occlusions).");
+UE_LOGFMT(LogAngelscript, Log, "Weapon muzzle clearance check tested {} attached weapons ({} wall occlusions).", WeaponsChecked, Occlusions.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

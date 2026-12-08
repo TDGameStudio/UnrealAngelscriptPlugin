@@ -67,6 +67,6 @@ Report.SetNumberField("inProgressLoginCount", InProgressCount);
 Report.SetNumberField("stalledLoginCount", StalledCount);
 Report.SetArrayField("stalledConnections", StalledConnections);
 
-Log(f"Server login handshakes: {FullyJoinedCount} joined, {InProgressCount} in-progress, {StalledCount} stalled > {StalledLoginSeconds}s.");
+UE_LOGFMT(LogAngelscript, Log, "Server login handshakes: {} joined, {} in-progress, {} stalled > {}s.", FullyJoinedCount, InProgressCount, StalledCount, StalledLoginSeconds);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

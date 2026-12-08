@@ -58,7 +58,7 @@ while (Cursor < Frontier.Num())
 
 	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)
 	{
-		FString DepStr = f"{Deps[DepIdx]}";
+		FString DepStr = FString::Format("{}", Deps[DepIdx]);
 		if (!DepStr.StartsWith("/Game/"))
 		{
 			continue;
@@ -78,7 +78,7 @@ while (Cursor < Frontier.Num())
 		}
 	}
 
-	FString CurStr = f"{Current}";
+	FString CurStr = FString::Format("{}", Current);
 	if (!CurStr.StartsWith(MigrationPrefix) && ExternalDirectDeps >= HighFanoutThreshold)
 	{
 		ExternalSubtreeFanout.Add(CurStr, ExternalDirectDeps);
@@ -110,11 +110,11 @@ Report.SetArrayField("highFanoutBridges", ExplosionBridges);
 
 if (ExplosionBridges.Num() > 0 || ExpansionRatio > 5.0f)
 {
-	Warning(f"Migration fan-out alert: {InternalSet.Num()} root packages pull {ExternalPackagesPulled} external packages (ratio {ExpansionRatio}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Migration fan-out alert: {} root packages pull {} external packages (ratio {}).", InternalSet.Num(), ExternalPackagesPulled, ExpansionRatio);
 }
 else
 {
-	Log(f"Migration fan-out within bounds: {ExternalPackagesPulled} external dependencies (ratio {ExpansionRatio}).");
+	UE_LOGFMT(LogAngelscript, Log, "Migration fan-out within bounds: {} external dependencies (ratio {}).", ExternalPackagesPulled, ExpansionRatio);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

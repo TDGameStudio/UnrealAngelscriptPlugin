@@ -37,6 +37,6 @@ Report.SetBoolField("merged", ActorsToMerge.Num() >= 2);
 Report.SetStringField("targetPackage", "/Game/Environment/Merged/SM_MergedBuildingCluster");
 Report.SetArrayField("sourceActors", SourceLabels);
 
-Log(f"Evaluated {ActorsToMerge.Num()} selected modular static mesh actors for merge.");
+UE_LOGFMT(LogAngelscript, Log, "Evaluated {} selected modular static mesh actors for merge.", ActorsToMerge.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

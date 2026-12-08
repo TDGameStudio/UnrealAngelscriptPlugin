@@ -56,7 +56,7 @@ for (int32 Index = 0; Index < NavMeshes.Num(); ++Index)
 
 	if (Stats.DirtyTileCount > 16)
 	{
-		Warning(f"RecastNavMesh {RecastMesh.GetActorNameOrLabel()} has {Stats.DirtyTileCount} dirty tiles queued for rebuild.");
+		UE_LOGFMT(LogAngelscript, Warning, "RecastNavMesh {} has {} dirty tiles queued for rebuild.", RecastMesh.GetActorNameOrLabel(), Stats.DirtyTileCount);
 	}
 }
 
@@ -67,6 +67,6 @@ Report.SetNumberField("totalDirtyTiles", TotalDirtyTiles);
 Report.SetNumberField("totalMemoryMB", float64(TotalMemoryBytes) / (1024.0 * 1024.0));
 Report.SetArrayField("navMeshes", MeshReports);
 
-Log(f"RecastNavMesh audit: {NavMeshes.Num()} navmeshes, {TotalTiles} active tiles, {TotalDirtyTiles} dirty tiles.");
+UE_LOGFMT(LogAngelscript, Log, "RecastNavMesh audit: {} navmeshes, {} active tiles, {} dirty tiles.", NavMeshes.Num(), TotalTiles, TotalDirtyTiles);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

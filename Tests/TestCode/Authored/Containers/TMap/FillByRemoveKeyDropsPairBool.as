@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TMap<int, bool> is filled then Remove drops the middle key.
+ * @summary An & TMap<int, bool> is filled then Remove drops the middle key.
  * @topic Containers
  *
  * FillByRemoveKeyDropsPairBool
  */
 /**
  * @begin FillByRemoveKeyDropsPairBool
- * @summary An &out TMap<int, bool> is filled then Remove drops the middle key.
+ * @summary An & TMap<int, bool> is filled then Remove drops the middle key.
  * @topic Containers
  */
-void FillByRemoveKeyDropsPairBool(TMap<int, bool>&out Result)
+void FillByRemoveKeyDropsPairBool(TMap<int, bool>& Result)
 {
 	Result.Add(1, true);
 	Result.Add(2, false);

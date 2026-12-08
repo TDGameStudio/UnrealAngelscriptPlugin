@@ -21,7 +21,7 @@ int32 MaxFracturePieces = 250;
 int32 MaxHierarchyDepth = 4;
 
 TArray<FAssetData> DestructionAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Destruction", DestructionAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Destruction"), DestructionAssets, true);
 
 FJsonArray FlaggedCollections;
 int32 AuditedCollections = 0;
@@ -54,6 +54,6 @@ Report.SetNumberField("auditedGeometryCollections", AuditedCollections);
 Report.SetNumberField("flaggedCount", FlaggedCollections.Num());
 Report.SetArrayField("flaggedCollections", FlaggedCollections);
 
-Log(f"Audited {AuditedCollections} GeometryCollection assets; {FlaggedCollections.Num()} exceed fracture piece or depth budgets.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} GeometryCollection assets; {} exceed fracture piece or depth budgets.", AuditedCollections, FlaggedCollections.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

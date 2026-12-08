@@ -52,7 +52,7 @@ for (int32 Index = 0; Index < Controllers.Num(); ++Index)
 		{
 			FJsonObject Issue;
 			Issue.SetStringField("controller", AI.GetActorNameOrLabel());
-			Issue.SetStringField("keyName", f"{Entry.KeyName}");
+			Issue.SetStringField("keyName", FString::Format("{}", Entry.KeyName));
 			Issue.SetStringField("rawValue", Entry.ValueText);
 			InvalidVectorKeys.AddObject(Issue);
 		}
@@ -64,6 +64,6 @@ Report.SetNumberField("vectorKeysChecked", VectorKeysChecked);
 Report.SetNumberField("invalidVectorKeyCount", InvalidVectorKeys.Num());
 Report.SetArrayField("invalidVectorKeys", InvalidVectorKeys);
 
-Log(f"Blackboard vector key audit: {InvalidVectorKeys.Num()} invalid/uninitialized vector keys out of {VectorKeysChecked}.");
+UE_LOGFMT(LogAngelscript, Log, "Blackboard vector key audit: {} invalid/uninitialized vector keys out of {}.", InvalidVectorKeys.Num(), VectorKeysChecked);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

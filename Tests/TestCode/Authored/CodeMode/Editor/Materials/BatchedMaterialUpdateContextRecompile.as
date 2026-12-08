@@ -17,8 +17,8 @@
  * @summary Opens a single FMaterialUpdateContext via Clang C++ bindings, updates static switches across foliage instances, and triggers one unified recompile.
  * @topic CodeMode
  */
-FName FoliageMaterialFolder = n"/Game/Foliage/Materials";
-FName WindSwitchName = n"bEnablePivotPainterWind";
+FName FoliageMaterialFolder = FName("/Game/Foliage/Materials");
+FName WindSwitchName = FName("bEnablePivotPainterWind");
 
 TArray<FAssetData> Assets;
 IAssetRegistry::GetAssetsByPath(FoliageMaterialFolder, Assets, true);
@@ -54,12 +54,12 @@ int32 BatchedCount = 0;
 }
 
 FJsonObject Report;
-Report.SetStringField("folder", f"{FoliageMaterialFolder}");
-Report.SetStringField("switchParameter", f"{WindSwitchName}");
+Report.SetStringField("folder", FString::Format("{}", FoliageMaterialFolder));
+Report.SetStringField("switchParameter", FString::Format("{}", WindSwitchName));
 Report.SetNumberField("batchedMaterialInstances", BatchedCount);
 Report.SetBoolField("singleScopeRecompile", true);
 Report.SetArrayField("updatedInstances", UpdatedPaths);
 
-Log(f"Batched {BatchedCount} foliage material instance updates inside one FMaterialUpdateContext scope.");
+UE_LOGFMT(LogAngelscript, Log, "Batched {} foliage material instance updates inside one FMaterialUpdateContext scope.", BatchedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

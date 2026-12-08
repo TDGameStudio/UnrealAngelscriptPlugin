@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TSet<int32> receives Append of another set.
+ * @summary An & TSet<int32> receives Append of another set.
  * @topic Containers
  *
  * MutateAppendOtherSet
  */
 /**
  * @begin MutateAppendOtherSet
- * @summary An &inout TSet<int32> receives Append of another set.
+ * @summary An & TSet<int32> receives Append of another set.
  * @topic Containers
  */
-void MutateAppendOtherSet(TSet<int32>&inout Values)
+void MutateAppendOtherSet(TSet<int32>& Values)
 {
 	TSet<int32> Other;
 	Other.Add(3);

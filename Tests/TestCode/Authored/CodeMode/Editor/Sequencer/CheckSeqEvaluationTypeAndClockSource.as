@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Cinematics", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Cinematics"), Assets, true);
 
 FJsonArray Mismatches;
 int32 ScannedSequences = 0;
@@ -52,8 +52,8 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	{
 		FJsonObject Entry;
 		Entry.SetStringField("sequence", SeqPath);
-		Entry.SetStringField("evaluationType", f"{EvalType}");
-		Entry.SetStringField("clockSource", f"{ClockSource}");
+		Entry.SetStringField("evaluationType", FString::Format("{}", EvalType));
+		Entry.SetStringField("clockSource", FString::Format("{}", ClockSource));
 		Entry.SetBoolField("dialogueNotAudioClocked", bDialogueNeedsAudioClock);
 		Entry.SetBoolField("masterNotFrameLocked", bMasterNeedsFrameLocked);
 		Mismatches.AddObject(Entry);
@@ -65,6 +65,6 @@ Report.SetNumberField("scannedSequences", ScannedSequences);
 Report.SetNumberField("policyMismatchCount", Mismatches.Num());
 Report.SetArrayField("mismatches", Mismatches);
 
-Log(f"Audited evaluation type and clock source across {ScannedSequences} LevelSequences; found {Mismatches.Num()} mismatches.");
+UE_LOGFMT(LogAngelscript, Log, "Audited evaluation type and clock source across {} LevelSequences; found {} mismatches.", ScannedSequences, Mismatches.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

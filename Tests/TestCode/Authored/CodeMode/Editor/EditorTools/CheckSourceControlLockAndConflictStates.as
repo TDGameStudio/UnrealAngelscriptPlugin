@@ -23,9 +23,9 @@ if (!SourceControl::IsEnabled())
 }
 
 TArray<FAssetData> MapAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Maps", MapAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Maps"), MapAssets, true);
 TArray<FAssetData> CharacterAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", CharacterAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), CharacterAssets, true);
 
 TArray<FString> PackagePaths;
 for (int32 Index = 0; Index < MapAssets.Num(); ++Index)
@@ -53,7 +53,7 @@ for (int32 Index = 0; Index < PackagePaths.Num(); ++Index)
 	if (State.bIsConflicted)
 	{
 		Conflicted.AddString(Pkg);
-		Warning(f"Source control conflict detected on {Pkg}.");
+		UE_LOGFMT(LogAngelscript, Warning, "Source control conflict detected on {}.", Pkg);
 	}
 	if (!State.bIsCurrent)
 	{
@@ -76,6 +76,6 @@ Report.SetNumberField("lockedByOtherCount", LockedByOther.Num());
 Report.SetArrayField("conflicted", Conflicted);
 Report.SetArrayField("lockedByOther", LockedByOther);
 
-Log(f"Source control audit across {PackagePaths.Num()} assets: {Conflicted.Num()} conflicted, {OutOfDate.Num()} stale, {LockedByOther.Num()} locked by others.");
+UE_LOGFMT(LogAngelscript, Log, "Source control audit across {} assets: {} conflicted, {} stale, {} locked by others.", PackagePaths.Num(), Conflicted.Num(), OutOfDate.Num(), LockedByOther.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

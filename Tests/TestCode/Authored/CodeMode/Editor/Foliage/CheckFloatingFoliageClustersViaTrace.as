@@ -40,7 +40,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 		continue;
 	}
 
-	if (!f"{Actor.GetClass().GetName()}".Contains("InstancedFoliageActor"))
+	if (!FString::Format("{}", Actor.GetClass().GetName()).Contains("InstancedFoliageActor"))
 	{
 		continue;
 	}
@@ -70,7 +70,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("inspectedFoliageClusters", InspectedClusters);
 Report.SetNumberField("floatingClusterThresholdCm", FloatingClusterThresholdCm);
 Report.SetNumberField("detachedClusterCount", DetachedClusters.Num());
@@ -78,11 +78,11 @@ Report.SetArrayField("detachedClusters", DetachedClusters);
 
 if (DetachedClusters.Num() > 0)
 {
-	Warning(f"Detected {DetachedClusters.Num()} foliage clusters floating more than {FloatingClusterThresholdCm}cm above landscape.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} foliage clusters floating more than {}cm above landscape.", DetachedClusters.Num(), FloatingClusterThresholdCm);
 }
 else
 {
-	Log(f"Checked {InspectedClusters} foliage clusters against landscape elevation with zero detached clusters.");
+	UE_LOGFMT(LogAngelscript, Log, "Checked {} foliage clusters against landscape elevation with zero detached clusters.", InspectedClusters);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

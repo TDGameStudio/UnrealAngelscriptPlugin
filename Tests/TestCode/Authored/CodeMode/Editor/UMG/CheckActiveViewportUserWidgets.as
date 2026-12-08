@@ -119,6 +119,6 @@ Report.SetNumberField("selfHitTestInvisibleCount", SelfHitTestInvisibleCount);
 Report.SetNumberField("disabledCount", DisabledCount);
 Report.SetArrayField("widgetSummaries", WidgetSummaries);
 
-Log(f"Audited {TotalWidgets} widgets across {WidgetSummaries.Num()} UUserWidget trees ({DisabledCount} disabled).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} widgets across {} UUserWidget trees ({} disabled).", TotalWidgets, WidgetSummaries.Num(), DisabledCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

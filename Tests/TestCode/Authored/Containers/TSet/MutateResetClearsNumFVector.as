@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TSet<FVector> receives Reset in place.
+ * @summary An & TSet<FVector> receives Reset in place.
  * @topic Containers
  *
  * MutateResetClearsNumFVector
  */
 /**
  * @begin MutateResetClearsNumFVector
- * @summary An &inout TSet<FVector> receives Reset in place.
+ * @summary An & TSet<FVector> receives Reset in place.
  * @topic Containers
  */
-void MutateResetClearsNumFVector(TSet<FVector>&inout Values)
+void MutateResetClearsNumFVector(TSet<FVector>& Values)
 {
 	Values.Reset();
 }

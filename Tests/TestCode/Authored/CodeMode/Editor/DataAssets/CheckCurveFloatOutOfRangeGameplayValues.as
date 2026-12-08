@@ -21,7 +21,7 @@ const float32 MinExpectedValue = 0.0f;
 const float32 MaxExpectedValue = 100.0f;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Curves/Combat", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Curves/Combat"), Assets, true);
 
 FJsonArray FlaggedCurves;
 int32 ScannedCurves = 0;
@@ -84,11 +84,11 @@ Report.SetArrayField("flaggedCurves", FlaggedCurves);
 
 if (FlaggedCurves.Num() > 0)
 {
-	Warning(f"Flagged {FlaggedCurves.Num()} combat UCurveFloat assets with out-of-range or flat-zero samples.");
+	UE_LOGFMT(LogAngelscript, Warning, "Flagged {} combat UCurveFloat assets with out-of-range or flat-zero samples.", FlaggedCurves.Num());
 }
 else
 {
-	Log(f"All {ScannedCurves} combat UCurveFloat assets sampled cleanly within [{MinExpectedValue}, {MaxExpectedValue}].");
+	UE_LOGFMT(LogAngelscript, Log, "All {} combat UCurveFloat assets sampled cleanly within [{}, {}].", ScannedCurves, MinExpectedValue, MaxExpectedValue);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

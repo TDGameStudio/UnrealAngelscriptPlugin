@@ -34,7 +34,7 @@ for (int32 Idx = 0; Idx < Starts.Num(); ++Idx)
 }
 
 TArray<AActor> TaggedPoints;
-GetAllActorsOfClassWithTag(n"CheckPoint", TaggedPoints);
+GetAllActorsOfClassWithTag(FName("CheckPoint"), TaggedPoints);
 for (int32 Idx = 0; Idx < TaggedPoints.Num(); ++Idx)
 {
 	if (TaggedPoints[Idx] != nullptr)
@@ -105,6 +105,6 @@ Report.SetNumberField("checkpointCount", Checkpoints.Num());
 Report.SetNumberField("obstructedCount", ObstructedCount);
 Report.SetArrayField("obstructions", Findings);
 
-Log(f"Checkpoint camera sightline sweep tested {Checkpoints.Num()} points ({ObstructedCount} obstructed).");
+UE_LOGFMT(LogAngelscript, Log, "Checkpoint camera sightline sweep tested {} points ({} obstructed).", Checkpoints.Num(), ObstructedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

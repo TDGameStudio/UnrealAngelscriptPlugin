@@ -43,7 +43,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 		{
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{LightComp.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", LightComp.GetName()));
 			Item.SetStringField("rootMobility", (RootComp.Mobility == EComponentMobility::Static ? "Static" : (RootComp.Mobility == EComponentMobility::Stationary ? "Stationary" : "Movable")));
 			Item.SetStringField("lightMobility", (LightComp.Mobility == EComponentMobility::Static ? "Static" : (LightComp.Mobility == EComponentMobility::Stationary ? "Stationary" : "Movable")));
 			Mismatches.AddObject(Item);
@@ -56,6 +56,6 @@ Report.SetNumberField("scannedActors", AllActors.Num());
 Report.SetNumberField("mismatchCount", Mismatches.Num());
 Report.SetArrayField("mismatches", Mismatches);
 
-Log(f"Checked {AllActors.Num()} actors for static lights under movable roots ({Mismatches.Num()} mismatches).");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} actors for static lights under movable roots ({} mismatches).", AllActors.Num(), Mismatches.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

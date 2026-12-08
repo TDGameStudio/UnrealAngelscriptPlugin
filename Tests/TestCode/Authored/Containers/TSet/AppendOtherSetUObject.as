@@ -17,9 +17,9 @@ class UTSetAppendOtherSetUObjectHost : UObject
 
 bool AppendOtherSetUObject()
 {
-	UObject First = NewObject(GetTransientPackage(), UTSetAppendOtherSetUObjectHost::StaticClass(), n"AppendOtherSet_First", true);
-	UObject Third = NewObject(GetTransientPackage(), UTSetAppendOtherSetUObjectHost::StaticClass(), n"AppendOtherSet_Third", true);
-	UObject Fourth = NewObject(GetTransientPackage(), UTSetAppendOtherSetUObjectHost::StaticClass(), n"AppendOtherSet_Fourth", true);
+	UObject First = NewObject(GetTransientPackage(), UTSetAppendOtherSetUObjectHost::StaticClass(), FName("AppendOtherSet_First"), true);
+	UObject Third = NewObject(GetTransientPackage(), UTSetAppendOtherSetUObjectHost::StaticClass(), FName("AppendOtherSet_Third"), true);
+	UObject Fourth = NewObject(GetTransientPackage(), UTSetAppendOtherSetUObjectHost::StaticClass(), FName("AppendOtherSet_Fourth"), true);
 	TSet<UObject> Values;
 	Values.Add(First);
 	TSet<UObject> Other;

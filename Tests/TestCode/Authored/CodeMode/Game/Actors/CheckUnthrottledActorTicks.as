@@ -53,7 +53,7 @@ for (int32 Idx = 0; Idx < Actors.Num(); ++Idx)
 	}
 
 	UnthrottledNonGameplayCount += 1;
-	FString ClassName = f"{Actor.GetClass().GetName()}";
+	FString ClassName = FString::Format("{}", Actor.GetClass().GetName());
 	int32 ExistingCount = 0;
 	PerClassCounts.Find(ClassName, ExistingCount);
 	PerClassCounts.Add(ClassName, ExistingCount + 1);
@@ -84,6 +84,6 @@ Report.SetNumberField("unthrottledNonGameplayCount", UnthrottledNonGameplayCount
 Report.SetObjectField("perClassCounts", ClassSummary);
 Report.SetArrayField("sampleOffenders", SampleOffenders);
 
-Log(f"Unthrottled tick audit: {UnthrottledNonGameplayCount} non-gameplay actors tick every frame out of {TotalTickingActors} ticking actors.");
+UE_LOGFMT(LogAngelscript, Log, "Unthrottled tick audit: {} non-gameplay actors tick every frame out of {} ticking actors.", UnthrottledNonGameplayCount, TotalTickingActors);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

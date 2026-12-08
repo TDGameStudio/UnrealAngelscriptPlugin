@@ -65,6 +65,6 @@ Report.SetNumberField("avgObjectsPerCluster", AvgObjectsPerCluster);
 Report.SetNumberField("largestClusterSize", LargestClusterSize);
 Report.SetStringField("largestClusterRoot", LargestClusterRoot);
 
-Log(f"Captured GC clusters: {ClusterCount} clusters covering {TotalClusteredObjects} objects (largest={LargestClusterSize}).");
+UE_LOGFMT(LogAngelscript, Log, "Captured GC clusters: {} clusters covering {} objects (largest={}).", ClusterCount, TotalClusteredObjects, LargestClusterSize);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

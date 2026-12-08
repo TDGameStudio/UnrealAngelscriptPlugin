@@ -80,7 +80,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("probedAwakeBodies", ProbedCenters);
 Report.SetNumberField("hotspotCount", HotspotCount);
 Report.SetNumberField("maxClusterSize", MaxClusterSize);
@@ -88,11 +88,11 @@ Report.SetArrayField("hotspots", Hotspots);
 
 if (HotspotCount > 0)
 {
-	Warning(f"Found {HotspotCount} dense physics pileup hotspots with up to {MaxClusterSize} bodies in a 150 cm sphere.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} dense physics pileup hotspots with up to {} bodies in a 150 cm sphere.", HotspotCount, MaxClusterSize);
 }
 else
 {
-	Log(f"Probed {ProbedCenters} awake bodies; max local cluster density was {MaxClusterSize}.");
+	UE_LOGFMT(LogAngelscript, Log, "Probed {} awake bodies; max local cluster density was {}.", ProbedCenters, MaxClusterSize);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

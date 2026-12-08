@@ -32,7 +32,7 @@ FJsonArray FlaggedBodies;
 for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 {
 	AActor Actor = AllActors[ActorIdx];
-	if (Actor == nullptr || Actor.ActorHasTag(n"ZeroGravityAllowed"))
+	if (Actor == nullptr || Actor.ActorHasTag(FName("ZeroGravityAllowed")))
 	{
 		continue;
 	}
@@ -64,7 +64,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 				UntrackedAirborneCount++;
 				FJsonObject Entry;
 				Entry.SetStringField("actor", Actor.GetActorNameOrLabel());
-				Entry.SetStringField("component", f"{Prim.GetName()}");
+				Entry.SetStringField("component", FString::Format("{}", Prim.GetName()));
 				Entry.SetNumberField("heightAboveGroundCm", HeightAboveGround);
 				Entry.SetBoolField("hitGroundWithin20m", bHitGround);
 				FlaggedBodies.AddObject(Entry);
@@ -74,18 +74,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("gravityDisabledSimulating", GravityDisabledCount);
 Report.SetNumberField("untrackedAirborneCount", UntrackedAirborneCount);
 Report.SetArrayField("flaggedBodies", FlaggedBodies);
 
 if (UntrackedAirborneCount > 0)
 {
-	Warning(f"Found {UntrackedAirborneCount} untagged airborne simulating bodies with gravity disabled.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} untagged airborne simulating bodies with gravity disabled.", UntrackedAirborneCount);
 }
 else
 {
-	Log(f"Gravity audit checked {GravityDisabledCount} zero-gravity bodies; none unexpectedly airborne.");
+	UE_LOGFMT(LogAngelscript, Log, "Gravity audit checked {} zero-gravity bodies; none unexpectedly airborne.", GravityDisabledCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

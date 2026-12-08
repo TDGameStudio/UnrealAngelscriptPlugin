@@ -39,7 +39,7 @@ if (!bIncludeCrashReporter)
 }
 if (DataRouterUrl.IsEmpty() || !DataRouterUrl.StartsWith("https://"))
 {
-	Issues.AddString(f"CrashReportClient DataRouterUrl '{DataRouterUrl}' is empty or non-HTTPS.");
+	Issues.AddString(FString::Format("CrashReportClient DataRouterUrl '{}' is empty or non-HTTPS.", DataRouterUrl));
 }
 if (bIncludeDebugFiles)
 {
@@ -54,6 +54,6 @@ Report.SetBoolField("includeCrashReporter", bIncludeCrashReporter);
 Report.SetBoolField("includeDebugFiles", bIncludeDebugFiles);
 Report.SetArrayField("issues", Issues);
 
-Log(f"Verified release crash reporter and telemetry config: {Issues.Num()} issues.");
+UE_LOGFMT(LogAngelscript, Log, "Verified release crash reporter and telemetry config: {} issues.", Issues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

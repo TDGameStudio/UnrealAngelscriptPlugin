@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TOptional<FString> is filled by Set.
+ * @summary An & TOptional<FString> is filled by Set.
  * @topic Containers
  *
  * FillBySetValueFString
  */
 /**
  * @begin FillBySetValueFString
- * @summary An &out TOptional<FString> is filled by Set.
+ * @summary An & TOptional<FString> is filled by Set.
  * @topic Containers
  */
-void FillBySetValueFString(TOptional<FString>&out Result)
+void FillBySetValueFString(TOptional<FString>& Result)
 {
 	Result.Set("alpha");
 }

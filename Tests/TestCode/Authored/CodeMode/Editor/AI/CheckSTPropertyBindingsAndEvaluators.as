@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray BrokenBindings;
 int32 ScannedTrees = 0;
@@ -26,7 +26,7 @@ int32 TotalBindingsChecked = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"StateTree")
+	if (Assets[Index].AssetClassPath.AssetName != FName("StateTree"))
 	{
 		continue;
 	}
@@ -68,11 +68,11 @@ Report.SetArrayField("brokenBindings", BrokenBindings);
 
 if (BrokenBindings.Num() > 0)
 {
-	Warning(f"Found {BrokenBindings.Num()} broken or type-mismatched StateTree property bindings across {ScannedTrees} trees.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} broken or type-mismatched StateTree property bindings across {} trees.", BrokenBindings.Num(), ScannedTrees);
 }
 else
 {
-	Log(f"All {TotalBindingsChecked} StateTree editor property bindings across {ScannedTrees} trees resolved with compatible types.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} StateTree editor property bindings across {} trees resolved with compatible types.", TotalBindingsChecked, ScannedTrees);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

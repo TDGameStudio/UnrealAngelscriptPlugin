@@ -59,7 +59,7 @@ for (int32 Index = 0; Index < Actors.Num(); ++Index)
 			Item.SetNumberField("slotCount", Info.SlotCount);
 			Item.SetBoolField("isRegistered", Info.bIsRegisteredWithSubsystem);
 			InvalidComponents.AddObject(Item);
-			Warning(f"SmartObjectComponent on {Actor.GetActorNameOrLabel()} invalid: def={Info.bHasValidDefinition}, slots={Info.SlotCount}, reg={Info.bIsRegisteredWithSubsystem}.");
+			UE_LOGFMT(LogAngelscript, Warning, "SmartObjectComponent on {} invalid: def={}, slots={}, reg={}.", Actor.GetActorNameOrLabel(), Info.bHasValidDefinition, Info.SlotCount, Info.bIsRegisteredWithSubsystem);
 		}
 	}
 }
@@ -69,6 +69,6 @@ Report.SetNumberField("checkedComponents", ComponentCount);
 Report.SetNumberField("invalidComponentCount", InvalidComponents.Num());
 Report.SetArrayField("invalidComponents", InvalidComponents);
 
-Log(f"SmartObject component validation: {InvalidComponents.Num()} invalid out of {ComponentCount} components.");
+UE_LOGFMT(LogAngelscript, Log, "SmartObject component validation: {} invalid out of {} components.", InvalidComponents.Num(), ComponentCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

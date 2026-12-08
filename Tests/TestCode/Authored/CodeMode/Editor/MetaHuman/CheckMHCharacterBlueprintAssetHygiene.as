@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MetaHumanAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/MetaHumans", MetaHumanAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/MetaHumans"), MetaHumanAssets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -34,7 +34,7 @@ for (int32 Index = 0; Index < MetaHumanAssets.Num(); ++Index)
 		continue;
 	}
 
-	FString AssetName = f"{MetaHumanAssets[Index].AssetName}";
+	FString AssetName = FString::Format("{}", MetaHumanAssets[Index].AssetName);
 	if (!AssetName.StartsWith("BP_"))
 	{
 		continue;
@@ -50,7 +50,7 @@ for (int32 Index = 0; Index < MetaHumanAssets.Num(); ++Index)
 
 	for (int32 DepIndex = 0; DepIndex < Dependencies.Num(); ++DepIndex)
 	{
-		FString DepStr = f"{Dependencies[DepIndex]}";
+		FString DepStr = FString::Format("{}", Dependencies[DepIndex]);
 		if (DepStr.Contains("Face"))
 		{
 			bHasFaceDependency = true;
@@ -68,7 +68,7 @@ for (int32 Index = 0; Index < MetaHumanAssets.Num(); ++Index)
 	if (!bHasFaceDependency || !bHasBodyDependency)
 	{
 		FJsonObject Entry;
-		Entry.SetStringField("packageName", f"{MetaHumanAssets[Index].PackageName}");
+		Entry.SetStringField("packageName", FString::Format("{}", MetaHumanAssets[Index].PackageName));
 		Entry.SetStringField("assetName", AssetName);
 		Entry.SetNumberField("dependencyCount", Dependencies.Num());
 		Entry.SetBoolField("hasFaceDependency", bHasFaceDependency);
@@ -85,11 +85,11 @@ Report.SetArrayField("incompleteBlueprints", IncompleteBlueprints);
 
 if (IncompleteBlueprints.Num() > 0)
 {
-	Warning(f"MetaHuman Blueprint hygiene audit found {IncompleteBlueprints.Num()} character BPs missing face or body asset links.");
+	UE_LOGFMT(LogAngelscript, Warning, "MetaHuman Blueprint hygiene audit found {} character BPs missing face or body asset links.", IncompleteBlueprints.Num());
 }
 else
 {
-	Log(f"Verified {InspectedBlueprints} MetaHuman Blueprints with expected face and body package dependencies.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} MetaHuman Blueprints with expected face and body package dependencies.", InspectedBlueprints);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

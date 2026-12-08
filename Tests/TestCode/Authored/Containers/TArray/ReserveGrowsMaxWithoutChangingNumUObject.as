@@ -26,7 +26,7 @@ bool ReserveGrowsMaxWithoutChangingNumUObject()
 
 	for (int Index = 0; Index < 10; ++Index)
 	{
-		Values.Add(NewObject(GetTransientPackage(), UTArrayReserveGrowsMaxWithoutChangingNumUObjectHost::StaticClass(), n"ReserveGrowsMax_Item", true));
+		Values.Add(NewObject(GetTransientPackage(), UTArrayReserveGrowsMaxWithoutChangingNumUObjectHost::StaticClass(), FName("ReserveGrowsMax_Item"), true));
 	}
 	return Values.Num() == 10 && Values[0] != nullptr && Values[9] != nullptr && Values.Max() >= 100;
 }

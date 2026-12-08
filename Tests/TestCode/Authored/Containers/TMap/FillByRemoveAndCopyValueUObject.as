@@ -1,13 +1,13 @@
 /**
  * @version v1
- * @summary An &out TMap<int, UObject> is filled then RemoveAndCopyValue drops the pair.
+ * @summary An & TMap<int, UObject> is filled then RemoveAndCopyValue drops the pair.
  * @topic Containers
  *
  * FillByRemoveAndCopyValueUObject
  */
 /**
  * @begin FillByRemoveAndCopyValueUObject
- * @summary An &out TMap<int, UObject> is filled then RemoveAndCopyValue drops the pair.
+ * @summary An & TMap<int, UObject> is filled then RemoveAndCopyValue drops the pair.
  * @topic Containers
  */
 UCLASS()
@@ -15,10 +15,10 @@ class UTMapFillByRemoveAndCopyValueUObjectHost : UObject
 {
 }
 
-void FillByRemoveAndCopyValueUObject(TMap<int, UObject>&out Result)
+void FillByRemoveAndCopyValueUObject(TMap<int, UObject>& Result)
 {
 	UObject OutValue = nullptr;
-	Result.Add(10, NewObject(GetTransientPackage(), UTMapFillByRemoveAndCopyValueUObjectHost::StaticClass(), n"RemoveAndCopy_Fill", true));
+	Result.Add(10, NewObject(GetTransientPackage(), UTMapFillByRemoveAndCopyValueUObjectHost::StaticClass(), FName("RemoveAndCopy_Fill"), true));
 	Result.RemoveAndCopyValue(10, OutValue);
 }
 /** @end */

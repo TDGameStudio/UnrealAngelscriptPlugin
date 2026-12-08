@@ -69,6 +69,6 @@ Report.SetNumberField("controllerCount", Controllers.Num());
 Report.SetNumberField("everyFrameTickingCount", EveryFrameCount);
 Report.SetArrayField("tickingControllers", TickingControllers);
 
-Log(f"Profiled {Controllers.Num()} AIControllers: {EveryFrameCount} ticking every frame.");
+UE_LOGFMT(LogAngelscript, Log, "Profiled {} AIControllers: {} ticking every frame.", Controllers.Num(), EveryFrameCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

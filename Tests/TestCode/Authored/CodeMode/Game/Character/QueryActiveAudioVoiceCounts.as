@@ -54,11 +54,11 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalAudioComponents", TotalAudio);
 Report.SetNumberField("activeVoices", ActiveVoices);
 Report.SetNumberField("playingVoices", PlayingVoices);
 
-Log(f"Audio voice count query: {PlayingVoices} playing / {ActiveVoices} active / {TotalAudio} total.");
+UE_LOGFMT(LogAngelscript, Log, "Audio voice count query: {} playing / {} active / {} total.", PlayingVoices, ActiveVoices, TotalAudio);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

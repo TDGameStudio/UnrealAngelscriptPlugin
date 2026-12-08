@@ -23,8 +23,8 @@ CoreRedirects::GetAllRedirectEntries(Entries);
 TMap<FString, FString> NextTarget;
 for (int32 i = 0; i < Entries.Num(); ++i)
 {
-	FString Key = f"{Entries[i].RedirectType}:{Entries[i].OldName}";
-	FString Val = f"{Entries[i].RedirectType}:{Entries[i].NewName}";
+	FString Key = FString::Format("{}:{}", Entries[i].RedirectType, Entries[i].OldName);
+	FString Val = FString::Format("{}:{}", Entries[i].RedirectType, Entries[i].NewName);
 	NextTarget.Add(Key, Val);
 }
 
@@ -32,8 +32,10 @@ FJsonArray Cycles;
 FJsonArray MultiHopChains;
 int32 MaxChainDepth = 0;
 
-for (auto StartKey, auto FirstHop : NextTarget)
+for (auto& __Pair : NextTarget)
 {
+	auto StartKey = __Pair.Key;
+	auto FirstHop = __Pair.Value;
 	TMap<FString, bool> Visited;
 	Visited.Add(StartKey, true);
 	FString Current = FirstHop;
@@ -91,8 +93,8 @@ Report.SetArrayField("multiHopChains", MultiHopChains);
 
 if (Cycles.Num() > 0)
 {
-	Warning(f"Detected {Cycles.Num()} cyclic CoreRedirects chains that can cause infinite lookup loops.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} cyclic CoreRedirects chains that can cause infinite lookup loops.", Cycles.Num());
 }
-Log(f"Analyzed {NextTarget.Num()} CoreRedirects mappings: {Cycles.Num()} cycles, {MultiHopChains.Num()} multi-hop chains.");
+UE_LOGFMT(LogAngelscript, Log, "Analyzed {} CoreRedirects mappings: {} cycles, {} multi-hop chains.", NextTarget.Num(), Cycles.Num(), MultiHopChains.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

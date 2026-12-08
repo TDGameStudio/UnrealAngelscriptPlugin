@@ -68,8 +68,8 @@ Report.SetArrayField("offenderSamples", OffenderSamples);
 
 if (TotalLockedMB > 128.0)
 {
-	Warning(f"Forced-mip textures are pinning {TotalLockedMB} MB across {ForcedList.Num()} textures ({PermanentLockCount} permanent).");
+	UE_LOGFMT(LogAngelscript, Warning, "Forced-mip textures are pinning {} MB across {} textures ({} permanent).", TotalLockedMB, ForcedList.Num(), PermanentLockCount);
 }
-Log(f"Forced-mip texture audit: {ForcedList.Num()} textures locking {TotalLockedMB} MB VRAM.");
+UE_LOGFMT(LogAngelscript, Log, "Forced-mip texture audit: {} textures locking {} MB VRAM.", ForcedList.Num(), TotalLockedMB);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -91,7 +91,7 @@ if (bHasTerrainBounds)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetBoolField("hasTerrainBounds", bHasTerrainBounds);
 Report.SetNumberField("marginCm", MarginCm);
 Report.SetNumberField("inspectedStaticMeshActors", MeshActors.Num());
@@ -100,11 +100,11 @@ Report.SetArrayField("outOfBoundsActors", OutOfBoundsActors);
 
 if (OutOfBoundsActors.Num() > 0)
 {
-	Warning(f"Detected {OutOfBoundsActors.Num()} StaticMeshActors outside playable landscape bounds.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} StaticMeshActors outside playable landscape bounds.", OutOfBoundsActors.Num());
 }
 else
 {
-	Log(f"Checked {MeshActors.Num()} StaticMeshActors against playable landscape bounds with zero outliers.");
+	UE_LOGFMT(LogAngelscript, Log, "Checked {} StaticMeshActors against playable landscape bounds with zero outliers.", MeshActors.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

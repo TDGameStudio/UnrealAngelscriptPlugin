@@ -18,10 +18,10 @@
  * @topic CodeMode
  */
 TArray<FMessageLogEntryInfo> LoadErrors;
-EditorMessageLog::GetMessages(n"LoadErrors", LoadErrors);
+EditorMessageLog::GetMessages(FName("LoadErrors"), LoadErrors);
 
 TArray<FMessageLogEntryInfo> AssetChecks;
-EditorMessageLog::GetMessages(n"AssetCheck", AssetChecks);
+EditorMessageLog::GetMessages(FName("AssetCheck"), AssetChecks);
 
 FJsonArray LoadErrorItems;
 int32 LoadErrorSevere = 0;
@@ -69,6 +69,6 @@ Report.SetNumberField("assetCheckSevereCount", AssetCheckSevere);
 Report.SetArrayField("loadErrors", LoadErrorItems);
 Report.SetArrayField("assetChecks", AssetCheckItems);
 
-Log(f"Collected {LoadErrors.Num()} LoadErrors ({LoadErrorSevere} severe) and {AssetChecks.Num()} AssetCheck ({AssetCheckSevere} severe) entries.");
+UE_LOGFMT(LogAngelscript, Log, "Collected {} LoadErrors ({} severe) and {} AssetCheck ({} severe) entries.", LoadErrors.Num(), LoadErrorSevere, AssetChecks.Num(), AssetCheckSevere);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

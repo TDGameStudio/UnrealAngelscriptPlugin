@@ -30,7 +30,7 @@ int32 ActiveTextureCount = 0;
 for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 {
 	FAssetData Asset = TextureAssets[Index];
-	FString PkgPath = f"{Asset.PackagePath}";
+	FString PkgPath = FString::Format("{}", Asset.PackagePath);
 
 	if (!PkgPath.StartsWith("/Game/"))
 	{
@@ -62,8 +62,8 @@ Report.SetArrayField("unusedTextures", UnusedTextures);
 
 if (UnusedTextures.Num() > 0)
 {
-	Warning(f"Detected {UnusedTextures.Num()} unreferenced Texture2D assets in /Game.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} unreferenced Texture2D assets in /Game.", UnusedTextures.Num());
 }
-Log(f"Texture usage audit complete: {ActiveTextureCount} active, {UnusedTextures.Num()} unused.");
+UE_LOGFMT(LogAngelscript, Log, "Texture usage audit complete: {} active, {} unused.", ActiveTextureCount, UnusedTextures.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

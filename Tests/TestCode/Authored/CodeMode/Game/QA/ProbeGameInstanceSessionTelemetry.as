@@ -56,7 +56,7 @@ if (CodeMode::SessionHas(RunKey))
 	ParseObj.LoadFromString("{\"v\":" + PrevVal + "}");
 	RunCount = int32(ParseObj.GetNumberField("v")) + 1;
 }
-CodeMode::SessionSet(RunKey, f"{RunCount}");
+CodeMode::SessionSet(RunKey, FString::Format("{}", RunCount));
 CodeMode::SessionSet("QA.SessionTelemetry.LastWorld", World.GetName().ToString());
 
 FJsonObject Report;
@@ -68,6 +68,6 @@ Report.SetNumberField("localControllerCount", LocalControllerCount);
 Report.SetNumberField("possessedPawnCount", PossessedPawnCount);
 Report.SetNumberField("sessionProbeCount", RunCount);
 
-Log(f"GameInstance session telemetry run #{RunCount}: {LocalControllerCount} local controllers, {PossessedPawnCount} possessed pawns.");
+UE_LOGFMT(LogAngelscript, Log, "GameInstance session telemetry run #{}: {} local controllers, {} possessed pawns.", RunCount, LocalControllerCount, PossessedPawnCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

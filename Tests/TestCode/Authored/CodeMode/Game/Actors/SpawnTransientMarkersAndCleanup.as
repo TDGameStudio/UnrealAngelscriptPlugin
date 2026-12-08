@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<AActor> Targets;
-GetAllActorsOfClassWithTag(n"QAValidationTarget", Targets);
+GetAllActorsOfClassWithTag(FName("QAValidationTarget"), Targets);
 
 FVector Center(0.0, 0.0, 100.0);
 FVector Extent(150.0, 150.0, 100.0);
@@ -45,7 +45,7 @@ for (int32 SignX = -1; SignX <= 1; SignX += 2)
 				continue;
 			}
 
-			Marker.Tags.Add(n"TransientBoundsMarker");
+			Marker.Tags.Add(FName("TransientBoundsMarker"));
 			SpawnedMarkers.Add(Marker);
 
 			FJsonObject CornerObj;
@@ -72,6 +72,6 @@ Report.SetNumberField("spawnedCount", SpawnedMarkers.Num());
 Report.SetNumberField("destroyedCount", DestroyedCount);
 Report.SetArrayField("corners", CornerRecords);
 
-Log(f"Validated {SpawnedMarkers.Num()} corner markers for {TargetName} and destroyed {DestroyedCount}.");
+UE_LOGFMT(LogAngelscript, Log, "Validated {} corner markers for {} and destroyed {}.", SpawnedMarkers.Num(), TargetName, DestroyedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

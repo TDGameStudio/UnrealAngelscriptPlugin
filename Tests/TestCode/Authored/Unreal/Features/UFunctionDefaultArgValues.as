@@ -78,7 +78,7 @@ bool Verify_UF_58_UFunctionDefault_Runtime()
 bool Verify_UF_58_UFunctionDefault_Format()
 {
 	int32 N = 58;
-	FString Msg = f"Features_{N}";
+	FString Msg = FString::Format("Features_{}", N);
 	return Msg.Len() > 0 && Msg.Contains("Features");
 }
 /** @end */

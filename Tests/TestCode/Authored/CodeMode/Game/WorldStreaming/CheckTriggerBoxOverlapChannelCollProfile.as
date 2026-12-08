@@ -89,7 +89,7 @@ for (int32 Idx = 0; Idx < Triggers.Num(); ++Idx)
 		DefectiveTriggers += 1;
 		FJsonObject Item;
 		Item.SetStringField("trigger", Trigger.GetActorNameOrLabel());
-		Item.SetStringField("className", f"{Trigger.GetClass().GetName()}");
+		Item.SetStringField("className", FString::Format("{}", Trigger.GetClass().GetName()));
 		Item.SetArrayField("issues", Issues);
 		Findings.AddObject(Item);
 	}
@@ -100,6 +100,6 @@ Report.SetNumberField("auditedTriggers", AuditedTriggers);
 Report.SetNumberField("defectiveTriggers", DefectiveTriggers);
 Report.SetArrayField("findings", Findings);
 
-Log(f"Trigger collision audit: {DefectiveTriggers} of {AuditedTriggers} triggers have overlap, collision mode, or scale defects.");
+UE_LOGFMT(LogAngelscript, Log, "Trigger collision audit: {} of {} triggers have overlap, collision mode, or scale defects.", DefectiveTriggers, AuditedTriggers);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

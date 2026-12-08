@@ -66,11 +66,11 @@ Report.SetArrayField("offenders", OffenderList);
 
 if (HighRateOffenders > 0)
 {
-	Warning(f"Found {HighRateOffenders} high-frequency Reliable NetMulticast RPCs risking client channel stalls.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} high-frequency Reliable NetMulticast RPCs risking client channel stalls.", HighRateOffenders);
 }
 else
 {
-	Log(f"Checked {Usages.Num()} Reliable NetMulticast RPCs; no high-frequency abuse detected.");
+	UE_LOGFMT(LogAngelscript, Log, "Checked {} Reliable NetMulticast RPCs; no high-frequency abuse detected.", Usages.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

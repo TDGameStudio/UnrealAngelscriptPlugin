@@ -22,8 +22,8 @@ GetAllActorsOfClass(LevelActors);
 
 bool bOverBudget = LevelActors.Num() > 5000;
 FString ToastTitle = bOverBudget
-	? f"Level Actor Budget Warning: {LevelActors.Num()} actors in current world."
-	: f"Level Actor Check Passed: {LevelActors.Num()} actors in current world.";
+	? FString::Format("Level Actor Budget Warning: {} actors in current world.", LevelActors.Num())
+	: FString::Format("Level Actor Check Passed: {} actors in current world.", LevelActors.Num());
 
 FEditorNotificationRequest ToastReq;
 ToastReq.Message = ToastTitle;
@@ -40,6 +40,6 @@ Report.SetNumberField("actorCount", LevelActors.Num());
 Report.SetBoolField("overBudget", bOverBudget);
 Report.SetStringField("toastMessage", ToastTitle);
 
-Log(f"Dispatched Slate toast notification (ok={bDispatched}): {ToastTitle}");
+UE_LOGFMT(LogAngelscript, Log, "Dispatched Slate toast notification (ok={}): {}", bDispatched, ToastTitle);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

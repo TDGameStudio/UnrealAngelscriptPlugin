@@ -67,6 +67,6 @@ Report.SetNumberField("legacyPolledProperties", LegacyPolledPropsTotal);
 Report.SetNumberField("overallPushModelRatio", OverallPushRatio);
 Report.SetArrayField("highCostLegacyClasses", HighCostLegacyClasses);
 
-Log(f"Push Model coverage: {PushEnabledPropsTotal}/{GrandTotalProps} properties ({OverallPushRatio * 100.0f}%), {HighCostLegacyClasses.Num()} high-cost polling classes.");
+UE_LOGFMT(LogAngelscript, Log, "Push Model coverage: {}/{} properties ({}%), {} high-cost polling classes.", PushEnabledPropsTotal, GrandTotalProps, OverallPushRatio * 100.0f, HighCostLegacyClasses.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

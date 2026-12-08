@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TMap<int, bool> is filled then Empty clears Num.
+ * @summary An & TMap<int, bool> is filled then Empty clears Num.
  * @topic Containers
  *
  * FillByEmptyClearsNumBool
  */
 /**
  * @begin FillByEmptyClearsNumBool
- * @summary An &out TMap<int, bool> is filled then Empty clears Num.
+ * @summary An & TMap<int, bool> is filled then Empty clears Num.
  * @topic Containers
  */
-void FillByEmptyClearsNumBool(TMap<int, bool>&out Result)
+void FillByEmptyClearsNumBool(TMap<int, bool>& Result)
 {
 	Result.Add(1, true);
 	Result.Add(2, false);

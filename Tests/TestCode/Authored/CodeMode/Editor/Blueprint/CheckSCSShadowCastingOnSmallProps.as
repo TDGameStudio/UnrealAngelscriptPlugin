@@ -19,7 +19,7 @@
 const float32 SmallPropRadiusThreshold = 25.0f;
 
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Props", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Props"), BlueprintAssets, true);
 
 FJsonArray ShadowOffenders;
 int32 AuditedSmallMeshes = 0;
@@ -73,6 +73,6 @@ Report.SetNumberField("auditedSmallMeshes", AuditedSmallMeshes);
 Report.SetNumberField("shadowOffenderCount", ShadowOffenders.Num());
 Report.SetArrayField("shadowOffenders", ShadowOffenders);
 
-Log(f"Audited {AuditedSmallMeshes} small SCS prop mesh templates; {ShadowOffenders.Num()} cast dynamic shadows below {SmallPropRadiusThreshold} cm.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} small SCS prop mesh templates; {} cast dynamic shadows below {} cm.", AuditedSmallMeshes, ShadowOffenders.Num(), SmallPropRadiusThreshold);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

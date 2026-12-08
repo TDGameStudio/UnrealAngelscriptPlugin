@@ -22,7 +22,7 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	URadialForceComponent RadialForce = URadialForceComponent::Create(Host, n"BlastForce");
+	URadialForceComponent RadialForce = URadialForceComponent::Create(Host, FName("BlastForce"));
 	if (RadialForce == nullptr)
 	{
 		return 3;
@@ -71,8 +71,8 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	USkeletalMeshComponent SkelMesh = USkeletalMeshComponent::Create(Host, n"AnimMesh");
-	UPhysicalAnimationComponent PhysAnim = UPhysicalAnimationComponent::Create(Host, n"PhysAnimComp");
+	USkeletalMeshComponent SkelMesh = USkeletalMeshComponent::Create(Host, FName("AnimMesh"));
+	UPhysicalAnimationComponent PhysAnim = UPhysicalAnimationComponent::Create(Host, FName("PhysAnimComp"));
 	if (SkelMesh == nullptr || PhysAnim == nullptr)
 	{
 		return 3;
@@ -89,8 +89,8 @@ int VerifyGroup(UWorld World)
 	AnimData.MaxLinearForce = 1000.0f;
 	AnimData.MaxAngularForce = 1000.0f;
 
-	PhysAnim.ApplyPhysicalAnimationSettings(n"root", AnimData);
-	FTransform TargetTransform = PhysAnim.GetBodyTargetTransform(n"root");
+	PhysAnim.ApplyPhysicalAnimationSettings(FName("root"), AnimData);
+	FTransform TargetTransform = PhysAnim.GetBodyTargetTransform(FName("root"));
 	if (TargetTransform.GetLocation().ContainsNaN())
 	{
 		return 5;
@@ -119,8 +119,8 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	UClusterUnionComponent Cluster = UClusterUnionComponent::Create(ClusterHost, n"ClusterUnion");
-	UBoxComponent MemberBox = UBoxComponent::Create(MemberHost, n"ClusterMemberBox");
+	UClusterUnionComponent Cluster = UClusterUnionComponent::Create(ClusterHost, FName("ClusterUnion"));
+	UBoxComponent MemberBox = UBoxComponent::Create(MemberHost, FName("ClusterMemberBox"));
 	if (Cluster == nullptr || MemberBox == nullptr)
 	{
 		return 3;

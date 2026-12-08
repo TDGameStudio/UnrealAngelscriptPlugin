@@ -55,7 +55,7 @@ for (int32 Index = 0; Index < Summaries.Num(); ++Index)
 		Item.SetNumberField("emptyResultRuns", Stat.EmptyResultRuns);
 		Item.SetNumberField("unsuccessfulRate", FailRate);
 		FailingTemplates.AddObject(Item);
-		Warning(f"EQS template {Stat.QueryTemplateName} has {FailRate * 100.0f}% unsuccessful runs ({Unsuccessful}/{Stat.TotalRuns}).");
+		UE_LOGFMT(LogAngelscript, Warning, "EQS template {} has {}% unsuccessful runs ({}/{}).", Stat.QueryTemplateName, FailRate * 100.0f, Unsuccessful, Stat.TotalRuns);
 	}
 }
 
@@ -66,6 +66,6 @@ Report.SetNumberField("totalUnsuccessfulRuns", TotalFailed);
 Report.SetNumberField("flaggedTemplateCount", FailingTemplates.Num());
 Report.SetArrayField("flaggedTemplates", FailingTemplates);
 
-Log(f"EQS failure audit: {TotalFailed}/{TotalCompleted} unsuccessful runs, {FailingTemplates.Num()} templates flagged.");
+UE_LOGFMT(LogAngelscript, Log, "EQS failure audit: {}/{} unsuccessful runs, {} templates flagged.", TotalFailed, TotalCompleted, FailingTemplates.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

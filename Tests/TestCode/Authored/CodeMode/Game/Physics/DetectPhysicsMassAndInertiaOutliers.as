@@ -74,7 +74,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			OutlierCount++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Prim.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Prim.GetName()));
 			Item.SetNumberField("massKg", Mass);
 			Item.SetNumberField("minInertia", MinInertia);
 			Item.SetNumberField("maxInertia", MaxInertia);
@@ -89,7 +89,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 float64 WorldMassRatio = (SimulatingCount > 0 && MinMass > 0.0001) ? (MaxMass / MinMass) : 0.0;
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("simulatingCount", SimulatingCount);
 Report.SetNumberField("minMassKg", SimulatingCount > 0 ? MinMass : 0.0);
 Report.SetNumberField("maxMassKg", MaxMass);
@@ -99,11 +99,11 @@ Report.SetArrayField("outliers", Outliers);
 
 if (OutlierCount > 0)
 {
-	Warning(f"Found {OutlierCount} mass or inertia outliers; world mass ratio is {WorldMassRatio}.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} mass or inertia outliers; world mass ratio is {}.", OutlierCount, WorldMassRatio);
 }
 else
 {
-	Log(f"Mass and inertia check passed across {SimulatingCount} simulating bodies.");
+	UE_LOGFMT(LogAngelscript, Log, "Mass and inertia check passed across {} simulating bodies.", SimulatingCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

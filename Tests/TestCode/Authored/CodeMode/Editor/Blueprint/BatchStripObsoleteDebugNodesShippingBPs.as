@@ -18,13 +18,13 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Gameplay"), Assets, true);
 
 TSet<FName> DebugFunctionsToStrip;
-DebugFunctionsToStrip.Add(n"DrawDebugSphere");
-DebugFunctionsToStrip.Add(n"DrawDebugLine");
-DebugFunctionsToStrip.Add(n"DrawDebugString");
-DebugFunctionsToStrip.Add(n"DrawDebugBox");
+DebugFunctionsToStrip.Add(FName("DrawDebugSphere"));
+DebugFunctionsToStrip.Add(FName("DrawDebugLine"));
+DebugFunctionsToStrip.Add(FName("DrawDebugString"));
+DebugFunctionsToStrip.Add(FName("DrawDebugBox"));
 
 int32 StrippedNodeCount = 0;
 int32 ModifiedBlueprints = 0;
@@ -33,7 +33,7 @@ FJsonArray StrippedSummary;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -69,8 +69,8 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 			BP.Modify();
 			Graph.Modify();
 
-			UEdGraphPin ExecIn = CallNode.FindPin(n"execute");
-			UEdGraphPin ExecOut = CallNode.FindPin(n"then");
+			UEdGraphPin ExecIn = CallNode.FindPin(FName("execute"));
+			UEdGraphPin ExecOut = CallNode.FindPin(FName("then"));
 			if (ExecIn != nullptr && ExecOut != nullptr && ExecOut.LinkedTo.Num() > 0)
 			{
 				TArray<UEdGraphPin> UpstreamPins = ExecIn.LinkedTo;
@@ -109,6 +109,6 @@ Report.SetNumberField("strippedNodeCount", StrippedNodeCount);
 Report.SetNumberField("modifiedBlueprints", ModifiedBlueprints);
 Report.SetArrayField("strippedSummary", StrippedSummary);
 
-Log(f"Stripped {StrippedNodeCount} debug draw nodes across {ModifiedBlueprints} shipping Blueprints with exec chains stitched cleanly.");
+UE_LOGFMT(LogAngelscript, Log, "Stripped {} debug draw nodes across {} shipping Blueprints with exec chains stitched cleanly.", StrippedNodeCount, ModifiedBlueprints);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

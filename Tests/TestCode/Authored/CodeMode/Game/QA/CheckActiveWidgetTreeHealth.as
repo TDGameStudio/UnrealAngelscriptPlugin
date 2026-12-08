@@ -43,6 +43,6 @@ Report.SetNumberField("scannedActors", Actors.Num());
 Report.SetNumberField("widgetComponentCount", WidgetComponentCount);
 Report.SetArrayField("sampleWidgetClasses", SampleClasses);
 
-Log(f"Widget tree runtime health check: {WidgetClasses.Num()} registered UUserWidget subclasses across {Actors.Num()} world actors.");
+UE_LOGFMT(LogAngelscript, Log, "Widget tree runtime health check: {} registered UUserWidget subclasses across {} world actors.", WidgetClasses.Num(), Actors.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

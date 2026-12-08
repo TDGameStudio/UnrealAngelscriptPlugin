@@ -45,7 +45,7 @@ for (int32 ActorIdx = 0; ActorIdx < PackedActors.Num(); ++ActorIdx)
 			continue;
 		}
 
-		FString CompClassKey = f"{Ism.GetClass().GetName()}";
+		FString CompClassKey = FString::Format("{}", Ism.GetClass().GetName());
 		int32 PrevCompCount = 0;
 		MeshComponentCounts.Find(CompClassKey, PrevCompCount);
 		MeshComponentCounts.Add(CompClassKey, PrevCompCount + 1);
@@ -88,11 +88,11 @@ Report.SetArrayField("fragmentedGroups", FragmentedEntries);
 
 if (FragmentedMeshGroups > 0)
 {
-	Warning(f"Detected {FragmentedMeshGroups} static meshes split across {RedundantIsmComponents} extra ISM components inside PackedLevelActors.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} static meshes split across {} extra ISM components inside PackedLevelActors.", FragmentedMeshGroups, RedundantIsmComponents);
 }
 else
 {
-	Log(f"Audited {PackedActors.Num()} PackedLevelActors with zero material-fragmented ISM splits.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} PackedLevelActors with zero material-fragmented ISM splits.", PackedActors.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

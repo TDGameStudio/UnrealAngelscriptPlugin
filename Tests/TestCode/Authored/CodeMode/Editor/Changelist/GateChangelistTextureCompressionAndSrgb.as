@@ -36,7 +36,7 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 	IAssetRegistry::GetAssetsByPackageName(FName(PackageName), Assets);
 	for (int32 AssetIdx = 0; AssetIdx < Assets.Num(); ++AssetIdx)
 	{
-		if (f"{Assets[AssetIdx].AssetClassPath.AssetName}" != "Texture2D")
+		if (FString::Format("{}", Assets[AssetIdx].AssetClassPath.AssetName) != "Texture2D")
 		{
 			continue;
 		}
@@ -57,7 +57,7 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 			ExpectedRule = "TC_Normalmap + sRGB=false";
 			if (Tex.CompressionSettings != TextureCompressionSettings::TC_Normalmap || Tex.SRGB)
 			{
-				Issue = f"Expected TC_Normalmap and linear space, got compression={int32(Tex.CompressionSettings)}, sRGB={Tex.SRGB}";
+				Issue = FString::Format("Expected TC_Normalmap and linear space, got compression={}, sRGB={}", int32(Tex.CompressionSettings), Tex.SRGB);
 			}
 		}
 		else if (Name.EndsWith("_ORM") || Name.EndsWith("_RMA") || Name.EndsWith("_M"))
@@ -65,7 +65,7 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 			ExpectedRule = "TC_Masks + sRGB=false";
 			if (Tex.CompressionSettings != TextureCompressionSettings::TC_Masks || Tex.SRGB)
 			{
-				Issue = f"Expected TC_Masks and linear space, got compression={int32(Tex.CompressionSettings)}, sRGB={Tex.SRGB}";
+				Issue = FString::Format("Expected TC_Masks and linear space, got compression={}, sRGB={}", int32(Tex.CompressionSettings), Tex.SRGB);
 			}
 		}
 		else if (Name.EndsWith("_D") || Name.EndsWith("_BC") || Name.EndsWith("_Albedo"))
@@ -73,7 +73,7 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 			ExpectedRule = "TC_Default + sRGB=true";
 			if (Tex.CompressionSettings != TextureCompressionSettings::TC_Default || !Tex.SRGB)
 			{
-				Issue = f"Expected TC_Default and sRGB=true, got compression={int32(Tex.CompressionSettings)}, sRGB={Tex.SRGB}";
+				Issue = FString::Format("Expected TC_Default and sRGB=true, got compression={}, sRGB={}", int32(Tex.CompressionSettings), Tex.SRGB);
 			}
 		}
 
@@ -98,11 +98,11 @@ Report.SetArrayField("violations", Violations);
 
 if (!bGatePassed)
 {
-	Warning(f"Changelist texture compression/sRGB gate failed on {Violations.Num()} of {AuditedTextures} textures.");
+	UE_LOGFMT(LogAngelscript, Warning, "Changelist texture compression/sRGB gate failed on {} of {} textures.", Violations.Num(), AuditedTextures);
 }
 else
 {
-	Log(f"Changelist texture compression/sRGB gate passed for all {AuditedTextures} textures.");
+	UE_LOGFMT(LogAngelscript, Log, "Changelist texture compression/sRGB gate passed for all {} textures.", AuditedTextures);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

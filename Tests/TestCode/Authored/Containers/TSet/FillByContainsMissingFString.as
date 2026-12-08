@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TSet<FString> is filled so Contains can miss an absent member.
+ * @summary An & TSet<FString> is filled so Contains can miss an absent member.
  * @topic Containers
  *
  * FillByContainsMissingFString
  */
 /**
  * @begin FillByContainsMissingFString
- * @summary An &out TSet<FString> is filled so Contains can miss an absent member.
+ * @summary An & TSet<FString> is filled so Contains can miss an absent member.
  * @topic Containers
  */
-void FillByContainsMissingFString(TSet<FString>&out Result)
+void FillByContainsMissingFString(TSet<FString>& Result)
 {
 	Result.Add("alpha");
 }

@@ -72,7 +72,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 				ViolationCount++;
 				FJsonObject Item;
 				Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-				Item.SetStringField("jointName", f"{Joint.JointName}");
+				Item.SetStringField("jointName", FString::Format("{}", Joint.JointName));
 				Item.SetNumberField("swing1Deg", Swing1Deg);
 				Item.SetNumberField("swing1LimitDeg", Limit1);
 				Item.SetNumberField("swing2Deg", Swing2Deg);
@@ -86,18 +86,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("checkedJoints", CheckedJoints);
 Report.SetNumberField("violationCount", ViolationCount);
 Report.SetArrayField("violations", Violations);
 
 if (ViolationCount > 0)
 {
-	Warning(f"Found {ViolationCount} ragdoll joints exceeding angular cone limits by more than {ToleranceDeg} degrees.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} ragdoll joints exceeding angular cone limits by more than {} degrees.", ViolationCount, ToleranceDeg);
 }
 else
 {
-	Log(f"Checked {CheckedJoints} ragdoll joints; all angular orientations are within limits.");
+	UE_LOGFMT(LogAngelscript, Log, "Checked {} ragdoll joints; all angular orientations are within limits.", CheckedJoints);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

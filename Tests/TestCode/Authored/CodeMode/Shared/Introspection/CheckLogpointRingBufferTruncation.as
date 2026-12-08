@@ -34,7 +34,7 @@ for (int32 Index = 0; Index < ActiveStats.Num(); ++Index)
 	if (bOverflowed)
 	{
 		OverflowedProbes += 1;
-		Warning(f"Logpoint #{Stat.LogpointId} ({Stat.ScriptFile}:{Stat.LineNumber}) dropped {Stat.DroppedHits} hits.");
+		UE_LOGFMT(LogAngelscript, Warning, "Logpoint #{} ({}:{}) dropped {} hits.", Stat.LogpointId, Stat.ScriptFile, Stat.LineNumber, Stat.DroppedHits);
 
 		if (SaturatedProbes.Num() < 50)
 		{
@@ -57,6 +57,6 @@ Report.SetNumberField("totalDroppedHits", TotalDroppedHits);
 Report.SetNumberField("overflowedProbeCount", OverflowedProbes);
 Report.SetArrayField("saturatedProbes", SaturatedProbes);
 
-Log(f"Audited {ActiveStats.Num()} active logpoints: {TotalCapturedHits} captured, {TotalDroppedHits} dropped, {OverflowedProbes} saturated.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} active logpoints: {} captured, {} dropped, {} saturated.", ActiveStats.Num(), TotalCapturedHits, TotalDroppedHits, OverflowedProbes);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

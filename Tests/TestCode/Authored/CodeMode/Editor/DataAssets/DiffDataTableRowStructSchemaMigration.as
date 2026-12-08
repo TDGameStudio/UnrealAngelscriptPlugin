@@ -30,7 +30,7 @@ if (SourceTable == nullptr || TargetStruct == nullptr)
 UScriptStruct SourceStruct = SourceTable.GetRowStruct();
 if (SourceStruct == nullptr)
 {
-	Throw(f"DataTable {SourceTablePath} has a null RowStruct.");
+	Throw(FString::Format("DataTable {} has a null RowStruct.", SourceTablePath));
 }
 
 TMap<FString, FString> SourceFieldTypes;
@@ -54,8 +54,10 @@ FJsonArray RemovedFields;
 FJsonArray RetypedFields;
 int32 PreservedFieldCount = 0;
 
-for (auto FieldName, auto TargetType : TargetFieldTypes)
+for (auto& __Pair : TargetFieldTypes)
 {
+	auto FieldName = __Pair.Key;
+	auto TargetType = __Pair.Value;
 	FString SourceType;
 	if (!SourceFieldTypes.Find(FieldName, SourceType))
 	{
@@ -78,8 +80,10 @@ for (auto FieldName, auto TargetType : TargetFieldTypes)
 	}
 }
 
-for (auto FieldName, auto SourceType : SourceFieldTypes)
+for (auto& __Pair : SourceFieldTypes)
 {
+	auto FieldName = __Pair.Key;
+	auto SourceType = __Pair.Value;
 	if (!TargetFieldTypes.Contains(FieldName))
 	{
 		FJsonObject Entry;
@@ -99,6 +103,6 @@ Report.SetArrayField("addedFields", AddedFields);
 Report.SetArrayField("removedFields", RemovedFields);
 Report.SetArrayField("retypedFields", RetypedFields);
 
-Log(f"Schema migration diff ({SourceStruct.GetName()} to {TargetStruct.GetName()}): {PreservedFieldCount} preserved, {AddedFields.Num()} added, {RemovedFields.Num()} removed, {RetypedFields.Num()} retyped.");
+UE_LOGFMT(LogAngelscript, Log, "Schema migration diff ({} to {}): {} preserved, {} added, {} removed, {} retyped.", SourceStruct.GetName(), TargetStruct.GetName(), PreservedFieldCount, AddedFields.Num(), RemovedFields.Num(), RetypedFields.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

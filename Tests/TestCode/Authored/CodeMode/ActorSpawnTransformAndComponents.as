@@ -34,12 +34,12 @@ for (int32 Index = 0; Index < SceneComponents.Num(); ++Index)
 	}
 }
 
-FString SpawnedLabel = f"{Spawned.GetName()}";
+FString SpawnedLabel = FString::Format("{}", Spawned.GetName());
 int32 ComponentCount = SceneComponents.Num();
 Spawned.DestroyActor();
 
-Log(f"Spawned and destroyed transient test actor {SpawnedLabel}.");
-CodeMode::SetResultJson("{" + f"\"spawnedLabel\":\"{SpawnedLabel}\",\"sceneComponentCount\":{ComponentCount},\"destroyed\":true" + "}");
+UE_LOGFMT(LogAngelscript, Log, "Spawned and destroyed transient test actor {}.", SpawnedLabel);
+CodeMode::SetResultJson("{" + FString::Format("\"spawnedLabel\":\"{}\",\"sceneComponentCount\":{},\"destroyed\":true", SpawnedLabel, ComponentCount) + "}");
 /** @end */
 /**
  * @begin inspect-and-toggle-scene-components
@@ -47,7 +47,7 @@ CodeMode::SetResultJson("{" + f"\"spawnedLabel\":\"{SpawnedLabel}\",\"sceneCompo
  * @topic CodeMode
  */
 TArray<AActor> TaggedActors;
-GetAllActorsOfClassWithTag(n"CodeModeMutable", TaggedActors);
+GetAllActorsOfClassWithTag(FName("CodeModeMutable"), TaggedActors);
 
 int32 MutatedComponents = 0;
 for (int32 ActorIndex = 0; ActorIndex < TaggedActors.Num(); ++ActorIndex)
@@ -77,6 +77,6 @@ for (int32 ActorIndex = 0; ActorIndex < TaggedActors.Num(); ++ActorIndex)
 	}
 }
 
-Log(f"Updated {MutatedComponents} scene components across {TaggedActors.Num()} actors.");
-CodeMode::SetResultJson("{" + f"\"mutatedActorCount\":{TaggedActors.Num()},\"mutatedComponentCount\":{MutatedComponents}" + "}");
+UE_LOGFMT(LogAngelscript, Log, "Updated {} scene components across {} actors.", MutatedComponents, TaggedActors.Num());
+CodeMode::SetResultJson("{" + FString::Format("\"mutatedActorCount\":{},\"mutatedComponentCount\":{}", TaggedActors.Num(), MutatedComponents) + "}");
 /** @end */

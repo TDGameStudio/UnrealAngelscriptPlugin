@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment/Props", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment/Props"), Assets, true);
 
 float RefTextureResolution = 2048.0;
 float MinTargetPxPerCm = 5.12;
@@ -95,6 +95,6 @@ Report.SetNumberField("refTextureResolution", RefTextureResolution);
 Report.SetNumberField("outOfBandCount", OutOfBandMeshes.Num());
 Report.SetArrayField("outOfBandMeshes", OutOfBandMeshes);
 
-Log(f"Measured texel density across {AuditedCount} props; found {OutOfBandMeshes.Num()} outside {MinTargetPxPerCm}-{MaxTargetPxPerCm} px/cm.");
+UE_LOGFMT(LogAngelscript, Log, "Measured texel density across {} props; found {} outside {}-{} px/cm.", AuditedCount, OutOfBandMeshes.Num(), MinTargetPxPerCm, MaxTargetPxPerCm);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

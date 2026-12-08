@@ -68,7 +68,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 				ComplexAsSimpleMovable++;
 				FJsonObject Item;
 				Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-				Item.SetStringField("component", f"{Prim.GetName()}");
+				Item.SetStringField("component", FString::Format("{}", Prim.GetName()));
 				Item.SetStringField("assetPath", SetupPath);
 				Item.SetBoolField("simulatingPhysics", Prim.IsSimulatingPhysics());
 				MovableOffenders.AddObject(Item);
@@ -78,8 +78,10 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject HotAssets;
-for (auto Key, auto Value : InstanceCountBySetup)
+for (auto& __Pair : InstanceCountBySetup)
 {
+	auto Key = __Pair.Key;
+	auto Value = __Pair.Value;
 	if (Value >= 10)
 	{
 		HotAssets.SetNumberField(Key, Value);
@@ -87,7 +89,7 @@ for (auto Key, auto Value : InstanceCountBySetup)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("complexAsSimpleTotal", ComplexAsSimpleTotal);
 Report.SetNumberField("complexAsSimpleMovable", ComplexAsSimpleMovable);
 Report.SetObjectField("highInstanceComplexAssets", HotAssets);
@@ -95,11 +97,11 @@ Report.SetArrayField("movableOffenders", MovableOffenders);
 
 if (ComplexAsSimpleMovable > 0)
 {
-	Warning(f"Detected {ComplexAsSimpleMovable} movable/simulating components using Complex-As-Simple triangle collision.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} movable/simulating components using Complex-As-Simple triangle collision.", ComplexAsSimpleMovable);
 }
 else
 {
-	Log(f"Found {ComplexAsSimpleTotal} static Complex-As-Simple components and 0 movable offenders.");
+	UE_LOGFMT(LogAngelscript, Log, "Found {} static Complex-As-Simple components and 0 movable offenders.", ComplexAsSimpleTotal);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

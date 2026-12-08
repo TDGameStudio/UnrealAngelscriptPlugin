@@ -51,8 +51,10 @@ MemoryDebug::GetUObjectHistogram(AfterHistogram);
 FJsonArray SuspectedLeaks;
 int32 LeakClassCount = 0;
 
-for (auto ClassName, auto AfterCount : AfterHistogram)
+for (auto& __Pair : AfterHistogram)
 {
+	auto ClassName = __Pair.Key;
+	auto AfterCount = __Pair.Value;
 	int32 BeforeCount = 0;
 	BeforeHistogram.Find(ClassName, BeforeCount);
 	int32 Delta = AfterCount - BeforeCount;
@@ -75,6 +77,6 @@ Report.SetNumberField("leakClassCount", LeakClassCount);
 Report.SetBoolField("passed", LeakClassCount == 0);
 Report.SetArrayField("suspectedLeaks", SuspectedLeaks);
 
-Log(f"UObject leak check across {SpawnCount} cycled actors found {LeakClassCount} classes with positive retention delta.");
+UE_LOGFMT(LogAngelscript, Log, "UObject leak check across {} cycled actors found {} classes with positive retention delta.", SpawnCount, LeakClassCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

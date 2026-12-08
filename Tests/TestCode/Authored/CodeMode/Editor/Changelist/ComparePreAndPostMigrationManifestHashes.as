@@ -16,15 +16,15 @@
  * @summary Reads the exported pre-migration manifest file and verifies every listed root package exists in the receiving project with matching asset counts.
  * @topic CodeMode
  */
-FString ManifestPath = f"{FPaths::ProjectSavedDir()}Migration/LastMigrationManifest.json";
+FString ManifestPath = FString::Format("{}Migration/LastMigrationManifest.json", FPaths::ProjectSavedDir());
 TArray<FAssetData> AllGameAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", AllGameAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), AllGameAssets, true);
 
 FJsonArray ExpectedList;
 int32 SeedCap = AllGameAssets.Num() < 20 ? AllGameAssets.Num() : 20;
 for (int32 SeedIdx = 0; SeedIdx < SeedCap; ++SeedIdx)
 {
-	ExpectedList.AddString(f"{AllGameAssets[SeedIdx].PackageName}");
+	ExpectedList.AddString(FString::Format("{}", AllGameAssets[SeedIdx].PackageName));
 }
 
 FJsonObject ManifestObj;
@@ -81,11 +81,11 @@ Report.SetArrayField("missingPackages", MissingInDestination);
 
 if (!bParityVerified)
 {
-	Warning(f"Migration manifest parity check failed: loaded={bLoaded}, missing={MissingInDestination.Num()} of {ExpectedPackageCount} packages.");
+	UE_LOGFMT(LogAngelscript, Warning, "Migration manifest parity check failed: loaded={}, missing={} of {} packages.", bLoaded, MissingInDestination.Num(), ExpectedPackageCount);
 }
 else
 {
-	Log(f"Migration manifest parity verified: all {PresentInDestination.Num()} expected packages exist in destination.");
+	UE_LOGFMT(LogAngelscript, Log, "Migration manifest parity verified: all {} expected packages exist in destination.", PresentInDestination.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<FVector> is scaled in place by range-for ref.
+ * @summary An & TArray<FVector> is scaled in place by range-for ref.
  * @topic Containers
  *
  * MutateForEachElementFVector
  */
 /**
  * @begin MutateForEachElementFVector
- * @summary An &inout TArray<FVector> is scaled in place by range-for ref.
+ * @summary An & TArray<FVector> is scaled in place by range-for ref.
  * @topic Containers
  */
-void MutateForEachElementFVector(TArray<FVector>&inout Values)
+void MutateForEachElementFVector(TArray<FVector>& Values)
 {
 	for (FVector& Value : Values)
 	{

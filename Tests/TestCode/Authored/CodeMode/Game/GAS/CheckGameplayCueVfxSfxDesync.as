@@ -69,11 +69,11 @@ Report.SetArrayField("desyncedCues", DesyncedCues);
 
 if (DesyncedCues.Num() > 0)
 {
-	Warning(f"GameplayCue VFX/SFX sync audit detected {DesyncedCues.Num()} desynchronized cues out of {ActiveCueActors} active cue actors.");
+	UE_LOGFMT(LogAngelscript, Warning, "GameplayCue VFX/SFX sync audit detected {} desynchronized cues out of {} active cue actors.", DesyncedCues.Num(), ActiveCueActors);
 }
 else
 {
-	Log(f"GameplayCue VFX/SFX sync audit passed across {ActiveCueActors} active cue actors.");
+	UE_LOGFMT(LogAngelscript, Log, "GameplayCue VFX/SFX sync audit passed across {} active cue actors.", ActiveCueActors);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

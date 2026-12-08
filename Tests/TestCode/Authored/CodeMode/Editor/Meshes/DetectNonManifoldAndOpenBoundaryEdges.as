@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment/Rocks", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment/Rocks"), Assets, true);
 
 FJsonArray Findings;
 int32 AuditedCount = 0;
@@ -78,6 +78,6 @@ Report.SetNumberField("auditedSolidMeshes", AuditedCount);
 Report.SetNumberField("flaggedCount", Findings.Num());
 Report.SetArrayField("findings", Findings);
 
-Log(f"Checked edge topology on {AuditedCount} solid meshes; found {Findings.Num()} with non-manifold or open boundary edges.");
+UE_LOGFMT(LogAngelscript, Log, "Checked edge topology on {} solid meshes; found {} with non-manifold or open boundary edges.", AuditedCount, Findings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

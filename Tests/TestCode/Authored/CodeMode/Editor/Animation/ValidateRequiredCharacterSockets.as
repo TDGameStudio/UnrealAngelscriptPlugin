@@ -17,13 +17,13 @@
  * @topic CodeMode
  */
 TArray<FName> RequiredSockets;
-RequiredSockets.Add(n"hand_r_weapon");
-RequiredSockets.Add(n"hand_l_shield");
-RequiredSockets.Add(n"head_attach");
-RequiredSockets.Add(n"pelvis_root");
+RequiredSockets.Add(FName("hand_r_weapon"));
+RequiredSockets.Add(FName("hand_l_shield"));
+RequiredSockets.Add(FName("head_attach"));
+RequiredSockets.Add(FName("pelvis_root"));
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters/Humanoid", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters/Humanoid"), Assets, true);
 
 int32 ScannedCount = 0;
 FJsonArray Findings;
@@ -46,7 +46,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		USkeletalMeshSocket Socket = Skeleton.FindSocket(SocketName);
 		if (Socket == nullptr)
 		{
-			MissingSockets.AddString(f"{SocketName}");
+			MissingSockets.AddString(FString::Format("{}", SocketName));
 			continue;
 		}
 	}
@@ -58,7 +58,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		Entry.SetArrayField("missingSockets", MissingSockets);
 		Entry.SetArrayField("degenerateScaleSockets", DegenerateScaleSockets);
 		Findings.AddObject(Entry);
-		Warning(f"Skeleton {Skeleton.GetName()} missing {MissingSockets.Num()} required sockets and has {DegenerateScaleSockets.Num()} zero-scale sockets.");
+		UE_LOGFMT(LogAngelscript, Warning, "Skeleton {} missing {} required sockets and has {} zero-scale sockets.", Skeleton.GetName(), MissingSockets.Num(), DegenerateScaleSockets.Num());
 	}
 }
 
@@ -68,6 +68,6 @@ Report.SetNumberField("requiredSocketCount", RequiredSockets.Num());
 Report.SetNumberField("nonCompliantSkeletons", Findings.Num());
 Report.SetArrayField("findings", Findings);
 
-Log(f"Validated required sockets across {ScannedCount} humanoid skeletons; {Findings.Num()} require fixes.");
+UE_LOGFMT(LogAngelscript, Log, "Validated required sockets across {} humanoid skeletons; {} require fixes.", ScannedCount, Findings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

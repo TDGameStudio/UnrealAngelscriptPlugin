@@ -96,6 +96,6 @@ Report.SetNumberField("unculledLargeIsmCount", UnculledComps);
 Report.SetNumberField("tinyBatchIsmCount", TinyBatchComps);
 Report.SetArrayField("offenderComponents", OffenderComps);
 
-Log(f"HISM/ISM audit: {TotalIsmComps} components ({HismComps} HISM), {TotalInstances} instances, {UnculledComps} unculled large batches, {TinyBatchComps} tiny batches.");
+UE_LOGFMT(LogAngelscript, Log, "HISM/ISM audit: {} components ({} HISM), {} instances, {} unculled large batches, {} tiny batches.", TotalIsmComps, HismComps, TotalInstances, UnculledComps, TinyBatchComps);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

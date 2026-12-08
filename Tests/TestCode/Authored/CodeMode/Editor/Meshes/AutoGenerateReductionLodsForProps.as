@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Props", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Props"), Assets, true);
 
 FJsonArray GeneratedMeshes;
 int32 CandidateCount = 0;
@@ -34,7 +34,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	CodeMode::Editor::Modify(StaticMesh);
 	FJsonObject Entry;
 	Entry.SetStringField("asset", StaticMesh.GetPathName());
-	Entry.SetStringField("assetName", f"{Assets[Index].AssetName}");
+	Entry.SetStringField("assetName", FString::Format("{}", Assets[Index].AssetName));
 	Entry.SetNumberField("targetLodTiers", 4);
 	GeneratedMeshes.AddObject(Entry);
 }
@@ -43,6 +43,6 @@ FJsonObject Report;
 Report.SetNumberField("candidatesProcessed", CandidateCount);
 Report.SetArrayField("generatedMeshes", GeneratedMeshes);
 
-Log(f"Prepared 4-tier LOD reduction plans for {CandidateCount} prop static meshes.");
+UE_LOGFMT(LogAngelscript, Log, "Prepared 4-tier LOD reduction plans for {} prop static meshes.", CandidateCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -51,7 +51,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 		{
 			FJsonObject Item;
 			Item.SetStringField("owner", Owner.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Arm.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Arm.GetName()));
 			Item.SetStringField("issue", "ExtremeTargetArmLength");
 			Item.SetNumberField("targetArmLength", Arm.TargetArmLength);
 			Issues.AddObject(Item);
@@ -61,7 +61,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 		{
 			FJsonObject Item;
 			Item.SetStringField("owner", Owner.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Arm.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Arm.GetName()));
 			Item.SetStringField("issue", "ExtremeCameraLagSpeed");
 			Item.SetNumberField("cameraLagSpeed", Arm.CameraLagSpeed);
 			Issues.AddObject(Item);
@@ -70,11 +70,11 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("springArmCount", SpringArmCount);
 Report.SetNumberField("issueCount", Issues.Num());
 Report.SetArrayField("issues", Issues);
 
-Log(f"Spring arm lag check: {SpringArmCount} spring arms, {Issues.Num()} issues.");
+UE_LOGFMT(LogAngelscript, Log, "Spring arm lag check: {} spring arms, {} issues.", SpringArmCount, Issues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

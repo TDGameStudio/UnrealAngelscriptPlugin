@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), BlueprintAssets, true);
 
 FJsonArray DispatcherIssues;
 int32 AuditedBlueprints = 0;
@@ -27,13 +27,13 @@ int32 NeverBoundCount = 0;
 for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 {
 	FAssetData Asset = BlueprintAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
 
 	AuditedBlueprints += 1;
-	FString PackagePath = f"{Asset.PackageName}";
+	FString PackagePath = FString::Format("{}", Asset.PackageName);
 	TArray<FBlueprintDispatcherUsage> Dispatchers = BlueprintAudit::GetEventDispatcherUsage(PackagePath);
 
 	for (int32 DispIdx = 0; DispIdx < Dispatchers.Num(); ++DispIdx)
@@ -82,6 +82,6 @@ Report.SetNumberField("neverCalledDispatchers", NeverCalledCount);
 Report.SetNumberField("neverBoundDispatchers", NeverBoundCount);
 Report.SetArrayField("issues", DispatcherIssues);
 
-Log(f"Audited {AuditedBlueprints} Blueprints: found {DispatcherIssues.Num()} Event Dispatcher anomalies.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Blueprints: found {} Event Dispatcher anomalies.", AuditedBlueprints, DispatcherIssues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

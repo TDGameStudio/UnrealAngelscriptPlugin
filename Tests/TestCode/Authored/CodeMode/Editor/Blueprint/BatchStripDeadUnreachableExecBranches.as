@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Gameplay"), Assets, true);
 
 bool bDryRun = true;
 int32 DeadNodesFound = 0;
@@ -28,7 +28,7 @@ FJsonArray DeadIslandSummary;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -70,7 +70,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 			for (int32 PIdx = 0; PIdx < Current.Pins.Num(); ++PIdx)
 			{
 				UEdGraphPin Pin = Current.Pins[PIdx];
-				if (Pin.Direction != EGPD_Output || Pin.PinType.PinCategory != n"exec")
+				if (Pin.Direction != EGPD_Output || Pin.PinType.PinCategory != FName("exec"))
 				{
 					continue;
 				}
@@ -98,7 +98,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 			bool bHasExecPin = false;
 			for (int32 PIdx = 0; PIdx < Node.Pins.Num(); ++PIdx)
 			{
-				if (Node.Pins[PIdx].PinType.PinCategory == n"exec")
+				if (Node.Pins[PIdx].PinType.PinCategory == FName("exec"))
 				{
 					bHasExecPin = true;
 					break;
@@ -150,6 +150,6 @@ Report.SetNumberField("deadExecNodesFound", DeadNodesFound);
 Report.SetNumberField("affectedBlueprints", AffectedBlueprints);
 Report.SetArrayField("deadIslandSummary", DeadIslandSummary);
 
-Log(f"Found {DeadNodesFound} unreachable dead exec nodes across {AffectedBlueprints} Blueprints (dryRun={bDryRun}).");
+UE_LOGFMT(LogAngelscript, Log, "Found {} unreachable dead exec nodes across {} Blueprints (dryRun={}).", DeadNodesFound, AffectedBlueprints, bDryRun);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -44,7 +44,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 }
 
 TArray<FAssetData> ServerAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay/Server", ServerAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Gameplay/Server"), ServerAssets, true);
 
 FJsonArray ServerMediaViolations;
 TSet<FName> CheckedServerPkgs;
@@ -66,8 +66,8 @@ for (int32 Index = 0; Index < ServerAssets.Num(); ++Index)
 		if (ClientMediaPackages.Find(DirectDeps[DepIdx], MediaClass))
 		{
 			FJsonObject Violation;
-			Violation.SetStringField("serverPackage", f"{ServerPkg}");
-			Violation.SetStringField("clientMediaPackage", f"{DirectDeps[DepIdx]}");
+			Violation.SetStringField("serverPackage", FString::Format("{}", ServerPkg));
+			Violation.SetStringField("clientMediaPackage", FString::Format("{}", DirectDeps[DepIdx]));
 			Violation.SetStringField("clientMediaClass", MediaClass);
 			ServerMediaViolations.AddObject(Violation);
 		}
@@ -81,11 +81,11 @@ Report.SetArrayField("violations", ServerMediaViolations);
 
 if (ServerMediaViolations.Num() > 0)
 {
-	Warning(f"Dedicated server cook audit flagged {ServerMediaViolations.Num()} hard references to client-only Audio/VFX assets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Dedicated server cook audit flagged {} hard references to client-only Audio/VFX assets.", ServerMediaViolations.Num());
 }
 else
 {
-	Log(f"All {CheckedServerPkgs.Num()} server-side packages are clean of client-only Audio and VFX hard dependencies.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} server-side packages are clean of client-only Audio and VFX hard dependencies.", CheckedServerPkgs.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

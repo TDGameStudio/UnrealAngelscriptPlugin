@@ -91,11 +91,11 @@ if (WorstOffender != nullptr)
 	Report.SetObjectField("framingTarget", Framing);
 
 	CodeMode::SessionSet("LastFramedOffender", WorstOffender.GetActorNameOrLabel());
-	Warning(f"Selected offending actor {WorstOffender.GetActorNameOrLabel()} ({WorstReason}) for viewport framing.");
+	UE_LOGFMT(LogAngelscript, Warning, "Selected offending actor {} ({}) for viewport framing.", WorstOffender.GetActorNameOrLabel(), WorstReason);
 }
 else
 {
-	Log(f"No offending actors detected among {AllActors.Num()} level actors.");
+	UE_LOGFMT(LogAngelscript, Log, "No offending actors detected among {} level actors.", AllActors.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

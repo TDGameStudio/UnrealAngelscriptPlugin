@@ -17,10 +17,10 @@ class UTArrayLastValidIndexUObjectHost : UObject
 
 bool LastValidIndexUObject()
 {
-	UObject First = NewObject(GetTransientPackage(), UTArrayLastValidIndexUObjectHost::StaticClass(), n"LastValidIndex_First", true);
-	UObject Second = NewObject(GetTransientPackage(), UTArrayLastValidIndexUObjectHost::StaticClass(), n"LastValidIndex_Second", true);
-	UObject Third = NewObject(GetTransientPackage(), UTArrayLastValidIndexUObjectHost::StaticClass(), n"LastValidIndex_Third", true);
-	UObject Wrote = NewObject(GetTransientPackage(), UTArrayLastValidIndexUObjectHost::StaticClass(), n"LastValidIndex_Wrote", true);
+	UObject First = NewObject(GetTransientPackage(), UTArrayLastValidIndexUObjectHost::StaticClass(), FName("LastValidIndex_First"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTArrayLastValidIndexUObjectHost::StaticClass(), FName("LastValidIndex_Second"), true);
+	UObject Third = NewObject(GetTransientPackage(), UTArrayLastValidIndexUObjectHost::StaticClass(), FName("LastValidIndex_Third"), true);
+	UObject Wrote = NewObject(GetTransientPackage(), UTArrayLastValidIndexUObjectHost::StaticClass(), FName("LastValidIndex_Wrote"), true);
 	TArray<UObject> Values;
 	Values.Add(First);
 	Values.Add(Second);

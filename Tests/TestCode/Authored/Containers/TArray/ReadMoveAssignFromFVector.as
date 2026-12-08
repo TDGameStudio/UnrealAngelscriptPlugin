@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TArray<FVector> reports MoveAssignFrom contents.
+ * @summary A const& TArray<FVector> reports MoveAssignFrom contents.
  * @topic Containers
  *
  * ReadMoveAssignFromFVector
  */
 /**
  * @begin ReadMoveAssignFromFVector
- * @summary A const&in TArray<FVector> reports MoveAssignFrom contents.
+ * @summary A const& TArray<FVector> reports MoveAssignFrom contents.
  * @topic Containers
  */
-bool ReadMoveAssignFromFVector(const TArray<FVector>&in Values)
+bool ReadMoveAssignFromFVector(const TArray<FVector>& Values)
 {
 	return Values.Num() == 2
 		&& Values[0].Equals(FVector(1.0f, 0.0f, 0.0f))

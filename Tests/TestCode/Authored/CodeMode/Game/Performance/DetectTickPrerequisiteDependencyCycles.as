@@ -125,11 +125,11 @@ Report.SetArrayField("cycleEdges", CycleEdges);
 
 if (CycleEdgeCount > 0)
 {
-	Warning(f"Detected {CycleEdgeCount} circular tick prerequisite edges across {NumNodes} tick functions.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} circular tick prerequisite edges across {} tick functions.", CycleEdgeCount, NumNodes);
 }
 else
 {
-	Log(f"Tick prerequisite DAG is acyclic ({NumNodes} nodes, {EdgeTo.Num()} edges).");
+	UE_LOGFMT(LogAngelscript, Log, "Tick prerequisite DAG is acyclic ({} nodes, {} edges).", NumNodes, EdgeTo.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -78,7 +78,7 @@ bool Verify_UF_103_MixinExtensionOn_Runtime()
 bool Verify_UF_103_MixinExtensionOn_Format()
 {
 	int32 N = 103;
-	FString Msg = f"Features_{N}";
+	FString Msg = FString::Format("Features_{}", N);
 	return Msg.Len() > 0 && Msg.Contains("Features");
 }
 /** @end */

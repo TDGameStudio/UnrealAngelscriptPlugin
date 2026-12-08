@@ -19,14 +19,14 @@
  */
 const FString ApprovedStyleRoot = "/Game/UI/Styles/CommonUI/";
 TArray<FAssetData> WidgetAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), WidgetAssets, true);
 
 FJsonArray Violations;
 int32 CommonWidgetsChecked = 0;
 
 for (int32 i = 0; i < WidgetAssets.Num(); ++i)
 {
-	if (WidgetAssets[i].AssetClassPath.GetAssetName() != n"WidgetBlueprint")
+	if (WidgetAssets[i].AssetClassPath.GetAssetName() != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -101,5 +101,5 @@ Report.SetNumberField("styleViolationCount", Violations.Num());
 Report.SetArrayField("violations", Violations);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Checked {CommonWidgetsChecked} CommonUI widgets; found {Violations.Num()} style class compliance violations.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} CommonUI widgets; found {} style class compliance violations.", CommonWidgetsChecked, Violations.Num());
 /** @end */

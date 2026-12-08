@@ -95,8 +95,10 @@ for (int32 StageIdx = 0; StageIdx < StageActors.Num(); ++StageIdx)
 }
 
 FJsonArray CollidingLeaves;
-for (auto LeafKey, auto Occurrences : LeafNameCounts)
+for (auto& __Pair : LeafNameCounts)
 {
+	auto LeafKey = __Pair.Key;
+	auto Occurrences = __Pair.Value;
 	if (Occurrences > 1)
 	{
 		FJsonObject Coll;
@@ -117,11 +119,11 @@ Report.SetArrayField("invalidIdentifiers", InvalidIdentifiers);
 
 if (CollidingLeaves.Num() > 0 || DeepPrimCount > 0 || BadIdentifierCount > 0)
 {
-	Warning(f"USD prim path audit flagged {CollidingLeaves.Num()} leaf collisions, {DeepPrimCount} deep prims, and {BadIdentifierCount} non-compliant identifiers.");
+	UE_LOGFMT(LogAngelscript, Warning, "USD prim path audit flagged {} leaf collisions, {} deep prims, and {} non-compliant identifiers.", CollidingLeaves.Num(), DeepPrimCount, BadIdentifierCount);
 }
 else
 {
-	Log(f"USD prim path audit passed cleanly across {TotalPrimsScanned} prims.");
+	UE_LOGFMT(LogAngelscript, Log, "USD prim path audit passed cleanly across {} prims.", TotalPrimsScanned);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

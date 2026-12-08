@@ -18,8 +18,8 @@ class UTSetRemoveElementDropsMemberUObjectHost : UObject
 bool RemoveElementDropsMemberUObject()
 {
 	TSet<UObject> Values;
-	UObject First = NewObject(GetTransientPackage(), UTSetRemoveElementDropsMemberUObjectHost::StaticClass(), n"RemoveElementDropsMember_First", true);
-	UObject Second = NewObject(GetTransientPackage(), UTSetRemoveElementDropsMemberUObjectHost::StaticClass(), n"RemoveElementDropsMember_Second", true);
+	UObject First = NewObject(GetTransientPackage(), UTSetRemoveElementDropsMemberUObjectHost::StaticClass(), FName("RemoveElementDropsMember_First"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTSetRemoveElementDropsMemberUObjectHost::StaticClass(), FName("RemoveElementDropsMember_Second"), true);
 	Values.Add(First);
 	Values.Add(Second);
 	bool bRemoved = Values.Remove(First);

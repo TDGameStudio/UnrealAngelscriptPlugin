@@ -266,22 +266,22 @@ bool ObserveAssignmentNominal()
 	float64 Float64Value = 7.5;
 	bool Flag = true;
 
-	FString TextInt8 = f"{Signed8}";
-	FString TextInt16 = f"{Signed16}";
-	FString TextInt32 = f"{Signed32}";
-	FString TextInt64 = f"{Signed64}";
-	FString TextUInt8 = f"{Unsigned8}";
-	FString TextUInt16 = f"{Unsigned16}";
-	FString TextUInt32 = f"{Unsigned32}";
-	FString TextUInt64 = f"{Unsigned64}";
-	FString TextFloat32 = f"{Float32Value}";
-	FString TextFloat64 = f"{Float64Value}";
-	FString TextBool = f"{Flag}";
+	FString TextInt8 = FString::Format("{}", Signed8);
+	FString TextInt16 = FString::Format("{}", Signed16);
+	FString TextInt32 = FString::Format("{}", Signed32);
+	FString TextInt64 = FString::Format("{}", Signed64);
+	FString TextUInt8 = FString::Format("{}", Unsigned8);
+	FString TextUInt16 = FString::Format("{}", Unsigned16);
+	FString TextUInt32 = FString::Format("{}", Unsigned32);
+	FString TextUInt64 = FString::Format("{}", Unsigned64);
+	FString TextFloat32 = FString::Format("{}", Float32Value);
+	FString TextFloat64 = FString::Format("{}", Float64Value);
+	FString TextBool = FString::Format("{}", Flag);
 
 	int8 Zero8 = 0;
 	bool FalseFlag = false;
-	FString TextZero = f"{Zero8}";
-	FString TextFalse = f"{FalseFlag}";
+	FString TextZero = FString::Format("{}", Zero8);
+	FString TextFalse = FString::Format("{}", FalseFlag);
 	FString Copied = TextInt32;
 	return TextInt8 == "7" && TextInt16 == "7" && TextInt32 == "7" && TextInt64 == "7" && TextUInt8 == "7" && TextUInt16 == "7" && TextUInt32 == "7" && TextUInt64 == "7" && TextFloat32.Contains("7") && TextFloat64.Contains("7") && TextBool.Len() > 0 && TextZero == "0" && TextFalse.Len() > 0 && Copied == TextInt32;
 }

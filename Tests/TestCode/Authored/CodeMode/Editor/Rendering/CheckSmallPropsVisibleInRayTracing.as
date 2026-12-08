@@ -59,6 +59,6 @@ Report.SetNumberField("inspectedStaticMeshActors", InspectedCount);
 Report.SetNumberField("smallPropCount", SmallProps.Num());
 Report.SetArrayField("smallProps", SmallProps);
 
-Log(f"Checked {InspectedCount} static mesh actors for small-prop RT visibility ({SmallProps.Num()} flagged).");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} static mesh actors for small-prop RT visibility ({} flagged).", InspectedCount, SmallProps.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

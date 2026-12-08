@@ -67,7 +67,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 		{
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Prim.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Prim.GetName()));
 			Item.SetNumberField("totalSlots", NumSlots);
 			Item.SetArrayField("nullSlotIndices", MissingIndices);
 			AffectedComponents.AddObject(Item);
@@ -83,11 +83,11 @@ Report.SetArrayField("affectedComponents", AffectedComponents);
 
 if (NullSlotCount > 0)
 {
-	Warning(f"Found {NullSlotCount} null material slots across {AffectedComponents.Num()} primitive components.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} null material slots across {} primitive components.", NullSlotCount, AffectedComponents.Num());
 }
 else
 {
-	Log(f"Verified {TotalMaterialSlots} material slots across {AuditedPrimitives} primitives with zero nulls.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} material slots across {} primitives with zero nulls.", TotalMaterialSlots, AuditedPrimitives);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

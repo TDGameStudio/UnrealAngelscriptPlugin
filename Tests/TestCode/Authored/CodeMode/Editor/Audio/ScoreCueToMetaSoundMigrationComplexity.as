@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio"), Assets, true);
 
 FJsonArray MigrationScores;
 int32 TrivialCount = 0;
@@ -95,6 +95,6 @@ Report.SetNumberField("moderateCount", ModerateCount);
 Report.SetNumberField("complexCount", ComplexCount);
 Report.SetArrayField("cues", MigrationScores);
 
-Log(f"Scored {MigrationScores.Num()} SoundCues for MetaSound migration (Trivial={TrivialCount}, Moderate={ModerateCount}, Complex={ComplexCount}).");
+UE_LOGFMT(LogAngelscript, Log, "Scored {} SoundCues for MetaSound migration (Trivial={}, Moderate={}, Complex={}).", MigrationScores.Num(), TrivialCount, ModerateCount, ComplexCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

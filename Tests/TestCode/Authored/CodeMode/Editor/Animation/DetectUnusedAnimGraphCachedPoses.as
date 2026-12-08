@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 int32 ScannedAnimBps = 0;
 int32 TotalUnusedPoses = 0;
@@ -92,6 +92,6 @@ Report.SetNumberField("scannedAnimBlueprints", ScannedAnimBps);
 Report.SetNumberField("totalUnusedCachedPoses", TotalUnusedPoses);
 Report.SetArrayField("findings", Findings);
 
-Log(f"Scanned {ScannedAnimBps} AnimBlueprints; found {TotalUnusedPoses} unused SaveCachedPose nodes.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} AnimBlueprints; found {} unused SaveCachedPose nodes.", ScannedAnimBps, TotalUnusedPoses);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

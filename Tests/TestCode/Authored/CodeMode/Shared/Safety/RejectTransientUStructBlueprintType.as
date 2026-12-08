@@ -32,6 +32,6 @@ struct FTransientGuardRecord
 
 void Main()
 {
-	Log("Transient USTRUCT(BlueprintType) declaration must never compile into a transient module.");
+	UE_LOGFMT(LogAngelscript, Log, "Transient USTRUCT(BlueprintType) declaration must never compile into a transient module.");
 }
 /** @end */

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> CurveAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"CurveTable"), CurveAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("CurveTable")), CurveAssets);
 
 FJsonArray Violations;
 int32 EvaluatedCurves = 0;
@@ -35,8 +35,10 @@ for (int32 i = 0; i < CurveAssets.Num(); ++i)
 	FString TablePath = Table.GetPathName();
 	TMap<FName, FRealCurve> RowMap = Table.GetRowMap();
 
-	for (auto RowName, auto CurvePtr : RowMap)
+	for (auto& __Pair : RowMap)
 	{
+		auto RowName = __Pair.Key;
+		auto CurvePtr = __Pair.Value;
 		if (CurvePtr == nullptr || CurvePtr.GetNumKeys() < 2)
 		{
 			continue;
@@ -87,11 +89,11 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"CurveTable monotonic audit found {Violations.Num()} progression dips across {EvaluatedCurves} curves.");
+	UE_LOGFMT(LogAngelscript, Warning, "CurveTable monotonic audit found {} progression dips across {} curves.", Violations.Num(), EvaluatedCurves);
 }
 else
 {
-	Log(f"CurveTable monotonic audit passed for {EvaluatedCurves} progression curves.");
+	UE_LOGFMT(LogAngelscript, Log, "CurveTable monotonic audit passed for {} progression curves.", EvaluatedCurves);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

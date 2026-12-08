@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TArray<FVector> reports Num of three elements.
+ * @summary A const& TArray<FVector> reports Num of three elements.
  * @topic Containers
  *
  * ReadNumCountsElementsFVector
  */
 /**
  * @begin ReadNumCountsElementsFVector
- * @summary A const&in TArray<FVector> reports Num of three elements.
+ * @summary A const& TArray<FVector> reports Num of three elements.
  * @topic Containers
  */
-bool ReadNumCountsElementsFVector(const TArray<FVector>&in Values)
+bool ReadNumCountsElementsFVector(const TArray<FVector>& Values)
 {
 	return Values.Num() == 3
 		&& Values[0].Equals(FVector(1.0f, 0.0f, 0.0f))

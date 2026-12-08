@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> NiagaraAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/VFX"), NiagaraAssets, true);
 
 FJsonArray MissingEffectTypes;
 TMap<FString, int32> MissingByFolder;
@@ -50,8 +50,10 @@ for (int32 Index = 0; Index < NiagaraAssets.Num(); ++Index)
 }
 
 FJsonObject FolderBreakdown;
-for (auto Folder, auto Count : MissingByFolder)
+for (auto& __Pair : MissingByFolder)
 {
+	auto Folder = __Pair.Key;
+	auto Count = __Pair.Value;
 	FolderBreakdown.SetNumberField(Folder, Count);
 }
 
@@ -61,6 +63,6 @@ Report.SetNumberField("missingEffectTypeCount", MissingEffectTypes.Num());
 Report.SetObjectField("missingByFolder", FolderBreakdown);
 Report.SetArrayField("missingSystems", MissingEffectTypes);
 
-Log(f"Audited {AuditedSystems} Niagara systems; {MissingEffectTypes.Num()} lack a UNiagaraEffectType assignment.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Niagara systems; {} lack a UNiagaraEffectType assignment.", AuditedSystems, MissingEffectTypes.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -59,8 +59,10 @@ for (int32 i = 0; i < RunningQueries.Num(); ++i)
 }
 
 FJsonArray FloodedQueriers;
-for (auto QuerierName, auto PendingCount : QueriesPerQuerier)
+for (auto& __Pair : QueriesPerQuerier)
 {
+	auto QuerierName = __Pair.Key;
+	auto PendingCount = __Pair.Value;
 	if (PendingCount >= 3)
 	{
 		FJsonObject QEntry;
@@ -82,11 +84,11 @@ Report.SetArrayField("floodedQueriers", FloodedQueriers);
 
 if (bQueueOverloaded || SlowOrStalled.Num() > 0 || FloodedQueriers.Num() > 0)
 {
-	Warning(f"EQS backlog audit flagged {RunningQueries.Num()} running queries ({SlowOrStalled.Num()} slow/stalled, {FloodedQueriers.Num()} flooded queriers).");
+	UE_LOGFMT(LogAngelscript, Warning, "EQS backlog audit flagged {} running queries ({} slow/stalled, {} flooded queriers).", RunningQueries.Num(), SlowOrStalled.Num(), FloodedQueriers.Num());
 }
 else
 {
-	Log(f"EQS query backlog audit healthy ({RunningQueries.Num()} active queries).");
+	UE_LOGFMT(LogAngelscript, Log, "EQS query backlog audit healthy ({} active queries).", RunningQueries.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -48,6 +48,6 @@ Report.SetNumberField("exactMatchCount", ExactMatchCount);
 Report.SetBoolField("checksumsMatch", FirstChecksum == SecondChecksum);
 Report.SetArrayField("sampledIndices", SampledIndices);
 
-Log(f"Deterministic FRandomStream check: matches={ExactMatchCount}/{SampleSize}, checksum={FirstChecksum}");
+UE_LOGFMT(LogAngelscript, Log, "Deterministic FRandomStream check: matches={}/{}, checksum={}", ExactMatchCount, SampleSize, FirstChecksum);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

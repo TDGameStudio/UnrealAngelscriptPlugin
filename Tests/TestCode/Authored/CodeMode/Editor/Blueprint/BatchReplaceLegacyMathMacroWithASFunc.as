@@ -18,10 +18,10 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Combat", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Combat"), Assets, true);
 
 UClass MathLibClass = FindObject<UClass>(nullptr, "/Script/AngelscriptCode.CombatMathLibrary");
-UFunction SignedAngleFn = MathLibClass != nullptr ? MathLibClass.FindFunctionByName(n"ComputeSignedYawAngleDeg") : nullptr;
+UFunction SignedAngleFn = MathLibClass != nullptr ? MathLibClass.FindFunctionByName(FName("ComputeSignedYawAngleDeg")) : nullptr;
 
 int32 ReplacedMacros = 0;
 int32 ModifiedBlueprints = 0;
@@ -30,7 +30,7 @@ FJsonArray UpdatedGraphs;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -118,6 +118,6 @@ Report.SetNumberField("replacedMacros", ReplacedMacros);
 Report.SetNumberField("modifiedBlueprints", ModifiedBlueprints);
 Report.SetArrayField("updatedGraphs", UpdatedGraphs);
 
-Log(f"Replaced {ReplacedMacros} Macro_SignedYawBetweenVectors instances with compiled AngelScript calls across {ModifiedBlueprints} Blueprints.");
+UE_LOGFMT(LogAngelscript, Log, "Replaced {} Macro_SignedYawBetweenVectors instances with compiled AngelScript calls across {} Blueprints.", ReplacedMacros, ModifiedBlueprints);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

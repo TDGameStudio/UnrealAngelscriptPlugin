@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> CurveAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"CurveTable"), CurveAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("CurveTable")), CurveAssets);
 
 FJsonArray EmptyTables;
 FJsonArray ZeroKeyCurves;
@@ -46,8 +46,10 @@ for (int32 i = 0; i < CurveAssets.Num(); ++i)
 		continue;
 	}
 
-	for (auto RowName, auto CurvePtr : RowMap)
+	for (auto& __Pair : RowMap)
 	{
+		auto RowName = __Pair.Key;
+		auto CurvePtr = __Pair.Value;
 		TotalCurves++;
 		if (CurvePtr == nullptr || CurvePtr.GetNumKeys() == 0)
 		{
@@ -77,6 +79,6 @@ Report.SetArrayField("emptyTables", EmptyTables);
 Report.SetArrayField("zeroKeyCurves", ZeroKeyCurves);
 Report.SetArrayField("singleKeyCurves", SingleKeyCurves);
 
-Log(f"CurveTable key census: {ScannedTables} tables ({TotalCurves} curves); {EmptyTables.Num()} empty tables, {ZeroKeyCurves.Num()} zero-key curves, {SingleKeyCurves.Num()} single-key curves.");
+UE_LOGFMT(LogAngelscript, Log, "CurveTable key census: {} tables ({} curves); {} empty tables, {} zero-key curves, {} single-key curves.", ScannedTables, TotalCurves, EmptyTables.Num(), ZeroKeyCurves.Num(), SingleKeyCurves.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

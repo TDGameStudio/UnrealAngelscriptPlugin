@@ -52,9 +52,9 @@ class ACoveragePhysicsComponentCollisionEventActor : AActor
 		Sphere.SetGenerateOverlapEvents(true);
 		Sphere.SetNotifyRigidBodyCollision(true);
 
-		Sphere.OnComponentHit.AddUFunction(this, n"OnComponentHitEvent");
-		Sphere.OnComponentBeginOverlap.AddUFunction(this, n"OnComponentBeginOverlapEvent");
-		Sphere.OnComponentEndOverlap.AddUFunction(this, n"OnComponentEndOverlapEvent");
+		Sphere.OnComponentHit.AddUFunction(this, FName("OnComponentHitEvent"));
+		Sphere.OnComponentBeginOverlap.AddUFunction(this, FName("OnComponentBeginOverlapEvent"));
+		Sphere.OnComponentEndOverlap.AddUFunction(this, FName("OnComponentEndOverlapEvent"));
 		ComponentDelegatesBound = true;
 	}
 
@@ -72,7 +72,7 @@ class ACoveragePhysicsComponentCollisionEventActor : AActor
 	 * @Param Hit the hit result, expected to be blocking at (10, 20, 30)
 	 */
 	UFUNCTION()
-	void OnComponentHitEvent(UPrimitiveComponent HitComponent, AActor OtherActor, UPrimitiveComponent OtherComp, FVector NormalImpulse, const FHitResult&in Hit)
+	void OnComponentHitEvent(UPrimitiveComponent HitComponent, AActor OtherActor, UPrimitiveComponent OtherComp, FVector NormalImpulse, const FHitResult& Hit)
 	{
 		ComponentHitCount += 1;
 		HitPayloadMatched =
@@ -82,7 +82,7 @@ class ACoveragePhysicsComponentCollisionEventActor : AActor
 			&& Hit.GetbBlockingHit()
 			&& NormalImpulse.Equals(FVector(0.0f, 2.0f, 0.0f), 0.01f)
 			&& Hit.ImpactPoint.Equals(FVector(10.0f, 20.0f, 30.0f), 0.01f)
-			&& Hit.BoneName == n"CoverageComponentHitBone";
+			&& Hit.BoneName == FName("CoverageComponentHitBone");
 	}
 
 	/**
@@ -100,7 +100,7 @@ class ACoveragePhysicsComponentCollisionEventActor : AActor
 	 * @Param SweepResult the sweep result, expected blocking at (4, 5, 6)
 	 */
 	UFUNCTION()
-	void OnComponentBeginOverlapEvent(UPrimitiveComponent OverlappedComponent, AActor OtherActor, UPrimitiveComponent OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult&in SweepResult)
+	void OnComponentBeginOverlapEvent(UPrimitiveComponent OverlappedComponent, AActor OtherActor, UPrimitiveComponent OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 	{
 		ComponentBeginOverlapCount += 1;
 		BeginOverlapPayloadMatched =
@@ -586,8 +586,8 @@ class ACoverageComponentFindingByClassAndTagActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		DerivedA.ComponentTags.Add(n"CoverageTag");
-		DerivedB.ComponentTags.Add(n"CoverageTag");
+		DerivedA.ComponentTags.Add(FName("CoverageTag"));
+		DerivedB.ComponentTags.Add(FName("CoverageTag"));
 
 		UActorComponent FoundBase = GetComponentByClass(UCoverageFindBaseComponent::StaticClass());
 		GetComponentByClassFound = FoundBase != nullptr;
@@ -596,13 +596,13 @@ class ACoverageComponentFindingByClassAndTagActor : AActor
 		GetComponentsByClass(UActorComponent::StaticClass(), AllComponents);
 		for (UActorComponent Component : AllComponents)
 		{
-			if (Component.ComponentHasTag(n"CoverageTag"))
+			if (Component.ComponentHasTag(FName("CoverageTag")))
 			{
 				TaggedComponentCount++;
 			}
 		}
 
-		TArray<UActorComponent> TaggedComponents = GetComponentsByTag(UActorComponent::StaticClass(), n"CoverageTag");
+		TArray<UActorComponent> TaggedComponents = GetComponentsByTag(UActorComponent::StaticClass(), FName("CoverageTag"));
 		TaggedQueryCount = TaggedComponents.Num();
 
 		TArray<UCoverageFindDerivedComponent> DerivedComponents;
@@ -850,7 +850,7 @@ class ACoverageComponentLifecycleOrderingActor : AActor
 	void BeginPlay()
 	{
 		ActorBeginPlayOrder = 1;
-		Tags.Add(n"ActorBeginPlayRan");
+		Tags.Add(FName("ActorBeginPlayRan"));
 	}
 }
 /** @end */
@@ -935,7 +935,7 @@ class ACoverageComponentManualNewObjectActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		ManualComp = Cast<UCoverageManualNewObjectComponent>(NewObject(this, UCoverageManualNewObjectComponent::StaticClass(), n"ManualNewObjectComp", true));
+		ManualComp = Cast<UCoverageManualNewObjectComponent>(NewObject(this, UCoverageManualNewObjectComponent::StaticClass(), FName("ManualNewObjectComp"), true));
 		NewObjectCreated = ManualComp != nullptr;
 		if (ManualComp == nullptr)
 		{
@@ -944,9 +944,9 @@ class ACoverageComponentManualNewObjectActor : AActor
 
 		OwnerBeforeRegisterMatched = ManualComp.GetOwner() == this;
 		WorldBeforeRegisterMatched = ManualComp.GetWorld() == GetWorld();
-		ManualComp.ComponentTags.Add(n"ManualNewObject");
+		ManualComp.ComponentTags.Add(FName("ManualNewObject"));
 
-		TaggedAfterRegister = ManualComp.ComponentHasTag(n"ManualNewObject");
+		TaggedAfterRegister = ManualComp.ComponentHasTag(FName("ManualNewObject"));
 
 		ManualComp.Activate(true);
 		ActiveAfterActivate = ManualComp.IsActive();
@@ -1046,7 +1046,7 @@ class ACoverageComponentRegistrationActivationActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		RuntimeComp = UCoverageRuntimeLogicComponent::Create(this, n"RuntimeComp");
+		RuntimeComp = UCoverageRuntimeLogicComponent::Create(this, FName("RuntimeComp"));
 		RegisteredAfterCreate = RuntimeComp != nullptr;
 
 		RuntimeComp.Activate(true);
@@ -1328,11 +1328,11 @@ class ACoverageComponentTagsActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		TestComp.ComponentTags.Add(n"TestTag");
-		TestComp.ComponentTags.Add(n"AnotherTag");
+		TestComp.ComponentTags.Add(FName("TestTag"));
+		TestComp.ComponentTags.Add(FName("AnotherTag"));
 
-		HasTestTag = TestComp.ComponentHasTag(n"TestTag");
-		HasOtherTag = TestComp.ComponentHasTag(n"OtherTag");
+		HasTestTag = TestComp.ComponentHasTag(FName("TestTag"));
+		HasOtherTag = TestComp.ComponentHasTag(FName("OtherTag"));
 		TagCount = TestComp.ComponentTags.Num();
 	}
 

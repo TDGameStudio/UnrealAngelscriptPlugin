@@ -35,7 +35,7 @@ for (int32 Idx = 0; Idx < Volumes.Num(); ++Idx)
 	{
 		FJsonObject Item;
 		Item.SetStringField("actor", Vol.GetActorNameOrLabel());
-		Item.SetStringField("className", f"{Vol.GetClass().GetName()}");
+		Item.SetStringField("className", FString::Format("{}", Vol.GetClass().GetName()));
 		Item.SetBoolField("negativeScale", bNegative);
 		Item.SetBoolField("zeroScale", bZero);
 		Anomalies.AddObject(Item);
@@ -47,6 +47,6 @@ Report.SetNumberField("volumeCount", Volumes.Num());
 Report.SetNumberField("anomalyCount", Anomalies.Num());
 Report.SetArrayField("anomalies", Anomalies);
 
-Log(f"Checked {Volumes.Num()} volumes for negative or degenerate scale ({Anomalies.Num()} flagged).");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} volumes for negative or degenerate scale ({} flagged).", Volumes.Num(), Anomalies.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

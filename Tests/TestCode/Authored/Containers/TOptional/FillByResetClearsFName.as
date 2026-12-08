@@ -1,18 +1,18 @@
 /**
  * @version v1
- * @summary An &out TOptional<FName> is set then Reset back to unset.
+ * @summary An & TOptional<FName> is set then Reset back to unset.
  * @topic Containers
  *
  * FillByResetClearsFName
  */
 /**
  * @begin FillByResetClearsFName
- * @summary An &out TOptional<FName> is set then Reset back to unset.
+ * @summary An & TOptional<FName> is set then Reset back to unset.
  * @topic Containers
  */
-void FillByResetClearsFName(TOptional<FName>&out Result)
+void FillByResetClearsFName(TOptional<FName>& Result)
 {
-	Result.Set(n"Red");
+	Result.Set(FName("Red"));
 	Result.Reset();
 }
 /** @end */

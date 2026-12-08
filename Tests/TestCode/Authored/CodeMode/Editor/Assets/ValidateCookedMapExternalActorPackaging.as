@@ -17,14 +17,14 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MapTreeAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Maps", MapTreeAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Maps"), MapTreeAssets, true);
 
 TSet<FString> KnownWorldPackages;
 for (int32 Index = 0; Index < MapTreeAssets.Num(); ++Index)
 {
 	if (MapTreeAssets[Index].AssetClassPath.ToString().EndsWith(".World"))
 	{
-		KnownWorldPackages.Add(f"{MapTreeAssets[Index].PackageName}");
+		KnownWorldPackages.Add(FString::Format("{}", MapTreeAssets[Index].PackageName));
 	}
 }
 
@@ -33,7 +33,7 @@ FJsonArray OrphanExternalPackages;
 
 for (int32 Index = 0; Index < MapTreeAssets.Num(); ++Index)
 {
-	FString PkgStr = f"{MapTreeAssets[Index].PackageName}";
+	FString PkgStr = FString::Format("{}", MapTreeAssets[Index].PackageName);
 	bool bIsExternalActor = PkgStr.Contains("/__ExternalActors__/");
 	bool bIsExternalObject = PkgStr.Contains("/__ExternalObjects__/");
 	if (!bIsExternalActor && !bIsExternalObject)
@@ -57,7 +57,7 @@ for (int32 Index = 0; Index < MapTreeAssets.Num(); ++Index)
 		ReconstructedMap = "/Game";
 		for (int32 Seg = 0; Seg < MapSegmentCount; ++Seg)
 		{
-			ReconstructedMap += f"/{Parts[Seg]}";
+			ReconstructedMap += FString::Format("/{}", Parts[Seg]);
 		}
 		bOwnerFound = KnownWorldPackages.Contains(ReconstructedMap);
 	}
@@ -80,11 +80,11 @@ Report.SetArrayField("orphanExternalPackages", OrphanExternalPackages);
 
 if (OrphanExternalPackages.Num() > 0)
 {
-	Warning(f"OFPA packaging audit found {OrphanExternalPackages.Num()} orphaned __ExternalActors__/__ExternalObjects__ packages.");
+	UE_LOGFMT(LogAngelscript, Warning, "OFPA packaging audit found {} orphaned __ExternalActors__/__ExternalObjects__ packages.", OrphanExternalPackages.Num());
 }
 else
 {
-	Log(f"Verified {ExternalPackagesChecked} OFPA external packages belong to valid World Partition maps.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} OFPA external packages belong to valid World Partition maps.", ExternalPackagesChecked);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

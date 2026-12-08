@@ -102,7 +102,7 @@ for (int32 ActorIdx = 0; ActorIdx < HlodActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("maxHlodAtlasDimension", MaxHlodAtlasDimension);
 Report.SetNumberField("uniqueTexturesChecked", UniqueTexturesChecked);
 Report.SetNumberField("issueCount", OversizedAtlases.Num());
@@ -110,11 +110,11 @@ Report.SetArrayField("oversizedAtlases", OversizedAtlases);
 
 if (OversizedAtlases.Num() > 0)
 {
-	Warning(f"Detected {OversizedAtlases.Num()} HLOD texture atlases exceeding {MaxHlodAtlasDimension}px or missing streaming mipmaps.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} HLOD texture atlases exceeding {}px or missing streaming mipmaps.", OversizedAtlases.Num(), MaxHlodAtlasDimension);
 }
 else
 {
-	Log(f"Verified {UniqueTexturesChecked} HLOD proxy textures within resolution and mipmap streaming policies.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} HLOD proxy textures within resolution and mipmap streaming policies.", UniqueTexturesChecked);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -13,8 +13,8 @@
 bool ForEachPairFName()
 {
 	TMap<FName, int> Map;
-	Map.Add(n"Red", 1);
-	Map.Add(n"Green", 2);
+	Map.Add(FName("Red"), 1);
+	Map.Add(FName("Green"), 2);
 	int ValueSum = 0;
 	for (int Value : Map)
 	{
@@ -22,11 +22,13 @@ bool ForEachPairFName()
 	}
 	int PairCount = 0;
 	int PairSum = 0;
-	for (FName Key, int Value : Map)
+	for (auto& __Pair : Map)
 	{
+		FName Key = __Pair.Key;
+		int Value = __Pair.Value;
 		PairCount += 1;
 		PairSum += Value;
-		if (Key != n"Red" && Key != n"Green")
+		if (Key != FName("Red") && Key != FName("Green"))
 		{
 			PairCount = -1;
 		}

@@ -69,18 +69,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedVehicles", AuditedVehicles);
 Report.SetNumberField("unstableConfigCount", UnstableConfigCount);
 Report.SetArrayField("flaggedVehicles", FlaggedVehicles);
 
 if (UnstableConfigCount > 0)
 {
-	Warning(f"Found {UnstableConfigCount} Chaos Vehicles with invalid drag, aerodynamic lift, or high center-of-mass offsets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Chaos Vehicles with invalid drag, aerodynamic lift, or high center-of-mass offsets.", UnstableConfigCount);
 }
 else
 {
-	Log(f"Audited aerodynamics and COM configuration cleanly across {AuditedVehicles} Chaos Vehicles.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited aerodynamics and COM configuration cleanly across {} Chaos Vehicles.", AuditedVehicles);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

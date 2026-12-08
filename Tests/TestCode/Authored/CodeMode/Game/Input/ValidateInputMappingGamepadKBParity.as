@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ContextAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/EnhancedInput", n"InputMappingContext"), ContextAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/EnhancedInput"), FName("InputMappingContext")), ContextAssets);
 
 TMap<FString, bool> ActionHasGamepad;
 TMap<FString, bool> ActionHasKBM;
@@ -87,6 +87,6 @@ Report.SetNumberField("missingKbmCount", MissingKBM.Num());
 Report.SetArrayField("missingGamepadActions", MissingGamepad);
 Report.SetArrayField("missingKbmActions", MissingKBM);
 
-Log(f"EnhancedInput device parity audit: {ActionHasGamepad.Num()} actions; {MissingGamepad.Num()} lack Gamepad bindings, {MissingKBM.Num()} lack Keyboard/Mouse bindings.");
+UE_LOGFMT(LogAngelscript, Log, "EnhancedInput device parity audit: {} actions; {} lack Gamepad bindings, {} lack Keyboard/Mouse bindings.", ActionHasGamepad.Num(), MissingGamepad.Num(), MissingKBM.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

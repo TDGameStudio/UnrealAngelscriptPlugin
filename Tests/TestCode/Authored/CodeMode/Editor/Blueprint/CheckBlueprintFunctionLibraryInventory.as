@@ -72,11 +72,11 @@ Report.SetArrayField("duplicateNames", DuplicateNames);
 
 if (DuplicateNames.Num() > 0)
 {
-	Warning(f"Inventoried {LibraryClasses.Num()} BlueprintFunctionLibraries ({NativeCount} native, {BlueprintCount} BP) with {DuplicateNames.Num()} duplicate names.");
+	UE_LOGFMT(LogAngelscript, Warning, "Inventoried {} BlueprintFunctionLibraries ({} native, {} BP) with {} duplicate names.", LibraryClasses.Num(), NativeCount, BlueprintCount, DuplicateNames.Num());
 }
 else
 {
-	Log(f"Inventoried {LibraryClasses.Num()} BlueprintFunctionLibraries ({NativeCount} native, {BlueprintCount} BP) with zero name collisions.");
+	UE_LOGFMT(LogAngelscript, Log, "Inventoried {} BlueprintFunctionLibraries ({} native, {} BP) with zero name collisions.", LibraryClasses.Num(), NativeCount, BlueprintCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

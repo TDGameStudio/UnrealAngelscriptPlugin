@@ -19,7 +19,7 @@
  */
 int32 MaxAllowedVoicePool = 16;
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio"), Assets, true);
 
 FJsonArray FlaggedPresets;
 int32 ScannedPresets = 0;
@@ -46,7 +46,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		FJsonObject Entry;
 		Entry.SetStringField("preset", Preset.GetPathName());
 		Entry.SetNumberField("maxCount", Settings.MaxCount);
-		Entry.SetStringField("resolutionRule", f"{Settings.ResolutionRule}");
+		Entry.SetStringField("resolutionRule", FString::Format("{}", Settings.ResolutionRule));
 		Entry.SetNumberField("retriggerTime", Settings.RetriggerTime);
 		Entry.SetBoolField("exceedsVoiceCap", bTooManyVoices);
 		Entry.SetBoolField("unsafePreventNewOnCritical", bCriticalPreventNew);
@@ -60,6 +60,6 @@ Report.SetNumberField("scannedConcurrencyPresets", ScannedPresets);
 Report.SetNumberField("flaggedPresetCount", FlaggedPresets.Num());
 Report.SetArrayField("flaggedPresets", FlaggedPresets);
 
-Log(f"Audited {ScannedPresets} USoundConcurrency presets; flagged {FlaggedPresets.Num()} misconfigured voice limits.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} USoundConcurrency presets; flagged {} misconfigured voice limits.", ScannedPresets, FlaggedPresets.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

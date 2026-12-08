@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray BrokenDataOnlyBlueprints;
 int32 DataOnlyCount = 0;
@@ -25,7 +25,7 @@ int32 DataOnlyCount = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -49,7 +49,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	{
 		FJsonObject Entry;
 		Entry.SetStringField("blueprintPath", Asset.PackageName.ToString());
-		Entry.SetStringField("status", f"{CompileReport.Status}");
+		Entry.SetStringField("status", FString::Format("{}", CompileReport.Status));
 		Entry.SetNumberField("errorCount", CompileReport.ErrorCount);
 		Entry.SetNumberField("warningCount", CompileReport.WarningCount);
 		BrokenDataOnlyBlueprints.AddObject(Entry);
@@ -63,11 +63,11 @@ Report.SetArrayField("uncleanDataOnlyBlueprints", BrokenDataOnlyBlueprints);
 
 if (BrokenDataOnlyBlueprints.Num() > 0)
 {
-	Warning(f"Found {BrokenDataOnlyBlueprints.Num()} data-only Blueprints with compile errors or warnings out of {DataOnlyCount}.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} data-only Blueprints with compile errors or warnings out of {}.", BrokenDataOnlyBlueprints.Num(), DataOnlyCount);
 }
 else
 {
-	Log(f"All {DataOnlyCount} data-only Blueprints compiled cleanly with zero warnings or errors.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} data-only Blueprints compiled cleanly with zero warnings or errors.", DataOnlyCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

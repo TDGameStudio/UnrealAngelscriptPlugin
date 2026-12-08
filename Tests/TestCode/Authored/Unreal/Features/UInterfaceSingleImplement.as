@@ -78,7 +78,7 @@ bool Verify_UF_126_UInterfaceSingle_Runtime()
 bool Verify_UF_126_UInterfaceSingle_Format()
 {
 	int32 N = 126;
-	FString Msg = f"Features_{N}";
+	FString Msg = FString::Format("Features_{}", N);
 	return Msg.Len() > 0 && Msg.Contains("Features");
 }
 /** @end */

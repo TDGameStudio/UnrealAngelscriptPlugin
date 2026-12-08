@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio"), Assets, true);
 
 FJsonArray UpdatedWaves;
 int32 ScannedCount = 0;
@@ -75,6 +75,6 @@ Report.SetNumberField("scannedSoundWaves", ScannedCount);
 Report.SetNumberField("updatedCount", UpdatedWaves.Num());
 Report.SetArrayField("updatedWaves", UpdatedWaves);
 
-Log(f"Standardized compression quality on {UpdatedWaves.Num()} of {ScannedCount} SoundWave assets.");
+UE_LOGFMT(LogAngelscript, Log, "Standardized compression quality on {} of {} SoundWave assets.", UpdatedWaves.Num(), ScannedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

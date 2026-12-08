@@ -20,7 +20,7 @@
 const int64 ThumbnailWarnBytes = 512 * 1024;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 TSet<FName> SeenPackages;
 FJsonArray HeavyThumbnailPackages;
@@ -66,7 +66,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	if (EstimatedThumbBytes > ThumbnailWarnBytes)
 	{
 		FJsonObject Item;
-		Item.SetStringField("packageName", f"{PackageName}");
+		Item.SetStringField("packageName", FString::Format("{}", PackageName));
 		Item.SetNumberField("thumbnailKB", float64(EstimatedThumbBytes) / 1024.0);
 		Item.SetNumberField("packageDiskKB", float64(DiskBytes) / 1024.0);
 		Item.SetNumberField("thumbnailRatioPct", (float64(EstimatedThumbBytes) * 100.0) / float64(DiskBytes));
@@ -83,11 +83,11 @@ Report.SetArrayField("heavyThumbnailPackages", HeavyThumbnailPackages);
 
 if (HeavyThumbnailPackages.Num() > 0)
 {
-	Warning(f"Found {HeavyThumbnailPackages.Num()} packages with embedded thumbnails exceeding 512 KB (total {TotalThumbnailBytes / (1024 * 1024)} MB).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} packages with embedded thumbnails exceeding 512 KB (total {} MB).", HeavyThumbnailPackages.Num(), TotalThumbnailBytes / (1024 * 1024));
 }
 else
 {
-	Log(f"Thumbnail payload overhead across {SeenPackages.Num()} packages totals {TotalThumbnailBytes / 1024} KB with no outliers.");
+	UE_LOGFMT(LogAngelscript, Log, "Thumbnail payload overhead across {} packages totals {} KB with no outliers.", SeenPackages.Num(), TotalThumbnailBytes / 1024);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

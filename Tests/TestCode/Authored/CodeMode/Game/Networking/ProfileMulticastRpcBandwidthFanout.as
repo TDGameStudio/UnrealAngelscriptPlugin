@@ -73,6 +73,6 @@ Summary.SetNumberField("combinedMulticastKBps", CombinedMulticastKBps);
 Summary.SetNumberField("maxRecipientsObserved", MaxRecipientsObserved);
 Summary.SetArrayField("highFanoutSpikes", HighFanoutRpcs);
 
-Log(f"Multicast RPC fanout: {CombinedMulticastKBps} KB/s aggregate across {Metrics.Num()} RPCs; {HighFanoutRpcs.Num()} exceeded {FanoutSpikeKBps} KB/s.");
+UE_LOGFMT(LogAngelscript, Log, "Multicast RPC fanout: {} KB/s aggregate across {} RPCs; {} exceeded {} KB/s.", CombinedMulticastKBps, Metrics.Num(), HighFanoutRpcs.Num(), FanoutSpikeKBps);
 CodeMode::SetResultJson(Summary.SaveToString(false));
 /** @end */

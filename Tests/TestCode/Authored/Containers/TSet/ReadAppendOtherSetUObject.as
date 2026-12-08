@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TSet<UObject> reports Append membership by identity.
+ * @summary A const& TSet<UObject> reports Append membership by identity.
  * @topic Containers
  *
  * ReadAppendOtherSetUObject
  */
 /**
  * @begin ReadAppendOtherSetUObject
- * @summary A const&in TSet<UObject> reports Append membership by identity.
+ * @summary A const& TSet<UObject> reports Append membership by identity.
  * @topic Containers
  */
-bool ReadAppendOtherSetUObject(const TSet<UObject>&in Values)
+bool ReadAppendOtherSetUObject(const TSet<UObject>& Values)
 {
 	int32 Count = 0;
 	for (UObject Item : Values)

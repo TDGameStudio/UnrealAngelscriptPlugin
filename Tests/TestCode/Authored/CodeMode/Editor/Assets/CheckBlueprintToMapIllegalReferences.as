@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> WorldAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"World"), WorldAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("World")), WorldAssets);
 
 TSet<FName> WorldPackages;
 for (int32 WorldIdx = 0; WorldIdx < WorldAssets.Num(); ++WorldIdx)
@@ -30,7 +30,7 @@ for (int32 WorldIdx = 0; WorldIdx < WorldAssets.Num(); ++WorldIdx)
 }
 
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Blueprints", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Blueprints"), BlueprintAssets, true);
 
 TSet<FName> CheckedBlueprints;
 FJsonArray IllegalMapRefs;
@@ -52,8 +52,8 @@ for (int32 BpIdx = 0; BpIdx < BlueprintAssets.Num(); ++BpIdx)
 		if (WorldPackages.Contains(DepPkg))
 		{
 			FJsonObject Violation;
-			Violation.SetStringField("blueprintPackage", f"{BpPkg}");
-			Violation.SetStringField("referencedMapPackage", f"{DepPkg}");
+			Violation.SetStringField("blueprintPackage", FString::Format("{}", BpPkg));
+			Violation.SetStringField("referencedMapPackage", FString::Format("{}", DepPkg));
 			IllegalMapRefs.AddObject(Violation);
 		}
 	}
@@ -67,11 +67,11 @@ Report.SetArrayField("illegalReferences", IllegalMapRefs);
 
 if (IllegalMapRefs.Num() > 0)
 {
-	Warning(f"Found {IllegalMapRefs.Num()} Blueprint-to-Map hard references that risk pulling full levels into cook.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Blueprint-to-Map hard references that risk pulling full levels into cook.", IllegalMapRefs.Num());
 }
 else
 {
-	Log(f"Verified {CheckedBlueprints.Num()} Blueprint packages hold zero direct references to World maps.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} Blueprint packages hold zero direct references to World maps.", CheckedBlueprints.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

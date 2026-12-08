@@ -70,6 +70,6 @@ Report.SetNumberField("activatedCells", ActivatedCount);
 Report.SetNumberField("stalledLoadedCells", StalledLoadedCount);
 Report.SetArrayField("stalledCells", StalledCells);
 
-Log(f"World Partition cell audit: {ActivatedCount} activated, {LoadedCount} loaded ({StalledLoadedCount} stalled), {UnloadedCount} unloaded.");
+UE_LOGFMT(LogAngelscript, Log, "World Partition cell audit: {} activated, {} loaded ({} stalled), {} unloaded.", ActivatedCount, LoadedCount, StalledLoadedCount, UnloadedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -23,7 +23,7 @@ if (ValidatorSubsystem == nullptr)
 	Throw("UEditorValidatorSubsystem is unavailable in the current editor session.");
 }
 
-FName TargetFolder = n"/Game/Characters";
+FName TargetFolder = FName("/Game/Characters");
 TArray<FAssetData> Assets;
 IAssetRegistry::GetAssetsByPath(TargetFolder, Assets, true);
 
@@ -54,17 +54,17 @@ for (int32 Idx = 0; Idx < Assets.Num(); ++Idx)
 		FJsonArray ErrList;
 		for (int32 EIdx = 0; EIdx < ValidationErrors.Num(); ++EIdx)
 		{
-			ErrList.AddString(f"{ValidationErrors[EIdx]}");
+			ErrList.AddString(FString::Format("{}", ValidationErrors[EIdx]));
 		}
 		FJsonArray WarnList;
 		for (int32 WIdx = 0; WIdx < ValidationWarnings.Num(); ++WIdx)
 		{
-			WarnList.AddString(f"{ValidationWarnings[WIdx]}");
+			WarnList.AddString(FString::Format("{}", ValidationWarnings[WIdx]));
 		}
 
 		FJsonObject Fail;
-		Fail.SetStringField("packageName", f"{Asset.PackageName}");
-		Fail.SetStringField("assetClass", f"{Asset.AssetClassPath.AssetName}");
+		Fail.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
+		Fail.SetStringField("assetClass", FString::Format("{}", Asset.AssetClassPath.AssetName));
 		Fail.SetArrayField("errors", ErrList);
 		Fail.SetArrayField("warnings", WarnList);
 		InvalidAssets.AddObject(Fail);
@@ -76,7 +76,7 @@ for (int32 Idx = 0; Idx < Assets.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("targetFolder", f"{TargetFolder}");
+Report.SetStringField("targetFolder", FString::Format("{}", TargetFolder));
 Report.SetNumberField("totalAssets", Assets.Num());
 Report.SetNumberField("validCount", ValidCount);
 Report.SetNumberField("invalidCount", InvalidCount);
@@ -87,11 +87,11 @@ Report.SetArrayField("invalidAssets", InvalidAssets);
 
 if (InvalidCount > 0)
 {
-	Warning(f"UEditorValidatorSubsystem folder batch failed: {InvalidCount} invalid assets ({TotalErrors} errors, {TotalWarnings} warnings).");
+	UE_LOGFMT(LogAngelscript, Warning, "UEditorValidatorSubsystem folder batch failed: {} invalid assets ({} errors, {} warnings).", InvalidCount, TotalErrors, TotalWarnings);
 }
 else
 {
-	Log(f"UEditorValidatorSubsystem folder batch passed: {ValidCount} valid, {NotValidatedCount} skipped, {TotalWarnings} warnings.");
+	UE_LOGFMT(LogAngelscript, Log, "UEditorValidatorSubsystem folder batch passed: {} valid, {} skipped, {} warnings.", ValidCount, NotValidatedCount, TotalWarnings);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

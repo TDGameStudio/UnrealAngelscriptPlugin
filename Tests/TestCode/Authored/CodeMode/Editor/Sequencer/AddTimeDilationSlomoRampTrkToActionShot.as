@@ -55,6 +55,6 @@ Report.SetNumberField("peakSlomoEndFrame", 116);
 Report.SetNumberField("rampOutEndFrame", 136);
 Report.SetNumberField("minTimeDilation", 0.15);
 
-Log(f"Keyframed bullet-time slomo ramp (1.0x -> 0.15x -> 1.0x) on {Sequence.GetPathName()}.");
+UE_LOGFMT(LogAngelscript, Log, "Keyframed bullet-time slomo ramp (1.0x -> 0.15x -> 1.0x) on {}.", Sequence.GetPathName());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

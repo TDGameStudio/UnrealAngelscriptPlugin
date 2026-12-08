@@ -42,7 +42,7 @@ bool ObserveExecuteIfBoundNominal()
 	bool bUnboundIsNoOp = !Receiver.bFlag && Receiver.PayloadValue == 3;
 
 	FAngelscriptDelegateWithPayload Bound;
-	Bound.BindUFunction(Receiver, n"OnNoPayload");
+	Bound.BindUFunction(Receiver, FName("OnNoPayload"));
 	Bound.ExecuteIfBound();
 	bool bBoundPathInvoked = Receiver.bFlag && Receiver.NoPayloadCount == 1;
 
@@ -81,12 +81,12 @@ bool ObserveBindUFunctionNominal()
 	Receiver.bFlag = false;
 	Receiver.PayloadValue = 9;
 	FAngelscriptDelegateWithPayload Delegate;
-	Delegate.BindUFunction(Receiver, n"OnNoPayload");
+	Delegate.BindUFunction(Receiver, FName("OnNoPayload"));
 	bool bBoundAfterBind = Delegate.IsBound();
 	Delegate.ExecuteIfBound();
 	bool bNoPayloadInvoked = Receiver.bFlag && Receiver.PayloadValue == 9;
 
-	Delegate.BindUFunction(Receiver, n"OnNoPayload");
+	Delegate.BindUFunction(Receiver, FName("OnNoPayload"));
 	bool bRepeatedBindRemainsBound = Delegate.IsBound();
 
 	return bBoundAfterBind && bNoPayloadInvoked && bRepeatedBindRemainsBound;
@@ -123,16 +123,16 @@ bool ObserveBindWithPayloadNominal()
 	Receiver.NoPayloadCount = 0;
 	FAngelscriptDelegateWithPayload Delegate;
 	int Payload = 41;
-	Delegate.BindWithPayload(Receiver, n"OnIntPayload", Payload);
+	Delegate.BindWithPayload(Receiver, FName("OnIntPayload"), Payload);
 	bool bBoundWithPayload = Delegate.IsBound();
 	Delegate.ExecuteIfBound();
 	bool bPayloadCopiedAndDelivered = Receiver.PayloadValue == 41 && Payload == 41;
 
-	Delegate.BindWithPayload(Receiver, n"OnIntPayload", 7);
+	Delegate.BindWithPayload(Receiver, FName("OnIntPayload"), 7);
 	Delegate.ExecuteIfBound();
 	bool bRepeatedPayloadReplaced = Receiver.PayloadValue == 7;
 
-	Delegate.BindUFunction(Receiver, n"OnNoPayload");
+	Delegate.BindUFunction(Receiver, FName("OnNoPayload"));
 	int PayloadBeforeClearingBind = Receiver.PayloadValue;
 	Delegate.ExecuteIfBound();
 	bool bBindUFunctionClearedPayloadPath =
@@ -171,10 +171,10 @@ bool ObserveIsBoundNominal()
 	{
 		throw("TS_FAngelscriptDelegateWithPayload_Queries_01 setup: required Receiver is null");
 	}
-	Delegate.BindUFunction(Receiver, n"OnNoPayload");
+	Delegate.BindUFunction(Receiver, FName("OnNoPayload"));
 	bool bBoundWithoutPayload = Delegate.IsBound();
 
-	Delegate.BindWithPayload(Receiver, n"OnIntPayload", 41);
+	Delegate.BindWithPayload(Receiver, FName("OnIntPayload"), 41);
 	bool bBoundWithPayload = Delegate.IsBound();
 
 	return !bDefaultUnbound && bBoundWithoutPayload && bBoundWithPayload;

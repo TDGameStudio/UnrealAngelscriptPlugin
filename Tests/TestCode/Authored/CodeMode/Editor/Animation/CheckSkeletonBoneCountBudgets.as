@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 int32 MaxHeroBoneCount = 150;
 int32 MaxPropBoneCount = 45;
@@ -73,11 +73,11 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		Entry.SetNumberField("rawBoneCount", RawBoneCount);
 		Entry.SetNumberField("boneBudget", Budget);
 		Entry.SetNumberField("maxHierarchyDepth", MaxDepth);
-		Entry.SetStringField("deepestBone", f"{DeepestBone}");
+		Entry.SetStringField("deepestBone", FString::Format("{}", DeepestBone));
 		Entry.SetBoolField("overBoneBudget", RawBoneCount > Budget);
 		Entry.SetBoolField("overDepthBudget", MaxDepth > MaxHierarchyDepth);
 		Violations.AddObject(Entry);
-		Warning(f"Skeleton budget violation on {AssetPath}: bones={RawBoneCount}/{Budget}, depth={MaxDepth}.");
+		UE_LOGFMT(LogAngelscript, Warning, "Skeleton budget violation on {}: bones={}/{}, depth={}.", AssetPath, RawBoneCount, Budget, MaxDepth);
 	}
 }
 
@@ -86,6 +86,6 @@ Report.SetNumberField("scannedSkeletons", ScannedSkeletons);
 Report.SetNumberField("violationCount", Violations.Num());
 Report.SetArrayField("violations", Violations);
 
-Log(f"Audited {ScannedSkeletons} skeletons; found {Violations.Num()} bone count or hierarchy depth violations.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} skeletons; found {} bone count or hierarchy depth violations.", ScannedSkeletons, Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

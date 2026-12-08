@@ -64,8 +64,8 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 		HiddenBlockingCount += 1;
 		FJsonObject Wall;
 		Wall.SetStringField("actor", Actor.GetActorNameOrLabel());
-		Wall.SetStringField("component", f"{Prim.GetName()}");
-		Wall.SetStringField("collisionProfile", f"{Prim.GetCollisionProfileName()}");
+		Wall.SetStringField("component", FString::Format("{}", Prim.GetName()));
+		Wall.SetStringField("collisionProfile", FString::Format("{}", Prim.GetCollisionProfileName()));
 		Wall.SetBoolField("actorHidden", bActorHidden);
 		Wall.SetBoolField("componentVisible", Prim.IsVisible());
 		InvisibleWalls.AddObject(Wall);
@@ -79,11 +79,11 @@ Report.SetArrayField("invisibleWalls", InvisibleWalls);
 
 if (HiddenBlockingCount > 0)
 {
-	Warning(f"Found {HiddenBlockingCount} hidden primitives with active physics collision.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} hidden primitives with active physics collision.", HiddenBlockingCount);
 }
 else
 {
-	Log("No hidden physics-blocking primitives detected.");
+	UE_LOGFMT(LogAngelscript, Log, "No hidden physics-blocking primitives detected.");
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

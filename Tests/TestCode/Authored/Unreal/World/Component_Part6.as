@@ -291,13 +291,13 @@ class ACoverageSceneComponentTagsActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		Root.ComponentTags.Add(n"RootCoverageTag");
-		Child.ComponentTags.Add(n"SceneCoverageTag");
-		Child.ComponentTags.Add(n"SharedCoverageTag");
+		Root.ComponentTags.Add(FName("RootCoverageTag"));
+		Child.ComponentTags.Add(FName("SceneCoverageTag"));
+		Child.ComponentTags.Add(FName("SharedCoverageTag"));
 
-		RootHasCoverageTag = Root.ComponentHasTag(n"RootCoverageTag");
-		ChildHasCoverageTag = Child.ComponentHasTag(n"SceneCoverageTag");
-		ChildRejectsMissingTag = !Child.ComponentHasTag(n"MissingCoverageTag");
+		RootHasCoverageTag = Root.ComponentHasTag(FName("RootCoverageTag"));
+		ChildHasCoverageTag = Child.ComponentHasTag(FName("SceneCoverageTag"));
+		ChildRejectsMissingTag = !Child.ComponentHasTag(FName("MissingCoverageTag"));
 		RootTagCount = Root.ComponentTags.Num();
 		ChildTagCount = Child.ComponentTags.Num();
 	}
@@ -379,7 +379,7 @@ class ACoverageSceneComponentTagsActor : AActor
 /** @end */
 /**
  * @begin scene-component-world-transform
- * @summary World location, rotation and scale set with explicit sweep arguments, then read back. SetWorldLocation and SetWorldRotation are reflective K2_ binds whose FHitResult&out sweep parameter has no script default, so all four.
+ * @summary World location, rotation and scale set with explicit sweep arguments, then read back. SetWorldLocation and SetWorldRotation are reflective K2_ binds whose FHitResult& sweep parameter has no script default, so all four.
  * @topic Component
  */
 UCLASS()
@@ -415,7 +415,7 @@ class ACoverageSceneComponentWorldTransformActor : AActor
 		InitialLocation = Root.GetWorldLocation();
 
 		// Set world transform. SetWorldLocation/SetWorldRotation are reflective
-		// K2_ binds with a required FHitResult&out sweep param (no AS defaults on
+		// K2_ binds with a required FHitResult& sweep param (no AS defaults on
 		// out params), so all four arguments must be supplied explicitly.
 		FHitResult SweepHit;
 		Root.SetWorldLocation(FVector(100.0f, 200.0f, 300.0f), false, SweepHit, false);
@@ -563,13 +563,13 @@ class ACoverageSpecialComponentOperationsActor : AActor
 	{
 		if (Arrow != nullptr)
 		{
-			Arrow.ComponentTags.Add(n"SpecialCoverage");
-			ArrowHasTag = Arrow.ComponentHasTag(n"SpecialCoverage");
+			Arrow.ComponentTags.Add(FName("SpecialCoverage"));
+			ArrowHasTag = Arrow.ComponentHasTag(FName("SpecialCoverage"));
 		}
 
 		if (Audio != nullptr)
 		{
-			Audio.ComponentTags.Add(n"SpecialCoverage");
+			Audio.ComponentTags.Add(FName("SpecialCoverage"));
 			Audio.SetVolumeMultiplier(0.25f);
 			Audio.Stop();
 			AudioOwnerMatched = Audio.GetOwner() == this;
@@ -578,16 +578,16 @@ class ACoverageSpecialComponentOperationsActor : AActor
 
 		if (Input != nullptr)
 		{
-			Input.ComponentTags.Add(n"SpecialCoverage");
+			Input.ComponentTags.Add(FName("SpecialCoverage"));
 			InputOwnerMatched = Input.GetOwner() == this;
 		}
 
 		FoundAudioByClass = Cast<UAudioComponent>(GetComponentByClass(UAudioComponent::StaticClass())) == Audio;
 
-		TArray<UActorComponent> TaggedComponents = GetComponentsByTag(UActorComponent::StaticClass(), n"SpecialCoverage");
+		TArray<UActorComponent> TaggedComponents = GetComponentsByTag(UActorComponent::StaticClass(), FName("SpecialCoverage"));
 		TaggedSpecialComponentCount = TaggedComponents.Num();
 
-		RuntimeArrow = Cast<UArrowComponent>(NewObject(this, UArrowComponent::StaticClass(), n"RuntimeArrow", true));
+		RuntimeArrow = Cast<UArrowComponent>(NewObject(this, UArrowComponent::StaticClass(), FName("RuntimeArrow"), true));
 		RuntimeArrowCreated = RuntimeArrow != nullptr;
 		if (RuntimeArrow == nullptr)
 		{
@@ -1040,19 +1040,19 @@ class ATestActorComponentManagementTypedAccessors : AActor
 	UFUNCTION()
 	int RunTypedAccessorTest()
 	{
-		Created = UTestActorComponentManagementTypedScene::Create(this, n"TypedScene");
+		Created = UTestActorComponentManagementTypedScene::Create(this, FName("TypedScene"));
 		if (Created == nullptr)
 		{
 			return 10;
 		}
 
-		Found = UTestActorComponentManagementTypedScene::Get(this, n"TypedScene");
+		Found = UTestActorComponentManagementTypedScene::Get(this, FName("TypedScene"));
 		if (Found == nullptr || Found != Created)
 		{
 			return 20;
 		}
 
-		Reused = UTestActorComponentManagementTypedScene::GetOrCreate(this, n"TypedScene");
+		Reused = UTestActorComponentManagementTypedScene::GetOrCreate(this, FName("TypedScene"));
 		if (Reused == nullptr || Reused != Created)
 		{
 			return 30;
@@ -1223,7 +1223,7 @@ class UCoverageTimerComponentCallSite : UActorComponent
 	UFUNCTION()
 	bool ConfigureComponentTimer()
 	{
-		ComponentHandle = UKismetSystemLibrary::SetTimer(this, n"ComponentCallback", 1.0f, true);
+		ComponentHandle = UKismetSystemLibrary::SetTimer(this, FName("ComponentCallback"), 1.0f, true);
 		bool bActive = UKismetSystemLibrary::IsTimerActiveHandle(ComponentHandle);
 		float Remaining = UKismetSystemLibrary::GetTimerRemainingTimeHandle(ComponentHandle);
 		float Elapsed = UKismetSystemLibrary::GetTimerElapsedTimeHandle(ComponentHandle);
@@ -1303,11 +1303,11 @@ class ACoverageTimerCompileStableActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		NextTickHandle = UKismetSystemLibrary::SetTimer(this, n"NextTickCallback", 0.0f, false);
+		NextTickHandle = UKismetSystemLibrary::SetTimer(this, FName("NextTickCallback"), 0.0f, false);
 		bNextTickCallSiteCompiled = UKismetSystemLibrary::TimerExistsHandle(NextTickHandle) || !UKismetSystemLibrary::IsTimerPausedHandle(NextTickHandle);
 		UKismetSystemLibrary::ClearAndInvalidateTimerHandle(NextTickHandle);
 
-		FunctionNameHandle = UKismetSystemLibrary::SetTimer(this, n"FunctionNameCallback", 0.25f, true);
+		FunctionNameHandle = UKismetSystemLibrary::SetTimer(this, FName("FunctionNameCallback"), 0.25f, true);
 		bFunctionNameCallSiteCompiled = UKismetSystemLibrary::IsTimerActiveHandle(FunctionNameHandle)
 			&& UKismetSystemLibrary::GetTimerRemainingTimeHandle(FunctionNameHandle) >= 0.0f
 			&& UKismetSystemLibrary::GetTimerElapsedTimeHandle(FunctionNameHandle) >= 0.0f;

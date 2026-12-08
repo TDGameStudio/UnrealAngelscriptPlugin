@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI/Widgets", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI/Widgets"), Assets, true);
 
 int32 ReplacedCanvases = 0;
 int32 ModifiedWidgetBPs = 0;
@@ -27,7 +27,7 @@ FJsonArray ReplacementLog;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"WidgetBlueprint")
+	if (Asset.AssetClassPath.AssetName != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -128,6 +128,6 @@ Report.SetNumberField("replacedCanvases", ReplacedCanvases);
 Report.SetNumberField("modifiedWidgetBPs", ModifiedWidgetBPs);
 Report.SetArrayField("replacements", ReplacementLog);
 
-Log(f"Replaced {ReplacedCanvases} redundant full-stretch UCanvasPanels with UOverlay across {ModifiedWidgetBPs} WidgetBlueprints.");
+UE_LOGFMT(LogAngelscript, Log, "Replaced {} redundant full-stretch UCanvasPanels with UOverlay across {} WidgetBlueprints.", ReplacedCanvases, ModifiedWidgetBPs);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

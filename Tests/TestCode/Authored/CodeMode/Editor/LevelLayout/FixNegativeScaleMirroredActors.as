@@ -75,6 +75,6 @@ Report.SetNumberField("repairedCount", RepairedCount);
 Report.SetNumberField("invertedHandednessCount", InvertedHandednessCount);
 Report.SetArrayField("repairedActors", RepairedList);
 
-Log(f"Repaired {RepairedCount} negatively scaled actors ({InvertedHandednessCount} had inverted handedness).");
+UE_LOGFMT(LogAngelscript, Log, "Repaired {} negatively scaled actors ({} had inverted handedness).", RepairedCount, InvertedHandednessCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

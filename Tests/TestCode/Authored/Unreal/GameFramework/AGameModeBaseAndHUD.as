@@ -69,7 +69,7 @@ int VerifyGroup(UWorld World)
 	}
 
 	Hud.SetOwner(Controller);
-	Hud.AddHitBox(FVector2D(10.0, 20.0), FVector2D(100.0, 40.0), n"MenuButtonHitBox", true, 1);
+	Hud.AddHitBox(FVector2D(10.0, 20.0), FVector2D(100.0, 40.0), FName("MenuButtonHitBox"), true, 1);
 
 	APlayerController OwningPC = Hud.GetOwningPlayerController();
 	APawn OwningPawn = Hud.GetOwningPawn();

@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/"), BlueprintAssets, true);
 
 FJsonArray BrokenBlueprints;
 int32 AuditedBlueprints = 0;
@@ -73,6 +73,6 @@ Report.SetNumberField("auditedBlueprints", AuditedBlueprints);
 Report.SetNumberField("brokenBlueprintCount", BrokenBlueprints.Num());
 Report.SetArrayField("brokenBlueprints", BrokenBlueprints);
 
-Log(f"Audited {AuditedBlueprints} Blueprints for SCS tree integrity; found {BrokenBlueprints.Num()} broken or uncompiled assets.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Blueprints for SCS tree integrity; found {} broken or uncompiled assets.", AuditedBlueprints, BrokenBlueprints.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

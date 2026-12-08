@@ -31,7 +31,7 @@ float32 UtilizationRatio = MaxMemoryMB > 0.0f ? (MemoryMB / MaxMemoryMB) : 0.0f;
 bool bMemoryPressure = UtilizationRatio > 0.75f || MemoryMB > 256.0f;
 if (bMemoryPressure)
 {
-	Warning(f"Undo buffer memory usage is elevated: {MemoryMB} MB / {MaxMemoryMB} MB ({Stats.QueueLength} transactions).");
+	UE_LOGFMT(LogAngelscript, Warning, "Undo buffer memory usage is elevated: {} MB / {} MB ({} transactions).", MemoryMB, MaxMemoryMB, Stats.QueueLength);
 }
 
 FJsonObject Report;
@@ -44,6 +44,6 @@ Report.SetNumberField("maxMemoryMB", MaxMemoryMB);
 Report.SetNumberField("utilizationRatio", UtilizationRatio);
 Report.SetBoolField("memoryPressureWarning", bMemoryPressure);
 
-Log(f"UTransBuffer depth: queue={Stats.QueueLength}, undo={Stats.UndoCount}, redo={Stats.RedoCount}, memory={MemoryMB} MB.");
+UE_LOGFMT(LogAngelscript, Log, "UTransBuffer depth: queue={}, undo={}, redo={}, memory={} MB.", Stats.QueueLength, Stats.UndoCount, Stats.RedoCount, MemoryMB);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

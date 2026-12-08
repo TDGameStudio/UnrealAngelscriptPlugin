@@ -17,7 +17,7 @@
  * @summary Inspects serialized GameplayTag and CollisionProfileName properties on migrated assets and flags entries absent from DefaultGameplayTags.ini or DefaultEngine.ini.
  * @topic CodeMode
  */
-FName MigratedFolder = n"/Game/Weapons/ModularPistol";
+FName MigratedFolder = FName("/Game/Weapons/ModularPistol");
 TArray<FAssetData> Assets;
 IAssetRegistry::GetAssetsByPath(MigratedFolder, Assets, true);
 
@@ -48,7 +48,7 @@ for (int32 Idx = 0; Idx < Assets.Num(); ++Idx)
 		if (!TagStr.IsEmpty() && !RegisteredGameplayTags.Contains(TagStr))
 		{
 			FJsonObject MissTag;
-			MissTag.SetStringField("packageName", f"{Assets[Idx].PackageName}");
+			MissTag.SetStringField("packageName", FString::Format("{}", Assets[Idx].PackageName));
 			MissTag.SetStringField("missingGameplayTag", TagStr);
 			MissingTagRefs.AddObject(MissTag);
 		}
@@ -62,7 +62,7 @@ for (int32 Idx = 0; Idx < Assets.Num(); ++Idx)
 		if (!ProfStr.IsEmpty() && ProfStr != "Custom" && !RegisteredCollisionProfiles.Contains(ProfStr))
 		{
 			FJsonObject MissProf;
-			MissProf.SetStringField("packageName", f"{Assets[Idx].PackageName}");
+			MissProf.SetStringField("packageName", FString::Format("{}", Assets[Idx].PackageName));
 			MissProf.SetStringField("missingCollisionProfile", ProfStr);
 			MissingCollisionProfiles.AddObject(MissProf);
 		}
@@ -71,7 +71,7 @@ for (int32 Idx = 0; Idx < Assets.Num(); ++Idx)
 
 bool bConfigAligned = MissingTagRefs.Num() == 0 && MissingCollisionProfiles.Num() == 0;
 FJsonObject Report;
-Report.SetStringField("migratedFolder", f"{MigratedFolder}");
+Report.SetStringField("migratedFolder", FString::Format("{}", MigratedFolder));
 Report.SetBoolField("configAligned", bConfigAligned);
 Report.SetNumberField("inspectedObjects", InspectedObjects);
 Report.SetNumberField("missingTagCount", MissingTagRefs.Num());
@@ -81,11 +81,11 @@ Report.SetArrayField("missingCollisionProfiles", MissingCollisionProfiles);
 
 if (!bConfigAligned)
 {
-	Warning(f"Post-migration config reconciliation found {MissingTagRefs.Num()} unregistered GameplayTags and {MissingCollisionProfiles.Num()} unknown collision profiles.");
+	UE_LOGFMT(LogAngelscript, Warning, "Post-migration config reconciliation found {} unregistered GameplayTags and {} unknown collision profiles.", MissingTagRefs.Num(), MissingCollisionProfiles.Num());
 }
 else
 {
-	Log(f"Post-migration config reconciliation passed across {InspectedObjects} migrated assets.");
+	UE_LOGFMT(LogAngelscript, Log, "Post-migration config reconciliation passed across {} migrated assets.", InspectedObjects);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 int32 RemovedTimelines = 0;
 int32 ModifiedBlueprints = 0;
@@ -27,7 +27,7 @@ FJsonArray TimelineRemovals;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -105,6 +105,6 @@ Report.SetNumberField("removedTimelines", RemovedTimelines);
 Report.SetNumberField("modifiedBlueprints", ModifiedBlueprints);
 Report.SetArrayField("timelineRemovals", TimelineRemovals);
 
-Log(f"Removed {RemovedTimelines} unused Timeline templates across {ModifiedBlueprints} Blueprints.");
+UE_LOGFMT(LogAngelscript, Log, "Removed {} unused Timeline templates across {} Blueprints.", RemovedTimelines, ModifiedBlueprints);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

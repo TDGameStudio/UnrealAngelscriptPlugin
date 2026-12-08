@@ -64,7 +64,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			OverBudgetComponents++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{FieldComp.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", FieldComp.GetName()));
 			Item.SetNumberField("transientCommands", Stats.TransientCommandCount);
 			Item.SetNumberField("persistentCommands", Stats.PersistentCommandCount);
 			Item.SetNumberField("constructionCommands", Stats.ConstructionCommandCount);
@@ -74,7 +74,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("fieldComponentCount", FieldComponents);
 Report.SetNumberField("totalTransientCommands", TotalTransientCommands);
 Report.SetNumberField("totalPersistentCommands", TotalPersistentCommands);
@@ -84,11 +84,11 @@ Report.SetArrayField("heavyFields", HeavyFields);
 
 if (OverBudgetComponents > 0)
 {
-	Warning(f"Found {OverBudgetComponents} FieldSystem components exceeding {MaxCommandsPerComponent} queued Chaos field commands.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} FieldSystem components exceeding {} queued Chaos field commands.", OverBudgetComponents, MaxCommandsPerComponent);
 }
 else
 {
-	Log(f"Audited {FieldComponents} FieldSystem components (transient={TotalTransientCommands}, persistent={TotalPersistentCommands}).");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} FieldSystem components (transient={}, persistent={}).", FieldComponents, TotalTransientCommands, TotalPersistentCommands);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

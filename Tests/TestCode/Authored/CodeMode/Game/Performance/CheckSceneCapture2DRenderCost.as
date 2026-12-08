@@ -84,8 +84,8 @@ Report.SetArrayField("everyFrameCaptures", ActiveCaptures);
 
 if (HighResEveryFrameCount > 0)
 {
-	Warning(f"Found {HighResEveryFrameCount} high-res or unbounded SceneCaptureComponent2D instances capturing every frame.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} high-res or unbounded SceneCaptureComponent2D instances capturing every frame.", HighResEveryFrameCount);
 }
-Log(f"SceneCapture2D audit: {EveryFrameCount}/{TotalCaptures} capture every frame ({HighResEveryFrameCount} high-res/unbounded).");
+UE_LOGFMT(LogAngelscript, Log, "SceneCapture2D audit: {}/{} capture every frame ({} high-res/unbounded).", EveryFrameCount, TotalCaptures, HighResEveryFrameCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

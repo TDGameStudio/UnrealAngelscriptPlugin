@@ -13,11 +13,11 @@
 bool GetValueReturnsStoredIntFName()
 {
 	TOptional<FName> Optional;
-	Optional.Set(n"Red");
+	Optional.Set(FName("Red"));
 	FName& Mutable = Optional.GetValue();
-	bool bMutableIsRed = Mutable == n"Red";
-	Mutable = n"Green";
+	bool bMutableIsRed = Mutable == FName("Red");
+	Mutable = FName("Green");
 	const FName& ConstValue = Optional.GetValue();
-	return bMutableIsRed && ConstValue == n"Green";
+	return bMutableIsRed && ConstValue == FName("Green");
 }
 /** @end */

@@ -20,14 +20,14 @@
 int32 MaxPrecacheFileSizeMb = 64;
 
 TArray<FAssetData> FileMediaAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/MediaAssets", n"FileMediaSource"), FileMediaAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/MediaAssets"), FName("FileMediaSource")), FileMediaAssets);
 
 FJsonArray CodecIssues;
 int32 InspectedSources = 0;
 
 for (int32 Index = 0; Index < FileMediaAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{FileMediaAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", FileMediaAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -67,11 +67,11 @@ Report.SetArrayField("codecIssues", CodecIssues);
 
 if (CodecIssues.Num() > 0)
 {
-	Warning(f"FileMediaSource codec audit flagged {CodecIssues.Num()} assets with missing files, unsupported containers, or oversized precache.");
+	UE_LOGFMT(LogAngelscript, Warning, "FileMediaSource codec audit flagged {} assets with missing files, unsupported containers, or oversized precache.", CodecIssues.Num());
 }
 else
 {
-	Log(f"Verified {InspectedSources} UFileMediaSource assets for container readiness and precache safety.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} UFileMediaSource assets for container readiness and precache safety.", InspectedSources);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

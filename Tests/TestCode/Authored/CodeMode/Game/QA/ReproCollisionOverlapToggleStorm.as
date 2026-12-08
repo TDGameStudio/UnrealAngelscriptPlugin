@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> ZoneActors;
-GetAllActorsOfClassWithTag(n"ReproZone", ZoneActors);
+GetAllActorsOfClassWithTag(FName("ReproZone"), ZoneActors);
 
 const int32 ToggleCycles = 10;
 FJsonArray ActorReports;
@@ -89,6 +89,6 @@ Report.SetNumberField("inconsistentCount", InconsistentCount);
 Report.SetBoolField("passed", InconsistentCount == 0);
 Report.SetArrayField("actors", ActorReports);
 
-Log(f"Collision overlap toggle storm cycled {ZoneActors.Num()} actors x {ToggleCycles} times ({InconsistentCount} inconsistencies).");
+UE_LOGFMT(LogAngelscript, Log, "Collision overlap toggle storm cycled {} actors x {} times ({} inconsistencies).", ZoneActors.Num(), ToggleCycles, InconsistentCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

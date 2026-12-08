@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI/HUD", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI/HUD"), Assets, true);
 
 float32 RefWidth = 1920.0f;
 float32 RefHeight = 1080.0f;
@@ -29,7 +29,7 @@ FJsonArray AnchorMigrations;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"WidgetBlueprint")
+	if (Asset.AssetClassPath.AssetName != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -119,6 +119,6 @@ Report.SetNumberField("normalizedSlots", NormalizedSlots);
 Report.SetNumberField("modifiedWidgetBPs", ModifiedWidgetBPs);
 Report.SetArrayField("anchorMigrations", AnchorMigrations);
 
-Log(f"Normalized {NormalizedSlots} top-left HUD CanvasPanelSlots to responsive anchors across {ModifiedWidgetBPs} WidgetBlueprints.");
+UE_LOGFMT(LogAngelscript, Log, "Normalized {} top-left HUD CanvasPanelSlots to responsive anchors across {} WidgetBlueprints.", NormalizedSlots, ModifiedWidgetBPs);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

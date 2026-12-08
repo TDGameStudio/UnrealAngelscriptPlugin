@@ -81,6 +81,6 @@ Report.SetArrayField("deepHierarchies", DeepHierarchies);
 Report.SetNumberField("missingRootWidgetCount", MissingRootWidgets.Num());
 Report.SetArrayField("missingRootWidgets", MissingRootWidgets);
 
-Log(f"Audited {WidgetCDOs.Num()} WidgetBlueprint CDOs (max depth {MaxInheritanceDepth}, {DeepHierarchies.Num()} deep hierarchies).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} WidgetBlueprint CDOs (max depth {}, {} deep hierarchies).", WidgetCDOs.Num(), MaxInheritanceDepth, DeepHierarchies.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -75,6 +75,6 @@ Report.SetNumberField("pawnsChecked", Pawns.Num());
 Report.SetNumberField("offNavCount", OffNav.Num());
 Report.SetArrayField("offNavPawns", OffNav);
 
-Log(f"Checked {Pawns.Num()} pawns: {OffNav.Num()} off nav bounds or airborne.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} pawns: {} off nav bounds or airborne.", Pawns.Num(), OffNav.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

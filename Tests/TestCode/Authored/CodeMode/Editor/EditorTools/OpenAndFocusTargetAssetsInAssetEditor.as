@@ -24,7 +24,7 @@ if (AssetEditorSub == nullptr)
 }
 
 TArray<FAssetData> FoundAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", FoundAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), FoundAssets, true);
 
 TArray<UObject> AssetsToOpen;
 FJsonArray OpenedPaths;
@@ -32,7 +32,7 @@ FJsonArray OpenedPaths;
 for (int32 Idx = 0; Idx < FoundAssets.Num() && AssetsToOpen.Num() < 3; ++Idx)
 {
 	FAssetData Data = FoundAssets[Idx];
-	if (Data.AssetClassPath.AssetName != n"Blueprint")
+	if (Data.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -59,6 +59,6 @@ Report.SetBoolField("opened", bOpened);
 Report.SetBoolField("focusedPrimary", bFocusedPrimary);
 Report.SetArrayField("openedAssets", OpenedPaths);
 
-Log(f"Opened {AssetsToOpen.Num()} Blueprint asset editors (opened={bOpened}, focusedPrimary={bFocusedPrimary}).");
+UE_LOGFMT(LogAngelscript, Log, "Opened {} Blueprint asset editors (opened={}, focusedPrimary={}).", AssetsToOpen.Num(), bOpened, bFocusedPrimary);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

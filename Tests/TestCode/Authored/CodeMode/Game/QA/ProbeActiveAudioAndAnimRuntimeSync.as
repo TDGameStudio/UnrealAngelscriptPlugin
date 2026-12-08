@@ -67,6 +67,6 @@ Report.SetNumberField("activeSkelMeshes", ActiveSkelMeshes);
 Report.SetNumberField("activeAudioComponents", ActiveAudioComps);
 Report.SetArrayField("samples", Samples);
 
-Log(f"Audio/anim runtime sync probe: {Characters.Num()} characters, {ActiveSkelMeshes} ticking skel meshes, {ActiveAudioComps} active audio comps.");
+UE_LOGFMT(LogAngelscript, Log, "Audio/anim runtime sync probe: {} characters, {} ticking skel meshes, {} active audio comps.", Characters.Num(), ActiveSkelMeshes, ActiveAudioComps);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

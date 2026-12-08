@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<AActor> HexTiles;
-GetAllActorsOfClassWithTag(n"HexTile", HexTiles);
+GetAllActorsOfClassWithTag(FName("HexTile"), HexTiles);
 
 int32 ColumnsPerRow = 6;
 float64 HexWidthCm = 200.0;
@@ -61,6 +61,6 @@ Report.SetNumberField("columnsPerRow", ColumnsPerRow);
 Report.SetNumberField("rowsPopulated", ArrangedCount > 0 ? MaxRowUsed + 1 : 0);
 Report.SetNumberField("hexWidthCm", HexWidthCm);
 
-Log(f"Arranged {ArrangedCount} hex tiles into a staggered honeycomb grid ({ColumnsPerRow} columns per row).");
+UE_LOGFMT(LogAngelscript, Log, "Arranged {} hex tiles into a staggered honeycomb grid ({} columns per row).", ArrangedCount, ColumnsPerRow);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

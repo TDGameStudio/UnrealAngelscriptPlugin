@@ -1074,7 +1074,7 @@ namespace FVectorTest
 	 * @Param scale the factor to scale by
 	 */
 	UFUNCTION()
-	void ScaleVector(FVector&inout v, float scale)
+	void ScaleVector(FVector& v, float scale)
 	{
 		v = v * scale;
 	}
@@ -1153,7 +1153,7 @@ namespace FVectorTest
 	 * @Param v the vector to write into
 	 */
 	UFUNCTION()
-	void WriteVector(FVector&out v)
+	void WriteVector(FVector& v)
 	{
 		v = FVector(10, 20, 30);
 	}
@@ -1169,7 +1169,7 @@ namespace FVectorTest
 	 * @Param b the second vector to write into
 	 */
 	UFUNCTION()
-	void WriteMultipleVectors(FVector&out a, FVector&out b)
+	void WriteMultipleVectors(FVector& a, FVector& b)
 	{
 		a = FVector::ForwardVector;
 		b = FVector::UpVector;

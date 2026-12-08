@@ -19,8 +19,8 @@ bool NumCountsElementsUObject()
 {
 	TArray<UObject> Empty;
 	TArray<UObject> Values;
-	UObject First = NewObject(GetTransientPackage(), UTArrayNumCountsElementsUObjectHost::StaticClass(), n"Num_First", true);
-	UObject Second = NewObject(GetTransientPackage(), UTArrayNumCountsElementsUObjectHost::StaticClass(), n"Num_Second", true);
+	UObject First = NewObject(GetTransientPackage(), UTArrayNumCountsElementsUObjectHost::StaticClass(), FName("Num_First"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTArrayNumCountsElementsUObjectHost::StaticClass(), FName("Num_Second"), true);
 	Values.Add(First);
 	Values.Add(Second);
 	return Empty.Num() == 0 && Values.Num() == 2 && Values[0] == First && Values[1] == Second;

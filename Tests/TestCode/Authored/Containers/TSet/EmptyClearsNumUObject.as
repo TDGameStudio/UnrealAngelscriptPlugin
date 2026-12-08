@@ -18,7 +18,7 @@ class UTSetEmptyClearsNumUObjectHost : UObject
 bool EmptyClearsNumUObject()
 {
 	TSet<UObject> Values;
-	UObject First = NewObject(GetTransientPackage(), UTSetEmptyClearsNumUObjectHost::StaticClass(), n"EmptyClearsNum_First", true);
+	UObject First = NewObject(GetTransientPackage(), UTSetEmptyClearsNumUObjectHost::StaticClass(), FName("EmptyClearsNum_First"), true);
 	Values.Add(First);
 	Values.Empty();
 	return Values.IsEmpty() && Values.Num() == 0 && !Values.Contains(First);

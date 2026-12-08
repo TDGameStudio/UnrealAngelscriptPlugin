@@ -78,6 +78,6 @@ Report.SetNumberField("movableShadowMeshComponents", MovableShadowComps);
 Report.SetNumberField("suspectUnnecessarilyMovableCount", CandidateStaticComps);
 Report.SetArrayField("suspectComponents", Suspects);
 
-Log(f"VSM Movable shadow audit: {CandidateStaticComps}/{MovableShadowComps} non-ticking, non-physics shadow casters are Movable.");
+UE_LOGFMT(LogAngelscript, Log, "VSM Movable shadow audit: {}/{} non-ticking, non-physics shadow casters are Movable.", CandidateStaticComps, MovableShadowComps);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

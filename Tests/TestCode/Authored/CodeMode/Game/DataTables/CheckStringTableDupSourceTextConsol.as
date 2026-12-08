@@ -42,7 +42,7 @@ for (int32 i = 0; i < TableIds.Num(); ++i)
 			continue;
 		}
 
-		FString RefLabel = f"{TableId.ToString()}::{Keys[e]}";
+		FString RefLabel = FString::Format("{}::{}", TableId.ToString(), Keys[e]);
 		if (SourceTextCounts.Contains(Trimmed))
 		{
 			SourceTextCounts[Trimmed] = SourceTextCounts[Trimmed] + 1;
@@ -56,8 +56,10 @@ for (int32 i = 0; i < TableIds.Num(); ++i)
 }
 
 int32 RedundantCopyCount = 0;
-for (auto SourceText, auto OccurrenceCount : SourceTextCounts)
+for (auto& __Pair : SourceTextCounts)
 {
+	auto SourceText = __Pair.Key;
+	auto OccurrenceCount = __Pair.Value;
 	if (OccurrenceCount > 1)
 	{
 		RedundantCopyCount += (OccurrenceCount - 1);
@@ -75,6 +77,6 @@ Report.SetNumberField("duplicateGroupCount", DuplicateGroups.Num());
 Report.SetNumberField("redundantCopyCount", RedundantCopyCount);
 Report.SetArrayField("duplicateGroups", DuplicateGroups);
 
-Log(f"StringTable deduplication audit: {DuplicateGroups.Num()} duplicate source texts ({RedundantCopyCount} redundant entries) across {TotalStrings} total strings.");
+UE_LOGFMT(LogAngelscript, Log, "StringTable deduplication audit: {} duplicate source texts ({} redundant entries) across {} total strings.", DuplicateGroups.Num(), RedundantCopyCount, TotalStrings);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

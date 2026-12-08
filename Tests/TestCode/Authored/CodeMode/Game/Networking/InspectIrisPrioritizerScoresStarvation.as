@@ -64,6 +64,6 @@ Report.SetNumberField("maxConsecutiveSkippedFrames", MaxSkippedFrames);
 Report.SetNumberField("starvedObjectCount", StarvedObjectCount);
 Report.SetArrayField("starvedObjects", StarvedObjects);
 
-Log(f"Iris prioritizer audit: {Stats.Num()} objects evaluated, max skipped frames={MaxSkippedFrames}, {StarvedObjectCount} starved >= {StarvationFrameThreshold} frames.");
+UE_LOGFMT(LogAngelscript, Log, "Iris prioritizer audit: {} objects evaluated, max skipped frames={}, {} starved >= {} frames.", Stats.Num(), MaxSkippedFrames, StarvedObjectCount, StarvationFrameThreshold);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

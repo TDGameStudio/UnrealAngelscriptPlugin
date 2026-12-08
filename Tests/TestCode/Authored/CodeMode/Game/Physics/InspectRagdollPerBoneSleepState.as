@@ -75,7 +75,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			PartiallyAwakeRagdolls++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Skel.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Skel.GetName()));
 			Item.SetNumberField("totalPhysicsBodies", TotalBones);
 			Item.SetNumberField("awakeBodies", AwakeBones);
 			Item.SetNumberField("sleepingBodies", SleepingBones);
@@ -85,11 +85,11 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedRagdolls", AuditedRagdolls);
 Report.SetNumberField("partiallyAwakeRagdolls", PartiallyAwakeRagdolls);
 Report.SetArrayField("partiallyAwake", PartialList);
 
-Log(f"Per-bone ragdoll sleep audit scanned {AuditedRagdolls} ragdolls and found {PartiallyAwakeRagdolls} partially awake.");
+UE_LOGFMT(LogAngelscript, Log, "Per-bone ragdoll sleep audit scanned {} ragdolls and found {} partially awake.", AuditedRagdolls, PartiallyAwakeRagdolls);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

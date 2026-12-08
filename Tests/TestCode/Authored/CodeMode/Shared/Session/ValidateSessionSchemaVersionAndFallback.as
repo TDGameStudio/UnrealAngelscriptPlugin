@@ -27,7 +27,7 @@ if (!bHadSchema || PriorSchema != ExpectedSchema)
 	CodeMode::SessionSet("schema_version", ExpectedSchema);
 	CodeMode::SessionSet("phase", "initialized");
 	bResetTriggered = true;
-	Warning(f"Session schema mismatch (prior='{PriorSchema}', expected='{ExpectedSchema}'); reset scratchpad.");
+	UE_LOGFMT(LogAngelscript, Warning, "Session schema mismatch (prior='{}', expected='{}'); reset scratchpad.", PriorSchema, ExpectedSchema);
 }
 
 FString ActiveSchema = CodeMode::SessionGet("schema_version");
@@ -40,6 +40,6 @@ Report.SetBoolField("resetTriggered", bResetTriggered);
 Report.SetStringField("activeSchema", ActiveSchema);
 Report.SetStringField("activePhase", ActivePhase);
 
-Log(f"Validated session schema '{ActiveSchema}' (resetTriggered={bResetTriggered}).");
+UE_LOGFMT(LogAngelscript, Log, "Validated session schema '{}' (resetTriggered={}).", ActiveSchema, bResetTriggered);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

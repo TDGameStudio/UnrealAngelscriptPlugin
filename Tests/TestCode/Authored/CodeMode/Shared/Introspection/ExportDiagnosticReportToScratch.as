@@ -63,6 +63,6 @@ Report.SetBoolField("roundTripMatched", bMatches);
 Report.SetNumberField("writtenChars", SerializedJson.Len());
 Report.SetNumberField("readBackChars", ReadBack.Len());
 
-Log(f"Exported reflection report ({SerializedJson.Len()} chars) to session scratchpad (saved={bSaved}, verified={bMatches}).");
+UE_LOGFMT(LogAngelscript, Log, "Exported reflection report ({} chars) to session scratchpad (saved={}, verified={}).", SerializedJson.Len(), bSaved, bMatches);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

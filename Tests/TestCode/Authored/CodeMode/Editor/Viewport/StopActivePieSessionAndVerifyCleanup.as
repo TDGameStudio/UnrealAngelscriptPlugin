@@ -44,11 +44,11 @@ Report.SetNumberField("remainingPieContexts", RemainingPieContexts);
 
 if (bEndRequested)
 {
-	Log(f"Requested PIE shutdown; {RemainingPieContexts} PIE context(s) pending end-of-frame teardown.");
+	UE_LOGFMT(LogAngelscript, Log, "Requested PIE shutdown; {} PIE context(s) pending end-of-frame teardown.", RemainingPieContexts);
 }
 else
 {
-	Log("No active PIE session was running; shutdown skipped.");
+	UE_LOGFMT(LogAngelscript, Log, "No active PIE session was running; shutdown skipped.");
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

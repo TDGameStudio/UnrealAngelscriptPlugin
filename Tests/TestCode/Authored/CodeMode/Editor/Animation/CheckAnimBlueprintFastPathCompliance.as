@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 int32 ScannedAnimBps = 0;
 int32 TotalSlowNodes = 0;
@@ -51,7 +51,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		Entry.SetNumberField("slowNodeCount", SlowNodeDescriptions.Num());
 		Entry.SetArrayField("slowNodes", NodeList);
 		NonCompliantAbps.AddObject(Entry);
-		Warning(f"AnimBlueprint {AnimBp.GetName()} has {SlowNodeDescriptions.Num()} non-Fast-Path AnimGraph nodes.");
+		UE_LOGFMT(LogAngelscript, Warning, "AnimBlueprint {} has {} non-Fast-Path AnimGraph nodes.", AnimBp.GetName(), SlowNodeDescriptions.Num());
 	}
 }
 
@@ -61,6 +61,6 @@ Report.SetNumberField("totalSlowNodes", TotalSlowNodes);
 Report.SetNumberField("nonCompliantAbpCount", NonCompliantAbps.Num());
 Report.SetArrayField("nonCompliantAbps", NonCompliantAbps);
 
-Log(f"Audited Fast-Path compliance on {ScannedAnimBps} AnimBlueprints; found {TotalSlowNodes} slow nodes across {NonCompliantAbps.Num()} assets.");
+UE_LOGFMT(LogAngelscript, Log, "Audited Fast-Path compliance on {} AnimBlueprints; found {} slow nodes across {} assets.", ScannedAnimBps, TotalSlowNodes, NonCompliantAbps.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

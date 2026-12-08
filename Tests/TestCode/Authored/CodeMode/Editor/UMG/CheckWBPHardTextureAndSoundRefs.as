@@ -20,7 +20,7 @@
 const int32 MaxUiTextureDimension = 1024;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 FJsonObject Report;
 FJsonArray OversizedTextures;
@@ -88,6 +88,6 @@ Report.SetArrayField("oversizedTextures", OversizedTextures);
 Report.SetNumberField("wrongTextureGroupCount", WrongTextureGroups.Num());
 Report.SetArrayField("wrongTextureGroups", WrongTextureGroups);
 
-Log(f"Audited {InspectedBrushTextures} hard UI brush textures ({OversizedTextures.Num()} oversized >{MaxUiTextureDimension}px, {WrongTextureGroups.Num()} not in TEXTUREGROUP_UI).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} hard UI brush textures ({} oversized >{}px, {} not in TEXTUREGROUP_UI).", InspectedBrushTextures, OversizedTextures.Num(), MaxUiTextureDimension, WrongTextureGroups.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

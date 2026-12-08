@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TextureAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Texture2D"), TextureAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("Texture2D")), TextureAssets);
 
 int32 NormalMapsChecked = 0;
 int32 MaskMapsChecked = 0;
@@ -26,13 +26,13 @@ FJsonArray Violations;
 for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 {
 	FAssetData Asset = TextureAssets[Index];
-	FString PkgPath = f"{Asset.PackageName}";
+	FString PkgPath = FString::Format("{}", Asset.PackageName);
 	if (!PkgPath.StartsWith("/Game/"))
 	{
 		continue;
 	}
 
-	FString AssetName = f"{Asset.AssetName}";
+	FString AssetName = FString::Format("{}", Asset.AssetName);
 	bool bIsNormal = AssetName.EndsWith("_N") || AssetName.EndsWith("_Normal");
 	bool bIsMask = AssetName.EndsWith("_ORM") || AssetName.EndsWith("_MRA") || AssetName.EndsWith("_Mask");
 	if (!bIsNormal && !bIsMask)
@@ -42,8 +42,8 @@ for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 
 	FString SrgbTag;
 	FString CompressionTag;
-	IAssetRegistry::GetAssetTagValue(Asset, n"SRGB", SrgbTag);
-	IAssetRegistry::GetAssetTagValue(Asset, n"CompressionSettings", CompressionTag);
+	IAssetRegistry::GetAssetTagValue(Asset, FName("SRGB"), SrgbTag);
+	IAssetRegistry::GetAssetTagValue(Asset, FName("CompressionSettings"), CompressionTag);
 
 	bool bSrgbEnabled = SrgbTag == "True" || SrgbTag == "true" || SrgbTag == "1";
 
@@ -85,11 +85,11 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"Found {Violations.Num()} normal/mask textures with incorrect sRGB or compression settings.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} normal/mask textures with incorrect sRGB or compression settings.", Violations.Num());
 }
 else
 {
-	Log(f"Verified {NormalMapsChecked} normal maps and {MaskMapsChecked} mask textures have valid linear compression settings.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} normal maps and {} mask textures have valid linear compression settings.", NormalMapsChecked, MaskMapsChecked);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

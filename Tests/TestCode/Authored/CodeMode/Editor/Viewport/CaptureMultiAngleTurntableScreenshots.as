@@ -91,6 +91,6 @@ Manifest.SetArrayField("captures", Captures);
 FString ManifestPath = OutputDir + "manifest.json";
 FFileHelper::SaveStringToFile(Manifest.SaveToString(false), ManifestPath);
 
-Log(f"Queued {AngleLabels.Num()} turntable screenshots for {HeroActor.GetActorNameOrLabel()} and saved manifest to {ManifestPath}.");
+UE_LOGFMT(LogAngelscript, Log, "Queued {} turntable screenshots for {} and saved manifest to {}.", AngleLabels.Num(), HeroActor.GetActorNameOrLabel(), ManifestPath);
 CodeMode::SetResultJson(Manifest.SaveToString(false));
 /** @end */

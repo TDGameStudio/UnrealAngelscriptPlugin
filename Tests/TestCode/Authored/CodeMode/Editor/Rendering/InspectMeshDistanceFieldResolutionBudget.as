@@ -21,7 +21,7 @@ float32 MaxRecommendedSdfScale = 2.0f;
 float32 LargeMeshRadiusCm = 200.0f;
 
 TArray<FAssetData> MeshAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"StaticMesh"), MeshAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("StaticMesh")), MeshAssets);
 
 FJsonArray OverscaledMeshes;
 FJsonArray ZeroScaleLargeMeshes;
@@ -31,7 +31,7 @@ FString PeakScaleAsset = "None";
 
 for (int32 Index = 0; Index < MeshAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{MeshAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", MeshAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -85,11 +85,11 @@ Report.SetArrayField("zeroScaleLargeMeshes", ZeroScaleLargeMeshes);
 
 if (OverscaledMeshes.Num() > 0 || ZeroScaleLargeMeshes.Num() > 0)
 {
-	Warning(f"SDF audit flagged {OverscaledMeshes.Num()} overscaled meshes and {ZeroScaleLargeMeshes.Num()} large meshes with zero SDF scale.");
+	UE_LOGFMT(LogAngelscript, Warning, "SDF audit flagged {} overscaled meshes and {} large meshes with zero SDF scale.", OverscaledMeshes.Num(), ZeroScaleLargeMeshes.Num());
 }
 else
 {
-	Log(f"All {InspectedCount} static meshes passed the Distance Field resolution scale audit.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} static meshes passed the Distance Field resolution scale audit.", InspectedCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

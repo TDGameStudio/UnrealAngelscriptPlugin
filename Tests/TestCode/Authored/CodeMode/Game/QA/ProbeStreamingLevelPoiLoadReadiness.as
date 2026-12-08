@@ -54,7 +54,7 @@ for (int32 Idx = 0; Idx < StreamingLevels.Num(); ++Idx)
 }
 
 TArray<AActor> Probes;
-GetAllActorsOfClassWithTag(n"StreamingProbe", Probes);
+GetAllActorsOfClassWithTag(FName("StreamingProbe"), Probes);
 FJsonArray MissingFloors;
 
 for (int32 Idx = 0; Idx < Probes.Num(); ++Idx)
@@ -91,6 +91,6 @@ Report.SetNumberField("missingFloorCount", MissingFloors.Num());
 Report.SetArrayField("streamingLevels", SublevelStates);
 Report.SetArrayField("missingFloors", MissingFloors);
 
-Log(f"Streaming readiness probe checked {Probes.Num()} anchors across {StreamingLevels.Num()} sublevels ({MissingFloors.Num()} missing floors).");
+UE_LOGFMT(LogAngelscript, Log, "Streaming readiness probe checked {} anchors across {} sublevels ({} missing floors).", Probes.Num(), StreamingLevels.Num(), MissingFloors.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

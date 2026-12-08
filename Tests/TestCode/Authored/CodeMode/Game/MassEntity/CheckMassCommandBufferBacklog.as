@@ -39,11 +39,11 @@ bool bFlushSpikeAlert = Stats.LastFlushDurationMs > MaxFlushDurationMs;
 
 if (bBacklogAlert)
 {
-	Warning(f"Mass command buffer backlog: {Stats.PendingCommandCount} queued commands exceed limit {MaxPendingCommands}.");
+	UE_LOGFMT(LogAngelscript, Warning, "Mass command buffer backlog: {} queued commands exceed limit {}.", Stats.PendingCommandCount, MaxPendingCommands);
 }
 if (bFlushSpikeAlert)
 {
-	Warning(f"Mass command buffer flush spike: last flush took {Stats.LastFlushDurationMs} ms.");
+	UE_LOGFMT(LogAngelscript, Warning, "Mass command buffer flush spike: last flush took {} ms.", Stats.LastFlushDurationMs);
 }
 
 FJsonObject Report;
@@ -57,6 +57,6 @@ Report.SetBoolField("isFlushing", Stats.bIsCurrentlyFlushing);
 Report.SetBoolField("backlogAlert", bBacklogAlert);
 Report.SetBoolField("flushSpikeAlert", bFlushSpikeAlert);
 
-Log(f"Mass command buffer audit: pending={Stats.PendingCommandCount}, lastFlush={Stats.LastFlushDurationMs} ms.");
+UE_LOGFMT(LogAngelscript, Log, "Mass command buffer audit: pending={}, lastFlush={} ms.", Stats.PendingCommandCount, Stats.LastFlushDurationMs);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

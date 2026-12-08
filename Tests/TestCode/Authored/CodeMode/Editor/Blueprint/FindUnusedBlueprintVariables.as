@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Blueprints", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Blueprints"), BlueprintAssets, true);
 
 FJsonArray Results;
 int32 AuditedBlueprints = 0;
@@ -27,13 +27,13 @@ int32 TotalEditorExposedOnly = 0;
 for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 {
 	FAssetData Asset = BlueprintAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
 
 	AuditedBlueprints += 1;
-	FString PackagePath = f"{Asset.PackageName}";
+	FString PackagePath = FString::Format("{}", Asset.PackageName);
 	TArray<FBlueprintVariableInfo> UnusedVars = BlueprintAudit::GetUnusedVariables(PackagePath);
 	if (UnusedVars.Num() == 0)
 	{
@@ -79,6 +79,6 @@ Report.SetNumberField("totalDeadVariables", TotalDeadVariables);
 Report.SetNumberField("totalEditorExposedUnused", TotalEditorExposedOnly);
 Report.SetArrayField("blueprints", Results);
 
-Log(f"Audited {AuditedBlueprints} Blueprints: {TotalDeadVariables} dead variables and {TotalEditorExposedOnly} editor-exposed unused properties.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Blueprints: {} dead variables and {} editor-exposed unused properties.", AuditedBlueprints, TotalDeadVariables, TotalEditorExposedOnly);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

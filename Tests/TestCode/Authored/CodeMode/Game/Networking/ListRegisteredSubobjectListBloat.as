@@ -65,6 +65,6 @@ Report.SetNumberField("legacyReplicateSubobjectsCount", LegacyOverrideCount);
 Report.SetNumberField("totalRegisteredSubObjects", TotalRegisteredSubObjects);
 Report.SetArrayField("flaggedActors", BloatedActors);
 
-Log(f"SubObject lists: {UsingRegisteredListCount} modern, {LegacyOverrideCount} legacy overrides, {TotalRegisteredSubObjects} total subobjects, {BloatedActors.Num()} flagged.");
+UE_LOGFMT(LogAngelscript, Log, "SubObject lists: {} modern, {} legacy overrides, {} total subobjects, {} flagged.", UsingRegisteredListCount, LegacyOverrideCount, TotalRegisteredSubObjects, BloatedActors.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -96,11 +96,11 @@ Report.SetArrayField("conflicts", Conflicts);
 
 if (Conflicts.Num() > 0)
 {
-	Warning(f"AI cover reservation audit found {Conflicts.Num()} conflicts across {Claims.Num()} active claims.");
+	UE_LOGFMT(LogAngelscript, Warning, "AI cover reservation audit found {} conflicts across {} active claims.", Conflicts.Num(), Claims.Num());
 }
 else
 {
-	Log(f"AI cover reservation audit clean across {Claims.Num()} active squad cover claims.");
+	UE_LOGFMT(LogAngelscript, Log, "AI cover reservation audit clean across {} active squad cover claims.", Claims.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

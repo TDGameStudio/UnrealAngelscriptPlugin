@@ -57,7 +57,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	if (CollisionProfile != "WaterBodyCollision" && !CollisionProfile.Contains("Water"))
 	{
 		UnexpectedProfileCount += 1;
-		Warnings.AddString(f"Unexpected collision profile '{CollisionProfile}' (expected WaterBodyCollision).");
+		Warnings.AddString(FString::Format("Unexpected collision profile '{}' (expected WaterBodyCollision).", CollisionProfile));
 	}
 
 	if (Warnings.Num() > 0)
@@ -71,7 +71,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	}
 }
 
-Log(f"Audited {WaterBodyCount} WaterBody collision setups: {DisabledCollisionCount} disabled, {MissingOverlapEventsCount} missing overlaps.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} WaterBody collision setups: {} disabled, {} missing overlaps.", WaterBodyCount, DisabledCollisionCount, MissingOverlapEventsCount);
 
 FJsonObject Report;
 Report.SetNumberField("waterBodyCount", WaterBodyCount);

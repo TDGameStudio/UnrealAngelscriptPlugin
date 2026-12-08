@@ -21,8 +21,8 @@ FTopLevelAssetPath WbpClassPath("/Script/UMGEditor.WidgetBlueprint");
 
 FARFilter Filter;
 Filter.bRecursivePaths = true;
-Filter.PackagePaths.Add(n"/Game/Blueprints");
-Filter.PackagePaths.Add(n"/Game/UI");
+Filter.PackagePaths.Add(FName("/Game/Blueprints"));
+Filter.PackagePaths.Add(FName("/Game/UI"));
 Filter.ClassPaths.Add(BpClassPath);
 Filter.ClassPaths.Add(WbpClassPath);
 
@@ -36,7 +36,7 @@ int32 CompliantCount = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	FString Name = f"{Asset.AssetName}";
+	FString Name = FString::Format("{}", Asset.AssetName);
 
 	if (Asset.AssetClassPath == WbpClassPath)
 	{
@@ -71,6 +71,6 @@ Report.SetNumberField("badWidgetCount", BadWidgets.Num());
 Report.SetArrayField("badBlueprints", BadBlueprints);
 Report.SetArrayField("badWidgets", BadWidgets);
 
-Log(f"Blueprint/Widget naming audit finished: {BadBlueprints.Num()} Blueprint and {BadWidgets.Num()} Widget violations.");
+UE_LOGFMT(LogAngelscript, Log, "Blueprint/Widget naming audit finished: {} Blueprint and {} Widget violations.", BadBlueprints.Num(), BadWidgets.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

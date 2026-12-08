@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ShippingAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Shipping", ShippingAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Shipping"), ShippingAssets, true);
 
 int32 BlueprintsChecked = 0;
 int32 MaterialInstancesChecked = 0;
@@ -28,33 +28,33 @@ for (int32 Index = 0; Index < ShippingAssets.Num(); ++Index)
 	FAssetData Asset = ShippingAssets[Index];
 	FName ClassName = Asset.AssetClassPath.AssetName;
 
-	if (ClassName == n"Blueprint" || ClassName == n"WidgetBlueprint")
+	if (ClassName == FName("Blueprint") || ClassName == FName("WidgetBlueprint"))
 	{
 		BlueprintsChecked += 1;
 		FString GeneratedClass;
 		FString ParentClass;
-		bool bHasGen = IAssetRegistry::GetAssetTagValue(Asset, n"GeneratedClass", GeneratedClass) && !GeneratedClass.IsEmpty();
-		bool bHasParent = IAssetRegistry::GetAssetTagValue(Asset, n"ParentClass", ParentClass) && !ParentClass.IsEmpty();
+		bool bHasGen = IAssetRegistry::GetAssetTagValue(Asset, FName("GeneratedClass"), GeneratedClass) && !GeneratedClass.IsEmpty();
+		bool bHasParent = IAssetRegistry::GetAssetTagValue(Asset, FName("ParentClass"), ParentClass) && !ParentClass.IsEmpty();
 		if (!bHasGen || !bHasParent)
 		{
 			FJsonObject Issue;
-			Issue.SetStringField("packageName", f"{Asset.PackageName}");
-			Issue.SetStringField("assetClass", f"{ClassName}");
+			Issue.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
+			Issue.SetStringField("assetClass", FString::Format("{}", ClassName));
 			Issue.SetBoolField("missingGeneratedClass", !bHasGen);
 			Issue.SetBoolField("missingParentClass", !bHasParent);
 			IncompleteMetadataAssets.AddObject(Issue);
 		}
 	}
-	else if (ClassName == n"MaterialInstanceConstant")
+	else if (ClassName == FName("MaterialInstanceConstant"))
 	{
 		MaterialInstancesChecked += 1;
 		FString ParentMat;
-		bool bHasMatParent = IAssetRegistry::GetAssetTagValue(Asset, n"Parent", ParentMat) && !ParentMat.IsEmpty() && ParentMat != "None";
+		bool bHasMatParent = IAssetRegistry::GetAssetTagValue(Asset, FName("Parent"), ParentMat) && !ParentMat.IsEmpty() && ParentMat != "None";
 		if (!bHasMatParent)
 		{
 			FJsonObject Issue;
-			Issue.SetStringField("packageName", f"{Asset.PackageName}");
-			Issue.SetStringField("assetClass", f"{ClassName}");
+			Issue.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
+			Issue.SetStringField("assetClass", FString::Format("{}", ClassName));
 			Issue.SetBoolField("missingMaterialParent", true);
 			IncompleteMetadataAssets.AddObject(Issue);
 		}
@@ -69,11 +69,11 @@ Report.SetArrayField("incompleteAssets", IncompleteMetadataAssets);
 
 if (IncompleteMetadataAssets.Num() > 0)
 {
-	Warning(f"Pre-cook metadata gate found {IncompleteMetadataAssets.Num()} shipping assets missing required registry tags.");
+	UE_LOGFMT(LogAngelscript, Warning, "Pre-cook metadata gate found {} shipping assets missing required registry tags.", IncompleteMetadataAssets.Num());
 }
 else
 {
-	Log(f"Verified {BlueprintsChecked} Blueprints and {MaterialInstancesChecked} MaterialInstances have complete cook metadata tags.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} Blueprints and {} MaterialInstances have complete cook metadata tags.", BlueprintsChecked, MaterialInstancesChecked);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

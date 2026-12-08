@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TMap<FString, int> is filled by assigning a local source map.
+ * @summary An & TMap<FString, int> is filled by assigning a local source map.
  * @topic Containers
  *
  * FillByCopyAssignFString
  */
 /**
  * @begin FillByCopyAssignFString
- * @summary An &out TMap<FString, int> is filled by assigning a local source map.
+ * @summary An & TMap<FString, int> is filled by assigning a local source map.
  * @topic Containers
  */
-void FillByCopyAssignFString(TMap<FString, int>&out Result)
+void FillByCopyAssignFString(TMap<FString, int>& Result)
 {
 	TMap<FString, int> Source;
 	Source.Add("alpha", 100);

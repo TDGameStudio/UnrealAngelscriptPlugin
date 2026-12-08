@@ -60,7 +60,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			InactiveTickingCount += 1;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Comp.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Comp.GetName()));
 			Item.SetBoolField("isActive", bActive);
 			Item.SetBoolField("isTicking", bTicking);
 			Item.SetBoolField("hasBegunPlay", Comp.HasBegunPlay());
@@ -75,6 +75,6 @@ Report.SetNumberField("activeComponents", ActiveCount);
 Report.SetNumberField("inactiveTickingComponents", InactiveTickingCount);
 Report.SetArrayField("mismatches", Mismatches);
 
-Log(f"Component activation inspection: {TotalComponents} components, {ActiveCount} active, {InactiveTickingCount} inactive-but-ticking.");
+UE_LOGFMT(LogAngelscript, Log, "Component activation inspection: {} components, {} active, {} inactive-but-ticking.", TotalComponents, ActiveCount, InactiveTickingCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

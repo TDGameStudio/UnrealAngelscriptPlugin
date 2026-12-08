@@ -60,6 +60,6 @@ FJsonObject Report;
 Report.SetNumberField("splineComponentCount", SplineCount);
 Report.SetNumberField("outlierCount", OutlierCount);
 Report.SetArrayField("spacingOutliers", Outliers);
-Log(f"Checked {SplineCount} spline components for span spacing outliers ({OutlierCount} flagged).");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} spline components for span spacing outliers ({} flagged).", SplineCount, OutlierCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

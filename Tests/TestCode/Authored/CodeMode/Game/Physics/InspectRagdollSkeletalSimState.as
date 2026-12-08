@@ -65,7 +65,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 
 		FJsonObject Item;
 		Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-		Item.SetStringField("component", f"{Skel.GetName()}");
+		Item.SetStringField("component", FString::Format("{}", Skel.GetName()));
 		Item.SetBoolField("awake", bAwake);
 		Item.SetBoolField("recentlyRendered", bRecentlyRendered);
 		Item.SetNumberField("massKg", MassKg);
@@ -75,7 +75,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("simulatingRagdolls", SimulatingRagdolls);
 Report.SetNumberField("awakeRagdolls", AwakeRagdolls);
 Report.SetNumberField("offscreenAwakeRagdolls", OffscreenAwakeRagdolls);
@@ -83,11 +83,11 @@ Report.SetArrayField("ragdolls", RagdollList);
 
 if (OffscreenAwakeRagdolls > 0)
 {
-	Warning(f"Detected {OffscreenAwakeRagdolls} off-screen skeletal ragdolls still awake and burning solver CPU.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} off-screen skeletal ragdolls still awake and burning solver CPU.", OffscreenAwakeRagdolls);
 }
 else
 {
-	Log(f"Audited {SimulatingRagdolls} simulating ragdolls ({AwakeRagdolls} awake).");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} simulating ragdolls ({} awake).", SimulatingRagdolls, AwakeRagdolls);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

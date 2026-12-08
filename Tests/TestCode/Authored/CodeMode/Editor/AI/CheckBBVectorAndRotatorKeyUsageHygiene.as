@@ -21,14 +21,14 @@ int32 MaxSpatialKeysPerAsset = 10;
 int32 MaxEstimatedBytesPerInstance = 512;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray HeavyBlackboards;
 int32 ScannedBlackboards = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"BlackboardData")
+	if (Assets[Index].AssetClassPath.AssetName != FName("BlackboardData"))
 	{
 		continue;
 	}
@@ -90,11 +90,11 @@ Report.SetArrayField("heavyBlackboards", HeavyBlackboards);
 
 if (HeavyBlackboards.Num() > 0)
 {
-	Warning(f"Flagged {HeavyBlackboards.Num()} Blackboard assets exceeding spatial-key or memory-footprint budgets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Flagged {} Blackboard assets exceeding spatial-key or memory-footprint budgets.", HeavyBlackboards.Num());
 }
 else
 {
-	Log(f"All {ScannedBlackboards} Blackboard assets stay within spatial-key and per-instance memory budgets.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} Blackboard assets stay within spatial-key and per-instance memory budgets.", ScannedBlackboards);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

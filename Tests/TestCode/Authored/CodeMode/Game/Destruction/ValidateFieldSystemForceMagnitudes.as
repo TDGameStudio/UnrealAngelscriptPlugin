@@ -56,7 +56,7 @@ for (int32 Idx = 0; Idx < Samples.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("sampledFields", Samples.Num());
 Report.SetNumberField("nonFiniteCount", NonFiniteCount);
 Report.SetNumberField("extremeMagnitudeCount", ExtremeMagnitudeCount);
@@ -64,11 +64,11 @@ Report.SetArrayField("invalidSamples", InvalidSamples);
 
 if (InvalidSamples.Num() > 0)
 {
-	Warning(f"Detected {InvalidSamples.Num()} FieldSystem commands with non-finite or extreme force magnitudes.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} FieldSystem commands with non-finite or extreme force magnitudes.", InvalidSamples.Num());
 }
 else
 {
-	Log(f"Validated {Samples.Num()} active Chaos FieldSystem force and strain magnitudes within safe bounds.");
+	UE_LOGFMT(LogAngelscript, Log, "Validated {} active Chaos FieldSystem force and strain magnitudes within safe bounds.", Samples.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

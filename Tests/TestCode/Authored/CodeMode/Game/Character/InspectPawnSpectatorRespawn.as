@@ -50,12 +50,12 @@ for (int32 Idx = 0; Idx < Pawns.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("pawnCount", Pawns.Num());
 Report.SetNumberField("spectatorPawnCount", SpectatorPawns);
 Report.SetNumberField("hiddenPawnCount", HiddenPawns);
 Report.SetArrayField("pawns", Details);
 
-Log(f"Pawn spectator/respawn inspection: {Pawns.Num()} pawns, {SpectatorPawns} spectators, {HiddenPawns} hidden.");
+UE_LOGFMT(LogAngelscript, Log, "Pawn spectator/respawn inspection: {} pawns, {} spectators, {} hidden.", Pawns.Num(), SpectatorPawns, HiddenPawns);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

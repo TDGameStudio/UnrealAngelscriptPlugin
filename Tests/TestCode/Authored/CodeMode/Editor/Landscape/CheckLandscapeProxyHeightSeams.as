@@ -104,7 +104,7 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("maxSeamDeltaCm", MaxSeamDeltaCm);
 Report.SetNumberField("crossProxyBordersChecked", BordersChecked);
 Report.SetNumberField("worstDeltaCm", WorstDeltaCm);
@@ -113,11 +113,11 @@ Report.SetArrayField("seamCracks", SeamCracks);
 
 if (SeamCracks.Num() > 0)
 {
-	Warning(f"Detected {SeamCracks.Num()} cross-proxy landscape height seams exceeding {MaxSeamDeltaCm} cm (worst {WorstDeltaCm} cm).");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} cross-proxy landscape height seams exceeding {} cm (worst {} cm).", SeamCracks.Num(), MaxSeamDeltaCm, WorstDeltaCm);
 }
 else
 {
-	Log(f"Checked {BordersChecked} cross-proxy landscape borders with zero height seams.");
+	UE_LOGFMT(LogAngelscript, Log, "Checked {} cross-proxy landscape borders with zero height seams.", BordersChecked);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

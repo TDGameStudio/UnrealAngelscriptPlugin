@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> GameplayAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", GameplayAssets, true, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Gameplay"), GameplayAssets, true, true);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -45,7 +45,7 @@ for (int32 Index = 0; Index < GameplayAssets.Num(); ++Index)
 			continue;
 		}
 
-		FString RefStr = f"{RefPkg}";
+		FString RefStr = FString::Format("{}", RefPkg);
 		if (RefStr.StartsWith("/Game/Developers"))
 		{
 			DevRefs += 1;
@@ -58,11 +58,11 @@ for (int32 Index = 0; Index < GameplayAssets.Num(); ++Index)
 
 	if (ProdExternalRefs == 0 && DevRefs > 0)
 	{
-		DevOnlyPackages.AddString(f"{Asset.PackageName}");
+		DevOnlyPackages.AddString(FString::Format("{}", Asset.PackageName));
 	}
 	else if (ProdExternalRefs == 0 && SelfRefs > 0)
 	{
-		SelfOnlyPackages.AddString(f"{Asset.PackageName}");
+		SelfOnlyPackages.AddString(FString::Format("{}", Asset.PackageName));
 	}
 }
 
@@ -73,6 +73,6 @@ Report.SetNumberField("devOnlyReferencedCount", DevOnlyPackages.Num());
 Report.SetArrayField("selfOnlyPackages", SelfOnlyPackages);
 Report.SetArrayField("devOnlyPackages", DevOnlyPackages);
 
-Log(f"Dead-island audit found {SelfOnlyPackages.Num()} self-only and {DevOnlyPackages.Num()} dev-only referenced packages.");
+UE_LOGFMT(LogAngelscript, Log, "Dead-island audit found {} self-only and {} dev-only referenced packages.", SelfOnlyPackages.Num(), DevOnlyPackages.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

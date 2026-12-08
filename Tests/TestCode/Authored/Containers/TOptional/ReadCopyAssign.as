@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TOptional<int32> copies by assignment and compares equal.
+ * @summary A const& TOptional<int32> copies by assignment and compares equal.
  * @topic Containers
  *
  * ReadCopyAssign
  */
 /**
  * @begin ReadCopyAssign
- * @summary A const&in TOptional<int32> copies by assignment and compares equal.
+ * @summary A const& TOptional<int32> copies by assignment and compares equal.
  * @topic Containers
  */
-bool ReadCopyAssign(const TOptional<int32>&in Value)
+bool ReadCopyAssign(const TOptional<int32>& Value)
 {
 	TOptional<int32> Copy;
 	Copy = Value;

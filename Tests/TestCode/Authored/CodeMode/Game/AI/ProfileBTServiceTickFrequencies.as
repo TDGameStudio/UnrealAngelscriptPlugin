@@ -71,6 +71,6 @@ Report.SetNumberField("totalActiveServices", TotalServicesInspected);
 Report.SetNumberField("flaggedServiceCount", AggressiveServices.Num());
 Report.SetArrayField("flaggedServices", AggressiveServices);
 
-Log(f"BT service frequency audit: {AggressiveServices.Num()} aggressive/unjittered services out of {TotalServicesInspected}.");
+UE_LOGFMT(LogAngelscript, Log, "BT service frequency audit: {} aggressive/unjittered services out of {}.", AggressiveServices.Num(), TotalServicesInspected);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

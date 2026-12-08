@@ -25,7 +25,7 @@ def _build_tarray_types_group() -> PositiveGroup:
         ("Float32", "float32", "1.5f", "2.5f"),
         ("Float64", "float64", "3.5", "4.5"),
         ("FString", "FString", '"Alpha"', '"Beta"'),
-        ("FName", "FName", 'n"KeyA"', 'n"KeyB"'),
+        ("FName", "FName", 'FName("KeyA")', 'FName("KeyB")'),
         ("FVector", "FVector", "FVector(1, 2, 3)", "FVector(4, 5, 6)"),
     ]
     helpers: list[str] = []
@@ -35,7 +35,7 @@ def _build_tarray_types_group() -> PositiveGroup:
             f"int32 CountByConstRef_{label}(const TArray<{ty}>& InArr) {{ return InArr.Num(); }}"
         )
         helpers.append(
-            f"void AppendInOut_{label}(TArray<{ty}>& inout Arr, {ty} Extra) {{ Arr.Add(Extra); }}"
+            f"void AppendInOut_{label}(TArray<{ty}>& Arr, {ty} Extra) {{ Arr.Add(Extra); }}"
         )
         fn = f"TArrayOps_{label}"
         cases.append(

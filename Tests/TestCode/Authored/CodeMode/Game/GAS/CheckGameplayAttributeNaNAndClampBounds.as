@@ -113,11 +113,11 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"GAS attribute audit found {Violations.Num()} anomalies ({NonFiniteCount} non-finite, {ClampViolationCount} clamp violations).");
+	UE_LOGFMT(LogAngelscript, Warning, "GAS attribute audit found {} anomalies ({} non-finite, {} clamp violations).", Violations.Num(), NonFiniteCount, ClampViolationCount);
 }
 else
 {
-	Log(f"GAS attribute audit passed across {AuditedAttributes} live attributes.");
+	UE_LOGFMT(LogAngelscript, Log, "GAS attribute audit passed across {} live attributes.", AuditedAttributes);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

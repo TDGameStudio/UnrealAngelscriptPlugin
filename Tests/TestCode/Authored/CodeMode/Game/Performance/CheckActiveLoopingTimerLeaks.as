@@ -69,8 +69,10 @@ for (int32 Idx = 0; Idx < Timers.Num(); ++Idx)
 }
 
 FJsonArray SuspectedLeakClasses;
-for (auto Key, auto Value : LoopingByOwnerClass)
+for (auto& __Pair : LoopingByOwnerClass)
 {
+	auto Key = __Pair.Key;
+	auto Value = __Pair.Value;
 	if (Value >= 25)
 	{
 		FJsonObject Entry;
@@ -89,6 +91,6 @@ Report.SetNumberField("highFreqLoopingTimers", HighFreqLoopingCount);
 Report.SetArrayField("highFreqTimers", HighFreqTimers);
 Report.SetArrayField("suspectedLeakClasses", SuspectedLeakClasses);
 
-Log(f"FTimerManager leak audit: {LoopingCount} looping ({HighFreqLoopingCount} faster than 50 ms) across {ActiveCount} active timers.");
+UE_LOGFMT(LogAngelscript, Log, "FTimerManager leak audit: {} looping ({} faster than 50 ms) across {} active timers.", LoopingCount, HighFreqLoopingCount, ActiveCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

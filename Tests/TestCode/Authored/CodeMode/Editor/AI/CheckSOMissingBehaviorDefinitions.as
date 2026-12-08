@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray Issues;
 int32 ScannedDefs = 0;
@@ -27,7 +27,7 @@ int32 NullBehaviorEntryCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"SmartObjectDefinition")
+	if (Assets[Index].AssetClassPath.AssetName != FName("SmartObjectDefinition"))
 	{
 		continue;
 	}
@@ -92,11 +92,11 @@ Report.SetArrayField("issues", Issues);
 
 if (Issues.Num() > 0)
 {
-	Warning(f"Detected {MissingBehaviorSlotCount} SmartObject slots with no behavior definition and {NullBehaviorEntryCount} null behavior entries across {ScannedDefs} definitions.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} SmartObject slots with no behavior definition and {} null behavior entries across {} definitions.", MissingBehaviorSlotCount, NullBehaviorEntryCount, ScannedDefs);
 }
 else
 {
-	Log(f"All {ScannedDefs} USmartObjectDefinition assets provide valid USmartObjectBehaviorDefinition entries for every slot.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} USmartObjectDefinition assets provide valid USmartObjectBehaviorDefinition entries for every slot.", ScannedDefs);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

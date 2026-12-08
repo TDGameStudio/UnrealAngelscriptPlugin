@@ -70,7 +70,7 @@ for (int32 Idx = 0; Idx < Actors.Num(); ++Idx)
 	{
 		FJsonObject Item;
 		Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-		Item.SetStringField("className", f"{Actor.GetClass().GetName()}");
+		Item.SetStringField("className", FString::Format("{}", Actor.GetClass().GetName()));
 		Item.SetNumberField("netUpdateFrequency", UpdateFreq);
 		Item.SetNumberField("netCullDistanceSquared", CullDistSq);
 		Item.SetArrayField("issues", Issues);
@@ -85,6 +85,6 @@ Report.SetNumberField("excessiveCullDistanceCount", ExcessiveCullDistanceCount);
 Report.SetNumberField("replicatedStaticMeshCount", ReplicatedStaticMeshCount);
 Report.SetArrayField("findings", Findings);
 
-Log(f"Replication hygiene audit: {ReplicatedTotal} replicated actors, {Findings.Num()} bandwidth or config warnings.");
+UE_LOGFMT(LogAngelscript, Log, "Replication hygiene audit: {} replicated actors, {} bandwidth or config warnings.", ReplicatedTotal, Findings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

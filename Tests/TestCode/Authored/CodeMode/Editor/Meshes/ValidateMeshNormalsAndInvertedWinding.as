@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), Assets, true);
 
 FJsonArray Offenders;
 int32 AuditedCount = 0;
@@ -98,6 +98,6 @@ Report.SetNumberField("auditedMeshes", AuditedCount);
 Report.SetNumberField("offenderCount", Offenders.Num());
 Report.SetArrayField("offenders", Offenders);
 
-Log(f"Validated normals across {AuditedCount} static meshes; flagged {Offenders.Num()} assets with inverted winding or bad normals.");
+UE_LOGFMT(LogAngelscript, Log, "Validated normals across {} static meshes; flagged {} assets with inverted winding or bad normals.", AuditedCount, Offenders.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

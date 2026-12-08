@@ -59,6 +59,6 @@ Report.SetNumberField("renderedPagesThisFrame", RenderedPagesThisFrame);
 Report.SetBoolField("excessiveClipmapSpan", bExcessiveSpan);
 Report.SetArrayField("clipmapLevels", LevelBreakdown);
 
-Log(f"VSM directional clipmap audit: levels [{FirstLevel}..{LastLevel}], {TotalClipmapPages} allocated pages ({RenderedPagesThisFrame} rendered this frame).");
+UE_LOGFMT(LogAngelscript, Log, "VSM directional clipmap audit: levels [{}..{}], {} allocated pages ({} rendered this frame).", FirstLevel, LastLevel, TotalClipmapPages, RenderedPagesThisFrame);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

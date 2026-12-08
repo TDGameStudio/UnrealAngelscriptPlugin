@@ -44,7 +44,7 @@ if (!bEnabled)
 }
 if (StartupStr != "Automatic" && StartupStr != "AutomaticButHidden")
 {
-	Warnings.AddString(f"Unexpected Live Coding startup mode '{StartupStr}' (expected Automatic or AutomaticButHidden).");
+	Warnings.AddString(FString::Format("Unexpected Live Coding startup mode '{}' (expected Automatic or AutomaticButHidden).", StartupStr));
 }
 if (!bReinstancing)
 {
@@ -63,11 +63,11 @@ Report.SetArrayField("warnings", Warnings);
 
 if (!bCompliant)
 {
-	Warning(f"Live Coding preference audit raised {Warnings.Num()} workstation warnings.");
+	UE_LOGFMT(LogAngelscript, Warning, "Live Coding preference audit raised {} workstation warnings.", Warnings.Num());
 }
 else
 {
-	Log(f"Live Coding preferences match team baseline (startup={StartupStr}, reinstancing=True).");
+	UE_LOGFMT(LogAngelscript, Log, "Live Coding preferences match team baseline (startup={}, reinstancing=True).", StartupStr);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

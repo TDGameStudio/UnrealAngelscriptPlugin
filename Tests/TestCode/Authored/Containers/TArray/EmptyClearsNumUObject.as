@@ -18,11 +18,11 @@ class UTArrayEmptyClearsNumUObjectHost : UObject
 bool EmptyClearsNumUObject()
 {
 	TArray<UObject> Values;
-	Values.Add(NewObject(GetTransientPackage(), UTArrayEmptyClearsNumUObjectHost::StaticClass(), n"EmptyClears_0", true));
-	Values.Add(NewObject(GetTransientPackage(), UTArrayEmptyClearsNumUObjectHost::StaticClass(), n"EmptyClears_1", true));
+	Values.Add(NewObject(GetTransientPackage(), UTArrayEmptyClearsNumUObjectHost::StaticClass(), FName("EmptyClears_0"), true));
+	Values.Add(NewObject(GetTransientPackage(), UTArrayEmptyClearsNumUObjectHost::StaticClass(), FName("EmptyClears_1"), true));
 	Values.Empty();
 	bool bDefaultEmpty = Values.IsEmpty() && Values.Num() == 0;
-	Values.Add(NewObject(GetTransientPackage(), UTArrayEmptyClearsNumUObjectHost::StaticClass(), n"EmptyClears_Again", true));
+	Values.Add(NewObject(GetTransientPackage(), UTArrayEmptyClearsNumUObjectHost::StaticClass(), FName("EmptyClears_Again"), true));
 	Values.Empty(8);
 	return bDefaultEmpty && Values.IsEmpty() && Values.Max() >= 8;
 }

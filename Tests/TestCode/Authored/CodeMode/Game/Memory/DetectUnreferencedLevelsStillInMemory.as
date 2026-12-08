@@ -95,11 +95,11 @@ Report.SetArrayField("orphanedLevels", OrphanedLevels);
 
 if (OrphanedLevels.Num() > 0)
 {
-	Warning(f"Level leak audit detected {OrphanedLevels.Num()} orphaned ULevel objects still resident in memory.");
+	UE_LOGFMT(LogAngelscript, Warning, "Level leak audit detected {} orphaned ULevel objects still resident in memory.", OrphanedLevels.Num());
 }
 else
 {
-	Log(f"Level leak audit clean: all {TotalLevels} ULevels in GUObjectArray are attached to active worlds.");
+	UE_LOGFMT(LogAngelscript, Log, "Level leak audit clean: all {} ULevels in GUObjectArray are attached to active worlds.", TotalLevels);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

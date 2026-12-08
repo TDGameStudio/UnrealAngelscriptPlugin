@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TextureAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", TextureAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), TextureAssets, true);
 
 FJsonArray Violations;
 int32 AuditedCount = 0;
@@ -39,7 +39,7 @@ for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 	{
 		FJsonObject Entry;
 		Entry.SetStringField("texturePath", Texture.GetPathName());
-		Entry.SetStringField("filter", f"{Texture.Filter}");
+		Entry.SetStringField("filter", FString::Format("{}", Texture.Filter));
 		Entry.SetNumberField("lodBias", Texture.LODBias);
 		Entry.SetBoolField("hasNearestFilter", bNearestFilter);
 		Entry.SetBoolField("hasNegativeLodBias", bNegativeLodBias);
@@ -54,11 +54,11 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"Found {Violations.Num()} environment textures using TF_Nearest or negative LODBias.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} environment textures using TF_Nearest or negative LODBias.", Violations.Num());
 }
 else
 {
-	Log(f"All {AuditedCount} environment textures use approved filter and LODBias settings.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} environment textures use approved filter and LODBias settings.", AuditedCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

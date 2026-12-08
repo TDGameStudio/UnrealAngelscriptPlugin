@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<bool> is replaced by assigning a new sequence.
+ * @summary An & TArray<bool> is replaced by assigning a new sequence.
  * @topic Containers
  *
  * MutateCopyAssignBool
  */
 /**
  * @begin MutateCopyAssignBool
- * @summary An &inout TArray<bool> is replaced by assigning a new sequence.
+ * @summary An & TArray<bool> is replaced by assigning a new sequence.
  * @topic Containers
  */
-void MutateCopyAssignBool(TArray<bool>&inout Values)
+void MutateCopyAssignBool(TArray<bool>& Values)
 {
 	TArray<bool> Source;
 	Source.Add(false);

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 FJsonObject Report;
 FJsonArray UnlocalizedTexts;
@@ -84,6 +84,6 @@ Report.SetArrayField("unlocalizedTexts", UnlocalizedTexts);
 Report.SetNumberField("nonStringTableTextCount", NonStringTableTexts.Num());
 Report.SetArrayField("nonStringTableTexts", NonStringTableTexts);
 
-Log(f"Inspected {TotalInspectedTexts} UI texts ({UnlocalizedTexts.Num()} unlocalized/invariant, {NonStringTableTexts.Num()} inline non-StringTable).");
+UE_LOGFMT(LogAngelscript, Log, "Inspected {} UI texts ({} unlocalized/invariant, {} inline non-StringTable).", TotalInspectedTexts, UnlocalizedTexts.Num(), NonStringTableTexts.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

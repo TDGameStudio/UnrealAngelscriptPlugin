@@ -19,7 +19,7 @@
  */
 int64 FolderBudgetBytes = 64 * 1024 * 1024;
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio"), Assets, true);
 
 TMap<FString, int64> BytesByFolder;
 TMap<FString, int32> CountByFolder;
@@ -33,7 +33,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		continue;
 	}
 
-	FString PkgPath = f"{Assets[Index].PackagePath}";
+	FString PkgPath = FString::Format("{}", Assets[Index].PackagePath);
 	FString CategoryFolder = PkgPath;
 	int32 PrefixLen = 12; // "/Game/Audio/"
 	if (PkgPath.Len() > PrefixLen)
@@ -72,8 +72,10 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 
 FJsonArray FolderSummaries;
 int32 OverBudgetCount = 0;
-for (auto Folder, auto FolderBytes : BytesByFolder)
+for (auto& __Pair : BytesByFolder)
 {
+	auto Folder = __Pair.Key;
+	auto FolderBytes = __Pair.Value;
 	int32 WaveCount = 0;
 	CountByFolder.Find(Folder, WaveCount);
 	bool bOverBudget = FolderBytes > FolderBudgetBytes;
@@ -96,6 +98,6 @@ Report.SetNumberField("budgetMB", float(FolderBudgetBytes) / (1024.0 * 1024.0));
 Report.SetNumberField("overBudgetFolderCount", OverBudgetCount);
 Report.SetArrayField("folders", FolderSummaries);
 
-Log(f"Computed SoundWave memory across {FolderSummaries.Num()} audio folders ({OverBudgetCount} over budget).");
+UE_LOGFMT(LogAngelscript, Log, "Computed SoundWave memory across {} audio folders ({} over budget).", FolderSummaries.Num(), OverBudgetCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

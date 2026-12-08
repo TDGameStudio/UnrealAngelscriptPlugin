@@ -56,6 +56,6 @@ Report.SetNumberField("filesPresent", FilesPresent);
 Report.SetNumberField("filesMissing", FilesMissing);
 Report.SetArrayField("files", CheckedFiles);
 
-Log(f"Checked {IniFiles.Num()} project INI files: {FilesPresent} present, {FilesMissing} missing.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} project INI files: {} present, {} missing.", IniFiles.Num(), FilesPresent, FilesMissing);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<int32> is filled by range-for from a local source.
+ * @summary An & TArray<int32> is filled by range-for from a local source.
  * @topic Containers
  *
  * FillByForEachElement
  */
 /**
  * @begin FillByForEachElement
- * @summary An &out TArray<int32> is filled by range-for from a local source.
+ * @summary An & TArray<int32> is filled by range-for from a local source.
  * @topic Containers
  */
-void FillByForEachElement(TArray<int32>&out Result)
+void FillByForEachElement(TArray<int32>& Result)
 {
 	TArray<int32> Source;
 	Source.Add(10);

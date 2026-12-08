@@ -40,6 +40,6 @@ Report.SetNumberField("totalBytecodeBytes", Snapshot.TotalBytecodeBytes);
 Report.SetBoolField("hasPendingHotReload", Snapshot.bHasPendingHotReload);
 Report.SetArrayField("largestModules", TopModules);
 
-Log(f"Captured StateDump snapshot: {Snapshot.LoadedModuleCount} modules, {Snapshot.ScriptClassCount} script classes, {Snapshot.TotalBytecodeBytes} bytecode bytes.");
+UE_LOGFMT(LogAngelscript, Log, "Captured StateDump snapshot: {} modules, {} script classes, {} bytecode bytes.", Snapshot.LoadedModuleCount, Snapshot.ScriptClassCount, Snapshot.TotalBytecodeBytes);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

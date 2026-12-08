@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TSet<FVector> is visited by range-for.
+ * @summary A const& TSet<FVector> is visited by range-for.
  * @topic Containers
  *
  * ReadForEachElementFVector
  */
 /**
  * @begin ReadForEachElementFVector
- * @summary A const&in TSet<FVector> is visited by range-for.
+ * @summary A const& TSet<FVector> is visited by range-for.
  * @topic Containers
  */
-bool ReadForEachElementFVector(const TSet<FVector>&in Values)
+bool ReadForEachElementFVector(const TSet<FVector>& Values)
 {
 	int32 VisitCount = 0;
 	for (FVector Value : Values)

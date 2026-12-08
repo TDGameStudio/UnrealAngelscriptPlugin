@@ -18,7 +18,7 @@
  */
 if (!CodeMode::SessionHas("RenderPresetRollbackJson"))
 {
-	Warning("No active CVar rollback snapshot found in session state.");
+	UE_LOGFMT(LogAngelscript, Warning, "No active CVar rollback snapshot found in session state.");
 	FJsonObject EmptyReport;
 	EmptyReport.SetBoolField("restored", false);
 	EmptyReport.SetStringField("reason", "No cached RenderPresetRollbackJson in session.");
@@ -64,7 +64,7 @@ else
 		else
 		{
 			MismatchCount += 1;
-			Warning(f"CVar {Name} failed to restore to {Baseline}; current value is {AfterRollback}.");
+			UE_LOGFMT(LogAngelscript, Warning, "CVar {} failed to restore to {}; current value is {}.", Name, Baseline, AfterRollback);
 		}
 
 		FJsonObject Item;
@@ -84,7 +84,7 @@ else
 	Report.SetNumberField("mismatchCount", MismatchCount);
 	Report.SetArrayField("entries", RestoredEntries);
 
-	Log(f"Rolled back preset '{ActivePreset}': restored {RestoredCount} CVars with {MismatchCount} mismatches.");
+	UE_LOGFMT(LogAngelscript, Log, "Rolled back preset '{}': restored {} CVars with {} mismatches.", ActivePreset, RestoredCount, MismatchCount);
 	CodeMode::SetResultJson(Report.SaveToString(false));
 }
 /** @end */

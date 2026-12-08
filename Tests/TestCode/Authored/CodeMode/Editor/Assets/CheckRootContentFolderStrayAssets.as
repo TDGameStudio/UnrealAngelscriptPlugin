@@ -17,18 +17,18 @@
  * @topic CodeMode
  */
 TArray<FAssetData> RootAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", RootAssets, false, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), RootAssets, false, true);
 
 FJsonArray StrayAssets;
 for (int32 Index = 0; Index < RootAssets.Num(); ++Index)
 {
 	FAssetData Asset = RootAssets[Index];
 	FJsonObject Entry;
-	Entry.SetStringField("assetName", f"{Asset.AssetName}");
+	Entry.SetStringField("assetName", FString::Format("{}", Asset.AssetName));
 	Entry.SetStringField("objectPath", Asset.GetObjectPathString());
 	Entry.SetStringField("assetClass", Asset.AssetClassPath.ToString());
 	StrayAssets.AddObject(Entry);
-	Warning(f"Stray asset found in /Game root: {Asset.GetObjectPathString()}");
+	UE_LOGFMT(LogAngelscript, Warning, "Stray asset found in /Game root: {}", Asset.GetObjectPathString());
 }
 
 FJsonObject Report;
@@ -37,6 +37,6 @@ Report.SetBoolField("isRootClean", StrayAssets.Num() == 0);
 Report.SetNumberField("strayAssetCount", StrayAssets.Num());
 Report.SetArrayField("strayAssets", StrayAssets);
 
-Log(f"Root content folder check found {StrayAssets.Num()} stray asset(s) directly in /Game.");
+UE_LOGFMT(LogAngelscript, Log, "Root content folder check found {} stray asset(s) directly in /Game.", StrayAssets.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

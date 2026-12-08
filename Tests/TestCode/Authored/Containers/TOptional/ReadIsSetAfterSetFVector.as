@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TOptional<FVector> reports IsSet after Set.
+ * @summary A const& TOptional<FVector> reports IsSet after Set.
  * @topic Containers
  *
  * ReadIsSetAfterSetFVector
  */
 /**
  * @begin ReadIsSetAfterSetFVector
- * @summary A const&in TOptional<FVector> reports IsSet after Set.
+ * @summary A const& TOptional<FVector> reports IsSet after Set.
  * @topic Containers
  */
-bool ReadIsSetAfterSetFVector(const TOptional<FVector>&in Value)
+bool ReadIsSetAfterSetFVector(const TOptional<FVector>& Value)
 {
 	return Value.IsSet();
 }

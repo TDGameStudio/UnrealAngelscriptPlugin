@@ -64,8 +64,8 @@ for (int32 Index = 0; Index < ActorDescs.Num(); ++Index)
 	if (!bHasGrid || HlodLayer.GetLoadingRange() <= ActorGridRange)
 	{
 		FJsonObject Entry;
-		Entry.SetStringField("actorLabel", f"{Desc.ActorLabel}");
-		Entry.SetStringField("runtimeGrid", f"{Desc.RuntimeGrid}");
+		Entry.SetStringField("actorLabel", FString::Format("{}", Desc.ActorLabel));
+		Entry.SetStringField("runtimeGrid", FString::Format("{}", Desc.RuntimeGrid));
 		Entry.SetNumberField("gridLoadingRange", ActorGridRange);
 		Entry.SetStringField("hlodLayer", HlodLayer.GetName());
 		Entry.SetNumberField("hlodLoadingRange", HlodLayer.GetLoadingRange());
@@ -75,18 +75,18 @@ for (int32 Index = 0; Index < ActorDescs.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("descsChecked", DescsChecked);
 Report.SetNumberField("mismatchCount", GridMismatches.Num());
 Report.SetArrayField("gridMismatches", GridMismatches);
 
 if (GridMismatches.Num() > 0)
 {
-	Warning(f"Detected {GridMismatches.Num()} actors whose HLOD loading range does not exceed their RuntimeGrid loading range.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} actors whose HLOD loading range does not exceed their RuntimeGrid loading range.", GridMismatches.Num());
 }
 else
 {
-	Log(f"Verified HLOD-to-RuntimeGrid range alignment across {DescsChecked} spatially loaded actors.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified HLOD-to-RuntimeGrid range alignment across {} spatially loaded actors.", DescsChecked);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

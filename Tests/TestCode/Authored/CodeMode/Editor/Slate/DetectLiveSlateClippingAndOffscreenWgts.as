@@ -90,5 +90,5 @@ Report.SetNumberField("clippedOrOffscreenCount", ClippedWidgets.Num());
 Report.SetArrayField("clippedWidgets", ClippedWidgets);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Checked {InteractiveChecked} live SWidgets against client rect; detected {ClippedWidgets.Num()} clipped or offscreen widgets.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} live SWidgets against client rect; detected {} clipped or offscreen widgets.", InteractiveChecked, ClippedWidgets.Num());
 /** @end */

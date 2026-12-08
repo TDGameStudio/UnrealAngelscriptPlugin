@@ -61,15 +61,15 @@ for (int32 EndIdx = 0; EndIdx < 2; ++EndIdx)
 
 	Centers.Add(RoomOrigin + FVector(-SideOffsetX, WallY, RoomHeightCm * 0.5));
 	SizesCm.Add(FVector(SideSpanCm, WallThicknessCm, RoomHeightCm));
-	Labels.Add(f"RoomShell_Wall{SideTag}_Left");
+	Labels.Add(FString::Format("RoomShell_Wall{}_Left", SideTag));
 
 	Centers.Add(RoomOrigin + FVector(SideOffsetX, WallY, RoomHeightCm * 0.5));
 	SizesCm.Add(FVector(SideSpanCm, WallThicknessCm, RoomHeightCm));
-	Labels.Add(f"RoomShell_Wall{SideTag}_Right");
+	Labels.Add(FString::Format("RoomShell_Wall{}_Right", SideTag));
 
 	Centers.Add(RoomOrigin + FVector(0.0, WallY, LintelCenterZ));
 	SizesCm.Add(FVector(DoorWidthCm, WallThicknessCm, LintelHeightCm));
-	Labels.Add(f"RoomShell_Lintel{SideTag}");
+	Labels.Add(FString::Format("RoomShell_Lintel{}", SideTag));
 }
 
 int32 SpawnedCount = 0;
@@ -84,7 +84,7 @@ for (int32 Index = 0; Index < Centers.Num(); ++Index)
 
 	Part.Modify();
 	Part.Tags.Add(FName(Labels[Index]));
-	Part.Tags.Add(n"GreyboxShell");
+	Part.Tags.Add(FName("GreyboxShell"));
 	Part.SetActorScale3D(SizesCm[Index] / 100.0);
 
 	FJsonObject Item;
@@ -103,6 +103,6 @@ Report.SetNumberField("doorWidthCm", DoorWidthCm);
 Report.SetNumberField("doorHeightCm", DoorHeightCm);
 Report.SetArrayField("parts", PartsJson);
 
-Log(f"Generated industrial room greybox shell with {SpawnedCount} pieces and 2 doorway cutouts.");
+UE_LOGFMT(LogAngelscript, Log, "Generated industrial room greybox shell with {} pieces and 2 doorway cutouts.", SpawnedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

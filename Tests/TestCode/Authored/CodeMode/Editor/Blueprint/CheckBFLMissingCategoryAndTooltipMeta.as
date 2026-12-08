@@ -68,11 +68,11 @@ Report.SetArrayField("missingMetadata", MissingMeta);
 
 if (MissingMeta.Num() > 0)
 {
-	Warning(f"Found {MissingMeta.Num()} Blueprint library functions missing proper Category or ToolTip metadata.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Blueprint library functions missing proper Category or ToolTip metadata.", MissingMeta.Num());
 }
 else
 {
-	Log(f"All {AuditedFunctions} functions across {AuditedLibraries} project BlueprintFunctionLibraries have complete metadata.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} functions across {} project BlueprintFunctionLibraries have complete metadata.", AuditedFunctions, AuditedLibraries);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

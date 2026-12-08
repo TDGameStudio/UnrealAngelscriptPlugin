@@ -165,7 +165,7 @@ class UBlueprintAccessDefaultSpecifierCarrier : UObject
 	{
 		UBlueprintAccessDefaultSpecifierCarrier Other =
 			Cast<UBlueprintAccessDefaultSpecifierCarrier>(
-				NewObject(GetTransientPackage(), UBlueprintAccessDefaultSpecifierCarrier::StaticClass(), n"BlueprintAccessDefaultSpecifierCarrierOther"));
+				NewObject(GetTransientPackage(), UBlueprintAccessDefaultSpecifierCarrier::StaticClass(), FName("BlueprintAccessDefaultSpecifierCarrierOther")));
 		if (Other == nullptr)
 		{
 			throw("TS-LANG-0351 setup: NewObject returned null");
@@ -493,7 +493,7 @@ class USummaryHookCarrier : UObject
 	{
 		USummaryHookCarrier Other =
 			Cast<USummaryHookCarrier>(
-				NewObject(GetTransientPackage(), USummaryHookCarrier::StaticClass(), n"SummaryHookCarrierOther"));
+				NewObject(GetTransientPackage(), USummaryHookCarrier::StaticClass(), FName("SummaryHookCarrierOther")));
 		if (Other == nullptr)
 		{
 			throw("TS-LANG-0353 setup: NewObject returned null");

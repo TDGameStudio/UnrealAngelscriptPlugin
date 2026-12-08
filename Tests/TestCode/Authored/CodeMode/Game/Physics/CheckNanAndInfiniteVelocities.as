@@ -61,7 +61,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			CorruptedBodies++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Prim.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Prim.GetName()));
 			Item.SetBoolField("invalidLocation", bBadLoc);
 			Item.SetBoolField("invalidLinearVelocity", bBadLin);
 			Item.SetBoolField("invalidAngularVelocity", bBadAng);
@@ -71,18 +71,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedBodies", AuditedBodies);
 Report.SetNumberField("corruptedBodies", CorruptedBodies);
 Report.SetArrayField("corrupted", CorruptedList);
 
 if (CorruptedBodies > 0)
 {
-	Warning(f"Found {CorruptedBodies} simulating bodies with NaN or non-finite physics state.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} simulating bodies with NaN or non-finite physics state.", CorruptedBodies);
 }
 else
 {
-	Log(f"All {AuditedBodies} simulating bodies have finite locations and velocities.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} simulating bodies have finite locations and velocities.", AuditedBodies);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

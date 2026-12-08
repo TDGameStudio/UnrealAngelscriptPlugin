@@ -69,19 +69,19 @@ from .common import NegativeCase, PositiveCase, PositiveGroup, ThemeOutput
 def _build_for_and_loop_depth_group() -> PositiveGroup:
     """Group 1: LANG-CF-FOR-CLAUSES + LANG-CF-LOOP-DEPTH."""
     helpers = """\
-int CfInitIndex(int& inout InitCount)
+int CfInitIndex(int& InitCount)
 {
 \t++InitCount;
 \treturn 0;
 }
 
-bool CfCheckCond(int Index, int Limit, int& inout CondCount)
+bool CfCheckCond(int Index, int Limit, int& CondCount)
 {
 \t++CondCount;
 \treturn Index < Limit;
 }
 
-void CfStepInc(int& inout Index, int& inout IncCount)
+void CfStepInc(int& Index, int& IncCount)
 {
 \t++IncCount;
 \t++Index;
@@ -237,7 +237,7 @@ int {fn_name}()
 def _build_branch_and_condition_group() -> PositiveGroup:
     """Group 2: LANG-CF-BRANCH-CONDITION-DEPTH + LANG-CF-CONDITION."""
     helpers = """\
-bool CfEvalCond(bool Value, int& inout Calls)
+bool CfEvalCond(bool Value, int& Calls)
 {
 \t++Calls;
 \treturn Value;
@@ -360,7 +360,7 @@ int {fn_name}()
 def _build_nested_and_transfer_group() -> PositiveGroup:
     """Group 3: LANG-CF-NESTED-TARGETS + LANG-CF-LOOP-COND-TRANSFER-DEPTH + LANG-CF-STATEMENT-COUNT-TRANSFER."""
     helpers = """\
-bool CfCheckLimit(int Index, int Limit, int& inout CondCalls)
+bool CfCheckLimit(int Index, int Limit, int& CondCalls)
 {
 \t++CondCalls;
 \treturn Index < Limit;

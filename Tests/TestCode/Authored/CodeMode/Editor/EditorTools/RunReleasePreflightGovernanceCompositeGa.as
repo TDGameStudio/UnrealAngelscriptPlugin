@@ -57,19 +57,19 @@ if (!bUseIoStore)
 }
 if (ExperimentalPluginCount > 0)
 {
-	FailedGates.AddString(f"PluginGovernance: {ExperimentalPluginCount} experimental plugins enabled.");
+	FailedGates.AddString(FString::Format("PluginGovernance: {} experimental plugins enabled.", ExperimentalPluginCount));
 }
 if (!bPsoReady)
 {
-	FailedGates.AddString(f"PsoWarmup: {PsoStats.NumPrecompilesRemaining} remaining, {PsoStats.HitchCount} hitches.");
+	FailedGates.AddString(FString::Format("PsoWarmup: {} remaining, {} hitches.", PsoStats.NumPrecompilesRemaining, PsoStats.HitchCount));
 }
 if (StaleLocCount > 0)
 {
-	FailedGates.AddString(f"Localization: {StaleLocCount} cultures have missing or stale LocRes packs.");
+	FailedGates.AddString(FString::Format("Localization: {} cultures have missing or stale LocRes packs.", StaleLocCount));
 }
 if (!bSmokeGreen)
 {
-	FailedGates.AddString(f"AutomationSmoke: executed={LastSmoke.ExecutedCount}, failed={LastSmoke.FailedCount}.");
+	FailedGates.AddString(FString::Format("AutomationSmoke: executed={}, failed={}.", LastSmoke.ExecutedCount, LastSmoke.FailedCount));
 }
 
 bool bReleaseReady = (FailedGates.Num() == 0);
@@ -85,8 +85,8 @@ Report.SetArrayField("failedGates", FailedGates);
 
 if (!bReleaseReady)
 {
-	Warning(f"Release pre-flight governance gate FAILED ({FailedGates.Num()} blocking gates).");
+	UE_LOGFMT(LogAngelscript, Warning, "Release pre-flight governance gate FAILED ({} blocking gates).", FailedGates.Num());
 }
-Log(f"Completed composite release pre-flight gate: releaseReady={bReleaseReady}, failedGates={FailedGates.Num()}.");
+UE_LOGFMT(LogAngelscript, Log, "Completed composite release pre-flight gate: releaseReady={}, failedGates={}.", bReleaseReady, FailedGates.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

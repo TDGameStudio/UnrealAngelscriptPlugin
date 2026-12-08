@@ -45,11 +45,11 @@ Report.SetStringField("severity", Severity);
 
 if (Severity != "OK")
 {
-	Warning(f"GUObjectArray headroom {Severity}: {AllocatedSlots}/{MaxObjects} ({UtilizationPct}%) used, only {AvailableHeadroom} slots left.");
+	UE_LOGFMT(LogAngelscript, Warning, "GUObjectArray headroom {}: {}/{} ({}%) used, only {} slots left.", Severity, AllocatedSlots, MaxObjects, UtilizationPct, AvailableHeadroom);
 }
 else
 {
-	Log(f"GUObjectArray headroom healthy: {AllocatedSlots}/{MaxObjects} ({UtilizationPct}%), {AvailableHeadroom} slots remaining.");
+	UE_LOGFMT(LogAngelscript, Log, "GUObjectArray headroom healthy: {}/{} ({}%), {} slots remaining.", AllocatedSlots, MaxObjects, UtilizationPct, AvailableHeadroom);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

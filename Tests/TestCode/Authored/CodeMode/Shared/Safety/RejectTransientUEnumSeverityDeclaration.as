@@ -27,6 +27,6 @@ enum ETransientAuditSeverity
 
 void Main()
 {
-	Log("Transient UENUM declaration must fail closed before execution.");
+	UE_LOGFMT(LogAngelscript, Log, "Transient UENUM declaration must fail closed before execution.");
 }
 /** @end */

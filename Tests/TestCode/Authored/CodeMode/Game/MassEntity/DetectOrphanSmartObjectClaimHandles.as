@@ -58,7 +58,7 @@ for (int32 Index = 0; Index < Claims.Num(); ++Index)
 		Item.SetStringField("recordedUser", Claim.UserActorName);
 		Item.SetStringField("state", Claim.StateName);
 		OrphanHandles.AddObject(Item);
-		Warning(f"Orphan SmartObject claim handle {Claim.ClaimHandleHex} on {Claim.OwnerActorName}[{Claim.SlotIndex}] (user={Claim.UserActorName}).");
+		UE_LOGFMT(LogAngelscript, Warning, "Orphan SmartObject claim handle {} on {}[{}] (user={}).", Claim.ClaimHandleHex, Claim.OwnerActorName, Claim.SlotIndex, Claim.UserActorName);
 	}
 }
 
@@ -68,6 +68,6 @@ Report.SetNumberField("activeClaimCount", Claims.Num());
 Report.SetNumberField("orphanHandleCount", OrphanHandles.Num());
 Report.SetArrayField("orphanHandles", OrphanHandles);
 
-Log(f"SmartObject orphan handle audit: {OrphanHandles.Num()} orphan handles across {Claims.Num()} active claims.");
+UE_LOGFMT(LogAngelscript, Log, "SmartObject orphan handle audit: {} orphan handles across {} active claims.", OrphanHandles.Num(), Claims.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

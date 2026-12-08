@@ -84,11 +84,11 @@ Report.SetArrayField("anomalies", Anomalies);
 
 if (Anomalies.Num() > 0)
 {
-	Warning(f"AI Blackboard target audit flagged {Anomalies.Num()} stale or invalid target keys across {AuditedBlackboards} controllers.");
+	UE_LOGFMT(LogAngelscript, Warning, "AI Blackboard target audit flagged {} stale or invalid target keys across {} controllers.", Anomalies.Num(), AuditedBlackboards);
 }
 else
 {
-	Log(f"AI Blackboard target audit passed across {AuditedBlackboards} active blackboards.");
+	UE_LOGFMT(LogAngelscript, Log, "AI Blackboard target audit passed across {} active blackboards.", AuditedBlackboards);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

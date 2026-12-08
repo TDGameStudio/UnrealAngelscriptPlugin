@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> GroundTargets;
-GetAllActorsOfClassWithTag(n"SnapToGround", GroundTargets);
+GetAllActorsOfClassWithTag(FName("SnapToGround"), GroundTargets);
 
 float64 TraceUpPadding = 200.0;
 float64 TraceDownDistance = 5000.0;
@@ -64,7 +64,7 @@ for (int32 Index = 0; Index < GroundTargets.Num(); ++Index)
 	if (!bHit)
 	{
 		MissedCount += 1;
-		Warning(f"No ground surface found below {Actor.GetActorNameOrLabel()} within {TraceDownDistance} cm.");
+		UE_LOGFMT(LogAngelscript, Warning, "No ground surface found below {} within {} cm.", Actor.GetActorNameOrLabel(), TraceDownDistance);
 		continue;
 	}
 
@@ -86,6 +86,6 @@ Report.SetNumberField("groundedCount", GroundedCount);
 Report.SetNumberField("missedCount", MissedCount);
 Report.SetArrayField("groundedActors", GroundedActors);
 
-Log(f"Grounded {GroundedCount} actors via line trace ({MissedCount} had no surface below).");
+UE_LOGFMT(LogAngelscript, Log, "Grounded {} actors via line trace ({} had no surface below).", GroundedCount, MissedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

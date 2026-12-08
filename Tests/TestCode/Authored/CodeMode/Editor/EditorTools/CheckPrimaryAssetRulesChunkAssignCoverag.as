@@ -51,6 +51,6 @@ Report.SetNumberField("unassignedChunkTypeCount", MissingChunkTypes.Num());
 Report.SetArrayField("unassignedChunkTypes", MissingChunkTypes);
 Report.SetArrayField("primaryAssetTypes", SummaryList);
 
-Log(f"Audited {TypeInfos.Num()} PrimaryAssetTypes ({TotalManagedAssets} assets): {MissingChunkTypes.Num()} without explicit ChunkId.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} PrimaryAssetTypes ({} assets): {} without explicit ChunkId.", TypeInfos.Num(), TotalManagedAssets, MissingChunkTypes.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

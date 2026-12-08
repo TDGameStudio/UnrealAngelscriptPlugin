@@ -94,5 +94,5 @@ Report.SetNumberField("hitTestWasteCount", HitTestWaste.Num());
 Report.SetArrayField("hitTestWaste", HitTestWaste);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Checked {DecorativeChecked} live decorative widgets; found {HitTestWaste.Num()} unnecessarily intercepting hit-tests.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} live decorative widgets; found {} unnecessarily intercepting hit-tests.", DecorativeChecked, HitTestWaste.Num());
 /** @end */

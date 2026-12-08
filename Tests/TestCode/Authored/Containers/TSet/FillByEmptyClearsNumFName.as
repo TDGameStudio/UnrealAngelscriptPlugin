@@ -1,19 +1,19 @@
 /**
  * @version v1
- * @summary An &out TSet<FName> is filled then Empty clears Num.
+ * @summary An & TSet<FName> is filled then Empty clears Num.
  * @topic Containers
  *
  * FillByEmptyClearsNumFName
  */
 /**
  * @begin FillByEmptyClearsNumFName
- * @summary An &out TSet<FName> is filled then Empty clears Num.
+ * @summary An & TSet<FName> is filled then Empty clears Num.
  * @topic Containers
  */
-void FillByEmptyClearsNumFName(TSet<FName>&out Result)
+void FillByEmptyClearsNumFName(TSet<FName>& Result)
 {
-	Result.Add(n"Red");
-	Result.Add(n"Green");
+	Result.Add(FName("Red"));
+	Result.Add(FName("Green"));
 	Result.Empty();
 }
 /** @end */

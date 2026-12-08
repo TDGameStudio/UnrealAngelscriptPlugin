@@ -52,7 +52,7 @@ for (int32 Index = 0; Index < QueryStats.Num(); ++Index)
 		Item.SetNumberField("rebuildsLastSecond", Entry.CacheRebuildCountLastSecond);
 		Item.SetNumberField("requirementCount", Entry.RequirementCount);
 		ThrashingQueries.AddObject(Item);
-		Warning(f"Mass query in {Entry.OwnerProcessorName} rebuilt cache {Entry.CacheRebuildCountLastSecond} times/sec.");
+		UE_LOGFMT(LogAngelscript, Warning, "Mass query in {} rebuilt cache {} times/sec.", Entry.OwnerProcessorName, Entry.CacheRebuildCountLastSecond);
 	}
 }
 
@@ -62,6 +62,6 @@ Report.SetNumberField("zeroMatchQueries", ZeroMatchQueries);
 Report.SetNumberField("thrashingQueryCount", ThrashingQueries.Num());
 Report.SetArrayField("thrashingQueries", ThrashingQueries);
 
-Log(f"Mass query cache audit: {QueryStats.Num()} queries, {ZeroMatchQueries} empty, {ThrashingQueries.Num()} thrashing.");
+UE_LOGFMT(LogAngelscript, Log, "Mass query cache audit: {} queries, {} empty, {} thrashing.", QueryStats.Num(), ZeroMatchQueries, ThrashingQueries.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

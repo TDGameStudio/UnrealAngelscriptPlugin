@@ -40,7 +40,7 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 	IAssetRegistry::GetAssetsByPackageName(FName(PackageName), Assets);
 	for (int32 AssetIdx = 0; AssetIdx < Assets.Num(); ++AssetIdx)
 	{
-		if (f"{Assets[AssetIdx].AssetClassPath.AssetName}" != "StaticMesh")
+		if (FString::Format("{}", Assets[AssetIdx].AssetClassPath.AssetName) != "StaticMesh")
 		{
 			continue;
 		}
@@ -62,25 +62,25 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 			NaniteMeshCount += 1;
 			if (NaniteCfg.FallbackRelativeError > MaxNaniteFallbackError)
 			{
-				Problems.AddString(f"Nanite fallback relative error {NaniteCfg.FallbackRelativeError} exceeds {MaxNaniteFallbackError}");
+				Problems.AddString(FString::Format("Nanite fallback relative error {} exceeds {}", NaniteCfg.FallbackRelativeError, MaxNaniteFallbackError));
 			}
 			if (NaniteCfg.FallbackPercentTriangles > 0.25f && Lod0Tris > 50000)
 			{
-				Problems.AddString(f"High-poly Nanite mesh keeps {NaniteCfg.FallbackPercentTriangles * 100.0f}% fallback triangles");
+				Problems.AddString(FString::Format("High-poly Nanite mesh keeps {}% fallback triangles", NaniteCfg.FallbackPercentTriangles * 100.0f));
 			}
 		}
 		else
 		{
 			if (Lod0Tris >= NonNaniteHighPolyThreshold && LodCount < 3)
 			{
-				Problems.AddString(f"Non-Nanite mesh with {Lod0Tris} LOD0 tris only has {LodCount} LODs (need >= 3)");
+				Problems.AddString(FString::Format("Non-Nanite mesh with {} LOD0 tris only has {} LODs (need >= 3)", Lod0Tris, LodCount));
 			}
 			if (LodCount >= 2)
 			{
 				int32 LastLodTris = MeshSubsystem.GetNumberTriangles(Mesh, LodCount - 1);
 				if (Lod0Tris > 0 && float(LastLodTris) / float(Lod0Tris) > 0.35f)
 				{
-					Problems.AddString(f"Lowest LOD ({LastLodTris} tris) fails 65% triangle reduction from LOD0 ({Lod0Tris} tris)");
+					Problems.AddString(FString::Format("Lowest LOD ({} tris) fails 65% triangle reduction from LOD0 ({} tris)", LastLodTris, Lod0Tris));
 				}
 			}
 		}
@@ -108,11 +108,11 @@ Report.SetArrayField("violations", Violations);
 
 if (!bGatePassed)
 {
-	Warning(f"Changelist StaticMesh LOD/Nanite gate flagged {Violations.Num()} meshes out of {AuditedMeshes}.");
+	UE_LOGFMT(LogAngelscript, Warning, "Changelist StaticMesh LOD/Nanite gate flagged {} meshes out of {}.", Violations.Num(), AuditedMeshes);
 }
 else
 {
-	Log(f"Changelist StaticMesh LOD/Nanite gate passed ({AuditedMeshes} checked, {NaniteMeshCount} Nanite).");
+	UE_LOGFMT(LogAngelscript, Log, "Changelist StaticMesh LOD/Nanite gate passed ({} checked, {} Nanite).", AuditedMeshes, NaniteMeshCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

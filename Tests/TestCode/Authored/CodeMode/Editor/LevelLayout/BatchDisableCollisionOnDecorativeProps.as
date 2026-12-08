@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<AActor> DecorativeProps;
-GetAllActorsOfClassWithTag(n"DecorativeProp", DecorativeProps);
+GetAllActorsOfClassWithTag(FName("DecorativeProp"), DecorativeProps);
 
 int32 ModifiedActors = 0;
 int32 StrippedComponents = 0;
@@ -68,6 +68,6 @@ Report.SetNumberField("modifiedActors", ModifiedActors);
 Report.SetNumberField("strippedComponents", StrippedComponents);
 Report.SetNumberField("alreadyNoCollision", AlreadyNoCollision);
 
-Log(f"Disabled collision and overlap events on {StrippedComponents} components across {ModifiedActors} decorative props.");
+UE_LOGFMT(LogAngelscript, Log, "Disabled collision and overlap events on {} components across {} decorative props.", StrippedComponents, ModifiedActors);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

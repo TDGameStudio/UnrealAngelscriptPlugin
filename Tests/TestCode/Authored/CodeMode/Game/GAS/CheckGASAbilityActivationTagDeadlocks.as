@@ -89,11 +89,11 @@ Report.SetArrayField("deadlockedAbilities", DeadlockedAbilities);
 
 if (DeadlockedAbilities.Num() > 0)
 {
-	Warning(f"GAS ability tag deadlock audit found {DeadlockedAbilities.Num()} conflicting abilities out of {CheckedAbilities} inspected.");
+	UE_LOGFMT(LogAngelscript, Warning, "GAS ability tag deadlock audit found {} conflicting abilities out of {} inspected.", DeadlockedAbilities.Num(), CheckedAbilities);
 }
 else
 {
-	Log(f"GAS ability tag deadlock audit passed across {CheckedAbilities} granted abilities in {World.GetName()}.");
+	UE_LOGFMT(LogAngelscript, Log, "GAS ability tag deadlock audit passed across {} granted abilities in {}.", CheckedAbilities, World.GetName());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

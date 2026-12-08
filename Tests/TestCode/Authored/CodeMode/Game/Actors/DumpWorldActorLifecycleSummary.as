@@ -74,7 +74,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 float64 AvgComponentsPerActor = AllActors.Num() > 0 ? float64(TotalComponents) / float64(AllActors.Num()) : 0.0;
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("worldType", int32(World.GetWorldType()));
 Report.SetNumberField("netMode", int32(World.GetNetMode()));
 Report.SetNumberField("totalActors", AllActors.Num());
@@ -87,6 +87,6 @@ Report.SetNumberField("attachedActors", AttachedActors);
 Report.SetNumberField("ownedActors", OwnedActors);
 Report.SetNumberField("taggedActors", TaggedActors);
 
-Log(f"World lifecycle summary for {World.GetName()}: {AllActors.Num()} actors, {TotalComponents} components, {TickingActors} ticking, {HiddenActors} hidden.");
+UE_LOGFMT(LogAngelscript, Log, "World lifecycle summary for {}: {} actors, {} components, {} ticking, {} hidden.", World.GetName(), AllActors.Num(), TotalComponents, TickingActors, HiddenActors);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

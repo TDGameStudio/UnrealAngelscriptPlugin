@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 int32 LibrariesScanned = 0;
 int32 ReadyMacroCount = 0;
@@ -28,7 +28,7 @@ FJsonArray MacroAssessments;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -61,11 +61,11 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 				for (int32 PIdx = 0; PIdx < TunnelNode.Pins.Num(); ++PIdx)
 				{
 					UEdGraphPin Pin = TunnelNode.Pins[PIdx];
-					if (Pin.PinType.PinCategory == n"wildcard")
+					if (Pin.PinType.PinCategory == FName("wildcard"))
 					{
 						WildcardPins += 1;
 					}
-					if (Pin.PinType.PinCategory == n"exec")
+					if (Pin.PinType.PinCategory == FName("exec"))
 					{
 						if (TunnelNode.bCanHaveOutputs)
 						{
@@ -114,6 +114,6 @@ Report.SetNumberField("readyForBFL", ReadyMacroCount);
 Report.SetNumberField("blockedMacros", BlockedMacroCount);
 Report.SetArrayField("macroAssessments", MacroAssessments);
 
-Log(f"MacroLibrary BFL readiness across {LibrariesScanned} libraries: {ReadyMacroCount} ready to convert, {BlockedMacroCount} blocked by macro-only features.");
+UE_LOGFMT(LogAngelscript, Log, "MacroLibrary BFL readiness across {} libraries: {} ready to convert, {} blocked by macro-only features.", LibrariesScanned, ReadyMacroCount, BlockedMacroCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

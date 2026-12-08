@@ -30,19 +30,19 @@ if (TotalObserved > 0)
 FJsonArray Alerts;
 if (Stats.NumPrecompilesRemaining > 0)
 {
-	Alerts.AddString(f"{Stats.NumPrecompilesRemaining} PSOs are still pending precompilation.");
+	Alerts.AddString(FString::Format("{} PSOs are still pending precompilation.", Stats.NumPrecompilesRemaining));
 }
 if (Stats.MissedPSOs > 10)
 {
-	Alerts.AddString(f"Detected {Stats.MissedPSOs} uncached PSO misses during warm-up soak.");
+	Alerts.AddString(FString::Format("Detected {} uncached PSO misses during warm-up soak.", Stats.MissedPSOs));
 }
 if (Stats.HitchCount > 0)
 {
-	Alerts.AddString(f"Observed {Stats.HitchCount} PSO compilation hitches exceeding frame budget.");
+	Alerts.AddString(FString::Format("Observed {} PSO compilation hitches exceeding frame budget.", Stats.HitchCount));
 }
 if (CoverageRatio < 0.98f)
 {
-	Alerts.AddString(f"PSO cache hit ratio ({CoverageRatio}) is below 98% release target.");
+	Alerts.AddString(FString::Format("PSO cache hit ratio ({}) is below 98% release target.", CoverageRatio));
 }
 
 FJsonObject Report;
@@ -55,6 +55,6 @@ Report.SetNumberField("hitchCount", Stats.HitchCount);
 Report.SetNumberField("coverageRatio", CoverageRatio);
 Report.SetArrayField("alerts", Alerts);
 
-Log(f"Audited PSO warm-up stats: {Stats.TotalPSOsCached} cached, {Stats.MissedPSOs} missed, {Stats.NumPrecompilesRemaining} remaining.");
+UE_LOGFMT(LogAngelscript, Log, "Audited PSO warm-up stats: {} cached, {} missed, {} remaining.", Stats.TotalPSOsCached, Stats.MissedPSOs, Stats.NumPrecompilesRemaining);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

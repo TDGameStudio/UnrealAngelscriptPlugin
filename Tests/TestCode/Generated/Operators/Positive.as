@@ -27,18 +27,18 @@ struct FOpAssignField
 	FOpAssignField(int InVal) { Value = InVal; }
 }
 
-int OpApplyAddAlias(int& inout Target, int Rhs)
+int OpApplyAddAlias(int& Target, int Rhs)
 {
 	Target += Rhs;
 	return Target;
 }
 
-int OpApplyPreIncAlias(int& inout Target)
+int OpApplyPreIncAlias(int& Target)
 {
 	return ++Target;
 }
 
-int OpApplyPostDecAlias(int& inout Target)
+int OpApplyPostDecAlias(int& Target)
 {
 	return Target--;
 }

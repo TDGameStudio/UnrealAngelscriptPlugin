@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), BlueprintAssets, true);
 
 const int32 FanoutLimit = 40;
 FJsonArray HubBlueprints;
@@ -43,7 +43,7 @@ for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 	int32 GameDependencyCount = 0;
 	for (int32 DepIdx = 0; DepIdx < Dependencies.Num(); ++DepIdx)
 	{
-		FString DepPath = f"{Dependencies[DepIdx]}";
+		FString DepPath = FString::Format("{}", Dependencies[DepIdx]);
 		if (DepPath.StartsWith("/Game/"))
 		{
 			GameDependencyCount += 1;
@@ -58,11 +58,11 @@ for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 	if (GameDependencyCount > FanoutLimit)
 	{
 		FJsonObject Entry;
-		Entry.SetStringField("package", f"{Asset.PackageName}");
+		Entry.SetStringField("package", FString::Format("{}", Asset.PackageName));
 		Entry.SetNumberField("gameDependencyCount", GameDependencyCount);
 		Entry.SetNumberField("totalDependencyCount", Dependencies.Num());
 		HubBlueprints.AddObject(Entry);
-		Warning(f"High Blueprint dependency fan-out in {Asset.PackageName}: {GameDependencyCount} /Game/ dependencies.");
+		UE_LOGFMT(LogAngelscript, Warning, "High Blueprint dependency fan-out in {}: {} /Game/ dependencies.", Asset.PackageName, GameDependencyCount);
 	}
 }
 
@@ -73,6 +73,6 @@ Report.SetNumberField("maxObservedFanout", MaxFanout);
 Report.SetNumberField("hubBlueprintCount", HubBlueprints.Num());
 Report.SetArrayField("hubBlueprints", HubBlueprints);
 
-Log(f"Audited {AuditedBlueprints} Blueprints: {HubBlueprints.Num()} exceed {FanoutLimit} /Game/ dependencies (max: {MaxFanout}).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Blueprints: {} exceed {} /Game/ dependencies (max: {}).", AuditedBlueprints, HubBlueprints.Num(), FanoutLimit, MaxFanout);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

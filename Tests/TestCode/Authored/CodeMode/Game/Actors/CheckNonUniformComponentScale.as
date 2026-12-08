@@ -67,7 +67,7 @@ for (int32 ActorIndex = 0; ActorIndex < AllActors.Num(); ++ActorIndex)
 
 		FJsonObject Item;
 		Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-		Item.SetStringField("component", f"{Comp.GetName()}");
+		Item.SetStringField("component", FString::Format("{}", Comp.GetName()));
 		Item.SetNumberField("scaleX", Scale.X);
 		Item.SetNumberField("scaleY", Scale.Y);
 		Item.SetNumberField("scaleZ", Scale.Z);
@@ -85,6 +85,6 @@ Report.SetNumberField("negativeScaleCount", NegativeScaleCount);
 Report.SetNumberField("nearZeroCount", NearZeroCount);
 Report.SetArrayField("anomalies", Anomalies);
 
-Log(f"Relative scale audit found {Anomalies.Num()} anomalies (nonUniform={NonUniformCount}, negative={NegativeScaleCount}, nearZero={NearZeroCount}).");
+UE_LOGFMT(LogAngelscript, Log, "Relative scale audit found {} anomalies (nonUniform={}, negative={}, nearZero={}).", Anomalies.Num(), NonUniformCount, NegativeScaleCount, NearZeroCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -68,7 +68,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 			Hazard.SetStringField("component", Prim.GetName().ToString());
 			Hazard.SetBoolField("simulatingPhysics", bSimulating);
 			Hazard.SetBoolField("generateOverlapEvents", bGeneratesOverlaps);
-			Hazard.SetStringField("collisionProfile", f"{Prim.GetCollisionProfileName()}");
+			Hazard.SetStringField("collisionProfile", FString::Format("{}", Prim.GetCollisionProfileName()));
 			PhysicsHazards.AddObject(Hazard);
 		}
 	}
@@ -87,11 +87,11 @@ Report.SetArrayField("hazards", PhysicsHazards);
 
 if (bOverSimBudget || CcdEnabledCount > 5)
 {
-	Warning(f"Mobile physics audit flagged {SimulatingCount} simulating bodies, {CcdEnabledCount} CCD-enabled components, and {StaticOverlapCount} static overlap meshes.");
+	UE_LOGFMT(LogAngelscript, Warning, "Mobile physics audit flagged {} simulating bodies, {} CCD-enabled components, and {} static overlap meshes.", SimulatingCount, CcdEnabledCount, StaticOverlapCount);
 }
 else
 {
-	Log(f"Mobile physics audit passed: {SimulatingCount} simulating bodies, {CcdEnabledCount} CCD components across {PrimitivesChecked} primitives.");
+	UE_LOGFMT(LogAngelscript, Log, "Mobile physics audit passed: {} simulating bodies, {} CCD components across {} primitives.", SimulatingCount, CcdEnabledCount, PrimitivesChecked);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

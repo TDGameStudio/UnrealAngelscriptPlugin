@@ -24,8 +24,8 @@ class UPerInstancePropertyHolder : UObject
 
 bool SubclassPropertiesArePerInstance()
 {
-	UPerInstancePropertyHolder First = NewObject(GetTransientPackage(), UPerInstancePropertyHolder::StaticClass(), n"PerInstancePropertyFirst", true);
-	UPerInstancePropertyHolder Second = NewObject(GetTransientPackage(), UPerInstancePropertyHolder::StaticClass(), n"PerInstancePropertySecond", true);
+	UPerInstancePropertyHolder First = NewObject(GetTransientPackage(), UPerInstancePropertyHolder::StaticClass(), FName("PerInstancePropertyFirst"), true);
+	UPerInstancePropertyHolder Second = NewObject(GetTransientPackage(), UPerInstancePropertyHolder::StaticClass(), FName("PerInstancePropertySecond"), true);
 	if (First == nullptr || Second == nullptr || First == Second)
 	{
 		return false;

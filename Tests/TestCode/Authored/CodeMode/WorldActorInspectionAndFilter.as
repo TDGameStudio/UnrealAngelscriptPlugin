@@ -47,8 +47,8 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	}
 }
 
-Log(f"Inspected {AllActors.Num()} actors in world {World.GetName()}.");
-CodeMode::SetResultJson("{" + f"\"worldName\":\"{World.GetName()}\",\"isGameWorld\":{WorldType == EWorldType::Game},\"totalActors\":{AllActors.Num()},\"hiddenActors\":{HiddenCount},\"nearOriginVisibleActors\":{NearOriginCount}" + "}");
+UE_LOGFMT(LogAngelscript, Log, "Inspected {} actors in world {}.", AllActors.Num(), World.GetName());
+CodeMode::SetResultJson("{" + FString::Format("\"worldName\":\"{}\",\"isGameWorld\":{},\"totalActors\":{},\"hiddenActors\":{},\"nearOriginVisibleActors\":{}", World.GetName(), WorldType == EWorldType::Game, AllActors.Num(), HiddenCount, NearOriginCount) + "}");
 /** @end */
 /**
  * @begin inspect-tagged-actors-summary
@@ -56,7 +56,7 @@ CodeMode::SetResultJson("{" + f"\"worldName\":\"{World.GetName()}\",\"isGameWorl
  * @topic CodeMode
  */
 TArray<AActor> TaggedActors;
-GetAllActorsOfClassWithTag(n"CodeModeTarget", TaggedActors);
+GetAllActorsOfClassWithTag(FName("CodeModeTarget"), TaggedActors);
 
 int32 ValidTagged = 0;
 float64 SumZ = 0.0;
@@ -72,6 +72,6 @@ for (int32 Index = 0; Index < TaggedActors.Num(); ++Index)
 	SumZ += Current.GetActorLocation().Z;
 }
 
-Log(f"Found {ValidTagged} actors tagged CodeModeTarget.");
-CodeMode::SetResultJson("{" + f"\"taggedCount\":{ValidTagged},\"sumZ\":{SumZ}" + "}");
+UE_LOGFMT(LogAngelscript, Log, "Found {} actors tagged CodeModeTarget.", ValidTagged);
+CodeMode::SetResultJson("{" + FString::Format("\"taggedCount\":{},\"sumZ\":{}", ValidTagged, SumZ) + "}");
 /** @end */

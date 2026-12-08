@@ -186,8 +186,8 @@ bool ObserveColorNominal()
 
 bool ObserveBrushNominal()
 {
-	FSlateBrush Named(n"WhiteBrush");
-	FSlateBrush Missing(n"TestSource.MissingBrush");
+	FSlateBrush Named(FName("WhiteBrush"));
+	FSlateBrush Missing(FName("TestSource.MissingBrush"));
 	FSlateBrush Solid(FLinearColor::Red);
 	FSlateBrush EmptyName(NAME_None);
 	return Named.ImageSize.X >= 0.0 && Missing.ImageSize.X >= 0.0 && Solid.ImageSize.X >= 0.0 && EmptyName.ImageSize.X >= 0.0;
@@ -217,7 +217,7 @@ bool ObserveConstructWidgetNominal(UUserWidget Widget)
 		throw("TS_UUserWidget_ConstructionAndAssignment_01 setup: required Widget is null");
 	}
 	UWidget DefaultNamed = Widget.ConstructWidget(UTextBlock::StaticClass());
-	UWidget ExplicitNamed = Widget.ConstructWidget(UTextBlock::StaticClass(), n"TestSource.Child");
+	UWidget ExplicitNamed = Widget.ConstructWidget(UTextBlock::StaticClass(), FName("TestSource.Child"));
 	TSubclassOf<UWidget> EmptyClass;
 	UWidget NullChild = Widget.ConstructWidget(EmptyClass);
 	UWidget NullNamed = Widget.ConstructWidget(EmptyClass, NAME_None);
@@ -281,7 +281,7 @@ bool ObserveSetRootWidgetNominal(UUserWidget Widget)
 	{
 		throw("TS_UUserWidget_MutationAndLifecycle_01 setup: required Widget is null");
 	}
-	UWidget Child = Widget.ConstructWidget(UTextBlock::StaticClass(), n"TestSource.MutationRoot");
+	UWidget Child = Widget.ConstructWidget(UTextBlock::StaticClass(), FName("TestSource.MutationRoot"));
 	if (Child == nullptr)
 	{
 		throw("TS_UUserWidget_MutationAndLifecycle_01 setup: ConstructWidget returned null");
@@ -318,7 +318,7 @@ bool ObserveRemoveWidgetNominal(UUserWidget Widget)
 	{
 		throw("TS_UUserWidget_MutationAndLifecycle_01 setup: required Widget is null");
 	}
-	UWidget Child = Widget.ConstructWidget(UTextBlock::StaticClass(), n"TestSource.MutationChild");
+	UWidget Child = Widget.ConstructWidget(UTextBlock::StaticClass(), FName("TestSource.MutationChild"));
 	if (Child == nullptr)
 	{
 		throw("TS_UUserWidget_MutationAndLifecycle_01 setup: ConstructWidget returned null");
@@ -427,8 +427,8 @@ bool ObserveDrawBoxNominal(USlateBrushAsset BrushAsset)
 	FGeometry Geometry;
 	USlateBrushAsset NullAsset = nullptr;
 
-	PaintContext.DrawBox(Position, Size, n"WhiteBrush");
-	PaintContext.DrawBox(Position, Size, n"WhiteBrush", FLinearColor::Red);
+	PaintContext.DrawBox(Position, Size, FName("WhiteBrush"));
+	PaintContext.DrawBox(Position, Size, FName("WhiteBrush"), FLinearColor::Red);
 	PaintContext.DrawBox(Position, Size, ColorBrush);
 	PaintContext.DrawBox(Position, Size, ColorBrush, FLinearColor::Red);
 	PaintContext.DrawBox(Geometry, ColorBrush);
@@ -546,7 +546,7 @@ bool ObserveGetRootWidgetNominal(UUserWidget Widget)
 		throw("TS_UUserWidget_Queries_01 setup: required Widget is null");
 	}
 	UWidget EmptyRoot = Widget.GetRootWidget();
-	UWidget Child = Widget.ConstructWidget(UTextBlock::StaticClass(), n"TestSource.QueryRoot");
+	UWidget Child = Widget.ConstructWidget(UTextBlock::StaticClass(), FName("TestSource.QueryRoot"));
 	if (Child == nullptr)
 	{
 		throw("TS_UUserWidget_Queries_01 setup: ConstructWidget returned null");
@@ -585,7 +585,7 @@ bool ObserveGetAllWidgetsNominal(UUserWidget Widget, UWidget Sentinel)
 	EmptyWidgets.Add(Sentinel);
 	int32 EmptyBefore = EmptyWidgets.Num();
 	Widget.GetAllWidgets(EmptyWidgets);
-	UWidget Child = Widget.ConstructWidget(UTextBlock::StaticClass(), n"TestSource.QueryChild");
+	UWidget Child = Widget.ConstructWidget(UTextBlock::StaticClass(), FName("TestSource.QueryChild"));
 	if (Child == nullptr)
 	{
 		throw("TS_UUserWidget_Queries_01 setup: ConstructWidget returned null");
@@ -646,8 +646,8 @@ class UTSUserWidgetQueryProbe : UUserWidget
 bool ObserveGetStyleColorNominal()
 {
 	FPaintContext PaintContext;
-	FLinearColor Foreground = PaintContext.GetStyleColor(n"DefaultForeground");
-	FLinearColor Missing = PaintContext.GetStyleColor(n"TestSource.MissingColor");
+	FLinearColor Foreground = PaintContext.GetStyleColor(FName("DefaultForeground"));
+	FLinearColor Missing = PaintContext.GetStyleColor(FName("TestSource.MissingColor"));
 	FLinearColor Empty = PaintContext.GetStyleColor(NAME_None);
 	return Foreground.A >= 0.0 && Foreground.A <= 1.0 && Missing.A >= 0.0 && Missing.A <= 1.0 && Empty.A >= 0.0 && Empty.A <= 1.0;
 }
@@ -672,9 +672,9 @@ class UTSUserWidgetQueryProbe : UUserWidget
 bool ObserveGetStyleBrushNominal()
 {
 	FPaintContext PaintContext;
-	const FSlateBrush& White = PaintContext.GetStyleBrush(n"WhiteBrush");
-	const FSlateBrush& Missing = PaintContext.GetStyleBrush(n"TestSource.MissingBrush");
-	const FSlateBrush& Alias = PaintContext.GetStyleBrush(n"WhiteBrush");
+	const FSlateBrush& White = PaintContext.GetStyleBrush(FName("WhiteBrush"));
+	const FSlateBrush& Missing = PaintContext.GetStyleBrush(FName("TestSource.MissingBrush"));
+	const FSlateBrush& Alias = PaintContext.GetStyleBrush(FName("WhiteBrush"));
 	return White.ImageSize.X >= 0.0 && Missing.ImageSize.X >= 0.0 && Alias.ImageSize.X == White.ImageSize.X;
 }
 /** @end */

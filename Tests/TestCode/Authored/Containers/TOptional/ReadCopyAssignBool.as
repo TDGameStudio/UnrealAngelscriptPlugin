@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TOptional<bool> copies by assignment and compares equal.
+ * @summary A const& TOptional<bool> copies by assignment and compares equal.
  * @topic Containers
  *
  * ReadCopyAssignBool
  */
 /**
  * @begin ReadCopyAssignBool
- * @summary A const&in TOptional<bool> copies by assignment and compares equal.
+ * @summary A const& TOptional<bool> copies by assignment and compares equal.
  * @topic Containers
  */
-bool ReadCopyAssignBool(const TOptional<bool>&in Value)
+bool ReadCopyAssignBool(const TOptional<bool>& Value)
 {
 	TOptional<bool> Copy;
 	Copy = Value;

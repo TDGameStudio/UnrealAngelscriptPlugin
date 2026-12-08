@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TArray<float> is walked with TArrayConstIterator.
+ * @summary A const& TArray<float> is walked with TArrayConstIterator.
  * @topic Containers
  *
  * ReadConstIteratorWalkFloat
  */
 /**
  * @begin ReadConstIteratorWalkFloat
- * @summary A const&in TArray<float> is walked with TArrayConstIterator.
+ * @summary A const& TArray<float> is walked with TArrayConstIterator.
  * @topic Containers
  */
-bool ReadConstIteratorWalkFloat(const TArray<float>&in Values)
+bool ReadConstIteratorWalkFloat(const TArray<float>& Values)
 {
 	TArrayConstIterator<float> ConstIterator = Values.Iterator();
 	const float& First = ConstIterator.Proceed();

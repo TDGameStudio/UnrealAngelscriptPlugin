@@ -13,8 +13,8 @@
 bool GetValuesListsStoredValuesFName()
 {
 	TMap<FName, int> Map;
-	Map.Add(n"Red", 1);
-	Map.Add(n"Green", 2);
+	Map.Add(FName("Red"), 1);
+	Map.Add(FName("Green"), 2);
 	TArray<int> Values;
 	Map.GetValues(Values);
 	return Values.Num() == 2 && Values.Contains(1) && Values.Contains(2);

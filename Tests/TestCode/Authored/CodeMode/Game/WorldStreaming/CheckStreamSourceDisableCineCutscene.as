@@ -71,7 +71,7 @@ for (int32 Idx = 0; Idx < Controllers.Num(); ++Idx)
 		FJsonObject Item;
 		Item.SetStringField("controller", Pc.GetActorNameOrLabel());
 		Item.SetStringField("cameraManager", CamMgr.GetActorNameOrLabel());
-		Item.SetStringField("cameraClass", f"{CamMgr.GetClass().GetName()}");
+		Item.SetStringField("cameraClass", FString::Format("{}", CamMgr.GetClass().GetName()));
 		Item.SetNumberField("distanceFromPawnCm", SeparationCm);
 		Findings.AddObject(Item);
 	}
@@ -83,6 +83,6 @@ Report.SetNumberField("remoteCutsceneThresholdCm", RemoteCutsceneDistCm);
 Report.SetNumberField("remoteCamerasWithoutSource", RemoteCamerasWithoutSource);
 Report.SetArrayField("findings", Findings);
 
-Log(f"Cinematic streaming source audit: {RemoteCamerasWithoutSource} remote camera view targets lack an active streaming source.");
+UE_LOGFMT(LogAngelscript, Log, "Cinematic streaming source audit: {} remote camera view targets lack an active streaming source.", RemoteCamerasWithoutSource);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

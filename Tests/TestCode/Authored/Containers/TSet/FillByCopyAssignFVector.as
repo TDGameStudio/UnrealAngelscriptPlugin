@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TSet<FVector> is filled by assigning a local source set.
+ * @summary An & TSet<FVector> is filled by assigning a local source set.
  * @topic Containers
  *
  * FillByCopyAssignFVector
  */
 /**
  * @begin FillByCopyAssignFVector
- * @summary An &out TSet<FVector> is filled by assigning a local source set.
+ * @summary An & TSet<FVector> is filled by assigning a local source set.
  * @topic Containers
  */
-void FillByCopyAssignFVector(TSet<FVector>&out Result)
+void FillByCopyAssignFVector(TSet<FVector>& Result)
 {
 	TSet<FVector> Source;
 	Source.Add(FVector(1.0f, 0.0f, 0.0f));

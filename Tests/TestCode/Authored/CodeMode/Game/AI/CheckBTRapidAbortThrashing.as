@@ -60,7 +60,7 @@ for (int32 Index = 0; Index < Controllers.Num(); ++Index)
 		Entry.SetNumberField("searchStepsLastTick", State.SearchStepsLastTick);
 		Entry.SetStringField("lastAbortingDecorator", State.LastAbortingDecoratorName);
 		ThrashingTrees.AddObject(Entry);
-		Warning(f"BT thrashing on {AI.GetActorNameOrLabel()}: {State.RecentAbortsPerSecond} aborts/sec by {State.LastAbortingDecoratorName}.");
+		UE_LOGFMT(LogAngelscript, Warning, "BT thrashing on {}: {} aborts/sec by {}.", AI.GetActorNameOrLabel(), State.RecentAbortsPerSecond, State.LastAbortingDecoratorName);
 	}
 }
 
@@ -69,6 +69,6 @@ Report.SetNumberField("auditedTrees", AuditedCount);
 Report.SetNumberField("thrashingCount", ThrashingTrees.Num());
 Report.SetArrayField("thrashingTrees", ThrashingTrees);
 
-Log(f"BehaviorTree abort thrash audit: {ThrashingTrees.Num()} thrashing agents out of {AuditedCount} running trees.");
+UE_LOGFMT(LogAngelscript, Log, "BehaviorTree abort thrash audit: {} thrashing agents out of {} running trees.", ThrashingTrees.Num(), AuditedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -21,7 +21,7 @@
 bool bDryRun = CodeMode::SessionHas("umg_prune_variables_apply") ? (CodeMode::SessionGet("umg_prune_variables_apply") != "true") : true;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 FJsonObject Report;
 Report.SetBoolField("dryRun", bDryRun);
@@ -99,6 +99,6 @@ Report.SetNumberField("affectedBlueprints", RecompiledBlueprints);
 Report.SetNumberField("prunedVariableCount", PrunedEntries.Num());
 Report.SetArrayField("prunedVariables", PrunedEntries);
 
-Log(f"Prune unused bIsVariable pass (dryRun={bDryRun}) targeted {PrunedEntries.Num()} widgets across {RecompiledBlueprints} WidgetBlueprints.");
+UE_LOGFMT(LogAngelscript, Log, "Prune unused bIsVariable pass (dryRun={}) targeted {} widgets across {} WidgetBlueprints.", bDryRun, PrunedEntries.Num(), RecompiledBlueprints);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

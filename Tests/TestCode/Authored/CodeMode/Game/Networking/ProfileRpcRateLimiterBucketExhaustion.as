@@ -67,6 +67,6 @@ Report.SetNumberField("totalThrottledCalls", TotalThrottledCalls);
 Report.SetNumberField("exhaustedClientCount", ExhaustedClientCount);
 Report.SetArrayField("pressuredBuckets", PressuredBuckets);
 
-Log(f"RPC rate limiter: {Buckets.Num()} buckets checked, {TotalThrottledCalls} throttled calls, {ExhaustedClientCount} exhausted.");
+UE_LOGFMT(LogAngelscript, Log, "RPC rate limiter: {} buckets checked, {} throttled calls, {} exhausted.", Buckets.Num(), TotalThrottledCalls, ExhaustedClientCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

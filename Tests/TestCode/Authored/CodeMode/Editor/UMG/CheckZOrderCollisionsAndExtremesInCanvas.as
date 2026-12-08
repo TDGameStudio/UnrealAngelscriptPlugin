@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 FJsonObject Report;
 FJsonArray ExtremeZOrders;
@@ -87,8 +87,10 @@ for (int32 Idx = 0; Idx < Assets.Num(); ++Idx)
 			}
 		}
 
-		for (auto ZKey, auto ZCount : NonZeroZCounts)
+		for (auto& __Pair : NonZeroZCounts)
 		{
+			auto ZKey = __Pair.Key;
+			auto ZCount = __Pair.Value;
 			if (ZCount > 1)
 			{
 				FJsonObject Collision;
@@ -108,6 +110,6 @@ Report.SetArrayField("extremeZOrders", ExtremeZOrders);
 Report.SetNumberField("zOrderCollisionCount", CollisionCanvases.Num());
 Report.SetArrayField("zOrderCollisions", CollisionCanvases);
 
-Log(f"Audited {TotalCanvases} UCanvasPanels ({ExtremeZOrders.Num()} extreme ZOrders, {CollisionCanvases.Num()} non-zero sibling ZOrder collisions).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} UCanvasPanels ({} extreme ZOrders, {} non-zero sibling ZOrder collisions).", TotalCanvases, ExtremeZOrders.Num(), CollisionCanvases.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

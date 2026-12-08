@@ -53,6 +53,6 @@ Report.SetNumberField("unrestrictedPluginCount", UnrestrictedPlugins);
 Report.SetNumberField("policyWarningCount", PolicyWarnings.Num());
 Report.SetArrayField("policyWarnings", PolicyWarnings);
 
-Log(f"Audited target platform allow/deny rules for {Policies.Num()} enabled plugins: {PolicyWarnings.Num()} warnings.");
+UE_LOGFMT(LogAngelscript, Log, "Audited target platform allow/deny rules for {} enabled plugins: {} warnings.", Policies.Num(), PolicyWarnings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

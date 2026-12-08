@@ -18,14 +18,14 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray MisorderedOptions;
 int32 ScannedQueries = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"EnvQuery")
+	if (Assets[Index].AssetClassPath.AssetName != FName("EnvQuery"))
 	{
 		continue;
 	}
@@ -103,11 +103,11 @@ Report.SetArrayField("misorderedOptions", MisorderedOptions);
 
 if (MisorderedOptions.Num() > 0)
 {
-	Warning(f"Detected {MisorderedOptions.Num()} EQS options running expensive Trace/Pathfinding tests before cheap Distance/Dot/Tag filters.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} EQS options running expensive Trace/Pathfinding tests before cheap Distance/Dot/Tag filters.", MisorderedOptions.Num());
 }
 else
 {
-	Log(f"All {ScannedQueries} UEnvQuery assets order cheap filters before expensive trace or pathfinding tests.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} UEnvQuery assets order cheap filters before expensive trace or pathfinding tests.", ScannedQueries);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

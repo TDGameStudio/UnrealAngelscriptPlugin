@@ -39,7 +39,7 @@ for (int32 Idx = 0; Idx < Characters.Num(); ++Idx)
 	}
 
 	double AgeSeconds = World.GetTimeSeconds() - CharActor.CreationTime;
-	bool bHasSpawnShield = GASDebug::HasGameplayTag(CharActor, n"State.SpawnProtected");
+	bool bHasSpawnShield = GASDebug::HasGameplayTag(CharActor, FName("State.SpawnProtected"));
 
 	bool bMissingEarlyShield = (AgeSeconds >= 0.0 && AgeSeconds < (SpawnProtectionSeconds - GraceMargin) && !bHasSpawnShield);
 	bool bLeakedLateShield = (AgeSeconds > (SpawnProtectionSeconds + GraceMargin) && bHasSpawnShield);
@@ -62,6 +62,6 @@ Report.SetNumberField("violationCount", Violations.Num());
 Report.SetBoolField("passed", Violations.Num() == 0);
 Report.SetArrayField("violations", Violations);
 
-Log(f"Respawn protection audit inspected {Characters.Num()} characters ({Violations.Num()} timing violations).");
+UE_LOGFMT(LogAngelscript, Log, "Respawn protection audit inspected {} characters ({} timing violations).", Characters.Num(), Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

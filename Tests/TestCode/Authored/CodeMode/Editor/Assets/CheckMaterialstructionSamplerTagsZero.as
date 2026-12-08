@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MaterialAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), MaterialAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("Material")), MaterialAssets);
 
 const int32 SamplerWarningLimit = 12;
 int32 GameMaterialsScanned = 0;
@@ -27,7 +27,7 @@ FJsonArray HighSamplerMaterials;
 for (int32 Index = 0; Index < MaterialAssets.Num(); ++Index)
 {
 	FAssetData Asset = MaterialAssets[Index];
-	FString PkgPath = f"{Asset.PackageName}";
+	FString PkgPath = FString::Format("{}", Asset.PackageName);
 	if (!PkgPath.StartsWith("/Game/"))
 	{
 		continue;
@@ -37,8 +37,8 @@ for (int32 Index = 0; Index < MaterialAssets.Num(); ++Index)
 
 	FString SamplerStr;
 	FString ShadingModelStr;
-	IAssetRegistry::GetAssetTagValue(Asset, n"NumTextureSamples", SamplerStr);
-	IAssetRegistry::GetAssetTagValue(Asset, n"ShadingModel", ShadingModelStr);
+	IAssetRegistry::GetAssetTagValue(Asset, FName("NumTextureSamples"), SamplerStr);
+	IAssetRegistry::GetAssetTagValue(Asset, FName("ShadingModel"), ShadingModelStr);
 
 	int32 SamplerCount = String::Conv_StringToInt(SamplerStr);
 	if (SamplerCount > MaxSamplersObserved)
@@ -65,11 +65,11 @@ Report.SetArrayField("highSamplerMaterials", HighSamplerMaterials);
 
 if (HighSamplerMaterials.Num() > 0)
 {
-	Warning(f"Found {HighSamplerMaterials.Num()} materials with >= {SamplerWarningLimit} texture samplers (peak {MaxSamplersObserved}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} materials with >= {} texture samplers (peak {}).", HighSamplerMaterials.Num(), SamplerWarningLimit, MaxSamplersObserved);
 }
 else
 {
-	Log(f"All {GameMaterialsScanned} base materials remain below {SamplerWarningLimit} texture samplers.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} base materials remain below {} texture samplers.", GameMaterialsScanned, SamplerWarningLimit);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

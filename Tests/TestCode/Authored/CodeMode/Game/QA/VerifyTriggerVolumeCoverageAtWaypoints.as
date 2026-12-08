@@ -48,7 +48,7 @@ for (int32 Idx = 0; Idx < Triggers.Num(); ++Idx)
 }
 
 TArray<AActor> ProgressionPois;
-GetAllActorsOfClassWithTag(n"ProgressionPOI", ProgressionPois);
+GetAllActorsOfClassWithTag(FName("ProgressionPOI"), ProgressionPois);
 FJsonArray UncoveredPois;
 int32 CoveredCount = 0;
 
@@ -99,6 +99,6 @@ Report.SetNumberField("coveredPoiCount", CoveredCount);
 Report.SetArrayField("misconfiguredTriggers", MisconfiguredTriggers);
 Report.SetArrayField("uncoveredPois", UncoveredPois);
 
-Log(f"Trigger coverage verified {CoveredCount}/{ProgressionPois.Num()} POIs covered ({MisconfiguredTriggers.Num()} misconfigured triggers).");
+UE_LOGFMT(LogAngelscript, Log, "Trigger coverage verified {}/{} POIs covered ({} misconfigured triggers).", CoveredCount, ProgressionPois.Num(), MisconfiguredTriggers.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

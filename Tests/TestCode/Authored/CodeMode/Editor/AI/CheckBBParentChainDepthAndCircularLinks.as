@@ -20,7 +20,7 @@
 int32 MaxAllowedParentDepth = 3;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray Issues;
 int32 ScannedBlackboards = 0;
@@ -29,7 +29,7 @@ int32 ExcessiveDepthCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"BlackboardData")
+	if (Assets[Index].AssetClassPath.AssetName != FName("BlackboardData"))
 	{
 		continue;
 	}
@@ -91,11 +91,11 @@ Report.SetArrayField("issues", Issues);
 
 if (Issues.Num() > 0)
 {
-	Warning(f"Found {CycleCount} circular Blackboard parent chains and {ExcessiveDepthCount} overly deep hierarchies across {ScannedBlackboards} assets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} circular Blackboard parent chains and {} overly deep hierarchies across {} assets.", CycleCount, ExcessiveDepthCount, ScannedBlackboards);
 }
 else
 {
-	Log(f"All {ScannedBlackboards} Blackboard parent hierarchies are acyclic and within depth {MaxAllowedParentDepth}.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} Blackboard parent hierarchies are acyclic and within depth {}.", ScannedBlackboards, MaxAllowedParentDepth);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 TSet<FString> ReservedASMemberNames;
 ReservedASMemberNames.Add("HealthComponent");
@@ -32,7 +32,7 @@ int32 BlockedCount = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -91,11 +91,11 @@ Report.SetArrayField("readinessReports", ReadinessReports);
 
 if (BlockedCount > 0)
 {
-	Warning(f"Reparenting readiness check: {BlockedCount} Character Blueprints have SCS component collisions; {ReadyCount} are ready.");
+	UE_LOGFMT(LogAngelscript, Warning, "Reparenting readiness check: {} Character Blueprints have SCS component collisions; {} are ready.", BlockedCount, ReadyCount);
 }
 else
 {
-	Log(f"All {ReadyCount} Character Blueprints passed reparenting readiness checks.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} Character Blueprints passed reparenting readiness checks.", ReadyCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

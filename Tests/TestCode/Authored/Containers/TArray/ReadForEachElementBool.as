@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TArray<bool> is counted by range-for.
+ * @summary A const& TArray<bool> is counted by range-for.
  * @topic Containers
  *
  * ReadForEachElementBool
  */
 /**
  * @begin ReadForEachElementBool
- * @summary A const&in TArray<bool> is counted by range-for.
+ * @summary A const& TArray<bool> is counted by range-for.
  * @topic Containers
  */
-bool ReadForEachElementBool(const TArray<bool>&in Values)
+bool ReadForEachElementBool(const TArray<bool>& Values)
 {
 	int32 Count = 0;
 	for (const bool& Value : Values)

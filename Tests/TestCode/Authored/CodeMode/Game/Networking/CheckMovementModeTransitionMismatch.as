@@ -81,6 +81,6 @@ Report.SetNumberField("ignoringErrorChecksCount", IgnoringErrorChecksCount);
 Report.SetNumberField("modeVelocityAnomalyCount", ModeVelocityAnomalyCount);
 Report.SetArrayField("anomalies", Anomalies);
 
-Log(f"Movement mode audit: {CharacterActors.Num()} characters, {MovementNotReplicatedCount} missing movement rep, {IgnoringErrorChecksCount} ignoring error checks, {ModeVelocityAnomalyCount} velocity anomalies.");
+UE_LOGFMT(LogAngelscript, Log, "Movement mode audit: {} characters, {} missing movement rep, {} ignoring error checks, {} velocity anomalies.", CharacterActors.Num(), MovementNotReplicatedCount, IgnoringErrorChecksCount, ModeVelocityAnomalyCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

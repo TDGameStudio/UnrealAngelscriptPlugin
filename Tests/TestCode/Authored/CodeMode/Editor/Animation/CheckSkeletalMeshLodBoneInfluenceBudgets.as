@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 int32 MaxActiveBonesLOD0 = 120;
 int32 MaxActiveBonesLowLOD = 55;
@@ -67,6 +67,6 @@ Report.SetNumberField("scannedSkeletalMeshes", ScannedMeshes);
 Report.SetNumberField("violationCount", Violations.Num());
 Report.SetArrayField("violations", Violations);
 
-Log(f"Audited LOD skinning budgets across {ScannedMeshes} skeletal meshes; found {Violations.Num()} LOD violations.");
+UE_LOGFMT(LogAngelscript, Log, "Audited LOD skinning budgets across {} skeletal meshes; found {} LOD violations.", ScannedMeshes, Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

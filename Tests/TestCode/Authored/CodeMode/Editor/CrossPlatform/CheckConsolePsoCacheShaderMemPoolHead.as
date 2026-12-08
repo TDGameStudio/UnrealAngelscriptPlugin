@@ -87,11 +87,11 @@ Report.SetArrayField("platforms", PlatformSummaries);
 
 if (PoolOverruns > 0 || MissingPsoPrecache > 0)
 {
-	Warning(f"Console memory/PSO config audit flagged {PoolOverruns} streaming pool overruns and {MissingPsoPrecache} platforms missing r.PSOPrecaching=1.");
+	UE_LOGFMT(LogAngelscript, Warning, "Console memory/PSO config audit flagged {} streaming pool overruns and {} platforms missing r.PSOPrecaching=1.", PoolOverruns, MissingPsoPrecache);
 }
 else
 {
-	Log(f"Console memory/PSO config audit passed across {ConfigsFound} Engine.ini files.");
+	UE_LOGFMT(LogAngelscript, Log, "Console memory/PSO config audit passed across {} Engine.ini files.", ConfigsFound);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -494,7 +494,7 @@ struct FMutOwner
 	}
 }
 
-int WriteMutOut(int& out Target)
+int WriteMutOut(int& Target)
 {
 	Target = 31;
 	return Target;

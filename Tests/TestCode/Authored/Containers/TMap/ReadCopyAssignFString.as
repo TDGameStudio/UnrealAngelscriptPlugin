@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TMap<FString, int> reports assigned pairs.
+ * @summary A const& TMap<FString, int> reports assigned pairs.
  * @topic Containers
  *
  * ReadCopyAssignFString
  */
 /**
  * @begin ReadCopyAssignFString
- * @summary A const&in TMap<FString, int> reports assigned pairs.
+ * @summary A const& TMap<FString, int> reports assigned pairs.
  * @topic Containers
  */
-bool ReadCopyAssignFString(const TMap<FString, int>&in Values)
+bool ReadCopyAssignFString(const TMap<FString, int>& Values)
 {
 	return Values.Num() == 3
 		&& Values.Contains("alpha") && Values.Contains("beta") && Values.Contains("gamma")

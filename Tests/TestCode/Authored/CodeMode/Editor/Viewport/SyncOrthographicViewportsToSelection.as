@@ -72,6 +72,6 @@ Report.SetNumberField("centroidY", Centroid.Y);
 Report.SetNumberField("centroidZ", Centroid.Z);
 Report.SetArrayField("viewports", SyncedViews);
 
-Log(f"Synchronized {SyncedOrthoCount} orthographic viewport(s) to selection centroid.");
+UE_LOGFMT(LogAngelscript, Log, "Synchronized {} orthographic viewport(s) to selection centroid.", SyncedOrthoCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

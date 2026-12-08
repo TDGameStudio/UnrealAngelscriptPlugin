@@ -20,7 +20,7 @@ FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
-const FName TargetMap = n"/Game/Maps/PersistentWorld";
+const FName TargetMap = FName("/Game/Maps/PersistentWorld");
 
 TSet<FName> Closure;
 TArray<FName> Frontier;
@@ -33,7 +33,7 @@ for (int32 Cursor = 0; Cursor < Frontier.Num(); ++Cursor)
 	IAssetRegistry::GetDependencies(Frontier[Cursor], DepOptions, Deps);
 	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)
 	{
-		FString DepStr = f"{Deps[DepIdx]}";
+		FString DepStr = FString::Format("{}", Deps[DepIdx]);
 		if (DepStr.StartsWith("/Game/") && !Closure.Contains(Deps[DepIdx]))
 		{
 			Closure.Add(Deps[DepIdx]);
@@ -45,7 +45,7 @@ for (int32 Cursor = 0; Cursor < Frontier.Num(); ++Cursor)
 TMap<FString, int32> DomainBuckets;
 for (FName Pkg : Closure)
 {
-	FString PkgPath = f"{Pkg}";
+	FString PkgPath = FString::Format("{}", Pkg);
 	FString Remainder = PkgPath.RightChop(6);
 	int32 SlashPos = Remainder.Find("/");
 	FString DomainName = SlashPos > 0 ? Remainder.Left(SlashPos) : "(Root)";
@@ -73,11 +73,11 @@ for (int32 DomainBuckets_Idx = 0; DomainBuckets_Idx < DomainBuckets_Keys.Num(); 
 }
 
 FJsonObject Report;
-Report.SetStringField("targetMap", f"{TargetMap}");
+Report.SetStringField("targetMap", FString::Format("{}", TargetMap));
 Report.SetNumberField("totalTransitiveGamePackages", Closure.Num());
 Report.SetNumberField("domainBucketCount", DomainBuckets.Num());
 Report.SetObjectField("domainBreakdown", DomainBreakdown);
 
-Log(f"Cook closure for {TargetMap} pulls in {Closure.Num()} /Game/ packages across {DomainBuckets.Num()} content domains.");
+UE_LOGFMT(LogAngelscript, Log, "Cook closure for {} pulls in {} /Game/ packages across {} content domains.", TargetMap, Closure.Num(), DomainBuckets.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

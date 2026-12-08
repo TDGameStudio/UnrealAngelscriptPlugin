@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<FVector> is filled by assigning a local source array.
+ * @summary An & TArray<FVector> is filled by assigning a local source array.
  * @topic Containers
  *
  * FillByCopyAssignFVector
  */
 /**
  * @begin FillByCopyAssignFVector
- * @summary An &out TArray<FVector> is filled by assigning a local source array.
+ * @summary An & TArray<FVector> is filled by assigning a local source array.
  * @topic Containers
  */
-void FillByCopyAssignFVector(TArray<FVector>&out Result)
+void FillByCopyAssignFVector(TArray<FVector>& Result)
 {
 	TArray<FVector> Source;
 	Source.Add(FVector(1.0f, 0.0f, 0.0f));

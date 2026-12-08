@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> GameAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", GameAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), GameAssets, true);
 
 TSet<FName> SeenPackages;
 TArray<FString> CheckedOutPackages;
@@ -31,7 +31,7 @@ for (int32 Index = 0; Index < GameAssets.Num(); ++Index)
 	}
 	SeenPackages.Add(PkgName);
 
-	FString PkgPath = f"{PkgName}";
+	FString PkgPath = FString::Format("{}", PkgName);
 	FSourceControlFileState State;
 	if (SourceControl::GetFileState(PkgPath, State) && State.bIsCheckedOut)
 	{
@@ -60,6 +60,6 @@ Report.SetNumberField("remainingModifiedCount", CheckedOutPackages.Num() - Rever
 Report.SetBoolField("revertSucceeded", bRevertSucceeded);
 Report.SetArrayField("revertedPackages", RevertedJson);
 
-Log(f"Revert-unchanged checked {CheckedOutPackages.Num()} checked-out packages and reverted {RevertedFiles.Num()} unchanged files.");
+UE_LOGFMT(LogAngelscript, Log, "Revert-unchanged checked {} checked-out packages and reverted {} unchanged files.", CheckedOutPackages.Num(), RevertedFiles.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

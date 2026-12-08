@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio"), Assets, true);
 
 FJsonArray CuesWithOrphans;
 int32 ScannedCues = 0;
@@ -64,7 +64,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		USoundNode Node = Cue.AllNodes[NodeIdx];
 		if (Node != nullptr && !Visited.Contains(Node))
 		{
-			OrphanNames.AddString(f"{Node.GetClass().GetName()}:{Node.GetName()}");
+			OrphanNames.AddString(FString::Format("{}:{}", Node.GetClass().GetName(), Node.GetName()));
 			TotalOrphanNodes += 1;
 		}
 	}
@@ -86,6 +86,6 @@ Report.SetNumberField("cuesWithOrphans", CuesWithOrphans.Num());
 Report.SetNumberField("totalOrphanNodes", TotalOrphanNodes);
 Report.SetArrayField("results", CuesWithOrphans);
 
-Log(f"Found {TotalOrphanNodes} unreachable USoundNode instances across {CuesWithOrphans.Num()} of {ScannedCues} SoundCues.");
+UE_LOGFMT(LogAngelscript, Log, "Found {} unreachable USoundNode instances across {} of {} SoundCues.", TotalOrphanNodes, CuesWithOrphans.Num(), ScannedCues);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

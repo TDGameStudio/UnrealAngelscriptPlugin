@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<bool> is filled by range-for from a local source.
+ * @summary An & TArray<bool> is filled by range-for from a local source.
  * @topic Containers
  *
  * FillByForEachElementBool
  */
 /**
  * @begin FillByForEachElementBool
- * @summary An &out TArray<bool> is filled by range-for from a local source.
+ * @summary An & TArray<bool> is filled by range-for from a local source.
  * @topic Containers
  */
-void FillByForEachElementBool(TArray<bool>&out Result)
+void FillByForEachElementBool(TArray<bool>& Result)
 {
 	TArray<bool> Source;
 	Source.Add(false);

@@ -52,7 +52,7 @@ for (int32 Index = 0; Index < NavAreaClasses.Num(); ++Index)
 		Issues.AddObject(Item);
 	}
 
-	FString ColorKey = f"{DrawColor.R},{DrawColor.G},{DrawColor.B}";
+	FString ColorKey = FString::Format("{},{},{}", DrawColor.R, DrawColor.G, DrawColor.B);
 	FString ExistingClass;
 	if (ColorToFirstClass.Find(ColorKey, ExistingClass))
 	{
@@ -78,11 +78,11 @@ Report.SetArrayField("issues", Issues);
 
 if (Issues.Num() > 0)
 {
-	Warning(f"Found {CostIssueCount} UNavArea cost errors and {ColorCollisionCount} DrawColor collisions across {InspectedClasses} NavArea classes.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} UNavArea cost errors and {} DrawColor collisions across {} NavArea classes.", CostIssueCount, ColorCollisionCount, InspectedClasses);
 }
 else
 {
-	Log(f"All {InspectedClasses} UNavArea subclasses have valid travel costs and distinct debug DrawColor values.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} UNavArea subclasses have valid travel costs and distinct debug DrawColor values.", InspectedClasses);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

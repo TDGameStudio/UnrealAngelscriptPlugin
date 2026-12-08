@@ -36,7 +36,7 @@ FSoftObjectPath RenderMapPath("/Game/Maps/Cinematics_Master.Cinematics_Master");
 Queue.DeleteAllJobs();
 
 TArray<FAssetData> ShotAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Cinematics/Shots", ShotAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Cinematics/Shots"), ShotAssets, true);
 
 FJsonArray QueuedJobs;
 for (int32 Index = 0; Index < ShotAssets.Num(); ++Index)
@@ -74,6 +74,6 @@ Report.SetNumberField("queuedJobCount", QueuedJobs.Num());
 Report.SetBoolField("hasPresetConfig", PresetConfig != nullptr);
 Report.SetArrayField("jobs", QueuedJobs);
 
-Log(f"Populated Movie Render Queue with {QueuedJobs.Num()} shot jobs from /Game/Cinematics/Shots.");
+UE_LOGFMT(LogAngelscript, Log, "Populated Movie Render Queue with {} shot jobs from /Game/Cinematics/Shots.", QueuedJobs.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

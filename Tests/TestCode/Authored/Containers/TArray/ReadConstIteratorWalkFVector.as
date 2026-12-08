@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TArray<FVector> is walked with TArrayConstIterator.
+ * @summary A const& TArray<FVector> is walked with TArrayConstIterator.
  * @topic Containers
  *
  * ReadConstIteratorWalkFVector
  */
 /**
  * @begin ReadConstIteratorWalkFVector
- * @summary A const&in TArray<FVector> is walked with TArrayConstIterator.
+ * @summary A const& TArray<FVector> is walked with TArrayConstIterator.
  * @topic Containers
  */
-bool ReadConstIteratorWalkFVector(const TArray<FVector>&in Values)
+bool ReadConstIteratorWalkFVector(const TArray<FVector>& Values)
 {
 	TArrayConstIterator<FVector> ConstIterator = Values.Iterator();
 	const FVector& First = ConstIterator.Proceed();

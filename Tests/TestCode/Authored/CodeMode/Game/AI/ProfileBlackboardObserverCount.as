@@ -55,7 +55,7 @@ for (int32 Index = 0; Index < Controllers.Num(); ++Index)
 		Entry.SetNumberField("staleObservers", Stats.UnboundStaleObserverCount);
 		Entry.SetNumberField("queuedNotifications", Stats.PausedNotificationCount);
 		HeavyBlackboards.AddObject(Entry);
-		Warning(f"Blackboard on {AI.GetActorNameOrLabel()} has {Stats.TotalObserverCount} observers ({Stats.UnboundStaleObserverCount} stale).");
+		UE_LOGFMT(LogAngelscript, Warning, "Blackboard on {} has {} observers ({} stale).", AI.GetActorNameOrLabel(), Stats.TotalObserverCount, Stats.UnboundStaleObserverCount);
 	}
 }
 
@@ -65,6 +65,6 @@ Report.SetNumberField("maxObserversOnSingleAgent", MaxObserversSeen);
 Report.SetNumberField("flaggedBlackboardCount", HeavyBlackboards.Num());
 Report.SetArrayField("flaggedBlackboards", HeavyBlackboards);
 
-Log(f"Blackboard observer audit: {TotalObservers} total observers, max {MaxObserversSeen}/agent, {HeavyBlackboards.Num()} flagged.");
+UE_LOGFMT(LogAngelscript, Log, "Blackboard observer audit: {} total observers, max {}/agent, {} flagged.", TotalObservers, MaxObserversSeen, HeavyBlackboards.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

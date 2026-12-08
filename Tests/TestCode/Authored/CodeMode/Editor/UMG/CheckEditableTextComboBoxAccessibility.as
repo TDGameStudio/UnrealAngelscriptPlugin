@@ -73,6 +73,6 @@ Report.SetNumberField("totalComboBoxes", TotalComboBoxes);
 Report.SetNumberField("emptyComboBoxCount", EmptyComboBoxes.Num());
 Report.SetArrayField("emptyComboBoxes", EmptyComboBoxes);
 
-Log(f"Audited {TotalEditableTextBoxes} UEditableTextBox and {TotalComboBoxes} UComboBoxString widgets ({MissingHintTextBoxes.Num()} missing hints, {EmptyComboBoxes.Num()} empty combos).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} UEditableTextBox and {} UComboBoxString widgets ({} missing hints, {} empty combos).", TotalEditableTextBoxes, TotalComboBoxes, MissingHintTextBoxes.Num(), EmptyComboBoxes.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

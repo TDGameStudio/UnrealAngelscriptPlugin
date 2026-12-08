@@ -43,7 +43,7 @@ int VerifyGroup()
 	}
 
 	TArray<FAssetData> DataList;
-	FPrimaryAssetType MissingType(n"NonExistentPrimaryType");
+	FPrimaryAssetType MissingType(FName("NonExistentPrimaryType"));
 	if (Manager.GetPrimaryAssetDataList(MissingType, DataList) || DataList.Num() != 0)
 	{
 		return 4;
@@ -68,7 +68,7 @@ int VerifyGroup()
 		return 6;
 	}
 
-	Manager.CallOrRegister_OnCompletedInitialScan(Listener, n"OnInitialScanReady");
+	Manager.CallOrRegister_OnCompletedInitialScan(Listener, FName("OnInitialScanReady"));
 	Manager.CallOrRegister_OnCompletedInitialScan(Listener, NAME_None);
 
 	return 0;
@@ -86,7 +86,7 @@ class UAssetRegistrySampleAsset : UObject
 int VerifyGroup()
 {
 	UAssetRegistrySampleAsset SampleObj = Cast<UAssetRegistrySampleAsset>(
-		NewObject(GetTransientPackage(), UAssetRegistrySampleAsset::StaticClass(), n"AssetRegistrySampleObj", true));
+		NewObject(GetTransientPackage(), UAssetRegistrySampleAsset::StaticClass(), FName("AssetRegistrySampleObj"), true));
 	if (SampleObj == nullptr)
 	{
 		return 1;

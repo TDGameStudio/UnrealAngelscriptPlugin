@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), Assets, true);
 
 FJsonArray CompactedMeshes;
 int32 AuditedCount = 0;
@@ -75,6 +75,6 @@ Report.SetNumberField("auditedMeshes", AuditedCount);
 Report.SetNumberField("compactedCount", CompactedMeshes.Num());
 Report.SetArrayField("compactedMeshes", CompactedMeshes);
 
-Log(f"Pruned empty polygon groups and compacted {CompactedMeshes.Num()} of {AuditedCount} static meshes.");
+UE_LOGFMT(LogAngelscript, Log, "Pruned empty polygon groups and compacted {} of {} static meshes.", CompactedMeshes.Num(), AuditedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

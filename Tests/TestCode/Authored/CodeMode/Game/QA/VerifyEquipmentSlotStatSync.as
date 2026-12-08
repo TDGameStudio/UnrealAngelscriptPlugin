@@ -66,7 +66,7 @@ for (int32 Idx = 0; Idx < Characters.Num(); ++Idx)
 		}
 	}
 
-	double LiveEquipmentArmor = GASDebug::GetAttributeBonusFromSource(CharActor, n"Combat.Armor", n"Source.Equipment");
+	double LiveEquipmentArmor = GASDebug::GetAttributeBonusFromSource(CharActor, FName("Combat.Armor"), FName("Source.Equipment"));
 	bool bStatDesync = FMath::Abs(LiveEquipmentArmor - ExpectedArmorBonus) > 0.1;
 
 	if (bDuplicateSlotItem || bStatDesync)
@@ -88,6 +88,6 @@ Report.SetNumberField("issueCount", Issues.Num());
 Report.SetBoolField("passed", Issues.Num() == 0);
 Report.SetArrayField("issues", Issues);
 
-Log(f"Equipment exclusivity audit checked {Characters.Num()} characters ({Issues.Num()} slot/stat issues).");
+UE_LOGFMT(LogAngelscript, Log, "Equipment exclusivity audit checked {} characters ({} slot/stat issues).", Characters.Num(), Issues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

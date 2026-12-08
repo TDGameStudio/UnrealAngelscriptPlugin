@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Muzzles;
-GetAllActorsOfClassWithTag(n"TurretMuzzle", Muzzles);
+GetAllActorsOfClassWithTag(FName("TurretMuzzle"), Muzzles);
 
 const float64 SafeArmingDistanceCm = 300.0;
 int32 ClearMuzzles = 0;
@@ -62,7 +62,7 @@ for (int32 Index = 0; Index < Muzzles.Num(); ++Index)
 		Item.SetNumberField("obstructionDistanceCm", Hit.Distance);
 		Item.SetStringField("hitActor", Hit.GetActor() != nullptr ? Hit.GetActor().GetActorNameOrLabel() : "Unknown");
 		Obstructions.AddObject(Item);
-		Warning(f"Turret muzzle {Muzzle.GetActorNameOrLabel()} obstructed at {Hit.Distance} cm.");
+		UE_LOGFMT(LogAngelscript, Warning, "Turret muzzle {} obstructed at {} cm.", Muzzle.GetActorNameOrLabel(), Hit.Distance);
 	}
 	else
 	{
@@ -76,6 +76,6 @@ Report.SetNumberField("clearMuzzles", ClearMuzzles);
 Report.SetNumberField("obstructedMuzzles", ObstructedMuzzles);
 Report.SetArrayField("obstructions", Obstructions);
 
-Log(f"Projectile line-of-fire audit complete: {ClearMuzzles} clear, {ObstructedMuzzles} obstructed within {SafeArmingDistanceCm} cm.");
+UE_LOGFMT(LogAngelscript, Log, "Projectile line-of-fire audit complete: {} clear, {} obstructed within {} cm.", ClearMuzzles, ObstructedMuzzles, SafeArmingDistanceCm);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

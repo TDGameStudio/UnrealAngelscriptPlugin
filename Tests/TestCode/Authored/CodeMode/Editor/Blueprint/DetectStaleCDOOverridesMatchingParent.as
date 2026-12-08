@@ -17,10 +17,10 @@
  * @topic CodeMode
  */
 TArray<FName> TrackedProperties;
-TrackedProperties.Add(n"NetUpdateFrequency");
-TrackedProperties.Add(n"MinNetUpdateFrequency");
-TrackedProperties.Add(n"InitialLifeSpan");
-TrackedProperties.Add(n"NetCullDistanceSquared");
+TrackedProperties.Add(FName("NetUpdateFrequency"));
+TrackedProperties.Add(FName("MinNetUpdateFrequency"));
+TrackedProperties.Add(FName("InitialLifeSpan"));
+TrackedProperties.Add(FName("NetCullDistanceSquared"));
 
 TArray<UObject> ActorCDOs;
 IAssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
@@ -65,6 +65,6 @@ Report.SetNumberField("scannedCDOs", ActorCDOs.Num());
 Report.SetNumberField("redundantOverrideCount", MatchingOverrides.Num());
 Report.SetArrayField("redundantOverrides", MatchingOverrides);
 
-Log(f"Scanned {ActorCDOs.Num()} Blueprint CDOs and found {MatchingOverrides.Num()} stale overrides matching parent defaults.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} Blueprint CDOs and found {} stale overrides matching parent defaults.", ActorCDOs.Num(), MatchingOverrides.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

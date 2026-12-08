@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TSet<UObject> reports assigned membership by identity.
+ * @summary A const& TSet<UObject> reports assigned membership by identity.
  * @topic Containers
  *
  * ReadCopyAssignUObject
  */
 /**
  * @begin ReadCopyAssignUObject
- * @summary A const&in TSet<UObject> reports assigned membership by identity.
+ * @summary A const& TSet<UObject> reports assigned membership by identity.
  * @topic Containers
  */
-bool ReadCopyAssignUObject(const TSet<UObject>&in Values)
+bool ReadCopyAssignUObject(const TSet<UObject>& Values)
 {
 	int32 Count = 0;
 	for (UObject Item : Values)

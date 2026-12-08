@@ -64,7 +64,7 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 	}
 }
 
-Log(f"LightmapType override audit: {ForceVolumetricOnLargeCount} large ForceVolumetric, {ForceSurfaceOnMovableCount} movable ForceSurface.");
+UE_LOGFMT(LogAngelscript, Log, "LightmapType override audit: {} large ForceVolumetric, {} movable ForceSurface.", ForceVolumetricOnLargeCount, ForceSurfaceOnMovableCount);
 
 FJsonObject Report;
 Report.SetNumberField("scannedActors", MeshActors.Num());

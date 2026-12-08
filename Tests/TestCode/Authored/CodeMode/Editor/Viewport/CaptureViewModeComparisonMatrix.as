@@ -69,6 +69,6 @@ Report.SetNumberField("capturesQueued", MatrixShots.Num());
 Report.SetBoolField("restoredInitialViewMode", ActiveViewport.GetViewMode() == InitialMode);
 Report.SetArrayField("matrix", MatrixShots);
 
-Log(f"Queued {MatrixShots.Num()}-pass view-mode comparison matrix in {MatrixDir}.");
+UE_LOGFMT(LogAngelscript, Log, "Queued {}-pass view-mode comparison matrix in {}.", MatrixShots.Num(), MatrixDir);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

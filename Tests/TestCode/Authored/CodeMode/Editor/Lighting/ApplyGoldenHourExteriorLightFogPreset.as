@@ -113,6 +113,6 @@ Report.SetNumberField("configuredSkyAtmospheres", ConfiguredSkyAtmospheres);
 Report.SetNumberField("configuredFogActors", ConfiguredFogActors);
 Report.SetNumberField("configuredPostVolumes", ConfiguredPostVolumes);
 
-Log(f"Applied Golden Hour preset: {ConfiguredLights} sun, {ConfiguredSkyAtmospheres} sky, {ConfiguredFogActors} fog, {ConfiguredPostVolumes} post-process volumes.");
+UE_LOGFMT(LogAngelscript, Log, "Applied Golden Hour preset: {} sun, {} sky, {} fog, {} post-process volumes.", ConfiguredLights, ConfiguredSkyAtmospheres, ConfiguredFogActors, ConfiguredPostVolumes);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -59,7 +59,7 @@ for (int32 Idx = 0; Idx < Captures.Num(); ++Idx)
 	{
 		FJsonObject Item;
 		Item.SetStringField("actor", Capture.GetActorNameOrLabel());
-		Item.SetStringField("class", f"{Capture.GetClass().GetName()}");
+		Item.SetStringField("class", FString::Format("{}", Capture.GetClass().GetName()));
 		Item.SetArrayField("issues", Issues);
 		Findings.AddObject(Item);
 	}
@@ -71,6 +71,6 @@ Report.SetNumberField("movableCaptureCount", MovableCaptureCount);
 Report.SetNumberField("hiddenCaptureCount", HiddenCaptureCount);
 Report.SetArrayField("findings", Findings);
 
-Log(f"Reflection capture check: {Captures.Num()} captures, {MovableCaptureCount} movable, {HiddenCaptureCount} hidden.");
+UE_LOGFMT(LogAngelscript, Log, "Reflection capture check: {} captures, {} movable, {} hidden.", Captures.Num(), MovableCaptureCount, HiddenCaptureCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

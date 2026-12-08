@@ -18,10 +18,10 @@
  * @topic CodeMode
  */
 TArray<FMessageLogEntryInfo> LightingEntries;
-EditorMessageLog::GetMessages(n"LightingResults", LightingEntries);
+EditorMessageLog::GetMessages(FName("LightingResults"), LightingEntries);
 
 TArray<FMessageLogEntryInfo> PieEntries;
-EditorMessageLog::GetMessages(n"PIE", PieEntries);
+EditorMessageLog::GetMessages(FName("PIE"), PieEntries);
 
 int32 OverlappingUvWarnings = 0;
 int32 AccessedNoneErrors = 0;
@@ -70,6 +70,6 @@ Report.SetNumberField("accessedNoneErrors", AccessedNoneErrors);
 Report.SetArrayField("lightingResults", LightingSamples);
 Report.SetArrayField("pieMessages", PieSamples);
 
-Log(f"LightingResults={LightingEntries.Num()} (overlapping UVs={OverlappingUvWarnings}), PIE={PieEntries.Num()} (Accessed None={AccessedNoneErrors}).");
+UE_LOGFMT(LogAngelscript, Log, "LightingResults={} (overlapping UVs={}), PIE={} (Accessed None={}).", LightingEntries.Num(), OverlappingUvWarnings, PieEntries.Num(), AccessedNoneErrors);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -31,7 +31,7 @@ for (int32 Idx = 0; Idx < Volumes.Num(); ++Idx)
 		continue;
 	}
 
-	FString ClassName = f"{Vol.GetClass().GetName()}";
+	FString ClassName = FString::Format("{}", Vol.GetClass().GetName());
 	FVector Origin;
 	FVector Extent;
 	Vol.GetActorBounds(false, Origin, Extent);
@@ -56,6 +56,6 @@ Report.SetStringField("largestVolumeActor", LargestVolumeActor);
 Report.SetNumberField("largestVolumeRadiusCm", LargestRadius);
 Report.SetArrayField("volumes", Entries);
 
-Log(f"Checked bounds distribution across {Volumes.Num()} level volumes.");
+UE_LOGFMT(LogAngelscript, Log, "Checked bounds distribution across {} level volumes.", Volumes.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

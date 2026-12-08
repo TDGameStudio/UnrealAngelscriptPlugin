@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<FVector> is overwritten in place by Copy.
+ * @summary An & TArray<FVector> is overwritten in place by Copy.
  * @topic Containers
  *
  * MutateCopyRangeFVector
  */
 /**
  * @begin MutateCopyRangeFVector
- * @summary An &inout TArray<FVector> is overwritten in place by Copy.
+ * @summary An & TArray<FVector> is overwritten in place by Copy.
  * @topic Containers
  */
-void MutateCopyRangeFVector(TArray<FVector>&inout Values)
+void MutateCopyRangeFVector(TArray<FVector>& Values)
 {
 	TArray<FVector> Source;
 	Source.Add(FVector(1.0f, 0.0f, 0.0f));

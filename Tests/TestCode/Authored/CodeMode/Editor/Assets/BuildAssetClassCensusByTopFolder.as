@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), AllAssets, true, true);
 
 TMap<FString, int32> CountsByFolder;
 TMap<FString, int32> CountsByClass;
@@ -25,10 +25,10 @@ TMap<FString, int32> CountsByClass;
 for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 {
 	FAssetData Asset = AllAssets[Index];
-	FString PkgPath = f"{Asset.PackagePath}";
+	FString PkgPath = FString::Format("{}", Asset.PackagePath);
 	TArray<FString> Segments;
 	PkgPath.ParseIntoArray(Segments, "/", true);
-	FString TopFolder = Segments.Num() >= 2 ? f"/Game/{Segments[1]}" : "/Game";
+	FString TopFolder = Segments.Num() >= 2 ? FString::Format("/Game/{}", Segments[1]) : "/Game";
 
 	int32 FolderTotal = 0;
 	CountsByFolder.Find(TopFolder, FolderTotal);
@@ -69,6 +69,6 @@ Report.SetNumberField("distinctClassCount", CountsByClass.Num());
 Report.SetObjectField("byTopFolder", FolderJson);
 Report.SetObjectField("byAssetClass", ClassJson);
 
-Log(f"Asset census tallied {AllAssets.Num()} assets across {CountsByFolder.Num()} folders and {CountsByClass.Num()} classes.");
+UE_LOGFMT(LogAngelscript, Log, "Asset census tallied {} assets across {} folders and {} classes.", AllAssets.Num(), CountsByFolder.Num(), CountsByClass.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

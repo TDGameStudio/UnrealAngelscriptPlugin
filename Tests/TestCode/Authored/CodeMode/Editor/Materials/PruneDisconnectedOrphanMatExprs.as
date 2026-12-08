@@ -35,7 +35,7 @@ RootProperties.Add(EMaterialProperty::MP_PixelDepthOffset);
 RootProperties.Add(EMaterialProperty::MP_MaterialAttributes);
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Materials", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Materials"), Assets, true);
 
 FJsonArray CleanedMaterials;
 int32 TotalPrunedNodes = 0;
@@ -136,6 +136,6 @@ Report.SetNumberField("cleanedMaterialCount", CleanedMaterials.Num());
 Report.SetNumberField("totalPrunedExpressions", TotalPrunedNodes);
 Report.SetArrayField("cleanedMaterials", CleanedMaterials);
 
-Log(f"Pruned {TotalPrunedNodes} disconnected orphan expressions across {CleanedMaterials.Num()} materials.");
+UE_LOGFMT(LogAngelscript, Log, "Pruned {} disconnected orphan expressions across {} materials.", TotalPrunedNodes, CleanedMaterials.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

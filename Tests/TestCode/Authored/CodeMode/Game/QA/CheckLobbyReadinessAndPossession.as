@@ -42,7 +42,7 @@ for (int32 Idx = 0; Idx < Controllers.Num(); ++Idx)
 	APawn ViewTarget = PC.GetPawn();
 
 	bool bMissingPlayerState = (PS == nullptr);
-	bool bIsSpectator = (PS != nullptr && PS.ActorHasTag(n"Spectator"));
+	bool bIsSpectator = (PS != nullptr && PS.ActorHasTag(FName("Spectator")));
 	bool bUnpossessedActivePlayer = (!bIsSpectator && Pawn == nullptr);
 	bool bMissingViewTarget = (ViewTarget == nullptr);
 
@@ -64,6 +64,6 @@ Report.SetNumberField("issueCount", Issues.Num());
 Report.SetBoolField("passed", Issues.Num() == 0);
 Report.SetArrayField("issues", Issues);
 
-Log(f"PlayerController possession audit checked {Controllers.Num()} controllers ({Issues.Num()} binding/possession issues).");
+UE_LOGFMT(LogAngelscript, Log, "PlayerController possession audit checked {} controllers ({} binding/possession issues).", Controllers.Num(), Issues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

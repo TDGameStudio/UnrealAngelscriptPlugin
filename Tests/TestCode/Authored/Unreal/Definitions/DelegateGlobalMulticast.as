@@ -78,7 +78,7 @@ bool Verify_UD_100_DelegateGlobalMu_Runtime()
 bool Verify_UD_100_DelegateGlobalMu_Format()
 {
 	int32 N = 300;
-	FString Msg = f"Definitions_{N}";
+	FString Msg = FString::Format("Definitions_{}", N);
 	return Msg.Len() > 0 && Msg.Contains("Definitions");
 }
 /** @end */

@@ -18,11 +18,11 @@
  * @topic CodeMode
  */
 int32 ConfiguredBudgetKb = -128;
-Log("Pre-throw checkpoint: validating memory budget threshold.");
+UE_LOGFMT(LogAngelscript, Log, "Pre-throw checkpoint: validating memory budget threshold.");
 
 if (ConfiguredBudgetKb < 0)
 {
-	Warning(f"Invalid negative budget threshold detected: {ConfiguredBudgetKb} KB.");
+	UE_LOGFMT(LogAngelscript, Warning, "Invalid negative budget threshold detected: {} KB.", ConfiguredBudgetKb);
 	Throw("Invariant violated: ConfiguredBudgetKb must be non-negative.");
 }
 

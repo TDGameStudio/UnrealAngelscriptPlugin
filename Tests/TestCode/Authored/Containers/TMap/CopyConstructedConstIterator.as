@@ -13,7 +13,7 @@
 bool CopyConstructedConstIterator()
 {
 	TMap<FName, int32> Map;
-	Map.Add(n"Alpha", 1);
+	Map.Add(FName("Alpha"), 1);
 	const TMap<FName, int32> ConstMap = Map;
 	TMapConstIterator<FName, int32> Other = ConstMap.Iterator();
 	TMapConstIterator<FName, int32> It(Other);

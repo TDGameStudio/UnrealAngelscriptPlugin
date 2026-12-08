@@ -93,8 +93,8 @@ int VerifyGroup(UWorld World)
 		return 3;
 	}
 
-	Landscape.SetLandscapeMaterialScalarParameterValue(n"RoughnessScale", 0.75f);
-	Landscape.SetLandscapeMaterialVectorParameterValue(n"TintColor", FLinearColor(0.2f, 0.6f, 0.3f, 1.0f));
+	Landscape.SetLandscapeMaterialScalarParameterValue(FName("RoughnessScale"), 0.75f);
+	Landscape.SetLandscapeMaterialVectorParameterValue(FName("TintColor"), FLinearColor(0.2f, 0.6f, 0.3f, 1.0f));
 
 	Landscape.SetGrassEnabled(false, false);
 	if (Landscape.GetGrassEnabled())

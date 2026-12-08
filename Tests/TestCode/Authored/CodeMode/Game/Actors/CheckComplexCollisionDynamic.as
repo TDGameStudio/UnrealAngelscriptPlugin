@@ -51,7 +51,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 		}
 
 		MovablePrimCount += 1;
-		FString Profile = f"{Prim.GetCollisionProfileName()}";
+		FString Profile = FString::Format("{}", Prim.GetCollisionProfileName());
 		int32 Count = 0;
 		ProfileHistogram.Find(Profile, Count);
 		ProfileHistogram.Add(Profile, Count + 1);
@@ -71,7 +71,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 		{
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Prim.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Prim.GetName()));
 			Item.SetStringField("profile", Profile);
 			Item.SetBoolField("simulatingPhysics", Prim.IsSimulatingPhysics());
 			Anomalies.AddObject(Item);
@@ -96,6 +96,6 @@ Report.SetNumberField("blockAllPhysicsCount", BlockAllDynamicCount);
 Report.SetObjectField("profileHistogram", HistogramJson);
 Report.SetArrayField("anomalies", Anomalies);
 
-Log(f"Dynamic collision profile audit: {CustomProfileCount} Custom profiles and {BlockAllDynamicCount} BlockAll physics primitives.");
+UE_LOGFMT(LogAngelscript, Log, "Dynamic collision profile audit: {} Custom profiles and {} BlockAll physics primitives.", CustomProfileCount, BlockAllDynamicCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

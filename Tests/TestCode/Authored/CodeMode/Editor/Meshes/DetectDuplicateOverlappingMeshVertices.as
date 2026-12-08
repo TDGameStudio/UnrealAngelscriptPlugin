@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), Assets, true);
 
 FJsonArray Offenders;
 int32 AuditedCount = 0;
@@ -51,7 +51,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		int32 Qx = FMath::RoundToInt(P.X * 10.0);
 		int32 Qy = FMath::RoundToInt(P.Y * 10.0);
 		int32 Qz = FMath::RoundToInt(P.Z * 10.0);
-		FString Key = f"{Qx}_{Qy}_{Qz}";
+		FString Key = FString::Format("{}_{}_{}", Qx, Qy, Qz);
 
 		if (UniqueBuckets.Contains(Key))
 		{
@@ -80,6 +80,6 @@ Report.SetNumberField("auditedMeshes", AuditedCount);
 Report.SetNumberField("offenderCount", Offenders.Num());
 Report.SetArrayField("offenders", Offenders);
 
-Log(f"Checked vertex welding across {AuditedCount} static meshes; flagged {Offenders.Num()} with >15% coincident vertices.");
+UE_LOGFMT(LogAngelscript, Log, "Checked vertex welding across {} static meshes; flagged {} with >15% coincident vertices.", AuditedCount, Offenders.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

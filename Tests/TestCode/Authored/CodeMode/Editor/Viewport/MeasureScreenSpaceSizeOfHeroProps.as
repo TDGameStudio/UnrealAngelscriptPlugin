@@ -78,6 +78,6 @@ Report.SetNumberField("tinyPropCount", TinyPropCount);
 Report.SetNumberField("screenSizeThreshold", TinyScreenSizeThreshold);
 Report.SetArrayField("sampleTinyProps", TinyProps);
 
-Log(f"Evaluated {EvaluatedCount} static meshes within 100m; {TinyPropCount} occupy less than 1.5 percent screen height.");
+UE_LOGFMT(LogAngelscript, Log, "Evaluated {} static meshes within 100m; {} occupy less than 1.5 percent screen height.", EvaluatedCount, TinyPropCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

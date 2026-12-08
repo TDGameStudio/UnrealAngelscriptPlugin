@@ -75,6 +75,6 @@ Report.SetNumberField("inspectedConnections", Connections.Num());
 Report.SetNumberField("uninitializedHandlerCount", MissingHandlerCount);
 Report.SetArrayField("pipelines", Pipelines);
 
-Log(f"PacketHandler audit inspected {Connections.Num()} connections ({MissingHandlerCount} uninitialized or missing handlers).");
+UE_LOGFMT(LogAngelscript, Log, "PacketHandler audit inspected {} connections ({} uninitialized or missing handlers).", Connections.Num(), MissingHandlerCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -102,6 +102,6 @@ Report.SetNumberField("detachedComponentCount", DetachedCount);
 Report.SetArrayField("detachedByClass", ClassSummary);
 Report.SetArrayField("samples", DetachedSamples);
 
-Log(f"Detached scene component audit: {DetachedCount} orphaned non-root components out of {TotalSceneComps} total.");
+UE_LOGFMT(LogAngelscript, Log, "Detached scene component audit: {} orphaned non-root components out of {} total.", DetachedCount, TotalSceneComps);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -85,19 +85,19 @@ int VerifyGroup(UWorld World)
 		return 4;
 	}
 
-	VolumeSlider.OnValueChanged.AddUFunction(Listener, n"HandleValueChanged");
+	VolumeSlider.OnValueChanged.AddUFunction(Listener, FName("HandleValueChanged"));
 	if (!VolumeSlider.OnValueChanged.IsBound())
 	{
 		return 5;
 	}
 
-	VolumeSlider.OnValueChanged.Unbind(Listener, n"HandleValueChanged");
+	VolumeSlider.OnValueChanged.Unbind(Listener, FName("HandleValueChanged"));
 	if (VolumeSlider.OnValueChanged.IsBound())
 	{
 		return 6;
 	}
 
-	VolumeSlider.OnValueChanged.AddUFunction(Listener, n"HandleValueChanged");
+	VolumeSlider.OnValueChanged.AddUFunction(Listener, FName("HandleValueChanged"));
 	if (!VolumeSlider.OnValueChanged.IsBound())
 	{
 		return 7;
@@ -109,7 +109,7 @@ int VerifyGroup(UWorld World)
 		return 8;
 	}
 
-	VolumeSlider.OnValueChanged.AddUFunction(Listener, n"HandleValueChanged");
+	VolumeSlider.OnValueChanged.AddUFunction(Listener, FName("HandleValueChanged"));
 	VolumeSlider.OnValueChanged.Clear();
 	if (VolumeSlider.OnValueChanged.IsBound())
 	{

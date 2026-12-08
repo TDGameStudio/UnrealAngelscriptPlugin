@@ -63,9 +63,9 @@ Offsets.Add(FVector(-RigRadius * 0.9, RigRadius * 0.5, RigRadius * 0.4));
 Offsets.Add(FVector(-RigRadius * 0.6, -RigRadius * 0.85, RigRadius * 0.9));
 
 TArray<FName> RigRoles;
-RigRoles.Add(n"LookdevKeyLight");
-RigRoles.Add(n"LookdevFillLight");
-RigRoles.Add(n"LookdevRimLight");
+RigRoles.Add(FName("LookdevKeyLight"));
+RigRoles.Add(FName("LookdevFillLight"));
+RigRoles.Add(FName("LookdevRimLight"));
 
 FJsonArray LightsJson;
 for (int32 Index = 0; Index < Offsets.Num(); ++Index)
@@ -75,15 +75,15 @@ for (int32 Index = 0; Index < Offsets.Num(); ++Index)
 	AActor LightActor = SpawnActor(ASpotLight::StaticClass(), LightPos, AimRot);
 	if (LightActor == nullptr)
 	{
-		Warning(f"Failed to spawn light for role {RigRoles[Index]}.");
+		UE_LOGFMT(LogAngelscript, Warning, "Failed to spawn light for role {}.", RigRoles[Index]);
 		continue;
 	}
 
-	LightActor.Tags.Add(n"LookdevLightRig");
+	LightActor.Tags.Add(FName("LookdevLightRig"));
 	LightActor.Tags.Add(RigRoles[Index]);
 
 	FJsonObject Item;
-	Item.SetStringField("role", f"{RigRoles[Index]}");
+	Item.SetStringField("role", FString::Format("{}", RigRoles[Index]));
 	Item.SetStringField("actor", LightActor.GetActorNameOrLabel());
 	Item.SetNumberField("x", LightPos.X);
 	Item.SetNumberField("y", LightPos.Y);
@@ -97,6 +97,6 @@ Report.SetNumberField("rigRadiusCm", RigRadius);
 Report.SetNumberField("lightsSpawned", LightsJson.Num());
 Report.SetArrayField("lights", LightsJson);
 
-Log(f"Spawned {LightsJson.Num()} lookdev rig lights around {FocalActor.GetActorNameOrLabel()} at radius {RigRadius} cm.");
+UE_LOGFMT(LogAngelscript, Log, "Spawned {} lookdev rig lights around {} at radius {} cm.", LightsJson.Num(), FocalActor.GetActorNameOrLabel(), RigRadius);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

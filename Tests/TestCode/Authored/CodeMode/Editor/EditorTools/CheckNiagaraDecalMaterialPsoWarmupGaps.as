@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> NiagaraAssets;
-FTopLevelAssetPath NiagaraClass(n"/Script/Niagara", n"NiagaraSystem");
+FTopLevelAssetPath NiagaraClass(FName("/Script/Niagara"), FName("NiagaraSystem"));
 IAssetRegistry::GetAssetsByClass(NiagaraClass, NiagaraAssets);
 
 FAssetRegistryDependencyOptions DepOptions;
@@ -71,6 +71,6 @@ Report.SetNumberField("uniqueVfxMaterialsChecked", CheckedMaterials.Num());
 Report.SetNumberField("uncachedVfxMaterialCount", UncachedVfxMaterials.Num());
 Report.SetArrayField("uncachedVfxMaterials", UncachedVfxMaterials);
 
-Log(f"Audited {SystemsAudited} Niagara systems ({CheckedMaterials.Num()} unique VFX materials): {UncachedVfxMaterials.Num()} missing PSO warm-up.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Niagara systems ({} unique VFX materials): {} missing PSO warm-up.", SystemsAudited, CheckedMaterials.Num(), UncachedVfxMaterials.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

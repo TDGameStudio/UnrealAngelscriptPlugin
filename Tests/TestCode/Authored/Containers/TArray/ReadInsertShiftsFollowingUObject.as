@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TArray<UObject> reports Insert order by identity.
+ * @summary A const& TArray<UObject> reports Insert order by identity.
  * @topic Containers
  *
  * ReadInsertShiftsFollowingUObject
  */
 /**
  * @begin ReadInsertShiftsFollowingUObject
- * @summary A const&in TArray<UObject> reports Insert order by identity.
+ * @summary A const& TArray<UObject> reports Insert order by identity.
  * @topic Containers
  */
-bool ReadInsertShiftsFollowingUObject(const TArray<UObject>&in Values)
+bool ReadInsertShiftsFollowingUObject(const TArray<UObject>& Values)
 {
 	return Values.Num() == 4
 		&& Values[0] != nullptr && Values[1] != nullptr && Values[2] != nullptr && Values[3] != nullptr

@@ -52,8 +52,8 @@ for (int32 Idx = 0; Idx < TickFunctions.Num(); ++Idx)
 			FJsonObject Item;
 			Item.SetStringField("ownerName", Fn.OwnerName);
 			Item.SetStringField("ownerClass", Fn.OwnerClassName);
-			Item.SetStringField("startTickGroup", f"{Fn.TickGroup}");
-			Item.SetStringField("endTickGroup", f"{Fn.EndTickGroup}");
+			Item.SetStringField("startTickGroup", FString::Format("{}", Fn.TickGroup));
+			Item.SetStringField("endTickGroup", FString::Format("{}", Fn.EndTickGroup));
 			Item.SetBoolField("crossesPhysicsBarrier", bCrossesPhysics);
 			SpanningEntries.AddObject(Item);
 		}
@@ -67,6 +67,6 @@ Report.SetNumberField("multiPhaseSpanningCount", SpanningCount);
 Report.SetNumberField("physicsBarrierCrossingCount", PhysicsCrossingCount);
 Report.SetArrayField("spanningEntries", SpanningEntries);
 
-Log(f"EndTickGroup span audit: {SpanningCount} spanning tick functions ({PhysicsCrossingCount} crossing physics barrier).");
+UE_LOGFMT(LogAngelscript, Log, "EndTickGroup span audit: {} spanning tick functions ({} crossing physics barrier).", SpanningCount, PhysicsCrossingCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

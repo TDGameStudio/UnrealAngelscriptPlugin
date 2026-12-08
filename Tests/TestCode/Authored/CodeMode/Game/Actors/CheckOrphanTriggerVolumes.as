@@ -59,7 +59,7 @@ for (int32 Idx = 0; Idx < Triggers.Num(); ++Idx)
 	{
 		FJsonObject Item;
 		Item.SetStringField("actor", Trigger.GetActorNameOrLabel());
-		Item.SetStringField("component", f"{ShapeComp.GetName()}");
+		Item.SetStringField("component", FString::Format("{}", ShapeComp.GetName()));
 		Item.SetNumberField("boundsRadius", ShapeComp.GetBoundsRadius());
 		Item.SetArrayField("issues", Issues);
 		Findings.AddObject(Item);
@@ -72,6 +72,6 @@ Report.SetNumberField("disabledCollisionCount", DisabledCollisionCount);
 Report.SetNumberField("noOverlapEventsCount", NoOverlapEventsCount);
 Report.SetArrayField("findings", Findings);
 
-Log(f"Trigger volume check: {Triggers.Num()} triggers, {DisabledCollisionCount} no-collision, {NoOverlapEventsCount} overlap-disabled.");
+UE_LOGFMT(LogAngelscript, Log, "Trigger volume check: {} triggers, {} no-collision, {} overlap-disabled.", Triggers.Num(), DisabledCollisionCount, NoOverlapEventsCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

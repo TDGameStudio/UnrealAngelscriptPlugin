@@ -37,12 +37,12 @@ class ACoveragePrimitiveCollisionEventsActor : AActor
 	void BeginPlay()
 	{
 		SphereComp.SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-		SphereComp.SetCollisionProfileName(n"OverlapAll");
+		SphereComp.SetCollisionProfileName(FName("OverlapAll"));
 		SphereComp.SetGenerateOverlapEvents(true);
 		SphereComp.SetSphereRadius(100.0f);
 
-		SphereComp.OnComponentBeginOverlap.AddUFunction(this, n"HandleBeginOverlap");
-		SphereComp.OnComponentEndOverlap.AddUFunction(this, n"HandleEndOverlap");
+		SphereComp.OnComponentBeginOverlap.AddUFunction(this, FName("HandleBeginOverlap"));
+		SphereComp.OnComponentEndOverlap.AddUFunction(this, FName("HandleEndOverlap"));
 	}
 
 	/**
@@ -61,7 +61,7 @@ class ACoveragePrimitiveCollisionEventsActor : AActor
 	 */
 	UFUNCTION()
 	void HandleBeginOverlap(UPrimitiveComponent OverlappedComponent, AActor OtherActor,
-		UPrimitiveComponent OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult&in SweepResult)
+		UPrimitiveComponent OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 	{
 		BeginOverlapCount++;
 		if (OtherActor != nullptr)
@@ -414,7 +414,7 @@ class ACoveragePrimitiveHitEventsActor : AActor
 		MeshComp.SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
 		MeshComp.SetNotifyRigidBodyCollision(true);
 
-		MeshComp.OnComponentHit.AddUFunction(this, n"HandleHit");
+		MeshComp.OnComponentHit.AddUFunction(this, FName("HandleHit"));
 	}
 
 	/**
@@ -432,7 +432,7 @@ class ACoveragePrimitiveHitEventsActor : AActor
 	 */
 	UFUNCTION()
 	void HandleHit(UPrimitiveComponent HitComponent, AActor OtherActor, UPrimitiveComponent OtherComp,
-		FVector NormalImpulse, const FHitResult&in Hit)
+		FVector NormalImpulse, const FHitResult& Hit)
 	{
 		HitCount++;
 		HitNormal = Hit.Normal;
@@ -1210,7 +1210,7 @@ class ATestActorReturnComponentsToCpp : AActor
 	UFUNCTION()
 	USceneComponent ReturnCreatedNamedSceneForCpp()
 	{
-		return Cast<USceneComponent>(CreateComponent(USceneComponent::StaticClass(), n"CppExplicitNamedScene"));
+		return Cast<USceneComponent>(CreateComponent(USceneComponent::StaticClass(), FName("CppExplicitNamedScene")));
 	}
 
 	/**
@@ -1223,7 +1223,7 @@ class ATestActorReturnComponentsToCpp : AActor
 	 * @Param OutComponents the array to fill
 	 */
 	UFUNCTION()
-	void ReturnBaseFamilyArrayForCpp(TArray<UActorComponent>&out OutComponents)
+	void ReturnBaseFamilyArrayForCpp(TArray<UActorComponent>& OutComponents)
 	{
 		GetAllComponents(UReturnComponentBase::StaticClass(), OutComponents);
 	}
@@ -1238,7 +1238,7 @@ class ATestActorReturnComponentsToCpp : AActor
 	 * @Param OutComponents the array to fill
 	 */
 	UFUNCTION()
-	void ReturnAllComponentsArrayForCpp(TArray<UActorComponent>&out OutComponents)
+	void ReturnAllComponentsArrayForCpp(TArray<UActorComponent>& OutComponents)
 	{
 		GetAllComponents(UActorComponent::StaticClass(), OutComponents);
 	}
@@ -1253,7 +1253,7 @@ class ATestActorReturnComponentsToCpp : AActor
 	 * @Param OutComponents the array to append onto
 	 */
 	UFUNCTION()
-	void AppendBillboardArrayForCpp(TArray<UActorComponent>&out OutComponents)
+	void AppendBillboardArrayForCpp(TArray<UActorComponent>& OutComponents)
 	{
 		GetAllComponents(UBillboardComponent::StaticClass(), OutComponents);
 	}
@@ -1319,7 +1319,7 @@ class ATestActorReturnComponentsToCpp : AActor
 		{
 			return false;
 		}
-		return ReturnComponentByNameForCpp(n"Missing") == nullptr;
+		return ReturnComponentByNameForCpp(FName("Missing")) == nullptr;
 	}
 
 	/**
@@ -1334,7 +1334,7 @@ class ATestActorReturnComponentsToCpp : AActor
 	UFUNCTION()
 	bool MissingNameNull()
 	{
-		return ReturnComponentByNameForCpp(n"") == nullptr;
+		return ReturnComponentByNameForCpp(FName("")) == nullptr;
 	}
 }
 /** @end */
@@ -1377,7 +1377,7 @@ class ACoverageSceneComponentCompleteTransformActor : AActor
 		NewTransform.SetScale3D(FVector(1.5f, 1.5f, 1.5f));
 
 		// SetWorldTransform is a reflective K2_ bind requiring the sweep/teleport
-		// arguments (FHitResult&out has no AS default).
+		// arguments (FHitResult& has no AS default).
 		FHitResult SweepHit;
 		Root.SetWorldTransform(NewTransform, false, SweepHit, false);
 

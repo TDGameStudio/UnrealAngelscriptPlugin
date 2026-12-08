@@ -19,7 +19,7 @@
  */
 float32 HighDepthThreshold = 0.05f;
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Materials", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Materials"), Assets, true);
 
 FJsonArray BumpOffsetFindings;
 int32 AuditedMaterials = 0;
@@ -68,6 +68,6 @@ Report.SetNumberField("pomUpgradeCandidates", PomUpgradeCandidates);
 Report.SetNumberField("heightRatioThreshold", HighDepthThreshold);
 Report.SetArrayField("findings", BumpOffsetFindings);
 
-Log(f"Audited {TotalBumpNodes} legacy BumpOffset nodes across {AuditedMaterials} materials ({PomUpgradeCandidates} POM upgrade candidates).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} legacy BumpOffset nodes across {} materials ({} POM upgrade candidates).", TotalBumpNodes, AuditedMaterials, PomUpgradeCandidates);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

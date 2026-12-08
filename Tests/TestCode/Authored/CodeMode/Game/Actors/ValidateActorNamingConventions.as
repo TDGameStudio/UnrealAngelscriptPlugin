@@ -64,7 +64,7 @@ for (int32 Idx = 0; Idx < Actors.Num(); ++Idx)
 	{
 		FJsonObject Item;
 		Item.SetStringField("label", Label);
-		Item.SetStringField("className", f"{Actor.GetClass().GetName()}");
+		Item.SetStringField("className", FString::Format("{}", Actor.GetClass().GetName()));
 		Item.SetNumberField("length", Label.Len());
 		Item.SetArrayField("reasons", Reasons);
 		Violations.AddObject(Item);
@@ -78,6 +78,6 @@ Report.SetNumberField("whitespacePaddingCount", WhitespacePaddingCount);
 Report.SetNumberField("tooLongCount", TooLongCount);
 Report.SetArrayField("violations", Violations);
 
-Log(f"Naming audit: {Violations.Num()} actors failed naming rules ({DefaultNameCount} default, {TooLongCount} too long).");
+UE_LOGFMT(LogAngelscript, Log, "Naming audit: {} actors failed naming rules ({} default, {} too long).", Violations.Num(), DefaultNameCount, TooLongCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -63,7 +63,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			TotalLeakedShards += LifetimeStats.OverdueShardCount;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Geo.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Geo.GetName()));
 			Item.SetNumberField("brokenPieces", LifetimeStats.BrokenPieceCount);
 			Item.SetNumberField("overdueShards", LifetimeStats.OverdueShardCount);
 			Item.SetNumberField("oldestShardAgeSec", LifetimeStats.OldestShardAgeSeconds);
@@ -74,7 +74,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("worldTimeSeconds", WorldTime);
 Report.SetNumberField("fracturedCollections", FracturedCollections);
 Report.SetNumberField("totalLeakedShards", TotalLeakedShards);
@@ -82,11 +82,11 @@ Report.SetArrayField("leakingCollections", LeakingActors);
 
 if (TotalLeakedShards > 0)
 {
-	Warning(f"Detected {TotalLeakedShards} overdue GeometryCollection debris shards older than {MaxDebrisAgeSeconds}s.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} overdue GeometryCollection debris shards older than {}s.", TotalLeakedShards, MaxDebrisAgeSeconds);
 }
 else
 {
-	Log(f"No debris lifetime leaks detected across {FracturedCollections} fractured GeometryCollections.");
+	UE_LOGFMT(LogAngelscript, Log, "No debris lifetime leaks detected across {} fractured GeometryCollections.", FracturedCollections);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

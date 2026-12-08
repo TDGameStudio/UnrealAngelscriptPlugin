@@ -21,14 +21,14 @@ int32 MaxTextureSamplers = 12;
 int32 MaxInterpolatorScalars = 24;
 
 TArray<FAssetData> Materials;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("Material")), Materials);
 
 FJsonArray OverLimitMaterials;
 int32 InspectedCount = 0;
 
 for (int32 Index = 0; Index < Materials.Num(); ++Index)
 {
-	FString PackageStr = f"{Materials[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", Materials[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -64,11 +64,11 @@ Report.SetArrayField("overLimitMaterials", OverLimitMaterials);
 
 if (OverLimitMaterials.Num() > 0)
 {
-	Warning(f"Found {OverLimitMaterials.Num()} materials exceeding {MaxTextureSamplers} texture samplers or {MaxInterpolatorScalars} interpolator scalars.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} materials exceeding {} texture samplers or {} interpolator scalars.", OverLimitMaterials.Num(), MaxTextureSamplers, MaxInterpolatorScalars);
 }
 else
 {
-	Log(f"All {InspectedCount} materials passed texture sampler and interpolator scalar budgets.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} materials passed texture sampler and interpolator scalar budgets.", InspectedCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

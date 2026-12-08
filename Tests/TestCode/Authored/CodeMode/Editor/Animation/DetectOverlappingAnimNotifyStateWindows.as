@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Animations", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Animations"), Assets, true);
 
 int32 ScannedMontages = 0;
 FJsonArray Findings;
@@ -81,7 +81,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		Entry.SetNumberField("sameClassOverlaps", OverlapCount);
 		Entry.SetNumberField("outOfBoundsWindows", OutOfBoundsCount);
 		Findings.AddObject(Entry);
-		Warning(f"Montage {Montage.GetName()} has {OverlapCount} overlapping notify state windows and {OutOfBoundsCount} out-of-bounds spans.");
+		UE_LOGFMT(LogAngelscript, Warning, "Montage {} has {} overlapping notify state windows and {} out-of-bounds spans.", Montage.GetName(), OverlapCount, OutOfBoundsCount);
 	}
 }
 
@@ -90,6 +90,6 @@ Report.SetNumberField("scannedMontages", ScannedMontages);
 Report.SetNumberField("findingCount", Findings.Num());
 Report.SetArrayField("findings", Findings);
 
-Log(f"Audited AnimNotifyState spans across {ScannedMontages} montages; flagged {Findings.Num()} assets.");
+UE_LOGFMT(LogAngelscript, Log, "Audited AnimNotifyState spans across {} montages; flagged {} assets.", ScannedMontages, Findings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

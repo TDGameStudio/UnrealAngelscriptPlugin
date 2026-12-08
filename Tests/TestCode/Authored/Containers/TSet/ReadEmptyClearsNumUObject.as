@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TSet<UObject> reports Empty as Num 0.
+ * @summary A const& TSet<UObject> reports Empty as Num 0.
  * @topic Containers
  *
  * ReadEmptyClearsNumUObject
  */
 /**
  * @begin ReadEmptyClearsNumUObject
- * @summary A const&in TSet<UObject> reports Empty as Num 0.
+ * @summary A const& TSet<UObject> reports Empty as Num 0.
  * @topic Containers
  */
-bool ReadEmptyClearsNumUObject(const TSet<UObject>&in Values)
+bool ReadEmptyClearsNumUObject(const TSet<UObject>& Values)
 {
 	return Values.IsEmpty() && Values.Num() == 0;
 }

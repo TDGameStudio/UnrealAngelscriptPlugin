@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> SceneAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Datasmith", SceneAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Datasmith"), SceneAssets, true);
 
 int32 ScenesChecked = 0;
 int32 MissingSourceCount = 0;
@@ -29,7 +29,7 @@ FJsonArray DriftFindings;
 for (int32 Index = 0; Index < SceneAssets.Num(); ++Index)
 {
 	FAssetData Asset = SceneAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"DatasmithScene")
+	if (Asset.AssetClassPath.AssetName != FName("DatasmithScene"))
 	{
 		continue;
 	}
@@ -50,7 +50,7 @@ for (int32 Index = 0; Index < SceneAssets.Num(); ++Index)
 	{
 		MissingSourceCount += 1;
 		FJsonObject Miss;
-		Miss.SetStringField("packageName", f"{Asset.PackageName}");
+		Miss.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
 		Miss.SetStringField("sourcePath", SourceFilePath);
 		Miss.SetStringField("status", "missing_source_file");
 		DriftFindings.AddObject(Miss);
@@ -62,7 +62,7 @@ for (int32 Index = 0; Index < SceneAssets.Num(); ++Index)
 	{
 		HashDriftCount += 1;
 		FJsonObject Drift;
-		Drift.SetStringField("packageName", f"{Asset.PackageName}");
+		Drift.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
 		Drift.SetStringField("sourcePath", SourceFilePath);
 		Drift.SetStringField("storedMd5", StoredMd5);
 		Drift.SetStringField("diskMd5", DiskMd5);
@@ -84,11 +84,11 @@ Report.SetArrayField("findings", DriftFindings);
 
 if (HashDriftCount > 0 || MissingSourceCount > 0)
 {
-	Warning(f"Datasmith reimport sync audit found {HashDriftCount} stale scenes needing reimport and {MissingSourceCount} missing source files.");
+	UE_LOGFMT(LogAngelscript, Warning, "Datasmith reimport sync audit found {} stale scenes needing reimport and {} missing source files.", HashDriftCount, MissingSourceCount);
 }
 else
 {
-	Log(f"All {ScenesChecked} DatasmithScene assets match their upstream CAD source files.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} DatasmithScene assets match their upstream CAD source files.", ScenesChecked);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

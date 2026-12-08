@@ -17,7 +17,7 @@
  * @summary Analyzes luminance variance and peak brightness of FObjectThumbnail pixel buffers under /Game/Art/ to catch broken black renders.
  * @topic CodeMode
  */
-FName ScanFolder = n"/Game/Art/Materials";
+FName ScanFolder = FName("/Game/Art/Materials");
 float AllBlackLuminanceCeiling = 0.015f;
 float FlatColorVarianceCeiling = 0.0005f;
 
@@ -60,8 +60,8 @@ for (int32 Idx = 0; Idx < Assets.Num(); ++Idx)
 	if (!DefectKind.IsEmpty())
 	{
 		FJsonObject Finding;
-		Finding.SetStringField("packageName", f"{Asset.PackageName}");
-		Finding.SetStringField("assetClass", f"{Asset.AssetClassPath.AssetName}");
+		Finding.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
+		Finding.SetStringField("assetClass", FString::Format("{}", Asset.AssetClassPath.AssetName));
 		Finding.SetStringField("defectKind", DefectKind);
 		Finding.SetNumberField("meanLuminance", Metrics.MeanLuminance);
 		Finding.SetNumberField("maxLuminance", Metrics.MaxLuminance);
@@ -73,7 +73,7 @@ for (int32 Idx = 0; Idx < Assets.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("scanFolder", f"{ScanFolder}");
+Report.SetStringField("scanFolder", FString::Format("{}", ScanFolder));
 Report.SetNumberField("analyzedThumbnails", AnalyzedCount);
 Report.SetNumberField("allBlackCount", AllBlackCount);
 Report.SetNumberField("uniformFlatCount", UniformFlatCount);
@@ -82,11 +82,11 @@ Report.SetArrayField("defectiveThumbnails", CorruptedThumbnails);
 
 if (CorruptedThumbnails.Num() > 0)
 {
-	Warning(f"Thumbnail pixel audit flagged {CorruptedThumbnails.Num()} defective previews ({AllBlackCount} all-black, {UniformFlatCount} flat).");
+	UE_LOGFMT(LogAngelscript, Warning, "Thumbnail pixel audit flagged {} defective previews ({} all-black, {} flat).", CorruptedThumbnails.Num(), AllBlackCount, UniformFlatCount);
 }
 else
 {
-	Log(f"Thumbnail pixel audit passed for all {AnalyzedCount} decoded previews in {ScanFolder}.");
+	UE_LOGFMT(LogAngelscript, Log, "Thumbnail pixel audit passed for all {} decoded previews in {}.", AnalyzedCount, ScanFolder);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

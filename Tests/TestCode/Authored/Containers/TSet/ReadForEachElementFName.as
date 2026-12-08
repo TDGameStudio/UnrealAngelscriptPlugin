@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TSet<FName> is visited by range-for.
+ * @summary A const& TSet<FName> is visited by range-for.
  * @topic Containers
  *
  * ReadForEachElementFName
  */
 /**
  * @begin ReadForEachElementFName
- * @summary A const&in TSet<FName> is visited by range-for.
+ * @summary A const& TSet<FName> is visited by range-for.
  * @topic Containers
  */
-bool ReadForEachElementFName(const TSet<FName>&in Values)
+bool ReadForEachElementFName(const TSet<FName>& Values)
 {
 	int32 VisitCount = 0;
 	for (FName Value : Values)

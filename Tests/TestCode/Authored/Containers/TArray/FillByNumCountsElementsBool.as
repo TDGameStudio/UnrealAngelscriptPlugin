@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<bool> is filled so Num becomes 3.
+ * @summary An & TArray<bool> is filled so Num becomes 3.
  * @topic Containers
  *
  * FillByNumCountsElementsBool
  */
 /**
  * @begin FillByNumCountsElementsBool
- * @summary An &out TArray<bool> is filled so Num becomes 3.
+ * @summary An & TArray<bool> is filled so Num becomes 3.
  * @topic Containers
  */
-void FillByNumCountsElementsBool(TArray<bool>&out Result)
+void FillByNumCountsElementsBool(TArray<bool>& Result)
 {
 	Result.Add(false);
 	Result.Add(true);

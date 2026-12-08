@@ -61,6 +61,6 @@ Report.SetNumberField("skippedCount", SkippedPackages.Num());
 Report.SetBoolField("saveSucceeded", bSavedAll);
 Report.SetArrayField("skippedPackages", SkippedPackages);
 
-Log(f"Batch save processed {EligiblePackages.Num()} eligible dirty packages (skipped={SkippedPackages.Num()}, ok={bSavedAll}).");
+UE_LOGFMT(LogAngelscript, Log, "Batch save processed {} eligible dirty packages (skipped={}, ok={}).", EligiblePackages.Num(), SkippedPackages.Num(), bSavedAll);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TSet<FString> is filled by range-for from a local source.
+ * @summary An & TSet<FString> is filled by range-for from a local source.
  * @topic Containers
  *
  * FillByForEachElementFString
  */
 /**
  * @begin FillByForEachElementFString
- * @summary An &out TSet<FString> is filled by range-for from a local source.
+ * @summary An & TSet<FString> is filled by range-for from a local source.
  * @topic Containers
  */
-void FillByForEachElementFString(TSet<FString>&out Result)
+void FillByForEachElementFString(TSet<FString>& Result)
 {
 	TSet<FString> Source;
 	Source.Add("alpha");

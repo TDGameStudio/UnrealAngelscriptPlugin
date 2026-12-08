@@ -62,6 +62,6 @@ Report.SetNumberField("pairsTested", PairsTested);
 Report.SetNumberField("blockedPairCount", BlockedPairs.Num());
 Report.SetArrayField("blockedPairs", BlockedPairs);
 
-Log(f"Verified {PairsTested} pairwise PlayerStart corridors: {BlockedPairs.Num()} obstructed.");
+UE_LOGFMT(LogAngelscript, Log, "Verified {} pairwise PlayerStart corridors: {} obstructed.", PairsTested, BlockedPairs.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

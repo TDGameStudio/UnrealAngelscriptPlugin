@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> EnvAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", EnvAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), EnvAssets, true);
 
 const float32 MaxFallbackRelativeError = 2.0f;
 const int32 MaxFallbackTriangles = 20000;
@@ -31,7 +31,7 @@ FJsonArray Violations;
 for (int32 Index = 0; Index < EnvAssets.Num(); ++Index)
 {
 	FAssetData Asset = EnvAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"StaticMesh")
+	if (Asset.AssetClassPath.AssetName != FName("StaticMesh"))
 	{
 		continue;
 	}
@@ -74,7 +74,7 @@ for (int32 Index = 0; Index < EnvAssets.Num(); ++Index)
 	if (bTooHighError || bTooHeavyFallback || bEmptyFallback)
 	{
 		FJsonObject Hit;
-		Hit.SetStringField("packageName", f"{Asset.PackageName}");
+		Hit.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
 		Hit.SetNumberField("fallbackRelativeError", FallbackRelError);
 		Hit.SetNumberField("fallbackPercentTriangles", FallbackPctTris);
 		Hit.SetNumberField("fallbackTriangles", FallbackTriCount);
@@ -91,11 +91,11 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"Nanite fallback audit flagged {Violations.Num()} meshes ({OverErrorCount} high error, {OverFallbackTrisCount} heavy fallback, {ZeroFallbackCount} empty fallback).");
+	UE_LOGFMT(LogAngelscript, Warning, "Nanite fallback audit flagged {} meshes ({} high error, {} heavy fallback, {} empty fallback).", Violations.Num(), OverErrorCount, OverFallbackTrisCount, ZeroFallbackCount);
 }
 else
 {
-	Log(f"Nanite fallback audit passed across {NaniteMeshesScanned} Nanite StaticMeshes.");
+	UE_LOGFMT(LogAngelscript, Log, "Nanite fallback audit passed across {} Nanite StaticMeshes.", NaniteMeshesScanned);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -47,7 +47,7 @@ for (int32 Idx = 0; Idx < MeshActors.Num(); ++Idx)
 	for (int32 MIdx = 0; MIdx < NumMats; ++MIdx)
 	{
 		UMaterialInterface Mat = Comps[0].GetMaterial(MIdx);
-		if (Mat != nullptr && f"{Mat.GetName()}".Contains("Emissive"))
+		if (Mat != nullptr && FString::Format("{}", Mat.GetName()).Contains("Emissive"))
 		{
 			bHasEmissiveMat = true;
 			break;
@@ -68,6 +68,6 @@ Report.SetNumberField("scannedActors", MeshActors.Num());
 Report.SetNumberField("highEmissiveSmallMeshCount", Candidates.Num());
 Report.SetArrayField("candidates", Candidates);
 
-Log(f"Scanned {MeshActors.Num()} static mesh actors for small emissive Lumen noise ({Candidates.Num()} flagged).");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} static mesh actors for small emissive Lumen noise ({} flagged).", MeshActors.Num(), Candidates.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

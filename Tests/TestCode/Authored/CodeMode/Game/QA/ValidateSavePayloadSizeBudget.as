@@ -52,6 +52,6 @@ Report.SetBoolField("overBudget", bOverBudget);
 Report.SetBoolField("passed", !bOverBudget);
 Report.SetArrayField("sectionBreakdown", Sections);
 
-Log(f"SaveGame size audit measured {CompressedBytes} compressed bytes ({UtilizationPct}% of 4 MB budget).");
+UE_LOGFMT(LogAngelscript, Log, "SaveGame size audit measured {} compressed bytes ({}% of 4 MB budget).", CompressedBytes, UtilizationPct);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

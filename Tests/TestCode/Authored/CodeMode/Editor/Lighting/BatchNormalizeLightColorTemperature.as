@@ -41,7 +41,7 @@ for (int32 Index = 0; Index < Lights.Num(); ++Index)
 		CodeMode::Editor::Modify(LightComp);
 		FJsonObject Item;
 		Item.SetStringField("actor", LightActor.GetActorNameOrLabel());
-		Item.SetStringField("component", f"{LightComp.GetName()}");
+		Item.SetStringField("component", FString::Format("{}", LightComp.GetName()));
 		Normalized.AddObject(Item);
 	}
 }
@@ -51,6 +51,6 @@ Report.SetNumberField("scannedLights", Lights.Num());
 Report.SetNumberField("normalizedCount", Normalized.Num());
 Report.SetArrayField("normalized", Normalized);
 
-Log(f"Normalized color temperature state across {Normalized.Num()} active light components.");
+UE_LOGFMT(LogAngelscript, Log, "Normalized color temperature state across {} active light components.", Normalized.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

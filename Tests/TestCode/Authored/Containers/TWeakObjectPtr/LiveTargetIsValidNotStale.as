@@ -17,7 +17,7 @@ class UTWeakObjectPtrValidityObject : UObject
 
 bool LiveTargetIsValidNotStale()
 {
-	UObject Target = NewObject(GetTransientPackage(), UTWeakObjectPtrValidityObject::StaticClass(), n"TWeakObjValid_Live", true);
+	UObject Target = NewObject(GetTransientPackage(), UTWeakObjectPtrValidityObject::StaticClass(), FName("TWeakObjValid_Live"), true);
 	if (Target == nullptr)
 	{
 		return false;

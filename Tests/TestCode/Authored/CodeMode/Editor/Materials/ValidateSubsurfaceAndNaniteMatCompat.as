@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Meshes;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", Meshes, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), Meshes, true);
 
 FJsonArray Incompatibilities;
 int32 NaniteMeshCount = 0;
@@ -73,11 +73,11 @@ Report.SetArrayField("incompatibilities", Incompatibilities);
 
 if (Incompatibilities.Num() > 0)
 {
-	Warning(f"Found {Incompatibilities.Num()} Nanite material compatibility issues across {NaniteMeshCount} Nanite meshes.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Nanite material compatibility issues across {} Nanite meshes.", Incompatibilities.Num(), NaniteMeshCount);
 }
 else
 {
-	Log(f"All {NaniteMeshCount} Nanite meshes use compatible materials.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} Nanite meshes use compatible materials.", NaniteMeshCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

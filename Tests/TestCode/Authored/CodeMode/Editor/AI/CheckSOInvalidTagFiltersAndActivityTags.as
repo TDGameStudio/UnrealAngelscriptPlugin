@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray Issues;
 int32 ScannedDefs = 0;
@@ -28,7 +28,7 @@ int32 InvalidQueryCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"SmartObjectDefinition")
+	if (Assets[Index].AssetClassPath.AssetName != FName("SmartObjectDefinition"))
 	{
 		continue;
 	}
@@ -86,11 +86,11 @@ Report.SetArrayField("issues", Issues);
 
 if (Issues.Num() > 0)
 {
-	Warning(f"Found {Issues.Num()} SmartObject tag issues ({EmptyActivityTagCount} empty ActivityTags, {InvalidQueryCount} invalid queries, {UnregisteredTagCount} unregistered tags).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} SmartObject tag issues ({} empty ActivityTags, {} invalid queries, {} unregistered tags).", Issues.Num(), EmptyActivityTagCount, InvalidQueryCount, UnregisteredTagCount);
 }
 else
 {
-	Log(f"All {ScannedDefs} USmartObjectDefinition assets have valid ActivityTags and registered GameplayTag filters.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} USmartObjectDefinition assets have valid ActivityTags and registered GameplayTag filters.", ScannedDefs);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

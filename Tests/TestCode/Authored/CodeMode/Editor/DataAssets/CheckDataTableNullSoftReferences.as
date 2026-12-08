@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Data", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Data"), Assets, true);
 
 FJsonArray BrokenRefs;
 int32 ScannedTables = 0;
@@ -27,7 +27,7 @@ int32 ScannedRows = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"DataTable")
+	if (Asset.AssetClassPath.AssetName != FName("DataTable"))
 	{
 		continue;
 	}
@@ -76,11 +76,11 @@ Report.SetArrayField("brokenReferences", BrokenRefs);
 
 if (BrokenRefs.Num() > 0)
 {
-	Warning(f"Detected {BrokenRefs.Num()} broken soft object/class references across {ScannedRows} rows in {ScannedTables} DataTables.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} broken soft object/class references across {} rows in {} DataTables.", BrokenRefs.Num(), ScannedRows, ScannedTables);
 }
 else
 {
-	Log(f"All soft references across {ScannedRows} rows in {ScannedTables} DataTables resolved cleanly.");
+	UE_LOGFMT(LogAngelscript, Log, "All soft references across {} rows in {} DataTables resolved cleanly.", ScannedRows, ScannedTables);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

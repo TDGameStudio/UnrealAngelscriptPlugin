@@ -19,14 +19,14 @@
  */
 int32 MaxRecommendedUsageFlags = 3;
 TArray<FAssetData> Materials;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("Material")), Materials);
 
 FJsonArray BloatedMaterials;
 int32 AuditedCount = 0;
 
 for (int32 Index = 0; Index < Materials.Num(); ++Index)
 {
-	FString PackageStr = f"{Materials[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", Materials[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -71,6 +71,6 @@ Report.SetNumberField("auditedMaterials", AuditedCount);
 Report.SetNumberField("bloatedMaterialCount", BloatedMaterials.Num());
 Report.SetArrayField("bloatedMaterials", BloatedMaterials);
 
-Log(f"Found {BloatedMaterials.Num()} materials with more than {MaxRecommendedUsageFlags} enabled usage flags.");
+UE_LOGFMT(LogAngelscript, Log, "Found {} materials with more than {} enabled usage flags.", BloatedMaterials.Num(), MaxRecommendedUsageFlags);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -29,7 +29,7 @@ int VerifyGroup(UWorld World)
 	{
 		return 4;
 	}
-	if (Montage.GetSectionIndex(n"MissingSection") != -1)
+	if (Montage.GetSectionIndex(FName("MissingSection")) != -1)
 	{
 		return 5;
 	}
@@ -60,7 +60,7 @@ int VerifyGroup(UWorld World)
 		return 12;
 	}
 
-	if (SkeletonA.GetBlendProfile(n"NonExistentProfile") != nullptr)
+	if (SkeletonA.GetBlendProfile(FName("NonExistentProfile")) != nullptr)
 	{
 		return 13;
 	}

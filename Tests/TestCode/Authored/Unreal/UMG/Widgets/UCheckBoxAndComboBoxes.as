@@ -65,26 +65,26 @@ int VerifyGroup(UWorld World)
 		return 7;
 	}
 
-	ToggleBox.OnCheckStateChanged.AddUFunction(Observer, n"HandleCheckChanged");
+	ToggleBox.OnCheckStateChanged.AddUFunction(Observer, FName("HandleCheckChanged"));
 	if (!ToggleBox.OnCheckStateChanged.IsBound())
 	{
 		return 8;
 	}
 
-	ToggleBox.OnCheckStateChanged.Unbind(Observer, n"HandleCheckChanged");
+	ToggleBox.OnCheckStateChanged.Unbind(Observer, FName("HandleCheckChanged"));
 	if (ToggleBox.OnCheckStateChanged.IsBound())
 	{
 		return 9;
 	}
 
-	ToggleBox.OnCheckStateChanged.AddUFunction(Observer, n"HandleCheckChanged");
+	ToggleBox.OnCheckStateChanged.AddUFunction(Observer, FName("HandleCheckChanged"));
 	ToggleBox.OnCheckStateChanged.UnbindObject(Observer);
 	if (ToggleBox.OnCheckStateChanged.IsBound())
 	{
 		return 10;
 	}
 
-	ToggleBox.OnCheckStateChanged.AddUFunction(Observer, n"HandleCheckChanged");
+	ToggleBox.OnCheckStateChanged.AddUFunction(Observer, FName("HandleCheckChanged"));
 	ToggleBox.OnCheckStateChanged.Clear();
 	if (ToggleBox.OnCheckStateChanged.IsBound())
 	{
@@ -164,26 +164,26 @@ int VerifyGroup(UWorld World)
 		return 9;
 	}
 
-	QualityBox.OnSelectionChanged.AddUFunction(Observer, n"HandleSelectionChanged");
+	QualityBox.OnSelectionChanged.AddUFunction(Observer, FName("HandleSelectionChanged"));
 	if (!QualityBox.OnSelectionChanged.IsBound())
 	{
 		return 10;
 	}
 
-	QualityBox.OnSelectionChanged.Unbind(Observer, n"HandleSelectionChanged");
+	QualityBox.OnSelectionChanged.Unbind(Observer, FName("HandleSelectionChanged"));
 	if (QualityBox.OnSelectionChanged.IsBound())
 	{
 		return 11;
 	}
 
-	QualityBox.OnSelectionChanged.AddUFunction(Observer, n"HandleSelectionChanged");
+	QualityBox.OnSelectionChanged.AddUFunction(Observer, FName("HandleSelectionChanged"));
 	QualityBox.OnSelectionChanged.UnbindObject(Observer);
 	if (QualityBox.OnSelectionChanged.IsBound())
 	{
 		return 12;
 	}
 
-	QualityBox.OnSelectionChanged.AddUFunction(Observer, n"HandleSelectionChanged");
+	QualityBox.OnSelectionChanged.AddUFunction(Observer, FName("HandleSelectionChanged"));
 	QualityBox.OnSelectionChanged.Clear();
 	if (QualityBox.OnSelectionChanged.IsBound())
 	{
@@ -211,12 +211,12 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	KeyBox.AddOption(n"WeaponPrimary");
-	KeyBox.AddOption(n"WeaponSecondary");
-	KeyBox.AddOption(n"Consumable");
+	KeyBox.AddOption(FName("WeaponPrimary"));
+	KeyBox.AddOption(FName("WeaponSecondary"));
+	KeyBox.AddOption(FName("Consumable"));
 
-	KeyBox.SetSelectedOption(n"WeaponSecondary");
-	if (KeyBox.GetSelectedOption() != n"WeaponSecondary")
+	KeyBox.SetSelectedOption(FName("WeaponSecondary"));
+	if (KeyBox.GetSelectedOption() != FName("WeaponSecondary"))
 	{
 		return 3;
 	}
@@ -226,11 +226,11 @@ int VerifyGroup(UWorld World)
 		return 4;
 	}
 
-	if (!KeyBox.RemoveOption(n"Consumable"))
+	if (!KeyBox.RemoveOption(FName("Consumable")))
 	{
 		return 5;
 	}
-	if (KeyBox.RemoveOption(n"NonExistentKey"))
+	if (KeyBox.RemoveOption(FName("NonExistentKey")))
 	{
 		return 6;
 	}
@@ -243,7 +243,7 @@ int VerifyGroup(UWorld World)
 	}
 
 	KeyBox.ClearOptions();
-	if (KeyBox.RemoveOption(n"WeaponPrimary"))
+	if (KeyBox.RemoveOption(FName("WeaponPrimary")))
 	{
 		return 8;
 	}

@@ -19,7 +19,7 @@
  */
 int32 MaxPatchDepth = 4;
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio"), Assets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -31,11 +31,11 @@ TArray<FName> SourcePackages;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FName ClassName = Assets[Index].AssetClassPath.AssetName;
-	if (ClassName == n"MetaSoundPatch")
+	if (ClassName == FName("MetaSoundPatch"))
 	{
 		PatchPackages.Add(Assets[Index].PackageName);
 	}
-	else if (ClassName == n"MetaSoundSource")
+	else if (ClassName == FName("MetaSoundSource"))
 	{
 		SourcePackages.Add(Assets[Index].PackageName);
 	}
@@ -96,7 +96,7 @@ for (int32 SrcIdx = 0; SrcIdx < SourcePackages.Num(); ++SrcIdx)
 	if (MaxFoundDepth > MaxPatchDepth || bCycleDetected)
 	{
 		FJsonObject Entry;
-		Entry.SetStringField("metaSoundSource", f"{RootPkg}");
+		Entry.SetStringField("metaSoundSource", FString::Format("{}", RootPkg));
 		Entry.SetNumberField("maxPatchDepth", MaxFoundDepth);
 		Entry.SetNumberField("referencedPatchCount", PatchRefCount);
 		Entry.SetBoolField("cycleDetected", bCycleDetected);
@@ -110,6 +110,6 @@ Report.SetNumberField("totalPatches", PatchPackages.Num());
 Report.SetNumberField("flaggedChainCount", DeepChains.Num());
 Report.SetArrayField("flaggedChains", DeepChains);
 
-Log(f"Traced MetaSoundPatch nesting across {SourcePackages.Num()} sources; flagged {DeepChains.Num()} deep or cyclic chains.");
+UE_LOGFMT(LogAngelscript, Log, "Traced MetaSoundPatch nesting across {} sources; flagged {} deep or cyclic chains.", SourcePackages.Num(), DeepChains.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

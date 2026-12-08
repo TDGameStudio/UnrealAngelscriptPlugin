@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> EnvAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", EnvAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), EnvAssets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -55,6 +55,6 @@ Report.SetNumberField("auditedMeshes", AuditedCount);
 Report.SetNumberField("violationCount", Violations.Num());
 Report.SetArrayField("violations", Violations);
 
-Log(f"Inspected {AuditedCount} environment static meshes for LOD and dependency budgets ({Violations.Num()} flagged).");
+UE_LOGFMT(LogAngelscript, Log, "Inspected {} environment static meshes for LOD and dependency budgets ({} flagged).", AuditedCount, Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

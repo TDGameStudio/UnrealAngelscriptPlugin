@@ -50,6 +50,6 @@ Report.SetNumberField("connectedLegs", ConnectedLegs);
 Report.SetNumberField("blockedLegs", BlockedLegs);
 Report.SetArrayField("legs", LegResults);
 
-Log(f"POI connectivity matrix verified {ConnectedLegs} clear legs and {BlockedLegs} blocked legs across {Pois.Num()} POIs.");
+UE_LOGFMT(LogAngelscript, Log, "POI connectivity matrix verified {} clear legs and {} blocked legs across {} POIs.", ConnectedLegs, BlockedLegs, Pois.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

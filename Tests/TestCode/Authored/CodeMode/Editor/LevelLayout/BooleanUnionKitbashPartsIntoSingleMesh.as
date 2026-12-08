@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<AActor> AssemblyRoots;
-GetAllActorsOfClassWithTag(n"KitbashAssembly", AssemblyRoots);
+GetAllActorsOfClassWithTag(FName("KitbashAssembly"), AssemblyRoots);
 
 FGeometryScriptCopyMeshFromAssetOptions CopyOpts;
 CopyOpts.bApplyBuildSettings = true;
@@ -102,6 +102,6 @@ Report.SetNumberField("assemblyRootCount", AssemblyRoots.Num());
 Report.SetNumberField("mergedAssemblyCount", MergedAssemblies);
 Report.SetArrayField("assemblies", AssemblyReports);
 
-Log(f"Boolean-unioned {MergedAssemblies} modular kitbash assemblies and eliminated hidden interior geometry.");
+UE_LOGFMT(LogAngelscript, Log, "Boolean-unioned {} modular kitbash assemblies and eliminated hidden interior geometry.", MergedAssemblies);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

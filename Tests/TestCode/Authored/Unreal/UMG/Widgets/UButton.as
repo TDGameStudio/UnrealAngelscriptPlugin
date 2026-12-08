@@ -113,11 +113,11 @@ int VerifyGroup(UWorld World)
 		return 3;
 	}
 
-	Button.OnClicked.AddUFunction(Receiver, n"HandleClicked");
-	Button.OnPressed.AddUFunction(Receiver, n"HandlePressed");
-	Button.OnReleased.AddUFunction(Receiver, n"HandleReleased");
-	Button.OnHovered.AddUFunction(Receiver, n"HandleHovered");
-	Button.OnUnhovered.AddUFunction(Receiver, n"HandleUnhovered");
+	Button.OnClicked.AddUFunction(Receiver, FName("HandleClicked"));
+	Button.OnPressed.AddUFunction(Receiver, FName("HandlePressed"));
+	Button.OnReleased.AddUFunction(Receiver, FName("HandleReleased"));
+	Button.OnHovered.AddUFunction(Receiver, FName("HandleHovered"));
+	Button.OnUnhovered.AddUFunction(Receiver, FName("HandleUnhovered"));
 
 	if (!Button.OnClicked.IsBound() || !Button.OnPressed.IsBound() || !Button.OnReleased.IsBound())
 	{
@@ -128,7 +128,7 @@ int VerifyGroup(UWorld World)
 		return 5;
 	}
 
-	Button.OnPressed.Unbind(Receiver, n"HandlePressed");
+	Button.OnPressed.Unbind(Receiver, FName("HandlePressed"));
 	if (Button.OnPressed.IsBound() || !Button.OnClicked.IsBound())
 	{
 		return 6;

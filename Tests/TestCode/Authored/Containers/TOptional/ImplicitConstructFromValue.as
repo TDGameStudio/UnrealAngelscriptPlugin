@@ -13,8 +13,8 @@
 bool ImplicitConstructFromValue()
 {
 	TOptional<int32> FromValue(7);
-	TOptional<FName> Named(n"Alpha");
+	TOptional<FName> Named(FName("Alpha"));
 	return FromValue.IsSet() && FromValue.GetValue() == 7
-		&& Named.IsSet() && Named.GetValue() == n"Alpha";
+		&& Named.IsSet() && Named.GetValue() == FName("Alpha");
 }
 /** @end */

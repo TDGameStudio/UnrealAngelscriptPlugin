@@ -22,8 +22,8 @@ FTopLevelAssetPath LevelSequencePath("/Script/LevelSequence.LevelSequence");
 
 FARFilter Filter;
 Filter.bRecursivePaths = true;
-Filter.PackagePaths.Add(n"/Game/VFX");
-Filter.PackagePaths.Add(n"/Game/Cinematics");
+Filter.PackagePaths.Add(FName("/Game/VFX"));
+Filter.PackagePaths.Add(FName("/Game/Cinematics"));
 Filter.ClassPaths.Add(NiagaraSystemPath);
 Filter.ClassPaths.Add(NiagaraEmitterPath);
 Filter.ClassPaths.Add(LevelSequencePath);
@@ -37,7 +37,7 @@ int32 CompliantCount = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	FString Name = f"{Asset.AssetName}";
+	FString Name = FString::Format("{}", Asset.AssetName);
 	FString RequiredPrefix = "NS_";
 
 	if (Asset.AssetClassPath == NiagaraEmitterPath)
@@ -69,6 +69,6 @@ Report.SetNumberField("compliantCount", CompliantCount);
 Report.SetNumberField("violationCount", Violations.Num());
 Report.SetArrayField("violations", Violations);
 
-Log(f"VFX and Cinematics prefix audit: {CompliantCount} valid, {Violations.Num()} non-compliant.");
+UE_LOGFMT(LogAngelscript, Log, "VFX and Cinematics prefix audit: {} valid, {} non-compliant.", CompliantCount, Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

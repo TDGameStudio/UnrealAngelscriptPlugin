@@ -18,14 +18,14 @@
  * @topic CodeMode
  */
 TArray<FAssetData> WidgetAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), WidgetAssets, true);
 
 FJsonArray BrokenKeys;
 int32 TableBackedTexts = 0;
 
 for (int32 i = 0; i < WidgetAssets.Num(); ++i)
 {
-	if (WidgetAssets[i].AssetClassPath.GetAssetName() != n"WidgetBlueprint")
+	if (WidgetAssets[i].AssetClassPath.GetAssetName() != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -71,5 +71,5 @@ Report.SetNumberField("brokenKeyCount", BrokenKeys.Num());
 Report.SetArrayField("brokenKeys", BrokenKeys);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Validated {TableBackedTexts} StringTable-backed UI texts; found {BrokenKeys.Num()} missing or unresolved keys.");
+UE_LOGFMT(LogAngelscript, Log, "Validated {} StringTable-backed UI texts; found {} missing or unresolved keys.", TableBackedTexts, BrokenKeys.Num());
 /** @end */

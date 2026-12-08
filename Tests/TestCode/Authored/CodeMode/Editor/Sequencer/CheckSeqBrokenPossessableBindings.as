@@ -24,7 +24,7 @@ if (EditorWorld == nullptr)
 }
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Cinematics", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Cinematics"), Assets, true);
 
 FJsonArray BrokenSequences;
 int32 ScannedSequences = 0;
@@ -82,6 +82,6 @@ Report.SetNumberField("sequencesWithBrokenBindings", BrokenSequences.Num());
 Report.SetNumberField("totalBrokenBindings", TotalBrokenBindings);
 Report.SetArrayField("brokenSequences", BrokenSequences);
 
-Log(f"Audited {ScannedSequences} LevelSequences against {EditorWorld.GetName()}; found {TotalBrokenBindings} broken possessable bindings.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} LevelSequences against {}; found {} broken possessable bindings.", ScannedSequences, EditorWorld.GetName(), TotalBrokenBindings);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

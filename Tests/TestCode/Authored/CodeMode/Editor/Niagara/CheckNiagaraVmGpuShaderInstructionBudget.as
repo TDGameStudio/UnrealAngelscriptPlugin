@@ -21,7 +21,7 @@ int32 MaxVmInstructions = 450;
 int32 MaxGpuInstructions = 350;
 
 TArray<FAssetData> NiagaraAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/VFX"), NiagaraAssets, true);
 
 FJsonArray OverBudgetScripts;
 int32 AuditedScripts = 0;
@@ -62,6 +62,6 @@ Report.SetNumberField("maxGpuInstructions", MaxGpuInstructions);
 Report.SetNumberField("overBudgetCount", OverBudgetScripts.Num());
 Report.SetArrayField("overBudgetScripts", OverBudgetScripts);
 
-Log(f"Audited {AuditedScripts} compiled Niagara scripts; {OverBudgetScripts.Num()} exceed VM or GPU instruction budgets.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} compiled Niagara scripts; {} exceed VM or GPU instruction budgets.", AuditedScripts, OverBudgetScripts.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

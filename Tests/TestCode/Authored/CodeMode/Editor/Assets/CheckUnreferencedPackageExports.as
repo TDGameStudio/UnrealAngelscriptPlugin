@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 TSet<FName> VisitedPackages;
 FJsonArray OrphanExportPackages;
@@ -84,7 +84,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		PackageOrphanBytes += Exp.SerialSize;
 		if (SampleNames.Num() < 5)
 		{
-			SampleNames.AddString(f"{Exp.ObjectName}");
+			SampleNames.AddString(FString::Format("{}", Exp.ObjectName));
 		}
 	}
 
@@ -94,7 +94,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		TotalOrphanBytes += PackageOrphanBytes;
 
 		FJsonObject Record;
-		Record.SetStringField("packageName", f"{PackageName}");
+		Record.SetStringField("packageName", FString::Format("{}", PackageName));
 		Record.SetNumberField("exportCount", ExportMap.Num());
 		Record.SetNumberField("orphanExportCount", PackageOrphanCount);
 		Record.SetNumberField("orphanSerialBytes", PackageOrphanBytes);
@@ -112,11 +112,11 @@ Report.SetArrayField("packages", OrphanExportPackages);
 
 if (TotalOrphanExports > 0)
 {
-	Warning(f"Found {TotalOrphanExports} unreferenced root orphan exports ({TotalOrphanBytes / 1024} KB) across {OrphanExportPackages.Num()} packages.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} unreferenced root orphan exports ({} KB) across {} packages.", TotalOrphanExports, TotalOrphanBytes / 1024, OrphanExportPackages.Num());
 }
 else
 {
-	Log(f"All {VisitedPackages.Num()} scanned packages have clean export ownership graphs.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} scanned packages have clean export ownership graphs.", VisitedPackages.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -35,7 +35,7 @@ if (RoofDeck != nullptr)
 {
 	RoofDeck.Modify();
 	RoofDeck.Tags.Add(FName("Rooftop_MainSlab"));
-	RoofDeck.Tags.Add(n"GreyboxRooftop");
+	RoofDeck.Tags.Add(FName("GreyboxRooftop"));
 	RoofDeck.SetActorScale3D(FVector(RoofSpanXCm / 100.0, RoofSpanYCm / 100.0, 0.4));
 	StructuralParts += 1;
 }
@@ -47,7 +47,7 @@ if (Helipad != nullptr)
 {
 	Helipad.Modify();
 	Helipad.Tags.Add(FName("Rooftop_HelipadDeck"));
-	Helipad.Tags.Add(n"GreyboxHelipad");
+	Helipad.Tags.Add(FName("GreyboxHelipad"));
 	Helipad.SetActorScale3D(FVector(HelipadDiameterCm / 100.0, HelipadDiameterCm / 100.0, 0.25));
 	StructuralParts += 1;
 }
@@ -63,8 +63,8 @@ for (int32 BIdx = 0; BIdx < PerimeterBeaconCount; ++BIdx)
 	if (BeaconLight != nullptr)
 	{
 		BeaconLight.Modify();
-		BeaconLight.Tags.Add(FName(f"Rooftop_HelipadBeacon_{BIdx}"));
-		BeaconLight.Tags.Add(n"GreyboxHelipad");
+		BeaconLight.Tags.Add(FName(FString::Format("Rooftop_HelipadBeacon_{}", BIdx)));
+		BeaconLight.Tags.Add(FName("GreyboxHelipad"));
 		BeaconsSpawned += 1;
 	}
 }
@@ -75,7 +75,7 @@ if (Bulkhead != nullptr)
 {
 	Bulkhead.Modify();
 	Bulkhead.Tags.Add(FName("Rooftop_StairwellBulkhead"));
-	Bulkhead.Tags.Add(n"GreyboxRooftop");
+	Bulkhead.Tags.Add(FName("GreyboxRooftop"));
 	Bulkhead.SetActorScale3D(FVector(4.4, 3.6, 3.4));
 	StructuralParts += 1;
 }
@@ -88,8 +88,8 @@ for (int32 UnitIdx = 0; UnitIdx < 4; ++UnitIdx)
 	if (Chiller != nullptr)
 	{
 		Chiller.Modify();
-		Chiller.Tags.Add(FName(f"Rooftop_HvacChiller_{UnitIdx}"));
-		Chiller.Tags.Add(n"GreyboxHvac");
+		Chiller.Tags.Add(FName(FString::Format("Rooftop_HvacChiller_{}", UnitIdx)));
+		Chiller.Tags.Add(FName("GreyboxHvac"));
 		Chiller.SetActorScale3D(FVector(2.2, 1.5, 1.6));
 		HvacUnits += 1;
 	}
@@ -101,6 +101,6 @@ Report.SetNumberField("hvacUnitsSpawned", HvacUnits);
 Report.SetNumberField("helipadBeaconsSpawned", BeaconsSpawned);
 Report.SetNumberField("helipadDiameterCm", HelipadDiameterCm);
 
-Log(f"Generated rooftop blockout with helipad ({BeaconsSpawned} beacons), bulkhead, and {HvacUnits} HVAC chillers.");
+UE_LOGFMT(LogAngelscript, Log, "Generated rooftop blockout with helipad ({} beacons), bulkhead, and {} HVAC chillers.", BeaconsSpawned, HvacUnits);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Animations", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Animations"), Assets, true);
 
 int32 ScannedMontages = 0;
 int32 AuditedPayloads = 0;
@@ -47,9 +47,9 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 
 		AuditedPayloads += 1;
 		FString ClassName = NotifyObj.GetClass().GetName();
-		FString SoundVal = CodeMode::Reflection::GetPropertyText(NotifyObj, n"Sound");
-		FString NiagaraVal = CodeMode::Reflection::GetPropertyText(NotifyObj, n"Template");
-		FString DamageScaleVal = CodeMode::Reflection::GetPropertyText(NotifyObj, n"DamageMultiplier");
+		FString SoundVal = CodeMode::Reflection::GetPropertyText(NotifyObj, FName("Sound"));
+		FString NiagaraVal = CodeMode::Reflection::GetPropertyText(NotifyObj, FName("Template"));
+		FString DamageScaleVal = CodeMode::Reflection::GetPropertyText(NotifyObj, FName("DamageMultiplier"));
 
 		bool bNullSound = ClassName.Contains("PlaySound") && (SoundVal.IsEmpty() || SoundVal == "None");
 		bool bNullVfx = ClassName.Contains("Niagara") && (NiagaraVal.IsEmpty() || NiagaraVal == "None");
@@ -74,6 +74,6 @@ Report.SetNumberField("auditedNotifyPayloads", AuditedPayloads);
 Report.SetNumberField("brokenPayloadCount", BrokenPayloads.Num());
 Report.SetArrayField("brokenPayloads", BrokenPayloads);
 
-Log(f"Inspected {AuditedPayloads} notify payloads across {ScannedMontages} montages; found {BrokenPayloads.Num()} broken payloads.");
+UE_LOGFMT(LogAngelscript, Log, "Inspected {} notify payloads across {} montages; found {} broken payloads.", AuditedPayloads, ScannedMontages, BrokenPayloads.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

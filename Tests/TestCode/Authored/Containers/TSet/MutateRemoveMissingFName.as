@@ -1,17 +1,17 @@
 /**
  * @version v1
- * @summary An &inout TSet<FName> receives Remove of an absent member.
+ * @summary An & TSet<FName> receives Remove of an absent member.
  * @topic Containers
  *
  * MutateRemoveMissingFName
  */
 /**
  * @begin MutateRemoveMissingFName
- * @summary An &inout TSet<FName> receives Remove of an absent member.
+ * @summary An & TSet<FName> receives Remove of an absent member.
  * @topic Containers
  */
-void MutateRemoveMissingFName(TSet<FName>&inout Values)
+void MutateRemoveMissingFName(TSet<FName>& Values)
 {
-	Values.Remove(n"Missing");
+	Values.Remove(FName("Missing"));
 }
 /** @end */

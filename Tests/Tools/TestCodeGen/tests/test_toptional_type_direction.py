@@ -49,7 +49,7 @@ class TOptionalTypeDirectionTests(unittest.TestCase):
         parentless = [version for version in parsed.versions if version.parent is None]
         self.assertEqual(1, len(parentless))
         self.assertEqual("FillBySetValue", parentless[0].tag)
-        self.assertIn(b"TOptional<int32>&out", parentless[0].clean_source)
+        self.assertIn(b"TOptional<int32>&", parentless[0].clean_source)
 
     def test_ExistingSetValueControl(self) -> None:
         parsed = parse_author("Containers/TOptional/SetValue.as")

@@ -23,11 +23,11 @@ FString ReplacementScriptPath = "/Niagara/Modules/Velocity/AddVelocity.AddVeloci
 UNiagaraScript ReplacementScript = Cast<UNiagaraScript>(LoadObject(nullptr, ReplacementScriptPath));
 if (ReplacementScript == nullptr)
 {
-	Throw(f"Replacement Niagara script could not be loaded: {ReplacementScriptPath}");
+	Throw(FString::Format("Replacement Niagara script could not be loaded: {}", ReplacementScriptPath));
 }
 
 TArray<FAssetData> NiagaraAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/VFX"), NiagaraAssets, true);
 
 FJsonArray UpdatedSystems;
 int32 TotalReplacedNodes = 0;
@@ -61,6 +61,6 @@ Report.SetNumberField("updatedSystemCount", UpdatedSystems.Num());
 Report.SetNumberField("totalReplacedNodes", TotalReplacedNodes);
 Report.SetArrayField("updatedSystems", UpdatedSystems);
 
-Log(f"Replaced {TotalReplacedNodes} deprecated Niagara module nodes across {UpdatedSystems.Num()} systems.");
+UE_LOGFMT(LogAngelscript, Log, "Replaced {} deprecated Niagara module nodes across {} systems.", TotalReplacedNodes, UpdatedSystems.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

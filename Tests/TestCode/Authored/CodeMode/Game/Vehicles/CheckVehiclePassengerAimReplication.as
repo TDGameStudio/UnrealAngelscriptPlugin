@@ -68,11 +68,11 @@ Report.SetArrayField("anomalies", Anomalies);
 
 if (Anomalies.Num() > 0)
 {
-	Warning(f"Vehicle turret replication audit found {Anomalies.Num()} ownership or aim-offset anomalies across {Turrets.Num()} turrets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Vehicle turret replication audit found {} ownership or aim-offset anomalies across {} turrets.", Anomalies.Num(), Turrets.Num());
 }
 else
 {
-	Log(f"Vehicle passenger weapon and turret replication audit passed across {Turrets.Num()} turrets.");
+	UE_LOGFMT(LogAngelscript, Log, "Vehicle passenger weapon and turret replication audit passed across {} turrets.", Turrets.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -75,7 +75,7 @@ struct FIntRange
 		return Iterator >= Last;
 	}
 
-	void opForNext(int&inout Iterator) const
+	void opForNext(int& Iterator) const
 	{
 		++Iterator;
 	}
@@ -167,7 +167,7 @@ struct FBrokenRange
 		return Iterator >= 1;
 	}
 
-	void opForNext(int&inout Iterator) const
+	void opForNext(int& Iterator) const
 	{
 		++Iterator;
 	}
@@ -204,7 +204,7 @@ struct FBrokenRange
 		return Iterator >= 1;
 	}
 
-	void opForNext(int&inout Iterator) const
+	void opForNext(int& Iterator) const
 	{
 		++Iterator;
 	}

@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), BlueprintAssets, true);
 
 TSet<FName> BlueprintPackageSet;
 for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
@@ -62,12 +62,12 @@ for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 			continue;
 		}
 
-		FString NameA = f"{PkgA}";
-		FString NameB = f"{PkgB}";
-		FString CanonicalKey = f"{NameB}<->{NameA}";
+		FString NameA = FString::Format("{}", PkgA);
+		FString NameB = FString::Format("{}", PkgB);
+		FString CanonicalKey = FString::Format("{}<->{}", NameB, NameA);
 		if (NameA < NameB)
 		{
-			CanonicalKey = f"{NameA}<->{NameB}";
+			CanonicalKey = FString::Format("{}<->{}", NameA, NameB);
 		}
 		if (ReportedPairs.Contains(CanonicalKey))
 		{
@@ -79,7 +79,7 @@ for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 		Cycle.SetStringField("packageA", NameA);
 		Cycle.SetStringField("packageB", NameB);
 		MutualCycles.AddObject(Cycle);
-		Warning(f"Circular Blueprint package dependency detected: {NameA} <-> {NameB}.");
+		UE_LOGFMT(LogAngelscript, Warning, "Circular Blueprint package dependency detected: {} <-> {}.", NameA, NameB);
 	}
 }
 
@@ -88,6 +88,6 @@ Report.SetNumberField("blueprintPackageCount", BlueprintPackageSet.Num());
 Report.SetNumberField("mutualCycleCount", MutualCycles.Num());
 Report.SetArrayField("mutualCycles", MutualCycles);
 
-Log(f"Scanned {BlueprintPackageSet.Num()} Blueprint packages and detected {MutualCycles.Num()} mutual circular dependencies.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} Blueprint packages and detected {} mutual circular dependencies.", BlueprintPackageSet.Num(), MutualCycles.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

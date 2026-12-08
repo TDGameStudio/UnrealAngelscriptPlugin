@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllStaticMeshes;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"StaticMesh"), AllStaticMeshes);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("StaticMesh")), AllStaticMeshes);
 
 const int32 DenseTriThreshold = 10000;
 int32 GameMeshesChecked = 0;
@@ -27,7 +27,7 @@ FJsonArray MissingLodMeshes;
 for (int32 Index = 0; Index < AllStaticMeshes.Num(); ++Index)
 {
 	FAssetData Asset = AllStaticMeshes[Index];
-	FString PkgPath = f"{Asset.PackageName}";
+	FString PkgPath = FString::Format("{}", Asset.PackageName);
 	if (!PkgPath.StartsWith("/Game/"))
 	{
 		continue;
@@ -37,7 +37,7 @@ for (int32 Index = 0; Index < AllStaticMeshes.Num(); ++Index)
 
 	FString TriStr;
 	FString LodStr;
-	if (!IAssetRegistry::GetAssetTagValue(Asset, n"Triangles", TriStr) || !IAssetRegistry::GetAssetTagValue(Asset, n"LODs", LodStr))
+	if (!IAssetRegistry::GetAssetTagValue(Asset, FName("Triangles"), TriStr) || !IAssetRegistry::GetAssetTagValue(Asset, FName("LODs"), LodStr))
 	{
 		continue;
 	}
@@ -67,11 +67,11 @@ Report.SetArrayField("missingLodMeshes", MissingLodMeshes);
 
 if (MissingLodMeshes.Num() > 0)
 {
-	Warning(f"Found {MissingLodMeshes.Num()} high-poly StaticMeshes (>={DenseTriThreshold} tris) with <= 1 LOD.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} high-poly StaticMeshes (>={} tris) with <= 1 LOD.", MissingLodMeshes.Num(), DenseTriThreshold);
 }
 else
 {
-	Log(f"All {DenseMeshesFound} dense StaticMeshes have multi-LOD coverage.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} dense StaticMeshes have multi-LOD coverage.", DenseMeshesFound);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -73,11 +73,11 @@ Report.SetArrayField("schemaIssues", SchemaIssues);
 
 if (SchemaIssues.Num() > 0)
 {
-	Warning(f"Found {SchemaIssues.Num()} WorldConditionSchema context descriptor errors across {AuditedSchemas} schemas.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} WorldConditionSchema context descriptor errors across {} schemas.", SchemaIssues.Num(), AuditedSchemas);
 }
 else
 {
-	Log(f"All {TotalContextDescs} context descriptors across {AuditedSchemas} UWorldConditionSchema classes are valid and unique.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} context descriptors across {} UWorldConditionSchema classes are valid and unique.", TotalContextDescs, AuditedSchemas);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Ladders;
-GetAllActorsOfClassWithTag(n"LadderVolume", Ladders);
+GetAllActorsOfClassWithTag(FName("LadderVolume"), Ladders);
 
 const float32 ClimberRadius = 36.0f;
 const float32 ClimberHalfHeight = 88.0f;
@@ -91,6 +91,6 @@ Report.SetNumberField("clearLadders", ClearLadders);
 Report.SetNumberField("blockedLadders", BlockedLadders);
 Report.SetArrayField("obstructions", Obstructions);
 
-Log(f"Ladder climb corridor audit: {ClearLadders} clear, {BlockedLadders} blocked.");
+UE_LOGFMT(LogAngelscript, Log, "Ladder climb corridor audit: {} clear, {} blocked.", ClearLadders, BlockedLadders);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

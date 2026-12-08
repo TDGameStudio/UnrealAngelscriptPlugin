@@ -41,7 +41,7 @@ for (int32 Index = 0; Index < RingCount; ++Index)
 	}
 
 	float32 StaggeredInterval = 0.05 + (0.025 * float32(Index % 4));
-	Prop.Tags.Add(n"StaggeredTickRing");
+	Prop.Tags.Add(FName("StaggeredTickRing"));
 	if (Prop.GetRootComponent() != nullptr) { Prop.GetRootComponent().SetComponentTickEnabled(true); }
 	Prop.SetActorTickInterval(StaggeredInterval);
 	FinishSpawningActor(Prop, Transform);
@@ -54,11 +54,11 @@ for (int32 Index = 0; Index < RingCount; ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("ringCount", PropsJson.Num());
 Report.SetNumberField("radiusCm", RadiusCm);
 Report.SetArrayField("props", PropsJson);
 
-Log(f"Deferred-spawned {PropsJson.Num()} staggered-tick ring props in {World.GetName()}.");
+UE_LOGFMT(LogAngelscript, Log, "Deferred-spawned {} staggered-tick ring props in {}.", PropsJson.Num(), World.GetName());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

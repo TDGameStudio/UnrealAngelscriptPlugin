@@ -38,11 +38,11 @@ for (int32 Idx = 0; Idx < MeshActors.Num(); ++Idx)
 	}
 
 	InspectedCount += 1;
-	if (Actor.ActorHasTag(n"WPO") || Actor.ActorHasTag(n"Foliage"))
+	if (Actor.ActorHasTag(FName("WPO")) || Actor.ActorHasTag(FName("Foliage")))
 	{
 		FJsonObject Entry;
 		Entry.SetStringField("actorLabel", Actor.GetActorNameOrLabel());
-		Entry.SetStringField("component", f"{Comps[0].GetName()}");
+		Entry.SetStringField("component", FString::Format("{}", Comps[0].GetName()));
 		Flagged.AddObject(Entry);
 	}
 }
@@ -52,6 +52,6 @@ Report.SetNumberField("inspectedCount", InspectedCount);
 Report.SetNumberField("flaggedWpoCount", Flagged.Num());
 Report.SetArrayField("flagged", Flagged);
 
-Log(f"Checked {InspectedCount} static mesh actors for VSM WPO disable distance ({Flagged.Num()} WPO-tagged).");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} static mesh actors for VSM WPO disable distance ({} WPO-tagged).", InspectedCount, Flagged.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

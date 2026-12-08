@@ -73,6 +73,6 @@ Report.SetNumberField("orthoPanes", OrthoCount);
 Report.SetNumberField("focusedPaneIndex", ActivePaneIndex);
 Report.SetArrayField("panes", Panes);
 
-Log(f"Inspected {Clients.Num()} viewport pane(s): {PerspectiveCount} perspective, {OrthoCount} orthographic.");
+UE_LOGFMT(LogAngelscript, Log, "Inspected {} viewport pane(s): {} perspective, {} orthographic.", Clients.Num(), PerspectiveCount, OrthoCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

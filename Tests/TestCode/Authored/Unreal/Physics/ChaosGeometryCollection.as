@@ -22,7 +22,7 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	UGeometryCollectionComponent GeoComp = UGeometryCollectionComponent::Create(Host, n"FractureComp");
+	UGeometryCollectionComponent GeoComp = UGeometryCollectionComponent::Create(Host, FName("FractureComp"));
 	if (GeoComp == nullptr)
 	{
 		return 3;
@@ -67,14 +67,14 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	UGeometryCollectionComponent GeoComp = UGeometryCollectionComponent::Create(Host, n"CustomDataGeoComp");
+	UGeometryCollectionComponent GeoComp = UGeometryCollectionComponent::Create(Host, FName("CustomDataGeoComp"));
 	if (GeoComp == nullptr)
 	{
 		return 3;
 	}
 
 	UGeometryCollectionBlueprintLibrary::SetCustomInstanceDataByIndex(GeoComp, 0, 1.5f);
-	UGeometryCollectionBlueprintLibrary::SetCustomInstanceDataByName(GeoComp, n"DamageFactor", 0.75f);
+	UGeometryCollectionBlueprintLibrary::SetCustomInstanceDataByName(GeoComp, FName("DamageFactor"), 0.75f);
 	UGeometryCollectionBlueprintLibrary::SetCustomDepthStencil(GeoComp, true, 7);
 	UGeometryCollectionBlueprintLibrary::SetCustomDepthStencil(GeoComp, false, 0);
 
@@ -110,7 +110,7 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	UChaosDestructionListener Listener = UChaosDestructionListener::Create(ListenerHost, n"DestructionListener");
+	UChaosDestructionListener Listener = UChaosDestructionListener::Create(ListenerHost, FName("DestructionListener"));
 	if (Listener == nullptr)
 	{
 		return 3;

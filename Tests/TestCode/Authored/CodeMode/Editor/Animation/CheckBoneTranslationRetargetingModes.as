@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 int32 ScannedSkeletons = 0;
 FJsonArray Mismatches;
@@ -38,7 +38,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	for (int32 BoneIdx = 0; BoneIdx < BoneCount; ++BoneIdx)
 	{
 		FName BoneName = RefSkel.GetBoneName(BoneIdx);
-		FString NameStr = f"{BoneName}".ToLower();
+		FString NameStr = FString::Format("{}", BoneName).ToLower();
 		EBoneTranslationRetargetingMode ActualMode = Skeleton.GetBoneTranslationRetargetingMode(BoneIdx);
 		EBoneTranslationRetargetingMode ExpectedMode = EBoneTranslationRetargetingMode::Skeleton;
 
@@ -55,7 +55,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		{
 			FJsonObject Issue;
 			Issue.SetStringField("skeleton", Skeleton.GetPathName());
-			Issue.SetStringField("bone", f"{BoneName}");
+			Issue.SetStringField("bone", FString::Format("{}", BoneName));
 			Issue.SetNumberField("actualMode", int32(ActualMode));
 			Issue.SetNumberField("expectedMode", int32(ExpectedMode));
 			Mismatches.AddObject(Issue);
@@ -68,6 +68,6 @@ Report.SetNumberField("scannedSkeletons", ScannedSkeletons);
 Report.SetNumberField("mismatchCount", Mismatches.Num());
 Report.SetArrayField("mismatches", Mismatches);
 
-Log(f"Audited translation retargeting modes across {ScannedSkeletons} skeletons; detected {Mismatches.Num()} mismatched bones.");
+UE_LOGFMT(LogAngelscript, Log, "Audited translation retargeting modes across {} skeletons; detected {} mismatched bones.", ScannedSkeletons, Mismatches.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

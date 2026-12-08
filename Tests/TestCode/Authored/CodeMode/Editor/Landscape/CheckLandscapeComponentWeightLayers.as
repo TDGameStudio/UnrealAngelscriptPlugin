@@ -95,7 +95,7 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 			if (bLayerUsed)
 			{
 				ActiveLayerCount += 1;
-				ActiveLayerNames.AddString(f"{LayerInfo.LayerName}");
+				ActiveLayerNames.AddString(FString::Format("{}", LayerInfo.LayerName));
 			}
 		}
 
@@ -119,7 +119,7 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("maxRecommendedLayers", MaxRecommendedLayers);
 Report.SetNumberField("inspectedComponents", TotalComponentsInspected);
 Report.SetNumberField("maxLayersObserved", MaxLayersObserved);
@@ -128,11 +128,11 @@ Report.SetArrayField("overBudgetComponents", OverBudgetComponents);
 
 if (OverBudgetComponents.Num() > 0)
 {
-	Warning(f"Found {OverBudgetComponents.Num()} landscape components exceeding {MaxRecommendedLayers} active weight-blended layers (peak {MaxLayersObserved}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} landscape components exceeding {} active weight-blended layers (peak {}).", OverBudgetComponents.Num(), MaxRecommendedLayers, MaxLayersObserved);
 }
 else
 {
-	Log(f"Audited {TotalComponentsInspected} landscape components; all stay within {MaxRecommendedLayers} active weight-blended layers.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} landscape components; all stay within {} active weight-blended layers.", TotalComponentsInspected, MaxRecommendedLayers);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

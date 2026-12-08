@@ -29,7 +29,7 @@ void TryUnsupportedVectorMethodAliases()
 /** @end */
 /**
  * @begin param-in-length-unsupported
- * @summary FVector::Length is not bound, so calling it through an `&in` parameter fails to compile.
+ * @summary FVector::Length is not bound, so calling it through an `&` parameter fails to compile.
  * @topic Negative
  */
 /**
@@ -42,7 +42,7 @@ void TryUnsupportedVectorMethodAliases()
  * @Return does not compile; FVector::Length is not bound
  * @Param v the vector whose length is requested
  */
-float TryVectorLength(FVector&in v)
+float TryVectorLength(const FVector& v)
 {
 	return v.Length();
 }

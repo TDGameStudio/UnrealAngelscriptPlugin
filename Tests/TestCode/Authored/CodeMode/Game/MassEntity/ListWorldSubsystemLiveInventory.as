@@ -40,7 +40,7 @@ for (int32 Index = 0; Index < Subsystems.Num(); ++Index)
 	if (!Info.bIsInitialized)
 	{
 		UninitializedCount += 1;
-		Warning(f"WorldSubsystem {Info.ClassName} exists in collection but reports bIsInitialized=false.");
+		UE_LOGFMT(LogAngelscript, Warning, "WorldSubsystem {} exists in collection but reports bIsInitialized=false.", Info.ClassName);
 	}
 
 	FJsonObject Item;
@@ -59,6 +59,6 @@ Report.SetNumberField("tickableCount", TickableCount);
 Report.SetNumberField("uninitializedCount", UninitializedCount);
 Report.SetArrayField("subsystems", SubsystemEntries);
 
-Log(f"WorldSubsystem inventory: {Subsystems.Num()} active ({TickableCount} tickable, {UninitializedCount} uninitialized).");
+UE_LOGFMT(LogAngelscript, Log, "WorldSubsystem inventory: {} active ({} tickable, {} uninitialized).", Subsystems.Num(), TickableCount, UninitializedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

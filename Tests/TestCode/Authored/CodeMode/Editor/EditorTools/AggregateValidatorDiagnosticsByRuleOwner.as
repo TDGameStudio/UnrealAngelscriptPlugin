@@ -24,10 +24,10 @@ if (ValidatorSubsystem == nullptr)
 }
 
 TArray<FName> Domains;
-Domains.Add(n"/Game/Characters");
-Domains.Add(n"/Game/Weapons");
-Domains.Add(n"/Game/Environments");
-Domains.Add(n"/Game/UI");
+Domains.Add(FName("/Game/Characters"));
+Domains.Add(FName("/Game/Weapons"));
+Domains.Add(FName("/Game/Environments"));
+Domains.Add(FName("/Game/UI"));
 
 TMap<FString, int32> ErrorsByDomain;
 TMap<FString, int32> WarningsByDomain;
@@ -37,7 +37,7 @@ int32 TotalAssetsAudited = 0;
 for (int32 DomIdx = 0; DomIdx < Domains.Num(); ++DomIdx)
 {
 	FName DomainPath = Domains[DomIdx];
-	FString DomainKey = f"{DomainPath}";
+	FString DomainKey = FString::Format("{}", DomainPath);
 	TArray<FAssetData> Assets;
 	IAssetRegistry::GetAssetsByPath(DomainPath, Assets, true);
 
@@ -69,8 +69,10 @@ for (int32 DomIdx = 0; DomIdx < Domains.Num(); ++DomIdx)
 }
 
 FJsonObject DomainStats;
-for (auto DomName, auto ErrTotal : ErrorsByDomain)
+for (auto& __Pair : ErrorsByDomain)
 {
+	auto DomName = __Pair.Key;
+	auto ErrTotal = __Pair.Value;
 	int32 WarnTotal = 0;
 	WarningsByDomain.Find(DomName, WarnTotal);
 	FJsonObject Entry;
@@ -80,8 +82,10 @@ for (auto DomName, auto ErrTotal : ErrorsByDomain)
 }
 
 FJsonObject ValidatorHistogram;
-for (auto ValClass, auto HitCount : HitsByValidatorClass)
+for (auto& __Pair : HitsByValidatorClass)
 {
+	auto ValClass = __Pair.Key;
+	auto HitCount = __Pair.Value;
 	ValidatorHistogram.SetNumberField(ValClass, HitCount);
 }
 
@@ -91,6 +95,6 @@ Report.SetNumberField("totalAssetsAudited", TotalAssetsAudited);
 Report.SetObjectField("diagnosticsByDomain", DomainStats);
 Report.SetObjectField("hitsByValidatorClass", ValidatorHistogram);
 
-Log(f"Aggregated validator diagnostics across {Domains.Num()} content domains ({TotalAssetsAudited} assets).");
+UE_LOGFMT(LogAngelscript, Log, "Aggregated validator diagnostics across {} content domains ({} assets).", Domains.Num(), TotalAssetsAudited);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

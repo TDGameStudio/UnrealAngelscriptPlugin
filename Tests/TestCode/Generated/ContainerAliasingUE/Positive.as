@@ -34,13 +34,13 @@ int TArraySelfAssignAndAppend()
 int TMapSelfAssign()
 {
 	TMap<FName, int32> M;
-	M.Add(n"A", 20);
-	M.Add(n"B", 22);
+	M.Add(FName("A"), 20);
+	M.Add(FName("B"), 22);
 	M = M;
 	int32 A = 0;
 	int32 B = 0;
-	M.Find(n"A", A);
-	M.Find(n"B", B);
+	M.Find(FName("A"), A);
+	M.Find(FName("B"), B);
 	return A + B;
 }
 

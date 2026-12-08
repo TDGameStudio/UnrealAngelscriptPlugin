@@ -13,10 +13,10 @@
 bool EmptyClearsNum()
 {
 	TMap<FName, int32> Map;
-	Map.Add(n"Alpha", 1);
+	Map.Add(FName("Alpha"), 1);
 	Map.Empty();
 	bool bDefaultEmpty = Map.IsEmpty();
-	Map.Add(n"Alpha", 1);
+	Map.Add(FName("Alpha"), 1);
 	Map.Empty(4);
 	return bDefaultEmpty && Map.IsEmpty() && Map.Num() == 0;
 }

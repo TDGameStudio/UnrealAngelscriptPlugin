@@ -37,8 +37,8 @@ int VerifyGroup()
 		return 5;
 	}
 
-	Player.SetDesiredPlayerName(n"HeadlessProbePlayer");
-	if (Player.GetDesiredPlayerName() != n"HeadlessProbePlayer")
+	Player.SetDesiredPlayerName(FName("HeadlessProbePlayer"));
+	if (Player.GetDesiredPlayerName() != FName("HeadlessProbePlayer"))
 	{
 		return 6;
 	}

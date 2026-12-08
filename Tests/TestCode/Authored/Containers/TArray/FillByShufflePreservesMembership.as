@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<int32> is filled then Shuffle permutes it.
+ * @summary An & TArray<int32> is filled then Shuffle permutes it.
  * @topic Containers
  *
  * FillByShufflePreservesMembership
  */
 /**
  * @begin FillByShufflePreservesMembership
- * @summary An &out TArray<int32> is filled then Shuffle permutes it.
+ * @summary An & TArray<int32> is filled then Shuffle permutes it.
  * @topic Containers
  */
-void FillByShufflePreservesMembership(TArray<int32>&out Result)
+void FillByShufflePreservesMembership(TArray<int32>& Result)
 {
 	Result.Add(10);
 	Result.Add(20);

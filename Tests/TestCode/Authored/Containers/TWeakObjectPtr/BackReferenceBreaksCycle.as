@@ -22,8 +22,8 @@ class UTWeakObjectPtrPropertyOwner : UObject
 
 bool BackReferenceBreaksCycle()
 {
-	UTWeakObjectPtrPropertyOwner First = NewObject(GetTransientPackage(), UTWeakObjectPtrPropertyOwner::StaticClass(), n"TWeakObjProp_OwnerA", true);
-	UTWeakObjectPtrPropertyOwner Second = NewObject(GetTransientPackage(), UTWeakObjectPtrPropertyOwner::StaticClass(), n"TWeakObjProp_OwnerB", true);
+	UTWeakObjectPtrPropertyOwner First = NewObject(GetTransientPackage(), UTWeakObjectPtrPropertyOwner::StaticClass(), FName("TWeakObjProp_OwnerA"), true);
+	UTWeakObjectPtrPropertyOwner Second = NewObject(GetTransientPackage(), UTWeakObjectPtrPropertyOwner::StaticClass(), FName("TWeakObjProp_OwnerB"), true);
 	if (First == nullptr || Second == nullptr || First == Second)
 	{
 		return false;

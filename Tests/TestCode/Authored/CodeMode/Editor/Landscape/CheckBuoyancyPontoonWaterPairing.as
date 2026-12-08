@@ -73,7 +73,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 		if (DragCoeff < 0.0f || DragCoeff > 50.0f)
 		{
 			ExtremeDragCount += 1;
-			Issues.AddString(f"BuoyancyDragCoefficient ({DragCoeff}) outside stable [0, 50] range.");
+			Issues.AddString(FString::Format("BuoyancyDragCoefficient ({}) outside stable [0, 50] range.", DragCoeff));
 		}
 		if (WaterZoneCount == 0)
 		{
@@ -93,7 +93,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	}
 }
 
-Log(f"Audited {BuoyantActorCount} buoyant actors: {EmptyPontoonCount} empty pontoons, {MissingPhysicsCount} non-physics roots.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} buoyant actors: {} empty pontoons, {} non-physics roots.", BuoyantActorCount, EmptyPontoonCount, MissingPhysicsCount);
 
 FJsonObject Report;
 Report.SetNumberField("waterZoneCount", WaterZoneCount);

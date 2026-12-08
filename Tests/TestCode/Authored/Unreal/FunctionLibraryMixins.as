@@ -57,7 +57,7 @@ bool ObserveAddDefaultKeyNominal()
 bool ObserveAddAutoCurveKeyNominal()
 {
 	UCurveFloat Curve = Cast<UCurveFloat>(
-		NewObject(GetTransientPackage(), UCurveFloat::StaticClass(), n"TSFunctionLibraryMixinsAutoCurve", true));
+		NewObject(GetTransientPackage(), UCurveFloat::StaticClass(), FName("TSFunctionLibraryMixinsAutoCurve"), true));
 	if (Curve == nullptr)
 	{
 		throw("TS_FunctionLibraryMixins_MutationAndLifecycle_01 setup: required Curve is null");
@@ -84,7 +84,7 @@ bool ObserveAddAutoCurveKeyNominal()
 bool ObserveSetKeyInterpModeNominal()
 {
 	UCurveFloat Curve = Cast<UCurveFloat>(
-		NewObject(GetTransientPackage(), UCurveFloat::StaticClass(), n"TSFunctionLibraryMixinsInterpCurve", true));
+		NewObject(GetTransientPackage(), UCurveFloat::StaticClass(), FName("TSFunctionLibraryMixinsInterpCurve"), true));
 	if (Curve == nullptr)
 	{
 		throw("TS_FunctionLibraryMixins_MutationAndLifecycle_01 setup: required Curve is null");
@@ -112,9 +112,9 @@ bool ObserveSetKeyInterpModeNominal()
 bool ObserveGetShouldBeVisibleInEditorNominal()
 {
 	ULevelStreamingDynamic First = Cast<ULevelStreamingDynamic>(
-		NewObject(GetTransientPackage(), ULevelStreamingDynamic::StaticClass(), n"TSFunctionLibraryMixinsStreamingLevelA", true));
+		NewObject(GetTransientPackage(), ULevelStreamingDynamic::StaticClass(), FName("TSFunctionLibraryMixinsStreamingLevelA"), true));
 	ULevelStreamingDynamic Second = Cast<ULevelStreamingDynamic>(
-		NewObject(GetTransientPackage(), ULevelStreamingDynamic::StaticClass(), n"TSFunctionLibraryMixinsStreamingLevelB", true));
+		NewObject(GetTransientPackage(), ULevelStreamingDynamic::StaticClass(), FName("TSFunctionLibraryMixinsStreamingLevelB"), true));
 	if (First == nullptr || Second == nullptr)
 	{
 		throw("TS_FunctionLibraryMixins_Queries_01 setup: required LevelStreaming is null");

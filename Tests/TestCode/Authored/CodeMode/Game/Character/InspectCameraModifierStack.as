@@ -73,8 +73,10 @@ for (int32 CtrlIdx = 0; CtrlIdx < Controllers.Num(); ++CtrlIdx)
 		}
 	}
 
-	for (auto Key, auto Value : ClassCounts)
+	for (auto& __Pair : ClassCounts)
 	{
+		auto Key = __Pair.Key;
+		auto Value = __Pair.Value;
 		if (Value > 1)
 		{
 			FJsonObject Dup;
@@ -93,6 +95,6 @@ Report.SetNumberField("totalModifiers", TotalModifiers);
 Report.SetNumberField("anomalyCount", Anomalies.Num());
 Report.SetArrayField("anomalies", Anomalies);
 
-Log(f"Camera modifier stack audit inspected {TotalModifiers} modifiers ({Anomalies.Num()} anomalies).");
+UE_LOGFMT(LogAngelscript, Log, "Camera modifier stack audit inspected {} modifiers ({} anomalies).", TotalModifiers, Anomalies.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

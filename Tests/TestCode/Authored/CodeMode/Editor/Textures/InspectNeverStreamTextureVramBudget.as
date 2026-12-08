@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TextureAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Texture2D"), TextureAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("Texture2D")), TextureAssets);
 
 FJsonArray LockedTextures;
 int64 TotalLockedBytes = 0;
@@ -26,7 +26,7 @@ int32 AuditedCount = 0;
 
 for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{TextureAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", TextureAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/") || PackageStr.StartsWith("/Game/UI/"))
 	{
 		continue;
@@ -52,7 +52,7 @@ for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 	Entry.SetNumberField("width", Texture.GetSizeX());
 	Entry.SetNumberField("height", Texture.GetSizeY());
 	Entry.SetNumberField("lockedVramMB", float64(AllMipsBytes) / (1024.0 * 1024.0));
-	Entry.SetStringField("lodGroup", f"{Texture.LODGroup}");
+	Entry.SetStringField("lodGroup", FString::Format("{}", Texture.LODGroup));
 	LockedTextures.AddObject(Entry);
 }
 
@@ -66,11 +66,11 @@ Report.SetArrayField("neverStreamTextures", LockedTextures);
 
 if (TotalLockedMB > 64.0)
 {
-	Warning(f"Non-UI NeverStream textures consume {TotalLockedMB} MB across {LockedTextures.Num()} assets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Non-UI NeverStream textures consume {} MB across {} assets.", TotalLockedMB, LockedTextures.Num());
 }
 else
 {
-	Log(f"Non-UI NeverStream textures total {TotalLockedMB} MB across {LockedTextures.Num()} assets.");
+	UE_LOGFMT(LogAngelscript, Log, "Non-UI NeverStream textures total {} MB across {} assets.", TotalLockedMB, LockedTextures.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

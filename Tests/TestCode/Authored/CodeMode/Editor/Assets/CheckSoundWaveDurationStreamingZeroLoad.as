@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AudioAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio", AudioAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio"), AudioAssets, true);
 
 const float64 LongDurationSeconds = 10.0;
 const int32 MaxStandardSampleRate = 48000;
@@ -28,7 +28,7 @@ FJsonArray StreamingCandidates;
 for (int32 Index = 0; Index < AudioAssets.Num(); ++Index)
 {
 	FAssetData Asset = AudioAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"SoundWave")
+	if (Asset.AssetClassPath.AssetName != FName("SoundWave"))
 	{
 		continue;
 	}
@@ -38,9 +38,9 @@ for (int32 Index = 0; Index < AudioAssets.Num(); ++Index)
 	FString DurationStr;
 	FString ChannelsStr;
 	FString SampleRateStr;
-	IAssetRegistry::GetAssetTagValue(Asset, n"Duration", DurationStr);
-	IAssetRegistry::GetAssetTagValue(Asset, n"NumChannels", ChannelsStr);
-	IAssetRegistry::GetAssetTagValue(Asset, n"SampleRate", SampleRateStr);
+	IAssetRegistry::GetAssetTagValue(Asset, FName("Duration"), DurationStr);
+	IAssetRegistry::GetAssetTagValue(Asset, FName("NumChannels"), ChannelsStr);
+	IAssetRegistry::GetAssetTagValue(Asset, FName("SampleRate"), SampleRateStr);
 
 	float64 Duration = String::Conv_StringToDouble(DurationStr);
 	int32 Channels = String::Conv_StringToInt(ChannelsStr);
@@ -53,7 +53,7 @@ for (int32 Index = 0; Index < AudioAssets.Num(); ++Index)
 	if (bLongMultiChannel || bOversampled)
 	{
 		FJsonObject Candidate;
-		Candidate.SetStringField("packageName", f"{Asset.PackageName}");
+		Candidate.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
 		Candidate.SetNumberField("durationSeconds", Duration);
 		Candidate.SetNumberField("numChannels", Channels);
 		Candidate.SetNumberField("sampleRate", SampleRate);
@@ -69,6 +69,6 @@ Report.SetNumberField("totalDurationSeconds", TotalDurationSeconds);
 Report.SetNumberField("flaggedCount", StreamingCandidates.Num());
 Report.SetArrayField("streamingCandidates", StreamingCandidates);
 
-Log(f"Zero-load audio audit scanned {SoundWavesScanned} SoundWaves ({TotalDurationSeconds}s total) and flagged {StreamingCandidates.Num()} cues.");
+UE_LOGFMT(LogAngelscript, Log, "Zero-load audio audit scanned {} SoundWaves ({}s total) and flagged {} cues.", SoundWavesScanned, TotalDurationSeconds, StreamingCandidates.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

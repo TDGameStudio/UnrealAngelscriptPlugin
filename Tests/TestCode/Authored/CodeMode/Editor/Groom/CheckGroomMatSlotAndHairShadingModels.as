@@ -18,14 +18,14 @@
  * @topic CodeMode
  */
 TArray<FAssetData> GroomAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/HairStrandsCore", n"GroomAsset"), GroomAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/HairStrandsCore"), FName("GroomAsset")), GroomAssets);
 
 FJsonArray MaterialViolations;
 int32 InspectedSlots = 0;
 
 for (int32 Index = 0; Index < GroomAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{GroomAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", GroomAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -75,11 +75,11 @@ Report.SetArrayField("materialViolations", MaterialViolations);
 
 if (MaterialViolations.Num() > 0)
 {
-	Warning(f"Groom material audit found {MaterialViolations.Num()} slots with null assignments or missing Hair Strands flags.");
+	UE_LOGFMT(LogAngelscript, Warning, "Groom material audit found {} slots with null assignments or missing Hair Strands flags.", MaterialViolations.Num());
 }
 else
 {
-	Log(f"All {InspectedSlots} groom material slots use valid Hair shading materials with Hair Strands enabled.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} groom material slots use valid Hair shading materials with Hair Strands enabled.", InspectedSlots);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

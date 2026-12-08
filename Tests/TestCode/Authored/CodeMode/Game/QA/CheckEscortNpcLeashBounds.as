@@ -23,9 +23,9 @@ if (World == nullptr)
 }
 
 TArray<AActor> EscortNpcs;
-GetAllActorsOfClassWithTag(n"EscortNPC", EscortNpcs);
+GetAllActorsOfClassWithTag(FName("EscortNPC"), EscortNpcs);
 TArray<AActor> Destinations;
-GetAllActorsOfClassWithTag(n"EscortDestination", Destinations);
+GetAllActorsOfClassWithTag(FName("EscortDestination"), Destinations);
 TArray<APlayerController> Controllers;
 GetAllActorsOfClass(Controllers);
 
@@ -90,6 +90,6 @@ Report.SetNumberField("anomalyCount", Anomalies.Num());
 Report.SetBoolField("passed", Anomalies.Num() == 0);
 Report.SetArrayField("anomalies", Anomalies);
 
-Log(f"Escort NPC leash audit checked {EscortNpcs.Num()} NPCs ({Anomalies.Num()} leash/destination anomalies).");
+UE_LOGFMT(LogAngelscript, Log, "Escort NPC leash audit checked {} NPCs ({} leash/destination anomalies).", EscortNpcs.Num(), Anomalies.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

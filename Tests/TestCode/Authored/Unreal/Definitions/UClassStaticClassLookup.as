@@ -78,7 +78,7 @@ bool Verify_UD_83_UClassStaticClas_Runtime()
 bool Verify_UD_83_UClassStaticClas_Format()
 {
 	int32 N = 283;
-	FString Msg = f"Definitions_{N}";
+	FString Msg = FString::Format("Definitions_{}", N);
 	return Msg.Len() > 0 && Msg.Contains("Definitions");
 }
 /** @end */

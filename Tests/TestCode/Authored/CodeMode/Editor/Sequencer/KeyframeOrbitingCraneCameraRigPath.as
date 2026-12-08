@@ -24,7 +24,7 @@ if (EditorWorld == nullptr)
 }
 
 TArray<AActor> FocalActors;
-GetAllActorsOfClassWithTag(n"OrbitFocalSubject", FocalActors);
+GetAllActorsOfClassWithTag(FName("OrbitFocalSubject"), FocalActors);
 if (FocalActors.Num() == 0)
 {
 	Throw("No actor tagged OrbitFocalSubject was found in the level.");
@@ -100,6 +100,6 @@ Report.SetNumberField("sampleKeyCount", KeySteps + 1);
 Report.SetNumberField("orbitArcDegrees", 180);
 Report.SetNumberField("orbitRadiusCm", OrbitRadius);
 
-Log(f"Keyframed 180-degree ascending crane orbit ({KeySteps + 1} keys) around {FocalActors[0].GetActorNameOrLabel()}.");
+UE_LOGFMT(LogAngelscript, Log, "Keyframed 180-degree ascending crane orbit ({} keys) around {}.", KeySteps + 1, FocalActors[0].GetActorNameOrLabel());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

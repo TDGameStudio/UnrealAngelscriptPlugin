@@ -83,14 +83,14 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			FJsonObject Item;
 			Item.SetStringField("kind", "DestructibleBlocksNoQueries");
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("profile", f"{Geo.GetCollisionProfileName()}");
+			Item.SetStringField("profile", FString::Format("{}", Geo.GetCollisionProfileName()));
 			Mismatches.AddObject(Item);
 		}
 	}
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("projectileActors", ProjectileActors);
 Report.SetNumberField("noCollisionProjectiles", NoCollisionProjectiles);
 Report.SetNumberField("destructibleComponents", DestructibleComponents);
@@ -99,11 +99,11 @@ Report.SetArrayField("mismatches", Mismatches);
 
 if (Mismatches.Num() > 0)
 {
-	Warning(f"Found {Mismatches.Num()} projectile/destructible collision mismatches ({NoCollisionProjectiles} non-colliding projectiles, {NoQueryDestructibles} non-query destructibles).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} projectile/destructible collision mismatches ({} non-colliding projectiles, {} non-query destructibles).", Mismatches.Num(), NoCollisionProjectiles, NoQueryDestructibles);
 }
 else
 {
-	Log(f"Verified collision alignment across {ProjectileActors} projectiles and {DestructibleComponents} destructible components.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified collision alignment across {} projectiles and {} destructible components.", ProjectileActors, DestructibleComponents);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

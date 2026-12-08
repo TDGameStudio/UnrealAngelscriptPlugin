@@ -54,7 +54,7 @@ for (int32 Index = 0; Index < SphereCaptures.Num(); ++Index)
 	}
 }
 
-Log(f"Audited {AuditedCount} sphere reflection capture components via FPropertyBridge.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} sphere reflection capture components via FPropertyBridge.", AuditedCount);
 
 FJsonObject Report;
 Report.SetNumberField("auditedSphereCaptures", AuditedCount);

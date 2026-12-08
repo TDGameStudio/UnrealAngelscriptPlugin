@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio"), Assets, true);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -41,9 +41,9 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	if (Referencers.Num() == 0)
 	{
 		FJsonObject Entry;
-		Entry.SetStringField("packageName", f"{Assets[Index].PackageName}");
-		Entry.SetStringField("assetName", f"{Assets[Index].AssetName}");
-		Entry.SetStringField("packagePath", f"{Assets[Index].PackagePath}");
+		Entry.SetStringField("packageName", FString::Format("{}", Assets[Index].PackageName));
+		Entry.SetStringField("assetName", FString::Format("{}", Assets[Index].AssetName));
+		Entry.SetStringField("packagePath", FString::Format("{}", Assets[Index].PackagePath));
 		OrphanedWaves.AddObject(Entry);
 	}
 }
@@ -53,6 +53,6 @@ Report.SetNumberField("totalSoundWaves", TotalSoundWaves);
 Report.SetNumberField("orphanedCount", OrphanedWaves.Num());
 Report.SetArrayField("orphanedWaves", OrphanedWaves);
 
-Log(f"Found {OrphanedWaves.Num()} unreferenced SoundWave assets out of {TotalSoundWaves} total under /Game/Audio.");
+UE_LOGFMT(LogAngelscript, Log, "Found {} unreferenced SoundWave assets out of {} total under /Game/Audio.", OrphanedWaves.Num(), TotalSoundWaves);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -22,8 +22,8 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	USphereComponent RootSphere = USphereComponent::Create(ProjectileActor, n"ProjectileRoot");
-	UProjectileMovementComponent Projectile = UProjectileMovementComponent::Create(ProjectileActor, n"ProjectileMove");
+	USphereComponent RootSphere = USphereComponent::Create(ProjectileActor, FName("ProjectileRoot"));
+	UProjectileMovementComponent Projectile = UProjectileMovementComponent::Create(ProjectileActor, FName("ProjectileMove"));
 	if (RootSphere == nullptr || Projectile == nullptr)
 	{
 		return 3;
@@ -93,8 +93,8 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	UFloatingPawnMovement FloatMove = UFloatingPawnMovement::Create(PawnHost, n"FloatMoveComp");
-	URotatingMovementComponent RotMove = URotatingMovementComponent::Create(SpinnerHost, n"RotMoveComp");
+	UFloatingPawnMovement FloatMove = UFloatingPawnMovement::Create(PawnHost, FName("FloatMoveComp"));
+	URotatingMovementComponent RotMove = URotatingMovementComponent::Create(SpinnerHost, FName("RotMoveComp"));
 	if (FloatMove == nullptr || RotMove == nullptr)
 	{
 		return 3;
@@ -156,8 +156,8 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	USceneComponent RootComp = USceneComponent::Create(MoverHost, n"MoverRoot");
-	UInterpToMovementComponent InterpMove = UInterpToMovementComponent::Create(MoverHost, n"InterpMoveComp");
+	USceneComponent RootComp = USceneComponent::Create(MoverHost, FName("MoverRoot"));
+	UInterpToMovementComponent InterpMove = UInterpToMovementComponent::Create(MoverHost, FName("InterpMoveComp"));
 	if (RootComp == nullptr || InterpMove == nullptr)
 	{
 		return 3;

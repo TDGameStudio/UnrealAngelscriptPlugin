@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Instances;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"MaterialInstanceConstant"), Instances);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("MaterialInstanceConstant")), Instances);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -31,7 +31,7 @@ int32 AuditedCount = 0;
 
 for (int32 Idx = 0; Idx < Instances.Num(); ++Idx)
 {
-	FString Pkg = f"{Instances[Idx].PackageName}";
+	FString Pkg = FString::Format("{}", Instances[Idx].PackageName);
 	if (!Pkg.StartsWith("/Game/"))
 	{
 		continue;
@@ -64,6 +64,6 @@ Report.SetNumberField("auditedInstances", AuditedCount);
 Report.SetNumberField("deepChainCount", DeepChains.Num());
 Report.SetArrayField("deepChains", DeepChains);
 
-Log(f"Inspected {AuditedCount} MaterialInstanceConstants for hierarchy depth ({DeepChains.Num()} flagged).");
+UE_LOGFMT(LogAngelscript, Log, "Inspected {} MaterialInstanceConstants for hierarchy depth ({} flagged).", AuditedCount, DeepChains.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

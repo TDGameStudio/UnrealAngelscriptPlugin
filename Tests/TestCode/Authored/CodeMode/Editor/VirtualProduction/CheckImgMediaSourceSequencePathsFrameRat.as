@@ -18,14 +18,14 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ImgSources;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/ImgMedia", n"ImgMediaSource"), ImgSources);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/ImgMedia"), FName("ImgMediaSource")), ImgSources);
 
 FJsonArray SourceViolations;
 int32 InspectedSources = 0;
 
 for (int32 Index = 0; Index < ImgSources.Num(); ++Index)
 {
-	FString PackageStr = f"{ImgSources[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", ImgSources[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -62,11 +62,11 @@ Report.SetArrayField("sourceViolations", SourceViolations);
 
 if (SourceViolations.Num() > 0)
 {
-	Warning(f"ImgMediaSource audit flagged {SourceViolations.Num()} image sequences with broken paths, absolute drives, or missing FPS.");
+	UE_LOGFMT(LogAngelscript, Warning, "ImgMediaSource audit flagged {} image sequences with broken paths, absolute drives, or missing FPS.", SourceViolations.Num());
 }
 else
 {
-	Log(f"All {InspectedSources} UImgMediaSource assets have valid relative sequence paths and explicit frame rates.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} UImgMediaSource assets have valid relative sequence paths and explicit frame rates.", InspectedSources);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

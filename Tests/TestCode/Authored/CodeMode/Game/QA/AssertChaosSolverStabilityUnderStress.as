@@ -26,7 +26,7 @@ if (World == nullptr)
 FChaosSceneStats BeforeStats = ChaosDebug::GetSceneStats(World);
 
 TArray<AActor> StressActors;
-GetAllActorsOfClassWithTag(n"PhysicsStress", StressActors);
+GetAllActorsOfClassWithTag(FName("PhysicsStress"), StressActors);
 int32 WokenComponents = 0;
 
 for (int32 Idx = 0; Idx < StressActors.Num(); ++Idx)
@@ -64,6 +64,6 @@ Report.SetNumberField("afterIslandCount", AfterStats.IslandCount);
 Report.SetNumberField("afterContactCount", AfterStats.ContactCount);
 Report.SetBoolField("passed", bWithinBudget);
 
-Log(f"Chaos solver stability check woke {WokenComponents} primitives (awake={AfterStats.AwakeBodyCount}, islands={AfterStats.IslandCount}, contacts={AfterStats.ContactCount}).");
+UE_LOGFMT(LogAngelscript, Log, "Chaos solver stability check woke {} primitives (awake={}, islands={}, contacts={}).", WokenComponents, AfterStats.AwakeBodyCount, AfterStats.IslandCount, AfterStats.ContactCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

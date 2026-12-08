@@ -6,7 +6,7 @@
  * @topic GeneratedPositive
  *
  * prop-accessor-and-indexed // Direct get_X/set_X accessor methods and opIndex indexed property read/write/compound/overloads.
- * prop-value-ops-and-copy // Stored property value ops (+=, ++, &inout) and value-struct vs handle copy independence.
+ * prop-value-ops-and-copy // Stored property value ops (+=, ++, &) and value-struct vs handle copy independence.
  * prop-init-order // Field initialization order across default values, declaration initializers, and base/derived constructors.
  * prop-visibility // Field visibility (public/protected/private) across owner, direct/deep derived, unrelated, and global paths.
  */
@@ -148,7 +148,7 @@ int VerifyGroup()
 /** @end */
 /**
  * @begin prop-value-ops-and-copy
- * @summary Stored property value ops (+=, ++, &inout) and value-struct vs handle copy independence.
+ * @summary Stored property value ops (+=, ++, &) and value-struct vs handle copy independence.
  * @topic Generated
  * @topic Properties
  * @topic GeneratedPositive
@@ -183,7 +183,7 @@ class CPropDerived : CPropBase
 	}
 }
 
-void MutateFieldByRef(int&inout Target)
+void MutateFieldByRef(int& Target)
 {
 	Target += 18;
 }

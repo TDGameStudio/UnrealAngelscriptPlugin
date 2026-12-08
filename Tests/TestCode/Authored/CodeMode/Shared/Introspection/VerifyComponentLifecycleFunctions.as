@@ -42,9 +42,9 @@ for (int32 Index = 0; Index < ComponentClasses.Num(); ++Index)
 		continue;
 	}
 
-	bool bHasBegin = Cls.FindFunctionByName(n"ReceiveBeginPlay") != nullptr;
-	bool bHasTick = Cls.FindFunctionByName(n"ReceiveTick") != nullptr;
-	bool bHasEnd = Cls.FindFunctionByName(n"ReceiveEndPlay") != nullptr;
+	bool bHasBegin = Cls.FindFunctionByName(FName("ReceiveBeginPlay")) != nullptr;
+	bool bHasTick = Cls.FindFunctionByName(FName("ReceiveTick")) != nullptr;
+	bool bHasEnd = Cls.FindFunctionByName(FName("ReceiveEndPlay")) != nullptr;
 
 	if (bHasBegin)
 	{
@@ -79,6 +79,6 @@ Report.SetNumberField("withReceiveEndPlay", WithEndPlay);
 Report.SetNumberField("withAllThreeLifecycleHooks", WithAllThree);
 Report.SetArrayField("sampleFullLifecycle", SampleFullLifecycle);
 
-Log(f"Checked {ComponentClasses.Num()} UActorComponent subclasses: {WithBeginPlay} BeginPlay, {WithTick} Tick, {WithEndPlay} EndPlay.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} UActorComponent subclasses: {} BeginPlay, {} Tick, {} EndPlay.", ComponentClasses.Num(), WithBeginPlay, WithTick, WithEndPlay);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

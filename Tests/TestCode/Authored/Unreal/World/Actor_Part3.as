@@ -64,7 +64,7 @@ class ACoverageTimerDelayedSpawnActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		SpawnHandle = UKismetSystemLibrary::SetTimer(this, n"SpawnDelayedActor", 0.2f, false);
+		SpawnHandle = UKismetSystemLibrary::SetTimer(this, FName("SpawnDelayedActor"), 0.2f, false);
 		bSpawnTimerActiveAfterSetup = UKismetSystemLibrary::IsTimerActiveHandle(SpawnHandle);
 		SpawnRemainingAfterSetup = UKismetSystemLibrary::GetTimerRemainingTimeHandle(SpawnHandle);
 		bSpawnRemainingWithinDelay = SpawnRemainingAfterSetup > 0.0f && SpawnRemainingAfterSetup <= 0.25f;
@@ -279,7 +279,7 @@ bool ObserveSpawnActorNominal()
 	TSubclassOf<AActor> ActorClass = AActor::StaticClass();
 	FTransform SpawnTransform(FRotator::ZeroRotator, FVector(100.0, 0.0, 0.0), FVector::OneVector);
 	FActorSpawnParameters Params;
-	Params.Name = n"TS_AActor_SpawnWithParams";
+	Params.Name = FName("TS_AActor_SpawnWithParams");
 	Params.NameMode = ESpawnActorNameMode::Requested;
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	AActor FromParams = AActor::SpawnActor(ActorClass, SpawnTransform, Params);
@@ -290,7 +290,7 @@ bool ObserveSpawnActorNominal()
 	bool bParamsLocation = FromParams.GetActorLocation().Equals(FVector(100.0, 0.0, 0.0));
 	FromParams.DestroyActor();
 
-	AActor FromLocation = AActor::SpawnActor(ActorClass, FVector(200.0, 0.0, 0.0), FRotator::ZeroRotator, n"TS_AActor_SpawnLocation");
+	AActor FromLocation = AActor::SpawnActor(ActorClass, FVector(200.0, 0.0, 0.0), FRotator::ZeroRotator, FName("TS_AActor_SpawnLocation"));
 	if (FromLocation == nullptr)
 	{
 		throw("TS_AActor_MutationAndLifecycle_01 setup: spawn at location returned null");
@@ -314,7 +314,7 @@ bool ObserveSpawnActorNominal()
 	}
 	FromLevel.DestroyActor();
 
-	AActor Deferred = AActor::SpawnActor(ActorClass, FVector(300.0, 0.0, 0.0), FRotator::ZeroRotator, n"TS_AActor_SpawnDeferred", true);
+	AActor Deferred = AActor::SpawnActor(ActorClass, FVector(300.0, 0.0, 0.0), FRotator::ZeroRotator, FName("TS_AActor_SpawnDeferred"), true);
 	if (Deferred == nullptr)
 	{
 		throw("TS_AActor_MutationAndLifecycle_01 setup: deferred spawn returned null");
@@ -328,7 +328,7 @@ bool ObserveSpawnActorNominal()
 		throw("TS_AActor_MutationAndLifecycle_01 setup: required World is null");
 	}
 	FActorSpawnParameters WorldParams;
-	WorldParams.Name = n"TS_AActor_WorldSpawn";
+	WorldParams.Name = FName("TS_AActor_WorldSpawn");
 	WorldParams.NameMode = ESpawnActorNameMode::Requested;
 	WorldParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	AActor FromWorld = World.SpawnActor(ActorClass, SpawnTransform, WorldParams);
@@ -359,7 +359,7 @@ bool ObserveSpawnPersistentActorNominal()
 	TSubclassOf<AActor> ActorClass = AActor::StaticClass();
 	FTransform SpawnTransform(FRotator::ZeroRotator, FVector(400.0, 0.0, 0.0), FVector::OneVector);
 	FActorSpawnParameters Params;
-	Params.Name = n"TS_AActor_PersistentParams";
+	Params.Name = FName("TS_AActor_PersistentParams");
 	Params.NameMode = ESpawnActorNameMode::Requested;
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	AActor FromParams = AActor::SpawnPersistentActor(ActorClass, SpawnTransform, Params);
@@ -370,7 +370,7 @@ bool ObserveSpawnPersistentActorNominal()
 	bool bParamsLocation = FromParams.GetActorLocation().Equals(FVector(400.0, 0.0, 0.0));
 	FromParams.DestroyActor();
 
-	AActor FromLocation = AActor::SpawnPersistentActor(ActorClass, FVector(450.0, 0.0, 0.0), FRotator::ZeroRotator, n"TS_AActor_PersistentLocation");
+	AActor FromLocation = AActor::SpawnPersistentActor(ActorClass, FVector(450.0, 0.0, 0.0), FRotator::ZeroRotator, FName("TS_AActor_PersistentLocation"));
 	if (FromLocation == nullptr)
 	{
 		throw("TS_AActor_MutationAndLifecycle_01 setup: persistent spawn at location returned null");
@@ -425,7 +425,7 @@ bool ObserveSpawnNominal()
 	}
 	DefaultSpawned.DestroyActor();
 
-	AActor LocationSpawned = AActor::Spawn(FVector(100.0, 0.0, 0.0), FRotator::ZeroRotator, n"TS_AActor_TypedSpawn");
+	AActor LocationSpawned = AActor::Spawn(FVector(100.0, 0.0, 0.0), FRotator::ZeroRotator, FName("TS_AActor_TypedSpawn"));
 	if (LocationSpawned == nullptr)
 	{
 		throw("TS_AActor_MutationAndLifecycle_02 setup: AActor::Spawn(location) returned null");
@@ -443,7 +443,7 @@ bool ObserveSpawnNominal()
 
 	FTransform SpawnTransform(FRotator::ZeroRotator, FVector(125.0, 250.0, 375.0), FVector::OneVector);
 	FActorSpawnParameters Params;
-	Params.Name = n"TS_AActor_TypedParams";
+	Params.Name = FName("TS_AActor_TypedParams");
 	Params.NameMode = ESpawnActorNameMode::Requested;
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	AActor ParamSpawned = AActor::Spawn(SpawnTransform, Params);
@@ -498,7 +498,7 @@ bool ObserveFinishSpawningActorNominal()
 	bool bNullIgnored = NullActor == nullptr;
 
 	TSubclassOf<AActor> ActorClass = AActor::StaticClass();
-	AActor Deferred = AActor::SpawnActor(ActorClass, FVector(300.0, 0.0, 0.0), FRotator::ZeroRotator, n"TS_AActor_FinishDeferred", true);
+	AActor Deferred = AActor::SpawnActor(ActorClass, FVector(300.0, 0.0, 0.0), FRotator::ZeroRotator, FName("TS_AActor_FinishDeferred"), true);
 	if (Deferred == nullptr)
 	{
 		throw("TS_AActor_NamespaceAndGlobalFunctions_01 setup: deferred SpawnActor returned null");
@@ -508,7 +508,7 @@ bool ObserveFinishSpawningActorNominal()
 	bool bCurrentTransformUsed = AfterCurrent.Equals(FVector(300.0, 0.0, 0.0));
 	Deferred.DestroyActor();
 
-	AActor DeferredTransform = AActor::SpawnActor(ActorClass, FVector::ZeroVector, FRotator::ZeroRotator, n"TS_AActor_FinishTransform", true);
+	AActor DeferredTransform = AActor::SpawnActor(ActorClass, FVector::ZeroVector, FRotator::ZeroRotator, FName("TS_AActor_FinishTransform"), true);
 	if (DeferredTransform == nullptr)
 	{
 		throw("TS_AActor_NamespaceAndGlobalFunctions_01 setup: deferred transform SpawnActor returned null");
@@ -519,7 +519,7 @@ bool ObserveFinishSpawningActorNominal()
 	bool bExplicitTransformUsed = AfterExplicit.Equals(FVector(350.0, 0.0, 0.0));
 	DeferredTransform.DestroyActor();
 
-	AActor PersistentDeferred = AActor::SpawnPersistentActor(ActorClass, FVector(450.0, 0.0, 0.0), FRotator::ZeroRotator, n"TS_AActor_FinishPersistent", true);
+	AActor PersistentDeferred = AActor::SpawnPersistentActor(ActorClass, FVector(450.0, 0.0, 0.0), FRotator::ZeroRotator, FName("TS_AActor_FinishPersistent"), true);
 	if (PersistentDeferred == nullptr)
 	{
 		throw("TS_AActor_NamespaceAndGlobalFunctions_01 setup: deferred SpawnPersistentActor returned null");
@@ -875,18 +875,18 @@ bool ObserveGetAllActorsOfClassWithTagNominal(AActor Actor)
 	{
 		throw("TS_AActor_Queries_02 setup: required Actor is null");
 	}
-	Actor.Tags.Add(n"TestTag");
+	Actor.Tags.Add(FName("TestTag"));
 
 	TArray<AActor> Tagged;
 	AActor Sentinel;
 	Tagged.Add(Sentinel);
 	int32 Before = Tagged.Num();
-	AActor::GetAllActorsOfClassWithTag(n"TestTag", Tagged);
+	AActor::GetAllActorsOfClassWithTag(FName("TestTag"), Tagged);
 
 	TArray<AActor> Missing;
 	AActor MissingSentinel;
 	Missing.Add(MissingSentinel);
-	AActor::GetAllActorsOfClassWithTag(n"MissingTestTag", Missing);
+	AActor::GetAllActorsOfClassWithTag(FName("MissingTestTag"), Missing);
 
 	bool bPreserved = Tagged.Num() >= Before && Tagged[0] == Sentinel;
 	bool bFound = false;

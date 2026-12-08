@@ -51,6 +51,6 @@ Report.SetNumberField("totalControllers", Controllers.Num());
 Report.SetNumberField("orphanCount", Orphans.Num());
 Report.SetArrayField("orphans", Orphans);
 
-Log(f"Checked {Controllers.Num()} AIControllers: {Orphans.Num()} unpossessed orphans.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} AIControllers: {} unpossessed orphans.", Controllers.Num(), Orphans.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

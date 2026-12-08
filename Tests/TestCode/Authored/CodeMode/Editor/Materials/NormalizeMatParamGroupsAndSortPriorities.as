@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Materials/Master", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Materials/Master"), Assets, true);
 
 FJsonArray UpdatedMaterials;
 int32 TotalParamsNormalized = 0;
@@ -42,28 +42,28 @@ for (int32 MatIdx = 0; MatIdx < Assets.Num(); ++MatIdx)
 			continue;
 		}
 
-		FString ParamStr = f"{ParamNode.ParameterName}";
-		FName TargetGroup = n"05_Advanced";
+		FString ParamStr = FString::Format("{}", ParamNode.ParameterName);
+		FName TargetGroup = FName("05_Advanced");
 		int32 TargetPriority = 50;
 
 		if (ParamStr.Contains("BaseColor") || ParamStr.Contains("Albedo") || ParamStr.Contains("Tint"))
 		{
-			TargetGroup = n"01_BaseColor";
+			TargetGroup = FName("01_BaseColor");
 			TargetPriority = 10;
 		}
 		else if (ParamStr.Contains("Roughness") || ParamStr.Contains("Metallic") || ParamStr.Contains("Specular") || ParamStr.Contains("ORM"))
 		{
-			TargetGroup = n"02_Surface";
+			TargetGroup = FName("02_Surface");
 			TargetPriority = 20;
 		}
 		else if (ParamStr.Contains("Normal") || ParamStr.Contains("Bump"))
 		{
-			TargetGroup = n"03_Normal";
+			TargetGroup = FName("03_Normal");
 			TargetPriority = 30;
 		}
 		else if (ParamStr.Contains("Emissive") || ParamStr.Contains("Glow") || ParamStr.Contains("Pulse"))
 		{
-			TargetGroup = n"04_Emissive";
+			TargetGroup = FName("04_Emissive");
 			TargetPriority = 40;
 		}
 
@@ -95,6 +95,6 @@ Report.SetNumberField("updatedMaterialCount", UpdatedMaterials.Num());
 Report.SetNumberField("totalParametersNormalized", TotalParamsNormalized);
 Report.SetArrayField("materials", UpdatedMaterials);
 
-Log(f"Normalized Group and SortPriority on {TotalParamsNormalized} parameters across {UpdatedMaterials.Num()} master materials.");
+UE_LOGFMT(LogAngelscript, Log, "Normalized Group and SortPriority on {} parameters across {} master materials.", TotalParamsNormalized, UpdatedMaterials.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

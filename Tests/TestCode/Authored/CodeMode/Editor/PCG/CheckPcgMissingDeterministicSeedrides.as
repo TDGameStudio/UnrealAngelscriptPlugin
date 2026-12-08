@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> PcgAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/PCG", PcgAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/PCG"), PcgAssets, true);
 
 FJsonArray SeedIssues;
 int32 AuditedSeedNodes = 0;
@@ -65,8 +65,10 @@ for (int32 Index = 0; Index < PcgAssets.Num(); ++Index)
 		SeedHistogram.Add(Settings.Seed, ExistingCount + 1);
 	}
 
-	for (auto SeedValue, auto Collisions : SeedHistogram)
+	for (auto& __Pair : SeedHistogram)
 	{
+		auto SeedValue = __Pair.Key;
+		auto Collisions = __Pair.Value;
 		if (Collisions > 3)
 		{
 			FJsonObject Entry;
@@ -84,6 +86,6 @@ Report.SetNumberField("auditedSeedNodes", AuditedSeedNodes);
 Report.SetNumberField("seedIssueCount", SeedIssues.Num());
 Report.SetArrayField("seedIssues", SeedIssues);
 
-Log(f"Audited {AuditedSeedNodes} seed-capable PCG nodes; found {SeedIssues.Num()} disabled or colliding seed configurations.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} seed-capable PCG nodes; found {} disabled or colliding seed configurations.", AuditedSeedNodes, SeedIssues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

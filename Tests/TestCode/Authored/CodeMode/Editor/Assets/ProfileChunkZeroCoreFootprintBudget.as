@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), AllAssets, true);
 
 const int64 CoreBudgetBytes = 512 * 1024 * 1024;
 TSet<FName> SeenPackages;
@@ -34,7 +34,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 	}
 
 	FString ChunkTag;
-	bool bHasChunk = IAssetRegistry::GetAssetTagValue(Asset, n"ChunkId", ChunkTag) && !ChunkTag.IsEmpty();
+	bool bHasChunk = IAssetRegistry::GetAssetTagValue(Asset, FName("ChunkId"), ChunkTag) && !ChunkTag.IsEmpty();
 	int32 ChunkId = bHasChunk ? String::Conv_StringToInt(ChunkTag) : 0;
 	if (ChunkId != 0)
 	{
@@ -51,7 +51,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 	}
 
 	TotalChunkZeroBytes += DiskBytes;
-	FString ClassName = f"{Asset.AssetClassPath.AssetName}";
+	FString ClassName = FString::Format("{}", Asset.AssetClassPath.AssetName);
 	int64 PrevBytes = 0;
 	if (BytesByClass.Find(ClassName, PrevBytes))
 	{
@@ -64,8 +64,10 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 }
 
 FJsonObject ClassBreakdownMB;
-for (auto MapKey, auto MapValue : BytesByClass)
+for (auto& __Pair : BytesByClass)
 {
+	auto MapKey = __Pair.Key;
+	auto MapValue = __Pair.Value;
 	ClassBreakdownMB.SetNumberField(MapKey, float64(MapValue) / (1024.0 * 1024.0));
 }
 
@@ -79,11 +81,11 @@ Report.SetObjectField("breakdownByClassMB", ClassBreakdownMB);
 
 if (bOverBudget)
 {
-	Warning(f"Base Chunk 0 footprint ({TotalChunkZeroBytes / (1024 * 1024)} MB) exceeds 512 MB core install budget.");
+	UE_LOGFMT(LogAngelscript, Warning, "Base Chunk 0 footprint ({} MB) exceeds 512 MB core install budget.", TotalChunkZeroBytes / (1024 * 1024));
 }
 else
 {
-	Log(f"Base Chunk 0 footprint ({TotalChunkZeroBytes / (1024 * 1024)} MB across {ChunkZeroPackageCount} packages) is within budget.");
+	UE_LOGFMT(LogAngelscript, Log, "Base Chunk 0 footprint ({} MB across {} packages) is within budget.", TotalChunkZeroBytes / (1024 * 1024), ChunkZeroPackageCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

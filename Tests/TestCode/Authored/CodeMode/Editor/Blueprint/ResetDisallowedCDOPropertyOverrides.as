@@ -17,8 +17,8 @@
  * @topic CodeMode
  */
 TArray<FName> RestrictedProps;
-RestrictedProps.Add(n"bAlwaysRelevant");
-RestrictedProps.Add(n"InitialLifeSpan");
+RestrictedProps.Add(FName("bAlwaysRelevant"));
+RestrictedProps.Add(FName("InitialLifeSpan"));
 
 TArray<UObject> ActorCDOs;
 IAssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
@@ -84,6 +84,6 @@ Report.SetNumberField("modifiedBlueprints", ModifiedBlueprints);
 Report.SetNumberField("resetPropertyCount", ResetLog.Num());
 Report.SetArrayField("resets", ResetLog);
 
-Log(f"Restored {ResetLog.Num()} disallowed CDO property overrides across {ModifiedBlueprints} prop Blueprints.");
+UE_LOGFMT(LogAngelscript, Log, "Restored {} disallowed CDO property overrides across {} prop Blueprints.", ResetLog.Num(), ModifiedBlueprints);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -20,7 +20,7 @@
 bool bDryRun = CodeMode::SessionHas("umg_apply_mutations") ? (CodeMode::SessionGet("umg_apply_mutations") != "true") : true;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI/HUD", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI/HUD"), Assets, true);
 
 FJsonObject Report;
 Report.SetBoolField("dryRun", bDryRun);
@@ -93,6 +93,6 @@ Report.SetNumberField("modifiedBlueprints", ModifiedBlueprints);
 Report.SetNumberField("modifiedWidgetCount", ModifiedWidgets.Num());
 Report.SetArrayField("modifiedWidgets", ModifiedWidgets);
 
-Log(f"HitTestInvisible batch pass (dryRun={bDryRun}) targeted {ModifiedWidgets.Num()} decorative widgets across {ModifiedBlueprints} WidgetBlueprints.");
+UE_LOGFMT(LogAngelscript, Log, "HitTestInvisible batch pass (dryRun={}) targeted {} decorative widgets across {} WidgetBlueprints.", bDryRun, ModifiedWidgets.Num(), ModifiedBlueprints);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

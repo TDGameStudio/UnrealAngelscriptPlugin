@@ -22,8 +22,8 @@ if (ActiveWorld == nullptr)
 TArray<AActor> Actors;
 GetAllActorsOfClass(Actors);
 
-Log(f"Bound world={ActiveWorld.GetName()} actors={Actors.Num()}.");
-CodeMode::SetResultJson("{" + f"\"worldName\":\"{ActiveWorld.GetName()}\",\"actorCount\":{Actors.Num()}" + "}");
+UE_LOGFMT(LogAngelscript, Log, "Bound world={} actors={}.", ActiveWorld.GetName(), Actors.Num());
+CodeMode::SetResultJson("{" + FString::Format("\"worldName\":\"{}\",\"actorCount\":{}", ActiveWorld.GetName(), Actors.Num()) + "}");
 /** @end */
 /**
  * @begin multiworld-spawn-scoped-actor
@@ -45,8 +45,8 @@ if (ScopedActor == nullptr)
 UWorld ActorWorld = ScopedActor.GetWorld();
 bool bMatchesBoundWorld = (ActorWorld == ActiveWorld);
 
-Log(f"Spawned {ScopedActor.GetName()} in world {ActiveWorld.GetName()}.");
-CodeMode::SetResultJson("{" + f"\"worldName\":\"{ActiveWorld.GetName()}\",\"actorName\":\"{ScopedActor.GetName()}\",\"matchesBoundWorld\":{bMatchesBoundWorld}" + "}");
+UE_LOGFMT(LogAngelscript, Log, "Spawned {} in world {}.", ScopedActor.GetName(), ActiveWorld.GetName());
+CodeMode::SetResultJson("{" + FString::Format("\"worldName\":\"{}\",\"actorName\":\"{}\",\"matchesBoundWorld\":{}", ActiveWorld.GetName(), ScopedActor.GetName(), bMatchesBoundWorld) + "}");
 /** @end */
 /**
  * @begin repeated-eval-gc-hygiene-pass
@@ -64,5 +64,5 @@ for (int32 Index = 0; Index < 4; ++Index)
 	}
 }
 
-CodeMode::SetResultJson("{" + f"\"hasWorld\":{ActiveWorld != nullptr},\"allocatedScratchCount\":{ScratchObjects.Num()}" + "}");
+CodeMode::SetResultJson("{" + FString::Format("\"hasWorld\":{},\"allocatedScratchCount\":{}", ActiveWorld != nullptr, ScratchObjects.Num()) + "}");
 /** @end */

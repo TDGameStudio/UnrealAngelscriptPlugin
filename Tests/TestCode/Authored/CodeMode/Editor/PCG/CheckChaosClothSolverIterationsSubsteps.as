@@ -21,7 +21,7 @@ int32 MaxSolverSubsteps = 2;
 int32 MaxSolverIterations = 4;
 
 TArray<FAssetData> ClothAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", ClothAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), ClothAssets, true);
 
 FJsonArray OverBudgetSolvers;
 int32 AuditedAssets = 0;
@@ -55,6 +55,6 @@ Report.SetNumberField("auditedClothAssets", AuditedAssets);
 Report.SetNumberField("overBudgetCount", OverBudgetSolvers.Num());
 Report.SetArrayField("overBudgetSolvers", OverBudgetSolvers);
 
-Log(f"Audited {AuditedAssets} ChaosCloth solver configs; {OverBudgetSolvers.Num()} exceed substep or iteration budgets.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} ChaosCloth solver configs; {} exceed substep or iteration budgets.", AuditedAssets, OverBudgetSolvers.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

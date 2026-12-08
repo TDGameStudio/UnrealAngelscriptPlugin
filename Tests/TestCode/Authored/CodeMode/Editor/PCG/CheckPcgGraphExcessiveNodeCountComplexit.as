@@ -21,7 +21,7 @@ int32 MaxNodeCountBudget = 120;
 int32 MaxNodeFanOutBudget = 12;
 
 TArray<FAssetData> PcgAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/PCG", PcgAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/PCG"), PcgAssets, true);
 
 FJsonArray ComplexGraphs;
 int32 AuditedGraphs = 0;
@@ -72,6 +72,6 @@ Report.SetNumberField("maxNodeCountBudget", MaxNodeCountBudget);
 Report.SetNumberField("complexGraphCount", ComplexGraphs.Num());
 Report.SetArrayField("complexGraphs", ComplexGraphs);
 
-Log(f"Audited {AuditedGraphs} PCG graphs; {ComplexGraphs.Num()} exceed node count or fan-out complexity budgets.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} PCG graphs; {} exceed node count or fan-out complexity budgets.", AuditedGraphs, ComplexGraphs.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

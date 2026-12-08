@@ -50,6 +50,6 @@ FJsonObject Report;
 Report.SetNumberField("totalSegments", TotalSegments);
 Report.SetNumberField("collapsedCount", CollapsedCount);
 Report.SetArrayField("collapsed", Collapsed);
-Log(f"Checked {TotalSegments} spline mesh segments for collapsed transforms ({CollapsedCount} collapsed).");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} spline mesh segments for collapsed transforms ({} collapsed).", TotalSegments, CollapsedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

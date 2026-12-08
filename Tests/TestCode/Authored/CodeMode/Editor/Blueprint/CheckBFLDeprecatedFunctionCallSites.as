@@ -42,7 +42,7 @@ for (int32 CIdx = 0; CIdx < LibraryClasses.Num(); ++CIdx)
 }
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray CallSites;
 int32 ScannedBlueprints = 0;
@@ -50,7 +50,7 @@ int32 ScannedBlueprints = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -96,11 +96,11 @@ Report.SetArrayField("callSites", CallSites);
 
 if (CallSites.Num() > 0)
 {
-	Warning(f"Found {CallSites.Num()} Blueprint call sites still invoking deprecated UBlueprintFunctionLibrary functions.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Blueprint call sites still invoking deprecated UBlueprintFunctionLibrary functions.", CallSites.Num());
 }
 else
 {
-	Log(f"Zero deprecated BlueprintFunctionLibrary call sites found across {ScannedBlueprints} Blueprints.");
+	UE_LOGFMT(LogAngelscript, Log, "Zero deprecated BlueprintFunctionLibrary call sites found across {} Blueprints.", ScannedBlueprints);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

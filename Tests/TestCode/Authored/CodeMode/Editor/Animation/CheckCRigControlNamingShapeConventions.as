@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 int32 ScannedRigs = 0;
 int32 AuditedControls = 0;
@@ -47,7 +47,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	{
 		AuditedControls += 1;
 		FRigElementKey Key = ControlKeys[CIdx];
-		FString NameStr = f"{Key.Name}";
+		FString NameStr = FString::Format("{}", Key.Name);
 		if (!NameStr.EndsWith("_ctrl") && !NameStr.EndsWith("_CTRL"))
 		{
 			BadNames.AddString(NameStr);
@@ -77,6 +77,6 @@ Report.SetNumberField("auditedControls", AuditedControls);
 Report.SetNumberField("violationCount", Violations.Num());
 Report.SetArrayField("violations", Violations);
 
-Log(f"Audited {AuditedControls} controls across {ScannedRigs} Control Rigs; {Violations.Num()} rigs have naming or shape violations.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} controls across {} Control Rigs; {} rigs have naming or shape violations.", AuditedControls, ScannedRigs, Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

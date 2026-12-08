@@ -13,16 +13,16 @@
  * @summary Statements snippet emitting structured text via CodeMode::Emit while keeping Log and Warning output separate.
  * @topic CodeMode
  */
-Log("Starting telemetry normalization pass.");
-Warning("Clamp boundary triggered on raw sensor sample.");
+UE_LOGFMT(LogAngelscript, Log, "Starting telemetry normalization pass.");
+UE_LOGFMT(LogAngelscript, Warning, "Clamp boundary triggered on raw sensor sample.");
 
 float64 RawTemp = 128.5;
 float64 ClampedTemp = FMath::Clamp(RawTemp, -40.0, 85.0);
 FVector Offset(12.0, -4.5, 3.25);
 float64 Distance = Offset.Size();
 
-CodeMode::Emit(f"clamped={ClampedTemp};distance={Distance}");
-Log("Finished telemetry normalization pass.");
+CodeMode::Emit(FString::Format("clamped={};distance={}", ClampedTemp, Distance));
+UE_LOGFMT(LogAngelscript, Log, "Finished telemetry normalization pass.");
 /** @end */
 /**
  * @begin set-result-json-with-containers
@@ -44,12 +44,12 @@ for (int32 Index = 0; Index < FrameBudgets.Num(); ++Index)
 	if (Sample > 16)
 	{
 		OverBudgetCount += 1;
-		Warning(f"Frame sample exceeded 16ms budget: {Sample}ms.");
+		UE_LOGFMT(LogAngelscript, Warning, "Frame sample exceeded 16ms budget: {}ms.", Sample);
 	}
 }
 
-Log(f"Processed {FrameBudgets.Num()} frame budget samples.");
-CodeMode::SetResultJson("{" + f"\"sampleCount\":{FrameBudgets.Num()},\"totalMs\":{TotalMs},\"overBudgetCount\":{OverBudgetCount}" + "}");
+UE_LOGFMT(LogAngelscript, Log, "Processed {} frame budget samples.", FrameBudgets.Num());
+CodeMode::SetResultJson("{" + FString::Format("\"sampleCount\":{},\"totalMs\":{},\"overBudgetCount\":{}", FrameBudgets.Num(), TotalMs, OverBudgetCount) + "}");
 /** @end */
 /**
  * @begin math-vector-and-map-summary
@@ -57,19 +57,19 @@ CodeMode::SetResultJson("{" + f"\"sampleCount\":{FrameBudgets.Num()},\"totalMs\"
  * @topic CodeMode
  */
 TMap<FName, int32> CategoryCounts;
-CategoryCounts.Add(n"StaticMesh", 12);
-CategoryCounts.Add(n"Light", 4);
-CategoryCounts.Add(n"Trigger", 3);
+CategoryCounts.Add(FName("StaticMesh"), 12);
+CategoryCounts.Add(FName("Light"), 4);
+CategoryCounts.Add(FName("Trigger"), 3);
 
 FVector MinBound(-100.0, -50.0, 0.0);
 FVector MaxBound(250.0, 150.0, 400.0);
 FVector Extent = MaxBound - MinBound;
 
 int32 MeshCount = 0;
-CategoryCounts.Find(n"StaticMesh", MeshCount);
+CategoryCounts.Find(FName("StaticMesh"), MeshCount);
 int32 LightCount = 0;
-CategoryCounts.Find(n"Light", LightCount);
+CategoryCounts.Find(FName("Light"), LightCount);
 
-Log("Computed category counts and world bounds.");
-CodeMode::SetResultJson("{" + f"\"staticMeshCount\":{MeshCount},\"lightCount\":{LightCount},\"extentX\":{Extent.X},\"extentY\":{Extent.Y},\"extentZ\":{Extent.Z}" + "}");
+UE_LOGFMT(LogAngelscript, Log, "Computed category counts and world bounds.");
+CodeMode::SetResultJson("{" + FString::Format("\"staticMeshCount\":{},\"lightCount\":{},\"extentX\":{},\"extentY\":{},\"extentZ\":{}", MeshCount, LightCount, Extent.X, Extent.Y, Extent.Z) + "}");
 /** @end */

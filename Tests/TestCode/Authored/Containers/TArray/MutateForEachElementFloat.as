@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<float> is doubled in place by range-for ref.
+ * @summary An & TArray<float> is doubled in place by range-for ref.
  * @topic Containers
  *
  * MutateForEachElementFloat
  */
 /**
  * @begin MutateForEachElementFloat
- * @summary An &inout TArray<float> is doubled in place by range-for ref.
+ * @summary An & TArray<float> is doubled in place by range-for ref.
  * @topic Containers
  */
-void MutateForEachElementFloat(TArray<float>&inout Values)
+void MutateForEachElementFloat(TArray<float>& Values)
 {
 	for (float& Value : Values)
 	{

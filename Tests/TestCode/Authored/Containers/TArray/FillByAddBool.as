@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<bool> is filled by Add in insertion order.
+ * @summary An & TArray<bool> is filled by Add in insertion order.
  * @topic Containers
  *
  * FillByAddBool
  */
 /**
  * @begin FillByAddBool
- * @summary An &out TArray<bool> is filled by Add in insertion order.
+ * @summary An & TArray<bool> is filled by Add in insertion order.
  * @topic Containers
  */
-void FillByAddBool(TArray<bool>&out Result)
+void FillByAddBool(TArray<bool>& Result)
 {
 	Result.Add(false);
 	Result.Add(true);

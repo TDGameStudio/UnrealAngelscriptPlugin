@@ -73,6 +73,6 @@ Report.SetStringField("outputPath", OutputPath);
 Report.SetBoolField("saved", bSaved);
 Report.SetNumberField("exportedBlueprintCount", SnapshotEntries.Num());
 
-Log(f"Exported CDO diff snapshot for {SnapshotEntries.Num()} Blueprints to {OutputPath} (saved={bSaved}).");
+UE_LOGFMT(LogAngelscript, Log, "Exported CDO diff snapshot for {} Blueprints to {} (saved={}).", SnapshotEntries.Num(), OutputPath, bSaved);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

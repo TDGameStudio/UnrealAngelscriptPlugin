@@ -55,7 +55,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			DryLandTickingCount++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Buoy.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Buoy.GetName()));
 			Item.SetNumberField("nearestWaterDistanceCm", Overlap.NearestWaterBodyDistanceCm);
 			Item.SetBoolField("keepFloatingInWater", Overlap.bKeepFloatingObjectsInWater);
 			DryLandActors.AddObject(Item);
@@ -64,18 +64,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalBuoyancyComponents", TotalBuoyancy);
 Report.SetNumberField("dryLandTickingCount", DryLandTickingCount);
 Report.SetArrayField("dryLandTickingActors", DryLandActors);
 
 if (DryLandTickingCount > 0)
 {
-	Warning(f"Found {DryLandTickingCount} Buoyancy components actively ticking with zero overlapping WaterBody actors.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Buoyancy components actively ticking with zero overlapping WaterBody actors.", DryLandTickingCount);
 }
 else
 {
-	Log(f"Audited {TotalBuoyancy} Buoyancy components with no idle dry-land water queries.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} Buoyancy components with no idle dry-land water queries.", TotalBuoyancy);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

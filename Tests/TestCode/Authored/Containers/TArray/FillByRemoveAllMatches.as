@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<int32> is filled then Remove deletes every match.
+ * @summary An & TArray<int32> is filled then Remove deletes every match.
  * @topic Containers
  *
  * FillByRemoveAllMatches
  */
 /**
  * @begin FillByRemoveAllMatches
- * @summary An &out TArray<int32> is filled then Remove deletes every match.
+ * @summary An & TArray<int32> is filled then Remove deletes every match.
  * @topic Containers
  */
-void FillByRemoveAllMatches(TArray<int32>&out Result)
+void FillByRemoveAllMatches(TArray<int32>& Result)
 {
 	Result.Add(1);
 	Result.Add(2);

@@ -20,7 +20,7 @@
 int32 MaxRibbonTessellationFactor = 8;
 
 TArray<FAssetData> NiagaraAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/VFX"), NiagaraAssets, true);
 
 FJsonArray ExpensiveRenderers;
 int32 LightRendererCount = 0;
@@ -86,6 +86,6 @@ Report.SetNumberField("highTessellationRibbonCount", HighTessRibbonCount);
 Report.SetNumberField("totalFlaggedRenderers", ExpensiveRenderers.Num());
 Report.SetArrayField("flaggedRenderers", ExpensiveRenderers);
 
-Log(f"Found {LightRendererCount} active Niagara light renderers and {HighTessRibbonCount} high-tessellation ribbon renderers.");
+UE_LOGFMT(LogAngelscript, Log, "Found {} active Niagara light renderers and {} high-tessellation ribbon renderers.", LightRendererCount, HighTessRibbonCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

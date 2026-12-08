@@ -59,7 +59,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			HighOverrideCount++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Prim.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Prim.GetName()));
 			Item.SetNumberField("positionIterations", PosIters);
 			Item.SetNumberField("velocityIterations", VelIters);
 			Item.SetNumberField("projectionIterations", ProjIters);
@@ -69,18 +69,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedBodies", AuditedBodies);
 Report.SetNumberField("highOverrideCount", HighOverrideCount);
 Report.SetArrayField("highOverrides", HighOverrides);
 
 if (HighOverrideCount > 0)
 {
-	Warning(f"Found {HighOverrideCount} rigid bodies with inflated per-body Chaos solver iteration counts.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} rigid bodies with inflated per-body Chaos solver iteration counts.", HighOverrideCount);
 }
 else
 {
-	Log(f"Checked {AuditedBodies} simulating bodies; all solver iteration overrides are within budget.");
+	UE_LOGFMT(LogAngelscript, Log, "Checked {} simulating bodies; all solver iteration overrides are within budget.", AuditedBodies);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

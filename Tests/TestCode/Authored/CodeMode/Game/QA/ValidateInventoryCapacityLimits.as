@@ -69,6 +69,6 @@ Report.SetNumberField("driftCount", DriftEntries.Num());
 Report.SetBoolField("passed", DriftEntries.Num() == 0);
 Report.SetArrayField("driftEntries", DriftEntries);
 
-Log(f"Inventory capacity audit checked {Characters.Num()} characters ({DriftEntries.Num()} weight/slot anomalies).");
+UE_LOGFMT(LogAngelscript, Log, "Inventory capacity audit checked {} characters ({} weight/slot anomalies).", Characters.Num(), DriftEntries.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

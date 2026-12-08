@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<FString> is filled then emptied by Reset.
+ * @summary An & TArray<FString> is filled then emptied by Reset.
  * @topic Containers
  *
  * FillThenResetFString
  */
 /**
  * @begin FillThenResetFString
- * @summary An &out TArray<FString> is filled then emptied by Reset.
+ * @summary An & TArray<FString> is filled then emptied by Reset.
  * @topic Containers
  */
-void FillThenResetFString(TArray<FString>&out Result)
+void FillThenResetFString(TArray<FString>& Result)
 {
 	Result.Add("alpha");
 	Result.Add("beta");

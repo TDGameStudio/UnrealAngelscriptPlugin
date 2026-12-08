@@ -56,7 +56,7 @@ for (int32 Index = 0; Index < Controllers.Num(); ++Index)
 			Issue.SetStringField("injectionTag", Slot.InjectionTagName);
 			Issue.SetStringField("nodeName", Slot.NodeName);
 			MissingSubtrees.AddObject(Issue);
-			Warning(f"AI {AI.GetActorNameOrLabel()} has empty dynamic subtree slot for tag {Slot.InjectionTagName}.");
+			UE_LOGFMT(LogAngelscript, Warning, "AI {} has empty dynamic subtree slot for tag {}.", AI.GetActorNameOrLabel(), Slot.InjectionTagName);
 		}
 	}
 }
@@ -66,6 +66,6 @@ Report.SetNumberField("totalDynamicSlots", TotalSlotsChecked);
 Report.SetNumberField("emptySlotCount", MissingSubtrees.Num());
 Report.SetArrayField("missingSubtrees", MissingSubtrees);
 
-Log(f"Dynamic subtree audit: {MissingSubtrees.Num()} unbound slots out of {TotalSlotsChecked} dynamic injection points.");
+UE_LOGFMT(LogAngelscript, Log, "Dynamic subtree audit: {} unbound slots out of {} dynamic injection points.", MissingSubtrees.Num(), TotalSlotsChecked);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

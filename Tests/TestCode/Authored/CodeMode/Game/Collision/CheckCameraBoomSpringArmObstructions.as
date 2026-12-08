@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Anchors;
-GetAllActorsOfClassWithTag(n"CameraAnchor", Anchors);
+GetAllActorsOfClassWithTag(FName("CameraAnchor"), Anchors);
 
 const float32 ProbeRadius = 12.0f;
 const float64 TargetArmLength = 350.0;
@@ -83,6 +83,6 @@ Report.SetNumberField("obstructedAnchors", ObstructedCount);
 Report.SetNumberField("severeSnapCount", SevereSnapCount);
 Report.SetArrayField("severeSnaps", SnapReports);
 
-Log(f"Camera boom sweep audit checked {Anchors.Num()} anchors: {ObstructedCount} obstructed, {SevereSnapCount} severe snap-ins.");
+UE_LOGFMT(LogAngelscript, Log, "Camera boom sweep audit checked {} anchors: {} obstructed, {} severe snap-ins.", Anchors.Num(), ObstructedCount, SevereSnapCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

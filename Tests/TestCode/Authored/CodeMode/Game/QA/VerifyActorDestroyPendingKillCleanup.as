@@ -22,7 +22,7 @@ if (World == nullptr)
 	Throw("No active UWorld available for actor destroy cleanup verification.");
 }
 
-const FName ReproTag = n"DestroyCleanupRepro";
+const FName ReproTag = FName("DestroyCleanupRepro");
 AActor Parent = SpawnActor(ATargetPoint::StaticClass(), FVector(0.0, 0.0, 300.0), FRotator::ZeroRotator);
 AActor Child = SpawnActor(ATargetPoint::StaticClass(), FVector(40.0, 0.0, 300.0), FRotator::ZeroRotator);
 
@@ -66,6 +66,6 @@ Report.SetBoolField("childBeingDestroyed", bChildBeingDestroyed);
 Report.SetNumberField("nonDestroyingRemaining", NonDestroyingRemaining);
 Report.SetBoolField("passed", bPassed);
 
-Log(f"Actor destroy cleanup verified (passed={bPassed}, parentDestroying={bParentBeingDestroyed}, remaining={NonDestroyingRemaining}).");
+UE_LOGFMT(LogAngelscript, Log, "Actor destroy cleanup verified (passed={}, parentDestroying={}, remaining={}).", bPassed, bParentBeingDestroyed, NonDestroyingRemaining);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -585,7 +585,7 @@ bool ObserveAsyncLineTraceByObjectTypeNominal(const FVector& Start, const FVecto
  */
 bool ObserveAsyncLineTraceByProfileNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {
-	FName ProfileName = n"BlockAll";
+	FName ProfileName = FName("BlockAll");
 	FScriptTraceDelegate Delegate;
 	FTraceHandle Defaulted = GetCurrentWorld().AsyncLineTraceByProfile(EAsyncTraceType::Test, Start, End, ProfileName);
 	FTraceHandle Explicit = GetCurrentWorld().AsyncLineTraceByProfile(
@@ -688,7 +688,7 @@ bool ObserveAsyncSweepByObjectTypeNominal(const FVector& Start, const FVector& E
 bool ObserveAsyncSweepByProfileNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
-	FName ProfileName = n"BlockAll";
+	FName ProfileName = FName("BlockAll");
 	FScriptTraceDelegate Delegate;
 	FTraceHandle Defaulted = GetCurrentWorld().AsyncSweepByProfile(
 		EAsyncTraceType::Test,
@@ -783,7 +783,7 @@ bool ObserveAsyncOverlapByObjectTypeNominal(const FVector& Start, const FVector&
 bool ObserveAsyncOverlapByProfileNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
-	FName ProfileName = n"BlockAll";
+	FName ProfileName = FName("BlockAll");
 	FScriptOverlapDelegate Delegate;
 	FTraceHandle Defaulted = GetCurrentWorld().AsyncOverlapByProfile(Start, FQuat::Identity, ProfileName, Sphere);
 	FTraceHandle Explicit = GetCurrentWorld().AsyncOverlapByProfile(
@@ -906,7 +906,7 @@ bool ObserveLineTraceTestByObjectTypeNominal(const FVector& Start, const FVector
  */
 bool ObserveLineTraceTestByProfileNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {
-	FName ProfileName = n"BlockAll";
+	FName ProfileName = FName("BlockAll");
 	bool bDefaulted = GetCurrentWorld().LineTraceTestByProfile(Start, End, ProfileName);
 	bool bExplicit = GetCurrentWorld().LineTraceTestByProfile(Start, End, ProfileName, FCollisionQueryParams::DefaultQueryParam);
 	return bDefaulted == bExpectHit && bExplicit == bExpectHit;
@@ -986,7 +986,7 @@ bool ObserveLineTraceSingleByObjectTypeNominal(const FVector& Start, const FVect
  */
 bool ObserveLineTraceSingleByProfileNominal(const FVector& Start, const FVector& End, bool bExpectHit, FHitResult& OutHit)
 {
-	FName ProfileName = n"BlockAll";
+	FName ProfileName = FName("BlockAll");
 	bool bHit = GetCurrentWorld().LineTraceSingleByProfile(OutHit, Start, End, ProfileName);
 	FHitResult ExplicitHit;
 	bool bExplicit = GetCurrentWorld().LineTraceSingleByProfile(
@@ -1078,7 +1078,7 @@ bool ObserveLineTraceMultiByObjectTypeNominal(const FVector& Start, const FVecto
  */
 bool ObserveLineTraceMultiByProfileNominal(const FVector& Start, const FVector& End, bool bExpectHit, TArray<FHitResult>& OutHits)
 {
-	FName ProfileName = n"BlockAll";
+	FName ProfileName = FName("BlockAll");
 	int32 Before = OutHits.Num();
 	bool bDefaulted = GetCurrentWorld().LineTraceMultiByProfile(OutHits, Start, End, ProfileName);
 	TArray<FHitResult> ExplicitHits;
@@ -1164,7 +1164,7 @@ bool ObserveSweepTestByObjectTypeNominal(const FVector& Start, const FVector& En
 bool ObserveSweepTestByProfileNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
-	FName ProfileName = n"BlockAll";
+	FName ProfileName = FName("BlockAll");
 	bool bDefaulted = GetCurrentWorld().SweepTestByProfile(Start, End, FQuat::Identity, ProfileName, Sphere);
 	bool bExplicit = GetCurrentWorld().SweepTestByProfile(
 		Start,
@@ -1257,7 +1257,7 @@ bool ObserveSweepSingleByObjectTypeNominal(const FVector& Start, const FVector& 
 bool ObserveSweepSingleByProfileNominal(const FVector& Start, const FVector& End, bool bExpectHit, FHitResult& OutHit)
 {
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
-	FName ProfileName = n"BlockAll";
+	FName ProfileName = FName("BlockAll");
 	bool bHit = GetCurrentWorld().SweepSingleByProfile(OutHit, Start, End, FQuat::Identity, ProfileName, Sphere);
 	FHitResult ExplicitHit;
 	bool bExplicit = GetCurrentWorld().SweepSingleByProfile(
@@ -1358,7 +1358,7 @@ bool ObserveSweepMultiByObjectTypeNominal(const FVector& Start, const FVector& E
 bool ObserveSweepMultiByProfileNominal(const FVector& Start, const FVector& End, bool bExpectHit, TArray<FHitResult>& OutHits)
 {
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
-	FName ProfileName = n"BlockAll";
+	FName ProfileName = FName("BlockAll");
 	int32 Before = OutHits.Num();
 	bool bDefaulted = GetCurrentWorld().SweepMultiByProfile(OutHits, Start, End, FQuat::Identity, ProfileName, Sphere);
 	TArray<FHitResult> ExplicitHits;

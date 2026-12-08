@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> WidgetAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), WidgetAssets, true);
 
 TMap<FString, FString> KeyToSourceText;
 TMap<FString, FString> KeyToFirstOwner;
@@ -27,7 +27,7 @@ int32 IndexedKeys = 0;
 
 for (int32 i = 0; i < WidgetAssets.Num(); ++i)
 {
-	if (WidgetAssets[i].AssetClassPath.GetAssetName() != n"WidgetBlueprint")
+	if (WidgetAssets[i].AssetClassPath.GetAssetName() != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -51,9 +51,9 @@ for (int32 i = 0; i < WidgetAssets.Num(); ++i)
 		}
 
 		FString Namespace = FTextInspector::GetNamespace(Value);
-		FString CompositeId = f"{Namespace}::{Key}";
+		FString CompositeId = FString::Format("{}::{}", Namespace, Key);
 		FString SourceStr = FTextInspector::GetSourceString(Value);
-		FString Owner = f"{WidgetAssets[i].PackageName}:{Txt.GetName()}";
+		FString Owner = FString::Format("{}:{}", WidgetAssets[i].PackageName, Txt.GetName());
 		IndexedKeys++;
 
 		FString ExistingSource;
@@ -85,5 +85,5 @@ Report.SetNumberField("collisionCount", Collisions.Num());
 Report.SetArrayField("collisions", Collisions);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Indexed {IndexedKeys} localization keys; detected {Collisions.Num()} source-text collisions.");
+UE_LOGFMT(LogAngelscript, Log, "Indexed {} localization keys; detected {} source-text collisions.", IndexedKeys, Collisions.Num());
 /** @end */

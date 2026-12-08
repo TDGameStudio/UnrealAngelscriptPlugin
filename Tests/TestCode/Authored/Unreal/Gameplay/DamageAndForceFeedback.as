@@ -77,7 +77,7 @@ int VerifyGroup(UWorld World)
 		return 4;
 	}
 
-	UForceFeedbackComponent FeedbackComp = UForceFeedbackComponent::Create(Host, n"RumbleComponent");
+	UForceFeedbackComponent FeedbackComp = UForceFeedbackComponent::Create(Host, FName("RumbleComponent"));
 	if (FeedbackComp == nullptr)
 	{
 		return 5;

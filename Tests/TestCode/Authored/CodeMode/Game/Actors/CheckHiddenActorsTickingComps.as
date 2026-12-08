@@ -49,7 +49,7 @@ for (int32 ActorIndex = 0; ActorIndex < AllActors.Num(); ++ActorIndex)
 	{
 		FJsonObject Item;
 		Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-		Item.SetStringField("class", f"{Actor.GetClass().GetName()}");
+		Item.SetStringField("class", FString::Format("{}", Actor.GetClass().GetName()));
 		Item.SetBoolField("actorTickEnabled", bActorTick);
 		Item.SetNumberField("tickingComponentCount", TickingCompCount);
 		WastefulHiddenActors.AddObject(Item);
@@ -62,6 +62,6 @@ Report.SetNumberField("hiddenActorCount", HiddenActorCount);
 Report.SetNumberField("hiddenButTickingCount", WastefulHiddenActors.Num());
 Report.SetArrayField("hiddenButTickingActors", WastefulHiddenActors);
 
-Log(f"Found {WastefulHiddenActors.Num()} hidden actors (out of {HiddenActorCount}) still ticking actors or components.");
+UE_LOGFMT(LogAngelscript, Log, "Found {} hidden actors (out of {}) still ticking actors or components.", WastefulHiddenActors.Num(), HiddenActorCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

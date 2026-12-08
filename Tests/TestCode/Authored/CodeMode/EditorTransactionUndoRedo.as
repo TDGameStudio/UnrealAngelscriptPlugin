@@ -13,7 +13,7 @@
  * @topic CodeMode
  */
 TArray<AActor> Targets;
-GetAllActorsOfClassWithTag(n"CodeModeUndoTarget", Targets);
+GetAllActorsOfClassWithTag(FName("CodeModeUndoTarget"), Targets);
 
 int32 ModifiedActors = 0;
 int32 ModifiedRoots = 0;
@@ -41,8 +41,8 @@ for (int32 Index = 0; Index < Targets.Num(); ++Index)
 	}
 }
 
-Log(f"Recorded editor transaction changes for {ModifiedActors} actors and {ModifiedRoots} root components.");
-CodeMode::SetResultJson("{" + f"\"modifiedActors\":{ModifiedActors},\"modifiedRoots\":{ModifiedRoots}" + "}");
+UE_LOGFMT(LogAngelscript, Log, "Recorded editor transaction changes for {} actors and {} root components.", ModifiedActors, ModifiedRoots);
+CodeMode::SetResultJson("{" + FString::Format("\"modifiedActors\":{},\"modifiedRoots\":{}", ModifiedActors, ModifiedRoots) + "}");
 /** @end */
 /**
  * @begin editor-readonly-actor-query
@@ -50,7 +50,7 @@ CodeMode::SetResultJson("{" + f"\"modifiedActors\":{ModifiedActors},\"modifiedRo
  * @topic CodeMode
  */
 TArray<AActor> Targets;
-GetAllActorsOfClassWithTag(n"CodeModeUndoTarget", Targets);
+GetAllActorsOfClassWithTag(FName("CodeModeUndoTarget"), Targets);
 
 int32 InspectedActors = 0;
 for (int32 Index = 0; Index < Targets.Num(); ++Index)
@@ -63,9 +63,9 @@ for (int32 Index = 0; Index < Targets.Num(); ++Index)
 
 	FVector Location = Target.GetActorLocation();
 	InspectedActors += 1;
-	Log(f"Inspected {Target.GetName()}@{Location.X},{Location.Y},{Location.Z}");
+	UE_LOGFMT(LogAngelscript, Log, "Inspected {}@{},{},{}", Target.GetName(), Location.X, Location.Y, Location.Z);
 }
 
-Log(f"Read-only editor query inspected {InspectedActors} actors with zero transactions.");
-CodeMode::SetResultJson("{" + f"\"inspectedActors\":{InspectedActors}" + "}");
+UE_LOGFMT(LogAngelscript, Log, "Read-only editor query inspected {} actors with zero transactions.", InspectedActors);
+CodeMode::SetResultJson("{" + FString::Format("\"inspectedActors\":{}", InspectedActors) + "}");
 /** @end */

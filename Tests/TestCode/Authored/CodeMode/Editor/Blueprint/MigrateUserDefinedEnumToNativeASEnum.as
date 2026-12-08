@@ -17,7 +17,7 @@
  * @summary Rebinds member variables and UK2Node_SwitchEnum nodes from a UserDefinedEnum to a native AngelScript UEnum and recompiles consumers.
  * @topic CodeMode
  */
-FName LegacyEnumPkg = n"/Game/Data/Enums/E_AIAlertState";
+FName LegacyEnumPkg = FName("/Game/Data/Enums/E_AIAlertState");
 UEnum NativeASEnum = FindObject<UEnum>(nullptr, "/Script/AngelscriptCode.EAIAlertState");
 
 FAssetRegistryDependencyOptions RefOptions;
@@ -106,6 +106,6 @@ Report.SetNumberField("reboundVariables", ReboundVars);
 Report.SetNumberField("reboundSwitches", ReboundSwitches);
 Report.SetArrayField("entries", MigrationEntries);
 
-Log(f"Migrated {MigratedBPs} Blueprints from {LegacyEnumPkg} to native EAIAlertState ({ReboundVars} variables, {ReboundSwitches} SwitchEnum nodes).");
+UE_LOGFMT(LogAngelscript, Log, "Migrated {} Blueprints from {} to native EAIAlertState ({} variables, {} SwitchEnum nodes).", MigratedBPs, LegacyEnumPkg, ReboundVars, ReboundSwitches);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

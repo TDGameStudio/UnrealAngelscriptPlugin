@@ -43,11 +43,11 @@ bool bHighSerialChurn = TableStats.MaxObservedSerialNumber > HighChurnSerialThre
 
 if (bHighFreeListFragmentation)
 {
-	Warning(f"Mass entity table has {TableStats.FreeListCount}/{TableStats.AllocatedEntitySlots} free slots (ratio={FreeSlotRatio}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Mass entity table has {}/{} free slots (ratio={}).", TableStats.FreeListCount, TableStats.AllocatedEntitySlots, FreeSlotRatio);
 }
 if (bHighSerialChurn)
 {
-	Warning(f"Mass entity handle serial numbers reached {TableStats.MaxObservedSerialNumber}, indicating heavy spawn/destroy churn.");
+	UE_LOGFMT(LogAngelscript, Warning, "Mass entity handle serial numbers reached {}, indicating heavy spawn/destroy churn.", TableStats.MaxObservedSerialNumber);
 }
 
 FJsonObject Report;
@@ -60,6 +60,6 @@ Report.SetNumberField("maxObservedSerial", TableStats.MaxObservedSerialNumber);
 Report.SetBoolField("highFreeListFragmentation", bHighFreeListFragmentation);
 Report.SetBoolField("highSerialChurn", bHighSerialChurn);
 
-Log(f"Mass handle audit: active={TableStats.ActiveEntityCount}, reserved={TableStats.ReservedEntityCount}, free={TableStats.FreeListCount}.");
+UE_LOGFMT(LogAngelscript, Log, "Mass handle audit: active={}, reserved={}, free={}.", TableStats.ActiveEntityCount, TableStats.ReservedEntityCount, TableStats.FreeListCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

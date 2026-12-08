@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<AActor> Roads;
-GetAllActorsOfClassWithTag(n"RoadSpline", Roads);
+GetAllActorsOfClassWithTag(FName("RoadSpline"), Roads);
 
 int32 SpawnedLamps = 0;
 int32 SpawnedBenches = 0;
@@ -41,14 +41,14 @@ for (int32 i = 0; i < Roads.Num(); ++i)
 		if (Lamp != nullptr)
 		{
 			Lamp.Modify();
-			Lamp.Tags.Add(n"RoadStreetlamp");
+			Lamp.Tags.Add(FName("RoadStreetlamp"));
 			SpawnedLamps += 1;
 		}
 		AStaticMeshActor Bench = SpawnActor(AStaticMeshActor::StaticClass(), Pos - Right * CurbOffsetCm, BaseRot);
 		if (Bench != nullptr)
 		{
 			Bench.Modify();
-			Bench.Tags.Add(n"RoadBench");
+			Bench.Tags.Add(FName("RoadBench"));
 			SpawnedBenches += 1;
 		}
 	}
@@ -58,6 +58,6 @@ FJsonObject Report;
 Report.SetNumberField("roadActorCount", Roads.Num());
 Report.SetNumberField("spawnedLamps", SpawnedLamps);
 Report.SetNumberField("spawnedBenches", SpawnedBenches);
-Log(f"Placed {SpawnedLamps} streetlamps and {SpawnedBenches} benches along {Roads.Num()} road actors.");
+UE_LOGFMT(LogAngelscript, Log, "Placed {} streetlamps and {} benches along {} road actors.", SpawnedLamps, SpawnedBenches, Roads.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

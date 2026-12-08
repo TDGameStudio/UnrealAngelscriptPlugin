@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<AActor> Bookshelves;
-GetAllActorsOfClassWithTag(n"BookshelfUnit", Bookshelves);
+GetAllActorsOfClassWithTag(FName("BookshelfUnit"), Bookshelves);
 
 
 int32 ShelfTiersPerUnit = 4;
@@ -71,9 +71,9 @@ for (int32 UIdx = 0; UIdx < Bookshelves.Num(); ++UIdx)
 				if (Ornament != nullptr)
 				{
 					Ornament.Modify();
-					Ornament.Tags.Add(FName(f"Shelf_{UIdx}_T{Tier}_Ornament_{SlotIdx}"));
-					Ornament.Tags.Add(n"SetDressing");
-					Ornament.Tags.Add(n"ShelfProp");
+					Ornament.Tags.Add(FName(FString::Format("Shelf_{}_T{}_Ornament_{}", UIdx, Tier, SlotIdx)));
+					Ornament.Tags.Add(FName("SetDressing"));
+					Ornament.Tags.Add(FName("ShelfProp"));
 					Ornament.SetActorScale3D(FVector(WidthCm / 100.0, 0.14, HeightCm / 100.0));
 					OrnamentsPlaced += 1;
 				}
@@ -91,9 +91,9 @@ for (int32 UIdx = 0; UIdx < Bookshelves.Num(); ++UIdx)
 				if (BookRow != nullptr)
 				{
 					BookRow.Modify();
-					BookRow.Tags.Add(FName(f"Shelf_{UIdx}_T{Tier}_BookCluster_{SlotIdx}"));
-					BookRow.Tags.Add(n"SetDressing");
-					BookRow.Tags.Add(n"ShelfProp");
+					BookRow.Tags.Add(FName(FString::Format("Shelf_{}_T{}_BookCluster_{}", UIdx, Tier, SlotIdx)));
+					BookRow.Tags.Add(FName("SetDressing"));
+					BookRow.Tags.Add(FName("ShelfProp"));
 					BookRow.SetActorScale3D(FVector(ClusterWidthCm / 100.0, 0.22, BookHeightCm / 100.0));
 					BookClustersPlaced += 1;
 				}
@@ -112,6 +112,6 @@ Report.SetNumberField("unitsPopulated", UnitsPopulated);
 Report.SetNumberField("bookClustersPlaced", BookClustersPlaced);
 Report.SetNumberField("ornamentsPlaced", OrnamentsPlaced);
 
-Log(f"Populated {UnitsPopulated} bookshelves with {BookClustersPlaced} book clusters and {OrnamentsPlaced} decorative ornaments.");
+UE_LOGFMT(LogAngelscript, Log, "Populated {} bookshelves with {} book clusters and {} decorative ornaments.", UnitsPopulated, BookClustersPlaced, OrnamentsPlaced);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

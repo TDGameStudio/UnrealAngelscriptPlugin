@@ -78,7 +78,7 @@ bool Verify_UD_27_UStructNamespace_Runtime()
 bool Verify_UD_27_UStructNamespace_Format()
 {
 	int32 N = 227;
-	FString Msg = f"Definitions_{N}";
+	FString Msg = FString::Format("Definitions_{}", N);
 	return Msg.Len() > 0 && Msg.Contains("Definitions");
 }
 /** @end */

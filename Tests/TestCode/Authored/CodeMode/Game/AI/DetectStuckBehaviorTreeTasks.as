@@ -61,7 +61,7 @@ for (int32 Index = 0; Index < Controllers.Num(); ++Index)
 		Entry.SetNumberField("elapsedSeconds", State.ActiveTaskElapsedSeconds);
 		Entry.SetStringField("branchPath", State.ActiveBranchPath);
 		StuckTasks.AddObject(Entry);
-		Warning(f"Stuck BT task on {AI.GetActorNameOrLabel()}: {State.ActiveTaskName} running for {State.ActiveTaskElapsedSeconds}s.");
+		UE_LOGFMT(LogAngelscript, Warning, "Stuck BT task on {}: {} running for {}s.", AI.GetActorNameOrLabel(), State.ActiveTaskName, State.ActiveTaskElapsedSeconds);
 	}
 }
 
@@ -71,6 +71,6 @@ Report.SetNumberField("thresholdSeconds", StuckDurationThresholdSec);
 Report.SetNumberField("stuckTaskCount", StuckTasks.Num());
 Report.SetArrayField("stuckTasks", StuckTasks);
 
-Log(f"Stuck BT task audit: {StuckTasks.Num()} latent tasks exceeded {StuckDurationThresholdSec}s across {InspectedTrees} trees.");
+UE_LOGFMT(LogAngelscript, Log, "Stuck BT task audit: {} latent tasks exceeded {}s across {} trees.", StuckTasks.Num(), StuckDurationThresholdSec, InspectedTrees);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

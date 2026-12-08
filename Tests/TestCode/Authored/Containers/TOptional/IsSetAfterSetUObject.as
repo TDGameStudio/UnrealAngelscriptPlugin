@@ -21,7 +21,7 @@ bool IsSetAfterSetUObject()
 	TOptional<UObject> NullHeld;
 	NullHeld.Set(nullptr);
 	TOptional<UObject> SetValue;
-	UObject First = NewObject(GetTransientPackage(), UTOptionalIsSetAfterSetUObjectHost::StaticClass(), n"IsSetAfterSet_First", true);
+	UObject First = NewObject(GetTransientPackage(), UTOptionalIsSetAfterSetUObjectHost::StaticClass(), FName("IsSetAfterSet_First"), true);
 	if (First == nullptr)
 	{
 		return false;

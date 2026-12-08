@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<AActor> ScatterProps;
-GetAllActorsOfClassWithTag(n"ScatterProp", ScatterProps);
+GetAllActorsOfClassWithTag(FName("ScatterProp"), ScatterProps);
 
 int32 SeedValue = 1337;
 float32 MinScale = 0.85f;
@@ -60,6 +60,6 @@ Report.SetNumberField("minScale", MinScale);
 Report.SetNumberField("maxScale", MaxScale);
 Report.SetArrayField("randomizedProps", Samples);
 
-Log(f"Randomized yaw and uniform scale on {RandomizedCount} ScatterProp actors using seed {SeedValue}.");
+UE_LOGFMT(LogAngelscript, Log, "Randomized yaw and uniform scale on {} ScatterProp actors using seed {}.", RandomizedCount, SeedValue);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

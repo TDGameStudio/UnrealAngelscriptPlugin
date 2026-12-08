@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio"), Assets, true);
 
 FJsonArray Violations;
 int32 ScannedCount = 0;
@@ -62,6 +62,6 @@ Report.SetNumberField("scannedSoundWaves", ScannedCount);
 Report.SetNumberField("violationCount", Violations.Num());
 Report.SetArrayField("violations", Violations);
 
-Log(f"Validated channel counts and Ambisonics flags on {ScannedCount} SoundWaves; found {Violations.Num()} issues.");
+UE_LOGFMT(LogAngelscript, Log, "Validated channel counts and Ambisonics flags on {} SoundWaves; found {} issues.", ScannedCount, Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

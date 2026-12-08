@@ -25,7 +25,7 @@ if (bReadOnlyMode)
 {
 	Report.SetBoolField("mutationPerformed", false);
 	Report.SetStringField("refusalReason", "MutationBlockedByReadOnlyPolicy");
-	Warning("Blocked mutating workflow because active Code Mode session is read-only.");
+	UE_LOGFMT(LogAngelscript, Warning, "Blocked mutating workflow because active Code Mode session is read-only.");
 	CodeMode::SetResultJson(Report.SaveToString(false));
 }
 else
@@ -33,7 +33,7 @@ else
 	CodeMode::SessionSet("access_guard_mutation_ok", "true");
 	Report.SetBoolField("mutationPerformed", true);
 	Report.SetStringField("refusalReason", "");
-	Log("Session permits mutation; recorded access guard state update.");
+	UE_LOGFMT(LogAngelscript, Log, "Session permits mutation; recorded access guard state update.");
 	CodeMode::SetResultJson(Report.SaveToString(false));
 }
 /** @end */

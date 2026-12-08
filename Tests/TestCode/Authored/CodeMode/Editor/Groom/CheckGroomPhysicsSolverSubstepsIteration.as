@@ -22,7 +22,7 @@ int32 MaxSolverIterations = 8;
 float32 MaxGuideToRenderRatio = 0.20f;
 
 TArray<FAssetData> GroomAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/HairStrandsCore", n"GroomAsset"), GroomAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/HairStrandsCore"), FName("GroomAsset")), GroomAssets);
 
 FJsonArray ExpensivePhysicsGroups;
 int32 PhysicsEnabledGroups = 0;
@@ -30,7 +30,7 @@ int32 InspectedGrooms = 0;
 
 for (int32 Index = 0; Index < GroomAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{GroomAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", GroomAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -83,11 +83,11 @@ Report.SetArrayField("expensivePhysicsGroups", ExpensivePhysicsGroups);
 
 if (ExpensivePhysicsGroups.Num() > 0)
 {
-	Warning(f"Groom physics audit flagged {ExpensivePhysicsGroups.Num()} simulated groups exceeding substep, iteration, or guide ratio budgets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Groom physics audit flagged {} simulated groups exceeding substep, iteration, or guide ratio budgets.", ExpensivePhysicsGroups.Num());
 }
 else
 {
-	Log(f"All {PhysicsEnabledGroups} simulated groom groups across {InspectedGrooms} assets are within physics solver budgets.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} simulated groom groups across {} assets are within physics solver budgets.", PhysicsEnabledGroups, InspectedGrooms);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -30,17 +30,17 @@ int32 PhysicsSimulatedCount = 0;
 int32 OverlapEnabledCount = 0;
 
 {
-	FCpuProfilerTraceScoped RootScope(n"CodeMode_RuntimeActorAndPrimitiveCensus");
+	FCpuProfilerTraceScoped RootScope(FName("CodeMode_RuntimeActorAndPrimitiveCensus"));
 
 	TArray<AActor> Actors;
 	{
-		FCpuProfilerTraceScoped EnumScope(n"CodeMode_EnumerateAllActors");
+		FCpuProfilerTraceScoped EnumScope(FName("CodeMode_EnumerateAllActors"));
 		GetAllActorsOfClass(Actors);
 		ScannedActors = Actors.Num();
 	}
 
 	{
-		FCpuProfilerTraceScoped PrimScope(n"CodeMode_InspectPrimitiveComponents");
+		FCpuProfilerTraceScoped PrimScope(FName("CodeMode_InspectPrimitiveComponents"));
 		for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 		{
 			AActor Actor = Actors[ActorIdx];
@@ -84,6 +84,6 @@ Report.SetNumberField("physicsSimulatedPrimitives", PhysicsSimulatedCount);
 Report.SetNumberField("overlapEnabledPrimitives", OverlapEnabledCount);
 Report.SetStringField("profilerScopeName", "CodeMode_RuntimeActorAndPrimitiveCensus");
 
-Log(f"Scoped CPU trace scan complete: {ScannedActors} actors, {ScannedPrimitives} primitives, frame delta {CurrentDeltaSec * 1000.0f} ms.");
+UE_LOGFMT(LogAngelscript, Log, "Scoped CPU trace scan complete: {} actors, {} primitives, frame delta {} ms.", ScannedActors, ScannedPrimitives, CurrentDeltaSec * 1000.0f);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

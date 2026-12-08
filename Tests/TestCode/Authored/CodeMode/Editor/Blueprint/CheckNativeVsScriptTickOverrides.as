@@ -44,7 +44,7 @@ for (int32 Index = 0; Index < ActorClasses.Num(); ++Index)
 	AuditedProjectActors += 1;
 	bool bCanEverTick = CDO.IsActorTickEnabled();
 	bool bStartsEnabled = CDO.IsActorTickEnabled();
-	bool bScriptTick = Cls.IsFunctionImplementedInScript(n"ReceiveTick");
+	bool bScriptTick = Cls.IsFunctionImplementedInScript(FName("ReceiveTick"));
 
 	if (bCanEverTick && bStartsEnabled && !bScriptTick)
 	{
@@ -64,11 +64,11 @@ Report.SetArrayField("wastedTickCandidates", WastedTickCandidates);
 
 if (WastedTickCandidates.Num() > 0)
 {
-	Warning(f"Found {WastedTickCandidates.Num()} project actor classes with tick enabled by default but no ReceiveTick script override.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} project actor classes with tick enabled by default but no ReceiveTick script override.", WastedTickCandidates.Num());
 }
 else
 {
-	Log(f"All {AuditedProjectActors} audited project actors have clean tick configuration.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} audited project actors have clean tick configuration.", AuditedProjectActors);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

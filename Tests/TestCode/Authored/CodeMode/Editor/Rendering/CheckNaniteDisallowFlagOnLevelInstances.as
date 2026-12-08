@@ -47,22 +47,22 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 		}
 
 		InspectedComponents += 1;
-		if (Actor.ActorHasTag(n"DisallowNanite"))
+		if (Actor.ActorHasTag(FName("DisallowNanite")))
 		{
 			FJsonObject Entry;
 			Entry.SetStringField("actorLabel", Actor.GetActorNameOrLabel());
-			Entry.SetStringField("componentName", f"{MeshComp.GetName()}");
+			Entry.SetStringField("componentName", FString::Format("{}", MeshComp.GetName()));
 			DisallowedInstances.AddObject(Entry);
 		}
 	}
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("inspectedStaticMeshComponents", InspectedComponents);
 Report.SetNumberField("disallowedCount", DisallowedInstances.Num());
 Report.SetArrayField("disallowedInstances", DisallowedInstances);
 
-Log(f"Checked {InspectedComponents} static mesh components for Nanite disallow flags ({DisallowedInstances.Num()} flagged).");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} static mesh components for Nanite disallow flags ({} flagged).", InspectedComponents, DisallowedInstances.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -75,6 +75,6 @@ Report.SetNumberField("navLinkCount", Links.Num());
 Report.SetNumberField("issueCount", Issues.Num());
 Report.SetArrayField("issues", Issues);
 
-Log(f"Validated {Links.Num()} NavLinkProxy actors: {Issues.Num()} projection issues.");
+UE_LOGFMT(LogAngelscript, Log, "Validated {} NavLinkProxy actors: {} projection issues.", Links.Num(), Issues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

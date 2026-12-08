@@ -70,6 +70,6 @@ Report.SetNumberField("gameInstanceSubsystems", GameInstanceSubsystems);
 Report.SetNumberField("otherSubsystems", OtherSubsystems);
 Report.SetArrayField("angelScriptSubsystems", ASSubsystems);
 
-Log(f"Found {ASSubsystems.Num()} AngelScript subsystems out of {SubsystemClasses.Num()} total USubsystem classes.");
+UE_LOGFMT(LogAngelscript, Log, "Found {} AngelScript subsystems out of {} total USubsystem classes.", ASSubsystems.Num(), SubsystemClasses.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

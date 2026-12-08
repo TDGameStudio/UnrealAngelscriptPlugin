@@ -71,7 +71,7 @@ for (int32 Index = 0; Index < LevelInstances.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalLevelInstances", LevelInstances.Num());
 Report.SetNumberField("packedLevelActors", PackedCount);
 Report.SetNumberField("unpackedLevelInstances", UnpackedCount);
@@ -80,11 +80,11 @@ Report.SetArrayField("instanceIssues", InstanceIssues);
 
 if (InstanceIssues.Num() > 0)
 {
-	Warning(f"Found {InstanceIssues.Num()} LevelInstance streaming health issues across {LevelInstances.Num()} instances.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} LevelInstance streaming health issues across {} instances.", InstanceIssues.Num(), LevelInstances.Num());
 }
 else
 {
-	Log(f"Audited {LevelInstances.Num()} LevelInstance actors ({PackedCount} packed, {UnpackedCount} unpacked) with healthy nesting and assets.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} LevelInstance actors ({} packed, {} unpacked) with healthy nesting and assets.", LevelInstances.Num(), PackedCount, UnpackedCount);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

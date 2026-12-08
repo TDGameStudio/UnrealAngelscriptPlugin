@@ -53,7 +53,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 			IdleActiveCount += 1;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Audio.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Audio.GetName()));
 			Item.SetBoolField("tickEnabled", Audio.IsComponentTickEnabled());
 			Findings.AddObject(Item);
 		}
@@ -61,11 +61,11 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalAudioComponents", TotalAudio);
 Report.SetNumberField("idleActiveAudioCount", IdleActiveCount);
 Report.SetArrayField("findings", Findings);
 
-Log(f"Audio leakage check: {TotalAudio} components, {IdleActiveCount} active-but-idle.");
+UE_LOGFMT(LogAngelscript, Log, "Audio leakage check: {} components, {} active-but-idle.", TotalAudio, IdleActiveCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<AActor> Steps;
-GetAllActorsOfClassWithTag(n"SpiralStep", Steps);
+GetAllActorsOfClassWithTag(FName("SpiralStep"), Steps);
 
 FVector SpiralBase = Steps.Num() > 0 && Steps[0] != nullptr ? Steps[0].GetActorLocation() : FVector::ZeroVector;
 float64 RadiusCm = 180.0;
@@ -58,6 +58,6 @@ Report.SetNumberField("riserHeightCm", RiserHeightCm);
 Report.SetNumberField("totalClimbCm", TotalClimbCm);
 Report.SetNumberField("totalSweepDeg", TotalSweepDeg);
 
-Log(f"Built spiral staircase from {PlacedSteps} steps climbing {TotalClimbCm} cm over {TotalSweepDeg} degrees.");
+UE_LOGFMT(LogAngelscript, Log, "Built spiral staircase from {} steps climbing {} cm over {} degrees.", PlacedSteps, TotalClimbCm, TotalSweepDeg);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

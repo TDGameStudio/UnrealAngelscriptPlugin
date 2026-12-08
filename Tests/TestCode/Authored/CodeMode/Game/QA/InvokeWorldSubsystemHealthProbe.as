@@ -40,6 +40,6 @@ Report.SetNumberField("totalActors", AllActors.Num());
 Report.SetNumberField("worldTimeSeconds", WorldTime);
 Report.SetBoolField("healthy", bHealthy);
 
-Log(f"World subsystem health probe completed (healthy={bHealthy}, actors={AllActors.Num()}, players={PlayerStates.Num()}).");
+UE_LOGFMT(LogAngelscript, Log, "World subsystem health probe completed (healthy={}, actors={}, players={}).", bHealthy, AllActors.Num(), PlayerStates.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<FVector> has its first index deleted by RemoveAtSwap.
+ * @summary An & TArray<FVector> has its first index deleted by RemoveAtSwap.
  * @topic Containers
  *
  * MutateRemoveAtSwapFVector
  */
 /**
  * @begin MutateRemoveAtSwapFVector
- * @summary An &inout TArray<FVector> has its first index deleted by RemoveAtSwap.
+ * @summary An & TArray<FVector> has its first index deleted by RemoveAtSwap.
  * @topic Containers
  */
-void MutateRemoveAtSwapFVector(TArray<FVector>&inout Values)
+void MutateRemoveAtSwapFVector(TArray<FVector>& Values)
 {
 	Values.RemoveAtSwap(0);
 }

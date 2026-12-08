@@ -102,7 +102,7 @@ class ATestActorGetAllComponents : AActor
 	 * @Param OutComponents the array to fill
 	 */
 	UFUNCTION()
-	void FillAllActorComponentsForCpp(TArray<UActorComponent>&out OutComponents)
+	void FillAllActorComponentsForCpp(TArray<UActorComponent>& OutComponents)
 	{
 		GetAllComponents(UActorComponent::StaticClass(), OutComponents);
 	}
@@ -117,7 +117,7 @@ class ATestActorGetAllComponents : AActor
 	 * @Param OutComponents the array to fill
 	 */
 	UFUNCTION()
-	void FillAllSceneComponentsForCpp(TArray<UActorComponent>&out OutComponents)
+	void FillAllSceneComponentsForCpp(TArray<UActorComponent>& OutComponents)
 	{
 		GetAllComponents(USceneComponent::StaticClass(), OutComponents);
 	}
@@ -132,7 +132,7 @@ class ATestActorGetAllComponents : AActor
 	 * @Param OutComponents the array to fill
 	 */
 	UFUNCTION()
-	void FillBFamilyForCpp(TArray<UActorComponent>&out OutComponents)
+	void FillBFamilyForCpp(TArray<UActorComponent>& OutComponents)
 	{
 		GetAllComponents(UTestCompB::StaticClass(), OutComponents);
 	}
@@ -147,7 +147,7 @@ class ATestActorGetAllComponents : AActor
 	 * @Param OutComponents the array to fill
 	 */
 	UFUNCTION()
-	void FillDerivedBOnlyForCpp(TArray<UActorComponent>&out OutComponents)
+	void FillDerivedBOnlyForCpp(TArray<UActorComponent>& OutComponents)
 	{
 		GetAllComponents(UTestCompDerivedB::StaticClass(), OutComponents);
 	}
@@ -162,7 +162,7 @@ class ATestActorGetAllComponents : AActor
 	 * @Param OutComponents the array to fill
 	 */
 	UFUNCTION()
-	void FillBillboardsForCpp(TArray<UActorComponent>&out OutComponents)
+	void FillBillboardsForCpp(TArray<UActorComponent>& OutComponents)
 	{
 		GetAllComponents(UBillboardComponent::StaticClass(), OutComponents);
 	}
@@ -178,7 +178,7 @@ class ATestActorGetAllComponents : AActor
 	 * @Boundary no matching class
 	 */
 	UFUNCTION()
-	void FillNoStaticMeshMatchesForCpp(TArray<UActorComponent>&out OutComponents)
+	void FillNoStaticMeshMatchesForCpp(TArray<UActorComponent>& OutComponents)
 	{
 		GetAllComponents(UStaticMeshComponent::StaticClass(), OutComponents);
 	}
@@ -193,7 +193,7 @@ class ATestActorGetAllComponents : AActor
 	 * @Param OutComponents the array to append onto
 	 */
 	UFUNCTION()
-	void AppendBillboardsForCpp(TArray<UActorComponent>&out OutComponents)
+	void AppendBillboardsForCpp(TArray<UActorComponent>& OutComponents)
 	{
 		GetAllComponents(UBillboardComponent::StaticClass(), OutComponents);
 	}
@@ -337,7 +337,7 @@ class ATestActorGetComponent : AActor
 	UFUNCTION()
 	UActorComponent FindRootByClassAndNameForCpp()
 	{
-		return GetComponent(USceneComponent::StaticClass(), n"RootScene");
+		return GetComponent(USceneComponent::StaticClass(), FName("RootScene"));
 	}
 
 	/**
@@ -351,7 +351,7 @@ class ATestActorGetComponent : AActor
 	UFUNCTION()
 	UActorComponent FindMeshByParentClassAndNameForCpp()
 	{
-		return GetComponent(USceneComponent::StaticClass(), n"Mesh");
+		return GetComponent(USceneComponent::StaticClass(), FName("Mesh"));
 	}
 
 	/**
@@ -366,7 +366,7 @@ class ATestActorGetComponent : AActor
 	UFUNCTION()
 	UActorComponent FindBillboardWithWrongClassForCpp()
 	{
-		return GetComponent(UStaticMeshComponent::StaticClass(), n"Billboard");
+		return GetComponent(UStaticMeshComponent::StaticClass(), FName("Billboard"));
 	}
 
 	/**
@@ -381,7 +381,7 @@ class ATestActorGetComponent : AActor
 	UFUNCTION()
 	UActorComponent FindMissingSceneByNameForCpp()
 	{
-		return GetComponent(USceneComponent::StaticClass(), n"MissingScene");
+		return GetComponent(USceneComponent::StaticClass(), FName("MissingScene"));
 	}
 
 	/**
@@ -468,7 +468,7 @@ class ATestActorGetOrCreateComponent : AActor
 	UFUNCTION()
 	UActorComponent GetExistingRootByNameForCpp()
 	{
-		return GetOrCreateComponent(USceneComponent::StaticClass(), n"RootScene");
+		return GetOrCreateComponent(USceneComponent::StaticClass(), FName("RootScene"));
 	}
 
 	/**
@@ -496,7 +496,7 @@ class ATestActorGetOrCreateComponent : AActor
 	UFUNCTION()
 	USceneComponent CreateLazySceneForCpp()
 	{
-		return Cast<USceneComponent>(GetOrCreateComponent(USceneComponent::StaticClass(), n"LazyScene"));
+		return Cast<USceneComponent>(GetOrCreateComponent(USceneComponent::StaticClass(), FName("LazyScene")));
 	}
 
 	/**
@@ -510,7 +510,7 @@ class ATestActorGetOrCreateComponent : AActor
 	UFUNCTION()
 	UActorComponent GetLazySceneAgainForCpp()
 	{
-		return GetOrCreateComponent(USceneComponent::StaticClass(), n"LazyScene");
+		return GetOrCreateComponent(USceneComponent::StaticClass(), FName("LazyScene"));
 	}
 
 	/**
@@ -524,7 +524,7 @@ class ATestActorGetOrCreateComponent : AActor
 	UFUNCTION()
 	UBillboardComponent CreateLazyBillboardForCpp()
 	{
-		return Cast<UBillboardComponent>(GetOrCreateComponent(UBillboardComponent::StaticClass(), n"LazyBillboard"));
+		return Cast<UBillboardComponent>(GetOrCreateComponent(UBillboardComponent::StaticClass(), FName("LazyBillboard")));
 	}
 
 	/**
@@ -538,7 +538,7 @@ class ATestActorGetOrCreateComponent : AActor
 	UFUNCTION()
 	UActorComponent GetLazyBillboardBySceneClassForCpp()
 	{
-		return GetOrCreateComponent(USceneComponent::StaticClass(), n"LazyBillboard");
+		return GetOrCreateComponent(USceneComponent::StaticClass(), FName("LazyBillboard"));
 	}
 
 	/**
@@ -813,13 +813,13 @@ class ACoverageHandleMemberReferenceActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		MemberObject = NewObject(this, UTexture2D::StaticClass(), n"CoverageMemberObject");
+		MemberObject = NewObject(this, UTexture2D::StaticClass(), FName("CoverageMemberObject"));
 		MemberActor = SpawnActor(AActor::StaticClass());
-		MemberComponent = CreateComponent(USceneComponent::StaticClass(), n"CoverageMemberComponent");
+		MemberComponent = CreateComponent(USceneComponent::StaticClass(), FName("CoverageMemberComponent"));
 
 		ObjectReferenceWorked = MemberObject != nullptr && MemberObject.GetOuter() == this;
 		ActorReferenceWorked = MemberActor != nullptr && MemberActor != this;
-		ComponentReferenceWorked = MemberComponent != nullptr && MemberComponent.GetName() == n"CoverageMemberComponent";
+		ComponentReferenceWorked = MemberComponent != nullptr && MemberComponent.GetName() == FName("CoverageMemberComponent");
 		ComponentOwnerWorked = MemberComponent != nullptr && MemberComponent.GetOwner() == this;
 	}
 
@@ -1043,23 +1043,23 @@ class ATestActorComponentManagementNameClassFilter : AActor
 	UFUNCTION()
 	int RunNameClassFilterTest()
 	{
-		if (GetComponent(UStaticMeshComponent::StaticClass(), n"RootScene") != nullptr)
+		if (GetComponent(UStaticMeshComponent::StaticClass(), FName("RootScene")) != nullptr)
 		{
 			return 10;
 		}
 
-		if (GetComponent(USceneComponent::StaticClass(), n"MissingScene") != nullptr)
+		if (GetComponent(USceneComponent::StaticClass(), FName("MissingScene")) != nullptr)
 		{
 			return 20;
 		}
 
-		UActorComponent RootByExactName = GetComponent(USceneComponent::StaticClass(), n"RootScene");
+		UActorComponent RootByExactName = GetComponent(USceneComponent::StaticClass(), FName("RootScene"));
 		if (RootByExactName == nullptr || RootByExactName != RootScene)
 		{
 			return 30;
 		}
 
-		UActorComponent MeshByExactName = GetComponent(UStaticMeshComponent::StaticClass(), n"MeshScene");
+		UActorComponent MeshByExactName = GetComponent(UStaticMeshComponent::StaticClass(), FName("MeshScene"));
 		if (MeshByExactName == nullptr || MeshByExactName != MeshScene)
 		{
 			return 40;

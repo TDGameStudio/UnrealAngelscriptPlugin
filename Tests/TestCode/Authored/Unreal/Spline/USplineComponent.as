@@ -16,7 +16,7 @@ int VerifyGroup(UWorld World)
 		return 1;
 	}
 
-	USplineComponent Spline = USplineComponent::Create(Host, n"TestSplineTopology");
+	USplineComponent Spline = USplineComponent::Create(Host, FName("TestSplineTopology"));
 	if (Spline == nullptr)
 	{
 		return 2;
@@ -86,7 +86,7 @@ int VerifyGroup(UWorld World)
 		return 1;
 	}
 
-	USplineComponent Spline = USplineComponent::Create(Host, n"TestSplineQueries");
+	USplineComponent Spline = USplineComponent::Create(Host, FName("TestSplineQueries"));
 	if (Spline == nullptr)
 	{
 		return 2;
@@ -141,7 +141,7 @@ int VerifyGroup(UWorld World)
 		return 1;
 	}
 
-	USplineComponent Spline = USplineComponent::Create(Host, n"TestSplineAttributes");
+	USplineComponent Spline = USplineComponent::Create(Host, FName("TestSplineAttributes"));
 	if (Spline == nullptr)
 	{
 		return 2;
@@ -155,11 +155,11 @@ int VerifyGroup(UWorld World)
 
 	if (Spline.SupportsAttributes())
 	{
-		Spline.CreateFloatPropertyChannel(n"RoadWidth");
-		Spline.AddFloatPropertyAtSplineInputKey(0.0f, 4.0f, n"RoadWidth");
-		Spline.AddFloatPropertyAtSplineInputKey(2.0f, 8.0f, n"RoadWidth");
+		Spline.CreateFloatPropertyChannel(FName("RoadWidth"));
+		Spline.AddFloatPropertyAtSplineInputKey(0.0f, 4.0f, FName("RoadWidth"));
+		Spline.AddFloatPropertyAtSplineInputKey(2.0f, 8.0f, FName("RoadWidth"));
 
-		float32 SampledWidth = Spline.GetFloatPropertyAtSplineInputKey(1.0f, n"RoadWidth");
+		float32 SampledWidth = Spline.GetFloatPropertyAtSplineInputKey(1.0f, FName("RoadWidth"));
 		if (SampledWidth < 3.5f || SampledWidth > 8.5f)
 		{
 			return 3;

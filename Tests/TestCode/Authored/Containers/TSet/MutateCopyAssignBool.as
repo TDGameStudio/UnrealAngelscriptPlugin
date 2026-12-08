@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TSet<bool> is replaced by assigning a new set.
+ * @summary An & TSet<bool> is replaced by assigning a new set.
  * @topic Containers
  *
  * MutateCopyAssignBool
  */
 /**
  * @begin MutateCopyAssignBool
- * @summary An &inout TSet<bool> is replaced by assigning a new set.
+ * @summary An & TSet<bool> is replaced by assigning a new set.
  * @topic Containers
  */
-void MutateCopyAssignBool(TSet<bool>&inout Values)
+void MutateCopyAssignBool(TSet<bool>& Values)
 {
 	TSet<bool> Source;
 	Source.Add(true);

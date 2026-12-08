@@ -12,7 +12,7 @@ UCLASS()
 class UAuthoredWeaponDataAsset : UPrimaryDataAsset
 {
 	UPROPERTY()
-	FName WeaponCode = n"DefaultRifle";
+	FName WeaponCode = FName("DefaultRifle");
 
 	UPROPERTY()
 	int32 BaseDamage = 25;
@@ -24,7 +24,7 @@ class UAuthoredWeaponDataAsset : UPrimaryDataAsset
 int VerifyGroup()
 {
 	UAuthoredWeaponDataAsset Asset = Cast<UAuthoredWeaponDataAsset>(
-		NewObject(GetTransientPackage(), UAuthoredWeaponDataAsset::StaticClass(), n"AuthoredRifleAsset", true));
+		NewObject(GetTransientPackage(), UAuthoredWeaponDataAsset::StaticClass(), FName("AuthoredRifleAsset"), true));
 	if (Asset == nullptr)
 	{
 		return 1;
@@ -35,30 +35,30 @@ int VerifyGroup()
 		return 2;
 	}
 
-	Asset.WeaponCode = n"PlasmaCarbine";
+	Asset.WeaponCode = FName("PlasmaCarbine");
 	Asset.BaseDamage = 64;
 	Asset.FireInterval = 0.08f;
 
-	FPrimaryAssetType WeaponType(n"AuthoredWeaponDataAsset");
-	FPrimaryAssetId ExpectedId(WeaponType, n"AuthoredRifleAsset");
-	if (!ExpectedId.IsValid() || ExpectedId.PrimaryAssetType != WeaponType || ExpectedId.PrimaryAssetName != n"AuthoredRifleAsset")
+	FPrimaryAssetType WeaponType(FName("AuthoredWeaponDataAsset"));
+	FPrimaryAssetId ExpectedId(WeaponType, FName("AuthoredRifleAsset"));
+	if (!ExpectedId.IsValid() || ExpectedId.PrimaryAssetType != WeaponType || ExpectedId.PrimaryAssetName != FName("AuthoredRifleAsset"))
 	{
 		return 3;
 	}
 
 	UAuthoredWeaponDataAsset Second = Cast<UAuthoredWeaponDataAsset>(
-		NewObject(GetTransientPackage(), UAuthoredWeaponDataAsset::StaticClass(), n"AuthoredRifleAssetSecond", true));
+		NewObject(GetTransientPackage(), UAuthoredWeaponDataAsset::StaticClass(), FName("AuthoredRifleAssetSecond"), true));
 	if (Second == nullptr || Second == Asset)
 	{
 		return 4;
 	}
 
-	if (Second.WeaponCode != n"DefaultRifle" || Second.BaseDamage != 25 || FMath::Abs(Second.FireInterval - 0.12f) > 0.001f)
+	if (Second.WeaponCode != FName("DefaultRifle") || Second.BaseDamage != 25 || FMath::Abs(Second.FireInterval - 0.12f) > 0.001f)
 	{
 		return 5;
 	}
 
-	if (Asset.WeaponCode != n"PlasmaCarbine" || Asset.BaseDamage != 64 || FMath::Abs(Asset.FireInterval - 0.08f) > 0.001f)
+	if (Asset.WeaponCode != FName("PlasmaCarbine") || Asset.BaseDamage != 64 || FMath::Abs(Asset.FireInterval - 0.08f) > 0.001f)
 	{
 		return 6;
 	}

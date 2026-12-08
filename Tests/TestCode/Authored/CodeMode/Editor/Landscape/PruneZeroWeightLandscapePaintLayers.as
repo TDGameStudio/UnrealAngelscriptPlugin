@@ -90,7 +90,7 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 				FJsonObject Entry;
 				Entry.SetStringField("proxyLabel", Proxy.GetActorNameOrLabel());
 				Entry.SetStringField("componentName", Comp.GetName());
-				Entry.SetStringField("layerName", f"{LayerInfo.LayerName}");
+				Entry.SetStringField("layerName", FString::Format("{}", LayerInfo.LayerName));
 				Entry.SetNumberField("weightmapTextureIndex", Allocations[AllocIdx].WeightmapTextureIndex);
 				Entry.SetNumberField("weightmapChannel", Allocations[AllocIdx].WeightmapTextureChannel);
 				EmptyAllocations.AddObject(Entry);
@@ -104,16 +104,18 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 }
 
 FJsonArray SummaryByLayer;
-for (auto LayerKey, auto EmptyCount : EmptyCountByLayer)
+for (auto& __Pair : EmptyCountByLayer)
 {
+	auto LayerKey = __Pair.Key;
+	auto EmptyCount = __Pair.Value;
 	FJsonObject LayerSummary;
-	LayerSummary.SetStringField("layerName", f"{LayerKey}");
+	LayerSummary.SetStringField("layerName", FString::Format("{}", LayerKey));
 	LayerSummary.SetNumberField("emptyComponentCount", EmptyCount);
 	SummaryByLayer.AddObject(LayerSummary);
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("componentsScanned", ComponentsScanned);
 Report.SetNumberField("allocationsChecked", TotalAllocationsChecked);
 Report.SetNumberField("emptyAllocationCount", EmptyAllocations.Num());
@@ -122,11 +124,11 @@ Report.SetArrayField("emptyAllocations", EmptyAllocations);
 
 if (EmptyAllocations.Num() > 0)
 {
-	Warning(f"Detected {EmptyAllocations.Num()} zero-weight landscape layer allocations across {ComponentsScanned} components.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} zero-weight landscape layer allocations across {} components.", EmptyAllocations.Num(), ComponentsScanned);
 }
 else
 {
-	Log(f"Checked {TotalAllocationsChecked} landscape weightmap allocations with zero empty layers.");
+	UE_LOGFMT(LogAngelscript, Log, "Checked {} landscape weightmap allocations with zero empty layers.", TotalAllocationsChecked);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -25,7 +25,7 @@ int32 ScannedWorldActions = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"GameFeatureData")
+	if (Assets[Index].AssetClassPath.AssetName != FName("GameFeatureData"))
 	{
 		continue;
 	}
@@ -78,11 +78,11 @@ Report.SetArrayField("worldIssues", WorldIssues);
 
 if (WorldIssues.Num() > 0)
 {
-	Warning(f"Found {WorldIssues.Num()} invalid or duplicate target world bindings across {ScannedWorldActions} GameFeature world actions.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} invalid or duplicate target world bindings across {} GameFeature world actions.", WorldIssues.Num(), ScannedWorldActions);
 }
 else
 {
-	Log(f"All {ScannedWorldActions} GameFeature world actions reference valid, non-duplicate target worlds.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} GameFeature world actions reference valid, non-duplicate target worlds.", ScannedWorldActions);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

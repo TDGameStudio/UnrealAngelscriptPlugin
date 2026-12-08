@@ -48,11 +48,11 @@ Report.SetStringField("snapshotPath", bSnapshotWritten ? SnapshotPath : "None");
 
 if (bHitchDetected)
 {
-	Warning(f"Hitch detected ({Timings.FrameTimeMs} ms >= {HitchThresholdMs} ms); Insights snapshot written={bSnapshotWritten}.");
+	UE_LOGFMT(LogAngelscript, Warning, "Hitch detected ({} ms >= {} ms); Insights snapshot written={}.", Timings.FrameTimeMs, HitchThresholdMs, bSnapshotWritten);
 }
 else
 {
-	Log(f"No hitch detected ({Timings.FrameTimeMs} ms < {HitchThresholdMs} ms); Insights snapshot skipped.");
+	UE_LOGFMT(LogAngelscript, Log, "No hitch detected ({} ms < {} ms); Insights snapshot skipped.", Timings.FrameTimeMs, HitchThresholdMs);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

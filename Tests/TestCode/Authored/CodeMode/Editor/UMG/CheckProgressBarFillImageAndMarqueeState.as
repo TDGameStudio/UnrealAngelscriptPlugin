@@ -60,6 +60,6 @@ Report.SetArrayField("marqueeEnabledBars", MarqueeBars);
 Report.SetNumberField("invalidPercentCount", InvalidPercentBars.Num());
 Report.SetArrayField("invalidPercentBars", InvalidPercentBars);
 
-Log(f"Audited {TotalProgressBars} UProgressBar widgets ({MarqueeBars.Num()} with marquee enabled, {InvalidPercentBars.Num()} out-of-range default percents).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} UProgressBar widgets ({} with marquee enabled, {} out-of-range default percents).", TotalProgressBars, MarqueeBars.Num(), InvalidPercentBars.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

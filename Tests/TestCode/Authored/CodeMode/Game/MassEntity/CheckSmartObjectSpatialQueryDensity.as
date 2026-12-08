@@ -54,7 +54,7 @@ for (int32 Index = 0; Index < Cells.Num(); ++Index)
 		Item.SetNumberField("centerY", Cell.WorldCenter.Y);
 		Item.SetNumberField("centerZ", Cell.WorldCenter.Z);
 		DenseCells.AddObject(Item);
-		Warning(f"SmartObject spatial cell {Cell.CellCoordLabel} contains {Cell.ObjectCount} objects ({Cell.TotalSlotCount} slots).");
+		UE_LOGFMT(LogAngelscript, Warning, "SmartObject spatial cell {} contains {} objects ({} slots).", Cell.CellCoordLabel, Cell.ObjectCount, Cell.TotalSlotCount);
 	}
 }
 
@@ -64,6 +64,6 @@ Report.SetNumberField("peakObjectsPerCell", PeakCellObjects);
 Report.SetNumberField("denseCellCount", DenseCells.Num());
 Report.SetArrayField("denseCells", DenseCells);
 
-Log(f"SmartObject spatial density audit: {Cells.Num()} cells, peak={PeakCellObjects}/cell, {DenseCells.Num()} over budget.");
+UE_LOGFMT(LogAngelscript, Log, "SmartObject spatial density audit: {} cells, peak={}/cell, {} over budget.", Cells.Num(), PeakCellObjects, DenseCells.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

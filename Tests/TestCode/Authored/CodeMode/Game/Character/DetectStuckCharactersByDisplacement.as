@@ -53,11 +53,11 @@ for (int32 Idx = 0; Idx < Characters.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("characterCount", Characters.Num());
 Report.SetNumberField("stuckCount", StuckList.Num());
 Report.SetArrayField("stuckCharacters", StuckList);
 
-Log(f"Stuck character check: {Characters.Num()} characters, {StuckList.Num()} accelerating-while-stalled.");
+UE_LOGFMT(LogAngelscript, Log, "Stuck character check: {} characters, {} accelerating-while-stalled.", Characters.Num(), StuckList.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

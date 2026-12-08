@@ -78,6 +78,6 @@ Report.SetNumberField("totalClassesIndexed", NodeClassNames.Num());
 Report.SetNumberField("uniquePackages", PackageHeadIndex.Num());
 Report.SetArrayField("groupedPackages", GroupedPackages);
 
-Log(f"Grouped {NodeClassNames.Num()} UClasses across {PackageHeadIndex.Num()} packages using flat intrusive index lists.");
+UE_LOGFMT(LogAngelscript, Log, "Grouped {} UClasses across {} packages using flat intrusive index lists.", NodeClassNames.Num(), PackageHeadIndex.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

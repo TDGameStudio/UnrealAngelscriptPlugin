@@ -13,11 +13,11 @@
 bool CopyAssignFName()
 {
 	TMap<FName, int> Other;
-	Other.Add(n"Red", 1);
+	Other.Add(FName("Red"), 1);
 	TMap<FName, int> Map;
 	Map = Other;
-	bool bCopied = Map.Num() == 1 && Map.Contains(n"Red") && Map[n"Red"] == 1;
-	Other.Add(n"Green", 2);
-	return bCopied && !Map.Contains(n"Green") && Map.Num() == 1 && Other.Num() == 2;
+	bool bCopied = Map.Num() == 1 && Map.Contains(FName("Red")) && Map[FName("Red")] == 1;
+	Other.Add(FName("Green"), 2);
+	return bCopied && !Map.Contains(FName("Green")) && Map.Num() == 1 && Other.Num() == 2;
 }
 /** @end */

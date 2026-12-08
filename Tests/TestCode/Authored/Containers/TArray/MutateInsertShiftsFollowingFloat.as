@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<float> receives Insert at an index.
+ * @summary An & TArray<float> receives Insert at an index.
  * @topic Containers
  *
  * MutateInsertShiftsFollowingFloat
  */
 /**
  * @begin MutateInsertShiftsFollowingFloat
- * @summary An &inout TArray<float> receives Insert at an index.
+ * @summary An & TArray<float> receives Insert at an index.
  * @topic Containers
  */
-void MutateInsertShiftsFollowingFloat(TArray<float>&inout Values)
+void MutateInsertShiftsFollowingFloat(TArray<float>& Values)
 {
 	Values.Insert(15.0f, 1);
 }

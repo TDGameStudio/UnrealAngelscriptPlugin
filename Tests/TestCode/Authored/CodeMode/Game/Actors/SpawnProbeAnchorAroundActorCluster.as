@@ -17,11 +17,11 @@
  * @topic CodeMode
  */
 TArray<AActor> ClusterActors;
-GetAllActorsOfClassWithTag(n"LightingCluster", ClusterActors);
+GetAllActorsOfClassWithTag(FName("LightingCluster"), ClusterActors);
 
 if (ClusterActors.Num() == 0)
 {
-	Warning("No actors found with tag LightingCluster.");
+	UE_LOGFMT(LogAngelscript, Warning, "No actors found with tag LightingCluster.");
 	FJsonObject EmptyReport;
 	EmptyReport.SetBoolField("spawned", false);
 	EmptyReport.SetNumberField("clusterActorCount", 0);
@@ -69,7 +69,7 @@ if (FramingAnchor == nullptr)
 }
 
 FramingAnchor.SetActorScale3D(ScaleVector);
-FramingAnchor.Tags.Add(n"ClusterBoundsAnchor");
+FramingAnchor.Tags.Add(FName("ClusterBoundsAnchor"));
 
 FJsonObject Report;
 Report.SetBoolField("spawned", true);
@@ -82,6 +82,6 @@ Report.SetNumberField("extentX", ClusterExtent.X);
 Report.SetNumberField("extentY", ClusterExtent.Y);
 Report.SetNumberField("extentZ", ClusterExtent.Z);
 
-Log(f"Spawned framing anchor {FramingAnchor.GetActorNameOrLabel()} enclosing {ClusterActors.Num()} LightingCluster actors.");
+UE_LOGFMT(LogAngelscript, Log, "Spawned framing anchor {} enclosing {} LightingCluster actors.", FramingAnchor.GetActorNameOrLabel(), ClusterActors.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

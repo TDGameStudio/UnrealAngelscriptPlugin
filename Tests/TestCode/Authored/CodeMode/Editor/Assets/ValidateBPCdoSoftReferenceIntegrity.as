@@ -39,7 +39,7 @@ for (int32 Index = 0; Index < ActorCdos.Num(); ++Index)
 
 	CdosChecked += 1;
 	FString SoftPropText;
-	if (!CodeMode::Reflection::GetPropertyText(Cdo, n"DefaultAssetPath", SoftPropText) || SoftPropText.IsEmpty())
+	if (!CodeMode::Reflection::GetPropertyText(Cdo, FName("DefaultAssetPath"), SoftPropText) || SoftPropText.IsEmpty())
 	{
 		continue;
 	}
@@ -70,11 +70,11 @@ Report.SetArrayField("brokenCdoReferences", BrokenCdoRefs);
 
 if (BrokenCdoRefs.Num() > 0)
 {
-	Warning(f"Actor Blueprint CDO audit detected {BrokenCdoRefs.Num()} broken DefaultAssetPath soft references.");
+	UE_LOGFMT(LogAngelscript, Warning, "Actor Blueprint CDO audit detected {} broken DefaultAssetPath soft references.", BrokenCdoRefs.Num());
 }
 else
 {
-	Log(f"Audited {CdosChecked} Actor Blueprint CDOs ({SoftPropsFound} soft paths verified cleanly).");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} Actor Blueprint CDOs ({} soft paths verified cleanly).", CdosChecked, SoftPropsFound);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

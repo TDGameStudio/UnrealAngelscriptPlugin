@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ArtTextures;
-IAssetRegistry::GetAssetsByPath(n"/Game/Art", ArtTextures, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Art"), ArtTextures, true);
 
 const int32 MobileMaxCap = 1024;
 const int32 SwitchMaxCap = 1024;
@@ -30,7 +30,7 @@ FJsonArray NonCompliantTextures;
 for (int32 Index = 0; Index < ArtTextures.Num(); ++Index)
 {
 	FAssetData Asset = ArtTextures[Index];
-	if (Asset.AssetClassPath.AssetName != n"Texture2D")
+	if (Asset.AssetClassPath.AssetName != FName("Texture2D"))
 	{
 		continue;
 	}
@@ -66,7 +66,7 @@ for (int32 Index = 0; Index < ArtTextures.Num(); ++Index)
 	if (bBadMobile || bBadSwitch)
 	{
 		FJsonObject Item;
-		Item.SetStringField("packageName", f"{Asset.PackageName}");
+		Item.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
 		Item.SetNumberField("sourceMaxDim", SourceMaxDim);
 		Item.SetNumberField("mobileMaxTextureSize", MobileLimit);
 		Item.SetNumberField("switchMaxTextureSize", SwitchLimit);
@@ -86,11 +86,11 @@ Report.SetArrayField("nonCompliantTextures", NonCompliantTextures);
 
 if (NonCompliantTextures.Num() > 0)
 {
-	Warning(f"Per-platform MaxTextureSize audit flagged {NonCompliantTextures.Num()} of {HighResTexturesFound} high-res textures ({MissingMobileCapCount} Mobile, {MissingSwitchCapCount} Switch).");
+	UE_LOGFMT(LogAngelscript, Warning, "Per-platform MaxTextureSize audit flagged {} of {} high-res textures ({} Mobile, {} Switch).", NonCompliantTextures.Num(), HighResTexturesFound, MissingMobileCapCount, MissingSwitchCapCount);
 }
 else
 {
-	Log(f"All {HighResTexturesFound} high-resolution textures have compliant Mobile and Switch MaxTextureSize overrides.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} high-resolution textures have compliant Mobile and Switch MaxTextureSize overrides.", HighResTexturesFound);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

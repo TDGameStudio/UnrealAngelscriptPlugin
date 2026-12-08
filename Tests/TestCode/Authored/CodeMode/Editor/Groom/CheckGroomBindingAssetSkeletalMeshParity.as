@@ -18,14 +18,14 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BindingAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/HairStrandsCore", n"GroomBindingAsset"), BindingAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/HairStrandsCore"), FName("GroomBindingAsset")), BindingAssets);
 
 FJsonArray BrokenBindings;
 int32 InspectedBindings = 0;
 
 for (int32 Index = 0; Index < BindingAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{BindingAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", BindingAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -80,11 +80,11 @@ Report.SetArrayField("brokenBindings", BrokenBindings);
 
 if (BrokenBindings.Num() > 0)
 {
-	Warning(f"Groom binding audit detected {BrokenBindings.Num()} broken or mismatched UGroomBindingAsset files.");
+	UE_LOGFMT(LogAngelscript, Warning, "Groom binding audit detected {} broken or mismatched UGroomBindingAsset files.", BrokenBindings.Num());
 }
 else
 {
-	Log(f"Verified {InspectedBindings} UGroomBindingAsset files with valid groom and skeletal mesh parity.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} UGroomBindingAsset files with valid groom and skeletal mesh parity.", InspectedBindings);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

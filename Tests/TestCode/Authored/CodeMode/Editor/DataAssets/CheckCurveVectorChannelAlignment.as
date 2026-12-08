@@ -20,7 +20,7 @@
 const float32 MaxTimeDrift = 0.01f;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray MisalignedCurves;
 int32 ScannedVectorCurves = 0;
@@ -28,7 +28,7 @@ int32 ScannedVectorCurves = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"CurveVector")
+	if (Asset.AssetClassPath.AssetName != FName("CurveVector"))
 	{
 		continue;
 	}
@@ -78,11 +78,11 @@ Report.SetArrayField("misalignedCurves", MisalignedCurves);
 
 if (MisalignedCurves.Num() > 0)
 {
-	Warning(f"Found {MisalignedCurves.Num()} UCurveVector assets with misaligned XYZ channels out of {ScannedVectorCurves} scanned.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} UCurveVector assets with misaligned XYZ channels out of {} scanned.", MisalignedCurves.Num(), ScannedVectorCurves);
 }
 else
 {
-	Log(f"All {ScannedVectorCurves} UCurveVector assets have aligned XYZ channel key counts and time domains.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} UCurveVector assets have aligned XYZ channel key counts and time domains.", ScannedVectorCurves);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

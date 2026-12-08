@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<float> is overwritten in place by Copy.
+ * @summary An & TArray<float> is overwritten in place by Copy.
  * @topic Containers
  *
  * MutateCopyRangeFloat
  */
 /**
  * @begin MutateCopyRangeFloat
- * @summary An &inout TArray<float> is overwritten in place by Copy.
+ * @summary An & TArray<float> is overwritten in place by Copy.
  * @topic Containers
  */
-void MutateCopyRangeFloat(TArray<float>&inout Values)
+void MutateCopyRangeFloat(TArray<float>& Values)
 {
 	TArray<float> Source;
 	Source.Add(4.0f);

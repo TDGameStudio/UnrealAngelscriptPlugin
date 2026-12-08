@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TextureAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Texture2D"), TextureAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("Texture2D")), TextureAssets);
 
 const int32 MaxAllowedDimension = 2048;
 int32 GameTexturesScanned = 0;
@@ -27,7 +27,7 @@ FJsonArray NonPowerOfTwoTextures;
 for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 {
 	FAssetData Asset = TextureAssets[Index];
-	FString PkgPath = f"{Asset.PackageName}";
+	FString PkgPath = FString::Format("{}", Asset.PackageName);
 	if (!PkgPath.StartsWith("/Game/"))
 	{
 		continue;
@@ -36,7 +36,7 @@ for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 	GameTexturesScanned += 1;
 
 	FString DimStr;
-	if (!IAssetRegistry::GetAssetTagValue(Asset, n"Dimensions", DimStr))
+	if (!IAssetRegistry::GetAssetTagValue(Asset, FName("Dimensions"), DimStr))
 	{
 		continue;
 	}
@@ -55,7 +55,7 @@ for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 	}
 
 	FString LodGroup;
-	IAssetRegistry::GetAssetTagValue(Asset, n"LODGroup", LodGroup);
+	IAssetRegistry::GetAssetTagValue(Asset, FName("LODGroup"), LodGroup);
 
 	bool bWidthPot = (Width & (Width - 1)) == 0;
 	bool bHeightPot = (Height & (Height - 1)) == 0;
@@ -91,11 +91,11 @@ Report.SetArrayField("nonPowerOfTwoTextures", NonPowerOfTwoTextures);
 
 if (OversizedTextures.Num() > 0 || NonPowerOfTwoTextures.Num() > 0)
 {
-	Warning(f"Texture dimension audit flagged {OversizedTextures.Num()} oversized and {NonPowerOfTwoTextures.Num()} non-POT textures.");
+	UE_LOGFMT(LogAngelscript, Warning, "Texture dimension audit flagged {} oversized and {} non-POT textures.", OversizedTextures.Num(), NonPowerOfTwoTextures.Num());
 }
 else
 {
-	Log(f"All {GameTexturesScanned} /Game/ textures meet dimension and power-of-two standards.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} /Game/ textures meet dimension and power-of-two standards.", GameTexturesScanned);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

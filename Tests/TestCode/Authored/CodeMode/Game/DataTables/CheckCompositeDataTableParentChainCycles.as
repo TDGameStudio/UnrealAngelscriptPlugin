@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> CompositeAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"CompositeDataTable"), CompositeAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("CompositeDataTable")), CompositeAssets);
 
 FJsonArray ChainAnomalies;
 FJsonArray OverrideSummaries;
@@ -104,6 +104,6 @@ Report.SetNumberField("anomalyCount", ChainAnomalies.Num());
 Report.SetArrayField("anomalies", ChainAnomalies);
 Report.SetArrayField("overrideSummaries", OverrideSummaries);
 
-Log(f"CompositeDataTable audit: {ScannedComposites} composites inspected, {ChainAnomalies.Num()} parent-chain anomalies detected.");
+UE_LOGFMT(LogAngelscript, Log, "CompositeDataTable audit: {} composites inspected, {} parent-chain anomalies detected.", ScannedComposites, ChainAnomalies.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

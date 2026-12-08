@@ -65,6 +65,6 @@ Report.SetNumberField("activePathCompCount", ActiveMoveCount);
 Report.SetNumberField("issueCount", Issues.Num());
 Report.SetArrayField("issues", Issues);
 
-Log(f"AI controller move inspection complete: {ActiveMoveCount}/{Controllers.Num()} active path components, {Issues.Num()} anomalies.");
+UE_LOGFMT(LogAngelscript, Log, "AI controller move inspection complete: {}/{} active path components, {} anomalies.", ActiveMoveCount, Controllers.Num(), Issues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

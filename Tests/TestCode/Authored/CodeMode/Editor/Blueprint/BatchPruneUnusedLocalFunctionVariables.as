@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 int32 ScannedFunctions = 0;
 int32 PrunedLocals = 0;
@@ -28,7 +28,7 @@ FJsonArray PrunedEntries;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -119,6 +119,6 @@ Report.SetNumberField("prunedLocals", PrunedLocals);
 Report.SetNumberField("modifiedBlueprints", ModifiedBlueprints);
 Report.SetArrayField("prunedEntries", PrunedEntries);
 
-Log(f"Pruned {PrunedLocals} unused local variables across {ScannedFunctions} Blueprint functions in {ModifiedBlueprints} Blueprints.");
+UE_LOGFMT(LogAngelscript, Log, "Pruned {} unused local variables across {} Blueprint functions in {} Blueprints.", PrunedLocals, ScannedFunctions, ModifiedBlueprints);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

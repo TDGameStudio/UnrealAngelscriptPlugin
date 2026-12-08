@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> ObjectiveMarkers;
-GetAllActorsOfClassWithTag(n"QuestObjective", ObjectiveMarkers);
+GetAllActorsOfClassWithTag(FName("QuestObjective"), ObjectiveMarkers);
 
 const double MaxGroundGap = 250.0;
 const double RequiredHeadroom = 180.0;
@@ -66,6 +66,6 @@ Report.SetNumberField("unreachableCount", UnreachableMarkers.Num());
 Report.SetBoolField("passed", UnreachableMarkers.Num() == 0);
 Report.SetArrayField("unreachableMarkers", UnreachableMarkers);
 
-Log(f"Objective marker reachability audit tested {ObjectiveMarkers.Num()} markers ({UnreachableMarkers.Num()} unreachable).");
+UE_LOGFMT(LogAngelscript, Log, "Objective marker reachability audit tested {} markers ({} unreachable).", ObjectiveMarkers.Num(), UnreachableMarkers.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

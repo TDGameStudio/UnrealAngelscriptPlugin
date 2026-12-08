@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TMap<int, FVector> reports GetKeys membership without writing the map back.
+ * @summary A const& TMap<int, FVector> reports GetKeys membership without writing the map back.
  * @topic Containers
  *
  * ReadGetKeysListsPresentKeysFVector
  */
 /**
  * @begin ReadGetKeysListsPresentKeysFVector
- * @summary A const&in TMap<int, FVector> reports GetKeys membership without writing the map back.
+ * @summary A const& TMap<int, FVector> reports GetKeys membership without writing the map back.
  * @topic Containers
  */
-bool ReadGetKeysListsPresentKeysFVector(const TMap<int, FVector>&in Values)
+bool ReadGetKeysListsPresentKeysFVector(const TMap<int, FVector>& Values)
 {
 	TArray<int> Keys;
 	Values.GetKeys(Keys);

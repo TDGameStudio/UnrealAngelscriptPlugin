@@ -62,8 +62,8 @@ Report.SetArrayField("largestTargets", LargestTargets);
 
 if (StaleMemoryMB > 64.0)
 {
-	Warning(f"RHI RenderTarget pool holds {StaleMemoryMB} MB across {StaleTargetCount} stale targets unused for >=30 frames.");
+	UE_LOGFMT(LogAngelscript, Warning, "RHI RenderTarget pool holds {} MB across {} stale targets unused for >=30 frames.", StaleMemoryMB, StaleTargetCount);
 }
-Log(f"RHI RenderTarget pool: {PoolStats.Entries.Num()} targets totaling {PoolStats.TotalAllocatedMB} MB (RDG transient={PoolStats.TransientRdgMemoryMB} MB).");
+UE_LOGFMT(LogAngelscript, Log, "RHI RenderTarget pool: {} targets totaling {} MB (RDG transient={} MB).", PoolStats.Entries.Num(), PoolStats.TotalAllocatedMB, PoolStats.TransientRdgMemoryMB);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

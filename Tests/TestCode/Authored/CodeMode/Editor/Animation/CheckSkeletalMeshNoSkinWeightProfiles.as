@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters/Heroes", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters/Heroes"), Assets, true);
 
 int32 ScannedMeshes = 0;
 FJsonArray NonCompliant;
@@ -38,7 +38,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	bool bHasMobileProfile = false;
 	for (int32 ProfIdx = 0; ProfIdx < Profiles.Num(); ++ProfIdx)
 	{
-		if (Profiles[ProfIdx].Name == n"MobileReduced")
+		if (Profiles[ProfIdx].Name == FName("MobileReduced"))
 		{
 			bHasMobileProfile = true;
 			break;
@@ -60,7 +60,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		Entry.SetBoolField("hasMobileProfile", bHasMobileProfile);
 		Entry.SetNumberField("removedBonesOnLastLod", RemovedBonesOnLastLod);
 		NonCompliant.AddObject(Entry);
-		Warning(f"Hero mesh {SkelMesh.GetName()} lacks mobile skin profile or distant LOD bone stripping.");
+		UE_LOGFMT(LogAngelscript, Warning, "Hero mesh {} lacks mobile skin profile or distant LOD bone stripping.", SkelMesh.GetName());
 	}
 }
 
@@ -69,6 +69,6 @@ Report.SetNumberField("scannedHeroMeshes", ScannedMeshes);
 Report.SetNumberField("nonCompliantCount", NonCompliant.Num());
 Report.SetArrayField("nonCompliant", NonCompliant);
 
-Log(f"Checked {ScannedMeshes} hero skeletal meshes for skin weight profiles and LOD bone stripping; {NonCompliant.Num()} flagged.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} hero skeletal meshes for skin weight profiles and LOD bone stripping; {} flagged.", ScannedMeshes, NonCompliant.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

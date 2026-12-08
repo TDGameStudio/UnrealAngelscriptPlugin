@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TMap<int, FVector> is replaced by assigning a new map.
+ * @summary An & TMap<int, FVector> is replaced by assigning a new map.
  * @topic Containers
  *
  * MutateCopyAssignFVector
  */
 /**
  * @begin MutateCopyAssignFVector
- * @summary An &inout TMap<int, FVector> is replaced by assigning a new map.
+ * @summary An & TMap<int, FVector> is replaced by assigning a new map.
  * @topic Containers
  */
-void MutateCopyAssignFVector(TMap<int, FVector>&inout Values)
+void MutateCopyAssignFVector(TMap<int, FVector>& Values)
 {
 	TMap<int, FVector> Source;
 	Source.Add(1, FVector(1.0f, 0.0f, 0.0f));

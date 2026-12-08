@@ -24,6 +24,6 @@ interface ITransientInspector
 
 void Main()
 {
-	Log("Transient script interface declaration must fail closed before execution.");
+	UE_LOGFMT(LogAngelscript, Log, "Transient script interface declaration must fail closed before execution.");
 }
 /** @end */

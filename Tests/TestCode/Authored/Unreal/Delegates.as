@@ -57,30 +57,30 @@ bool ObserveDelegateNominal()
 	bool bEmptySingleUnbound = !EmptySingle.IsBound();
 
 	FTSDelegatesBehaviorCompute BoundSingle;
-	BoundSingle.BindUFunction(Receiver, n"OnCompute");
+	BoundSingle.BindUFunction(Receiver, FName("OnCompute"));
 	FTSDelegatesBehaviorCompute CopiedSingle(BoundSingle);
 	UObject CopiedSingleObject = CopiedSingle.GetUObject();
 	bool bCopiedSingleBinding =
 		CopiedSingle.IsBound() &&
 		CopiedSingleObject == Receiver &&
-		CopiedSingle.GetFunctionName().IsEqual(n"OnCompute");
+		CopiedSingle.GetFunctionName().IsEqual(FName("OnCompute"));
 	BoundSingle.Clear();
 	bool bCopiedSingleIndependent = CopiedSingle.IsBound() && !BoundSingle.IsBound();
 	int CopiedResult = CopiedSingle.Execute(21);
 	bool bCopiedSingleDispatches = CopiedResult == 42;
 
-	FTSDelegatesBehaviorCompute ConstructedSingle(Receiver, n"OnCompute");
+	FTSDelegatesBehaviorCompute ConstructedSingle(Receiver, FName("OnCompute"));
 	UObject ConstructedObject = ConstructedSingle.GetUObject();
 	bool bConstructedSingleBound =
 		ConstructedSingle.IsBound() &&
 		ConstructedObject == Receiver &&
-		ConstructedSingle.GetFunctionName().IsEqual(n"OnCompute");
+		ConstructedSingle.GetFunctionName().IsEqual(FName("OnCompute"));
 
 	FTSDelegatesBehaviorNotify EmptyMulti;
 	bool bEmptyMultiUnbound = !EmptyMulti.IsBound();
 
 	FTSDelegatesBehaviorNotify BoundMulti;
-	BoundMulti.AddUFunction(Receiver, n"OnNotify");
+	BoundMulti.AddUFunction(Receiver, FName("OnNotify"));
 	FTSDelegatesBehaviorNotify CopiedMulti(BoundMulti);
 	bool bCopiedMultiBinding = CopiedMulti.IsBound();
 	BoundMulti.Clear();
@@ -93,22 +93,22 @@ bool ObserveDelegateNominal()
 
 	UDelegateFunction Signature = __DelegateSignature(EmptySingle);
 	_FScriptDelegate BoundErasedSingle;
-	BoundErasedSingle.BindUFunction(Receiver, n"OnCompute", Signature);
+	BoundErasedSingle.BindUFunction(Receiver, FName("OnCompute"), Signature);
 	_FScriptDelegate CopiedErasedSingle(BoundErasedSingle);
 	UObject CopiedErasedObject = CopiedErasedSingle.GetUObject();
 	bool bCopiedErasedSingleBinding =
 		CopiedErasedSingle.IsBound() &&
 		CopiedErasedObject == Receiver &&
-		CopiedErasedSingle.GetFunctionName().IsEqual(n"OnCompute");
+		CopiedErasedSingle.GetFunctionName().IsEqual(FName("OnCompute"));
 	BoundErasedSingle.Clear();
 	bool bCopiedErasedSingleIndependent = CopiedErasedSingle.IsBound() && !BoundErasedSingle.IsBound();
 
-	_FScriptDelegate ConstructedErasedSingle(Receiver, n"OnCompute", Signature);
+	_FScriptDelegate ConstructedErasedSingle(Receiver, FName("OnCompute"), Signature);
 	UObject ConstructedErasedObject = ConstructedErasedSingle.GetUObject();
 	bool bConstructedErasedSingleBound =
 		ConstructedErasedSingle.IsBound() &&
 		ConstructedErasedObject == Receiver &&
-		ConstructedErasedSingle.GetFunctionName().IsEqual(n"OnCompute");
+		ConstructedErasedSingle.GetFunctionName().IsEqual(FName("OnCompute"));
 
 	_FMulticastScriptDelegate EmptyErasedMulti;
 	bool bEmptyErasedMultiUnbound = !EmptyErasedMulti.IsBound();
@@ -161,7 +161,7 @@ bool ObserveDelegateNominal()
 		throw("TS_Delegates_Behavior_02 setup: required Signature is null");
 	}
 	_FMulticastScriptDelegate Bound;
-	Bound.AddUFunction(Receiver, n"OnNotify", Signature);
+	Bound.AddUFunction(Receiver, FName("OnNotify"), Signature);
 	_FMulticastScriptDelegate CopiedBound(Bound);
 	bool bCopiedBound = CopiedBound.IsBound();
 	Bound.Clear();
@@ -232,14 +232,14 @@ bool ObserveAssignmentNominal()
 	bool bUnboundSingleCopyRemainsUnbound = !AssignedSingle.IsBound();
 
 	FTSDelegatesAssignmentCompute BoundSingle;
-	BoundSingle.BindUFunction(Receiver, n"OnCompute");
+	BoundSingle.BindUFunction(Receiver, FName("OnCompute"));
 	AssignedSingle = BoundSingle;
 	UObject CopiedSingleObject = AssignedSingle.GetUObject();
 	FName CopiedSingleName = AssignedSingle.GetFunctionName();
 	bool bAssignedSingleCopiedBinding =
 		AssignedSingle.IsBound() &&
 		CopiedSingleObject == Receiver &&
-		CopiedSingleName.IsEqual(n"OnCompute");
+		CopiedSingleName.IsEqual(FName("OnCompute"));
 	BoundSingle.Clear();
 	bool bSingleCopyIndependentOfSource = AssignedSingle.IsBound() && !BoundSingle.IsBound();
 	int CopiedSingleResult = AssignedSingle.Execute(21);
@@ -250,7 +250,7 @@ bool ObserveAssignmentNominal()
 	bool bUnboundMultiCopyRemainsUnbound = !AssignedMulti.IsBound();
 
 	FTSDelegatesAssignmentNotify BoundMulti;
-	BoundMulti.AddUFunction(Receiver, n"OnNotify");
+	BoundMulti.AddUFunction(Receiver, FName("OnNotify"));
 	AssignedMulti = BoundMulti;
 	bool bAssignedMultiCopiedList = AssignedMulti.IsBound();
 	BoundMulti.Clear();
@@ -266,14 +266,14 @@ bool ObserveAssignmentNominal()
 	bool bUnboundErasedSingleRemainsUnbound = !AssignedErasedSingle.IsBound();
 
 	_FScriptDelegate BoundErasedSingle;
-	BoundErasedSingle.BindUFunction(Receiver, n"OnCompute", SingleSignature);
+	BoundErasedSingle.BindUFunction(Receiver, FName("OnCompute"), SingleSignature);
 	AssignedErasedSingle = BoundErasedSingle;
 	UObject CopiedErasedObject = AssignedErasedSingle.GetUObject();
 	FName CopiedErasedName = AssignedErasedSingle.GetFunctionName();
 	bool bAssignedErasedSingleCopiedBinding =
 		AssignedErasedSingle.IsBound() &&
 		CopiedErasedObject == Receiver &&
-		CopiedErasedName.IsEqual(n"OnCompute");
+		CopiedErasedName.IsEqual(FName("OnCompute"));
 	BoundErasedSingle.Clear();
 	bool bErasedSingleCopyIndependent = AssignedErasedSingle.IsBound() && !BoundErasedSingle.IsBound();
 
@@ -282,7 +282,7 @@ bool ObserveAssignmentNominal()
 	bool bUnboundErasedMultiRemainsUnbound = !AssignedErasedMulti.IsBound();
 
 	_FMulticastScriptDelegate BoundErasedMulti;
-	BoundErasedMulti.AddUFunction(Receiver, n"OnNotify", MultiSignature);
+	BoundErasedMulti.AddUFunction(Receiver, FName("OnNotify"), MultiSignature);
 	AssignedErasedMulti = BoundErasedMulti;
 	bool bAssignedErasedMultiCopiedList = AssignedErasedMulti.IsBound();
 	BoundErasedMulti.Clear();
@@ -326,13 +326,13 @@ bool ObserveClearNominal()
 		throw("TS_Delegates_MutationAndLifecycle_01 setup: required Receiver is null");
 	}
 	FTSDelegatesMutationCompute Single;
-	Single.BindUFunction(Receiver, n"OnCompute");
+	Single.BindUFunction(Receiver, FName("OnCompute"));
 	bool bSingleBoundBeforeClear = Single.IsBound();
 	Single.Clear();
 	bool bSingleUnboundAfterClear = !Single.IsBound();
 
 	FTSDelegatesMutationNotify Multi;
-	Multi.AddUFunction(Receiver, n"OnNotify");
+	Multi.AddUFunction(Receiver, FName("OnNotify"));
 	bool bMultiBoundBeforeClear = Multi.IsBound();
 	Multi.Clear();
 	bool bMultiUnboundAfterClear = !Multi.IsBound();
@@ -342,7 +342,7 @@ bool ObserveClearNominal()
 	{
 		throw("TS_Delegates_MutationAndLifecycle_01 setup: required SparseOwner is null");
 	}
-	SparseOwner.OnActorBeginOverlap.AddUFunction(SparseOwner, n"OnBeginOverlap");
+	SparseOwner.OnActorBeginOverlap.AddUFunction(SparseOwner, FName("OnBeginOverlap"));
 	bool bSparseBoundBeforeClear = SparseOwner.OnActorBeginOverlap.IsBound();
 	SparseOwner.OnActorBeginOverlap.Clear();
 	bool bSparseUnboundAfterClear = !SparseOwner.OnActorBeginOverlap.IsBound();
@@ -377,15 +377,15 @@ bool ObserveBindUFunctionNominal()
 		throw("TS_Delegates_MutationAndLifecycle_01 setup: required Receiver is null");
 	}
 	FTSDelegatesMutationCompute Single;
-	Single.BindUFunction(Receiver, n"OnCompute");
+	Single.BindUFunction(Receiver, FName("OnCompute"));
 	UObject BoundObject = Single.GetUObject();
 	FName BoundName = Single.GetFunctionName();
 	bool bFirstBindTook =
 		Single.IsBound() &&
 		BoundObject == Receiver &&
-		BoundName.IsEqual(n"OnCompute");
+		BoundName.IsEqual(FName("OnCompute"));
 
-	Single.BindUFunction(Receiver, n"OnCompute");
+	Single.BindUFunction(Receiver, FName("OnCompute"));
 	bool bRepeatedBindRemainsBound = Single.IsBound();
 
 	return bFirstBindTook && bRepeatedBindRemainsBound;
@@ -414,7 +414,7 @@ bool ObserveExecuteNominal()
 	}
 	Receiver.ReceivedValue = 0;
 	FTSDelegatesMutationCompute Bound;
-	Bound.BindUFunction(Receiver, n"OnCompute");
+	Bound.BindUFunction(Receiver, FName("OnCompute"));
 
 	int FirstResult = Bound.Execute(41);
 	bool bFirstExecuteDelivered = FirstResult == 62 && Receiver.ReceivedValue == 41;
@@ -448,7 +448,7 @@ bool ObserveExecuteIfBoundNominal()
 	}
 	Receiver.ReceivedValue = 3;
 	FTSDelegatesMutationCompute Bound;
-	Bound.BindUFunction(Receiver, n"OnCompute");
+	Bound.BindUFunction(Receiver, FName("OnCompute"));
 
 	int BoundResult = Bound.ExecuteIfBound(41);
 	bool bBoundPathInvoked = BoundResult == 62 && Receiver.ReceivedValue == 41;
@@ -486,10 +486,10 @@ bool ObserveAddUFunctionNominal()
 	Receiver.ReceivedValue = 0;
 	Receiver.InvocationCount = 0;
 	FTSDelegatesMutationNotify Multi;
-	Multi.AddUFunction(Receiver, n"OnNotify");
+	Multi.AddUFunction(Receiver, FName("OnNotify"));
 	bool bFirstAddBound = Multi.IsBound();
 
-	Multi.AddUFunction(Receiver, n"OnNotify");
+	Multi.AddUFunction(Receiver, FName("OnNotify"));
 	Multi.Broadcast(41);
 	bool bUniqueAddDidNotDuplicate = Receiver.InvocationCount == 1 && Receiver.ReceivedValue == 41;
 
@@ -519,15 +519,15 @@ bool ObserveUnbindNominal()
 	}
 	Receiver.InvocationCount = 0;
 	FTSDelegatesMutationNotify Multi;
-	Multi.AddUFunction(Receiver, n"OnNotify");
-	Multi.AddUFunction(Receiver, n"OnNotifyAlt");
+	Multi.AddUFunction(Receiver, FName("OnNotify"));
+	Multi.AddUFunction(Receiver, FName("OnNotifyAlt"));
 	bool bBothBound = Multi.IsBound();
 
-	Multi.Unbind(Receiver, n"OnNotify");
+	Multi.Unbind(Receiver, FName("OnNotify"));
 	Multi.Broadcast(7);
 	bool bMatchingBindingRemoved = Multi.IsBound() && Receiver.ReceivedValue == 7;
 
-	Multi.Unbind(Receiver, n"OnNotifyAlt");
+	Multi.Unbind(Receiver, FName("OnNotifyAlt"));
 	bool bLastMatchingBindingRemoved = !Multi.IsBound();
 
 	return bBothBound && bMatchingBindingRemoved && bLastMatchingBindingRemoved;
@@ -555,8 +555,8 @@ bool ObserveUnbindObjectNominal()
 		throw("TS_Delegates_MutationAndLifecycle_01 setup: required Receiver is null");
 	}
 	FTSDelegatesMutationNotify Multi;
-	Multi.AddUFunction(Receiver, n"OnNotify");
-	Multi.AddUFunction(Receiver, n"OnNotifyAlt");
+	Multi.AddUFunction(Receiver, FName("OnNotify"));
+	Multi.AddUFunction(Receiver, FName("OnNotifyAlt"));
 	bool bBoundBefore = Multi.IsBound();
 
 	Multi.UnbindObject(Receiver);
@@ -589,7 +589,7 @@ bool ObserveBroadcastNominal()
 	Receiver.ReceivedValue = -1;
 	Receiver.InvocationCount = 0;
 	FTSDelegatesMutationNotify Multi;
-	Multi.AddUFunction(Receiver, n"OnNotify");
+	Multi.AddUFunction(Receiver, FName("OnNotify"));
 
 	Multi.Broadcast(41);
 	bool bFirstDelivered = Receiver.ReceivedValue == 41 && Receiver.InvocationCount == 1;
@@ -627,9 +627,9 @@ bool ObserveAddUFunctionNominal()
 	{
 		throw("TS_Delegates_MutationAndLifecycle_02 setup: required SparseOwner is null");
 	}
-	SparseOwner.OnActorBeginOverlap.AddUFunction(SparseOwner, n"OnBeginOverlap");
+	SparseOwner.OnActorBeginOverlap.AddUFunction(SparseOwner, FName("OnBeginOverlap"));
 	bool bSparseAddBound = SparseOwner.OnActorBeginOverlap.IsBound();
-	SparseOwner.OnActorBeginOverlap.AddUFunction(SparseOwner, n"OnBeginOverlap");
+	SparseOwner.OnActorBeginOverlap.AddUFunction(SparseOwner, FName("OnBeginOverlap"));
 	bool bSparseRepeatedAddRemainsBound = SparseOwner.OnActorBeginOverlap.IsBound();
 
 	UTSDelegatesErasedReceiver Receiver;
@@ -640,9 +640,9 @@ bool ObserveAddUFunctionNominal()
 	FTSDelegatesErasedMulticast TypedMulti;
 	UDelegateFunction Signature = __DelegateSignature(TypedMulti);
 	_FMulticastScriptDelegate ErasedMulti;
-	ErasedMulti.AddUFunction(Receiver, n"OnNotify", Signature);
+	ErasedMulti.AddUFunction(Receiver, FName("OnNotify"), Signature);
 	bool bErasedAddBound = ErasedMulti.IsBound();
-	ErasedMulti.AddUFunction(Receiver, n"OnNotify", Signature);
+	ErasedMulti.AddUFunction(Receiver, FName("OnNotify"), Signature);
 	bool bErasedRepeatedAddRemainsBound = ErasedMulti.IsBound();
 
 	return bSparseAddBound &&
@@ -672,8 +672,8 @@ bool ObserveUnbindNominal()
 	{
 		throw("TS_Delegates_MutationAndLifecycle_02 setup: required SparseOwner is null");
 	}
-	SparseOwner.OnActorBeginOverlap.AddUFunction(SparseOwner, n"OnBeginOverlap");
-	SparseOwner.OnActorBeginOverlap.Unbind(SparseOwner, n"OnBeginOverlap");
+	SparseOwner.OnActorBeginOverlap.AddUFunction(SparseOwner, FName("OnBeginOverlap"));
+	SparseOwner.OnActorBeginOverlap.Unbind(SparseOwner, FName("OnBeginOverlap"));
 	bool bSparseUnbindRemovedMatching = !SparseOwner.OnActorBeginOverlap.IsBound();
 
 	UTSDelegatesErasedReceiver Receiver;
@@ -684,11 +684,11 @@ bool ObserveUnbindNominal()
 	FTSDelegatesErasedMulticast TypedMulti;
 	UDelegateFunction Signature = __DelegateSignature(TypedMulti);
 	_FMulticastScriptDelegate ErasedMulti;
-	ErasedMulti.AddUFunction(Receiver, n"OnNotify", Signature);
-	ErasedMulti.AddUFunction(Receiver, n"OnNotifyAlt", Signature);
-	ErasedMulti.Unbind(Receiver, n"OnNotify");
+	ErasedMulti.AddUFunction(Receiver, FName("OnNotify"), Signature);
+	ErasedMulti.AddUFunction(Receiver, FName("OnNotifyAlt"), Signature);
+	ErasedMulti.Unbind(Receiver, FName("OnNotify"));
 	bool bErasedUnbindLeftRemaining = ErasedMulti.IsBound();
-	ErasedMulti.Unbind(Receiver, n"OnNotifyAlt");
+	ErasedMulti.Unbind(Receiver, FName("OnNotifyAlt"));
 	bool bErasedUnbindRemovedLast = !ErasedMulti.IsBound();
 
 	return bSparseUnbindRemovedMatching &&
@@ -717,7 +717,7 @@ bool ObserveUnbindObjectNominal()
 	{
 		throw("TS_Delegates_MutationAndLifecycle_02 setup: required SparseOwner is null");
 	}
-	SparseOwner.OnActorBeginOverlap.AddUFunction(SparseOwner, n"OnBeginOverlap");
+	SparseOwner.OnActorBeginOverlap.AddUFunction(SparseOwner, FName("OnBeginOverlap"));
 	SparseOwner.OnActorBeginOverlap.UnbindObject(SparseOwner);
 	bool bSparseUnbindObjectCleared = !SparseOwner.OnActorBeginOverlap.IsBound();
 
@@ -729,8 +729,8 @@ bool ObserveUnbindObjectNominal()
 	FTSDelegatesErasedMulticast TypedMulti;
 	UDelegateFunction Signature = __DelegateSignature(TypedMulti);
 	_FMulticastScriptDelegate ErasedMulti;
-	ErasedMulti.AddUFunction(Receiver, n"OnNotify", Signature);
-	ErasedMulti.AddUFunction(Receiver, n"OnNotifyAlt", Signature);
+	ErasedMulti.AddUFunction(Receiver, FName("OnNotify"), Signature);
+	ErasedMulti.AddUFunction(Receiver, FName("OnNotifyAlt"), Signature);
 	ErasedMulti.UnbindObject(Receiver);
 	bool bErasedUnbindObjectCleared = !ErasedMulti.IsBound();
 
@@ -760,7 +760,7 @@ bool ObserveBroadcastNominal()
 	}
 	AActor Other;
 	SparseOwner.OverlapCount = 0;
-	SparseOwner.OnActorBeginOverlap.AddUFunction(SparseOwner, n"OnBeginOverlap");
+	SparseOwner.OnActorBeginOverlap.AddUFunction(SparseOwner, FName("OnBeginOverlap"));
 
 	SparseOwner.OnActorBeginOverlap.Broadcast(SparseOwner, Other);
 	bool bFirstSparseBroadcastDelivered = SparseOwner.OverlapCount == 1;
@@ -803,7 +803,7 @@ bool ObserveClearNominal()
 	FTSDelegatesErasedNotify TypedSingle;
 	UDelegateFunction SingleSignature = __DelegateSignature(TypedSingle);
 	_FScriptDelegate ErasedSingle;
-	ErasedSingle.BindUFunction(Receiver, n"OnNotify", SingleSignature);
+	ErasedSingle.BindUFunction(Receiver, FName("OnNotify"), SingleSignature);
 	bool bErasedSingleBoundBeforeClear = ErasedSingle.IsBound();
 	ErasedSingle.Clear();
 	bool bErasedSingleCleared = !ErasedSingle.IsBound();
@@ -811,7 +811,7 @@ bool ObserveClearNominal()
 	FTSDelegatesErasedMulticast TypedMulti;
 	UDelegateFunction MultiSignature = __DelegateSignature(TypedMulti);
 	_FMulticastScriptDelegate ErasedMulti;
-	ErasedMulti.AddUFunction(Receiver, n"OnNotify", MultiSignature);
+	ErasedMulti.AddUFunction(Receiver, FName("OnNotify"), MultiSignature);
 	bool bErasedMultiBoundBeforeClear = ErasedMulti.IsBound();
 	ErasedMulti.Clear();
 	bool bErasedMultiCleared = !ErasedMulti.IsBound();
@@ -846,17 +846,17 @@ bool ObserveBindUFunctionNominal()
 	FTSDelegatesErasedNotify TypedSingle;
 	UDelegateFunction Signature = __DelegateSignature(TypedSingle);
 	_FScriptDelegate Erased;
-	Erased.BindUFunction(Receiver, n"OnNotify", Signature);
+	Erased.BindUFunction(Receiver, FName("OnNotify"), Signature);
 	UObject BoundObject = Erased.GetUObject();
 	FName BoundName = Erased.GetFunctionName();
 	bool bBindValidatedTarget =
 		Erased.IsBound() &&
 		BoundObject == Receiver &&
-		BoundName.IsEqual(n"OnNotify");
+		BoundName.IsEqual(FName("OnNotify"));
 
-	Erased.BindUFunction(Receiver, n"OnNotifyAlt", Signature);
+	Erased.BindUFunction(Receiver, FName("OnNotifyAlt"), Signature);
 	FName ReboundName = Erased.GetFunctionName();
-	bool bRepeatedBindReplacedName = ReboundName.IsEqual(n"OnNotifyAlt");
+	bool bRepeatedBindReplacedName = ReboundName.IsEqual(FName("OnNotifyAlt"));
 
 	return bBindValidatedTarget && bRepeatedBindReplacedName;
 }
@@ -884,12 +884,12 @@ bool ObserveIsBoundNominal()
 	}
 	FTSDelegatesQueryCompute Single;
 	bool bEmptySingleUnbound = Single.IsBound();
-	Single.BindUFunction(Receiver, n"OnCompute");
+	Single.BindUFunction(Receiver, FName("OnCompute"));
 	bool bBoundSingle = Single.IsBound();
 
 	FTSDelegatesQueryNotify Multi;
 	bool bEmptyMultiUnbound = Multi.IsBound();
-	Multi.AddUFunction(Receiver, n"OnNotify");
+	Multi.AddUFunction(Receiver, FName("OnNotify"));
 	bool bBoundMulti = Multi.IsBound();
 
 	ATSDelegatesQuerySparseReceiver SparseOwner;
@@ -898,7 +898,7 @@ bool ObserveIsBoundNominal()
 		throw("TS_Delegates_Queries_01 setup: required SparseOwner is null");
 	}
 	bool bEmptySparseUnbound = SparseOwner.OnActorBeginOverlap.IsBound();
-	SparseOwner.OnActorBeginOverlap.AddUFunction(SparseOwner, n"OnBeginOverlap");
+	SparseOwner.OnActorBeginOverlap.AddUFunction(SparseOwner, FName("OnBeginOverlap"));
 	bool bBoundSparse = SparseOwner.OnActorBeginOverlap.IsBound();
 
 	UDelegateFunction SingleSignature = __DelegateSignature(Single);
@@ -906,12 +906,12 @@ bool ObserveIsBoundNominal()
 
 	_FScriptDelegate ErasedSingle;
 	bool bEmptyErasedSingleUnbound = ErasedSingle.IsBound();
-	ErasedSingle.BindUFunction(Receiver, n"OnCompute", SingleSignature);
+	ErasedSingle.BindUFunction(Receiver, FName("OnCompute"), SingleSignature);
 	bool bBoundErasedSingle = ErasedSingle.IsBound();
 
 	_FMulticastScriptDelegate ErasedMulti;
 	bool bEmptyErasedMultiUnbound = ErasedMulti.IsBound();
-	ErasedMulti.AddUFunction(Receiver, n"OnNotify", MultiSignature);
+	ErasedMulti.AddUFunction(Receiver, FName("OnNotify"), MultiSignature);
 	bool bBoundErasedMulti = ErasedMulti.IsBound();
 
 	return !bEmptySingleUnbound &&
@@ -951,7 +951,7 @@ bool ObserveGetUObjectNominal()
 	UObject EmptySingleObject = Single.GetUObject();
 	bool bEmptySingleIsNull = EmptySingleObject == nullptr;
 
-	Single.BindUFunction(Receiver, n"OnCompute");
+	Single.BindUFunction(Receiver, FName("OnCompute"));
 	UObject BoundSingleObject = Single.GetUObject();
 	bool bBoundSingleIdentity = BoundSingleObject == Receiver;
 
@@ -960,7 +960,7 @@ bool ObserveGetUObjectNominal()
 	UObject EmptyErasedObject = Erased.GetUObject();
 	bool bEmptyErasedIsNull = EmptyErasedObject == nullptr;
 
-	Erased.BindUFunction(Receiver, n"OnCompute", Signature);
+	Erased.BindUFunction(Receiver, FName("OnCompute"), Signature);
 	UObject BoundErasedObject = Erased.GetUObject();
 	bool bBoundErasedIdentity = BoundErasedObject == Receiver;
 
@@ -995,18 +995,18 @@ bool ObserveGetFunctionNameNominal()
 	FName EmptySingleName = Single.GetFunctionName();
 	bool bEmptySingleIsNone = EmptySingleName.IsNone();
 
-	Single.BindUFunction(Receiver, n"OnCompute");
+	Single.BindUFunction(Receiver, FName("OnCompute"));
 	FName BoundSingleName = Single.GetFunctionName();
-	bool bBoundSingleNameMatches = BoundSingleName.IsEqual(n"OnCompute");
+	bool bBoundSingleNameMatches = BoundSingleName.IsEqual(FName("OnCompute"));
 
 	UDelegateFunction Signature = __DelegateSignature(Single);
 	_FScriptDelegate Erased;
 	FName EmptyErasedName = Erased.GetFunctionName();
 	bool bEmptyErasedIsNone = EmptyErasedName.IsNone();
 
-	Erased.BindUFunction(Receiver, n"OnCompute", Signature);
+	Erased.BindUFunction(Receiver, FName("OnCompute"), Signature);
 	FName BoundErasedName = Erased.GetFunctionName();
-	bool bBoundErasedNameMatches = BoundErasedName.IsEqual(n"OnCompute");
+	bool bBoundErasedNameMatches = BoundErasedName.IsEqual(FName("OnCompute"));
 
 	return bEmptySingleIsNone &&
 		bBoundSingleNameMatches &&

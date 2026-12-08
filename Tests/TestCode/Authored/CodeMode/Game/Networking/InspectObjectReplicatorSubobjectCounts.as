@@ -77,6 +77,6 @@ Report.SetNumberField("maxReplicatorsOnSingleChannel", MaxSubobjectsOnChannel);
 Report.SetNumberField("heavyChannelCount", HeavyChannels.Num());
 Report.SetArrayField("heavyChannels", HeavyChannels);
 
-Log(f"FObjectReplicator audit: {TotalReplicators} total replicators, max={MaxSubobjectsOnChannel}/channel, {HeavyChannels.Num()} channels >= {HighSubobjectThreshold}.");
+UE_LOGFMT(LogAngelscript, Log, "FObjectReplicator audit: {} total replicators, max={}/channel, {} channels >= {}.", TotalReplicators, MaxSubobjectsOnChannel, HeavyChannels.Num(), HighSubobjectThreshold);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

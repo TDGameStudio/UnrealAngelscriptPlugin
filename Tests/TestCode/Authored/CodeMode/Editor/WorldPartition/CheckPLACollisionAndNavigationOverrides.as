@@ -50,7 +50,7 @@ for (int32 ActorIdx = 0; ActorIdx < PackedActors.Num(); ++ActorIdx)
 		FName Profile = Ism.GetCollisionProfileName();
 
 		bool bFlagOverlap = bOverlaps;
-		bool bFlagMissingNav = bBlocks && !bAffectsNav && Profile == n"BlockAll";
+		bool bFlagMissingNav = bBlocks && !bAffectsNav && Profile == FName("BlockAll");
 
 		if (bFlagOverlap)
 		{
@@ -65,8 +65,8 @@ for (int32 ActorIdx = 0; ActorIdx < PackedActors.Num(); ++ActorIdx)
 		{
 			FJsonObject Entry;
 			Entry.SetStringField("actor", Pack.GetActorNameOrLabel());
-			Entry.SetStringField("component", f"{Ism.GetName()}");
-			Entry.SetStringField("collisionProfile", f"{Profile}");
+			Entry.SetStringField("component", FString::Format("{}", Ism.GetName()));
+			Entry.SetStringField("collisionProfile", FString::Format("{}", Profile));
 			Entry.SetNumberField("materialCount", Ism.GetNumMaterials());
 			Entry.SetBoolField("generatesOverlapEvents", bOverlaps);
 			Entry.SetBoolField("missingNavigationFlag", bFlagMissingNav);
@@ -84,11 +84,11 @@ Report.SetArrayField("overrideIssues", OverrideIssues);
 
 if (OverrideIssues.Num() > 0)
 {
-	Warning(f"Flagged {OverrideIssues.Num()} PackedLevelActor ISM components ({OverlapFlaggedCount} overlap-enabled, {NavDisabledBlockingCount} BlockAll without nav).");
+	UE_LOGFMT(LogAngelscript, Warning, "Flagged {} PackedLevelActor ISM components ({} overlap-enabled, {} BlockAll without nav).", OverrideIssues.Num(), OverlapFlaggedCount, NavDisabledBlockingCount);
 }
 else
 {
-	Log(f"Audited {AuditedIsms} PackedLevelActor ISM components with clean collision and navigation settings.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} PackedLevelActor ISM components with clean collision and navigation settings.", AuditedIsms);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

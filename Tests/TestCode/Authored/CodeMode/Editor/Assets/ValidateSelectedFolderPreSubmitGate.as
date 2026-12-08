@@ -30,7 +30,7 @@ int32 CleanAssets = 0;
 for (int32 Index = 0; Index < SelectedAssets.Num(); ++Index)
 {
 	FAssetData Asset = SelectedAssets[Index];
-	FString PkgPath = f"{Asset.PackageName}";
+	FString PkgPath = FString::Format("{}", Asset.PackageName);
 	bool bHasIssue = false;
 
 	FString ScState;
@@ -44,7 +44,7 @@ for (int32 Index = 0; Index < SelectedAssets.Num(); ++Index)
 	IAssetRegistry::GetDependencies(Asset.PackageName, DepOptions, DirectDeps);
 	for (int32 DepIdx = 0; DepIdx < DirectDeps.Num(); ++DepIdx)
 	{
-		FString DepStr = f"{DirectDeps[DepIdx]}";
+		FString DepStr = FString::Format("{}", DirectDeps[DepIdx]);
 		if (DepStr.StartsWith("/Game/Developers/") || DepStr.StartsWith("/Game/Temp/"))
 		{
 			FJsonObject DepIssue;
@@ -73,11 +73,11 @@ Report.SetArrayField("illegalDependencies", IllegalDependencies);
 
 if (!bSubmitApproved)
 {
-	Warning(f"Artist pre-submit gate rejected changelist: {UntrackedAssets.Num()} untracked, {IllegalDependencies.Num()} illegal dependencies.");
+	UE_LOGFMT(LogAngelscript, Warning, "Artist pre-submit gate rejected changelist: {} untracked, {} illegal dependencies.", UntrackedAssets.Num(), IllegalDependencies.Num());
 }
 else
 {
-	Log(f"Artist pre-submit gate approved all {CleanAssets} selected assets.");
+	UE_LOGFMT(LogAngelscript, Log, "Artist pre-submit gate approved all {} selected assets.", CleanAssets);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

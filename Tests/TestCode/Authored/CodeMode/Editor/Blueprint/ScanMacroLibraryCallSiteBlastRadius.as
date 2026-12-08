@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -93,6 +93,6 @@ Report.SetNumberField("macroLibraryCount", MacroLibraryCount);
 Report.SetNumberField("highImpactLibraries", HighImpactLibraries);
 Report.SetArrayField("impactTable", ImpactTable);
 
-Log(f"Scanned {MacroLibraryCount} Blueprint MacroLibraries; {HighImpactLibraries} have 10+ direct consumers and are top candidates for BFL migration.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} Blueprint MacroLibraries; {} have 10+ direct consumers and are top candidates for BFL migration.", MacroLibraryCount, HighImpactLibraries);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

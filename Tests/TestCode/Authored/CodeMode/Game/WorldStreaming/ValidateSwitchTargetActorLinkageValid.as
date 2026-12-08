@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Switches;
-GetAllActorsOfClassWithTag(n"InteractiveSwitch", Switches);
+GetAllActorsOfClassWithTag(FName("InteractiveSwitch"), Switches);
 
 int32 ValidLinks = 0;
 int32 BrokenLinks = 0;
@@ -62,6 +62,6 @@ Report.SetNumberField("validLinks", ValidLinks);
 Report.SetNumberField("brokenLinks", BrokenLinks);
 Report.SetArrayField("brokenEntries", BrokenEntries);
 
-Log(f"Interactive switch linkage audit: {BrokenLinks} broken out of {Switches.Num()} switches.");
+UE_LOGFMT(LogAngelscript, Log, "Interactive switch linkage audit: {} broken out of {} switches.", BrokenLinks, Switches.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -68,11 +68,11 @@ Report.SetArrayField("translators", TranslatorList);
 
 if (MissingRequiredFormats.Num() > 0)
 {
-	Warning(f"Interchange translator audit found {MissingRequiredFormats.Num()} required studio formats with no registered translator.");
+	UE_LOGFMT(LogAngelscript, Warning, "Interchange translator audit found {} required studio formats with no registered translator.", MissingRequiredFormats.Num());
 }
 else
 {
-	Log(f"Interchange manager has {Translators.Num()} translators covering all {RequiredFormats.Num()} required studio formats.");
+	UE_LOGFMT(LogAngelscript, Log, "Interchange manager has {} translators covering all {} required studio formats.", Translators.Num(), RequiredFormats.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

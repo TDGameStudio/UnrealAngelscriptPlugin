@@ -113,11 +113,11 @@ Report.SetArrayField("overlapHotspots", OverlapHotspots);
 
 if (MovableShadowCasters > MaxMobileShadowCasters || OverlapHotspots.Num() > 0)
 {
-	Warning(f"Mobile light audit flagged {MovableShadowCasters} movable shadow casters and {OverlapHotspots.Num()} light overlap hotspots (> {MaxOverlappingMovableLights}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Mobile light audit flagged {} movable shadow casters and {} light overlap hotspots (> {}).", MovableShadowCasters, OverlapHotspots.Num(), MaxOverlappingMovableLights);
 }
 else
 {
-	Log(f"Mobile light audit passed: {MovablePositions.Num()} movable lights, {MovableShadowCasters} shadow casters.");
+	UE_LOGFMT(LogAngelscript, Log, "Mobile light audit passed: {} movable lights, {} shadow casters.", MovablePositions.Num(), MovableShadowCasters);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

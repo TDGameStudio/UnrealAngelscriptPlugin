@@ -88,6 +88,6 @@ Report.SetNumberField("brokenCount", BrokenCount);
 Report.SetNumberField("nullActorChannelCount", NullActorChannelCount);
 Report.SetArrayField("staleChannels", StaleChannels);
 
-Log(f"Stale ActorChannel scan: Closing={ClosingCount}, Broken={BrokenCount}, NullActor={NullActorChannelCount}.");
+UE_LOGFMT(LogAngelscript, Log, "Stale ActorChannel scan: Closing={}, Broken={}, NullActor={}.", ClosingCount, BrokenCount, NullActorChannelCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

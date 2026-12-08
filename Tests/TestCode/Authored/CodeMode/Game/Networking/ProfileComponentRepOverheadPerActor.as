@@ -77,6 +77,6 @@ Report.SetNumberField("maxReplicatedComponentsPerActor", MaxReplicatedCompsOnOne
 Report.SetNumberField("heavyActorCount", HeavyActors.Num());
 Report.SetArrayField("heavyActors", HeavyActors);
 
-Log(f"Component replication audit: {TotalReplicatedComponents} replicated components total, max={MaxReplicatedCompsOnOneActor}/actor, {HeavyActors.Num()} actors >= {HeavyComponentThreshold}.");
+UE_LOGFMT(LogAngelscript, Log, "Component replication audit: {} replicated components total, max={}/actor, {} actors >= {}.", TotalReplicatedComponents, MaxReplicatedCompsOnOneActor, HeavyActors.Num(), HeavyComponentThreshold);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

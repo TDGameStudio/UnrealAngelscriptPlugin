@@ -50,8 +50,8 @@ Report.SetBoolField("psoHitchRiskDetected", bPsoHitchRisk);
 
 if (bDrawCallSpike || bPsoHitchRisk)
 {
-	Warning(f"RHI draw/PSO alert: {DrawStats.TotalDrawCalls} draws ({DrawBudgetPct}%), PSO misses={DrawStats.PsoPrecacheMisses}, asyncPSO={DrawStats.ActiveAsyncPsoCompiles}.");
+	UE_LOGFMT(LogAngelscript, Warning, "RHI draw/PSO alert: {} draws ({}%), PSO misses={}, asyncPSO={}.", DrawStats.TotalDrawCalls, DrawBudgetPct, DrawStats.PsoPrecacheMisses, DrawStats.ActiveAsyncPsoCompiles);
 }
-Log(f"RHI frame stats: {DrawStats.TotalDrawCalls} draw calls, {DrawStats.PrimitivesDrawn} tris, RT={DrawStats.RenderThreadMs}ms, RHI={DrawStats.RhiThreadMs}ms.");
+UE_LOGFMT(LogAngelscript, Log, "RHI frame stats: {} draw calls, {} tris, RT={}ms, RHI={}ms.", DrawStats.TotalDrawCalls, DrawStats.PrimitivesDrawn, DrawStats.RenderThreadMs, DrawStats.RhiThreadMs);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

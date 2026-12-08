@@ -20,7 +20,7 @@ const int32 TargetHullCount = 8;
 const int32 MaxHullVerts = 16;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment/Rocks", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment/Rocks"), Assets, true);
 
 FJsonArray RebuiltAssets;
 int32 TotalRocks = 0;
@@ -50,6 +50,6 @@ Report.SetNumberField("targetHullCount", TargetHullCount);
 Report.SetNumberField("maxHullVerts", MaxHullVerts);
 Report.SetArrayField("rebuiltAssets", RebuiltAssets);
 
-Log(f"Processed convex hull collision budgets across {TotalRocks} rock static meshes.");
+UE_LOGFMT(LogAngelscript, Log, "Processed convex hull collision budgets across {} rock static meshes.", TotalRocks);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

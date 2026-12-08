@@ -65,11 +65,11 @@ for (int32 Index = 0; Index < FogActors.Num(); ++Index)
 bool bHasDuplicateFog = ActiveFogCount > 1;
 if (bHasDuplicateFog)
 {
-	Warning(f"Found {ActiveFogCount} active ExponentialHeightFog actors; multiple fog actors compete in the same scene.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} active ExponentialHeightFog actors; multiple fog actors compete in the same scene.", ActiveFogCount);
 }
 else
 {
-	Log(f"Audited {ActiveFogCount} active ExponentialHeightFog actor ({VolumetricFogCount} with volumetric fog enabled).");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} active ExponentialHeightFog actor ({} with volumetric fog enabled).", ActiveFogCount, VolumetricFogCount);
 }
 
 FJsonObject Report;

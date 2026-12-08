@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<AActor> PlazaActors;
-GetAllActorsOfClassWithTag(n"PlazaBounds", PlazaActors);
+GetAllActorsOfClassWithTag(FName("PlazaBounds"), PlazaActors);
 
 FVector PlazaCenter(0.0, 0.0, 0.0);
 FVector PlazaExtent(1200.0, 1000.0, 20.0);
@@ -71,9 +71,9 @@ for (int32 Edge = 0; Edge < 4; ++Edge)
 			if (Planter != nullptr)
 			{
 				Planter.Modify();
-				Planter.Tags.Add(FName(f"Plaza_Edge{Edge}_Planter_{SIdx}"));
-				Planter.Tags.Add(n"SetDressing");
-				Planter.Tags.Add(n"PlazaPerimeter");
+				Planter.Tags.Add(FName(FString::Format("Plaza_Edge{}_Planter_{}", Edge, SIdx)));
+				Planter.Tags.Add(FName("SetDressing"));
+				Planter.Tags.Add(FName("PlazaPerimeter"));
 				Planter.SetActorScale3D(FVector(1.35, 1.35, 0.76));
 				PlantersSpawned += 1;
 			}
@@ -85,9 +85,9 @@ for (int32 Edge = 0; Edge < 4; ++Edge)
 			if (Bollard != nullptr)
 			{
 				Bollard.Modify();
-				Bollard.Tags.Add(FName(f"Plaza_Edge{Edge}_Bollard_{SIdx}"));
-				Bollard.Tags.Add(n"SetDressing");
-				Bollard.Tags.Add(n"PlazaPerimeter");
+				Bollard.Tags.Add(FName(FString::Format("Plaza_Edge{}_Bollard_{}", Edge, SIdx)));
+				Bollard.Tags.Add(FName("SetDressing"));
+				Bollard.Tags.Add(FName("PlazaPerimeter"));
 				Bollard.SetActorScale3D(FVector(0.22, 0.22, 0.9));
 				BollardsSpawned += 1;
 			}
@@ -101,6 +101,6 @@ Report.SetNumberField("bollardsSpawned", BollardsSpawned);
 Report.SetNumberField("crosswalkSlotsKeptClear", CrosswalkGapsPreserved);
 Report.SetNumberField("crosswalkWidthCm", CrosswalkGapHalfWidthCm * 2.0);
 
-Log(f"Dressed plaza perimeter with {PlantersSpawned} stone planters and {BollardsSpawned} bollards while keeping {CrosswalkGapsPreserved} crosswalk slots clear.");
+UE_LOGFMT(LogAngelscript, Log, "Dressed plaza perimeter with {} stone planters and {} bollards while keeping {} crosswalk slots clear.", PlantersSpawned, BollardsSpawned, CrosswalkGapsPreserved);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

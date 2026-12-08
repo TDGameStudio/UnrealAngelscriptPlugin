@@ -24,8 +24,10 @@ bool ForEachPairFVector()
 		}
 	}
 	int PairCount = 0;
-	for (int Key, FVector Value : Map)
+	for (auto& __Pair : Map)
 	{
+		int Key = __Pair.Key;
+		FVector Value = __Pair.Value;
 		PairCount += 1;
 		if (Key != 1 && Key != 2)
 		{

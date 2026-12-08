@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> DataAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Data", DataAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Data"), DataAssets, true);
 
 int32 PathsValidated = 0;
 FJsonArray MalformedPaths;
@@ -26,7 +26,7 @@ for (int32 Index = 0; Index < DataAssets.Num(); ++Index)
 {
 	FAssetData Asset = DataAssets[Index];
 	FString SoftPathsRaw;
-	if (!IAssetRegistry::GetAssetTagValue(Asset, n"SoftObjectPaths", SoftPathsRaw) || SoftPathsRaw.IsEmpty())
+	if (!IAssetRegistry::GetAssetTagValue(Asset, FName("SoftObjectPaths"), SoftPathsRaw) || SoftPathsRaw.IsEmpty())
 	{
 		continue;
 	}
@@ -63,7 +63,7 @@ for (int32 Index = 0; Index < DataAssets.Num(); ++Index)
 		if (!Reason.IsEmpty())
 		{
 			FJsonObject Issue;
-			Issue.SetStringField("sourcePackage", f"{Asset.PackageName}");
+			Issue.SetStringField("sourcePackage", FString::Format("{}", Asset.PackageName));
 			Issue.SetStringField("malformedPath", PathVal);
 			Issue.SetStringField("reason", Reason);
 			MalformedPaths.AddObject(Issue);
@@ -79,11 +79,11 @@ Report.SetArrayField("malformedPaths", MalformedPaths);
 
 if (MalformedPaths.Num() > 0)
 {
-	Warning(f"SoftObjectPath format validator found {MalformedPaths.Num()} malformed path entries.");
+	UE_LOGFMT(LogAngelscript, Warning, "SoftObjectPath format validator found {} malformed path entries.", MalformedPaths.Num());
 }
 else
 {
-	Log(f"Validated {PathsValidated} SoftObjectPath tag entries with zero formatting errors.");
+	UE_LOGFMT(LogAngelscript, Log, "Validated {} SoftObjectPath tag entries with zero formatting errors.", PathsValidated);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

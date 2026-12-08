@@ -46,7 +46,7 @@ for (int32 GridIdx = 0; GridIdx < Grids.Num(); ++GridIdx)
 	if (bInvalidCellSize || bInvalidLoadingRange)
 	{
 		FJsonObject Issue;
-		Issue.SetStringField("gridName", f"{Grid.GridName}");
+		Issue.SetStringField("gridName", FString::Format("{}", Grid.GridName));
 		Issue.SetNumberField("cellSize", Grid.CellSize);
 		Issue.SetNumberField("loadingRange", Grid.LoadingRange);
 		Issue.SetNumberField("priority", Grid.Priority);
@@ -72,15 +72,15 @@ for (int32 Index = 0; Index < ActorDescs.Num(); ++Index)
 	if (!ValidGridNames.Find(Desc.RuntimeGrid, bExists))
 	{
 		FJsonObject Entry;
-		Entry.SetStringField("actorLabel", f"{Desc.ActorLabel}");
-		Entry.SetStringField("unknownRuntimeGrid", f"{Desc.RuntimeGrid}");
-		Entry.SetStringField("actorPackage", f"{Desc.ActorPackage}");
+		Entry.SetStringField("actorLabel", FString::Format("{}", Desc.ActorLabel));
+		Entry.SetStringField("unknownRuntimeGrid", FString::Format("{}", Desc.RuntimeGrid));
+		Entry.SetStringField("actorPackage", FString::Format("{}", Desc.ActorPackage));
 		InvalidActorGrids.AddObject(Entry);
 	}
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("runtimeGridCount", Grids.Num());
 Report.SetNumberField("gridConfigIssueCount", GridConfigIssues.Num());
 Report.SetNumberField("invalidActorGridCount", InvalidActorGrids.Num());
@@ -89,11 +89,11 @@ Report.SetArrayField("invalidActorGrids", InvalidActorGrids);
 
 if (GridConfigIssues.Num() > 0 || InvalidActorGrids.Num() > 0)
 {
-	Warning(f"Found {GridConfigIssues.Num()} runtime grid config errors and {InvalidActorGrids.Num()} actors referencing unknown RuntimeGrid names.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} runtime grid config errors and {} actors referencing unknown RuntimeGrid names.", GridConfigIssues.Num(), InvalidActorGrids.Num());
 }
 else
 {
-	Log(f"Validated {Grids.Num()} World Partition runtime grids and {ActorDescs.Num()} actor grid assignments.");
+	UE_LOGFMT(LogAngelscript, Log, "Validated {} World Partition runtime grids and {} actor grid assignments.", Grids.Num(), ActorDescs.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

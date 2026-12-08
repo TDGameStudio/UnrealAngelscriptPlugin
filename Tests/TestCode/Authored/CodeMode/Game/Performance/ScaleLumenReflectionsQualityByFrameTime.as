@@ -73,6 +73,6 @@ Report.SetNumberField("maxRoughnessNew", NewMaxRough);
 Report.SetNumberField("probeGatherDownsampleOld", OldGatherDown);
 Report.SetNumberField("probeGatherDownsampleNew", NewGatherDown);
 
-Log(f"Lumen dynamic quality scaling: frame={FrameMs}ms -> tier={Tier}, ReflDownsample={NewReflDown}, MaxRough={NewMaxRough}.");
+UE_LOGFMT(LogAngelscript, Log, "Lumen dynamic quality scaling: frame={}ms -> tier={}, ReflDownsample={}, MaxRough={}.", FrameMs, Tier, NewReflDown, NewMaxRough);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

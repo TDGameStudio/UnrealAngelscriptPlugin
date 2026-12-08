@@ -22,14 +22,14 @@ int32 MaxLod0BlendShapes = 750;
 int32 MaxLod2Joints = 260;
 
 TArray<FAssetData> DnaAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/RigLogicModule", n"DNAAsset"), DnaAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/RigLogicModule"), FName("DNAAsset")), DnaAssets);
 
 FJsonArray OverBudgetRigs;
 int32 InspectedDnas = 0;
 
 for (int32 Index = 0; Index < DnaAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{DnaAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", DnaAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -71,11 +71,11 @@ Report.SetArrayField("overBudgetRigs", OverBudgetRigs);
 
 if (OverBudgetRigs.Num() > 0)
 {
-	Warning(f"FaceRig RigLogic audit found {OverBudgetRigs.Num()} UDNAAsset rigs exceeding joint or blend shape budgets.");
+	UE_LOGFMT(LogAngelscript, Warning, "FaceRig RigLogic audit found {} UDNAAsset rigs exceeding joint or blend shape budgets.", OverBudgetRigs.Num());
 }
 else
 {
-	Log(f"Verified {InspectedDnas} FaceRig UDNAAsset files within LOD0 and LOD2 RigLogic budgets.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} FaceRig UDNAAsset files within LOD0 and LOD2 RigLogic budgets.", InspectedDnas);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -106,7 +106,7 @@ class UCustomThermalSense : UAISense_Blueprint
 	int32 UnregisteredCount = 0;
 
 	UFUNCTION(BlueprintOverride)
-	float32 OnUpdate(const TArray<UAISenseEvent>&in EventsToProcess)
+	float32 OnUpdate(const TArray<UAISenseEvent>& EventsToProcess)
 	{
 		return 1.0f;
 	}
@@ -179,9 +179,9 @@ int VerifyGroup(UWorld World)
 	}
 
 	UClass SenseClass = UCustomThermalSense::StaticClass();
-	if (SenseClass.FindFunctionByName(n"OnUpdate") == nullptr
-		|| SenseClass.FindFunctionByName(n"OnListenerRegistered") == nullptr
-		|| SenseClass.FindFunctionByName(n"OnListenerUnregistered") == nullptr)
+	if (SenseClass.FindFunctionByName(FName("OnUpdate")) == nullptr
+		|| SenseClass.FindFunctionByName(FName("OnListenerRegistered")) == nullptr
+		|| SenseClass.FindFunctionByName(FName("OnListenerUnregistered")) == nullptr)
 	{
 		return 10;
 	}

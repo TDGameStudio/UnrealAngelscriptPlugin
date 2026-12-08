@@ -59,7 +59,7 @@ for (int32 Index = 0; Index < Rivers.Num(); ++Index)
 	if (MaxVelocity > 2500.0f)
 	{
 		HighVelocityCount += 1;
-		Warnings.AddString(f"Peak river flow velocity ({MaxVelocity} cm/s) exceeds 25 m/s physics stability ceiling.");
+		Warnings.AddString(FString::Format("Peak river flow velocity ({} cm/s) exceeds 25 m/s physics stability ceiling.", MaxVelocity));
 	}
 	if (bFlowsUphill)
 	{
@@ -79,7 +79,7 @@ for (int32 Index = 0; Index < Rivers.Num(); ++Index)
 	}
 }
 
-Log(f"Audited {Rivers.Num()} WaterBodyRiver actors: {UphillRiverCount} uphill, {HighVelocityCount} high-velocity, {CarveWithoutEditLayersCount} carve conflicts.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} WaterBodyRiver actors: {} uphill, {} high-velocity, {} carve conflicts.", Rivers.Num(), UphillRiverCount, HighVelocityCount, CarveWithoutEditLayersCount);
 
 FJsonObject Report;
 Report.SetNumberField("riverCount", Rivers.Num());

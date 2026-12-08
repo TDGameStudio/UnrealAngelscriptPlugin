@@ -64,8 +64,8 @@ for (int32 ActorIndex = 0; ActorIndex < AllActors.Num(); ++ActorIndex)
 
 		FJsonObject Item;
 		Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-		Item.SetStringField("component", f"{Prim.GetName()}");
-		Item.SetStringField("collisionProfile", f"{Prim.GetCollisionProfileName()}");
+		Item.SetStringField("component", FString::Format("{}", Prim.GetName()));
+		Item.SetStringField("collisionProfile", FString::Format("{}", Prim.GetCollisionProfileName()));
 		Item.SetNumberField("boundsRadius", BoundsRadius);
 		Item.SetBoolField("zeroBounds", bZeroBounds);
 		Item.SetBoolField("overlapWithoutCollision", bMismatchedOverlap);
@@ -79,6 +79,6 @@ Report.SetNumberField("zeroBoundsCount", ZeroBoundsCount);
 Report.SetNumberField("mismatchedOverlapCount", MismatchedOverlapCount);
 Report.SetArrayField("findings", Findings);
 
-Log(f"Audited {ScannedPrimitives} primitive components: {ZeroBoundsCount} zero-bounds, {MismatchedOverlapCount} overlap-without-collision.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} primitive components: {} zero-bounds, {} overlap-without-collision.", ScannedPrimitives, ZeroBoundsCount, MismatchedOverlapCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

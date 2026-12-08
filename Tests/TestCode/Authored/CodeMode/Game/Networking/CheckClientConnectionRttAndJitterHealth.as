@@ -76,11 +76,11 @@ Report.SetArrayField("degradedClients", DegradedClients);
 
 if (DegradedCount > 0)
 {
-	Warning(f"Detected {DegradedCount} degraded client connections (worst RTT {WorstRttMs} ms).");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} degraded client connections (worst RTT {} ms).", DegradedCount, WorstRttMs);
 }
 else
 {
-	Log(f"All {Clients.Num()} client connections healthy (worst RTT {WorstRttMs} ms).");
+	UE_LOGFMT(LogAngelscript, Log, "All {} client connections healthy (worst RTT {} ms).", Clients.Num(), WorstRttMs);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

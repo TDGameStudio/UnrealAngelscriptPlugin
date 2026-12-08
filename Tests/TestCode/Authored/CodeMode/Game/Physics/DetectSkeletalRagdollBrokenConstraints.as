@@ -78,9 +78,9 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			{
 				FJsonObject Item;
 				Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-				Item.SetStringField("jointName", f"{Joint.JointName}");
-				Item.SetStringField("bone1", f"{Joint.ConstraintBone1}");
-				Item.SetStringField("bone2", f"{Joint.ConstraintBone2}");
+				Item.SetStringField("jointName", FString::Format("{}", Joint.JointName));
+				Item.SetStringField("bone1", FString::Format("{}", Joint.ConstraintBone1));
+				Item.SetStringField("bone2", FString::Format("{}", Joint.ConstraintBone2));
 				Item.SetBoolField("broken", bBroken);
 				Item.SetNumberField("boneSeparationCm", DistCm);
 				Findings.AddObject(Item);
@@ -90,7 +90,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedRagdollConstraints", AuditedConstraints);
 Report.SetNumberField("brokenJoints", BrokenJoints);
 Report.SetNumberField("stretchedJoints", StretchedJoints);
@@ -98,11 +98,11 @@ Report.SetArrayField("findings", Findings);
 
 if (BrokenJoints > 0 || StretchedJoints > 0)
 {
-	Warning(f"Ragdoll constraint anomalies: {BrokenJoints} broken, {StretchedJoints} stretched beyond {StretchThresholdCm} cm.");
+	UE_LOGFMT(LogAngelscript, Warning, "Ragdoll constraint anomalies: {} broken, {} stretched beyond {} cm.", BrokenJoints, StretchedJoints, StretchThresholdCm);
 }
 else
 {
-	Log(f"All {AuditedConstraints} skeletal ragdoll constraints are intact and unstretched.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} skeletal ragdoll constraints are intact and unstretched.", AuditedConstraints);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

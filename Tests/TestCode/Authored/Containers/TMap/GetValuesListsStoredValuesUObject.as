@@ -18,8 +18,8 @@ class UTMapGetValuesListsStoredValuesUObjectHost : UObject
 bool GetValuesListsStoredValuesUObject()
 {
 	TMap<int, UObject> Map;
-	UObject First = NewObject(GetTransientPackage(), UTMapGetValuesListsStoredValuesUObjectHost::StaticClass(), n"GetValues_First", true);
-	UObject Second = NewObject(GetTransientPackage(), UTMapGetValuesListsStoredValuesUObjectHost::StaticClass(), n"GetValues_Second", true);
+	UObject First = NewObject(GetTransientPackage(), UTMapGetValuesListsStoredValuesUObjectHost::StaticClass(), FName("GetValues_First"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTMapGetValuesListsStoredValuesUObjectHost::StaticClass(), FName("GetValues_Second"), true);
 	if (First == nullptr || Second == nullptr || First == Second)
 	{
 		return false;

@@ -326,7 +326,7 @@ bool ObserveAssignmentNominal()
 	Left = Right;
 	FRotator3f Sum = Left + FRotator3f(1.0, 2.0, 3.0);
 	Right.Yaw = 90.0;
-	FString Text = f"{Left}";
+	FString Text = FString::Format("{}", Left);
 	return Left.Pitch == 10.0 && Left.Yaw == 20.0 && Left.Roll == 30.0 && Sum.Pitch == 11.0 && Original.Yaw == 20.0 && Text.Len() > 0;
 }
 /** @end */

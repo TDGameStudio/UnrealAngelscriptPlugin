@@ -51,17 +51,17 @@ for (int32 Idx = 0; Idx < Lights.Num(); ++Idx)
 	{
 		FJsonObject Entry;
 		Entry.SetStringField("actorLabel", LightActor.GetActorNameOrLabel());
-		Entry.SetStringField("lightClass", f"{Comps[0].GetClass().GetName()}");
+		Entry.SetStringField("lightClass", FString::Format("{}", Comps[0].GetClass().GetName()));
 		LocalLights.AddObject(Entry);
 	}
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("directionalLightCount", DirectionalCount);
 Report.SetNumberField("localLightCount", LocalLights.Num());
 Report.SetArrayField("localLights", LocalLights);
 
-Log(f"Inspected VSM clipmap lights: {DirectionalCount} directional, {LocalLights.Num()} local.");
+UE_LOGFMT(LogAngelscript, Log, "Inspected VSM clipmap lights: {} directional, {} local.", DirectionalCount, LocalLights.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

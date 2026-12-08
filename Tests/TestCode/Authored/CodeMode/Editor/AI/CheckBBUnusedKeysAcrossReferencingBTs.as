@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -30,7 +30,7 @@ int32 TotalUnusedKeys = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"BlackboardData")
+	if (Assets[Index].AssetClassPath.AssetName != FName("BlackboardData"))
 	{
 		continue;
 	}
@@ -53,7 +53,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		IAssetRegistry::GetAssetsByPackageName(Referencers[RIdx], RefAssets);
 		for (int32 AIdx = 0; AIdx < RefAssets.Num(); ++AIdx)
 		{
-			if (RefAssets[AIdx].AssetClassPath.AssetName != n"BehaviorTree")
+			if (RefAssets[AIdx].AssetClassPath.AssetName != FName("BehaviorTree"))
 			{
 				continue;
 			}
@@ -111,11 +111,11 @@ Report.SetArrayField("reports", UnusedKeyReports);
 
 if (TotalUnusedKeys > 0)
 {
-	Warning(f"Found {TotalUnusedKeys} unused Blackboard keys across {UnusedKeyReports.Num()} of {ScannedBlackboards} UBlackboardData assets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} unused Blackboard keys across {} of {} UBlackboardData assets.", TotalUnusedKeys, UnusedKeyReports.Num(), ScannedBlackboards);
 }
 else
 {
-	Log(f"All keys across {ScannedBlackboards} UBlackboardData assets are referenced by at least one BehaviorTree.");
+	UE_LOGFMT(LogAngelscript, Log, "All keys across {} UBlackboardData assets are referenced by at least one BehaviorTree.", ScannedBlackboards);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

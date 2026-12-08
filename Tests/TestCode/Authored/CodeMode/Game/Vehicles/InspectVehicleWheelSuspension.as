@@ -93,11 +93,11 @@ Report.SetArrayField("anomalies", Anomalies);
 
 if (Anomalies.Num() > 0)
 {
-	Warning(f"Chaos vehicle wheel audit detected {Anomalies.Num()} suspension or contact anomalies across {VehicleList.Num()} vehicles.");
+	UE_LOGFMT(LogAngelscript, Warning, "Chaos vehicle wheel audit detected {} suspension or contact anomalies across {} vehicles.", Anomalies.Num(), VehicleList.Num());
 }
 else
 {
-	Log(f"Chaos vehicle wheel and suspension audit passed across {VehicleList.Num()} vehicles ({WheelsAudited} wheels).");
+	UE_LOGFMT(LogAngelscript, Log, "Chaos vehicle wheel and suspension audit passed across {} vehicles ({} wheels).", VehicleList.Num(), WheelsAudited);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

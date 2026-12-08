@@ -103,8 +103,8 @@ bool ObserveGetHashNominal()
 
 bool ObserveLOCTABLEFROMFILEENGINENominal()
 {
-	LOCTABLE_FROMFILE_ENGINE(n"TestSource.EngineLocTable", "TestSource", "Missing/EngineTable.csv");
-	FText Missing = LOCTABLE(n"TestSource.EngineLocTable", "MissingKey");
+	LOCTABLE_FROMFILE_ENGINE(FName("TestSource.EngineLocTable"), "TestSource", "Missing/EngineTable.csv");
+	FText Missing = LOCTABLE(FName("TestSource.EngineLocTable"), "MissingKey");
 	return Missing.IsEmpty() || !Missing.IsFromStringTable();
 }
 /** @end */
@@ -124,8 +124,8 @@ bool ObserveLOCTABLEFROMFILEENGINENominal()
 
 bool ObserveLOCTABLEFROMFILEGAMENominal()
 {
-	LOCTABLE_FROMFILE_GAME(n"TestSource.GameLocTable", "TestSource", "Missing/GameTable.csv");
-	FText Missing = LOCTABLE(n"TestSource.GameLocTable", "MissingKey");
+	LOCTABLE_FROMFILE_GAME(FName("TestSource.GameLocTable"), "TestSource", "Missing/GameTable.csv");
+	FText Missing = LOCTABLE(FName("TestSource.GameLocTable"), "MissingKey");
 	return Missing.IsEmpty() || !Missing.IsFromStringTable();
 }
 /** @end */
@@ -145,10 +145,10 @@ bool ObserveLOCTABLEFROMFILEGAMENominal()
 
 bool ObserveLOCTABLESETSTRINGNominal()
 {
-	LOCTABLE_NEW(n"TestSource.LocTable.SetString", "TestSource");
-	LOCTABLE_SETSTRING(n"TestSource.LocTable.SetString", "Greeting", "Hello");
-	LOCTABLE_SETSTRING(n"TestSource.LocTable.SetString", "Greeting", "Hello");
-	FText Found = LOCTABLE(n"TestSource.LocTable.SetString", "Greeting");
+	LOCTABLE_NEW(FName("TestSource.LocTable.SetString"), "TestSource");
+	LOCTABLE_SETSTRING(FName("TestSource.LocTable.SetString"), "Greeting", "Hello");
+	LOCTABLE_SETSTRING(FName("TestSource.LocTable.SetString"), "Greeting", "Hello");
+	FText Found = LOCTABLE(FName("TestSource.LocTable.SetString"), "Greeting");
 	return Found.ToString().Contains("Hello");
 }
 /** @end */
@@ -168,10 +168,10 @@ bool ObserveLOCTABLESETSTRINGNominal()
 
 bool ObserveLOCTABLESETMETANominal()
 {
-	LOCTABLE_NEW(n"TestSource.LocTable.SetMeta", "TestSource");
-	LOCTABLE_SETSTRING(n"TestSource.LocTable.SetMeta", "Greeting", "Hello");
-	LOCTABLE_SETMETA(n"TestSource.LocTable.SetMeta", "Greeting", n"Comment", "nominal");
-	FText Found = LOCTABLE(n"TestSource.LocTable.SetMeta", "Greeting");
+	LOCTABLE_NEW(FName("TestSource.LocTable.SetMeta"), "TestSource");
+	LOCTABLE_SETSTRING(FName("TestSource.LocTable.SetMeta"), "Greeting", "Hello");
+	LOCTABLE_SETMETA(FName("TestSource.LocTable.SetMeta"), "Greeting", FName("Comment"), "nominal");
+	FText Found = LOCTABLE(FName("TestSource.LocTable.SetMeta"), "Greeting");
 	return Found.ToString().Contains("Hello");
 }
 /** @end */
@@ -191,10 +191,10 @@ bool ObserveLOCTABLESETMETANominal()
 
 bool ObserveLOCTABLENominal()
 {
-	LOCTABLE_NEW(n"TestSource.LocTable.Lookup", "TestSource");
-	LOCTABLE_SETSTRING(n"TestSource.LocTable.Lookup", "Greeting", "Hello");
-	FText Found = LOCTABLE(n"TestSource.LocTable.Lookup", "Greeting");
-	FText Missing = LOCTABLE(n"TestSource.LocTable.Lookup", "");
+	LOCTABLE_NEW(FName("TestSource.LocTable.Lookup"), "TestSource");
+	LOCTABLE_SETSTRING(FName("TestSource.LocTable.Lookup"), "Greeting", "Hello");
+	FText Found = LOCTABLE(FName("TestSource.LocTable.Lookup"), "Greeting");
+	FText Missing = LOCTABLE(FName("TestSource.LocTable.Lookup"), "");
 	return Found.ToString().Contains("Hello") && Missing.ToString() != Found.ToString();
 }
 /** @end */
@@ -234,7 +234,7 @@ bool ObserveSurface001Nominal()
 bool ObserveSurface002Nominal()
 {
 	EStringTableLoadingPolicy Policy = EStringTableLoadingPolicy::Find;
-	FText Missing = FText::FromStringTable(n"TestSource.MissingTable", "MissingKey", Policy);
+	FText Missing = FText::FromStringTable(FName("TestSource.MissingTable"), "MissingKey", Policy);
 	return Missing.IsEmpty() || !Missing.IsFromStringTable();
 }
 /** @end */
@@ -253,7 +253,7 @@ bool ObserveSurface002Nominal()
 bool ObserveSurface003Nominal()
 {
 	EStringTableLoadingPolicy Policy = EStringTableLoadingPolicy::FindOrLoad;
-	FText Lookup = FText::FromStringTable(n"TestSource.MissingTable", "MissingKey", Policy);
+	FText Lookup = FText::FromStringTable(FName("TestSource.MissingTable"), "MissingKey", Policy);
 	return Policy != EStringTableLoadingPolicy::Find && (Lookup.IsEmpty() || !Lookup.IsFromStringTable());
 }
 /** @end */
@@ -272,7 +272,7 @@ bool ObserveSurface003Nominal()
 bool ObserveSurface004Nominal()
 {
 	EStringTableLoadingPolicy Policy = EStringTableLoadingPolicy::FindOrFullyLoad;
-	FText Lookup = FText::FromStringTable(n"TestSource.MissingTable", "MissingKey", Policy);
+	FText Lookup = FText::FromStringTable(FName("TestSource.MissingTable"), "MissingKey", Policy);
 	return Policy != EStringTableLoadingPolicy::Find && Policy != EStringTableLoadingPolicy::FindOrLoad && (Lookup.IsEmpty() || !Lookup.IsFromStringTable());
 }
 /** @end */
@@ -389,7 +389,7 @@ bool ObserveAssignmentNominal()
 	FText Left;
 	FText Right = FText::FromString("Hello");
 	Left = Right;
-	FString Formatted = f"{Left}";
+	FString Formatted = FString::Format("{}", Left);
 	FText Other = FText::FromString("Other");
 	Right = Other;
 	return Formatted.Contains("Hello") && !Left.IsEmpty();
@@ -415,8 +415,8 @@ bool ObserveAssignmentNominal()
 // Formatters return new FText values.
 bool ObserveFromStringTableNominal()
 {
-	FText Missing = FText::FromStringTable(n"TestSource.MissingTable", "MissingKey");
-	FText WithPolicy = FText::FromStringTable(n"TestSource.MissingTable", "MissingKey", EStringTableLoadingPolicy::Find);
+	FText Missing = FText::FromStringTable(FName("TestSource.MissingTable"), "MissingKey");
+	FText WithPolicy = FText::FromStringTable(FName("TestSource.MissingTable"), "MissingKey", EStringTableLoadingPolicy::Find);
 	return (Missing.IsEmpty() || !Missing.IsFromStringTable()) && (WithPolicy.IsEmpty() || !WithPolicy.IsFromStringTable());
 }
 /** @end */
@@ -436,7 +436,7 @@ bool ObserveFromStringTableNominal()
 
 bool ObserveFromNameNominal()
 {
-	FText Text = FText::FromName(n"Alpha");
+	FText Text = FText::FromName(FName("Alpha"));
 	FText NoneText = FText::FromName(NAME_None);
 	return Text.ToString().Contains("Alpha") && NoneText.ToString() != Text.ToString();
 }

@@ -20,7 +20,7 @@
 float32 MinSafeAcceptableRadiusCm = 5.0f;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray Issues;
 int32 ScannedTrees = 0;
@@ -30,7 +30,7 @@ int32 InvalidFilterCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"BehaviorTree")
+	if (Assets[Index].AssetClassPath.AssetName != FName("BehaviorTree"))
 	{
 		continue;
 	}
@@ -91,11 +91,11 @@ Report.SetArrayField("issues", Issues);
 
 if (Issues.Num() > 0)
 {
-	Warning(f"Flagged {Issues.Num()} of {MoveToTasksChecked} MoveTo tasks ({TightRadiusCount} tight/negative radius, {InvalidFilterCount} deprecated nav filters).");
+	UE_LOGFMT(LogAngelscript, Warning, "Flagged {} of {} MoveTo tasks ({} tight/negative radius, {} deprecated nav filters).", Issues.Num(), MoveToTasksChecked, TightRadiusCount, InvalidFilterCount);
 }
 else
 {
-	Log(f"All {MoveToTasksChecked} MoveTo tasks across {ScannedTrees} BehaviorTrees have valid radius and navigation filter settings.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} MoveTo tasks across {} BehaviorTrees have valid radius and navigation filter settings.", MoveToTasksChecked, ScannedTrees);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

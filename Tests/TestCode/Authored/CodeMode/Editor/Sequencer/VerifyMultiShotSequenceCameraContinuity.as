@@ -28,7 +28,7 @@ UMovieScene MovieScene = Sequence.GetMovieScene();
 UMovieSceneCameraCutTrack CutTrack = Cast<UMovieSceneCameraCutTrack>(MovieScene.GetCameraCutTrack());
 if (CutTrack == nullptr)
 {
-	Throw(f"Sequence {Sequence.GetName()} has no UMovieSceneCameraCutTrack.");
+	Throw(FString::Format("Sequence {} has no UMovieSceneCameraCutTrack.", Sequence.GetName()));
 }
 
 TArray<UMovieSceneSection> Sections = CutTrack.GetAllSections();
@@ -116,6 +116,6 @@ Report.SetNumberField("invalidBindingCount", InvalidBindingCount);
 Report.SetBoolField("continuityClean", GapCount == 0 && OverlapCount == 0 && InvalidBindingCount == 0);
 Report.SetArrayField("issues", IssuesJson);
 
-Log(f"Camera continuity audit on {Sequence.GetName()}: {StartTicks.Num()} cuts, {GapCount} gaps, {OverlapCount} overlaps, {InvalidBindingCount} invalid bindings.");
+UE_LOGFMT(LogAngelscript, Log, "Camera continuity audit on {}: {} cuts, {} gaps, {} overlaps, {} invalid bindings.", Sequence.GetName(), StartTicks.Num(), GapCount, OverlapCount, InvalidBindingCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

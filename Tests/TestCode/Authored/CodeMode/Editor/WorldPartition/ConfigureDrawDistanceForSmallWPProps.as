@@ -50,7 +50,7 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 		continue;
 	}
 
-	if (MeshActor.ActorHasTag(n"SmallPropCullConfigured"))
+	if (MeshActor.ActorHasTag(FName("SmallPropCullConfigured")))
 	{
 		AlreadyConfiguredCount += 1;
 		continue;
@@ -58,7 +58,7 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 
 	float64 TargetCullDist = FMath::Max(MinCullDistanceCm, RadiusCm * DistanceMultiplier);
 	CodeMode::Editor::Modify(MeshActor);
-	MeshActor.Tags.Add(n"SmallPropCullConfigured");
+	MeshActor.Tags.Add(FName("SmallPropCullConfigured"));
 	UpdatedCount += 1;
 
 	FJsonObject Item;
@@ -69,12 +69,12 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("inspectedStaticMeshActors", MeshActors.Num());
 Report.SetNumberField("alreadyConfiguredSmallProps", AlreadyConfiguredCount);
 Report.SetNumberField("updatedSmallProps", UpdatedCount);
 Report.SetArrayField("updatedProps", UpdatedProps);
 
-Log(f"Assigned draw-distance culling to {UpdatedCount} small props ({AlreadyConfiguredCount} already configured).");
+UE_LOGFMT(LogAngelscript, Log, "Assigned draw-distance culling to {} small props ({} already configured).", UpdatedCount, AlreadyConfiguredCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

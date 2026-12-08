@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> SquadSpawns;
-GetAllActorsOfClassWithTag(n"SquadSpawn", SquadSpawns);
+GetAllActorsOfClassWithTag(FName("SquadSpawn"), SquadSpawns);
 
 const float32 FormationRadius = 250.0f;
 FCollisionShape ZoneSphere = FCollisionShape::MakeSphere(FormationRadius);
@@ -84,6 +84,6 @@ Report.SetNumberField("clearZones", ClearZones);
 Report.SetNumberField("encroachedZones", EncroachedZones);
 Report.SetArrayField("encroachments", Encroachments);
 
-Log(f"Squad spawn zone audit: {ClearZones} clear, {EncroachedZones} encroached within {FormationRadius} cm.");
+UE_LOGFMT(LogAngelscript, Log, "Squad spawn zone audit: {} clear, {} encroached within {} cm.", ClearZones, EncroachedZones, FormationRadius);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

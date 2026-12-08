@@ -19,7 +19,7 @@ TOKEN_RE = re.compile(
     r'("""[\s\S]*?"""|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|/\*[\s\S]*?\*/|//[^\r\n]*)',
     re.MULTILINE,
 )
-BAD_REF_QUAL_RE = re.compile(r"&\s*(InOut|In|Out)\b")
+BAD_REF_QUAL_RE = re.compile(r"&\s*(in|out|inout)\b|&\s*(InOut|In|Out)\s+[A-Za-z_]")
 IS_NULL_RE = re.compile(r"(!is|\bis)\s+null\b")
 DANGLING_SUMMARY_RE = re.compile(
     r"\b(the|a|an|of|to|in|on|at|for|with|by|from|and|or|as|is|are|that|this|its|their|when|where|which|into|through|over|under|between|after|before|expected|returns|throws)\s*$",

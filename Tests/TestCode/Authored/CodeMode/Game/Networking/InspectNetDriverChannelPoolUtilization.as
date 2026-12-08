@@ -72,6 +72,6 @@ Report.SetNumberField("peakOpenChannels", PeakOpenChannels);
 Report.SetNumberField("highUtilizationClients", HighUtilizationClients);
 Report.SetArrayField("connections", UtilizationRows);
 
-Log(f"Channel pool audit: peak {PeakOpenChannels} open channels across {Clients.Num()} clients ({HighUtilizationClients} >= 70% full).");
+UE_LOGFMT(LogAngelscript, Log, "Channel pool audit: peak {} open channels across {} clients ({} >= 70% full).", PeakOpenChannels, Clients.Num(), HighUtilizationClients);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

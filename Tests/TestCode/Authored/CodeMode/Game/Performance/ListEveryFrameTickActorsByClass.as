@@ -98,6 +98,6 @@ Report.SetNumberField("uniqueEveryFrameClasses", EveryFrameByClass.Num());
 Report.SetNumberField("overBudgetClassCount", OverBudgetClasses.Num());
 Report.SetArrayField("overBudgetClasses", OverBudgetClasses);
 
-Log(f"Every-frame actor tick census: {EveryFrameCount} every-frame, {ThrottledCount} throttled out of {Actors.Num()} actors.");
+UE_LOGFMT(LogAngelscript, Log, "Every-frame actor tick census: {} every-frame, {} throttled out of {} actors.", EveryFrameCount, ThrottledCount, Actors.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

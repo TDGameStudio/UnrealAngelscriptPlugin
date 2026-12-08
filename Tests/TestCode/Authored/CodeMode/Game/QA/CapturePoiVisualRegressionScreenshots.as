@@ -40,7 +40,7 @@ FApp::SetUseFixedTimeStep(true);
 FApp::SetFixedDeltaTime(1.0 / 60.0);
 
 TArray<AActor> BaselinePois;
-GetAllActorsOfClassWithTag(n"VisualBaseline", BaselinePois);
+GetAllActorsOfClassWithTag(FName("VisualBaseline"), BaselinePois);
 
 FJsonArray Captures;
 FString OutputDir = FPaths::ProjectSavedDir() + "QAReports/VisualRegression/";
@@ -82,6 +82,6 @@ FString ManifestPath = OutputDir + "VisualRegressionManifest.json";
 FFileHelper::SaveStringToFile(Report.SaveToString(false), ManifestPath);
 Report.SetStringField("manifestPath", ManifestPath);
 
-Log(f"Requested {Captures.Num()} visual regression screenshots and wrote manifest to {ManifestPath}.");
+UE_LOGFMT(LogAngelscript, Log, "Requested {} visual regression screenshots and wrote manifest to {}.", Captures.Num(), ManifestPath);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -55,7 +55,7 @@ for (int32 Index = 0; Index < PoolStats.Num(); ++Index)
 		Item.SetNumberField("deferredSpawnQueue", Pool.DeferredSpawnQueueCount);
 		Item.SetNumberField("stuckOffLODActive", Pool.StuckOffLODActiveCount);
 		ExhaustedPools.AddObject(Item);
-		Warning(f"Mass actor pool {Pool.ActorClassName} near exhaustion: {Pool.ActiveActorCount}/{TotalCapacity} active, queued={Pool.DeferredSpawnQueueCount}.");
+		UE_LOGFMT(LogAngelscript, Warning, "Mass actor pool {} near exhaustion: {}/{} active, queued={}.", Pool.ActorClassName, Pool.ActiveActorCount, TotalCapacity, Pool.DeferredSpawnQueueCount);
 	}
 }
 
@@ -66,6 +66,6 @@ Report.SetNumberField("totalAvailablePooled", TotalPooledActors);
 Report.SetNumberField("exhaustedPoolCount", ExhaustedPools.Num());
 Report.SetArrayField("exhaustedPools", ExhaustedPools);
 
-Log(f"Mass actor pool audit: {TotalActiveActors} active, {TotalPooledActors} pooled, {ExhaustedPools.Num()} pools flagged.");
+UE_LOGFMT(LogAngelscript, Log, "Mass actor pool audit: {} active, {} pooled, {} pools flagged.", TotalActiveActors, TotalPooledActors, ExhaustedPools.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

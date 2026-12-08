@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> CharacterAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", CharacterAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), CharacterAssets, true);
 
 const int32 MaxBoneBudget = 120;
 const int32 MaxMorphBudget = 40;
@@ -28,7 +28,7 @@ FJsonArray OverBudgetRigs;
 for (int32 Index = 0; Index < CharacterAssets.Num(); ++Index)
 {
 	FAssetData Asset = CharacterAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"SkeletalMesh")
+	if (Asset.AssetClassPath.AssetName != FName("SkeletalMesh"))
 	{
 		continue;
 	}
@@ -37,8 +37,8 @@ for (int32 Index = 0; Index < CharacterAssets.Num(); ++Index)
 
 	FString BoneStr;
 	FString MorphStr;
-	IAssetRegistry::GetAssetTagValue(Asset, n"Bones", BoneStr);
-	IAssetRegistry::GetAssetTagValue(Asset, n"MorphTargets", MorphStr);
+	IAssetRegistry::GetAssetTagValue(Asset, FName("Bones"), BoneStr);
+	IAssetRegistry::GetAssetTagValue(Asset, FName("MorphTargets"), MorphStr);
 
 	int32 BoneCount = String::Conv_StringToInt(BoneStr);
 	int32 MorphCount = String::Conv_StringToInt(MorphStr);
@@ -51,7 +51,7 @@ for (int32 Index = 0; Index < CharacterAssets.Num(); ++Index)
 	if (BoneCount > MaxBoneBudget || MorphCount > MaxMorphBudget)
 	{
 		FJsonObject RigIssue;
-		RigIssue.SetStringField("packageName", f"{Asset.PackageName}");
+		RigIssue.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
 		RigIssue.SetNumberField("boneCount", BoneCount);
 		RigIssue.SetNumberField("morphTargetCount", MorphCount);
 		RigIssue.SetBoolField("exceedsBoneBudget", BoneCount > MaxBoneBudget);
@@ -70,11 +70,11 @@ Report.SetArrayField("overBudgetRigs", OverBudgetRigs);
 
 if (OverBudgetRigs.Num() > 0)
 {
-	Warning(f"SkeletalMesh rig audit flagged {OverBudgetRigs.Num()} assets over bone or morph budgets (peak {PeakBoneCount} bones).");
+	UE_LOGFMT(LogAngelscript, Warning, "SkeletalMesh rig audit flagged {} assets over bone or morph budgets (peak {} bones).", OverBudgetRigs.Num(), PeakBoneCount);
 }
 else
 {
-	Log(f"All {SkeletalMeshesAudited} character SkeletalMeshes fit within bone and morph budgets.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} character SkeletalMeshes fit within bone and morph budgets.", SkeletalMeshesAudited);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

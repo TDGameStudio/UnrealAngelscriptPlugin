@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 FJsonObject Report;
 FJsonArray TickBindings;
@@ -68,11 +68,11 @@ Report.SetArrayField("tickBindings", TickBindings);
 
 if (TickBindings.Num() > 0)
 {
-	Warning(f"Found {TickBindings.Num()} per-frame FDelegateEditorBinding entries across {ScannedBlueprints} WidgetBlueprints ({HighRiskFunctionBindings} function bindings).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} per-frame FDelegateEditorBinding entries across {} WidgetBlueprints ({} function bindings).", TickBindings.Num(), ScannedBlueprints, HighRiskFunctionBindings);
 }
 else
 {
-	Log(f"Scanned {ScannedBlueprints} WidgetBlueprints with zero per-frame property bindings.");
+	UE_LOGFMT(LogAngelscript, Log, "Scanned {} WidgetBlueprints with zero per-frame property bindings.", ScannedBlueprints);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

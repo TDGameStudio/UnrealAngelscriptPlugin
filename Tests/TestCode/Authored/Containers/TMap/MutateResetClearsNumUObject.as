@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TMap<int, UObject> is emptied by Reset.
+ * @summary An & TMap<int, UObject> is emptied by Reset.
  * @topic Containers
  *
  * MutateResetClearsNumUObject
  */
 /**
  * @begin MutateResetClearsNumUObject
- * @summary An &inout TMap<int, UObject> is emptied by Reset.
+ * @summary An & TMap<int, UObject> is emptied by Reset.
  * @topic Containers
  */
-void MutateResetClearsNumUObject(TMap<int, UObject>&inout Values)
+void MutateResetClearsNumUObject(TMap<int, UObject>& Values)
 {
 	Values.Reset();
 }

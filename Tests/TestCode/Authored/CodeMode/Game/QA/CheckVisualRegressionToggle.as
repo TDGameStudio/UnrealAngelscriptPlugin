@@ -24,7 +24,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Subjects;
-GetAllActorsOfClassWithTag(n"VisualToggleSubject", Subjects);
+GetAllActorsOfClassWithTag(FName("VisualToggleSubject"), Subjects);
 
 FString OutDir = FPaths::ProjectSavedDir() + "QAReports/VisualTogglePairs/";
 FJsonArray Pairs;
@@ -64,6 +64,6 @@ FString ManifestPath = OutDir + "VisualTogglePairsManifest.json";
 FFileHelper::SaveStringToFile(Report.SaveToString(false), ManifestPath);
 Report.SetStringField("manifestPath", ManifestPath);
 
-Log(f"Captured {Pairs.Num()} before/after visual regression toggle pairs (manifest={ManifestPath}).");
+UE_LOGFMT(LogAngelscript, Log, "Captured {} before/after visual regression toggle pairs (manifest={}).", Pairs.Num(), ManifestPath);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

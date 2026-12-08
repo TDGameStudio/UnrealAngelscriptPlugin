@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio"), Assets, true);
 
 FJsonArray VoiceLeaks;
 int32 ScannedSources = 0;
@@ -44,7 +44,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	for (int32 OutIdx = 0; OutIdx < Doc.RootGraph.Interface.Outputs.Num(); ++OutIdx)
 	{
 		FMetasoundFrontendClassOutput OutputPin = Doc.RootGraph.Interface.Outputs[OutIdx];
-		if (OutputPin.Name == n"UE.Source.OneShot.OnFinished" || OutputPin.Name == n"On Finished")
+		if (OutputPin.Name == FName("UE.Source.OneShot.OnFinished") || OutputPin.Name == FName("On Finished"))
 		{
 			bHasOnFinishedOutput = true;
 			OnFinishedVertexId = OutputPin.VertexID;
@@ -82,8 +82,8 @@ Report.SetArrayField("voiceLeaks", VoiceLeaks);
 
 if (VoiceLeaks.Num() > 0)
 {
-	Warning(f"Detected {VoiceLeaks.Num()} one-shot MetaSoundSource assets with unwired OnFinished triggers.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} one-shot MetaSoundSource assets with unwired OnFinished triggers.", VoiceLeaks.Num());
 }
-Log(f"Audited {ScannedSources} MetaSoundSource assets; found {VoiceLeaks.Num()} potential voice leaks.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} MetaSoundSource assets; found {} potential voice leaks.", ScannedSources, VoiceLeaks.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

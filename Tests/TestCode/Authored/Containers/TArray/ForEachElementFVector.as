@@ -31,8 +31,9 @@ bool ForEachElementFVector()
 		ConstCount += 1;
 	}
 	int32 IndexedCount = 0;
-	for (int Index, FVector& Value : Values)
+	for (int Index = 0; Index < Values.Num(); ++Index)
 	{
+		FVector& Value = Values[Index];
 		IndexedCount += Index + 1;
 	}
 	return MutableCount == 3 && ConstCount == 3 && IndexedCount == 6

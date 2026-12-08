@@ -45,7 +45,7 @@ for (int32 Idx = 0; Idx < AllActors.Num(); ++Idx)
 		{
 			FJsonObject Entry;
 			Entry.SetStringField("actorLabel", Actor.GetActorNameOrLabel());
-			Entry.SetStringField("componentName", f"{Comp.GetName()}");
+			Entry.SetStringField("componentName", FString::Format("{}", Comp.GetName()));
 			Splines.AddObject(Entry);
 		}
 	}
@@ -59,19 +59,19 @@ for (int32 Idx = 0; Idx < AllActors.Num(); ++Idx)
 		{
 			FJsonObject Entry;
 			Entry.SetStringField("actorLabel", Actor.GetActorNameOrLabel());
-			Entry.SetStringField("componentName", f"{Comp.GetName()}");
+			Entry.SetStringField("componentName", FString::Format("{}", Comp.GetName()));
 			Decals.AddObject(Entry);
 		}
 	}
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("splineMeshCount", Splines.Num());
 Report.SetNumberField("decalComponentCount", Decals.Num());
 Report.SetArrayField("splines", Splines);
 Report.SetArrayField("decals", Decals);
 
-Log(f"Inspected {Splines.Num()} spline mesh components and {Decals.Num()} decal components for VSM cost.");
+UE_LOGFMT(LogAngelscript, Log, "Inspected {} spline mesh components and {} decal components for VSM cost.", Splines.Num(), Decals.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

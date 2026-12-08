@@ -55,6 +55,6 @@ Report.SetBoolField("hasPendingUhtChanges", Status.bHasPendingUhtHeaderChanges);
 Report.SetNumberField("patchableModuleCount", Status.PatchableModuleCount);
 Report.SetArrayField("blockers", Blockers);
 
-Log(f"LiveCodingToolset patch eligibility: eligible={bEligible} ({Blockers.Num()} blockers, {Status.PatchableModuleCount} patchable modules).");
+UE_LOGFMT(LogAngelscript, Log, "LiveCodingToolset patch eligibility: eligible={} ({} blockers, {} patchable modules).", bEligible, Blockers.Num(), Status.PatchableModuleCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

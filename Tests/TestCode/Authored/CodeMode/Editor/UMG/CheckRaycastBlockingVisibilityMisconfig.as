@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 FJsonObject Report;
 FJsonArray RaycastBlockers;
@@ -83,6 +83,6 @@ Report.SetNumberField("scannedPassiveWidgets", ScannedPassiveWidgets);
 Report.SetNumberField("raycastBlockerCount", RaycastBlockers.Num());
 Report.SetArrayField("raycastBlockers", RaycastBlockers);
 
-Log(f"Found {RaycastBlockers.Num()} passive widgets with raycast-blocking Visible flag out of {ScannedPassiveWidgets} checked.");
+UE_LOGFMT(LogAngelscript, Log, "Found {} passive widgets with raycast-blocking Visible flag out of {} checked.", RaycastBlockers.Num(), ScannedPassiveWidgets);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

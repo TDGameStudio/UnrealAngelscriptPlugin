@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<bool> is filled by Append of another array.
+ * @summary An & TArray<bool> is filled by Append of another array.
  * @topic Containers
  *
  * FillByAppendOtherArrayBool
  */
 /**
  * @begin FillByAppendOtherArrayBool
- * @summary An &out TArray<bool> is filled by Append of another array.
+ * @summary An & TArray<bool> is filled by Append of another array.
  * @topic Containers
  */
-void FillByAppendOtherArrayBool(TArray<bool>&out Result)
+void FillByAppendOtherArrayBool(TArray<bool>& Result)
 {
 	Result.Add(false);
 	TArray<bool> Other;

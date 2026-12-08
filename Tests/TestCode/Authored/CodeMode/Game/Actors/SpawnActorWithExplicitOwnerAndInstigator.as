@@ -48,7 +48,7 @@ FString SpawnedName = OwnedActor.GetActorNameOrLabel();
 OwnedActor.DestroyActor();
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetStringField("spawnedActor", SpawnedName);
 Report.SetBoolField("hadPawnInWorld", InstigatorPawn != nullptr);
 Report.SetStringField("ownerName", ResolvedOwner != nullptr ? ResolvedOwner.GetActorNameOrLabel() : "None");
@@ -56,6 +56,6 @@ Report.SetStringField("instigatorName", ResolvedInstigator != nullptr ? Resolved
 Report.SetBoolField("ownerMatches", bOwnerMatches);
 Report.SetBoolField("instigatorMatches", bInstigatorMatches);
 
-Log(f"Verified owner/instigator propagation on {SpawnedName} (ownerMatches={bOwnerMatches}, instigatorMatches={bInstigatorMatches}).");
+UE_LOGFMT(LogAngelscript, Log, "Verified owner/instigator propagation on {} (ownerMatches={}, instigatorMatches={}).", SpawnedName, bOwnerMatches, bInstigatorMatches);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

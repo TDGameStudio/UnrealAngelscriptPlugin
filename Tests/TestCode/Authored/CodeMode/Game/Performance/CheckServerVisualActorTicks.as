@@ -90,6 +90,6 @@ Report.SetNumberField("tickingAudioComponents", TickingAudioComps);
 Report.SetNumberField("tickingDecalComponents", TickingDecalComps);
 Report.SetArrayField("offenders", Offenders);
 
-Log(f"Server visual tick audit (DedicatedServer={bIsDedicatedServer}): {VisualOnlyTickingActors} authority actors with ticking audio/decal components.");
+UE_LOGFMT(LogAngelscript, Log, "Server visual tick audit (DedicatedServer={}): {} authority actors with ticking audio/decal components.", bIsDedicatedServer, VisualOnlyTickingActors);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

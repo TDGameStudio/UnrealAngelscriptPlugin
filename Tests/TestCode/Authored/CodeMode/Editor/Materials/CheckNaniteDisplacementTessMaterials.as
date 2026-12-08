@@ -19,7 +19,7 @@
  */
 float32 MaxDisplacementMagnitudeCm = 12.0f;
 TArray<FAssetData> Materials;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("Material")), Materials);
 
 FJsonArray UnboundedDisplacementMats;
 FJsonArray NonNaniteMeshAssignments;
@@ -31,7 +31,7 @@ RefOptions.bIncludeHardPackageReferences = true;
 
 for (int32 Index = 0; Index < Materials.Num(); ++Index)
 {
-	FString PackageStr = f"{Materials[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", Materials[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -88,11 +88,11 @@ Report.SetArrayField("nonNaniteMeshAssignments", NonNaniteMeshAssignments);
 
 if (UnboundedDisplacementMats.Num() > 0 || NonNaniteMeshAssignments.Num() > 0)
 {
-	Warning(f"Nanite tessellation audit found {UnboundedDisplacementMats.Num()} unbounded materials and {NonNaniteMeshAssignments.Num()} non-Nanite mesh assignments.");
+	UE_LOGFMT(LogAngelscript, Warning, "Nanite tessellation audit found {} unbounded materials and {} non-Nanite mesh assignments.", UnboundedDisplacementMats.Num(), NonNaniteMeshAssignments.Num());
 }
 else
 {
-	Log(f"All {TessellatedMaterialCount} Nanite tessellation materials have bounded displacement and valid Nanite mesh assignments.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} Nanite tessellation materials have bounded displacement and valid Nanite mesh assignments.", TessellatedMaterialCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

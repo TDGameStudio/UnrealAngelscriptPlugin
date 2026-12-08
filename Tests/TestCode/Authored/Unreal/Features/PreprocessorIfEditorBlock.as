@@ -78,7 +78,7 @@ bool Verify_UF_117_PreprocessorIfEd_Runtime()
 bool Verify_UF_117_PreprocessorIfEd_Format()
 {
 	int32 N = 117;
-	FString Msg = f"Features_{N}";
+	FString Msg = FString::Format("Features_{}", N);
 	return Msg.Len() > 0 && Msg.Contains("Features");
 }
 /** @end */

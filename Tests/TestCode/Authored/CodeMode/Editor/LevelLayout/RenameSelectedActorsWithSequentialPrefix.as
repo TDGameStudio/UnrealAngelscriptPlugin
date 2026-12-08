@@ -48,12 +48,12 @@ for (int32 Index = 0; Index < Ordered.Num(); ++Index)
 	AActor Actor = Ordered[Index];
 	FString OldLabel = Actor.GetActorNameOrLabel();
 	int32 SequenceNumber = Index + 1;
-	FString PaddedNumber = f"{SequenceNumber}";
+	FString PaddedNumber = FString::Format("{}", SequenceNumber);
 	if (SequenceNumber < 10)
 	{
-		PaddedNumber = f"0{SequenceNumber}";
+		PaddedNumber = FString::Format("0{}", SequenceNumber);
 	}
-	FString NewLabel = f"{LabelPrefix}_{PaddedNumber}";
+	FString NewLabel = FString::Format("{}_{}", LabelPrefix, PaddedNumber);
 
 	Actor.Modify();
 	Actor.Tags.Add(FName(NewLabel));
@@ -69,6 +69,6 @@ Report.SetStringField("prefix", LabelPrefix);
 Report.SetNumberField("renamedCount", Ordered.Num());
 Report.SetArrayField("renamedActors", RenamedEntries);
 
-Log(f"Renamed {Ordered.Num()} selected actors sequentially with prefix {LabelPrefix}.");
+UE_LOGFMT(LogAngelscript, Log, "Renamed {} selected actors sequentially with prefix {}.", Ordered.Num(), LabelPrefix);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

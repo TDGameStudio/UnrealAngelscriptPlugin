@@ -52,6 +52,6 @@ Report.SetNumberField("scannedPawnCDOs", PawnCDOs.Num());
 Report.SetNumberField("anomalyCount", Anomalies.Num());
 Report.SetArrayField("anomalies", Anomalies);
 
-Log(f"Audited {PawnCDOs.Num()} Pawn Blueprint CDOs and found {Anomalies.Num()} movement replication anomalies.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Pawn Blueprint CDOs and found {} movement replication anomalies.", PawnCDOs.Num(), Anomalies.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

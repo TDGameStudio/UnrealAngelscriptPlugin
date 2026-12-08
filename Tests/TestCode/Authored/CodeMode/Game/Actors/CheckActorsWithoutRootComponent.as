@@ -43,7 +43,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 
 	FJsonObject Item;
 	Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-	Item.SetStringField("class", f"{Actor.GetClass().GetName()}");
+	Item.SetStringField("class", FString::Format("{}", Actor.GetClass().GetName()));
 	Item.SetBoolField("isHidden", Actor.IsHidden());
 	UnexpectedRootlessActors.AddObject(Item);
 }
@@ -54,6 +54,6 @@ Report.SetNumberField("expectedRootlessInfoActors", ExpectedInfoCount);
 Report.SetNumberField("unexpectedRootlessCount", UnexpectedRootlessActors.Num());
 Report.SetArrayField("unexpectedRootlessActors", UnexpectedRootlessActors);
 
-Log(f"Root component audit: {UnexpectedRootlessActors.Num()} unexpected rootless actors ({ExpectedInfoCount} expected AInfo actors).");
+UE_LOGFMT(LogAngelscript, Log, "Root component audit: {} unexpected rootless actors ({} expected AInfo actors).", UnexpectedRootlessActors.Num(), ExpectedInfoCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

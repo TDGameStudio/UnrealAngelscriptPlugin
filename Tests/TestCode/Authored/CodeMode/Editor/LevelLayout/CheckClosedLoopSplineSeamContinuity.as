@@ -52,6 +52,6 @@ FJsonObject Report;
 Report.SetNumberField("splineComponentCount", SplineCount);
 Report.SetNumberField("discontinuousCount", DiscontinuousCount);
 Report.SetArrayField("findings", Findings);
-Log(f"Checked {SplineCount} spline components for seam orientation continuity ({DiscontinuousCount} flagged).");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} spline components for seam orientation continuity ({} flagged).", SplineCount, DiscontinuousCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -102,6 +102,6 @@ Report.SetNumberField("customProfileCount", CustomProfileCount);
 Report.SetNumberField("unmatchedProfileCount", UnmatchedComponents.Num());
 Report.SetArrayField("unmatchedComponents", UnmatchedComponents);
 
-Log(f"Collision profile INI audit: {TotalPrimitives} primitives checked, {CustomProfileCount} Custom, {UnmatchedComponents.Num()} unmatched.");
+UE_LOGFMT(LogAngelscript, Log, "Collision profile INI audit: {} primitives checked, {} Custom, {} unmatched.", TotalPrimitives, CustomProfileCount, UnmatchedComponents.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

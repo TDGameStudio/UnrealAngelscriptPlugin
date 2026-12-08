@@ -101,11 +101,11 @@ bool ObserveComponentHasTagNominal(UActorComponent Component)
 		throw("TS_UActorComponent_Behavior_01 setup: required Component is null");
 	}
 	bool bNoneTag = Component.ComponentHasTag(NAME_None);
-	bool bMissing = Component.ComponentHasTag(n"Missing");
-	Component.ComponentTags.Add(n"Probe");
-	bool bHasProbe = Component.ComponentHasTag(n"Probe");
-	Component.ComponentTags.Remove(n"Probe");
-	return !bNoneTag && !bMissing && bHasProbe && !Component.ComponentHasTag(n"Probe");
+	bool bMissing = Component.ComponentHasTag(FName("Missing"));
+	Component.ComponentTags.Add(FName("Probe"));
+	bool bHasProbe = Component.ComponentHasTag(FName("Probe"));
+	Component.ComponentTags.Remove(FName("Probe"));
+	return !bNoneTag && !bMissing && bHasProbe && !Component.ComponentHasTag(FName("Probe"));
 }
 /** @end */
 /**
@@ -131,7 +131,7 @@ bool ObserveActorGetComponentByClassNominal(AActor Actor, USceneComponent Expect
 	USceneComponent OutComponent;
 	__Actor_GetComponentByClass(Actor, USceneComponent::StaticClass(), OutComponent, NAME_None);
 	USceneComponent Named;
-	__Actor_GetComponentByClass(Actor, USceneComponent::StaticClass(), Named, n"Root");
+	__Actor_GetComponentByClass(Actor, USceneComponent::StaticClass(), Named, FName("Root"));
 	return OutComponent == ExpectedAny && Named == ExpectedRoot;
 }
 /** @end */
@@ -158,9 +158,9 @@ bool ObserveActorGetOrCreateComponentByClassNominal(AActor Actor)
 	USceneComponent OutComponent;
 	__Actor_GetOrCreateComponentByClass(Actor, USceneComponent::StaticClass(), OutComponent, NAME_None);
 	USceneComponent Named;
-	__Actor_GetOrCreateComponentByClass(Actor, USceneComponent::StaticClass(), Named, n"TS_HelperOrCreate");
+	__Actor_GetOrCreateComponentByClass(Actor, USceneComponent::StaticClass(), Named, FName("TS_HelperOrCreate"));
 	USceneComponent Again;
-	__Actor_GetOrCreateComponentByClass(Actor, USceneComponent::StaticClass(), Again, n"TS_HelperOrCreate");
+	__Actor_GetOrCreateComponentByClass(Actor, USceneComponent::StaticClass(), Again, FName("TS_HelperOrCreate"));
 	bool bCreated = OutComponent != nullptr && Named != nullptr && Again == Named;
 	if (Named != nullptr)
 	{
@@ -219,7 +219,7 @@ bool ObserveActorCreateComponentByClassNominal(AActor Actor)
 	USceneComponent OutComponent;
 	__Actor_CreateComponentByClass(Actor, USceneComponent::StaticClass(), OutComponent, NAME_None);
 	USceneComponent Named;
-	__Actor_CreateComponentByClass(Actor, USceneComponent::StaticClass(), Named, n"TS_HelperCreate");
+	__Actor_CreateComponentByClass(Actor, USceneComponent::StaticClass(), Named, FName("TS_HelperCreate"));
 	bool bCreated = OutComponent != nullptr && Named != nullptr;
 	if (OutComponent != nullptr)
 	{
@@ -253,7 +253,7 @@ bool ObserveValueNominal(AActor Actor)
 		throw("TS_UActorComponent_Behavior_01 setup: required Actor is null");
 	}
 	USceneComponent Unnamed = USceneComponent(Actor);
-	USceneComponent Named = USceneComponent(Actor, n"TS_Factory");
+	USceneComponent Named = USceneComponent(Actor, FName("TS_Factory"));
 	USceneComponent NoneName = USceneComponent(Actor, NAME_None);
 	bool bCreated = Unnamed != nullptr && Named != nullptr && NoneName != nullptr;
 	if (Unnamed != nullptr)
@@ -290,30 +290,30 @@ bool ObserveDestroyComponentNominal(AActor Actor)
 		throw("TS_UActorComponent_MutationAndLifecycle_01 setup: required Actor is null");
 	}
 	TSubclassOf<UActorComponent> SceneClass = USceneComponent::StaticClass();
-	UActorComponent DefaultDestroy = Actor.CreateComponent(SceneClass, n"TS_DefaultDestroy");
+	UActorComponent DefaultDestroy = Actor.CreateComponent(SceneClass, FName("TS_DefaultDestroy"));
 	if (DefaultDestroy == nullptr)
 	{
 		throw("TS_UActorComponent_MutationAndLifecycle_01 setup: CreateComponent DefaultDestroy returned null");
 	}
 	DefaultDestroy.DestroyComponent();
 
-	UActorComponent Promoted = Actor.CreateComponent(SceneClass, n"TS_PromoteDestroy");
+	UActorComponent Promoted = Actor.CreateComponent(SceneClass, FName("TS_PromoteDestroy"));
 	if (Promoted == nullptr)
 	{
 		throw("TS_UActorComponent_MutationAndLifecycle_01 setup: CreateComponent PromoteDestroy returned null");
 	}
 	Promoted.DestroyComponent(true);
 
-	UActorComponent Unpromoted = Actor.CreateComponent(SceneClass, n"TS_UnpromoteDestroy");
+	UActorComponent Unpromoted = Actor.CreateComponent(SceneClass, FName("TS_UnpromoteDestroy"));
 	if (Unpromoted == nullptr)
 	{
 		throw("TS_UActorComponent_MutationAndLifecycle_01 setup: CreateComponent UnpromoteDestroy returned null");
 	}
 	Unpromoted.DestroyComponent(false);
 
-	return Actor.GetComponent(SceneClass, n"TS_DefaultDestroy") == nullptr &&
-		Actor.GetComponent(SceneClass, n"TS_PromoteDestroy") == nullptr &&
-		Actor.GetComponent(SceneClass, n"TS_UnpromoteDestroy") == nullptr;
+	return Actor.GetComponent(SceneClass, FName("TS_DefaultDestroy")) == nullptr &&
+		Actor.GetComponent(SceneClass, FName("TS_PromoteDestroy")) == nullptr &&
+		Actor.GetComponent(SceneClass, FName("TS_UnpromoteDestroy")) == nullptr;
 }
 /** @end */
 /**
@@ -416,7 +416,7 @@ bool ObserveCreateComponentNominal(AActor Actor)
 	}
 	TSubclassOf<UActorComponent> SceneClass = USceneComponent::StaticClass();
 	UActorComponent Unnamed = Actor.CreateComponent(SceneClass);
-	UActorComponent Named = Actor.CreateComponent(SceneClass, n"TS_Created");
+	UActorComponent Named = Actor.CreateComponent(SceneClass, FName("TS_Created"));
 	UActorComponent NoneName = Actor.CreateComponent(SceneClass, NAME_None);
 	bool bCreated = Unnamed != nullptr && Named != nullptr && NoneName != nullptr;
 	if (Unnamed != nullptr)
@@ -453,7 +453,7 @@ bool ObserveCreateNominal(AActor Actor)
 		throw("TS_UActorComponent_MutationAndLifecycle_01 setup: required Actor is null");
 	}
 	USceneComponent Unnamed = USceneComponent::Create(Actor);
-	USceneComponent Named = USceneComponent::Create(Actor, n"TS_TypedCreate");
+	USceneComponent Named = USceneComponent::Create(Actor, FName("TS_TypedCreate"));
 	USceneComponent NoneName = USceneComponent::Create(Actor, NAME_None);
 	bool bCreated = Unnamed != nullptr && Named != nullptr && NoneName != nullptr;
 	if (Unnamed != nullptr)
@@ -578,7 +578,7 @@ bool ObserveGetComponentNominal(AActor Actor, UActorComponent ExpectedAny, UActo
 	UActorComponent FromNullOwner = Reference.GetComponent(nullptr);
 	TSubclassOf<UActorComponent> SceneClass = USceneComponent::StaticClass();
 	UActorComponent AnyName = Actor.GetComponent(SceneClass);
-	UActorComponent Named = Actor.GetComponent(SceneClass, n"Root");
+	UActorComponent Named = Actor.GetComponent(SceneClass, FName("Root"));
 	UActorComponent NoneName = Actor.GetComponent(SceneClass, NAME_None);
 	return FromReference == nullptr &&
 		FromNullOwner == nullptr &&
@@ -607,8 +607,8 @@ bool ObserveGetOrCreateComponentNominal(AActor Actor)
 	}
 	TSubclassOf<UActorComponent> SceneClass = USceneComponent::StaticClass();
 	UActorComponent Created = Actor.GetOrCreateComponent(SceneClass);
-	UActorComponent Named = Actor.GetOrCreateComponent(SceneClass, n"TS_OrCreate");
-	UActorComponent Again = Actor.GetOrCreateComponent(SceneClass, n"TS_OrCreate");
+	UActorComponent Named = Actor.GetOrCreateComponent(SceneClass, FName("TS_OrCreate"));
+	UActorComponent Again = Actor.GetOrCreateComponent(SceneClass, FName("TS_OrCreate"));
 	bool bCreated = Created != nullptr && Named != nullptr && Again == Named;
 	if (Named != nullptr)
 	{
@@ -661,7 +661,7 @@ bool ObserveGetNominal(AActor Actor, USceneComponent ExpectedAny, USceneComponen
 		throw("TS_UActorComponent_Queries_01 setup: required Actor is null");
 	}
 	USceneComponent AnyName = USceneComponent::Get(Actor);
-	USceneComponent Named = USceneComponent::Get(Actor, n"Root");
+	USceneComponent Named = USceneComponent::Get(Actor, FName("Root"));
 	USceneComponent NoneName = USceneComponent::Get(Actor, NAME_None);
 	return AnyName == ExpectedAny && Named == ExpectedRoot && NoneName == ExpectedAny;
 }
@@ -685,8 +685,8 @@ bool ObserveGetOrCreateNominal(AActor Actor)
 		throw("TS_UActorComponent_Queries_01 setup: required Actor is null");
 	}
 	USceneComponent Created = USceneComponent::GetOrCreate(Actor);
-	USceneComponent Named = USceneComponent::GetOrCreate(Actor, n"TS_TypedOrCreate");
-	USceneComponent Again = USceneComponent::GetOrCreate(Actor, n"TS_TypedOrCreate");
+	USceneComponent Named = USceneComponent::GetOrCreate(Actor, FName("TS_TypedOrCreate"));
+	USceneComponent Again = USceneComponent::GetOrCreate(Actor, FName("TS_TypedOrCreate"));
 	bool bCreated = Created != nullptr && Named != nullptr && Again == Named;
 	if (Named != nullptr)
 	{

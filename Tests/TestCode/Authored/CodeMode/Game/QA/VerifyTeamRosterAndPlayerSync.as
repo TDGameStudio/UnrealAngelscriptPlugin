@@ -50,13 +50,13 @@ for (int32 Idx = 0; Idx < PlayerStates.Num(); ++Idx)
 		PlayerIdCounts.Add(Pid, 1);
 	}
 
-	if (PS.ActorHasTag(n"Spectator"))
+	if (PS.ActorHasTag(FName("Spectator")))
 	{
 		SpectatorCount += 1;
 		continue;
 	}
 
-	FName TeamTag = n"Team.Unassigned";
+	FName TeamTag = FName("Team.Unassigned");
 	for (int32 TIdx = 0; TIdx < PS.Tags.Num(); ++TIdx)
 	{
 		if (PS.Tags[TIdx].ToString().StartsWith("Team."))
@@ -86,7 +86,7 @@ for (int32 TeamSizesIdx = 0; TeamSizesIdx < TeamSizesKeys.Num(); ++TeamSizesIdx)
 {
 	FName Key = TeamSizesKeys[TeamSizesIdx];
 	int32 Value = TeamSizes[Key];
-	if (Key != n"Team.Unassigned")
+	if (Key != FName("Team.Unassigned"))
 	{
 		if (Value < MinTeamSize)
 		{
@@ -116,6 +116,6 @@ Report.SetNumberField("teamSizeSkew", TeamSkew);
 Report.SetBoolField("passed", bBalanced);
 Report.SetArrayField("teams", TeamBreakdown);
 
-Log(f"Team roster balance audit checked {PlayerStates.Num()} players (skew={TeamSkew}, duplicateIds={DuplicateIdCount}).");
+UE_LOGFMT(LogAngelscript, Log, "Team roster balance audit checked {} players (skew={}, duplicateIds={}).", PlayerStates.Num(), TeamSkew, DuplicateIdCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

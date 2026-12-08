@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> DestructionAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Destruction", DestructionAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Destruction"), DestructionAssets, true);
 
 const int32 MaxRecordedBodies = 1000;
 const float32 MaxCacheDurationSec = 12.0f;
@@ -33,7 +33,7 @@ FJsonArray Violations;
 for (int32 Index = 0; Index < DestructionAssets.Num(); ++Index)
 {
 	FAssetData Asset = DestructionAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"ChaosCacheCollection")
+	if (Asset.AssetClassPath.AssetName != FName("ChaosCacheCollection"))
 	{
 		continue;
 	}
@@ -70,7 +70,7 @@ for (int32 Index = 0; Index < DestructionAssets.Num(); ++Index)
 	if (bTooManyBodies || bTooLong || bTooLarge || SampleRateHz > 60.5f)
 	{
 		FJsonObject Hit;
-		Hit.SetStringField("packageName", f"{Asset.PackageName}");
+		Hit.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
 		Hit.SetNumberField("subCacheCount", SubCacheCount);
 		Hit.SetNumberField("peakRecordedBodies", PeakBodies);
 		Hit.SetNumberField("maxDurationSeconds", MaxDuration);
@@ -89,11 +89,11 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"ChaosCache audit flagged {Violations.Num()} collections exceeding destruction recording budgets.");
+	UE_LOGFMT(LogAngelscript, Warning, "ChaosCache audit flagged {} collections exceeding destruction recording budgets.", Violations.Num());
 }
 else
 {
-	Log(f"ChaosCache audit passed across {CollectionsChecked} collections ({TotalSubCaches} sub-caches).");
+	UE_LOGFMT(LogAngelscript, Log, "ChaosCache audit passed across {} collections ({} sub-caches).", CollectionsChecked, TotalSubCaches);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

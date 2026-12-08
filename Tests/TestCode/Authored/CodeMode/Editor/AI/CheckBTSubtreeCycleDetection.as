@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 TArray<FString> NodePaths;
 TMap<FString, int32> PathToNodeId;
@@ -28,7 +28,7 @@ TArray<int32> EdgeNext;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"BehaviorTree")
+	if (Assets[Index].AssetClassPath.AssetName != FName("BehaviorTree"))
 	{
 		continue;
 	}
@@ -137,11 +137,11 @@ Report.SetArrayField("cycles", DetectedCycles);
 
 if (DetectedCycles.Num() > 0)
 {
-	Warning(f"Detected {DetectedCycles.Num()} circular UBehaviorTree subtree reference cycles across {NodePaths.Num()} trees.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} circular UBehaviorTree subtree reference cycles across {} trees.", DetectedCycles.Num(), NodePaths.Num());
 }
 else
 {
-	Log(f"Verified {NodePaths.Num()} BehaviorTrees ({EdgeTo.Num()} subtree edges) are acyclic.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} BehaviorTrees ({} subtree edges) are acyclic.", NodePaths.Num(), EdgeTo.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

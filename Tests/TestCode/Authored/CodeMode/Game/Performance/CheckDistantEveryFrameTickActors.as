@@ -81,6 +81,6 @@ Report.SetNumberField("distantEveryFrameCount", DistantEveryFrameCount);
 Report.SetNumberField("maxObservedDistanceCm", MaxObservedDistance);
 Report.SetArrayField("sampleDistantTickers", DistantTickers);
 
-Log(f"Distant tick audit from {ReferenceSource}: {DistantEveryFrameCount} every-frame actors beyond {DistanceThresholdCm} cm.");
+UE_LOGFMT(LogAngelscript, Log, "Distant tick audit from {}: {} every-frame actors beyond {} cm.", ReferenceSource, DistantEveryFrameCount, DistanceThresholdCm);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

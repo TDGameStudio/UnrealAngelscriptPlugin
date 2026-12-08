@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<AActor> ArchitectureActors;
-GetAllActorsOfClassWithTag(n"LevelArchitecture", ArchitectureActors);
+GetAllActorsOfClassWithTag(FName("LevelArchitecture"), ArchitectureActors);
 
 int32 ConvertedCount = 0;
 int32 AlreadyStaticCount = 0;
@@ -55,6 +55,6 @@ Report.SetNumberField("convertedToStatic", ConvertedCount);
 Report.SetNumberField("alreadyStatic", AlreadyStaticCount);
 Report.SetArrayField("convertedActors", ConvertedActors);
 
-Log(f"Converted {ConvertedCount} architectural static meshes to Static mobility ({AlreadyStaticCount} already static).");
+UE_LOGFMT(LogAngelscript, Log, "Converted {} architectural static meshes to Static mobility ({} already static).", ConvertedCount, AlreadyStaticCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

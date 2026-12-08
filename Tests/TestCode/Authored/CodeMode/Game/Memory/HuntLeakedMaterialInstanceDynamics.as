@@ -79,8 +79,10 @@ for (int32 Idx = 0; Idx < ArrayNum; ++Idx)
 }
 
 FJsonArray ParentBreakdown;
-for (auto Key, auto Value : OrphanedByParent)
+for (auto& __Pair : OrphanedByParent)
 {
+	auto Key = __Pair.Key;
+	auto Value = __Pair.Value;
 	FJsonObject Row;
 	Row.SetStringField("parentMaterial", Key);
 	Row.SetNumberField("count", Value);
@@ -94,6 +96,6 @@ Report.SetNumberField("rootedMIDs", RootedMids);
 Report.SetArrayField("byParentMaterial", ParentBreakdown);
 Report.SetArrayField("samples", OrphanSamples);
 
-Log(f"GUObjectArray MID hunt: {TotalMids} total MIDs ({TransientOuterMids} transient-outer, {RootedMids} rooted).");
+UE_LOGFMT(LogAngelscript, Log, "GUObjectArray MID hunt: {} total MIDs ({} transient-outer, {} rooted).", TotalMids, TransientOuterMids, RootedMids);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

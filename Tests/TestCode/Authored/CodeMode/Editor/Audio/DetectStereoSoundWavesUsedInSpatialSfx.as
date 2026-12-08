@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio/SFX", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio/SFX"), Assets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeSoftPackageReferences = true;
@@ -77,8 +77,8 @@ Report.SetArrayField("flaggedWaves", FlaggedWaves);
 
 if (FlaggedWaves.Num() > 0)
 {
-	Warning(f"Found {FlaggedWaves.Num()} multi-channel SoundWaves used in 3D spatialized SoundCues.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} multi-channel SoundWaves used in 3D spatialized SoundCues.", FlaggedWaves.Num());
 }
-Log(f"Scanned {ScannedWaves} SFX SoundWaves; flagged {FlaggedWaves.Num()} stereo-in-3D candidates.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} SFX SoundWaves; flagged {} stereo-in-3D candidates.", ScannedWaves, FlaggedWaves.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

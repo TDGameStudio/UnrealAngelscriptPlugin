@@ -76,6 +76,6 @@ Report.SetNumberField("violationCount", Violations.Num());
 Report.SetBoolField("passed", Violations.Num() == 0);
 Report.SetArrayField("violations", Violations);
 
-Log(f"Status effect stack audit checked {TotalEffectsInspected} active effects ({Violations.Num()} stack/duration violations).");
+UE_LOGFMT(LogAngelscript, Log, "Status effect stack audit checked {} active effects ({} stack/duration violations).", TotalEffectsInspected, Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

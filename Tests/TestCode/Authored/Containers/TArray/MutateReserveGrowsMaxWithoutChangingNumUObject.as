@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<UObject> is reserved in place without changing Num.
+ * @summary An & TArray<UObject> is reserved in place without changing Num.
  * @topic Containers
  *
  * MutateReserveGrowsMaxWithoutChangingNumUObject
  */
 /**
  * @begin MutateReserveGrowsMaxWithoutChangingNumUObject
- * @summary An &inout TArray<UObject> is reserved in place without changing Num.
+ * @summary An & TArray<UObject> is reserved in place without changing Num.
  * @topic Containers
  */
-void MutateReserveGrowsMaxWithoutChangingNumUObject(TArray<UObject>&inout Values)
+void MutateReserveGrowsMaxWithoutChangingNumUObject(TArray<UObject>& Values)
 {
 	Values.Reserve(100);
 }

@@ -64,7 +64,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{MeshComp.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", MeshComp.GetName()));
 			Item.SetBoolField("isPlainStaticMeshActor", bIsPlainStaticMeshActor);
 			Findings.AddObject(Item);
 		}
@@ -77,6 +77,6 @@ Report.SetNumberField("emptyStaticMeshActors", EmptyStaticMeshActors);
 Report.SetNumberField("emptyBlueprintMeshSlots", EmptyBlueprintMeshSlots);
 Report.SetArrayField("findings", Findings);
 
-Log(f"Static mesh reference check: {TotalStaticMeshComps} components, {EmptyStaticMeshActors} empty StaticMeshActors, {EmptyBlueprintMeshSlots} empty BP slots.");
+UE_LOGFMT(LogAngelscript, Log, "Static mesh reference check: {} components, {} empty StaticMeshActors, {} empty BP slots.", TotalStaticMeshComps, EmptyStaticMeshActors, EmptyBlueprintMeshSlots);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

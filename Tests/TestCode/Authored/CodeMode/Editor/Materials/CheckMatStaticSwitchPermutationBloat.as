@@ -19,7 +19,7 @@
  */
 int32 MaxLiveSwitchVariantsPerMaster = 16;
 TArray<FAssetData> MatInstAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"MaterialInstanceConstant"), MatInstAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("MaterialInstanceConstant")), MatInstAssets);
 
 TMap<FString, int32> InstanceCountByMaster;
 TMap<FString, int32> SeenSignatureKeys;
@@ -28,7 +28,7 @@ int32 InspectedInstances = 0;
 
 for (int32 Index = 0; Index < MatInstAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{MatInstAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", MatInstAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -58,7 +58,7 @@ for (int32 Index = 0; Index < MatInstAssets.Num(); ++Index)
 	}
 
 	FString SwitchSignature = MaterialAudit::GetStaticSwitchSignatureHash(MatInst);
-	FString CompositeKey = f"{MasterPath}|{SwitchSignature}";
+	FString CompositeKey = FString::Format("{}|{}", MasterPath, SwitchSignature);
 	if (!SeenSignatureKeys.Contains(CompositeKey))
 	{
 		SeenSignatureKeys.Add(CompositeKey, 1);
@@ -74,8 +74,10 @@ for (int32 Index = 0; Index < MatInstAssets.Num(); ++Index)
 }
 
 FJsonArray FragmentedMasters;
-for (auto MasterPath, auto VariantCount : UniqueVariantCountByMaster)
+for (auto& __Pair : UniqueVariantCountByMaster)
 {
+	auto MasterPath = __Pair.Key;
+	auto VariantCount = __Pair.Value;
 	if (VariantCount > MaxLiveSwitchVariantsPerMaster)
 	{
 		FJsonObject Entry;
@@ -95,11 +97,11 @@ Report.SetArrayField("fragmentedMasters", FragmentedMasters);
 
 if (FragmentedMasters.Num() > 0)
 {
-	Warning(f"Found {FragmentedMasters.Num()} master materials generating more than {MaxLiveSwitchVariantsPerMaster} distinct static switch shader variants.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} master materials generating more than {} distinct static switch shader variants.", FragmentedMasters.Num(), MaxLiveSwitchVariantsPerMaster);
 }
 else
 {
-	Log(f"All {UniqueVariantCountByMaster.Num()} master materials stayed within {MaxLiveSwitchVariantsPerMaster} static switch variants.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} master materials stayed within {} static switch variants.", UniqueVariantCountByMaster.Num(), MaxLiveSwitchVariantsPerMaster);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

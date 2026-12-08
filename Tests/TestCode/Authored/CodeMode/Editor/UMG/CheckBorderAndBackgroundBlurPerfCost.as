@@ -20,7 +20,7 @@
 const float32 MaxBlurStrength = 15.0f;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 FJsonObject Report;
 FJsonArray HighCostBlurs;
@@ -82,6 +82,6 @@ Report.SetArrayField("highCostBlurs", HighCostBlurs);
 Report.SetNumberField("multiBlurBlueprintCount", MultiBlurBlueprints.Num());
 Report.SetArrayField("multiBlurBlueprints", MultiBlurBlueprints);
 
-Log(f"Audited {TotalBlurWidgets} UBackgroundBlur widgets ({HighCostBlurs.Num()} high-cost configurations, {MultiBlurBlueprints.Num()} multi-blur assets).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} UBackgroundBlur widgets ({} high-cost configurations, {} multi-blur assets).", TotalBlurWidgets, HighCostBlurs.Num(), MultiBlurBlueprints.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -67,6 +67,6 @@ Report.SetNumberField("throttledTickers", ThrottledTickers);
 Report.SetNumberField("hiddenEveryFrameCount", HiddenEveryFrame.Num());
 Report.SetArrayField("hiddenEveryFrameActors", HiddenEveryFrame);
 
-Log(f"Actor tick budget audit: {TickingTotal} ticking ({EveryFrameTickers} every-frame, {HiddenEveryFrame.Num()} hidden every-frame).");
+UE_LOGFMT(LogAngelscript, Log, "Actor tick budget audit: {} ticking ({} every-frame, {} hidden every-frame).", TickingTotal, EveryFrameTickers, HiddenEveryFrame.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

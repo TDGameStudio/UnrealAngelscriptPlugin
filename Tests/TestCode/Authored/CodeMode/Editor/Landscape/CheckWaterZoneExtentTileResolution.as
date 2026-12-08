@@ -107,7 +107,7 @@ for (int32 FirstIdx = 0; FirstIdx < ZoneOrigins.Num(); ++FirstIdx)
 	}
 }
 
-Log(f"Audited {WaterZones.Num()} WaterZones covering {WaterBodies.Num()} WaterBodies: {OrphanWaterBodies} orphans, {HighResTargetCount} high-res targets, {PriorityConflictPairs} priority ties.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} WaterZones covering {} WaterBodies: {} orphans, {} high-res targets, {} priority ties.", WaterZones.Num(), WaterBodies.Num(), OrphanWaterBodies, HighResTargetCount, PriorityConflictPairs);
 
 FJsonObject Report;
 Report.SetNumberField("waterZoneCount", WaterZones.Num());

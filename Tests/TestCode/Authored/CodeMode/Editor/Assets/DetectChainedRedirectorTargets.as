@@ -42,10 +42,10 @@ for (int32 Index = 0; Index < Redirectors.Num(); ++Index)
 		if (TargetPkg != Current.PackageName && RedirectorPackages.Contains(TargetPkg))
 		{
 			FJsonObject ChainEntry;
-			ChainEntry.SetStringField("sourceRedirector", f"{Current.PackageName}");
-			ChainEntry.SetStringField("chainedTargetRedirector", f"{TargetPkg}");
+			ChainEntry.SetStringField("sourceRedirector", FString::Format("{}", Current.PackageName));
+			ChainEntry.SetStringField("chainedTargetRedirector", FString::Format("{}", TargetPkg));
 			ChainedRedirectors.AddObject(ChainEntry);
-			Warning(f"Chained redirector detected: {Current.PackageName} -> {TargetPkg}");
+			UE_LOGFMT(LogAngelscript, Warning, "Chained redirector detected: {} -> {}", Current.PackageName, TargetPkg);
 		}
 	}
 }
@@ -55,6 +55,6 @@ Report.SetNumberField("totalRedirectors", Redirectors.Num());
 Report.SetNumberField("chainedCount", ChainedRedirectors.Num());
 Report.SetArrayField("chains", ChainedRedirectors);
 
-Log(f"Scanned {Redirectors.Num()} redirectors and found {ChainedRedirectors.Num()} redirect-to-redirect chains.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} redirectors and found {} redirect-to-redirect chains.", Redirectors.Num(), ChainedRedirectors.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

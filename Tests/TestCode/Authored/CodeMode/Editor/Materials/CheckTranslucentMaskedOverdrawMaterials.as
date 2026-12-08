@@ -19,14 +19,14 @@
  */
 int32 TranslucentInstructionLimit = 180;
 TArray<FAssetData> Materials;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("Material")), Materials);
 
 FJsonArray OverdrawRisks;
 int32 NonOpaqueCount = 0;
 
 for (int32 Index = 0; Index < Materials.Num(); ++Index)
 {
-	FString PackageStr = f"{Materials[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", Materials[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -52,7 +52,7 @@ for (int32 Index = 0; Index < Materials.Num(); ++Index)
 	{
 		FJsonObject Entry;
 		Entry.SetStringField("materialPath", Material.GetPathName());
-		Entry.SetStringField("blendMode", f"{Material.BlendMode}");
+		Entry.SetStringField("blendMode", FString::Format("{}", Material.BlendMode));
 		Entry.SetBoolField("twoSided", Material.TwoSided);
 		Entry.SetBoolField("surfacePerPixelLighting", bExpensiveLighting);
 		Entry.SetNumberField("pixelInstructions", Stats.BasePassPixelShaderInstructions);
@@ -67,11 +67,11 @@ Report.SetArrayField("overdrawRisks", OverdrawRisks);
 
 if (OverdrawRisks.Num() > 0)
 {
-	Warning(f"Identified {OverdrawRisks.Num()} non-opaque materials with high GPU overdraw risk.");
+	UE_LOGFMT(LogAngelscript, Warning, "Identified {} non-opaque materials with high GPU overdraw risk.", OverdrawRisks.Num());
 }
 else
 {
-	Log(f"All {NonOpaqueCount} non-opaque materials passed overdraw complexity checks.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} non-opaque materials passed overdraw complexity checks.", NonOpaqueCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

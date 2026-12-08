@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Materials;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("Material")), Materials);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -31,7 +31,7 @@ int32 AuditedCount = 0;
 
 for (int32 Idx = 0; Idx < Materials.Num(); ++Idx)
 {
-	FString Pkg = f"{Materials[Idx].PackageName}";
+	FString Pkg = FString::Format("{}", Materials[Idx].PackageName);
 	if (!Pkg.StartsWith("/Game/"))
 	{
 		continue;
@@ -54,6 +54,6 @@ Report.SetNumberField("auditedMaterials", AuditedCount);
 Report.SetNumberField("flaggedCount", Flagged.Num());
 Report.SetArrayField("flagged", Flagged);
 
-Log(f"Inspected {AuditedCount} materials for graph complexity ({Flagged.Num()} flagged).");
+UE_LOGFMT(LogAngelscript, Log, "Inspected {} materials for graph complexity ({} flagged).", AuditedCount, Flagged.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

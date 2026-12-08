@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TOptional<int32> is rewritten through GetValue.
+ * @summary An & TOptional<int32> is rewritten through GetValue.
  * @topic Containers
  *
  * MutateGetValueReturnsStoredInt
  */
 /**
  * @begin MutateGetValueReturnsStoredInt
- * @summary An &inout TOptional<int32> is rewritten through GetValue.
+ * @summary An & TOptional<int32> is rewritten through GetValue.
  * @topic Containers
  */
-void MutateGetValueReturnsStoredInt(TOptional<int32>&inout Value)
+void MutateGetValueReturnsStoredInt(TOptional<int32>& Value)
 {
 	Value.GetValue() = 11;
 }

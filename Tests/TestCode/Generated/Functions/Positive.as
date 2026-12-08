@@ -6,7 +6,7 @@
  * @topic GeneratedPositive
  *
  * fn-args-arity-defaults // Argument sources, multi-type arity stress, defaults, named arguments, and namespace/method targets.
- * fn-direction-and-lifecycle // Parameter directions (value, &in, &out, &inout), copy independence, and return kinds.
+ * fn-direction-and-lifecycle // Parameter directions (value, const T&, T&), copy independence, and return kinds.
  * fn-overload-and-recursion // Function overloading by type/arity/const/namespace and direct & mutual recursion.
  * fn-mixin-direct-dispatch // UE AngelScript mixin extension method dispatch on class receivers with defaults and overloading.
  */
@@ -61,7 +61,7 @@ int TypedDefaults(bool Flag = true, float Scale = 2.0f, EFnFlag Mode = EFnFlag::
 	return (Flag ? 100 : 0) + int(Scale) * 10 + int(Mode);
 }
 
-void OutWithDefault(int&out Result, int Scale = 5)
+void OutWithDefault(int& Result, int Scale = 5)
 {
 	Result = Scale * 4;
 }
@@ -187,7 +187,7 @@ int VerifyGroup()
 /** @end */
 /**
  * @begin fn-direction-and-lifecycle
- * @summary Parameter directions (value, &in, &out, &inout), copy independence, and return kinds.
+ * @summary Parameter directions (value, const T&, T&), copy independence, and return kinds.
  * @topic Generated
  * @topic Functions
  * @topic GeneratedPositive
@@ -214,21 +214,21 @@ class CFnNode
 
 void MutateByValueInt(int X) { X = 999; }
 void MutateByValueStruct(SLifecycleBox B) { B.Val = 999; }
-int ReadConstInInt(const int&in X) { return X + 5; }
-int ReadConstInStruct(const SLifecycleBox&in B) { return B.Val * 2; }
-void WriteOutInt(int&out X) { X = 42; }
-void WriteOutStruct(SLifecycleBox&out B) { B = SLifecycleBox(77); }
-void DoubleInOutInt(int&inout X) { X = X * 2 + 1; }
-void AddInOutStruct(SLifecycleBox&inout B, int Delta) { B.Val += Delta; }
+int ReadConstInInt(const int& X) { return X + 5; }
+int ReadConstInStruct(const SLifecycleBox& B) { return B.Val * 2; }
+void WriteOutInt(int& X) { X = 42; }
+void WriteOutStruct(SLifecycleBox& B) { B = SLifecycleBox(77); }
+void DoubleInOutInt(int& X) { X = X * 2 + 1; }
+void AddInOutStruct(SLifecycleBox& B, int Delta) { B.Val += Delta; }
 
-void MultipleOutOrder(int Seed, int&out A, int&out B, int&out C)
+void MultipleOutOrder(int Seed, int& A, int& B, int& C)
 {
 	A = Seed + 1;
 	B = Seed + 2;
 	C = Seed + 3;
 }
 
-void VoidSideEffect(int&inout Acc) { Acc += 10; }
+void VoidSideEffect(int& Acc) { Acc += 10; }
 SLifecycleBox ReturnStructVal(int V) { return SLifecycleBox(V + 3); }
 CFnNode@ ReturnHandleVal(int V) { return CFnNode(V * 3); }
 CFnNode@ ReturnNullHandle() { return nullptr; }

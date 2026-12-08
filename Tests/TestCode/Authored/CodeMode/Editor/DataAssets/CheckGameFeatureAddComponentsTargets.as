@@ -26,7 +26,7 @@ int32 ScannedComponentEntries = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"GameFeatureData")
+	if (Assets[Index].AssetClassPath.AssetName != FName("GameFeatureData"))
 	{
 		continue;
 	}
@@ -81,11 +81,11 @@ Report.SetArrayField("invalidEntries", InvalidEntries);
 
 if (InvalidEntries.Num() > 0)
 {
-	Warning(f"Found {InvalidEntries.Num()} invalid UGameFeatureAction_AddComponents entries across {ScannedActions} actions.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} invalid UGameFeatureAction_AddComponents entries across {} actions.", InvalidEntries.Num(), ScannedActions);
 }
 else
 {
-	Log(f"All {ScannedComponentEntries} component injection entries across {ScannedActions} GameFeature actions are valid.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} component injection entries across {} GameFeature actions are valid.", ScannedComponentEntries, ScannedActions);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

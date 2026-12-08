@@ -54,7 +54,7 @@ for (int32 Index = 0; Index < CullVolumes.Num(); ++Index)
 	VolumeSummaries.AddObject(Entry);
 }
 
-Log(f"Audited {CullVolumes.Num()} CullDistanceVolumes: disabled={DisabledCount}, emptyTables={EmptyTableCount}.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} CullDistanceVolumes: disabled={}, emptyTables={}.", CullVolumes.Num(), DisabledCount, EmptyTableCount);
 
 FJsonObject Report;
 Report.SetNumberField("totalCullDistanceVolumes", CullVolumes.Num());

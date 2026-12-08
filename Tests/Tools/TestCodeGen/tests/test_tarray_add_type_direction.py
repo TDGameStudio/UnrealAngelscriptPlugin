@@ -49,21 +49,21 @@ class TArrayAddTypeDirectionTests(unittest.TestCase):
         parentless = [version for version in parsed.versions if version.parent is None]
         self.assertEqual(1, len(parentless))
         self.assertEqual("FillByAdd", parentless[0].tag)
-        self.assertIn(b"TArray<int32>&out", parentless[0].clean_source)
+        self.assertIn(b"TArray<int32>&", parentless[0].clean_source)
 
     def test_ReadAddOrderParses(self) -> None:
         parsed = parse_author("Containers/TArray/ReadAddOrder.as")
         parentless = [version for version in parsed.versions if version.parent is None]
         self.assertEqual(1, len(parentless))
         self.assertEqual("ReadAddOrder", parentless[0].tag)
-        self.assertIn(b"const TArray<int32>&in", parentless[0].clean_source)
+        self.assertIn(b"const TArray<int32>&", parentless[0].clean_source)
 
     def test_AppendWithAddParses(self) -> None:
         parsed = parse_author("Containers/TArray/AppendWithAdd.as")
         parentless = [version for version in parsed.versions if version.parent is None]
         self.assertEqual(1, len(parentless))
         self.assertEqual("AppendWithAdd", parentless[0].tag)
-        self.assertIn(b"TArray<int32>&inout", parentless[0].clean_source)
+        self.assertIn(b"TArray<int32>&", parentless[0].clean_source)
 
     def test_ExistingAddAndOrderControl(self) -> None:
         parsed = parse_author("Containers/TArray/AddAndOrder.as")

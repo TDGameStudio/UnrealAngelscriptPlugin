@@ -29,7 +29,7 @@ class UClearingHierarchyHolder : UObject
 
 bool ClearingSubclassPropertyInvalidatesHierarchy()
 {
-	UClearingHierarchyHolder Holder = NewObject(GetTransientPackage(), UClearingHierarchyHolder::StaticClass(), n"ClearingHierarchyHolder", true);
+	UClearingHierarchyHolder Holder = NewObject(GetTransientPackage(), UClearingHierarchyHolder::StaticClass(), FName("ClearingHierarchyHolder"), true);
 	if (Holder == nullptr)
 	{
 		return false;

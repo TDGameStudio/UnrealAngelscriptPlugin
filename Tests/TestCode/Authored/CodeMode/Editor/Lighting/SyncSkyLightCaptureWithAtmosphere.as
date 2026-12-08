@@ -61,6 +61,6 @@ Report.SetBoolField("hasVolumetricClouds", bHasClouds);
 Report.SetNumberField("skyLightCount", SkyLights.Num());
 Report.SetArrayField("changes", Changes);
 
-Log(f"Synchronized {Changes.Num()} SkyLight components with atmosphere/cloud state.");
+UE_LOGFMT(LogAngelscript, Log, "Synchronized {} SkyLight components with atmosphere/cloud state.", Changes.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

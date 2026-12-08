@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TableAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"DataTable"), TableAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("DataTable")), TableAssets);
 
 FJsonArray BrokenHandles;
 int32 ScannedTables = 0;
@@ -38,8 +38,10 @@ for (int32 i = 0; i < TableAssets.Num(); ++i)
 	UScriptStruct RowStruct = SourceTable.GetRowStruct();
 	TMap<FName, FDataTableRowView> RowMap = SourceTable.GetRowMap();
 
-	for (auto RowName, auto RowView : RowMap)
+	for (auto& __Pair : RowMap)
 	{
+		auto RowName = __Pair.Key;
+		auto RowView = __Pair.Value;
 		if (!RowView.IsValid())
 		{
 			continue;
@@ -94,11 +96,11 @@ Report.SetArrayField("brokenHandles", BrokenHandles);
 
 if (BrokenHandles.Num() > 0)
 {
-	Warning(f"Cross-table integrity audit found {BrokenHandles.Num()} broken FDataTableRowHandle references out of {ScannedHandles} checked.");
+	UE_LOGFMT(LogAngelscript, Warning, "Cross-table integrity audit found {} broken FDataTableRowHandle references out of {} checked.", BrokenHandles.Num(), ScannedHandles);
 }
 else
 {
-	Log(f"Cross-table integrity audit verified {ScannedHandles} FDataTableRowHandle references across {ScannedTables} tables.");
+	UE_LOGFMT(LogAngelscript, Log, "Cross-table integrity audit verified {} FDataTableRowHandle references across {} tables.", ScannedHandles, ScannedTables);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

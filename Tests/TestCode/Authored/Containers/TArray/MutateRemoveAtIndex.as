@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<int32> has its first index deleted by RemoveAt.
+ * @summary An & TArray<int32> has its first index deleted by RemoveAt.
  * @topic Containers
  *
  * MutateRemoveAtIndex
  */
 /**
  * @begin MutateRemoveAtIndex
- * @summary An &inout TArray<int32> has its first index deleted by RemoveAt.
+ * @summary An & TArray<int32> has its first index deleted by RemoveAt.
  * @topic Containers
  */
-void MutateRemoveAtIndex(TArray<int32>&inout Values)
+void MutateRemoveAtIndex(TArray<int32>& Values)
 {
 	Values.RemoveAt(0);
 }

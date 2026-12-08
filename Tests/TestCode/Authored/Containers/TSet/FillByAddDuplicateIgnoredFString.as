@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TSet<FString> is filled by Add including a skipped duplicate.
+ * @summary An & TSet<FString> is filled by Add including a skipped duplicate.
  * @topic Containers
  *
  * FillByAddDuplicateIgnoredFString
  */
 /**
  * @begin FillByAddDuplicateIgnoredFString
- * @summary An &out TSet<FString> is filled by Add including a skipped duplicate.
+ * @summary An & TSet<FString> is filled by Add including a skipped duplicate.
  * @topic Containers
  */
-void FillByAddDuplicateIgnoredFString(TSet<FString>&out Result)
+void FillByAddDuplicateIgnoredFString(TSet<FString>& Result)
 {
 	Result.Add("alpha");
 	Result.Add("alpha");

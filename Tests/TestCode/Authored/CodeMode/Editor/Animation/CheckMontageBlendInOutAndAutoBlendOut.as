@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Animations", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Animations"), Assets, true);
 
 int32 ScannedMontages = 0;
 FJsonArray Issues;
@@ -60,6 +60,6 @@ Report.SetNumberField("scannedMontages", ScannedMontages);
 Report.SetNumberField("issueCount", Issues.Num());
 Report.SetArrayField("issues", Issues);
 
-Log(f"Audited blend-in/out timings across {ScannedMontages} montages; flagged {Issues.Num()} assets.");
+UE_LOGFMT(LogAngelscript, Log, "Audited blend-in/out timings across {} montages; flagged {} assets.", ScannedMontages, Issues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

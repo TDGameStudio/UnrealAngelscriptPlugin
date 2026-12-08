@@ -94,7 +94,7 @@ int KismetTextConversionsAndInvariantFlags()
 	FText FromStr = UKismetTextLibrary::Conv_StringToText("HelloWorld");
 	if (UKismetTextLibrary::Conv_TextToString(FromStr) != "HelloWorld") return 1;
 
-	FText FromName = UKismetTextLibrary::Conv_NameToText(n"TestIdentifier");
+	FText FromName = UKismetTextLibrary::Conv_NameToText(FName("TestIdentifier"));
 	if (UKismetTextLibrary::Conv_TextToString(FromName) != "TestIdentifier") return 2;
 
 	FText Invariant = UKismetTextLibrary::MakeInvariantText("Invariant42");

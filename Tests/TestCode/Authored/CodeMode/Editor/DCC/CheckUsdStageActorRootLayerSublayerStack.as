@@ -97,11 +97,11 @@ Report.SetArrayField("findings", StageFindings);
 
 if (StageFindings.Num() > 0)
 {
-	Warning(f"USD stage audit flagged {StageFindings.Num()} stage actors ({MissingRootCount} missing root, {DeepStackCount} exceeding depth {MaxSublayerDepth}).");
+	UE_LOGFMT(LogAngelscript, Warning, "USD stage audit flagged {} stage actors ({} missing root, {} exceeding depth {}).", StageFindings.Num(), MissingRootCount, DeepStackCount, MaxSublayerDepth);
 }
 else
 {
-	Log(f"USD stage audit passed across {StagesInspected} AUsdStageActor instances with clean sublayer stacks.");
+	UE_LOGFMT(LogAngelscript, Log, "USD stage audit passed across {} AUsdStageActor instances with clean sublayer stacks.", StagesInspected);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

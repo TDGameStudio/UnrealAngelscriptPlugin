@@ -61,8 +61,10 @@ for (int32 PrefixIdx = 0; PrefixIdx < Prefixes.Num(); ++PrefixIdx)
 }
 
 FJsonObject HistogramJson;
-for (auto PriorityKey, auto CountVal : PriorityHistogram)
+for (auto& __Pair : PriorityHistogram)
 {
+	auto PriorityKey = __Pair.Key;
+	auto CountVal = __Pair.Value;
 	HistogramJson.SetNumberField(PriorityKey, CountVal);
 }
 
@@ -72,6 +74,6 @@ Report.SetNumberField("overriddenCount", OverriddenCVars.Num());
 Report.SetObjectField("byPriority", HistogramJson);
 Report.SetArrayField("overrides", OverriddenCVars);
 
-Log(f"Audited {TotalInspected} CVars across 5 domains and found {OverriddenCVars.Num()} non-default overrides.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} CVars across 5 domains and found {} non-default overrides.", TotalInspected, OverriddenCVars.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

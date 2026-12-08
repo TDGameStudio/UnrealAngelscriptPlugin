@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> RoadNodes;
-GetAllActorsOfClassWithTag(n"RoadNode", RoadNodes);
+GetAllActorsOfClassWithTag(FName("RoadNode"), RoadNodes);
 
 FCollisionShape VehicleBox = FCollisionShape::MakeBox(FVector(210.0, 105.0, 90.0));
 int32 SegmentsTested = 0;
@@ -77,6 +77,6 @@ Report.SetNumberField("segmentsTested", SegmentsTested);
 Report.SetNumberField("blockedSegments", BlockedSegments);
 Report.SetArrayField("blockers", Blockers);
 
-Log(f"Vehicle corridor box-sweep audit tested {SegmentsTested} segments: {BlockedSegments} blocked.");
+UE_LOGFMT(LogAngelscript, Log, "Vehicle corridor box-sweep audit tested {} segments: {} blocked.", SegmentsTested, BlockedSegments);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

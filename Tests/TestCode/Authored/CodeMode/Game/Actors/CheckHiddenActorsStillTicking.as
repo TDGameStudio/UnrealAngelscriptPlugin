@@ -54,7 +54,7 @@ for (int32 Idx = 0; Idx < Actors.Num(); ++Idx)
 		HiddenUnthrottledCount += 1;
 	}
 
-	FString ClassName = f"{Actor.GetClass().GetName()}";
+	FString ClassName = FString::Format("{}", Actor.GetClass().GetName());
 	int32 PrevCount = 0;
 	ClassHistogram.Find(ClassName, PrevCount);
 	ClassHistogram.Add(ClassName, PrevCount + 1);
@@ -84,6 +84,6 @@ Report.SetNumberField("hiddenUnthrottledCount", HiddenUnthrottledCount);
 Report.SetObjectField("classBreakdown", HistogramJson);
 Report.SetArrayField("offenders", Offenders);
 
-Log(f"Hidden tick audit: {HiddenTickingCount} of {HiddenTotal} hidden actors are still ticking ({HiddenUnthrottledCount} every frame).");
+UE_LOGFMT(LogAngelscript, Log, "Hidden tick audit: {} of {} hidden actors are still ticking ({} every frame).", HiddenTickingCount, HiddenTotal, HiddenUnthrottledCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -53,7 +53,7 @@ for (int32 Idx = 0; Idx < StreamingLevels.Num(); ++Idx)
 	if (bBlockOnLoad || bBlockOnUnload)
 	{
 		FJsonObject Item;
-		Item.SetStringField("packageName", f"{Sublevel.GetWorldAssetPackageFName()}");
+		Item.SetStringField("packageName", FString::Format("{}", Sublevel.GetWorldAssetPackageFName()));
 		Item.SetBoolField("shouldBlockOnLoad", bBlockOnLoad);
 		Item.SetBoolField("shouldBlockOnUnload", bBlockOnUnload);
 		Item.SetNumberField("streamingPriority", StreamingPriority);
@@ -68,6 +68,6 @@ Report.SetNumberField("blockingLoadCount", BlockingLoadCount);
 Report.SetNumberField("blockingUnloadCount", BlockingUnloadCount);
 Report.SetArrayField("flaggedSublevels", FlaggedSublevels);
 
-Log(f"Blocking sublevel audit: {BlockingLoadCount} block-on-load and {BlockingUnloadCount} block-on-unload sublevels found.");
+UE_LOGFMT(LogAngelscript, Log, "Blocking sublevel audit: {} block-on-load and {} block-on-unload sublevels found.", BlockingLoadCount, BlockingUnloadCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

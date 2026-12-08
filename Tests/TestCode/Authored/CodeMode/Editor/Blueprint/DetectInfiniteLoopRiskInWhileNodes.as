@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), BlueprintAssets, true);
 
 FJsonArray RiskyLoops;
 int32 AuditedBlueprints = 0;
@@ -26,13 +26,13 @@ int32 TotalWhileLoops = 0;
 for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 {
 	FAssetData Asset = BlueprintAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
 
 	AuditedBlueprints += 1;
-	FString PackagePath = f"{Asset.PackageName}";
+	FString PackagePath = FString::Format("{}", Asset.PackageName);
 	TArray<FBlueprintNodeInfo> Nodes = BlueprintAudit::GetAllNodes(PackagePath);
 
 	for (int32 NodeIdx = 0; NodeIdx < Nodes.Num(); ++NodeIdx)
@@ -56,7 +56,7 @@ for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 			Finding.SetBoolField("constantCondition", bConditionConstant);
 			Finding.SetBoolField("bodyMutatesCondition", bHasBodyMutation);
 			RiskyLoops.AddObject(Finding);
-			Warning(f"Potential infinite WhileLoop detected in {PackagePath} ({Node.GraphName}).");
+			UE_LOGFMT(LogAngelscript, Warning, "Potential infinite WhileLoop detected in {} ({}).", PackagePath, Node.GraphName);
 		}
 	}
 }
@@ -67,6 +67,6 @@ Report.SetNumberField("totalWhileLoops", TotalWhileLoops);
 Report.SetNumberField("riskyLoopCount", RiskyLoops.Num());
 Report.SetArrayField("riskyLoops", RiskyLoops);
 
-Log(f"Audited {TotalWhileLoops} WhileLoop nodes across {AuditedBlueprints} Blueprints; flagged {RiskyLoops.Num()} infinite-loop risks.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} WhileLoop nodes across {} Blueprints; flagged {} infinite-loop risks.", TotalWhileLoops, AuditedBlueprints, RiskyLoops.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

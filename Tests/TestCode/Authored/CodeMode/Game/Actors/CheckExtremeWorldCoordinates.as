@@ -87,7 +87,7 @@ for (int32 Idx = 0; Idx < Actors.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("scannedActors", Actors.Num());
 Report.SetNumberField("nonFiniteCount", NonFiniteCount);
 Report.SetNumberField("farFromOriginCount", FarOriginCount);
@@ -97,11 +97,11 @@ Report.SetArrayField("outliers", Outliers);
 
 if (NonFiniteCount > 0)
 {
-	Error(f"Detected {NonFiniteCount} actors with NaN or infinite coordinates.");
+	UE_LOGFMT(LogAngelscript, Error, "Detected {} actors with NaN or infinite coordinates.", NonFiniteCount);
 }
 else
 {
-	Log(f"Coordinate audit finished: {FarOriginCount} far-origin, {BelowKillZCount} below kill-Z.");
+	UE_LOGFMT(LogAngelscript, Log, "Coordinate audit finished: {} far-origin, {} below kill-Z.", FarOriginCount, BelowKillZCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

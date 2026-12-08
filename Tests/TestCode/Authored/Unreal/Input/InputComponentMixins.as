@@ -58,18 +58,18 @@ int VerifyGroup(UWorld World)
 	}
 
 	FInputActionHandlerDynamicSignature KeyDelegate;
-	KeyDelegate.BindUFunction(Receiver, n"HandleKey");
+	KeyDelegate.BindUFunction(Receiver, FName("HandleKey"));
 	FInputAxisHandlerDynamicSignature AxisDelegate;
-	AxisDelegate.BindUFunction(Receiver, n"HandleAxis");
+	AxisDelegate.BindUFunction(Receiver, FName("HandleAxis"));
 	FInputVectorAxisHandlerDynamicSignature VecDelegate;
-	VecDelegate.BindUFunction(Receiver, n"HandleVectorAxis");
+	VecDelegate.BindUFunction(Receiver, FName("HandleVectorAxis"));
 
-	Comp.BindAction(n"TestJumpAction", EInputEvent::IE_Pressed, KeyDelegate);
+	Comp.BindAction(FName("TestJumpAction"), EInputEvent::IE_Pressed, KeyDelegate);
 	Comp.BindKey(EKeys::SpaceBar, EInputEvent::IE_Pressed, KeyDelegate, true);
 	FInputChord ShiftSpace;
 	ShiftSpace.Key = EKeys::SpaceBar;
 	Comp.BindChord(ShiftSpace, EInputEvent::IE_Pressed, KeyDelegate);
-	Comp.BindAxis(n"TestMoveForward", AxisDelegate);
+	Comp.BindAxis(FName("TestMoveForward"), AxisDelegate);
 
 	Controller.PushInputComponent(Comp);
 	Controller.PopInputComponent(Comp);
@@ -89,10 +89,10 @@ int VerifyGroup(UWorld World)
 		}
 
 		FInputActionKeyMapping ActionMap;
-		ActionMap.ActionName = n"TempMixinAction";
+		ActionMap.ActionName = FName("TempMixinAction");
 		ActionMap.Key = EKeys::E;
 		PlayerInput.AddActionMapping(ActionMap);
-		if (PlayerInput.GetKeysForAction(n"TempMixinAction").Num() < 1)
+		if (PlayerInput.GetKeysForAction(FName("TempMixinAction")).Num() < 1)
 		{
 			PlayerInput.RemoveActionMapping(ActionMap);
 			Controller.DestroyActor();
@@ -101,17 +101,17 @@ int VerifyGroup(UWorld World)
 		PlayerInput.RemoveActionMapping(ActionMap);
 
 		FInputAxisKeyMapping AxisMap;
-		AxisMap.AxisName = n"TempMixinAxis";
+		AxisMap.AxisName = FName("TempMixinAxis");
 		AxisMap.Key = EKeys::W;
 		AxisMap.Scale = 1.0f;
 		PlayerInput.AddAxisMapping(AxisMap);
-		if (PlayerInput.GetKeysForAxis(n"TempMixinAxis").Num() < 1)
+		if (PlayerInput.GetKeysForAxis(FName("TempMixinAxis")).Num() < 1)
 		{
 			PlayerInput.RemoveAxisMapping(AxisMap);
 			Controller.DestroyActor();
 			return 6;
 		}
-		PlayerInput.InvertAxis(n"TempMixinAxis");
+		PlayerInput.InvertAxis(FName("TempMixinAxis"));
 		PlayerInput.RemoveAxisMapping(AxisMap);
 		PlayerInput.ForceRebuildingKeyMaps(false);
 	}
@@ -138,12 +138,12 @@ int VerifyGroup(UWorld World)
 	}
 
 	FInputActionKeyMapping ActionMap;
-	ActionMap.ActionName = n"AuthoredInputSettingsAction";
+	ActionMap.ActionName = FName("AuthoredInputSettingsAction");
 	ActionMap.Key = EKeys::F;
 	Settings.AddActionMapping(ActionMap, false);
 
 	TArray<FInputActionKeyMapping> FoundActions;
-	Settings.GetActionMappingByName(n"AuthoredInputSettingsAction", FoundActions);
+	Settings.GetActionMappingByName(FName("AuthoredInputSettingsAction"), FoundActions);
 	if (FoundActions.Num() < 1)
 	{
 		Settings.RemoveActionMapping(ActionMap, false);
@@ -152,13 +152,13 @@ int VerifyGroup(UWorld World)
 	Settings.RemoveActionMapping(ActionMap, false);
 
 	FInputAxisKeyMapping AxisMap;
-	AxisMap.AxisName = n"AuthoredInputSettingsAxis";
+	AxisMap.AxisName = FName("AuthoredInputSettingsAxis");
 	AxisMap.Key = EKeys::D;
 	AxisMap.Scale = 1.0f;
 	Settings.AddAxisMapping(AxisMap, false);
 
 	TArray<FInputAxisKeyMapping> FoundAxes;
-	Settings.GetAxisMappingByName(n"AuthoredInputSettingsAxis", FoundAxes);
+	Settings.GetAxisMappingByName(FName("AuthoredInputSettingsAxis"), FoundAxes);
 	if (FoundAxes.Num() < 1)
 	{
 		Settings.RemoveAxisMapping(AxisMap, false);

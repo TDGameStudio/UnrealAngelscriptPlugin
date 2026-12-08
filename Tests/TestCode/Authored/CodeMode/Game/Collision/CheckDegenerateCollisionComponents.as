@@ -81,6 +81,6 @@ Report.SetNumberField("zeroExtentColliders", DegenerateCount);
 Report.SetNumberField("negativeScaleColliders", NegativeScaleCount);
 Report.SetArrayField("findings", Findings);
 
-Log(f"Degenerate collision audit: {DegenerateCount} zero-extent and {NegativeScaleCount} negative-scale colliders.");
+UE_LOGFMT(LogAngelscript, Log, "Degenerate collision audit: {} zero-extent and {} negative-scale colliders.", DegenerateCount, NegativeScaleCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

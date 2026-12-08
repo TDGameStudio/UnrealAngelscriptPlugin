@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio"), Assets, true);
 
 FJsonArray MixIssues;
 int32 ScannedMixes = 0;
@@ -68,6 +68,6 @@ Report.SetNumberField("scannedSoundMixes", ScannedMixes);
 Report.SetNumberField("issueCount", MixIssues.Num());
 Report.SetArrayField("issues", MixIssues);
 
-Log(f"Validated {ScannedMixes} USoundMix assets; found {MixIssues.Num()} modifier target or adjuster defects.");
+UE_LOGFMT(LogAngelscript, Log, "Validated {} USoundMix assets; found {} modifier target or adjuster defects.", ScannedMixes, MixIssues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

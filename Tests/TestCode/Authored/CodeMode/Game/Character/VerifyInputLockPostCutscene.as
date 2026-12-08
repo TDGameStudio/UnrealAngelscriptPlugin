@@ -39,7 +39,7 @@ for (int32 i = 0; i < Controllers.Num(); ++i)
 	}
 
 	AuditedPlayers += 1;
-	bool bCutsceneActive = PC.ActorHasTag(n"State:InCutscene") || PC.ActorHasTag(n"State:InDialogue");
+	bool bCutsceneActive = PC.ActorHasTag(FName("State:InCutscene")) || PC.ActorHasTag(FName("State:InDialogue"));
 	if (bCutsceneActive)
 	{
 		continue;
@@ -73,11 +73,11 @@ Report.SetArrayField("lockedPlayers", LockedPlayers);
 
 if (LockedPlayers.Num() > 0)
 {
-	Warning(f"Player input-lock restoration audit detected {LockedPlayers.Num()} players with leaked cutscene input locks.");
+	UE_LOGFMT(LogAngelscript, Warning, "Player input-lock restoration audit detected {} players with leaked cutscene input locks.", LockedPlayers.Num());
 }
 else
 {
-	Log(f"Player input-lock restoration audit passed across {AuditedPlayers} player controllers.");
+	UE_LOGFMT(LogAngelscript, Log, "Player input-lock restoration audit passed across {} player controllers.", AuditedPlayers);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

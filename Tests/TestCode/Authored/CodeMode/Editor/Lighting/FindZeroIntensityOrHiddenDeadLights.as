@@ -58,6 +58,6 @@ Report.SetNumberField("hiddenLightCount", HiddenLightCount);
 Report.SetNumberField("deadLightCount", DeadLights.Num());
 Report.SetArrayField("deadLights", DeadLights);
 
-Log(f"Scanned {AllLights.Num()} light actors: found {DeadLights.Num()} hidden/dead lights.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} light actors: found {} hidden/dead lights.", AllLights.Num(), DeadLights.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

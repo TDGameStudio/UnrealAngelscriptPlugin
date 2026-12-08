@@ -54,6 +54,6 @@ Report.SetNumberField("stackCount", Stacks.Num());
 Report.SetNumberField("missingPresetCount", MissingPresetCount);
 Report.SetArrayField("stacks", StackReports);
 
-Log(f"Audited {Stacks.Num()} Interchange pipeline stacks; found {MissingPresetCount} unresolved pipeline preset references.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Interchange pipeline stacks; found {} unresolved pipeline preset references.", Stacks.Num(), MissingPresetCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

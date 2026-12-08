@@ -20,7 +20,7 @@ TArray<FString> SelectedAssets = CodeMode::Editor::GetSelectedAssets();
 TArray<FString> DirtyPackages = CodeMode::Editor::GetDirtyPackageNames();
 
 TArray<FAssetData> DataAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Data", DataAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Data"), DataAssets, true);
 
 int32 MarkedCount = 0;
 FJsonArray InspectedPaths;
@@ -47,6 +47,6 @@ Report.SetNumberField("discoveredDataAssets", DataAssets.Num());
 Report.SetNumberField("markedDirtyCount", MarkedCount);
 Report.SetArrayField("inspectedPaths", InspectedPaths);
 
-Log(f"Inspected {DataAssets.Num()} /Game/Data assets and {SelectedAssets.Num()} selected assets ({DirtyPackages.Num()} dirty packages).");
+UE_LOGFMT(LogAngelscript, Log, "Inspected {} /Game/Data assets and {} selected assets ({} dirty packages).", DataAssets.Num(), SelectedAssets.Num(), DirtyPackages.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

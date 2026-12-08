@@ -57,7 +57,7 @@ for (int32 Idx = 0; Idx < ActivePairCount; ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("activeCollisionPairs", ActivePairCount);
 Report.SetNumberField("totalManifoldPoints", TotalManifoldPoints);
 Report.SetNumberField("deepPenetrationContacts", DeepPenetrationCount);
@@ -65,11 +65,11 @@ Report.SetNumberField("worstPenetrationCm", WorstPenetrationCm);
 
 if (DeepPenetrationCount > 0 || ActivePairCount > 4000)
 {
-	Warning(f"Chaos contact stress: {ActivePairCount} pairs, {DeepPenetrationCount} deep penetrations (max {WorstPenetrationCm} cm).");
+	UE_LOGFMT(LogAngelscript, Warning, "Chaos contact stress: {} pairs, {} deep penetrations (max {} cm).", ActivePairCount, DeepPenetrationCount, WorstPenetrationCm);
 }
 else
 {
-	Log(f"Chaos collision pairs within nominal budget: {ActivePairCount} pairs, {TotalManifoldPoints} manifold points.");
+	UE_LOGFMT(LogAngelscript, Log, "Chaos collision pairs within nominal budget: {} pairs, {} manifold points.", ActivePairCount, TotalManifoldPoints);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

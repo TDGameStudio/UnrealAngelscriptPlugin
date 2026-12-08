@@ -18,7 +18,7 @@
  */
 
 TArray<AActor> PlaneMarkers;
-GetAllActorsOfClassWithTag(n"SymmetryPlane", PlaneMarkers);
+GetAllActorsOfClassWithTag(FName("SymmetryPlane"), PlaneMarkers);
 float64 PivotX = (PlaneMarkers.Num() > 0 && PlaneMarkers[0] != nullptr) ? PlaneMarkers[0].GetActorLocation().X : 0.0;
 
 TArray<AActor> Selected = CodeMode::Editor::GetSelectedActors();
@@ -56,6 +56,6 @@ Report.SetNumberField("symmetryPivotX", PivotX);
 Report.SetNumberField("mirroredCount", MirroredCount);
 Report.SetArrayField("mirroredActors", MirroredEntries);
 
-Log(f"Mirrored {MirroredCount} selected actors across X={PivotX} plane without negative scale.");
+UE_LOGFMT(LogAngelscript, Log, "Mirrored {} selected actors across X={} plane without negative scale.", MirroredCount, PivotX);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -70,6 +70,6 @@ Report.SetNumberField("totalBaselineMemoryKB", float32(TotalBaselineMemoryBytes)
 Report.SetNumberField("totalBaselineInvalidations", TotalInvalidations);
 Report.SetArrayField("churningClasses", ChurningClasses);
 
-Log(f"Iris delta compression: {ClassStats.Num()} classes, {float32(TotalBaselineMemoryBytes) / 1024.0f} KB baselines, {ChurningClasses.Num()} low-hit-rate classes.");
+UE_LOGFMT(LogAngelscript, Log, "Iris delta compression: {} classes, {} KB baselines, {} low-hit-rate classes.", ClassStats.Num(), float32(TotalBaselineMemoryBytes) / 1024.0f, ChurningClasses.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

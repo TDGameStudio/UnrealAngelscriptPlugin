@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 FJsonObject Report;
 FJsonArray BrokenNavTargets;
@@ -91,6 +91,6 @@ Report.SetArrayField("brokenNavTargets", BrokenNavTargets);
 Report.SetNumberField("selfLoopNavCount", SelfLoopNavTargets.Num());
 Report.SetArrayField("selfLoopNavTargets", SelfLoopNavTargets);
 
-Log(f"Audited {InspectedNavWidgets} widgets with navigation metadata ({BrokenNavTargets.Num()} broken explicit targets, {SelfLoopNavTargets.Num()} self-loops).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} widgets with navigation metadata ({} broken explicit targets, {} self-loops).", InspectedNavWidgets, BrokenNavTargets.Num(), SelfLoopNavTargets.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

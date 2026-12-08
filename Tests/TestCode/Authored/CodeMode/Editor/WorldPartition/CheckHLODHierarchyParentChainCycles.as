@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> HlodAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"HLODLayer"), HlodAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("HLODLayer")), HlodAssets);
 
 const int32 MaxHierarchyDepth = 4;
 FJsonArray HierarchyIssues;
@@ -85,11 +85,11 @@ Report.SetArrayField("hierarchyIssues", HierarchyIssues);
 
 if (HierarchyIssues.Num() > 0)
 {
-	Warning(f"Found {HierarchyIssues.Num()} UHLODLayer hierarchy cycle or cell-size progression errors.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} UHLODLayer hierarchy cycle or cell-size progression errors.", HierarchyIssues.Num());
 }
 else
 {
-	Log(f"Verified acyclic, monotonically expanding HLOD parent hierarchies across {HlodAssets.Num()} layers.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified acyclic, monotonically expanding HLOD parent hierarchies across {} layers.", HlodAssets.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 FJsonObject Report;
 FJsonArray InvalidBindings;
@@ -70,11 +70,11 @@ Report.SetArrayField("invalidBindings", InvalidBindings);
 
 if (InvalidBindings.Num() > 0)
 {
-	Warning(f"Detected {InvalidBindings.Num()} broken FDelegateEditorBinding entries out of {TotalBindings} checked.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} broken FDelegateEditorBinding entries out of {} checked.", InvalidBindings.Num(), TotalBindings);
 }
 else
 {
-	Log(f"Validated {TotalBindings} FDelegateEditorBinding entries with zero broken targets or functions.");
+	UE_LOGFMT(LogAngelscript, Log, "Validated {} FDelegateEditorBinding entries with zero broken targets or functions.", TotalBindings);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

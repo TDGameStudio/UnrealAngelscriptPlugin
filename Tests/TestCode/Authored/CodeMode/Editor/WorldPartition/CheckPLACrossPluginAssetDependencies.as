@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> PackAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Levels/PackedAssemblies", PackAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Levels/PackedAssemblies"), PackAssets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -42,7 +42,7 @@ for (int32 Index = 0; Index < PackAssets.Num(); ++Index)
 
 	for (int32 DepIdx = 0; DepIdx < Dependencies.Num(); ++DepIdx)
 	{
-		FString DepPath = f"{Dependencies[DepIdx]}";
+		FString DepPath = FString::Format("{}", Dependencies[DepIdx]);
 		bool bIsDev = DepPath.Contains("/Developers/");
 		bool bIsTemp = DepPath.StartsWith("/Temp/");
 		bool bIsForeignPlugin = !DepPath.StartsWith("/Game/") && !DepPath.StartsWith("/Engine/") && !DepPath.StartsWith("/Script/");
@@ -51,10 +51,10 @@ for (int32 Index = 0; Index < PackAssets.Num(); ++Index)
 		{
 			ViolationCount += 1;
 			FString Reason = bIsDev ? "DeveloperFolder" : (bIsTemp ? "TempPackage" : "CrossPluginReference");
-			Warning(f"Packed assembly {PkgName} depends on disallowed package {DepPath} ({Reason}).");
+			UE_LOGFMT(LogAngelscript, Warning, "Packed assembly {} depends on disallowed package {} ({}).", PkgName, DepPath, Reason);
 
 			FJsonObject Entry;
-			Entry.SetStringField("packedBlueprintPackage", f"{PkgName}");
+			Entry.SetStringField("packedBlueprintPackage", FString::Format("{}", PkgName));
 			Entry.SetStringField("disallowedDependency", DepPath);
 			Entry.SetStringField("violationReason", Reason);
 			Violations.AddObject(Entry);
@@ -67,6 +67,6 @@ Report.SetNumberField("auditedPackBlueprints", AuditedPacks);
 Report.SetNumberField("violationCount", ViolationCount);
 Report.SetArrayField("dependencyViolations", Violations);
 
-Log(f"Audited {AuditedPacks} packed assembly packages; found {ViolationCount} disallowed developer, temp, or cross-plugin dependencies.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} packed assembly packages; found {} disallowed developer, temp, or cross-plugin dependencies.", AuditedPacks, ViolationCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

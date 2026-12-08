@@ -65,7 +65,7 @@ for (int32 Index = 0; Index < ChunkInfos.Num(); ++Index)
 		Entry.SetNumberField("fillRatio", FillRatio);
 		Entry.SetNumberField("estimatedWastedBytes", EstimatedWastedBytes);
 		FragmentedArchetypes.AddObject(Entry);
-		Warning(f"Fragmented Mass archetype {Info.ArchetypeLabel}: fillRatio={FillRatio}, chunks={Info.AllocatedChunks}.");
+		UE_LOGFMT(LogAngelscript, Warning, "Fragmented Mass archetype {}: fillRatio={}, chunks={}.", Info.ArchetypeLabel, FillRatio, Info.AllocatedChunks);
 	}
 }
 
@@ -76,6 +76,6 @@ Report.SetNumberField("fragmentedCount", FragmentedArchetypes.Num());
 Report.SetNumberField("estimatedWastedBytes", TotalWastedBytes);
 Report.SetArrayField("fragmentedArchetypes", FragmentedArchetypes);
 
-Log(f"Mass chunk fragmentation audit: {FragmentedArchetypes.Num()} fragmented archetypes across {TotalAllocatedChunks} chunks.");
+UE_LOGFMT(LogAngelscript, Log, "Mass chunk fragmentation audit: {} fragmented archetypes across {} chunks.", FragmentedArchetypes.Num(), TotalAllocatedChunks);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

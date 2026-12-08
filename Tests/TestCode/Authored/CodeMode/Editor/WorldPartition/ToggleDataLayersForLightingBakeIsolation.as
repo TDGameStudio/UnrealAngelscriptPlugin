@@ -31,13 +31,13 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	}
 
 	FString ClassName = Actor.GetClass().GetName().ToString();
-	bool bIsBakeNoise = ClassName.Contains("AmbientSound") || ClassName.Contains("Niagara") || Actor.ActorHasTag(n"Debug");
+	bool bIsBakeNoise = ClassName.Contains("AmbientSound") || ClassName.Contains("Niagara") || Actor.ActorHasTag(FName("Debug"));
 	bool bIsBakeRelevant = Cast<AStaticMeshActor>(Actor) != nullptr || ClassName.Contains("Light");
 
 	if (bIsBakeNoise)
 	{
 		CodeMode::Editor::Modify(Actor);
-		Actor.Tags.Add(n"BakeIsolatedHidden");
+		Actor.Tags.Add(FName("BakeIsolatedHidden"));
 		HiddenCount += 1;
 	}
 	else if (bIsBakeRelevant)
@@ -51,6 +51,6 @@ Report.SetNumberField("totalActors", AllActors.Num());
 Report.SetNumberField("bakeRelevantVisibleCount", IsolatedVisibleCount);
 Report.SetNumberField("hiddenNoiseActorCount", HiddenCount);
 
-Log(f"Prepared lighting bake isolation: {IsolatedVisibleCount} relevant actors kept visible, {HiddenCount} noise actors hidden.");
+UE_LOGFMT(LogAngelscript, Log, "Prepared lighting bake isolation: {} relevant actors kept visible, {} noise actors hidden.", IsolatedVisibleCount, HiddenCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

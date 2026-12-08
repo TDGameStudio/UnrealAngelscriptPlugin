@@ -78,6 +78,6 @@ Report.SetNumberField("zeroScaleCount", ZeroScaleCount);
 Report.SetNumberField("maxDisplacementCm", MaxDisplacement);
 Report.SetBoolField("passed", bPassed);
 
-Log(f"Simultaneous identical-transform repro spawned {SpawnedCluster.Num()}/{ClusterSize} actors (NaN={NanLocationCount}, zeroScale={ZeroScaleCount}).");
+UE_LOGFMT(LogAngelscript, Log, "Simultaneous identical-transform repro spawned {}/{} actors (NaN={}, zeroScale={}).", SpawnedCluster.Num(), ClusterSize, NanLocationCount, ZeroScaleCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

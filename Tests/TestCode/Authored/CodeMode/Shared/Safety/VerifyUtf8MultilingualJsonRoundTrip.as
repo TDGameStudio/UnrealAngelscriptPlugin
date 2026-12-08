@@ -55,7 +55,7 @@ Report.SetNumberField("totalCodeUnits", TotalCodeUnits);
 Report.SetArrayField("entries", Entries);
 
 FString Serialized = Report.SaveToString(false);
-Log(f"Serialized {LocaleTags.Num()} multilingual entries into {Serialized.Len()} characters.");
+UE_LOGFMT(LogAngelscript, Log, "Serialized {} multilingual entries into {} characters.", LocaleTags.Num(), Serialized.Len());
 CodeMode::Emit("utf8-multilingual-round-trip-complete");
 CodeMode::SetResultJson(Serialized);
 /** @end */

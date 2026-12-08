@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> ChapterAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Chapters", ChapterAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Chapters"), ChapterAssets, true);
 
 TSet<FName> CheckedPackages;
 FJsonArray ForwardChapterViolations;
@@ -35,7 +35,7 @@ for (int32 Index = 0; Index < ChapterAssets.Num(); ++Index)
 	}
 	CheckedPackages.Add(SourcePkg);
 
-	FString SourceStr = f"{SourcePkg}";
+	FString SourceStr = FString::Format("{}", SourcePkg);
 	if (!SourceStr.StartsWith("/Game/Chapters/Chapter"))
 	{
 		continue;
@@ -71,7 +71,7 @@ for (int32 Index = 0; Index < ChapterAssets.Num(); ++Index)
 	IAssetRegistry::GetDependencies(SourcePkg, DepOptions, DirectDeps);
 	for (int32 DepIdx = 0; DepIdx < DirectDeps.Num(); ++DepIdx)
 	{
-		FString DepStr = f"{DirectDeps[DepIdx]}";
+		FString DepStr = FString::Format("{}", DirectDeps[DepIdx]);
 		if (!DepStr.StartsWith("/Game/Chapters/Chapter"))
 		{
 			continue;
@@ -122,11 +122,11 @@ Report.SetArrayField("violations", ForwardChapterViolations);
 
 if (ForwardChapterViolations.Num() > 0)
 {
-	Warning(f"Chapter boundary audit found {ForwardChapterViolations.Num()} forward references from earlier chapters into later chapters.");
+	UE_LOGFMT(LogAngelscript, Warning, "Chapter boundary audit found {} forward references from earlier chapters into later chapters.", ForwardChapterViolations.Num());
 }
 else
 {
-	Log(f"Verified {CheckedPackages.Num()} chapter packages respect episodic forward-reference isolation.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} chapter packages respect episodic forward-reference isolation.", CheckedPackages.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

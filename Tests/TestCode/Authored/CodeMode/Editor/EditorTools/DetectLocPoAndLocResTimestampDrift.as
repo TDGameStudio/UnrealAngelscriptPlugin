@@ -53,8 +53,8 @@ Report.SetArrayField("staleCultures", StaleCultures);
 
 if (StaleCultures.Num() > 0)
 {
-	Warning(f"Found {StaleCultures.Num()} localization cultures with stale or missing .locres binaries.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} localization cultures with stale or missing .locres binaries.", StaleCultures.Num());
 }
-Log(f"Checked PO vs LocRes freshness across {CultureStats.Num()} cultures: {StaleCultures.Num()} drifted.");
+UE_LOGFMT(LogAngelscript, Log, "Checked PO vs LocRes freshness across {} cultures: {} drifted.", CultureStats.Num(), StaleCultures.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

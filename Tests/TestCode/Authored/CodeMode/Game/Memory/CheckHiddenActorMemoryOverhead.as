@@ -83,6 +83,6 @@ Report.SetNumberField("hiddenPrimitiveComponents", HiddenPrimTotal);
 Report.SetNumberField("hiddenSkeletalMeshComponents", HiddenSkelMeshTotal);
 Report.SetArrayField("classBreakdown", ClassBreakdown);
 
-Log(f"Hidden actor overhead audit: {HiddenActorTotal} hidden actors holding {HiddenPrimTotal} primitives and {HiddenSkelMeshTotal} skeletal meshes.");
+UE_LOGFMT(LogAngelscript, Log, "Hidden actor overhead audit: {} hidden actors holding {} primitives and {} skeletal meshes.", HiddenActorTotal, HiddenPrimTotal, HiddenSkelMeshTotal);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

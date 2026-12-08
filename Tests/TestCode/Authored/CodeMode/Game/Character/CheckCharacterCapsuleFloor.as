@@ -105,12 +105,12 @@ for (int32 Index = 0; Index < Characters.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("characterCount", Characters.Num());
 Report.SetNumberField("groundedCount", GroundedCount);
 Report.SetNumberField("issueCount", Issues.Num());
 Report.SetArrayField("issues", Issues);
 
-Log(f"Capsule floor check: {Characters.Num()} characters, {GroundedCount} grounded, {Issues.Num()} issues.");
+UE_LOGFMT(LogAngelscript, Log, "Capsule floor check: {} characters, {} grounded, {} issues.", Characters.Num(), GroundedCount, Issues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

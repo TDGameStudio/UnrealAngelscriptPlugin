@@ -26,7 +26,7 @@ if (World == nullptr)
 UGPULightmassSettings GPUSettings = LightingBake::GetGPULightmassSettings(World);
 if (GPUSettings == nullptr)
 {
-	Warning("GPULightmass plugin or subsystem settings are not active in this world.");
+	UE_LOGFMT(LogAngelscript, Warning, "GPULightmass plugin or subsystem settings are not active in this world.");
 	FJsonObject EmptyReport;
 	EmptyReport.SetBoolField("gpuLightmassActive", false);
 	CodeMode::SetResultJson(EmptyReport.SaveToString(false));
@@ -44,20 +44,20 @@ else
 	FJsonArray Findings;
 	if (GISamples < 64)
 	{
-		Findings.AddString(f"GISamples ({GISamples}) below 64 risks severe indirect noise on shipping bakes.");
+		Findings.AddString(FString::Format("GISamples ({}) below 64 risks severe indirect noise on shipping bakes.", GISamples));
 	}
 	else if (GISamples > 2048)
 	{
-		Findings.AddString(f"GISamples ({GISamples}) exceeds 2048 ceiling and risks GPU TDR timeouts.");
+		Findings.AddString(FString::Format("GISamples ({}) exceeds 2048 ceiling and risks GPU TDR timeouts.", GISamples));
 	}
 
 	if (StationaryShadowSamples > 512)
 	{
-		Findings.AddString(f"StationaryLightShadowSamples ({StationaryShadowSamples}) exceeds 512 budget.");
+		Findings.AddString(FString::Format("StationaryLightShadowSamples ({}) exceeds 512 budget.", StationaryShadowSamples));
 	}
 	if (TilePoolSizeMB > 1024)
 	{
-		Findings.AddString(f"LightmapTilePoolSize ({TilePoolSizeMB} MB) may exhaust 8GB editor GPUs.");
+		Findings.AddString(FString::Format("LightmapTilePoolSize ({} MB) may exhaust 8GB editor GPUs.", TilePoolSizeMB));
 	}
 	if (bFirstBounceRayGuiding && !bUseIrradianceCaching)
 	{
@@ -66,11 +66,11 @@ else
 
 	if (Findings.Num() > 0)
 	{
-		Warning(f"GPULightmass audit detected {Findings.Num()} tuning issues.");
+		UE_LOGFMT(LogAngelscript, Warning, "GPULightmass audit detected {} tuning issues.", Findings.Num());
 	}
 	else
 	{
-		Log(f"GPULightmass settings healthy: GISamples={GISamples}, ShadowSamples={StationaryShadowSamples}, TilePoolMB={TilePoolSizeMB}.");
+		UE_LOGFMT(LogAngelscript, Log, "GPULightmass settings healthy: GISamples={}, ShadowSamples={}, TilePoolMB={}.", GISamples, StationaryShadowSamples, TilePoolSizeMB);
 	}
 
 	FJsonObject Report;

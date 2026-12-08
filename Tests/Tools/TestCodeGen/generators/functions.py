@@ -7,7 +7,7 @@ Covers the 19 `fn/` rule specifications under `Tests/TestCode/Generators/fn/`:
   * Global, namespace, and instance method dispatch targets.
 - LANG-FN-DEFAULTS & LANG-FN-TYPED-DEFAULTS & LANG-FN-DIRECTION-DEFAULT:
   * Omission(NONE|ONE|MANY) x Pattern(FINAL_ONE|FINAL_MANY|ALL_OPTIONAL|EXPLICIT_OVERRIDE|MIXED_OMITTED_PROVIDED);
-  * Positional and named arguments (`A: 4, C: 6`), typed defaults (bool/float/enum), `&out` + default.
+  * Positional and named arguments (`A: 4, C: 6`), typed defaults (bool/float/enum), `T&` + default.
 - LANG-FN-PARAM-DIRECTION: Direction(VALUE|IN|OUT|INOUT) across primitives & value structs.
 - LANG-FN-OVERLOAD: Discriminator(TYPE|ARITY|CONST|DIRECTION|NAMESPACE|DEFAULT|CONVERSION) x Outcome(EXACT|PROMOTION|AMBIGUOUS|MISSING).
 - LANG-FN-RECURSION: Direct self-recursion and mutual recursion + runtime divide-by-zero in recursion.
@@ -74,7 +74,7 @@ int TypedDefaults(bool Flag = true, float Scale = 2.0f, EFnFlag Mode = EFnFlag::
 	return (Flag ? 100 : 0) + int(Scale) * 10 + int(Mode);
 }
 
-void OutWithDefault(int&out Result, int Scale = 5)
+void OutWithDefault(int& Result, int Scale = 5)
 {
 	Result = Scale * 4;
 }
@@ -249,13 +249,13 @@ int FnNamespaceAndMethodDefaults()
 
 
 def _build_direction_and_lifecycle_group() -> PositiveGroup:
-    """Parameter directions (value, &in, &out, &inout) and pass-by-value struct copy independence.
+    """Parameter directions (value, const T&, T&) and pass-by-value struct copy independence.
 
     Axes (LANG-FN-PARAM-DIRECTION, LANG-FN-VALUE-LIFECYCLE, LANG-FN-RETURN):
       - VALUE: mutating local parameter copy does not affect caller.
-      - const T&in: read-only reference input.
-      - T&out: writes caller variable regardless of initial value.
-      - T&inout: reads and mutates caller variable in-place.
+      - const T&: read-only reference input.
+      - T&: writes caller variable regardless of initial value.
+      - T&: reads and mutates caller variable in-place.
       - Returns: void, scalar, handle, struct.
     """
     helpers = """\
@@ -277,21 +277,21 @@ class CFnNode
 
 void MutateByValueInt(int X) { X = 999; }
 void MutateByValueStruct(SLifecycleBox B) { B.Val = 999; }
-int ReadConstInInt(const int&in X) { return X + 5; }
-int ReadConstInStruct(const SLifecycleBox&in B) { return B.Val * 2; }
-void WriteOutInt(int&out X) { X = 42; }
-void WriteOutStruct(SLifecycleBox&out B) { B = SLifecycleBox(77); }
-void DoubleInOutInt(int&inout X) { X = X * 2 + 1; }
-void AddInOutStruct(SLifecycleBox&inout B, int Delta) { B.Val += Delta; }
+int ReadConstInInt(const int& X) { return X + 5; }
+int ReadConstInStruct(const SLifecycleBox& B) { return B.Val * 2; }
+void WriteOutInt(int& X) { X = 42; }
+void WriteOutStruct(SLifecycleBox& B) { B = SLifecycleBox(77); }
+void DoubleInOutInt(int& X) { X = X * 2 + 1; }
+void AddInOutStruct(SLifecycleBox& B, int Delta) { B.Val += Delta; }
 
-void MultipleOutOrder(int Seed, int&out A, int&out B, int&out C)
+void MultipleOutOrder(int Seed, int& A, int& B, int& C)
 {
 	A = Seed + 1;
 	B = Seed + 2;
 	C = Seed + 3;
 }
 
-void VoidSideEffect(int&inout Acc) { Acc += 10; }
+void VoidSideEffect(int& Acc) { Acc += 10; }
 SLifecycleBox ReturnStructVal(int V) { return SLifecycleBox(V + 3); }
 CFnNode@ ReturnHandleVal(int V) { return CFnNode(V * 3); }
 CFnNode@ ReturnNullHandle() { return nullptr; }
@@ -415,7 +415,7 @@ int FnReturnNullHandle()
 
     return PositiveGroup(
         version_tag="fn-direction-and-lifecycle",
-        summary="Parameter directions (value, &in, &out, &inout), copy independence, and return kinds.",
+        summary="Parameter directions (value, const T&, T&), copy independence, and return kinds.",
         helpers_code=helpers,
         cases=cases,
         extra_topics=("ParamDirection", "ValueLifecycle", "ReturnTypes"),

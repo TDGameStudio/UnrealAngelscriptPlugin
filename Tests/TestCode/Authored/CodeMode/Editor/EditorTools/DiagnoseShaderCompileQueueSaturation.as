@@ -28,7 +28,7 @@ FString SaturationState = "Idle";
 if (RemainingJobs > 500)
 {
 	SaturationState = "HeavyBacklog";
-	Warning(f"Shader compiler queue heavily saturated: {RemainingJobs} remaining jobs across {LocalWorkers} local workers.");
+	UE_LOGFMT(LogAngelscript, Warning, "Shader compiler queue heavily saturated: {} remaining jobs across {} local workers.", RemainingJobs, LocalWorkers);
 }
 else if (RemainingJobs > 0)
 {
@@ -44,6 +44,6 @@ Report.SetNumberField("localWorkers", LocalWorkers);
 Report.SetNumberField("jobsPerWorker", JobsPerWorker);
 Report.SetStringField("saturationState", SaturationState);
 
-Log(f"ShaderCompilingManager state={SaturationState}: remaining={RemainingJobs}, pending={PendingJobs}, workers={LocalWorkers}.");
+UE_LOGFMT(LogAngelscript, Log, "ShaderCompilingManager state={}: remaining={}, pending={}, workers={}.", SaturationState, RemainingJobs, PendingJobs, LocalWorkers);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

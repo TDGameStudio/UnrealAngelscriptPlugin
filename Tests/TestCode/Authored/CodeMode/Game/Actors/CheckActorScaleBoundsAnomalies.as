@@ -63,7 +63,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 
 	FJsonObject Item;
 	Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-	Item.SetStringField("class", f"{Actor.GetClass().GetName()}");
+	Item.SetStringField("class", FString::Format("{}", Actor.GetClass().GetName()));
 	Item.SetNumberField("maxAxisExtentCm", MaxAxisExtent);
 	Item.SetBoolField("invertedScale", bInverted);
 	Item.SetBoolField("zeroScale", bZeroScale);
@@ -78,6 +78,6 @@ Report.SetNumberField("zeroScaleCount", ZeroScaleCount);
 Report.SetNumberField("hugeExtentCount", HugeExtentCount);
 Report.SetArrayField("flaggedActors", FlaggedActors);
 
-Log(f"Scale/bounds audit flagged {FlaggedActors.Num()} actors (inverted={InvertedCount}, zeroScale={ZeroScaleCount}, hugeExtent={HugeExtentCount}).");
+UE_LOGFMT(LogAngelscript, Log, "Scale/bounds audit flagged {} actors (inverted={}, zeroScale={}, hugeExtent={}).", FlaggedActors.Num(), InvertedCount, ZeroScaleCount, HugeExtentCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

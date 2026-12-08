@@ -41,7 +41,7 @@ if (bTestReady)
 
 if (ReadyCount < 4)
 {
-	Warning(f"Only {ReadyCount}/4 AngelScript MCP toolsets reported ready.");
+	UE_LOGFMT(LogAngelscript, Warning, "Only {}/4 AngelScript MCP toolsets reported ready.", ReadyCount);
 }
 
 FJsonObject Matrix;
@@ -56,6 +56,6 @@ Report.SetNumberField("expectedToolsetCount", 4);
 Report.SetBoolField("allHealthy", ReadyCount == 4);
 Report.SetObjectField("matrix", Matrix);
 
-Log(f"MCP toolset readiness check: {ReadyCount}/4 toolsets online.");
+UE_LOGFMT(LogAngelscript, Log, "MCP toolset readiness check: {}/4 toolsets online.", ReadyCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

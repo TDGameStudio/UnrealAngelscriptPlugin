@@ -19,7 +19,7 @@
  */
 int64 MaxEmbeddedWaveBytes = 4 * 1024 * 1024;
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio"), Assets, true);
 
 FJsonArray FlaggedRefs;
 int32 ScannedSources = 0;
@@ -66,6 +66,6 @@ Report.SetNumberField("scannedMetaSoundSources", ScannedSources);
 Report.SetNumberField("flaggedReferenceCount", FlaggedRefs.Num());
 Report.SetArrayField("flaggedReferences", FlaggedRefs);
 
-Log(f"Audited WaveAsset literals across {ScannedSources} MetaSoundSources; flagged {FlaggedRefs.Num()} broken or oversized references.");
+UE_LOGFMT(LogAngelscript, Log, "Audited WaveAsset literals across {} MetaSoundSources; flagged {} broken or oversized references.", ScannedSources, FlaggedRefs.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

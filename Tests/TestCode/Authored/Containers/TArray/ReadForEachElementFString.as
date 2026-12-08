@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TArray<FString> is counted by range-for.
+ * @summary A const& TArray<FString> is counted by range-for.
  * @topic Containers
  *
  * ReadForEachElementFString
  */
 /**
  * @begin ReadForEachElementFString
- * @summary A const&in TArray<FString> is counted by range-for.
+ * @summary A const& TArray<FString> is counted by range-for.
  * @topic Containers
  */
-bool ReadForEachElementFString(const TArray<FString>&in Values)
+bool ReadForEachElementFString(const TArray<FString>& Values)
 {
 	int32 Count = 0;
 	for (const FString& Value : Values)

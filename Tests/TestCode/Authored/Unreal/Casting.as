@@ -382,7 +382,7 @@ class ACoverageHandleParameterActor : AActor
 	 * @Return nothing; OutActor receives this actor
 	 * @Param OutActor the out parameter
 	 */
-	void GetActorOut(AActor&out OutActor)
+	void GetActorOut(AActor& OutActor)
 	{
 		OutActor = this;
 	}
@@ -941,13 +941,13 @@ class ACoverageReferenceOwnerActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		ObjectRef = NewObject(this, UCoverageReferenceMemberObject::StaticClass(), n"CoverageObjectRef", true);
+		ObjectRef = NewObject(this, UCoverageReferenceMemberObject::StaticClass(), FName("CoverageObjectRef"), true);
 
 		ACoverageReferenceDerivedActor Derived = Cast<ACoverageReferenceDerivedActor>(SpawnActor(ACoverageReferenceDerivedActor::StaticClass()));
 		ActorRef = Derived;
 
 		// UObject and UActorComponent are abstract; NewObject must target concrete script subclasses.
-		ComponentRef = Cast<UActorComponent>(NewObject(this, UCoverageReferenceMemberComponent::StaticClass(), n"CoverageComponentRef", true));
+		ComponentRef = Cast<UActorComponent>(NewObject(this, UCoverageReferenceMemberComponent::StaticClass(), FName("CoverageComponentRef"), true));
 		ActorClassRef = ACoverageReferenceDerivedActor::StaticClass();
 
 		ObjectRefAssigned = ObjectRef != nullptr && IsValid(ObjectRef);

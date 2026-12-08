@@ -52,8 +52,10 @@ for (int32 Idx = 0; Idx < Hotspots.Num(); ++Idx)
 }
 
 FJsonObject ReasonJson;
-for (auto Reason, auto Pages : ReasonHistogram)
+for (auto& __Pair : ReasonHistogram)
 {
+	auto Reason = __Pair.Key;
+	auto Pages = __Pair.Value;
 	ReasonJson.SetNumberField(Reason, Pages);
 }
 
@@ -65,6 +67,6 @@ Report.SetNumberField("totalDynamicPagesInvalidated", TotalDynamicInvalidations)
 Report.SetObjectField("invalidationsByReason", ReasonJson);
 Report.SetArrayField("topInvalidationHotspots", TopOffenders);
 
-Log(f"VSM invalidation audit: {TotalStaticInvalidations} static and {TotalDynamicInvalidations} dynamic pages invalidated across {Hotspots.Num()} primitives.");
+UE_LOGFMT(LogAngelscript, Log, "VSM invalidation audit: {} static and {} dynamic pages invalidated across {} primitives.", TotalStaticInvalidations, TotalDynamicInvalidations, Hotspots.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

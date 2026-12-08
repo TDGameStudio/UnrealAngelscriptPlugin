@@ -24,7 +24,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> DressingProps;
-GetAllActorsOfClassWithTag(n"SetDressing", DressingProps);
+GetAllActorsOfClassWithTag(FName("SetDressing"), DressingProps);
 
 float64 MaxAllowedFloatGapCm = 8.0;
 float64 CrowdRadiusCm = 120.0;
@@ -52,7 +52,7 @@ for (int32 Idx = 0; Idx < DressingProps.Num(); ++Idx)
 	PropLabels.Add(Prop.GetActorNameOrLabel());
 
 	// Skip ceiling-mounted fixtures from floor-gap check
-	if (Prop.ActorHasTag(n"InteriorCeilingLight") || Prop.ActorHasTag(n"WallConduit"))
+	if (Prop.ActorHasTag(FName("InteriorCeilingLight")) || Prop.ActorHasTag(FName("WallConduit")))
 	{
 		continue;
 	}
@@ -105,11 +105,11 @@ for (int32 I = 0; I < PropPositions.Num(); ++I)
 
 if (FloatingPropCount > 0 || CrowdedPropCount > 0)
 {
-	Warning(f"Set-dressing QA flagged {FloatingPropCount} floating props (> {MaxAllowedFloatGapCm} cm) and {CrowdedPropCount} overcrowded hotspots.");
+	UE_LOGFMT(LogAngelscript, Warning, "Set-dressing QA flagged {} floating props (> {} cm) and {} overcrowded hotspots.", FloatingPropCount, MaxAllowedFloatGapCm, CrowdedPropCount);
 }
 else
 {
-	Log(f"Set-dressing QA passed for {PropPositions.Num()} props with zero floating or density violations.");
+	UE_LOGFMT(LogAngelscript, Log, "Set-dressing QA passed for {} props with zero floating or density violations.", PropPositions.Num());
 }
 
 FJsonObject Report;

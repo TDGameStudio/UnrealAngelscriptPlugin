@@ -22,14 +22,14 @@ int32 MaxMorphDeltaLodIndex = 2;
 float32 MinDeltaThresholdCm = 0.0005f;
 
 TArray<FAssetData> SkelMeshAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"SkeletalMesh"), SkelMeshAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("SkeletalMesh")), SkelMeshAssets);
 
 FJsonArray MorphFindings;
 int32 InspectedFaceMeshes = 0;
 
 for (int32 Index = 0; Index < SkelMeshAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{SkelMeshAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", SkelMeshAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/") || (!PackageStr.Contains("Face") && !PackageStr.Contains("MetaHuman")))
 	{
 		continue;
@@ -66,11 +66,11 @@ Report.SetArrayField("morphFindings", MorphFindings);
 
 if (MorphFindings.Num() > 0)
 {
-	Warning(f"MetaHuman morph target audit flagged {MorphFindings.Num()} face meshes with budget, LOD retention, or empty delta issues.");
+	UE_LOGFMT(LogAngelscript, Warning, "MetaHuman morph target audit flagged {} face meshes with budget, LOD retention, or empty delta issues.", MorphFindings.Num());
 }
 else
 {
-	Log(f"Verified {InspectedFaceMeshes} MetaHuman face meshes with clean morph target budgets and LOD stripping.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} MetaHuman face meshes with clean morph target budgets and LOD stripping.", InspectedFaceMeshes);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

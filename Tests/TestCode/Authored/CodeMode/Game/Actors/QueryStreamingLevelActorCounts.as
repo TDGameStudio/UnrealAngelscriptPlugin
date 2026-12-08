@@ -39,20 +39,20 @@ for (int32 Idx = 0; Idx < StreamingLevels.Num(); ++Idx)
 	}
 
 	FJsonObject Entry;
-	Entry.SetStringField("name", f"{Sub.GetName()}");
+	Entry.SetStringField("name", FString::Format("{}", Sub.GetName()));
 	SublevelSummary.AddObject(Entry);
 }
 
 float64 PersistentRatio = AllActors.Num() > 0 ? (float64(PersistentActorCount) * 100.0) / float64(AllActors.Num()) : 0.0;
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalActors", AllActors.Num());
 Report.SetNumberField("persistentLevelActors", PersistentActorCount);
 Report.SetNumberField("persistentRatioPercent", PersistentRatio);
 Report.SetNumberField("streamingLevelCount", StreamingLevels.Num());
 Report.SetArrayField("streamingLevels", SublevelSummary);
 
-Log(f"Streaming level distribution: {PersistentActorCount}/{AllActors.Num()} actors in persistent level, {StreamingLevels.Num()} streaming levels.");
+UE_LOGFMT(LogAngelscript, Log, "Streaming level distribution: {}/{} actors in persistent level, {} streaming levels.", PersistentActorCount, AllActors.Num(), StreamingLevels.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

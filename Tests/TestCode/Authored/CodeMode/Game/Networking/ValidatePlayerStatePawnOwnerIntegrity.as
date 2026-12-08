@@ -118,6 +118,6 @@ Report.SetNumberField("playerStates", PlayerStates.Num());
 Report.SetNumberField("orphanedPlayerStates", OrphanedPlayerStates);
 Report.SetArrayField("issues", Issues);
 
-Log(f"Player ownership audit: {Controllers.Num()} PCs, {Pawns.Num()} Pawns, {PlayerStates.Num()} PlayerStates, {Issues.Num()} integrity issues.");
+UE_LOGFMT(LogAngelscript, Log, "Player ownership audit: {} PCs, {} Pawns, {} PlayerStates, {} integrity issues.", Controllers.Num(), Pawns.Num(), PlayerStates.Num(), Issues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

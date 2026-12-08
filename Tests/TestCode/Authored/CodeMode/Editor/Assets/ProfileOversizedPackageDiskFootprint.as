@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), AllAssets, true, true);
 
 const int64 OversizedThresholdBytes = 50 * 1024 * 1024;
 TMap<FString, int64> BytesByClass;
@@ -34,7 +34,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 	}
 
 	TotalScannedBytes += DiskBytes;
-	FString ClassName = f"{Asset.AssetClassPath.GetAssetName()}";
+	FString ClassName = FString::Format("{}", Asset.AssetClassPath.GetAssetName());
 	int64 PrevBytes = 0;
 	BytesByClass.Find(ClassName, PrevBytes);
 	BytesByClass.Add(ClassName, PrevBytes + DiskBytes);
@@ -42,17 +42,19 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 	if (DiskBytes >= OversizedThresholdBytes)
 	{
 		FJsonObject Entry;
-		Entry.SetStringField("package", f"{Asset.PackageName}");
+		Entry.SetStringField("package", FString::Format("{}", Asset.PackageName));
 		Entry.SetStringField("assetClass", ClassName);
 		Entry.SetNumberField("sizeMegabytes", float64(DiskBytes) / (1024.0 * 1024.0));
 		OversizedPackages.AddObject(Entry);
-		Warning(f"Oversized package ({float64(DiskBytes) / (1024.0 * 1024.0)} MB): {Asset.PackageName}");
+		UE_LOGFMT(LogAngelscript, Warning, "Oversized package ({} MB): {}", float64(DiskBytes) / (1024.0 * 1024.0), Asset.PackageName);
 	}
 }
 
 FJsonObject ClassMegabytes;
-for (auto MapKey, auto MapValue : BytesByClass)
+for (auto& __Pair : BytesByClass)
 {
+	auto MapKey = __Pair.Key;
+	auto MapValue = __Pair.Value;
 	ClassMegabytes.SetNumberField(MapKey, float64(MapValue) / (1024.0 * 1024.0));
 }
 
@@ -63,6 +65,6 @@ Report.SetNumberField("oversizedPackageCount", OversizedPackages.Num());
 Report.SetObjectField("megabytesByClass", ClassMegabytes);
 Report.SetArrayField("oversizedPackages", OversizedPackages);
 
-Log(f"Disk footprint audit scanned {AllAssets.Num()} assets totaling {float64(TotalScannedBytes) / (1024.0 * 1024.0)} MB.");
+UE_LOGFMT(LogAngelscript, Log, "Disk footprint audit scanned {} assets totaling {} MB.", AllAssets.Num(), float64(TotalScannedBytes) / (1024.0 * 1024.0));
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

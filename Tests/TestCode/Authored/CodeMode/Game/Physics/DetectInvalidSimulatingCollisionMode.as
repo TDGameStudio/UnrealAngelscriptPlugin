@@ -57,28 +57,28 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			MismatchCount++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Prim.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Prim.GetName()));
 			Item.SetBoolField("missingPhysicsCollision", bNoPhysicsCollision);
 			Item.SetBoolField("notMovable", bNotMovable);
-			Item.SetStringField("profile", f"{Prim.GetCollisionProfileName()}");
+			Item.SetStringField("profile", FString::Format("{}", Prim.GetCollisionProfileName()));
 			Mismatches.AddObject(Item);
 		}
 	}
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("simulatingCount", SimulatingCount);
 Report.SetNumberField("mismatchCount", MismatchCount);
 Report.SetArrayField("mismatches", Mismatches);
 
 if (MismatchCount > 0)
 {
-	Warning(f"Detected {MismatchCount} simulating primitives with invalid collision mode or mobility.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} simulating primitives with invalid collision mode or mobility.", MismatchCount);
 }
 else
 {
-	Log(f"All {SimulatingCount} simulating primitives have valid movable physics collision settings.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} simulating primitives have valid movable physics collision settings.", SimulatingCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

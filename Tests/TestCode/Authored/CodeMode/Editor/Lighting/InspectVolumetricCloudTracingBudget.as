@@ -43,6 +43,6 @@ FJsonObject Report;
 Report.SetNumberField("volumetricCloudCount", CloudActors.Num());
 Report.SetArrayField("clouds", Entries);
 
-Log(f"Inspected {CloudActors.Num()} VolumetricCloud actors.");
+UE_LOGFMT(LogAngelscript, Log, "Inspected {} VolumetricCloud actors.", CloudActors.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

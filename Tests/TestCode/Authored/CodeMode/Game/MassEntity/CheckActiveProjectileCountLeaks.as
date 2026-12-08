@@ -80,14 +80,14 @@ for (int32 KeyIdx = 0; KeyIdx < ClassKeys.Num(); ++KeyIdx)
 		Item.SetStringField("actorClass", ClassName);
 		Item.SetNumberField("activeCount", Count);
 		LeakingClasses.AddObject(Item);
-		Warning(f"Projectile class {ClassName} has {Count} live actors (budget {PerClassProjectileBudget}).");
+		UE_LOGFMT(LogAngelscript, Warning, "Projectile class {} has {} live actors (budget {}).", ClassName, Count, PerClassProjectileBudget);
 	}
 }
 
 bool bGlobalBudgetExceeded = TotalProjectiles > GlobalProjectileBudget;
 if (bGlobalBudgetExceeded)
 {
-	Warning(f"Total live projectiles ({TotalProjectiles}) exceed global budget ({GlobalProjectileBudget}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Total live projectiles ({}) exceed global budget ({}).", TotalProjectiles, GlobalProjectileBudget);
 }
 
 FJsonObject Report;
@@ -98,6 +98,6 @@ Report.SetNumberField("leakingClassCount", LeakingClasses.Num());
 Report.SetObjectField("countByClass", ClassHistogram);
 Report.SetArrayField("leakingClasses", LeakingClasses);
 
-Log(f"Active projectile audit: {TotalProjectiles} live ({InactiveProjectiles} inactive), {LeakingClasses.Num()} classes over budget.");
+UE_LOGFMT(LogAngelscript, Log, "Active projectile audit: {} live ({} inactive), {} classes over budget.", TotalProjectiles, InactiveProjectiles, LeakingClasses.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

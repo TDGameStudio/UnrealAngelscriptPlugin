@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray ShadowFindings;
 int32 ScannedCompositeTables = 0;
@@ -26,7 +26,7 @@ int32 ScannedCompositeTables = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"CompositeDataTable")
+	if (Asset.AssetClassPath.AssetName != FName("CompositeDataTable"))
 	{
 		continue;
 	}
@@ -78,11 +78,11 @@ Report.SetArrayField("shadowedRows", ShadowFindings);
 
 if (ShadowFindings.Num() > 0)
 {
-	Warning(f"Detected {ShadowFindings.Num()} shadowed row overrides across {ScannedCompositeTables} CompositeDataTables.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} shadowed row overrides across {} CompositeDataTables.", ShadowFindings.Num(), ScannedCompositeTables);
 }
 else
 {
-	Log(f"No shadowed parent row collisions found across {ScannedCompositeTables} CompositeDataTables.");
+	UE_LOGFMT(LogAngelscript, Log, "No shadowed parent row collisions found across {} CompositeDataTables.", ScannedCompositeTables);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

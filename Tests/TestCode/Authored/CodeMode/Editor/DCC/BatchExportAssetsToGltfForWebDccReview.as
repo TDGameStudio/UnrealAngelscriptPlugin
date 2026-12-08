@@ -17,10 +17,10 @@
  * @summary Exports /Game/Art/LookdevReview static meshes to .glb with baked material textures and records exported file sizes and warnings.
  * @topic CodeMode
  */
-FString GltfExportDir = f"{FPaths::ProjectSavedDir()}Exports/GLTF";
+FString GltfExportDir = FString::Format("{}Exports/GLTF", FPaths::ProjectSavedDir());
 
 TArray<FAssetData> ReviewAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Art/LookdevReview", ReviewAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Art/LookdevReview"), ReviewAssets, true);
 
 UGLTFExportOptions ExportOptions = ExportAudit::CreateDefaultGltfExportOptions();
 ExportOptions.bBakeMaterialInputs = true;
@@ -39,7 +39,7 @@ for (int32 Index = 0; Index < ReviewAssets.Num(); ++Index)
 		continue;
 	}
 
-	FString OutputGlb = f"{GltfExportDir}/{Mesh.GetName()}.glb";
+	FString OutputGlb = FString::Format("{}/{}.glb", GltfExportDir, Mesh.GetName());
 	FGLTFExportMessages Messages;
 	bool bExported = UGLTFExporter::ExportToGLTF(Mesh, OutputGlb, ExportOptions, Messages);
 
@@ -66,6 +66,6 @@ Report.SetNumberField("succeededCount", SucceededCount);
 Report.SetNumberField("totalExportBytes", TotalExportBytes);
 Report.SetArrayField("results", ExportResults);
 
-Log(f"Exported {SucceededCount} static meshes to GLB ({TotalExportBytes} total bytes) in {GltfExportDir}.");
+UE_LOGFMT(LogAngelscript, Log, "Exported {} static meshes to GLB ({} total bytes) in {}.", SucceededCount, TotalExportBytes, GltfExportDir);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

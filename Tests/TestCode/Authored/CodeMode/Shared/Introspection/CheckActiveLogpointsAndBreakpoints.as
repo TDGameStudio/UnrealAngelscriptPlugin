@@ -32,7 +32,7 @@ for (int32 Index = 0; Index < ActiveLogpoints.Num(); ++Index)
 	if (Info.HitCount > 1000)
 	{
 		HighHitCount += 1;
-		Warning(f"High-frequency logpoint id={Info.LogpointId} on {Info.ScriptFilePath}:{Info.LineNumber} has {Info.HitCount} hits.");
+		UE_LOGFMT(LogAngelscript, Warning, "High-frequency logpoint id={} on {}:{} has {} hits.", Info.LogpointId, Info.ScriptFilePath, Info.LineNumber, Info.HitCount);
 	}
 
 	if (!bFileExists || !bModuleLoaded)
@@ -54,6 +54,6 @@ Report.SetNumberField("staleLogpointCount", StaleCount);
 Report.SetNumberField("highHitLogpointCount", HighHitCount);
 Report.SetArrayField("staleProbes", StaleProbes);
 
-Log(f"Audited {ActiveLogpoints.Num()} active logpoints; flagged {StaleCount} stale and {HighHitCount} high-frequency probes.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} active logpoints; flagged {} stale and {} high-frequency probes.", ActiveLogpoints.Num(), StaleCount, HighHitCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

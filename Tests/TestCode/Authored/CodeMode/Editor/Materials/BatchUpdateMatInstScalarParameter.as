@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), Assets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -57,6 +57,6 @@ Report.SetNumberField("scannedCount", ScannedCount);
 Report.SetNumberField("processedCount", Processed.Num());
 Report.SetArrayField("items", Processed);
 
-Log(f"Batch scalar update: scanned {ScannedCount} assets under /Game/Environment ({Processed.Num()} processed).");
+UE_LOGFMT(LogAngelscript, Log, "Batch scalar update: scanned {} assets under /Game/Environment ({} processed).", ScannedCount, Processed.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -127,6 +127,6 @@ Report.SetNumberField("maxChainDepth", MaxChainDepth);
 Report.SetNumberField("nodesAtDepthFiveOrMore", DeepNodeCount);
 Report.SetArrayField("deepChainSamples", DeepChains);
 
-Log(f"Tick prerequisite chain depth: max depth={MaxChainDepth}, {DeepNodeCount} nodes at depth >= 5.");
+UE_LOGFMT(LogAngelscript, Log, "Tick prerequisite chain depth: max depth={}, {} nodes at depth >= 5.", MaxChainDepth, DeepNodeCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

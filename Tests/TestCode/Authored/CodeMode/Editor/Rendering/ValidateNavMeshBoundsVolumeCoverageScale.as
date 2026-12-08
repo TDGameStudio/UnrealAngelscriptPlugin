@@ -67,11 +67,11 @@ for (int32 Index = 0; Index < NavVolumes.Num(); ++Index)
 
 if (NavVolumes.Num() == 0)
 {
-	Warning("No NavMeshBoundsVolume actors found in the current world.");
+	UE_LOGFMT(LogAngelscript, Warning, "No NavMeshBoundsVolume actors found in the current world.");
 }
 else
 {
-	Log(f"Audited {NavVolumes.Num()} NavMeshBoundsVolumes ({TotalVolumeCubicMeters} m3 total, {Findings.Num()} issues).");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} NavMeshBoundsVolumes ({} m3 total, {} issues).", NavVolumes.Num(), TotalVolumeCubicMeters, Findings.Num());
 }
 
 FJsonObject Report;

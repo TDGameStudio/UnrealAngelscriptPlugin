@@ -78,6 +78,6 @@ Report.SetNumberField("removedProbes", RemovedCount);
 Report.SetNumberField("totalPolledHits", TotalPolledHits);
 Report.SetArrayField("probes", ProbeSummaries);
 
-Log(f"Conditional logpoint batch complete: {ScriptFiles.Num()} probes, {TotalPolledHits} hits polled, {RemovedCount} removed.");
+UE_LOGFMT(LogAngelscript, Log, "Conditional logpoint batch complete: {} probes, {} hits polled, {} removed.", ScriptFiles.Num(), TotalPolledHits, RemovedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

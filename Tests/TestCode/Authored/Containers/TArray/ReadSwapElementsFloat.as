@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TArray<float> reports Swap order.
+ * @summary A const& TArray<float> reports Swap order.
  * @topic Containers
  *
  * ReadSwapElementsFloat
  */
 /**
  * @begin ReadSwapElementsFloat
- * @summary A const&in TArray<float> reports Swap order.
+ * @summary A const& TArray<float> reports Swap order.
  * @topic Containers
  */
-bool ReadSwapElementsFloat(const TArray<float>&in Values)
+bool ReadSwapElementsFloat(const TArray<float>& Values)
 {
 	return Values.Num() == 3 && Values[0] == 30.0f && Values[1] == 20.0f && Values[2] == 10.0f;
 }

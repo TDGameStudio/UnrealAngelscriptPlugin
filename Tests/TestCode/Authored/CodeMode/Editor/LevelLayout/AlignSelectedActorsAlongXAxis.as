@@ -22,7 +22,7 @@ FJsonObject Report;
 
 if (Selected.Num() < 2 || Selected[0] == nullptr)
 {
-	Warning("Select at least two actors to align along the X axis.");
+	UE_LOGFMT(LogAngelscript, Warning, "Select at least two actors to align along the X axis.");
 	Report.SetBoolField("aligned", false);
 	Report.SetNumberField("selectedCount", Selected.Num());
 	CodeMode::SetResultJson(Report.SaveToString(false));
@@ -57,7 +57,7 @@ else
 	Report.SetNumberField("movedCount", MovedCount);
 	Report.SetArrayField("movedActors", MovedNames);
 
-	Log(f"Aligned {MovedCount} selected actors to anchor {Anchor.GetActorNameOrLabel()} along X axis.");
+	UE_LOGFMT(LogAngelscript, Log, "Aligned {} selected actors to anchor {} along X axis.", MovedCount, Anchor.GetActorNameOrLabel());
 	CodeMode::SetResultJson(Report.SaveToString(false));
 }
 /** @end */

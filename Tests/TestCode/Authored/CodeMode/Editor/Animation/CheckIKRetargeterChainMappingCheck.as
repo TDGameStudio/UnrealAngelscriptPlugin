@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 int32 ScannedRetargeters = 0;
 FJsonArray IncompleteRetargeters;
@@ -65,7 +65,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		FName MappedSource = Controller.GetSourceChain(Setting.TargetChain);
 		if (MappedSource == NAME_None)
 		{
-			UnmappedTargetChains.AddString(f"{Setting.TargetChain}");
+			UnmappedTargetChains.AddString(FString::Format("{}", Setting.TargetChain));
 		}
 	}
 
@@ -78,7 +78,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		Entry.SetNumberField("totalTargetChains", ChainSettings.Num());
 		Entry.SetArrayField("unmappedTargetChains", UnmappedTargetChains);
 		IncompleteRetargeters.AddObject(Entry);
-		Warning(f"IK Retargeter {Retargeter.GetName()} has {UnmappedTargetChains.Num()} unmapped target chains.");
+		UE_LOGFMT(LogAngelscript, Warning, "IK Retargeter {} has {} unmapped target chains.", Retargeter.GetName(), UnmappedTargetChains.Num());
 	}
 }
 
@@ -87,6 +87,6 @@ Report.SetNumberField("scannedRetargeters", ScannedRetargeters);
 Report.SetNumberField("incompleteCount", IncompleteRetargeters.Num());
 Report.SetArrayField("incompleteRetargeters", IncompleteRetargeters);
 
-Log(f"Audited {ScannedRetargeters} IK Retargeters; found {IncompleteRetargeters.Num()} with missing rigs or unmapped chains.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} IK Retargeters; found {} with missing rigs or unmapped chains.", ScannedRetargeters, IncompleteRetargeters.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -19,14 +19,14 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MediaTexAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/MediaAssets", n"MediaTexture"), MediaTexAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/MediaAssets"), FName("MediaTexture")), MediaTexAssets);
 
 FJsonArray TextureFindings;
 int32 InspectedTextures = 0;
 
 for (int32 Index = 0; Index < MediaTexAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{MediaTexAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", MediaTexAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -66,11 +66,11 @@ Report.SetArrayField("textureFindings", TextureFindings);
 
 if (TextureFindings.Num() > 0)
 {
-	Warning(f"MediaTexture audit flagged {TextureFindings.Num()} textures with AutoClear, mipmap, or linear/SRGB mismatches.");
+	UE_LOGFMT(LogAngelscript, Warning, "MediaTexture audit flagged {} textures with AutoClear, mipmap, or linear/SRGB mismatches.", TextureFindings.Num());
 }
 else
 {
-	Log(f"Verified {InspectedTextures} UMediaTexture assets with consistent AutoClear, mipmap, and SRGB settings.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} UMediaTexture assets with consistent AutoClear, mipmap, and SRGB settings.", InspectedTextures);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

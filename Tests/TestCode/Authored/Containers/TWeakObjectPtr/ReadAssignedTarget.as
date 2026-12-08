@@ -17,7 +17,7 @@ class UTWeakObjectPtrAssignObject : UObject
 
 bool ReadAssignedTarget()
 {
-	UObject Target = NewObject(GetTransientPackage(), UTWeakObjectPtrAssignObject::StaticClass(), n"TWeakObjAssign_Read", true);
+	UObject Target = NewObject(GetTransientPackage(), UTWeakObjectPtrAssignObject::StaticClass(), FName("TWeakObjAssign_Read"), true);
 	if (Target == nullptr)
 	{
 		return false;

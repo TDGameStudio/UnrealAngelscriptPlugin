@@ -62,7 +62,7 @@ for (int32 Index = 0; Index < Lines.Num(); ++Index)
 
 if (RuntimeMissCount > 0)
 {
-	Warning(f"ShaderPipelineCache recorded {RuntimeMissCount} runtime PSO misses; capture a fresh .rec.upipelinecache.");
+	UE_LOGFMT(LogAngelscript, Warning, "ShaderPipelineCache recorded {} runtime PSO misses; capture a fresh .rec.upipelinecache.", RuntimeMissCount);
 }
 
 FJsonObject Report;
@@ -72,6 +72,6 @@ Report.SetNumberField("runtimePsoMisses", RuntimeMissCount);
 Report.SetStringField("batchMode", BatchMode);
 Report.SetBoolField("hasPendingWork", RemainingCount > 0);
 
-Log(f"PSO cache report: precompiled={PrecompiledCount}, remaining={RemainingCount}, misses={RuntimeMissCount}, mode={BatchMode}.");
+UE_LOGFMT(LogAngelscript, Log, "PSO cache report: precompiled={}, remaining={}, misses={}, mode={}.", PrecompiledCount, RemainingCount, RuntimeMissCount, BatchMode);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

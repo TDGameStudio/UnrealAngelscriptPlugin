@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray Issues;
 int32 ScannedBlackboards = 0;
@@ -28,7 +28,7 @@ int32 DeprecatedBaseClassCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"BlackboardData")
+	if (Assets[Index].AssetClassPath.AssetName != FName("BlackboardData"))
 	{
 		continue;
 	}
@@ -107,11 +107,11 @@ Report.SetArrayField("issues", Issues);
 
 if (Issues.Num() > 0)
 {
-	Warning(f"Found {Issues.Num()} invalid or overly broad Object/Class Blackboard key BaseClass entries across {ScannedBlackboards} assets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} invalid or overly broad Object/Class Blackboard key BaseClass entries across {} assets.", Issues.Num(), ScannedBlackboards);
 }
 else
 {
-	Log(f"All Object and Class Blackboard keys across {ScannedBlackboards} assets specify valid, narrowed BaseClass types.");
+	UE_LOGFMT(LogAngelscript, Log, "All Object and Class Blackboard keys across {} assets specify valid, narrowed BaseClass types.", ScannedBlackboards);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

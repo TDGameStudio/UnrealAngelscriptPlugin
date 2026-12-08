@@ -68,7 +68,7 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 		if (PhysMat == nullptr || PhysMat.GetName() == "DefaultPhysicalMaterial")
 		{
 			FJsonObject Entry;
-			Entry.SetStringField("layerName", f"{LayerInfo.LayerName}");
+			Entry.SetStringField("layerName", FString::Format("{}", LayerInfo.LayerName));
 			Entry.SetStringField("assetPath", AssetPath);
 			Entry.SetStringField("physMaterial", PhysMat != nullptr ? PhysMat.GetPathName() : "None");
 			Entry.SetBoolField("noWeightBlend", LayerInfo.bNoWeightBlend);
@@ -78,18 +78,18 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("uniqueLayersChecked", TotalLayersChecked);
 Report.SetNumberField("missingPhysMaterialCount", MissingPhysMatLayers.Num());
 Report.SetArrayField("missingPhysMatLayers", MissingPhysMatLayers);
 
 if (MissingPhysMatLayers.Num() > 0)
 {
-	Warning(f"Found {MissingPhysMatLayers.Num()} landscape layer info objects missing a custom PhysicalMaterial.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} landscape layer info objects missing a custom PhysicalMaterial.", MissingPhysMatLayers.Num());
 }
 else
 {
-	Log(f"Verified custom PhysicalMaterial assignments across {TotalLayersChecked} landscape layer info assets.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified custom PhysicalMaterial assignments across {} landscape layer info assets.", TotalLayersChecked);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

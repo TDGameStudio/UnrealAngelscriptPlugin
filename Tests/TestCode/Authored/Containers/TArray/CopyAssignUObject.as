@@ -17,9 +17,9 @@ class UTArrayCopyAssignUObjectHost : UObject
 
 bool CopyAssignUObject()
 {
-	UObject First = NewObject(GetTransientPackage(), UTArrayCopyAssignUObjectHost::StaticClass(), n"CopyAssign_First", true);
-	UObject Second = NewObject(GetTransientPackage(), UTArrayCopyAssignUObjectHost::StaticClass(), n"CopyAssign_Second", true);
-	UObject Third = NewObject(GetTransientPackage(), UTArrayCopyAssignUObjectHost::StaticClass(), n"CopyAssign_Third", true);
+	UObject First = NewObject(GetTransientPackage(), UTArrayCopyAssignUObjectHost::StaticClass(), FName("CopyAssign_First"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTArrayCopyAssignUObjectHost::StaticClass(), FName("CopyAssign_Second"), true);
+	UObject Third = NewObject(GetTransientPackage(), UTArrayCopyAssignUObjectHost::StaticClass(), FName("CopyAssign_Third"), true);
 	TArray<UObject> Right;
 	Right.Add(First);
 	Right.Add(Second);

@@ -82,6 +82,6 @@ Report.SetNumberField("suspiciousStackThreshold", SuspiciousStackThreshold);
 Report.SetNumberField("suspectedLeakCount", SuspectedLeaks.Num());
 Report.SetArrayField("suspectedLeaks", SuspectedLeaks);
 
-Log(f"GAS loose tag refcount audit in {World.GetName()}: {TotalLooseTagEntries} loose tags across {InspectedASCs} ASCs; {SuspectedLeaks.Num()} suspected leaks (>= {SuspiciousStackThreshold} or negative).");
+UE_LOGFMT(LogAngelscript, Log, "GAS loose tag refcount audit in {}: {} loose tags across {} ASCs; {} suspected leaks (>= {} or negative).", World.GetName(), TotalLooseTagEntries, InspectedASCs, SuspectedLeaks.Num(), SuspiciousStackThreshold);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

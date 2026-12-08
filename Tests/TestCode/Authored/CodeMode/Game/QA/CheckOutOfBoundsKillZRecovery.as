@@ -59,7 +59,7 @@ for (int32 Idx = 0; Idx < Starts.Num(); ++Idx)
 }
 
 TArray<AActor> EdgeProbes;
-GetAllActorsOfClassWithTag(n"EdgeProbe", EdgeProbes);
+GetAllActorsOfClassWithTag(FName("EdgeProbe"), EdgeProbes);
 for (int32 Idx = 0; Idx < EdgeProbes.Num(); ++Idx)
 {
 	AActor Probe = EdgeProbes[Idx];
@@ -91,6 +91,6 @@ Report.SetNumberField("edgeProbeCount", EdgeProbes.Num());
 Report.SetNumberField("issueCount", Issues.Num());
 Report.SetArrayField("issues", Issues);
 
-Log(f"KillZ recovery audit inspected {Starts.Num()} starts and {EdgeProbes.Num()} edge probes ({Issues.Num()} issues, KillZ={KillZ}).");
+UE_LOGFMT(LogAngelscript, Log, "KillZ recovery audit inspected {} starts and {} edge probes ({} issues, KillZ={}).", Starts.Num(), EdgeProbes.Num(), Issues.Num(), KillZ);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

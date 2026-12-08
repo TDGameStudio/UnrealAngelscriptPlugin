@@ -92,6 +92,6 @@ Report.SetNumberField("farTierThrottled", FarTierThrottled);
 Report.SetNumberField("totalThrottled", MidTierThrottled + FarTierThrottled);
 Report.SetArrayField("modifiedSamples", ModifiedSamples);
 
-Log(f"Throttled {MidTierThrottled} mid-range and {FarTierThrottled} far-range ambient actors.");
+UE_LOGFMT(LogAngelscript, Log, "Throttled {} mid-range and {} far-range ambient actors.", MidTierThrottled, FarTierThrottled);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

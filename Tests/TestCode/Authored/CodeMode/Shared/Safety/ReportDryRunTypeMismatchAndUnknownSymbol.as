@@ -19,5 +19,5 @@
  */
 int32 BadTypeAssignment = "not-an-integer-value";
 FString MissingResult = NonExistentAuditHelper(BadTypeAssignment);
-Log(f"Unreachable after compile errors: {MissingResult}");
+UE_LOGFMT(LogAngelscript, Log, "Unreachable after compile errors: {}", MissingResult);
 /** @end */

@@ -41,8 +41,8 @@ for (int32 Row = 0; Row < RowCount; ++Row)
 		}
 
 		Swatch.SetActorScale3D(FVector(0.5, 0.5, 0.5));
-		Swatch.Tags.Add(n"LookdevColorChecker");
-		Swatch.Tags.Add(FName(f"SwatchR{Row}C{Col}"));
+		Swatch.Tags.Add(FName("LookdevColorChecker"));
+		Swatch.Tags.Add(FName(FString::Format("SwatchR{}C{}", Row, Col)));
 
 		FJsonObject Item;
 		Item.SetStringField("actor", Swatch.GetActorNameOrLabel());
@@ -53,12 +53,12 @@ for (int32 Row = 0; Row < RowCount; ++Row)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("rows", RowCount);
 Report.SetNumberField("columns", ColCount);
 Report.SetNumberField("swatchCount", Swatches.Num());
 Report.SetArrayField("swatches", Swatches);
 
-Log(f"Spawned {Swatches.Num()} color-checker swatch actors in {World.GetName()}.");
+UE_LOGFMT(LogAngelscript, Log, "Spawned {} color-checker swatch actors in {}.", Swatches.Num(), World.GetName());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -35,17 +35,17 @@ for (int32 Index = 0; Index < Submixes.Num(); ++Index)
 	if (Sub.PeakDb >= -0.5)
 	{
 		FJsonObject Clip;
-		Clip.SetStringField("submix", f"{Sub.SubmixName}");
+		Clip.SetStringField("submix", FString::Format("{}", Sub.SubmixName));
 		Clip.SetNumberField("peakDb", Sub.PeakDb);
 		Clip.SetNumberField("rmsDb", Sub.RmsDb);
 		ClippingSubmixes.AddObject(Clip);
-		Warning(f"Audio submix '{Sub.SubmixName}' near/above clipping: {Sub.PeakDb} dBFS.");
+		UE_LOGFMT(LogAngelscript, Warning, "Audio submix '{}' near/above clipping: {} dBFS.", Sub.SubmixName, Sub.PeakDb);
 	}
 
 	if (Sub.ActiveEffectCount >= 6)
 	{
 		FJsonObject Heavy;
-		Heavy.SetStringField("submix", f"{Sub.SubmixName}");
+		Heavy.SetStringField("submix", FString::Format("{}", Sub.SubmixName));
 		Heavy.SetNumberField("activeEffectCount", Sub.ActiveEffectCount);
 		Heavy.SetNumberField("sendCount", Sub.SendCount);
 		HeavyDspSubmixes.AddObject(Heavy);
@@ -60,6 +60,6 @@ Report.SetNumberField("heavyDspCount", HeavyDspSubmixes.Num());
 Report.SetArrayField("clippingSubmixes", ClippingSubmixes);
 Report.SetArrayField("heavyDspSubmixes", HeavyDspSubmixes);
 
-Log(f"Audio submix audit inspected {Submixes.Num()} submixes ({ClippingSubmixes.Num()} clipping, {HeavyDspSubmixes.Num()} heavy DSP).");
+UE_LOGFMT(LogAngelscript, Log, "Audio submix audit inspected {} submixes ({} clipping, {} heavy DSP).", Submixes.Num(), ClippingSubmixes.Num(), HeavyDspSubmixes.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

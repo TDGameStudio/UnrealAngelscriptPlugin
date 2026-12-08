@@ -19,11 +19,11 @@
  */
 TSet<FString> ReferencedKeys;
 TArray<FAssetData> WidgetAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), WidgetAssets, true);
 
 for (int32 i = 0; i < WidgetAssets.Num(); ++i)
 {
-	if (WidgetAssets[i].AssetClassPath.GetAssetName() != n"WidgetBlueprint")
+	if (WidgetAssets[i].AssetClassPath.GetAssetName() != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -42,21 +42,21 @@ for (int32 i = 0; i < WidgetAssets.Num(); ++i)
 		const FText& Value = Txt.GetText();
 		if (FTextInspector::IsFromStringTable(Value))
 		{
-			FString FullKey = f"{FTextInspector::GetTableId(Value)}::{FTextInspector::GetKey(Value)}";
+			FString FullKey = FString::Format("{}::{}", FTextInspector::GetTableId(Value), FTextInspector::GetKey(Value));
 			ReferencedKeys.Add(FullKey);
 		}
 	}
 }
 
 TArray<FAssetData> StringTables;
-IAssetRegistry::GetAssetsByPath(n"/Game/Localization", StringTables, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Localization"), StringTables, true);
 
 FJsonArray OrphanedEntries;
 int32 TotalTableEntries = 0;
 
 for (int32 t = 0; t < StringTables.Num(); ++t)
 {
-	if (StringTables[t].AssetClassPath.GetAssetName() != n"StringTable")
+	if (StringTables[t].AssetClassPath.GetAssetName() != FName("StringTable"))
 	{
 		continue;
 	}
@@ -68,7 +68,7 @@ for (int32 t = 0; t < StringTables.Num(); ++t)
 	for (int32 k = 0; k < AllKeys.Num(); ++k)
 	{
 		TotalTableEntries++;
-		FString Composite = f"{TableId}::{AllKeys[k]}";
+		FString Composite = FString::Format("{}::{}", TableId, AllKeys[k]);
 		if (!ReferencedKeys.Contains(Composite))
 		{
 			FJsonObject Orphan;
@@ -86,5 +86,5 @@ Report.SetNumberField("orphanedEntryCount", OrphanedEntries.Num());
 Report.SetArrayField("orphanedEntries", OrphanedEntries);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Scanned {TotalTableEntries} StringTable entries against {ReferencedKeys.Num()} UI references; found {OrphanedEntries.Num()} orphaned keys.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} StringTable entries against {} UI references; found {} orphaned keys.", TotalTableEntries, ReferencedKeys.Num(), OrphanedEntries.Num());
 /** @end */

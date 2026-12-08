@@ -72,7 +72,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			ExplodingCount++;
 			FJsonObject Entry;
 			Entry.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Entry.SetStringField("component", f"{Prim.GetName()}");
+			Entry.SetStringField("component", FString::Format("{}", Prim.GetName()));
 			Entry.SetNumberField("linearSpeedCmS", LinSpeed);
 			Entry.SetNumberField("angularSpeedRadS", AngSpeed);
 			Entry.SetNumberField("massKg", Prim.GetMass());
@@ -82,7 +82,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("simulatingBodies", SimulatingCount);
 Report.SetNumberField("explodingBodies", ExplodingCount);
 Report.SetNumberField("peakLinearSpeedCmS", PeakLinearSpeed);
@@ -91,11 +91,11 @@ Report.SetArrayField("offenders", Offenders);
 
 if (ExplodingCount > 0)
 {
-	Warning(f"Detected {ExplodingCount} simulating bodies exceeding velocity explosion thresholds.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} simulating bodies exceeding velocity explosion thresholds.", ExplodingCount);
 }
 else
 {
-	Log(f"Checked {SimulatingCount} simulating bodies; no velocity explosions detected.");
+	UE_LOGFMT(LogAngelscript, Log, "Checked {} simulating bodies; no velocity explosions detected.", SimulatingCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -65,6 +65,6 @@ Report.SetNumberField("heavySmallPropCount", HeavySmallPropCount);
 Report.SetNumberField("totalFlaggedWantedMB", TotalFlaggedMB);
 Report.SetArrayField("offenderComponents", Offenders);
 
-Log(f"Near-camera texture load audit: {HeavySmallPropCount} small props requesting {TotalFlaggedMB} MB wanted VRAM.");
+UE_LOGFMT(LogAngelscript, Log, "Near-camera texture load audit: {} small props requesting {} MB wanted VRAM.", HeavySmallPropCount, TotalFlaggedMB);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -21,7 +21,7 @@ int32 MaxAllowedDepth = 8;
 int32 MaxAllowedNodes = 24;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio"), Assets, true);
 
 FJsonArray OverBudgetCues;
 int32 ScannedCues = 0;
@@ -102,6 +102,6 @@ Report.SetNumberField("maxAllowedNodes", MaxAllowedNodes);
 Report.SetNumberField("overBudgetCount", OverBudgetCues.Num());
 Report.SetArrayField("overBudgetCues", OverBudgetCues);
 
-Log(f"Audited {ScannedCues} SoundCues for graph depth and node count; {OverBudgetCues.Num()} exceeded budget.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} SoundCues for graph depth and node count; {} exceeded budget.", ScannedCues, OverBudgetCues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

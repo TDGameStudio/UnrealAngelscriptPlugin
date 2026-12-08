@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MatAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Materials", MatAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Materials"), MatAssets, true);
 
 const int32 MaxMobilePixelInstructions = 180;
 int32 MaterialsChecked = 0;
@@ -30,7 +30,7 @@ FJsonArray Violations;
 for (int32 Index = 0; Index < MatAssets.Num(); ++Index)
 {
 	FAssetData Asset = MatAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Material")
+	if (Asset.AssetClassPath.AssetName != FName("Material"))
 	{
 		continue;
 	}
@@ -82,7 +82,7 @@ for (int32 Index = 0; Index < MatAssets.Num(); ++Index)
 	if (bOverInstr || bHasUnguardedCustom || bUsesUnsupportedSceneTex)
 	{
 		FJsonObject Hit;
-		Hit.SetStringField("packageName", f"{Asset.PackageName}");
+		Hit.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
 		Hit.SetNumberField("es31PixelInstructions", PixelInstr);
 		Hit.SetNumberField("es31VertexInstructions", VertexInstr);
 		Hit.SetNumberField("customHlslNodeCount", CustomHlslBlocks.Num());
@@ -101,11 +101,11 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"Mobile shader compliance audit flagged {Violations.Num()} materials ({OverInstructionCount} >{MaxMobilePixelInstructions} pixel instrs, {UnguardedCustomHlslCount} unguarded Custom HLSL).");
+	UE_LOGFMT(LogAngelscript, Warning, "Mobile shader compliance audit flagged {} materials ({} >{} pixel instrs, {} unguarded Custom HLSL).", Violations.Num(), OverInstructionCount, MaxMobilePixelInstructions, UnguardedCustomHlslCount);
 }
 else
 {
-	Log(f"Mobile shader compliance audit passed across {MaterialsChecked} materials.");
+	UE_LOGFMT(LogAngelscript, Log, "Mobile shader compliance audit passed across {} materials.", MaterialsChecked);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

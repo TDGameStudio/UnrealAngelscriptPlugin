@@ -50,7 +50,7 @@ for (int32 Index = 0; Index < AllLights.Num(); ++Index)
 	if (DomainName != "MD_LightFunction")
 	{
 		WrongDomainCount += 1;
-		Warnings.AddString(f"Material '{FuncMat.GetName()}' has domain '{DomainName}' instead of MD_LightFunction.");
+		Warnings.AddString(FString::Format("Material '{}' has domain '{}' instead of MD_LightFunction.", FuncMat.GetName(), DomainName));
 	}
 	if (FadeDist <= 0.0f && Cast<ADirectionalLight>(LightActor) == nullptr)
 	{
@@ -60,7 +60,7 @@ for (int32 Index = 0; Index < AllLights.Num(); ++Index)
 	if (BasePassInstructions > 120)
 	{
 		ExpensiveShaderCount += 1;
-		Warnings.AddString(f"LightFunction shader instruction count ({BasePassInstructions}) exceeds 120-instruction budget.");
+		Warnings.AddString(FString::Format("LightFunction shader instruction count ({}) exceeds 120-instruction budget.", BasePassInstructions));
 	}
 
 	FJsonObject Entry;
@@ -73,7 +73,7 @@ for (int32 Index = 0; Index < AllLights.Num(); ++Index)
 	FunctionEntries.AddObject(Entry);
 }
 
-Log(f"Audited {LightsWithFunction} lights with LightFunctions: {WrongDomainCount} wrong domain, {InfiniteFadeCount} no fade, {ExpensiveShaderCount} expensive.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} lights with LightFunctions: {} wrong domain, {} no fade, {} expensive.", LightsWithFunction, WrongDomainCount, InfiniteFadeCount, ExpensiveShaderCount);
 
 FJsonObject Report;
 Report.SetNumberField("totalLightsScanned", AllLights.Num());

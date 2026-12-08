@@ -74,6 +74,6 @@ Report.SetNumberField("watchedCVarCount", WatchedCVars.Num());
 Report.SetNumberField("restoredShadowTier", OriginalShadowTier);
 Report.SetArrayField("tiers", TierSnapshots);
 
-Log(f"Compared {WatchedCVars.Num()} CVars across {TierSnapshots.Num()} scalability tiers and restored original tiers.");
+UE_LOGFMT(LogAngelscript, Log, "Compared {} CVars across {} scalability tiers and restored original tiers.", WatchedCVars.Num(), TierSnapshots.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

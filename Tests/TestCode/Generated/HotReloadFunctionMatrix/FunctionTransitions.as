@@ -144,7 +144,7 @@ UCLASS()
 class UGenHrFuncHost : UObject
 {
 	UFUNCTION(BlueprintCallable)
-	int32 Compute(int32 A, int32& out B) const
+	int32 Compute(int32 A, int32& B) const
 	{
 		B = A; return A;
 	}

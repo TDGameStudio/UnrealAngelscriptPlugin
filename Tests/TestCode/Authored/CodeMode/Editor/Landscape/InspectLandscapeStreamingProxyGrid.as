@@ -73,12 +73,12 @@ for (int32 Index = 0; Index < Proxies.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("landscapeProxyCount", Proxies.Num());
 Report.SetNumberField("nonUniformScaleProxyCount", NonUniformScaleCount);
 Report.SetNumberField("proxiesWithDisabledCollision", DisabledCollisionCount);
 Report.SetArrayField("proxies", ProxySummaries);
 
-Log(f"Audited {Proxies.Num()} landscape proxies ({NonUniformScaleCount} non-uniform XY scale, {DisabledCollisionCount} with no-collision components).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} landscape proxies ({} non-uniform XY scale, {} with no-collision components).", Proxies.Num(), NonUniformScaleCount, DisabledCollisionCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

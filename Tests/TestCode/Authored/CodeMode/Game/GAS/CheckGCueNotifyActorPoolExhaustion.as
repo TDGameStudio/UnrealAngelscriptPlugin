@@ -72,11 +72,11 @@ Report.SetArrayField("flaggedPools", FlaggedPools);
 
 if (FlaggedPools.Num() > 0)
 {
-	Warning(f"GameplayCue pool audit flagged {FlaggedPools.Num()} cue classes with pool exhaustion or excessive non-recycled spawns.");
+	UE_LOGFMT(LogAngelscript, Warning, "GameplayCue pool audit flagged {} cue classes with pool exhaustion or excessive non-recycled spawns.", FlaggedPools.Num());
 }
 else
 {
-	Log(f"GameplayCue pool audit healthy across {PoolStats.Num()} cue classes ({TotalActiveInstanced} active, {TotalRecycledAvailable} pooled).");
+	UE_LOGFMT(LogAngelscript, Log, "GameplayCue pool audit healthy across {} cue classes ({} active, {} pooled).", PoolStats.Num(), TotalActiveInstanced, TotalRecycledAvailable);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

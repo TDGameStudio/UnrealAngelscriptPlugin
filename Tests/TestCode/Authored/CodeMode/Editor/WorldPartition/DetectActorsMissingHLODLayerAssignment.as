@@ -55,8 +55,8 @@ for (int32 Index = 0; Index < ActorDescs.Num(); ++Index)
 	if (bNoHlodLayer || bExcludedFromHlod)
 	{
 		FJsonObject Entry;
-		Entry.SetStringField("actorLabel", f"{Desc.ActorLabel}");
-		Entry.SetStringField("actorClass", f"{Desc.NativeClass}");
+		Entry.SetStringField("actorLabel", FString::Format("{}", Desc.ActorLabel));
+		Entry.SetStringField("actorClass", FString::Format("{}", Desc.NativeClass));
 		Entry.SetStringField("guid", Desc.Guid.ToString());
 		Entry.SetNumberField("maxExtentCm", MaxExtent);
 		Entry.SetBoolField("missingHLODLayer", bNoHlodLayer);
@@ -66,7 +66,7 @@ for (int32 Index = 0; Index < ActorDescs.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalActorDescs", ActorDescs.Num());
 Report.SetNumberField("spatiallyLoadedLandmarks", SpatiallyLoadedLandmarks);
 Report.SetNumberField("missingHlodCount", MissingHlodActors.Num());
@@ -74,11 +74,11 @@ Report.SetArrayField("missingHlodActors", MissingHlodActors);
 
 if (MissingHlodActors.Num() > 0)
 {
-	Warning(f"Found {MissingHlodActors.Num()} large spatially loaded actors missing HLOD coverage.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} large spatially loaded actors missing HLOD coverage.", MissingHlodActors.Num());
 }
 else
 {
-	Log(f"Verified HLOD coverage across {SpatiallyLoadedLandmarks} large spatially loaded World Partition actors.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified HLOD coverage across {} large spatially loaded World Partition actors.", SpatiallyLoadedLandmarks);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

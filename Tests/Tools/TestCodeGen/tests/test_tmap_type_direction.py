@@ -49,7 +49,7 @@ class TMapTypeDirectionTests(unittest.TestCase):
         parentless = [version for version in parsed.versions if version.parent is None]
         self.assertEqual(1, len(parentless))
         self.assertEqual("FillByAddPairInsertsKeyValue", parentless[0].tag)
-        self.assertIn(b"TMap<int, int>&out", parentless[0].clean_source)
+        self.assertIn(b"TMap<int, int>&", parentless[0].clean_source)
 
     def test_ExistingAddPairControl(self) -> None:
         parsed = parse_author("Containers/TMap/AddPairInsertsKeyValue.as")
@@ -63,7 +63,7 @@ class TMapTypeDirectionTests(unittest.TestCase):
         parentless = [version for version in parsed.versions if version.parent is None]
         self.assertEqual(1, len(parentless))
         self.assertEqual("ContainsKeyIn", parentless[0].tag)
-        self.assertIn(b"&in", parentless[0].clean_source)
+        self.assertIn(b"const TMap<int, int>&", parentless[0].clean_source)
 
 
 if __name__ == "__main__":

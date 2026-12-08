@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<bool> has every matching element deleted by RemoveSwap.
+ * @summary An & TArray<bool> has every matching element deleted by RemoveSwap.
  * @topic Containers
  *
  * MutateRemoveSwapBool
  */
 /**
  * @begin MutateRemoveSwapBool
- * @summary An &inout TArray<bool> has every matching element deleted by RemoveSwap.
+ * @summary An & TArray<bool> has every matching element deleted by RemoveSwap.
  * @topic Containers
  */
-void MutateRemoveSwapBool(TArray<bool>&inout Values)
+void MutateRemoveSwapBool(TArray<bool>& Values)
 {
 	Values.RemoveSwap(true);
 }

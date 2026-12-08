@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> AuditPoints;
-GetAllActorsOfClassWithTag(n"FloorAuditPoint", AuditPoints);
+GetAllActorsOfClassWithTag(FName("FloorAuditPoint"), AuditPoints);
 
 const float64 CoplanarThresholdCm = 2.0;
 int32 StackedZones = 0;
@@ -74,8 +74,8 @@ Report.SetArrayField("stackedHits", StackedHits);
 
 if (StackedZones > 0)
 {
-	Warning(f"Detected {StackedZones} markers with stacked coplanar floor collision within {CoplanarThresholdCm} cm.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} markers with stacked coplanar floor collision within {} cm.", StackedZones, CoplanarThresholdCm);
 }
-Log(f"Stacked floor collision audit checked {AuditPoints.Num()} markers.");
+UE_LOGFMT(LogAngelscript, Log, "Stacked floor collision audit checked {} markers.", AuditPoints.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

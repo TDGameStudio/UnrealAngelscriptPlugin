@@ -1,17 +1,17 @@
 /**
  * @version v1
- * @summary An &inout TOptional<FName> is rewritten through GetValue.
+ * @summary An & TOptional<FName> is rewritten through GetValue.
  * @topic Containers
  *
  * MutateGetValueReturnsStoredIntFName
  */
 /**
  * @begin MutateGetValueReturnsStoredIntFName
- * @summary An &inout TOptional<FName> is rewritten through GetValue.
+ * @summary An & TOptional<FName> is rewritten through GetValue.
  * @topic Containers
  */
-void MutateGetValueReturnsStoredIntFName(TOptional<FName>&inout Value)
+void MutateGetValueReturnsStoredIntFName(TOptional<FName>& Value)
 {
-	Value.GetValue() = n"Green";
+	Value.GetValue() = FName("Green");
 }
 /** @end */

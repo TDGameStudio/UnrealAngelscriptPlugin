@@ -26,7 +26,7 @@ TArray<ALandscapeProxy> Landscapes;
 GetAllActorsOfClass(Landscapes);
 if (Landscapes.Num() == 0)
 {
-	Warning("No ALandscapeProxy actors found in the current world.");
+	UE_LOGFMT(LogAngelscript, Warning, "No ALandscapeProxy actors found in the current world.");
 }
 
 TArray<AStaticMeshActor> MeshActors;
@@ -41,7 +41,7 @@ int32 SampledCount = 0;
 for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 {
 	AStaticMeshActor MeshActor = MeshActors[Index];
-	if (MeshActor == nullptr || MeshActor.IsHidden() || MeshActor.ActorHasTag(n"AllowFloating"))
+	if (MeshActor == nullptr || MeshActor.IsHidden() || MeshActor.ActorHasTag(FName("AllowFloating")))
 	{
 		continue;
 	}
@@ -90,7 +90,7 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("landscapeProxyCount", Landscapes.Num());
 Report.SetNumberField("sampledStaticMeshCount", SampledCount);
 Report.SetNumberField("floatingPropCount", FloatingProps.Num());
@@ -98,6 +98,6 @@ Report.SetNumberField("buriedPropCount", BuriedProps.Num());
 Report.SetArrayField("floatingProps", FloatingProps);
 Report.SetArrayField("buriedProps", BuriedProps);
 
-Log(f"Sampled {SampledCount} mesh actors against {Landscapes.Num()} landscape proxies: {FloatingProps.Num()} floating, {BuriedProps.Num()} deeply buried.");
+UE_LOGFMT(LogAngelscript, Log, "Sampled {} mesh actors against {} landscape proxies: {} floating, {} deeply buried.", SampledCount, Landscapes.Num(), FloatingProps.Num(), BuriedProps.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -35,14 +35,14 @@ bool LoadAsyncInvokesHandler()
 	}
 
 	UTSSoftObjectPtrLoadAsyncReceiver Receiver = Cast<UTSSoftObjectPtrLoadAsyncReceiver>(
-		NewObject(GetTransientPackage(), UTSSoftObjectPtrLoadAsyncReceiver::StaticClass(), n"TSSoftObjectPtrLoadAsyncReceiver", true));
+		NewObject(GetTransientPackage(), UTSSoftObjectPtrLoadAsyncReceiver::StaticClass(), FName("TSSoftObjectPtrLoadAsyncReceiver"), true));
 	if (Receiver == nullptr)
 	{
 		return false;
 	}
 
 	FOnSoftObjectLoaded ObjectDelegate;
-	ObjectDelegate.BindUFunction(Receiver, n"HandleObjectLoaded");
+	ObjectDelegate.BindUFunction(Receiver, FName("HandleObjectLoaded"));
 	TSoftObjectPtr<UObject> ObjectRef = LiveCdo;
 	ObjectRef.LoadAsync(ObjectDelegate);
 	return Receiver.ObjectLoadCount == 1 && Receiver.LastLoadedObject == LiveCdo;

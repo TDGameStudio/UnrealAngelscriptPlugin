@@ -76,11 +76,11 @@ Report.SetArrayField("overlappingActors", OverlappingActors);
 
 if (bLikelyClipped)
 {
-	Warning(f"Active viewport camera appears clipped inside geometry (overlaps={Overlaps.Num()}, enclosedAxes={EnclosedDirections}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Active viewport camera appears clipped inside geometry (overlaps={}, enclosedAxes={}).", Overlaps.Num(), EnclosedDirections);
 }
 else
 {
-	Log(f"Active viewport camera is clear of solid geometry (enclosedAxes={EnclosedDirections}/6).");
+	UE_LOGFMT(LogAngelscript, Log, "Active viewport camera is clear of solid geometry (enclosedAxes={}/6).", EnclosedDirections);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

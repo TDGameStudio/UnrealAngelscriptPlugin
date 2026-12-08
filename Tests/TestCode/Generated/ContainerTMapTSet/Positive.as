@@ -179,11 +179,11 @@ int TMap_UInt8_FVector()
 int TMap_FName_Int32()
 {
 	TMap<FName, int32> M;
-	M.Add(n"K1", 42);
-	M.Add(n"K2", 99);
+	M.Add(FName("K1"), 42);
+	M.Add(FName("K2"), 99);
 	int32 N1 = M.Num();
-	bool bHas = M.Contains(n"K1");
-	M.Remove(n"K2");
+	bool bHas = M.Contains(FName("K1"));
+	M.Remove(FName("K2"));
 	int32 N2 = M.Num();
 	M.Empty();
 	return N1 * 100 + (bHas ? 10 : 0) + N2 + M.Num();
@@ -192,11 +192,11 @@ int TMap_FName_Int32()
 int TMap_FName_Float32()
 {
 	TMap<FName, float32> M;
-	M.Add(n"K1", 1.5f);
-	M.Add(n"K2", 2.5f);
+	M.Add(FName("K1"), 1.5f);
+	M.Add(FName("K2"), 2.5f);
 	int32 N1 = M.Num();
-	bool bHas = M.Contains(n"K1");
-	M.Remove(n"K2");
+	bool bHas = M.Contains(FName("K1"));
+	M.Remove(FName("K2"));
 	int32 N2 = M.Num();
 	M.Empty();
 	return N1 * 100 + (bHas ? 10 : 0) + N2 + M.Num();
@@ -205,11 +205,11 @@ int TMap_FName_Float32()
 int TMap_FName_FString()
 {
 	TMap<FName, FString> M;
-	M.Add(n"K1", "V1");
-	M.Add(n"K2", "V2");
+	M.Add(FName("K1"), "V1");
+	M.Add(FName("K2"), "V2");
 	int32 N1 = M.Num();
-	bool bHas = M.Contains(n"K1");
-	M.Remove(n"K2");
+	bool bHas = M.Contains(FName("K1"));
+	M.Remove(FName("K2"));
 	int32 N2 = M.Num();
 	M.Empty();
 	return N1 * 100 + (bHas ? 10 : 0) + N2 + M.Num();
@@ -218,11 +218,11 @@ int TMap_FName_FString()
 int TMap_FName_FVector()
 {
 	TMap<FName, FVector> M;
-	M.Add(n"K1", FVector(1,0,0));
-	M.Add(n"K2", FVector(0,1,0));
+	M.Add(FName("K1"), FVector(1,0,0));
+	M.Add(FName("K2"), FVector(0,1,0));
 	int32 N1 = M.Num();
-	bool bHas = M.Contains(n"K1");
-	M.Remove(n"K2");
+	bool bHas = M.Contains(FName("K1"));
+	M.Remove(FName("K2"));
 	int32 N2 = M.Num();
 	M.Empty();
 	return N1 * 100 + (bHas ? 10 : 0) + N2 + M.Num();
@@ -358,12 +358,12 @@ int TSet_UInt32()
 int TSet_FName()
 {
 	TSet<FName> S;
-	S.Add(n"S1");
-	S.Add(n"S1");
-	S.Add(n"S2");
+	S.Add(FName("S1"));
+	S.Add(FName("S1"));
+	S.Add(FName("S2"));
 	int32 N1 = S.Num();
-	bool bHas = S.Contains(n"S2");
-	S.Remove(n"S1");
+	bool bHas = S.Contains(FName("S2"));
+	S.Remove(FName("S1"));
 	int32 N2 = S.Num();
 	return N1 * 100 + (bHas ? 10 : 0) + N2;
 }

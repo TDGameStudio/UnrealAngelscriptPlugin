@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> EnvTextures;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", EnvTextures, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), EnvTextures, true);
 
 int32 TexturesChecked = 0;
 int32 WastefulBc7Count = 0;
@@ -30,7 +30,7 @@ FJsonArray Findings;
 for (int32 Index = 0; Index < EnvTextures.Num(); ++Index)
 {
 	FAssetData Asset = EnvTextures[Index];
-	if (Asset.AssetClassPath.AssetName != n"Texture2D")
+	if (Asset.AssetClassPath.AssetName != FName("Texture2D"))
 	{
 		continue;
 	}
@@ -53,7 +53,7 @@ for (int32 Index = 0; Index < EnvTextures.Num(); ++Index)
 	bool bIsMonochrome = false;
 	TextureAudit::AnalyzeSourceChannels(Tex, bAlphaAllWhite, bIsMonochrome);
 
-	FString AssetName = f"{Asset.AssetName}";
+	FString AssetName = FString::Format("{}", Asset.AssetName);
 	bool bLooksLikeNormal = AssetName.EndsWith("_N") || AssetName.Contains("_Normal");
 	bool bBadNormal = bLooksLikeNormal && !CompSettings.Contains("Normalmap");
 	bool bWastefulBc7 = CompSettings.Contains("BC7") && bAlphaAllWhite && bIsMonochrome;
@@ -81,7 +81,7 @@ for (int32 Index = 0; Index < EnvTextures.Num(); ++Index)
 	if (bBadNormal || bWastefulBc7 || bLargeNonVt)
 	{
 		FJsonObject Hit;
-		Hit.SetStringField("packageName", f"{Asset.PackageName}");
+		Hit.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
 		Hit.SetNumberField("width", Width);
 		Hit.SetNumberField("height", Height);
 		Hit.SetStringField("compressionSettings", CompSettings);
@@ -102,11 +102,11 @@ Report.SetArrayField("findings", Findings);
 
 if (Findings.Num() > 0)
 {
-	Warning(f"Console BCn audit flagged {Findings.Num()} textures ({WastefulBc7Count} wasteful BC7, {BadNormalFormatCount} non-BC5 normals, {LargeNonVtCount} 4K non-VT).");
+	UE_LOGFMT(LogAngelscript, Warning, "Console BCn audit flagged {} textures ({} wasteful BC7, {} non-BC5 normals, {} 4K non-VT).", Findings.Num(), WastefulBc7Count, BadNormalFormatCount, LargeNonVtCount);
 }
 else
 {
-	Log(f"Console BCn texture audit passed across {TexturesChecked} textures.");
+	UE_LOGFMT(LogAngelscript, Log, "Console BCn texture audit passed across {} textures.", TexturesChecked);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

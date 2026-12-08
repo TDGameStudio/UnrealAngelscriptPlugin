@@ -22,12 +22,12 @@ int VerifyGroup(UWorld World)
 	}
 
 	Quartz.IsQuartzEnabled();
-	if (Quartz.DoesClockExist(World, n"MissingHeadlessClock"))
+	if (Quartz.DoesClockExist(World, FName("MissingHeadlessClock")))
 	{
 		return 3;
 	}
 
-	const FName ClockName = n"HeadlessTestClock";
+	const FName ClockName = FName("HeadlessTestClock");
 	if (Quartz.DoesClockExist(World, ClockName))
 	{
 		Quartz.DeleteClockByName(World, ClockName);
@@ -82,7 +82,7 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	const FName TransportClockName = n"HeadlessTransportClock";
+	const FName TransportClockName = FName("HeadlessTransportClock");
 	FQuartzClockSettings Settings;
 	UQuartzClockHandle Handle = Quartz.CreateNewClock(World, TransportClockName, Settings, true, true);
 	if (Handle != nullptr)

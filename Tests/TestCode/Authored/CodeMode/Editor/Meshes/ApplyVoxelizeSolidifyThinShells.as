@@ -22,7 +22,7 @@ const int32 VoxelGridResolution = 128;
 const float64 WallOffsetCm = 2.0;
 
 TArray<AActor> ShellActors;
-GetAllActorsOfClassWithTag(n"SolidifyThinShell", ShellActors);
+GetAllActorsOfClassWithTag(FName("SolidifyThinShell"), ShellActors);
 
 FGeometryScriptSolidifyOptions SolidifyOpts;
 SolidifyOpts.GridParameters.GridMethod = EGeometryScriptGridSizingMethod::GridResolution;
@@ -84,6 +84,6 @@ Report.SetNumberField("voxelGridResolution", VoxelGridResolution);
 Report.SetNumberField("solidifiedCount", SolidifiedCount);
 Report.SetArrayField("solidifiedMeshes", SolidifiedList);
 
-Log(f"Voxel-solidified {SolidifiedCount} thin-shell assets at {VoxelGridResolution}^3 grid resolution for Lumen SDF cleanliness.");
+UE_LOGFMT(LogAngelscript, Log, "Voxel-solidified {} thin-shell assets at {}^3 grid resolution for Lumen SDF cleanliness.", SolidifiedCount, VoxelGridResolution);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

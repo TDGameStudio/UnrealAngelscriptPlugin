@@ -30,7 +30,7 @@ for (int32 Index = 0; Index < AllClasses.Num(); ++Index)
 		continue;
 	}
 
-	FString ClassName = f"{Cls.GetName()}";
+	FString ClassName = FString::Format("{}", Cls.GetName());
 	if (!ClassName.EndsWith("_C") || ClassName.StartsWith("SKEL_") || ClassName.StartsWith("REINST_"))
 	{
 		continue;
@@ -42,7 +42,7 @@ for (int32 Index = 0; Index < AllClasses.Num(); ++Index)
 
 	while (Cursor != nullptr)
 	{
-		FString SuperName = f"{Cursor.GetName()}";
+		FString SuperName = FString::Format("{}", Cursor.GetName());
 		if (SuperName.Contains("Deprecated") || SuperName.Contains("Legacy") || SuperName.StartsWith("Old_") || SuperName.StartsWith("BP_Old"))
 		{
 			MatchedLegacyAncestor = SuperName;
@@ -65,6 +65,6 @@ Report.SetNumberField("auditedBlueprintClasses", AuditedBlueprintClasses);
 Report.SetNumberField("legacySubclassCount", LegacySubclasses.Num());
 Report.SetArrayField("legacySubclasses", LegacySubclasses);
 
-Log(f"Audited {AuditedBlueprintClasses} loaded Blueprint classes and found {LegacySubclasses.Num()} inheriting from legacy/deprecated ancestors.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} loaded Blueprint classes and found {} inheriting from legacy/deprecated ancestors.", AuditedBlueprintClasses, LegacySubclasses.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

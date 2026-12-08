@@ -72,6 +72,6 @@ Report.SetNumberField("divergenceCount", DivergenceFields.Num());
 Report.SetBoolField("deterministic", bDeterministic);
 Report.SetArrayField("divergentFields", Divergences);
 
-Log(f"Deterministic replay validation completed (deterministic={bDeterministic}, divergences={DivergenceFields.Num()}).");
+UE_LOGFMT(LogAngelscript, Log, "Deterministic replay validation completed (deterministic={}, divergences={}).", bDeterministic, DivergenceFields.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

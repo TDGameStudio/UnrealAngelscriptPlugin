@@ -39,7 +39,7 @@ float32 UtilizationRatio = EnabledSlots > 0
 bool bNearSaturation = EnabledSlots > 0 && UtilizationRatio > 0.85f;
 if (bNearSaturation)
 {
-	Warning(f"SmartObject slot utilization is at {UtilizationRatio * 100.0f}% ({Summary.OccupiedSlotCount} occupied, {Summary.ClaimedSlotCount} claimed).");
+	UE_LOGFMT(LogAngelscript, Warning, "SmartObject slot utilization is at {}% ({} occupied, {} claimed).", UtilizationRatio * 100.0f, Summary.OccupiedSlotCount, Summary.ClaimedSlotCount);
 }
 
 FJsonObject Report;
@@ -52,6 +52,6 @@ Report.SetNumberField("disabledSlots", Summary.DisabledSlotCount);
 Report.SetNumberField("utilizationRatio", UtilizationRatio);
 Report.SetBoolField("nearSaturation", bNearSaturation);
 
-Log(f"SmartObject occupancy: {Summary.FreeSlotCount} free, {Summary.ClaimedSlotCount} claimed, {Summary.OccupiedSlotCount} occupied, {Summary.DisabledSlotCount} disabled.");
+UE_LOGFMT(LogAngelscript, Log, "SmartObject occupancy: {} free, {} claimed, {} occupied, {} disabled.", Summary.FreeSlotCount, Summary.ClaimedSlotCount, Summary.OccupiedSlotCount, Summary.DisabledSlotCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

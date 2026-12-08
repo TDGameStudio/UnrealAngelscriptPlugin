@@ -93,11 +93,11 @@ Report.SetArrayField("dirtyOutsideChangelist", DirtyOutsideChangelist);
 
 if (!bGatePassed)
 {
-	Warning(f"Dirty-package gate blocked submit: {DirtyInChangelist.Num()} changelist packages have unsaved in-memory changes.");
+	UE_LOGFMT(LogAngelscript, Warning, "Dirty-package gate blocked submit: {} changelist packages have unsaved in-memory changes.", DirtyInChangelist.Num());
 }
 else
 {
-	Log(f"Dirty-package gate passed: all {ChangelistPackages.Num()} changelist packages are flushed to disk ({DirtyOutsideChangelist.Num()} unrelated dirty).");
+	UE_LOGFMT(LogAngelscript, Log, "Dirty-package gate passed: all {} changelist packages are flushed to disk ({} unrelated dirty).", ChangelistPackages.Num(), DirtyOutsideChangelist.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

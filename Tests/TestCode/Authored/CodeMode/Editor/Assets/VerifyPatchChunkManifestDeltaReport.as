@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> AllAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), AllAssets, true);
 
 const int32 MinPatchChunkId = 100;
 TSet<FName> PatchPackages;
@@ -38,7 +38,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 	}
 
 	FString ChunkTag;
-	if (!IAssetRegistry::GetAssetTagValue(Asset, n"ChunkId", ChunkTag) || ChunkTag.IsEmpty())
+	if (!IAssetRegistry::GetAssetTagValue(Asset, FName("ChunkId"), ChunkTag) || ChunkTag.IsEmpty())
 	{
 		continue;
 	}
@@ -57,7 +57,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 	}
 
 	FJsonObject ManifestEntry;
-	ManifestEntry.SetStringField("packageName", f"{Asset.PackageName}");
+	ManifestEntry.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
 	ManifestEntry.SetNumberField("chunkId", ChunkId);
 	ManifestEntry.SetNumberField("diskSizeKB", DiskBytes / 1024);
 	PatchManifest.AddObject(ManifestEntry);
@@ -66,12 +66,12 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 	IAssetRegistry::GetReferencers(Asset.PackageName, DepOptions, Referencers);
 	for (int32 RefIdx = 0; RefIdx < Referencers.Num(); ++RefIdx)
 	{
-		FString RefStr = f"{Referencers[RefIdx]}";
+		FString RefStr = FString::Format("{}", Referencers[RefIdx]);
 		if (RefStr.StartsWith("/Game/Core/") || RefStr.StartsWith("/Game/Maps/Shipping/"))
 		{
 			FJsonObject Leak;
 			Leak.SetStringField("baseReferencer", RefStr);
-			Leak.SetStringField("patchPackage", f"{Asset.PackageName}");
+			Leak.SetStringField("patchPackage", FString::Format("{}", Asset.PackageName));
 			Leak.SetNumberField("patchChunkId", ChunkId);
 			BaseToPatchLeaks.AddObject(Leak);
 		}
@@ -87,11 +87,11 @@ Report.SetArrayField("patchManifest", PatchManifest);
 
 if (BaseToPatchLeaks.Num() > 0)
 {
-	Warning(f"Patch manifest audit found {BaseToPatchLeaks.Num()} base-game references pointing into live-ops patch chunks.");
+	UE_LOGFMT(LogAngelscript, Warning, "Patch manifest audit found {} base-game references pointing into live-ops patch chunks.", BaseToPatchLeaks.Num());
 }
 else
 {
-	Log(f"Patch manifest verified: {PatchPackages.Num()} packages totaling {TotalPatchBytes / (1024 * 1024)} MB with zero base leaks.");
+	UE_LOGFMT(LogAngelscript, Log, "Patch manifest verified: {} packages totaling {} MB with zero base leaks.", PatchPackages.Num(), TotalPatchBytes / (1024 * 1024));
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

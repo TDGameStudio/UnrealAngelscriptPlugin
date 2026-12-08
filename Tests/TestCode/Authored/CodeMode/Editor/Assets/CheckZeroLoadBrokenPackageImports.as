@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), AllAssets, true);
 
 TSet<FName> KnownPackages;
 for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
@@ -59,7 +59,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 			continue;
 		}
 
-		FString TargetPkg = f"{Imp.ObjectName}";
+		FString TargetPkg = FString::Format("{}", Imp.ObjectName);
 		if (!TargetPkg.StartsWith("/Game/"))
 		{
 			continue;
@@ -68,9 +68,9 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 		if (!KnownPackages.Contains(Imp.ObjectName) && !FPackageName::DoesPackageExist(TargetPkg))
 		{
 			FJsonObject Entry;
-			Entry.SetStringField("sourcePackage", f"{PackageName}");
+			Entry.SetStringField("sourcePackage", FString::Format("{}", PackageName));
 			Entry.SetStringField("missingImportPackage", TargetPkg);
-			Entry.SetStringField("importClass", f"{Imp.ClassName}");
+			Entry.SetStringField("importClass", FString::Format("{}", Imp.ClassName));
 			Entry.SetNumberField("importIndex", ImpIdx);
 			BrokenImports.AddObject(Entry);
 		}
@@ -86,11 +86,11 @@ Report.SetArrayField("brokenImports", BrokenImports);
 
 if (BrokenImports.Num() > 0)
 {
-	Warning(f"Zero-load FPackageReader audit found {BrokenImports.Num()} broken /Game/ package imports across {ScannedPackages.Num()} packages.");
+	UE_LOGFMT(LogAngelscript, Warning, "Zero-load FPackageReader audit found {} broken /Game/ package imports across {} packages.", BrokenImports.Num(), ScannedPackages.Num());
 }
 else
 {
-	Log(f"Zero-load FPackageReader audit verified {TotalImportsChecked} imports across {ScannedPackages.Num()} packages with zero missing /Game/ targets.");
+	UE_LOGFMT(LogAngelscript, Log, "Zero-load FPackageReader audit verified {} imports across {} packages with zero missing /Game/ targets.", TotalImportsChecked, ScannedPackages.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

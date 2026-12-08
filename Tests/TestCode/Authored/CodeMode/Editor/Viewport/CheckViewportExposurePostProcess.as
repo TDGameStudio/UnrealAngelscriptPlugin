@@ -57,11 +57,11 @@ Report.SetBoolField("exposureMismatchRisk", bExposureMismatchRisk);
 
 if (bExposureMismatchRisk)
 {
-	Warning(f"Viewport has fixed EV100 ({ViewportFixedEv100}) overriding {UnboundVolumeCount} unbound post-process volume(s).");
+	UE_LOGFMT(LogAngelscript, Warning, "Viewport has fixed EV100 ({}) overriding {} unbound post-process volume(s).", ViewportFixedEv100, UnboundVolumeCount);
 }
 else
 {
-	Log(f"Viewport exposure audit clean (fixed={bViewportFixedExposure}, unboundVolumes={UnboundVolumeCount}).");
+	UE_LOGFMT(LogAngelscript, Log, "Viewport exposure audit clean (fixed={}, unboundVolumes={}).", bViewportFixedExposure, UnboundVolumeCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

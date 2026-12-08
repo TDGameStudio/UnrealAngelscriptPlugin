@@ -67,8 +67,10 @@ for (int32 i = 0; i < AllActors.Num(); ++i)
 			}
 		}
 
-		for (auto ClsName, auto Count : ClassCounts)
+		for (auto& __Pair : ClassCounts)
 		{
+			auto ClsName = __Pair.Key;
+			auto Count = __Pair.Value;
 			if (Count > 1)
 			{
 				FJsonObject Dup;
@@ -104,6 +106,6 @@ Report.SetNumberField("heavyAggregatorChainCount", HeavyAggregatorChains.Num());
 Report.SetArrayField("duplicateAttributeSets", DuplicateSets);
 Report.SetArrayField("heavyAggregatorChains", HeavyAggregatorChains);
 
-Log(f"GAS AttributeSet audit in {World.GetName()}: {InspectedASCs} ASCs; {DuplicateSets.Num()} duplicate AttributeSet registrations, {HeavyAggregatorChains.Num()} attributes with >= {HeavyModifierThreshold} modifiers.");
+UE_LOGFMT(LogAngelscript, Log, "GAS AttributeSet audit in {}: {} ASCs; {} duplicate AttributeSet registrations, {} attributes with >= {} modifiers.", World.GetName(), InspectedASCs, DuplicateSets.Num(), HeavyAggregatorChains.Num(), HeavyModifierThreshold);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

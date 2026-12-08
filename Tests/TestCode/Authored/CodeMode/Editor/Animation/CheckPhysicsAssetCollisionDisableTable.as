@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 int32 ScannedAssets = 0;
 FJsonArray Findings;
@@ -50,7 +50,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 
 		if (BodyIdx1 != INDEX_NONE && BodyIdx2 != INDEX_NONE && PhysAsset.IsCollisionEnabled(BodyIdx1, BodyIdx2))
 		{
-			CollidingPairs.AddString(f"{Bone1}<->{Bone2}");
+			CollidingPairs.AddString(FString::Format("{}<->{}", Bone1, Bone2));
 		}
 	}
 
@@ -61,7 +61,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		Entry.SetNumberField("collidingAdjacentPairCount", CollidingPairs.Num());
 		Entry.SetArrayField("collidingPairs", CollidingPairs);
 		Findings.AddObject(Entry);
-		Warning(f"PhysicsAsset {PhysAsset.GetName()} has {CollidingPairs.Num()} constrained body pairs with self-collision enabled.");
+		UE_LOGFMT(LogAngelscript, Warning, "PhysicsAsset {} has {} constrained body pairs with self-collision enabled.", PhysAsset.GetName(), CollidingPairs.Num());
 	}
 }
 
@@ -70,6 +70,6 @@ Report.SetNumberField("scannedPhysicsAssets", ScannedAssets);
 Report.SetNumberField("findingCount", Findings.Num());
 Report.SetArrayField("findings", Findings);
 
-Log(f"Audited collision disable tables across {ScannedAssets} PhysicsAssets; found {Findings.Num()} assets with colliding adjacent bodies.");
+UE_LOGFMT(LogAngelscript, Log, "Audited collision disable tables across {} PhysicsAssets; found {} assets with colliding adjacent bodies.", ScannedAssets, Findings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

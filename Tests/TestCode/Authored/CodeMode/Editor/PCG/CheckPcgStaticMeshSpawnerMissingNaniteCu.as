@@ -20,7 +20,7 @@
 int32 NonNaniteTriCeiling = 15000;
 
 TArray<FAssetData> PcgAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/PCG", PcgAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/PCG"), PcgAssets, true);
 
 FJsonArray SpawnerViolations;
 int32 AuditedMeshEntries = 0;
@@ -75,6 +75,6 @@ Report.SetNumberField("auditedMeshEntries", AuditedMeshEntries);
 Report.SetNumberField("violationCount", SpawnerViolations.Num());
 Report.SetArrayField("violations", SpawnerViolations);
 
-Log(f"Audited {AuditedMeshEntries} PCG static mesh spawner entries; {SpawnerViolations.Num()} lack Nanite or end cull distance.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} PCG static mesh spawner entries; {} lack Nanite or end cull distance.", AuditedMeshEntries, SpawnerViolations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

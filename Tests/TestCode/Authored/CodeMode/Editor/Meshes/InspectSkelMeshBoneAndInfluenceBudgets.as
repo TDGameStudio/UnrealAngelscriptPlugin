@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 int32 MaxBoneBudget = 120;
 int32 MaxInfluencesBudget = 4;
@@ -63,6 +63,6 @@ Report.SetNumberField("maxInfluencesBudget", MaxInfluencesBudget);
 Report.SetNumberField("violationCount", Violations.Num());
 Report.SetArrayField("violations", Violations);
 
-Log(f"Audited {AuditedCount} skeletal meshes; found {Violations.Num()} bone count or vertex influence budget violations.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} skeletal meshes; found {} bone count or vertex influence budget violations.", AuditedCount, Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -94,6 +94,6 @@ Report.SetNumberField("rvoEnabledCount", RVOEnabledCount);
 Report.SetNumberField("crowdedAgentCount", CrowdedClusters.Num());
 Report.SetArrayField("crowdedClusters", CrowdedClusters);
 
-Log(f"RVO avoidance density audit: {RVOEnabledCount}/{AICharacters.Num()} using RVO, {CrowdedClusters.Num()} agents in dense clusters.");
+UE_LOGFMT(LogAngelscript, Log, "RVO avoidance density audit: {}/{} using RVO, {} agents in dense clusters.", RVOEnabledCount, AICharacters.Num(), CrowdedClusters.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -20,7 +20,7 @@
 const int32 MaxRecommendedSoftPaths = 256;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 TSet<FName> SeenPackages;
 FJsonArray BloatedPackages;
@@ -59,7 +59,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 			if (StaleTransientRefs.Num() < 150)
 			{
 				FJsonObject BadRef;
-				BadRef.SetStringField("packageName", f"{PackageName}");
+				BadRef.SetStringField("packageName", FString::Format("{}", PackageName));
 				BadRef.SetStringField("staleSoftPath", PathStr);
 				StaleTransientRefs.AddObject(BadRef);
 			}
@@ -69,7 +69,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	if (SoftPaths.Num() > MaxRecommendedSoftPaths || TransientHits > 0)
 	{
 		FJsonObject PkgObj;
-		PkgObj.SetStringField("packageName", f"{PackageName}");
+		PkgObj.SetStringField("packageName", FString::Format("{}", PackageName));
 		PkgObj.SetNumberField("softPathCount", SoftPaths.Num());
 		PkgObj.SetNumberField("staleTransientCount", TransientHits);
 		BloatedPackages.AddObject(PkgObj);
@@ -87,11 +87,11 @@ Report.SetArrayField("staleTransientRefs", StaleTransientRefs);
 
 if (BloatedPackages.Num() > 0)
 {
-	Warning(f"SoftObjectPath table audit flagged {BloatedPackages.Num()} packages with excessive soft paths or {StaleTransientRefs.Num()} stale transient references.");
+	UE_LOGFMT(LogAngelscript, Warning, "SoftObjectPath table audit flagged {} packages with excessive soft paths or {} stale transient references.", BloatedPackages.Num(), StaleTransientRefs.Num());
 }
 else
 {
-	Log(f"Scanned {TotalSoftPaths} soft paths across {SeenPackages.Num()} packages with no bloat or transient leaks.");
+	UE_LOGFMT(LogAngelscript, Log, "Scanned {} soft paths across {} packages with no bloat or transient leaks.", TotalSoftPaths, SeenPackages.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -55,6 +55,6 @@ Report.SetNumberField("decalCount", Decals.Num());
 Report.SetNumberField("flaggedCount", Flagged.Num());
 Report.SetArrayField("flagged", Flagged);
 
-Log(f"Checked {Decals.Num()} DecalActors ({Flagged.Num()} oversized).");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} DecalActors ({} oversized).", Decals.Num(), Flagged.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

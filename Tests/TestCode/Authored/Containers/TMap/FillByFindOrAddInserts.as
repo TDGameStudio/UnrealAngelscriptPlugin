@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TMap<int, int> is filled by FindOrAdd of three keys.
+ * @summary An & TMap<int, int> is filled by FindOrAdd of three keys.
  * @topic Containers
  *
  * FillByFindOrAddInserts
  */
 /**
  * @begin FillByFindOrAddInserts
- * @summary An &out TMap<int, int> is filled by FindOrAdd of three keys.
+ * @summary An & TMap<int, int> is filled by FindOrAdd of three keys.
  * @topic Containers
  */
-void FillByFindOrAddInserts(TMap<int, int>&out Result)
+void FillByFindOrAddInserts(TMap<int, int>& Result)
 {
 	Result.FindOrAdd(10) = 100;
 	Result.FindOrAdd(20) = 200;

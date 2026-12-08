@@ -67,6 +67,6 @@ Report.SetNumberField("checkedPropertyRedirects", PropertyCount);
 Report.SetArrayField("brokenPackageRedirects", BrokenPackageRedirects);
 Report.SetArrayField("brokenPropertyRedirects", BrokenPropertyRedirects);
 
-Log(f"Validated {PackageCount} PackageRedirects and {PropertyCount} PropertyRedirects: {BrokenPackageRedirects.Num() + BrokenPropertyRedirects.Num()} broken.");
+UE_LOGFMT(LogAngelscript, Log, "Validated {} PackageRedirects and {} PropertyRedirects: {} broken.", PackageCount, PropertyCount, BrokenPackageRedirects.Num() + BrokenPropertyRedirects.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

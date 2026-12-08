@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TableAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"DataTable"), TableAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("DataTable")), TableAssets);
 
 FJsonArray MalformedKeys;
 FJsonArray NormalizedCollisions;
@@ -85,11 +85,11 @@ Report.SetArrayField("normalizedCollisions", NormalizedCollisions);
 
 if (MalformedKeys.Num() > 0 || NormalizedCollisions.Num() > 0)
 {
-	Warning(f"DataTable row key audit found {MalformedKeys.Num()} malformed keys and {NormalizedCollisions.Num()} normalized collisions across {ScannedTables} tables.");
+	UE_LOGFMT(LogAngelscript, Warning, "DataTable row key audit found {} malformed keys and {} normalized collisions across {} tables.", MalformedKeys.Num(), NormalizedCollisions.Num(), ScannedTables);
 }
 else
 {
-	Log(f"DataTable row key audit passed cleanly across {ScannedTables} tables ({ScannedRows} rows).");
+	UE_LOGFMT(LogAngelscript, Log, "DataTable row key audit passed cleanly across {} tables ({} rows).", ScannedTables, ScannedRows);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

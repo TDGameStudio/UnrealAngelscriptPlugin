@@ -80,11 +80,11 @@ Report.SetArrayField("reinstClasses", ReinstEntries);
 
 if (ReinstCount > 0)
 {
-	Warning(f"Detected {ReinstCount} lingering REINST_ classes and {SkelCount} SKEL_ classes in memory.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} lingering REINST_ classes and {} SKEL_ classes in memory.", ReinstCount, SkelCount);
 }
 else
 {
-	Log(f"No REINST_ class leaks found ({SkelCount} active SKEL_ classes across {AllClasses.Num()} loaded classes).");
+	UE_LOGFMT(LogAngelscript, Log, "No REINST_ class leaks found ({} active SKEL_ classes across {} loaded classes).", SkelCount, AllClasses.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

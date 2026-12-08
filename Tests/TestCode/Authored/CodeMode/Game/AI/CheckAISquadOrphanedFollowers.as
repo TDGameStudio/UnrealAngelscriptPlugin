@@ -132,11 +132,11 @@ Report.SetArrayField("issues", Issues);
 
 if (Issues.Num() > 0)
 {
-	Warning(f"AI squad leader audit found {Issues.Num()} hierarchy or cohesion issues across {SquadMemberCounts.Num()} squads.");
+	UE_LOGFMT(LogAngelscript, Warning, "AI squad leader audit found {} hierarchy or cohesion issues across {} squads.", Issues.Num(), SquadMemberCounts.Num());
 }
 else
 {
-	Log(f"AI squad leader audit passed across {SquadMemberCounts.Num()} squads.");
+	UE_LOGFMT(LogAngelscript, Log, "AI squad leader audit passed across {} squads.", SquadMemberCounts.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

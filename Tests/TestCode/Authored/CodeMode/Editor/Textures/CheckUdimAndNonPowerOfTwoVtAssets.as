@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TextureAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Texture2D"), TextureAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("Texture2D")), TextureAssets);
 
 FJsonArray InvalidVtSources;
 int32 InspectedVtCount = 0;
@@ -26,7 +26,7 @@ int32 UdimTextureCount = 0;
 
 for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{TextureAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", TextureAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -69,11 +69,11 @@ Report.SetArrayField("invalidVtSources", InvalidVtSources);
 
 if (InvalidVtSources.Num() > 0)
 {
-	Warning(f"Found {InvalidVtSources.Num()} Virtual Texture assets with NPOT dimensions, mixed UDIM formats, or extreme aspect ratios.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Virtual Texture assets with NPOT dimensions, mixed UDIM formats, or extreme aspect ratios.", InvalidVtSources.Num());
 }
 else
 {
-	Log(f"All {InspectedVtCount} Virtual Texture assets ({UdimTextureCount} UDIM) have valid FTextureSource block layouts.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} Virtual Texture assets ({} UDIM) have valid FTextureSource block layouts.", InspectedVtCount, UdimTextureCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

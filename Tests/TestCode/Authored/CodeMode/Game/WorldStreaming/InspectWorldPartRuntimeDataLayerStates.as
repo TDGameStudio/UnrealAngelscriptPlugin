@@ -24,7 +24,7 @@ if (World == nullptr)
 
 const TArray<ULevelStreaming> StreamingLevels = World.GetStreamingLevels();
 TArray<AActor> PhaseActors;
-GetAllActorsOfClassWithTag(n"PhaseLayer", PhaseActors);
+GetAllActorsOfClassWithTag(FName("PhaseLayer"), PhaseActors);
 
 int32 ActivePhaseLayers = 0;
 FJsonArray LayersJson;
@@ -65,6 +65,6 @@ Report.SetNumberField("activePhaseLayers", ActivePhaseLayers);
 Report.SetBoolField("phaseConflictDetected", bPhaseConflict);
 Report.SetArrayField("layers", LayersJson);
 
-Log(f"Runtime Data Layer / streaming audit: {StreamingLevels.Num()} streaming entries, {ActivePhaseLayers} active phase markers (phaseConflict={bPhaseConflict}).");
+UE_LOGFMT(LogAngelscript, Log, "Runtime Data Layer / streaming audit: {} streaming entries, {} active phase markers (phaseConflict={}).", StreamingLevels.Num(), ActivePhaseLayers, bPhaseConflict);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

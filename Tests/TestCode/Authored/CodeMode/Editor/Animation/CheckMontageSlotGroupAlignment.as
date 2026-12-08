@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Animations", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Animations"), Assets, true);
 
 int32 ScannedMontages = 0;
 FJsonArray Violations;
@@ -48,7 +48,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		FName SlotName = Tracks[TrackIdx].SlotName;
 		if (!Skeleton.ContainsSlotName(SlotName))
 		{
-			UnregisteredSlots.AddString(f"{SlotName}");
+			UnregisteredSlots.AddString(FString::Format("{}", SlotName));
 			continue;
 		}
 
@@ -68,7 +68,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		FJsonObject Entry;
 		Entry.SetStringField("montage", Montage.GetPathName());
 		Entry.SetNumberField("slotTrackCount", Tracks.Num());
-		Entry.SetStringField("primaryGroup", f"{PrimaryGroup}");
+		Entry.SetStringField("primaryGroup", FString::Format("{}", PrimaryGroup));
 		Entry.SetBoolField("mixedSlotGroups", bMixedGroups);
 		Entry.SetArrayField("unregisteredSlots", UnregisteredSlots);
 		Violations.AddObject(Entry);
@@ -80,6 +80,6 @@ Report.SetNumberField("scannedMontages", ScannedMontages);
 Report.SetNumberField("violationCount", Violations.Num());
 Report.SetArrayField("violations", Violations);
 
-Log(f"Audited slot groups across {ScannedMontages} montages; detected {Violations.Num()} slot alignment issues.");
+UE_LOGFMT(LogAngelscript, Log, "Audited slot groups across {} montages; detected {} slot alignment issues.", ScannedMontages, Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

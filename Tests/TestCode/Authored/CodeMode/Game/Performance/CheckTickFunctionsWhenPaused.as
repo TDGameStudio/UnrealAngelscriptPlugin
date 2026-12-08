@@ -52,7 +52,7 @@ for (int32 Idx = 0; Idx < TickFunctions.Num(); ++Idx)
 			FJsonObject Item;
 			Item.SetStringField("ownerName", Fn.OwnerName);
 			Item.SetStringField("ownerClass", OwnerClass);
-			Item.SetStringField("tickGroup", f"{Fn.TickGroup}");
+			Item.SetStringField("tickGroup", FString::Format("{}", Fn.TickGroup));
 			Item.SetNumberField("tickInterval", Fn.TickInterval);
 			UnexpectedEntries.AddObject(Item);
 		}
@@ -66,6 +66,6 @@ Report.SetNumberField("pauseImmuneTickCount", PauseImmuneTotal);
 Report.SetNumberField("unexpectedGameplayPauseTicks", UnexpectedGameplayPauseTicks);
 Report.SetArrayField("unexpectedEntries", UnexpectedEntries);
 
-Log(f"Pause-immune tick audit: {PauseImmuneTotal} total bTickEvenWhenPaused, {UnexpectedGameplayPauseTicks} unexpected gameplay entries.");
+UE_LOGFMT(LogAngelscript, Log, "Pause-immune tick audit: {} total bTickEvenWhenPaused, {} unexpected gameplay entries.", PauseImmuneTotal, UnexpectedGameplayPauseTicks);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

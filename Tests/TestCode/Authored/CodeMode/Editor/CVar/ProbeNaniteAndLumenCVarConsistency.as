@@ -61,6 +61,6 @@ Report.SetBoolField("consistent", Findings.Num() == 0);
 Report.SetObjectField("state", State);
 Report.SetArrayField("findings", Findings);
 
-Log(f"Probed Nanite/Lumen CVar matrix and detected {Findings.Num()} consistency warnings.");
+UE_LOGFMT(LogAngelscript, Log, "Probed Nanite/Lumen CVar matrix and detected {} consistency warnings.", Findings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

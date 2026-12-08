@@ -78,7 +78,7 @@ bool Verify_UF_7_UClassTransient_Runtime()
 bool Verify_UF_7_UClassTransient_Format()
 {
 	int32 N = 7;
-	FString Msg = f"Features_{N}";
+	FString Msg = FString::Format("Features_{}", N);
 	return Msg.Len() > 0 && Msg.Contains("Features");
 }
 /** @end */

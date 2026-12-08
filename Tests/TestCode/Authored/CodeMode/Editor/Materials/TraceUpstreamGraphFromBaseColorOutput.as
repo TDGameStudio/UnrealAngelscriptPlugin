@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Materials;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("Material")), Materials);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -31,7 +31,7 @@ int32 AuditedCount = 0;
 
 for (int32 Idx = 0; Idx < Materials.Num(); ++Idx)
 {
-	FString Pkg = f"{Materials[Idx].PackageName}";
+	FString Pkg = FString::Format("{}", Materials[Idx].PackageName);
 	if (!Pkg.StartsWith("/Game/"))
 	{
 		continue;
@@ -61,6 +61,6 @@ FJsonObject Report;
 Report.SetNumberField("auditedMaterials", AuditedCount);
 Report.SetArrayField("traces", Traces);
 
-Log(f"Traced upstream material dependencies across {AuditedCount} project materials.");
+UE_LOGFMT(LogAngelscript, Log, "Traced upstream material dependencies across {} project materials.", AuditedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

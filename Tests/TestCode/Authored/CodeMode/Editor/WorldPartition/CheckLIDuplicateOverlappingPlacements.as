@@ -64,7 +64,7 @@ for (int32 FirstIdx = 0; FirstIdx < CachedLabels.Num(); ++FirstIdx)
 		if (MaxAngleDelta <= DuplicateAngleThresholdDeg)
 		{
 			DuplicatePairCount += 1;
-			Warning(f"Duplicate overlapping LevelInstance pair: {CachedLabels[FirstIdx]} and {CachedLabels[SecondIdx]} ({DistCm} cm apart).");
+			UE_LOGFMT(LogAngelscript, Warning, "Duplicate overlapping LevelInstance pair: {} and {} ({} cm apart).", CachedLabels[FirstIdx], CachedLabels[SecondIdx], DistCm);
 
 			FJsonObject Entry;
 			Entry.SetStringField("actorA", CachedLabels[FirstIdx]);
@@ -84,11 +84,11 @@ Report.SetArrayField("duplicatePairs", DuplicatePairs);
 
 if (DuplicatePairCount > 0)
 {
-	Warning(f"Detected {DuplicatePairCount} duplicate overlapping LevelInstance or PackedLevelActor pairs.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} duplicate overlapping LevelInstance or PackedLevelActor pairs.", DuplicatePairCount);
 }
 else
 {
-	Log(f"Checked {CachedLabels.Num()} LevelInstances with zero overlapping duplicate placements.");
+	UE_LOGFMT(LogAngelscript, Log, "Checked {} LevelInstances with zero overlapping duplicate placements.", CachedLabels.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

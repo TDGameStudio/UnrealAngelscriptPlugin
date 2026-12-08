@@ -39,7 +39,7 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 	IAssetRegistry::GetAssetsByPackageName(FName(PackageName), Assets);
 	for (int32 AssetIdx = 0; AssetIdx < Assets.Num(); ++AssetIdx)
 	{
-		FString ClassName = f"{Assets[AssetIdx].AssetClassPath.AssetName}";
+		FString ClassName = FString::Format("{}", Assets[AssetIdx].AssetClassPath.AssetName);
 		if (ClassName != "Blueprint" && ClassName != "WidgetBlueprint" && ClassName != "AnimBlueprint")
 		{
 			continue;
@@ -96,11 +96,11 @@ Report.SetArrayField("warnings", WarningList);
 
 if (!bGatePassed)
 {
-	Warning(f"Changelist Blueprint compile gate failed: {FailedBlueprints.Num()} of {CompiledBlueprints} Blueprints had compile errors.");
+	UE_LOGFMT(LogAngelscript, Warning, "Changelist Blueprint compile gate failed: {} of {} Blueprints had compile errors.", FailedBlueprints.Num(), CompiledBlueprints);
 }
 else
 {
-	Log(f"Changelist Blueprint compile gate passed: {CleanBlueprints} clean, {WarningBlueprints} with warnings.");
+	UE_LOGFMT(LogAngelscript, Log, "Changelist Blueprint compile gate passed: {} clean, {} with warnings.", CleanBlueprints, WarningBlueprints);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

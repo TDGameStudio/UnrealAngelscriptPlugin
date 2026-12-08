@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 TSet<FName> BlueprintPackages;
 TArray<FName> OrderedPackages;
@@ -53,7 +53,7 @@ for (int32 PIdx = 0; PIdx < OrderedPackages.Num(); ++PIdx)
 		FName DepPkg = RawDeps[DIdx];
 		if (DepPkg != Pkg && BlueprintPackages.Contains(DepPkg))
 		{
-			FString EdgeKey = f"{Pkg}->{DepPkg}";
+			FString EdgeKey = FString::Format("{}->{}", Pkg, DepPkg);
 			if (!DirectedEdges.Contains(EdgeKey))
 			{
 				DirectedEdges.Add(EdgeKey);
@@ -71,7 +71,7 @@ for (int32 EIdx = 0; EIdx < EdgeSources.Num(); ++EIdx)
 {
 	FName SourcePkg = EdgeSources[EIdx];
 	FName TargetPkg = EdgeTargets[EIdx];
-	FString ReverseEdgeKey = f"{TargetPkg}->{SourcePkg}";
+	FString ReverseEdgeKey = FString::Format("{}->{}", TargetPkg, SourcePkg);
 	if (DirectedEdges.Contains(ReverseEdgeKey))
 	{
 		FString A = SourcePkg.ToString();
@@ -95,11 +95,11 @@ Report.SetArrayField("mutualCycles", MutualCycles);
 
 if (MutualCycles.Num() > 0)
 {
-	Warning(f"Detected {MutualCycles.Num()} mutual Blueprint dependency cycles across {BlueprintPackages.Num()} packages.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} mutual Blueprint dependency cycles across {} packages.", MutualCycles.Num(), BlueprintPackages.Num());
 }
 else
 {
-	Log(f"No mutual Blueprint dependency cycles found across {BlueprintPackages.Num()} packages.");
+	UE_LOGFMT(LogAngelscript, Log, "No mutual Blueprint dependency cycles found across {} packages.", BlueprintPackages.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

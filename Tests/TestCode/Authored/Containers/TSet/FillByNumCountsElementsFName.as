@@ -1,19 +1,19 @@
 /**
  * @version v1
- * @summary An &out TSet<FName> is filled so Num becomes 2.
+ * @summary An & TSet<FName> is filled so Num becomes 2.
  * @topic Containers
  *
  * FillByNumCountsElementsFName
  */
 /**
  * @begin FillByNumCountsElementsFName
- * @summary An &out TSet<FName> is filled so Num becomes 2.
+ * @summary An & TSet<FName> is filled so Num becomes 2.
  * @topic Containers
  */
-void FillByNumCountsElementsFName(TSet<FName>&out Result)
+void FillByNumCountsElementsFName(TSet<FName>& Result)
 {
-	Result.Add(n"Red");
-	Result.Add(n"Green");
-	Result.Add(n"Red");
+	Result.Add(FName("Red"));
+	Result.Add(FName("Green"));
+	Result.Add(FName("Red"));
 }
 /** @end */

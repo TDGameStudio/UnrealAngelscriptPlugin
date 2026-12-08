@@ -13,7 +13,7 @@
 bool EmptyClearsNumFName()
 {
 	TSet<FName> Values;
-	Values.Add(n"Red");
+	Values.Add(FName("Red"));
 	Values.Empty();
 	return Values.IsEmpty() && Values.Num() == 0;
 }

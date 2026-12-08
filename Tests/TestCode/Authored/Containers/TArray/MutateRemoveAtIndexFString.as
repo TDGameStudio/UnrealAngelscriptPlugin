@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<FString> has its first index deleted by RemoveAt.
+ * @summary An & TArray<FString> has its first index deleted by RemoveAt.
  * @topic Containers
  *
  * MutateRemoveAtIndexFString
  */
 /**
  * @begin MutateRemoveAtIndexFString
- * @summary An &inout TArray<FString> has its first index deleted by RemoveAt.
+ * @summary An & TArray<FString> has its first index deleted by RemoveAt.
  * @topic Containers
  */
-void MutateRemoveAtIndexFString(TArray<FString>&inout Values)
+void MutateRemoveAtIndexFString(TArray<FString>& Values)
 {
 	Values.RemoveAt(0);
 }

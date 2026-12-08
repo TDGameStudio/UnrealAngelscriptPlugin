@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -64,11 +64,11 @@ Report.SetArrayField("orphanBlackboards", OrphanBlackboards);
 
 if (OrphanBlackboards.Num() > 0)
 {
-	Warning(f"Detected {OrphanBlackboards.Num()} unreferenced orphan UBlackboardData assets out of {TotalBlackboards} scanned.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} unreferenced orphan UBlackboardData assets out of {} scanned.", OrphanBlackboards.Num(), TotalBlackboards);
 }
 else
 {
-	Log(f"All {TotalBlackboards} UBlackboardData assets under /Game have external referencers.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} UBlackboardData assets under /Game have external referencers.", TotalBlackboards);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

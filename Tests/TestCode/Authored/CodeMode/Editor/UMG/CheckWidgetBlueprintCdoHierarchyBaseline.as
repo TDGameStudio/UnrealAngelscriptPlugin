@@ -34,7 +34,7 @@ for (int32 Index = 0; Index < WidgetCDOs.Num(); ++Index)
 	AuditedWidgets += 1;
 	UClass WidgetClass = WidgetCDO.GetClass();
 	UClass SuperClass = WidgetClass.GetSuperClass();
-	FString SuperName = SuperClass != nullptr ? f"{SuperClass.GetName()}" : "None";
+	FString SuperName = SuperClass != nullptr ? FString::Format("{}", SuperClass.GetName()) : "None";
 
 	int32 ExistingCount = 0;
 	ParentClassCounts.Find(SuperName, ExistingCount);
@@ -44,7 +44,7 @@ for (int32 Index = 0; Index < WidgetCDOs.Num(); ++Index)
 	{
 		FJsonObject Entry;
 		Entry.SetStringField("widgetClassPath", WidgetClass.GetPathName());
-		Entry.SetStringField("widgetName", f"{WidgetClass.GetName()}");
+		Entry.SetStringField("widgetName", FString::Format("{}", WidgetClass.GetName()));
 		DirectRawWidgets.AddObject(Entry);
 	}
 }
@@ -68,6 +68,6 @@ Report.SetNumberField("directRawUserWidgetCount", DirectRawWidgets.Num());
 Report.SetObjectField("parentClassBreakdown", ParentBreakdown);
 Report.SetArrayField("directRawWidgets", DirectRawWidgets);
 
-Log(f"Audited {AuditedWidgets} Widget Blueprint CDOs: {DirectRawWidgets.Num()} inherit directly from raw UUserWidget.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Widget Blueprint CDOs: {} inherit directly from raw UUserWidget.", AuditedWidgets, DirectRawWidgets.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

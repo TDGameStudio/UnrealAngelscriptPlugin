@@ -96,7 +96,7 @@ for (int32 Index = 0; Index < Modifiers.Num(); ++Index)
 	}
 }
 
-Log(f"Audited {Modifiers.Num()} water island/exclusion modifiers against {BasinOrigins.Num()} oceans/lakes: {OrphanModifierCount} orphans, {OpenSplineIslandCount} open loops.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} water island/exclusion modifiers against {} oceans/lakes: {} orphans, {} open loops.", Modifiers.Num(), BasinOrigins.Num(), OrphanModifierCount, OpenSplineIslandCount);
 
 FJsonObject Report;
 Report.SetNumberField("oceanAndLakeCount", BasinOrigins.Num());

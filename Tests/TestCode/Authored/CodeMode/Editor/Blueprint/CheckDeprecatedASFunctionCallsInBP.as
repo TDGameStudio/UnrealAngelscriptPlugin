@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray DeprecatedCallSites;
 int32 ScannedBlueprints = 0;
@@ -26,7 +26,7 @@ int32 AffectedBlueprints = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -74,11 +74,11 @@ Report.SetArrayField("deprecatedCallSites", DeprecatedCallSites);
 
 if (DeprecatedCallSites.Num() > 0)
 {
-	Warning(f"Detected {DeprecatedCallSites.Num()} deprecated function call nodes across {AffectedBlueprints} Blueprints.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} deprecated function call nodes across {} Blueprints.", DeprecatedCallSites.Num(), AffectedBlueprints);
 }
 else
 {
-	Log(f"Zero deprecated function calls found across {ScannedBlueprints} scanned Blueprints.");
+	UE_LOGFMT(LogAngelscript, Log, "Zero deprecated function calls found across {} scanned Blueprints.", ScannedBlueprints);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

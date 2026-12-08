@@ -19,7 +19,7 @@
  */
 float32 FringeRatioThreshold = 0.08f;
 TArray<FAssetData> UiTextures;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", UiTextures, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), UiTextures, true);
 
 FJsonArray HaloOffenders;
 int32 AuditedCount = 0;
@@ -58,11 +58,11 @@ Report.SetArrayField("haloOffenders", HaloOffenders);
 
 if (HaloOffenders.Num() > 0)
 {
-	Warning(f"Detected {HaloOffenders.Num()} UI textures with unbled transparent border pixels likely to produce alpha halos.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} UI textures with unbled transparent border pixels likely to produce alpha halos.", HaloOffenders.Num());
 }
 else
 {
-	Log(f"All {AuditedCount} UI textures passed alpha edge bleed checks.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} UI textures passed alpha edge bleed checks.", AuditedCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

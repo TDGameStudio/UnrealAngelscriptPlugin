@@ -20,7 +20,7 @@
 const float64 MaxTrianglesPerSqMeter = 25000.0;
 
 TArray<FAssetData> ClutterAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Props/Clutter", ClutterAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Props/Clutter"), ClutterAssets, true);
 
 FGeometryScriptCopyMeshFromAssetOptions ReadOpts;
 ReadOpts.bApplyBuildSettings = true;
@@ -65,7 +65,7 @@ for (int32 Index = 0; Index < ClutterAssets.Num(); ++Index)
 	if (TrisPerSqMeter > MaxTrianglesPerSqMeter)
 	{
 		OverTessellatedCount += 1;
-		Warning(f"{StaticMesh.GetName()} density {TrisPerSqMeter} tris/m2 exceeds clutter budget {MaxTrianglesPerSqMeter}.");
+		UE_LOGFMT(LogAngelscript, Warning, "{} density {} tris/m2 exceeds clutter budget {}.", StaticMesh.GetName(), TrisPerSqMeter, MaxTrianglesPerSqMeter);
 
 		FJsonObject Entry;
 		Entry.SetStringField("assetPath", StaticMesh.GetPathName());
@@ -83,6 +83,6 @@ Report.SetNumberField("maxTrianglesPerSqMeter", MaxTrianglesPerSqMeter);
 Report.SetNumberField("overTessellatedCount", OverTessellatedCount);
 Report.SetArrayField("densityOutliers", DensityOutliers);
 
-Log(f"Audited triangle density on {AuditedCount} clutter meshes; flagged {OverTessellatedCount} over-tessellated assets.");
+UE_LOGFMT(LogAngelscript, Log, "Audited triangle density on {} clutter meshes; flagged {} over-tessellated assets.", AuditedCount, OverTessellatedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

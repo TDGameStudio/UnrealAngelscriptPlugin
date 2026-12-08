@@ -36,10 +36,10 @@ for (int32 Index = 0; Index < ActorClasses.Num(); ++Index)
 		continue;
 	}
 
-	bool bBeginPlay = Cls.IsFunctionImplementedInScript(n"ReceiveBeginPlay");
-	bool bTick = Cls.IsFunctionImplementedInScript(n"ReceiveTick");
-	bool bEndPlay = Cls.IsFunctionImplementedInScript(n"ReceiveEndPlay");
-	bool bAnyDamage = Cls.IsFunctionImplementedInScript(n"ReceiveAnyDamage");
+	bool bBeginPlay = Cls.IsFunctionImplementedInScript(FName("ReceiveBeginPlay"));
+	bool bTick = Cls.IsFunctionImplementedInScript(FName("ReceiveTick"));
+	bool bEndPlay = Cls.IsFunctionImplementedInScript(FName("ReceiveEndPlay"));
+	bool bAnyDamage = Cls.IsFunctionImplementedInScript(FName("ReceiveAnyDamage"));
 
 	if (bTick)
 	{
@@ -66,6 +66,6 @@ Report.SetNumberField("classesImplementingTick", TickImplementedCount);
 Report.SetNumberField("classesImplementingAnyDamage", DamageImplementedCount);
 Report.SetArrayField("scriptHooks", ScriptHookEntries);
 
-Log(f"Audited {ScriptHookEntries.Num()} AS actor classes: {TickImplementedCount} implement ReceiveTick, {DamageImplementedCount} implement ReceiveAnyDamage.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} AS actor classes: {} implement ReceiveTick, {} implement ReceiveAnyDamage.", ScriptHookEntries.Num(), TickImplementedCount, DamageImplementedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

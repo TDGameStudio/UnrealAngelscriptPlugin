@@ -54,7 +54,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 		}
 
 		FName Profile = Prim.GetCollisionProfileName();
-		bool bIsBlockingStatic = (Profile == n"BlockAll" || Profile == n"BlockAllDynamic") && !Prim.IsSimulatingPhysics();
+		bool bIsBlockingStatic = (Profile == FName("BlockAll") || Profile == FName("BlockAllDynamic")) && !Prim.IsSimulatingPhysics();
 		if (bIsBlockingStatic)
 		{
 			FlaggedComponents += 1;
@@ -75,8 +75,8 @@ Report.SetArrayField("offenders", Offenders);
 
 if (FlaggedComponents > 0)
 {
-	Warning(f"Found {FlaggedComponents} non-simulating blocking primitives with GenerateOverlapEvents enabled.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} non-simulating blocking primitives with GenerateOverlapEvents enabled.", FlaggedComponents);
 }
-Log(f"Scanned {InspectedComponents} primitive components; flagged {FlaggedComponents} overlap-event perf candidates.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} primitive components; flagged {} overlap-event perf candidates.", InspectedComponents, FlaggedComponents);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

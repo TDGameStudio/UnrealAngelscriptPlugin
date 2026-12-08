@@ -16,7 +16,7 @@ int VerifyGroup(UWorld World)
 		return 1;
 	}
 
-	UPointLightComponent PointLight = UPointLightComponent::Create(Host, n"TestPointLight");
+	UPointLightComponent PointLight = UPointLightComponent::Create(Host, FName("TestPointLight"));
 	if (PointLight == nullptr)
 	{
 		return 2;
@@ -62,7 +62,7 @@ int VerifyGroup(UWorld World)
 		return 1;
 	}
 
-	USpotLightComponent SpotLight = USpotLightComponent::Create(Host, n"TestSpotLight");
+	USpotLightComponent SpotLight = USpotLightComponent::Create(Host, FName("TestSpotLight"));
 	if (SpotLight == nullptr)
 	{
 		return 2;
@@ -92,7 +92,7 @@ int VerifyGroup(UWorld World)
 		return 1;
 	}
 
-	UDirectionalLightComponent DirLight = UDirectionalLightComponent::Create(Host, n"TestDirLight");
+	UDirectionalLightComponent DirLight = UDirectionalLightComponent::Create(Host, FName("TestDirLight"));
 	if (DirLight == nullptr)
 	{
 		return 2;
@@ -130,7 +130,7 @@ int VerifyGroup(UWorld World)
 		return 1;
 	}
 
-	USkyLightComponent SkyLight = USkyLightComponent::Create(Host, n"TestSkyLight");
+	USkyLightComponent SkyLight = USkyLightComponent::Create(Host, FName("TestSkyLight"));
 	if (SkyLight == nullptr)
 	{
 		return 2;

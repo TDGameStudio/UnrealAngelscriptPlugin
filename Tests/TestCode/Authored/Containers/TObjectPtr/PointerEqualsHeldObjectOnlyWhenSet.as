@@ -17,7 +17,7 @@ class UTObjectPtrEqualsHeldTarget : UObject
 
 bool PointerEqualsHeldObjectOnlyWhenSet()
 {
-	UObject Target = NewObject(GetTransientPackage(), UTObjectPtrEqualsHeldTarget::StaticClass(), n"TObjPtrValid_Eq", true);
+	UObject Target = NewObject(GetTransientPackage(), UTObjectPtrEqualsHeldTarget::StaticClass(), FName("TObjPtrValid_Eq"), true);
 	if (Target == nullptr)
 	{
 		return false;

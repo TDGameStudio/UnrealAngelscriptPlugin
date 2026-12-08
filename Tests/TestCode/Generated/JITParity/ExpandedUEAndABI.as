@@ -31,9 +31,9 @@ int32 D11_ExtendedMathStructs(float32 Scale)
 	int32 Year = Dt.GetYear();
 
 	TArray<FName> Names;
-	Names.Add(n"First");
-	Names.Add(n"Second");
-	bool bHasFirst = Names.Contains(n"First");
+	Names.Add(FName("First"));
+	Names.Add(FName("Second"));
+	bool bHasFirst = Names.Contains(FName("First"));
 
 	return int32(Len3f * 10.0f) + Year + (bHasFirst ? 10 : 0) + Names.Num();
 }
@@ -41,7 +41,7 @@ int32 D11_ExtendedMathStructs(float32 Scale)
 FString D11_ReturnFString(int32 Code)
 {
 	FString Prefix = "Code=";
-	return f"{Prefix}{Code}";
+	return FString::Format("{}{}", Prefix, Code);
 }
 
 FVector D11_ReturnFVector(float32 X, float32 Y)

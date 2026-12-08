@@ -88,6 +88,6 @@ Report.SetNumberField("actorsWithDeepOverlaps", ActorsWithOverlaps);
 Report.SetNumberField("totalOverlapEntries", TotalOverlapPairs);
 Report.SetArrayField("overlaps", OverlapList);
 
-Log(f"Static collision bounds audit checked {StaticActors.Num()} actors: {ActorsWithOverlaps} have deep overlaps.");
+UE_LOGFMT(LogAngelscript, Log, "Static collision bounds audit checked {} actors: {} have deep overlaps.", StaticActors.Num(), ActorsWithOverlaps);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

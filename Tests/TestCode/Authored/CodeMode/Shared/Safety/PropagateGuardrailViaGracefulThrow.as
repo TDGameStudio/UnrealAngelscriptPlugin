@@ -18,11 +18,11 @@
  * @topic CodeMode
  */
 FString RequiredKey = "audit::approvedChangeTicket";
-Log(f"Checking required precondition key: {RequiredKey}");
+UE_LOGFMT(LogAngelscript, Log, "Checking required precondition key: {}", RequiredKey);
 
 if (!CodeMode::SessionHas(RequiredKey))
 {
-	Warning("Precondition failed: missing approved change ticket in CodeMode session.");
+	UE_LOGFMT(LogAngelscript, Warning, "Precondition failed: missing approved change ticket in CodeMode session.");
 	CodeMode::Emit("precondition-check=failed");
 	Throw("GUARDRAIL_PRECONDITION_MISSING: Required session key 'audit::approvedChangeTicket' is not set.");
 }

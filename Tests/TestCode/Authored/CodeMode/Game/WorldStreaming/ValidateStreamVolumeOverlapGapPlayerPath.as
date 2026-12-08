@@ -92,6 +92,6 @@ Report.SetNumberField("sampleStepsPerPawn", SampleSteps);
 Report.SetNumberField("gapSampleCount", GapSampleCount);
 Report.SetArrayField("gapSamples", GapSamples);
 
-Log(f"Streaming volume trajectory check: {GapSampleCount} uncovered look-ahead samples across {PawnsEvaluated} pawns.");
+UE_LOGFMT(LogAngelscript, Log, "Streaming volume trajectory check: {} uncovered look-ahead samples across {} pawns.", GapSampleCount, PawnsEvaluated);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

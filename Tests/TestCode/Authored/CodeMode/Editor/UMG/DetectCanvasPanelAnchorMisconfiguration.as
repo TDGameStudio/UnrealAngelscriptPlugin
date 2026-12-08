@@ -18,14 +18,14 @@
  * @topic CodeMode
  */
 TArray<FAssetData> WidgetAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI/HUD", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI/HUD"), WidgetAssets, true);
 
 FJsonArray BadSlots;
 int32 SlotsInspected = 0;
 
 for (int32 i = 0; i < WidgetAssets.Num(); ++i)
 {
-	if (WidgetAssets[i].AssetClassPath.GetAssetName() != n"WidgetBlueprint")
+	if (WidgetAssets[i].AssetClassPath.GetAssetName() != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -74,5 +74,5 @@ Report.SetNumberField("misconfiguredSlotCount", BadSlots.Num());
 Report.SetArrayField("misconfiguredSlots", BadSlots);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Inspected {SlotsInspected} UCanvasPanelSlot layouts; detected {BadSlots.Num()} anchor drift risks.");
+UE_LOGFMT(LogAngelscript, Log, "Inspected {} UCanvasPanelSlot layouts; detected {} anchor drift risks.", SlotsInspected, BadSlots.Num());
 /** @end */

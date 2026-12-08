@@ -51,6 +51,6 @@ FJsonObject Report;
 Report.SetNumberField("splineCount", SplineCount);
 Report.SetNumberField("outlierCount", OutlierCount);
 Report.SetArrayField("outliers", Outliers);
-Log(f"Checked {SplineCount} splines for tangent scale outliers ({OutlierCount} flagged).");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} splines for tangent scale outliers ({} flagged).", SplineCount, OutlierCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

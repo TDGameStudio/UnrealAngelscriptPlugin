@@ -47,6 +47,6 @@ Report.SetNumberField("fogActorCount", FogActors.Num());
 Report.SetBoolField("multipleFogWarning", FogActors.Num() > 1);
 Report.SetArrayField("fogs", FogReports);
 
-Log(f"Checked {FogActors.Num()} ExponentialHeightFog actors.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} ExponentialHeightFog actors.", FogActors.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

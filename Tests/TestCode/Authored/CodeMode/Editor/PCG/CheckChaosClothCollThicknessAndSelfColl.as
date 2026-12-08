@@ -20,7 +20,7 @@
 float32 MaxSafeCollisionThicknessCm = 4.0f;
 
 TArray<FAssetData> ClothAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", ClothAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), ClothAssets, true);
 
 FJsonArray CollisionFindings;
 int32 AuditedAssets = 0;
@@ -54,6 +54,6 @@ Report.SetNumberField("auditedClothAssets", AuditedAssets);
 Report.SetNumberField("flaggedCount", CollisionFindings.Num());
 Report.SetArrayField("collisionFindings", CollisionFindings);
 
-Log(f"Audited {AuditedAssets} ChaosCloth assets for collision settings; flagged {CollisionFindings.Num()} with self-collision or unsafe thickness.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} ChaosCloth assets for collision settings; flagged {} with self-collision or unsafe thickness.", AuditedAssets, CollisionFindings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -57,6 +57,6 @@ Report.SetNumberField("scannedCount", ScannedCount);
 Report.SetNumberField("processedCount", Processed.Num());
 Report.SetArrayField("items", Processed);
 
-Log(f"Batch vector luminance clamp: scanned {ScannedCount} assets under /Game/Characters ({Processed.Num()} processed).");
+UE_LOGFMT(LogAngelscript, Log, "Batch vector luminance clamp: scanned {} assets under /Game/Characters ({} processed).", ScannedCount, Processed.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

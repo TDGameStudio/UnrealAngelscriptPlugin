@@ -19,7 +19,7 @@ class UTObjectPtrActorHolder : UObject
 
 bool PropertyActorAssign()
 {
-	UTObjectPtrActorHolder Holder = NewObject(GetTransientPackage(), UTObjectPtrActorHolder::StaticClass(), n"TObjPtrActor_Holder", true);
+	UTObjectPtrActorHolder Holder = NewObject(GetTransientPackage(), UTObjectPtrActorHolder::StaticClass(), FName("TObjPtrActor_Holder"), true);
 	if (Holder == nullptr)
 	{
 		return false;

@@ -18,7 +18,7 @@ class UTSetAddDuplicateIgnoredUObjectHost : UObject
 bool AddDuplicateIgnoredUObject()
 {
 	TSet<UObject> Values;
-	UObject First = NewObject(GetTransientPackage(), UTSetAddDuplicateIgnoredUObjectHost::StaticClass(), n"AddDuplicateIgnored_First", true);
+	UObject First = NewObject(GetTransientPackage(), UTSetAddDuplicateIgnoredUObjectHost::StaticClass(), FName("AddDuplicateIgnored_First"), true);
 	Values.Add(First);
 	if (Values.Num() != 1 || !Values.Contains(First))
 	{

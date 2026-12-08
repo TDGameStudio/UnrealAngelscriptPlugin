@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> EnvQueries;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/AIModule", n"EnvQuery"), EnvQueries);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/AIModule"), FName("EnvQuery")), EnvQueries);
 
 FAssetRegistryDependencyOptions HardRefOptions;
 HardRefOptions.bIncludeHardPackageReferences = true;
@@ -127,11 +127,11 @@ Report.SetArrayField("devOnlyReferencedQueries", DevOnlyQueries);
 
 if (ZeroRefQueries.Num() > 0 || DevOnlyQueries.Num() > 0)
 {
-	Warning(f"EQS orphan audit: {ZeroRefQueries.Num()} unreferenced and {DevOnlyQueries.Num()} dev-only UEnvQuery assets out of {ScannedGameQueries} scanned.");
+	UE_LOGFMT(LogAngelscript, Warning, "EQS orphan audit: {} unreferenced and {} dev-only UEnvQuery assets out of {} scanned.", ZeroRefQueries.Num(), DevOnlyQueries.Num(), ScannedGameQueries);
 }
 else
 {
-	Log(f"All {ScannedGameQueries} UEnvQuery assets under /Game have active production referencers.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} UEnvQuery assets under /Game have active production referencers.", ScannedGameQueries);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

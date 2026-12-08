@@ -49,6 +49,6 @@ Report.SetNumberField("nativeComponentCount", NativeComponents.Num());
 Report.SetNumberField("blueprintComponentCount", BlueprintComponents.Num());
 Report.SetArrayField("blueprintComponents", BlueprintComponents);
 
-Log(f"Derived hierarchy query found {NativeComponents.Num()} native and {BlueprintComponents.Num()} Blueprint logic components.");
+UE_LOGFMT(LogAngelscript, Log, "Derived hierarchy query found {} native and {} Blueprint logic components.", NativeComponents.Num(), BlueprintComponents.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

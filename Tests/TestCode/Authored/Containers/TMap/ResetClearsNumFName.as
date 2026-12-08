@@ -13,7 +13,7 @@
 bool ResetClearsNumFName()
 {
 	TMap<FName, int> Map;
-	Map.Add(n"Red", 1);
+	Map.Add(FName("Red"), 1);
 	Map.Reset();
 	return Map.IsEmpty() && Map.Num() == 0;
 }

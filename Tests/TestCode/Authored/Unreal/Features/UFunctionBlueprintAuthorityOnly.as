@@ -78,7 +78,7 @@ bool Verify_UF_54_UFunctionBluepri_Runtime()
 bool Verify_UF_54_UFunctionBluepri_Format()
 {
 	int32 N = 54;
-	FString Msg = f"Features_{N}";
+	FString Msg = FString::Format("Features_{}", N);
 	return Msg.Len() > 0 && Msg.Contains("Features");
 }
 /** @end */

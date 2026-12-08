@@ -76,7 +76,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 		if (RailPos < 0.0f || RailPos > 1.0f)
 		{
 			DegenerateRigCount += 1;
-			Warnings.AddString(f"CurrentPositionOnRail ({RailPos}) is outside normalized [0, 1] spline range.");
+			Warnings.AddString(FString::Format("CurrentPositionOnRail ({}) is outside normalized [0, 1] spline range.", RailPos));
 		}
 	}
 	else
@@ -85,7 +85,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 		if (ArmLength < 50.0f || ArmLength > 3000.0f)
 		{
 			DegenerateRigCount += 1;
-			Warnings.AddString(f"CraneArmLength ({ArmLength} cm) outside practical [50, 3000] cm rig envelope.");
+			Warnings.AddString(FString::Format("CraneArmLength ({} cm) outside practical [50, 3000] cm rig envelope.", ArmLength));
 		}
 	}
 
@@ -100,7 +100,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	}
 }
 
-Log(f"Audited {RailCount} CameraRig_Rail and {CraneCount} CameraRig_Crane actors: {UnpopulatedRigCount} unpopulated, {DegenerateRigCount} out-of-range.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} CameraRig_Rail and {} CameraRig_Crane actors: {} unpopulated, {} out-of-range.", RailCount, CraneCount, UnpopulatedRigCount, DegenerateRigCount);
 
 FJsonObject Report;
 Report.SetNumberField("railRigCount", RailCount);

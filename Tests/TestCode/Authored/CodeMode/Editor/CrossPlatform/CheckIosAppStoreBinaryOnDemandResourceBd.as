@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), AllAssets, true);
 
 const int64 IosCellularThresholdBytes = 200 * 1024 * 1024;
 const int64 IosIpaHardLimitBytes = 4096 * 1024 * 1024;
@@ -44,7 +44,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 	}
 
 	FString OdrTag;
-	bool bHasOdrTag = IAssetRegistry::GetAssetTagValue(Asset, n"IOS_ODRTag", OdrTag) && !OdrTag.IsEmpty();
+	bool bHasOdrTag = IAssetRegistry::GetAssetTagValue(Asset, FName("IOS_ODRTag"), OdrTag) && !OdrTag.IsEmpty();
 	if (bHasOdrTag)
 	{
 		int64 PrevTagBytes = 0;
@@ -66,8 +66,10 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 }
 
 FJsonArray OversizedOdrTags;
-for (auto TagKey, auto TagBytes : BytesByOdrTag)
+for (auto& __Pair : BytesByOdrTag)
 {
+	auto TagKey = __Pair.Key;
+	auto TagBytes = __Pair.Value;
 	if (TagBytes > IosOdrSingleTagLimitBytes)
 	{
 		FJsonObject Hit;
@@ -92,11 +94,11 @@ Report.SetArrayField("oversizedOdrTags", OversizedOdrTags);
 
 if (bExceedsIpaCap || OversizedOdrTags.Num() > 0 || bExceedsCellular)
 {
-	Warning(f"iOS App Store budget audit flagged initial install {InitialInstallBytes / (1024 * 1024)} MB, total IPA {TotalIpaBytes / (1024 * 1024)} MB, {OversizedOdrTags.Num()} oversized ODR tags.");
+	UE_LOGFMT(LogAngelscript, Warning, "iOS App Store budget audit flagged initial install {} MB, total IPA {} MB, {} oversized ODR tags.", InitialInstallBytes / (1024 * 1024), TotalIpaBytes / (1024 * 1024), OversizedOdrTags.Num());
 }
 else
 {
-	Log(f"iOS App Store budgets passed: initial install {InitialInstallBytes / (1024 * 1024)} MB across {SeenPackages.Num()} packages.");
+	UE_LOGFMT(LogAngelscript, Log, "iOS App Store budgets passed: initial install {} MB across {} packages.", InitialInstallBytes / (1024 * 1024), SeenPackages.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

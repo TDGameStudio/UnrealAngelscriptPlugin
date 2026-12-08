@@ -53,7 +53,7 @@ for (int32 Index = 0; Index < SwitchStats.Num(); ++Index)
 		Item.SetNumberField("toISMTransitionsLastSec", Entry.TransitionsToISMLastSec);
 		Item.SetNumberField("combinedSwitches", CombinedSwitches);
 		ThrashingTemplates.AddObject(Item);
-		Warning(f"Mass representation template {Entry.TemplateName} switched {CombinedSwitches} times/sec.");
+		UE_LOGFMT(LogAngelscript, Warning, "Mass representation template {} switched {} times/sec.", Entry.TemplateName, CombinedSwitches);
 	}
 }
 
@@ -64,6 +64,6 @@ Report.SetNumberField("totalISMTransitionsLastSec", TotalISMTransitions);
 Report.SetNumberField("thrashingTemplateCount", ThrashingTemplates.Num());
 Report.SetArrayField("thrashingTemplates", ThrashingTemplates);
 
-Log(f"Mass representation switch audit: {TotalActorSpawns} actor spawns, {TotalISMTransitions} ISM transitions, {ThrashingTemplates.Num()} thrashing.");
+UE_LOGFMT(LogAngelscript, Log, "Mass representation switch audit: {} actor spawns, {} ISM transitions, {} thrashing.", TotalActorSpawns, TotalISMTransitions, ThrashingTemplates.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

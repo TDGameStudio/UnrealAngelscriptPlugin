@@ -9,7 +9,7 @@
  * foreach-container-mutation    // Foreach that writes through opForValue references into stored elements.
  * foreach-value-reference       // Value, reference, and const-reference foreach variables over one range.
  * foreach-empty-range           // Foreach over an empty opFor range visits nothing.
- * foreach-keyword-syntax        // The foreach keyword iterates an opFor range with an explicit type.
+ * foreach-identifier            // foreach is an ordinary identifier, not a reserved keyword.
  */
 /**
  * @begin foreach
@@ -30,7 +30,7 @@ struct FIntRange
 		return Iterator >= Last;
 	}
 
-	void opForNext(int&inout Iterator) const
+	void opForNext(int& Iterator) const
 	{
 		++Iterator;
 	}
@@ -74,7 +74,7 @@ struct FIntRange
 		return Iterator >= Last;
 	}
 
-	void opForNext(int&inout Iterator) const
+	void opForNext(int& Iterator) const
 	{
 		++Iterator;
 	}
@@ -129,7 +129,7 @@ struct FMutableRange
 		return Iterator >= 3;
 	}
 
-	void opForNext(int&inout Iterator) const
+	void opForNext(int& Iterator) const
 	{
 		++Iterator;
 	}
@@ -184,7 +184,7 @@ struct FMutableRange
 		return Iterator >= 3;
 	}
 
-	void opForNext(int&inout Iterator) const
+	void opForNext(int& Iterator) const
 	{
 		++Iterator;
 	}
@@ -255,7 +255,7 @@ struct FEmptyRange
 		return true;
 	}
 
-	void opForNext(int&inout Iterator) const
+	void opForNext(int& Iterator) const
 	{
 		++Iterator;
 	}
@@ -278,46 +278,14 @@ int ForeachEmpty()
 }
 /** @end */
 /**
- * @begin foreach-keyword-syntax
- * @summary The foreach keyword iterates an opFor range with an explicit type.
+ * @begin foreach-identifier
+ * @summary foreach is an ordinary identifier, not a reserved keyword.
  * @topic ControlFlow
  */
-struct FIntRange
+int ForeachIdentifier()
 {
-	int First;
-	int Last;
-
-	int opForBegin() const
-	{
-		return First;
-	}
-
-	bool opForEnd(int Iterator) const
-	{
-		return Iterator >= Last;
-	}
-
-	void opForNext(int&inout Iterator) const
-	{
-		++Iterator;
-	}
-
-	int opForValue(int Iterator) const
-	{
-		return Iterator;
-	}
-}
-
-int ForeachKeyword()
-{
-	FIntRange Values;
-	Values.First = 1;
-	Values.Last = 4;
-	int Total = 0;
-	foreach (int Value : Values)
-	{
-		Total += Value;
-	}
-	return Total;
+	int foreach = 1;
+	foreach += 5;
+	return foreach;
 }
 /** @end */

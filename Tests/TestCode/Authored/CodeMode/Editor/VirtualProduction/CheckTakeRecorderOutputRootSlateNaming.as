@@ -61,11 +61,11 @@ Report.SetArrayField("policyViolations", PolicyViolations);
 
 if (PolicyViolations.Num() > 0)
 {
-	Warning(f"Take Recorder naming audit detected {PolicyViolations.Num()} project setting policy violations.");
+	UE_LOGFMT(LogAngelscript, Warning, "Take Recorder naming audit detected {} project setting policy violations.", PolicyViolations.Num());
 }
 else
 {
-	Log(f"Take Recorder output root ({RootTakeSaveDir}) and slate naming templates comply with project standards.");
+	UE_LOGFMT(LogAngelscript, Log, "Take Recorder output root ({}) and slate naming templates comply with project standards.", RootTakeSaveDir);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

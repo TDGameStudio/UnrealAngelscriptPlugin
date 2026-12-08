@@ -50,8 +50,8 @@ Report.SetBoolField("rootPageExhaustionRisk", bRootPageRisk);
 
 if (bPoolThrashing || bRootPageRisk)
 {
-	Warning(f"Nanite streaming pressure: pool={PoolUtilPct}%, rootPages={RootPageUtilPct}%, faults={PoolStats.PageFaultsThisFrame}.");
+	UE_LOGFMT(LogAngelscript, Warning, "Nanite streaming pressure: pool={}%, rootPages={}%, faults={}.", PoolUtilPct, RootPageUtilPct, PoolStats.PageFaultsThisFrame);
 }
-Log(f"Nanite streaming pool: {PoolStats.AllocatedStreamingMB}/{PoolStats.MaxStreamingPoolMB} MB ({PoolUtilPct}%), {PoolStats.PendingAsyncIoRequests} pending I/O.");
+UE_LOGFMT(LogAngelscript, Log, "Nanite streaming pool: {}/{} MB ({}%), {} pending I/O.", PoolStats.AllocatedStreamingMB, PoolStats.MaxStreamingPoolMB, PoolUtilPct, PoolStats.PendingAsyncIoRequests);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

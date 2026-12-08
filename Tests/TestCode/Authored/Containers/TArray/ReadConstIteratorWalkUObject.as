@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TArray<UObject> is walked with TArrayConstIterator.
+ * @summary A const& TArray<UObject> is walked with TArrayConstIterator.
  * @topic Containers
  *
  * ReadConstIteratorWalkUObject
  */
 /**
  * @begin ReadConstIteratorWalkUObject
- * @summary A const&in TArray<UObject> is walked with TArrayConstIterator.
+ * @summary A const& TArray<UObject> is walked with TArrayConstIterator.
  * @topic Containers
  */
-bool ReadConstIteratorWalkUObject(const TArray<UObject>&in Values)
+bool ReadConstIteratorWalkUObject(const TArray<UObject>& Values)
 {
 	TArrayConstIterator<UObject> ConstIterator = Values.Iterator();
 	int32 Count = 0;

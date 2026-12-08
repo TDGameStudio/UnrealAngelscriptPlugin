@@ -227,8 +227,8 @@ bool ObserveSubtractAssignNominal()
 bool ObserveAssignmentNominal()
 {
 	FIntVector4 Vector(1, 2, 3, 4);
-	FString Text = f"{Vector}";
-	FString ZeroText = f"{FIntVector4()}";
+	FString Text = FString::Format("{}", Vector);
+	FString ZeroText = FString::Format("{}", FIntVector4());
 	return Text.Len() > 0 && ZeroText.Len() > 0 && Vector.W == 4;
 }
 /** @end */

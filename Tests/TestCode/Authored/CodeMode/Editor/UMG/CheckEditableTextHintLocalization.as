@@ -18,14 +18,14 @@
  * @topic CodeMode
  */
 TArray<FAssetData> WidgetAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), WidgetAssets, true);
 
 FJsonArray Issues;
 int32 InputsChecked = 0;
 
 for (int32 i = 0; i < WidgetAssets.Num(); ++i)
 {
-	if (WidgetAssets[i].AssetClassPath.GetAssetName() != n"WidgetBlueprint")
+	if (WidgetAssets[i].AssetClassPath.GetAssetName() != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -66,5 +66,5 @@ Report.SetNumberField("issueCount", Issues.Num());
 Report.SetArrayField("issues", Issues);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Checked {InputsChecked} EditableTextBox widgets; found {Issues.Num()} unlocalized or placeholder hints.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} EditableTextBox widgets; found {} unlocalized or placeholder hints.", InputsChecked, Issues.Num());
 /** @end */

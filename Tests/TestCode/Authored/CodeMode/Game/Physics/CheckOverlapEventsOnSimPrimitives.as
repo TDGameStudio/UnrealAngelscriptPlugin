@@ -52,7 +52,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 		if (Prim.GetGenerateOverlapEvents())
 		{
 			OverlapEnabledSimulating++;
-			FString ClassName = f"{Actor.GetClass().GetName()}";
+			FString ClassName = FString::Format("{}", Actor.GetClass().GetName());
 			int32 Prev = 0;
 			CountsByClass.Find(ClassName, Prev);
 			CountsByClass.Add(ClassName, Prev + 1);
@@ -62,8 +62,8 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 				FJsonObject Entry;
 				Entry.SetStringField("actor", Actor.GetActorNameOrLabel());
 				Entry.SetStringField("class", ClassName);
-				Entry.SetStringField("component", f"{Prim.GetName()}");
-				Entry.SetStringField("profile", f"{Prim.GetCollisionProfileName()}");
+				Entry.SetStringField("component", FString::Format("{}", Prim.GetName()));
+				Entry.SetStringField("profile", FString::Format("{}", Prim.GetCollisionProfileName()));
 				Samples.AddObject(Entry);
 			}
 		}
@@ -81,12 +81,12 @@ for (int32 MapIdx = 0; MapIdx < CountsByClassKeys.Num(); ++MapIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalSimulating", TotalSimulating);
 Report.SetNumberField("overlapEnabledSimulating", OverlapEnabledSimulating);
 Report.SetObjectField("byActorClass", ClassBreakdown);
 Report.SetArrayField("samples", Samples);
 
-Log(f"Found {OverlapEnabledSimulating} of {TotalSimulating} simulating primitives generating overlap events.");
+UE_LOGFMT(LogAngelscript, Log, "Found {} of {} simulating primitives generating overlap events.", OverlapEnabledSimulating, TotalSimulating);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -27,7 +27,7 @@ if (!bLoaded)
 bool bHasActiveViewport = !LayoutInfo.ActiveViewportTabId.IsEmpty();
 if (!bHasActiveViewport)
 {
-	Warning("Level Editor currently has no active level viewport tab focused.");
+	UE_LOGFMT(LogAngelscript, Warning, "Level Editor currently has no active level viewport tab focused.");
 }
 
 FJsonObject Report;
@@ -39,6 +39,6 @@ Report.SetNumberField("openLevelEditorTabCount", LayoutInfo.OpenTabCount);
 Report.SetBoolField("hasWorldOutlinerOpen", LayoutInfo.bWorldOutlinerOpen);
 Report.SetBoolField("hasDetailsPanelOpen", LayoutInfo.bDetailsPanelOpen);
 
-Log(f"LevelEditor layout '{LayoutInfo.LayoutName}': activeViewport='{LayoutInfo.ActiveViewportTabId}', openTabs={LayoutInfo.OpenTabCount}.");
+UE_LOGFMT(LogAngelscript, Log, "LevelEditor layout '{}': activeViewport='{}', openTabs={}.", LayoutInfo.LayoutName, LayoutInfo.ActiveViewportTabId, LayoutInfo.OpenTabCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TableAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"DataTable"), TableAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("DataTable")), TableAssets);
 
 FAssetRegistryDependencyOptions HardOnlyOptions;
 HardOnlyOptions.bIncludeSoftPackageReferences = false;
@@ -70,6 +70,6 @@ Report.SetNumberField("hardDepThreshold", HardDepThreshold);
 Report.SetNumberField("heavyTableCount", HeavyHardRefTables.Num());
 Report.SetArrayField("heavyHardRefTables", HeavyHardRefTables);
 
-Log(f"DataTable hard-reference audit: {TableAssets.Num()} tables ({TotalHardDeps} /Game/ hard deps); {HeavyHardRefTables.Num()} tables exceed {HardDepThreshold} hard deps.");
+UE_LOGFMT(LogAngelscript, Log, "DataTable hard-reference audit: {} tables ({} /Game/ hard deps); {} tables exceed {} hard deps.", TableAssets.Num(), TotalHardDeps, HeavyHardRefTables.Num(), HardDepThreshold);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

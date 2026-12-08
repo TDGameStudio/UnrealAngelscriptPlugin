@@ -46,7 +46,7 @@ for (int32 ActorIndex = 0; ActorIndex < AllActors.Num(); ++ActorIndex)
 	{
 		FJsonObject HeavyItem;
 		HeavyItem.SetStringField("actor", Current.GetActorNameOrLabel());
-		HeavyItem.SetStringField("class", f"{Current.GetClass().GetName()}");
+		HeavyItem.SetStringField("class", FString::Format("{}", Current.GetClass().GetName()));
 		HeavyItem.SetNumberField("componentCount", Components.Num());
 		HeavyActors.AddObject(HeavyItem);
 	}
@@ -59,7 +59,7 @@ for (int32 ActorIndex = 0; ActorIndex < AllActors.Num(); ++ActorIndex)
 			continue;
 		}
 
-		FString CompClassName = f"{Comp.GetClass().GetName()}";
+		FString CompClassName = FString::Format("{}", Comp.GetClass().GetName());
 		if (ClassHistogram.Contains(CompClassName))
 		{
 			ClassHistogram[CompClassName] = ClassHistogram[CompClassName] + 1;
@@ -82,13 +82,13 @@ for (int32 KeyIdx = 0; KeyIdx < ClassHistogramKeys.Num(); ++KeyIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("actorCount", AllActors.Num());
 Report.SetNumberField("totalComponentCount", TotalComponents);
 Report.SetNumberField("uniqueComponentClasses", ClassHistogram.Num());
 Report.SetObjectField("classHistogram", HistogramJson);
 Report.SetArrayField("heavyActors", HeavyActors);
 
-Log(f"Component census in {World.GetName()}: {TotalComponents} components across {AllActors.Num()} actors ({ClassHistogram.Num()} classes).");
+UE_LOGFMT(LogAngelscript, Log, "Component census in {}: {} components across {} actors ({} classes).", World.GetName(), TotalComponents, AllActors.Num(), ClassHistogram.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

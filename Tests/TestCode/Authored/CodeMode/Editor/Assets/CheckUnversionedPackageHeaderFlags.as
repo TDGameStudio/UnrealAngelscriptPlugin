@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 TSet<FName> CheckedPackages;
 FJsonArray FlagViolations;
@@ -64,7 +64,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	if (bIsCooked || bIsUnversioned || bIsFilterEditorOnly)
 	{
 		FJsonObject Violation;
-		Violation.SetStringField("packageName", f"{PackageName}");
+		Violation.SetStringField("packageName", FString::Format("{}", PackageName));
 		Violation.SetBoolField("pkgCooked", bIsCooked);
 		Violation.SetBoolField("pkgUnversionedProperties", bIsUnversioned);
 		Violation.SetBoolField("pkgFilterEditorOnly", bIsFilterEditorOnly);
@@ -83,11 +83,11 @@ Report.SetArrayField("violations", FlagViolations);
 
 if (FlagViolations.Num() > 0)
 {
-	Warning(f"Package flag audit flagged {FlagViolations.Num()} source packages with cooked, unversioned, or editor-filtered header flags.");
+	UE_LOGFMT(LogAngelscript, Warning, "Package flag audit flagged {} source packages with cooked, unversioned, or editor-filtered header flags.", FlagViolations.Num());
 }
 else
 {
-	Log(f"All {CheckedPackages.Num()} source packages have valid editor-authorable package header flags.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} source packages have valid editor-authorable package header flags.", CheckedPackages.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

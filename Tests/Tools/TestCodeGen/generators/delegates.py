@@ -121,7 +121,7 @@ int DelegateInClassField()
 {
 \tUCallbackHolder H = Cast<UCallbackHolder>(NewObject(nullptr, UCallbackHolder::StaticClass()));
 \tint Before = H.Run(3);
-\tH.Stored.BindUFunction(H, n"TripleMethod");
+\tH.Stored.BindUFunction(H, FName("TripleMethod"));
 \tint After = H.Run(3);
 \treturn Before + After;
 }""",

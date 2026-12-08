@@ -94,6 +94,6 @@ Report.SetNumberField("totalStreamedTextures", StreamedTextures.Num());
 Report.SetNumberField("totalBlurredTextures", TotalBlurred);
 Report.SetArrayField("groupMipDropBreakdown", GroupStatsArray);
 
-Log(f"Texture group mip-drop audit: {TotalBlurred}/{StreamedTextures.Num()} streamed textures have dropped mips across {GroupNames.Num()} groups.");
+UE_LOGFMT(LogAngelscript, Log, "Texture group mip-drop audit: {}/{} streamed textures have dropped mips across {} groups.", TotalBlurred, StreamedTextures.Num(), GroupNames.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -13,9 +13,9 @@
 bool RemoveElementDropsMemberFName()
 {
 	TSet<FName> Values;
-	Values.Add(n"Red");
-	Values.Add(n"Green");
-	bool bRemoved = Values.Remove(n"Red");
-	return bRemoved && Values.Num() == 1 && Values.Contains(n"Green") && !Values.Contains(n"Red");
+	Values.Add(FName("Red"));
+	Values.Add(FName("Green"));
+	bool bRemoved = Values.Remove(FName("Red"));
+	return bRemoved && Values.Num() == 1 && Values.Contains(FName("Green")) && !Values.Contains(FName("Red"));
 }
 /** @end */

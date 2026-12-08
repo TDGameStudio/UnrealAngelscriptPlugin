@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio/SFX", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio/SFX"), Assets, true);
 
 FJsonArray UnmodulatedCues;
 int32 RandomPoolCueCount = 0;
@@ -77,6 +77,6 @@ Report.SetNumberField("randomPoolCues", RandomPoolCueCount);
 Report.SetNumberField("missingModulatorCount", UnmodulatedCues.Num());
 Report.SetArrayField("unmodulatedCues", UnmodulatedCues);
 
-Log(f"Audited {RandomPoolCueCount} randomized SFX SoundCues; {UnmodulatedCues.Num()} lack a USoundNodeModulator.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} randomized SFX SoundCues; {} lack a USoundNodeModulator.", RandomPoolCueCount, UnmodulatedCues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

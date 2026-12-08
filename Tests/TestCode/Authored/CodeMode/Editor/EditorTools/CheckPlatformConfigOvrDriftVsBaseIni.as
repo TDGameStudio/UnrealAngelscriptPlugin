@@ -61,6 +61,6 @@ Report.SetArrayField("scannedPlatformInis", PresentPlatforms);
 Report.SetNumberField("violationCount", Violations.Num());
 Report.SetArrayField("violations", Violations);
 
-Log(f"Scanned {PresentPlatforms.Num()} platform Engine INI overrides: {Violations.Num()} policy violations.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} platform Engine INI overrides: {} policy violations.", PresentPlatforms.Num(), Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

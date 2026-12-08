@@ -22,7 +22,7 @@ FJsonObject Report;
 
 if (Selected.Num() == 0)
 {
-	Warning("No actors selected to center around the world origin.");
+	UE_LOGFMT(LogAngelscript, Warning, "No actors selected to center around the world origin.");
 	Report.SetNumberField("centeredCount", 0);
 	CodeMode::SetResultJson(Report.SaveToString(false));
 }
@@ -62,7 +62,7 @@ else
 	Report.SetNumberField("shiftY", -Centroid.Y);
 	Report.SetNumberField("shiftZ", -Centroid.Z);
 
-	Log(f"Centered {MovedCount} selected actors around world origin (applied offset {-Centroid.X}, {-Centroid.Y}, {-Centroid.Z}).");
+	UE_LOGFMT(LogAngelscript, Log, "Centered {} selected actors around world origin (applied offset {}, {}, {}).", MovedCount, -Centroid.X, -Centroid.Y, -Centroid.Z);
 	CodeMode::SetResultJson(Report.SaveToString(false));
 }
 /** @end */

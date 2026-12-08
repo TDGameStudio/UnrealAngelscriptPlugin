@@ -19,7 +19,7 @@
 const float64 SlowCompileThresholdMs = 150.0;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray SlowBlueprints;
 float64 TotalCompileMs = 0.0;
@@ -30,7 +30,7 @@ int32 CompiledCount = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -75,11 +75,11 @@ Report.SetArrayField("slowBlueprints", SlowBlueprints);
 
 if (SlowBlueprints.Num() > 0)
 {
-	Warning(f"Detected {SlowBlueprints.Num()} Blueprints compiling slower than {SlowCompileThresholdMs} ms (slowest: {SlowestBlueprint} at {MaxCompileMs} ms).");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} Blueprints compiling slower than {} ms (slowest: {} at {} ms).", SlowBlueprints.Num(), SlowCompileThresholdMs, SlowestBlueprint, MaxCompileMs);
 }
 else
 {
-	Log(f"Compiled {CompiledCount} Blueprints in {TotalCompileMs} ms total; none exceeded {SlowCompileThresholdMs} ms.");
+	UE_LOGFMT(LogAngelscript, Log, "Compiled {} Blueprints in {} ms total; none exceeded {} ms.", CompiledCount, TotalCompileMs, SlowCompileThresholdMs);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

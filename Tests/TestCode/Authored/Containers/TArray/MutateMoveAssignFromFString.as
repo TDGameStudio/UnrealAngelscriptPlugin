@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<FString> is replaced by MoveAssignFrom.
+ * @summary An & TArray<FString> is replaced by MoveAssignFrom.
  * @topic Containers
  *
  * MutateMoveAssignFromFString
  */
 /**
  * @begin MutateMoveAssignFromFString
- * @summary An &inout TArray<FString> is replaced by MoveAssignFrom.
+ * @summary An & TArray<FString> is replaced by MoveAssignFrom.
  * @topic Containers
  */
-void MutateMoveAssignFromFString(TArray<FString>&inout Values)
+void MutateMoveAssignFromFString(TArray<FString>& Values)
 {
 	TArray<FString> Source;
 	Source.Add("alpha");

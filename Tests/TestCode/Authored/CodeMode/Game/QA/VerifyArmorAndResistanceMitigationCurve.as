@@ -38,10 +38,10 @@ for (int32 Idx = 0; Idx < Characters.Num(); ++Idx)
 		continue;
 	}
 
-	double ArmorRating = GASDebug::GetAttributeValue(Target, n"Combat.Armor");
-	double FireResist = GASDebug::GetAttributeValue(Target, n"Combat.FireResistance");
-	double EffectivePhys = CombatDebug::SimulateMitigatedDamage(Target, ProbeIncomingDamage, n"Damage.Physical");
-	double EffectiveFire = CombatDebug::SimulateMitigatedDamage(Target, ProbeIncomingDamage, n"Damage.Fire");
+	double ArmorRating = GASDebug::GetAttributeValue(Target, FName("Combat.Armor"));
+	double FireResist = GASDebug::GetAttributeValue(Target, FName("Combat.FireResistance"));
+	double EffectivePhys = CombatDebug::SimulateMitigatedDamage(Target, ProbeIncomingDamage, FName("Damage.Physical"));
+	double EffectiveFire = CombatDebug::SimulateMitigatedDamage(Target, ProbeIncomingDamage, FName("Damage.Fire"));
 
 	double PhysReduction = 1.0 - (EffectivePhys / ProbeIncomingDamage);
 	double FireReduction = 1.0 - (EffectiveFire / ProbeIncomingDamage);
@@ -73,6 +73,6 @@ Report.SetNumberField("anomalyCount", Anomalies.Num());
 Report.SetBoolField("passed", Anomalies.Num() == 0);
 Report.SetArrayField("anomalies", Anomalies);
 
-Log(f"Armor and resistance audit checked {Characters.Num()} characters ({Anomalies.Num()} mitigation anomalies).");
+UE_LOGFMT(LogAngelscript, Log, "Armor and resistance audit checked {} characters ({} mitigation anomalies).", Characters.Num(), Anomalies.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

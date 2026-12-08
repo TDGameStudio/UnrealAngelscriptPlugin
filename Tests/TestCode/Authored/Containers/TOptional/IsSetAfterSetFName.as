@@ -14,7 +14,7 @@ bool IsSetAfterSetFName()
 {
 	TOptional<FName> Empty;
 	TOptional<FName> SetValue;
-	SetValue.Set(n"Red");
+	SetValue.Set(FName("Red"));
 	return !Empty.IsSet() && SetValue.IsSet();
 }
 /** @end */

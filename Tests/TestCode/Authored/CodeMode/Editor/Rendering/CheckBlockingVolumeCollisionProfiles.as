@@ -43,7 +43,7 @@ for (int32 Index = 0; Index < BlockingVolumes.Num(); ++Index)
 		FName Profile = Prim.GetCollisionProfileName();
 		ECollisionEnabled CollisionMode = Prim.GetCollisionEnabled();
 		bool bDisabled = CollisionMode == ECollisionEnabled::NoCollision;
-		bool bOverlapProfile = Profile == n"OverlapAll" || Profile == n"OverlapAllDynamic" || Profile == n"Trigger";
+		bool bOverlapProfile = Profile == FName("OverlapAll") || Profile == FName("OverlapAllDynamic") || Profile == FName("Trigger");
 
 		if (bDisabled || bOverlapProfile)
 		{
@@ -60,11 +60,11 @@ for (int32 Index = 0; Index < BlockingVolumes.Num(); ++Index)
 
 if (MisconfiguredCount > 0)
 {
-	Warning(f"Found {MisconfiguredCount} misconfigured BlockingVolumes out of {BlockingVolumes.Num()} total.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} misconfigured BlockingVolumes out of {} total.", MisconfiguredCount, BlockingVolumes.Num());
 }
 else
 {
-	Log(f"All {BlockingVolumes.Num()} BlockingVolumes have active blocking collision.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} BlockingVolumes have active blocking collision.", BlockingVolumes.Num());
 }
 
 FJsonObject Report;

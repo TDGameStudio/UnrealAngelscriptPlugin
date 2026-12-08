@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Elevators;
-GetAllActorsOfClassWithTag(n"ElevatorPlatform", Elevators);
+GetAllActorsOfClassWithTag(FName("ElevatorPlatform"), Elevators);
 
 const float64 TravelHeightCm = 1200.0;
 int32 ClearShafts = 0;
@@ -85,6 +85,6 @@ Report.SetNumberField("clearShafts", ClearShafts);
 Report.SetNumberField("obstructedShafts", ObstructedShafts);
 Report.SetArrayField("shaftObstructions", ShaftHits);
 
-Log(f"Elevator shaft clearance audit: {ClearShafts} clear, {ObstructedShafts} obstructed.");
+UE_LOGFMT(LogAngelscript, Log, "Elevator shaft clearance audit: {} clear, {} obstructed.", ClearShafts, ObstructedShafts);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

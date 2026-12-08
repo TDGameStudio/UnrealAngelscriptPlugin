@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> SurfaceActors;
-GetAllActorsOfClassWithTag(n"SurfaceAligned", SurfaceActors);
+GetAllActorsOfClassWithTag(FName("SurfaceAligned"), SurfaceActors);
 
 int32 AlignedCount = 0;
 int32 SkippedSteepCount = 0;
@@ -61,7 +61,7 @@ for (int32 Index = 0; Index < SurfaceActors.Num(); ++Index)
 	if (UpDot < MaxSlopeCosine)
 	{
 		SkippedSteepCount += 1;
-		Warning(f"Skipped {Target.GetActorNameOrLabel()} because surface slope exceeds 60 degrees.");
+		UE_LOGFMT(LogAngelscript, Warning, "Skipped {} because surface slope exceeds 60 degrees.", Target.GetActorNameOrLabel());
 		continue;
 	}
 
@@ -88,6 +88,6 @@ Report.SetNumberField("alignedCount", AlignedCount);
 Report.SetNumberField("skippedSteepCount", SkippedSteepCount);
 Report.SetArrayField("alignedActors", AlignedList);
 
-Log(f"Aligned {AlignedCount} actors to floor surface normals ({SkippedSteepCount} skipped on steep slopes).");
+UE_LOGFMT(LogAngelscript, Log, "Aligned {} actors to floor surface normals ({} skipped on steep slopes).", AlignedCount, SkippedSteepCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

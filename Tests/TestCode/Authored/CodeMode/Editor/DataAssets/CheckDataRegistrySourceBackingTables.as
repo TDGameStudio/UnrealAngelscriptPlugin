@@ -26,7 +26,7 @@ int32 ScannedSources = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"DataRegistry")
+	if (Assets[Index].AssetClassPath.AssetName != FName("DataRegistry"))
 	{
 		continue;
 	}
@@ -73,11 +73,11 @@ Report.SetArrayField("sourceIssues", SourceIssues);
 
 if (SourceIssues.Num() > 0)
 {
-	Warning(f"Detected {SourceIssues.Num()} invalid or struct-mismatched DataRegistry sources across {ScannedRegistries} registries.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} invalid or struct-mismatched DataRegistry sources across {} registries.", SourceIssues.Num(), ScannedRegistries);
 }
 else
 {
-	Log(f"All {ScannedSources} DataRegistry sources across {ScannedRegistries} registries resolve cleanly and match their ItemStruct.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} DataRegistry sources across {} registries resolve cleanly and match their ItemStruct.", ScannedSources, ScannedRegistries);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

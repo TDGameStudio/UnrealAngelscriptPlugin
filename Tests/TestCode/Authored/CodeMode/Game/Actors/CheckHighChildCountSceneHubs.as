@@ -51,8 +51,8 @@ for (int32 ActorIndex = 0; ActorIndex < AllActors.Num(); ++ActorIndex)
 		{
 			FJsonObject HubObj;
 			HubObj.SetStringField("actor", Actor.GetActorNameOrLabel());
-			HubObj.SetStringField("component", f"{Comp.GetName()}");
-			HubObj.SetStringField("componentClass", f"{Comp.GetClass().GetName()}");
+			HubObj.SetStringField("component", FString::Format("{}", Comp.GetName()));
+			HubObj.SetStringField("componentClass", FString::Format("{}", Comp.GetClass().GetName()));
 			HubObj.SetNumberField("directChildCount", DirectChildren);
 			HubObj.SetBoolField("isRoot", Comp == Actor.GetRootComponent());
 			HubNodes.AddObject(HubObj);
@@ -66,6 +66,6 @@ Report.SetNumberField("maxDirectChildrenSeen", MaxChildrenSeen);
 Report.SetNumberField("hubNodeCount", HubNodes.Num());
 Report.SetArrayField("hubNodes", HubNodes);
 
-Log(f"Found {HubNodes.Num()} scene component hubs with >= {ChildHubThreshold} direct children (max seen: {MaxChildrenSeen}).");
+UE_LOGFMT(LogAngelscript, Log, "Found {} scene component hubs with >= {} direct children (max seen: {}).", HubNodes.Num(), ChildHubThreshold, MaxChildrenSeen);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

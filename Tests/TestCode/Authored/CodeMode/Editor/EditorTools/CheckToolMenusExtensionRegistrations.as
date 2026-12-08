@@ -24,10 +24,10 @@ if (ToolMenus == nullptr)
 }
 
 TArray<FName> TargetMenus;
-TargetMenus.Add(n"LevelEditor.MainMenu.Tools");
-TargetMenus.Add(n"ContentBrowser.AssetContextMenu");
-TargetMenus.Add(n"LevelEditor.LevelEditorToolBar.User");
-TargetMenus.Add(n"AssetEditor.DefaultToolBar");
+TargetMenus.Add(FName("LevelEditor.MainMenu.Tools"));
+TargetMenus.Add(FName("ContentBrowser.AssetContextMenu"));
+TargetMenus.Add(FName("LevelEditor.LevelEditorToolBar.User"));
+TargetMenus.Add(FName("AssetEditor.DefaultToolBar"));
 
 int32 AuditedMenus = 0;
 int32 TotalEntries = 0;
@@ -40,7 +40,7 @@ for (int32 MenuIdx = 0; MenuIdx < TargetMenus.Num(); ++MenuIdx)
 	if (Menu == nullptr)
 	{
 		FJsonObject MissingMenu;
-		MissingMenu.SetStringField("menuName", f"{MenuName}");
+		MissingMenu.SetStringField("menuName", FString::Format("{}", MenuName));
 		MissingMenu.SetStringField("issue", "MenuNotRegistered");
 		Issues.AddObject(MissingMenu);
 		continue;
@@ -59,9 +59,9 @@ for (int32 MenuIdx = 0; MenuIdx < TargetMenus.Num(); ++MenuIdx)
 		if (SeenEntryNames.Contains(EntryInfo.EntryName))
 		{
 			FJsonObject Dup;
-			Dup.SetStringField("menuName", f"{MenuName}");
-			Dup.SetStringField("sectionName", f"{EntryInfo.SectionName}");
-			Dup.SetStringField("entryName", f"{EntryInfo.EntryName}");
+			Dup.SetStringField("menuName", FString::Format("{}", MenuName));
+			Dup.SetStringField("sectionName", FString::Format("{}", EntryInfo.SectionName));
+			Dup.SetStringField("entryName", FString::Format("{}", EntryInfo.EntryName));
 			Dup.SetStringField("issue", "DuplicateEntryNameInMenu");
 			Issues.AddObject(Dup);
 		}
@@ -70,8 +70,8 @@ for (int32 MenuIdx = 0; MenuIdx < TargetMenus.Num(); ++MenuIdx)
 		if (EntryInfo.Label.IsEmpty() && !EntryInfo.bIsSeparator)
 		{
 			FJsonObject NoLabel;
-			NoLabel.SetStringField("menuName", f"{MenuName}");
-			NoLabel.SetStringField("entryName", f"{EntryInfo.EntryName}");
+			NoLabel.SetStringField("menuName", FString::Format("{}", MenuName));
+			NoLabel.SetStringField("entryName", FString::Format("{}", EntryInfo.EntryName));
 			NoLabel.SetStringField("issue", "EmptyDisplayLabel");
 			Issues.AddObject(NoLabel);
 		}
@@ -87,11 +87,11 @@ Report.SetArrayField("issues", Issues);
 
 if (Issues.Num() > 0)
 {
-	Warning(f"UToolMenus audit found {Issues.Num()} registration issues across {AuditedMenus} menus.");
+	UE_LOGFMT(LogAngelscript, Warning, "UToolMenus audit found {} registration issues across {} menus.", Issues.Num(), AuditedMenus);
 }
 else
 {
-	Log(f"UToolMenus audit passed cleanly across {AuditedMenus} menus ({TotalEntries} entries).");
+	UE_LOGFMT(LogAngelscript, Log, "UToolMenus audit passed cleanly across {} menus ({} entries).", AuditedMenus, TotalEntries);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

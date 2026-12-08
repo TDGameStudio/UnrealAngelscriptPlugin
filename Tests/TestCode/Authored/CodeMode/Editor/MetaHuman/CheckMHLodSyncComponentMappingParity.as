@@ -74,11 +74,11 @@ Report.SetArrayField("desyncFindings", DesyncFindings);
 
 if (DesyncFindings.Num() > 0)
 {
-	Warning(f"LODSync audit flagged {DesyncFindings.Num()} MetaHuman components with forced LODs, missing targets, or invalid mappings.");
+	UE_LOGFMT(LogAngelscript, Warning, "LODSync audit flagged {} MetaHuman components with forced LODs, missing targets, or invalid mappings.", DesyncFindings.Num());
 }
 else
 {
-	Log(f"Verified {InspectedSyncComponents} ULODSyncComponent instances with clean component sync mappings.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} ULODSyncComponent instances with clean component sync mappings.", InspectedSyncComponents);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

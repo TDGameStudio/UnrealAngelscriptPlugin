@@ -32,10 +32,10 @@
 // The cycle counter does not own the UObject; it only attributes the scope.
 bool ObserveStatNominal()
 {
-	FName NamedId = n"TestSource.Stats.Nominal";
+	FName NamedId = FName("TestSource.Stats.Nominal");
 	FStatID Named(NamedId);
 	FStatID Empty(NAME_None);
-	return NamedId == n"TestSource.Stats.Nominal";
+	return NamedId == FName("TestSource.Stats.Nominal");
 }
 /** @end */
 /**
@@ -54,7 +54,7 @@ bool ObserveStatNominal()
 
 bool ObserveScopeNominal()
 {
-	FStatID Stat(n"TestSource.Stats.Scope");
+	FStatID Stat(FName("TestSource.Stats.Scope"));
 	int NamedWork = 0;
 	{
 		FScopeCycleCounter FromStat(Stat);
@@ -93,7 +93,7 @@ bool ObserveScopeNominal()
  */
 bool ObserveSurface001Nominal()
 {
-	FStatID Source(n"TestSource.Stats.Handle");
+	FStatID Source(FName("TestSource.Stats.Handle"));
 	FStatID Copied = Source;
 	int Work = 0;
 	{
@@ -118,7 +118,7 @@ bool ObserveSurface001Nominal()
  */
 bool ObserveSurface002Nominal()
 {
-	FStatID Stat(n"TestSource.Stats.ScopeHandle");
+	FStatID Stat(FName("TestSource.Stats.ScopeHandle"));
 	int Work = 0;
 	FScopeCycleCounter First(Stat);
 	FScopeCycleCounter Second = First;

@@ -20,7 +20,7 @@
 const float32 MaxRecommendedSeconds = 10.0f;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 FJsonObject Report;
 FJsonArray DurationIssues;
@@ -75,6 +75,6 @@ Report.SetArrayField("emptyAnimations", EmptyAnimations);
 Report.SetNumberField("excessiveDurationCount", DurationIssues.Num());
 Report.SetArrayField("excessiveDurations", DurationIssues);
 
-Log(f"Audited {TotalAnimations} UWidgetAnimation entries ({EmptyAnimations.Num()} empty/zero-length, {DurationIssues.Num()} exceeding {MaxRecommendedSeconds}s).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} UWidgetAnimation entries ({} empty/zero-length, {} exceeding {}s).", TotalAnimations, EmptyAnimations.Num(), DurationIssues.Num(), MaxRecommendedSeconds);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

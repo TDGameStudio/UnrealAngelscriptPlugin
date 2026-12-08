@@ -17,7 +17,7 @@
  * @summary Invokes IAssetTools::MigratePackages with explicit destination directory and non-interactive overwrite policy, then exports a manifest JSON.
  * @topic CodeMode
  */
-FName SourceFolder = n"/Game/Weapons/ModularPistol";
+FName SourceFolder = FName("/Game/Weapons/ModularPistol");
 FString DestinationContentDir = "D:/TargetProjects/CoopShooter/Content/";
 bool bAllowOverwriteExisting = false;
 
@@ -38,7 +38,7 @@ for (int32 Idx = 0; Idx < CandidateAssets.Num(); ++Idx)
 	}
 	SeenPackages.Add(PkgName);
 
-	FString PkgStr = f"{PkgName}";
+	FString PkgStr = FString::Format("{}", PkgName);
 	if (Item.IsRedirector() || PkgStr.Contains("/Test_") || PkgStr.Contains("/WIP/"))
 	{
 		ExcludedLog.AddString(PkgStr);
@@ -62,11 +62,11 @@ if (PackagesToMigrate.Num() > 0)
 FJsonArray MigratedJsonList;
 for (int32 Idx = 0; Idx < PackagesToMigrate.Num(); ++Idx)
 {
-	MigratedJsonList.AddString(f"{PackagesToMigrate[Idx]}");
+	MigratedJsonList.AddString(FString::Format("{}", PackagesToMigrate[Idx]));
 }
 
 FJsonObject Manifest;
-Manifest.SetStringField("sourceFolder", f"{SourceFolder}");
+Manifest.SetStringField("sourceFolder", FString::Format("{}", SourceFolder));
 Manifest.SetStringField("destinationContentDir", DestinationContentDir);
 Manifest.SetBoolField("allowOverwrite", bAllowOverwriteExisting);
 Manifest.SetBoolField("migrationSucceeded", bExecuted);
@@ -75,17 +75,17 @@ Manifest.SetNumberField("excludedCount", ExcludedLog.Num());
 Manifest.SetArrayField("migratedRootPackages", MigratedJsonList);
 Manifest.SetArrayField("excludedPackages", ExcludedLog);
 
-FString ManifestPath = f"{FPaths::ProjectSavedDir()}Migration/LastMigrationManifest.json";
+FString ManifestPath = FString::Format("{}Migration/LastMigrationManifest.json", FPaths::ProjectSavedDir());
 FFileHelper::SaveStringToFile(Manifest.SaveToString(true), ManifestPath);
 Manifest.SetStringField("manifestSavedPath", ManifestPath);
 
 if (!bExecuted)
 {
-	Warning(f"AssetTools::MigratePackages did not complete cleanly for {SourceFolder} ({PackagesToMigrate.Num()} roots).");
+	UE_LOGFMT(LogAngelscript, Warning, "AssetTools::MigratePackages did not complete cleanly for {} ({} roots).", SourceFolder, PackagesToMigrate.Num());
 }
 else
 {
-	Log(f"Migrated {PackagesToMigrate.Num()} root packages from {SourceFolder} to {DestinationContentDir}; manifest saved to {ManifestPath}.");
+	UE_LOGFMT(LogAngelscript, Log, "Migrated {} root packages from {} to {}; manifest saved to {}.", PackagesToMigrate.Num(), SourceFolder, DestinationContentDir, ManifestPath);
 }
 
 CodeMode::SetResultJson(Manifest.SaveToString(false));

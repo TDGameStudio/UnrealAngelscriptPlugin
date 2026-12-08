@@ -56,6 +56,6 @@ Report.SetNumberField("tickingByDefaultCount", TickingByDefaultCount);
 Report.SetNumberField("replicatedCount", ReplicatedCount);
 Report.SetArrayField("pawns", AuditedPawns);
 
-Log(f"Audited {AuditedPawns.Num()} APawn Blueprint CDOs ({TickingByDefaultCount} ticking by default, {ReplicatedCount} replicated).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} APawn Blueprint CDOs ({} ticking by default, {} replicated).", AuditedPawns.Num(), TickingByDefaultCount, ReplicatedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

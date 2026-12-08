@@ -38,7 +38,7 @@ for (int32 Index = 0; Index < CandidateFolders.Num(); ++Index)
 {
 	FString Folder = CandidateFolders[Index];
 	FString RelSubpath = Folder.RightChop(6);
-	FString DiskDir = f"{FPaths::ProjectContentDir()}{RelSubpath}";
+	FString DiskDir = FString::Format("{}{}", FPaths::ProjectContentDir(), RelSubpath);
 	if (!FPaths::DirectoryExists(DiskDir))
 	{
 		MissingFolders.AddString(Folder);
@@ -49,7 +49,7 @@ for (int32 Index = 0; Index < CandidateFolders.Num(); ++Index)
 	if (!bHasAnyAssets)
 	{
 		EmptyFolders.AddString(Folder);
-		Warning(f"Empty content directory detected: {Folder}");
+		UE_LOGFMT(LogAngelscript, Warning, "Empty content directory detected: {}", Folder);
 	}
 	else
 	{
@@ -64,6 +64,6 @@ Report.SetArrayField("emptyFolders", EmptyFolders);
 Report.SetArrayField("populatedFolders", PopulatedFolders);
 Report.SetArrayField("missingFolders", MissingFolders);
 
-Log(f"Directory hygiene check: {PopulatedFolders.Num()} populated, {EmptyFolders.Num()} empty, {MissingFolders.Num()} absent.");
+UE_LOGFMT(LogAngelscript, Log, "Directory hygiene check: {} populated, {} empty, {} absent.", PopulatedFolders.Num(), EmptyFolders.Num(), MissingFolders.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

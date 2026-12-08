@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Probes;
-GetAllActorsOfClassWithTag(n"WalkwayProbe", Probes);
+GetAllActorsOfClassWithTag(FName("WalkwayProbe"), Probes);
 
 const float64 MinHeadClearance = 220.0;
 const float64 MaxProbeHeight = 1200.0;
@@ -88,8 +88,8 @@ Report.SetArrayField("lowClearances", LowClearances);
 
 if (LowCeilingCount > 0)
 {
-	Warning(f"Found {LowCeilingCount} walkway probes with ceiling clearance below {MinHeadClearance} cm.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} walkway probes with ceiling clearance below {} cm.", LowCeilingCount, MinHeadClearance);
 }
-Log(f"Audited {Probes.Num()} walkway ceiling probes; lowest clearance was {LowestObservedClearance} cm.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} walkway ceiling probes; lowest clearance was {} cm.", Probes.Num(), LowestObservedClearance);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

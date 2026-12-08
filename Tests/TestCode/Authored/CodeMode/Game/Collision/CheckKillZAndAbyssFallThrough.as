@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> CliffProbes;
-GetAllActorsOfClassWithTag(n"CliffEdgeProbe", CliffProbes);
+GetAllActorsOfClassWithTag(FName("CliffEdgeProbe"), CliffProbes);
 
 const float64 LevelKillZ = -10000.0;
 const float64 ForwardStepOutCm = 120.0;
@@ -79,8 +79,8 @@ Report.SetArrayField("abyssZones", AbyssZones);
 
 if (AbyssFallCount > 0)
 {
-	Warning(f"Detected {AbyssFallCount} cliff edges with unprotected drops past KillZ ({LevelKillZ}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} cliff edges with unprotected drops past KillZ ({}).", AbyssFallCount, LevelKillZ);
 }
-Log(f"KillZ abyss probe audit: {SafeCatchCount} safe catch floors, {AbyssFallCount} abyss drops.");
+UE_LOGFMT(LogAngelscript, Log, "KillZ abyss probe audit: {} safe catch floors, {} abyss drops.", SafeCatchCount, AbyssFallCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -14,7 +14,7 @@ bool IsEmptyTracksNum()
 {
 	TMap<FName, int32> Empty;
 	TMap<FName, int32> Map;
-	Map.Add(n"Alpha", 1);
+	Map.Add(FName("Alpha"), 1);
 	return Empty.IsEmpty() && !Map.IsEmpty();
 }
 /** @end */

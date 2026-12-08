@@ -1,23 +1,25 @@
 /**
  * @version v1
- * @summary An &out TMap<FString, int> is filled by range-for from a local source.
+ * @summary An & TMap<FString, int> is filled by range-for from a local source.
  * @topic Containers
  *
  * FillByForEachPairFString
  */
 /**
  * @begin FillByForEachPairFString
- * @summary An &out TMap<FString, int> is filled by range-for from a local source.
+ * @summary An & TMap<FString, int> is filled by range-for from a local source.
  * @topic Containers
  */
-void FillByForEachPairFString(TMap<FString, int>&out Result)
+void FillByForEachPairFString(TMap<FString, int>& Result)
 {
 	TMap<FString, int> Source;
 	Source.Add("alpha", 100);
 	Source.Add("beta", 200);
 	Source.Add("gamma", 300);
-	for (FString Key, int Value : Source)
+	for (auto& __Pair : Source)
 	{
+		FString Key = __Pair.Key;
+		int Value = __Pair.Value;
 		Result.Add(Key, Value);
 	}
 }

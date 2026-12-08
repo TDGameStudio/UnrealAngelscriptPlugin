@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<AActor> HeroAssets;
-GetAllActorsOfClassWithTag(n"HeroTurntableAsset", HeroAssets);
+GetAllActorsOfClassWithTag(FName("HeroTurntableAsset"), HeroAssets);
 
 FVector SubjectCenter(0.0, 0.0, 100.0);
 FVector SubjectExtent(90.0, 90.0, 100.0);
@@ -83,6 +83,6 @@ Report.SetNumberField("keyToFillRatio", Intensities[0] / Intensities[1]);
 Report.SetNumberField("lightsPlanned", LightsPlanned);
 Report.SetArrayField("lights", RigSummary);
 
-Log(f"Computed 3-point studio turntable rig ({LightsPlanned} lights) at {RigDistanceCm} cm radius.");
+UE_LOGFMT(LogAngelscript, Log, "Computed 3-point studio turntable rig ({} lights) at {} cm radius.", LightsPlanned, RigDistanceCm);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

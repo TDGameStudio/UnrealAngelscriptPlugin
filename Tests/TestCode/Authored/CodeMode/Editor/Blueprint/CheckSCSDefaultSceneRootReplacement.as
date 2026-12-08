@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Props", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Props"), BlueprintAssets, true);
 
 FJsonArray RedundantRoots;
 int32 AuditedBlueprints = 0;
@@ -46,11 +46,11 @@ for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 			continue;
 		}
 
-		if (Node.GetVariableName() == n"DefaultSceneRoot")
+		if (Node.GetVariableName() == FName("DefaultSceneRoot"))
 		{
 			bHasDefaultRoot = true;
 		}
-		else if (Node.ParentComponentOrVariableName == n"DefaultSceneRoot")
+		else if (Node.ParentComponentOrVariableName == FName("DefaultSceneRoot"))
 		{
 			RootChildCount += 1;
 			SingleChildName = Node.GetVariableName().ToString();
@@ -71,6 +71,6 @@ Report.SetNumberField("auditedPropBlueprints", AuditedBlueprints);
 Report.SetNumberField("redundantRootCount", RedundantRoots.Num());
 Report.SetArrayField("redundantRoots", RedundantRoots);
 
-Log(f"Audited {AuditedBlueprints} prop Blueprints; {RedundantRoots.Num()} retain a redundant DefaultSceneRoot above a single child.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} prop Blueprints; {} retain a redundant DefaultSceneRoot above a single child.", AuditedBlueprints, RedundantRoots.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

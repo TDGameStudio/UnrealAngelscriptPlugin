@@ -80,7 +80,7 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 	}
 }
 
-Log(f"Normalized lightmap overrides on {ModifiedCount} static mesh actors ({SkippedCount} skipped).");
+UE_LOGFMT(LogAngelscript, Log, "Normalized lightmap overrides on {} static mesh actors ({} skipped).", ModifiedCount, SkippedCount);
 
 FJsonObject Report;
 Report.SetNumberField("modifiedCount", ModifiedCount);

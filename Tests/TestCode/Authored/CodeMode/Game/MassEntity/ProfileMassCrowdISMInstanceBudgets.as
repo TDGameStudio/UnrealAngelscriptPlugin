@@ -52,7 +52,7 @@ for (int32 Index = 0; Index < Batches.Num(); ++Index)
 		Item.SetNumberField("materialSlots", Batch.MaterialSlotCount);
 		Item.SetBoolField("castsDynamicShadow", Batch.bCastDynamicShadow);
 		OverBudgetBatches.AddObject(Item);
-		Warning(f"Mass ISM batch {Batch.StaticMeshName} exceeds budget: instances={Batch.InstanceCount}, customFloats={Batch.NumCustomDataFloats}.");
+		UE_LOGFMT(LogAngelscript, Warning, "Mass ISM batch {} exceeds budget: instances={}, customFloats={}.", Batch.StaticMeshName, Batch.InstanceCount, Batch.NumCustomDataFloats);
 	}
 }
 
@@ -62,6 +62,6 @@ Report.SetNumberField("totalInstances", TotalInstances);
 Report.SetNumberField("overBudgetBatchCount", OverBudgetBatches.Num());
 Report.SetArrayField("overBudgetBatches", OverBudgetBatches);
 
-Log(f"Mass ISM audit: {Batches.Num()} batches, {TotalInstances} instances, {OverBudgetBatches.Num()} over budget.");
+UE_LOGFMT(LogAngelscript, Log, "Mass ISM audit: {} batches, {} instances, {} over budget.", Batches.Num(), TotalInstances, OverBudgetBatches.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

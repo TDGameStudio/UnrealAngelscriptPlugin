@@ -1,19 +1,21 @@
 /**
  * @version v1
- * @summary An &inout TMap<int, FVector> scales each value through range-for.
+ * @summary An & TMap<int, FVector> scales each value through range-for.
  * @topic Containers
  *
  * MutateForEachPairFVector
  */
 /**
  * @begin MutateForEachPairFVector
- * @summary An &inout TMap<int, FVector> scales each value through range-for.
+ * @summary An & TMap<int, FVector> scales each value through range-for.
  * @topic Containers
  */
-void MutateForEachPairFVector(TMap<int, FVector>&inout Values)
+void MutateForEachPairFVector(TMap<int, FVector>& Values)
 {
-	for (int Key, FVector Value : Values)
+	for (auto& __Pair : Values)
 	{
+		int Key = __Pair.Key;
+		FVector Value = __Pair.Value;
 		Values[Key] = Value * 2.0f;
 	}
 }

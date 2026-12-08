@@ -49,6 +49,6 @@ Report.SetBoolField("persistentLevelVisible", PersistentLevel != nullptr && Pers
 Report.SetNumberField("streamingLevelCount", StreamingLevels.Num());
 Report.SetArrayField("sublevels", Sublevels);
 
-Log(f"World {World.GetName()} has {StreamingLevels.Num()} streaming sublevel(s).");
+UE_LOGFMT(LogAngelscript, Log, "World {} has {} streaming sublevel(s).", World.GetName(), StreamingLevels.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

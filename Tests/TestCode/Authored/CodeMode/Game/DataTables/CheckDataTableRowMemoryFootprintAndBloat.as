@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TableAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"DataTable"), TableAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("DataTable")), TableAssets);
 
 FJsonArray BloatedTables;
 int32 ScannedTables = 0;
@@ -61,6 +61,6 @@ Report.SetNumberField("bloatThresholdBytes", BloatThresholdBytes);
 Report.SetNumberField("bloatedTableCount", BloatedTables.Num());
 Report.SetArrayField("bloatedTables", BloatedTables);
 
-Log(f"DataTable memory audit: {ScannedTables} tables totaling {TotalEstimatedBytes / 1024} KB; {BloatedTables.Num()} tables exceed {BloatThresholdBytes / 1024} KB.");
+UE_LOGFMT(LogAngelscript, Log, "DataTable memory audit: {} tables totaling {} KB; {} tables exceed {} KB.", ScannedTables, TotalEstimatedBytes / 1024, BloatedTables.Num(), BloatThresholdBytes / 1024);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

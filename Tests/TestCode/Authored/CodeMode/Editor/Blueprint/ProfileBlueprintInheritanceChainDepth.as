@@ -31,7 +31,7 @@ for (int32 Index = 0; Index < ActorSubclasses.Num(); ++Index)
 		continue;
 	}
 
-	FString ClassName = f"{Cls.GetName()}";
+	FString ClassName = FString::Format("{}", Cls.GetName());
 	if (!ClassName.EndsWith("_C") || ClassName.StartsWith("SKEL_") || ClassName.StartsWith("REINST_"))
 	{
 		continue;
@@ -44,7 +44,7 @@ for (int32 Index = 0; Index < ActorSubclasses.Num(); ++Index)
 
 	while (Cursor != nullptr && Cursor != AActor::StaticClass())
 	{
-		Chain.AddString(f"{Cursor.GetName()}");
+		Chain.AddString(FString::Format("{}", Cursor.GetName()));
 		Cursor = Cursor.GetSuperClass();
 		Depth += 1;
 		if (Depth > 32)
@@ -75,6 +75,6 @@ Report.SetNumberField("deepestObservedDepth", DeepestObserved);
 Report.SetNumberField("deepHierarchyCount", DeepClasses.Num());
 Report.SetArrayField("deepClasses", DeepClasses);
 
-Log(f"Audited {AuditedBlueprintClasses} Blueprint Actor classes: {DeepClasses.Num()} exceed depth {MaxRecommendedDepth} (deepest: {DeepestObserved}).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Blueprint Actor classes: {} exceed depth {} (deepest: {}).", AuditedBlueprintClasses, DeepClasses.Num(), MaxRecommendedDepth, DeepestObserved);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

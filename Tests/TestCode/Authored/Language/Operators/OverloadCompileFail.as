@@ -74,12 +74,12 @@ struct FVecDupAdd
 {
 	int X = 0;
 
-	FVecDupAdd opAdd(const FVecDupAdd&in Other) const
+	FVecDupAdd opAdd(const FVecDupAdd& Other) const
 	{
 		return FVecDupAdd();
 	}
 
-	FVecDupAdd opAdd(const FVecDupAdd&in Other) const
+	FVecDupAdd opAdd(const FVecDupAdd& Other) const
 	{
 		return FVecDupAdd();
 	}
@@ -92,12 +92,12 @@ struct FVecDupAdd
  */
 struct FDuplicateOp
 {
-	FDuplicateOp opAdd(const FDuplicateOp&in Other) const
+	FDuplicateOp opAdd(const FDuplicateOp& Other) const
 	{
 		return FDuplicateOp();
 	}
 
-	FDuplicateOp opAdd(const FDuplicateOp&in Other) const
+	FDuplicateOp opAdd(const FDuplicateOp& Other) const
 	{
 		return FDuplicateOp();
 	}
@@ -122,7 +122,7 @@ struct FVecInvalid
 {
 	int X = 0;
 
-	FVecInvalid opInvalid(const FVecInvalid&in Other) const
+	FVecInvalid opInvalid(const FVecInvalid& Other) const
 	{
 		return FVecInvalid();
 	}
@@ -137,7 +137,7 @@ struct FVecAddVoid
 {
 	int X = 0;
 
-	void opAdd(const FVecAddVoid&in Other) const
+	void opAdd(const FVecAddVoid& Other) const
 	{
 	}
 }
@@ -166,7 +166,7 @@ struct FValCmpWrongRet
 {
 	int Value = 0;
 
-	float opCmp(const FValCmpWrongRet&in Other) const
+	float opCmp(const FValCmpWrongRet& Other) const
 	{
 		return 0.0f;
 	}
@@ -181,7 +181,7 @@ struct FVecEqWrongRet
 {
 	int X = 0;
 
-	int opEquals(const FVecEqWrongRet&in Other) const
+	int opEquals(const FVecEqWrongRet& Other) const
 	{
 		return 0;
 	}

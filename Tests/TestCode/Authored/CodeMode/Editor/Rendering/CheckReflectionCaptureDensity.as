@@ -68,11 +68,11 @@ for (int32 Left = 0; Left < Positions.Num(); ++Left)
 bool bOverBudget = Positions.Num() > MaxLevelReflectionCaptures;
 if (bOverBudget || CrowdedPairs.Num() > 0)
 {
-	Warning(f"Reflection captures: {Positions.Num()}/{MaxLevelReflectionCaptures}, crowded pairs: {CrowdedPairs.Num()}.");
+	UE_LOGFMT(LogAngelscript, Warning, "Reflection captures: {}/{}, crowded pairs: {}.", Positions.Num(), MaxLevelReflectionCaptures, CrowdedPairs.Num());
 }
 else
 {
-	Log(f"Reflection captures ({Positions.Num()} total: {SphereCount} sphere, {BoxCount} box) are well spaced.");
+	UE_LOGFMT(LogAngelscript, Log, "Reflection captures ({} total: {} sphere, {} box) are well spaced.", Positions.Num(), SphereCount, BoxCount);
 }
 
 FJsonObject Report;

@@ -36,13 +36,13 @@ bool ObserveToDebugStringNominal()
 	FString DefaultShort = RowHandle.ToDebugString(false);
 
 	UDataTable Table = Cast<UDataTable>(
-		NewObject(GetTransientPackage(), UDataTable::StaticClass(), n"TSDataTableDebug", true));
+		NewObject(GetTransientPackage(), UDataTable::StaticClass(), FName("TSDataTableDebug"), true));
 	if (Table == nullptr)
 	{
 		throw("TS_UDataTable_ConversionAndFormatting_01 setup: required Table is null");
 	}
 	RowHandle.DataTable = Table;
-	RowHandle.RowName = n"Alpha";
+	RowHandle.RowName = FName("Alpha");
 	FString FilledShort = RowHandle.ToDebugString(false);
 	FString FilledFull = RowHandle.ToDebugString(true);
 
@@ -86,10 +86,10 @@ bool ObserveEmptyTableNominal(UDataTable Table)
 		throw("TS_UDataTable_MutationAndLifecycle_01 setup: required Table is null");
 	}
 	FTSDataTableMutationRow Alpha;
-	Alpha.Category = n"Enemy";
+	Alpha.Category = FName("Enemy");
 	Alpha.Count = 2;
 	Alpha.Label = "Alpha";
-	Table.AddRow(n"Alpha", Alpha);
+	Table.AddRow(FName("Alpha"), Alpha);
 	Table.EmptyTable();
 	TArray<FName> AfterEmpty = Table.GetRowNames();
 	Table.EmptyTable();
@@ -132,13 +132,13 @@ bool ObserveRemoveRowNominal(UDataTable Table)
 	Alpha.Label = "Alpha";
 	FTSDataTableMutationRow Beta;
 	Beta.Label = "Beta";
-	Table.AddRow(n"Alpha", Alpha);
-	Table.AddRow(n"Beta", Beta);
-	Table.RemoveRow(n"Alpha");
+	Table.AddRow(FName("Alpha"), Alpha);
+	Table.AddRow(FName("Beta"), Beta);
+	Table.RemoveRow(FName("Alpha"));
 	TArray<FName> AfterRemove = Table.GetRowNames();
-	Table.RemoveRow(n"Missing");
-	Table.RemoveRow(n"Alpha");
-	return !AfterRemove.Contains(n"Alpha") && AfterRemove.Contains(n"Beta");
+	Table.RemoveRow(FName("Missing"));
+	Table.RemoveRow(FName("Alpha"));
+	return !AfterRemove.Contains(FName("Alpha")) && AfterRemove.Contains(FName("Beta"));
 }
 /** @end */
 /**
@@ -174,21 +174,21 @@ bool ObserveAddRowNominal(UDataTable Table)
 	}
 	Table.EmptyTable();
 	FTSDataTableMutationRow Alpha;
-	Alpha.Category = n"Enemy";
+	Alpha.Category = FName("Enemy");
 	Alpha.Count = 2;
 	Alpha.Label = "Alpha";
-	Table.AddRow(n"Alpha", Alpha);
+	Table.AddRow(FName("Alpha"), Alpha);
 	TArray<FName> AfterAdd = Table.GetRowNames();
 
 	Alpha.Count = 9;
 	Alpha.Label = "Replaced";
-	Table.AddRow(n"Alpha", Alpha);
+	Table.AddRow(FName("Alpha"), Alpha);
 	TArray<FName> AfterReplace = Table.GetRowNames();
 	FTSDataTableMutationRow Found;
-	bool bFound = Table.FindRow(n"Alpha", Found);
+	bool bFound = Table.FindRow(FName("Alpha"), Found);
 
-	return AfterAdd.Contains(n"Alpha") &&
-		AfterReplace.Contains(n"Alpha") &&
+	return AfterAdd.Contains(FName("Alpha")) &&
+		AfterReplace.Contains(FName("Alpha")) &&
 		AfterReplace.Num() == AfterAdd.Num() &&
 		bFound &&
 		Found.Count == 9 &&
@@ -219,27 +219,27 @@ bool ObserveEqualityNominal()
 	FDataTableRowHandle LeftRowHandle;
 	FDataTableRowHandle RightRowHandle;
 	bool bDefaultRowsEqual = LeftRowHandle == RightRowHandle;
-	RightRowHandle.RowName = n"Alpha";
+	RightRowHandle.RowName = FName("Alpha");
 	bool bRowNameDifference = LeftRowHandle == RightRowHandle;
 	FDataTableRowHandle CopiedRow = LeftRowHandle;
-	CopiedRow.RowName = n"Alpha";
+	CopiedRow.RowName = FName("Alpha");
 	FDataTableRowHandle MatchingRow;
-	MatchingRow.RowName = n"Alpha";
+	MatchingRow.RowName = FName("Alpha");
 	bool bMatchingRowNamesEqual = CopiedRow == MatchingRow;
-	MatchingRow.RowName = n"Beta";
+	MatchingRow.RowName = FName("Beta");
 	bool bDifferentRowNamesUnequal = CopiedRow == MatchingRow;
 
 	FDataTableCategoryHandle LeftCategoryHandle;
 	FDataTableCategoryHandle RightCategoryHandle;
 	bool bDefaultCategoriesEqual = LeftCategoryHandle == RightCategoryHandle;
-	RightCategoryHandle.ColumnName = n"Category";
-	RightCategoryHandle.RowContents = n"Enemy";
+	RightCategoryHandle.ColumnName = FName("Category");
+	RightCategoryHandle.RowContents = FName("Enemy");
 	bool bCategoryFieldsDifference = LeftCategoryHandle == RightCategoryHandle;
 	FDataTableCategoryHandle MatchingCategory;
-	MatchingCategory.ColumnName = n"Category";
-	MatchingCategory.RowContents = n"Enemy";
+	MatchingCategory.ColumnName = FName("Category");
+	MatchingCategory.RowContents = FName("Enemy");
 	bool bMatchingCategoriesEqual = RightCategoryHandle == MatchingCategory;
-	MatchingCategory.RowContents = n"Item";
+	MatchingCategory.RowContents = FName("Item");
 	bool bDifferentCategoryContentsUnequal = RightCategoryHandle == MatchingCategory;
 
 	return bDefaultRowsEqual &&
@@ -287,24 +287,24 @@ bool ObserveGetRowNamesNominal(UDataTable Table)
 	TArray<FName> EmptyNames = Table.GetRowNames();
 
 	FTSDataTableRow Alpha;
-	Alpha.Category = n"Enemy";
+	Alpha.Category = FName("Enemy");
 	Alpha.Count = 2;
 	Alpha.Label = "Alpha";
-	Table.AddRow(n"Alpha", Alpha);
+	Table.AddRow(FName("Alpha"), Alpha);
 	TArray<FName> Names = Table.GetRowNames();
 
 	FDataTableCategoryHandle NullCategoryHandle;
 	TArray<FName> NullCategoryNames = NullCategoryHandle.GetRowNames();
 	FDataTableCategoryHandle CategoryHandle;
 	CategoryHandle.DataTable = Table;
-	CategoryHandle.ColumnName = n"Category";
-	CategoryHandle.RowContents = n"Enemy";
+	CategoryHandle.ColumnName = FName("Category");
+	CategoryHandle.RowContents = FName("Enemy");
 	TArray<FName> CategoryNames = CategoryHandle.GetRowNames();
 
 	return EmptyNames.Num() == 0 &&
-		Names.Contains(n"Alpha") &&
+		Names.Contains(FName("Alpha")) &&
 		NullCategoryNames.Num() == 0 &&
-		CategoryNames.Contains(n"Alpha");
+		CategoryNames.Contains(FName("Alpha"));
 }
 /** @end */
 /**
@@ -340,25 +340,25 @@ bool ObserveFindRowNominal(UDataTable Table)
 	}
 	Table.EmptyTable();
 	FTSDataTableRow Alpha;
-	Alpha.Category = n"Enemy";
+	Alpha.Category = FName("Enemy");
 	Alpha.Count = 2;
 	Alpha.Label = "Alpha";
-	Table.AddRow(n"Alpha", Alpha);
+	Table.AddRow(FName("Alpha"), Alpha);
 
 	FTSDataTableRow Found;
-	Found.Category = n"Sentinel";
+	Found.Category = FName("Sentinel");
 	Found.Count = -99;
 	Found.Label = "Sentinel";
-	bool bFound = Table.FindRow(n"Alpha", Found);
+	bool bFound = Table.FindRow(FName("Alpha"), Found);
 
 	FTSDataTableRow Missing;
-	Missing.Category = n"Sentinel";
+	Missing.Category = FName("Sentinel");
 	Missing.Count = -99;
 	Missing.Label = "Sentinel";
-	bool bMissing = Table.FindRow(n"Missing", Missing);
+	bool bMissing = Table.FindRow(FName("Missing"), Missing);
 
 	return bFound &&
-		Found.Category == n"Enemy" &&
+		Found.Category == FName("Enemy") &&
 		Found.Count == 2 &&
 		Found.Label == "Alpha" &&
 		!bMissing &&
@@ -399,14 +399,14 @@ bool ObserveGetAllRowsNominal(UDataTable Table)
 	}
 	Table.EmptyTable();
 	FTSDataTableRow Alpha;
-	Alpha.Category = n"Enemy";
+	Alpha.Category = FName("Enemy");
 	Alpha.Count = 2;
 	Alpha.Label = "Alpha";
-	Table.AddRow(n"Alpha", Alpha);
+	Table.AddRow(FName("Alpha"), Alpha);
 
 	TArray<FTSDataTableRow> OutArray;
 	FTSDataTableRow Sentinel;
-	Sentinel.Category = n"Sentinel";
+	Sentinel.Category = FName("Sentinel");
 	Sentinel.Count = -99;
 	Sentinel.Label = "Sentinel";
 	OutArray.Add(Sentinel);
@@ -453,14 +453,14 @@ bool ObserveIsNullNominal(UDataTable Table)
 	FDataTableRowHandle RowHandle;
 	bool bDefaultRowNull = RowHandle.IsNull();
 	RowHandle.DataTable = Table;
-	RowHandle.RowName = n"Alpha";
+	RowHandle.RowName = FName("Alpha");
 	bool bFilledRowNull = RowHandle.IsNull();
 
 	FDataTableCategoryHandle CategoryHandle;
 	bool bDefaultCategoryNull = CategoryHandle.IsNull();
 	CategoryHandle.DataTable = Table;
-	CategoryHandle.ColumnName = n"Category";
-	CategoryHandle.RowContents = n"Enemy";
+	CategoryHandle.ColumnName = FName("Category");
+	CategoryHandle.RowContents = FName("Enemy");
 	bool bFilledCategoryNull = CategoryHandle.IsNull();
 
 	return bDefaultRowNull && !bFilledRowNull && bDefaultCategoryNull && !bFilledCategoryNull;
@@ -499,10 +499,10 @@ bool ObserveGetRowNominal(UDataTable Table)
 	}
 	Table.EmptyTable();
 	FTSDataTableRow Alpha;
-	Alpha.Category = n"Enemy";
+	Alpha.Category = FName("Enemy");
 	Alpha.Count = 2;
 	Alpha.Label = "Alpha";
-	Table.AddRow(n"Alpha", Alpha);
+	Table.AddRow(FName("Alpha"), Alpha);
 
 	FDataTableRowHandle RowHandle;
 	FTSDataTableRow NullHandleOut;
@@ -511,20 +511,20 @@ bool ObserveGetRowNominal(UDataTable Table)
 	bool bNullHandleFound = RowHandle.GetRow(NullHandleOut);
 
 	RowHandle.DataTable = Table;
-	RowHandle.RowName = n"Alpha";
+	RowHandle.RowName = FName("Alpha");
 	FTSDataTableRow FromHandle;
 	bool bHandleFound = RowHandle.GetRow(FromHandle);
 
 	FDataTableCategoryHandle CategoryHandle;
 	FTSDataTableRow NullCategoryOut;
 	NullCategoryOut.Count = -99;
-	bool bNullCategoryFound = CategoryHandle.GetRow(n"Alpha", NullCategoryOut);
+	bool bNullCategoryFound = CategoryHandle.GetRow(FName("Alpha"), NullCategoryOut);
 	CategoryHandle.DataTable = Table;
-	CategoryHandle.ColumnName = n"Category";
-	CategoryHandle.RowContents = n"Enemy";
+	CategoryHandle.ColumnName = FName("Category");
+	CategoryHandle.RowContents = FName("Enemy");
 	FTSDataTableRow FromCategory;
-	bool bCategoryFound = CategoryHandle.GetRow(n"Alpha", FromCategory);
-	bool bCategoryMissing = CategoryHandle.GetRow(n"Missing", FromCategory);
+	bool bCategoryFound = CategoryHandle.GetRow(FName("Alpha"), FromCategory);
+	bool bCategoryMissing = CategoryHandle.GetRow(FName("Missing"), FromCategory);
 
 	return !bNullHandleFound &&
 		NullHandleOut.Count == -99 &&
@@ -569,10 +569,10 @@ bool ObserveGetRowsNominal(UDataTable Table)
 	}
 	Table.EmptyTable();
 	FTSDataTableRow Alpha;
-	Alpha.Category = n"Enemy";
+	Alpha.Category = FName("Enemy");
 	Alpha.Count = 2;
 	Alpha.Label = "Alpha";
-	Table.AddRow(n"Alpha", Alpha);
+	Table.AddRow(FName("Alpha"), Alpha);
 
 	FDataTableCategoryHandle NullHandle;
 	TArray<FTSDataTableRow> NullRows;
@@ -583,8 +583,8 @@ bool ObserveGetRowsNominal(UDataTable Table)
 
 	FDataTableCategoryHandle CategoryHandle;
 	CategoryHandle.DataTable = Table;
-	CategoryHandle.ColumnName = n"Category";
-	CategoryHandle.RowContents = n"Enemy";
+	CategoryHandle.ColumnName = FName("Category");
+	CategoryHandle.RowContents = FName("Enemy");
 	TArray<FTSDataTableRow> OutArray;
 	OutArray.Add(Sentinel);
 	CategoryHandle.GetRows(OutArray);

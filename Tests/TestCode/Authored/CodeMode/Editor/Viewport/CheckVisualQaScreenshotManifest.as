@@ -59,11 +59,11 @@ Report.SetArrayField("missingRequired", MissingTokens);
 
 if (!bManifestExists || MissingTokens.Num() > 0)
 {
-	Warning(f"Visual QA manifest check for {LevelName} found {MissingTokens.Num()} missing requirement(s).");
+	UE_LOGFMT(LogAngelscript, Warning, "Visual QA manifest check for {} found {} missing requirement(s).", LevelName, MissingTokens.Num());
 }
 else
 {
-	Log(f"Visual QA manifest for {LevelName} verified ({SessionManifest.Len()} bytes).");
+	UE_LOGFMT(LogAngelscript, Log, "Visual QA manifest for {} verified ({} bytes).", LevelName, SessionManifest.Len());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

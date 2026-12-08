@@ -34,6 +34,6 @@ Report.SetStringField("alphaSummary", AlphaSummary);
 Report.SetStringField("betaSummary", BetaSummary);
 Report.SetBoolField("sessionClearedCleanly", bAlphaCleared && bBetaCleared);
 
-Log(f"Merged session summaries (alpha={bHadStageAlpha}, beta={bHadStageBeta}) and cleared scratchpad.");
+UE_LOGFMT(LogAngelscript, Log, "Merged session summaries (alpha={}, beta={}) and cleared scratchpad.", bHadStageAlpha, bHadStageBeta);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

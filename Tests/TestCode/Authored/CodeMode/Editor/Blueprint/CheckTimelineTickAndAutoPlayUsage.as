@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), BlueprintAssets, true);
 
 FJsonArray FlaggedTimelines;
 FJsonArray HighDensityBlueprints;
@@ -27,13 +27,13 @@ int32 TotalTimelines = 0;
 for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 {
 	FAssetData Asset = BlueprintAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
 
 	AuditedBlueprints += 1;
-	FString PackagePath = f"{Asset.PackageName}";
+	FString PackagePath = FString::Format("{}", Asset.PackageName);
 	TArray<FBlueprintTimelineInfo> Timelines = BlueprintAudit::GetTimelines(PackagePath);
 	TotalTimelines += Timelines.Num();
 
@@ -73,6 +73,6 @@ Report.SetNumberField("highDensityBlueprintCount", HighDensityBlueprints.Num());
 Report.SetArrayField("flaggedTimelines", FlaggedTimelines);
 Report.SetArrayField("highDensityBlueprints", HighDensityBlueprints);
 
-Log(f"Audited {TotalTimelines} Timelines across {AuditedBlueprints} Blueprints: {FlaggedTimelines.Num()} AutoPlay/Loop/Unscaled, {HighDensityBlueprints.Num()} high-density Blueprints.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Timelines across {} Blueprints: {} AutoPlay/Loop/Unscaled, {} high-density Blueprints.", TotalTimelines, AuditedBlueprints, FlaggedTimelines.Num(), HighDensityBlueprints.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

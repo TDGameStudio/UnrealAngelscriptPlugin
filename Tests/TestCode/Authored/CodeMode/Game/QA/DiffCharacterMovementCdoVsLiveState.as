@@ -66,6 +66,6 @@ Report.SetNumberField("characterCount", Characters.Num());
 Report.SetNumberField("driftedCharacterCount", DriftedCharacters);
 Report.SetArrayField("drifts", DriftReports);
 
-Log(f"CharacterMovement CDO diff audited {Characters.Num()} characters ({DriftedCharacters} with runtime property drift).");
+UE_LOGFMT(LogAngelscript, Log, "CharacterMovement CDO diff audited {} characters ({} with runtime property drift).", Characters.Num(), DriftedCharacters);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

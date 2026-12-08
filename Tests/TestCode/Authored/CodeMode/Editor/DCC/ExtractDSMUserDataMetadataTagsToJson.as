@@ -55,9 +55,9 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 	FString BimCategory;
 	FString IfcGuid;
 	FString CadMaterial;
-	bool bHasCategory = MetaData.Find(n"BIM_Category", BimCategory) && !BimCategory.IsEmpty();
-	bool bHasGuid = MetaData.Find(n"IFC_Guid", IfcGuid) && !IfcGuid.IsEmpty();
-	MetaData.Find(n"CAD_Material", CadMaterial);
+	bool bHasCategory = MetaData.Find(FName("BIM_Category"), BimCategory) && !BimCategory.IsEmpty();
+	bool bHasGuid = MetaData.Find(FName("IFC_Guid"), IfcGuid) && !IfcGuid.IsEmpty();
+	MetaData.Find(FName("CAD_Material"), CadMaterial);
 
 	FString BucketKey = bHasCategory ? BimCategory : "Uncategorized";
 	int32 PrevCount = 0;
@@ -87,8 +87,10 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 }
 
 FJsonObject HistogramJson;
-for (auto CatKey, auto CatCount : CategoryHistogram)
+for (auto& __Pair : CategoryHistogram)
 {
+	auto CatKey = __Pair.Key;
+	auto CatCount = __Pair.Value;
 	HistogramJson.SetNumberField(CatKey, CatCount);
 }
 
@@ -100,11 +102,11 @@ Report.SetArrayField("records", ExtractedRecords);
 
 if (IncompleteMetadataCount > 0)
 {
-	Warning(f"Datasmith metadata extraction found {IncompleteMetadataCount} of {ActorsWithUserData} actors missing required BIM_Category or IFC_Guid tags.");
+	UE_LOGFMT(LogAngelscript, Warning, "Datasmith metadata extraction found {} of {} actors missing required BIM_Category or IFC_Guid tags.", IncompleteMetadataCount, ActorsWithUserData);
 }
 else
 {
-	Log(f"Datasmith metadata extraction completed cleanly for {ActorsWithUserData} BIM/CAD actors.");
+	UE_LOGFMT(LogAngelscript, Log, "Datasmith metadata extraction completed cleanly for {} BIM/CAD actors.", ActorsWithUserData);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

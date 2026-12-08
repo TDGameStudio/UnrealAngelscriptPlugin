@@ -438,7 +438,7 @@ struct FStageToken
 \tint Id;
 \tFStageToken() { Id = 0; }
 \tFStageToken(int InId) { Id = InId; }
-\tFStageToken& opAssign(const FStageToken& in Other)
+\tFStageToken& opAssign(const FStageToken& Other)
 \t{
 \t\tId = Other.Id;
 \t\treturn this;

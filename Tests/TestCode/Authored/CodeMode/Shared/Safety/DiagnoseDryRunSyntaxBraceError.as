@@ -19,10 +19,10 @@
  */
 int32 ScannedActors = 12;
 int32 FlaggedActors = 3;
-Log(f"Preamble valid: scanned={ScannedActors}, flagged={FlaggedActors}");
+UE_LOGFMT(LogAngelscript, Log, "Preamble valid: scanned={}, flagged={}", ScannedActors, FlaggedActors);
 
 if (FlaggedActors > 0)
 {
 	FString DiagnosticBanner = "Intentional syntax error below"
-	Log(DiagnosticBanner);
+	UE_LOGFMT(LogAngelscript, Log, "{}", DiagnosticBanner);
 /** @end */

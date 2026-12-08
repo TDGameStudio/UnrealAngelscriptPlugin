@@ -62,27 +62,27 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			SelfConstrainedCount++;
 			FJsonObject Item;
 			Item.SetStringField("ownerActor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("constraint", f"{Joint.GetName()}");
+			Item.SetStringField("constraint", FString::Format("{}", Joint.GetName()));
 			Item.SetStringField("duplicateTargetActor", TargetA.GetActorNameOrLabel());
-			Item.SetStringField("duplicateComponentName", f"{CompA}");
+			Item.SetStringField("duplicateComponentName", FString::Format("{}", CompA));
 			Findings.AddObject(Item);
 		}
 	}
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedConstraints", AuditedConstraints);
 Report.SetNumberField("selfConstrainedCount", SelfConstrainedCount);
 Report.SetArrayField("findings", Findings);
 
 if (SelfConstrainedCount > 0)
 {
-	Warning(f"Detected {SelfConstrainedCount} self-constrained physics joints across {AuditedConstraints} components.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} self-constrained physics joints across {} components.", SelfConstrainedCount, AuditedConstraints);
 }
 else
 {
-	Log(f"Checked {AuditedConstraints} physics constraints; no self-constrained joints found.");
+	UE_LOGFMT(LogAngelscript, Log, "Checked {} physics constraints; no self-constrained joints found.", AuditedConstraints);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TSet<bool> is filled by Add including a skipped duplicate.
+ * @summary An & TSet<bool> is filled by Add including a skipped duplicate.
  * @topic Containers
  *
  * FillByAddDuplicateIgnoredBool
  */
 /**
  * @begin FillByAddDuplicateIgnoredBool
- * @summary An &out TSet<bool> is filled by Add including a skipped duplicate.
+ * @summary An & TSet<bool> is filled by Add including a skipped duplicate.
  * @topic Containers
  */
-void FillByAddDuplicateIgnoredBool(TSet<bool>&out Result)
+void FillByAddDuplicateIgnoredBool(TSet<bool>& Result)
 {
 	Result.Add(true);
 	Result.Add(true);

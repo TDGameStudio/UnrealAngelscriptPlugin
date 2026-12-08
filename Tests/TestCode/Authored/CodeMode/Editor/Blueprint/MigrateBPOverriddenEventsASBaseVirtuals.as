@@ -18,12 +18,12 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Interactables", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Interactables"), Assets, true);
 
 TSet<FName> VirtualEventHooks;
-VirtualEventHooks.Add(n"OnInteractionStarted");
-VirtualEventHooks.Add(n"OnInteractionCanceled");
-VirtualEventHooks.Add(n"OnHighlightStateChanged");
+VirtualEventHooks.Add(FName("OnInteractionStarted"));
+VirtualEventHooks.Add(FName("OnInteractionCanceled"));
+VirtualEventHooks.Add(FName("OnHighlightStateChanged"));
 
 int32 ReboundEvents = 0;
 int32 ModifiedBlueprints = 0;
@@ -32,7 +32,7 @@ FJsonArray RebindRecords;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -112,6 +112,6 @@ Report.SetNumberField("reboundEvents", ReboundEvents);
 Report.SetNumberField("modifiedBlueprints", ModifiedBlueprints);
 Report.SetArrayField("rebindRecords", RebindRecords);
 
-Log(f"Rebound {ReboundEvents} shadowed CustomEvents to AngelScript parent BlueprintEvent overrides across {ModifiedBlueprints} Blueprints.");
+UE_LOGFMT(LogAngelscript, Log, "Rebound {} shadowed CustomEvents to AngelScript parent BlueprintEvent overrides across {} Blueprints.", ReboundEvents, ModifiedBlueprints);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

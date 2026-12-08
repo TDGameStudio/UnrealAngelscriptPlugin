@@ -61,7 +61,7 @@ for (int32 Index = 0; Index < Characters.Num(); ++Index)
 		{
 			FJsonObject Issue;
 			Issue.SetStringField("actor", Char.GetActorNameOrLabel());
-			Issue.SetStringField("sourceName", f"{Src.InstanceName}");
+			Issue.SetStringField("sourceName", FString::Format("{}", Src.InstanceName));
 			Issue.SetNumberField("priority", Src.Priority);
 			Issue.SetNumberField("currentTime", Src.CurrentTime);
 			Issue.SetNumberField("duration", Src.Duration);
@@ -79,6 +79,6 @@ Report.SetNumberField("anomalyCount", StuckSources.Num());
 Report.SetArrayField("activeRootMotionCharacters", ActiveEntries);
 Report.SetArrayField("anomalies", StuckSources);
 
-Log(f"Root motion audit found {ActiveEntries.Num()} active characters and {StuckSources.Num()} source anomalies.");
+UE_LOGFMT(LogAngelscript, Log, "Root motion audit found {} active characters and {} source anomalies.", ActiveEntries.Num(), StuckSources.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

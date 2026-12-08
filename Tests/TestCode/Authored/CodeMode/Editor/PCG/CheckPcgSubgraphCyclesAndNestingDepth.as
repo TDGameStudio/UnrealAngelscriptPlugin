@@ -20,7 +20,7 @@
 int32 MaxSubgraphDepth = 5;
 
 TArray<FAssetData> PcgAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/PCG", PcgAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/PCG"), PcgAssets, true);
 
 FJsonArray CycleFindings;
 FJsonArray DeepNestingFindings;
@@ -85,7 +85,7 @@ for (int32 Index = 0; Index < PcgAssets.Num(); ++Index)
 			{
 				StackGraphs.Add(Child);
 				StackDepths.Add(CurrentDepth + 1);
-				StackTrail.Add(f"{CurrentTrail}|{ChildPath}");
+				StackTrail.Add(FString::Format("{}|{}", CurrentTrail, ChildPath));
 			}
 		}
 	}
@@ -106,6 +106,6 @@ Report.SetNumberField("deepNestingCount", DeepNestingFindings.Num());
 Report.SetArrayField("cycles", CycleFindings);
 Report.SetArrayField("deepNesting", DeepNestingFindings);
 
-Log(f"Audited {AuditedGraphs} PCG graphs; detected {CycleFindings.Num()} subgraph cycles and {DeepNestingFindings.Num()} graphs exceeding depth {MaxSubgraphDepth}.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} PCG graphs; detected {} subgraph cycles and {} graphs exceeding depth {}.", AuditedGraphs, CycleFindings.Num(), DeepNestingFindings.Num(), MaxSubgraphDepth);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> WidgetAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), WidgetAssets, true);
 
 TSet<FString> CheckedTextures;
 FJsonArray NonCompliantTextures;
@@ -27,7 +27,7 @@ int32 BrushTextureRefs = 0;
 
 for (int32 i = 0; i < WidgetAssets.Num(); ++i)
 {
-	if (WidgetAssets[i].AssetClassPath.GetAssetName() != n"WidgetBlueprint")
+	if (WidgetAssets[i].AssetClassPath.GetAssetName() != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -83,5 +83,5 @@ Report.SetNumberField("nonCompliantCount", NonCompliantTextures.Num());
 Report.SetArrayField("nonCompliantTextures", NonCompliantTextures);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Audited {CheckedTextures.Num()} unique UI brush textures; found {NonCompliantTextures.Num()} with invalid compression or mip settings.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} unique UI brush textures; found {} with invalid compression or mip settings.", CheckedTextures.Num(), NonCompliantTextures.Num());
 /** @end */

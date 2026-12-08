@@ -97,7 +97,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 
 	FJsonObject Entry;
 	Entry.SetStringField("actor", Actor.GetActorNameOrLabel());
-	Entry.SetStringField("className", f"{Actor.GetClass().GetName()}");
+	Entry.SetStringField("className", FString::Format("{}", Actor.GetClass().GetName()));
 	Entry.SetStringField("parity", Parity);
 	Entry.SetNumberField("scaleX", ActorScale.X);
 	Entry.SetNumberField("scaleY", ActorScale.Y);
@@ -107,7 +107,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("scannedActors", AllActors.Num());
 Report.SetNumberField("singleAxisMirrored", SingleAxisMirroredCount);
 Report.SetNumberField("doubleNegative", DoubleNegativeCount);
@@ -117,11 +117,11 @@ Report.SetArrayField("offenders", Offenders);
 
 if (Offenders.Num() > 0)
 {
-	Warning(f"Found {Offenders.Num()} actors with negative scale anomalies in {World.GetName()}.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} actors with negative scale anomalies in {}.", Offenders.Num(), World.GetName());
 }
 else
 {
-	Log(f"All {AllActors.Num()} actors passed negative scale audit.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} actors passed negative scale audit.", AllActors.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

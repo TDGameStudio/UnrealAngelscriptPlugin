@@ -51,7 +51,7 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 	while (RootCandidate != nullptr)
 	{
 		FString ParentLabel = RootCandidate.GetActorNameOrLabel();
-		if (RootCandidate.ActorHasTag(n"DatasmithRoot") || ParentLabel.StartsWith("DatasmithScene"))
+		if (RootCandidate.ActorHasTag(FName("DatasmithRoot")) || ParentLabel.StartsWith("DatasmithScene"))
 		{
 			bUnderDatasmithRoot = true;
 			break;
@@ -99,11 +99,11 @@ Report.SetArrayField("flattenedEntries", FlattenedEntries);
 
 if (FlattenedCount > 0)
 {
-	Log(f"Flattened {FlattenedCount} Datasmith StaticMeshActors, collapsing {CollapsedLevelsTotal} redundant transform levels.");
+	UE_LOGFMT(LogAngelscript, Log, "Flattened {} Datasmith StaticMeshActors, collapsing {} redundant transform levels.", FlattenedCount, CollapsedLevelsTotal);
 }
 else
 {
-	Log("No redundant Datasmith intermediate transform chains required flattening.");
+	UE_LOGFMT(LogAngelscript, Log, "No redundant Datasmith intermediate transform chains required flattening.");
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

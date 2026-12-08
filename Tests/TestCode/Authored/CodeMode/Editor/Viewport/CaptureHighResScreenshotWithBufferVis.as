@@ -55,6 +55,6 @@ Report.SetNumberField("resolutionHeight", 1440);
 Report.SetBoolField("bufferVisualizationRequested", true);
 Report.SetBoolField("configRestored", true);
 
-Log(f"Triggered 2560x1440 high-res buffer visualization capture for {World.GetName()} (triggered={bTriggered}).");
+UE_LOGFMT(LogAngelscript, Log, "Triggered 2560x1440 high-res buffer visualization capture for {} (triggered={}).", World.GetName(), bTriggered);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

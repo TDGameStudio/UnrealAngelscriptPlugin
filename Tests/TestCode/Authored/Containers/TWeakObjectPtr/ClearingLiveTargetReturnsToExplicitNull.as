@@ -17,7 +17,7 @@ class UTWeakObjectPtrValidityObject : UObject
 
 bool ClearingLiveTargetReturnsToExplicitNull()
 {
-	UObject Target = NewObject(GetTransientPackage(), UTWeakObjectPtrValidityObject::StaticClass(), n"TWeakObjValid_Clear", true);
+	UObject Target = NewObject(GetTransientPackage(), UTWeakObjectPtrValidityObject::StaticClass(), FName("TWeakObjValid_Clear"), true);
 	if (Target == nullptr)
 	{
 		return false;

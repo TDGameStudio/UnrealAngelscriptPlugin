@@ -60,6 +60,6 @@ Report.SetNumberField("hottestPassMs", HottestPassMs);
 Report.SetNumberField("heavyPassCount", OverThreeMsPasses.Num());
 Report.SetArrayField("heavyPasses", OverThreeMsPasses);
 
-Log(f"GPU pass breakdown: total={Timings.GPUTimeMs} ms, hottest={HottestPass} ({HottestPassMs} ms), {OverThreeMsPasses.Num()} passes >= 3.0 ms.");
+UE_LOGFMT(LogAngelscript, Log, "GPU pass breakdown: total={} ms, hottest={} ({} ms), {} passes >= 3.0 ms.", Timings.GPUTimeMs, HottestPass, HottestPassMs, OverThreeMsPasses.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

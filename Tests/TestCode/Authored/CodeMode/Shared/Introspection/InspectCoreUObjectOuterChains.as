@@ -71,6 +71,6 @@ Report.SetNumberField("inspectedCoreClasses", CoreClasses.Num());
 Report.SetNumberField("rootedCoreClasses", RootedCount);
 Report.SetArrayField("classes", ClassReports);
 
-Log(f"Inspected {CoreClasses.Num()} core UClass CDO outer chains ({RootedCount} rooted).");
+UE_LOGFMT(LogAngelscript, Log, "Inspected {} core UClass CDO outer chains ({} rooted).", CoreClasses.Num(), RootedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

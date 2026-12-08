@@ -78,6 +78,6 @@ Report.SetNumberField("hitCount", TotalHits);
 Report.SetNumberField("recordedCount", Matches.Num());
 Report.SetArrayField("matches", Matches);
 
-Log(f"Scanned {TotalScanned} CVars across r./p./fx. help strings and found {TotalHits} keyword matches.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} CVars across r./p./fx. help strings and found {} keyword matches.", TotalScanned, TotalHits);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

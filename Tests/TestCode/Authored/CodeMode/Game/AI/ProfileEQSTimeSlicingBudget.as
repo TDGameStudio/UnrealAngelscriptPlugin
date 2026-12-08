@@ -40,11 +40,11 @@ bool bStarvationRisk = Stats.DeferredQueriesCount > 16;
 
 if (bBudgetOverrun)
 {
-	Warning(f"EQS time-slice overrun: used {Stats.LastFrameTestingTimeMs} ms vs budget {Stats.MaxAllowedTestingTimeMs} ms.");
+	UE_LOGFMT(LogAngelscript, Warning, "EQS time-slice overrun: used {} ms vs budget {} ms.", Stats.LastFrameTestingTimeMs, Stats.MaxAllowedTestingTimeMs);
 }
 if (bStarvationRisk)
 {
-	Warning(f"EQS scheduler has {Stats.DeferredQueriesCount} deferred queries waiting for next frame time-slice.");
+	UE_LOGFMT(LogAngelscript, Warning, "EQS scheduler has {} deferred queries waiting for next frame time-slice.", Stats.DeferredQueriesCount);
 }
 
 FJsonObject Report;
@@ -57,6 +57,6 @@ Report.SetNumberField("deferredQueries", Stats.DeferredQueriesCount);
 Report.SetBoolField("budgetOverrun", bBudgetOverrun);
 Report.SetBoolField("starvationRisk", bStarvationRisk);
 
-Log(f"EQS time-slicing audit: {Stats.LastFrameTestingTimeMs}/{Stats.MaxAllowedTestingTimeMs} ms ({UtilizationRatio * 100.0f}%), deferred={Stats.DeferredQueriesCount}.");
+UE_LOGFMT(LogAngelscript, Log, "EQS time-slicing audit: {}/{} ms ({}%), deferred={}.", Stats.LastFrameTestingTimeMs, Stats.MaxAllowedTestingTimeMs, UtilizationRatio * 100.0f, Stats.DeferredQueriesCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

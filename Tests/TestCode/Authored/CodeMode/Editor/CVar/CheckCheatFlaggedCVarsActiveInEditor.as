@@ -54,7 +54,7 @@ for (int32 PrefixIdx = 0; PrefixIdx < SubsystemPrefixes.Num(); ++PrefixIdx)
 
 		ModifiedCheatCVars += 1;
 		DomainModified += 1;
-		Warning(f"Active ECVF_Cheat override detected: {Info.Name}={Info.StringValue} (default={Info.DefaultStringValue}, setBy={Info.PriorityName}).");
+		UE_LOGFMT(LogAngelscript, Warning, "Active ECVF_Cheat override detected: {}={} (default={}, setBy={}).", Info.Name, Info.StringValue, Info.DefaultStringValue, Info.PriorityName);
 
 		if (ActiveCheatList.Num() < 50)
 		{
@@ -72,8 +72,10 @@ for (int32 PrefixIdx = 0; PrefixIdx < SubsystemPrefixes.Num(); ++PrefixIdx)
 }
 
 FJsonObject DomainCounts;
-for (auto Key, auto Value : ActiveCheatsByDomain)
+for (auto& __Pair : ActiveCheatsByDomain)
 {
+	auto Key = __Pair.Key;
+	auto Value = __Pair.Value;
 	DomainCounts.SetNumberField(Key, Value);
 }
 
@@ -83,6 +85,6 @@ Report.SetNumberField("modifiedCheatCount", ModifiedCheatCVars);
 Report.SetObjectField("modifiedByDomain", DomainCounts);
 Report.SetArrayField("activeCheats", ActiveCheatList);
 
-Log(f"Audited {TotalCheatCVars} ECVF_Cheat CVars; {ModifiedCheatCVars} are actively modified in this Editor session.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} ECVF_Cheat CVars; {} are actively modified in this Editor session.", TotalCheatCVars, ModifiedCheatCVars);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

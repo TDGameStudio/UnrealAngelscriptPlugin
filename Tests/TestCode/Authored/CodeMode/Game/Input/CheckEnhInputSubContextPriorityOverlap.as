@@ -110,6 +110,6 @@ Report.SetNumberField("shadowedKeyCount", ShadowedKeys.Num());
 Report.SetArrayField("priorityTies", PriorityTies);
 Report.SetArrayField("shadowedKeys", ShadowedKeys);
 
-Log(f"EnhancedInput priority audit: {LocalPlayerCount} local players; {PriorityTies.Num()} equal-priority ties, {ShadowedKeys.Num()} cross-context shadowed keys.");
+UE_LOGFMT(LogAngelscript, Log, "EnhancedInput priority audit: {} local players; {} equal-priority ties, {} cross-context shadowed keys.", LocalPlayerCount, PriorityTies.Num(), ShadowedKeys.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TOptional<FName> is unset by Reset.
+ * @summary An & TOptional<FName> is unset by Reset.
  * @topic Containers
  *
  * MutateIsSetAfterSetFName
  */
 /**
  * @begin MutateIsSetAfterSetFName
- * @summary An &inout TOptional<FName> is unset by Reset.
+ * @summary An & TOptional<FName> is unset by Reset.
  * @topic Containers
  */
-void MutateIsSetAfterSetFName(TOptional<FName>&inout Value)
+void MutateIsSetAfterSetFName(TOptional<FName>& Value)
 {
 	Value.Reset();
 }

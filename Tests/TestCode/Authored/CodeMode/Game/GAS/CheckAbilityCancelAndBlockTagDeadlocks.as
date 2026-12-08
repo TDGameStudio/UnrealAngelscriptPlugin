@@ -96,11 +96,11 @@ Report.SetArrayField("findings", Findings);
 
 if (Findings.Num() > 0)
 {
-	Warning(f"GAS cancel/block tag deadlock audit detected {Findings.Num()} conflicts across {AuditedSpecs} ability specs.");
+	UE_LOGFMT(LogAngelscript, Warning, "GAS cancel/block tag deadlock audit detected {} conflicts across {} ability specs.", Findings.Num(), AuditedSpecs);
 }
 else
 {
-	Log(f"GAS cancel/block tag audit clean across {AuditedSpecs} granted ability specs.");
+	UE_LOGFMT(LogAngelscript, Log, "GAS cancel/block tag audit clean across {} granted ability specs.", AuditedSpecs);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

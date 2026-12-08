@@ -26,7 +26,7 @@ const float64 MaxFloatingGapCm = 120.0;
 const float64 TraceRangeCm = 2000.0;
 
 TArray<AActor> Checkpoints;
-GetAllActorsOfClassWithTag(n"CheckpointTrigger", Checkpoints);
+GetAllActorsOfClassWithTag(FName("CheckpointTrigger"), Checkpoints);
 
 int32 GroundedCount = 0;
 int32 MisplacedCount = 0;
@@ -80,6 +80,6 @@ Report.SetNumberField("groundedCount", GroundedCount);
 Report.SetNumberField("misplacedCount", MisplacedCount);
 Report.SetArrayField("findings", Findings);
 
-Log(f"Checkpoint trigger ground audit: {MisplacedCount} of {Checkpoints.Num()} triggers are floating or lack floor support.");
+UE_LOGFMT(LogAngelscript, Log, "Checkpoint trigger ground audit: {} of {} triggers are floating or lack floor support.", MisplacedCount, Checkpoints.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

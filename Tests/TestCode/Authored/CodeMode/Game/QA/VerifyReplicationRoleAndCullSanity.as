@@ -52,6 +52,6 @@ Report.SetNumberField("initializedActors", InitializedActors);
 Report.SetNumberField("tickingActors", TickingActors);
 Report.SetArrayField("samples", Samples);
 
-Log(f"Replication sanity check scanned {Actors.Num()} actors ({InitializedActors} initialized, {TickingActors} ticking).");
+UE_LOGFMT(LogAngelscript, Log, "Replication sanity check scanned {} actors ({} initialized, {} ticking).", Actors.Num(), InitializedActors, TickingActors);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

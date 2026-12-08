@@ -73,7 +73,7 @@ PitchCh.AddCubicKey(FFrameNumber(240 * TicksPerFrame), -172.0);
 
 // Sun intensity track: warm low sunrise -> bright noon -> dim dusk
 UMovieSceneFloatTrack IntensityTrack = MovieScene.AddTrack<UMovieSceneFloatTrack>(SunCompGuid);
-IntensityTrack.SetPropertyNameAndPath(n"Intensity", "Intensity");
+IntensityTrack.SetPropertyNameAndPath(FName("Intensity"), "Intensity");
 UMovieSceneFloatSection IntensitySec = Cast<UMovieSceneFloatSection>(IntensityTrack.CreateNewSection());
 IntensitySec.SetRange(TRange<FFrameNumber>(FFrameNumber(0), FFrameNumber(TotalFrames * TicksPerFrame)));
 IntensityTrack.AddSection(IntensitySec);
@@ -91,6 +91,6 @@ Report.SetStringField("sunLightActor", SunActor.GetActorNameOrLabel());
 Report.SetNumberField("durationFrames", TotalFrames);
 Report.SetNumberField("noonIntensityLux", 10.5);
 
-Log(f"Bound {SunActor.GetActorNameOrLabel()} into timelapse sequence {Sequence.GetPathName()} with sunrise-to-dusk sun arc.");
+UE_LOGFMT(LogAngelscript, Log, "Bound {} into timelapse sequence {} with sunrise-to-dusk sun arc.", SunActor.GetActorNameOrLabel(), Sequence.GetPathName());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -26,7 +26,7 @@ if (Sequence == nullptr || Sequence.GetMovieScene() == nullptr)
 }
 
 TArray<FAssetData> DialogueAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio/Dialogue/IntroScene", DialogueAssets, false);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio/Dialogue/IntroScene"), DialogueAssets, false);
 
 UMovieScene MovieScene = Sequence.GetMovieScene();
 MovieScene.Modify();
@@ -81,6 +81,6 @@ Report.SetNumberField("syncedLineCount", SyncedLines.Num());
 Report.SetNumberField("totalDurationSeconds", double(CursorTick + 12000) / double(TicksPerSecond));
 Report.SetArrayField("dialogueLines", SyncedLines);
 
-Log(f"Synchronized {SyncedLines.Num()} dialogue audio clips and subtitle event triggers in {Sequence.GetPathName()}.");
+UE_LOGFMT(LogAngelscript, Log, "Synchronized {} dialogue audio clips and subtitle event triggers in {}.", SyncedLines.Num(), Sequence.GetPathName());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

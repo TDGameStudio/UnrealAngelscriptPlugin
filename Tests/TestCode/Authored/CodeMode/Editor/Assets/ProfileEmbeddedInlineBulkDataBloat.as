@@ -20,7 +20,7 @@
 const int64 InlineBudgetBytes = 2 * 1024 * 1024;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 TSet<FName> SeenPackages;
 FJsonArray InlineBloatList;
@@ -69,7 +69,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	if (PkgInlineBytes > InlineBudgetBytes)
 	{
 		FJsonObject Item;
-		Item.SetStringField("packageName", f"{PackageName}");
+		Item.SetStringField("packageName", FString::Format("{}", PackageName));
 		Item.SetNumberField("inlineChunkCount", InlineChunkCount);
 		Item.SetNumberField("inlinePayloadMB", float64(PkgInlineBytes) / (1024.0 * 1024.0));
 		InlineBloatList.AddObject(Item);
@@ -86,11 +86,11 @@ Report.SetArrayField("bloatedPackages", InlineBloatList);
 
 if (InlineBloatList.Num() > 0)
 {
-	Warning(f"Found {InlineBloatList.Num()} packages with inline bulk payloads exceeding 2 MB (total inline: {TotalInlineBytes / (1024 * 1024)} MB).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} packages with inline bulk payloads exceeding 2 MB (total inline: {} MB).", InlineBloatList.Num(), TotalInlineBytes / (1024 * 1024));
 }
 else
 {
-	Log(f"All {SeenPackages.Num()} packages keep inline bulk payloads within the 2 MB sequential-read budget.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} packages keep inline bulk payloads within the 2 MB sequential-read budget.", SeenPackages.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

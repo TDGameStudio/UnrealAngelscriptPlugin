@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> PcgAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/PCG", PcgAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/PCG"), PcgAssets, true);
 
 FJsonArray GraphHygieneReports;
 int32 TotalOrphaned = 0;
@@ -54,6 +54,6 @@ Report.SetNumberField("totalDebugEnabledNodes", TotalDebugLeftOn);
 Report.SetNumberField("graphsWithHygieneIssues", GraphHygieneReports.Num());
 Report.SetArrayField("graphs", GraphHygieneReports);
 
-Log(f"Found {TotalOrphaned} orphaned nodes and {TotalDebugLeftOn} debug-enabled nodes across {GraphHygieneReports.Num()} PCG graphs.");
+UE_LOGFMT(LogAngelscript, Log, "Found {} orphaned nodes and {} debug-enabled nodes across {} PCG graphs.", TotalOrphaned, TotalDebugLeftOn, GraphHygieneReports.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

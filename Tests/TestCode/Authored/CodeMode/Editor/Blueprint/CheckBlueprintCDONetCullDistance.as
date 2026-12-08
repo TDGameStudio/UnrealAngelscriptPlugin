@@ -63,6 +63,6 @@ Report.SetNumberField("alwaysRelevantCount", AlwaysRelevantCount);
 Report.SetNumberField("oversizedCullCount", OversizedCullCount);
 Report.SetArrayField("flaggedActors", FlaggedActors);
 
-Log(f"Relevancy audit complete: {AlwaysRelevantCount} always-relevant and {OversizedCullCount} oversized NetCullDistance Blueprint CDOs.");
+UE_LOGFMT(LogAngelscript, Log, "Relevancy audit complete: {} always-relevant and {} oversized NetCullDistance Blueprint CDOs.", AlwaysRelevantCount, OversizedCullCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

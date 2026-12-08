@@ -16,7 +16,7 @@ int VerifyGroup(UWorld World)
 		return 1;
 	}
 
-	UPostProcessComponent PostComp = UPostProcessComponent::Create(Host, n"TestPostProcess");
+	UPostProcessComponent PostComp = UPostProcessComponent::Create(Host, FName("TestPostProcess"));
 	if (PostComp == nullptr)
 	{
 		return 2;
@@ -78,7 +78,7 @@ int VerifyGroup(UWorld World)
 		return 1;
 	}
 
-	UPostProcessComponent PostComp = UPostProcessComponent::Create(Host, n"SettingsPostProcess");
+	UPostProcessComponent PostComp = UPostProcessComponent::Create(Host, FName("SettingsPostProcess"));
 	if (PostComp == nullptr)
 	{
 		return 2;
@@ -142,7 +142,7 @@ int VerifyGroup(UWorld World)
 		return 1;
 	}
 
-	UDecalComponent DecalComp = UDecalComponent::Create(Host, n"TestDecal");
+	UDecalComponent DecalComp = UDecalComponent::Create(Host, FName("TestDecal"));
 	UMaterial DecalMat = Cast<UMaterial>(NewObject(GetTransientPackage(), UMaterial::StaticClass()));
 	if (DecalComp == nullptr || DecalMat == nullptr)
 	{

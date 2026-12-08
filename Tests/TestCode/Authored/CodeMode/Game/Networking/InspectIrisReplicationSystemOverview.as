@@ -35,7 +35,7 @@ if (RepSystem == nullptr)
 	FJsonObject DisabledReport;
 	DisabledReport.SetBoolField("irisEnabled", false);
 	DisabledReport.SetStringField("netDriver", NetDriver.NetDriverName.ToString());
-	Warning("Iris UReplicationSystem is not active on the current UNetDriver.");
+	UE_LOGFMT(LogAngelscript, Warning, "Iris UReplicationSystem is not active on the current UNetDriver.");
 	CodeMode::SetResultJson(DisabledReport.SaveToString(false));
 }
 else
@@ -52,7 +52,7 @@ else
 	Report.SetNumberField("activeSubobjects", Overview.ActiveSubobjectCount);
 	Report.SetStringField("replicationBridgeClass", Overview.BridgeClassName);
 
-	Log(f"Iris active on {NetDriver.NetDriverName}: Server={RepSystem.IsServer()}, Connections={Overview.ActiveConnectionCount}/{RepSystem.GetMaxConnectionCount()}, NetObjects={Overview.RegisteredNetObjectCount}.");
+	UE_LOGFMT(LogAngelscript, Log, "Iris active on {}: Server={}, Connections={}/{}, NetObjects={}.", NetDriver.NetDriverName, RepSystem.IsServer(), Overview.ActiveConnectionCount, RepSystem.GetMaxConnectionCount(), Overview.RegisteredNetObjectCount);
 	CodeMode::SetResultJson(Report.SaveToString(false));
 }
 /** @end */

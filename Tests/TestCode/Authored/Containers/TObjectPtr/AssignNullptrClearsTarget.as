@@ -17,7 +17,7 @@ class UTObjectPtrAssignNullptrTarget : UObject
 
 bool AssignNullptrClearsTarget()
 {
-	UObject Target = NewObject(GetTransientPackage(), UTObjectPtrAssignNullptrTarget::StaticClass(), n"TObjPtrAssign_Clear", true);
+	UObject Target = NewObject(GetTransientPackage(), UTObjectPtrAssignNullptrTarget::StaticClass(), FName("TObjPtrAssign_Clear"), true);
 	if (Target == nullptr)
 	{
 		return false;

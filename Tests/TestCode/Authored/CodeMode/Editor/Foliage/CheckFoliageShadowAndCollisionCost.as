@@ -39,7 +39,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 		continue;
 	}
 
-	FString ClassName = f"{Actor.GetClass().GetName()}";
+	FString ClassName = FString::Format("{}", Actor.GetClass().GetName());
 	if (!ClassName.Contains("InstancedFoliageActor"))
 	{
 		continue;
@@ -74,8 +74,8 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 		{
 			FJsonObject Item;
 			Item.SetStringField("actorLabel", Actor.GetActorNameOrLabel());
-			Item.SetStringField("componentName", f"{Prim.GetName()}");
-			Item.SetStringField("collisionProfile", f"{Prim.GetCollisionProfileName()}");
+			Item.SetStringField("componentName", FString::Format("{}", Prim.GetName()));
+			Item.SetStringField("collisionProfile", FString::Format("{}", Prim.GetCollisionProfileName()));
 			Item.SetBoolField("generateOverlapEvents", bOverlap);
 			Item.SetBoolField("queryAndPhysicsCollision", bFullCollision);
 			FlaggedComponents.AddObject(Item);
@@ -84,13 +84,13 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("foliageActorCount", FoliageActorCount);
 Report.SetNumberField("totalFoliageComponents", TotalFoliageComponents);
 Report.SetNumberField("overlapEnabledComponents", OverlapEnabledComponents);
 Report.SetNumberField("fullCollisionComponents", FullCollisionComponents);
 Report.SetArrayField("flaggedComponents", FlaggedComponents);
 
-Log(f"Audited {TotalFoliageComponents} components across {FoliageActorCount} InstancedFoliageActors: {OverlapEnabledComponents} with overlaps, {FullCollisionComponents} with QueryAndPhysics.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} components across {} InstancedFoliageActors: {} with overlaps, {} with QueryAndPhysics.", TotalFoliageComponents, FoliageActorCount, OverlapEnabledComponents, FullCollisionComponents);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

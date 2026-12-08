@@ -112,7 +112,7 @@ struct FBroken
 {
 	int opForBegin() const { return 0; }
 	bool opForEnd(int Iter) const { return Iter >= 1; }
-	void opForNext(int64& inout Iter) const { ++Iter; }
+	void opForNext(int64& Iter) const { ++Iter; }
 	int opForValue(int Iter) const { return Iter; }
 }
 int Entry()

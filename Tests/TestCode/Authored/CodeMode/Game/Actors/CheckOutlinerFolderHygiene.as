@@ -46,7 +46,7 @@ for (int32 Idx = 0; Idx < Actors.Num(); ++Idx)
 		UntaggedRootActors += 1;
 	}
 
-	FString ClassName = f"{Actor.GetClass().GetName()}";
+	FString ClassName = FString::Format("{}", Actor.GetClass().GetName());
 	int32 Prev = 0;
 	PrefixCounts.Find(ClassName, Prev);
 	PrefixCounts.Add(ClassName, Prev + 1);
@@ -67,6 +67,6 @@ Report.SetNumberField("attachedActors", AttachedActors);
 Report.SetNumberField("untaggedRootActors", UntaggedRootActors);
 Report.SetObjectField("classDistribution", ClassHistogram);
 
-Log(f"Actor organization check: {Actors.Num()} actors, {AttachedActors} attached, {UntaggedRootActors} untagged root actors.");
+UE_LOGFMT(LogAngelscript, Log, "Actor organization check: {} actors, {} attached, {} untagged root actors.", Actors.Num(), AttachedActors, UntaggedRootActors);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TSet<FVector> is filled by range-for from a local source.
+ * @summary An & TSet<FVector> is filled by range-for from a local source.
  * @topic Containers
  *
  * FillByForEachElementFVector
  */
 /**
  * @begin FillByForEachElementFVector
- * @summary An &out TSet<FVector> is filled by range-for from a local source.
+ * @summary An & TSet<FVector> is filled by range-for from a local source.
  * @topic Containers
  */
-void FillByForEachElementFVector(TSet<FVector>&out Result)
+void FillByForEachElementFVector(TSet<FVector>& Result)
 {
 	TSet<FVector> Source;
 	Source.Add(FVector(1.0f, 0.0f, 0.0f));

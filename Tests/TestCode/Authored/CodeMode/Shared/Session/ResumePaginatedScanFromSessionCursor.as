@@ -56,7 +56,7 @@ for (int32 Index = StartCursor; Index < EndCursor; ++Index)
 }
 
 bool bHasMore = EndCursor < AllClasses.Num();
-CodeMode::SessionSet("audit_cursor", f"{EndCursor}");
+CodeMode::SessionSet("audit_cursor", FString::Format("{}", EndCursor));
 CodeMode::SessionSet("audit_has_more", bHasMore ? "true" : "false");
 
 FJsonObject Report;
@@ -66,6 +66,6 @@ Report.SetNumberField("totalClasses", AllClasses.Num());
 Report.SetBoolField("hasMore", bHasMore);
 Report.SetArrayField("pageItems", PageItems);
 
-Log(f"Processed UClass audit page [{StartCursor}..{EndCursor}) of {AllClasses.Num()} total classes.");
+UE_LOGFMT(LogAngelscript, Log, "Processed UClass audit page [{}..{}) of {} total classes.", StartCursor, EndCursor, AllClasses.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

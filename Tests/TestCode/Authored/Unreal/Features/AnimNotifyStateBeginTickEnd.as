@@ -78,7 +78,7 @@ bool Verify_UF_124_AnimNotifyStateB_Runtime()
 bool Verify_UF_124_AnimNotifyStateB_Format()
 {
 	int32 N = 124;
-	FString Msg = f"Features_{N}";
+	FString Msg = FString::Format("Features_{}", N);
 	return Msg.Len() > 0 && Msg.Contains("Features");
 }
 /** @end */

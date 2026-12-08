@@ -94,11 +94,11 @@ Report.SetArrayField("anomalies", Anomalies);
 
 if (Anomalies.Num() > 0)
 {
-	Warning(f"GameplayEffect audit flagged {Anomalies.Num()} anomalous effects ({StackOverflowCount} stack overflows, {ExpiredLingeringCount} expired lingering).");
+	UE_LOGFMT(LogAngelscript, Warning, "GameplayEffect audit flagged {} anomalous effects ({} stack overflows, {} expired lingering).", Anomalies.Num(), StackOverflowCount, ExpiredLingeringCount);
 }
 else
 {
-	Log(f"GameplayEffect stack and duration audit passed across {AuditedEffects} active effects.");
+	UE_LOGFMT(LogAngelscript, Log, "GameplayEffect stack and duration audit passed across {} active effects.", AuditedEffects);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -126,6 +126,6 @@ Report.SetNumberField("finalFillIntensity", CurrentFillIntensity);
 Report.SetNumberField("stepsRun", StepsRun);
 Report.SetArrayField("history", StepHistory);
 
-Log(f"Key-to-fill contrast loop finished in {StepsRun} steps (ratio={FinalRatio}:1, target={TargetContrastRatio}:1, fillIntensity={CurrentFillIntensity}).");
+UE_LOGFMT(LogAngelscript, Log, "Key-to-fill contrast loop finished in {} steps (ratio={}:1, target={}:1, fillIntensity={}).", StepsRun, FinalRatio, TargetContrastRatio, CurrentFillIntensity);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

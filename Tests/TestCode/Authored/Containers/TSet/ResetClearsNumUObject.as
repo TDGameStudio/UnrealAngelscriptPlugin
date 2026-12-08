@@ -18,8 +18,8 @@ class UTSetResetClearsNumUObjectHost : UObject
 bool ResetClearsNumUObject()
 {
 	TSet<UObject> Values;
-	UObject First = NewObject(GetTransientPackage(), UTSetResetClearsNumUObjectHost::StaticClass(), n"ResetClearsNum_First", true);
-	UObject Second = NewObject(GetTransientPackage(), UTSetResetClearsNumUObjectHost::StaticClass(), n"ResetClearsNum_Second", true);
+	UObject First = NewObject(GetTransientPackage(), UTSetResetClearsNumUObjectHost::StaticClass(), FName("ResetClearsNum_First"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTSetResetClearsNumUObjectHost::StaticClass(), FName("ResetClearsNum_Second"), true);
 	Values.Add(First);
 	Values.Add(Second);
 	Values.Reset();

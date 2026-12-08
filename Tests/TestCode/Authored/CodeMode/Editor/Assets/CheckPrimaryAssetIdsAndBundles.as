@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> DataAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Data", DataAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Data"), DataAssets, true);
 
 int32 AuditedCount = 0;
 int32 BundledAssetCount = 0;
@@ -31,7 +31,7 @@ FJsonArray UnbundledHeavyAssets;
 for (int32 Index = 0; Index < DataAssets.Num(); ++Index)
 {
 	FAssetData Asset = DataAssets[Index];
-	FString ClassName = f"{Asset.AssetClassPath.AssetName}";
+	FString ClassName = FString::Format("{}", Asset.AssetClassPath.AssetName);
 	if (!ClassName.Contains("DataAsset"))
 	{
 		continue;
@@ -42,14 +42,14 @@ for (int32 Index = 0; Index < DataAssets.Num(); ++Index)
 	FString PrimaryType;
 	FString PrimaryName;
 	FString BundlesStr;
-	bool bHasType = IAssetRegistry::GetAssetTagValue(Asset, n"PrimaryAssetType", PrimaryType) && !PrimaryType.IsEmpty();
-	bool bHasName = IAssetRegistry::GetAssetTagValue(Asset, n"PrimaryAssetName", PrimaryName) && !PrimaryName.IsEmpty();
-	bool bHasBundles = IAssetRegistry::GetAssetTagValue(Asset, n"AssetBundles", BundlesStr) && !BundlesStr.IsEmpty();
+	bool bHasType = IAssetRegistry::GetAssetTagValue(Asset, FName("PrimaryAssetType"), PrimaryType) && !PrimaryType.IsEmpty();
+	bool bHasName = IAssetRegistry::GetAssetTagValue(Asset, FName("PrimaryAssetName"), PrimaryName) && !PrimaryName.IsEmpty();
+	bool bHasBundles = IAssetRegistry::GetAssetTagValue(Asset, FName("AssetBundles"), BundlesStr) && !BundlesStr.IsEmpty();
 
 	if (!bHasType || !bHasName)
 	{
 		FJsonObject MissingObj;
-		MissingObj.SetStringField("packageName", f"{Asset.PackageName}");
+		MissingObj.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
 		MissingObj.SetStringField("assetClass", ClassName);
 		MissingPrimaryId.AddObject(MissingObj);
 	}
@@ -65,8 +65,8 @@ for (int32 Index = 0; Index < DataAssets.Num(); ++Index)
 		if (DirectDeps.Num() >= 10)
 		{
 			FJsonObject HeavyObj;
-			HeavyObj.SetStringField("packageName", f"{Asset.PackageName}");
-			HeavyObj.SetStringField("primaryAssetId", f"{PrimaryType}:{PrimaryName}");
+			HeavyObj.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
+			HeavyObj.SetStringField("primaryAssetId", FString::Format("{}:{}", PrimaryType, PrimaryName));
 			HeavyObj.SetNumberField("directDependencyCount", DirectDeps.Num());
 			UnbundledHeavyAssets.AddObject(HeavyObj);
 		}
@@ -83,11 +83,11 @@ Report.SetArrayField("unbundledHeavyAssets", UnbundledHeavyAssets);
 
 if (MissingPrimaryId.Num() > 0 || UnbundledHeavyAssets.Num() > 0)
 {
-	Warning(f"AssetManager audit found {MissingPrimaryId.Num()} missing PrimaryAssetIds and {UnbundledHeavyAssets.Num()} unbundled heavy DataAssets.");
+	UE_LOGFMT(LogAngelscript, Warning, "AssetManager audit found {} missing PrimaryAssetIds and {} unbundled heavy DataAssets.", MissingPrimaryId.Num(), UnbundledHeavyAssets.Num());
 }
 else
 {
-	Log(f"All {AuditedCount} DataAssets have valid PrimaryAssetIds and bundle configuration.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} DataAssets have valid PrimaryAssetIds and bundle configuration.", AuditedCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

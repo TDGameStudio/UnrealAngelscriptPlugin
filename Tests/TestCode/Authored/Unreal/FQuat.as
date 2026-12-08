@@ -492,7 +492,7 @@ bool ObserveRotatorNominal()
  */
 bool ObserveInitFromStringNominal()
 {
-	FString Text = f"{FQuat::Identity}";
+	FString Text = FString::Format("{}", FQuat::Identity);
 	FQuat Parsed;
 	bool bParsed = Parsed.InitFromString(Text);
 	FQuat Failed;
@@ -635,7 +635,7 @@ bool ObserveAssignmentNominal()
 	FVector Forward = FQuat::Identity * FVector::ForwardVector;
 	FQuat Yaw(FRotator(0, 90, 0));
 	FVector Turned = Yaw * FVector::ForwardVector;
-	FString Text = f"{FQuat::Identity}";
+	FString Text = FString::Format("{}", FQuat::Identity);
 	return Forward.X == 1.0 && Turned.Y > 0.9 && Text.Len() > 0;
 }
 /** @end */

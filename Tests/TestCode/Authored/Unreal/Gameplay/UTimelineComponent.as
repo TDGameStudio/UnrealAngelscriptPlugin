@@ -22,7 +22,7 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	UTimelineComponent Timeline = UTimelineComponent::Create(Host, n"PlaybackTimeline");
+	UTimelineComponent Timeline = UTimelineComponent::Create(Host, FName("PlaybackTimeline"));
 	if (Timeline == nullptr)
 	{
 		return 3;
@@ -96,7 +96,7 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	UTimelineComponent Timeline = UTimelineComponent::Create(Host, n"ConfigTimeline");
+	UTimelineComponent Timeline = UTimelineComponent::Create(Host, FName("ConfigTimeline"));
 	if (Timeline == nullptr)
 	{
 		return 3;

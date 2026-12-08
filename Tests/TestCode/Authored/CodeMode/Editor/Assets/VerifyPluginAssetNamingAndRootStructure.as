@@ -26,7 +26,7 @@ TMap<FString, int32> RootDumpByPlugin;
 for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 {
 	FAssetData Asset = AllAssets[Index];
-	FString PkgStr = f"{Asset.PackageName}";
+	FString PkgStr = FString::Format("{}", Asset.PackageName);
 	if (PkgStr.StartsWith("/Game/") || PkgStr.StartsWith("/Engine/") || PkgStr.StartsWith("/Script/") || PkgStr.StartsWith("/Temp/"))
 	{
 		continue;
@@ -77,11 +77,11 @@ Report.SetArrayField("rootStrayAssets", RootDumpedAssets);
 
 if (RootDumpedAssets.Num() > 0)
 {
-	Warning(f"Plugin folder hygiene audit found {RootDumpedAssets.Num()} assets dumped directly at plugin content roots.");
+	UE_LOGFMT(LogAngelscript, Warning, "Plugin folder hygiene audit found {} assets dumped directly at plugin content roots.", RootDumpedAssets.Num());
 }
 else
 {
-	Log(f"All {PluginAssetsScanned} plugin assets are properly organized under mount subfolders.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} plugin assets are properly organized under mount subfolders.", PluginAssetsScanned);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

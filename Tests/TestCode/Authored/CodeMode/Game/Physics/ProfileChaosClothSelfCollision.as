@@ -64,7 +64,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			ExpensiveCount++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Skel.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Skel.GetName()));
 			Item.SetNumberField("activeSelfCollisionPairs", SelfStats.ActiveSelfCollisionPairs);
 			Item.SetNumberField("selfCollisionThickness", SelfStats.SelfCollisionThickness);
 			Item.SetNumberField("selfCollisionFriction", SelfStats.SelfCollisionFriction);
@@ -74,18 +74,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("selfCollidingMeshes", SelfCollidingMeshes);
 Report.SetNumberField("expensiveSelfCollisionCount", ExpensiveCount);
 Report.SetArrayField("expensiveMeshes", ExpensiveList);
 
 if (ExpensiveCount > 0)
 {
-	Warning(f"Found {ExpensiveCount} Chaos Cloth components with heavy self-collision contact counts or excessive thickness.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Chaos Cloth components with heavy self-collision contact counts or excessive thickness.", ExpensiveCount);
 }
 else
 {
-	Log(f"Audited {SelfCollidingMeshes} self-colliding Chaos Cloth components within contact budgets.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} self-colliding Chaos Cloth components within contact budgets.", SelfCollidingMeshes);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

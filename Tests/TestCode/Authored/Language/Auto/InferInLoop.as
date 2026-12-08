@@ -6,9 +6,8 @@
  *
  * infer-for-initializer      // for (auto Index = 0; ...) infers the loop index from its initializer.
  * infer-for-increment-use    // An inferred for-index is used in the increment and the body.
- * infer-foreach-value        // foreach (auto Value : Values) infers the opForValue type.
- * infer-foreach-reference    // foreach (auto& Value : Values) infers a reference to each element.
- * infer-foreach-key-value    // foreach (auto Value, auto Key : Values) infers both protocol results.
+ * infer-foreach-value        // for (auto Value : Values) infers the opForValue type.
+ * infer-foreach-reference    // for (auto& Value : Values) infers a reference to each element.
  */
 /**
  * @begin infer-for-initializer
@@ -42,7 +41,7 @@ int ForIncrementUse()
 /** @end */
 /**
  * @begin infer-foreach-value
- * @summary foreach (auto Value : Values) infers the opForValue type.
+ * @summary for (auto Value : Values) infers the opForValue type.
  * @topic Auto
  */
 struct FIntRange
@@ -60,7 +59,7 @@ struct FIntRange
 		return Iterator >= Last;
 	}
 
-	void opForNext(int&inout Iterator) const
+	void opForNext(int& Iterator) const
 	{
 		++Iterator;
 	}
@@ -77,7 +76,7 @@ int ForeachValue()
 	Values.First = 1;
 	Values.Last = 4;
 	int Total = 0;
-	foreach (auto Value : Values)
+	for (auto Value : Values)
 	{
 		Total += Value;
 	}
@@ -86,7 +85,7 @@ int ForeachValue()
 /** @end */
 /**
  * @begin infer-foreach-reference
- * @summary foreach (auto& Value : Values) infers a reference to each element.
+ * @summary for (auto& Value : Values) infers a reference to each element.
  * @topic Auto
  */
 struct FMutableRange
@@ -105,7 +104,7 @@ struct FMutableRange
 		return Iterator >= 3;
 	}
 
-	void opForNext(int&inout Iterator) const
+	void opForNext(int& Iterator) const
 	{
 		++Iterator;
 	}
@@ -127,63 +126,14 @@ struct FMutableRange
 int ForeachReference()
 {
 	FMutableRange Values;
-	foreach (auto& Value : Values)
+	for (auto& Value : Values)
 	{
 		Value *= 2;
 	}
 	int Total = 0;
-	foreach (auto Value : Values)
+	for (auto Value : Values)
 	{
 		Total += Value;
-	}
-	return Total;
-}
-/** @end */
-/**
- * @begin infer-foreach-key-value
- * @summary foreach (auto Value, auto Key : Values) infers both protocol results.
- * @topic Auto
- */
-struct FKeyedRange
-{
-	int First;
-	int Last;
-
-	int opForBegin() const
-	{
-		return First;
-	}
-
-	bool opForEnd(int Iterator) const
-	{
-		return Iterator >= Last;
-	}
-
-	void opForNext(int&inout Iterator) const
-	{
-		++Iterator;
-	}
-
-	int opForValue(int Iterator) const
-	{
-		return Iterator;
-	}
-
-	int opForKey(int Iterator) const
-	{
-		return Iterator;
-	}
-}
-
-int ForeachKeyValue()
-{
-	FKeyedRange Values;
-	Values.First = 1;
-	Values.Last = 4;
-	int Total = 0;
-	foreach (auto Value, auto Key : Values)
-	{
-		Total += Value + Key;
 	}
 	return Total;
 }

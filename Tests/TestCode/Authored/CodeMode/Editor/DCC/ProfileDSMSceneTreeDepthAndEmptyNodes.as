@@ -41,7 +41,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	}
 
 	FString Label = Actor.GetActorNameOrLabel();
-	bool bDatasmithCandidate = Actor.ActorHasTag(n"Datasmith") || Label.StartsWith("DSM_") || Label.Contains("Datasmith");
+	bool bDatasmithCandidate = Actor.ActorHasTag(FName("Datasmith")) || Label.StartsWith("DSM_") || Label.Contains("Datasmith");
 	if (!bDatasmithCandidate)
 	{
 		continue;
@@ -101,11 +101,11 @@ Report.SetArrayField("deepNodes", DeepNodes);
 
 if (DeepActorCount > 0 || EmptyWrapperCount > 25)
 {
-	Warning(f"Datasmith hierarchy audit found {DeepActorCount} actors deeper than {MaxHierarchyDepth} levels and {EmptyWrapperCount} empty wrapper nodes.");
+	UE_LOGFMT(LogAngelscript, Warning, "Datasmith hierarchy audit found {} actors deeper than {} levels and {} empty wrapper nodes.", DeepActorCount, MaxHierarchyDepth, EmptyWrapperCount);
 }
 else
 {
-	Log(f"Datasmith hierarchy audit passed: {DatasmithActorsScanned} actors checked, max depth {MaxObservedDepth}.");
+	UE_LOGFMT(LogAngelscript, Log, "Datasmith hierarchy audit passed: {} actors checked, max depth {}.", DatasmithActorsScanned, MaxObservedDepth);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<AActor> ZoneProps;
-GetAllActorsOfClassWithTag(n"ZoneProp", ZoneProps);
+GetAllActorsOfClassWithTag(FName("ZoneProp"), ZoneProps);
 
 int32 NorthEastCount = 0;
 int32 NorthWestCount = 0;
@@ -33,26 +33,26 @@ for (int32 Index = 0; Index < ZoneProps.Num(); ++Index)
 	}
 
 	FVector Loc = Prop.GetActorLocation();
-	FName QuadrantFolder = n"Zones/NorthEast";
+	FName QuadrantFolder = FName("Zones/NorthEast");
 
 	if (Loc.X >= 0.0 && Loc.Y >= 0.0)
 	{
-		QuadrantFolder = n"Zones/NorthEast";
+		QuadrantFolder = FName("Zones/NorthEast");
 		NorthEastCount += 1;
 	}
 	else if (Loc.X < 0.0 && Loc.Y >= 0.0)
 	{
-		QuadrantFolder = n"Zones/NorthWest";
+		QuadrantFolder = FName("Zones/NorthWest");
 		NorthWestCount += 1;
 	}
 	else if (Loc.X >= 0.0 && Loc.Y < 0.0)
 	{
-		QuadrantFolder = n"Zones/SouthEast";
+		QuadrantFolder = FName("Zones/SouthEast");
 		SouthEastCount += 1;
 	}
 	else
 	{
-		QuadrantFolder = n"Zones/SouthWest";
+		QuadrantFolder = FName("Zones/SouthWest");
 		SouthWestCount += 1;
 	}
 
@@ -67,6 +67,6 @@ Report.SetNumberField("northWest", NorthWestCount);
 Report.SetNumberField("southEast", SouthEastCount);
 Report.SetNumberField("southWest", SouthWestCount);
 
-Log(f"Assigned {ZoneProps.Num()} ZoneProp actors into spatial quadrant folders (NE:{NorthEastCount}, NW:{NorthWestCount}, SE:{SouthEastCount}, SW:{SouthWestCount}).");
+UE_LOGFMT(LogAngelscript, Log, "Assigned {} ZoneProp actors into spatial quadrant folders (NE:{}, NW:{}, SE:{}, SW:{}).", ZoneProps.Num(), NorthEastCount, NorthWestCount, SouthEastCount, SouthWestCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

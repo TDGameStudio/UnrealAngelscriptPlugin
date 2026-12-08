@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 int32 ScannedSkeletons = 0;
 int32 TotalVirtualBones = 0;
@@ -42,7 +42,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		FVirtualBone Vb = VirtualBones[VbIdx];
 		int32 SourceIdx = RefSkel.FindBoneIndex(Vb.SourceBoneName);
 		int32 TargetIdx = RefSkel.FindBoneIndex(Vb.TargetBoneName);
-		FString VbNameStr = f"{Vb.VirtualBoneName}";
+		FString VbNameStr = FString::Format("{}", Vb.VirtualBoneName);
 
 		bool bBadSource = (SourceIdx == INDEX_NONE);
 		bool bBadTarget = (TargetIdx == INDEX_NONE);
@@ -54,8 +54,8 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 			FJsonObject Issue;
 			Issue.SetStringField("skeleton", Skeleton.GetPathName());
 			Issue.SetStringField("virtualBone", VbNameStr);
-			Issue.SetStringField("sourceBone", f"{Vb.SourceBoneName}");
-			Issue.SetStringField("targetBone", f"{Vb.TargetBoneName}");
+			Issue.SetStringField("sourceBone", FString::Format("{}", Vb.SourceBoneName));
+			Issue.SetStringField("targetBone", FString::Format("{}", Vb.TargetBoneName));
 			Issue.SetBoolField("missingSource", bBadSource);
 			Issue.SetBoolField("missingTarget", bBadTarget);
 			Issue.SetBoolField("identicalEndpoints", bSameBone);
@@ -71,6 +71,6 @@ Report.SetNumberField("totalVirtualBones", TotalVirtualBones);
 Report.SetNumberField("invalidCount", InvalidVirtualBones.Num());
 Report.SetArrayField("invalidVirtualBones", InvalidVirtualBones);
 
-Log(f"Validated {TotalVirtualBones} virtual bones across {ScannedSkeletons} skeletons; found {InvalidVirtualBones.Num()} invalid definitions.");
+UE_LOGFMT(LogAngelscript, Log, "Validated {} virtual bones across {} skeletons; found {} invalid definitions.", TotalVirtualBones, ScannedSkeletons, InvalidVirtualBones.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -52,20 +52,20 @@ for (int32 Index = 0; Index < Characters.Num(); ++Index)
 		Alert.SetBoolField("hasPendingMove", Stats.bHasPendingMove);
 		Alert.SetNumberField("clientErrorMagnitudeCm", Stats.ClientErrorMagnitude);
 		Alert.SetNumberField("smoothLocationTime", MoveComp.NetworkSimulatedSmoothLocationTime);
-		Alert.SetStringField("localRole", f"{Char.GetLocalRole()}");
+		Alert.SetStringField("localRole", FString::Format("{}", Char.GetLocalRole()));
 		Alerts.AddObject(Alert);
-		Warning(f"Movement prediction pressure on {Char.GetActorNameOrLabel()}: savedMoves={Stats.SavedMoveCount}, err={Stats.ClientErrorMagnitude}cm.");
+		UE_LOGFMT(LogAngelscript, Warning, "Movement prediction pressure on {}: savedMoves={}, err={}cm.", Char.GetActorNameOrLabel(), Stats.SavedMoveCount, Stats.ClientErrorMagnitude);
 	}
 }
 
 FJsonObject Report;
 Report.SetStringField("world", World.GetName());
-Report.SetStringField("netMode", f"{World.GetNetMode()}");
+Report.SetStringField("netMode", FString::Format("{}", World.GetNetMode()));
 Report.SetNumberField("characterCount", Characters.Num());
 Report.SetNumberField("maxSavedMoves", MaxSavedMoves);
 Report.SetNumberField("alertCount", Alerts.Num());
 Report.SetArrayField("alerts", Alerts);
 
-Log(f"Network movement smoothing audit checked {Characters.Num()} characters (maxSavedMoves={MaxSavedMoves}, alerts={Alerts.Num()}).");
+UE_LOGFMT(LogAngelscript, Log, "Network movement smoothing audit checked {} characters (maxSavedMoves={}, alerts={}).", Characters.Num(), MaxSavedMoves, Alerts.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

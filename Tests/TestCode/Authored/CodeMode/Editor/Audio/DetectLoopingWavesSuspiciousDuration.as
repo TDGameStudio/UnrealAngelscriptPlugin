@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio"), Assets, true);
 
 FJsonArray Findings;
 int32 LoopingCount = 0;
@@ -58,6 +58,6 @@ Report.SetNumberField("totalLoopingWaves", LoopingCount);
 Report.SetNumberField("suspiciousLoopCount", Findings.Num());
 Report.SetArrayField("findings", Findings);
 
-Log(f"Audited {LoopingCount} looping SoundWaves; flagged {Findings.Num()} with duration, streaming, or naming issues.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} looping SoundWaves; flagged {} with duration, streaming, or naming issues.", LoopingCount, Findings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

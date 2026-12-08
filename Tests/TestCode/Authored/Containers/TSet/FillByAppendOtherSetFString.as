@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TSet<FString> is filled by Append of another set.
+ * @summary An & TSet<FString> is filled by Append of another set.
  * @topic Containers
  *
  * FillByAppendOtherSetFString
  */
 /**
  * @begin FillByAppendOtherSetFString
- * @summary An &out TSet<FString> is filled by Append of another set.
+ * @summary An & TSet<FString> is filled by Append of another set.
  * @topic Containers
  */
-void FillByAppendOtherSetFString(TSet<FString>&out Result)
+void FillByAppendOtherSetFString(TSet<FString>& Result)
 {
 	Result.Add("alpha");
 	TSet<FString> Other;

@@ -63,8 +63,10 @@ for (int32 QIdx = 0; QIdx < Queries.Num(); ++QIdx)
 }
 
 FJsonArray NamespaceBuckets;
-for (auto NsName, auto FnCount : NamespaceHistogram)
+for (auto& __Pair : NamespaceHistogram)
 {
+	auto NsName = __Pair.Key;
+	auto FnCount = __Pair.Value;
 	FJsonObject Bucket;
 	Bucket.SetStringField("namespace", NsName);
 	Bucket.SetNumberField("functionCount", FnCount);
@@ -78,6 +80,6 @@ Report.SetNumberField("uniqueNamespaces", NamespaceHistogram.Num());
 Report.SetArrayField("namespaceHistogram", NamespaceBuckets);
 Report.SetArrayField("samples", SampleFunctions);
 
-Log(f"Discovered {TotalHits} global functions across {NamespaceHistogram.Num()} namespaces.");
+UE_LOGFMT(LogAngelscript, Log, "Discovered {} global functions across {} namespaces.", TotalHits, NamespaceHistogram.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

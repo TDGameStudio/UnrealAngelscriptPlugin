@@ -61,7 +61,7 @@ int GcRootHolderAllContainers()
 \tItem.Token = 10;
 \tRoot.DirectRef = Item;
 \tRoot.ArrayRefs.Add(Item);
-\tRoot.MapRefs.Add(n"Primary", Item);
+\tRoot.MapRefs.Add(FName("Primary"), Item);
 \tRoot.SetRefs.Add(Item);
 \tRoot.StructHolder.NestedRef = Item;
 \tRoot.WeakRef = Item;

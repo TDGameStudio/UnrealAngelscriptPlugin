@@ -45,17 +45,17 @@ for (int32 Index = 0; Index < CineCameras.Num(); ++Index)
 	if (Fov < 15.0f || Fov > 120.0f)
 	{
 		InvalidFovCount += 1;
-		Warnings.AddString(f"FieldOfView ({Fov} deg) is outside sensible [15, 120] deg cinematic range.");
+		Warnings.AddString(FString::Format("FieldOfView ({} deg) is outside sensible [15, 120] deg cinematic range.", Fov));
 	}
 
 	FRotator Rot = Cam.GetActorRotation();
 	if (FMath::Abs(Rot.Roll) > 45.0)
 	{
 		ExtremeRollCount += 1;
-		Warnings.AddString(f"Camera roll ({Rot.Roll} deg) exceeds 45 deg Dutch-angle limit.");
+		Warnings.AddString(FString::Format("Camera roll ({} deg) exceeds 45 deg Dutch-angle limit.", Rot.Roll));
 	}
 
-	if (Cam.ActorHasTag(n"LookAtRig") && Cam.GetAttachParentActor() == nullptr)
+	if (Cam.ActorHasTag(FName("LookAtRig")) && Cam.GetAttachParentActor() == nullptr)
 	{
 		DetachedRigCount += 1;
 		Warnings.AddString("LookAtRig tagged camera has no attach parent rig actor.");
@@ -73,11 +73,11 @@ for (int32 Index = 0; Index < CineCameras.Num(); ++Index)
 
 if (RigIssues.Num() > 0)
 {
-	Warning(f"Camera rig check flagged {RigIssues.Num()} cameras with invalid FOV, roll, or rig attachment.");
+	UE_LOGFMT(LogAngelscript, Warning, "Camera rig check flagged {} cameras with invalid FOV, roll, or rig attachment.", RigIssues.Num());
 }
 else
 {
-	Log(f"All {CineCameras.Num()} camera actors have valid rig and lens setups.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} camera actors have valid rig and lens setups.", CineCameras.Num());
 }
 
 FJsonObject Report;

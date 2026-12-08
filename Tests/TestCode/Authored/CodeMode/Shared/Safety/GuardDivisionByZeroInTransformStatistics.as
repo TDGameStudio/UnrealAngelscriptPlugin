@@ -56,6 +56,6 @@ Report.SetNumberField("validVolumeCount", ValidVolumeCount);
 Report.SetNumberField("degenerateCount", DegenerateCount);
 Report.SetArrayField("extents", ExtentSummaries);
 
-Log(f"Transform statistics guarded: valid={ValidVolumeCount}, degenerate={DegenerateCount}");
+UE_LOGFMT(LogAngelscript, Log, "Transform statistics guarded: valid={}, degenerate={}", ValidVolumeCount, DegenerateCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -22,7 +22,7 @@ class UTWeakObjectPtrPropertyHolder : UObject
 
 bool WeakPropertiesStartNull()
 {
-	UTWeakObjectPtrPropertyHolder Holder = NewObject(GetTransientPackage(), UTWeakObjectPtrPropertyHolder::StaticClass(), n"TWeakObjProp_Unset", true);
+	UTWeakObjectPtrPropertyHolder Holder = NewObject(GetTransientPackage(), UTWeakObjectPtrPropertyHolder::StaticClass(), FName("TWeakObjProp_Unset"), true);
 	if (Holder == nullptr)
 	{
 		return false;

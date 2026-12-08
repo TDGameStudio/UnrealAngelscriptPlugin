@@ -78,6 +78,6 @@ Report.SetNumberField("peakBucketStartMs", PeakBucketIndex >= 0 ? PeakBucketInde
 Report.SetNumberField("spikeWindowCount", SpikeBuckets.Num());
 Report.SetArrayField("spikeWindows", SpikeBuckets);
 
-Log(f"Timer burst audit: {HorizonTimers} expiring in next 2s, peak={PeakBucketCount} in a single 100 ms window.");
+UE_LOGFMT(LogAngelscript, Log, "Timer burst audit: {} expiring in next 2s, peak={} in a single 100 ms window.", HorizonTimers, PeakBucketCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

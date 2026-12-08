@@ -32,9 +32,9 @@ int32 PrevSmrtRays = SmrtRaysLocal.GetInt();
 
 if (!CodeMode::SessionHas("vsm_orig_local_bias"))
 {
-	CodeMode::SessionSet("vsm_orig_local_bias", f"{PrevLocalBias}");
-	CodeMode::SessionSet("vsm_orig_dir_bias", f"{PrevDirBias}");
-	CodeMode::SessionSet("vsm_orig_smrt_rays_local", f"{PrevSmrtRays}");
+	CodeMode::SessionSet("vsm_orig_local_bias", FString::Format("{}", PrevLocalBias));
+	CodeMode::SessionSet("vsm_orig_dir_bias", FString::Format("{}", PrevDirBias));
+	CodeMode::SessionSet("vsm_orig_smrt_rays_local", FString::Format("{}", PrevSmrtRays));
 }
 
 float32 NewLocalBias = PrevLocalBias + 1.0f;
@@ -55,6 +55,6 @@ Report.SetNumberField("smrtRayCountLocalBefore", PrevSmrtRays);
 Report.SetNumberField("smrtRayCountLocalAfter", NewSmrtRays);
 Report.SetBoolField("baselineSavedInSession", CodeMode::SessionHas("vsm_orig_local_bias"));
 
-Log(f"VSM GPU relief applied: LocalBias {PrevLocalBias}->{NewLocalBias}, DirBias {PrevDirBias}->{NewDirBias}, SMRT local rays {PrevSmrtRays}->{NewSmrtRays}.");
+UE_LOGFMT(LogAngelscript, Log, "VSM GPU relief applied: LocalBias {}->{}, DirBias {}->{}, SMRT local rays {}->{}.", PrevLocalBias, NewLocalBias, PrevDirBias, NewDirBias, PrevSmrtRays, NewSmrtRays);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

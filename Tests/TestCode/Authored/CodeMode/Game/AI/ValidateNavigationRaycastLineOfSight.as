@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Markers;
-GetAllActorsOfClassWithTag(n"NavCorridor", Markers);
+GetAllActorsOfClassWithTag(FName("NavCorridor"), Markers);
 
 FJsonArray BlockedSegments;
 int32 SegmentsTested = 0;
@@ -56,6 +56,6 @@ Report.SetNumberField("segmentsTested", SegmentsTested);
 Report.SetNumberField("blockedCount", BlockedSegments.Num());
 Report.SetArrayField("blockedSegments", BlockedSegments);
 
-Log(f"Validated {SegmentsTested} NavCorridor segments: {BlockedSegments.Num()} obstructed.");
+UE_LOGFMT(LogAngelscript, Log, "Validated {} NavCorridor segments: {} obstructed.", SegmentsTested, BlockedSegments.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

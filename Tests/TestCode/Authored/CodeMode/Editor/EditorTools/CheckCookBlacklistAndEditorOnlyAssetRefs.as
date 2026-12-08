@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> GameAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", GameAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), GameAssets, true);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -58,6 +58,6 @@ Report.SetNumberField("editorUtilityAssetCount", EditorUtilityCount);
 Report.SetNumberField("runtimeLeakCount", RuntimeLeaks.Num());
 Report.SetArrayField("runtimeLeaks", RuntimeLeaks);
 
-Log(f"Audited {EditorUtilityCount} EditorUtility assets for runtime cook references: {RuntimeLeaks.Num()} leaks.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} EditorUtility assets for runtime cook references: {} leaks.", EditorUtilityCount, RuntimeLeaks.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

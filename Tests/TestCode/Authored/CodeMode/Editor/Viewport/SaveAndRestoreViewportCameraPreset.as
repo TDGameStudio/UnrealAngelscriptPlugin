@@ -69,6 +69,6 @@ Report.SetStringField("presetKey", PresetKey);
 Report.SetNumberField("exportedPresets", Presets.Num());
 Report.SetBoolField("roundTripVerified", bRoundTripValid);
 
-Log(f"Saved {Presets.Num()} camera presets for {LevelName} in session key {PresetKey} (verified={bRoundTripValid}).");
+UE_LOGFMT(LogAngelscript, Log, "Saved {} camera presets for {} in session key {} (verified={}).", Presets.Num(), LevelName, PresetKey, bRoundTripValid);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

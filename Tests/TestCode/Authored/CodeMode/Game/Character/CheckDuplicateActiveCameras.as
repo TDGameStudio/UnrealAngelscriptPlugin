@@ -63,12 +63,12 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalCameras", TotalCameras);
 Report.SetNumberField("activeCameras", ActiveCameras);
 Report.SetNumberField("multiActiveActorCount", MultiActiveActors.Num());
 Report.SetArrayField("multiActiveActors", MultiActiveActors);
 
-Log(f"Duplicate active camera check: {ActiveCameras}/{TotalCameras} active, {MultiActiveActors.Num()} actors with >1 active camera.");
+UE_LOGFMT(LogAngelscript, Log, "Duplicate active camera check: {}/{} active, {} actors with >1 active camera.", ActiveCameras, TotalCameras, MultiActiveActors.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

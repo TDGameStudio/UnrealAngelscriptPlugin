@@ -80,6 +80,6 @@ Report.SetNumberField("checkedReplicatedSubobjects", CheckedSubobjects);
 Report.SetNumberField("unregisteredSubobjectCount", UnregisteredCount);
 Report.SetArrayField("unregisteredSubobjects", UnregisteredSubobjects);
 
-Log(f"Subobject NetGUID check: verified {CheckedSubobjects} replicated components, found {UnregisteredCount} without assigned FNetworkGUID.");
+UE_LOGFMT(LogAngelscript, Log, "Subobject NetGUID check: verified {} replicated components, found {} without assigned FNetworkGUID.", CheckedSubobjects, UnregisteredCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -16,7 +16,7 @@ int VerifyGroup(UWorld World)
 		return 1;
 	}
 
-	UInstancedStaticMeshComponent Ism = UInstancedStaticMeshComponent::Create(Host, n"TestIsm");
+	UInstancedStaticMeshComponent Ism = UInstancedStaticMeshComponent::Create(Host, FName("TestIsm"));
 	if (Ism == nullptr)
 	{
 		return 2;
@@ -94,7 +94,7 @@ int VerifyGroup(UWorld World)
 		return 1;
 	}
 
-	UHierarchicalInstancedStaticMeshComponent Hism = UHierarchicalInstancedStaticMeshComponent::Create(Host, n"TestHism");
+	UHierarchicalInstancedStaticMeshComponent Hism = UHierarchicalInstancedStaticMeshComponent::Create(Host, FName("TestHism"));
 	if (Hism == nullptr)
 	{
 		return 2;
@@ -142,7 +142,7 @@ int VerifyGroup(UWorld World)
 		return 1;
 	}
 
-	UInstancedSkinnedMeshComponent SkinnedIsm = UInstancedSkinnedMeshComponent::Create(Host, n"TestSkinnedIsm");
+	UInstancedSkinnedMeshComponent SkinnedIsm = UInstancedSkinnedMeshComponent::Create(Host, FName("TestSkinnedIsm"));
 	if (SkinnedIsm == nullptr)
 	{
 		return 2;

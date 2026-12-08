@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> GameplayAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", GameplayAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Gameplay"), GameplayAssets, true);
 
 TSet<FName> CheckedPackages;
 FJsonArray DeprecatedUsages;
@@ -39,7 +39,7 @@ for (int32 Index = 0; Index < GameplayAssets.Num(); ++Index)
 	IAssetRegistry::GetDependencies(SourcePkg, DepOptions, DirectDeps);
 	for (int32 DepIdx = 0; DepIdx < DirectDeps.Num(); ++DepIdx)
 	{
-		FString DepStr = f"{DirectDeps[DepIdx]}";
+		FString DepStr = FString::Format("{}", DirectDeps[DepIdx]);
 		int32 LastSlash = -1;
 		DepStr.FindLastChar('/', LastSlash);
 		FString ShortName = LastSlash >= 0 ? DepStr.RightChop(LastSlash + 1) : DepStr;
@@ -49,7 +49,7 @@ for (int32 Index = 0; Index < GameplayAssets.Num(); ++Index)
 		if (bInDeprecatedFolder || bDeprecatedPrefix)
 		{
 			FJsonObject Usage;
-			Usage.SetStringField("gameplayPackage", f"{SourcePkg}");
+			Usage.SetStringField("gameplayPackage", FString::Format("{}", SourcePkg));
 			Usage.SetStringField("deprecatedTarget", DepStr);
 			Usage.SetStringField("reason", bInDeprecatedFolder ? "DeprecatedDirectoryTarget" : "DeprecatedAssetPrefix");
 			DeprecatedUsages.AddObject(Usage);
@@ -64,11 +64,11 @@ Report.SetArrayField("deprecatedUsages", DeprecatedUsages);
 
 if (DeprecatedUsages.Num() > 0)
 {
-	Warning(f"Deprecation audit found {DeprecatedUsages.Num()} gameplay references to deprecated assets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Deprecation audit found {} gameplay references to deprecated assets.", DeprecatedUsages.Num());
 }
 else
 {
-	Log(f"All {CheckedPackages.Num()} gameplay packages are free of deprecated asset references.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} gameplay packages are free of deprecated asset references.", CheckedPackages.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

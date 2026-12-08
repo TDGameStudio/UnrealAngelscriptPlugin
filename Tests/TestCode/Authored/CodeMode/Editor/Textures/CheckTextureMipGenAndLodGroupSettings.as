@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TextureAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", TextureAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), TextureAssets, true);
 
 FJsonArray Violations;
 int32 AuditedCount = 0;
@@ -43,7 +43,7 @@ for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 		Entry.SetNumberField("height", Texture.GetSizeY());
 		Entry.SetBoolField("noMipmaps", bNoMips);
 		Entry.SetBoolField("assignedToUiLodGroup", bWrongUiGroup);
-		Entry.SetStringField("lodGroup", f"{Texture.LODGroup}");
+		Entry.SetStringField("lodGroup", FString::Format("{}", Texture.LODGroup));
 		Violations.AddObject(Entry);
 	}
 }
@@ -53,6 +53,6 @@ Report.SetNumberField("auditedTextures", AuditedCount);
 Report.SetNumberField("violationCount", Violations.Num());
 Report.SetArrayField("violations", Violations);
 
-Log(f"Audited {AuditedCount} character textures; found {Violations.Num()} MipGen or LODGroup violations.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} character textures; found {} MipGen or LODGroup violations.", AuditedCount, Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

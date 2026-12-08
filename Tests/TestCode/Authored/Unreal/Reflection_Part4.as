@@ -260,9 +260,9 @@ class ACoverageContainerParamMixedActor : AActor
 	 * @Param Set the set parameter
 	 */
 	int ProcessMultipleContainers(
-		const TArray<int>&in Arr,
-		const TMap<int, FString>&in Map,
-		const TSet<int>&in Set)
+		const TArray<int>& Arr,
+		const TMap<int, FString>& Map,
+		const TSet<int>& Set)
 	{
 		Print("=== ProcessMultipleContainers ===");
 		Print("Array size: " + Arr.Num());
@@ -279,7 +279,7 @@ class ACoverageContainerParamMixedActor : AActor
 	 * @Return an array holding every set element
 	 * @Param InputSet the set to convert
 	 */
-	TArray<int> SetToArray(const TSet<int>&in InputSet)
+	TArray<int> SetToArray(const TSet<int>& InputSet)
 	{
 		Print("=== SetToArray ===");
 		TArray<int> Result;
@@ -412,7 +412,7 @@ class UCompilerDefaultsCarrier : UObject
 	 * @Inputs none
 	 * @Return nothing; the CDO Tags gain n"Alpha"
 	 */
-	default Tags.Add(n"Alpha");
+	default Tags.Add(FName("Alpha"));
 
 	/**
 	 * Observe the CDO default overrides.
@@ -430,7 +430,7 @@ class UCompilerDefaultsCarrier : UObject
 			return false;
 		}
 
-		if (!Tags.Contains(n"Alpha"))
+		if (!Tags.Contains(FName("Alpha")))
 		{
 			return false;
 		}
@@ -452,7 +452,7 @@ class UCompilerDefaultsCarrier : UObject
 	{
 		UCompilerDefaultsCarrier Second =
 			Cast<UCompilerDefaultsCarrier>(
-				NewObject(GetTransientPackage(), UCompilerDefaultsCarrier::StaticClass(), n"CompilerDefaultsCarrierSecond"));
+				NewObject(GetTransientPackage(), UCompilerDefaultsCarrier::StaticClass(), FName("CompilerDefaultsCarrierSecond")));
 		if (Second == nullptr)
 		{
 			throw("Test_PropertyDefaultsCompile setup: NewObject returned null");
@@ -476,7 +476,7 @@ class UCompilerDefaultsCarrier : UObject
 			return false;
 		}
 
-		return Second.Tags.Contains(n"Alpha");
+		return Second.Tags.Contains(FName("Alpha"));
 	}
 }
 /** @end */

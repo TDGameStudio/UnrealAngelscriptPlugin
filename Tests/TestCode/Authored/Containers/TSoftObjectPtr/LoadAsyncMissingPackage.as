@@ -29,14 +29,14 @@ class UTSSoftObjectPtrLoadAsyncMissingReceiver : UObject
 bool LoadAsyncMissingPackage()
 {
 	UTSSoftObjectPtrLoadAsyncMissingReceiver Receiver = Cast<UTSSoftObjectPtrLoadAsyncMissingReceiver>(
-		NewObject(GetTransientPackage(), UTSSoftObjectPtrLoadAsyncMissingReceiver::StaticClass(), n"TSSoftObjectPtrLoadAsyncMissingReceiver", true));
+		NewObject(GetTransientPackage(), UTSSoftObjectPtrLoadAsyncMissingReceiver::StaticClass(), FName("TSSoftObjectPtrLoadAsyncMissingReceiver"), true));
 	if (Receiver == nullptr)
 	{
 		return false;
 	}
 
 	FOnSoftObjectLoaded ObjectDelegate;
-	ObjectDelegate.BindUFunction(Receiver, n"HandleObjectLoaded");
+	ObjectDelegate.BindUFunction(Receiver, FName("HandleObjectLoaded"));
 	TSoftObjectPtr<UObject> Missing(FSoftObjectPath("/Game/DoesNotExist.DoesNotExist"));
 	Missing.LoadAsync(ObjectDelegate);
 	return Receiver.ObjectLoadCount == 1 && Receiver.LastLoadedObject == nullptr;

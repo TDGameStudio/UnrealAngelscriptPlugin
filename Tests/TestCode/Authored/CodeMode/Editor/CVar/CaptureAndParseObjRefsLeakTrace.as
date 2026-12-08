@@ -19,7 +19,7 @@
  */
 UWorld World = GetCurrentWorld();
 FString TargetName = World != nullptr ? World.GetName() : "Untitled";
-FString Command = f"obj refs name={TargetName} shortest";
+FString Command = FString::Format("obj refs name={} shortest", TargetName);
 
 FString RefsOutput;
 bool bExecuted = Console::ExecAndCapture(Command, RefsOutput);
@@ -54,6 +54,6 @@ Report.SetNumberField("rootHolderCount", RootHolderCount);
 Report.SetNumberField("capturedChainLines", ChainLines.Num());
 Report.SetArrayField("referenceChains", ChainLines);
 
-Log(f"Executed '{Command}': found {RootHolderCount} root holders across {ChainLines.Num()} reference chain lines.");
+UE_LOGFMT(LogAngelscript, Log, "Executed '{}': found {} root holders across {} reference chain lines.", Command, RootHolderCount, ChainLines.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

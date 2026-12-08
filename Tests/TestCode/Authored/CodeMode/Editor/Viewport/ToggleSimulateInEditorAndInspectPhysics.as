@@ -70,6 +70,6 @@ Report.SetBoolField("requestedSieSession", bRequestedSie);
 Report.SetNumberField("totalPrimitiveComponents", TotalPrimitives);
 Report.SetNumberField("simulatingPhysicsComponents", SimulatingComponents);
 
-Log(f"SIE audit: wasSimulating={bWasSimulating}, requestedSie={bRequestedSie}, simulatingBodies={SimulatingComponents}/{TotalPrimitives}.");
+UE_LOGFMT(LogAngelscript, Log, "SIE audit: wasSimulating={}, requestedSie={}, simulatingBodies={}/{}.", bWasSimulating, bRequestedSie, SimulatingComponents, TotalPrimitives);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

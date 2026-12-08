@@ -90,6 +90,6 @@ Report.SetNumberField("alwaysRelevantSkipped", AlwaysRelevantSkipped);
 Report.SetArrayField("shortCullOutliers", ShortOutliers);
 Report.SetArrayField("longCullOutliers", LongOutliers);
 
-Log(f"Net cull audit complete: Close={CloseBucket}, Medium={MediumBucket}, Far={FarBucket}, ShortOutliers={ShortOutliers.Num()}, LongOutliers={LongOutliers.Num()}.");
+UE_LOGFMT(LogAngelscript, Log, "Net cull audit complete: Close={}, Medium={}, Far={}, ShortOutliers={}, LongOutliers={}.", CloseBucket, MediumBucket, FarBucket, ShortOutliers.Num(), LongOutliers.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

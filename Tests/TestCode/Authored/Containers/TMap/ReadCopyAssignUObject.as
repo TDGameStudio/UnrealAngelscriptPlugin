@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TMap<int, UObject> reports assigned pairs.
+ * @summary A const& TMap<int, UObject> reports assigned pairs.
  * @topic Containers
  *
  * ReadCopyAssignUObject
  */
 /**
  * @begin ReadCopyAssignUObject
- * @summary A const&in TMap<int, UObject> reports assigned pairs.
+ * @summary A const& TMap<int, UObject> reports assigned pairs.
  * @topic Containers
  */
-bool ReadCopyAssignUObject(const TMap<int, UObject>&in Values)
+bool ReadCopyAssignUObject(const TMap<int, UObject>& Values)
 {
 	return Values.Num() == 3
 		&& Values.Contains(10) && Values.Contains(20) && Values.Contains(30)

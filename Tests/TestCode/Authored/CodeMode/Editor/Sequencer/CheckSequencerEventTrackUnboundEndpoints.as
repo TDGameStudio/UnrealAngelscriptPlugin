@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Cinematics", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Cinematics"), Assets, true);
 
 FJsonArray BrokenEvents;
 int32 ScannedEventKeys = 0;
@@ -75,8 +75,8 @@ Report.SetArrayField("brokenEvents", BrokenEvents);
 
 if (BrokenEvents.Num() > 0)
 {
-	Warning(f"Found {BrokenEvents.Num()} Sequencer event trigger keys with null compiled Director functions.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Sequencer event trigger keys with null compiled Director functions.", BrokenEvents.Num());
 }
-Log(f"Audited {ScannedEventKeys} Sequencer event triggers; detected {BrokenEvents.Num()} broken endpoints.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Sequencer event triggers; detected {} broken endpoints.", ScannedEventKeys, BrokenEvents.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

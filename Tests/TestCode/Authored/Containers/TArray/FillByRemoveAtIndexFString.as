@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<FString> is filled then RemoveAt drops the first index.
+ * @summary An & TArray<FString> is filled then RemoveAt drops the first index.
  * @topic Containers
  *
  * FillByRemoveAtIndexFString
  */
 /**
  * @begin FillByRemoveAtIndexFString
- * @summary An &out TArray<FString> is filled then RemoveAt drops the first index.
+ * @summary An & TArray<FString> is filled then RemoveAt drops the first index.
  * @topic Containers
  */
-void FillByRemoveAtIndexFString(TArray<FString>&out Result)
+void FillByRemoveAtIndexFString(TArray<FString>& Result)
 {
 	Result.Add("alpha");
 	Result.Add("beta");

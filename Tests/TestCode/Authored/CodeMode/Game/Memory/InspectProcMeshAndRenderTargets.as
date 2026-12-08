@@ -83,6 +83,6 @@ Report.SetNumberField("totalRenderTargetPixels", TotalPixelCount);
 Report.SetNumberField("estimatedHalfFloatMB", EstimatedMB);
 Report.SetArrayField("captures", CaptureEntries);
 
-Log(f"Render target capture audit: {CaptureComponentCount} SceneCapture2D components ({ActiveEveryFrameCount} every-frame), est. {EstimatedMB} MB.");
+UE_LOGFMT(LogAngelscript, Log, "Render target capture audit: {} SceneCapture2D components ({} every-frame), est. {} MB.", CaptureComponentCount, ActiveEveryFrameCount, EstimatedMB);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -63,6 +63,6 @@ Report.SetNumberField("violationCount", Violations.Num());
 Report.SetBoolField("passed", Levels.Num() > 0 && Violations.Num() == 0);
 Report.SetArrayField("violations", Violations);
 
-Log(f"Progression XP curve audit checked {Levels.Num()} levels up to cap {PrevLevel} ({Violations.Num()} curve violations).");
+UE_LOGFMT(LogAngelscript, Log, "Progression XP curve audit checked {} levels up to cap {} ({} curve violations).", Levels.Num(), PrevLevel, Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -51,8 +51,10 @@ for (int32 SlotIdx = 0; SlotIdx < ArrayNum; ++SlotIdx)
 
 TArray<FString> ClassNames;
 TArray<int32> ClassCounts;
-for (auto Key, auto Value : CountByClass)
+for (auto& __Pair : CountByClass)
 {
+	auto Key = __Pair.Key;
+	auto Value = __Pair.Value;
 	ClassNames.Add(Key);
 	ClassCounts.Add(Value);
 }
@@ -91,6 +93,6 @@ Report.SetNumberField("unreachableObjects", UnreachableObjects);
 Report.SetNumberField("uniqueClasses", CountByClass.Num());
 Report.SetArrayField("topClasses", TopClasses);
 
-Log(f"GUObjectArray histogram: {LiveObjects} live objects across {CountByClass.Num()} classes ({UnreachableObjects} unreachable).");
+UE_LOGFMT(LogAngelscript, Log, "GUObjectArray histogram: {} live objects across {} classes ({} unreachable).", LiveObjects, CountByClass.Num(), UnreachableObjects);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

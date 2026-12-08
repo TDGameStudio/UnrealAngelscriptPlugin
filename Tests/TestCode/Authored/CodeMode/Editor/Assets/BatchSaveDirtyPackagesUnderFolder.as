@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> DesignAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Design", DesignAssets, true, false);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Design"), DesignAssets, true, false);
 
 FJsonArray CheckedOutPackages;
 FJsonArray ReadOnlySkipped;
@@ -25,7 +25,7 @@ FJsonArray ReadOnlySkipped;
 for (int32 Index = 0; Index < DesignAssets.Num(); ++Index)
 {
 	FAssetData Asset = DesignAssets[Index];
-	FString PkgStr = f"{Asset.PackageName}";
+	FString PkgStr = FString::Format("{}", Asset.PackageName);
 	FString ScState = SourceControl::GetFileState(PkgStr);
 
 	if (ScState == "CheckedOut" || ScState == "Added" || ScState == "Writable")
@@ -42,11 +42,11 @@ bool bSavedOk = false;
 if (CheckedOutPackages.Num() > 0)
 {
 	bSavedOk = EditorFileUtils::SaveDirtyPackages(false, true, true);
-	Log(f"Triggered dirty package save across {CheckedOutPackages.Num()} writable /Game/Design package(s).");
+	UE_LOGFMT(LogAngelscript, Log, "Triggered dirty package save across {} writable /Game/Design package(s).", CheckedOutPackages.Num());
 }
 else
 {
-	Log("No writable or checked-out packages found under /Game/Design.");
+	UE_LOGFMT(LogAngelscript, Log, "No writable or checked-out packages found under /Game/Design.");
 }
 
 FJsonObject Report;

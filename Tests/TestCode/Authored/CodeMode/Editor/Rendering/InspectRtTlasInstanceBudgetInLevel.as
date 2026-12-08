@@ -53,12 +53,12 @@ for (int32 Idx = 0; Idx < AllActors.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("visiblePrimitiveCount", VisiblePrimitives);
 Report.SetNumberField("tlasBudget", TlasInstanceBudget);
 Report.SetBoolField("overBudget", VisiblePrimitives > TlasInstanceBudget);
 Report.SetArrayField("contributors", Contributors);
 
-Log(f"Inspected RT TLAS budget in {World.GetName()}: {VisiblePrimitives}/{TlasInstanceBudget} visible primitives.");
+UE_LOGFMT(LogAngelscript, Log, "Inspected RT TLAS budget in {}: {}/{} visible primitives.", World.GetName(), VisiblePrimitives, TlasInstanceBudget);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

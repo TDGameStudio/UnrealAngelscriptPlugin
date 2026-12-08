@@ -27,7 +27,7 @@ int32 LogPso = Console::GetCVarInt("r.ShaderPipelineCache.LogPSO");
 FJsonArray Findings;
 if (PsoPrecaching != 1)
 {
-	Findings.AddString(f"r.PSOPrecaching={PsoPrecaching}; UE5 runtime PSO precaching should be enabled (1) for DX12/Vulkan.");
+	Findings.AddString(FString::Format("r.PSOPrecaching={}; UE5 runtime PSO precaching should be enabled (1) for DX12/Vulkan.", PsoPrecaching));
 }
 if (CacheEnabled != 1)
 {
@@ -39,7 +39,7 @@ if (StartupMode == 0)
 }
 if (BatchTimeMs > 25.0f)
 {
-	Findings.AddString(f"r.ShaderPipelineCache.BatchTime={BatchTimeMs}ms may cause frame hitches during background PSO compilation.");
+	Findings.AddString(FString::Format("r.ShaderPipelineCache.BatchTime={}ms may cause frame hitches during background PSO compilation.", BatchTimeMs));
 }
 if (LogPso != 0)
 {
@@ -56,6 +56,6 @@ Report.SetNumberField("batchTimeMs", BatchTimeMs);
 Report.SetNumberField("logPso", LogPso);
 Report.SetArrayField("findings", Findings);
 
-Log(f"Audited PSO precaching and bundled cache CVars: {Findings.Num()} findings.");
+UE_LOGFMT(LogAngelscript, Log, "Audited PSO precaching and bundled cache CVars: {} findings.", Findings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -23,13 +23,13 @@ for (int32 Round = 0; Round < 11; ++Round)
 }
 
 int32 PayloadLength = Payload.Len();
-Warning(f"Oversized payload preview (len={PayloadLength}): {Payload}");
+UE_LOGFMT(LogAngelscript, Warning, "Oversized payload preview (len={}): {}", PayloadLength, Payload);
 CodeMode::Emit(Payload);
 
 FJsonObject Report;
 Report.SetNumberField("generatedCharCount", PayloadLength);
 Report.SetBoolField("exceedsTypicalLimit", PayloadLength > 32768);
 
-Log(f"Submitted oversized payload of {PayloadLength} chars for truncation verification.");
+UE_LOGFMT(LogAngelscript, Log, "Submitted oversized payload of {} chars for truncation verification.", PayloadLength);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

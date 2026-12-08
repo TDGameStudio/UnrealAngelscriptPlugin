@@ -67,6 +67,6 @@ Report.SetNumberField("highOverdrawSystemCount", HighOverdrawCount);
 Report.SetNumberField("totalTranslucencyGpuMs", FxStats.TranslucencyPassGpuMs);
 Report.SetArrayField("hotspotEmitters", HotspotEmitters);
 
-Log(f"Runtime VFX audit: {FxStats.ActiveSystems.Num()} systems, {TotalLiveParticles} live particles, {HighOverdrawCount} overdraw hotspots, {DynamicBoundsCount} dynamic bounds.");
+UE_LOGFMT(LogAngelscript, Log, "Runtime VFX audit: {} systems, {} live particles, {} overdraw hotspots, {} dynamic bounds.", FxStats.ActiveSystems.Num(), TotalLiveParticles, HighOverdrawCount, DynamicBoundsCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

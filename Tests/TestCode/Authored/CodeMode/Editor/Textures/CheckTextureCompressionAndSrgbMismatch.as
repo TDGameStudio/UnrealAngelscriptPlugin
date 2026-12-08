@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TextureAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", TextureAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), TextureAssets, true);
 
 FJsonArray Mismatches;
 int32 AuditedCount = 0;
@@ -70,7 +70,7 @@ for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 		FJsonObject Entry;
 		Entry.SetStringField("texturePath", Texture.GetPathName());
 		Entry.SetStringField("issue", IssueReason);
-		Entry.SetStringField("compressionSettings", f"{Texture.CompressionSettings}");
+		Entry.SetStringField("compressionSettings", FString::Format("{}", Texture.CompressionSettings));
 		Entry.SetBoolField("srgb", Texture.SRGB);
 		Mismatches.AddObject(Entry);
 	}
@@ -83,11 +83,11 @@ Report.SetArrayField("mismatches", Mismatches);
 
 if (Mismatches.Num() > 0)
 {
-	Warning(f"Detected {Mismatches.Num()} texture compression or sRGB configuration mismatches.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} texture compression or sRGB configuration mismatches.", Mismatches.Num());
 }
 else
 {
-	Log(f"All {AuditedCount} environment textures match compression and sRGB standards.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} environment textures match compression and sRGB standards.", AuditedCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

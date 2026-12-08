@@ -16,7 +16,7 @@ int VerifyGroup(UWorld World)
 		return 1;
 	}
 
-	USplineMeshComponent SplineMesh = USplineMeshComponent::Create(Host, n"TestSplineMeshEndpoints");
+	USplineMeshComponent SplineMesh = USplineMeshComponent::Create(Host, FName("TestSplineMeshEndpoints"));
 	if (SplineMesh == nullptr)
 	{
 		return 2;
@@ -72,7 +72,7 @@ int VerifyGroup(UWorld World)
 		return 1;
 	}
 
-	USplineMeshComponent SplineMesh = USplineMeshComponent::Create(Host, n"TestSplineMeshDeform");
+	USplineMeshComponent SplineMesh = USplineMeshComponent::Create(Host, FName("TestSplineMeshDeform"));
 	if (SplineMesh == nullptr)
 	{
 		return 2;

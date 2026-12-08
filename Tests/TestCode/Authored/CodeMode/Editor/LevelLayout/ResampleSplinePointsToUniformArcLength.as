@@ -18,7 +18,7 @@
  */
 const float64 GridStepCm = 250.0;
 TArray<AActor> Targets;
-GetAllActorsOfClassWithTag(n"ResampleTarget", Targets);
+GetAllActorsOfClassWithTag(FName("ResampleTarget"), Targets);
 
 int32 ResampledCount = 0;
 for (int32 i = 0; i < Targets.Num(); ++i)
@@ -48,6 +48,6 @@ FJsonObject Report;
 Report.SetNumberField("targetActorCount", Targets.Num());
 Report.SetNumberField("resampledSplineCount", ResampledCount);
 Report.SetNumberField("stepCm", GridStepCm);
-Log(f"Aligned {ResampledCount} ResampleTarget spline components to {GridStepCm}cm spacing.");
+UE_LOGFMT(LogAngelscript, Log, "Aligned {} ResampleTarget spline components to {}cm spacing.", ResampledCount, GridStepCm);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

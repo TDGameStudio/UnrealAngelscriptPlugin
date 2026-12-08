@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<AActor> UprightProps;
-GetAllActorsOfClassWithTag(n"UprightProp", UprightProps);
+GetAllActorsOfClassWithTag(FName("UprightProp"), UprightProps);
 
 float64 TiltThresholdDeg = 0.5;
 int32 LeveledCount = 0;
@@ -56,6 +56,6 @@ Report.SetNumberField("leveledCount", LeveledCount);
 Report.SetNumberField("tiltThresholdDeg", TiltThresholdDeg);
 Report.SetArrayField("leveledActors", LeveledActors);
 
-Log(f"Leveled {LeveledCount} upright props by clearing pitch and roll tilt.");
+UE_LOGFMT(LogAngelscript, Log, "Leveled {} upright props by clearing pitch and roll tilt.", LeveledCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

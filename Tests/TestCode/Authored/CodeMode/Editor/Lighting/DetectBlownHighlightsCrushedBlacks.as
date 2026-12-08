@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<AActor> AuditCameras;
-GetAllActorsOfClassWithTag(n"LightingAuditCamera", AuditCameras);
+GetAllActorsOfClassWithTag(FName("LightingAuditCamera"), AuditCameras);
 
 float64 MaxAllowedClipWhiteRatio = 0.04;
 float64 MaxAllowedCrushBlackRatio = 0.22;
@@ -92,11 +92,11 @@ for (int32 CIdx = 0; CIdx < AuditCameras.Num(); ++CIdx)
 
 if (BlownHighlightViews > 0 || CrushedBlackViews > 0)
 {
-	Warning(f"Multi-view exposure audit flagged {BlownHighlightViews} blown-highlight views and {CrushedBlackViews} crushed-black views.");
+	UE_LOGFMT(LogAngelscript, Warning, "Multi-view exposure audit flagged {} blown-highlight views and {} crushed-black views.", BlownHighlightViews, CrushedBlackViews);
 }
 else
 {
-	Log(f"Multi-view exposure audit passed across {ViewsAudited} camera viewpoints.");
+	UE_LOGFMT(LogAngelscript, Log, "Multi-view exposure audit passed across {} camera viewpoints.", ViewsAudited);
 }
 
 FJsonObject Report;

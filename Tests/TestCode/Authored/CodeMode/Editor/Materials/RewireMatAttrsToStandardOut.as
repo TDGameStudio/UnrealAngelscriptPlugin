@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Materials", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Materials"), Assets, true);
 
 FJsonArray SimplifiedMaterials;
 int32 AuditedAttrMaterials = 0;
@@ -44,27 +44,27 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 
 	if (MakeNode.BaseColor.Expression != nullptr)
 	{
-		UMaterialEditingLibrary::ConnectMaterialProperty(MakeNode.BaseColor.Expression, f"{MakeNode.BaseColor.OutputIndex}", EMaterialProperty::MP_BaseColor);
+		UMaterialEditingLibrary::ConnectMaterialProperty(MakeNode.BaseColor.Expression, FString::Format("{}", MakeNode.BaseColor.OutputIndex), EMaterialProperty::MP_BaseColor);
 		RewiredPins += 1;
 	}
 	if (MakeNode.Roughness.Expression != nullptr)
 	{
-		UMaterialEditingLibrary::ConnectMaterialProperty(MakeNode.Roughness.Expression, f"{MakeNode.Roughness.OutputIndex}", EMaterialProperty::MP_Roughness);
+		UMaterialEditingLibrary::ConnectMaterialProperty(MakeNode.Roughness.Expression, FString::Format("{}", MakeNode.Roughness.OutputIndex), EMaterialProperty::MP_Roughness);
 		RewiredPins += 1;
 	}
 	if (MakeNode.Metallic.Expression != nullptr)
 	{
-		UMaterialEditingLibrary::ConnectMaterialProperty(MakeNode.Metallic.Expression, f"{MakeNode.Metallic.OutputIndex}", EMaterialProperty::MP_Metallic);
+		UMaterialEditingLibrary::ConnectMaterialProperty(MakeNode.Metallic.Expression, FString::Format("{}", MakeNode.Metallic.OutputIndex), EMaterialProperty::MP_Metallic);
 		RewiredPins += 1;
 	}
 	if (MakeNode.Normal.Expression != nullptr)
 	{
-		UMaterialEditingLibrary::ConnectMaterialProperty(MakeNode.Normal.Expression, f"{MakeNode.Normal.OutputIndex}", EMaterialProperty::MP_Normal);
+		UMaterialEditingLibrary::ConnectMaterialProperty(MakeNode.Normal.Expression, FString::Format("{}", MakeNode.Normal.OutputIndex), EMaterialProperty::MP_Normal);
 		RewiredPins += 1;
 	}
 	if (MakeNode.EmissiveColor.Expression != nullptr)
 	{
-		UMaterialEditingLibrary::ConnectMaterialProperty(MakeNode.EmissiveColor.Expression, f"{MakeNode.EmissiveColor.OutputIndex}", EMaterialProperty::MP_EmissiveColor);
+		UMaterialEditingLibrary::ConnectMaterialProperty(MakeNode.EmissiveColor.Expression, FString::Format("{}", MakeNode.EmissiveColor.OutputIndex), EMaterialProperty::MP_EmissiveColor);
 		RewiredPins += 1;
 	}
 
@@ -87,6 +87,6 @@ Report.SetNumberField("auditedMaterialAttributesGraphs", AuditedAttrMaterials);
 Report.SetNumberField("simplifiedMaterialCount", SimplifiedMaterials.Num());
 Report.SetArrayField("simplifiedMaterials", SimplifiedMaterials);
 
-Log(f"Simplified {SimplifiedMaterials.Num()} trivial MakeMaterialAttributes materials back to standard material outputs.");
+UE_LOGFMT(LogAngelscript, Log, "Simplified {} trivial MakeMaterialAttributes materials back to standard material outputs.", SimplifiedMaterials.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

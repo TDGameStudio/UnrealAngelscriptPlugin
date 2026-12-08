@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 FJsonObject Report;
 FJsonArray SizeBoxConflicts;
@@ -89,6 +89,6 @@ Report.SetArrayField("sizeBoxConflicts", SizeBoxConflicts);
 Report.SetNumberField("emptyScaleBoxCount", EmptyScaleBoxes.Num());
 Report.SetArrayField("emptyScaleBoxes", EmptyScaleBoxes);
 
-Log(f"Audited {TotalSizeBoxes} USizeBox and {TotalScaleBoxes} UScaleBox widgets ({SizeBoxConflicts.Num()} SizeBox conflicts, {EmptyScaleBoxes.Num()} empty ScaleBoxes).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} USizeBox and {} UScaleBox widgets ({} SizeBox conflicts, {} empty ScaleBoxes).", TotalSizeBoxes, TotalScaleBoxes, SizeBoxConflicts.Num(), EmptyScaleBoxes.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

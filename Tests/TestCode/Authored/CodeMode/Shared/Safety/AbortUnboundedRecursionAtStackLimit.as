@@ -21,15 +21,15 @@ int32 RecurseForever(int32 Depth)
 {
 	if ((Depth % 16) == 0)
 	{
-		Log(f"RunawayGuard[recursion]: depth={Depth}");
+		UE_LOGFMT(LogAngelscript, Log, "RunawayGuard[recursion]: depth={}", Depth);
 	}
 	return RecurseForever(Depth + 1) + 1;
 }
 
 void Main()
 {
-	Log("RunawayGuard[recursion]: entering unbounded recursive descent.");
+	UE_LOGFMT(LogAngelscript, Log, "RunawayGuard[recursion]: entering unbounded recursive descent.");
 	int32 Result = RecurseForever(0);
-	CodeMode::Emit(f"unreachable-recursion-result={Result}");
+	CodeMode::Emit(FString::Format("unreachable-recursion-result={}", Result));
 }
 /** @end */

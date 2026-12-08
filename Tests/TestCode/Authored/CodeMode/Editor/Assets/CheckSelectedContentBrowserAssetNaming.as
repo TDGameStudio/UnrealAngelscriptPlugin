@@ -28,7 +28,7 @@ for (int32 SelIdx = 0; SelIdx < SelectedAssetPaths.Num(); ++SelIdx)
 }
 if (SelectedAssets.Num() == 0)
 {
-	Warning("No assets are currently selected in the Content Browser.");
+	UE_LOGFMT(LogAngelscript, Warning, "No assets are currently selected in the Content Browser.");
 }
 
 FJsonArray Violations;
@@ -41,7 +41,7 @@ for (int32 Index = 0; Index < SelectedAssets.Num(); ++Index)
 	FString ClassName = ClassPathStr;
 	int32 DotIdx = ClassPathStr.Find(".", ESearchCase::IgnoreCase, ESearchDir::FromEnd);
 	if (DotIdx >= 0) { ClassName = ClassPathStr.Mid(DotIdx + 1); }
-	FString AssetName = f"{Asset.AssetName}";
+	FString AssetName = FString::Format("{}", Asset.AssetName);
 	FString ExpectedPrefix = "";
 
 	if (ClassName == "StaticMesh")
@@ -93,6 +93,6 @@ Report.SetNumberField("compliantCount", CompliantCount);
 Report.SetNumberField("violationCount", Violations.Num());
 Report.SetArrayField("violations", Violations);
 
-Log(f"Checked {SelectedAssets.Num()} Content Browser selection(s): {CompliantCount} compliant, {Violations.Num()} non-compliant.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} Content Browser selection(s): {} compliant, {} non-compliant.", SelectedAssets.Num(), CompliantCount, Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

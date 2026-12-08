@@ -60,6 +60,6 @@ Report.SetNumberField("netLoadDisabledCount", NetLoadDisabledCount);
 Report.SetNumberField("clientMissingRiskCount", InvisibleOnClientRisk.Num());
 Report.SetArrayField("clientMissingRisks", InvisibleOnClientRisk);
 
-Log(f"Map startup net-load audit: {StartupActorCount} startup actors, {NetLoadDisabledCount} with bNetLoadOnClient=false, {InvisibleOnClientRisk.Num()} non-replicated client-missing risks.");
+UE_LOGFMT(LogAngelscript, Log, "Map startup net-load audit: {} startup actors, {} with bNetLoadOnClient=false, {} non-replicated client-missing risks.", StartupActorCount, NetLoadDisabledCount, InvisibleOnClientRisk.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

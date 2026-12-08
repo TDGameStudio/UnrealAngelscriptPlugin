@@ -51,8 +51,8 @@ Report.SetBoolField("overBudgetFlag", bOverBudget);
 
 if (bAllocatorDisabled || bOverBudget)
 {
-	Warning(f"Animation Budget Allocator alert: enabled={BudgetStats.bIsEnabled}, work={BudgetStats.ActualWorkMs}/{BudgetStats.BudgetInMs}ms.");
+	UE_LOGFMT(LogAngelscript, Warning, "Animation Budget Allocator alert: enabled={}, work={}/{}ms.", BudgetStats.bIsEnabled, BudgetStats.ActualWorkMs, BudgetStats.BudgetInMs);
 }
-Log(f"AnimBudgetAllocator: {BudgetStats.ActualWorkMs}/{BudgetStats.BudgetInMs}ms ({BudgetUtilPct}%), {BudgetStats.RegisteredComponentCount} registered ({ReducedWorkPct}% reduced).");
+UE_LOGFMT(LogAngelscript, Log, "AnimBudgetAllocator: {}/{}ms ({}%), {} registered ({}% reduced).", BudgetStats.ActualWorkMs, BudgetStats.BudgetInMs, BudgetUtilPct, BudgetStats.RegisteredComponentCount, ReducedWorkPct);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

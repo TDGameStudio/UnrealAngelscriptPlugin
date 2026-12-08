@@ -77,6 +77,6 @@ Report.SetNumberField("instigatorAssignedCount", InstigatorAssignedCount);
 Report.SetNumberField("maxOwnerChainDepth", MaxOwnerChainDepth);
 Report.SetArrayField("ownedActors", OwnedEntries);
 
-Log(f"Ownership audit: {OwnedActorCount} owned actors, {InstigatorAssignedCount} with instigator, max chain depth {MaxOwnerChainDepth}.");
+UE_LOGFMT(LogAngelscript, Log, "Ownership audit: {} owned actors, {} with instigator, max chain depth {}.", OwnedActorCount, InstigatorAssignedCount, MaxOwnerChainDepth);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -24,13 +24,13 @@ class UTObjectPtrKeepsAliveHolder : UObject
 
 bool StrongPropertyKeepsTargetAlive()
 {
-	UTObjectPtrKeepsAliveHolder Holder = NewObject(GetTransientPackage(), UTObjectPtrKeepsAliveHolder::StaticClass(), n"TObjPtrProp_Reach", true);
+	UTObjectPtrKeepsAliveHolder Holder = NewObject(GetTransientPackage(), UTObjectPtrKeepsAliveHolder::StaticClass(), FName("TObjPtrProp_Reach"), true);
 	if (Holder == nullptr)
 	{
 		return false;
 	}
 
-	Holder.TypedRef = NewObject(GetTransientPackage(), UTObjectPtrKeepsAliveObject::StaticClass(), n"TObjPtrProp_ReachTarget", true);
+	Holder.TypedRef = NewObject(GetTransientPackage(), UTObjectPtrKeepsAliveObject::StaticClass(), FName("TObjPtrProp_ReachTarget"), true);
 	if (Holder.TypedRef.Get() == nullptr)
 	{
 		return false;

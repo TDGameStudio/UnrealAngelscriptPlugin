@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 FJsonArray MissingRegistryTags;
 int32 AssetsWithUserData = 0;
@@ -41,7 +41,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	AssetsWithUserData += 1;
 
 	FString TagValue;
-	bool bHasUserDataTag = IAssetRegistry::GetAssetTagValue(AssetData, n"AssetUserDataClasses", TagValue) && !TagValue.IsEmpty();
+	bool bHasUserDataTag = IAssetRegistry::GetAssetTagValue(AssetData, FName("AssetUserDataClasses"), TagValue) && !TagValue.IsEmpty();
 
 	FJsonArray AttachedClassNames;
 	for (int32 u = 0; u < UserDataList.Num(); ++u)
@@ -55,7 +55,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	if (!bHasUserDataTag)
 	{
 		FJsonObject Item;
-		Item.SetStringField("packageName", f"{AssetData.PackageName}");
+		Item.SetStringField("packageName", FString::Format("{}", AssetData.PackageName));
 		Item.SetNumberField("attachedCount", UserDataList.Num());
 		Item.SetArrayField("attachedClasses", AttachedClassNames);
 		MissingRegistryTags.AddObject(Item);
@@ -75,11 +75,11 @@ Report.SetArrayField("missingRegistryTags", MissingRegistryTags);
 
 if (MissingRegistryTags.Num() > 0)
 {
-	Warning(f"AssetUserData tag parity audit found {MissingRegistryTags.Num()} assets with attached user data missing from AssetRegistry tags.");
+	UE_LOGFMT(LogAngelscript, Warning, "AssetUserData tag parity audit found {} assets with attached user data missing from AssetRegistry tags.", MissingRegistryTags.Num());
 }
 else
 {
-	Log(f"All {ConsistentCount} character assets with AssetUserData properly export AssetRegistry searchable tags.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} character assets with AssetUserData properly export AssetRegistry searchable tags.", ConsistentCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

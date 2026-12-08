@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<float> is filled then RemoveSingle drops one duplicate.
+ * @summary An & TArray<float> is filled then RemoveSingle drops one duplicate.
  * @topic Containers
  *
  * FillByRemoveSinglePreservesOrderFloat
  */
 /**
  * @begin FillByRemoveSinglePreservesOrderFloat
- * @summary An &out TArray<float> is filled then RemoveSingle drops one duplicate.
+ * @summary An & TArray<float> is filled then RemoveSingle drops one duplicate.
  * @topic Containers
  */
-void FillByRemoveSinglePreservesOrderFloat(TArray<float>&out Result)
+void FillByRemoveSinglePreservesOrderFloat(TArray<float>& Result)
 {
 	Result.Add(1.0f);
 	Result.Add(2.0f);

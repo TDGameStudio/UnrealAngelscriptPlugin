@@ -62,7 +62,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			{
 				FJsonObject Item;
 				Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-				Item.SetStringField("component", f"{Prim.GetName()}");
+				Item.SetStringField("component", FString::Format("{}", Prim.GetName()));
 				Item.SetStringField("physMatName", Surf.PhysMaterialName);
 				UnmappedSamples.AddObject(Item);
 			}
@@ -71,13 +71,15 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject HistogramJson;
-for (auto SurfaceKey, auto SurfaceCount : SurfaceHistogram)
+for (auto& __Pair : SurfaceHistogram)
 {
+	auto SurfaceKey = __Pair.Key;
+	auto SurfaceCount = __Pair.Value;
 	HistogramJson.SetNumberField(SurfaceKey, SurfaceCount);
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedPrimitives", AuditedPrimitives);
 Report.SetNumberField("defaultSurfaceCount", DefaultSurfaceCount);
 Report.SetObjectField("surfaceHistogram", HistogramJson);
@@ -85,11 +87,11 @@ Report.SetArrayField("unmappedSamples", UnmappedSamples);
 
 if (DefaultSurfaceCount > 0)
 {
-	Warning(f"Found {DefaultSurfaceCount} of {AuditedPrimitives} colliding primitives resolving to SurfaceType_Default.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} of {} colliding primitives resolving to SurfaceType_Default.", DefaultSurfaceCount, AuditedPrimitives);
 }
 else
 {
-	Log(f"All {AuditedPrimitives} colliding primitives resolve to explicit EPhysicalSurface types.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} colliding primitives resolve to explicit EPhysicalSurface types.", AuditedPrimitives);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

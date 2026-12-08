@@ -77,6 +77,6 @@ Report.SetNumberField("enabledAudioVolumes", EnabledCount);
 Report.SetNumberField("overlappingPriorityTies", OverlappingTieCount);
 Report.SetArrayField("overlapTies", OverlapTies);
 
-Log(f"AudioVolume priority audit: {EnabledCount} enabled volumes, {OverlappingTieCount} overlapping equal-priority pairs.");
+UE_LOGFMT(LogAngelscript, Log, "AudioVolume priority audit: {} enabled volumes, {} overlapping equal-priority pairs.", EnabledCount, OverlappingTieCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Animations", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Animations"), Assets, true);
 
 int32 ScannedSequences = 0;
 TMap<FString, int32> RateHistogram;
@@ -40,7 +40,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 
 	ScannedSequences += 1;
 	FFrameRate Rate = DataModel.GetFrameRate();
-	FString RateKey = f"{Rate.Numerator}/{Rate.Denominator}";
+	FString RateKey = FString::Format("{}/{}", Rate.Numerator, Rate.Denominator);
 	int32 PrevCount = 0;
 	if (RateHistogram.Find(RateKey, PrevCount))
 	{
@@ -62,13 +62,15 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		Entry.SetNumberField("frameCount", DataModel.GetNumberOfFrames());
 		Entry.SetNumberField("playLength", DataModel.GetPlayLength());
 		NonCompliant.AddObject(Entry);
-		Warning(f"Non-standard animation frame rate {RateKey} on {Seq.GetPathName()}.");
+		UE_LOGFMT(LogAngelscript, Warning, "Non-standard animation frame rate {} on {}.", RateKey, Seq.GetPathName());
 	}
 }
 
 FJsonObject HistogramJson;
-for (auto RateLabel, auto Count : RateHistogram)
+for (auto& __Pair : RateHistogram)
 {
+	auto RateLabel = __Pair.Key;
+	auto Count = __Pair.Value;
 	HistogramJson.SetNumberField(RateLabel, Count);
 }
 
@@ -78,6 +80,6 @@ Report.SetNumberField("nonCompliantCount", NonCompliant.Num());
 Report.SetObjectField("rateHistogram", HistogramJson);
 Report.SetArrayField("nonCompliant", NonCompliant);
 
-Log(f"Audited frame rates across {ScannedSequences} anim sequences; {NonCompliant.Num()} use non-standard rates.");
+UE_LOGFMT(LogAngelscript, Log, "Audited frame rates across {} anim sequences; {} use non-standard rates.", ScannedSequences, NonCompliant.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

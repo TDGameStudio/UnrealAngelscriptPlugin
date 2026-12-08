@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 FJsonObject Report;
 FJsonArray StyleIssues;
@@ -56,7 +56,7 @@ for (int32 Idx = 0; Idx < Assets.Num(); ++Idx)
 		if (StyleSet != nullptr)
 		{
 			TArray<FName> RowNames = StyleSet.GetRowNames();
-			bMissingDefaultRow = !RowNames.Contains(n"Default");
+			bMissingDefaultRow = !RowNames.Contains(FName("Default"));
 		}
 
 		bool bHasNullDecorator = false;
@@ -87,6 +87,6 @@ Report.SetNumberField("totalRichTextBlocks", TotalRichTextBlocks);
 Report.SetNumberField("styleIssueCount", StyleIssues.Num());
 Report.SetArrayField("styleIssues", StyleIssues);
 
-Log(f"Audited {TotalRichTextBlocks} URichTextBlock widgets ({StyleIssues.Num()} style table or decorator issues).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} URichTextBlock widgets ({} style table or decorator issues).", TotalRichTextBlocks, StyleIssues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

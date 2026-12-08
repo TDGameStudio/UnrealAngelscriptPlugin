@@ -61,18 +61,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("fieldActorCount", FieldActorCount);
 Report.SetNumberField("unthrottledTickingActors", TickingFieldActors);
 Report.SetArrayField("tickingActors", TickingActors);
 
 if (TickingFieldActors > 0)
 {
-	Warning(f"Found {TickingFieldActors} FieldSystem actors ticking every frame with zero tick interval.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} FieldSystem actors ticking every frame with zero tick interval.", TickingFieldActors);
 }
 else
 {
-	Log(f"Audited {FieldActorCount} FieldSystem actors with clean tick dormancy hygiene.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} FieldSystem actors with clean tick dormancy hygiene.", FieldActorCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

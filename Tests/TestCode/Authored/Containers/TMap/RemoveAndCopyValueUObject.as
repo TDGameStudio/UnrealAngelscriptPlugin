@@ -18,7 +18,7 @@ class UTMapRemoveAndCopyValueUObjectHost : UObject
 bool RemoveAndCopyValueUObject()
 {
 	TMap<int, UObject> Map;
-	UObject First = NewObject(GetTransientPackage(), UTMapRemoveAndCopyValueUObjectHost::StaticClass(), n"RemoveAndCopy_First", true);
+	UObject First = NewObject(GetTransientPackage(), UTMapRemoveAndCopyValueUObjectHost::StaticClass(), FName("RemoveAndCopy_First"), true);
 	if (First == nullptr)
 	{
 		return false;

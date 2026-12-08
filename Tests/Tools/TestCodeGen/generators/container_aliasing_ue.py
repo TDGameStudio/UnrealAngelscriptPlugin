@@ -35,13 +35,13 @@ int TArraySelfAssignAndAppend()
 int TMapSelfAssign()
 {
 \tTMap<FName, int32> M;
-\tM.Add(n"A", 20);
-\tM.Add(n"B", 22);
+\tM.Add(FName("A"), 20);
+\tM.Add(FName("B"), 22);
 \tM = M;
 \tint32 A = 0;
 \tint32 B = 0;
-\tM.Find(n"A", A);
-\tM.Find(n"B", B);
+\tM.Find(FName("A"), A);
+\tM.Find(FName("B"), B);
 \treturn A + B;
 }""",
             "42",

@@ -21,7 +21,7 @@ const int32 MaxHullsPerMesh = 8;
 const int32 MaxVerticesPerHull = 24;
 
 TArray<FAssetData> PropAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Props/Interactable", PropAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Props/Interactable"), PropAssets, true);
 
 FGeometryScriptCopyMeshFromAssetOptions ReadOpts;
 ReadOpts.bApplyBuildSettings = true;
@@ -86,6 +86,6 @@ Report.SetNumberField("generatedCount", GeneratedCount);
 Report.SetNumberField("maxHullsBudget", MaxHullsPerMesh);
 Report.SetArrayField("generatedMeshes", GeneratedEntries);
 
-Log(f"Generated convex hull collision for {GeneratedCount} interactable props ({AlreadyHasCollisionCount} already had simple collision).");
+UE_LOGFMT(LogAngelscript, Log, "Generated convex hull collision for {} interactable props ({} already had simple collision).", GeneratedCount, AlreadyHasCollisionCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

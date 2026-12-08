@@ -50,8 +50,8 @@ if (bIsSoftHitch)
 }
 
 float32 NewPeakMs = DeltaMs > PrevPeakMs ? DeltaMs : PrevPeakMs;
-CodeMode::SessionSet("HitchWatchdog.PeakMs", f"{NewPeakMs}");
-CodeMode::SessionSet("HitchWatchdog.HitchCount", f"{HitchCount}");
+CodeMode::SessionSet("HitchWatchdog.PeakMs", FString::Format("{}", NewPeakMs));
+CodeMode::SessionSet("HitchWatchdog.HitchCount", FString::Format("{}", HitchCount));
 
 TArray<AActor> Actors;
 GetAllActorsOfClass(Actors);
@@ -76,11 +76,11 @@ Report.SetNumberField("activeTickingActors", ActiveTickingActors);
 
 if (bIsSevereHitch)
 {
-	Warning(f"Severe frame hitch detected: {DeltaMs} ms (session peak {NewPeakMs} ms, {ActiveTickingActors} ticking actors).");
+	UE_LOGFMT(LogAngelscript, Warning, "Severe frame hitch detected: {} ms (session peak {} ms, {} ticking actors).", DeltaMs, NewPeakMs, ActiveTickingActors);
 }
 else
 {
-	Log(f"Frame hitch watchdog: {DeltaMs} ms current, {NewPeakMs} ms peak, {HitchCount} total hitches.");
+	UE_LOGFMT(LogAngelscript, Log, "Frame hitch watchdog: {} ms current, {} ms peak, {} total hitches.", DeltaMs, NewPeakMs, HitchCount);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -24,7 +24,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Containers;
-GetAllActorsOfClassWithTag(n"HasInventory", Containers);
+GetAllActorsOfClassWithTag(FName("HasInventory"), Containers);
 
 TMap<FString, int32> GuidOccurrences;
 TMap<FString, FString> FirstOwnerByGuid;
@@ -65,8 +65,10 @@ for (int32 Idx = 0; Idx < Containers.Num(); ++Idx)
 }
 
 FJsonArray Duplicates;
-for (auto Key, auto Value : GuidOccurrences)
+for (auto& __Pair : GuidOccurrences)
 {
+	auto Key = __Pair.Key;
+	auto Value = __Pair.Value;
 	if (Value > 1)
 	{
 		FString FirstOwner;
@@ -87,6 +89,6 @@ Report.SetNumberField("duplicateGuidCount", Duplicates.Num());
 Report.SetBoolField("passed", Duplicates.Num() == 0);
 Report.SetArrayField("duplicates", Duplicates);
 
-Log(f"Unique item GUID audit scanned {TotalInstances} item instances ({Duplicates.Num()} duplicated GUIDs).");
+UE_LOGFMT(LogAngelscript, Log, "Unique item GUID audit scanned {} item instances ({} duplicated GUIDs).", TotalInstances, Duplicates.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

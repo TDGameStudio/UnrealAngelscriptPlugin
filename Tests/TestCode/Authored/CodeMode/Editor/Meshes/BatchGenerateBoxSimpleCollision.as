@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Props", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Props"), Assets, true);
 
 FJsonArray UpdatedMeshes;
 int32 ScannedCount = 0;
@@ -44,6 +44,6 @@ Report.SetNumberField("updatedCount", UpdatedMeshes.Num());
 Report.SetNumberField("alreadyCoveredCount", 0);
 Report.SetArrayField("updatedMeshes", UpdatedMeshes);
 
-Log(f"Checked box simple collision setup on {ScannedCount} prop meshes ({UpdatedMeshes.Num()} updated).");
+UE_LOGFMT(LogAngelscript, Log, "Checked box simple collision setup on {} prop meshes ({} updated).", ScannedCount, UpdatedMeshes.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

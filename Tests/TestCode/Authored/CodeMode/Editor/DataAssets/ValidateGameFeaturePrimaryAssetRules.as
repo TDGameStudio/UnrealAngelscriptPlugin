@@ -27,7 +27,7 @@ int32 ScannedRules = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"GameFeatureData")
+	if (Assets[Index].AssetClassPath.AssetName != FName("GameFeatureData"))
 	{
 		continue;
 	}
@@ -78,11 +78,11 @@ Report.SetArrayField("ruleIssues", RuleIssues);
 
 if (RuleIssues.Num() > 0)
 {
-	Warning(f"Found {RuleIssues.Num()} PrimaryAssetTypesToScan configuration issues across {ScannedFeatures} GameFeatureData assets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} PrimaryAssetTypesToScan configuration issues across {} GameFeatureData assets.", RuleIssues.Num(), ScannedFeatures);
 }
 else
 {
-	Log(f"All {ScannedRules} PrimaryAssetTypesToScan rules across {ScannedFeatures} GameFeatureData assets are valid.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} PrimaryAssetTypesToScan rules across {} GameFeatureData assets are valid.", ScannedRules, ScannedFeatures);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

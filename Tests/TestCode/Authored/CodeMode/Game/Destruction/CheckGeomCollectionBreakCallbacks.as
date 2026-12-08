@@ -60,7 +60,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			UnboundDispatchCount++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Geo.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Geo.GetName()));
 			Item.SetBoolField("wastedCollisionNotify", bWastedCollision);
 			Item.SetBoolField("wastedBreakNotify", bWastedBreak);
 			Item.SetBoolField("wastedRemovalNotify", bWastedRemoval);
@@ -71,18 +71,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedCollections", AuditedCount);
 Report.SetNumberField("unboundDispatchCount", UnboundDispatchCount);
 Report.SetArrayField("wastedNotifiers", WastedNotifiers);
 
 if (UnboundDispatchCount > 0)
 {
-	Warning(f"Found {UnboundDispatchCount} GeometryCollections dispatching Chaos notifications with zero bound listeners.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} GeometryCollections dispatching Chaos notifications with zero bound listeners.", UnboundDispatchCount);
 }
 else
 {
-	Log(f"All {AuditedCount} GeometryCollections have clean Chaos notification flag alignment.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} GeometryCollections have clean Chaos notification flag alignment.", AuditedCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

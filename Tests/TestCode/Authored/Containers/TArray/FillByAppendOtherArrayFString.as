@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<FString> is filled by Append of another array.
+ * @summary An & TArray<FString> is filled by Append of another array.
  * @topic Containers
  *
  * FillByAppendOtherArrayFString
  */
 /**
  * @begin FillByAppendOtherArrayFString
- * @summary An &out TArray<FString> is filled by Append of another array.
+ * @summary An & TArray<FString> is filled by Append of another array.
  * @topic Containers
  */
-void FillByAppendOtherArrayFString(TArray<FString>&out Result)
+void FillByAppendOtherArrayFString(TArray<FString>& Result)
 {
 	Result.Add("alpha");
 	TArray<FString> Other;

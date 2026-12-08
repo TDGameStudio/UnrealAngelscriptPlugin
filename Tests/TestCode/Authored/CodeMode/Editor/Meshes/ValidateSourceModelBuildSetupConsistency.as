@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), Assets, true);
 
 FJsonArray Deviations;
 int32 AuditedCount = 0;
@@ -56,6 +56,6 @@ Report.SetNumberField("auditedMeshes", AuditedCount);
 Report.SetNumberField("deviationCount", Deviations.Num());
 Report.SetArrayField("deviations", Deviations);
 
-Log(f"Audited {AuditedCount} static mesh SourceModel BuildSettings; found {Deviations.Num()} tangent/normal/degenerate policy deviations.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} static mesh SourceModel BuildSettings; found {} tangent/normal/degenerate policy deviations.", AuditedCount, Deviations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

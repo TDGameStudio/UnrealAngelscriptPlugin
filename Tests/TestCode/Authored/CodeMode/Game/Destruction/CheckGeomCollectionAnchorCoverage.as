@@ -60,7 +60,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			UncoveredAnchorCount++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Geo.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Geo.GetName()));
 			Item.SetNumberField("configuredFields", Coverage.ConfiguredFieldCount);
 			Item.SetNumberField("nullFields", Coverage.NullFieldCount);
 			Item.SetNumberField("anchoredParticles", Coverage.AnchoredParticleCount);
@@ -70,18 +70,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("collectionsWithInitFields", AuditedWithAnchors);
 Report.SetNumberField("uncoveredAnchorCount", UncoveredAnchorCount);
 Report.SetArrayField("uncoveredCollections", UncoveredList);
 
 if (UncoveredAnchorCount > 0)
 {
-	Warning(f"Found {UncoveredAnchorCount} GeometryCollections with null initialization fields or zero anchored particles.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} GeometryCollections with null initialization fields or zero anchored particles.", UncoveredAnchorCount);
 }
 else
 {
-	Log(f"Verified anchor field coverage on {AuditedWithAnchors} GeometryCollections.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified anchor field coverage on {} GeometryCollections.", AuditedWithAnchors);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -24,7 +24,7 @@ if (EditorWorld == nullptr)
 }
 
 TArray<AActor> Subjects;
-GetAllActorsOfClassWithTag(n"ShowcaseSubject", Subjects);
+GetAllActorsOfClassWithTag(FName("ShowcaseSubject"), Subjects);
 if (Subjects.Num() == 0)
 {
 	Throw("No actor tagged ShowcaseSubject was found in the level.");
@@ -92,6 +92,6 @@ Report.SetNumberField("fps", 30);
 Report.SetNumberField("durationFrames", TotalFrames);
 Report.SetNumberField("cameraDistanceCm", CamPos.Distance(SubjectOrigin));
 
-Log(f"Built 360-degree product turntable sequence {Sequence.GetPathName()} for {Subject.GetActorNameOrLabel()}.");
+UE_LOGFMT(LogAngelscript, Log, "Built 360-degree product turntable sequence {} for {}.", Sequence.GetPathName(), Subject.GetActorNameOrLabel());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

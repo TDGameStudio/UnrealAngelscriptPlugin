@@ -78,5 +78,5 @@ Report.SetNumberField("invisibleBlockerCount", InvisibleBlockers);
 Report.SetArrayField("probes", ProbeResults);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Probed Slate hit-test grid at {NormalizedProbes.Num()} viewport coordinates; detected {InvisibleBlockers} invisible hit blockers.");
+UE_LOGFMT(LogAngelscript, Log, "Probed Slate hit-test grid at {} viewport coordinates; detected {} invisible hit blockers.", NormalizedProbes.Num(), InvisibleBlockers);
 /** @end */

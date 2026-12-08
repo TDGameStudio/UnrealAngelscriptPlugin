@@ -18,14 +18,14 @@
  * @topic CodeMode
  */
 TArray<FAssetData> WidgetAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), WidgetAssets, true);
 
 FJsonArray SuspiciousInvariant;
 int32 CheckedWidgets = 0;
 
 for (int32 i = 0; i < WidgetAssets.Num(); ++i)
 {
-	if (WidgetAssets[i].AssetClassPath.GetAssetName() != n"WidgetBlueprint")
+	if (WidgetAssets[i].AssetClassPath.GetAssetName() != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -79,5 +79,5 @@ Report.SetNumberField("suspiciousInvariantCount", SuspiciousInvariant.Num());
 Report.SetArrayField("suspiciousInvariant", SuspiciousInvariant);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Audited {CheckedWidgets} TextBlocks; found {SuspiciousInvariant.Num()} culture-invariant strings containing prose.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} TextBlocks; found {} culture-invariant strings containing prose.", CheckedWidgets, SuspiciousInvariant.Num());
 /** @end */

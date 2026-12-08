@@ -26,7 +26,7 @@ if (World == nullptr)
 bool bRanMapCheck = EditorMapCheck::RunMapCheck(World, false);
 
 TArray<FMessageLogEntryInfo> MapCheckResults;
-EditorMessageLog::GetMessages(n"MapCheck", MapCheckResults);
+EditorMessageLog::GetMessages(FName("MapCheck"), MapCheckResults);
 
 int32 Errors = 0;
 int32 Warnings = 0;
@@ -62,6 +62,6 @@ Report.SetNumberField("errorCount", Errors);
 Report.SetNumberField("warningCount", Warnings);
 Report.SetArrayField("issues", TopIssues);
 
-Log(f"Programmatic MapCheck on '{World.GetName()}': executed={bRanMapCheck}, errors={Errors}, warnings={Warnings}.");
+UE_LOGFMT(LogAngelscript, Log, "Programmatic MapCheck on '{}': executed={}, errors={}, warnings={}.", World.GetName(), bRanMapCheck, Errors, Warnings);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

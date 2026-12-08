@@ -48,7 +48,7 @@ for (int32 Index = 0; Index < Pawns.Num(); ++Index)
 		MissingSources.AddObject(Entry);
 		if (Pawn.IsPlayerControlled())
 		{
-			Warning(f"Player pawn {Pawn.GetActorNameOrLabel()} has no UAIPerceptionStimuliSourceComponent.");
+			UE_LOGFMT(LogAngelscript, Warning, "Player pawn {} has no UAIPerceptionStimuliSourceComponent.", Pawn.GetActorNameOrLabel());
 		}
 	}
 	else
@@ -63,6 +63,6 @@ Report.SetNumberField("withStimuliSource", RegisteredCount);
 Report.SetNumberField("missingStimuliSourceCount", MissingSources.Num());
 Report.SetArrayField("missingSources", MissingSources);
 
-Log(f"AIPerception stimuli source audit: {RegisteredCount}/{Pawns.Num()} pawns have stimuli source components.");
+UE_LOGFMT(LogAngelscript, Log, "AIPerception stimuli source audit: {}/{} pawns have stimuli source components.", RegisteredCount, Pawns.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

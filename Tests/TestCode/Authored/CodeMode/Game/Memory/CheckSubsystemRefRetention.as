@@ -84,11 +84,11 @@ Report.SetArrayField("findings", SubsystemFindings);
 
 if (Violations > 0)
 {
-	Warning(f"GameInstanceSubsystem retention audit found {Violations} hard world/actor refs across {SubsystemFindings.Num()} subsystems.");
+	UE_LOGFMT(LogAngelscript, Warning, "GameInstanceSubsystem retention audit found {} hard world/actor refs across {} subsystems.", Violations, SubsystemFindings.Num());
 }
 else
 {
-	Log(f"GameInstanceSubsystem retention audit clean across {SubsystemCount} active subsystems.");
+	UE_LOGFMT(LogAngelscript, Log, "GameInstanceSubsystem retention audit clean across {} active subsystems.", SubsystemCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

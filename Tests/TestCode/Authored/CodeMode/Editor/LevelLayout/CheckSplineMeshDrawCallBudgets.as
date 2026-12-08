@@ -48,6 +48,6 @@ Report.SetNumberField("totalSplineMeshes", TotalSplineMeshes);
 Report.SetNumberField("maxSegmentsPerActor", MaxSegmentsPerActor);
 Report.SetNumberField("overBudgetActors", OverBudgetActors);
 Report.SetArrayField("overBudgetList", OverBudgetList);
-Log(f"Checked {TotalSplineMeshes} spline mesh segments across {AllActors.Num()} actors ({OverBudgetActors} over budget).");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} spline mesh segments across {} actors ({} over budget).", TotalSplineMeshes, AllActors.Num(), OverBudgetActors);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

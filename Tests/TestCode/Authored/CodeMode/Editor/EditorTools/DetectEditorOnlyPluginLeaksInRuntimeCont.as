@@ -25,12 +25,12 @@ for (int32 i = 0; i < EnabledPlugins.Num(); ++i)
 {
 	if (EnabledPlugins[i].bIsEditorOnly && EnabledPlugins[i].bCanContainContent)
 	{
-		EditorOnlyRoots.Add(f"/{EnabledPlugins[i].Name}/");
+		EditorOnlyRoots.Add(FString::Format("/{}/", EnabledPlugins[i].Name));
 	}
 }
 
 TArray<FAssetData> GameAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", GameAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), GameAssets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -77,8 +77,8 @@ Report.SetArrayField("leaks", Leaks);
 
 if (Leaks.Num() > 0)
 {
-	Warning(f"Detected {Leaks.Num()} runtime assets referencing Editor-only plugin content.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} runtime assets referencing Editor-only plugin content.", Leaks.Num());
 }
-Log(f"Scanned {ScannedCount} /Game assets against {EditorOnlyRoots.Num()} Editor-only plugin roots: {Leaks.Num()} leaks.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} /Game assets against {} Editor-only plugin roots: {} leaks.", ScannedCount, EditorOnlyRoots.Num(), Leaks.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

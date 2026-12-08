@@ -20,7 +20,7 @@
 const float32 MaxSafeMagnitude = 1000000.0f;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray CorruptKeys;
 int32 ScannedCurves = 0;
@@ -29,7 +29,7 @@ int32 TotalKeysInspected = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"CurveFloat")
+	if (Asset.AssetClassPath.AssetName != FName("CurveFloat"))
 	{
 		continue;
 	}
@@ -72,11 +72,11 @@ Report.SetArrayField("corruptKeys", CorruptKeys);
 
 if (CorruptKeys.Num() > 0)
 {
-	Warning(f"Found {CorruptKeys.Num()} NaN, infinite, or extreme keys across {ScannedCurves} UCurveFloat assets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} NaN, infinite, or extreme keys across {} UCurveFloat assets.", CorruptKeys.Num(), ScannedCurves);
 }
 else
 {
-	Log(f"All {TotalKeysInspected} keys across {ScannedCurves} UCurveFloat assets are finite and within safe bounds.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} keys across {} UCurveFloat assets are finite and within safe bounds.", TotalKeysInspected, ScannedCurves);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -23,14 +23,14 @@ int32 MaxTeethShaderInstructions = 190;
 int32 MaxTextureSamplers = 12;
 
 TArray<FAssetData> MetaHumanAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/MetaHumans", MetaHumanAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/MetaHumans"), MetaHumanAssets, true);
 
 FJsonArray ExpensiveMaterials;
 int32 InspectedMaterials = 0;
 
 for (int32 Index = 0; Index < MetaHumanAssets.Num(); ++Index)
 {
-	FString AssetName = f"{MetaHumanAssets[Index].AssetName}";
+	FString AssetName = FString::Format("{}", MetaHumanAssets[Index].AssetName);
 	bool bIsEyeMat = AssetName.Contains("Eye") || AssetName.Contains("Cornea") || AssetName.Contains("Tearline");
 	bool bIsTeethMat = AssetName.Contains("Teeth") || AssetName.Contains("Saliva");
 	if (!bIsEyeMat && !bIsTeethMat)
@@ -68,11 +68,11 @@ Report.SetArrayField("expensiveMaterials", ExpensiveMaterials);
 
 if (ExpensiveMaterials.Num() > 0)
 {
-	Warning(f"MetaHuman facial material audit flagged {ExpensiveMaterials.Num()} eye/teeth materials exceeding shader budgets.");
+	UE_LOGFMT(LogAngelscript, Warning, "MetaHuman facial material audit flagged {} eye/teeth materials exceeding shader budgets.", ExpensiveMaterials.Num());
 }
 else
 {
-	Log(f"Verified {InspectedMaterials} MetaHuman eye and teeth materials within instruction and sampler limits.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} MetaHuman eye and teeth materials within instruction and sampler limits.", InspectedMaterials);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

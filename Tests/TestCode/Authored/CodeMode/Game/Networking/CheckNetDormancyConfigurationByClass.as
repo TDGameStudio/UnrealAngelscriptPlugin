@@ -82,6 +82,6 @@ Report.SetNumberField("dormInitial", DormInitialCount);
 Report.SetNumberField("dormancyCandidateCount", DormancyCandidates.Num());
 Report.SetArrayField("dormancyCandidates", DormancyCandidates);
 
-Log(f"NetDormancy audit: Never={DormNeverCount}, Awake={DormAwakeCount}, All={DormAllCount}, Partial={DormPartialCount}, Initial={DormInitialCount}, StaticCandidates={DormancyCandidates.Num()}.");
+UE_LOGFMT(LogAngelscript, Log, "NetDormancy audit: Never={}, Awake={}, All={}, Partial={}, Initial={}, StaticCandidates={}.", DormNeverCount, DormAwakeCount, DormAllCount, DormPartialCount, DormInitialCount, DormancyCandidates.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

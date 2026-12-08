@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Animations/Locomotion", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Animations/Locomotion"), Assets, true);
 
 float32 DisplacementThresholdCm = 5.0;
 int32 ScannedCount = 0;
@@ -73,7 +73,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		Entry.SetBoolField("enableRootMotion", bRootMotionOn);
 		Entry.SetBoolField("forceRootLock", bRootLocked);
 		Anomalies.AddObject(Entry);
-		Warning(f"{IssueType} on {Seq.GetName()} (displacement={Displacement}cm).");
+		UE_LOGFMT(LogAngelscript, Warning, "{} on {} (displacement={}cm).", IssueType, Seq.GetName(), Displacement);
 	}
 }
 
@@ -82,6 +82,6 @@ Report.SetNumberField("scannedSequences", ScannedCount);
 Report.SetNumberField("anomalyCount", Anomalies.Num());
 Report.SetArrayField("anomalies", Anomalies);
 
-Log(f"Audited root motion flags on {ScannedCount} locomotion sequences; found {Anomalies.Num()} anomalies.");
+UE_LOGFMT(LogAngelscript, Log, "Audited root motion flags on {} locomotion sequences; found {} anomalies.", ScannedCount, Anomalies.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

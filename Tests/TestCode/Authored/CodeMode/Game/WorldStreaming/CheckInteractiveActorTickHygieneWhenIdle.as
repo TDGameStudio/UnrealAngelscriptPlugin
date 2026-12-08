@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> IdleActors;
-GetAllActorsOfClassWithTag(n"State:Idle", IdleActors);
+GetAllActorsOfClassWithTag(FName("State:Idle"), IdleActors);
 
 int32 InteractiveIdleCount = 0;
 int32 TickingWhileIdleCount = 0;
@@ -37,10 +37,10 @@ for (int32 Idx = 0; Idx < IdleActors.Num(); ++Idx)
 		continue;
 	}
 
-	bool bIsInteractive = Actor.ActorHasTag(n"InteractiveDoor") ||
-		Actor.ActorHasTag(n"Elevator") ||
-		Actor.ActorHasTag(n"InteractiveSwitch") ||
-		Actor.ActorHasTag(n"MovingPlatform");
+	bool bIsInteractive = Actor.ActorHasTag(FName("InteractiveDoor")) ||
+		Actor.ActorHasTag(FName("Elevator")) ||
+		Actor.ActorHasTag(FName("InteractiveSwitch")) ||
+		Actor.ActorHasTag(FName("MovingPlatform"));
 
 	if (!bIsInteractive)
 	{
@@ -53,7 +53,7 @@ for (int32 Idx = 0; Idx < IdleActors.Num(); ++Idx)
 		TickingWhileIdleCount += 1;
 		FJsonObject Item;
 		Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-		Item.SetStringField("className", f"{Actor.GetClass().GetName()}");
+		Item.SetStringField("className", FString::Format("{}", Actor.GetClass().GetName()));
 		Item.SetBoolField("actorTickEnabled", true);
 		Offenders.AddObject(Item);
 	}
@@ -64,6 +64,6 @@ Report.SetNumberField("interactiveIdleCount", InteractiveIdleCount);
 Report.SetNumberField("tickingEveryFrameWhileIdleCount", TickingWhileIdleCount);
 Report.SetArrayField("offenders", Offenders);
 
-Log(f"Idle interactive tick audit: {TickingWhileIdleCount} of {InteractiveIdleCount} idle interactive actors still tick every frame.");
+UE_LOGFMT(LogAngelscript, Log, "Idle interactive tick audit: {} of {} idle interactive actors still tick every frame.", TickingWhileIdleCount, InteractiveIdleCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

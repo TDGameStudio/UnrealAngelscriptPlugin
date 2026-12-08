@@ -19,8 +19,8 @@ class UTWeakObjectPtrPropertyOwner : UObject
 
 bool ClearingWeakPropertyMakesItExplicitlyNull()
 {
-	UTWeakObjectPtrPropertyOwner First = NewObject(GetTransientPackage(), UTWeakObjectPtrPropertyOwner::StaticClass(), n"TWeakObjProp_ClearA", true);
-	UTWeakObjectPtrPropertyOwner Second = NewObject(GetTransientPackage(), UTWeakObjectPtrPropertyOwner::StaticClass(), n"TWeakObjProp_ClearB", true);
+	UTWeakObjectPtrPropertyOwner First = NewObject(GetTransientPackage(), UTWeakObjectPtrPropertyOwner::StaticClass(), FName("TWeakObjProp_ClearA"), true);
+	UTWeakObjectPtrPropertyOwner Second = NewObject(GetTransientPackage(), UTWeakObjectPtrPropertyOwner::StaticClass(), FName("TWeakObjProp_ClearB"), true);
 	if (First == nullptr || Second == nullptr || First == Second)
 	{
 		return false;

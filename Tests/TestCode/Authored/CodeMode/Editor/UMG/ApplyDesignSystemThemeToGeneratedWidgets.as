@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI/Generated", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI/Generated"), Assets, true);
 
 FLinearColor SurfaceColor(0.05f, 0.07f, 0.11f, 0.90f);
 FLinearColor AccentButtonBg(0.14f, 0.22f, 0.36f, 1.0f);
@@ -95,6 +95,6 @@ Report.SetNumberField("buttonsThemed", ButtonsThemed);
 Report.SetNumberField("textsThemed", TextsThemed);
 Report.SetArrayField("updatedAssets", UpdatedAssets);
 
-Log(f"Applied design-system theme across {UpdatedAssets.Num()} WidgetBlueprints ({BordersThemed} borders, {ButtonsThemed} buttons, {TextsThemed} texts).");
+UE_LOGFMT(LogAngelscript, Log, "Applied design-system theme across {} WidgetBlueprints ({} borders, {} buttons, {} texts).", UpdatedAssets.Num(), BordersThemed, ButtonsThemed, TextsThemed);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

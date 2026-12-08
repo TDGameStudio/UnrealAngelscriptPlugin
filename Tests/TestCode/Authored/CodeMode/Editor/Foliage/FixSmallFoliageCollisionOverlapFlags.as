@@ -37,7 +37,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 		continue;
 	}
 
-	if (!f"{Actor.GetClass().GetName()}".Contains("InstancedFoliageActor"))
+	if (!FString::Format("{}", Actor.GetClass().GetName()).Contains("InstancedFoliageActor"))
 	{
 		continue;
 	}
@@ -64,17 +64,17 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 
 		FJsonObject Item;
 		Item.SetStringField("actorLabel", Actor.GetActorNameOrLabel());
-		Item.SetStringField("componentName", f"{Comp.GetName()}");
+		Item.SetStringField("componentName", FString::Format("{}", Comp.GetName()));
 		OptimizedComponents.AddObject(Item);
 	}
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("inspectedFoliageComponents", InspectedFoliageComps);
 Report.SetNumberField("disabledOverlapCount", DisabledOverlapCount);
 Report.SetArrayField("optimizedComponents", OptimizedComponents);
 
-Log(f"Disabled GenerateOverlapEvents on {DisabledOverlapCount} of {InspectedFoliageComps} instanced foliage components.");
+UE_LOGFMT(LogAngelscript, Log, "Disabled GenerateOverlapEvents on {} of {} instanced foliage components.", DisabledOverlapCount, InspectedFoliageComps);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -30,6 +30,6 @@ Report.SetNumberField("zeroInt", 0);
 Report.SetBoolField("falseFlag", false);
 
 FString Output = Report.SaveToString(false);
-Log(f"Empty and whitespace JSON edge report serialized ({Output.Len()} chars).");
+UE_LOGFMT(LogAngelscript, Log, "Empty and whitespace JSON edge report serialized ({} chars).", Output.Len());
 CodeMode::SetResultJson(Output);
 /** @end */

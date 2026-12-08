@@ -21,7 +21,7 @@ const float32 MaxTangentDelta = 15.0f;
 const float32 MaxAbsoluteSlope = 50.0f;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray Discontinuities;
 int32 ScannedCurves = 0;
@@ -29,7 +29,7 @@ int32 ScannedCurves = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"CurveFloat")
+	if (Asset.AssetClassPath.AssetName != FName("CurveFloat"))
 	{
 		continue;
 	}
@@ -78,11 +78,11 @@ Report.SetArrayField("discontinuities", Discontinuities);
 
 if (Discontinuities.Num() > 0)
 {
-	Warning(f"Detected {Discontinuities.Num()} tangent discontinuities or extreme slopes across {ScannedCurves} UCurveFloat assets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} tangent discontinuities or extreme slopes across {} UCurveFloat assets.", Discontinuities.Num(), ScannedCurves);
 }
 else
 {
-	Log(f"All cubic tangents across {ScannedCurves} UCurveFloat assets are smooth and within slope limits.");
+	UE_LOGFMT(LogAngelscript, Log, "All cubic tangents across {} UCurveFloat assets are smooth and within slope limits.", ScannedCurves);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

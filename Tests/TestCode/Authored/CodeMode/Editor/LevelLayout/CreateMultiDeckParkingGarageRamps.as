@@ -42,8 +42,8 @@ for (int32 DeckIdx = 0; DeckIdx < DeckCount; ++DeckIdx)
 	if (FloorSlab != nullptr)
 	{
 		FloorSlab.Modify();
-		FloorSlab.Tags.Add(FName(f"ParkingGarage_Deck_{DeckIdx}"));
-		FloorSlab.Tags.Add(n"GreyboxParkingGarage");
+		FloorSlab.Tags.Add(FName(FString::Format("ParkingGarage_Deck_{}", DeckIdx)));
+		FloorSlab.Tags.Add(FName("GreyboxParkingGarage"));
 		FloorSlab.SetActorScale3D(FVector(DeckLengthXCm / 100.0, DeckWidthYCm / 100.0, 0.3));
 		DeckSlabs += 1;
 	}
@@ -56,8 +56,8 @@ for (int32 DeckIdx = 0; DeckIdx < DeckCount; ++DeckIdx)
 		if (Barrier != nullptr)
 		{
 			Barrier.Modify();
-			Barrier.Tags.Add(FName(f"ParkingGarage_Deck{DeckIdx}_Barrier_{Side}"));
-			Barrier.Tags.Add(n"GreyboxParkingGarage");
+			Barrier.Tags.Add(FName(FString::Format("ParkingGarage_Deck{}_Barrier_{}", DeckIdx, Side)));
+			Barrier.Tags.Add(FName("GreyboxParkingGarage"));
 			Barrier.SetActorScale3D(FVector(DeckLengthXCm / 100.0, 0.35, 1.1));
 			BarriersSpawned += 1;
 		}
@@ -81,8 +81,8 @@ for (int32 DeckIdx = 0; DeckIdx < DeckCount; ++DeckIdx)
 			if (Col != nullptr)
 			{
 				Col.Modify();
-				Col.Tags.Add(FName(f"ParkingGarage_Deck{DeckIdx}_Col_{CX}_{RY}"));
-				Col.Tags.Add(n"GreyboxParkingGarage");
+				Col.Tags.Add(FName(FString::Format("ParkingGarage_Deck{}_Col_{}_{}", DeckIdx, CX, RY)));
+				Col.Tags.Add(FName("GreyboxParkingGarage"));
 				Col.SetActorScale3D(FVector(0.65, 0.65, DeckHeightCm / 100.0));
 				PillarsSpawned += 1;
 			}
@@ -99,8 +99,8 @@ for (int32 DeckIdx = 0; DeckIdx < DeckCount; ++DeckIdx)
 	if (Ramp != nullptr)
 	{
 		Ramp.Modify();
-		Ramp.Tags.Add(FName(f"ParkingGarage_Ramp_{DeckIdx}_To_{DeckIdx + 1}"));
-		Ramp.Tags.Add(n"GreyboxParkingGarage");
+		Ramp.Tags.Add(FName(FString::Format("ParkingGarage_Ramp_{}_To_{}", DeckIdx, DeckIdx + 1)));
+		Ramp.Tags.Add(FName("GreyboxParkingGarage"));
 		Ramp.SetActorScale3D(FVector(RampLenCm / 100.0, RampWidthCm / 100.0, 0.28));
 		RampsSpawned += 1;
 	}
@@ -113,6 +113,6 @@ Report.SetNumberField("rampsSpawned", RampsSpawned);
 Report.SetNumberField("barriersSpawned", BarriersSpawned);
 Report.SetNumberField("rampSlopeDeg", FMath::RadiansToDegrees(FMath::Atan2(DeckHeightCm, RampRunCm)));
 
-Log(f"Built {DeckSlabs}-deck parking garage with {PillarsSpawned} pillars, {RampsSpawned} vehicle ramps, and {BarriersSpawned} barriers.");
+UE_LOGFMT(LogAngelscript, Log, "Built {}-deck parking garage with {} pillars, {} vehicle ramps, and {} barriers.", DeckSlabs, PillarsSpawned, RampsSpawned, BarriersSpawned);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

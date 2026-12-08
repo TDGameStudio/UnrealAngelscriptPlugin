@@ -24,7 +24,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> QuestGates;
-GetAllActorsOfClassWithTag(n"QuestGate", QuestGates);
+GetAllActorsOfClassWithTag(FName("QuestGate"), QuestGates);
 
 FJsonArray Desyncs;
 
@@ -70,6 +70,6 @@ Report.SetNumberField("desyncCount", Desyncs.Num());
 Report.SetBoolField("passed", Desyncs.Num() == 0);
 Report.SetArrayField("desyncs", Desyncs);
 
-Log(f"Quest world-flag sync audit checked {QuestGates.Num()} quest gates ({Desyncs.Num()} state desyncs).");
+UE_LOGFMT(LogAngelscript, Log, "Quest world-flag sync audit checked {} quest gates ({} state desyncs).", QuestGates.Num(), Desyncs.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

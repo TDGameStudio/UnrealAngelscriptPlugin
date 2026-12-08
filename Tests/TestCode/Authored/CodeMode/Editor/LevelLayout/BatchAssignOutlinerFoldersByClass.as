@@ -36,22 +36,22 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	FName TargetFolder = NAME_None;
 	if (Cast<AStaticMeshActor>(Actor) != nullptr)
 	{
-		TargetFolder = n"Level/Geometry/StaticMeshes";
+		TargetFolder = FName("Level/Geometry/StaticMeshes");
 		StaticMeshCount += 1;
 	}
 	else if (Cast<ALight>(Actor) != nullptr)
 	{
-		TargetFolder = n"Level/Lighting";
+		TargetFolder = FName("Level/Lighting");
 		LightCount += 1;
 	}
 	else if (Cast<ACameraActor>(Actor) != nullptr)
 	{
-		TargetFolder = n"Level/Cameras";
+		TargetFolder = FName("Level/Cameras");
 		CameraCount += 1;
 	}
 	else if (Cast<AVolume>(Actor) != nullptr)
 	{
-		TargetFolder = n"Level/Volumes";
+		TargetFolder = FName("Level/Volumes");
 		VolumeCount += 1;
 	}
 	else
@@ -74,6 +74,6 @@ Report.SetNumberField("cameras", CameraCount);
 Report.SetNumberField("volumes", VolumeCount);
 Report.SetNumberField("unchanged", UnchangedCount);
 
-Log(f"Organized {TotalOrganized} level actors into World Outliner folders by actor class.");
+UE_LOGFMT(LogAngelscript, Log, "Organized {} level actors into World Outliner folders by actor class.", TotalOrganized);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

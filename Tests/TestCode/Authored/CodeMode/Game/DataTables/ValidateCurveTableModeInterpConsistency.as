@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> CurveAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"CurveTable"), CurveAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("CurveTable")), CurveAssets);
 
 int32 SimpleTableCount = 0;
 int32 RichTableCount = 0;
@@ -45,8 +45,10 @@ for (int32 i = 0; i < CurveAssets.Num(); ++i)
 
 	FString TablePath = Table.GetPathName();
 	TMap<FName, FRealCurve> RowMap = Table.GetRowMap();
-	for (auto RowName, auto CurvePtr : RowMap)
+	for (auto& __Pair : RowMap)
 	{
+		auto RowName = __Pair.Key;
+		auto CurvePtr = __Pair.Value;
 		if (CurvePtr == nullptr || CurvePtr.GetNumKeys() < 2)
 		{
 			continue;
@@ -92,6 +94,6 @@ Report.SetNumberField("richCurveTables", RichTableCount);
 Report.SetNumberField("overshootCurveCount", OvershootCurves.Num());
 Report.SetArrayField("overshootCurves", OvershootCurves);
 
-Log(f"CurveTable mode audit: {SimpleTableCount} Simple, {RichTableCount} Rich; {OvershootCurves.Num()} rich curves overshoot key bounds.");
+UE_LOGFMT(LogAngelscript, Log, "CurveTable mode audit: {} Simple, {} Rich; {} rich curves overshoot key bounds.", SimpleTableCount, RichTableCount, OvershootCurves.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -13,7 +13,7 @@
 bool ResetClearsFName()
 {
 	TOptional<FName> Optional;
-	Optional.Set(n"Red");
+	Optional.Set(FName("Red"));
 	Optional.Reset();
 	bool bResetUnset = !Optional.IsSet();
 	Optional.Reset();

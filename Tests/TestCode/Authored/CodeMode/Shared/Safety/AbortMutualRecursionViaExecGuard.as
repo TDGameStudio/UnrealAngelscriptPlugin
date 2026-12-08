@@ -21,7 +21,7 @@ int32 PingStep(int32 Counter)
 {
 	if ((Counter % 250) == 0)
 	{
-		Log(f"Mutual recursion ping checkpoint counter={Counter}.");
+		UE_LOGFMT(LogAngelscript, Log, "Mutual recursion ping checkpoint counter={}.", Counter);
 	}
 	return PongStep(Counter + 1);
 }
@@ -33,8 +33,8 @@ int32 PongStep(int32 Counter)
 
 void Main()
 {
-	Log("Starting mutual recursion safety guardrail test.");
+	UE_LOGFMT(LogAngelscript, Log, "Starting mutual recursion safety guardrail test.");
 	int32 FinalValue = PingStep(0);
-	CodeMode::Emit(f"unreachable-final={FinalValue}");
+	CodeMode::Emit(FString::Format("unreachable-final={}", FinalValue));
 }
 /** @end */

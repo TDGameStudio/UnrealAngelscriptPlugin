@@ -89,11 +89,11 @@ Report.SetArrayField("suspiciousActors", SuspiciousAlwaysRelevant);
 
 if (SuspiciousAlwaysRelevant.Num() > 0)
 {
-	Warning(f"Found {SuspiciousAlwaysRelevant.Num()} non-Info actors with bAlwaysRelevant=true.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} non-Info actors with bAlwaysRelevant=true.", SuspiciousAlwaysRelevant.Num());
 }
 else
 {
-	Log(f"Always-relevant audit clean: {AlwaysRelevantTotal} always-relevant actors, all expected types.");
+	UE_LOGFMT(LogAngelscript, Log, "Always-relevant audit clean: {} always-relevant actors, all expected types.", AlwaysRelevantTotal);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

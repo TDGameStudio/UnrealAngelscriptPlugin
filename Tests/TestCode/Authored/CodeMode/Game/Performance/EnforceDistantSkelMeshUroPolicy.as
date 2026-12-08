@@ -104,6 +104,6 @@ Report.SetNumberField("distantComponentsEvaluated", EvaluatedComps);
 Report.SetNumberField("componentsOptimized", ModifiedComps);
 Report.SetArrayField("modifiedComponents", ModifiedList);
 
-Log(f"Distance-based URO enforcement: optimized {ModifiedComps}/{EvaluatedComps} skeletal components beyond {ThresholdDistCm}cm.");
+UE_LOGFMT(LogAngelscript, Log, "Distance-based URO enforcement: optimized {}/{} skeletal components beyond {}cm.", ModifiedComps, EvaluatedComps, ThresholdDistCm);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

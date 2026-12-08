@@ -34,7 +34,7 @@ for (int32 Index = 0; Index < Edges.Num(); ++Index)
 	int32 InPrev = InDegree.Contains(ToMod) ? InDegree[ToMod] : 0;
 	InDegree.Add(ToMod, InPrev + 1);
 
-	EdgeLookup.Add(f"{FromMod}=>{ToMod}", true);
+	EdgeLookup.Add(FString::Format("{}=>{}", FromMod, ToMod), true);
 }
 
 FJsonArray MutualCycles;
@@ -42,19 +42,21 @@ for (int32 Index = 0; Index < Edges.Num(); ++Index)
 {
 	FString FromMod = Edges[Index].ImporterModule;
 	FString ToMod = Edges[Index].ImportedModule;
-	if (FromMod < ToMod && EdgeLookup.Contains(f"{ToMod}=>{FromMod}"))
+	if (FromMod < ToMod && EdgeLookup.Contains(FString::Format("{}=>{}", ToMod, FromMod)))
 	{
 		FJsonObject Pair;
 		Pair.SetStringField("moduleA", FromMod);
 		Pair.SetStringField("moduleB", ToMod);
 		MutualCycles.AddObject(Pair);
-		Warning(f"Mutual AngelScript module import cycle detected between {FromMod} and {ToMod}.");
+		UE_LOGFMT(LogAngelscript, Warning, "Mutual AngelScript module import cycle detected between {} and {}.", FromMod, ToMod);
 	}
 }
 
 FJsonArray HighFanInHubs;
-for (auto ModName, auto DepCount : InDegree)
+for (auto& __Pair : InDegree)
 {
+	auto ModName = __Pair.Key;
+	auto DepCount = __Pair.Value;
 	if (DepCount >= 10 && HighFanInHubs.Num() < 40)
 	{
 		FJsonObject Hub;
@@ -73,6 +75,6 @@ Report.SetNumberField("mutualCycleCount", MutualCycles.Num());
 Report.SetArrayField("mutualCycles", MutualCycles);
 Report.SetArrayField("highFanInHubs", HighFanInHubs);
 
-Log(f"Inspected {Edges.Num()} module dependency edges ({HighFanInHubs.Num()} high-fanin hubs, {MutualCycles.Num()} mutual cycles).");
+UE_LOGFMT(LogAngelscript, Log, "Inspected {} module dependency edges ({} high-fanin hubs, {} mutual cycles).", Edges.Num(), HighFanInHubs.Num(), MutualCycles.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

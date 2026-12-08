@@ -44,7 +44,7 @@ FString ActorLabel = Spawned.GetActorNameOrLabel();
 Spawned.DestroyActor();
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetStringField("actor", ActorLabel);
 Report.SetNumberField("requestedX", RequestedLocation.X);
 Report.SetNumberField("requestedY", RequestedLocation.Y);
@@ -56,6 +56,6 @@ Report.SetNumberField("displacementCm", DisplacementCm);
 Report.SetBoolField("wasAdjusted", bWasAdjusted);
 Report.SetBoolField("cleanedUp", true);
 
-Log(f"Spawned {ActorLabel} with displacement {DisplacementCm} cm (adjusted={bWasAdjusted}) and cleaned up.");
+UE_LOGFMT(LogAngelscript, Log, "Spawned {} with displacement {} cm (adjusted={}) and cleaned up.", ActorLabel, DisplacementCm, bWasAdjusted);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

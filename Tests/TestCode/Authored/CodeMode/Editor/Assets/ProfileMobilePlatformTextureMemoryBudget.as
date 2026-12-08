@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MobileAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Mobile", MobileAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Mobile"), MobileAssets, true);
 
 const int32 MaxMobileTexDim = 1024;
 const int64 MaxMobileTexBytes = 2 * 1024 * 1024;
@@ -27,7 +27,7 @@ FJsonArray BudgetViolations;
 for (int32 Index = 0; Index < MobileAssets.Num(); ++Index)
 {
 	FAssetData Asset = MobileAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Texture2D")
+	if (Asset.AssetClassPath.AssetName != FName("Texture2D"))
 	{
 		continue;
 	}
@@ -35,8 +35,8 @@ for (int32 Index = 0; Index < MobileAssets.Num(); ++Index)
 	TexturesAudited += 1;
 	FString DimTag;
 	FString CompTag;
-	IAssetRegistry::GetAssetTagValue(Asset, n"Dimensions", DimTag);
-	IAssetRegistry::GetAssetTagValue(Asset, n"CompressionSettings", CompTag);
+	IAssetRegistry::GetAssetTagValue(Asset, FName("Dimensions"), DimTag);
+	IAssetRegistry::GetAssetTagValue(Asset, FName("CompressionSettings"), CompTag);
 	int64 DiskBytes = IAssetRegistry::GetPackageDiskSize(Asset.PackageName);
 
 	int32 Width = 0;
@@ -55,7 +55,7 @@ for (int32 Index = 0; Index < MobileAssets.Num(); ++Index)
 	if (bExceedsDim || bUncompressed || bExceedsDisk)
 	{
 		FJsonObject Violation;
-		Violation.SetStringField("packageName", f"{Asset.PackageName}");
+		Violation.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
 		Violation.SetStringField("dimensions", DimTag);
 		Violation.SetStringField("compression", CompTag);
 		Violation.SetNumberField("diskSizeKB", DiskBytes / 1024);
@@ -73,11 +73,11 @@ Report.SetArrayField("budgetViolations", BudgetViolations);
 
 if (BudgetViolations.Num() > 0)
 {
-	Warning(f"Mobile texture budget audit found {BudgetViolations.Num()} textures exceeding 1024px, compression, or 2 MB caps.");
+	UE_LOGFMT(LogAngelscript, Warning, "Mobile texture budget audit found {} textures exceeding 1024px, compression, or 2 MB caps.", BudgetViolations.Num());
 }
 else
 {
-	Log(f"All {TexturesAudited} mobile Texture2D assets meet resolution, compression, and disk budgets.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} mobile Texture2D assets meet resolution, compression, and disk budgets.", TexturesAudited);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

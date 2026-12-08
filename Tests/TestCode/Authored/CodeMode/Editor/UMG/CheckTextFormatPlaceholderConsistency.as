@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> LocTables;
-IAssetRegistry::GetAssetsByPath(n"/Game/Localization", LocTables, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Localization"), LocTables, true);
 
 FJsonArray MalformedRows;
 int32 AuditedTables = 0;
@@ -79,5 +79,5 @@ Report.SetNumberField("malformedCount", MalformedRows.Num());
 Report.SetArrayField("malformedRows", MalformedRows);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Audited {AuditedRows} rows across {AuditedTables} localization tables; found {MalformedRows.Num()} format issues.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} rows across {} localization tables; found {} format issues.", AuditedRows, AuditedTables, MalformedRows.Num());
 /** @end */

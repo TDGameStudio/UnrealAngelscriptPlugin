@@ -392,9 +392,9 @@ bool ObserveSurface016Nominal()
 {
 	FHitResult Hit(FVector::ZeroVector, FVector(100.0, 0.0, 0.0));
 	FName DefaultName = Hit.BoneName;
-	Hit.BoneName = n"spine_01";
+	Hit.BoneName = FName("spine_01");
 	FName Assigned = Hit.BoneName;
-	return DefaultName == NAME_None && Assigned == n"spine_01";
+	return DefaultName == NAME_None && Assigned == FName("spine_01");
 }
 /** @end */
 /**
@@ -415,9 +415,9 @@ bool ObserveSurface017Nominal()
 {
 	FHitResult Hit(FVector::ZeroVector, FVector(100.0, 0.0, 0.0));
 	FName DefaultName = Hit.MyBoneName;
-	Hit.MyBoneName = n"weapon_r";
+	Hit.MyBoneName = FName("weapon_r");
 	FName Assigned = Hit.MyBoneName;
-	return DefaultName == NAME_None && Assigned == n"weapon_r";
+	return DefaultName == NAME_None && Assigned == FName("weapon_r");
 }
 /** @end */
 /**

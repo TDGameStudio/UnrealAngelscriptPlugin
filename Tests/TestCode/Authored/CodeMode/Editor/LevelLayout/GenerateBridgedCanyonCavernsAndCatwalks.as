@@ -44,8 +44,8 @@ for (int32 Index = 0; Index < LedgeCount; ++Index)
 	if (Ledge != nullptr)
 	{
 		Ledge.Modify();
-		Ledge.Tags.Add(FName(f"Canyon_CatwalkLedge_{Index}"));
-		Ledge.Tags.Add(n"GreyboxCatwalk");
+		Ledge.Tags.Add(FName(FString::Format("Canyon_CatwalkLedge_{}", Index)));
+		Ledge.Tags.Add(FName("GreyboxCatwalk"));
 		Ledge.SetActorScale3D(FVector(CatwalkLengthCm / 100.0, CatwalkWidthCm / 100.0, 0.22));
 		LedgesSpawned += 1;
 	}
@@ -55,8 +55,8 @@ for (int32 Index = 0; Index < LedgeCount; ++Index)
 	if (Strut != nullptr)
 	{
 		Strut.Modify();
-		Strut.Tags.Add(FName(f"Canyon_CatwalkStrut_{Index}"));
-		Strut.Tags.Add(n"GreyboxCatwalk");
+		Strut.Tags.Add(FName(FString::Format("Canyon_CatwalkStrut_{}", Index)));
+		Strut.Tags.Add(FName("GreyboxCatwalk"));
 		Strut.SetActorScale3D(FVector(0.35, 2.2, 0.35));
 	}
 }
@@ -82,8 +82,8 @@ for (int32 Index = 0; Index < LedgeCenters.Num() - 1; ++Index)
 	if (Bridge != nullptr)
 	{
 		Bridge.Modify();
-		Bridge.Tags.Add(FName(f"Canyon_CrossBridge_{Index}_To_{Index + 1}"));
-		Bridge.Tags.Add(n"GreyboxCatwalk");
+		Bridge.Tags.Add(FName(FString::Format("Canyon_CrossBridge_{}_To_{}", Index, Index + 1)));
+		Bridge.Tags.Add(FName("GreyboxCatwalk"));
 		Bridge.SetActorScale3D(FVector(SpanLen / 100.0, 1.8, 0.2));
 		BridgesSpawned += 1;
 	}
@@ -95,6 +95,6 @@ Report.SetNumberField("bridgesSpawned", BridgesSpawned);
 Report.SetNumberField("totalClimbCm", float64(LedgeCount - 1) * ElevationStepZCm);
 Report.SetNumberField("maxBridgeSlopeDeg", MaxBridgeSlopeDeg);
 
-Log(f"Generated canyon catwalk network with {LedgesSpawned} ledges and {BridgesSpawned} cross-canyon bridges (max slope {MaxBridgeSlopeDeg} deg).");
+UE_LOGFMT(LogAngelscript, Log, "Generated canyon catwalk network with {} ledges and {} cross-canyon bridges (max slope {} deg).", LedgesSpawned, BridgesSpawned, MaxBridgeSlopeDeg);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

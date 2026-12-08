@@ -52,14 +52,14 @@ for (int32 Index = 0; Index < Controllers.Num(); ++Index)
 	for (int32 KeyIdx = 0; KeyIdx < Keys.Num(); ++KeyIdx)
 	{
 		FBlackboardKeyDump Entry = Keys[KeyIdx];
-		if (Entry.KeyName == n"IsInCombat" && Entry.ValueText == "true")
+		if (Entry.KeyName == FName("IsInCombat") && Entry.ValueText == "true")
 		{
 			bInCombat = true;
 		}
-		if ((Entry.KeyName == n"TargetActor" || Entry.KeyName == n"EnemyActor") && Entry.bIsValueNull)
+		if ((Entry.KeyName == FName("TargetActor") || Entry.KeyName == FName("EnemyActor")) && Entry.bIsValueNull)
 		{
 			bHasNullTarget = true;
-			TargetKeyName = f"{Entry.KeyName}";
+			TargetKeyName = FString::Format("{}", Entry.KeyName);
 		}
 	}
 
@@ -70,7 +70,7 @@ for (int32 Index = 0; Index < Controllers.Num(); ++Index)
 		Violation.SetStringField("pawn", AI.GetPawn() != nullptr ? AI.GetPawn().GetActorNameOrLabel() : "None");
 		Violation.SetStringField("nullKey", TargetKeyName);
 		NullTargetViolations.AddObject(Violation);
-		Warning(f"AI {AI.GetActorNameOrLabel()} has IsInCombat=true with null Blackboard key {TargetKeyName}.");
+		UE_LOGFMT(LogAngelscript, Warning, "AI {} has IsInCombat=true with null Blackboard key {}.", AI.GetActorNameOrLabel(), TargetKeyName);
 	}
 }
 
@@ -79,6 +79,6 @@ Report.SetNumberField("inspectedBlackboards", InspectedBlackboards);
 Report.SetNumberField("nullTargetViolationCount", NullTargetViolations.Num());
 Report.SetArrayField("violations", NullTargetViolations);
 
-Log(f"Blackboard null-target audit: {NullTargetViolations.Num()} combat-without-target violations across {InspectedBlackboards} blackboards.");
+UE_LOGFMT(LogAngelscript, Log, "Blackboard null-target audit: {} combat-without-target violations across {} blackboards.", NullTargetViolations.Num(), InspectedBlackboards);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

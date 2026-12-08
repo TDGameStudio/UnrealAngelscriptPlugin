@@ -21,7 +21,7 @@ int32 MaxSlabCountBudget = 2;
 int32 MaxBytesPerPixelBudget = 64;
 
 TArray<FAssetData> Materials;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("Material")), Materials);
 
 FJsonArray OverBudgetSubstrate;
 int32 SubstrateMaterialCount = 0;
@@ -30,7 +30,7 @@ FString HeaviestSubstrateMat = "None";
 
 for (int32 Index = 0; Index < Materials.Num(); ++Index)
 {
-	FString PackageStr = f"{Materials[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", Materials[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -78,11 +78,11 @@ Report.SetArrayField("overBudgetMaterials", OverBudgetSubstrate);
 
 if (OverBudgetSubstrate.Num() > 0)
 {
-	Warning(f"Found {OverBudgetSubstrate.Num()} Substrate materials exceeding {MaxSlabCountBudget} slabs or {MaxBytesPerPixelBudget} BPP (peak {PeakBytesPerPixel} BPP).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Substrate materials exceeding {} slabs or {} BPP (peak {} BPP).", OverBudgetSubstrate.Num(), MaxSlabCountBudget, MaxBytesPerPixelBudget, PeakBytesPerPixel);
 }
 else
 {
-	Log(f"All {SubstrateMaterialCount} Substrate materials fit within slab and bytes-per-pixel GBuffer budgets.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} Substrate materials fit within slab and bytes-per-pixel GBuffer budgets.", SubstrateMaterialCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -60,7 +60,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			IntegrityViolations++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Geo.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Geo.GetName()));
 			Item.SetNumberField("totalNodes", Hierarchy.TotalNodeCount);
 			Item.SetNumberField("maxDepth", Hierarchy.MaxHierarchyDepth);
 			Item.SetNumberField("orphanNodes", Hierarchy.OrphanNodeCount);
@@ -71,18 +71,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedCollections", AuditedCount);
 Report.SetNumberField("integrityViolations", IntegrityViolations);
 Report.SetArrayField("violations", ViolationList);
 
 if (IntegrityViolations > 0)
 {
-	Warning(f"Found {IntegrityViolations} GeometryCollection cluster hierarchy integrity issues across {AuditedCount} components.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} GeometryCollection cluster hierarchy integrity issues across {} components.", IntegrityViolations, AuditedCount);
 }
 else
 {
-	Log(f"Cluster hierarchy integrity verified cleanly across {AuditedCount} GeometryCollection components.");
+	UE_LOGFMT(LogAngelscript, Log, "Cluster hierarchy integrity verified cleanly across {} GeometryCollection components.", AuditedCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -65,6 +65,6 @@ Report.SetNumberField("overElementBudgetCount", OverElementBudget);
 Report.SetNumberField("overByteBudgetCount", OverByteBudget);
 Report.SetArrayField("migrationCandidates", OversizedArrays);
 
-Log(f"Raw replicated TArrays: {ArrayProps.Num()} scanned, {OversizedArrays.Num()} exceed budget and should consider FFastArraySerializer.");
+UE_LOGFMT(LogAngelscript, Log, "Raw replicated TArrays: {} scanned, {} exceed budget and should consider FFastArraySerializer.", ArrayProps.Num(), OversizedArrays.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

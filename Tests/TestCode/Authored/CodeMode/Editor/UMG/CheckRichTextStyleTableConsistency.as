@@ -18,14 +18,14 @@
  * @topic CodeMode
  */
 TArray<FAssetData> WidgetAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), WidgetAssets, true);
 
 FJsonArray BrokenRichText;
 int32 RichTextChecked = 0;
 
 for (int32 i = 0; i < WidgetAssets.Num(); ++i)
 {
-	if (WidgetAssets[i].AssetClassPath.GetAssetName() != n"WidgetBlueprint")
+	if (WidgetAssets[i].AssetClassPath.GetAssetName() != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -54,7 +54,7 @@ for (int32 i = 0; i < WidgetAssets.Num(); ++i)
 		}
 
 		TArray<FName> ValidRows = StyleSet.GetRowNames();
-		bool bHasDefaultRow = ValidRows.Contains(n"Default");
+		bool bHasDefaultRow = ValidRows.Contains(FName("Default"));
 		FString SampleText = RichText.GetText().ToString();
 
 		FJsonArray MissingTags;
@@ -102,5 +102,5 @@ Report.SetNumberField("issueCount", BrokenRichText.Num());
 Report.SetArrayField("issues", BrokenRichText);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Checked {RichTextChecked} RichTextBlocks; found {BrokenRichText.Num()} style table or markup mismatches.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} RichTextBlocks; found {} style table or markup mismatches.", RichTextChecked, BrokenRichText.Num());
 /** @end */

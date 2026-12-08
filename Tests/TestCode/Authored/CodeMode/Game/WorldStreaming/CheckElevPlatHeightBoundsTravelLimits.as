@@ -26,7 +26,7 @@ const float64 MaxShaftProbeCm = 12000.0;
 const float64 MinHeadroomCm = 200.0;
 
 TArray<AActor> Elevators;
-GetAllActorsOfClassWithTag(n"Elevator", Elevators);
+GetAllActorsOfClassWithTag(FName("Elevator"), Elevators);
 
 int32 AuditedElevators = 0;
 int32 OutOfBoundsCount = 0;
@@ -86,6 +86,6 @@ Report.SetNumberField("auditedElevators", AuditedElevators);
 Report.SetNumberField("outOfBoundsCount", OutOfBoundsCount);
 Report.SetArrayField("findings", Findings);
 
-Log(f"Elevator travel bounds audit: {OutOfBoundsCount} of {AuditedElevators} elevators flagged for headroom or shaft floor anomalies.");
+UE_LOGFMT(LogAngelscript, Log, "Elevator travel bounds audit: {} of {} elevators flagged for headroom or shaft floor anomalies.", OutOfBoundsCount, AuditedElevators);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

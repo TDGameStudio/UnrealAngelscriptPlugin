@@ -62,7 +62,7 @@ for (int32 ActorIdx = 0; ActorIdx < PackedActors.Num(); ++ActorIdx)
 		{
 			FJsonObject Entry;
 			Entry.SetStringField("actor", Pack.GetActorNameOrLabel());
-			Entry.SetStringField("component", f"{Ism.GetName()}");
+			Entry.SetStringField("component", FString::Format("{}", Ism.GetName()));
 			Entry.SetBoolField("hasNegativeScale", bHasNegAxis);
 			Entry.SetBoolField("invertedWinding", bInverted);
 			NegativeEntries.AddObject(Entry);
@@ -79,11 +79,11 @@ Report.SetArrayField("flaggedComponents", NegativeEntries);
 
 if (NegativeScaleCount > 0)
 {
-	Warning(f"Found {NegativeScaleCount} negative-scale ISM instances ({InvertedWindingCount} inverted winding) inside PackedLevelActors.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} negative-scale ISM instances ({} inverted winding) inside PackedLevelActors.", NegativeScaleCount, InvertedWindingCount);
 }
 else
 {
-	Log(f"Verified {AuditedInstances} PackedLevelActor ISM instances with zero negative scale axes.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} PackedLevelActor ISM instances with zero negative scale axes.", AuditedInstances);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

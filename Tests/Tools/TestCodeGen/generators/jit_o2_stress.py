@@ -13,7 +13,7 @@ from .common import PositiveCase, PositiveGroup, ThemeOutput
 
 def _build_o2_stress_group() -> PositiveGroup:
     helpers = """\
-void AliasMutate(int& inout A, int& inout B)
+void AliasMutate(int& A, int& B)
 {
 \tA += 5;
 \tB *= 2;

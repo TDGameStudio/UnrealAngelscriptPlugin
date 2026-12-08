@@ -18,7 +18,7 @@
  */
 const float64 MinClearanceCm = 85.0;
 TArray<AActor> PipeActors;
-GetAllActorsOfClassWithTag(n"PipeSpline", PipeActors);
+GetAllActorsOfClassWithTag(FName("PipeSpline"), PipeActors);
 
 int32 CheckedPipes = 0;
 int32 TightBendViolations = 0;
@@ -48,6 +48,6 @@ Report.SetNumberField("checkedPipes", CheckedPipes);
 Report.SetNumberField("minClearanceCm", MinClearanceCm);
 Report.SetNumberField("tightBendViolations", TightBendViolations);
 Report.SetArrayField("violations", Violations);
-Log(f"Checked {CheckedPipes} PipeSpline actors for bend clearance ({TightBendViolations} violations).");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} PipeSpline actors for bend clearance ({} violations).", CheckedPipes, TightBendViolations);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

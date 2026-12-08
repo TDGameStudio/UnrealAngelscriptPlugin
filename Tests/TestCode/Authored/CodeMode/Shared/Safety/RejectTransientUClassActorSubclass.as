@@ -32,6 +32,6 @@ class ATransientGuardActor : AActor
 
 void Main()
 {
-	Log("Transient UCLASS AActor declaration must be rejected fail-closed before execution.");
+	UE_LOGFMT(LogAngelscript, Log, "Transient UCLASS AActor declaration must be rejected fail-closed before execution.");
 }
 /** @end */

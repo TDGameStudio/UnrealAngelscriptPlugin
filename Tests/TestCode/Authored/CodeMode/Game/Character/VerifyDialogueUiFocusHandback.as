@@ -39,7 +39,7 @@ for (int32 i = 0; i < Controllers.Num(); ++i)
 
 	AuditedControllers += 1;
 	FSlateInputFocusSnapshot Focus = SlateRuntime::GetPlayerInputAndFocusState(PC);
-	bool bDialogueOpen = (Focus.VisibleDialogueWidgetCount > 0 || PC.ActorHasTag(n"State:InDialogue"));
+	bool bDialogueOpen = (Focus.VisibleDialogueWidgetCount > 0 || PC.ActorHasTag(FName("State:InDialogue")));
 
 	bool bUiOnlyWithoutMenu = (!bDialogueOpen && !Focus.bHasVisibleModalUi && Focus.InputModeName == "UIOnly");
 	bool bFocusedCollapsedWidget = (Focus.bHasFocusedWidget && !Focus.bFocusedWidgetVisible);
@@ -66,11 +66,11 @@ Report.SetArrayField("focusTraps", FocusTraps);
 
 if (FocusTraps.Num() > 0)
 {
-	Warning(f"Dialogue UI focus audit detected {FocusTraps.Num()} focus or input-mode handback traps.");
+	UE_LOGFMT(LogAngelscript, Warning, "Dialogue UI focus audit detected {} focus or input-mode handback traps.", FocusTraps.Num());
 }
 else
 {
-	Log(f"Dialogue UI focus and input-mode handback audit passed across {AuditedControllers} controllers.");
+	UE_LOGFMT(LogAngelscript, Log, "Dialogue UI focus and input-mode handback audit passed across {} controllers.", AuditedControllers);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

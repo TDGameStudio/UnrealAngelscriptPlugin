@@ -62,6 +62,6 @@ Report.SetNumberField("recompiledModules", RecompiledCount);
 Report.SetNumberField("interfaceChangedModules", InterfaceChangedCount);
 Report.SetArrayField("interfaceBreakingModules", InterfaceBreakingModules);
 
-Log(f"ModuleCache early-cutoff analysis: {DirectHitCount} direct hits, {EarlyCutoffCount} early-cutoff hits, {RecompiledCount} recompiled ({InterfaceChangedCount} interface changes).");
+UE_LOGFMT(LogAngelscript, Log, "ModuleCache early-cutoff analysis: {} direct hits, {} early-cutoff hits, {} recompiled ({} interface changes).", DirectHitCount, EarlyCutoffCount, RecompiledCount, InterfaceChangedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

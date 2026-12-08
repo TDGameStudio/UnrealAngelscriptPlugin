@@ -21,7 +21,7 @@ float SafePitchFloor = 0.5;
 float SafePitchCeiling = 2.0;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio/SFX", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio/SFX"), Assets, true);
 
 FJsonArray ModifiedCues;
 int32 ScannedCues = 0;
@@ -83,6 +83,6 @@ Report.SetNumberField("scannedSoundCues", ScannedCues);
 Report.SetNumberField("modifiedCueCount", ModifiedCues.Num());
 Report.SetArrayField("modifiedCues", ModifiedCues);
 
-Log(f"Normalized pitch bounds on {ModifiedCues.Num()} of {ScannedCues} SFX SoundCues.");
+UE_LOGFMT(LogAngelscript, Log, "Normalized pitch bounds on {} of {} SFX SoundCues.", ModifiedCues.Num(), ScannedCues);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -58,7 +58,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 			{
 				FJsonObject Item;
 				Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-				Item.SetStringField("component", f"{Prim.GetName()}");
+				Item.SetStringField("component", FString::Format("{}", Prim.GetName()));
 				Item.SetNumberField("boundsRadiusCm", Radius);
 				Item.SetBoolField("visible", Prim.IsVisible());
 				MicroPropList.AddObject(Item);
@@ -73,6 +73,6 @@ Report.SetNumberField("radiusThresholdCm", MicroPropRadiusLimit);
 Report.SetNumberField("tinyShadowCasterCount", TinyShadowCasters);
 Report.SetArrayField("microPropShadowCasters", MicroPropList);
 
-Log(f"Micro-prop shadow audit: {TinyShadowCasters} of {ShadowCastingTotal} shadow casters have radius < {MicroPropRadiusLimit} cm.");
+UE_LOGFMT(LogAngelscript, Log, "Micro-prop shadow audit: {} of {} shadow casters have radius < {} cm.", TinyShadowCasters, ShadowCastingTotal, MicroPropRadiusLimit);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

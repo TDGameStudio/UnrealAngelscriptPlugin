@@ -18,7 +18,7 @@
  */
 
 TArray<AActor> PivotMarkers;
-GetAllActorsOfClassWithTag(n"RadialPivot", PivotMarkers);
+GetAllActorsOfClassWithTag(FName("RadialPivot"), PivotMarkers);
 FVector PivotCenter = (PivotMarkers.Num() > 0 && PivotMarkers[0] != nullptr) ? PivotMarkers[0].GetActorLocation() : FVector::ZeroVector;
 
 TArray<AActor> SourceActors = CodeMode::Editor::GetSelectedActors();
@@ -28,7 +28,7 @@ int32 TotalSpawned = 0;
 
 if (SourceActors.Num() == 0)
 {
-	Warning("Select one or more actors to duplicate around the radial symmetry pivot.");
+	UE_LOGFMT(LogAngelscript, Warning, "Select one or more actors to duplicate around the radial symmetry pivot.");
 }
 else
 {
@@ -67,6 +67,6 @@ Report.SetNumberField("symmetryFolds", SymmetryFolds);
 Report.SetNumberField("sourceCount", SourceActors.Num());
 Report.SetNumberField("totalSpawned", TotalSpawned);
 
-Log(f"Generated {SymmetryFolds}-fold radial symmetry layout with {TotalSpawned} duplicated actors.");
+UE_LOGFMT(LogAngelscript, Log, "Generated {}-fold radial symmetry layout with {} duplicated actors.", SymmetryFolds, TotalSpawned);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

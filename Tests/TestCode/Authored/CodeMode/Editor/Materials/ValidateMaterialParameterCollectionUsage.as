@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Collections;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"MaterialParameterCollection"), Collections);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("MaterialParameterCollection")), Collections);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -31,7 +31,7 @@ int32 AuditedCount = 0;
 
 for (int32 Idx = 0; Idx < Collections.Num(); ++Idx)
 {
-	FString Pkg = f"{Collections[Idx].PackageName}";
+	FString Pkg = FString::Format("{}", Collections[Idx].PackageName);
 	if (!Pkg.StartsWith("/Game/"))
 	{
 		continue;
@@ -54,6 +54,6 @@ Report.SetNumberField("auditedCollections", AuditedCount);
 Report.SetNumberField("unusedCount", UnusedCollections.Num());
 Report.SetArrayField("unusedCollections", UnusedCollections);
 
-Log(f"Validated {AuditedCount} MaterialParameterCollections ({UnusedCollections.Num()} unused).");
+UE_LOGFMT(LogAngelscript, Log, "Validated {} MaterialParameterCollections ({} unused).", AuditedCount, UnusedCollections.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

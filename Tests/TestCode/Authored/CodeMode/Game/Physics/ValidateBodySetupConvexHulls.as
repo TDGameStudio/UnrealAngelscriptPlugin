@@ -99,12 +99,12 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalHullsChecked", TotalHullsChecked);
 Report.SetNumberField("degenerateHullCount", DegenerateHullCount);
 Report.SetNumberField("highVertexHullCount", HighVertexHullCount);
 Report.SetArrayField("offenders", Offenders);
 
-Log(f"Convex hull audit inspected {TotalHullsChecked} hulls: {DegenerateHullCount} degenerate, {HighVertexHullCount} over 64 vertices.");
+UE_LOGFMT(LogAngelscript, Log, "Convex hull audit inspected {} hulls: {} degenerate, {} over 64 vertices.", TotalHullsChecked, DegenerateHullCount, HighVertexHullCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -49,6 +49,6 @@ Report.SetNumberField("sectionCount", SectionHeaders.Num());
 Report.SetArrayField("sections", SectionHeaders);
 Report.SetArrayField("highlights", MemoryHighlights);
 
-Log(f"Captured memreport -full: {Lines.Num()} lines, {SectionHeaders.Num()} major sections, {MemoryHighlights.Num()} highlights.");
+UE_LOGFMT(LogAngelscript, Log, "Captured memreport -full: {} lines, {} major sections, {} highlights.", Lines.Num(), SectionHeaders.Num(), MemoryHighlights.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

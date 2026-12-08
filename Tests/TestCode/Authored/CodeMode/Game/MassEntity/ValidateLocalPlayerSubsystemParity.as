@@ -44,7 +44,7 @@ for (int32 Index = 0; Index < PlayerSummaries.Num(); ++Index)
 	if (Player.SubsystemCount != BaselineCount || !Player.bHasEnhancedInputSubsystem)
 	{
 		ParityMismatches.AddObject(Entry);
-		Warning(f"LocalPlayer #{Player.ControllerId} subsystem parity mismatch: count={Player.SubsystemCount} vs baseline={BaselineCount}.");
+		UE_LOGFMT(LogAngelscript, Warning, "LocalPlayer #{} subsystem parity mismatch: count={} vs baseline={}.", Player.ControllerId, Player.SubsystemCount, BaselineCount);
 	}
 }
 
@@ -55,6 +55,6 @@ Report.SetNumberField("parityMismatchCount", ParityMismatches.Num());
 Report.SetArrayField("players", PlayerEntries);
 Report.SetArrayField("parityMismatches", ParityMismatches);
 
-Log(f"LocalPlayerSubsystem parity audit: {PlayerSummaries.Num()} players, baseline={BaselineCount}, mismatches={ParityMismatches.Num()}.");
+UE_LOGFMT(LogAngelscript, Log, "LocalPlayerSubsystem parity audit: {} players, baseline={}, mismatches={}.", PlayerSummaries.Num(), BaselineCount, ParityMismatches.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

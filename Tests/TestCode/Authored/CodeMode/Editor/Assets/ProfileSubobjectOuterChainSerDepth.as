@@ -21,7 +21,7 @@ const int32 MaxOuterDepth = 8;
 const int32 MaxSubobjectExports = 500;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 TSet<FName> SeenPackages;
 FJsonArray DeepGraphPackages;
@@ -66,7 +66,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		if (Depth > PkgMaxDepth)
 		{
 			PkgMaxDepth = Depth;
-			DeepestExportName = f"{Exports[e].ObjectName}";
+			DeepestExportName = FString::Format("{}", Exports[e].ObjectName);
 		}
 	}
 
@@ -78,7 +78,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	if (PkgMaxDepth > MaxOuterDepth || Exports.Num() > MaxSubobjectExports)
 	{
 		FJsonObject Item;
-		Item.SetStringField("packageName", f"{PackageName}");
+		Item.SetStringField("packageName", FString::Format("{}", PackageName));
 		Item.SetNumberField("totalExports", Exports.Num());
 		Item.SetNumberField("maxOuterDepth", PkgMaxDepth);
 		Item.SetStringField("deepestExportName", DeepestExportName);
@@ -94,11 +94,11 @@ Report.SetArrayField("flaggedPackages", DeepGraphPackages);
 
 if (DeepGraphPackages.Num() > 0)
 {
-	Warning(f"Outer-chain audit flagged {DeepGraphPackages.Num()} packages with deep subobject nesting (peak depth {GlobalMaxDepth}) or > {MaxSubobjectExports} exports.");
+	UE_LOGFMT(LogAngelscript, Warning, "Outer-chain audit flagged {} packages with deep subobject nesting (peak depth {}) or > {} exports.", DeepGraphPackages.Num(), GlobalMaxDepth, MaxSubobjectExports);
 }
 else
 {
-	Log(f"All {SeenPackages.Num()} packages maintain shallow outer chains (peak depth {GlobalMaxDepth}).");
+	UE_LOGFMT(LogAngelscript, Log, "All {} packages maintain shallow outer chains (peak depth {}).", SeenPackages.Num(), GlobalMaxDepth);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

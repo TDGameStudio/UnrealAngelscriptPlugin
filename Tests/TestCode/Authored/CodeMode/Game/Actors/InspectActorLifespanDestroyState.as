@@ -66,7 +66,7 @@ for (int32 Idx = 0; Idx < AllActors.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalActors", AllActors.Num());
 Report.SetNumberField("initializedCount", InitializedCount);
 Report.SetNumberField("begunPlayCount", BegunPlayCount);
@@ -74,6 +74,6 @@ Report.SetNumberField("pendingDestroyCount", PendingDestroyCount);
 Report.SetNumberField("throttledTickCount", ThrottledTickCount);
 Report.SetArrayField("flaggedActors", FlaggedActors);
 
-Log(f"Lifecycle inspection: {AllActors.Num()} actors, {BegunPlayCount} begun play, {PendingDestroyCount} destroying.");
+UE_LOGFMT(LogAngelscript, Log, "Lifecycle inspection: {} actors, {} begun play, {} destroying.", AllActors.Num(), BegunPlayCount, PendingDestroyCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

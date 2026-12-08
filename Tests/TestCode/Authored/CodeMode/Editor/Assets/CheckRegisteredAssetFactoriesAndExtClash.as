@@ -84,11 +84,11 @@ Report.SetArrayField("priorityCollisions", PriorityCollisions);
 
 if (PriorityCollisions.Num() > 0)
 {
-	Warning(f"Factory registry audit detected {PriorityCollisions.Num()} equal-priority file extension collisions across {ActiveImportFactories} import factories.");
+	UE_LOGFMT(LogAngelscript, Warning, "Factory registry audit detected {} equal-priority file extension collisions across {} import factories.", PriorityCollisions.Num(), ActiveImportFactories);
 }
 else
 {
-	Log(f"All {ActiveImportFactories} editor import factories have unambiguous priority resolution across {OwnerCountByExt.Num()} extensions.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} editor import factories have unambiguous priority resolution across {} extensions.", ActiveImportFactories, OwnerCountByExt.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

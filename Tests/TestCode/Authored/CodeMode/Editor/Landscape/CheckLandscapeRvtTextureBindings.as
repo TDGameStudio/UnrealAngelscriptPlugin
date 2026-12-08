@@ -71,7 +71,7 @@ for (int32 Index = 0; Index < Proxies.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("rvtVolumeCount", RvtVolumes.Num());
 Report.SetNumberField("proxyCount", Proxies.Num());
 Report.SetNumberField("proxiesWithRvt", ProxiesWithRvt);
@@ -80,11 +80,11 @@ Report.SetArrayField("bindingIssues", BindingIssues);
 
 if (BindingIssues.Num() > 0)
 {
-	Warning(f"Detected {BindingIssues.Num()} landscape proxies with missing or broken Runtime Virtual Texture bindings.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} landscape proxies with missing or broken Runtime Virtual Texture bindings.", BindingIssues.Num());
 }
 else
 {
-	Log(f"Verified Runtime Virtual Texture bindings across {Proxies.Num()} landscape proxies.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified Runtime Virtual Texture bindings across {} landscape proxies.", Proxies.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

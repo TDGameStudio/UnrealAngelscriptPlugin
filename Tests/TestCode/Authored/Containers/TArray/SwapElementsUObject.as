@@ -18,9 +18,9 @@ class UTArraySwapElementsUObjectHost : UObject
 bool SwapElementsUObject()
 {
 	TArray<UObject> Values;
-	UObject First = NewObject(GetTransientPackage(), UTArraySwapElementsUObjectHost::StaticClass(), n"SwapElements_First", true);
-	UObject Second = NewObject(GetTransientPackage(), UTArraySwapElementsUObjectHost::StaticClass(), n"SwapElements_Second", true);
-	UObject Third = NewObject(GetTransientPackage(), UTArraySwapElementsUObjectHost::StaticClass(), n"SwapElements_Third", true);
+	UObject First = NewObject(GetTransientPackage(), UTArraySwapElementsUObjectHost::StaticClass(), FName("SwapElements_First"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTArraySwapElementsUObjectHost::StaticClass(), FName("SwapElements_Second"), true);
+	UObject Third = NewObject(GetTransientPackage(), UTArraySwapElementsUObjectHost::StaticClass(), FName("SwapElements_Third"), true);
 	Values.Add(First);
 	Values.Add(Second);
 	Values.Add(Third);

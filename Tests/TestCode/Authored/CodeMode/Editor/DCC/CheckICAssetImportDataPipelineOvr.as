@@ -20,7 +20,7 @@
 FString BaselinePipelinePath = "/Game/Pipelines/IC_StudioPropMeshPipeline.IC_StudioPropMeshPipeline";
 
 TArray<FAssetData> ArtAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Art/Props", ArtAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Art/Props"), ArtAssets, true);
 
 FJsonArray DriftedAssets;
 int32 AuditedInterchangeAssets = 0;
@@ -63,6 +63,6 @@ Report.SetNumberField("auditedInterchangeAssets", AuditedInterchangeAssets);
 Report.SetNumberField("driftedAssetCount", DriftedAssets.Num());
 Report.SetArrayField("driftedAssets", DriftedAssets);
 
-Log(f"Audited {AuditedInterchangeAssets} Interchange-imported assets; {DriftedAssets.Num()} drifted from baseline pipeline settings.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Interchange-imported assets; {} drifted from baseline pipeline settings.", AuditedInterchangeAssets, DriftedAssets.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

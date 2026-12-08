@@ -55,7 +55,7 @@ for (int32 Index = 0; Index < EnabledPlugins.Num(); ++Index)
 			Issue.SetStringField("plugin", Info.Name);
 			Issue.SetStringField("missingDependency", DepName);
 			MissingDeps.AddObject(Issue);
-			Warning(f"Project plugin '{Info.Name}' depends on disabled or missing plugin '{DepName}'.");
+			UE_LOGFMT(LogAngelscript, Warning, "Project plugin '{}' depends on disabled or missing plugin '{}'.", Info.Name, DepName);
 		}
 	}
 }
@@ -67,6 +67,6 @@ Report.SetNumberField("missingDependencyCount", MissingDeps.Num());
 Report.SetArrayField("mountedProjectRoots", MountedProjectRoots);
 Report.SetArrayField("missingDependencies", MissingDeps);
 
-Log(f"Audited {ProjectPluginCount} project plugins: {MountedProjectRoots.Num()} content roots, {MissingDeps.Num()} missing dependencies.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} project plugins: {} content roots, {} missing dependencies.", ProjectPluginCount, MountedProjectRoots.Num(), MissingDeps.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

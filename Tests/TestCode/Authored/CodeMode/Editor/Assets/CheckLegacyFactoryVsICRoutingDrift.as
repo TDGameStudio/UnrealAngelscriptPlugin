@@ -76,11 +76,11 @@ Report.SetArrayField("driftWarnings", DriftWarnings);
 
 if (DriftWarnings.Num() > 0)
 {
-	Warning(f"Import routing audit detected {DriftWarnings.Num()} format configurations with Interchange/legacy routing drift.");
+	UE_LOGFMT(LogAngelscript, Warning, "Import routing audit detected {} format configurations with Interchange/legacy routing drift.", DriftWarnings.Num());
 }
 else
 {
-	Log(f"All {FormatExts.Num()} audited import formats have consistent Interchange/legacy routing.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} audited import formats have consistent Interchange/legacy routing.", FormatExts.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

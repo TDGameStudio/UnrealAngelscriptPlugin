@@ -71,7 +71,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 		{
 			FJsonObject Item;
 			Item.SetStringField("ownerActor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("constraintComponent", f"{Joint.GetName()}");
+			Item.SetStringField("constraintComponent", FString::Format("{}", Joint.GetName()));
 			Item.SetBoolField("isBroken", bIsBroken);
 			Item.SetBoolField("missingBothTargets", bNoActors && bNoNames);
 			Issues.AddObject(Item);
@@ -80,12 +80,12 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalConstraints", TotalConstraints);
 Report.SetNumberField("brokenCount", BrokenCount);
 Report.SetNumberField("nullTargetCount", NullTargetCount);
 Report.SetArrayField("issues", Issues);
 
-Log(f"Audited {TotalConstraints} physics constraints: {BrokenCount} broken, {NullTargetCount} missing both targets.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} physics constraints: {} broken, {} missing both targets.", TotalConstraints, BrokenCount, NullTargetCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

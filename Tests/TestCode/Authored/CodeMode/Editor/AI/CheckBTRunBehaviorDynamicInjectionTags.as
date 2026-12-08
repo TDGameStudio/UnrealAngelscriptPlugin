@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray Violations;
 int32 ScannedTrees = 0;
@@ -29,7 +29,7 @@ int32 UnregisteredTagCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"BehaviorTree")
+	if (Assets[Index].AssetClassPath.AssetName != FName("BehaviorTree"))
 	{
 		continue;
 	}
@@ -101,11 +101,11 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"Flagged {Violations.Num()} RunBehaviorDynamic injection tag issues across {DynamicTasksChecked} dynamic tasks.");
+	UE_LOGFMT(LogAngelscript, Warning, "Flagged {} RunBehaviorDynamic injection tag issues across {} dynamic tasks.", Violations.Num(), DynamicTasksChecked);
 }
 else
 {
-	Log(f"All {DynamicTasksChecked} RunBehaviorDynamic injection tags across {ScannedTrees} BehaviorTrees are valid and unique.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} RunBehaviorDynamic injection tags across {} BehaviorTrees are valid and unique.", DynamicTasksChecked, ScannedTrees);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

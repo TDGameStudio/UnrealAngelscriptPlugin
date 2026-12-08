@@ -63,6 +63,6 @@ Report.SetNumberField("checkedPathComponents", Checked);
 Report.SetNumberField("stalledCount", Stalled.Num());
 Report.SetArrayField("stalled", Stalled);
 
-Log(f"Checked {Checked} AI PathFollowingComponents: {Stalled.Num()} potentially stalled.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} AI PathFollowingComponents: {} potentially stalled.", Checked, Stalled.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -38,6 +38,6 @@ Report.SetStringField("alphaToken", CorrelationAlpha.ToString());
 Report.SetStringField("betaToken", CorrelationBeta.ToString());
 Report.SetNumberField("uniqueTokenCount", UniqueGuidStrings.Num());
 
-Log(f"FGuid validation complete: uniqueTokens={UniqueGuidStrings.Num()}, alpha={CorrelationAlpha.ToString()}");
+UE_LOGFMT(LogAngelscript, Log, "FGuid validation complete: uniqueTokens={}, alpha={}", UniqueGuidStrings.Num(), CorrelationAlpha.ToString());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

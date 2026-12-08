@@ -29,14 +29,14 @@ UWorldPartitionBlueprintLibrary::GetActorDescs(ActorDescs);
 TMap<FString, bool> KnownActorPackages;
 for (int32 Index = 0; Index < ActorDescs.Num(); ++Index)
 {
-	FString PkgName = f"{ActorDescs[Index].ActorPackage}";
+	FString PkgName = FString::Format("{}", ActorDescs[Index].ActorPackage);
 	if (!PkgName.IsEmpty())
 	{
 		KnownActorPackages.Add(PkgName, true);
 	}
 }
 
-FString ExternalActorsRoot = f"/Game/__ExternalActors__/{World.GetName()}";
+FString ExternalActorsRoot = FString::Format("/Game/__ExternalActors__/{}", World.GetName());
 TArray<FAssetData> DiskAssets;
 IAssetRegistry::GetAssetsByPath(FName(ExternalActorsRoot), DiskAssets, true);
 
@@ -45,7 +45,7 @@ int64 OrphanedDiskBytes = 0;
 
 for (int32 Index = 0; Index < DiskAssets.Num(); ++Index)
 {
-	FString DiskPkg = f"{DiskAssets[Index].PackageName}";
+	FString DiskPkg = FString::Format("{}", DiskAssets[Index].PackageName);
 	bool bIsReferenced = false;
 	if (!KnownActorPackages.Find(DiskPkg, bIsReferenced))
 	{
@@ -54,14 +54,14 @@ for (int32 Index = 0; Index < DiskAssets.Num(); ++Index)
 
 		FJsonObject Entry;
 		Entry.SetStringField("packageName", DiskPkg);
-		Entry.SetStringField("assetClass", f"{DiskAssets[Index].AssetClassPath.AssetName}");
+		Entry.SetStringField("assetClass", FString::Format("{}", DiskAssets[Index].AssetClassPath.AssetName));
 		Entry.SetNumberField("diskSizeBytes", float64(PkgBytes));
 		OrphanedPackages.AddObject(Entry);
 	}
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetStringField("externalActorsRoot", ExternalActorsRoot);
 Report.SetNumberField("registeredDescriptorCount", ActorDescs.Num());
 Report.SetNumberField("diskExternalAssetCount", DiskAssets.Num());
@@ -71,11 +71,11 @@ Report.SetArrayField("orphanedPackages", OrphanedPackages);
 
 if (OrphanedPackages.Num() > 0)
 {
-	Warning(f"Detected {OrphanedPackages.Num()} orphaned OFPA external actor files under {ExternalActorsRoot}.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} orphaned OFPA external actor files under {}.", OrphanedPackages.Num(), ExternalActorsRoot);
 }
 else
 {
-	Log(f"Verified {DiskAssets.Num()} OFPA external actor packages match active World Partition descriptors.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} OFPA external actor packages match active World Partition descriptors.", DiskAssets.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

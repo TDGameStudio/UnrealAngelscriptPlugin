@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray RiskyTasks;
 int32 ScannedBTTaskBlueprints = 0;
@@ -27,7 +27,7 @@ int32 MissingFinishAbortCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"Blueprint")
+	if (Assets[Index].AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -44,10 +44,10 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	}
 
 	ScannedBTTaskBlueprints += 1;
-	bool bImplementsExecute = BlueprintAudit::HasEventNode(BP, n"ReceiveExecute") || BlueprintAudit::HasEventNode(BP, n"ReceiveExecuteAI");
-	bool bCallsFinishExecute = BlueprintAudit::HasFunctionCallNode(BP, n"FinishExecute");
-	bool bImplementsAbort = BlueprintAudit::HasEventNode(BP, n"ReceiveAbort") || BlueprintAudit::HasEventNode(BP, n"ReceiveAbortAI");
-	bool bCallsFinishAbort = BlueprintAudit::HasFunctionCallNode(BP, n"FinishAbort");
+	bool bImplementsExecute = BlueprintAudit::HasEventNode(BP, FName("ReceiveExecute")) || BlueprintAudit::HasEventNode(BP, FName("ReceiveExecuteAI"));
+	bool bCallsFinishExecute = BlueprintAudit::HasFunctionCallNode(BP, FName("FinishExecute"));
+	bool bImplementsAbort = BlueprintAudit::HasEventNode(BP, FName("ReceiveAbort")) || BlueprintAudit::HasEventNode(BP, FName("ReceiveAbortAI"));
+	bool bCallsFinishAbort = BlueprintAudit::HasFunctionCallNode(BP, FName("FinishAbort"));
 
 	bool bExecuteRisk = bImplementsExecute && !bCallsFinishExecute;
 	bool bAbortRisk = bImplementsAbort && !bCallsFinishAbort;
@@ -81,11 +81,11 @@ Report.SetArrayField("riskyTasks", RiskyTasks);
 
 if (RiskyTasks.Num() > 0)
 {
-	Warning(f"Flagged {RiskyTasks.Num()} Blueprint BTTasks at risk of hanging AI execution ({MissingFinishExecuteCount} missing FinishExecute, {MissingFinishAbortCount} missing FinishAbort).");
+	UE_LOGFMT(LogAngelscript, Warning, "Flagged {} Blueprint BTTasks at risk of hanging AI execution ({} missing FinishExecute, {} missing FinishAbort).", RiskyTasks.Num(), MissingFinishExecuteCount, MissingFinishAbortCount);
 }
 else
 {
-	Log(f"All {ScannedBTTaskBlueprints} Blueprint BTTask assets properly invoke FinishExecute and FinishAbort.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} Blueprint BTTask assets properly invoke FinishExecute and FinishAbort.", ScannedBTTaskBlueprints);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -19,7 +19,7 @@
  */
 int32 MaxCombinedSamples = 64;
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Cinematics/MRQPresets", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Cinematics/MRQPresets"), Assets, true);
 
 FJsonArray PresetFindings;
 int32 ScannedPresets = 0;
@@ -67,6 +67,6 @@ Report.SetNumberField("maxCombinedSamples", MaxCombinedSamples);
 Report.SetNumberField("flaggedPresetCount", PresetFindings.Num());
 Report.SetArrayField("findings", PresetFindings);
 
-Log(f"Audited {ScannedPresets} MRQ presets; flagged {PresetFindings.Num()} with anti-aliasing, pass, or output defects.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} MRQ presets; flagged {} with anti-aliasing, pass, or output defects.", ScannedPresets, PresetFindings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

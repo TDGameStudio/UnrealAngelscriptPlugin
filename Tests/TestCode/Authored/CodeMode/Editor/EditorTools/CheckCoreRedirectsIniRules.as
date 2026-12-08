@@ -20,7 +20,7 @@ FString EngineIniPath = FPaths::ProjectConfigDir() + "DefaultEngine.ini";
 bool bIniExists = FPaths::FileExists(EngineIniPath);
 
 TArray<FAssetData> Redirectors;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/CoreUObject", n"ObjectRedirector"), Redirectors);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/CoreUObject"), FName("ObjectRedirector")), Redirectors);
 
 FJsonArray RedirectorPackages;
 for (int32 i = 0; i < Redirectors.Num(); ++i)
@@ -39,6 +39,6 @@ Report.SetNumberField("totalRedirectors", Redirectors.Num());
 Report.SetNumberField("gameRedirectorCount", RedirectorPackages.Num());
 Report.SetArrayField("gameRedirectors", RedirectorPackages);
 
-Log(f"Checked CoreRedirects config (exists={bIniExists}) and {RedirectorPackages.Num()} /Game redirectors.");
+UE_LOGFMT(LogAngelscript, Log, "Checked CoreRedirects config (exists={}) and {} /Game redirectors.", bIniExists, RedirectorPackages.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

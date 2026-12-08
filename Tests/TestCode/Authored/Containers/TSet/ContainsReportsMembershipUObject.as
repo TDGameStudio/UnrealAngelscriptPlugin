@@ -18,8 +18,8 @@ class UTSetContainsReportsMembershipUObjectHost : UObject
 bool ContainsReportsMembershipUObject()
 {
 	TSet<UObject> Values;
-	UObject First = NewObject(GetTransientPackage(), UTSetContainsReportsMembershipUObjectHost::StaticClass(), n"ContainsReportsMembership_First", true);
-	UObject Second = NewObject(GetTransientPackage(), UTSetContainsReportsMembershipUObjectHost::StaticClass(), n"ContainsReportsMembership_Second", true);
+	UObject First = NewObject(GetTransientPackage(), UTSetContainsReportsMembershipUObjectHost::StaticClass(), FName("ContainsReportsMembership_First"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTSetContainsReportsMembershipUObjectHost::StaticClass(), FName("ContainsReportsMembership_Second"), true);
 	Values.Add(First);
 	Values.Add(Second);
 	return Values.Contains(Second);

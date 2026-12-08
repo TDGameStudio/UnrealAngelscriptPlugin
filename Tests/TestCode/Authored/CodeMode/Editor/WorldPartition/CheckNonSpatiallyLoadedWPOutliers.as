@@ -55,6 +55,6 @@ Report.SetNumberField("persistentActorCount", PersistentCount);
 Report.SetNumberField("outlierCount", Outliers.Num());
 Report.SetArrayField("outliers", Outliers);
 
-Log(f"Checked {PersistentCount} persistent-level actors: {Outliers.Num()} prop outliers flagged.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} persistent-level actors: {} prop outliers flagged.", PersistentCount, Outliers.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

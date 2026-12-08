@@ -43,6 +43,6 @@ FJsonObject Report;
 Report.SetNumberField("skyAtmosphereCount", Atmos.Num());
 Report.SetArrayField("atmospheres", Entries);
 
-Log(f"Checked {Atmos.Num()} SkyAtmosphere actors.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} SkyAtmosphere actors.", Atmos.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

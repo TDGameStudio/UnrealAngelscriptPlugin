@@ -55,6 +55,6 @@ Report.SetNumberField("nullHoles", NullHoles);
 Report.SetNumberField("longestContiguousHoleRun", LongestHoleRun);
 Report.SetNumberField("sparsityPercent", SparsityPct);
 
-Log(f"GUObjectArray fragmentation: {LiveSlots} live, {NullHoles} holes ({SparsityPct}% sparse), longest hole run {LongestHoleRun}.");
+UE_LOGFMT(LogAngelscript, Log, "GUObjectArray fragmentation: {} live, {} holes ({}% sparse), longest hole run {}.", LiveSlots, NullHoles, SparsityPct, LongestHoleRun);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

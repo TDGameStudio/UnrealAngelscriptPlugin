@@ -73,11 +73,11 @@ Report.SetArrayField("configClasses", ConfigClasses);
 
 if (MissingCDOs.Num() > 0)
 {
-	Warning(f"Detected {MissingCDOs.Num()} project or AngelScript classes without an initialized CDO.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} project or AngelScript classes without an initialized CDO.", MissingCDOs.Num());
 }
 else
 {
-	Log(f"Verified CDOs for {ScannedProjectClasses} project classes ({ConfigClasses.Num()} config-backed).");
+	UE_LOGFMT(LogAngelscript, Log, "Verified CDOs for {} project classes ({} config-backed).", ScannedProjectClasses, ConfigClasses.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

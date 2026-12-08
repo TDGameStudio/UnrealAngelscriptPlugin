@@ -32,8 +32,8 @@ if (NetDriver == nullptr)
 FPacketSimulationSettings PrevSettings = NetDriver.PacketSimulationSettings;
 if (!CodeMode::SessionHas("PrevPktLag"))
 {
-	CodeMode::SessionSet("PrevPktLag", f"{PrevSettings.PktLag}");
-	CodeMode::SessionSet("PrevPktLoss", f"{PrevSettings.PktLoss}");
+	CodeMode::SessionSet("PrevPktLag", FString::Format("{}", PrevSettings.PktLag));
+	CodeMode::SessionSet("PrevPktLoss", FString::Format("{}", PrevSettings.PktLoss));
 }
 
 FPacketSimulationSettings DegradedProfile;
@@ -55,6 +55,6 @@ Report.SetNumberField("appliedPktLossPct", DegradedProfile.PktLoss);
 Report.SetNumberField("appliedPktOrder", DegradedProfile.PktOrder);
 Report.SetNumberField("appliedPktDupPct", DegradedProfile.PktDup);
 
-Log(f"Applied WAN QA packet simulation to {NetDriver.NetDriverName}: Lag={DegradedProfile.PktLag}+/-{DegradedProfile.PktLagVariance}ms, Loss={DegradedProfile.PktLoss}%, Dup={DegradedProfile.PktDup}%.");
+UE_LOGFMT(LogAngelscript, Log, "Applied WAN QA packet simulation to {}: Lag={}+/-{}ms, Loss={}%, Dup={}%.", NetDriver.NetDriverName, DegradedProfile.PktLag, DegradedProfile.PktLagVariance, DegradedProfile.PktLoss, DegradedProfile.PktDup);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

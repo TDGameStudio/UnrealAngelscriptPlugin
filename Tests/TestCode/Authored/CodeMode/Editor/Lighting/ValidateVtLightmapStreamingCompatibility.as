@@ -68,11 +68,11 @@ if (BuildData != nullptr)
 float TotalVRAMMB = float(TotalLightmapVRAMBytes) / (1024.0f * 1024.0f);
 if (MismatchedTextures.Num() > 0)
 {
-	Warning(f"Found {MismatchedTextures.Num()} lightmap textures mismatched with r.VirtualTexturedLightmaps={bVTLighmapsCVar}.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} lightmap textures mismatched with r.VirtualTexturedLightmaps={}.", MismatchedTextures.Num(), bVTLighmapsCVar);
 }
 else
 {
-	Log(f"Audited {TotalLightmapTextures} lightmap textures ({TotalVRAMMB} MB VRAM, VT={bVTLighmapsCVar}).");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} lightmap textures ({} MB VRAM, VT={}).", TotalLightmapTextures, TotalVRAMMB, bVTLighmapsCVar);
 }
 
 FJsonObject Report;

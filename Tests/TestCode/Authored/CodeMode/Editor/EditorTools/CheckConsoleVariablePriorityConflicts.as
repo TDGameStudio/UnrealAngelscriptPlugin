@@ -36,7 +36,7 @@ for (int32 Index = 0; Index < WatchedCVars.Num(); ++Index)
 	FConsoleVariableInfo Info;
 	if (!Console::FindCVar(Name, Info))
 	{
-		Warning(f"Watched CVar not registered: {Name}");
+		UE_LOGFMT(LogAngelscript, Warning, "Watched CVar not registered: {}", Name);
 		continue;
 	}
 
@@ -50,7 +50,7 @@ for (int32 Index = 0; Index < WatchedCVars.Num(); ++Index)
 	if (bHighPriorityLock)
 	{
 		LockedByCodeOrCmdLine.AddObject(Entry);
-		Warning(f"CVar {Info.Name} is locked by {Info.PriorityName} (value={Info.StringValue}).");
+		UE_LOGFMT(LogAngelscript, Warning, "CVar {} is locked by {} (value={}).", Info.Name, Info.PriorityName, Info.StringValue);
 	}
 	else
 	{
@@ -64,6 +64,6 @@ Report.SetNumberField("lockedCount", LockedByCodeOrCmdLine.Num());
 Report.SetArrayField("lockedCVars", LockedByCodeOrCmdLine);
 Report.SetArrayField("tunableCVars", TunableCVars);
 
-Log(f"Inspected {WatchedCVars.Num()} watched CVars; {LockedByCodeOrCmdLine.Num()} have high-priority locks.");
+UE_LOGFMT(LogAngelscript, Log, "Inspected {} watched CVars; {} have high-priority locks.", WatchedCVars.Num(), LockedByCodeOrCmdLine.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TArray<FVector> reports Append order.
+ * @summary A const& TArray<FVector> reports Append order.
  * @topic Containers
  *
  * ReadAppendOtherArrayFVector
  */
 /**
  * @begin ReadAppendOtherArrayFVector
- * @summary A const&in TArray<FVector> reports Append order.
+ * @summary A const& TArray<FVector> reports Append order.
  * @topic Containers
  */
-bool ReadAppendOtherArrayFVector(const TArray<FVector>&in Values)
+bool ReadAppendOtherArrayFVector(const TArray<FVector>& Values)
 {
 	return Values.Num() == 3
 		&& Values[0].Equals(FVector(1.0f, 0.0f, 0.0f))

@@ -33,7 +33,7 @@ FJsonArray BrokenTriggers;
 for (int32 i = 0; i < AllActors.Num(); ++i)
 {
 	AActor Actor = AllActors[i];
-	if (Actor == nullptr || (!Actor.ActorHasTag(n"Vehicle") && !Actor.ActorHasTag(n"Mount")))
+	if (Actor == nullptr || (!Actor.ActorHasTag(FName("Vehicle")) && !Actor.ActorHasTag(FName("Mount"))))
 	{
 		continue;
 	}
@@ -52,7 +52,7 @@ for (int32 i = 0; i < AllActors.Num(); ++i)
 		}
 
 		FString CompName = Prim.GetName().ToString();
-		bool bIsBoardingTrigger = Prim.ComponentHasTag(n"BoardingTrigger") || CompName.Contains("Interact") || CompName.Contains("BoardTrigger") || CompName.Contains("SeatTrigger");
+		bool bIsBoardingTrigger = Prim.ComponentHasTag(FName("BoardingTrigger")) || CompName.Contains("Interact") || CompName.Contains("BoardTrigger") || CompName.Contains("SeatTrigger");
 		if (!bIsBoardingTrigger)
 		{
 			continue;
@@ -97,11 +97,11 @@ Report.SetArrayField("brokenTriggers", BrokenTriggers);
 
 if (BrokenTriggers.Num() > 0)
 {
-	Warning(f"Vehicle boarding trigger audit found {BrokenTriggers.Num()} broken or missing interaction volumes across {VehiclesChecked} vehicles.");
+	UE_LOGFMT(LogAngelscript, Warning, "Vehicle boarding trigger audit found {} broken or missing interaction volumes across {} vehicles.", BrokenTriggers.Num(), VehiclesChecked);
 }
 else
 {
-	Log(f"Vehicle boarding trigger audit passed across {VehiclesChecked} vehicles ({TriggersAudited} triggers).");
+	UE_LOGFMT(LogAngelscript, Log, "Vehicle boarding trigger audit passed across {} vehicles ({} triggers).", VehiclesChecked, TriggersAudited);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -69,6 +69,6 @@ Report.SetNumberField("auditedMeshes", AuditedCount);
 Report.SetNumberField("flaggedCount", FlaggedMeshes.Num());
 Report.SetArrayField("flaggedMeshes", FlaggedMeshes);
 
-Log(f"Inspected {AuditedCount} static mesh components for excessive or null material slots ({FlaggedMeshes.Num()} flagged).");
+UE_LOGFMT(LogAngelscript, Log, "Inspected {} static mesh components for excessive or null material slots ({} flagged).", AuditedCount, FlaggedMeshes.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

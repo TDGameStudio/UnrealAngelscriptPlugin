@@ -1,17 +1,17 @@
 /**
  * @version v1
- * @summary An &inout TMap<FName, int> calls FindOrAdd with a default that is ignored for an existing key.
+ * @summary An & TMap<FName, int> calls FindOrAdd with a default that is ignored for an existing key.
  * @topic Containers
  *
  * MutateFindOrAddReturnsExistingFName
  */
 /**
  * @begin MutateFindOrAddReturnsExistingFName
- * @summary An &inout TMap<FName, int> calls FindOrAdd with a default that is ignored for an existing key.
+ * @summary An & TMap<FName, int> calls FindOrAdd with a default that is ignored for an existing key.
  * @topic Containers
  */
-void MutateFindOrAddReturnsExistingFName(TMap<FName, int>&inout Values)
+void MutateFindOrAddReturnsExistingFName(TMap<FName, int>& Values)
 {
-	Values.FindOrAdd(n"Delta", 3);
+	Values.FindOrAdd(FName("Delta"), 3);
 }
 /** @end */

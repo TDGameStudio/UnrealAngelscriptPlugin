@@ -32,10 +32,10 @@ float64 BaseGPU = bHasBaseline ? String::Conv_StringToFloat(CodeMode::SessionGet
 
 if (!bHasBaseline)
 {
-	CodeMode::SessionSet("PerfBaseline.GameThreadMs", f"{Current.GameThreadMs}");
-	CodeMode::SessionSet("PerfBaseline.RenderThreadMs", f"{Current.RenderThreadMs}");
-	CodeMode::SessionSet("PerfBaseline.RHIThreadMs", f"{Current.RHIThreadMs}");
-	CodeMode::SessionSet("PerfBaseline.GPUTimeMs", f"{Current.GPUTimeMs}");
+	CodeMode::SessionSet("PerfBaseline.GameThreadMs", FString::Format("{}", Current.GameThreadMs));
+	CodeMode::SessionSet("PerfBaseline.RenderThreadMs", FString::Format("{}", Current.RenderThreadMs));
+	CodeMode::SessionSet("PerfBaseline.RHIThreadMs", FString::Format("{}", Current.RHIThreadMs));
+	CodeMode::SessionSet("PerfBaseline.GPUTimeMs", FString::Format("{}", Current.GPUTimeMs));
 }
 
 float64 GtPct = BaseGT > 0.01 ? ((Current.GameThreadMs - BaseGT) / BaseGT) * 100.0 : 0.0;
@@ -71,6 +71,6 @@ Report.SetNumberField("gpuDeltaPct", GpuPct);
 Report.SetNumberField("regressedStageCount", RegressedStages.Num());
 Report.SetArrayField("regressedStages", RegressedStages);
 
-Log(f"Frame regression check: GT {GtPct}%, RT {RtPct}%, RHI {RhiPct}%, GPU {GpuPct}% ({RegressedStages.Num()} regressions).");
+UE_LOGFMT(LogAngelscript, Log, "Frame regression check: GT {}%, RT {}%, RHI {}%, GPU {}% ({} regressions).", GtPct, RtPct, RhiPct, GpuPct, RegressedStages.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

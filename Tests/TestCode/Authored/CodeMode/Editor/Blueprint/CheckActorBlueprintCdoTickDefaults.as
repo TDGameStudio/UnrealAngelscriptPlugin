@@ -46,7 +46,7 @@ for (int32 Index = 0; Index < BlueprintCDOs.Num(); ++Index)
 
 	FJsonObject Entry;
 	Entry.SetStringField("classPath", ActorCDO.GetClass().GetPathName());
-	Entry.SetStringField("className", f"{ActorCDO.GetClass().GetName()}");
+	Entry.SetStringField("className", FString::Format("{}", ActorCDO.GetClass().GetName()));
 	Entry.SetNumberField("tickInterval", Interval);
 	Entry.SetBoolField("allowTickOnDedicatedServer", ActorCDO.IsActorTickEnabled());
 	UnthrottledTickActors.AddObject(Entry);
@@ -58,6 +58,6 @@ Report.SetNumberField("unthrottledTickCount", UnthrottledTickActors.Num());
 Report.SetNumberField("throttledTickCount", ThrottledTickActors);
 Report.SetArrayField("unthrottledTickActors", UnthrottledTickActors);
 
-Log(f"Audited {AuditedCDOs} Actor Blueprint CDOs: {UnthrottledTickActors.Num()} tick every frame (interval 0), {ThrottledTickActors} use throttled intervals.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Actor Blueprint CDOs: {} tick every frame (interval 0), {} use throttled intervals.", AuditedCDOs, UnthrottledTickActors.Num(), ThrottledTickActors);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

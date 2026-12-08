@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 FJsonObject Report;
 FJsonArray MissingFieldNotifies;
@@ -67,11 +67,11 @@ Report.SetArrayField("missingFieldNotifies", MissingFieldNotifies);
 
 if (MissingFieldNotifies.Num() > 0)
 {
-	Warning(f"Found {MissingFieldNotifies.Num()} dynamic MVVM bindings without FieldNotify declarations out of {CheckedDynamicBindings} checked.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} dynamic MVVM bindings without FieldNotify declarations out of {} checked.", MissingFieldNotifies.Num(), CheckedDynamicBindings);
 }
 else
 {
-	Log(f"Verified FieldNotify declarations across all {CheckedDynamicBindings} dynamic MVVM bindings.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified FieldNotify declarations across all {} dynamic MVVM bindings.", CheckedDynamicBindings);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

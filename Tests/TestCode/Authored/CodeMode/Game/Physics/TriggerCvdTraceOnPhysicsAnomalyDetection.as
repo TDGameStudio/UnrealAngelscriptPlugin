@@ -63,7 +63,7 @@ if (bAnomalyDetected && !bWasTracing)
 {
 	TArray<FString> TraceArgs;
 	TraceArgs.Add("ToFile");
-	TraceFileName = f"CVD_Anomaly_{World.GetName()}_{Solver.GetCurrentFrame()}";
+	TraceFileName = FString::Format("CVD_Anomaly_{}_{}", World.GetName(), Solver.GetCurrentFrame());
 	FChaosVisualDebuggerTrace::StartRecording(TraceArgs, TraceFileName);
 	TraceAction = "StartedRecording";
 }
@@ -80,7 +80,7 @@ if (TraceAction == "StartedRecording")
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("activeContacts", ActiveContacts);
 Report.SetNumberField("activeParticles", ActiveParticles);
 Report.SetNumberField("peakSpeedCmS", PeakSpeedCmS);
@@ -91,11 +91,11 @@ Report.SetBoolField("cvdNowTracing", FChaosVisualDebuggerTrace::IsTracing());
 
 if (bAnomalyDetected)
 {
-	Warning(f"Physics anomaly detected (contacts={ActiveContacts}, peakSpeed={PeakSpeedCmS}); CVD action: {TraceAction}.");
+	UE_LOGFMT(LogAngelscript, Warning, "Physics anomaly detected (contacts={}, peakSpeed={}); CVD action: {}.", ActiveContacts, PeakSpeedCmS, TraceAction);
 }
 else
 {
-	Log(f"No physics anomaly detected; CVD trace state: {TraceAction}.");
+	UE_LOGFMT(LogAngelscript, Log, "No physics anomaly detected; CVD trace state: {}.", TraceAction);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -22,7 +22,7 @@ const int32 TargetLightmapRes = 256;
 const float64 MinUVCoverageRatio = 0.55;
 
 TArray<FAssetData> ArchAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Architecture/Modular", ArchAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Architecture/Modular"), ArchAssets, true);
 
 FGeometryScriptCopyMeshFromAssetOptions ReadOpts;
 ReadOpts.bApplyBuildSettings = true;
@@ -71,7 +71,7 @@ for (int32 Index = 0; Index < ArchAssets.Num(); ++Index)
 	if (CoverageRatio < MinUVCoverageRatio)
 	{
 		LowCoverageWarnings += 1;
-		Warning(f"{StaticMesh.GetName()} lightmap UV1 coverage {CoverageRatio} is below {MinUVCoverageRatio}.");
+		UE_LOGFMT(LogAngelscript, Warning, "{} lightmap UV1 coverage {} is below {}.", StaticMesh.GetName(), CoverageRatio, MinUVCoverageRatio);
 	}
 
 	UnwrappedCount += 1;
@@ -89,6 +89,6 @@ Report.SetNumberField("unwrappedCount", UnwrappedCount);
 Report.SetNumberField("lowCoverageWarnings", LowCoverageWarnings);
 Report.SetArrayField("unwrappedMeshes", UnwrapList);
 
-Log(f"Generated XAtlas lightmap UV1 on {UnwrappedCount} modular meshes ({LowCoverageWarnings} low-coverage warnings).");
+UE_LOGFMT(LogAngelscript, Log, "Generated XAtlas lightmap UV1 on {} modular meshes ({} low-coverage warnings).", UnwrappedCount, LowCoverageWarnings);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

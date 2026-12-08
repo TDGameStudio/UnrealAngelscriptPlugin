@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TArray<FVector> reports [] insertion order.
+ * @summary A const& TArray<FVector> reports [] insertion order.
  * @topic Containers
  *
  * ReadIndexAccessReadsAndWritesFVector
  */
 /**
  * @begin ReadIndexAccessReadsAndWritesFVector
- * @summary A const&in TArray<FVector> reports [] insertion order.
+ * @summary A const& TArray<FVector> reports [] insertion order.
  * @topic Containers
  */
-bool ReadIndexAccessReadsAndWritesFVector(const TArray<FVector>&in Values)
+bool ReadIndexAccessReadsAndWritesFVector(const TArray<FVector>& Values)
 {
 	return Values.Num() == 3
 		&& Values[0].Equals(FVector(1.0f, 0.0f, 0.0f))

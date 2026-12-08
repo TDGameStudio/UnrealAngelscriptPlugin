@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray UntaggedAssets;
 int32 ScannedPrimaryAssets = 0;
@@ -65,11 +65,11 @@ Report.SetArrayField("untaggedAssets", UntaggedAssets);
 
 if (UntaggedAssets.Num() > 0)
 {
-	Warning(f"Found {UntaggedAssets.Num()} UPrimaryDataAsset instances with untagged soft references across {ScannedPrimaryAssets} assets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} UPrimaryDataAsset instances with untagged soft references across {} assets.", UntaggedAssets.Num(), ScannedPrimaryAssets);
 }
 else
 {
-	Log(f"All {ScannedPrimaryAssets} UPrimaryDataAsset instances properly tag their soft references into AssetBundles.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} UPrimaryDataAsset instances properly tag their soft references into AssetBundles.", ScannedPrimaryAssets);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

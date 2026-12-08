@@ -55,6 +55,6 @@ Report.SetNumberField("visibleHitTestCount", VisibleHitTestCount);
 Report.SetNumberField("flaggedWidgetCount", FlaggedWidgets.Num());
 Report.SetArrayField("flaggedWidgets", FlaggedWidgets);
 
-Log(f"Audited {WidgetCDOs.Num()} Widget Blueprint CDOs; {FlaggedWidgets.Num()} use Visible hit-testing without focusable intent.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Widget Blueprint CDOs; {} use Visible hit-testing without focusable intent.", WidgetCDOs.Num(), FlaggedWidgets.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

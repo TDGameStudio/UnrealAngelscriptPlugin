@@ -68,8 +68,8 @@ int VerifyGroup(UWorld World)
 	}
 
 	UClass DecClass = UCustomThresholdBTDecorator::StaticClass();
-	if (DecClass.FindFunctionByName(n"PerformConditionCheckAI") == nullptr
-		|| DecClass.FindFunctionByName(n"PerformConditionCheck") == nullptr)
+	if (DecClass.FindFunctionByName(FName("PerformConditionCheckAI")) == nullptr
+		|| DecClass.FindFunctionByName(FName("PerformConditionCheck")) == nullptr)
 	{
 		Controller.DestroyActor();
 		return 6;
@@ -107,7 +107,7 @@ class UCustomPatrolBTTask : UBTTask_BlueprintBase
 	void ExecuteAI(AAIController OwnerController, APawn ControlledPawn)
 	{
 		ExecuteCalls += 1;
-		SetFinishOnMessage(n"PatrolDone");
+		SetFinishOnMessage(FName("PatrolDone"));
 	}
 
 	UFUNCTION(BlueprintOverride)
@@ -159,9 +159,9 @@ int VerifyGroup(UWorld World)
 	}
 
 	UClass TaskClass = UCustomPatrolBTTask::StaticClass();
-	if (TaskClass.FindFunctionByName(n"ReceiveExecuteAI") == nullptr
-		|| TaskClass.FindFunctionByName(n"ReceiveTickAI") == nullptr
-		|| TaskClass.FindFunctionByName(n"ReceiveAbortAI") == nullptr)
+	if (TaskClass.FindFunctionByName(FName("ReceiveExecuteAI")) == nullptr
+		|| TaskClass.FindFunctionByName(FName("ReceiveTickAI")) == nullptr
+		|| TaskClass.FindFunctionByName(FName("ReceiveAbortAI")) == nullptr)
 	{
 		Controller.DestroyActor();
 		return 6;
@@ -247,10 +247,10 @@ int VerifyGroup(UWorld World)
 	}
 
 	UClass ServiceClass = UCustomScannerBTService::StaticClass();
-	if (ServiceClass.FindFunctionByName(n"ReceiveActivationAI") == nullptr
-		|| ServiceClass.FindFunctionByName(n"ReceiveSearchStartAI") == nullptr
-		|| ServiceClass.FindFunctionByName(n"ReceiveTickAI") == nullptr
-		|| ServiceClass.FindFunctionByName(n"ReceiveDeactivationAI") == nullptr)
+	if (ServiceClass.FindFunctionByName(FName("ReceiveActivationAI")) == nullptr
+		|| ServiceClass.FindFunctionByName(FName("ReceiveSearchStartAI")) == nullptr
+		|| ServiceClass.FindFunctionByName(FName("ReceiveTickAI")) == nullptr
+		|| ServiceClass.FindFunctionByName(FName("ReceiveDeactivationAI")) == nullptr)
 	{
 		Controller.DestroyActor();
 		return 5;

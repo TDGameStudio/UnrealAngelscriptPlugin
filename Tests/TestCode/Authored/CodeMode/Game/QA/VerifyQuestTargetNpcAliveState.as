@@ -57,7 +57,7 @@ for (int32 Idx = 0; Idx < QuestIds.Num(); ++Idx)
 		{
 			continue;
 		}
-		if (bMustBeAlive && GASDebug::HasGameplayTag(Candidate, n"State.Dead"))
+		if (bMustBeAlive && GASDebug::HasGameplayTag(Candidate, FName("State.Dead")))
 		{
 			continue;
 		}
@@ -83,6 +83,6 @@ Report.SetNumberField("softLockCount", SoftLocks.Num());
 Report.SetBoolField("passed", SoftLocks.Num() == 0);
 Report.SetArrayField("softLocks", SoftLocks);
 
-Log(f"Quest NPC target audit checked {QuestIds.Num()} targets ({SoftLocks.Num()} potential soft-locks).");
+UE_LOGFMT(LogAngelscript, Log, "Quest NPC target audit checked {} targets ({} potential soft-locks).", QuestIds.Num(), SoftLocks.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

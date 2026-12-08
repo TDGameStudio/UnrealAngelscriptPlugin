@@ -59,7 +59,7 @@ for (int32 Idx = 0; Idx < Actors.Num(); ++Idx)
 
 		FJsonObject Item;
 		Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-		Item.SetStringField("className", f"{Actor.GetClass().GetName()}");
+		Item.SetStringField("className", FString::Format("{}", Actor.GetClass().GetName()));
 		Item.SetNumberField("overrideCount", DiffFields.Num());
 		Item.SetArrayField("overriddenProperties", OverriddenNames);
 		DriftedActors.AddObject(Item);
@@ -73,6 +73,6 @@ Report.SetNumberField("heavilyDriftedCount", HeavilyDriftedCount);
 Report.SetNumberField("maxOverrideCount", MaxOverrideCount);
 Report.SetArrayField("driftedActors", DriftedActors);
 
-Log(f"Archetype drift audit: {HeavilyDriftedCount} of {AuditedActors} actors exceed {MaxRecommendedOverrides} property overrides.");
+UE_LOGFMT(LogAngelscript, Log, "Archetype drift audit: {} of {} actors exceed {} property overrides.", HeavilyDriftedCount, AuditedActors, MaxRecommendedOverrides);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

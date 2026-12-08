@@ -20,9 +20,9 @@ class UTOptionalPropertyPerInstanceHolder : UObject
 bool PropertyPerInstance()
 {
 	UTOptionalPropertyPerInstanceHolder First = Cast<UTOptionalPropertyPerInstanceHolder>(
-		NewObject(GetTransientPackage(), UTOptionalPropertyPerInstanceHolder::StaticClass(), n"TOptionalProperty_First", true));
+		NewObject(GetTransientPackage(), UTOptionalPropertyPerInstanceHolder::StaticClass(), FName("TOptionalProperty_First"), true));
 	UTOptionalPropertyPerInstanceHolder Second = Cast<UTOptionalPropertyPerInstanceHolder>(
-		NewObject(GetTransientPackage(), UTOptionalPropertyPerInstanceHolder::StaticClass(), n"TOptionalProperty_Second", true));
+		NewObject(GetTransientPackage(), UTOptionalPropertyPerInstanceHolder::StaticClass(), FName("TOptionalProperty_Second"), true));
 	if (First == nullptr || Second == nullptr || First == Second)
 	{
 		return false;

@@ -37,7 +37,7 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 	IAssetRegistry::GetAssetsByPackageName(FName(PackageName), Assets);
 	for (int32 AssetIdx = 0; AssetIdx < Assets.Num(); ++AssetIdx)
 	{
-		if (f"{Assets[AssetIdx].AssetClassPath.AssetName}" != "Texture2D")
+		if (FString::Format("{}", Assets[AssetIdx].AssetClassPath.AssetName) != "Texture2D")
 		{
 			continue;
 		}
@@ -62,11 +62,11 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 		FJsonArray Reasons;
 		if (!bIsUI && (!bIsPotX || !bIsPotY))
 		{
-			Reasons.AddString(f"Non-POT world texture dimensions {SizeX}x{SizeY}");
+			Reasons.AddString(FString::Format("Non-POT world texture dimensions {}x{}", SizeX, SizeY));
 		}
 		if (SizeX > MaxAllowedDim || SizeY > MaxAllowedDim)
 		{
-			Reasons.AddString(f"Exceeds max dimension {MaxAllowedDim}: {SizeX}x{SizeY}");
+			Reasons.AddString(FString::Format("Exceeds max dimension {}: {}x{}", MaxAllowedDim, SizeX, SizeY));
 		}
 		if (!bIsUI && Tex.MipGenSettings == TextureMipGenSettings::TMGS_NoMipmaps)
 		{
@@ -96,11 +96,11 @@ Report.SetArrayField("violations", Violations);
 
 if (!bGatePassed)
 {
-	Warning(f"Changelist texture resolution/mip gate found {Violations.Num()} non-compliant textures.");
+	UE_LOGFMT(LogAngelscript, Warning, "Changelist texture resolution/mip gate found {} non-compliant textures.", Violations.Num());
 }
 else
 {
-	Log(f"Changelist texture resolution/mip gate passed for {AuditedTextures} textures.");
+	UE_LOGFMT(LogAngelscript, Log, "Changelist texture resolution/mip gate passed for {} textures.", AuditedTextures);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

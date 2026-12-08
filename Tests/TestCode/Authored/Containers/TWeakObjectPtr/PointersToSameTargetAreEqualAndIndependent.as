@@ -17,7 +17,7 @@ class UTWeakObjectPtrValidityObject : UObject
 
 bool PointersToSameTargetAreEqualAndIndependent()
 {
-	UObject Target = NewObject(GetTransientPackage(), UTWeakObjectPtrValidityObject::StaticClass(), n"TWeakObjValid_Shared", true);
+	UObject Target = NewObject(GetTransientPackage(), UTWeakObjectPtrValidityObject::StaticClass(), FName("TWeakObjValid_Shared"), true);
 	if (Target == nullptr)
 	{
 		return false;

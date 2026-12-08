@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray Issues;
 int32 InspectedComponents = 0;
@@ -29,7 +29,7 @@ int32 MissingDominantSenseCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"Blueprint")
+	if (Assets[Index].AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -93,11 +93,11 @@ Report.SetArrayField("issues", Issues);
 
 if (Issues.Num() > 0)
 {
-	Warning(f"Flagged {Issues.Num()} of {InspectedComponents} UAIPerceptionComponent templates with sense configuration defects.");
+	UE_LOGFMT(LogAngelscript, Warning, "Flagged {} of {} UAIPerceptionComponent templates with sense configuration defects.", Issues.Num(), InspectedComponents);
 }
 else
 {
-	Log(f"All {InspectedComponents} UAIPerceptionComponent templates across /Game Blueprints have valid sense configs.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} UAIPerceptionComponent templates across /Game Blueprints have valid sense configs.", InspectedComponents);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -62,12 +62,12 @@ for (int32 Idx = 0; Idx < ChangelistFiles.Num(); ++Idx)
 		int32 Cap = Referencers.Num() < 15 ? Referencers.Num() : 15;
 		for (int32 RefIdx = 0; RefIdx < Cap; ++RefIdx)
 		{
-			RefList.AddString(f"{Referencers[RefIdx]}");
+			RefList.AddString(FString::Format("{}", Referencers[RefIdx]));
 		}
 
 		FJsonObject Finding;
 		Finding.SetStringField("redirectorPackage", PackagePath);
-		Finding.SetStringField("objectPath", f"{Item.GetSoftObjectPath()}");
+		Finding.SetStringField("objectPath", FString::Format("{}", Item.GetSoftObjectPath()));
 		Finding.SetNumberField("referencerCount", Referencers.Num());
 		Finding.SetBoolField("safeToDeleteImmediately", Referencers.Num() == 0);
 		Finding.SetArrayField("sampleReferencers", RefList);
@@ -85,11 +85,11 @@ Report.SetArrayField("redirectors", RedirectorFindings);
 
 if (!bGatePassed)
 {
-	Warning(f"Changelist redirector gate found {RedirectorFindings.Num()} redirector assets; run FixupRedirectors before submit.");
+	UE_LOGFMT(LogAngelscript, Warning, "Changelist redirector gate found {} redirector assets; run FixupRedirectors before submit.", RedirectorFindings.Num());
 }
 else
 {
-	Log(f"Changelist redirector gate passed with zero redirectors across {ScannedPackages} packages.");
+	UE_LOGFMT(LogAngelscript, Log, "Changelist redirector gate passed with zero redirectors across {} packages.", ScannedPackages);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

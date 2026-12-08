@@ -49,6 +49,6 @@ Report.SetNumberField("namespacesQueried", TargetNamespaces.Num());
 Report.SetNumberField("totalFunctionsFound", TotalFunctionsFound);
 Report.SetArrayField("namespaces", NamespaceSummaries);
 
-Log(f"Discovered {TotalFunctionsFound} global functions across {TargetNamespaces.Num()} namespaces.");
+UE_LOGFMT(LogAngelscript, Log, "Discovered {} global functions across {} namespaces.", TotalFunctionsFound, TargetNamespaces.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

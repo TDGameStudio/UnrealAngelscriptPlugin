@@ -62,7 +62,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			TunnelingRiskCount++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Prim.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Prim.GetName()));
 			Item.SetNumberField("frameTravelCm", FrameTravel);
 			Item.SetNumberField("minHalfExtentCm", MinHalfExtent);
 			Item.SetNumberField("tunnelRatio", TunnelRatio);
@@ -72,7 +72,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("deltaSeconds", DeltaSec);
 Report.SetNumberField("evaluatedAwakeBodies", EvaluatedCount);
 Report.SetNumberField("tunnelingRiskCount", TunnelingRiskCount);
@@ -80,11 +80,11 @@ Report.SetArrayField("atRiskBodies", AtRisk);
 
 if (TunnelingRiskCount > 0)
 {
-	Warning(f"Detected {TunnelingRiskCount} awake bodies moving faster than their minimum thickness without CCD.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} awake bodies moving faster than their minimum thickness without CCD.", TunnelingRiskCount);
 }
 else
 {
-	Log(f"No tunneling risks found across {EvaluatedCount} awake simulating bodies.");
+	UE_LOGFMT(LogAngelscript, Log, "No tunneling risks found across {} awake simulating bodies.", EvaluatedCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

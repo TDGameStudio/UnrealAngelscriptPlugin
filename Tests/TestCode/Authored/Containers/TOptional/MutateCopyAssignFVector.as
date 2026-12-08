@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TOptional<FVector> is overwritten by copy assignment.
+ * @summary An & TOptional<FVector> is overwritten by copy assignment.
  * @topic Containers
  *
  * MutateCopyAssignFVector
  */
 /**
  * @begin MutateCopyAssignFVector
- * @summary An &inout TOptional<FVector> is overwritten by copy assignment.
+ * @summary An & TOptional<FVector> is overwritten by copy assignment.
  * @topic Containers
  */
-void MutateCopyAssignFVector(TOptional<FVector>&inout Value)
+void MutateCopyAssignFVector(TOptional<FVector>& Value)
 {
 	TOptional<FVector> Other;
 	Other.Set(FVector(0.0f, 1.0f, 0.0f));

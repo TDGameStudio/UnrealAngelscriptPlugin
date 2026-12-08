@@ -61,7 +61,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			RiskCount++;
 			FJsonObject Entry;
 			Entry.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Entry.SetStringField("component", f"{Geo.GetName()}");
+			Entry.SetStringField("component", FString::Format("{}", Geo.GetName()));
 			Entry.SetNumberField("sleepLinearThreshold", SleepCfg.SleepLinearVelocityThreshold);
 			Entry.SetNumberField("sleepAngularThreshold", SleepCfg.SleepAngularVelocityThreshold);
 			Entry.SetBoolField("removalOnSleep", SleepCfg.bEnableRemovalOnSleep);
@@ -72,18 +72,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedCollections", AuditedCount);
 Report.SetNumberField("riskCount", RiskCount);
 Report.SetArrayField("riskEntries", RiskEntries);
 
 if (RiskCount > 0)
 {
-	Warning(f"Detected {RiskCount} GeometryCollection components with weak sleep or missing debris removal thresholds.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} GeometryCollection components with weak sleep or missing debris removal thresholds.", RiskCount);
 }
 else
 {
-	Log(f"All {AuditedCount} GeometryCollection components passed sleep and disable threshold validation.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} GeometryCollection components passed sleep and disable threshold validation.", AuditedCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

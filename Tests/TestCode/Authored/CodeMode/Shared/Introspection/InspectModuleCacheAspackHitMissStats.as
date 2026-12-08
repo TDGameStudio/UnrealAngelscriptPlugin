@@ -25,7 +25,7 @@ float32 TotalPhaseMs = float32(Stats.SourceHashMs + Stats.DecodeVerifyMs + Stats
 
 if (bAvailable && Stats.FallbackModules > 0)
 {
-	Warning(f"ModuleCache.aspack reported {Stats.FallbackModules} fallback modules requiring full recompile.");
+	UE_LOGFMT(LogAngelscript, Warning, "ModuleCache.aspack reported {} fallback modules requiring full recompile.", Stats.FallbackModules);
 }
 
 FJsonObject Timings;
@@ -47,6 +47,6 @@ Report.SetNumberField("writtenModules", Stats.WrittenModules);
 Report.SetNumberField("hitRatio", HitRatio);
 Report.SetObjectField("timings", Timings);
 
-Log(f"ModuleCache.aspack summary: {TotalHits}/{Stats.TotalModules} hits (earlyCutoff={Stats.EarlyCutoffHits}, compiled={Stats.CompiledModules}, fallbacks={Stats.FallbackModules}).");
+UE_LOGFMT(LogAngelscript, Log, "ModuleCache.aspack summary: {}/{} hits (earlyCutoff={}, compiled={}, fallbacks={}).", TotalHits, Stats.TotalModules, Stats.EarlyCutoffHits, Stats.CompiledModules, Stats.FallbackModules);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

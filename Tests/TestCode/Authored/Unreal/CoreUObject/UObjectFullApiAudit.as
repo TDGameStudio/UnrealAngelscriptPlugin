@@ -35,7 +35,7 @@ int VerifyGroup()
 	// Null outer defaults to GetTransientPackage() and sets RF_Transient.
 	UObject NullOuter = nullptr;
 	UAuditCarrierObject FromNullOuter = Cast<UAuditCarrierObject>(
-		NewObject(NullOuter, UAuditCarrierObject::StaticClass(), n"AuditNullOuterObj", false));
+		NewObject(NullOuter, UAuditCarrierObject::StaticClass(), FName("AuditNullOuterObj"), false));
 	if (FromNullOuter == nullptr || !IsValid(FromNullOuter))
 	{
 		return 2;
@@ -87,7 +87,7 @@ int VerifyGroup()
 		return 10;
 	}
 	UAuditCarrierObject ChildObj = Cast<UAuditCarrierObject>(
-		NewObject(FromNullOuter, UAuditCarrierObject::StaticClass(), n"AuditChildObj", true));
+		NewObject(FromNullOuter, UAuditCarrierObject::StaticClass(), FName("AuditChildObj"), true));
 	if (ChildObj == nullptr || ChildObj.GetTypedOuter(UAuditCarrierObject::StaticClass()) != FromNullOuter)
 	{
 		return 11;
@@ -103,7 +103,7 @@ int VerifyGroup()
 	}
 
 	// Naming and config reload/load.
-	if (FromNullOuter.GetName() != n"AuditNullOuterObj")
+	if (FromNullOuter.GetName() != FName("AuditNullOuterObj"))
 	{
 		return 14;
 	}
@@ -116,7 +116,7 @@ int VerifyGroup()
 
 	// Second independent instance with default properties.
 	UAuditCarrierObject Second = Cast<UAuditCarrierObject>(
-		NewObject(TransientPkg, UAuditCarrierObject::StaticClass(), n"AuditCopyTargetObj", true));
+		NewObject(TransientPkg, UAuditCarrierObject::StaticClass(), FName("AuditCopyTargetObj"), true));
 	if (Second == nullptr)
 	{
 		return 16;
@@ -162,7 +162,7 @@ class UAuditInterfaceImplementer : UObject
 int VerifyGroup()
 {
 	UAuditInterfaceImplementer Obj = Cast<UAuditInterfaceImplementer>(
-		NewObject(GetTransientPackage(), UAuditInterfaceImplementer::StaticClass(), n"AuditIfaceObj", true));
+		NewObject(GetTransientPackage(), UAuditInterfaceImplementer::StaticClass(), FName("AuditIfaceObj"), true));
 	if (Obj == nullptr)
 	{
 		return 1;
@@ -285,12 +285,12 @@ int VerifyGroup()
 	{
 		return 5;
 	}
-	if (!ScriptClass.IsFunctionImplementedInScript(n"ComputeChecksum") || ScriptClass.IsFunctionImplementedInScript(n"NoSuchMethod"))
+	if (!ScriptClass.IsFunctionImplementedInScript(FName("ComputeChecksum")) || ScriptClass.IsFunctionImplementedInScript(FName("NoSuchMethod")))
 	{
 		return 6;
 	}
 
-	UFunction ScriptFn = ScriptClass.FindFunctionByName(n"ComputeChecksum");
+	UFunction ScriptFn = ScriptClass.FindFunctionByName(FName("ComputeChecksum"));
 	if (ScriptFn == nullptr)
 	{
 		return 7;
@@ -301,7 +301,7 @@ int VerifyGroup()
 	}
 
 	// Native UFunction fallback returns empty source/declaration and -1 line number.
-	UFunction NativeFn = NativeClass.FindFunctionByName(n"K2_GetActorLocation");
+	UFunction NativeFn = NativeClass.FindFunctionByName(FName("K2_GetActorLocation"));
 	if (NativeFn != nullptr)
 	{
 		if (!NativeFn.GetSourceFilePath().IsEmpty() || NativeFn.GetSourceLineNumber() != -1 || !NativeFn.GetScriptFunctionDeclaration().IsEmpty())

@@ -98,6 +98,6 @@ Report.SetNumberField("timerRetainedActors", TimerRetainedCount);
 Report.SetNumberField("delegateRetainedActors", DelegateRetainedCount);
 Report.SetArrayField("retainedSamples", RetainedActors);
 
-Log(f"Timer/delegate GC retention audit: {TimerRetainedCount} timer-retained and {DelegateRetainedCount} delegate-retained destroying actors.");
+UE_LOGFMT(LogAngelscript, Log, "Timer/delegate GC retention audit: {} timer-retained and {} delegate-retained destroying actors.", TimerRetainedCount, DelegateRetainedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

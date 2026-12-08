@@ -55,6 +55,6 @@ Report.SetNumberField("totalDicedTriangles", TessStats.TotalDicedTriangles);
 Report.SetBoolField("dicingOverflowRisk", PatchBudgetPct > 80.0 || TessStats.SplitQueueOverflowCount > 0);
 Report.SetArrayField("topDisplacedMaterials", DisplacedMaterials);
 
-Log(f"Nanite tessellation audit: enabled={bTessEnabled}, splitPatches={TessStats.VisibleSplitPatches} ({PatchBudgetPct}%), dicedTris={TessStats.TotalDicedTriangles}.");
+UE_LOGFMT(LogAngelscript, Log, "Nanite tessellation audit: enabled={}, splitPatches={} ({}%), dicedTris={}.", bTessEnabled, TessStats.VisibleSplitPatches, PatchBudgetPct, TessStats.TotalDicedTriangles);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Materials", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Materials"), Assets, true);
 
 FJsonArray UpdatedMaterials;
 int32 TotalSamplersConverted = 0;
@@ -58,8 +58,10 @@ for (int32 MatIdx = 0; MatIdx < Assets.Num(); ++MatIdx)
 
 	int32 ConvertedInMat = 0;
 	int32 DupTexturesInMat = 0;
-	for (auto TexPath, auto UseCount : TextureUseCounts)
+	for (auto& __Pair : TextureUseCounts)
 	{
+		auto TexPath = __Pair.Key;
+		auto UseCount = __Pair.Value;
 		if (UseCount > 1)
 		{
 			DupTexturesInMat += 1;
@@ -107,6 +109,6 @@ Report.SetNumberField("totalSamplersConverted", TotalSamplersConverted);
 Report.SetNumberField("updatedMaterialCount", UpdatedMaterials.Num());
 Report.SetArrayField("materials", UpdatedMaterials);
 
-Log(f"Converted {TotalSamplersConverted} duplicate TextureSample nodes to Shared:Wrap across {UpdatedMaterials.Num()} materials.");
+UE_LOGFMT(LogAngelscript, Log, "Converted {} duplicate TextureSample nodes to Shared:Wrap across {} materials.", TotalSamplersConverted, UpdatedMaterials.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

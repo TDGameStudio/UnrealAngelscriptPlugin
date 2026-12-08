@@ -76,6 +76,6 @@ Report.SetNumberField("parentsWithChildren", ParentsWithChildren);
 Report.SetNumberField("detachedChildren", DetachedCount);
 Report.SetArrayField("detachedEntries", DetachedList);
 
-Log(f"Detached {DetachedCount} child actors from {ParentsWithChildren} selected parents while preserving world transforms.");
+UE_LOGFMT(LogAngelscript, Log, "Detached {} child actors from {} selected parents while preserving world transforms.", DetachedCount, ParentsWithChildren);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

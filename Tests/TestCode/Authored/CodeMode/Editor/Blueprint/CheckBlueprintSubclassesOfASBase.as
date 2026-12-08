@@ -76,6 +76,6 @@ Report.SetNumberField("blueprintsDerivedFromAS", Bindings.Num());
 Report.SetObjectField("moduleDependencyCounts", ModuleSummary);
 Report.SetArrayField("blueprintBindings", Bindings);
 
-Log(f"Mapped {Bindings.Num()} Blueprint classes inheriting from AngelScript bases across {ModuleToBlueprintCount.Num()} modules.");
+UE_LOGFMT(LogAngelscript, Log, "Mapped {} Blueprint classes inheriting from AngelScript bases across {} modules.", Bindings.Num(), ModuleToBlueprintCount.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

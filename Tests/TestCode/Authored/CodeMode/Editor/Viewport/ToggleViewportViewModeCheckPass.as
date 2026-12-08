@@ -64,6 +64,6 @@ Report.SetNumberField("modesVerified", VerifiedCount);
 Report.SetBoolField("restoredInitialMode", ActiveViewport.GetViewMode() == InitialMode);
 Report.SetArrayField("transitions", Transitions);
 
-Log(f"Verified {VerifiedCount}/{AuditModes.Num()} viewport view-mode transitions and restored initial mode.");
+UE_LOGFMT(LogAngelscript, Log, "Verified {}/{} viewport view-mode transitions and restored initial mode.", VerifiedCount, AuditModes.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

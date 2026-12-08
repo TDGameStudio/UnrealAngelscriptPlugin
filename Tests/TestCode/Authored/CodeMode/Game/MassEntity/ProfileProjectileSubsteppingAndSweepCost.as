@@ -65,7 +65,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 			Item.SetNumberField("initialSpeed", Proj.InitialSpeed);
 			Item.SetNumberField("maxSpeed", Proj.MaxSpeed);
 			ExpensiveSubstepProjectiles.AddObject(Item);
-			Warning(f"Projectile {Actor.GetActorNameOrLabel()} has expensive tick/sweep profile: tickInterval={TickInterval}s, initialSpeed={Proj.InitialSpeed}.");
+			UE_LOGFMT(LogAngelscript, Warning, "Projectile {} has expensive tick/sweep profile: tickInterval={}s, initialSpeed={}.", Actor.GetActorNameOrLabel(), TickInterval, Proj.InitialSpeed);
 		}
 	}
 }
@@ -76,6 +76,6 @@ Report.SetNumberField("forcedSubstepCount", ForcedSubstepCount);
 Report.SetNumberField("expensiveSubstepCount", ExpensiveSubstepProjectiles.Num());
 Report.SetArrayField("expensiveSubstepProjectiles", ExpensiveSubstepProjectiles);
 
-Log(f"Projectile substepping audit: {ExpensiveSubstepProjectiles.Num()} expensive out of {CheckedComponents} active ({ForcedSubstepCount} forced substep).");
+UE_LOGFMT(LogAngelscript, Log, "Projectile substepping audit: {} expensive out of {} active ({} forced substep).", ExpensiveSubstepProjectiles.Num(), CheckedComponents, ForcedSubstepCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

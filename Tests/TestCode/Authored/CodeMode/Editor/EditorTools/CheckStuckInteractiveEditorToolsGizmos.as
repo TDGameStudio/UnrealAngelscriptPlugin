@@ -27,7 +27,7 @@ if (!bQueried)
 bool bHasStuckTool = ToolAudit.bHasActiveTool && (ToolAudit.bCanAccept || ToolAudit.bCanCancel);
 if (bHasStuckTool)
 {
-	Warning(f"Interactive tool '{ToolAudit.ActiveToolName}' is active with pending Accept/Cancel confirmation.");
+	UE_LOGFMT(LogAngelscript, Warning, "Interactive tool '{}' is active with pending Accept/Cancel confirmation.", ToolAudit.ActiveToolName);
 }
 
 FJsonObject Report;
@@ -40,6 +40,6 @@ Report.SetNumberField("activeGizmoCount", ToolAudit.ActiveGizmoCount);
 Report.SetStringField("coordSystem", ToolAudit.CoordSystemName);
 Report.SetStringField("widgetMode", ToolAudit.WidgetModeName);
 
-Log(f"Interactive tools audit: activeTool='{ToolAudit.ActiveToolName}', stuckModal={bHasStuckTool}, gizmos={ToolAudit.ActiveGizmoCount}.");
+UE_LOGFMT(LogAngelscript, Log, "Interactive tools audit: activeTool='{}', stuckModal={}, gizmos={}.", ToolAudit.ActiveToolName, bHasStuckTool, ToolAudit.ActiveGizmoCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

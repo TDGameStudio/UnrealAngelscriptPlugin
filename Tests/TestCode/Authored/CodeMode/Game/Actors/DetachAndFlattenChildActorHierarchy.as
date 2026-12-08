@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<AActor> Containers;
-GetAllActorsOfClassWithTag(n"FlattenContainer", Containers);
+GetAllActorsOfClassWithTag(FName("FlattenContainer"), Containers);
 
 TArray<AActor> AllActors;
 GetAllActorsOfClass(AllActors);
@@ -60,6 +60,6 @@ Report.SetNumberField("containerCount", Containers.Num());
 Report.SetNumberField("detachedChildCount", DetachedCount);
 Report.SetArrayField("detachedChildren", DetachedList);
 
-Log(f"Flattened {Containers.Num()} FlattenContainer actors and detached {DetachedCount} child actors.");
+UE_LOGFMT(LogAngelscript, Log, "Flattened {} FlattenContainer actors and detached {} child actors.", Containers.Num(), DetachedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

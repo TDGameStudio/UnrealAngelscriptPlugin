@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Bridges;
-GetAllActorsOfClassWithTag(n"BridgeSpan", Bridges);
+GetAllActorsOfClassWithTag(FName("BridgeSpan"), Bridges);
 
 const int32 LengthSamples = 5;
 const int32 WidthSamples = 3;
@@ -93,8 +93,8 @@ Report.SetArrayField("holes", Holes);
 
 if (MissingDeckHits > 0)
 {
-	Warning(f"Detected {MissingDeckHits} missing deck collision probes across {Bridges.Num()} bridges.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} missing deck collision probes across {} bridges.", MissingDeckHits, Bridges.Num());
 }
-Log(f"Bridge deck continuity audit ran {TotalGridProbes} probes; {MissingDeckHits} missed solid deck geometry.");
+UE_LOGFMT(LogAngelscript, Log, "Bridge deck continuity audit ran {} probes; {} missed solid deck geometry.", TotalGridProbes, MissingDeckHits);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

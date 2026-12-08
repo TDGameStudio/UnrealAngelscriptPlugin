@@ -28,7 +28,7 @@ int32 BaselineCount = BaselineActors.Num();
 
 FVector AnchorLocation = FVector::ZeroVector;
 TArray<AActor> SoakAnchors;
-GetAllActorsOfClassWithTag(n"SoakAnchor", SoakAnchors);
+GetAllActorsOfClassWithTag(FName("SoakAnchor"), SoakAnchors);
 if (SoakAnchors.Num() > 0 && SoakAnchors[0] != nullptr)
 {
 	AnchorLocation = SoakAnchors[0].GetActorLocation();
@@ -54,7 +54,7 @@ for (int32 WaveIdx = 0; WaveIdx < WaveCount; ++WaveIdx)
 		AActor Spawned = SpawnActor(ATargetPoint::StaticClass(), SpawnLoc, FRotator::ZeroRotator);
 		if (Spawned != nullptr)
 		{
-			Spawned.Tags.Add(n"SoakWaveTemp");
+			Spawned.Tags.Add(FName("SoakWaveTemp"));
 			SpawnedInWave.Add(Spawned);
 			TotalSpawned += 1;
 		}
@@ -79,7 +79,7 @@ for (int32 WaveIdx = 0; WaveIdx < WaveCount; ++WaveIdx)
 }
 
 TArray<AActor> RemainingTemp;
-GetAllActorsOfClassWithTag(n"SoakWaveTemp", RemainingTemp);
+GetAllActorsOfClassWithTag(FName("SoakWaveTemp"), RemainingTemp);
 
 FJsonObject Report;
 Report.SetStringField("world", World.GetName().ToString());
@@ -95,6 +95,6 @@ FString OutPath = FPaths::ProjectSavedDir() + "QAReports/WaveSpawnDestroySoak.js
 CodeMode::WriteArtifact("qa_out_" + FPaths::GetCleanFilename(World.GetName().ToString()) + ".json", Report.SaveToString(false));
 Report.SetStringField("reportPath", OutPath);
 
-Log(f"Wave soak spawned {TotalSpawned} and destroyed {TotalDestroyed} actors ({RemainingTemp.Num()} lingering).");
+UE_LOGFMT(LogAngelscript, Log, "Wave soak spawned {} and destroyed {} actors ({} lingering).", TotalSpawned, TotalDestroyed, RemainingTemp.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

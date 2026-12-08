@@ -17,8 +17,8 @@ class UTArrayConstIteratorWalkUObjectHost : UObject
 
 bool ConstIteratorWalkUObject()
 {
-	UObject FirstObject = NewObject(GetTransientPackage(), UTArrayConstIteratorWalkUObjectHost::StaticClass(), n"ConstIteratorWalk_First", true);
-	UObject SecondObject = NewObject(GetTransientPackage(), UTArrayConstIteratorWalkUObjectHost::StaticClass(), n"ConstIteratorWalk_Second", true);
+	UObject FirstObject = NewObject(GetTransientPackage(), UTArrayConstIteratorWalkUObjectHost::StaticClass(), FName("ConstIteratorWalk_First"), true);
+	UObject SecondObject = NewObject(GetTransientPackage(), UTArrayConstIteratorWalkUObjectHost::StaticClass(), FName("ConstIteratorWalk_Second"), true);
 	TArray<UObject> Values;
 	Values.Add(FirstObject);
 	Values.Add(SecondObject);

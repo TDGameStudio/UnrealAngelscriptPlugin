@@ -14,7 +14,7 @@ from .common import PositiveCase, PositiveGroup, ThemeOutput
 
 def _build_eval_order_group() -> PositiveGroup:
     helpers = """\
-bool EvalFlag(bool Ret, int& inout Calls)
+bool EvalFlag(bool Ret, int& Calls)
 {
 \t++Calls;
 \treturn Ret;
@@ -25,7 +25,7 @@ struct EvalBox
 \tint Value = 10;
 }
 
-EvalBox& GetBoxOnce(EvalBox& Target, int& inout Calls)
+EvalBox& GetBoxOnce(EvalBox& Target, int& Calls)
 {
 \t++Calls;
 \treturn Target;

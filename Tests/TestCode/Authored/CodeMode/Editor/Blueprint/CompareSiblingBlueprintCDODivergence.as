@@ -59,6 +59,6 @@ Report.SetNumberField("weaponBlueprintCount", WeaponCDOs.Num());
 Report.SetNumberField("comparisonsPerformed", Divergences.Num());
 Report.SetArrayField("divergences", Divergences);
 
-Log(f"Compared {Divergences.Num()} sibling weapon Blueprint CDOs against the baseline archetype.");
+UE_LOGFMT(LogAngelscript, Log, "Compared {} sibling weapon Blueprint CDOs against the baseline archetype.", Divergences.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

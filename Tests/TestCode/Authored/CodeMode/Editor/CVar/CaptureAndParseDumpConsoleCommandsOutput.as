@@ -43,8 +43,10 @@ for (int32 Idx = 0; Idx < Lines.Num(); ++Idx)
 
 FJsonObject TopNamespaces;
 int32 EmittedNamespaces = 0;
-for (auto Key, auto Value : PrefixHistogram)
+for (auto& __Pair : PrefixHistogram)
 {
+	auto Key = __Pair.Key;
+	auto Value = __Pair.Value;
 	if (Value >= 20 || EmittedNamespaces < 25)
 	{
 		TopNamespaces.SetNumberField(Key, Value);
@@ -59,6 +61,6 @@ Report.SetNumberField("parsedCommandCount", ParsedEntryCount);
 Report.SetNumberField("distinctNamespaceCount", PrefixHistogram.Num());
 Report.SetObjectField("namespaceHistogram", TopNamespaces);
 
-Log(f"Captured DumpConsoleCommands: {ParsedEntryCount} entries across {PrefixHistogram.Num()} namespaces.");
+UE_LOGFMT(LogAngelscript, Log, "Captured DumpConsoleCommands: {} entries across {} namespaces.", ParsedEntryCount, PrefixHistogram.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

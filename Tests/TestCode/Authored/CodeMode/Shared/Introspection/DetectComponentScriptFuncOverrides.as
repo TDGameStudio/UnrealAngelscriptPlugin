@@ -32,8 +32,8 @@ for (int32 Index = 0; Index < ComponentClasses.Num(); ++Index)
 		continue;
 	}
 
-	bool bHasTick = AngelscriptReflection::IsFunctionImplementedInScript(Cls, n"ReceiveTick");
-	bool bHasBeginPlay = AngelscriptReflection::IsFunctionImplementedInScript(Cls, n"ReceiveBeginPlay");
+	bool bHasTick = AngelscriptReflection::IsFunctionImplementedInScript(Cls, FName("ReceiveTick"));
+	bool bHasBeginPlay = AngelscriptReflection::IsFunctionImplementedInScript(Cls, FName("ReceiveBeginPlay"));
 
 	if (bHasTick)
 	{
@@ -66,6 +66,6 @@ Report.SetNumberField("scriptBeginPlayOverrides", ScriptBeginPlayCount);
 Report.SetNumberField("bothOverrides", BothOverrideCount);
 Report.SetArrayField("tickingScriptComponents", TickComponents);
 
-Log(f"Found {ScriptTickCount} component classes implementing ReceiveTick in script out of {ComponentClasses.Num()} scanned.");
+UE_LOGFMT(LogAngelscript, Log, "Found {} component classes implementing ReceiveTick in script out of {} scanned.", ScriptTickCount, ComponentClasses.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

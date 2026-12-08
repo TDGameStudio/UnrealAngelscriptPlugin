@@ -11,8 +11,8 @@ Covers the 7 `ref/` rule specifications under `Tests/TestCode/Generators/ref/`:
   x Site(DIRECT|HELPER) x Source(MUTABLE_LVALUE|CONST_LVALUE|TEMPORARY|FIELD|PARAMETER).
 - LANG-REF-SOURCE-OP: Operation(INITIALIZE|ASSIGN|PASS|RETURN|NULL_COMPARE|CAST|MEMBER_ACCESS|ALIAS_MUTATION)
   x Qualifier(MUTABLE|CONST_OBJECT|CONST_INPUT|CONST_REMOVAL_INVALID) x Source(8).
-- LANG-REF-FAILURE: Compile-fail (literal to &out/&inout, const removal, write through const ref,
-  return local ref, incompatible &inout) and runtime-fail (null handle ref deref/mutation/member call).
+- LANG-REF-FAILURE: Compile-fail (literal to &/&, const removal, write through const ref,
+  return local ref, incompatible &) and runtime-fail (null handle ref deref/mutation/member call).
 
 All emitted snippets are 100% pure bare-VM AngelScript (no UE types, no string, no print, no import).
 """
@@ -23,10 +23,10 @@ from .common import NegativeCase, PositiveCase, PositiveGroup, ThemeOutput
 
 
 def _build_ref_direction_group() -> PositiveGroup:
-    """`&in`, `&out`, `&inout`, and plain `&` parameter directions for primitives, structs, and handles.
+    """`const T&` and `T&` parameter directions for primitives, structs, and handles.
 
     Axes (LANG-REF-DIRECTION):
-      - Directions: const T&in, T&out, T&inout, T& (shorthand inout)
+      - Directions: const T&, T&, T&, T& (shorthand inout)
       - Handle null transitions: NON_NULL, NULL_INPUT -> replaced, NON_NULL -> NULL_OUTPUT, NULL_RETURN.
       - Aliasing relations: SAME_TWO_NAMES, DISTINCT, OUT_REPLACEMENT, INOUT_MUTATION.
     """
@@ -48,46 +48,46 @@ class CRefNode
 	CRefNode(int V) { Value = V; }
 }
 
-int ReadInInt(const int&in V) { return V * 3; }
-void WriteOutInt(int&out V, int Seed) { V = Seed + 10; }
-void MutateInOutInt(int&inout V) { V = V * 2 + 5; }
+int ReadInInt(const int& V) { return V * 3; }
+void WriteOutInt(int& V, int Seed) { V = Seed + 10; }
+void MutateInOutInt(int& V) { V = V * 2 + 5; }
 void ShorthandRefAdd(int& V, int Delta) { V += Delta; }
 
-void SwapInts(int&inout A, int&inout B)
+void SwapInts(int& A, int& B)
 {
 	int Tmp = A;
 	A = B;
 	B = Tmp;
 }
 
-void AliasTwoParams(int&inout A, int&inout B)
+void AliasTwoParams(int& A, int& B)
 {
 	A += 10;
 	B += 20;
 }
 
-void WriteOutStruct(SRefPair&out P)
+void WriteOutStruct(SRefPair& P)
 {
 	P = SRefPair(4, 9);
 }
 
-void MutateInOutStruct(SRefPair&inout P)
+void MutateInOutStruct(SRefPair& P)
 {
 	P.Left += 1;
 	P.Right += 2;
 }
 
-void ReplaceHandleOut(CRefNode@&out H, int NewVal)
+void ReplaceHandleOut(CRefNode@& H, int NewVal)
 {
 	H = CRefNode(NewVal);
 }
 
-void ClearHandleOut(CRefNode@&out H)
+void ClearHandleOut(CRefNode@& H)
 {
 	H = nullptr;
 }
 
-void MutateOrCreateHandleInOut(CRefNode@&inout H, int Delta)
+void MutateOrCreateHandleInOut(CRefNode@& H, int Delta)
 {
 	if (H == nullptr)
 	{
@@ -221,7 +221,7 @@ int RefLocalAliasToStructMember()
 
     return PositiveGroup(
         version_tag="ref-direction-and-aliasing",
-        summary="&in/&out/&inout parameter directions, handle null transitions, and local reference aliasing.",
+        summary="const T& / T& parameter directions, handle null transitions, and local reference aliasing.",
         helpers_code=helpers,
         cases=cases,
         extra_topics=("RefDirection",),
@@ -407,8 +407,8 @@ def _build_ref_resolution_group() -> PositiveGroup:
     """Reference overload resolution across types, const methods, base/derived handles, and helper forwarding.
 
     Axes (LANG-REF-RESOLUTION):
-      - Type-discriminated `&inout` overloads (int vs double).
-      - `const T&in` accepting mutable lvalue, const lvalue, literal, expression, and helper forwarding.
+      - Type-discriminated `T&` overloads (int vs double).
+      - `const T&` accepting mutable lvalue, const lvalue, literal, expression, and helper forwarding.
       - Base vs derived handle overload selection.
       - Mutable vs const class method resolution.
     """
@@ -423,18 +423,18 @@ class CResBase
 
 class CResDerived : CResBase { int SubId = 2; }
 
-int PickInOutByType(int&inout V) { V += 1; return 201; }
-int PickInOutByType(double&inout V) { V += 1.0; return 202; }
+int PickInOutByType(int& V) { V += 1; return 201; }
+int PickInOutByType(double& V) { V += 1.0; return 202; }
 
-int ReadConstInOnly(const int&in V) { return 300 + V; }
+int ReadConstInOnly(const int& V) { return 300 + V; }
 
 int PickHandleHierarchy(CResBase@ H) { return 401; }
 int PickHandleHierarchy(CResDerived@ H) { return 402; }
 
-int PickInRefNumeric(const double&in V) { return 701 + int(V); }
+int PickInRefNumeric(const double& V) { return 701 + int(V); }
 
-int ForwardConstInt(const int&in V) { return ReadConstInOnly(V); }
-int ForwardMutInt(int&inout V) { return PickInOutByType(V); }
+int ForwardConstInt(const int& V) { return ReadConstInOnly(V); }
+int ForwardMutInt(int& V) { return PickInOutByType(V); }
 """
 
     cases = (
@@ -540,9 +540,9 @@ def _build_compile_fail_cases() -> list[NegativeCase]:
     return [
         NegativeCase(
             version_tag="ref-cf-literal-to-out-param",
-            summary="Binding an integer literal to an &out parameter must fail compilation.",
+            summary="Binding an integer literal to a T& parameter must fail compilation.",
             source_code="""\
-void WriteOut(int&out V) { V = 1; }
+void WriteOut(int& V) { V = 1; }
 
 void Test()
 {
@@ -552,9 +552,9 @@ void Test()
         ),
         NegativeCase(
             version_tag="ref-cf-literal-to-inout-param",
-            summary="Binding an integer literal to an &inout parameter must fail compilation.",
+            summary="Binding an integer literal to a T& parameter must fail compilation.",
             source_code="""\
-void Mutate(int&inout V) { V += 1; }
+void Mutate(int& V) { V += 1; }
 
 void Test()
 {
@@ -564,9 +564,9 @@ void Test()
         ),
         NegativeCase(
             version_tag="ref-cf-const-local-to-out-param",
-            summary="Binding a const local to an &out parameter must fail compilation.",
+            summary="Binding a const local to a T& parameter must fail compilation.",
             source_code="""\
-void WriteOut(int&out V) { V = 1; }
+void WriteOut(int& V) { V = 1; }
 
 void Test()
 {
@@ -577,9 +577,9 @@ void Test()
         ),
         NegativeCase(
             version_tag="ref-cf-const-local-to-inout-param",
-            summary="Binding a const local to an &inout parameter must fail compilation.",
+            summary="Binding a const local to a T& parameter must fail compilation.",
             source_code="""\
-void Mutate(int&inout V) { V += 1; }
+void Mutate(int& V) { V += 1; }
 
 void Test()
 {
@@ -590,9 +590,9 @@ void Test()
         ),
         NegativeCase(
             version_tag="ref-cf-write-through-const-in-ref",
-            summary="Assigning to a const &in parameter inside callee must fail compilation.",
+            summary="Assigning to a const T& parameter inside callee must fail compilation.",
             source_code="""\
-void BadWrite(const int&in V)
+void BadWrite(const int& V)
 {
 	V = 10;
 }""",
@@ -639,9 +639,9 @@ void Test()
         ),
         NegativeCase(
             version_tag="ref-cf-expr-to-inout-param",
-            summary="Binding a temporary arithmetic expression to an &inout parameter must fail compilation.",
+            summary="Binding a temporary arithmetic expression to a T& parameter must fail compilation.",
             source_code="""\
-void Mutate(int&inout V) { V += 1; }
+void Mutate(int& V) { V += 1; }
 
 void Test()
 {
@@ -676,11 +676,11 @@ int RunFault()
         ),
         NegativeCase(
             version_tag="ref-rf-null-handle-inout-deref",
-            summary="Mutating a field on a nullptr handle passed via &inout throws Null pointer access.",
+            summary="Mutating a field on a nullptr handle passed via T& throws Null pointer access.",
             source_code="""\
 class CNode { int Value = 11; }
 
-void Bump(CNode@&inout H)
+void Bump(CNode@& H)
 {
 	H.Value += 1;
 }
@@ -718,7 +718,7 @@ def build_theme() -> ThemeOutput:
     """Build the complete References test theme."""
     return ThemeOutput(
         theme="References",
-        summary="&in/&out/&inout directions, const vs mutable refs, handle aliasing/lifetime, and overload resolution.",
+        summary="const T& / T& directions, const vs mutable refs, handle aliasing/lifetime, and overload resolution.",
         positive_groups=[
             _build_ref_direction_group(),
             _build_ref_lifetime_and_source_group(),

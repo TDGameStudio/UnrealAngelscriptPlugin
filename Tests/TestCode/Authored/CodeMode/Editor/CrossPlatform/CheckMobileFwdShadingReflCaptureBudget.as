@@ -101,11 +101,11 @@ Report.SetArrayField("overlapClusters", OverlapClusters);
 
 if (bExceedsLevelCap || OverlapClusters.Num() > 0)
 {
-	Warning(f"Mobile reflection capture audit flagged {TotalCaptures} total captures and {OverlapClusters.Num()} clusters exceeding {MaxOverlapPerCluster} overlaps.");
+	UE_LOGFMT(LogAngelscript, Warning, "Mobile reflection capture audit flagged {} total captures and {} clusters exceeding {} overlaps.", TotalCaptures, OverlapClusters.Num(), MaxOverlapPerCluster);
 }
 else
 {
-	Log(f"Mobile reflection capture audit passed: {TotalCaptures} captures with clean spatial separation.");
+	UE_LOGFMT(LogAngelscript, Log, "Mobile reflection capture audit passed: {} captures with clean spatial separation.", TotalCaptures);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -47,7 +47,7 @@ for (int32 Iter = 0; Iter < MaxIterations; ++Iter)
 	bool bReadOk = ViewportCapture::ReadActiveViewportLuminance(LumaSamples, Width, Height);
 	if (!bReadOk || LumaSamples.Num() == 0)
 	{
-		Warning(f"Stopping exposure loop at iteration {Iter}: viewport luminance readback unavailable.");
+		UE_LOGFMT(LogAngelscript, Warning, "Stopping exposure loop at iteration {}: viewport luminance readback unavailable.", Iter);
 		break;
 	}
 
@@ -85,7 +85,7 @@ for (int32 Iter = 0; Iter < MaxIterations; ++Iter)
 	{
 		TargetPPV.Modify();
 		CodeMode::Reflection::SetPropertyText(TargetPPV, "Settings.bOverride_AutoExposureBias", "True");
-		CodeMode::Reflection::SetPropertyText(TargetPPV, "Settings.AutoExposureBias", f"{CurrentEvBias}");
+		CodeMode::Reflection::SetPropertyText(TargetPPV, "Settings.AutoExposureBias", FString::Format("{}", CurrentEvBias));
 	}
 
 	StepEntry.SetNumberField("evDeltaApplied", ClampedEvDelta);
@@ -101,6 +101,6 @@ Report.SetNumberField("finalMeanLuma", FinalMeanLuma);
 Report.SetNumberField("finalEvBias", CurrentEvBias);
 Report.SetArrayField("history", IterationLog);
 
-Log(f"Exposure self-correction loop finished in {IterationsExecuted} steps (converged={bConverged}, finalLuma={FinalMeanLuma}, finalEV={CurrentEvBias}).");
+UE_LOGFMT(LogAngelscript, Log, "Exposure self-correction loop finished in {} steps (converged={}, finalLuma={}, finalEV={}).", IterationsExecuted, bConverged, FinalMeanLuma, CurrentEvBias);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

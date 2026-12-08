@@ -56,6 +56,6 @@ Report.SetNumberField("checkedLights", CheckedCount);
 Report.SetNumberField("flaggedCount", FlaggedLights.Num());
 Report.SetArrayField("flaggedLights", FlaggedLights);
 
-Log(f"Checked {CheckedCount} light components for indirect lighting overrides ({FlaggedLights.Num()} flagged).");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} light components for indirect lighting overrides ({} flagged).", CheckedCount, FlaggedLights.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

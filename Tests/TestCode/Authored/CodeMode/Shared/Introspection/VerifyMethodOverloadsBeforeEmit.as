@@ -52,6 +52,6 @@ Report.SetNumberField("queriedSymbols", TargetSymbols.Num());
 Report.SetNumberField("matchedOverloads", TotalOverloads);
 Report.SetArrayField("overloads", OverloadGroups);
 
-Log(f"Verified {TotalOverloads} exact overload declarations across {TargetSymbols.Num()} target APIs.");
+UE_LOGFMT(LogAngelscript, Log, "Verified {} exact overload declarations across {} target APIs.", TotalOverloads, TargetSymbols.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

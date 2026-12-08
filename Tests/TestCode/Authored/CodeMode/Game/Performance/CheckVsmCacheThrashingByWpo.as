@@ -60,6 +60,6 @@ Report.SetNumberField("totalWpoInvalidatedPages", TotalWpoInvalidatedPages);
 Report.SetNumberField("invalidateUseHzbCvar", GlobalWpoShadowCutoff);
 Report.SetArrayField("worstWpoShadowPrimSamples", WorstWpoPrims);
 
-Log(f"VSM WPO thrashing audit: {TotalWpoInvalidatedPages} pages invalidated across {WpoShadowStats.Primitives.Num()} WPO primitives ({UncappedWpoPrimCount} uncapped).");
+UE_LOGFMT(LogAngelscript, Log, "VSM WPO thrashing audit: {} pages invalidated across {} WPO primitives ({} uncapped).", TotalWpoInvalidatedPages, WpoShadowStats.Primitives.Num(), UncappedWpoPrimCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -78,6 +78,6 @@ Report.SetArrayField("emptyButtons", EmptyButtons);
 Report.SetNumberField("disabledVisibleCount", DisabledVisibleButtons.Num());
 Report.SetArrayField("disabledVisibleButtons", DisabledVisibleButtons);
 
-Log(f"Audited {TotalButtons} UButton widgets ({NonFocusableButtons.Num()} non-focusable, {EmptyButtons.Num()} empty, {DisabledVisibleButtons.Num()} disabled-visible).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} UButton widgets ({} non-focusable, {} empty, {} disabled-visible).", TotalButtons, NonFocusableButtons.Num(), EmptyButtons.Num(), DisabledVisibleButtons.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Animations", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Animations"), Assets, true);
 
 int32 ScannedCount = 0;
 int32 AdditiveCount = 0;
@@ -72,7 +72,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		Entry.SetNumberField("refPoseType", int32(Seq.RefPoseType));
 		Entry.SetNumberField("refFrameIndex", Seq.RefFrameIndex);
 		BrokenAdditives.AddObject(Entry);
-		Warning(f"Broken additive sequence {Seq.GetName()}: {Reason}.");
+		UE_LOGFMT(LogAngelscript, Warning, "Broken additive sequence {}: {}.", Seq.GetName(), Reason);
 	}
 }
 
@@ -82,6 +82,6 @@ Report.SetNumberField("additiveSequences", AdditiveCount);
 Report.SetNumberField("brokenCount", BrokenAdditives.Num());
 Report.SetArrayField("brokenAdditives", BrokenAdditives);
 
-Log(f"Audited {AdditiveCount} additive sequences out of {ScannedCount} total; found {BrokenAdditives.Num()} invalid configurations.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} additive sequences out of {} total; found {} invalid configurations.", AdditiveCount, ScannedCount, BrokenAdditives.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

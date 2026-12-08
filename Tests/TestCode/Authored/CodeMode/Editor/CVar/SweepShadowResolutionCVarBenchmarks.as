@@ -44,7 +44,7 @@ for (int32 ResIdx = 0; ResIdx < Resolutions.Num(); ++ResIdx)
 {
 	for (int32 CasIdx = 0; CasIdx < Cascades.Num(); ++CasIdx)
 	{
-		FCpuProfilerTraceScoped SweepScope(n"CodeMode.ShadowCVarSweepStep");
+		FCpuProfilerTraceScoped SweepScope(FName("CodeMode.ShadowCVarSweepStep"));
 		int32 TargetRes = Resolutions[ResIdx];
 		int32 TargetCas = Cascades[CasIdx];
 
@@ -73,6 +73,6 @@ Report.SetNumberField("restoredResolution", ShadowResVar.GetInt());
 Report.SetNumberField("restoredCascades", CascadeVar.GetInt());
 Report.SetArrayField("sweepSteps", MatrixResults);
 
-Log(f"Completed {MatrixResults.Num()} shadow CVar sweep steps and restored {OriginalRes}px / {OriginalCascades} cascades.");
+UE_LOGFMT(LogAngelscript, Log, "Completed {} shadow CVar sweep steps and restored {}px / {} cascades.", MatrixResults.Num(), OriginalRes, OriginalCascades);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

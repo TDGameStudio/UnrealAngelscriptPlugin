@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> GroomAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/HairStrandsCore", n"GroomAsset"), GroomAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/HairStrandsCore"), FName("GroomAsset")), GroomAssets);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeSoftPackageReferences = true;
@@ -30,7 +30,7 @@ int32 TotalDependencies = 0;
 
 for (int32 Index = 0; Index < GroomAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{GroomAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", GroomAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -49,7 +49,7 @@ for (int32 Index = 0; Index < GroomAssets.Num(); ++Index)
 	{
 		FJsonObject Entry;
 		Entry.SetStringField("packageName", PackageStr);
-		Entry.SetStringField("assetName", f"{GroomAssets[Index].AssetName}");
+		Entry.SetStringField("assetName", FString::Format("{}", GroomAssets[Index].AssetName));
 		Entry.SetNumberField("dependencyCount", Dependencies.Num());
 		OrphanGrooms.AddObject(Entry);
 	}
@@ -64,11 +64,11 @@ Report.SetArrayField("orphanGrooms", OrphanGrooms);
 
 if (OrphanGrooms.Num() > 0)
 {
-	Warning(f"Found {OrphanGrooms.Num()} unreferenced UGroomAsset packages out of {InspectedGrooms} inspected.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} unreferenced UGroomAsset packages out of {} inspected.", OrphanGrooms.Num(), InspectedGrooms);
 }
 else
 {
-	Log(f"All {InspectedGrooms} UGroomAsset packages have active referencers ({TotalReferencers} total links).");
+	UE_LOGFMT(LogAngelscript, Log, "All {} UGroomAsset packages have active referencers ({} total links).", InspectedGrooms, TotalReferencers);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

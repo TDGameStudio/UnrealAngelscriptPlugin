@@ -21,7 +21,7 @@ int32 MaxSimVerticesLod0 = 4000;
 int32 MinRequiredSimLods = 2;
 
 TArray<FAssetData> ClothAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", ClothAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), ClothAssets, true);
 
 FJsonArray ClothViolations;
 int32 AuditedClothAssets = 0;
@@ -58,6 +58,6 @@ Report.SetNumberField("maxSimVerticesLod0", MaxSimVerticesLod0);
 Report.SetNumberField("violationCount", ClothViolations.Num());
 Report.SetArrayField("violations", ClothViolations);
 
-Log(f"Audited {AuditedClothAssets} ChaosCloth assets; {ClothViolations.Num()} exceed simulation vertex budgets or lack LODs.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} ChaosCloth assets; {} exceed simulation vertex budgets or lack LODs.", AuditedClothAssets, ClothViolations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

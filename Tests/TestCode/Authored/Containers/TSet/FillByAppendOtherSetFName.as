@@ -1,21 +1,21 @@
 /**
  * @version v1
- * @summary An &out TSet<FName> is filled by Append of another set.
+ * @summary An & TSet<FName> is filled by Append of another set.
  * @topic Containers
  *
  * FillByAppendOtherSetFName
  */
 /**
  * @begin FillByAppendOtherSetFName
- * @summary An &out TSet<FName> is filled by Append of another set.
+ * @summary An & TSet<FName> is filled by Append of another set.
  * @topic Containers
  */
-void FillByAppendOtherSetFName(TSet<FName>&out Result)
+void FillByAppendOtherSetFName(TSet<FName>& Result)
 {
-	Result.Add(n"Red");
+	Result.Add(FName("Red"));
 	TSet<FName> Other;
-	Other.Add(n"Blue");
-	Other.Add(n"Yellow");
+	Other.Add(FName("Blue"));
+	Other.Add(FName("Yellow"));
 	Result.Append(Other);
 }
 /** @end */

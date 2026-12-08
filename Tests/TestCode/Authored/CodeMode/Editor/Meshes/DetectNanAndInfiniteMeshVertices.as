@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 float ExtremeCoordLimitCm = 1000000.0;
 FJsonArray CorruptedMeshes;
@@ -89,6 +89,6 @@ Report.SetNumberField("auditedMeshes", AuditedCount);
 Report.SetNumberField("corruptedCount", CorruptedMeshes.Num());
 Report.SetArrayField("corruptedMeshes", CorruptedMeshes);
 
-Log(f"Scanned {AuditedCount} static meshes for NaN/Inf/outlier geometry; found {CorruptedMeshes.Num()} corrupted assets.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} static meshes for NaN/Inf/outlier geometry; found {} corrupted assets.", AuditedCount, CorruptedMeshes.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

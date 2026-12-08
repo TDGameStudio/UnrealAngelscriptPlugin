@@ -53,7 +53,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 			TickingWhileStopped += 1;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Audio.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Audio.GetName()));
 			Item.SetNumberField("tickInterval", Audio.GetComponentTickInterval());
 			Findings.AddObject(Item);
 		}
@@ -61,11 +61,11 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalAudioComponents", TotalAudio);
 Report.SetNumberField("tickingWhileStopped", TickingWhileStopped);
 Report.SetArrayField("findings", Findings);
 
-Log(f"Audio filter/tick check: {TotalAudio} components, {TickingWhileStopped} ticking while stopped.");
+UE_LOGFMT(LogAngelscript, Log, "Audio filter/tick check: {} components, {} ticking while stopped.", TotalAudio, TickingWhileStopped);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

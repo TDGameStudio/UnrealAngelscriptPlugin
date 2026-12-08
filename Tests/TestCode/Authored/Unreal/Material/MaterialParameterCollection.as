@@ -30,14 +30,14 @@ int VerifyGroup(UWorld World)
 	}
 
 	bool bFoundMissingScalar = true;
-	float32 MissingScalarDefault = Collection.GetScalarParameterDefaultValue(n"UnknownScalarParam", bFoundMissingScalar);
+	float32 MissingScalarDefault = Collection.GetScalarParameterDefaultValue(FName("UnknownScalarParam"), bFoundMissingScalar);
 	if (bFoundMissingScalar || FMath::Abs(MissingScalarDefault) > 0.001f)
 	{
 		return 4;
 	}
 
 	bool bFoundMissingVector = true;
-	FLinearColor MissingVectorDefault = Collection.GetVectorParameterDefaultValue(n"UnknownVectorParam", bFoundMissingVector);
+	FLinearColor MissingVectorDefault = Collection.GetVectorParameterDefaultValue(FName("UnknownVectorParam"), bFoundMissingVector);
 	if (bFoundMissingVector ||
 		FMath::Abs(MissingVectorDefault.R) > 0.001f ||
 		FMath::Abs(MissingVectorDefault.G) > 0.001f ||
@@ -65,15 +65,15 @@ int VerifyGroup(UWorld World)
 		return 1;
 	}
 
-	UKismetMaterialLibrary::SetScalarParameterValue(nullptr, n"NullCollectionScalar", 1.5f);
-	float32 NullScalar = UKismetMaterialLibrary::GetScalarParameterValue(nullptr, n"NullCollectionScalar");
+	UKismetMaterialLibrary::SetScalarParameterValue(nullptr, FName("NullCollectionScalar"), 1.5f);
+	float32 NullScalar = UKismetMaterialLibrary::GetScalarParameterValue(nullptr, FName("NullCollectionScalar"));
 	if (FMath::Abs(NullScalar) > 0.001f)
 	{
 		return 2;
 	}
 
-	UKismetMaterialLibrary::SetVectorParameterValue(nullptr, n"NullCollectionVector", FLinearColor::Blue);
-	FLinearColor NullVec = UKismetMaterialLibrary::GetVectorParameterValue(nullptr, n"NullCollectionVector");
+	UKismetMaterialLibrary::SetVectorParameterValue(nullptr, FName("NullCollectionVector"), FLinearColor::Blue);
+	FLinearColor NullVec = UKismetMaterialLibrary::GetVectorParameterValue(nullptr, FName("NullCollectionVector"));
 	if (FMath::Abs(NullVec.R) > 0.001f ||
 		FMath::Abs(NullVec.G) > 0.001f ||
 		FMath::Abs(NullVec.B) > 0.001f ||

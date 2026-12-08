@@ -18,7 +18,7 @@ class UTArrayEmptyConstructionUObjectHost : UObject
 bool EmptyConstructionUObject()
 {
 	TArray<UObject> Values;
-	UObject Probe = NewObject(GetTransientPackage(), UTArrayEmptyConstructionUObjectHost::StaticClass(), n"EmptyConstruction_Probe", true);
+	UObject Probe = NewObject(GetTransientPackage(), UTArrayEmptyConstructionUObjectHost::StaticClass(), FName("EmptyConstruction_Probe"), true);
 	return Values.IsEmpty() && Values.Num() == 0 && !Values.Contains(Probe);
 }
 /** @end */

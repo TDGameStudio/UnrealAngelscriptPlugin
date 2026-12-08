@@ -16,7 +16,7 @@ int VerifyGroup(UWorld World)
 		return 1;
 	}
 
-	UParticleSystemComponent ParticleComp = UParticleSystemComponent::Create(Host, n"TestParticleFX");
+	UParticleSystemComponent ParticleComp = UParticleSystemComponent::Create(Host, FName("TestParticleFX"));
 	if (ParticleComp == nullptr)
 	{
 		return 2;
@@ -58,7 +58,7 @@ int VerifyGroup(UWorld World)
 		return 1;
 	}
 
-	UParticleSystemComponent ParticleComp = UParticleSystemComponent::Create(Host, n"TestParticleParams");
+	UParticleSystemComponent ParticleComp = UParticleSystemComponent::Create(Host, FName("TestParticleParams"));
 	if (ParticleComp == nullptr)
 	{
 		return 2;
@@ -83,12 +83,12 @@ int VerifyGroup(UWorld World)
 	}
 
 	UFXSystemComponent FxBase = ParticleComp;
-	FxBase.SetBoolParameter(n"EmitSparks", true);
-	FxBase.SetIntParameter(n"BurstCount", 12);
-	FxBase.SetFloatParameter(n"SpawnRate", 24.5f);
-	FxBase.SetVectorParameter(n"WindVelocity", FVector(10.0, 20.0, 30.0));
-	FxBase.SetColorParameter(n"FlameColor", FLinearColor(1.0f, 0.4f, 0.1f, 1.0f));
-	FxBase.SetActorParameter(n"TargetActor", ParamActor);
+	FxBase.SetBoolParameter(FName("EmitSparks"), true);
+	FxBase.SetIntParameter(FName("BurstCount"), 12);
+	FxBase.SetFloatParameter(FName("SpawnRate"), 24.5f);
+	FxBase.SetVectorParameter(FName("WindVelocity"), FVector(10.0, 20.0, 30.0));
+	FxBase.SetColorParameter(FName("FlameColor"), FLinearColor(1.0f, 0.4f, 0.1f, 1.0f));
+	FxBase.SetActorParameter(FName("TargetActor"), ParamActor);
 
 	FxBase.SetUseAutoManageAttachment(true);
 	if (!ParticleComp.GetbAutoManageAttachment())

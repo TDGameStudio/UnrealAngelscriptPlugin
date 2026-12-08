@@ -60,7 +60,7 @@ for (int32 Index = 0; Index < Lines.Num(); ++Index)
 		Row.SetNumberField("numKb", NumKb);
 		Row.SetNumberField("maxKb", MaxKb);
 		HighCountClasses.AddObject(Row);
-		Warning(f"High UObject count detected for {ClassName}: {Count} instances ({NumKb} KB).");
+		UE_LOGFMT(LogAngelscript, Warning, "High UObject count detected for {}: {} instances ({} KB).", ClassName, Count, NumKb);
 	}
 }
 
@@ -70,6 +70,6 @@ Report.SetNumberField("threshold", InstanceAlertThreshold);
 Report.SetNumberField("flaggedClassCount", HighCountClasses.Num());
 Report.SetArrayField("flaggedClasses", HighCountClasses);
 
-Log(f"Parsed {ParsedRows} UObject class rows from obj list; {HighCountClasses.Num()} exceeded {InstanceAlertThreshold} instances.");
+UE_LOGFMT(LogAngelscript, Log, "Parsed {} UObject class rows from obj list; {} exceeded {} instances.", ParsedRows, HighCountClasses.Num(), InstanceAlertThreshold);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

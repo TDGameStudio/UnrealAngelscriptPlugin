@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray TopologyIssues;
 int32 ScannedTrees = 0;
@@ -26,7 +26,7 @@ int32 TotalStatesInspected = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"StateTree")
+	if (Assets[Index].AssetClassPath.AssetName != FName("StateTree"))
 	{
 		continue;
 	}
@@ -71,11 +71,11 @@ Report.SetArrayField("topologyIssues", TopologyIssues);
 
 if (TopologyIssues.Num() > 0)
 {
-	Warning(f"Found {TopologyIssues.Num()} StateTree state topology anomalies across {TotalStatesInspected} states in {ScannedTrees} trees.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} StateTree state topology anomalies across {} states in {} trees.", TopologyIssues.Num(), TotalStatesInspected, ScannedTrees);
 }
 else
 {
-	Log(f"All {TotalStatesInspected} states across {ScannedTrees} UStateTree assets have clean transition topology.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} states across {} UStateTree assets have clean transition topology.", TotalStatesInspected, ScannedTrees);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

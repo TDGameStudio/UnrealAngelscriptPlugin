@@ -21,7 +21,7 @@ float32 MonochromeCoverageThreshold = 0.995f;
 int32 MaxChannelDelta = 2;
 
 TArray<FAssetData> TextureAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Props", TextureAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Props"), TextureAssets, true);
 
 FJsonArray GrayscaleCandidates;
 int32 InspectedCount = 0;
@@ -50,7 +50,7 @@ for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 		Entry.SetStringField("texturePath", Texture.GetPathName());
 		Entry.SetNumberField("monochromePixelRatio", Stats.MonochromePixelRatio);
 		Entry.SetNumberField("maxRgbSpread", Stats.MaxRgbChannelSpread);
-		Entry.SetStringField("currentCompression", f"{Texture.CompressionSettings}");
+		Entry.SetStringField("currentCompression", FString::Format("{}", Texture.CompressionSettings));
 		Entry.SetNumberField("currentVramMB", float64(CurrentBytes) / (1024.0 * 1024.0));
 		GrayscaleCandidates.AddObject(Entry);
 	}
@@ -61,6 +61,6 @@ Report.SetNumberField("inspectedTextures", InspectedCount);
 Report.SetNumberField("grayscaleCandidateCount", GrayscaleCandidates.Num());
 Report.SetArrayField("candidates", GrayscaleCandidates);
 
-Log(f"Identified {GrayscaleCandidates.Num()} monochrome RGB textures out of {InspectedCount} eligible for TC_Grayscale.");
+UE_LOGFMT(LogAngelscript, Log, "Identified {} monochrome RGB textures out of {} eligible for TC_Grayscale.", GrayscaleCandidates.Num(), InspectedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

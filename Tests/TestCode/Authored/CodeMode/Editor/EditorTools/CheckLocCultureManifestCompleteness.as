@@ -35,8 +35,8 @@ int32 IncompleteCount = 0;
 for (int32 i = 0; i < TargetCultures.Num(); ++i)
 {
 	FString Culture = TargetCultures[i];
-	FString PoPath = f"{LocRoot}{Culture}/Game.po";
-	FString ArchivePath = f"{LocRoot}{Culture}/Game.archive";
+	FString PoPath = FString::Format("{}{}/Game.po", LocRoot, Culture);
+	FString ArchivePath = FString::Format("{}{}/Game.archive", LocRoot, Culture);
 
 	bool bHasPo = FPaths::FileExists(PoPath);
 	bool bHasArchive = FPaths::FileExists(ArchivePath);
@@ -60,6 +60,6 @@ Report.SetNumberField("targetCultureCount", TargetCultures.Num());
 Report.SetNumberField("incompleteCultureCount", IncompleteCount);
 Report.SetArrayField("cultures", CultureStatuses);
 
-Log(f"Audited {TargetCultures.Num()} localization culture packs: {IncompleteCount} incomplete.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} localization culture packs: {} incomplete.", TargetCultures.Num(), IncompleteCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

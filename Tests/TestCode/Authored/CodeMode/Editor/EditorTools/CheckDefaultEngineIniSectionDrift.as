@@ -39,11 +39,11 @@ if (!bHasMeshDf || !bGenerateMeshDf)
 }
 if (bHasGcInterval && GcIntervalSec > 61.0f)
 {
-	Findings.AddString(f"gc.TimeBetweenPurgingPendingKillObjects is high ({GcIntervalSec}s); memory spikes may accumulate.");
+	Findings.AddString(FString::Format("gc.TimeBetweenPurgingPendingKillObjects is high ({}s); memory spikes may accumulate.", GcIntervalSec));
 }
 if (bHasAa && DefaultAaMethod < 2)
 {
-	Findings.AddString(f"r.AntiAliasingMethod={DefaultAaMethod}; TSR or TAA is recommended for UE5 Lumen/Nanite scenes.");
+	Findings.AddString(FString::Format("r.AntiAliasingMethod={}; TSR or TAA is recommended for UE5 Lumen/Nanite scenes.", DefaultAaMethod));
 }
 
 FJsonObject Report;
@@ -54,6 +54,6 @@ Report.SetNumberField("antiAliasingMethod", DefaultAaMethod);
 Report.SetNumberField("gcPurgeIntervalSec", GcIntervalSec);
 Report.SetArrayField("findings", Findings);
 
-Log(f"Audited DefaultEngine.ini invariants: {Findings.Num()} findings.");
+UE_LOGFMT(LogAngelscript, Log, "Audited DefaultEngine.ini invariants: {} findings.", Findings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

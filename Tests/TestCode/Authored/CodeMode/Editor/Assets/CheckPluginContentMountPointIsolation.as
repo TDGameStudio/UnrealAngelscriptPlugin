@@ -35,7 +35,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 		continue;
 	}
 
-	FString PkgStr = f"{PkgName}";
+	FString PkgStr = FString::Format("{}", PkgName);
 	if (PkgStr.StartsWith("/Game/") || PkgStr.StartsWith("/Engine/") || PkgStr.StartsWith("/Script/") || PkgStr.StartsWith("/Temp/"))
 	{
 		continue;
@@ -60,7 +60,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 	IAssetRegistry::GetDependencies(PkgName, DepOptions, DirectDeps);
 	for (int32 DepIdx = 0; DepIdx < DirectDeps.Num(); ++DepIdx)
 	{
-		FString DepStr = f"{DirectDeps[DepIdx]}";
+		FString DepStr = FString::Format("{}", DirectDeps[DepIdx]);
 		if (DepStr.StartsWith("/Game/"))
 		{
 			FJsonObject Violation;
@@ -92,11 +92,11 @@ Report.SetArrayField("violations", PluginToGameViolations);
 
 if (PluginToGameViolations.Num() > 0)
 {
-	Warning(f"Plugin isolation audit detected {PluginToGameViolations.Num()} illegal references from plugin mounts into /Game/.");
+	UE_LOGFMT(LogAngelscript, Warning, "Plugin isolation audit detected {} illegal references from plugin mounts into /Game/.", PluginToGameViolations.Num());
 }
 else
 {
-	Log(f"Verified {CheckedPluginPkgs.Num()} packages across {PluginPackageCounts.Num()} plugin mounts have zero /Game/ dependencies.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} packages across {} plugin mounts have zero /Game/ dependencies.", CheckedPluginPkgs.Num(), PluginPackageCounts.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

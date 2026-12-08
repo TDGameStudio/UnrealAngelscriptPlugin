@@ -21,7 +21,7 @@ int32 MaxAllowedDepth = 8;
 int32 MaxAllowedNodes = 120;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray OverBudgetTrees;
 int32 ScannedTrees = 0;
@@ -30,7 +30,7 @@ int32 PeakNodesObserved = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"BehaviorTree")
+	if (Assets[Index].AssetClassPath.AssetName != FName("BehaviorTree"))
 	{
 		continue;
 	}
@@ -130,11 +130,11 @@ Report.SetArrayField("overBudgetTrees", OverBudgetTrees);
 
 if (OverBudgetTrees.Num() > 0)
 {
-	Warning(f"Flagged {OverBudgetTrees.Num()} BehaviorTrees exceeding depth ({MaxAllowedDepth}) or node ({MaxAllowedNodes}) budgets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Flagged {} BehaviorTrees exceeding depth ({}) or node ({}) budgets.", OverBudgetTrees.Num(), MaxAllowedDepth, MaxAllowedNodes);
 }
 else
 {
-	Log(f"All {ScannedTrees} BehaviorTrees are within depth and node complexity budgets (peak depth {PeakDepthObserved}, peak nodes {PeakNodesObserved}).");
+	UE_LOGFMT(LogAngelscript, Log, "All {} BehaviorTrees are within depth and node complexity budgets (peak depth {}, peak nodes {}).", ScannedTrees, PeakDepthObserved, PeakNodesObserved);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

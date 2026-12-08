@@ -77,8 +77,10 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 }
 
 FJsonObject ReasonsJson;
-for (auto Reason, auto Count : ReasonCounts)
+for (auto& __Pair : ReasonCounts)
 {
+	auto Reason = __Pair.Key;
+	auto Count = __Pair.Value;
 	ReasonsJson.SetNumberField(Reason, Count);
 }
 
@@ -89,6 +91,6 @@ Report.SetNumberField("forcedFallbackComponents", ForcedFallbackCount);
 Report.SetObjectField("fallbackReasonBreakdown", ReasonsJson);
 Report.SetArrayField("fallbackSamples", FallbackSamples);
 
-Log(f"Nanite fallback audit: {ForcedFallbackCount}/{NaniteEligibleCount} Nanite components are rendering fallback proxies.");
+UE_LOGFMT(LogAngelscript, Log, "Nanite fallback audit: {}/{} Nanite components are rendering fallback proxies.", ForcedFallbackCount, NaniteEligibleCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -20,7 +20,7 @@
 int32 MaxSyncedKeysPerAsset = 2;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray FlaggedAssets;
 int32 ScannedBlackboards = 0;
@@ -29,7 +29,7 @@ int32 SuspiciousTargetSyncCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"BlackboardData")
+	if (Assets[Index].AssetClassPath.AssetName != FName("BlackboardData"))
 	{
 		continue;
 	}
@@ -83,11 +83,11 @@ Report.SetArrayField("flaggedAssets", FlaggedAssets);
 
 if (FlaggedAssets.Num() > 0)
 {
-	Warning(f"Flagged {FlaggedAssets.Num()} Blackboard assets for instance-synced key overuse or suspicious per-agent synced keys ({TotalSyncedKeys} total synced keys).");
+	UE_LOGFMT(LogAngelscript, Warning, "Flagged {} Blackboard assets for instance-synced key overuse or suspicious per-agent synced keys ({} total synced keys).", FlaggedAssets.Num(), TotalSyncedKeys);
 }
 else
 {
-	Log(f"All {ScannedBlackboards} Blackboard assets comply with instance-synced key budgets ({TotalSyncedKeys} synced keys total).");
+	UE_LOGFMT(LogAngelscript, Log, "All {} Blackboard assets comply with instance-synced key budgets ({} synced keys total).", ScannedBlackboards, TotalSyncedKeys);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), AllAssets, true, true);
 
 TArray<FString> BannedTokens;
 BannedTokens.Add("NewBlueprint");
@@ -35,13 +35,13 @@ FJsonArray FlaggedAssets;
 for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 {
 	FAssetData Asset = AllAssets[Index];
-	FString PkgPath = f"{Asset.PackagePath}";
+	FString PkgPath = FString::Format("{}", Asset.PackagePath);
 	if (PkgPath.StartsWith("/Game/Developers"))
 	{
 		continue;
 	}
 
-	FString AssetName = f"{Asset.AssetName}";
+	FString AssetName = FString::Format("{}", Asset.AssetName);
 	for (int32 TokIdx = 0; TokIdx < BannedTokens.Num(); ++TokIdx)
 	{
 		if (AssetName.Contains(BannedTokens[TokIdx]))
@@ -62,8 +62,8 @@ Report.SetArrayField("flaggedAssets", FlaggedAssets);
 
 if (FlaggedAssets.Num() > 0)
 {
-	Warning(f"Found {FlaggedAssets.Num()} unrenamed default or temporary assets in production folders.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} unrenamed default or temporary assets in production folders.", FlaggedAssets.Num());
 }
-Log(f"Default/temp asset name scan complete across {AllAssets.Num()} assets.");
+UE_LOGFMT(LogAngelscript, Log, "Default/temp asset name scan complete across {} assets.", AllAssets.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

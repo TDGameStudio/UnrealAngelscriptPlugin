@@ -18,7 +18,7 @@
  */
 
 TArray<AActor> Placeholders;
-GetAllActorsOfClassWithTag(n"BlockoutProxy", Placeholders);
+GetAllActorsOfClassWithTag(FName("BlockoutProxy"), Placeholders);
 
 int32 ReplacedCount = 0;
 FJsonArray Replacements;
@@ -39,7 +39,7 @@ for (int32 Index = 0; Index < Placeholders.Num(); ++Index)
 	AActor Replacement = SpawnActor(AStaticMeshActor::StaticClass(), Loc, Rot);
 	if (Replacement == nullptr)
 	{
-		Warning(f"Failed to spawn replacement AStaticMeshActor for {OldLabel}.");
+		UE_LOGFMT(LogAngelscript, Warning, "Failed to spawn replacement AStaticMeshActor for {}.", OldLabel);
 		continue;
 	}
 
@@ -49,8 +49,8 @@ for (int32 Index = 0; Index < Placeholders.Num(); ++Index)
 	{
 		Replacement.Tags.Add(OldActor.Tags[TagIdx]);
 	}
-	Replacement.Tags.Add(n"ReplacedFromBlockout");
-	Replacement.Tags.Add(FName(f"{OldLabel}_Final"));
+	Replacement.Tags.Add(FName("ReplacedFromBlockout"));
+	Replacement.Tags.Add(FName(FString::Format("{}_Final", OldLabel)));
 
 	OldActor.DestroyActor();
 	ReplacedCount += 1;
@@ -66,6 +66,6 @@ Report.SetNumberField("placeholderCount", Placeholders.Num());
 Report.SetNumberField("replacedCount", ReplacedCount);
 Report.SetArrayField("replacements", Replacements);
 
-Log(f"Replaced {ReplacedCount} BlockoutProxy placeholders with AStaticMeshActor instances.");
+UE_LOGFMT(LogAngelscript, Log, "Replaced {} BlockoutProxy placeholders with AStaticMeshActor instances.", ReplacedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

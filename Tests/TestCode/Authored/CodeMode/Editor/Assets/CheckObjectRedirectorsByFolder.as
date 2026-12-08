@@ -30,7 +30,7 @@ int32 TotalGameRedirectors = 0;
 for (int32 Index = 0; Index < RedirectorAssets.Num(); ++Index)
 {
 	FAssetData Asset = RedirectorAssets[Index];
-	FString PkgPath = f"{Asset.PackagePath}";
+	FString PkgPath = FString::Format("{}", Asset.PackagePath);
 	if (!PkgPath.StartsWith("/Game/"))
 	{
 		continue;
@@ -39,7 +39,7 @@ for (int32 Index = 0; Index < RedirectorAssets.Num(); ++Index)
 	TotalGameRedirectors += 1;
 	TArray<FString> Segments;
 	PkgPath.ParseIntoArray(Segments, "/", true);
-	FString TopFolder = Segments.Num() >= 2 ? f"/Game/{Segments[1]}" : "/Game";
+	FString TopFolder = Segments.Num() >= 2 ? FString::Format("/Game/{}", Segments[1]) : "/Game";
 
 	int32 ExistingCount = 0;
 	FolderCounts.Find(TopFolder, ExistingCount);
@@ -75,8 +75,8 @@ Report.SetArrayField("activeRedirectors", ActiveRedirectors);
 
 if (TotalGameRedirectors > 0)
 {
-	Warning(f"Found {TotalGameRedirectors} ObjectRedirector assets under /Game ({ActiveRedirectors.Num()} still referenced).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} ObjectRedirector assets under /Game ({} still referenced).", TotalGameRedirectors, ActiveRedirectors.Num());
 }
-Log(f"Redirector inventory complete across {FolderCounts.Num()} top-level folders.");
+UE_LOGFMT(LogAngelscript, Log, "Redirector inventory complete across {} top-level folders.", FolderCounts.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

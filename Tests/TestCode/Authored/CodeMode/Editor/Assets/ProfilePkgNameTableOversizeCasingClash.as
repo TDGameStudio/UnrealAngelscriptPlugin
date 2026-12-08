@@ -20,7 +20,7 @@
 const int32 MaxRecommendedNameCount = 4096;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 TSet<FName> SeenPackages;
 FJsonArray OversizedPackages;
@@ -53,7 +53,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	if (NameMap.Num() > MaxRecommendedNameCount)
 	{
 		FJsonObject BigPkg;
-		BigPkg.SetStringField("packageName", f"{PackageName}");
+		BigPkg.SetStringField("packageName", FString::Format("{}", PackageName));
 		BigPkg.SetNumberField("nameEntryCount", NameMap.Num());
 		OversizedPackages.AddObject(BigPkg);
 	}
@@ -69,7 +69,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		{
 			if (!Existing.Equals(Raw, ESearchCase::CaseSensitive) && Collisions.Num() < 10)
 			{
-				Collisions.AddString(f"{Existing} vs {Raw}");
+				Collisions.AddString(FString::Format("{} vs {}", Existing, Raw));
 			}
 		}
 		else
@@ -81,7 +81,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	if (Collisions.Num() > 0)
 	{
 		FJsonObject CollPkg;
-		CollPkg.SetStringField("packageName", f"{PackageName}");
+		CollPkg.SetStringField("packageName", FString::Format("{}", PackageName));
 		CollPkg.SetNumberField("collisionCount", Collisions.Num());
 		CollPkg.SetArrayField("sampleCollisions", Collisions);
 		CasingCollisionPackages.AddObject(CollPkg);
@@ -98,11 +98,11 @@ Report.SetArrayField("casingCollisionPackages", CasingCollisionPackages);
 
 if (OversizedPackages.Num() > 0 || CasingCollisionPackages.Num() > 0)
 {
-	Warning(f"NameMap audit found {OversizedPackages.Num()} oversized name tables and {CasingCollisionPackages.Num()} packages with casing collisions.");
+	UE_LOGFMT(LogAngelscript, Warning, "NameMap audit found {} oversized name tables and {} packages with casing collisions.", OversizedPackages.Num(), CasingCollisionPackages.Num());
 }
 else
 {
-	Log(f"All {SeenPackages.Num()} package name tables are compact (peak {MaxNameTableSize}) and free of casing collisions.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} package name tables are compact (peak {}) and free of casing collisions.", SeenPackages.Num(), MaxNameTableSize);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

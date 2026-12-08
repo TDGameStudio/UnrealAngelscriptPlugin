@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ClothAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", ClothAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), ClothAssets, true);
 
 FJsonArray WeightMapIssues;
 int32 AuditedClothAssets = 0;
@@ -55,6 +55,6 @@ Report.SetNumberField("auditedClothAssets", AuditedClothAssets);
 Report.SetNumberField("weightMapIssueCount", WeightMapIssues.Num());
 Report.SetArrayField("weightMapIssues", WeightMapIssues);
 
-Log(f"Audited {AuditedClothAssets} ChaosCloth weight maps; found {WeightMapIssues.Num()} with missing pins, frozen cloth, or extreme MaxDistance.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} ChaosCloth weight maps; found {} with missing pins, frozen cloth, or extreme MaxDistance.", AuditedClothAssets, WeightMapIssues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

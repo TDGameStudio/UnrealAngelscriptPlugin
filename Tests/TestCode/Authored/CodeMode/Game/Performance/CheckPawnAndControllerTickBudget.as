@@ -94,6 +94,6 @@ Report.SetNumberField("totalPawnTickingComponents", TotalPawnTickingComponents);
 Report.SetNumberField("maxTickingComponentsOnPawn", MaxTickingComponentsOnPawn);
 Report.SetArrayField("heavyPawns", HeavyPawns);
 
-Log(f"Pawn/Controller tick budget: {TickingPawns}/{Pawns.Num()} pawns, {TickingControllers}/{Controllers.Num()} controllers, max {MaxTickingComponentsOnPawn} ticking comps/pawn.");
+UE_LOGFMT(LogAngelscript, Log, "Pawn/Controller tick budget: {}/{} pawns, {}/{} controllers, max {} ticking comps/pawn.", TickingPawns, Pawns.Num(), TickingControllers, Controllers.Num(), MaxTickingComponentsOnPawn);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

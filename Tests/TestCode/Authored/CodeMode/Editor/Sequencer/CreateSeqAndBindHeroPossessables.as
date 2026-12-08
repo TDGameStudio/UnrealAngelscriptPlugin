@@ -32,7 +32,7 @@ ULevelSequence Sequence = Cast<ULevelSequence>(
 );
 if (Sequence == nullptr || Sequence.GetMovieScene() == nullptr)
 {
-	Throw(f"Failed to create ULevelSequence {TargetFolder}/{AssetName}.");
+	Throw(FString::Format("Failed to create ULevelSequence {}/{}.", TargetFolder, AssetName));
 }
 
 UMovieScene MovieScene = Sequence.GetMovieScene();
@@ -42,7 +42,7 @@ MovieScene.SetTickResolutionDirectly(FFrameRate(24000, 1));
 MovieScene.SetPlaybackRange(FFrameNumber(0), 240 * 1000);
 
 TArray<AActor> HeroActors;
-GetAllActorsOfClassWithTag(n"CinematicHero", HeroActors);
+GetAllActorsOfClassWithTag(FName("CinematicHero"), HeroActors);
 
 FJsonArray BoundActorsJson;
 int32 BoundComponentCount = 0;
@@ -90,6 +90,6 @@ Report.SetNumberField("boundActorCount", BoundActorsJson.Num());
 Report.SetNumberField("boundSkeletalComponentCount", BoundComponentCount);
 Report.SetArrayField("boundActors", BoundActorsJson);
 
-Log(f"Created {Sequence.GetPathName()} and bound {BoundActorsJson.Num()} hero possessables ({BoundComponentCount} skeletal components).");
+UE_LOGFMT(LogAngelscript, Log, "Created {} and bound {} hero possessables ({} skeletal components).", Sequence.GetPathName(), BoundActorsJson.Num(), BoundComponentCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -30,7 +30,7 @@ class UGenHrFuncHost : UObject
         ("v1-add-param", "FullReload: add third parameter.", "FullReload", base_cls.replace("(int32 A, int32 B)", "(int32 A, int32 B, int32 C = 0)")),
         ("v1-remove-param", "FullReload: remove second parameter.", "FullReload", base_cls.replace("(int32 A, int32 B)", "(int32 A)").replace("A + B", "A")),
         ("v1-param-type-widen", "FullReload: change int32 param to int64.", "FullReload", base_cls.replace("int32 B", "int64 B").replace("A + B", "A + int(B)")),
-        ("v1-param-ref-out", "FullReload: change value param to out ref.", "FullReload", base_cls.replace("int32 B", "int32& out B").replace("return A + B;", "B = A; return A;")),
+        ("v1-param-ref-out", "FullReload: change value param to out ref.", "FullReload", base_cls.replace("int32 B", "int32& B").replace("return A + B;", "B = A; return A;")),
         ("v1-return-type-change", "FullReload: change return type int32 -> float32.", "FullReload", base_cls.replace("int32 Compute", "float32 Compute").replace("A + B", "float32(A + B)")),
         ("v1-spec-callable-to-pure", "FullReload: BlueprintCallable -> BlueprintPure.", "FullReload", base_cls.replace("BlueprintCallable", "BlueprintPure")),
         ("v1-spec-add-bpevent", "FullReload: add BlueprintEvent specifier.", "FullReload", base_cls.replace("BlueprintCallable", "BlueprintEvent")),

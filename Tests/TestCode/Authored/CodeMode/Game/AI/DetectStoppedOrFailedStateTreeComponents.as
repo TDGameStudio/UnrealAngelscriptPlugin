@@ -63,7 +63,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 		Issue.SetStringField("runStatus", Info.RunStatusText);
 		Issue.SetStringField("lastFailureReason", Info.LastFailureReason);
 		BrokenInstances.AddObject(Issue);
-		Warning(f"StateTree on {Actor.GetActorNameOrLabel()} is {Info.RunStatusText} (reason={Info.LastFailureReason}).");
+		UE_LOGFMT(LogAngelscript, Warning, "StateTree on {} is {} (reason={}).", Actor.GetActorNameOrLabel(), Info.RunStatusText, Info.LastFailureReason);
 	}
 }
 
@@ -73,6 +73,6 @@ Report.SetNumberField("healthyRunningCount", HealthyRunning);
 Report.SetNumberField("brokenCount", BrokenInstances.Num());
 Report.SetArrayField("brokenInstances", BrokenInstances);
 
-Log(f"StateTree health audit: {HealthyRunning}/{TotalComponents} running, {BrokenInstances.Num()} stopped or failed.");
+UE_LOGFMT(LogAngelscript, Log, "StateTree health audit: {}/{} running, {} stopped or failed.", HealthyRunning, TotalComponents, BrokenInstances.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

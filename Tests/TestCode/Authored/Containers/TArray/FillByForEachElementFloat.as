@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<float> is filled by range-for from a local source.
+ * @summary An & TArray<float> is filled by range-for from a local source.
  * @topic Containers
  *
  * FillByForEachElementFloat
  */
 /**
  * @begin FillByForEachElementFloat
- * @summary An &out TArray<float> is filled by range-for from a local source.
+ * @summary An & TArray<float> is filled by range-for from a local source.
  * @topic Containers
  */
-void FillByForEachElementFloat(TArray<float>&out Result)
+void FillByForEachElementFloat(TArray<float>& Result)
 {
 	TArray<float> Source;
 	Source.Add(10.0f);

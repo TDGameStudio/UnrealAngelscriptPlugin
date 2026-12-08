@@ -106,6 +106,6 @@ Report.SetNumberField("maxDistanceErrorCm", MaxDistanceObserved);
 Report.SetNumberField("divergentPairCount", DivergentPairs);
 Report.SetArrayField("divergentPairs", DivergentEntries);
 
-Log(f"PIE pawn transform diff: max error={MaxDistanceObserved} cm, {DivergentPairs} pairs exceeded thresholds.");
+UE_LOGFMT(LogAngelscript, Log, "PIE pawn transform diff: max error={} cm, {} pairs exceeded thresholds.", MaxDistanceObserved, DivergentPairs);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

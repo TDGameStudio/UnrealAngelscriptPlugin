@@ -44,7 +44,7 @@ Report.SetNumberField("multilineLen", MultilineSnippet.Len());
 FString JsonOut = Report.SaveToString(false);
 bool bStartsWithBrace = JsonOut.StartsWith("{");
 bool bEndsWithBrace = JsonOut.EndsWith("}");
-Log(f"Escaped JSON length={JsonOut.Len()} validEnvelope={bStartsWithBrace && bEndsWithBrace}");
+UE_LOGFMT(LogAngelscript, Log, "Escaped JSON length={} validEnvelope={}", JsonOut.Len(), bStartsWithBrace && bEndsWithBrace);
 
 CodeMode::SetResultJson(JsonOut);
 /** @end */

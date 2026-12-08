@@ -20,7 +20,7 @@
 int32 MaxGuideWeightsPerStrand = 3;
 
 TArray<FAssetData> GroomAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/HairStrandsCore", n"GroomAsset"), GroomAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/HairStrandsCore"), FName("GroomAsset")), GroomAssets);
 
 FJsonArray InterpolationFindings;
 int32 InspectedGroups = 0;
@@ -28,7 +28,7 @@ int32 RbfEnabledCount = 0;
 
 for (int32 Index = 0; Index < GroomAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{GroomAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", GroomAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -78,11 +78,11 @@ Report.SetArrayField("findings", InterpolationFindings);
 
 if (InterpolationFindings.Num() > 0)
 {
-	Warning(f"Groom interpolation audit flagged {InterpolationFindings.Num()} groups with costly RBF or high-weight guide interpolation.");
+	UE_LOGFMT(LogAngelscript, Warning, "Groom interpolation audit flagged {} groups with costly RBF or high-weight guide interpolation.", InterpolationFindings.Num());
 }
 else
 {
-	Log(f"Verified {InspectedGroups} groom groups ({RbfEnabledCount} RBF-enabled hero groups) within interpolation budgets.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} groom groups ({} RBF-enabled hero groups) within interpolation budgets.", InspectedGroups, RbfEnabledCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

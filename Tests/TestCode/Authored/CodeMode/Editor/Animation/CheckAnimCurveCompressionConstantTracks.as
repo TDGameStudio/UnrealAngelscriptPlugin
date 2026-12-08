@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Animations", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Animations"), Assets, true);
 
 int32 ScannedCount = 0;
 int32 MissingCurveCompressionCount = 0;
@@ -57,7 +57,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 
 		if (FMath::IsNearlyEqual(MinVal, MaxVal, 0.0001) && FMath::IsNearlyZero(MinVal, 0.0001))
 		{
-			ConstantZeroCurves.AddString(f"{Curve.GetName()}");
+			ConstantZeroCurves.AddString(FString::Format("{}", Curve.GetName()));
 		}
 	}
 
@@ -79,6 +79,6 @@ Report.SetNumberField("missingCurveCompressionCount", MissingCurveCompressionCou
 Report.SetNumberField("findingCount", Findings.Num());
 Report.SetArrayField("findings", Findings);
 
-Log(f"Audited curve compression on {ScannedCount} sequences; {Findings.Num()} have missing compression or constant zero tracks.");
+UE_LOGFMT(LogAngelscript, Log, "Audited curve compression on {} sequences; {} have missing compression or constant zero tracks.", ScannedCount, Findings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

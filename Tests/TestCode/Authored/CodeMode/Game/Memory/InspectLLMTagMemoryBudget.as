@@ -35,8 +35,10 @@ FJsonArray TagRows;
 FJsonArray OverBudgetTags;
 float TotalTrackedMB = 0.0f;
 
-for (auto TagName, auto Bytes : TagBytes)
+for (auto& __Pair : TagBytes)
 {
+	auto TagName = __Pair.Key;
+	auto Bytes = __Pair.Value;
 	float UsedMB = float(Bytes) / BytesPerMB;
 	TotalTrackedMB += UsedMB;
 
@@ -53,7 +55,7 @@ for (auto TagName, auto Bytes : TagBytes)
 
 	if (bExceeded)
 	{
-		OverBudgetTags.AddString(f"{TagName} ({UsedMB} MB > {BudgetMB} MB)");
+		OverBudgetTags.AddString(FString::Format("{} ({} MB > {} MB)", TagName, UsedMB, BudgetMB));
 	}
 }
 
@@ -66,11 +68,11 @@ Report.SetArrayField("tags", TagRows);
 
 if (OverBudgetTags.Num() > 0)
 {
-	Warning(f"LLM tag budget audit found {OverBudgetTags.Num()} subsystems over budget (total tracked {TotalTrackedMB} MB).");
+	UE_LOGFMT(LogAngelscript, Warning, "LLM tag budget audit found {} subsystems over budget (total tracked {} MB).", OverBudgetTags.Num(), TotalTrackedMB);
 }
 else
 {
-	Log(f"LLM tag budget audit passed across {TagBytes.Num()} tags ({TotalTrackedMB} MB total tracked).");
+	UE_LOGFMT(LogAngelscript, Log, "LLM tag budget audit passed across {} tags ({} MB total tracked).", TagBytes.Num(), TotalTrackedMB);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -72,7 +72,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 			Item.SetBoolField("exceedsMaxSpeed", bExceedsMaxSpeed);
 			Item.SetBoolField("stalledActive", bStalledActive);
 			SpeedAnomalies.AddObject(Item);
-			Warning(f"Projectile {Actor.GetActorNameOrLabel()} speed anomaly: initial={Proj.InitialSpeed}, max={Proj.MaxSpeed}.");
+			UE_LOGFMT(LogAngelscript, Warning, "Projectile {} speed anomaly: initial={}, max={}.", Actor.GetActorNameOrLabel(), Proj.InitialSpeed, Proj.MaxSpeed);
 		}
 	}
 }
@@ -83,6 +83,6 @@ Report.SetNumberField("peakObservedSpeed", PeakObservedSpeed);
 Report.SetNumberField("anomalyCount", SpeedAnomalies.Num());
 Report.SetArrayField("speedAnomalies", SpeedAnomalies);
 
-Log(f"Projectile speed audit: {SpeedAnomalies.Num()} anomalies across {CheckedCount} active projectiles (peak={PeakObservedSpeed} cm/s).");
+UE_LOGFMT(LogAngelscript, Log, "Projectile speed audit: {} anomalies across {} active projectiles (peak={} cm/s).", SpeedAnomalies.Num(), CheckedCount, PeakObservedSpeed);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

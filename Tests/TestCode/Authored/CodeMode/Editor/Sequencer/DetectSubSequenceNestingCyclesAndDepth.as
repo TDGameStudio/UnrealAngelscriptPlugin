@@ -19,7 +19,7 @@
  */
 int32 MaxSubSequenceDepth = 4;
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Cinematics", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Cinematics"), Assets, true);
 
 FJsonArray Issues;
 int32 ScannedSequences = 0;
@@ -121,6 +121,6 @@ Report.SetNumberField("scannedSequences", ScannedSequences);
 Report.SetNumberField("flaggedSequenceCount", Issues.Num());
 Report.SetArrayField("issues", Issues);
 
-Log(f"Audited sub-sequence nesting on {ScannedSequences} LevelSequences; flagged {Issues.Num()} cyclic, deep, or broken hierarchies.");
+UE_LOGFMT(LogAngelscript, Log, "Audited sub-sequence nesting on {} LevelSequences; flagged {} cyclic, deep, or broken hierarchies.", ScannedSequences, Issues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

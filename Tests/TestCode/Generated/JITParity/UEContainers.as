@@ -53,9 +53,9 @@ int32 D7_TMapOperations(int32 Multiplier)
 	Map.Remove("alpha");
 
 	int32 IterSum = 0;
-	for (auto Pair : Map)
+	for (auto& Pair : Map)
 	{
-		IterSum += Pair.GetValue();
+		IterSum += Pair.Value;
 	}
 	int32 Remaining = Map.Num();
 	Map.Empty();

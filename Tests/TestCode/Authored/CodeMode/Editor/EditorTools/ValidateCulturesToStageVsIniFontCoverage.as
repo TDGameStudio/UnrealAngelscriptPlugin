@@ -41,7 +41,7 @@ for (int32 i = 0; i < CulturesToStage.Num(); ++i)
 }
 
 TArray<FAssetData> Fonts;
-FTopLevelAssetPath FontClass(n"/Script/Engine", n"Font");
+FTopLevelAssetPath FontClass(FName("/Script/Engine"), FName("Font"));
 IAssetRegistry::GetAssetsByClass(FontClass, Fonts);
 
 int32 CjkCapableFonts = 0;
@@ -64,6 +64,6 @@ Report.SetBoolField("requiresCjkFont", bRequiresCjkFont);
 Report.SetNumberField("cjkCapableFontCount", CjkCapableFonts);
 Report.SetArrayField("missingLocResCultures", MissingLocRes);
 
-Log(f"Validated {CulturesToStage.Num()} CulturesToStage: {MissingLocRes.Num()} missing LocRes, {CjkCapableFonts} CJK fonts.");
+UE_LOGFMT(LogAngelscript, Log, "Validated {} CulturesToStage: {} missing LocRes, {} CJK fonts.", CulturesToStage.Num(), MissingLocRes.Num(), CjkCapableFonts);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

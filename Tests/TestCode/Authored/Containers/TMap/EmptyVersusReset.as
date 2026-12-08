@@ -13,10 +13,10 @@
 bool EmptyVersusReset()
 {
 	TMap<FName, int32> Emptied;
-	Emptied.Add(n"Alpha", 1);
+	Emptied.Add(FName("Alpha"), 1);
 	Emptied.Empty();
 	TMap<FName, int32> Reset;
-	Reset.Add(n"Alpha", 1);
+	Reset.Add(FName("Alpha"), 1);
 	Reset.Reset();
 	return Emptied.IsEmpty() && Emptied.Num() == 0
 		&& Reset.IsEmpty() && Reset.Num() == 0;

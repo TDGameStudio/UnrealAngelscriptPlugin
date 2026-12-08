@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray IncompleteAssets;
 int32 ScannedPrimaryAssets = 0;
@@ -60,11 +60,11 @@ Report.SetArrayField("incompleteAssets", IncompleteAssets);
 
 if (IncompleteAssets.Num() > 0)
 {
-	Warning(f"Found {IncompleteAssets.Num()} UPrimaryDataAsset instances missing DisplayName or Icon out of {ScannedPrimaryAssets} scanned.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} UPrimaryDataAsset instances missing DisplayName or Icon out of {} scanned.", IncompleteAssets.Num(), ScannedPrimaryAssets);
 }
 else
 {
-	Log(f"All {ScannedPrimaryAssets} UPrimaryDataAsset instances have valid DisplayName and Icon fields.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} UPrimaryDataAsset instances have valid DisplayName and Icon fields.", ScannedPrimaryAssets);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TSet<int32> is filled so Num becomes 2.
+ * @summary An & TSet<int32> is filled so Num becomes 2.
  * @topic Containers
  *
  * FillByNumCountsElements
  */
 /**
  * @begin FillByNumCountsElements
- * @summary An &out TSet<int32> is filled so Num becomes 2.
+ * @summary An & TSet<int32> is filled so Num becomes 2.
  * @topic Containers
  */
-void FillByNumCountsElements(TSet<int32>&out Result)
+void FillByNumCountsElements(TSet<int32>& Result)
 {
 	Result.Add(1);
 	Result.Add(2);

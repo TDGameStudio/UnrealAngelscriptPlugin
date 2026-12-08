@@ -67,7 +67,7 @@ for (int32 Index = 0; Index < Proxies.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("proxyCount", Proxies.Num());
 Report.SetNumberField("baselineScaleX", BaselineScale.X);
 Report.SetNumberField("baselineScaleZ", BaselineScale.Z);
@@ -76,11 +76,11 @@ Report.SetArrayField("anomalies", Anomalies);
 
 if (Anomalies.Num() > 0)
 {
-	Warning(f"Found {Anomalies.Num()} landscape proxies with scale or rotation uniformity anomalies.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} landscape proxies with scale or rotation uniformity anomalies.", Anomalies.Num());
 }
 else
 {
-	Log(f"Verified uniform scale and level rotation across {Proxies.Num()} landscape proxies.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified uniform scale and level rotation across {} landscape proxies.", Proxies.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

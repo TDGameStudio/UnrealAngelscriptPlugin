@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment/Props", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment/Props"), Assets, true);
 
 FJsonArray StrippedMeshes;
 int32 AuditedCount = 0;
@@ -75,6 +75,6 @@ Report.SetNumberField("auditedMeshes", AuditedCount);
 Report.SetNumberField("strippedCount", StrippedMeshes.Num());
 Report.SetArrayField("strippedMeshes", StrippedMeshes);
 
-Log(f"Stripped redundant all-white vertex color attributes from {StrippedMeshes.Num()} of {AuditedCount} static meshes.");
+UE_LOGFMT(LogAngelscript, Log, "Stripped redundant all-white vertex color attributes from {} of {} static meshes.", StrippedMeshes.Num(), AuditedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

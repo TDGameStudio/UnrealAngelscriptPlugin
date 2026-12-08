@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<bool> is reserved without changing Num.
+ * @summary An & TArray<bool> is reserved without changing Num.
  * @topic Containers
  *
  * FillByReserveGrowsMaxWithoutChangingNumBool
  */
 /**
  * @begin FillByReserveGrowsMaxWithoutChangingNumBool
- * @summary An &out TArray<bool> is reserved without changing Num.
+ * @summary An & TArray<bool> is reserved without changing Num.
  * @topic Containers
  */
-void FillByReserveGrowsMaxWithoutChangingNumBool(TArray<bool>&out Result)
+void FillByReserveGrowsMaxWithoutChangingNumBool(TArray<bool>& Result)
 {
 	Result.Reserve(32);
 }

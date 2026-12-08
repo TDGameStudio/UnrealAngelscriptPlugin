@@ -38,7 +38,7 @@ if (bHasBaseline && !RawBaseline.IsEmpty())
 }
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 TMap<FString, int32> ChangedByClass;
 TMap<FString, int32> TotalByClass;
@@ -49,15 +49,15 @@ int32 SampledCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num() && SampledCount < 500; ++Index)
 {
-	FString AssetPath = f"{Assets[Index].GetSoftObjectPath()}";
-	FString ClassName = f"{Assets[Index].AssetClassPath.AssetName}";
+	FString AssetPath = FString::Format("{}", Assets[Index].GetSoftObjectPath());
+	FString ClassName = FString::Format("{}", Assets[Index].AssetClassPath.AssetName);
 	FString CurrentKey;
 	if (!DDCAudit::ComputePrimaryAssetDDCKey(Assets[Index], CurrentKey) || CurrentKey.IsEmpty())
 	{
 		continue;
 	}
 	SampledCount += 1;
-	NewSnapshotContent += f"{AssetPath}|{CurrentKey}\n";
+	NewSnapshotContent += FString::Format("{}|{}\n", AssetPath, CurrentKey);
 
 	int32 ClassTotal = 0;
 	if (TotalByClass.Find(ClassName, ClassTotal))
@@ -95,8 +95,10 @@ if (!bHasBaseline)
 }
 
 FJsonObject ChurnByClassJson;
-for (auto ClsName, auto ClsChanged : ChangedByClass)
+for (auto& __Pair : ChangedByClass)
 {
+	auto ClsName = __Pair.Key;
+	auto ClsChanged = __Pair.Value;
 	int32 ClsTotal = TotalByClass[ClsName];
 	FJsonObject ClsObj;
 	ClsObj.SetNumberField("invalidatedCount", ClsChanged);
@@ -115,15 +117,15 @@ Report.SetObjectField("churnByClass", ChurnByClassJson);
 
 if (!bHasBaseline)
 {
-	Log(f"Created initial DDC key baseline with {SampledCount} assets at {BaselinePath}.");
+	UE_LOGFMT(LogAngelscript, Log, "Created initial DDC key baseline with {} assets at {}.", SampledCount, BaselinePath);
 }
 else if (ChangedCount > 0)
 {
-	Warning(f"DDC churn audit detected {ChangedCount} invalidated asset keys out of {SampledCount} sampled assets.");
+	UE_LOGFMT(LogAngelscript, Warning, "DDC churn audit detected {} invalidated asset keys out of {} sampled assets.", ChangedCount, SampledCount);
 }
 else
 {
-	Log(f"Zero DDC key invalidations detected across {SampledCount} sampled assets against baseline.");
+	UE_LOGFMT(LogAngelscript, Log, "Zero DDC key invalidations detected across {} sampled assets against baseline.", SampledCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

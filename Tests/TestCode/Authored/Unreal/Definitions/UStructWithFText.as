@@ -78,7 +78,7 @@ bool Verify_UD_8_UStructWithFText_Runtime()
 bool Verify_UD_8_UStructWithFText_Format()
 {
 	int32 N = 208;
-	FString Msg = f"Definitions_{N}";
+	FString Msg = FString::Format("Definitions_{}", N);
 	return Msg.Len() > 0 && Msg.Contains("Definitions");
 }
 /** @end */

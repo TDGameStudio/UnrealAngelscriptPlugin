@@ -26,14 +26,14 @@ UWidgetBlueprint WidgetBP = Cast<UWidgetBlueprint>(
 );
 if (WidgetBP == nullptr || WidgetBP.WidgetTree == nullptr)
 {
-	Throw(f"Failed to create quest tracker WidgetBlueprint at {TargetFolder}/{AssetName}.");
+	Throw(FString::Format("Failed to create quest tracker WidgetBlueprint at {}/{}.", TargetFolder, AssetName));
 }
 
 UWidgetTree Tree = WidgetBP.WidgetTree;
-UCanvasPanel RootCanvas = Tree.ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass(), n"RootCanvas");
+UCanvasPanel RootCanvas = Tree.ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass(), FName("RootCanvas"));
 Tree.RootWidget = RootCanvas;
 
-UBorder TrackerPanel = Tree.ConstructWidget<UBorder>(UBorder::StaticClass(), n"QuestTrackerPanel");
+UBorder TrackerPanel = Tree.ConstructWidget<UBorder>(UBorder::StaticClass(), FName("QuestTrackerPanel"));
 TrackerPanel.SetBrushColor(FLinearColor(0.03f, 0.04f, 0.06f, 0.62f));
 TrackerPanel.SetPadding(FMargin(16.0f, 12.0f, 16.0f, 12.0f));
 TrackerPanel.SetVisibility(ESlateVisibility::HitTestInvisible);
@@ -44,21 +44,21 @@ TrackerSlot.SetAlignment(FVector2D(1.0f, 0.0f));
 TrackerSlot.SetPosition(FVector2D(-28.0f, 0.0f));
 TrackerSlot.SetSize(FVector2D(340.0f, 220.0f));
 
-UVerticalBox TrackerStack = Tree.ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), n"QuestTrackerStack");
+UVerticalBox TrackerStack = Tree.ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), FName("QuestTrackerStack"));
 TrackerPanel.SetContent(TrackerStack);
 
-UTextBlock QuestCategory = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), n"Txt_QuestCategory");
+UTextBlock QuestCategory = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName("Txt_QuestCategory"));
 QuestCategory.SetText(FText::FromString("MAIN QUEST"));
 QuestCategory.bIsVariable = true;
 TrackerStack.AddChildToVerticalBox(QuestCategory);
 
-UTextBlock QuestTitle = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), n"Txt_ActiveQuestTitle");
+UTextBlock QuestTitle = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName("Txt_ActiveQuestTitle"));
 QuestTitle.SetText(FText::FromString("Rekindle the Astral Beacon"));
 QuestTitle.bIsVariable = true;
 UVerticalBoxSlot TitleSlot = TrackerStack.AddChildToVerticalBox(QuestTitle);
 TitleSlot.SetPadding(FMargin(0.0f, 2.0f, 0.0f, 10.0f));
 
-UVerticalBox ObjectivesBox = Tree.ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), n"ObjectivesListBox");
+UVerticalBox ObjectivesBox = Tree.ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), FName("ObjectivesListBox"));
 ObjectivesBox.bIsVariable = true;
 TrackerStack.AddChildToVerticalBox(ObjectivesBox);
 
@@ -70,22 +70,22 @@ PlaceholderObjectives.Add("Align the relay mirrors (0/3)");
 FJsonArray ObjectiveWidgets;
 for (int32 Idx = 0; Idx < PlaceholderObjectives.Num(); ++Idx)
 {
-	UHorizontalBox ObjRow = Tree.ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(), FName(f"Row_Objective_{Idx}"));
+	UHorizontalBox ObjRow = Tree.ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(), FName(FString::Format("Row_Objective_{}", Idx)));
 	ObjRow.bIsVariable = true;
 
-	UImage StatusBullet = Tree.ConstructWidget<UImage>(UImage::StaticClass(), FName(f"Img_ObjState_{Idx}"));
+	UImage StatusBullet = Tree.ConstructWidget<UImage>(UImage::StaticClass(), FName(FString::Format("Img_ObjState_{}", Idx)));
 	StatusBullet.bIsVariable = true;
 	UHorizontalBoxSlot BulletSlot = ObjRow.AddChildToHorizontalBox(StatusBullet);
 	BulletSlot.SetPadding(FMargin(0.0f, 0.0f, 8.0f, 0.0f));
 
-	UTextBlock ObjDesc = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName(f"Txt_ObjDesc_{Idx}"));
+	UTextBlock ObjDesc = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName(FString::Format("Txt_ObjDesc_{}", Idx)));
 	ObjDesc.SetText(FText::FromString(PlaceholderObjectives[Idx]));
 	ObjDesc.SetAutoWrapText(true);
 	ObjDesc.bIsVariable = true;
 	UHorizontalBoxSlot DescSlot = ObjRow.AddChildToHorizontalBox(ObjDesc);
 	DescSlot.SetSize(FSlateChildSize(ESlateSizeRule::Fill));
 
-	UTextBlock DistText = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName(f"Txt_ObjDist_{Idx}"));
+	UTextBlock DistText = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName(FString::Format("Txt_ObjDist_{}", Idx)));
 	DistText.SetText(FText::FromString("140m"));
 	DistText.bIsVariable = true;
 	ObjRow.AddChildToHorizontalBox(DistText);
@@ -103,6 +103,6 @@ Report.SetStringField("assetPath", WidgetBP.GetPathName());
 Report.SetNumberField("objectiveRowCount", ObjectiveWidgets.Num());
 Report.SetArrayField("objectiveRows", ObjectiveWidgets);
 
-Log(f"Scaffolded quest tracker sidebar widget {WidgetBP.GetPathName()} with {ObjectiveWidgets.Num()} objective rows.");
+UE_LOGFMT(LogAngelscript, Log, "Scaffolded quest tracker sidebar widget {} with {} objective rows.", WidgetBP.GetPathName(), ObjectiveWidgets.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

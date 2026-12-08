@@ -38,8 +38,8 @@ for (int32 i = 0; i < Platforms.Num(); ++i)
 {
 	FString Platform = Platforms[i];
 	FString Format = ShaderFormats[i];
-	FString StableCsvPath = f"{ProjectDir}Build/{Platform}/PipelineCaches/{ProjectName}_{Format}.stablepc.csv";
-	FString SpcPath = f"{ProjectDir}Content/PipelineCaches/{Platform}/{ProjectName}_{Format}.spc";
+	FString StableCsvPath = FString::Format("{}Build/{}/PipelineCaches/{}_{}.stablepc.csv", ProjectDir, Platform, ProjectName, Format);
+	FString SpcPath = FString::Format("{}Content/PipelineCaches/{}/{}_{}.spc", ProjectDir, Platform, ProjectName, Format);
 
 	bool bHasCsv = FPaths::FileExists(StableCsvPath);
 	bool bHasSpc = FPaths::FileExists(SpcPath);
@@ -62,6 +62,6 @@ Report.SetNumberField("checkedPlatforms", Platforms.Num());
 Report.SetNumberField("missingPlatformCount", MissingCount);
 Report.SetArrayField("platforms", PlatformResults);
 
-Log(f"Audited bundled PSO cache artifacts across {Platforms.Num()} shader platforms: {MissingCount} missing.");
+UE_LOGFMT(LogAngelscript, Log, "Audited bundled PSO cache artifacts across {} shader platforms: {} missing.", Platforms.Num(), MissingCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Muzzles;
-GetAllActorsOfClassWithTag(n"QA_Muzzle", Muzzles);
+GetAllActorsOfClassWithTag(FName("QA_Muzzle"), Muzzles);
 if (Muzzles.Num() == 0)
 {
 	TArray<APlayerStart> Starts;
@@ -102,6 +102,6 @@ Report.SetNumberField("totalHits", TotalHits);
 Report.SetNumberField("spawnedAndCleanedMarkers", SpawnedMarkers);
 Report.SetArrayField("bursts", BurstLogs);
 
-Log(f"Projectile burst soak fired {TotalShots} shots with {TotalHits} hits across {Muzzles.Num()} muzzles.");
+UE_LOGFMT(LogAngelscript, Log, "Projectile burst soak fired {} shots with {} hits across {} muzzles.", TotalShots, TotalHits, Muzzles.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

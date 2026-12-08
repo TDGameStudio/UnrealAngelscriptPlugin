@@ -24,7 +24,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> InventoryOwners;
-GetAllActorsOfClassWithTag(n"HasInventory", InventoryOwners);
+GetAllActorsOfClassWithTag(FName("HasInventory"), InventoryOwners);
 
 FJsonArray BadStacks;
 int32 SlotsInspected = 0;
@@ -75,6 +75,6 @@ Report.SetNumberField("badStackCount", BadStacks.Num());
 Report.SetBoolField("passed", BadStacks.Num() == 0);
 Report.SetArrayField("badStacks", BadStacks);
 
-Log(f"Inventory stack audit inspected {SlotsInspected} slots across {InventoryOwners.Num()} owners ({BadStacks.Num()} violations).");
+UE_LOGFMT(LogAngelscript, Log, "Inventory stack audit inspected {} slots across {} owners ({} violations).", SlotsInspected, InventoryOwners.Num(), BadStacks.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

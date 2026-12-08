@@ -64,7 +64,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			Entry.SetBoolField("oscillationDetected", Info.bDetectedOscillationLoop);
 			Entry.SetStringField("recentTransitionTrace", Info.RecentTransitionTrace);
 			LoopingInstances.AddObject(Entry);
-			Warning(f"StateTree transition loop on {Actor.GetActorNameOrLabel()}: {Info.TransitionsLastSecond} transitions/sec ({Info.RecentTransitionTrace}).");
+			UE_LOGFMT(LogAngelscript, Warning, "StateTree transition loop on {}: {} transitions/sec ({}).", Actor.GetActorNameOrLabel(), Info.TransitionsLastSecond, Info.RecentTransitionTrace);
 		}
 	}
 }
@@ -74,6 +74,6 @@ Report.SetNumberField("auditedStateTrees", AuditedCount);
 Report.SetNumberField("loopingInstanceCount", LoopingInstances.Num());
 Report.SetArrayField("loopingInstances", LoopingInstances);
 
-Log(f"StateTree loop audit: {LoopingInstances.Num()} looping instances out of {AuditedCount} running StateTrees.");
+UE_LOGFMT(LogAngelscript, Log, "StateTree loop audit: {} looping instances out of {} running StateTrees.", LoopingInstances.Num(), AuditedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -47,8 +47,8 @@ for (FName Tag : EmptyTagSet)
 }
 
 float32 SafeAverageMs = EmptyFrameTimes.Num() > 0 ? (SumMs / float32(EmptyFrameTimes.Num())) : 0.0f;
-bool bContainsMissingKey = EmptyCategoryCounts.Contains(n"MissingCategory");
-bool bContainsMissingTag = EmptyTagSet.Contains(n"MissingTag");
+bool bContainsMissingKey = EmptyCategoryCounts.Contains(FName("MissingCategory"));
+bool bContainsMissingTag = EmptyTagSet.Contains(FName("MissingTag"));
 
 FJsonObject Report;
 Report.SetNumberField("arrayNum", EmptyFrameTimes.Num());
@@ -59,6 +59,6 @@ Report.SetNumberField("safeAverageMs", SafeAverageMs);
 Report.SetBoolField("containsMissingKey", bContainsMissingKey);
 Report.SetBoolField("containsMissingTag", bContainsMissingTag);
 
-Log(f"Empty container audit complete: iterations={ArrayIterations + MapIterations + SetIterations}, safeAvg={SafeAverageMs}");
+UE_LOGFMT(LogAngelscript, Log, "Empty container audit complete: iterations={}, safeAvg={}", ArrayIterations + MapIterations + SetIterations, SafeAverageMs);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

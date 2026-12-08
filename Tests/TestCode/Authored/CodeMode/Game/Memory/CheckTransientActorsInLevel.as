@@ -97,6 +97,6 @@ Report.SetNumberField("transientOuterCount", TransientOuterCount);
 Report.SetArrayField("classBreakdown", ClassBreakdown);
 Report.SetArrayField("samples", TransientSamples);
 
-Log(f"Transient actor audit: {TransientActorCount} transient actors and {TransientOuterCount} transient outers across {Actors.Num()} actors.");
+UE_LOGFMT(LogAngelscript, Log, "Transient actor audit: {} transient actors and {} transient outers across {} actors.", TransientActorCount, TransientOuterCount, Actors.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

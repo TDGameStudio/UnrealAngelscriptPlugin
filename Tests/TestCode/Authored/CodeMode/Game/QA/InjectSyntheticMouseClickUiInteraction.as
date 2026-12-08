@@ -56,7 +56,7 @@ int32 DispatchedCount = 0;
 for (int32 Idx = 0; Idx < TargetLabels.Num(); ++Idx)
 {
 	bool bMoved = InputDebug::SimulateMouseMove(PC, FVector2D(TargetX[Idx], TargetY[Idx]));
-	bool bClicked = InputDebug::SimulateMouseClick(PC, FVector2D(TargetX[Idx], TargetY[Idx]), n"LeftMouseButton");
+	bool bClicked = InputDebug::SimulateMouseClick(PC, FVector2D(TargetX[Idx], TargetY[Idx]), FName("LeftMouseButton"));
 	if (bMoved && bClicked)
 	{
 		DispatchedCount += 1;
@@ -80,6 +80,6 @@ Report.SetNumberField("dispatchedCount", DispatchedCount);
 Report.SetBoolField("passed", DispatchedCount == TargetLabels.Num());
 Report.SetArrayField("clicks", ClickResults);
 
-Log(f"Synthetic mouse UI interaction dispatched {DispatchedCount}/{TargetLabels.Num()} hover-and-click targets.");
+UE_LOGFMT(LogAngelscript, Log, "Synthetic mouse UI interaction dispatched {}/{} hover-and-click targets.", DispatchedCount, TargetLabels.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

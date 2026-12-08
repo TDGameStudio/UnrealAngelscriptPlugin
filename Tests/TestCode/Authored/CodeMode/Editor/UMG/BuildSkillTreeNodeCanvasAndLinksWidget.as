@@ -26,11 +26,11 @@ UWidgetBlueprint WidgetBP = Cast<UWidgetBlueprint>(
 );
 if (WidgetBP == nullptr || WidgetBP.WidgetTree == nullptr)
 {
-	Throw(f"Failed to create skill tree WidgetBlueprint at {TargetFolder}/{AssetName}.");
+	Throw(FString::Format("Failed to create skill tree WidgetBlueprint at {}/{}.", TargetFolder, AssetName));
 }
 
 UWidgetTree Tree = WidgetBP.WidgetTree;
-UCanvasPanel TreeCanvas = Tree.ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass(), n"SkillTreeCanvas");
+UCanvasPanel TreeCanvas = Tree.ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass(), FName("SkillTreeCanvas"));
 Tree.RootWidget = TreeCanvas;
 
 // Define 6 nodes across 3 tiers using flat parallel arrays
@@ -84,7 +84,7 @@ for (int32 Idx = 0; Idx < NodeIds.Num(); ++Idx)
 	float Length = FMath::Sqrt(DX * DX + DY * DY);
 	float AngleDeg = FMath::RadiansToDegrees(FMath::Atan2(DY, DX));
 
-	UImage ConnectorBar = Tree.ConstructWidget<UImage>(UImage::StaticClass(), FName(f"Link_{ParentIdx}_To_{Idx}"));
+	UImage ConnectorBar = Tree.ConstructWidget<UImage>(UImage::StaticClass(), FName(FString::Format("Link_{}_To_{}", ParentIdx, Idx)));
 	ConnectorBar.SetColorAndOpacity(FLinearColor(0.32f, 0.42f, 0.58f, 0.85f));
 	ConnectorBar.SetRenderTransformAngle(AngleDeg);
 	ConnectorBar.bIsVariable = true;
@@ -100,10 +100,10 @@ for (int32 Idx = 0; Idx < NodeIds.Num(); ++Idx)
 FJsonArray BuiltNodes;
 for (int32 Idx = 0; Idx < NodeIds.Num(); ++Idx)
 {
-	UButton NodeBtn = Tree.ConstructWidget<UButton>(UButton::StaticClass(), FName(f"Btn_Node_{NodeIds[Idx]}"));
+	UButton NodeBtn = Tree.ConstructWidget<UButton>(UButton::StaticClass(), FName(FString::Format("Btn_Node_{}", NodeIds[Idx])));
 	NodeBtn.bIsVariable = true;
 
-	UTextBlock RankTxt = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName(f"Txt_Rank_{NodeIds[Idx]}"));
+	UTextBlock RankTxt = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName(FString::Format("Txt_Rank_{}", NodeIds[Idx])));
 	RankTxt.SetText(FText::FromString("0/3"));
 	RankTxt.bIsVariable = true;
 	NodeBtn.SetContent(RankTxt);
@@ -131,6 +131,6 @@ Report.SetNumberField("nodeCount", BuiltNodes.Num());
 Report.SetNumberField("connectorCount", LinkCount);
 Report.SetArrayField("nodes", BuiltNodes);
 
-Log(f"Built skill tree canvas {WidgetBP.GetPathName()} with {BuiltNodes.Num()} talent nodes and {LinkCount} links.");
+UE_LOGFMT(LogAngelscript, Log, "Built skill tree canvas {} with {} talent nodes and {} links.", WidgetBP.GetPathName(), BuiltNodes.Num(), LinkCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

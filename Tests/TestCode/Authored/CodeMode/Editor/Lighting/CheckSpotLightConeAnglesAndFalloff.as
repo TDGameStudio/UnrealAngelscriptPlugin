@@ -46,6 +46,6 @@ Report.SetNumberField("spotLightCount", SpotLights.Num());
 Report.SetNumberField("activeSpotLightCount", Entries.Num());
 Report.SetArrayField("spotLights", Entries);
 
-Log(f"Checked {SpotLights.Num()} SpotLight actors ({Entries.Num()} active).");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} SpotLight actors ({} active).", SpotLights.Num(), Entries.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

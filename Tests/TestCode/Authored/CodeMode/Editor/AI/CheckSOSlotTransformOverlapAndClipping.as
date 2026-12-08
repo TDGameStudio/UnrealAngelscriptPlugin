@@ -21,7 +21,7 @@ float32 MinSlotSeparationCm = 65.0f;
 float32 MinAllowedSlotZCm = -5.0f;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray Issues;
 int32 ScannedDefs = 0;
@@ -30,7 +30,7 @@ int32 GroundClipCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"SmartObjectDefinition")
+	if (Assets[Index].AssetClassPath.AssetName != FName("SmartObjectDefinition"))
 	{
 		continue;
 	}
@@ -86,11 +86,11 @@ Report.SetArrayField("issues", Issues);
 
 if (Issues.Num() > 0)
 {
-	Warning(f"Found {OverlapPairCount} overlapping SmartObject slot pairs and {GroundClipCount} ground-clipped slots across {ScannedDefs} definitions.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} overlapping SmartObject slot pairs and {} ground-clipped slots across {} definitions.", OverlapPairCount, GroundClipCount, ScannedDefs);
 }
 else
 {
-	Log(f"All {ScannedDefs} USmartObjectDefinition assets have clean slot spacing and non-clipping Z offsets.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} USmartObjectDefinition assets have clean slot spacing and non-clipping Z offsets.", ScannedDefs);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

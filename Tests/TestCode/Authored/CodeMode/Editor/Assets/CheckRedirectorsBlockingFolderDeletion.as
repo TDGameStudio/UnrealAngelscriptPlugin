@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> LegacyAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Legacy", LegacyAssets, true, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Legacy"), LegacyAssets, true, true);
 
 FTopLevelAssetPath RedirectorClassPath("/Script/CoreUObject.ObjectRedirector");
 TMap<FString, int32> NormalAssetCounts;
@@ -26,7 +26,7 @@ TMap<FString, int32> RedirectorCounts;
 for (int32 Index = 0; Index < LegacyAssets.Num(); ++Index)
 {
 	FAssetData Asset = LegacyAssets[Index];
-	FString Folder = f"{Asset.PackagePath}";
+	FString Folder = FString::Format("{}", Asset.PackagePath);
 
 	if (Asset.AssetClassPath == RedirectorClassPath)
 	{
@@ -58,7 +58,7 @@ for (int32 RedirectorCounts_Idx = 0; RedirectorCounts_Idx < RedirectorCounts_Key
 		FolderInfo.SetStringField("folder", MapKey);
 		FolderInfo.SetNumberField("blockingRedirectorCount", MapValue);
 		BlockedFolders.AddObject(FolderInfo);
-		Warning(f"Folder {MapKey} is blocked from deletion by {MapValue} redirector(s).");
+		UE_LOGFMT(LogAngelscript, Warning, "Folder {} is blocked from deletion by {} redirector(s).", MapKey, MapValue);
 	}
 }
 
@@ -67,6 +67,6 @@ Report.SetNumberField("scannedLegacyAssets", LegacyAssets.Num());
 Report.SetNumberField("blockedFolderCount", BlockedFolders.Num());
 Report.SetArrayField("blockedFolders", BlockedFolders);
 
-Log(f"Detected {BlockedFolders.Num()} legacy folders containing only redirectors.");
+UE_LOGFMT(LogAngelscript, Log, "Detected {} legacy folders containing only redirectors.", BlockedFolders.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -44,14 +44,14 @@ ParamSec.SetRange(TRange<FFrameNumber>(FFrameNumber(0), FFrameNumber(240 * Ticks
 MpcTrack.AddSection(ParamSec);
 
 // Animate RainWetness from dry (0.0) to storm-drenched (0.95)
-ParamSec.AddScalarParameterKey(n"RainWetness", FFrameNumber(0), 0.0f);
-ParamSec.AddScalarParameterKey(n"RainWetness", FFrameNumber(120 * TicksPerFrame), 0.55f);
-ParamSec.AddScalarParameterKey(n"RainWetness", FFrameNumber(240 * TicksPerFrame), 0.95f);
+ParamSec.AddScalarParameterKey(FName("RainWetness"), FFrameNumber(0), 0.0f);
+ParamSec.AddScalarParameterKey(FName("RainWetness"), FFrameNumber(120 * TicksPerFrame), 0.55f);
+ParamSec.AddScalarParameterKey(FName("RainWetness"), FFrameNumber(240 * TicksPerFrame), 0.95f);
 
 // Animate RuneEmissivePulse spike on dialogue climax
-ParamSec.AddScalarParameterKey(n"RuneEmissivePulse", FFrameNumber(0), 0.2f);
-ParamSec.AddScalarParameterKey(n"RuneEmissivePulse", FFrameNumber(156 * TicksPerFrame), 4.5f);
-ParamSec.AddScalarParameterKey(n"RuneEmissivePulse", FFrameNumber(216 * TicksPerFrame), 0.4f);
+ParamSec.AddScalarParameterKey(FName("RuneEmissivePulse"), FFrameNumber(0), 0.2f);
+ParamSec.AddScalarParameterKey(FName("RuneEmissivePulse"), FFrameNumber(156 * TicksPerFrame), 4.5f);
+ParamSec.AddScalarParameterKey(FName("RuneEmissivePulse"), FFrameNumber(216 * TicksPerFrame), 0.4f);
 
 Sequence.MarkPackageDirty();
 
@@ -61,6 +61,6 @@ Report.SetStringField("mpcAsset", WeatherMpc.GetPathName());
 Report.SetNumberField("animatedScalarParameters", 2);
 Report.SetNumberField("totalKeysAdded", 6);
 
-Log(f"Animated MPC {WeatherMpc.GetName()} scalar curves (RainWetness, RuneEmissivePulse) in {Sequence.GetPathName()}.");
+UE_LOGFMT(LogAngelscript, Log, "Animated MPC {} scalar curves (RainWetness, RuneEmissivePulse) in {}.", WeatherMpc.GetName(), Sequence.GetPathName());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -20,7 +20,7 @@
 const float64 CreaseAngleDegrees = 38.0;
 
 TArray<AActor> HardSurfaceActors;
-GetAllActorsOfClassWithTag(n"HardSurface", HardSurfaceActors);
+GetAllActorsOfClassWithTag(FName("HardSurface"), HardSurfaceActors);
 
 FGeometryScriptSplitNormalsOptions SplitOpts;
 SplitOpts.bSplitByOpeningAngle = true;
@@ -57,7 +57,7 @@ for (int32 Index = 0; Index < HardSurfaceActors.Num(); ++Index)
 	if (InvalidNormals > 0)
 	{
 		InvalidNormalMeshes += 1;
-		Warning(f"{Actor.GetActorNameOrLabel()} has {InvalidNormals} degenerate or NaN normals after recomputation.");
+		UE_LOGFMT(LogAngelscript, Warning, "{} has {} degenerate or NaN normals after recomputation.", Actor.GetActorNameOrLabel(), InvalidNormals);
 	}
 
 	DynComp.NotifyMeshUpdated();
@@ -77,6 +77,6 @@ Report.SetNumberField("recomputedCount", RecomputedCount);
 Report.SetNumberField("invalidNormalMeshes", InvalidNormalMeshes);
 Report.SetArrayField("meshNormalReports", NormalReports);
 
-Log(f"Recomputed split normals at {CreaseAngleDegrees} deg on {RecomputedCount} hard-surface meshes ({InvalidNormalMeshes} with invalid normals).");
+UE_LOGFMT(LogAngelscript, Log, "Recomputed split normals at {} deg on {} hard-surface meshes ({} with invalid normals).", CreaseAngleDegrees, RecomputedCount, InvalidNormalMeshes);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

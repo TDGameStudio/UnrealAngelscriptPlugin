@@ -189,16 +189,16 @@ class AInputBindingVisibilityPawn : APawn
 		SetupCallCount++;
 
 		FInputActionHandlerDynamicSignature JumpPressedDelegate;
-		PlayerInputComponent.BindAction(n"Jump", EInputEvent::IE_Pressed, JumpPressedDelegate);
+		PlayerInputComponent.BindAction(FName("Jump"), EInputEvent::IE_Pressed, JumpPressedDelegate);
 
 		FInputActionHandlerDynamicSignature JumpReleasedDelegate;
-		PlayerInputComponent.BindAction(n"Jump", EInputEvent::IE_Released, JumpReleasedDelegate);
+		PlayerInputComponent.BindAction(FName("Jump"), EInputEvent::IE_Released, JumpReleasedDelegate);
 
 		FInputAxisHandlerDynamicSignature MoveForwardDelegate;
-		PlayerInputComponent.BindAxis(n"MoveForward", MoveForwardDelegate);
+		PlayerInputComponent.BindAxis(FName("MoveForward"), MoveForwardDelegate);
 
 		FInputAxisHandlerDynamicSignature TurnDelegate;
-		PlayerInputComponent.BindAxis(n"Turn", TurnDelegate);
+		PlayerInputComponent.BindAxis(FName("Turn"), TurnDelegate);
 
 		FInputActionHandlerDynamicSignature SpacePressedDelegate;
 		PlayerInputComponent.BindKey(EKeys::SpaceBar, EInputEvent::IE_Pressed, SpacePressedDelegate);
@@ -231,12 +231,12 @@ int InputSettingsReadApi()
 		return 0;
 	}
 
-	FName UniqueAction = Settings.GetUniqueActionName(n"CoverageAction");
-	FName UniqueAxis = Settings.GetUniqueAxisName(n"CoverageAxis");
+	FName UniqueAction = Settings.GetUniqueActionName(FName("CoverageAction"));
+	FName UniqueAxis = Settings.GetUniqueAxisName(FName("CoverageAxis"));
 	int ActionCount = Settings.GetActionMappings().Num();
 	int AxisCount = Settings.GetAxisMappings().Num();
-	bool bMissingAction = Settings.DoesActionExist(n"DefinitelyMissingCoverageAction") == false;
-	bool bMissingAxis = Settings.DoesAxisExist(n"DefinitelyMissingCoverageAxis") == false;
+	bool bMissingAction = Settings.DoesActionExist(FName("DefinitelyMissingCoverageAction")) == false;
+	bool bMissingAxis = Settings.DoesAxisExist(FName("DefinitelyMissingCoverageAxis")) == false;
 	return UniqueAction != NAME_None && UniqueAxis != NAME_None && ActionCount >= 0 && AxisCount >= 0 && bMissingAction && bMissingAxis ? 1 : 0;
 }
 /** @end */
@@ -445,8 +445,8 @@ class ACoveragePrimitiveCollisionSetupActor : AActor
 		CollisionEnabledSet = (MeshComp.GetCollisionEnabled() == ECollisionEnabled::QueryAndPhysics);
 
 		// Set collision profile
-		MeshComp.SetCollisionProfileName(n"BlockAll");
-		ProfileSet = (MeshComp.GetCollisionProfileName() == n"BlockAll");
+		MeshComp.SetCollisionProfileName(FName("BlockAll"));
+		ProfileSet = (MeshComp.GetCollisionProfileName() == FName("BlockAll"));
 
 		// Enable overlap events
 		MeshComp.SetGenerateOverlapEvents(true);
@@ -464,24 +464,24 @@ class ACoveragePrimitiveCollisionSetupActor : AActor
 		CollisionModesCovered = bNoCollision && bQueryOnly && bPhysicsOnly && bQueryAndPhysics;
 
 		// Exercise common built-in profiles with readback.
-		MeshComp.SetCollisionProfileName(n"NoCollision");
-		bool bNoCollisionProfile = MeshComp.GetCollisionProfileName() == n"NoCollision";
-		MeshComp.SetCollisionProfileName(n"BlockAll");
-		bool bBlockAllProfile = MeshComp.GetCollisionProfileName() == n"BlockAll";
-		MeshComp.SetCollisionProfileName(n"OverlapAll");
-		bool bOverlapAllProfile = MeshComp.GetCollisionProfileName() == n"OverlapAll";
-		MeshComp.SetCollisionProfileName(n"BlockAllDynamic");
-		bool bBlockAllDynamicProfile = MeshComp.GetCollisionProfileName() == n"BlockAllDynamic";
-		MeshComp.SetCollisionProfileName(n"OverlapAllDynamic");
-		bool bOverlapAllDynamicProfile = MeshComp.GetCollisionProfileName() == n"OverlapAllDynamic";
-		MeshComp.SetCollisionProfileName(n"IgnoreOnlyPawn");
-		bool bIgnoreOnlyPawnProfile = MeshComp.GetCollisionProfileName() == n"IgnoreOnlyPawn";
-		MeshComp.SetCollisionProfileName(n"OverlapOnlyPawn");
-		bool bOverlapOnlyPawnProfile = MeshComp.GetCollisionProfileName() == n"OverlapOnlyPawn";
-		MeshComp.SetCollisionProfileName(n"Pawn");
-		bool bPawnProfile = MeshComp.GetCollisionProfileName() == n"Pawn";
-		MeshComp.SetCollisionProfileName(n"PhysicsActor");
-		bool bPhysicsActorProfile = MeshComp.GetCollisionProfileName() == n"PhysicsActor";
+		MeshComp.SetCollisionProfileName(FName("NoCollision"));
+		bool bNoCollisionProfile = MeshComp.GetCollisionProfileName() == FName("NoCollision");
+		MeshComp.SetCollisionProfileName(FName("BlockAll"));
+		bool bBlockAllProfile = MeshComp.GetCollisionProfileName() == FName("BlockAll");
+		MeshComp.SetCollisionProfileName(FName("OverlapAll"));
+		bool bOverlapAllProfile = MeshComp.GetCollisionProfileName() == FName("OverlapAll");
+		MeshComp.SetCollisionProfileName(FName("BlockAllDynamic"));
+		bool bBlockAllDynamicProfile = MeshComp.GetCollisionProfileName() == FName("BlockAllDynamic");
+		MeshComp.SetCollisionProfileName(FName("OverlapAllDynamic"));
+		bool bOverlapAllDynamicProfile = MeshComp.GetCollisionProfileName() == FName("OverlapAllDynamic");
+		MeshComp.SetCollisionProfileName(FName("IgnoreOnlyPawn"));
+		bool bIgnoreOnlyPawnProfile = MeshComp.GetCollisionProfileName() == FName("IgnoreOnlyPawn");
+		MeshComp.SetCollisionProfileName(FName("OverlapOnlyPawn"));
+		bool bOverlapOnlyPawnProfile = MeshComp.GetCollisionProfileName() == FName("OverlapOnlyPawn");
+		MeshComp.SetCollisionProfileName(FName("Pawn"));
+		bool bPawnProfile = MeshComp.GetCollisionProfileName() == FName("Pawn");
+		MeshComp.SetCollisionProfileName(FName("PhysicsActor"));
+		bool bPhysicsActorProfile = MeshComp.GetCollisionProfileName() == FName("PhysicsActor");
 		CommonProfilesCovered =
 			bNoCollisionProfile
 			&& bBlockAllProfile
@@ -599,7 +599,7 @@ class AInputSetupPawn : APawn
 
 int SetFontFromStruct()
 {
-	UTextBlock Text = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), n"FontInfoProbe"));
+	UTextBlock Text = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), FName("FontInfoProbe")));
 	if (Text == null)
 	{
 		return 0;
@@ -607,7 +607,7 @@ int SetFontFromStruct()
 
 	FSlateFontInfo Font;
 	Font.Size = 31.0f;
-	Font.TypefaceFontName = n"Bold";
+	Font.TypefaceFontName = FName("Bold");
 	Font.OutlineSettings.OutlineSize = 2;
 	Font.OutlineSettings.OutlineColor = FLinearColor(0.2f, 0.4f, 0.6f, 0.8f);
 
@@ -619,7 +619,7 @@ int SetFontFromStruct()
 	{
 		return 10;
 	}
-	if (Font.TypefaceFontName != n"Bold")
+	if (Font.TypefaceFontName != FName("Bold"))
 	{
 		return 20;
 	}

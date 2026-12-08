@@ -68,6 +68,6 @@ Report.SetNumberField("navAgentImplementerCount", NavAgentCount);
 Report.SetNumberField("missingCdoCount", MissingCdoCount);
 Report.SetArrayField("navAgentPawns", NavAgentPawns);
 
-Log(f"Audited {PawnClasses.Num()} APawn subclasses: {NavAgentCount} implement UNavAgentInterface.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} APawn subclasses: {} implement UNavAgentInterface.", PawnClasses.Num(), NavAgentCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

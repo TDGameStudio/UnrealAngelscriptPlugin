@@ -69,8 +69,8 @@ bool ObserveVariableNominal()
 
 bool ObserveCommandNominal()
 {
-	FConsoleCommand Command("as.testsource.console.ctor.command", n"TSConsoleBehaviorCommandTarget");
-	FConsoleCommand EmptyNameBoundary("as.testsource.console.ctor.command.other", n"TSConsoleBehaviorCommandTarget");
+	FConsoleCommand Command("as.testsource.console.ctor.command", FName("TSConsoleBehaviorCommandTarget"));
+	FConsoleCommand EmptyNameBoundary("as.testsource.console.ctor.command.other", FName("TSConsoleBehaviorCommandTarget"));
 	FConsoleVariable Probe("as.testsource.console.ctor.command.probe", 3, "probe");
 	return Probe.GetInt() == 3;
 }
@@ -121,9 +121,9 @@ bool ObserveSurface001Nominal()
 // Ownership: copies share registration rather than creating a second native command.
 bool ObserveSurface002Nominal()
 {
-	FConsoleCommand Source("as.testsource.console.command.handle", n"TSConsoleConstructionCommandTarget");
+	FConsoleCommand Source("as.testsource.console.command.handle", FName("TSConsoleConstructionCommandTarget"));
 	FConsoleCommand Copied = Source;
-	FConsoleCommand Replaced("as.testsource.console.command.handle.other", n"TSConsoleConstructionCommandTarget");
+	FConsoleCommand Replaced("as.testsource.console.command.handle.other", FName("TSConsoleConstructionCommandTarget"));
 	Copied = Replaced;
 	FConsoleVariable Probe("as.testsource.console.command.handle.probe", 4, "command copy probe");
 	return Probe.GetInt() == 4;

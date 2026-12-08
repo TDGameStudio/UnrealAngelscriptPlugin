@@ -71,6 +71,6 @@ Report.SetNumberField("violationCount", Violations.Num());
 Report.SetBoolField("passed", Violations.Num() == 0);
 Report.SetArrayField("violations", Violations);
 
-Log(f"Damage clamping probe inspected {InspectedCount} combatants ({Violations.Num()} clamping violations).");
+UE_LOGFMT(LogAngelscript, Log, "Damage clamping probe inspected {} combatants ({} clamping violations).", InspectedCount, Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

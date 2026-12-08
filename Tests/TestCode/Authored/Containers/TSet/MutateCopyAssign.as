@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TSet<int32> is replaced by assigning a new set.
+ * @summary An & TSet<int32> is replaced by assigning a new set.
  * @topic Containers
  *
  * MutateCopyAssign
  */
 /**
  * @begin MutateCopyAssign
- * @summary An &inout TSet<int32> is replaced by assigning a new set.
+ * @summary An & TSet<int32> is replaced by assigning a new set.
  * @topic Containers
  */
-void MutateCopyAssign(TSet<int32>&inout Values)
+void MutateCopyAssign(TSet<int32>& Values)
 {
 	TSet<int32> Source;
 	Source.Add(1);

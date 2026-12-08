@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TextureAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", TextureAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), TextureAssets, true);
 
 FJsonArray NormalViolations;
 int32 AuditedNormalMaps = 0;
@@ -59,11 +59,11 @@ Report.SetArrayField("violations", NormalViolations);
 
 if (NormalViolations.Num() > 0)
 {
-	Warning(f"Flagged {NormalViolations.Num()} normal maps with flat, unnormalized, or inverted-Z pixel data.");
+	UE_LOGFMT(LogAngelscript, Warning, "Flagged {} normal maps with flat, unnormalized, or inverted-Z pixel data.", NormalViolations.Num());
 }
 else
 {
-	Log(f"All {AuditedNormalMaps} normal maps passed pixel-level tangent vector validation.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} normal maps passed pixel-level tangent vector validation.", AuditedNormalMaps);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TOptional<FString> copies by assignment and compares equal.
+ * @summary A const& TOptional<FString> copies by assignment and compares equal.
  * @topic Containers
  *
  * ReadCopyAssignFString
  */
 /**
  * @begin ReadCopyAssignFString
- * @summary A const&in TOptional<FString> copies by assignment and compares equal.
+ * @summary A const& TOptional<FString> copies by assignment and compares equal.
  * @topic Containers
  */
-bool ReadCopyAssignFString(const TOptional<FString>&in Value)
+bool ReadCopyAssignFString(const TOptional<FString>& Value)
 {
 	TOptional<FString> Copy;
 	Copy = Value;

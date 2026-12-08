@@ -59,8 +59,8 @@ for (int32 TIdx = 0; TIdx < TerraceCount; ++TIdx)
 	if (Deck != nullptr)
 	{
 		Deck.Modify();
-		Deck.Tags.Add(FName(f"CliffOutpost_TerraceDeck_{TIdx}"));
-		Deck.Tags.Add(n"GreyboxCliffOutpost");
+		Deck.Tags.Add(FName(FString::Format("CliffOutpost_TerraceDeck_{}", TIdx)));
+		Deck.Tags.Add(FName("GreyboxCliffOutpost"));
 		Deck.SetActorScale3D(FVector(TerraceDepthXCm / 100.0, TerraceWidthYCm / 100.0, 0.36));
 		TerracesBuilt += 1;
 	}
@@ -70,8 +70,8 @@ for (int32 TIdx = 0; TIdx < TerraceCount; ++TIdx)
 	if (RetainingWall != nullptr)
 	{
 		RetainingWall.Modify();
-		RetainingWall.Tags.Add(FName(f"CliffOutpost_RetainingWall_{TIdx}"));
-		RetainingWall.Tags.Add(n"GreyboxCliffOutpost");
+		RetainingWall.Tags.Add(FName(FString::Format("CliffOutpost_RetainingWall_{}", TIdx)));
+		RetainingWall.Tags.Add(FName("GreyboxCliffOutpost"));
 		RetainingWall.SetActorScale3D(FVector(0.65, TerraceWidthYCm / 100.0, FoundationHeightCm / 100.0));
 		RetainingWallsBuilt += 1;
 	}
@@ -89,6 +89,6 @@ Report.SetNumberField("terracesBuilt", TerracesBuilt);
 Report.SetNumberField("retainingWallsBuilt", RetainingWallsBuilt);
 Report.SetArrayField("terraces", TerraceMetrics);
 
-Log(f"Constructed {TerracesBuilt} cliffside outpost terraces with {RetainingWallsBuilt} terrain-anchored retaining walls.");
+UE_LOGFMT(LogAngelscript, Log, "Constructed {} cliffside outpost terraces with {} terrain-anchored retaining walls.", TerracesBuilt, RetainingWallsBuilt);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

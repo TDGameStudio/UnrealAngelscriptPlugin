@@ -101,6 +101,6 @@ Report.SetNumberField("cyclicQuestCount", CyclicQuests.Num());
 Report.SetBoolField("isValidDag", CyclicQuests.Num() == 0);
 Report.SetArrayField("cyclicQuests", CyclicQuests);
 
-Log(f"Quest DAG audit sorted {VisitedCount}/{QuestIds.Num()} quests ({CyclicQuests.Num()} in prerequisite cycles).");
+UE_LOGFMT(LogAngelscript, Log, "Quest DAG audit sorted {}/{} quests ({} in prerequisite cycles).", VisitedCount, QuestIds.Num(), CyclicQuests.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

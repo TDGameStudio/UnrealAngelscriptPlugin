@@ -62,11 +62,11 @@ Output.SetArrayField("rebuildingArrays", OffendingArrays);
 
 if (TotalFullRebuilds > 0)
 {
-	Warning(f"FastArray full rebuilds detected: {TotalFullRebuilds} rebuilds ({float32(TotalResyncBytes) / 1024.0f} KB) across {OffendingArrays.Num()} arrays.");
+	UE_LOGFMT(LogAngelscript, Warning, "FastArray full rebuilds detected: {} rebuilds ({} KB) across {} arrays.", TotalFullRebuilds, float32(TotalResyncBytes) / 1024.0f, OffendingArrays.Num());
 }
 else
 {
-	Log(f"Zero FastArray full rebuilds detected across {Events.Num()} tracked arrays.");
+	UE_LOGFMT(LogAngelscript, Log, "Zero FastArray full rebuilds detected across {} tracked arrays.", Events.Num());
 }
 CodeMode::SetResultJson(Output.SaveToString(false));
 /** @end */

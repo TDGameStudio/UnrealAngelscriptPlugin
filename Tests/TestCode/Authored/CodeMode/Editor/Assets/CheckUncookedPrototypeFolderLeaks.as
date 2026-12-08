@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> LevelAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Levels", LevelAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Levels"), LevelAssets, true);
 
 TArray<FString> ForbiddenRoots;
 ForbiddenRoots.Add("/Game/Prototype/");
@@ -44,13 +44,13 @@ for (int32 Index = 0; Index < LevelAssets.Num(); ++Index)
 	IAssetRegistry::GetDependencies(SourcePkg, DepOptions, DirectDeps);
 	for (int32 DepIdx = 0; DepIdx < DirectDeps.Num(); ++DepIdx)
 	{
-		FString DepStr = f"{DirectDeps[DepIdx]}";
+		FString DepStr = FString::Format("{}", DirectDeps[DepIdx]);
 		for (int32 RootIdx = 0; RootIdx < ForbiddenRoots.Num(); ++RootIdx)
 		{
 			if (DepStr.StartsWith(ForbiddenRoots[RootIdx]))
 			{
 				FJsonObject Leak;
-				Leak.SetStringField("levelPackage", f"{SourcePkg}");
+				Leak.SetStringField("levelPackage", FString::Format("{}", SourcePkg));
 				Leak.SetStringField("leakedTarget", DepStr);
 				Leak.SetStringField("forbiddenRoot", ForbiddenRoots[RootIdx]);
 				PrototypeLeaks.AddObject(Leak);
@@ -67,11 +67,11 @@ Report.SetArrayField("prototypeLeaks", PrototypeLeaks);
 
 if (PrototypeLeaks.Num() > 0)
 {
-	Warning(f"Packaging audit found {PrototypeLeaks.Num()} references from /Game/Levels/ into Prototype/Sandbox/Temp folders.");
+	UE_LOGFMT(LogAngelscript, Warning, "Packaging audit found {} references from /Game/Levels/ into Prototype/Sandbox/Temp folders.", PrototypeLeaks.Num());
 }
 else
 {
-	Log(f"All {AuditedPackages.Num()} level packages are free of Prototype, Sandbox, and Temp dependencies.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} level packages are free of Prototype, Sandbox, and Temp dependencies.", AuditedPackages.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

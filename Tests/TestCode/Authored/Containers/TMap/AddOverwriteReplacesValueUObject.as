@@ -18,8 +18,8 @@ class UTMapAddOverwriteReplacesValueUObjectHost : UObject
 bool AddOverwriteReplacesValueUObject()
 {
 	TMap<int, UObject> Map;
-	UObject First = NewObject(GetTransientPackage(), UTMapAddOverwriteReplacesValueUObjectHost::StaticClass(), n"AddOverwrite_First", true);
-	UObject Second = NewObject(GetTransientPackage(), UTMapAddOverwriteReplacesValueUObjectHost::StaticClass(), n"AddOverwrite_Second", true);
+	UObject First = NewObject(GetTransientPackage(), UTMapAddOverwriteReplacesValueUObjectHost::StaticClass(), FName("AddOverwrite_First"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTMapAddOverwriteReplacesValueUObjectHost::StaticClass(), FName("AddOverwrite_Second"), true);
 	if (First == nullptr || Second == nullptr || First == Second)
 	{
 		return false;

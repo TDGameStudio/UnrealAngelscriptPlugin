@@ -21,14 +21,14 @@ int32 MobileMaxAllowed = 1024;
 int32 ConsoleHandheldMaxAllowed = 2048;
 
 TArray<FAssetData> TextureAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Texture2D"), TextureAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("Texture2D")), TextureAssets);
 
 FJsonArray UncappedTextures;
 int32 HighResCount = 0;
 
 for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{TextureAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", TextureAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -47,8 +47,8 @@ for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 	}
 
 	HighResCount += 1;
-	int32 AndroidCap = TextureAudit::GetPerPlatformMaxTextureSize(Texture, n"Android");
-	int32 SwitchCap = TextureAudit::GetPerPlatformMaxTextureSize(Texture, n"Switch");
+	int32 AndroidCap = TextureAudit::GetPerPlatformMaxTextureSize(Texture, FName("Android"));
+	int32 SwitchCap = TextureAudit::GetPerPlatformMaxTextureSize(Texture, FName("Switch"));
 
 	bool bAndroidUncapped = AndroidCap == 0 || AndroidCap > MobileMaxAllowed;
 	bool bSwitchUncapped = SwitchCap == 0 || SwitchCap > ConsoleHandheldMaxAllowed;
@@ -72,11 +72,11 @@ Report.SetArrayField("uncappedTextures", UncappedTextures);
 
 if (UncappedTextures.Num() > 0)
 {
-	Warning(f"Found {UncappedTextures.Num()} 4K+ textures missing mobile or handheld PerPlatformMaxTextureSize caps.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} 4K+ textures missing mobile or handheld PerPlatformMaxTextureSize caps.", UncappedTextures.Num());
 }
 else
 {
-	Log(f"All {HighResCount} 4K+ textures have valid per-platform size caps.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} 4K+ textures have valid per-platform size caps.", HighResCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -21,14 +21,14 @@ float32 TargetCinematicFps = 24.0f;
 float32 FpsTolerance = 0.05f;
 
 TArray<FAssetData> TakePresetAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/TakesCore", n"TakePreset"), TakePresetAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/TakesCore"), FName("TakePreset")), TakePresetAssets);
 
 FJsonArray RateMismatches;
 int32 InspectedPresets = 0;
 
 for (int32 Index = 0; Index < TakePresetAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{TakePresetAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", TakePresetAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -65,11 +65,11 @@ Report.SetArrayField("rateMismatches", RateMismatches);
 
 if (RateMismatches.Num() > 0)
 {
-	Warning(f"Take Recorder frame rate audit flagged {RateMismatches.Num()} presets with rate drift, unlocked FPS, or empty sources.");
+	UE_LOGFMT(LogAngelscript, Warning, "Take Recorder frame rate audit flagged {} presets with rate drift, unlocked FPS, or empty sources.", RateMismatches.Num());
 }
 else
 {
-	Log(f"Verified {InspectedPresets} Take Recorder presets locked to {TargetCinematicFps} fps.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} Take Recorder presets locked to {} fps.", InspectedPresets, TargetCinematicFps);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

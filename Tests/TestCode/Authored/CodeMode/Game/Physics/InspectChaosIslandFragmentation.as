@@ -73,7 +73,7 @@ for (int32 IslandIdx = 0; IslandIdx < TotalIslands; ++IslandIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalIslands", TotalIslands);
 Report.SetNumberField("awakeIslands", AwakeIslands);
 Report.SetNumberField("sleepingIslands", SleepingIslands);
@@ -83,11 +83,11 @@ Report.SetArrayField("giantIslands", GiantIslands);
 
 if (GiantIslandCount > 0)
 {
-	Warning(f"Detected {GiantIslandCount} giant awake Chaos islands (largest has {LargestIslandParticles} particles).");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} giant awake Chaos islands (largest has {} particles).", GiantIslandCount, LargestIslandParticles);
 }
 else
 {
-	Log(f"Chaos island manager healthy: {TotalIslands} total ({AwakeIslands} awake, {SleepingIslands} sleeping).");
+	UE_LOGFMT(LogAngelscript, Log, "Chaos island manager healthy: {} total ({} awake, {} sleeping).", TotalIslands, AwakeIslands, SleepingIslands);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

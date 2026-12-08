@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Gameplay"), Assets, true);
 
 FJsonArray ReadyToSave;
 FJsonArray BlockedBySourceControl;
@@ -27,7 +27,7 @@ FJsonArray BlockedByCompileErrors;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -76,6 +76,6 @@ Report.SetArrayField("readyToSave", ReadyToSave);
 Report.SetArrayField("blockedBySourceControl", BlockedBySourceControl);
 Report.SetArrayField("blockedByCompileErrors", BlockedByCompileErrors);
 
-Log(f"Dry-run compile/save audit: {ReadyToSave.Num()} ready, {BlockedBySourceControl.Num()} locked by SCC, {BlockedByCompileErrors.Num()} compile errors.");
+UE_LOGFMT(LogAngelscript, Log, "Dry-run compile/save audit: {} ready, {} locked by SCC, {} compile errors.", ReadyToSave.Num(), BlockedBySourceControl.Num(), BlockedByCompileErrors.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

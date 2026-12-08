@@ -41,11 +41,11 @@ Report.SetBoolField("exceededHitchBudget", bOverBudget);
 
 if (bOverBudget)
 {
-	Warning(f"GC pause hitch exceeded budget: {TotalHitchMs} ms (mark {MarkMs} ms, sweep {SweepMs} ms) > {FrameHitchBudgetMs} ms.");
+	UE_LOGFMT(LogAngelscript, Warning, "GC pause hitch exceeded budget: {} ms (mark {} ms, sweep {} ms) > {} ms.", TotalHitchMs, MarkMs, SweepMs, FrameHitchBudgetMs);
 }
 else
 {
-	Log(f"GC pause within budget: {TotalHitchMs} ms total blocking ({GCStats.ObjectsVisited} visited, {GCStats.ObjectsFreed} freed).");
+	UE_LOGFMT(LogAngelscript, Log, "GC pause within budget: {} ms total blocking ({} visited, {} freed).", TotalHitchMs, GCStats.ObjectsVisited, GCStats.ObjectsFreed);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

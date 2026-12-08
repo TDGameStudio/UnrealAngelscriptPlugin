@@ -23,7 +23,7 @@ RequiredAttributes.Add("AxisSystem");
 RequiredAttributes.Add("UnitScale");
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Art/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Art/Characters"), Assets, true);
 
 FJsonArray IncompleteSchemas;
 int32 InterchangeAssetsAudited = 0;
@@ -76,11 +76,11 @@ Report.SetArrayField("incompleteSchemas", IncompleteSchemas);
 
 if (IncompleteSchemas.Num() > 0)
 {
-	Warning(f"Interchange node-container schema audit found {IncompleteSchemas.Num()} assets missing required DCC provenance attributes.");
+	UE_LOGFMT(LogAngelscript, Warning, "Interchange node-container schema audit found {} assets missing required DCC provenance attributes.", IncompleteSchemas.Num());
 }
 else
 {
-	Log(f"All {InterchangeAssetsAudited} Interchange-imported character assets preserve complete DCC provenance schemas.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} Interchange-imported character assets preserve complete DCC provenance schemas.", InterchangeAssetsAudited);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

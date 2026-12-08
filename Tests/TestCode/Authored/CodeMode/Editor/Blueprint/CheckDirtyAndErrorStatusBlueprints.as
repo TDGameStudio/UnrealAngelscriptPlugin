@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 int32 UpToDateCount = 0;
 int32 WarningCount = 0;
@@ -29,7 +29,7 @@ FJsonArray UnhealthyBlueprints;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -66,7 +66,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 
 	FJsonObject Entry;
 	Entry.SetStringField("blueprintPath", Asset.PackageName.ToString());
-	Entry.SetStringField("status", f"{Status}");
+	Entry.SetStringField("status", FString::Format("{}", Status));
 	UnhealthyBlueprints.AddObject(Entry);
 }
 
@@ -80,11 +80,11 @@ Report.SetArrayField("unhealthyBlueprints", UnhealthyBlueprints);
 
 if (ErrorCount > 0 || DirtyCount > 0)
 {
-	Warning(f"Blueprint status audit: {ErrorCount} errors, {DirtyCount} dirty, {WarningCount} warnings, {UpToDateCount} clean.");
+	UE_LOGFMT(LogAngelscript, Warning, "Blueprint status audit: {} errors, {} dirty, {} warnings, {} clean.", ErrorCount, DirtyCount, WarningCount, UpToDateCount);
 }
 else
 {
-	Log(f"Blueprint status audit passed: {UpToDateCount} clean, {WarningCount} with warnings.");
+	UE_LOGFMT(LogAngelscript, Log, "Blueprint status audit passed: {} clean, {} with warnings.", UpToDateCount, WarningCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

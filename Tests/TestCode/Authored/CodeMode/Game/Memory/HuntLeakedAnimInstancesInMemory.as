@@ -68,8 +68,10 @@ for (int32 Idx = 0; Idx < ArrayNum; ++Idx)
 }
 
 FJsonArray ClassSummary;
-for (auto Key, auto Value : OrphanedByAnimClass)
+for (auto& __Pair : OrphanedByAnimClass)
 {
+	auto Key = __Pair.Key;
+	auto Value = __Pair.Value;
 	FJsonObject Row;
 	Row.SetStringField("animClass", Key);
 	Row.SetNumberField("orphanedCount", Value);
@@ -84,11 +86,11 @@ Report.SetArrayField("samples", OrphanSamples);
 
 if (OrphanedAnimInstances > 0)
 {
-	Warning(f"AnimInstance leak hunt found {OrphanedAnimInstances} orphaned UAnimInstance objects out of {TotalAnimInstances} live.");
+	UE_LOGFMT(LogAngelscript, Warning, "AnimInstance leak hunt found {} orphaned UAnimInstance objects out of {} live.", OrphanedAnimInstances, TotalAnimInstances);
 }
 else
 {
-	Log(f"AnimInstance leak hunt clean: all {TotalAnimInstances} live UAnimInstances have registered skeletal mesh owners.");
+	UE_LOGFMT(LogAngelscript, Log, "AnimInstance leak hunt clean: all {} live UAnimInstances have registered skeletal mesh owners.", TotalAnimInstances);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

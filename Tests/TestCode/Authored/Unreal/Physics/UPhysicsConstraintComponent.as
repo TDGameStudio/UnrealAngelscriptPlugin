@@ -22,9 +22,9 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	UBoxComponent AnchorBox = UBoxComponent::Create(Host, n"AnchorBox");
-	UBoxComponent SwingingBox = UBoxComponent::Create(Host, n"SwingingBox");
-	UPhysicsConstraintComponent Constraint = UPhysicsConstraintComponent::Create(Host, n"JointConstraint");
+	UBoxComponent AnchorBox = UBoxComponent::Create(Host, FName("AnchorBox"));
+	UBoxComponent SwingingBox = UBoxComponent::Create(Host, FName("SwingingBox"));
+	UPhysicsConstraintComponent Constraint = UPhysicsConstraintComponent::Create(Host, FName("JointConstraint"));
 	if (AnchorBox == nullptr || SwingingBox == nullptr || Constraint == nullptr)
 	{
 		return 3;
@@ -80,9 +80,9 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	UBoxComponent BodyA = UBoxComponent::Create(Host, n"LimitBodyA");
-	UBoxComponent BodyB = UBoxComponent::Create(Host, n"LimitBodyB");
-	UPhysicsConstraintComponent Constraint = UPhysicsConstraintComponent::Create(Host, n"LimitConstraint");
+	UBoxComponent BodyA = UBoxComponent::Create(Host, FName("LimitBodyA"));
+	UBoxComponent BodyB = UBoxComponent::Create(Host, FName("LimitBodyB"));
+	UPhysicsConstraintComponent Constraint = UPhysicsConstraintComponent::Create(Host, FName("LimitConstraint"));
 	if (BodyA == nullptr || BodyB == nullptr || Constraint == nullptr)
 	{
 		return 3;
@@ -159,9 +159,9 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	UBoxComponent BodyA = UBoxComponent::Create(Host, n"DriveBodyA");
-	UBoxComponent BodyB = UBoxComponent::Create(Host, n"DriveBodyB");
-	UPhysicsConstraintComponent Constraint = UPhysicsConstraintComponent::Create(Host, n"DriveConstraint");
+	UBoxComponent BodyA = UBoxComponent::Create(Host, FName("DriveBodyA"));
+	UBoxComponent BodyB = UBoxComponent::Create(Host, FName("DriveBodyB"));
+	UPhysicsConstraintComponent Constraint = UPhysicsConstraintComponent::Create(Host, FName("DriveConstraint"));
 	if (BodyA == nullptr || BodyB == nullptr || Constraint == nullptr)
 	{
 		return 3;

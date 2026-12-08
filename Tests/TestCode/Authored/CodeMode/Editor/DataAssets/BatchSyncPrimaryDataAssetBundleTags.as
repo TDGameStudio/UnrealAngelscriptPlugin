@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Data/Items", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Data/Items"), Assets, true);
 
 FJsonArray UpdatedAssets;
 int32 ScannedAssets = 0;
@@ -58,6 +58,6 @@ Report.SetNumberField("scannedAssets", ScannedAssets);
 Report.SetNumberField("updatedCount", UpdatedAssets.Num());
 Report.SetArrayField("updatedAssets", UpdatedAssets);
 
-Log(f"Rebuilt stale AssetBundleData on {UpdatedAssets.Num()} of {ScannedAssets} PrimaryDataAssets and refreshed the AssetManager directory.");
+UE_LOGFMT(LogAngelscript, Log, "Rebuilt stale AssetBundleData on {} of {} PrimaryDataAssets and refreshed the AssetManager directory.", UpdatedAssets.Num(), ScannedAssets);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

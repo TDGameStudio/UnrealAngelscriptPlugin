@@ -61,6 +61,6 @@ Report.SetNumberField("totalConditionSkippedSends", TotalSkippedSends);
 Report.SetNumberField("unconditionalOptimizationCandidates", UnconditionalHotProps);
 Report.SetArrayField("candidates", OptimizationCandidates);
 
-Log(f"RepCondition audit: {CondStats.Num()} properties, {TotalSkippedSends} sends skipped by conditions, {UnconditionalHotProps} COND_None optimization candidates.");
+UE_LOGFMT(LogAngelscript, Log, "RepCondition audit: {} properties, {} sends skipped by conditions, {} COND_None optimization candidates.", CondStats.Num(), TotalSkippedSends, UnconditionalHotProps);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

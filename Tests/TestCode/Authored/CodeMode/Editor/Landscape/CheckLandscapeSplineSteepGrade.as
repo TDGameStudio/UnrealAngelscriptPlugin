@@ -97,7 +97,7 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("maxRoadGradePercent", MaxRoadGradePercent);
 Report.SetNumberField("segmentsChecked", SegmentsChecked);
 Report.SetNumberField("peakGradePercent", PeakGradePercent);
@@ -106,11 +106,11 @@ Report.SetArrayField("steepSegments", SteepSegments);
 
 if (SteepSegments.Num() > 0)
 {
-	Warning(f"Detected {SteepSegments.Num()} landscape spline segments exceeding {MaxRoadGradePercent}% road grade (peak {PeakGradePercent}%).");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} landscape spline segments exceeding {}% road grade (peak {}%).", SteepSegments.Num(), MaxRoadGradePercent, PeakGradePercent);
 }
 else
 {
-	Log(f"Checked {SegmentsChecked} landscape spline segments; peak grade {PeakGradePercent}% is within vehicle limits.");
+	UE_LOGFMT(LogAngelscript, Log, "Checked {} landscape spline segments; peak grade {}% is within vehicle limits.", SegmentsChecked, PeakGradePercent);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -64,6 +64,6 @@ Report.SetNumberField("writtenBytes", Serialized.Len());
 Report.SetNumberField("readBytes", LoadedBack.Len());
 Report.SetBoolField("exactMatch", bExactMatch);
 
-Log(f"JSON report export/readback verified (exactMatch={bExactMatch}, bytes={Serialized.Len()}).");
+UE_LOGFMT(LogAngelscript, Log, "JSON report export/readback verified (exactMatch={}, bytes={}).", bExactMatch, Serialized.Len());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

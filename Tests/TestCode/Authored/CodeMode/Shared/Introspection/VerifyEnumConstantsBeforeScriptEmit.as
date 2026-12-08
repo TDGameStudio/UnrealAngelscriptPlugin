@@ -56,7 +56,7 @@ for (int32 Index = 0; Index < TargetEnums.Num(); ++Index)
 	else
 	{
 		MissingEnumCount += 1;
-		Warning(f"Expected collision enum {EnumName} was not found in bound AngelScript API.");
+		UE_LOGFMT(LogAngelscript, Warning, "Expected collision enum {} was not found in bound AngelScript API.", EnumName);
 	}
 
 	FJsonObject Entry;
@@ -73,6 +73,6 @@ Report.SetNumberField("foundEnums", FoundEnumCount);
 Report.SetNumberField("missingEnums", MissingEnumCount);
 Report.SetArrayField("enums", EnumReports);
 
-Log(f"Verified {FoundEnumCount}/{TargetEnums.Num()} collision enums via FAngelscriptApiSearch.");
+UE_LOGFMT(LogAngelscript, Log, "Verified {}/{} collision enums via FAngelscriptApiSearch.", FoundEnumCount, TargetEnums.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

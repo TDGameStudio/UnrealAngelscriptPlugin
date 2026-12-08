@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray AllFilterOptions;
 int32 ScannedQueries = 0;
@@ -26,7 +26,7 @@ int32 TotalOptionsChecked = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"EnvQuery")
+	if (Assets[Index].AssetClassPath.AssetName != FName("EnvQuery"))
 	{
 		continue;
 	}
@@ -91,11 +91,11 @@ Report.SetArrayField("allFilterOptions", AllFilterOptions);
 
 if (AllFilterOptions.Num() > 0)
 {
-	Warning(f"Found {AllFilterOptions.Num()} of {TotalOptionsChecked} EQS options configured as Filter-only with zero scoring tests.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} of {} EQS options configured as Filter-only with zero scoring tests.", AllFilterOptions.Num(), TotalOptionsChecked);
 }
 else
 {
-	Log(f"All {TotalOptionsChecked} EQS options across {ScannedQueries} queries include at least one scoring test.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} EQS options across {} queries include at least one scoring test.", TotalOptionsChecked, ScannedQueries);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

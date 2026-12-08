@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<float> is filled then overwritten by Copy.
+ * @summary An & TArray<float> is filled then overwritten by Copy.
  * @topic Containers
  *
  * FillByCopyRangeFloat
  */
 /**
  * @begin FillByCopyRangeFloat
- * @summary An &out TArray<float> is filled then overwritten by Copy.
+ * @summary An & TArray<float> is filled then overwritten by Copy.
  * @topic Containers
  */
-void FillByCopyRangeFloat(TArray<float>&out Result)
+void FillByCopyRangeFloat(TArray<float>& Result)
 {
 	Result.Add(0.0f);
 	Result.Add(0.0f);

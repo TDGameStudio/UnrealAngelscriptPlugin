@@ -19,7 +19,7 @@
 const float ScaleMultiplier = 1.15f;
 
 TArray<AActor> TaggedActors;
-GetAllActorsOfClassWithTag(n"InteriorFillLight", TaggedActors);
+GetAllActorsOfClassWithTag(FName("InteriorFillLight"), TaggedActors);
 
 FJsonArray ScaledLights;
 for (int32 Index = 0; Index < TaggedActors.Num(); ++Index)
@@ -43,7 +43,7 @@ for (int32 Index = 0; Index < TaggedActors.Num(); ++Index)
 		CodeMode::Editor::Modify(LightComp);
 		FJsonObject Entry;
 		Entry.SetStringField("actor", Target.GetActorNameOrLabel());
-		Entry.SetStringField("component", f"{LightComp.GetName()}");
+		Entry.SetStringField("component", FString::Format("{}", LightComp.GetName()));
 		Entry.SetNumberField("scaleMultiplier", ScaleMultiplier);
 		ScaledLights.AddObject(Entry);
 	}
@@ -54,6 +54,6 @@ Report.SetNumberField("taggedActorCount", TaggedActors.Num());
 Report.SetNumberField("scaledCount", ScaledLights.Num());
 Report.SetArrayField("scaledLights", ScaledLights);
 
-Log(f"Processed {ScaledLights.Num()} tagged interior fill light components.");
+UE_LOGFMT(LogAngelscript, Log, "Processed {} tagged interior fill light components.", ScaledLights.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

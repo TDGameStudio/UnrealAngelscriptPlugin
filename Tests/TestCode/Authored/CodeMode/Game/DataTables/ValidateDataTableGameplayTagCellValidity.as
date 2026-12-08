@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TableAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"DataTable"), TableAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("DataTable")), TableAssets);
 
 UGameplayTagsManager TagsManager = UGameplayTagsManager::Get();
 FJsonArray InvalidTags;
@@ -39,8 +39,10 @@ for (int32 i = 0; i < TableAssets.Num(); ++i)
 	UScriptStruct RowStruct = Table.GetRowStruct();
 	TMap<FName, FDataTableRowView> RowMap = Table.GetRowMap();
 
-	for (auto RowName, auto RowView : RowMap)
+	for (auto& __Pair : RowMap)
 	{
+		auto RowName = __Pair.Key;
+		auto RowView = __Pair.Value;
 		if (!RowView.IsValid())
 		{
 			continue;
@@ -81,11 +83,11 @@ Report.SetArrayField("invalidTags", InvalidTags);
 
 if (InvalidTags.Num() > 0)
 {
-	Warning(f"DataTable GameplayTag audit found {InvalidTags.Num()} unregistered tags across {CheckedTagCells} cells.");
+	UE_LOGFMT(LogAngelscript, Warning, "DataTable GameplayTag audit found {} unregistered tags across {} cells.", InvalidTags.Num(), CheckedTagCells);
 }
 else
 {
-	Log(f"DataTable GameplayTag audit validated {CheckedTagCells} tag cells across {ScannedTables} tables.");
+	UE_LOGFMT(LogAngelscript, Log, "DataTable GameplayTag audit validated {} tag cells across {} tables.", CheckedTagCells, ScannedTables);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

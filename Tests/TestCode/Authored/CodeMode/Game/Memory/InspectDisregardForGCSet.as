@@ -45,8 +45,10 @@ for (int32 Idx = 0; Idx <= LastNonGCIndex; ++Idx)
 }
 
 FJsonArray MajorClasses;
-for (auto Key, auto Value : PermanentByClass)
+for (auto& __Pair : PermanentByClass)
 {
+	auto Key = __Pair.Key;
+	auto Value = __Pair.Value;
 	if (Value >= 50)
 	{
 		FJsonObject Row;
@@ -66,11 +68,11 @@ Report.SetArrayField("majorClasses", MajorClasses);
 
 if (bOpenForDisregard)
 {
-	Warning("GUObjectArray is still open for DisregardForGC during active gameplay; permanent pool was never closed.");
+	UE_LOGFMT(LogAngelscript, Warning, "GUObjectArray is still open for DisregardForGC during active gameplay; permanent pool was never closed.");
 }
 else
 {
-	Log(f"DisregardForGC audit: {ValidPermanentCount} permanent objects (last index {LastNonGCIndex}) across {PermanentByClass.Num()} classes.");
+	UE_LOGFMT(LogAngelscript, Log, "DisregardForGC audit: {} permanent objects (last index {}) across {} classes.", ValidPermanentCount, LastNonGCIndex, PermanentByClass.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

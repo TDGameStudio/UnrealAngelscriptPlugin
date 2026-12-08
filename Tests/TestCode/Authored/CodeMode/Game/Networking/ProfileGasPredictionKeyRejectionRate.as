@@ -62,6 +62,6 @@ Report.SetNumberField("totalRejectedKeys", TotalRejectedKeys);
 Report.SetNumberField("totalCaughtUpKeys", TotalCaughtUpKeys);
 Report.SetArrayField("highRejectionAbilities", MispredictedAbilities);
 
-Log(f"GAS prediction keys: {TotalRejectedKeys}/{TotalPredictedActivations} rejected ({TotalCaughtUpKeys} caught up); {MispredictedAbilities.Num()} abilities above {HighRejectionRatePercent}%.");
+UE_LOGFMT(LogAngelscript, Log, "GAS prediction keys: {}/{} rejected ({} caught up); {} abilities above {}%.", TotalRejectedKeys, TotalPredictedActivations, TotalCaughtUpKeys, MispredictedAbilities.Num(), HighRejectionRatePercent);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

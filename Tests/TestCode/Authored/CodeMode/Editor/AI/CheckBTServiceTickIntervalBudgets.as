@@ -21,7 +21,7 @@ float32 MinBudgetIntervalSec = 0.10f;
 float32 JitterRequiredThresholdSec = 0.25f;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray Violations;
 int32 ScannedTrees = 0;
@@ -31,7 +31,7 @@ int32 UnjitteredCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"BehaviorTree")
+	if (Assets[Index].AssetClassPath.AssetName != FName("BehaviorTree"))
 	{
 		continue;
 	}
@@ -95,11 +95,11 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"Flagged {Violations.Num()} of {TotalServices} BT services ({TooFastCount} below {MinBudgetIntervalSec}s, {UnjitteredCount} missing jitter).");
+	UE_LOGFMT(LogAngelscript, Warning, "Flagged {} of {} BT services ({} below {}s, {} missing jitter).", Violations.Num(), TotalServices, TooFastCount, MinBudgetIntervalSec, UnjitteredCount);
 }
 else
 {
-	Log(f"All {TotalServices} BT services across {ScannedTrees} BehaviorTrees meet tick-interval and jitter budgets.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} BT services across {} BehaviorTrees meet tick-interval and jitter budgets.", TotalServices, ScannedTrees);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

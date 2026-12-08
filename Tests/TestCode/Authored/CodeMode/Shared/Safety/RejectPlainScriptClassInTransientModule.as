@@ -31,6 +31,6 @@ void Main()
 {
 	FLocalScratchAccumulator Acc;
 	Acc.AddSample(12);
-	Log(f"Plain script class total={Acc.Total}");
+	UE_LOGFMT(LogAngelscript, Log, "Plain script class total={}", Acc.Total);
 }
 /** @end */

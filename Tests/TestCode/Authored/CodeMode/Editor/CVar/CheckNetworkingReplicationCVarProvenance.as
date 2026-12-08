@@ -41,7 +41,7 @@ for (int32 Idx = 0; Idx < NetVars.Num(); ++Idx)
 	if (Info.Name.Contains("PktLoss") || Info.Name.Contains("PktLag") || Info.Name.Contains("PktDup") || Info.Name.Contains("PktOrder"))
 	{
 		ActivePktSimVars.AddObject(Entry);
-		Warning(f"Network packet emulation CVar is active: {Info.Name}={Info.StringValue} ({Info.PriorityName}).");
+		UE_LOGFMT(LogAngelscript, Warning, "Network packet emulation CVar is active: {}={} ({}).", Info.Name, Info.StringValue, Info.PriorityName);
 	}
 	else if (OtherNetOverrides.Num() < 50)
 	{
@@ -56,6 +56,6 @@ Report.SetNumberField("otherOverrideCount", OtherNetOverrides.Num());
 Report.SetArrayField("packetSimulationVars", ActivePktSimVars);
 Report.SetArrayField("otherOverrides", OtherNetOverrides);
 
-Log(f"Audited {NetVars.Num()} net.* CVars: {ActivePktSimVars.Num()} packet-simulation overrides, {OtherNetOverrides.Num()} other overrides.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} net.* CVars: {} packet-simulation overrides, {} other overrides.", NetVars.Num(), ActivePktSimVars.Num(), OtherNetOverrides.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

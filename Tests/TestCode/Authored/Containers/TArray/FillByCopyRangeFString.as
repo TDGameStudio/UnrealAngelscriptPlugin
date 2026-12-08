@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<FString> is filled then overwritten by Copy.
+ * @summary An & TArray<FString> is filled then overwritten by Copy.
  * @topic Containers
  *
  * FillByCopyRangeFString
  */
 /**
  * @begin FillByCopyRangeFString
- * @summary An &out TArray<FString> is filled then overwritten by Copy.
+ * @summary An & TArray<FString> is filled then overwritten by Copy.
  * @topic Containers
  */
-void FillByCopyRangeFString(TArray<FString>&out Result)
+void FillByCopyRangeFString(TArray<FString>& Result)
 {
 	Result.Add("-");
 	Result.Add("-");

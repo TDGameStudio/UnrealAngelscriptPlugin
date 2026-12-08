@@ -61,7 +61,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 			Item.SetBoolField("energyGainRisk", bEnergyGain);
 			Item.SetBoolField("zeroGravityHighBounce", bZeroGravityHighBounce);
 			UnsafeBounceConfigs.AddObject(Item);
-			Warning(f"Bouncing projectile {Actor.GetActorNameOrLabel()} has unsafe bounce config (bounciness={Proj.Bounciness}, gravity={Proj.ProjectileGravityScale}).");
+			UE_LOGFMT(LogAngelscript, Warning, "Bouncing projectile {} has unsafe bounce config (bounciness={}, gravity={}).", Actor.GetActorNameOrLabel(), Proj.Bounciness, Proj.ProjectileGravityScale);
 		}
 	}
 }
@@ -71,6 +71,6 @@ Report.SetNumberField("bouncingProjectileCount", BouncingCount);
 Report.SetNumberField("unsafeConfigCount", UnsafeBounceConfigs.Num());
 Report.SetArrayField("unsafeBounceConfigs", UnsafeBounceConfigs);
 
-Log(f"Projectile bounce audit: {UnsafeBounceConfigs.Num()} unsafe configs out of {BouncingCount} bouncing projectiles.");
+UE_LOGFMT(LogAngelscript, Log, "Projectile bounce audit: {} unsafe configs out of {} bouncing projectiles.", UnsafeBounceConfigs.Num(), BouncingCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

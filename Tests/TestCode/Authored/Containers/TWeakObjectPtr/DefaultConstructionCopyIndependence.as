@@ -17,7 +17,7 @@ class UTWeakObjectPtrEmptyConstructionObject : UObject
 
 bool DefaultConstructionCopyIndependence()
 {
-	UObject Target = NewObject(GetTransientPackage(), UTWeakObjectPtrEmptyConstructionObject::StaticClass(), n"TWeakObjEmpty_First", true);
+	UObject Target = NewObject(GetTransientPackage(), UTWeakObjectPtrEmptyConstructionObject::StaticClass(), FName("TWeakObjEmpty_First"), true);
 	if (Target == nullptr)
 	{
 		return false;

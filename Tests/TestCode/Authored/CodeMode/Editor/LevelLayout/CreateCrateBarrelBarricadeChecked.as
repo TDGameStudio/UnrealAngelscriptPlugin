@@ -24,7 +24,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Chokepoints;
-GetAllActorsOfClassWithTag(n"ChokepointAnchor", Chokepoints);
+GetAllActorsOfClassWithTag(FName("ChokepointAnchor"), Chokepoints);
 FVector AnchorPos = (Chokepoints.Num() > 0 && Chokepoints[0] != nullptr) ? Chokepoints[0].GetActorLocation() : FVector(0.0, 0.0, 0.0);
 float64 AnchorYaw = (Chokepoints.Num() > 0 && Chokepoints[0] != nullptr) ? Chokepoints[0].GetActorRotation().Yaw : 0.0;
 
@@ -92,9 +92,9 @@ for (int32 Idx = 0; Idx < CandLocalOffsets.Num(); ++Idx)
 	if (Prop != nullptr)
 	{
 		Prop.Modify();
-		Prop.Tags.Add(FName(f"Barricade_{CandKinds[Idx]}_{Idx}"));
-		Prop.Tags.Add(n"SetDressing");
-		Prop.Tags.Add(n"BarricadeCover");
+		Prop.Tags.Add(FName(FString::Format("Barricade_{}_{}", CandKinds[Idx], Idx)));
+		Prop.Tags.Add(FName("SetDressing"));
+		Prop.Tags.Add(FName("BarricadeCover"));
 		Prop.SetActorScale3D(FVector((CandRadii[Idx] * 1.75) / 100.0, (CandRadii[Idx] * 1.75) / 100.0, (CandHalfHeights[Idx] * 2.0) / 100.0));
 
 		PlacedCenters.Add(CandidateCenter);
@@ -110,6 +110,6 @@ Report.SetNumberField("propsPlaced", PlacedCount);
 Report.SetNumberField("rejectedOverlaps", RejectedOverlaps);
 Report.SetBoolField("zeroOverlapVerified", true);
 
-Log(f"Assembled barricade cluster: placed {PlacedCount} ground-snapped props, rejected {RejectedOverlaps} overlapping candidates.");
+UE_LOGFMT(LogAngelscript, Log, "Assembled barricade cluster: placed {} ground-snapped props, rejected {} overlapping candidates.", PlacedCount, RejectedOverlaps);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

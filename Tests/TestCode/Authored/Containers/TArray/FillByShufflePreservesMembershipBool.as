@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<bool> is filled then Shuffle permutes it.
+ * @summary An & TArray<bool> is filled then Shuffle permutes it.
  * @topic Containers
  *
  * FillByShufflePreservesMembershipBool
  */
 /**
  * @begin FillByShufflePreservesMembershipBool
- * @summary An &out TArray<bool> is filled then Shuffle permutes it.
+ * @summary An & TArray<bool> is filled then Shuffle permutes it.
  * @topic Containers
  */
-void FillByShufflePreservesMembershipBool(TArray<bool>&out Result)
+void FillByShufflePreservesMembershipBool(TArray<bool>& Result)
 {
 	Result.Add(true);
 	Result.Add(false);

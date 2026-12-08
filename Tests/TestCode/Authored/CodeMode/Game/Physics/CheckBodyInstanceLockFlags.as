@@ -63,7 +63,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			FullyLockedSimulating++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Prim.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Prim.GetName()));
 			Item.SetBoolField("notifyHitEvents", Body.bNotifyRigidBodyCollision);
 			LockedList.AddObject(Item);
 		}
@@ -71,12 +71,12 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedBodies", AuditedBodies);
 Report.SetNumberField("fullyLockedSimulating", FullyLockedSimulating);
 Report.SetNumberField("hitNotifyEnabledCount", HitNotifyEnabledCount);
 Report.SetArrayField("fullyLockedBodies", LockedList);
 
-Log(f"FBodyInstance lock/notify audit: {FullyLockedSimulating} fully-locked simulating bodies, {HitNotifyEnabledCount} generating hit notifications.");
+UE_LOGFMT(LogAngelscript, Log, "FBodyInstance lock/notify audit: {} fully-locked simulating bodies, {} generating hit notifications.", FullyLockedSimulating, HitNotifyEnabledCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

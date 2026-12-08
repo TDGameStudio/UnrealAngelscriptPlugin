@@ -82,6 +82,6 @@ Report.SetNumberField("warningCount", WarningCount);
 Report.SetBoolField("passed", bPassed);
 Report.SetArrayField("severeEntries", SevereEntries);
 
-Log(f"Zero-error playtest log capture inspected {CapturedEntries.Num()} entries (errors={ErrorCount}, ensures={EnsureCount}, warnings={WarningCount}).");
+UE_LOGFMT(LogAngelscript, Log, "Zero-error playtest log capture inspected {} entries (errors={}, ensures={}, warnings={}).", CapturedEntries.Num(), ErrorCount, EnsureCount, WarningCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

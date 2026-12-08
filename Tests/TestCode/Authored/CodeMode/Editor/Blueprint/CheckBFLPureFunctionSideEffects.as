@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray Violations;
 int32 ScannedLibraries = 0;
@@ -27,7 +27,7 @@ int32 PureFunctionsChecked = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -83,11 +83,11 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"Found {Violations.Num()} BlueprintPure library functions containing impure execution nodes across {ScannedLibraries} libraries.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} BlueprintPure library functions containing impure execution nodes across {} libraries.", Violations.Num(), ScannedLibraries);
 }
 else
 {
-	Log(f"All {PureFunctionsChecked} BlueprintPure functions across {ScannedLibraries} libraries are side-effect free.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} BlueprintPure functions across {} libraries are side-effect free.", PureFunctionsChecked, ScannedLibraries);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -22,7 +22,7 @@ UTexture FallbackNormal = Cast<UTexture>(UEditorAssetSubsystem::Get().LoadAsset(
 UTexture FallbackLinear = Cast<UTexture>(UEditorAssetSubsystem::Get().LoadAsset("/Engine/EngineResources/WhiteSquareTexture"));
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Materials", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Materials"), Assets, true);
 
 FJsonArray FixedEntries;
 int32 AuditedMaterials = 0;
@@ -77,7 +77,7 @@ for (int32 MatIdx = 0; MatIdx < Assets.Num(); ++MatIdx)
 
 		FJsonObject Entry;
 		Entry.SetStringField("materialPath", Material.GetPathName());
-		Entry.SetStringField("parameterName", f"{TexParam.ParameterName}");
+		Entry.SetStringField("parameterName", FString::Format("{}", TexParam.ParameterName));
 		Entry.SetStringField("assignedFallback", FallbackLabel);
 		FixedEntries.AddObject(Entry);
 	}
@@ -93,6 +93,6 @@ Report.SetNumberField("auditedMaterials", AuditedMaterials);
 Report.SetNumberField("fixedNullTextureParams", TotalFixedParams);
 Report.SetArrayField("fixes", FixedEntries);
 
-Log(f"Assigned fallback textures to {TotalFixedParams} null TextureSampleParameter2D nodes across {AuditedMaterials} materials.");
+UE_LOGFMT(LogAngelscript, Log, "Assigned fallback textures to {} null TextureSampleParameter2D nodes across {} materials.", TotalFixedParams, AuditedMaterials);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

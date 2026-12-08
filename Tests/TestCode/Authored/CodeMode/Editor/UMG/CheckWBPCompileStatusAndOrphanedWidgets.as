@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 FJsonObject Report;
 FJsonArray CompileFailures;
@@ -72,6 +72,6 @@ Report.SetArrayField("compileIssues", CompileFailures);
 Report.SetNumberField("orphanedWidgetCount", OrphanedWidgetFindings.Num());
 Report.SetArrayField("orphanedWidgets", OrphanedWidgetFindings);
 
-Log(f"Audited {ScannedBlueprints} WidgetBlueprints ({CompileFailures.Num()} compile issues, {OrphanedWidgetFindings.Num()} orphaned WidgetTree objects).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} WidgetBlueprints ({} compile issues, {} orphaned WidgetTree objects).", ScannedBlueprints, CompileFailures.Num(), OrphanedWidgetFindings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

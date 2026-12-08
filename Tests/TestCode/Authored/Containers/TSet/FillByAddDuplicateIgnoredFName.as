@@ -1,18 +1,18 @@
 /**
  * @version v1
- * @summary An &out TSet<FName> is filled by Add including a skipped duplicate.
+ * @summary An & TSet<FName> is filled by Add including a skipped duplicate.
  * @topic Containers
  *
  * FillByAddDuplicateIgnoredFName
  */
 /**
  * @begin FillByAddDuplicateIgnoredFName
- * @summary An &out TSet<FName> is filled by Add including a skipped duplicate.
+ * @summary An & TSet<FName> is filled by Add including a skipped duplicate.
  * @topic Containers
  */
-void FillByAddDuplicateIgnoredFName(TSet<FName>&out Result)
+void FillByAddDuplicateIgnoredFName(TSet<FName>& Result)
 {
-	Result.Add(n"Red");
-	Result.Add(n"Red");
+	Result.Add(FName("Red"));
+	Result.Add(FName("Red"));
 }
 /** @end */

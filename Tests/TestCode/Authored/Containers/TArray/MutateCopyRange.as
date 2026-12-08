@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<int32> is overwritten in place by Copy.
+ * @summary An & TArray<int32> is overwritten in place by Copy.
  * @topic Containers
  *
  * MutateCopyRange
  */
 /**
  * @begin MutateCopyRange
- * @summary An &inout TArray<int32> is overwritten in place by Copy.
+ * @summary An & TArray<int32> is overwritten in place by Copy.
  * @topic Containers
  */
-void MutateCopyRange(TArray<int32>&inout Values)
+void MutateCopyRange(TArray<int32>& Values)
 {
 	TArray<int32> Source;
 	Source.Add(4);

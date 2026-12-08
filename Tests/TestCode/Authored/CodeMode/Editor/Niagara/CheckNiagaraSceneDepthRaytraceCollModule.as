@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> NiagaraAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/VFX/Ambient", NiagaraAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/VFX/Ambient"), NiagaraAssets, true);
 
 FJsonArray CollisionFindings;
 int32 AuditedEmitters = 0;
@@ -68,6 +68,6 @@ Report.SetNumberField("auditedAmbientEmitters", AuditedEmitters);
 Report.SetNumberField("collisionModuleCount", CollisionFindings.Num());
 Report.SetArrayField("collisionFindings", CollisionFindings);
 
-Log(f"Audited {AuditedEmitters} ambient Niagara emitters; found {CollisionFindings.Num()} active collision modules.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} ambient Niagara emitters; found {} active collision modules.", AuditedEmitters, CollisionFindings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

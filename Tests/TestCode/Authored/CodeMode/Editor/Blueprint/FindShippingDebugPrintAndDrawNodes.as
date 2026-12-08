@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Gameplay"), BlueprintAssets, true);
 
 TArray<FString> ForbiddenFunctions;
 ForbiddenFunctions.Add("PrintString");
@@ -35,12 +35,12 @@ int32 TotalDebugNodes = 0;
 for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 {
 	FAssetData Asset = BlueprintAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
 
-	FString PackagePath = f"{Asset.PackageName}";
+	FString PackagePath = FString::Format("{}", Asset.PackageName);
 	if (PackagePath.Contains("/Developers/") || PackagePath.Contains("/Debug/"))
 	{
 		continue;
@@ -83,7 +83,7 @@ for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 		BpObj.SetNumberField("debugNodeCount", FoundNodes.Num());
 		BpObj.SetArrayField("nodes", FoundNodes);
 		Offenders.AddObject(BpObj);
-		Warning(f"Found {FoundNodes.Num()} debug print/draw nodes in shipping Blueprint {PackagePath}.");
+		UE_LOGFMT(LogAngelscript, Warning, "Found {} debug print/draw nodes in shipping Blueprint {}.", FoundNodes.Num(), PackagePath);
 	}
 }
 
@@ -93,6 +93,6 @@ Report.SetNumberField("offendingBlueprints", Offenders.Num());
 Report.SetNumberField("totalDebugNodes", TotalDebugNodes);
 Report.SetArrayField("offenders", Offenders);
 
-Log(f"Audited {AuditedBlueprints} shipping Blueprints; found {TotalDebugNodes} Print/DrawDebug nodes across {Offenders.Num()} assets.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} shipping Blueprints; found {} Print/DrawDebug nodes across {} assets.", AuditedBlueprints, TotalDebugNodes, Offenders.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -60,6 +60,6 @@ Report.SetNumberField("residualDiffCount", RemainingDiffs.Num());
 Report.SetBoolField("passed", bPassed);
 Report.SetArrayField("residualDiffs", ResidualArray);
 
-Log(f"Actor JSON snapshot restore completed (applied={bApplied}, residualDiffs={RemainingDiffs.Num()}).");
+UE_LOGFMT(LogAngelscript, Log, "Actor JSON snapshot restore completed (applied={}, residualDiffs={}).", bApplied, RemainingDiffs.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

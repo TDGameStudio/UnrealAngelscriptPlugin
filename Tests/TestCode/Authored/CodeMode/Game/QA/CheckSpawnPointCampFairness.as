@@ -91,6 +91,6 @@ Report.SetNumberField("unsafeSpawnCount", UnsafeSpawns.Num());
 Report.SetBoolField("passed", UnsafeSpawns.Num() == 0);
 Report.SetArrayField("unsafeSpawns", UnsafeSpawns);
 
-Log(f"Spawn fairness audit evaluated {SpawnPoints.Num()} PlayerStarts ({UnsafeSpawns.Num()} camp-vulnerable).");
+UE_LOGFMT(LogAngelscript, Log, "Spawn fairness audit evaluated {} PlayerStarts ({} camp-vulnerable).", SpawnPoints.Num(), UnsafeSpawns.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

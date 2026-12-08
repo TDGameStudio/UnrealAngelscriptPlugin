@@ -48,6 +48,6 @@ Report.SetBoolField("defaultModeActivated", bDefaultActive);
 Report.SetNumberField("afterModeCount", AfterModes.Num());
 Report.SetArrayField("deactivatedModes", DeactivatedModes);
 
-Log(f"Switched editor mode safely: deactivated {DeactivatedModes.Num()} non-default modes, defaultModeActivated={bDefaultActive}.");
+UE_LOGFMT(LogAngelscript, Log, "Switched editor mode safely: deactivated {} non-default modes, defaultModeActivated={}.", DeactivatedModes.Num(), bDefaultActive);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

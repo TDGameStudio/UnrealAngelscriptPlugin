@@ -19,13 +19,13 @@
  */
 void TriggerInvariantFailure(FString StageName, int32 ObservedCount)
 {
-	Error(f"Invariant failure at stage={StageName} observedCount={ObservedCount}");
-	Throw(f"INVARIANT_BREACH[{StageName}]: Expected non-negative count, observed {ObservedCount}.");
+	UE_LOGFMT(LogAngelscript, Error, "Invariant failure at stage={} observedCount={}", StageName, ObservedCount);
+	Throw(FString::Format("INVARIANT_BREACH[{}]: Expected non-negative count, observed {}.", StageName, ObservedCount));
 }
 
 void ComputeAuditStage(FString StageName, int32 RawDelta)
 {
-	Log(f"Entering ComputeAuditStage({StageName}, delta={RawDelta})");
+	UE_LOGFMT(LogAngelscript, Log, "Entering ComputeAuditStage({}, delta={})", StageName, RawDelta);
 	if (RawDelta < 0)
 	{
 		TriggerInvariantFailure(StageName, RawDelta);
@@ -34,7 +34,7 @@ void ComputeAuditStage(FString StageName, int32 RawDelta)
 
 void ValidateAuditPipeline(int32 BaselineCount, int32 CurrentCount)
 {
-	Log(f"Validating pipeline delta: baseline={BaselineCount}, current={CurrentCount}");
+	UE_LOGFMT(LogAngelscript, Log, "Validating pipeline delta: baseline={}, current={}", BaselineCount, CurrentCount);
 	ComputeAuditStage("ActorBudgetDelta", CurrentCount - BaselineCount);
 }
 

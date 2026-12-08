@@ -50,8 +50,10 @@ for (int32 TIdx = 0; TIdx < Terms.Num(); ++TIdx)
 FJsonArray OverloadedSymbols;
 int32 MultiOverloadCount = 0;
 
-for (auto SymName, auto ArityCount : OverloadCounts)
+for (auto& __Pair : OverloadCounts)
 {
+	auto SymName = __Pair.Key;
+	auto ArityCount = __Pair.Value;
 	if (ArityCount > 1)
 	{
 		MultiOverloadCount += 1;
@@ -79,6 +81,6 @@ Report.SetNumberField("uniqueMethodNames", OverloadCounts.Num());
 Report.SetNumberField("overloadedSymbolCount", MultiOverloadCount);
 Report.SetArrayField("overloadedSymbols", OverloadedSymbols);
 
-Log(f"Resolved {AllDecls.Num()} USceneComponent transform declarations with {MultiOverloadCount} overloaded symbols.");
+UE_LOGFMT(LogAngelscript, Log, "Resolved {} USceneComponent transform declarations with {} overloaded symbols.", AllDecls.Num(), MultiOverloadCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

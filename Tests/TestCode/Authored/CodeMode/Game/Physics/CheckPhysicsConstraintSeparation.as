@@ -65,7 +65,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			OverloadedCount++;
 			FJsonObject Item;
 			Item.SetStringField("ownerActor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("constraint", f"{Joint.GetName()}");
+			Item.SetStringField("constraint", FString::Format("{}", Joint.GetName()));
 			Item.SetNumberField("linearForceMag", ForceMag);
 			Item.SetNumberField("angularTorqueMag", TorqueMag);
 			OverloadedJoints.AddObject(Item);
@@ -74,18 +74,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedJoints", AuditedJoints);
 Report.SetNumberField("overloadedCount", OverloadedCount);
 Report.SetArrayField("overloadedJoints", OverloadedJoints);
 
 if (OverloadedCount > 0)
 {
-	Warning(f"Found {OverloadedCount} physics constraints experiencing extreme reaction force or torque.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} physics constraints experiencing extreme reaction force or torque.", OverloadedCount);
 }
 else
 {
-	Log(f"Checked {AuditedJoints} active constraints; all reaction forces are within nominal limits.");
+	UE_LOGFMT(LogAngelscript, Log, "Checked {} active constraints; all reaction forces are within nominal limits.", AuditedJoints);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

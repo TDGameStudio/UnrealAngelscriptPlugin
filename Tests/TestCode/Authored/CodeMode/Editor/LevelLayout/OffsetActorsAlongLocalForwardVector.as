@@ -51,6 +51,6 @@ Report.SetNumberField("forwardDistanceCm", ForwardDistanceCm);
 Report.SetNumberField("movedCount", MovedCount);
 Report.SetArrayField("movedActors", MovedEntries);
 
-Log(f"Offset {MovedCount} selected actors by {ForwardDistanceCm} cm along their local forward axes.");
+UE_LOGFMT(LogAngelscript, Log, "Offset {} selected actors by {} cm along their local forward axes.", MovedCount, ForwardDistanceCm);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

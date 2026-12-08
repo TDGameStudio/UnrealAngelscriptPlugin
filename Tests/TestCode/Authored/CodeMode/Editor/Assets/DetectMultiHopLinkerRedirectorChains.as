@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> RedirectorAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/CoreUObject", n"ObjectRedirector"), RedirectorAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/CoreUObject"), FName("ObjectRedirector")), RedirectorAssets);
 
 TMap<FName, FName> RedirectorNextPkg;
 for (int32 Index = 0; Index < RedirectorAssets.Num(); ++Index)
@@ -36,7 +36,7 @@ for (int32 Index = 0; Index < RedirectorAssets.Num(); ++Index)
 	{
 		if (Imports[ImpIdx].OuterIndex.IsNull())
 		{
-			FString TargetPath = f"{Imports[ImpIdx].ObjectName}";
+			FString TargetPath = FString::Format("{}", Imports[ImpIdx].ObjectName);
 			if (TargetPath.StartsWith("/Game/") && Imports[ImpIdx].ObjectName != SourcePkg)
 			{
 				RedirectorNextPkg.Add(SourcePkg, Imports[ImpIdx].ObjectName);
@@ -50,13 +50,15 @@ FJsonArray MultiHopChains;
 FJsonArray CyclicChains;
 int32 MaxChainDepth = 0;
 
-for (auto StartPkg, auto FirstTarget : RedirectorNextPkg)
+for (auto& __Pair : RedirectorNextPkg)
 {
+	auto StartPkg = __Pair.Key;
+	auto FirstTarget = __Pair.Value;
 	TSet<FName> PathVisited;
 	PathVisited.Add(StartPkg);
 
 	FJsonArray ChainSteps;
-	ChainSteps.AddString(f"{StartPkg}");
+	ChainSteps.AddString(FString::Format("{}", StartPkg));
 
 	FName Current = FirstTarget;
 	int32 Depth = 1;
@@ -64,7 +66,7 @@ for (auto StartPkg, auto FirstTarget : RedirectorNextPkg)
 
 	while (Depth < 32)
 	{
-		ChainSteps.AddString(f"{Current}");
+		ChainSteps.AddString(FString::Format("{}", Current));
 		if (PathVisited.Contains(Current))
 		{
 			bIsCycle = true;
@@ -89,7 +91,7 @@ for (auto StartPkg, auto FirstTarget : RedirectorNextPkg)
 	if (bIsCycle)
 	{
 		FJsonObject CycleEntry;
-		CycleEntry.SetStringField("startPackage", f"{StartPkg}");
+		CycleEntry.SetStringField("startPackage", FString::Format("{}", StartPkg));
 		CycleEntry.SetNumberField("cycleLength", Depth);
 		CycleEntry.SetArrayField("chain", ChainSteps);
 		CyclicChains.AddObject(CycleEntry);
@@ -97,8 +99,8 @@ for (auto StartPkg, auto FirstTarget : RedirectorNextPkg)
 	else if (Depth >= 2)
 	{
 		FJsonObject ChainEntry;
-		ChainEntry.SetStringField("startPackage", f"{StartPkg}");
-		ChainEntry.SetStringField("resolvedPackage", f"{Current}");
+		ChainEntry.SetStringField("startPackage", FString::Format("{}", StartPkg));
+		ChainEntry.SetStringField("resolvedPackage", FString::Format("{}", Current));
 		ChainEntry.SetNumberField("hopCount", Depth);
 		ChainEntry.SetArrayField("chain", ChainSteps);
 		MultiHopChains.AddObject(ChainEntry);
@@ -116,11 +118,11 @@ Report.SetArrayField("cyclicChains", CyclicChains);
 
 if (CyclicChains.Num() > 0 || MultiHopChains.Num() > 0)
 {
-	Warning(f"Redirector chain audit found {MultiHopChains.Num()} multi-hop chains (max depth {MaxChainDepth}) and {CyclicChains.Num()} cyclic redirectors.");
+	UE_LOGFMT(LogAngelscript, Warning, "Redirector chain audit found {} multi-hop chains (max depth {}) and {} cyclic redirectors.", MultiHopChains.Num(), MaxChainDepth, CyclicChains.Num());
 }
 else
 {
-	Log(f"All {RedirectorAssets.Num()} redirectors resolve in a single hop with no cycles.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} redirectors resolve in a single hop with no cycles.", RedirectorAssets.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

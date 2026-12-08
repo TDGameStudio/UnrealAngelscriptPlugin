@@ -92,6 +92,6 @@ Report.SetNumberField("rawHardcodedTextCount", RawHardcodedTexts.Num());
 Report.SetArrayField("brokenTableRefs", BrokenTableRefs);
 Report.SetArrayField("rawHardcodedTexts", RawHardcodedTexts);
 
-Log(f"Live widget StringTable audit: {InspectedTextBlocks} text blocks across {ActiveWidgets.Num()} widgets; {BrokenTableRefs.Num()} broken table keys, {RawHardcodedTexts.Num()} raw hardcoded texts.");
+UE_LOGFMT(LogAngelscript, Log, "Live widget StringTable audit: {} text blocks across {} widgets; {} broken table keys, {} raw hardcoded texts.", InspectedTextBlocks, ActiveWidgets.Num(), BrokenTableRefs.Num(), RawHardcodedTexts.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

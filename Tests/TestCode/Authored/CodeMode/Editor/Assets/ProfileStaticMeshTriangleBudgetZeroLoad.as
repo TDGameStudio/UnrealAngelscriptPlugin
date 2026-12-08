@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MeshAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", MeshAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), MeshAssets, true);
 
 const int32 MaxTriangleBudget = 100000;
 int32 StaticMeshesScanned = 0;
@@ -29,14 +29,14 @@ FJsonArray OverBudgetMeshes;
 for (int32 Index = 0; Index < MeshAssets.Num(); ++Index)
 {
 	FAssetData Asset = MeshAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"StaticMesh")
+	if (Asset.AssetClassPath.AssetName != FName("StaticMesh"))
 	{
 		continue;
 	}
 
 	StaticMeshesScanned += 1;
 	FString TriTag;
-	if (!IAssetRegistry::GetAssetTagValue(Asset, n"Triangles", TriTag) || TriTag.IsEmpty())
+	if (!IAssetRegistry::GetAssetTagValue(Asset, FName("Triangles"), TriTag) || TriTag.IsEmpty())
 	{
 		MissingTagCount += 1;
 		continue;
@@ -46,14 +46,14 @@ for (int32 Index = 0; Index < MeshAssets.Num(); ++Index)
 	if (TriCount > MaxTrianglesSeen)
 	{
 		MaxTrianglesSeen = TriCount;
-		HeaviestMeshPath = f"{Asset.PackageName}";
+		HeaviestMeshPath = FString::Format("{}", Asset.PackageName);
 	}
 
 	if (TriCount > MaxTriangleBudget)
 	{
 		FJsonObject Offender;
-		Offender.SetStringField("packageName", f"{Asset.PackageName}");
-		Offender.SetStringField("assetName", f"{Asset.AssetName}");
+		Offender.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
+		Offender.SetStringField("assetName", FString::Format("{}", Asset.AssetName));
 		Offender.SetNumberField("triangles", TriCount);
 		Offender.SetNumberField("overBudgetBy", TriCount - MaxTriangleBudget);
 		OverBudgetMeshes.AddObject(Offender);
@@ -71,11 +71,11 @@ Report.SetArrayField("overBudgetMeshes", OverBudgetMeshes);
 
 if (OverBudgetMeshes.Num() > 0)
 {
-	Warning(f"Zero-load mesh audit found {OverBudgetMeshes.Num()} environment meshes exceeding {MaxTriangleBudget} triangles.");
+	UE_LOGFMT(LogAngelscript, Warning, "Zero-load mesh audit found {} environment meshes exceeding {} triangles.", OverBudgetMeshes.Num(), MaxTriangleBudget);
 }
 else
 {
-	Log(f"Zero-load mesh audit passed for {StaticMeshesScanned} environment meshes (max {MaxTrianglesSeen} tris).");
+	UE_LOGFMT(LogAngelscript, Log, "Zero-load mesh audit passed for {} environment meshes (max {} tris).", StaticMeshesScanned, MaxTrianglesSeen);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

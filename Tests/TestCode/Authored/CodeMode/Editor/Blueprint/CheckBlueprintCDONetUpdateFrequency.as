@@ -57,6 +57,6 @@ Report.SetNumberField("maxAllowedFrequency", MaxAllowedFrequency);
 Report.SetNumberField("violationCount", Violations.Num());
 Report.SetArrayField("violations", Violations);
 
-Log(f"Audited {ReplicatedCount} replicated Blueprint CDOs; detected {Violations.Num()} NetUpdateFrequency budget violations.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} replicated Blueprint CDOs; detected {} NetUpdateFrequency budget violations.", ReplicatedCount, Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -42,6 +42,6 @@ Report.SetNumberField("audioUtilizationPct", AudioUtilPct);
 Report.SetNumberField("audioCacheMissCount", AudioStats.CacheMissCount);
 Report.SetBoolField("starvationRiskDetected", bStarvationRisk);
 
-Log(f"Mesh/Audio streaming health: Mesh={MeshUtilPct}% ({MeshStats.PendingStreamInCount} pending), Audio={AudioUtilPct}% ({AudioStats.CacheMissCount} misses).");
+UE_LOGFMT(LogAngelscript, Log, "Mesh/Audio streaming health: Mesh={}% ({} pending), Audio={}% ({} misses).", MeshUtilPct, MeshStats.PendingStreamInCount, AudioUtilPct, AudioStats.CacheMissCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

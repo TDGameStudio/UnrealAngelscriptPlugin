@@ -72,6 +72,6 @@ Report.SetArrayField("emptyTables", EmptyTables);
 Report.SetArrayField("blankEntries", BlankEntries);
 Report.SetArrayField("badKeys", BadKeyEntries);
 
-Log(f"StringTable registry audit: {RegisteredTableIds.Num()} tables ({TotalEntries} entries); {EmptyTables.Num()} empty tables, {BlankEntries.Num()} blank strings, {BadKeyEntries.Num()} malformed keys.");
+UE_LOGFMT(LogAngelscript, Log, "StringTable registry audit: {} tables ({} entries); {} empty tables, {} blank strings, {} malformed keys.", RegisteredTableIds.Num(), TotalEntries, EmptyTables.Num(), BlankEntries.Num(), BadKeyEntries.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

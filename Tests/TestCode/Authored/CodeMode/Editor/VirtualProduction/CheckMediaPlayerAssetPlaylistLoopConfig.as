@@ -18,17 +18,17 @@
  * @topic CodeMode
  */
 TArray<FAssetData> PlayerAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/MediaAssets", n"MediaPlayer"), PlayerAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/MediaAssets"), FName("MediaPlayer")), PlayerAssets);
 
 TArray<FAssetData> PlaylistAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/MediaAssets", n"MediaPlaylist"), PlaylistAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/MediaAssets"), FName("MediaPlaylist")), PlaylistAssets);
 
 FJsonArray PlayerIssues;
 int32 InspectedPlayers = 0;
 
 for (int32 Index = 0; Index < PlayerAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{PlayerAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", PlayerAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -61,7 +61,7 @@ int32 InspectedPlaylists = 0;
 
 for (int32 Index = 0; Index < PlaylistAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{PlaylistAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", PlaylistAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -91,11 +91,11 @@ Report.SetArrayField("emptyPlaylists", EmptyPlaylists);
 
 if (PlayerIssues.Num() > 0 || EmptyPlaylists.Num() > 0)
 {
-	Warning(f"Media player audit found {PlayerIssues.Num()} player config issues and {EmptyPlaylists.Num()} empty playlists.");
+	UE_LOGFMT(LogAngelscript, Warning, "Media player audit found {} player config issues and {} empty playlists.", PlayerIssues.Num(), EmptyPlaylists.Num());
 }
 else
 {
-	Log(f"Verified {InspectedPlayers} UMediaPlayer and {InspectedPlaylists} UMediaPlaylist assets.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} UMediaPlayer and {} UMediaPlaylist assets.", InspectedPlayers, InspectedPlaylists);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

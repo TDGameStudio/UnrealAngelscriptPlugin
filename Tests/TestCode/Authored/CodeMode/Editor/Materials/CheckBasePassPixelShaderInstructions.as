@@ -19,7 +19,7 @@
  */
 int32 PixelInstructionBudget = 250;
 TArray<FAssetData> Materials;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("Material")), Materials);
 
 FJsonArray OverBudgetShaders;
 int32 InspectedCount = 0;
@@ -28,7 +28,7 @@ FString HeaviestMaterial = "None";
 
 for (int32 Index = 0; Index < Materials.Num(); ++Index)
 {
-	FString PackageStr = f"{Materials[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", Materials[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -56,7 +56,7 @@ for (int32 Index = 0; Index < Materials.Num(); ++Index)
 		Entry.SetStringField("materialPath", Material.GetPathName());
 		Entry.SetNumberField("basePassPixelInstructions", BasePassPixelInstructions);
 		Entry.SetNumberField("overBudgetBy", BasePassPixelInstructions - PixelInstructionBudget);
-		Entry.SetStringField("blendMode", f"{Material.BlendMode}");
+		Entry.SetStringField("blendMode", FString::Format("{}", Material.BlendMode));
 		OverBudgetShaders.AddObject(Entry);
 	}
 }
@@ -71,11 +71,11 @@ Report.SetArrayField("offenders", OverBudgetShaders);
 
 if (OverBudgetShaders.Num() > 0)
 {
-	Warning(f"Found {OverBudgetShaders.Num()} materials exceeding {PixelInstructionBudget} Base Pass pixel instructions (peak: {PeakInstructions}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} materials exceeding {} Base Pass pixel instructions (peak: {}).", OverBudgetShaders.Num(), PixelInstructionBudget, PeakInstructions);
 }
 else
 {
-	Log(f"All {InspectedCount} materials passed the {PixelInstructionBudget} Base Pass pixel instruction budget.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} materials passed the {} Base Pass pixel instruction budget.", InspectedCount, PixelInstructionBudget);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

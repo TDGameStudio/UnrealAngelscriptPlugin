@@ -81,7 +81,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 			Item.SetNumberField("distanceToTargetCm", DistanceToTarget);
 			Item.SetNumberField("initialSpeed", Proj.InitialSpeed);
 			InvalidHomingTargets.AddObject(Item);
-			Warning(f"Homing projectile {Actor.GetActorNameOrLabel()} has invalid target state (missingOwner={bMissingOwner}, dist={DistanceToTarget}).");
+			UE_LOGFMT(LogAngelscript, Warning, "Homing projectile {} has invalid target state (missingOwner={}, dist={}).", Actor.GetActorNameOrLabel(), bMissingOwner, DistanceToTarget);
 		}
 	}
 }
@@ -91,6 +91,6 @@ Report.SetNumberField("homingProjectileCount", HomingProjectileCount);
 Report.SetNumberField("invalidTargetCount", InvalidHomingTargets.Num());
 Report.SetArrayField("invalidHomingTargets", InvalidHomingTargets);
 
-Log(f"Projectile homing audit: {InvalidHomingTargets.Num()} invalid targets out of {HomingProjectileCount} homing projectiles.");
+UE_LOGFMT(LogAngelscript, Log, "Projectile homing audit: {} invalid targets out of {} homing projectiles.", InvalidHomingTargets.Num(), HomingProjectileCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

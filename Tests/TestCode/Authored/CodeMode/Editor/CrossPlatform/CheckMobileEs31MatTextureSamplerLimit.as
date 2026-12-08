@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MaterialAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Mobile", MaterialAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Mobile"), MaterialAssets, true);
 
 const int32 Es31HardSamplerCap = 8;
 const int32 Es31SharedSamplerCap = 16;
@@ -30,7 +30,7 @@ FJsonArray SamplerViolations;
 for (int32 Index = 0; Index < MaterialAssets.Num(); ++Index)
 {
 	FAssetData Asset = MaterialAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Material")
+	if (Asset.AssetClassPath.AssetName != FName("Material"))
 	{
 		continue;
 	}
@@ -62,7 +62,7 @@ for (int32 Index = 0; Index < MaterialAssets.Num(); ++Index)
 	if (bExceedsHard || bExceedsShared)
 	{
 		FJsonObject Hit;
-		Hit.SetStringField("packageName", f"{Asset.PackageName}");
+		Hit.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
 		Hit.SetNumberField("textureSamplers", TextureSamplers);
 		Hit.SetNumberField("sharedSamplers", SharedSamplers);
 		Hit.SetNumberField("es31SamplerLimit", Es31HardSamplerCap);
@@ -79,11 +79,11 @@ Report.SetArrayField("violations", SamplerViolations);
 
 if (SamplerViolations.Num() > 0)
 {
-	Warning(f"Mobile ES3.1 sampler audit flagged {SamplerViolations.Num()} materials exceeding the {Es31HardSamplerCap}-sampler mobile hardware limit.");
+	UE_LOGFMT(LogAngelscript, Warning, "Mobile ES3.1 sampler audit flagged {} materials exceeding the {}-sampler mobile hardware limit.", SamplerViolations.Num(), Es31HardSamplerCap);
 }
 else
 {
-	Log(f"Mobile ES3.1 sampler audit passed across {MaterialsScanned} materials.");
+	UE_LOGFMT(LogAngelscript, Log, "Mobile ES3.1 sampler audit passed across {} materials.", MaterialsScanned);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -28,8 +28,9 @@ bool ForEachElementFString()
 		ConstJoined += Value;
 	}
 	int32 IndexedCount = 0;
-	for (int Index, FString& Value : Values)
+	for (int Index = 0; Index < Values.Num(); ++Index)
 	{
+		FString& Value = Values[Index];
 		IndexedCount += Index + 1;
 	}
 	return MutableJoined == "alphabetagamma" && ConstJoined == "alphabetagamma" && IndexedCount == 6;

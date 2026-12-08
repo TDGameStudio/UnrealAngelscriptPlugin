@@ -18,7 +18,7 @@ class UTMapFindOrAddInsertsUObjectHost : UObject
 bool FindOrAddInsertsUObject()
 {
 	TMap<int, UObject> Map;
-	UObject Probe = NewObject(GetTransientPackage(), UTMapFindOrAddInsertsUObjectHost::StaticClass(), n"FindOrAddInserts_Probe", true);
+	UObject Probe = NewObject(GetTransientPackage(), UTMapFindOrAddInsertsUObjectHost::StaticClass(), FName("FindOrAddInserts_Probe"), true);
 	UObject Added = Map.FindOrAdd(20);
 	return Probe != nullptr && Added == nullptr && Map.Num() == 1 && Map.Contains(20) && Map[20] == nullptr;
 }

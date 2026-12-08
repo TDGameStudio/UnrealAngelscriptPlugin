@@ -67,11 +67,11 @@ Report.SetArrayField("viewports", ViewportAudits);
 
 if (WarningCount > 0)
 {
-	Warning(f"Detected {WarningCount} editor viewport(s) with FOV or near-clip plane warnings.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} editor viewport(s) with FOV or near-clip plane warnings.", WarningCount);
 }
 else
 {
-	Log(f"All {Clients.Num()} editor viewports passed FOV and clip-plane checks.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} editor viewports passed FOV and clip-plane checks.", Clients.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

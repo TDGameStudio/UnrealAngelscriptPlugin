@@ -30,7 +30,7 @@ int32 PresentCount = 0;
 for (int32 i = 0; i < CandidatePlugins.Num(); ++i)
 {
 	FString Name = CandidatePlugins[i];
-	FString DescriptorPath = f"{PluginsDir}{Name}/{Name}.uplugin";
+	FString DescriptorPath = FString::Format("{}{}/{}.uplugin", PluginsDir, Name, Name);
 	bool bExists = FPaths::FileExists(DescriptorPath);
 	if (bExists)
 	{
@@ -50,6 +50,6 @@ Report.SetNumberField("descriptorsChecked", CandidatePlugins.Num());
 Report.SetNumberField("descriptorsPresent", PresentCount);
 Report.SetArrayField("descriptors", DescriptorResults);
 
-Log(f"Checked {CandidatePlugins.Num()} project .uplugin descriptors: {PresentCount} present.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} project .uplugin descriptors: {} present.", CandidatePlugins.Num(), PresentCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

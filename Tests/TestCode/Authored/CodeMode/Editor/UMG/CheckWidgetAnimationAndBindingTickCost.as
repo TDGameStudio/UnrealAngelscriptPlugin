@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> WidgetAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), WidgetAssets, true);
 
 FJsonArray HotWidgets;
 int32 TotalBindings = 0;
@@ -26,7 +26,7 @@ int32 BlueprintsScanned = 0;
 
 for (int32 i = 0; i < WidgetAssets.Num(); ++i)
 {
-	if (WidgetAssets[i].AssetClassPath.GetAssetName() != n"WidgetBlueprint")
+	if (WidgetAssets[i].AssetClassPath.GetAssetName() != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -61,5 +61,5 @@ Report.SetNumberField("widgetsWithBindings", HotWidgets.Num());
 Report.SetArrayField("hotWidgets", HotWidgets);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Scanned {BlueprintsScanned} WidgetBlueprints; found {TotalBindings} per-frame property bindings across {HotWidgets.Num()} widgets.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} WidgetBlueprints; found {} per-frame property bindings across {} widgets.", BlueprintsScanned, TotalBindings, HotWidgets.Num());
 /** @end */

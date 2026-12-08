@@ -22,7 +22,7 @@ FJsonObject Report;
 
 if (Selected.Num() < 2)
 {
-	Warning("At least two selected actors are required to align to the lowest Z plane.");
+	UE_LOGFMT(LogAngelscript, Warning, "At least two selected actors are required to align to the lowest Z plane.");
 	Report.SetNumberField("selectedCount", Selected.Num());
 	Report.SetNumberField("adjustedCount", 0);
 	CodeMode::SetResultJson(Report.SaveToString(false));
@@ -84,7 +84,7 @@ else
 	Report.SetNumberField("adjustedCount", AdjustedCount);
 	Report.SetArrayField("adjustedActors", AdjustedEntries);
 
-	Log(f"Aligned {AdjustedCount} selected actors to lowest floor plane Z={LowestBottomZ}.");
+	UE_LOGFMT(LogAngelscript, Log, "Aligned {} selected actors to lowest floor plane Z={}.", AdjustedCount, LowestBottomZ);
 	CodeMode::SetResultJson(Report.SaveToString(false));
 }
 /** @end */

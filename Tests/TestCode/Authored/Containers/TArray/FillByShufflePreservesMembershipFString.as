@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<FString> is filled then Shuffle permutes it.
+ * @summary An & TArray<FString> is filled then Shuffle permutes it.
  * @topic Containers
  *
  * FillByShufflePreservesMembershipFString
  */
 /**
  * @begin FillByShufflePreservesMembershipFString
- * @summary An &out TArray<FString> is filled then Shuffle permutes it.
+ * @summary An & TArray<FString> is filled then Shuffle permutes it.
  * @topic Containers
  */
-void FillByShufflePreservesMembershipFString(TArray<FString>&out Result)
+void FillByShufflePreservesMembershipFString(TArray<FString>& Result)
 {
 	Result.Add("alpha");
 	Result.Add("beta");

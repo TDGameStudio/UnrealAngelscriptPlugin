@@ -58,7 +58,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 		{
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Skel.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Skel.GetName()));
 			Item.SetBoolField("hasNaN", bNan);
 			Item.SetBoolField("extremeScale", bExtremeScale);
 			Findings.AddObject(Item);
@@ -67,11 +67,11 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("checkedSkeletalMeshes", CheckedMeshes);
 Report.SetNumberField("findingCount", Findings.Num());
 Report.SetArrayField("findings", Findings);
 
-Log(f"Skeletal transform check: {CheckedMeshes} meshes, {Findings.Num()} NaN/scale anomalies.");
+UE_LOGFMT(LogAngelscript, Log, "Skeletal transform check: {} meshes, {} NaN/scale anomalies.", CheckedMeshes, Findings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

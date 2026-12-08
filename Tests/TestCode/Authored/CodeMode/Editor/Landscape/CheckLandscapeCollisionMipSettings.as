@@ -40,7 +40,7 @@ for (int32 Index = 0; Index < Proxies.Num(); ++Index)
 
 	int32 ComplexMip = Proxy.CollisionMipLevel;
 	int32 SimpleMip = Proxy.SimpleCollisionMipLevel;
-	bool bIsVista = Proxy.ActorHasTag(n"VistaTerrain");
+	bool bIsVista = Proxy.ActorHasTag(FName("VistaTerrain"));
 
 	if (ComplexMip == 0)
 	{
@@ -71,7 +71,7 @@ for (int32 Index = 0; Index < Proxies.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("proxyCount", Proxies.Num());
 Report.SetNumberField("zeroMipProxies", ZeroMipCount);
 Report.SetNumberField("coarseMipProxies", CoarseMipCount);
@@ -80,11 +80,11 @@ Report.SetArrayField("mismatches", Mismatches);
 
 if (Mismatches.Num() > 0)
 {
-	Warning(f"Found {Mismatches.Num()} landscape proxies with misconfigured collision mip levels.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} landscape proxies with misconfigured collision mip levels.", Mismatches.Num());
 }
 else
 {
-	Log(f"Validated collision mip configuration across {Proxies.Num()} landscape proxies.");
+	UE_LOGFMT(LogAngelscript, Log, "Validated collision mip configuration across {} landscape proxies.", Proxies.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

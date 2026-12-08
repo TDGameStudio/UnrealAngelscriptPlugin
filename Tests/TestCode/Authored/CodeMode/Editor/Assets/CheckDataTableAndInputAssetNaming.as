@@ -24,7 +24,7 @@ FTopLevelAssetPath DataAssetPath("/Script/Engine.DataAsset");
 FARFilter Filter;
 Filter.bRecursivePaths = true;
 Filter.bRecursiveClasses = true;
-Filter.PackagePaths.Add(n"/Game");
+Filter.PackagePaths.Add(FName("/Game"));
 Filter.ClassPaths.Add(DataTablePath);
 Filter.ClassPaths.Add(InputActionPath);
 Filter.ClassPaths.Add(InputMappingPath);
@@ -39,7 +39,7 @@ int32 PassedCount = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	FString Name = f"{Asset.AssetName}";
+	FString Name = FString::Format("{}", Asset.AssetName);
 	FString ExpectedPrefix = "DA_";
 
 	if (Asset.AssetClassPath == DataTablePath)
@@ -76,8 +76,8 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"Found {Violations.Num()} Data/Input assets missing DT_/DA_/IA_/IMC_ prefixes.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Data/Input assets missing DT_/DA_/IA_/IMC_ prefixes.", Violations.Num());
 }
-Log(f"Data and Enhanced Input naming check scanned {Assets.Num()} assets.");
+UE_LOGFMT(LogAngelscript, Log, "Data and Enhanced Input naming check scanned {} assets.", Assets.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

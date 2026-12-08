@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ContextAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/EnhancedInput", n"InputMappingContext"), ContextAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/EnhancedInput"), FName("InputMappingContext")), ContextAssets);
 
 FJsonArray EmptyContexts;
 FJsonArray InvalidMappings;
@@ -66,7 +66,7 @@ for (int32 i = 0; i < ContextAssets.Num(); ++i)
 			continue;
 		}
 
-		FString PairKey = f"{Action.GetPathName()}|{MappedKey.GetKeyName().ToString()}";
+		FString PairKey = FString::Format("{}|{}", Action.GetPathName(), MappedKey.GetKeyName().ToString());
 		if (SeenActionKeyPairs.Contains(PairKey))
 		{
 			FJsonObject DupItem;
@@ -92,6 +92,6 @@ Report.SetArrayField("emptyContexts", EmptyContexts);
 Report.SetArrayField("invalidMappings", InvalidMappings);
 Report.SetArrayField("duplicatePairs", DuplicatePairs);
 
-Log(f"EnhancedInput IMC audit: {ScannedContexts} contexts ({TotalMappings} mappings); {EmptyContexts.Num()} empty, {InvalidMappings.Num()} invalid, {DuplicatePairs.Num()} exact duplicates.");
+UE_LOGFMT(LogAngelscript, Log, "EnhancedInput IMC audit: {} contexts ({} mappings); {} empty, {} invalid, {} exact duplicates.", ScannedContexts, TotalMappings, EmptyContexts.Num(), InvalidMappings.Num(), DuplicatePairs.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

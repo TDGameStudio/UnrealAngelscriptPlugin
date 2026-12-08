@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TArray<FString> is walked with TArrayConstIterator.
+ * @summary A const& TArray<FString> is walked with TArrayConstIterator.
  * @topic Containers
  *
  * ReadConstIteratorWalkFString
  */
 /**
  * @begin ReadConstIteratorWalkFString
- * @summary A const&in TArray<FString> is walked with TArrayConstIterator.
+ * @summary A const& TArray<FString> is walked with TArrayConstIterator.
  * @topic Containers
  */
-bool ReadConstIteratorWalkFString(const TArray<FString>&in Values)
+bool ReadConstIteratorWalkFString(const TArray<FString>& Values)
 {
 	TArrayConstIterator<FString> ConstIterator = Values.Iterator();
 	const FString& First = ConstIterator.Proceed();

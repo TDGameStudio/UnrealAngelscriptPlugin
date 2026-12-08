@@ -54,7 +54,7 @@ for (int32 Index = 0; Index < Controllers.Num(); ++Index)
 		Entry.SetBoolField("hasDeferredStop", State.bHasDeferredStop);
 		Entry.SetNumberField("instanceStackDepth", State.InstanceStackDepth);
 		LockedOrQueuedTrees.AddObject(Entry);
-		Warning(f"BT {AI.GetActorNameOrLabel()} has {State.PendingExecutionRequestCount} pending requests (stackDepth={State.InstanceStackDepth}).");
+		UE_LOGFMT(LogAngelscript, Warning, "BT {} has {} pending requests (stackDepth={}).", AI.GetActorNameOrLabel(), State.PendingExecutionRequestCount, State.InstanceStackDepth);
 	}
 }
 
@@ -63,6 +63,6 @@ Report.SetNumberField("checkedBehaviorTrees", CheckedCount);
 Report.SetNumberField("flaggedCount", LockedOrQueuedTrees.Num());
 Report.SetArrayField("flaggedTrees", LockedOrQueuedTrees);
 
-Log(f"BehaviorTree request queue audit: {LockedOrQueuedTrees.Num()} trees with queued/deep-stack anomalies out of {CheckedCount}.");
+UE_LOGFMT(LogAngelscript, Log, "BehaviorTree request queue audit: {} trees with queued/deep-stack anomalies out of {}.", LockedOrQueuedTrees.Num(), CheckedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

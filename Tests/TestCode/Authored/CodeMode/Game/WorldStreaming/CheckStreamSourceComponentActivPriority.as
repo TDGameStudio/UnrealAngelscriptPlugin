@@ -78,7 +78,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 		FVector Loc = Actor.GetActorLocation();
 		FJsonObject Entry;
 		Entry.SetStringField("actor", Actor.GetActorNameOrLabel());
-		Entry.SetStringField("component", f"{Comp.GetName()}");
+		Entry.SetStringField("component", FString::Format("{}", Comp.GetName()));
 		Entry.SetBoolField("streamingEnabled", bEnabled);
 		Entry.SetNumberField("worldX", Loc.X);
 		Entry.SetNumberField("worldY", Loc.Y);
@@ -95,6 +95,6 @@ Report.SetNumberField("actorsWithDuplicateSources", DuplicateActorCount);
 Report.SetArrayField("duplicateActors", DuplicateActors);
 Report.SetArrayField("sources", SourceEntries);
 
-Log(f"World Partition streaming source audit: {EnabledSources} enabled, {DisabledSources} disabled, {DuplicateActorCount} actors with duplicate sources.");
+UE_LOGFMT(LogAngelscript, Log, "World Partition streaming source audit: {} enabled, {} disabled, {} actors with duplicate sources.", EnabledSources, DisabledSources, DuplicateActorCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -31,6 +31,6 @@ void Main()
 {
 	FTransientScratchCounter Counter;
 	Counter.Accumulate(7);
-	Log(f"Plain script class total={Counter.RunningTotal}");
+	UE_LOGFMT(LogAngelscript, Log, "Plain script class total={}", Counter.RunningTotal);
 }
 /** @end */

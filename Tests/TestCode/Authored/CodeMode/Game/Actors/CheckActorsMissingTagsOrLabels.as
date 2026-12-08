@@ -47,7 +47,7 @@ for (int32 Idx = 0; Idx < PlayerStarts.Num(); ++Idx)
 	}
 	else
 	{
-		FString TagText = f"{Start.Tags[0]}";
+		FString TagText = FString::Format("{}", Start.Tags[0]);
 		int32 Prev = 0;
 		SpawnTagFrequency.Find(TagText, Prev);
 		SpawnTagFrequency.Add(TagText, Prev + 1);
@@ -99,6 +99,6 @@ Report.SetNumberField("targetPointCount", TargetPoints.Num());
 Report.SetNumberField("untaggedTargetPoints", UntaggedTargetPoints);
 Report.SetArrayField("untaggedTargets", UntaggedTargets);
 
-Log(f"Gameplay marker check: {UntaggedPlayerStarts} untagged PlayerStarts, {DuplicateSpawnTags.Num()} duplicate spawn tags, {UntaggedTargetPoints} untagged TargetPoints.");
+UE_LOGFMT(LogAngelscript, Log, "Gameplay marker check: {} untagged PlayerStarts, {} duplicate spawn tags, {} untagged TargetPoints.", UntaggedPlayerStarts, DuplicateSpawnTags.Num(), UntaggedTargetPoints);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

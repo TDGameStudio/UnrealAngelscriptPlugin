@@ -33,6 +33,6 @@ Report.SetNumberField("repeatCount", RepeatCount);
 Report.SetNumberField("emittedPayloadChars", BuiltPayload.Len());
 Report.SetBoolField("payloadReachedTargetSize", BuiltPayload.Len() == (Chunk.Len() * RepeatCount));
 
-Log(f"Emitted measured payload of {BuiltPayload.Len()} chars for MaxOutputChars boundary verification.");
+UE_LOGFMT(LogAngelscript, Log, "Emitted measured payload of {} chars for MaxOutputChars boundary verification.", BuiltPayload.Len());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -23,9 +23,9 @@ if (World == nullptr)
 }
 
 TArray<AActor> CombatActors;
-GetAllActorsOfClassWithTag(n"Projectile", CombatActors);
+GetAllActorsOfClassWithTag(FName("Projectile"), CombatActors);
 TArray<AActor> DamageVolumes;
-GetAllActorsOfClassWithTag(n"DamageVolume", DamageVolumes);
+GetAllActorsOfClassWithTag(FName("DamageVolume"), DamageVolumes);
 for (int32 VIdx = 0; VIdx < DamageVolumes.Num(); ++VIdx)
 {
 	CombatActors.Add(DamageVolumes[VIdx]);
@@ -89,6 +89,6 @@ Report.SetNumberField("issueCount", Issues.Num());
 Report.SetBoolField("passed", Issues.Num() == 0);
 Report.SetArrayField("issues", Issues);
 
-Log(f"Projectile and damage volume audit inspected {CombatActors.Num()} actors ({Issues.Num()} hitbox issues).");
+UE_LOGFMT(LogAngelscript, Log, "Projectile and damage volume audit inspected {} actors ({} hitbox issues).", CombatActors.Num(), Issues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

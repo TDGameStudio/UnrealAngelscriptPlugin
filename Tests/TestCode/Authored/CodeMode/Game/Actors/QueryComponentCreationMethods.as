@@ -61,8 +61,8 @@ for (int32 ActorIndex = 0; ActorIndex < AllActors.Num(); ++ActorIndex)
 			InstanceCount += 1;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Comp.GetName()}");
-			Item.SetStringField("componentClass", f"{Comp.GetClass().GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Comp.GetName()));
+			Item.SetStringField("componentClass", FString::Format("{}", Comp.GetClass().GetName()));
 			InstanceAddedDetails.AddObject(Item);
 		}
 	}
@@ -76,6 +76,6 @@ Report.SetNumberField("instanceCount", InstanceCount);
 Report.SetNumberField("totalComponents", NativeCount + ScsCount + UcsCount + InstanceCount);
 Report.SetArrayField("instanceAddedComponents", InstanceAddedDetails);
 
-Log(f"Component creation breakdown: Native={NativeCount}, SCS={ScsCount}, UCS={UcsCount}, Instance={InstanceCount}.");
+UE_LOGFMT(LogAngelscript, Log, "Component creation breakdown: Native={}, SCS={}, UCS={}, Instance={}.", NativeCount, ScsCount, UcsCount, InstanceCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

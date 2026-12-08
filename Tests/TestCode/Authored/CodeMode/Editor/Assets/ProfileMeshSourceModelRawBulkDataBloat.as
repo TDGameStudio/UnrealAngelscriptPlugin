@@ -20,7 +20,7 @@
 const int64 SourceMeshBudgetBytes = 24 * 1024 * 1024;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), Assets, true);
 
 FJsonArray BloatedMeshes;
 int32 AuditedMeshes = 0;
@@ -28,7 +28,7 @@ int64 TotalRawMeshBytes = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"StaticMesh")
+	if (Assets[Index].AssetClassPath.AssetName != FName("StaticMesh"))
 	{
 		continue;
 	}
@@ -79,11 +79,11 @@ Report.SetArrayField("bloatedMeshes", BloatedMeshes);
 
 if (BloatedMeshes.Num() > 0)
 {
-	Warning(f"StaticMesh source bulk audit flagged {BloatedMeshes.Num()} meshes exceeding 24 MB of raw MeshDescription bulk data.");
+	UE_LOGFMT(LogAngelscript, Warning, "StaticMesh source bulk audit flagged {} meshes exceeding 24 MB of raw MeshDescription bulk data.", BloatedMeshes.Num());
 }
 else
 {
-	Log(f"All {AuditedMeshes} environment static meshes stay within the 24 MB source bulk-data budget.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} environment static meshes stay within the 24 MB source bulk-data budget.", AuditedMeshes);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

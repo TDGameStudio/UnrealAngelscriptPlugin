@@ -18,14 +18,14 @@
  * @topic CodeMode
  */
 TArray<FAssetData> OcioAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/OpenColorIO", n"OpenColorIOConfiguration"), OcioAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/OpenColorIO"), FName("OpenColorIOConfiguration")), OcioAssets);
 
 FJsonArray ConfigViolations;
 int32 InspectedConfigs = 0;
 
 for (int32 Index = 0; Index < OcioAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{OcioAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", OcioAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -62,11 +62,11 @@ Report.SetArrayField("configViolations", ConfigViolations);
 
 if (ConfigViolations.Num() > 0)
 {
-	Warning(f"OCIO config audit flagged {ConfigViolations.Num()} UOpenColorIOConfiguration assets with missing files or empty color spaces.");
+	UE_LOGFMT(LogAngelscript, Warning, "OCIO config audit flagged {} UOpenColorIOConfiguration assets with missing files or empty color spaces.", ConfigViolations.Num());
 }
 else
 {
-	Log(f"Verified {InspectedConfigs} UOpenColorIOConfiguration assets with valid relative .ocio paths and color spaces.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} UOpenColorIOConfiguration assets with valid relative .ocio paths and color spaces.", InspectedConfigs);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

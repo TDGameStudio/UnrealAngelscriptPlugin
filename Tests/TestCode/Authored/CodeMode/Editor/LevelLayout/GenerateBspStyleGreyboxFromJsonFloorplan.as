@@ -73,7 +73,7 @@ for (int32 Idx = 0; Idx < RoomNames.Num(); ++Idx)
 	int32 TriCount = GeometryInternal::GetTriangleCount(RoomMesh);
 	bool bIsClosed = GeometryInternal::IsClosedManifold(RoomMesh);
 
-	FString AssetPath = f"/Game/Greybox/Generated/SM_Floorplan_{RoomNames[Idx]}";
+	FString AssetPath = FString::Format("/Game/Greybox/Generated/SM_Floorplan_{}", RoomNames[Idx]);
 	UStaticMesh BakedMesh = GeometryInternal::BakeDynamicMeshToStaticMeshAsset(RoomMesh, AssetPath);
 	if (BakedMesh != nullptr)
 	{
@@ -95,6 +95,6 @@ Report.SetNumberField("watertightShellsBuilt", WatertightShellsBuilt);
 Report.SetNumberField("totalTriangles", TotalTriangles);
 Report.SetArrayField("shells", ShellStats);
 
-Log(f"Baked {WatertightShellsBuilt}/{RoomNames.Num()} boolean-cut greybox room shells ({TotalTriangles} total triangles).");
+UE_LOGFMT(LogAngelscript, Log, "Baked {}/{} boolean-cut greybox room shells ({} total triangles).", WatertightShellsBuilt, RoomNames.Num(), TotalTriangles);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

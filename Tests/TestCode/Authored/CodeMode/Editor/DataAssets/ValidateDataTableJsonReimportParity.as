@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray Mismatches;
 int32 ScannedJsonTables = 0;
@@ -26,7 +26,7 @@ int32 ScannedJsonTables = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"DataTable")
+	if (Asset.AssetClassPath.AssetName != FName("DataTable"))
 	{
 		continue;
 	}
@@ -80,11 +80,11 @@ Report.SetArrayField("mismatches", Mismatches);
 
 if (Mismatches.Num() > 0)
 {
-	Warning(f"Found {Mismatches.Num()} JSON DataTable reimport parity issues out of {ScannedJsonTables} tables.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} JSON DataTable reimport parity issues out of {} tables.", Mismatches.Num(), ScannedJsonTables);
 }
 else
 {
-	Log(f"All {ScannedJsonTables} JSON-backed DataTables are in sync with their source files.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} JSON-backed DataTables are in sync with their source files.", ScannedJsonTables);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

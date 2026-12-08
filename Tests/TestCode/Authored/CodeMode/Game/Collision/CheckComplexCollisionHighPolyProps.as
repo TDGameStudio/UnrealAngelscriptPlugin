@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> HeroProps;
-GetAllActorsOfClassWithTag(n"HeroProp", HeroProps);
+GetAllActorsOfClassWithTag(FName("HeroProp"), HeroProps);
 
 const float64 MaxHullDivergenceCm = 15.0;
 int32 DivergentProps = 0;
@@ -80,6 +80,6 @@ Report.SetNumberField("heroPropsAudited", HeroProps.Num());
 Report.SetNumberField("divergentProps", DivergentProps);
 Report.SetArrayField("divergences", Divergences);
 
-Log(f"Simple-vs-complex collision audit checked {HeroProps.Num()} hero props: {DivergentProps} exceed {MaxHullDivergenceCm} cm divergence.");
+UE_LOGFMT(LogAngelscript, Log, "Simple-vs-complex collision audit checked {} hero props: {} exceed {} cm divergence.", HeroProps.Num(), DivergentProps, MaxHullDivergenceCm);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

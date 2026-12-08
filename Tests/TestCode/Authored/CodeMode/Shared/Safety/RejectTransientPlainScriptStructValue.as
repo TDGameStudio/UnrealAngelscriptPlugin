@@ -26,6 +26,6 @@ struct FTransientScratchBounds
 void Main()
 {
 	FTransientScratchBounds Bounds;
-	Log(f"Plain script struct span={Bounds.MaxHeight - Bounds.MinHeight}");
+	UE_LOGFMT(LogAngelscript, Log, "Plain script struct span={}", Bounds.MaxHeight - Bounds.MinHeight);
 }
 /** @end */

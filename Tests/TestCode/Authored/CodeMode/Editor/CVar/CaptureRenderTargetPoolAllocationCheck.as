@@ -67,6 +67,6 @@ Report.SetNumberField("totalPoolMb", TotalMb);
 Report.SetNumberField("heavyTargetCount", HeavyTargets.Num());
 Report.SetArrayField("heavyTargets", HeavyTargets);
 
-Log(f"Audited {TotalTargets} render targets totaling {TotalMb} MB ({HeavyTargets.Num()} targets >= 32 MB).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} render targets totaling {} MB ({} targets >= 32 MB).", TotalTargets, TotalMb, HeavyTargets.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

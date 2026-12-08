@@ -17,9 +17,9 @@ class UTSetCopyAssignUObjectHost : UObject
 
 bool CopyAssignUObject()
 {
-	UObject First = NewObject(GetTransientPackage(), UTSetCopyAssignUObjectHost::StaticClass(), n"CopyAssign_First", true);
-	UObject Second = NewObject(GetTransientPackage(), UTSetCopyAssignUObjectHost::StaticClass(), n"CopyAssign_Second", true);
-	UObject Third = NewObject(GetTransientPackage(), UTSetCopyAssignUObjectHost::StaticClass(), n"CopyAssign_Third", true);
+	UObject First = NewObject(GetTransientPackage(), UTSetCopyAssignUObjectHost::StaticClass(), FName("CopyAssign_First"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTSetCopyAssignUObjectHost::StaticClass(), FName("CopyAssign_Second"), true);
+	UObject Third = NewObject(GetTransientPackage(), UTSetCopyAssignUObjectHost::StaticClass(), FName("CopyAssign_Third"), true);
 	TSet<UObject> Other;
 	Other.Add(First);
 	Other.Add(Second);

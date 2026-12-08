@@ -27,14 +27,14 @@ AllowedSizes.Add(32);
 AllowedSizes.Add(48);
 
 TArray<FAssetData> WidgetAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), WidgetAssets, true);
 
 FJsonArray OffScaleItems;
 int32 TotalChecked = 0;
 
 for (int32 i = 0; i < WidgetAssets.Num(); ++i)
 {
-	if (WidgetAssets[i].AssetClassPath.GetAssetName() != n"WidgetBlueprint")
+	if (WidgetAssets[i].AssetClassPath.GetAssetName() != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -76,5 +76,5 @@ Report.SetNumberField("violationCount", OffScaleItems.Num());
 Report.SetArrayField("violations", OffScaleItems);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Checked {TotalChecked} TextBlocks against typographic scale; flagged {OffScaleItems.Num()} sizing or outline anomalies.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} TextBlocks against typographic scale; flagged {} sizing or outline anomalies.", TotalChecked, OffScaleItems.Num());
 /** @end */

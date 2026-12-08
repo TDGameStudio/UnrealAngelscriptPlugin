@@ -23,8 +23,8 @@ bool IndexAccessReadsAndWrites()
 	const TArray<int32> ConstValues = Values;
 	const int32& ConstFirst = ConstValues[0];
 	TArray<FName> Names;
-	Names.Add(n"Alpha");
+	Names.Add(FName("Alpha"));
 	FName& NameAlias = Names[0];
-	return bFirstIsOne && AfterWrite == 9 && Last == 2 && ConstFirst == 9 && NameAlias == n"Alpha";
+	return bFirstIsOne && AfterWrite == 9 && Last == 2 && ConstFirst == 9 && NameAlias == FName("Alpha");
 }
 /** @end */

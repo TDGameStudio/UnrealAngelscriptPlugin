@@ -13,8 +13,8 @@
 bool ForEachElementFName()
 {
 	TSet<FName> Values;
-	Values.Add(n"Red");
-	Values.Add(n"Green");
+	Values.Add(FName("Red"));
+	Values.Add(FName("Green"));
 	int32 VisitCount = 0;
 	for (FName Value : Values)
 	{

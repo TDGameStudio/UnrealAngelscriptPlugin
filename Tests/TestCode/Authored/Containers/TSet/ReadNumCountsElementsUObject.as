@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TSet<UObject> reports Num of two unique members.
+ * @summary A const& TSet<UObject> reports Num of two unique members.
  * @topic Containers
  *
  * ReadNumCountsElementsUObject
  */
 /**
  * @begin ReadNumCountsElementsUObject
- * @summary A const&in TSet<UObject> reports Num of two unique members.
+ * @summary A const& TSet<UObject> reports Num of two unique members.
  * @topic Containers
  */
-bool ReadNumCountsElementsUObject(const TSet<UObject>&in Values)
+bool ReadNumCountsElementsUObject(const TSet<UObject>& Values)
 {
 	return Values.Num() == 2;
 }

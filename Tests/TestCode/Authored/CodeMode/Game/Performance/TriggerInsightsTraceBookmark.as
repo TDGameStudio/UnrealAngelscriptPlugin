@@ -33,7 +33,7 @@ if (!bWasConnected)
 }
 
 bool bIsConnectedNow = TraceAuxiliary::IsConnected();
-FString BookmarkLabel = f"CodeMode_Bookmark_{World.GetName()}";
+FString BookmarkLabel = FString::Format("CodeMode_Bookmark_{}", World.GetName());
 if (bIsConnectedNow)
 {
 	TraceAuxiliary::EmitBookmark(BookmarkLabel);
@@ -47,6 +47,6 @@ Report.SetBoolField("isConnectedNow", bIsConnectedNow);
 Report.SetStringField("channels", Channels);
 Report.SetStringField("emittedBookmark", bIsConnectedNow ? BookmarkLabel : "None");
 
-Log(f"Unreal Insights trace: connected={bIsConnectedNow}, startedNew={bStartedNow}, bookmark={BookmarkLabel}.");
+UE_LOGFMT(LogAngelscript, Log, "Unreal Insights trace: connected={}, startedNew={}, bookmark={}.", bIsConnectedNow, bStartedNow, BookmarkLabel);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

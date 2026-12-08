@@ -29,6 +29,6 @@ struct FTransientAuditRow
 
 void Main()
 {
-	Log("Transient USTRUCT declaration must fail closed before execution.");
+	UE_LOGFMT(LogAngelscript, Log, "Transient USTRUCT declaration must fail closed before execution.");
 }
 /** @end */

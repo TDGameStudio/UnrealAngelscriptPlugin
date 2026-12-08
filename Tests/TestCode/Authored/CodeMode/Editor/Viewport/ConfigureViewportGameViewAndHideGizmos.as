@@ -43,6 +43,6 @@ Report.SetBoolField("currentGameView", ActiveViewport.IsInGameView());
 Report.SetBoolField("currentSelectionOutline", ActiveViewport.EngineShowFlags.SelectionOutline);
 Report.SetBoolField("currentModeWidgets", ActiveViewport.EngineShowFlags.ModeWidgets);
 
-Log("Configured active editor viewport into clean Game View with gizmos and selection outlines hidden.");
+UE_LOGFMT(LogAngelscript, Log, "Configured active editor viewport into clean Game View with gizmos and selection outlines hidden.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

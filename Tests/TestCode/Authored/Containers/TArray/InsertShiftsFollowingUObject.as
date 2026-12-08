@@ -18,10 +18,10 @@ class UTArrayInsertShiftsFollowingUObjectHost : UObject
 bool InsertShiftsFollowingUObject()
 {
 	TArray<UObject> Values;
-	UObject First = NewObject(GetTransientPackage(), UTArrayInsertShiftsFollowingUObjectHost::StaticClass(), n"InsertShiftsFollowing_First", true);
-	UObject Third = NewObject(GetTransientPackage(), UTArrayInsertShiftsFollowingUObjectHost::StaticClass(), n"InsertShiftsFollowing_Third", true);
-	UObject Mid = NewObject(GetTransientPackage(), UTArrayInsertShiftsFollowingUObjectHost::StaticClass(), n"InsertShiftsFollowing_Mid", true);
-	UObject Head = NewObject(GetTransientPackage(), UTArrayInsertShiftsFollowingUObjectHost::StaticClass(), n"InsertShiftsFollowing_Head", true);
+	UObject First = NewObject(GetTransientPackage(), UTArrayInsertShiftsFollowingUObjectHost::StaticClass(), FName("InsertShiftsFollowing_First"), true);
+	UObject Third = NewObject(GetTransientPackage(), UTArrayInsertShiftsFollowingUObjectHost::StaticClass(), FName("InsertShiftsFollowing_Third"), true);
+	UObject Mid = NewObject(GetTransientPackage(), UTArrayInsertShiftsFollowingUObjectHost::StaticClass(), FName("InsertShiftsFollowing_Mid"), true);
+	UObject Head = NewObject(GetTransientPackage(), UTArrayInsertShiftsFollowingUObjectHost::StaticClass(), FName("InsertShiftsFollowing_Head"), true);
 	Values.Add(First);
 	Values.Add(Third);
 	Values.Insert(Mid, 1);

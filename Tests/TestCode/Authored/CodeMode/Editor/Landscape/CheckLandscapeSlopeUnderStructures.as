@@ -26,7 +26,7 @@ TArray<ALandscapeProxy> Landscapes;
 GetAllActorsOfClass(Landscapes);
 
 TArray<AActor> Structures;
-GetAllActorsOfClassWithTag(n"StructureFootprint", Structures);
+GetAllActorsOfClassWithTag(FName("StructureFootprint"), Structures);
 
 const float64 MaxAllowedSlopeDeg = 20.0;
 const float64 SampleRadiusCm = 250.0;
@@ -90,7 +90,7 @@ for (int32 Index = 0; Index < Structures.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("maxAllowedSlopeDeg", MaxAllowedSlopeDeg);
 Report.SetNumberField("auditedStructures", AuditedCount);
 Report.SetNumberField("violationCount", Violations.Num());
@@ -98,11 +98,11 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"Found {Violations.Num()} structures placed on slopes steeper than {MaxAllowedSlopeDeg} degrees.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} structures placed on slopes steeper than {} degrees.", Violations.Num(), MaxAllowedSlopeDeg);
 }
 else
 {
-	Log(f"Audited {AuditedCount} structure footprints with zero slope violations.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} structure footprints with zero slope violations.", AuditedCount);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

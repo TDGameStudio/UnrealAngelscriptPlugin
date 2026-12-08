@@ -24,9 +24,9 @@ if (World == nullptr)
 }
 
 TArray<AActor> FloorActors;
-GetAllActorsOfClassWithTag(n"GreyboxCorridor", FloorActors);
+GetAllActorsOfClassWithTag(FName("GreyboxCorridor"), FloorActors);
 TArray<AActor> DungeonActors;
-GetAllActorsOfClassWithTag(n"GreyboxDungeon", DungeonActors);
+GetAllActorsOfClassWithTag(FName("GreyboxDungeon"), DungeonActors);
 for (int32 DIdx = 0; DIdx < DungeonActors.Num(); ++DIdx)
 {
 	FloorActors.Add(DungeonActors[DIdx]);
@@ -84,11 +84,11 @@ for (int32 Index = 0; Index < FloorActors.Num(); ++Index)
 
 if (IssueEntries.Num() > 0)
 {
-	Warning(f"Greybox navigability audit flagged {LowClearanceCount} low-headroom tiles and {BlockedCapsuleCount} obstructed capsule sweeps.");
+	UE_LOGFMT(LogAngelscript, Warning, "Greybox navigability audit flagged {} low-headroom tiles and {} obstructed capsule sweeps.", LowClearanceCount, BlockedCapsuleCount);
 }
 else
 {
-	Log(f"Greybox navigability audit passed across {CheckedFloors} floor tiles with >= {RequiredHeadroomCm} cm clearance.");
+	UE_LOGFMT(LogAngelscript, Log, "Greybox navigability audit passed across {} floor tiles with >= {} cm clearance.", CheckedFloors, RequiredHeadroomCm);
 }
 
 FJsonObject Report;

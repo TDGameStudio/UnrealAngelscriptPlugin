@@ -18,17 +18,17 @@
  * @topic CodeMode
  */
 TArray<FAssetData> RenderTargets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"TextureRenderTarget2D"), RenderTargets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("TextureRenderTarget2D")), RenderTargets);
 
 TArray<FAssetData> CubeMaps;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"TextureCube"), CubeMaps);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("TextureCube")), CubeMaps);
 
 FJsonArray Offenders;
 int64 TotalBytes = 0;
 
 for (int32 Index = 0; Index < RenderTargets.Num(); ++Index)
 {
-	FString PackageStr = f"{RenderTargets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", RenderTargets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -52,7 +52,7 @@ for (int32 Index = 0; Index < RenderTargets.Num(); ++Index)
 		Entry.SetStringField("assetType", "TextureRenderTarget2D");
 		Entry.SetNumberField("width", RenderTarget.SizeX);
 		Entry.SetNumberField("height", RenderTarget.SizeY);
-		Entry.SetStringField("format", f"{RenderTarget.RenderTargetFormat}");
+		Entry.SetStringField("format", FString::Format("{}", RenderTarget.RenderTargetFormat));
 		Entry.SetNumberField("vramMB", float64(MemBytes) / (1024.0 * 1024.0));
 		Offenders.AddObject(Entry);
 	}
@@ -60,7 +60,7 @@ for (int32 Index = 0; Index < RenderTargets.Num(); ++Index)
 
 for (int32 Index = 0; Index < CubeMaps.Num(); ++Index)
 {
-	FString PackageStr = f"{CubeMaps[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", CubeMaps[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -92,6 +92,6 @@ Report.SetNumberField("totalRenderTargetAndCubeMB", float64(TotalBytes) / (1024.
 Report.SetNumberField("offenderCount", Offenders.Num());
 Report.SetArrayField("offenders", Offenders);
 
-Log(f"Audited RenderTargets and CubeMaps totaling {float64(TotalBytes) / (1024.0 * 1024.0)} MB; flagged {Offenders.Num()} offenders.");
+UE_LOGFMT(LogAngelscript, Log, "Audited RenderTargets and CubeMaps totaling {} MB; flagged {} offenders.", float64(TotalBytes) / (1024.0 * 1024.0), Offenders.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

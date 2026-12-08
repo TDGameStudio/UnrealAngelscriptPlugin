@@ -66,6 +66,6 @@ Report.SetNumberField("orphanedSubobjectCount", OrphanedCount);
 Report.SetNumberField("missingRegisteredListFlagCount", MissingFlagCount);
 Report.SetArrayField("anomalies", Anomalies);
 
-Log(f"Iris bridge subobject audit: {Bindings.Num()} bindings, {OrphanedCount} orphaned, {MissingFlagCount} missing registered subobject list flag.");
+UE_LOGFMT(LogAngelscript, Log, "Iris bridge subobject audit: {} bindings, {} orphaned, {} missing registered subobject list flag.", Bindings.Num(), OrphanedCount, MissingFlagCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

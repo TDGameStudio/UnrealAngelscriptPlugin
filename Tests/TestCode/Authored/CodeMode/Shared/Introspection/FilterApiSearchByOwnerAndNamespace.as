@@ -66,6 +66,6 @@ Report.SetNumberField("totalProbes", Owners.Num());
 Report.SetNumberField("readyProbes", ReadyProbeCount);
 Report.SetArrayField("probes", ProbeResults);
 
-Log(f"Owner-scoped API search probes: {ReadyProbeCount}/{Owners.Num()} capabilities confirmed.");
+UE_LOGFMT(LogAngelscript, Log, "Owner-scoped API search probes: {}/{} capabilities confirmed.", ReadyProbeCount, Owners.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

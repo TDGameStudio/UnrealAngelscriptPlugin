@@ -69,11 +69,11 @@ Report.SetArrayField("bindingMismatches", BindingMismatches);
 
 if (BindingMismatches.Num() > 0)
 {
-	Warning(f"LensComponent audit found {BindingMismatches.Num()} CineCameras with missing LensFiles, disabled distortion, or filmback mismatch.");
+	UE_LOGFMT(LogAngelscript, Warning, "LensComponent audit found {} CineCameras with missing LensFiles, disabled distortion, or filmback mismatch.", BindingMismatches.Num());
 }
 else
 {
-	Log(f"Verified {InspectedLensCameras} CineCamera ULensComponent bindings with matching filmback and lens sensor dimensions.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} CineCamera ULensComponent bindings with matching filmback and lens sensor dimensions.", InspectedLensCameras);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

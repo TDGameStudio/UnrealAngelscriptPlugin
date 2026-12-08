@@ -22,8 +22,8 @@ if (!FSlateApplication::IsInitialized())
 	Throw("FSlateApplication is not initialized.");
 }
 
-SWidget SourceSlot = SlateInspector::FindWidgetByTag(n"Slot_Backpack_0");
-SWidget TargetEquipSlot = SlateInspector::FindWidgetByTag(n"Slot_Equip_MainHand");
+SWidget SourceSlot = SlateInspector::FindWidgetByTag(FName("Slot_Backpack_0"));
+SWidget TargetEquipSlot = SlateInspector::FindWidgetByTag(FName("Slot_Equip_MainHand"));
 if (SourceSlot == nullptr || TargetEquipSlot == nullptr)
 {
 	Throw("Inventory backpack slot or equipment target slot not found in Slate tree.");
@@ -50,5 +50,5 @@ Report.SetBoolField("stuckInDragDropState", bStillDragDropping);
 Report.SetStringField("targetSlotTextAfterDrop", EquippedLabelAfter);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"SlateInspector drag-drop verification: tooltipShown={bTooltipShown}, dragCompleted={bDragCompleted}, stuckDrag={bStillDragDropping}.");
+UE_LOGFMT(LogAngelscript, Log, "SlateInspector drag-drop verification: tooltipShown={}, dragCompleted={}, stuckDrag={}.", bTooltipShown, bDragCompleted, bStillDragDropping);
 /** @end */

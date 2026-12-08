@@ -1,13 +1,13 @@
 /**
  * @version v1
- * @summary An &inout TArray<UObject> receives AddUnique of a new handle and a duplicate identity.
+ * @summary An & TArray<UObject> receives AddUnique of a new handle and a duplicate identity.
  * @topic Containers
  *
  * MutateAddUniqueRejectsDuplicateUObject
  */
 /**
  * @begin MutateAddUniqueRejectsDuplicateUObject
- * @summary An &inout TArray<UObject> receives AddUnique of a new handle and a duplicate identity.
+ * @summary An & TArray<UObject> receives AddUnique of a new handle and a duplicate identity.
  * @topic Containers
  */
 UCLASS()
@@ -15,9 +15,9 @@ class UTArrayMutateAddUniqueRejectsDuplicateUObjectHost : UObject
 {
 }
 
-void MutateAddUniqueRejectsDuplicateUObject(TArray<UObject>&inout Values)
+void MutateAddUniqueRejectsDuplicateUObject(TArray<UObject>& Values)
 {
-	Values.AddUnique(NewObject(GetTransientPackage(), UTArrayMutateAddUniqueRejectsDuplicateUObjectHost::StaticClass(), n"MutateAddUnique_New", true));
+	Values.AddUnique(NewObject(GetTransientPackage(), UTArrayMutateAddUniqueRejectsDuplicateUObjectHost::StaticClass(), FName("MutateAddUnique_New"), true));
 	UObject Duplicate = Values[1];
 	Values.AddUnique(Duplicate);
 }

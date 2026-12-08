@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 int32 MaxMorphCount = 60;
 int32 MaxTotalMorphDeltas = 150000;
@@ -71,6 +71,6 @@ Report.SetNumberField("auditedSkeletalMeshes", AuditedCount);
 Report.SetNumberField("heavyAssetCount", HeavyAssets.Num());
 Report.SetArrayField("heavyAssets", HeavyAssets);
 
-Log(f"Audited morph targets on {AuditedCount} skeletal meshes; flagged {HeavyAssets.Num()} over delta/count budgets or with empty morphs.");
+UE_LOGFMT(LogAngelscript, Log, "Audited morph targets on {} skeletal meshes; flagged {} over delta/count budgets or with empty morphs.", AuditedCount, HeavyAssets.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

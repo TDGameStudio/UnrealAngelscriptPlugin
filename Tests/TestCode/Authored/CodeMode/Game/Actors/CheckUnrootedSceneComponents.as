@@ -52,9 +52,9 @@ for (int32 ActorIndex = 0; ActorIndex < AllActors.Num(); ++ActorIndex)
 		{
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("actorClass", f"{Actor.GetClass().GetName()}");
-			Item.SetStringField("component", f"{Comp.GetName()}");
-			Item.SetStringField("componentClass", f"{Comp.GetClass().GetName()}");
+			Item.SetStringField("actorClass", FString::Format("{}", Actor.GetClass().GetName()));
+			Item.SetStringField("component", FString::Format("{}", Comp.GetName()));
+			Item.SetStringField("componentClass", FString::Format("{}", Comp.GetClass().GetName()));
 			Item.SetBoolField("isVisualization", Comp.IsVisualizationComponent());
 			DetachedList.AddObject(Item);
 		}
@@ -67,6 +67,6 @@ Report.SetNumberField("scannedSceneComponents", ScannedSceneComps);
 Report.SetNumberField("detachedComponentCount", DetachedList.Num());
 Report.SetArrayField("detachedComponents", DetachedList);
 
-Log(f"Scanned {ScannedSceneComps} scene components across {AllActors.Num()} actors; found {DetachedList.Num()} detached non-root components.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} scene components across {} actors; found {} detached non-root components.", ScannedSceneComps, AllActors.Num(), DetachedList.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

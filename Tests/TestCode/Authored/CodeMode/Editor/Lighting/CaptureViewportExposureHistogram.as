@@ -106,6 +106,6 @@ Report.SetNumberField("crushedBlackRatio", CrushedBlackRatio);
 Report.SetStringField("exposureVerdict", ExposureVerdict);
 Report.SetArrayField("histogram16", HistogramJson);
 
-Log(f"Viewport exposure audit ({ExposureVerdict}): mean={MeanLuma}, p50={P50Luma}, clippedWhite={ClippedWhiteRatio}, crushedBlack={CrushedBlackRatio}.");
+UE_LOGFMT(LogAngelscript, Log, "Viewport exposure audit ({}): mean={}, p50={}, clippedWhite={}, crushedBlack={}.", ExposureVerdict, MeanLuma, P50Luma, ClippedWhiteRatio, CrushedBlackRatio);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

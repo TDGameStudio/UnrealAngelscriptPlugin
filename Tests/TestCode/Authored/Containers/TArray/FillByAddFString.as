@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<FString> is filled by Add in insertion order.
+ * @summary An & TArray<FString> is filled by Add in insertion order.
  * @topic Containers
  *
  * FillByAddFString
  */
 /**
  * @begin FillByAddFString
- * @summary An &out TArray<FString> is filled by Add in insertion order.
+ * @summary An & TArray<FString> is filled by Add in insertion order.
  * @topic Containers
  */
-void FillByAddFString(TArray<FString>&out Result)
+void FillByAddFString(TArray<FString>& Result)
 {
 	Result.Add("alpha");
 	Result.Add("beta");

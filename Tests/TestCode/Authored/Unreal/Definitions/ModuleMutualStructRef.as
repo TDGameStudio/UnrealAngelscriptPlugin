@@ -78,7 +78,7 @@ bool Verify_UD_108_ModuleMutualStru_Runtime()
 bool Verify_UD_108_ModuleMutualStru_Format()
 {
 	int32 N = 308;
-	FString Msg = f"Definitions_{N}";
+	FString Msg = FString::Format("Definitions_{}", N);
 	return Msg.Len() > 0 && Msg.Contains("Definitions");
 }
 /** @end */

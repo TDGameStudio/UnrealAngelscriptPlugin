@@ -18,7 +18,7 @@
  */
 FString ContentDir = FPaths::ProjectContentDir();
 TArray<FAssetData> AllAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), AllAssets, true, true);
 
 const int32 WarningPathLength = 220;
 const int32 MaxPathLength = 255;
@@ -31,9 +31,9 @@ int32 MaxObservedLength = 0;
 for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 {
 	FAssetData Asset = AllAssets[Index];
-	FString PkgName = f"{Asset.PackageName}";
+	FString PkgName = FString::Format("{}", Asset.PackageName);
 	FString RelativePath = PkgName.Replace("/Game/", "");
-	FString EstimatedDiskPath = f"{ContentDir}{RelativePath}.uasset";
+	FString EstimatedDiskPath = FString::Format("{}{}.uasset", ContentDir, RelativePath);
 	int32 PathLen = EstimatedDiskPath.Len();
 
 	if (PathLen > MaxObservedLength)
@@ -51,7 +51,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 	}
 
 	TArray<FString> Segments;
-	FString PkgPath = f"{Asset.PackagePath}";
+	FString PkgPath = FString::Format("{}", Asset.PackagePath);
 	PkgPath.ParseIntoArray(Segments, "/", true);
 	if (Segments.Num() > MaxFolderDepth)
 	{
@@ -70,8 +70,8 @@ Report.SetArrayField("deepFolders", DeepFolders);
 
 if (OverLimitPaths.Num() > 0)
 {
-	Warning(f"Found {OverLimitPaths.Num()} assets at or above {WarningPathLength} characters (max observed: {MaxObservedLength}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} assets at or above {} characters (max observed: {}).", OverLimitPaths.Num(), WarningPathLength, MaxObservedLength);
 }
-Log(f"MAX_PATH audit finished: max estimated disk path length is {MaxObservedLength} characters.");
+UE_LOGFMT(LogAngelscript, Log, "MAX_PATH audit finished: max estimated disk path length is {} characters.", MaxObservedLength);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

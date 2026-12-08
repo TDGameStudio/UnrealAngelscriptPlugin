@@ -421,7 +421,7 @@ class ACoverageGCNewObjectOuterActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		UObject CreatedObject = NewObject(GetTransientPackage(), UTexture2D::StaticClass(), n"CoverageGCNewObjectOuter");
+		UObject CreatedObject = NewObject(GetTransientPackage(), UTexture2D::StaticClass(), FName("CoverageGCNewObjectOuter"));
 		TWeakObjectPtr<UObject> WeakCreatedObject = CreatedObject;
 
 		NewObjectCreatedWithOuter = CreatedObject != nullptr &&
@@ -479,7 +479,7 @@ class ACoverageGCRootReachabilityActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		UObject RootedObject = NewObject(GetTransientPackage(), UTexture2D::StaticClass(), n"CoverageGCRootedObject");
+		UObject RootedObject = NewObject(GetTransientPackage(), UTexture2D::StaticClass(), FName("CoverageGCRootedObject"));
 		RootedObject.AddToRoot();
 
 		TWeakObjectPtr<UObject> WeakRootedObject = RootedObject;
@@ -559,9 +559,9 @@ class ACoverageGCStrongCycleActor : AActor
 	void BeginPlay()
 	{
 		UCoverageGCCycleNode NodeA = Cast<UCoverageGCCycleNode>(
-			NewObject(GetTransientPackage(), UCoverageGCCycleNode::StaticClass(), n"CoverageGCCycleA"));
+			NewObject(GetTransientPackage(), UCoverageGCCycleNode::StaticClass(), FName("CoverageGCCycleA")));
 		UCoverageGCCycleNode NodeB = Cast<UCoverageGCCycleNode>(
-			NewObject(GetTransientPackage(), UCoverageGCCycleNode::StaticClass(), n"CoverageGCCycleB"));
+			NewObject(GetTransientPackage(), UCoverageGCCycleNode::StaticClass(), FName("CoverageGCCycleB")));
 
 		NodeA.Other = NodeB;
 		NodeB.Other = NodeA;

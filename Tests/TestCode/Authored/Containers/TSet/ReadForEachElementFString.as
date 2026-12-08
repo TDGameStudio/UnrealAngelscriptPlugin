@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TSet<FString> is visited by range-for.
+ * @summary A const& TSet<FString> is visited by range-for.
  * @topic Containers
  *
  * ReadForEachElementFString
  */
 /**
  * @begin ReadForEachElementFString
- * @summary A const&in TSet<FString> is visited by range-for.
+ * @summary A const& TSet<FString> is visited by range-for.
  * @topic Containers
  */
-bool ReadForEachElementFString(const TSet<FString>&in Values)
+bool ReadForEachElementFString(const TSet<FString>& Values)
 {
 	int32 VisitCount = 0;
 	for (FString Value : Values)

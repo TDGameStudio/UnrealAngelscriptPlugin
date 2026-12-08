@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 int32 ReadyCount = 0;
 int32 BlockedCount = 0;
@@ -35,7 +35,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 
 	USkeletalMesh PreviewMesh = RigBp.GetPreviewMesh();
 	USkeleton TargetSkeleton = (PreviewMesh != nullptr) ? PreviewMesh.GetSkeleton() : nullptr;
-	bool bHasBackwardSolve = AnimAudit::ControlRigHasEvent(RigBp, n"Backwards Solve");
+	bool bHasBackwardSolve = AnimAudit::ControlRigHasEvent(RigBp, FName("Backwards Solve"));
 	bool bReady = (PreviewMesh != nullptr && TargetSkeleton != nullptr && bHasBackwardSolve);
 
 	if (bReady)
@@ -61,6 +61,6 @@ Report.SetNumberField("readyCount", ReadyCount);
 Report.SetNumberField("blockedCount", BlockedCount);
 Report.SetArrayField("bakeQueue", BakeQueue);
 
-Log(f"Evaluated Control Rig bake readiness: {ReadyCount} ready, {BlockedCount} blocked.");
+UE_LOGFMT(LogAngelscript, Log, "Evaluated Control Rig bake readiness: {} ready, {} blocked.", ReadyCount, BlockedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

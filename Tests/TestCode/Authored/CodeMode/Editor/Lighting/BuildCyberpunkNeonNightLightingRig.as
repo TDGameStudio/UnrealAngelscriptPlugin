@@ -57,7 +57,7 @@ for (int32 FIdx = 0; FIdx < FogActors.Num(); ++FIdx)
 
 // 3. Spawn alternating magenta and cyan facade neon RectLights along NeonFacadeAnchor markers or default street corridor
 TArray<AActor> FacadeAnchors;
-GetAllActorsOfClassWithTag(n"NeonFacadeAnchor", FacadeAnchors);
+GetAllActorsOfClassWithTag(FName("NeonFacadeAnchor"), FacadeAnchors);
 
 TArray<FVector> NeonPositions;
 TArray<FRotator> NeonRotations;
@@ -91,9 +91,9 @@ for (int32 NIdx = 0; NIdx < NeonPositions.Num(); ++NIdx)
 	bool bMagenta = (NIdx % 2 == 0);
 	FLinearColor NeonColor = bMagenta ? FLinearColor(1.0, 0.08, 0.58, 1.0) : FLinearColor(0.05, 0.92, 1.0, 1.0);
 	Neon.Modify();
-	Neon.SetActorLabel(bMagenta ? f"Cyberpunk_NeonMagenta_{NIdx}" : f"Cyberpunk_NeonCyan_{NIdx}");
-	Neon.Tags.Add(n"MoodLightingRig");
-	Neon.Tags.Add(n"CyberpunkNeon");
+	Neon.SetActorLabel(bMagenta ? FString::Format("Cyberpunk_NeonMagenta_{}", NIdx) : FString::Format("Cyberpunk_NeonCyan_{}", NIdx));
+	Neon.Tags.Add(FName("MoodLightingRig"));
+	Neon.Tags.Add(FName("CyberpunkNeon"));
 
 	if (Neon.RectLightComponent != nullptr)
 	{
@@ -127,6 +127,6 @@ Report.SetNumberField("neonRectLightsSpawned", NeonLightsSpawned);
 Report.SetNumberField("fogActorsTuned", FogActors.Num());
 Report.SetNumberField("postProcessVolumesTuned", PPVolumes.Num());
 
-Log(f"Built cyberpunk neon night rig with {NeonLightsSpawned} volumetric magenta/cyan RectLights.");
+UE_LOGFMT(LogAngelscript, Log, "Built cyberpunk neon night rig with {} volumetric magenta/cyan RectLights.", NeonLightsSpawned);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

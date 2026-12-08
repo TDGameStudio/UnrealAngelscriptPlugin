@@ -56,11 +56,11 @@ Report.SetArrayField("nonCompliantClasses", NonCompliantClasses);
 
 if (NonCompliantClasses.Num() > 0)
 {
-	Warning(f"{NonCompliantClasses.Num()} interactable Blueprint CDOs do not implement {TargetInterface.GetName()}.");
+	UE_LOGFMT(LogAngelscript, Warning, "{} interactable Blueprint CDOs do not implement {}.", NonCompliantClasses.Num(), TargetInterface.GetName());
 }
 else
 {
-	Log(f"All {CompliantClasses.Num()} interactable Blueprint CDOs implement {TargetInterface.GetName()}.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} interactable Blueprint CDOs implement {}.", CompliantClasses.Num(), TargetInterface.GetName());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

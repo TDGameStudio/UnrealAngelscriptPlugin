@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<FString> is filled then Remove deletes every match.
+ * @summary An & TArray<FString> is filled then Remove deletes every match.
  * @topic Containers
  *
  * FillByRemoveAllMatchesFString
  */
 /**
  * @begin FillByRemoveAllMatchesFString
- * @summary An &out TArray<FString> is filled then Remove deletes every match.
+ * @summary An & TArray<FString> is filled then Remove deletes every match.
  * @topic Containers
  */
-void FillByRemoveAllMatchesFString(TArray<FString>&out Result)
+void FillByRemoveAllMatchesFString(TArray<FString>& Result)
 {
 	Result.Add("alpha");
 	Result.Add("beta");

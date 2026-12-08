@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Animations", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Animations"), Assets, true);
 
 int32 ScannedCount = 0;
 FJsonArray Suspects;
@@ -55,7 +55,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		Entry.SetNumberField("playLength", PlayLength);
 		Entry.SetStringField("severity", FrameCount == 0 ? "Error" : "Warning");
 		Suspects.AddObject(Entry);
-		Warning(f"Degenerate anim sequence {Seq.GetName()}: frames={FrameCount}, length={PlayLength}s.");
+		UE_LOGFMT(LogAngelscript, Warning, "Degenerate anim sequence {}: frames={}, length={}s.", Seq.GetName(), FrameCount, PlayLength);
 	}
 }
 
@@ -64,6 +64,6 @@ Report.SetNumberField("scannedSequences", ScannedCount);
 Report.SetNumberField("suspectCount", Suspects.Num());
 Report.SetArrayField("suspects", Suspects);
 
-Log(f"Scanned {ScannedCount} animation sequences; detected {Suspects.Num()} zero-length or single-frame clips.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} animation sequences; detected {} zero-length or single-frame clips.", ScannedCount, Suspects.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

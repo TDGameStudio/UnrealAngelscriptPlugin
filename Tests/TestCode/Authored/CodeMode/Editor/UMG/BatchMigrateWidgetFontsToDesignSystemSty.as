@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 UFont ApprovedFont = Cast<UFont>(StaticLoadObject(UFont::StaticClass(), nullptr, "/Game/UI/Fonts/Font_DesignSystemSans.Font_DesignSystemSans"));
 TArray<float32> ApprovedScaleSizes;
@@ -37,7 +37,7 @@ FJsonArray FontMigrations;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"WidgetBlueprint")
+	if (Asset.AssetClassPath.AssetName != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -118,6 +118,6 @@ Report.SetNumberField("snappedFontSizes", SnappedFontSizes);
 Report.SetNumberField("modifiedWidgetBPs", ModifiedWidgetBPs);
 Report.SetArrayField("fontMigrations", FontMigrations);
 
-Log(f"Migrated {UpdatedFontAssets} legacy font references and snapped {SnappedFontSizes} off-scale sizes across {ModifiedWidgetBPs} WidgetBlueprints.");
+UE_LOGFMT(LogAngelscript, Log, "Migrated {} legacy font references and snapped {} off-scale sizes across {} WidgetBlueprints.", UpdatedFontAssets, SnappedFontSizes, ModifiedWidgetBPs);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

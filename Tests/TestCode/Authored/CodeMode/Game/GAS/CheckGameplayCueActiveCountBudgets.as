@@ -91,8 +91,10 @@ for (int32 i = 0; i < Actors.Num(); ++i)
 }
 
 FJsonObject TopTags;
-for (auto TagKey, auto TagCount : GlobalCueTagCounts)
+for (auto& __Pair : GlobalCueTagCounts)
 {
+	auto TagKey = __Pair.Key;
+	auto TagCount = __Pair.Value;
 	if (TagCount >= 4)
 	{
 		TopTags.SetNumberField(TagKey, TagCount);
@@ -112,11 +114,11 @@ Report.SetArrayField("flaggedActors", FlaggedActors);
 
 if (bWorldBudgetExceeded || OverBudgetActors > 0)
 {
-	Warning(f"GameplayCue budget audit flagged {OverBudgetActors} actors and {WorldTotalCues}/{MaxWorldActiveCues} total active cues.");
+	UE_LOGFMT(LogAngelscript, Warning, "GameplayCue budget audit flagged {} actors and {}/{} total active cues.", OverBudgetActors, WorldTotalCues, MaxWorldActiveCues);
 }
 else
 {
-	Log(f"GameplayCue budget audit passed with {WorldTotalCues}/{MaxWorldActiveCues} active cues across world.");
+	UE_LOGFMT(LogAngelscript, Log, "GameplayCue budget audit passed with {}/{} active cues across world.", WorldTotalCues, MaxWorldActiveCues);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

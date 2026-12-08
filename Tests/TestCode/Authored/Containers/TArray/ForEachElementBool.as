@@ -31,8 +31,9 @@ bool ForEachElementBool()
 		ConstCount += 1;
 	}
 	int32 IndexedCount = 0;
-	for (int Index, bool& Value : Values)
+	for (int Index = 0; Index < Values.Num(); ++Index)
 	{
+		bool& Value = Values[Index];
 		IndexedCount += Index + 1;
 	}
 	return MutableCount == 1 && ConstCount == 3 && IndexedCount == 6;

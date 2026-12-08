@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 TMap<FString, int32> ASFunctionCallCounts;
 int32 ScannedBlueprints = 0;
@@ -26,7 +26,7 @@ int32 TotalASCalls = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -61,8 +61,10 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 }
 
 FJsonArray FunctionUsage;
-for (auto MapKey, auto MapValue : ASFunctionCallCounts)
+for (auto& __Pair : ASFunctionCallCounts)
 {
+	auto MapKey = __Pair.Key;
+	auto MapValue = __Pair.Value;
 	FJsonObject Entry;
 	Entry.SetStringField("functionSignature", MapKey);
 	Entry.SetNumberField("blueprintCallSites", MapValue);
@@ -75,6 +77,6 @@ Report.SetNumberField("distinctASFunctionsCalled", ASFunctionCallCounts.Num());
 Report.SetNumberField("totalASFunctionCallSites", TotalASCalls);
 Report.SetArrayField("functionUsage", FunctionUsage);
 
-Log(f"Indexed {TotalASCalls} Blueprint call sites targeting {ASFunctionCallCounts.Num()} distinct AngelScript functions.");
+UE_LOGFMT(LogAngelscript, Log, "Indexed {} Blueprint call sites targeting {} distinct AngelScript functions.", TotalASCalls, ASFunctionCallCounts.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

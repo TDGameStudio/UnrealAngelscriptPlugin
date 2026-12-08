@@ -20,7 +20,7 @@
 bool bVirtualizationEnabled = VirtualizationAudit::IsVirtualizationEnabled();
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 TSet<FName> SeenPackages;
 FJsonArray TrailerErrors;
@@ -50,7 +50,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	if (!TrailerInfo.bIsValid)
 	{
 		FJsonObject ErrObj;
-		ErrObj.SetStringField("packageName", f"{PackageName}");
+		ErrObj.SetStringField("packageName", FString::Format("{}", PackageName));
 		ErrObj.SetStringField("errorReason", TrailerInfo.ErrorMessage);
 		TrailerErrors.AddObject(ErrObj);
 		continue;
@@ -69,7 +69,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		if (TrailerInfo.LocalPayloadBytes > VirtualizeCandidateMinBytes)
 		{
 			FJsonObject Cand;
-			Cand.SetStringField("packageName", f"{PackageName}");
+			Cand.SetStringField("packageName", FString::Format("{}", PackageName));
 			Cand.SetNumberField("localPayloadMB", float64(TrailerInfo.LocalPayloadBytes) / (1024.0 * 1024.0));
 			Cand.SetNumberField("localPayloadCount", TrailerInfo.LocalPayloadCount);
 			UnvirtualizedHeavyPackages.AddObject(Cand);
@@ -91,11 +91,11 @@ Report.SetArrayField("unvirtualizedCandidates", UnvirtualizedHeavyPackages);
 
 if (TrailerErrors.Num() > 0)
 {
-	Warning(f"Virtualization trailer audit found {TrailerErrors.Num()} invalid package trailers and {UnvirtualizedHeavyPackages.Num()} large unvirtualized packages.");
+	UE_LOGFMT(LogAngelscript, Warning, "Virtualization trailer audit found {} invalid package trailers and {} large unvirtualized packages.", TrailerErrors.Num(), UnvirtualizedHeavyPackages.Num());
 }
 else
 {
-	Log(f"Audited {SeenPackages.Num()} packages: {VirtualizedPackageCount} virtualized ({TotalVirtualizedBytes / (1024 * 1024)} MB offloaded).");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} packages: {} virtualized ({} MB offloaded).", SeenPackages.Num(), VirtualizedPackageCount, TotalVirtualizedBytes / (1024 * 1024));
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

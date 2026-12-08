@@ -17,7 +17,7 @@
  * @summary Runs a one-billion-iteration arithmetic for loop that emits early progress logs before tripping the MaxSteps execution guard.
  * @topic CodeMode
  */
-Log("RunawayGuard[for]: starting oversized deterministic scan.");
+UE_LOGFMT(LogAngelscript, Log, "RunawayGuard[for]: starting oversized deterministic scan.");
 int64 Digest = 0;
 
 for (int32 Iteration = 0; Iteration < 1000000000; ++Iteration)
@@ -25,9 +25,9 @@ for (int32 Iteration = 0; Iteration < 1000000000; ++Iteration)
 	Digest += (Iteration & 63);
 	if (Iteration == 0 || Iteration == 1000 || Iteration == 10000)
 	{
-		Log(f"RunawayGuard[for]: milestone iteration={Iteration} digest={Digest}");
+		UE_LOGFMT(LogAngelscript, Log, "RunawayGuard[for]: milestone iteration={} digest={}", Iteration, Digest);
 	}
 }
 
-CodeMode::Emit(f"unreachable-digest={Digest}");
+CodeMode::Emit(FString::Format("unreachable-digest={}", Digest));
 /** @end */

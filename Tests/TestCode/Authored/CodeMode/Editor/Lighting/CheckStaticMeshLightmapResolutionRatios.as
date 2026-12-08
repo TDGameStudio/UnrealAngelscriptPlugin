@@ -86,7 +86,7 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 	}
 }
 
-Log(f"Audited {AuditedStaticMeshes} static meshes: {OverAllocatedCount} over-allocated, {StarvedCount} starved, {NonPowerOfTwoCount} non-POT.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} static meshes: {} over-allocated, {} starved, {} non-POT.", AuditedStaticMeshes, OverAllocatedCount, StarvedCount, NonPowerOfTwoCount);
 
 FJsonObject Report;
 Report.SetNumberField("auditedStaticMeshes", AuditedStaticMeshes);

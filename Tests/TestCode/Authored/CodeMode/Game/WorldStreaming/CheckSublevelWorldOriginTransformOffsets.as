@@ -80,6 +80,6 @@ Report.SetNumberField("auditedSublevels", AuditedCount);
 Report.SetNumberField("badTransformCount", BadTransformCount);
 Report.SetArrayField("findings", Findings);
 
-Log(f"Sublevel transform audit: {BadTransformCount} of {AuditedCount} sublevels have risky origin transforms.");
+UE_LOGFMT(LogAngelscript, Log, "Sublevel transform audit: {} of {} sublevels have risky origin transforms.", BadTransformCount, AuditedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

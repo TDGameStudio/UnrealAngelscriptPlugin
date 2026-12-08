@@ -66,11 +66,11 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 
 if (MissingBuildDataCount > 0 || UnbuiltLightCount > 0)
 {
-	Warning(f"Lighting build data incomplete: {MissingBuildDataCount}/{StaticActorsTotal} static meshes missing lightmaps, {UnbuiltLightCount} unbuilt objects.");
+	UE_LOGFMT(LogAngelscript, Warning, "Lighting build data incomplete: {}/{} static meshes missing lightmaps, {} unbuilt objects.", MissingBuildDataCount, StaticActorsTotal, UnbuiltLightCount);
 }
 else
 {
-	Log(f"All {StaticActorsTotal} static meshes have valid baked MapBuildData entries.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} static meshes have valid baked MapBuildData entries.", StaticActorsTotal);
 }
 
 FJsonObject Report;

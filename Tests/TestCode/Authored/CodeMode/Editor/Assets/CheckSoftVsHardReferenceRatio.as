@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> GameplayAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", GameplayAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Gameplay"), GameplayAssets, true);
 
 const int32 HardDepWarningThreshold = 25;
 const float64 MaxHardRatioThreshold = 0.85;
@@ -58,7 +58,7 @@ for (int32 Index = 0; Index < GameplayAssets.Num(); ++Index)
 	if (HardDeps.Num() >= HardDepWarningThreshold && HardRatio >= MaxHardRatioThreshold)
 	{
 		FJsonObject Flagged;
-		Flagged.SetStringField("packageName", f"{PkgName}");
+		Flagged.SetStringField("packageName", FString::Format("{}", PkgName));
 		Flagged.SetNumberField("hardDependencies", HardDeps.Num());
 		Flagged.SetNumberField("softDependencies", SoftDeps.Num());
 		Flagged.SetNumberField("hardRatio", HardRatio);
@@ -79,11 +79,11 @@ Report.SetArrayField("flaggedPackages", HeavyHardPackages);
 
 if (HeavyHardPackages.Num() > 0)
 {
-	Warning(f"Found {HeavyHardPackages.Num()} gameplay packages with excessive hard reference ratios.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} gameplay packages with excessive hard reference ratios.", HeavyHardPackages.Num());
 }
 else
 {
-	Log(f"Audited {Evaluated.Num()} gameplay packages; global hard reference ratio is {GlobalHardRatio}.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} gameplay packages; global hard reference ratio is {}.", Evaluated.Num(), GlobalHardRatio);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

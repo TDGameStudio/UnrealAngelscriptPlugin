@@ -81,11 +81,11 @@ Report.SetArrayField("mismatches", Mismatches);
 
 if (Mismatches.Num() > 0)
 {
-	Warning(f"GAS cooldown audit detected {Mismatches.Num()} cooldown tag/effect mismatches across {AuditedSpecs} ability specs.");
+	UE_LOGFMT(LogAngelscript, Warning, "GAS cooldown audit detected {} cooldown tag/effect mismatches across {} ability specs.", Mismatches.Num(), AuditedSpecs);
 }
 else
 {
-	Log(f"GAS cooldown audit passed across {AuditedSpecs} ability specs.");
+	UE_LOGFMT(LogAngelscript, Log, "GAS cooldown audit passed across {} ability specs.", AuditedSpecs);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

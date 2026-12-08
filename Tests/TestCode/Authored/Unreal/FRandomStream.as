@@ -80,9 +80,9 @@ bool ObserveInitializeNominal()
 	FRandomStream UnsignedStream;
 	UnsignedStream.Initialize(UnsignedSeed);
 	FRandomStream Named;
-	Named.Initialize(n"SeedName");
+	Named.Initialize(FName("SeedName"));
 	FRandomStream NamedTwin;
-	NamedTwin.Initialize(n"SeedName");
+	NamedTwin.Initialize(FName("SeedName"));
 	return Stream.GetInitialSeed() == 123 && UnsignedStream.GetInitialSeed() == 123 && Named.GetUnsignedInt() == NamedTwin.GetUnsignedInt();
 }
 /** @end */

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 FJsonObject Report;
 FJsonArray AssetPrefixViolations;
@@ -101,6 +101,6 @@ Report.SetArrayField("assetPrefixViolations", AssetPrefixViolations);
 Report.SetNumberField("widgetPrefixViolationCount", WidgetPrefixViolations.Num());
 Report.SetArrayField("widgetPrefixViolations", WidgetPrefixViolations);
 
-Log(f"Naming audit scanned {ScannedBlueprints} WidgetBlueprints ({AssetPrefixViolations.Num()} asset violations, {WidgetPrefixViolations.Num()} widget violations).");
+UE_LOGFMT(LogAngelscript, Log, "Naming audit scanned {} WidgetBlueprints ({} asset violations, {} widget violations).", ScannedBlueprints, AssetPrefixViolations.Num(), WidgetPrefixViolations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -26,43 +26,43 @@ UWidgetBlueprint WidgetBP = Cast<UWidgetBlueprint>(
 );
 if (WidgetBP == nullptr || WidgetBP.WidgetTree == nullptr)
 {
-	Throw(f"Failed to create scoreboard WidgetBlueprint at {TargetFolder}/{AssetName}.");
+	Throw(FString::Format("Failed to create scoreboard WidgetBlueprint at {}/{}.", TargetFolder, AssetName));
 }
 
 UWidgetTree Tree = WidgetBP.WidgetTree;
-UOverlay RootOverlay = Tree.ConstructWidget<UOverlay>(UOverlay::StaticClass(), n"ScoreboardOverlay");
+UOverlay RootOverlay = Tree.ConstructWidget<UOverlay>(UOverlay::StaticClass(), FName("ScoreboardOverlay"));
 Tree.RootWidget = RootOverlay;
 
-USizeBox BoardSize = Tree.ConstructWidget<USizeBox>(USizeBox::StaticClass(), n"ScoreboardSizeBox");
+USizeBox BoardSize = Tree.ConstructWidget<USizeBox>(USizeBox::StaticClass(), FName("ScoreboardSizeBox"));
 BoardSize.SetWidthOverride(980.0f);
 UOverlaySlot BoardSlot = RootOverlay.AddChildToOverlay(BoardSize);
 BoardSlot.SetHorizontalAlignment(EHorizontalAlignment::HAlign_Center);
 BoardSlot.SetVerticalAlignment(EVerticalAlignment::VAlign_Center);
 
-UBorder BoardFrame = Tree.ConstructWidget<UBorder>(UBorder::StaticClass(), n"ScoreboardFrame");
+UBorder BoardFrame = Tree.ConstructWidget<UBorder>(UBorder::StaticClass(), FName("ScoreboardFrame"));
 BoardFrame.SetBrushColor(FLinearColor(0.04f, 0.05f, 0.08f, 0.90f));
 BoardFrame.SetPadding(FMargin(24.0f, 20.0f, 24.0f, 20.0f));
 BoardSize.SetContent(BoardFrame);
 
-UVerticalBox BoardColumn = Tree.ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), n"ScoreboardColumn");
+UVerticalBox BoardColumn = Tree.ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), FName("ScoreboardColumn"));
 BoardFrame.SetContent(BoardColumn);
 
-UHorizontalBox MatchHeader = Tree.ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(), n"MatchHeaderRow");
+UHorizontalBox MatchHeader = Tree.ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(), FName("MatchHeaderRow"));
 UVerticalBoxSlot HeaderSlot = BoardColumn.AddChildToVerticalBox(MatchHeader);
 HeaderSlot.SetPadding(FMargin(0.0f, 0.0f, 0.0f, 14.0f));
 
-UTextBlock ModeTitle = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), n"Txt_MatchMode");
+UTextBlock ModeTitle = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName("Txt_MatchMode"));
 ModeTitle.SetText(FText::FromString("DOMINATION - SECTOR 09"));
 ModeTitle.bIsVariable = true;
 UHorizontalBoxSlot ModeSlot = MatchHeader.AddChildToHorizontalBox(ModeTitle);
 ModeSlot.SetSize(FSlateChildSize(ESlateSizeRule::Fill));
 
-UTextBlock MatchTimer = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), n"Txt_MatchTimer");
+UTextBlock MatchTimer = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName("Txt_MatchTimer"));
 MatchTimer.SetText(FText::FromString("08:42"));
 MatchTimer.bIsVariable = true;
 MatchHeader.AddChildToHorizontalBox(MatchTimer);
 
-UGridPanel TableGrid = Tree.ConstructWidget<UGridPanel>(UGridPanel::StaticClass(), n"PlayerStatsGrid");
+UGridPanel TableGrid = Tree.ConstructWidget<UGridPanel>(UGridPanel::StaticClass(), FName("PlayerStatsGrid"));
 TableGrid.bIsVariable = true;
 TableGrid.SetColumnFill(0, 3.0f);
 TableGrid.SetColumnFill(1, 1.0f);
@@ -82,7 +82,7 @@ Columns.Add("Score");
 
 for (int32 Col = 0; Col < Columns.Num(); ++Col)
 {
-	UTextBlock ColHeader = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName(f"Txt_Col_{Columns[Col]}"));
+	UTextBlock ColHeader = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName(FString::Format("Txt_Col_{}", Columns[Col])));
 	ColHeader.SetText(FText::FromString(Columns[Col]));
 	UGridSlot Cell = TableGrid.AddChildToGrid(ColHeader, 0, Col);
 	Cell.SetPadding(FMargin(8.0f, 6.0f, 8.0f, 10.0f));
@@ -97,12 +97,12 @@ for (int32 Row = 1; Row <= PlayerRows; ++Row)
 
 	for (int32 Col = 0; Col < Columns.Num(); ++Col)
 	{
-		UBorder CellBg = Tree.ConstructWidget<UBorder>(UBorder::StaticClass(), FName(f"CellBg_{Row}_{Col}"));
+		UBorder CellBg = Tree.ConstructWidget<UBorder>(UBorder::StaticClass(), FName(FString::Format("CellBg_{}_{}", Row, Col)));
 		CellBg.SetBrushColor(RowTint);
 		CellBg.SetPadding(FMargin(8.0f, 5.0f, 8.0f, 5.0f));
 
-		UTextBlock CellTxt = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName(f"Txt_R{Row}_C{Col}"));
-		CellTxt.SetText(FText::FromString(Col == 0 ? f"Player_{Row}" : "0"));
+		UTextBlock CellTxt = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName(FString::Format("Txt_R{}_C{}", Row, Col)));
+		CellTxt.SetText(FText::FromString(Col == 0 ? FString::Format("Player_{}", Row) : "0"));
 		CellTxt.bIsVariable = true;
 		CellBg.SetContent(CellTxt);
 
@@ -118,6 +118,6 @@ Report.SetStringField("assetPath", WidgetBP.GetPathName());
 Report.SetNumberField("columnCount", Columns.Num());
 Report.SetNumberField("playerRowCount", PlayerRows);
 
-Log(f"Authored multiplayer scoreboard {WidgetBP.GetPathName()} with {Columns.Num()} columns and {PlayerRows} player rows.");
+UE_LOGFMT(LogAngelscript, Log, "Authored multiplayer scoreboard {} with {} columns and {} player rows.", WidgetBP.GetPathName(), Columns.Num(), PlayerRows);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

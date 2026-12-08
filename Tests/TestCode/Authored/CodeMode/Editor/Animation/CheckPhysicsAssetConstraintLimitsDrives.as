@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 int32 ScannedAssets = 0;
 int32 AuditedConstraints = 0;
@@ -59,7 +59,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		if (bLinearUnlocked || bAllAngularFree || bProjectionOff)
 		{
 			FJsonObject Joint;
-			Joint.SetStringField("jointName", f"{Inst.JointName}");
+			Joint.SetStringField("jointName", FString::Format("{}", Inst.JointName));
 			Joint.SetBoolField("linearUnlocked", bLinearUnlocked);
 			Joint.SetBoolField("allAngularFree", bAllAngularFree);
 			Joint.SetBoolField("projectionDisabled", bProjectionOff);
@@ -83,6 +83,6 @@ Report.SetNumberField("auditedConstraints", AuditedConstraints);
 Report.SetNumberField("issueCount", Issues.Num());
 Report.SetArrayField("issues", Issues);
 
-Log(f"Audited {AuditedConstraints} ragdoll constraints across {ScannedAssets} PhysicsAssets; {Issues.Num()} assets have unstable joints.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} ragdoll constraints across {} PhysicsAssets; {} assets have unstable joints.", AuditedConstraints, ScannedAssets, Issues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

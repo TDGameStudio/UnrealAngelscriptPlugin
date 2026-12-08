@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TArray<FLinearColor> reports Red, (0.25,0.5,0.75,1), and Blue.
+ * @summary A const& TArray<FLinearColor> reports Red, (0.25,0.5,0.75,1), and Blue.
  * @topic Containers
  *
  * ReadFLinearColorArray
  */
 /**
  * @begin ReadFLinearColorArray
- * @summary A const&in TArray<FLinearColor> reports Red, (0.25,0.5,0.75,1), and Blue.
+ * @summary A const& TArray<FLinearColor> reports Red, (0.25,0.5,0.75,1), and Blue.
  * @topic Containers
  */
-bool ReadFLinearColorArray(const TArray<FLinearColor>&in Values)
+bool ReadFLinearColorArray(const TArray<FLinearColor>& Values)
 {
 	return Values.Num() == 3
 		&& Values[0] == FLinearColor::Red

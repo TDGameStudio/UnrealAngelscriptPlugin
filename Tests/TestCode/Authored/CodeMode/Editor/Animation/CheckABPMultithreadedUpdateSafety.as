@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 int32 ScannedCount = 0;
 FJsonArray NonCompliant;
@@ -45,7 +45,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		Entry.SetBoolField("hasLegacyUpdateEvent", bHasLegacyUpdateEvent);
 		Entry.SetBoolField("hasThreadSafeUpdate", bHasThreadSafeUpdate);
 		NonCompliant.AddObject(Entry);
-		Warning(f"AnimBlueprint {AnimBp.GetName()} is not fully multithreaded-update compliant.");
+		UE_LOGFMT(LogAngelscript, Warning, "AnimBlueprint {} is not fully multithreaded-update compliant.", AnimBp.GetName());
 	}
 }
 
@@ -54,6 +54,6 @@ Report.SetNumberField("scannedAnimBlueprints", ScannedCount);
 Report.SetNumberField("nonCompliantCount", NonCompliant.Num());
 Report.SetArrayField("nonCompliant", NonCompliant);
 
-Log(f"Audited multithreaded animation update safety across {ScannedCount} AnimBlueprints; {NonCompliant.Num()} require migration.");
+UE_LOGFMT(LogAngelscript, Log, "Audited multithreaded animation update safety across {} AnimBlueprints; {} require migration.", ScannedCount, NonCompliant.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

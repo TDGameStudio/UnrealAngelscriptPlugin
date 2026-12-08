@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Gameplay"), BlueprintAssets, true);
 
 FJsonArray ScoredBlueprints;
 int32 AuditedBlueprints = 0;
@@ -26,13 +26,13 @@ int32 HighPriorityCount = 0;
 for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 {
 	FAssetData Asset = BlueprintAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
 
 	AuditedBlueprints += 1;
-	FString PackagePath = f"{Asset.PackageName}";
+	FString PackagePath = FString::Format("{}", Asset.PackageName);
 	TArray<FBlueprintNodeInfo> Nodes = BlueprintAudit::GetAllNodes(PackagePath);
 
 	int32 TotalNodes = Nodes.Num();
@@ -91,6 +91,6 @@ Report.SetNumberField("auditedBlueprints", AuditedBlueprints);
 Report.SetNumberField("highPriorityCandidates", HighPriorityCount);
 Report.SetArrayField("candidates", ScoredBlueprints);
 
-Log(f"Scored {AuditedBlueprints} Blueprints for AngelScript migration: {HighPriorityCount} high-priority candidates.");
+UE_LOGFMT(LogAngelscript, Log, "Scored {} Blueprints for AngelScript migration: {} high-priority candidates.", AuditedBlueprints, HighPriorityCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

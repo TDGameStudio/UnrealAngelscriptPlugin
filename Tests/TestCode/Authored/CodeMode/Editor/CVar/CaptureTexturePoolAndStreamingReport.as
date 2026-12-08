@@ -68,6 +68,6 @@ Report.SetNumberField("largeNonStreamingCount", NonStreamingOffenders.Num());
 Report.SetNumberField("largeNonStreamingMb", NonStreamingTotalKb / 1024.0f);
 Report.SetArrayField("offenders", NonStreamingOffenders);
 
-Log(f"Parsed {TotalParsedTextures} textures from ListTextures; {NonStreamingOffenders.Num()} non-streaming textures exceed 4 MB.");
+UE_LOGFMT(LogAngelscript, Log, "Parsed {} textures from ListTextures; {} non-streaming textures exceed 4 MB.", TotalParsedTextures, NonStreamingOffenders.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

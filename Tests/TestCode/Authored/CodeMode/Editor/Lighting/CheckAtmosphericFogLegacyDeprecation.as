@@ -31,7 +31,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 		continue;
 	}
 
-	FString ClassName = f"{Actor.GetClass().GetName()}";
+	FString ClassName = FString::Format("{}", Actor.GetClass().GetName());
 	if (ClassName.Contains("AtmosphericFog"))
 	{
 		FJsonObject Item;
@@ -47,6 +47,6 @@ Report.SetNumberField("legacyAtmosphericFogCount", LegacyFogs.Num());
 Report.SetNumberField("skyAtmosphereCount", ModernAtmospheres.Num());
 Report.SetArrayField("legacyFogs", LegacyFogs);
 
-Log(f"Checked atmospheric fog deprecation: {LegacyFogs.Num()} legacy fogs, {ModernAtmospheres.Num()} SkyAtmosphere actors.");
+UE_LOGFMT(LogAngelscript, Log, "Checked atmospheric fog deprecation: {} legacy fogs, {} SkyAtmosphere actors.", LegacyFogs.Num(), ModernAtmospheres.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

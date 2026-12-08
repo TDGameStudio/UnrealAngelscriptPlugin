@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<int32> is filled then [] writes one slot.
+ * @summary An & TArray<int32> is filled then [] writes one slot.
  * @topic Containers
  *
  * FillByIndexAccessReadsAndWrites
  */
 /**
  * @begin FillByIndexAccessReadsAndWrites
- * @summary An &out TArray<int32> is filled then [] writes one slot.
+ * @summary An & TArray<int32> is filled then [] writes one slot.
  * @topic Containers
  */
-void FillByIndexAccessReadsAndWrites(TArray<int32>&out Result)
+void FillByIndexAccessReadsAndWrites(TArray<int32>& Result)
 {
 	Result.Add(10);
 	Result.Add(20);

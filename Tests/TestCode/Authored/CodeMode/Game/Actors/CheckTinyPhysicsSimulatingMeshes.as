@@ -77,7 +77,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 		{
 			FJsonObject Hazard;
 			Hazard.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Hazard.SetStringField("component", f"{Prim.GetName()}");
+			Hazard.SetStringField("component", FString::Format("{}", Prim.GetName()));
 			Hazard.SetNumberField("boundsRadius", BoundsRadius);
 			Hazard.SetArrayField("reasons", Reasons);
 			Hazards.AddObject(Hazard);
@@ -92,6 +92,6 @@ Report.SetNumberField("nonMovablePhysicsCount", NonMovablePhysicsCount);
 Report.SetNumberField("noCollisionPhysicsCount", NoCollisionPhysicsCount);
 Report.SetArrayField("hazards", Hazards);
 
-Log(f"Physics hygiene audit: {SimulatingTotal} simulating primitives, {Hazards.Num()} hazardous configurations.");
+UE_LOGFMT(LogAngelscript, Log, "Physics hygiene audit: {} simulating primitives, {} hazardous configurations.", SimulatingTotal, Hazards.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

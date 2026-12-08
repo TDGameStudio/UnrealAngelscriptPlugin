@@ -41,11 +41,11 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 	for (int32 Idx = 0; Idx < StaticComps.Num(); ++Idx)
 	{
 		UStaticMeshComponent Comp = StaticComps[Idx];
-		if (Comp != nullptr && Comp.IsVisible() && Actor.ActorHasTag(n"ForcedLod"))
+		if (Comp != nullptr && Comp.IsVisible() && Actor.ActorHasTag(FName("ForcedLod")))
 		{
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Comp.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Comp.GetName()));
 			Item.SetNumberField("materialSlots", Comp.GetNumMaterials());
 			StaticLocks.AddObject(Item);
 		}
@@ -56,11 +56,11 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 	for (int32 Idx = 0; Idx < SkelComps.Num(); ++Idx)
 	{
 		USkeletalMeshComponent Comp = SkelComps[Idx];
-		if (Comp != nullptr && Comp.IsVisible() && Actor.ActorHasTag(n"ForcedLod"))
+		if (Comp != nullptr && Comp.IsVisible() && Actor.ActorHasTag(FName("ForcedLod")))
 		{
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Comp.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Comp.GetName()));
 			Item.SetNumberField("materialSlots", Comp.GetNumMaterials());
 			SkeletalLocks.AddObject(Item);
 		}
@@ -68,12 +68,12 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("staticLockCount", StaticLocks.Num());
 Report.SetNumberField("skeletalLockCount", SkeletalLocks.Num());
 Report.SetArrayField("staticLocks", StaticLocks);
 Report.SetArrayField("skeletalLocks", SkeletalLocks);
 
-Log(f"Found {StaticLocks.Num()} static mesh and {SkeletalLocks.Num()} skeletal mesh forced-LOD overrides in {World.GetName()}.");
+UE_LOGFMT(LogAngelscript, Log, "Found {} static mesh and {} skeletal mesh forced-LOD overrides in {}.", StaticLocks.Num(), SkeletalLocks.Num(), World.GetName());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

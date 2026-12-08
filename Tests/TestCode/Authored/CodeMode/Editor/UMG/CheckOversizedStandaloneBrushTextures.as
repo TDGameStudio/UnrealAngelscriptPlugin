@@ -20,14 +20,14 @@
  */
 const int32 MaxStandaloneDim = 512;
 TArray<FAssetData> WidgetAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), WidgetAssets, true);
 
 FJsonArray OversizedBrushes;
 int64 TotalOversizedVramBytes = 0;
 
 for (int32 i = 0; i < WidgetAssets.Num(); ++i)
 {
-	if (WidgetAssets[i].AssetClassPath.GetAssetName() != n"WidgetBlueprint")
+	if (WidgetAssets[i].AssetClassPath.GetAssetName() != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -82,5 +82,5 @@ Report.SetNumberField("totalOversizedVramMB", double(TotalOversizedVramBytes) / 
 Report.SetArrayField("oversizedBrushes", OversizedBrushes);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Found {OversizedBrushes.Num()} oversized standalone brush textures consuming {double(TotalOversizedVramBytes) / (1024.0 * 1024.0)} MB VRAM.");
+UE_LOGFMT(LogAngelscript, Log, "Found {} oversized standalone brush textures consuming {} MB VRAM.", OversizedBrushes.Num(), double(TotalOversizedVramBytes) / (1024.0 * 1024.0));
 /** @end */

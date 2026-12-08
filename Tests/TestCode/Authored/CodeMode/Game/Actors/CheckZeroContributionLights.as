@@ -67,7 +67,7 @@ for (int32 Idx = 0; Idx < Lights.Num(); ++Idx)
 	{
 		FJsonObject Item;
 		Item.SetStringField("actor", LightActor.GetActorNameOrLabel());
-		Item.SetStringField("lightClass", f"{LightComp.GetClass().GetName()}");
+		Item.SetStringField("lightClass", FString::Format("{}", LightComp.GetClass().GetName()));
 		Item.SetArrayField("flags", Flags);
 		Anomalies.AddObject(Item);
 	}
@@ -80,6 +80,6 @@ Report.SetNumberField("inactiveLightCompCount", InactiveLightCompCount);
 Report.SetNumberField("tickingLightCount", TickingLightCount);
 Report.SetArrayField("anomalies", Anomalies);
 
-Log(f"Light hygiene check: {Lights.Num()} lights scanned, {Anomalies.Num()} flagged.");
+UE_LOGFMT(LogAngelscript, Log, "Light hygiene check: {} lights scanned, {} flagged.", Lights.Num(), Anomalies.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

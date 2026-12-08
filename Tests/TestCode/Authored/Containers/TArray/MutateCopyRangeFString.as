@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<FString> is overwritten in place by Copy.
+ * @summary An & TArray<FString> is overwritten in place by Copy.
  * @topic Containers
  *
  * MutateCopyRangeFString
  */
 /**
  * @begin MutateCopyRangeFString
- * @summary An &inout TArray<FString> is overwritten in place by Copy.
+ * @summary An & TArray<FString> is overwritten in place by Copy.
  * @topic Containers
  */
-void MutateCopyRangeFString(TArray<FString>&inout Values)
+void MutateCopyRangeFString(TArray<FString>& Values)
 {
 	TArray<FString> Source;
 	Source.Add("p");

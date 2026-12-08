@@ -87,5 +87,5 @@ Report.SetNumberField("dumpedNodeCount", GeometryNodes.Num());
 Report.SetArrayField("nodes", GeometryNodes);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Dumped {GeometryNodes.Num()} live SWidget geometry entries from window '{ActiveWindow.GetTitle()}'.");
+UE_LOGFMT(LogAngelscript, Log, "Dumped {} live SWidget geometry entries from window '{}'.", GeometryNodes.Num(), ActiveWindow.GetTitle());
 /** @end */

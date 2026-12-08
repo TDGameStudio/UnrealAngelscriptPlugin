@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> DataflowAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/DataflowEngine", n"Dataflow"), DataflowAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/DataflowEngine"), FName("Dataflow")), DataflowAssets);
 
 FJsonArray BrokenGraphs;
 int32 AuditedGraphs = 0;
@@ -51,6 +51,6 @@ Report.SetNumberField("auditedDataflowGraphs", AuditedGraphs);
 Report.SetNumberField("invalidGraphCount", BrokenGraphs.Num());
 Report.SetArrayField("invalidGraphs", BrokenGraphs);
 
-Log(f"Audited {AuditedGraphs} Dataflow graphs; found {BrokenGraphs.Num()} with missing terminals, broken links, or orphaned nodes.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Dataflow graphs; found {} with missing terminals, broken links, or orphaned nodes.", AuditedGraphs, BrokenGraphs.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

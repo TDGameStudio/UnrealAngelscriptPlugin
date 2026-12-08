@@ -70,18 +70,18 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("inspectedActors", MeshActors.Num());
 Report.SetNumberField("mismatchCount", Mismatches.Num());
 Report.SetArrayField("mismatches", Mismatches);
 
 if (Mismatches.Num() > 0)
 {
-	Warning(f"Found {Mismatches.Num()} World Partition RuntimeGrid tier mismatches across {MeshActors.Num()} static mesh actors.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} World Partition RuntimeGrid tier mismatches across {} static mesh actors.", Mismatches.Num(), MeshActors.Num());
 }
 else
 {
-	Log(f"Checked {MeshActors.Num()} static mesh actors with zero RuntimeGrid tier mismatches.");
+	UE_LOGFMT(LogAngelscript, Log, "Checked {} static mesh actors with zero RuntimeGrid tier mismatches.", MeshActors.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

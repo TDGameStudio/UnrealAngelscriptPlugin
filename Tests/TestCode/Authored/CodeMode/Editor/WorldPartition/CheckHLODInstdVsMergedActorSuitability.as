@@ -83,18 +83,18 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedActors", AuditedActors);
 Report.SetNumberField("mismatchCount", MismatchedAssignments.Num());
 Report.SetArrayField("mismatchedAssignments", MismatchedAssignments);
 
 if (MismatchedAssignments.Num() > 0)
 {
-	Warning(f"Found {MismatchedAssignments.Num()} static mesh actors assigned to suboptimal Instanced vs Merged HLOD layers.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} static mesh actors assigned to suboptimal Instanced vs Merged HLOD layers.", MismatchedAssignments.Num());
 }
 else
 {
-	Log(f"Verified HLOD builder suitability across {AuditedActors} static mesh actors.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified HLOD builder suitability across {} static mesh actors.", AuditedActors);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

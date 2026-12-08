@@ -38,7 +38,7 @@ for (int32 Idx = 0; Idx < Pawns.Num(); ++Idx)
 	{
 		FJsonObject Item;
 		Item.SetStringField("pawn", Pawn.GetActorNameOrLabel());
-		Item.SetStringField("class", f"{Pawn.GetClass().GetName()}");
+		Item.SetStringField("class", FString::Format("{}", Pawn.GetClass().GetName()));
 		Item.SetBoolField("isHidden", Pawn.IsHidden());
 		Item.SetBoolField("isTicking", Pawn.IsActorTickEnabled());
 		Orphaned.AddObject(Item);
@@ -46,11 +46,11 @@ for (int32 Idx = 0; Idx < Pawns.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("pawnCount", Pawns.Num());
 Report.SetNumberField("orphanedCount", Orphaned.Num());
 Report.SetArrayField("orphanedPawns", Orphaned);
 
-Log(f"Unpossessed pawn check: {Pawns.Num()} pawns, {Orphaned.Num()} unpossessed.");
+UE_LOGFMT(LogAngelscript, Log, "Unpossessed pawn check: {} pawns, {} unpossessed.", Pawns.Num(), Orphaned.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

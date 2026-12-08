@@ -86,12 +86,12 @@ for (int32 Index = 0; Index < Characters.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("characterCount", Characters.Num());
 Report.SetNumberField("findingCount", Findings.Num());
 Report.SetArrayField("findings", Findings);
 Report.SetArrayField("telemetry", Telemetry);
 
-Log(f"Gravity and jump validation scanned {Characters.Num()} characters and flagged {Findings.Num()} tuning issues.");
+UE_LOGFMT(LogAngelscript, Log, "Gravity and jump validation scanned {} characters and flagged {} tuning issues.", Characters.Num(), Findings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

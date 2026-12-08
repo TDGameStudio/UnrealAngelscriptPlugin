@@ -59,7 +59,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			OverBudgetCollections++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Geo.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Geo.GetName()));
 			Item.SetNumberField("totalPieces", GeoStats.TotalPieces);
 			Item.SetNumberField("awakeDynamicPieces", GeoStats.AwakeDynamicPieces);
 			Item.SetNumberField("activeClusters", GeoStats.ActiveClusterCount);
@@ -69,7 +69,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("geometryCollectionCount", TotalCollections);
 Report.SetNumberField("totalAwakeDynamicShards", ActiveDynamicShards);
 Report.SetNumberField("overBudgetCollections", OverBudgetCollections);
@@ -77,11 +77,11 @@ Report.SetArrayField("heavyCollections", HeavyCollections);
 
 if (OverBudgetCollections > 0)
 {
-	Warning(f"Found {OverBudgetCollections} GeometryCollections exceeding {ShardBudgetPerActor} awake shards (total {ActiveDynamicShards}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} GeometryCollections exceeding {} awake shards (total {}).", OverBudgetCollections, ShardBudgetPerActor, ActiveDynamicShards);
 }
 else
 {
-	Log(f"Audited {TotalCollections} GeometryCollections with {ActiveDynamicShards} awake dynamic shards.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} GeometryCollections with {} awake dynamic shards.", TotalCollections, ActiveDynamicShards);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

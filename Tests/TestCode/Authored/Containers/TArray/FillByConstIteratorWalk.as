@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<int32> is filled then walked with an iterator.
+ * @summary An & TArray<int32> is filled then walked with an iterator.
  * @topic Containers
  *
  * FillByConstIteratorWalk
  */
 /**
  * @begin FillByConstIteratorWalk
- * @summary An &out TArray<int32> is filled then walked with an iterator.
+ * @summary An & TArray<int32> is filled then walked with an iterator.
  * @topic Containers
  */
-void FillByConstIteratorWalk(TArray<int32>&out Result)
+void FillByConstIteratorWalk(TArray<int32>& Result)
 {
 	Result.Add(1);
 	Result.Add(2);

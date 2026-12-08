@@ -32,8 +32,10 @@ FJsonArray StaleRedirects;
 FJsonArray ChainedRedirects;
 FJsonArray CircularRedirects;
 
-for (auto OldTag, auto TargetTag : RedirectMap)
+for (auto& __Pair : RedirectMap)
 {
+	auto OldTag = __Pair.Key;
+	auto TargetTag = __Pair.Value;
 	if (RedirectMap.Contains(TargetTag))
 	{
 		FName Walk = TargetTag;
@@ -90,6 +92,6 @@ Report.SetArrayField("staleRedirects", StaleRedirects);
 Report.SetArrayField("chainedRedirects", ChainedRedirects);
 Report.SetArrayField("circularRedirects", CircularRedirects);
 
-Log(f"GameplayTag redirect audit: {RedirectMap.Num()} redirects; {StaleRedirects.Num()} stale targets, {ChainedRedirects.Num()} multi-hop chains, {CircularRedirects.Num()} cycles.");
+UE_LOGFMT(LogAngelscript, Log, "GameplayTag redirect audit: {} redirects; {} stale targets, {} multi-hop chains, {} cycles.", RedirectMap.Num(), StaleRedirects.Num(), ChainedRedirects.Num(), CircularRedirects.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

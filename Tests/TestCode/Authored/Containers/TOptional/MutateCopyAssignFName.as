@@ -1,19 +1,19 @@
 /**
  * @version v1
- * @summary An &inout TOptional<FName> is overwritten by copy assignment.
+ * @summary An & TOptional<FName> is overwritten by copy assignment.
  * @topic Containers
  *
  * MutateCopyAssignFName
  */
 /**
  * @begin MutateCopyAssignFName
- * @summary An &inout TOptional<FName> is overwritten by copy assignment.
+ * @summary An & TOptional<FName> is overwritten by copy assignment.
  * @topic Containers
  */
-void MutateCopyAssignFName(TOptional<FName>&inout Value)
+void MutateCopyAssignFName(TOptional<FName>& Value)
 {
 	TOptional<FName> Other;
-	Other.Set(n"Green");
+	Other.Set(FName("Green"));
 	Value = Other;
 }
 /** @end */

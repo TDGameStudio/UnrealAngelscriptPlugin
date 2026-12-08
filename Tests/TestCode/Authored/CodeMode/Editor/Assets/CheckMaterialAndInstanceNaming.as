@@ -23,7 +23,7 @@ FTopLevelAssetPath ParamCollectionPath("/Script/Engine.MaterialParameterCollecti
 
 FARFilter Filter;
 Filter.bRecursivePaths = true;
-Filter.PackagePaths.Add(n"/Game");
+Filter.PackagePaths.Add(FName("/Game"));
 Filter.ClassPaths.Add(MasterPath);
 Filter.ClassPaths.Add(InstancePath);
 Filter.ClassPaths.Add(FunctionPath);
@@ -38,7 +38,7 @@ int32 CompliantCount = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	FString Name = f"{Asset.AssetName}";
+	FString Name = FString::Format("{}", Asset.AssetName);
 	FString ExpectedPrefix = "M_";
 
 	if (Asset.AssetClassPath == InstancePath)
@@ -76,8 +76,8 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"Detected {Violations.Num()} material-family naming prefix violations.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} material-family naming prefix violations.", Violations.Num());
 }
-Log(f"Material naming audit complete: {CompliantCount} compliant, {Violations.Num()} non-compliant.");
+UE_LOGFMT(LogAngelscript, Log, "Material naming audit complete: {} compliant, {} non-compliant.", CompliantCount, Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

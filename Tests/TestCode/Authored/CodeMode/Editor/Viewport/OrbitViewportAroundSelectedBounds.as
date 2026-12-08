@@ -97,6 +97,6 @@ Report.SetNumberField("orbitAnglesEvaluated", NumAngles);
 Report.SetNumberField("unobstructedAngles", UnobstructedCount);
 Report.SetArrayField("vantagePoints", VantagePoints);
 
-Log(f"Evaluated {NumAngles} orbital camera positions around {Selected.Num()} selected actor(s); {UnobstructedCount} unobstructed.");
+UE_LOGFMT(LogAngelscript, Log, "Evaluated {} orbital camera positions around {} selected actor(s); {} unobstructed.", NumAngles, Selected.Num(), UnobstructedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

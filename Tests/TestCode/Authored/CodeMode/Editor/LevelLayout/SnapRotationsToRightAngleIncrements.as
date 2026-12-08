@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<AActor> ModularWalls;
-GetAllActorsOfClassWithTag(n"ModularWall", ModularWalls);
+GetAllActorsOfClassWithTag(FName("ModularWall"), ModularWalls);
 
 float64 SnapStepDeg = 90.0;
 int32 QuantizedCount = 0;
@@ -66,6 +66,6 @@ Report.SetNumberField("quantizedCount", QuantizedCount);
 Report.SetNumberField("totalCorrectionDeg", TotalCorrectionDeg);
 Report.SetArrayField("quantizedWalls", QuantizedList);
 
-Log(f"Snapped {QuantizedCount} modular walls to 90-degree increments (total correction {TotalCorrectionDeg} deg).");
+UE_LOGFMT(LogAngelscript, Log, "Snapped {} modular walls to 90-degree increments (total correction {} deg).", QuantizedCount, TotalCorrectionDeg);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

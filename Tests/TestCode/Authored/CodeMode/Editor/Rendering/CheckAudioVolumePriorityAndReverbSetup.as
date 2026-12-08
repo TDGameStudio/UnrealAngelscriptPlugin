@@ -73,7 +73,7 @@ for (int32 Left = 0; Left < EnabledPriorities.Num(); ++Left)
 	}
 }
 
-Log(f"Audited {AudioVolumes.Num()} AudioVolumes: enabled={EnabledCount}, disabled={DisabledCount}, priorityConflicts={DuplicatePriorities.Num()}.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} AudioVolumes: enabled={}, disabled={}, priorityConflicts={}.", AudioVolumes.Num(), EnabledCount, DisabledCount, DuplicatePriorities.Num());
 
 FJsonObject Report;
 Report.SetNumberField("totalAudioVolumes", AudioVolumes.Num());

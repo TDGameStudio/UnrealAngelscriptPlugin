@@ -582,13 +582,13 @@ class ACoveragePhysicsActorCollisionEventsActor : AActor
 	void BeginPlay()
 	{
 		Sphere.SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
-		Sphere.SetCollisionProfileName(n"OverlapAllDynamic");
+		Sphere.SetCollisionProfileName(FName("OverlapAllDynamic"));
 		Sphere.SetNotifyRigidBodyCollision(true);
 		Sphere.SetGenerateOverlapEvents(true);
 
-		OnActorHit.AddUFunction(this, n"OnActorHitEvent");
-		OnActorBeginOverlap.AddUFunction(this, n"OnActorBeginOverlapEvent");
-		OnActorEndOverlap.AddUFunction(this, n"OnActorEndOverlapEvent");
+		OnActorHit.AddUFunction(this, FName("OnActorHitEvent"));
+		OnActorBeginOverlap.AddUFunction(this, FName("OnActorBeginOverlapEvent"));
+		OnActorEndOverlap.AddUFunction(this, FName("OnActorEndOverlapEvent"));
 		ActorDelegatesBound = true;
 	}
 
@@ -605,7 +605,7 @@ class ACoveragePhysicsActorCollisionEventsActor : AActor
 	 * @Param Hit the hit result
 	 */
 	UFUNCTION()
-	void OnActorHitEvent(AActor SelfActor, AActor OtherActor, FVector NormalImpulse, const FHitResult&in Hit)
+	void OnActorHitEvent(AActor SelfActor, AActor OtherActor, FVector NormalImpulse, const FHitResult& Hit)
 	{
 		ActorHitCount += 1;
 	}

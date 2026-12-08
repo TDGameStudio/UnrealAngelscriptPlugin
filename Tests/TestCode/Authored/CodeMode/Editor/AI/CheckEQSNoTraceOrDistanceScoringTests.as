@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray FlaggedOptions;
 int32 ScannedQueries = 0;
@@ -27,7 +27,7 @@ int32 MissingSpatialTestCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"EnvQuery")
+	if (Assets[Index].AssetClassPath.AssetName != FName("EnvQuery"))
 	{
 		continue;
 	}
@@ -100,11 +100,11 @@ Report.SetArrayField("flaggedOptions", FlaggedOptions);
 
 if (FlaggedOptions.Num() > 0)
 {
-	Warning(f"Flagged {FlaggedOptions.Num()} EQS options ({ZeroTestOptionCount} with zero tests, {MissingSpatialTestCount} lacking distance/trace/pathfinding tests).");
+	UE_LOGFMT(LogAngelscript, Warning, "Flagged {} EQS options ({} with zero tests, {} lacking distance/trace/pathfinding tests).", FlaggedOptions.Num(), ZeroTestOptionCount, MissingSpatialTestCount);
 }
 else
 {
-	Log(f"All {ScannedQueries} UEnvQuery assets include distance, trace, or pathfinding tests on every option.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} UEnvQuery assets include distance, trace, or pathfinding tests on every option.", ScannedQueries);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Textures;
-FTopLevelAssetPath TexClass(n"/Script/Engine", n"Texture2D");
+FTopLevelAssetPath TexClass(FName("/Script/Engine"), FName("Texture2D"));
 IAssetRegistry::GetAssetsByClass(TexClass, Textures);
 
 FJsonArray MissingStripOverrides;
@@ -63,6 +63,6 @@ Report.SetNumberField("highResTexturesChecked", HighResChecked);
 Report.SetNumberField("missingOverrideCount", MissingStripOverrides.Num());
 Report.SetArrayField("missingStripOverrides", MissingStripOverrides);
 
-Log(f"Audited {HighResChecked} high-res textures for target platform strip rules: {MissingStripOverrides.Num()} missing mobile caps.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} high-res textures for target platform strip rules: {} missing mobile caps.", HighResChecked, MissingStripOverrides.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

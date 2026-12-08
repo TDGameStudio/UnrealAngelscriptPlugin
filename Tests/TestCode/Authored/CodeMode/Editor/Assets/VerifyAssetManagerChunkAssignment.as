@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> DlcAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/DLC", DlcAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/DLC"), DlcAssets, true);
 
 TMap<int32, int32> ChunkHistogram;
 FJsonArray InvalidChunkAssets;
@@ -27,11 +27,11 @@ for (int32 Index = 0; Index < DlcAssets.Num(); ++Index)
 {
 	FAssetData Asset = DlcAssets[Index];
 	FString ChunkTag;
-	bool bHasChunkTag = IAssetRegistry::GetAssetTagValue(Asset, n"ChunkId", ChunkTag) && !ChunkTag.IsEmpty();
+	bool bHasChunkTag = IAssetRegistry::GetAssetTagValue(Asset, FName("ChunkId"), ChunkTag) && !ChunkTag.IsEmpty();
 	if (!bHasChunkTag)
 	{
 		FJsonObject Missing;
-		Missing.SetStringField("packageName", f"{Asset.PackageName}");
+		Missing.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
 		Missing.SetStringField("reason", "MissingChunkIdTag");
 		InvalidChunkAssets.AddObject(Missing);
 		continue;
@@ -41,7 +41,7 @@ for (int32 Index = 0; Index < DlcAssets.Num(); ++Index)
 	if (ChunkId <= 0)
 	{
 		FJsonObject Invalid;
-		Invalid.SetStringField("packageName", f"{Asset.PackageName}");
+		Invalid.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
 		Invalid.SetNumberField("chunkId", ChunkId);
 		Invalid.SetStringField("reason", "NonPositiveDlcChunkId");
 		InvalidChunkAssets.AddObject(Invalid);
@@ -61,9 +61,11 @@ for (int32 Index = 0; Index < DlcAssets.Num(); ++Index)
 }
 
 FJsonObject ChunkCountsJson;
-for (auto MapKey, auto MapValue : ChunkHistogram)
+for (auto& __Pair : ChunkHistogram)
 {
-	ChunkCountsJson.SetNumberField(f"Chunk_{MapKey}", MapValue);
+	auto MapKey = __Pair.Key;
+	auto MapValue = __Pair.Value;
+	ChunkCountsJson.SetNumberField(FString::Format("Chunk_{}", MapKey), MapValue);
 }
 
 FJsonObject Report;
@@ -75,11 +77,11 @@ Report.SetArrayField("invalidChunkAssets", InvalidChunkAssets);
 
 if (InvalidChunkAssets.Num() > 0)
 {
-	Warning(f"Chunk assignment audit flagged {InvalidChunkAssets.Num()} DLC assets with missing or invalid chunk IDs.");
+	UE_LOGFMT(LogAngelscript, Warning, "Chunk assignment audit flagged {} DLC assets with missing or invalid chunk IDs.", InvalidChunkAssets.Num());
 }
 else
 {
-	Log(f"Verified {ValidChunkAssets} DLC assets have valid positive pak chunk assignments.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} DLC assets have valid positive pak chunk assignments.", ValidChunkAssets);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -29,7 +29,7 @@ bool bHighResimRate = NetStats.ResimulationsPerSecond > 4.0;
 bool bLargeCorrection = NetStats.MaxCorrectionDistanceCm > 75.0;
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("replicatedPhysicsActors", NetStats.ReplicatedActorCount);
 Report.SetNumberField("resimulationsPerSecond", NetStats.ResimulationsPerSecond);
 Report.SetNumberField("avgResimSteps", NetStats.AvgResimulationSteps);
@@ -40,11 +40,11 @@ Report.SetBoolField("largeCorrectionDetected", bLargeCorrection);
 
 if (bHighResimRate || bLargeCorrection)
 {
-	Warning(f"Networked physics instability: {NetStats.ResimulationsPerSecond} resims/sec, max snap {NetStats.MaxCorrectionDistanceCm} cm.");
+	UE_LOGFMT(LogAngelscript, Warning, "Networked physics instability: {} resims/sec, max snap {} cm.", NetStats.ResimulationsPerSecond, NetStats.MaxCorrectionDistanceCm);
 }
 else
 {
-	Log(f"Networked Chaos physics stable across {NetStats.ReplicatedActorCount} replicated actors.");
+	UE_LOGFMT(LogAngelscript, Log, "Networked Chaos physics stable across {} replicated actors.", NetStats.ReplicatedActorCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

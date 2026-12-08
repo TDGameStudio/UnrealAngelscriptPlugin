@@ -338,7 +338,7 @@ class ATestActorCreateComponent : AActor
 	UFUNCTION()
 	USceneComponent CreateDynamicRootForCpp()
 	{
-		return Cast<USceneComponent>(CreateComponent(USceneComponent::StaticClass(), n"DynamicRoot"));
+		return Cast<USceneComponent>(CreateComponent(USceneComponent::StaticClass(), FName("DynamicRoot")));
 	}
 
 	/**
@@ -352,7 +352,7 @@ class ATestActorCreateComponent : AActor
 	UFUNCTION()
 	USceneComponent CreateDynamicChildForCpp()
 	{
-		return Cast<USceneComponent>(CreateComponent(USceneComponent::StaticClass(), n"DynamicChild"));
+		return Cast<USceneComponent>(CreateComponent(USceneComponent::StaticClass(), FName("DynamicChild")));
 	}
 
 	/**
@@ -366,7 +366,7 @@ class ATestActorCreateComponent : AActor
 	UFUNCTION()
 	UBillboardComponent CreateDynamicBillboardForCpp()
 	{
-		return Cast<UBillboardComponent>(CreateComponent(UBillboardComponent::StaticClass(), n"DynamicBillboard"));
+		return Cast<UBillboardComponent>(CreateComponent(UBillboardComponent::StaticClass(), FName("DynamicBillboard")));
 	}
 
 	/**
@@ -380,7 +380,7 @@ class ATestActorCreateComponent : AActor
 	UFUNCTION()
 	USceneComponent CreateNamedSceneForCpp()
 	{
-		return Cast<USceneComponent>(CreateComponent(USceneComponent::StaticClass(), n"CppReturnedNamedScene"));
+		return Cast<USceneComponent>(CreateComponent(USceneComponent::StaticClass(), FName("CppReturnedNamedScene")));
 	}
 
 	/**
@@ -394,7 +394,7 @@ class ATestActorCreateComponent : AActor
 	UFUNCTION()
 	UActorComponent FindDynamicRootForCpp()
 	{
-		return GetComponent(USceneComponent::StaticClass(), n"DynamicRoot");
+		return GetComponent(USceneComponent::StaticClass(), FName("DynamicRoot"));
 	}
 
 	/**
@@ -408,7 +408,7 @@ class ATestActorCreateComponent : AActor
 	UFUNCTION()
 	UActorComponent FindDynamicBillboardForCpp()
 	{
-		return GetComponent(UBillboardComponent::StaticClass(), n"DynamicBillboard");
+		return GetComponent(UBillboardComponent::StaticClass(), FName("DynamicBillboard"));
 	}
 
 	/**
@@ -424,7 +424,7 @@ class ATestActorCreateComponent : AActor
 	UFUNCTION()
 	UActorComponent FindDynamicBillboardAsWrongTypeForCpp()
 	{
-		return GetComponent(UStaticMeshComponent::StaticClass(), n"DynamicBillboard");
+		return GetComponent(UStaticMeshComponent::StaticClass(), FName("DynamicBillboard"));
 	}
 
 	/**
@@ -925,15 +925,15 @@ class AEnhancedInputCoverageActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		Action = Cast<UInputAction>(NewObject(this, UInputAction::StaticClass(), n"CoverageAction", true));
-		UEnhancedInputComponent EnhancedComponent = Cast<UEnhancedInputComponent>(NewObject(this, UEnhancedInputComponent::StaticClass(), n"CoverageEnhancedInputComponent", true));
+		Action = Cast<UInputAction>(NewObject(this, UInputAction::StaticClass(), FName("CoverageAction"), true));
+		UEnhancedInputComponent EnhancedComponent = Cast<UEnhancedInputComponent>(NewObject(this, UEnhancedInputComponent::StaticClass(), FName("CoverageEnhancedInputComponent"), true));
 		if (Action == nullptr || EnhancedComponent == nullptr)
 		{
 			return;
 		}
 
 		FEnhancedInputActionHandlerDynamicSignature StartedDelegate;
-		StartedDelegate.BindUFunction(this, n"OnAction");
+		StartedDelegate.BindUFunction(this, FName("OnAction"));
 		EnhancedComponent.BindAction(Action, ETriggerEvent::Started, StartedDelegate);
 		EnhancedComponent.BindAction(Action, ETriggerEvent::Ongoing, StartedDelegate);
 		EnhancedComponent.BindAction(Action, ETriggerEvent::Triggered, StartedDelegate);
@@ -945,7 +945,7 @@ class AEnhancedInputCoverageActor : AActor
 		bActionValueBindingAdded = EnhancedComponent.HasBindings();
 
 		FInputDebugKeyHandlerDynamicSignature DebugDelegate;
-		DebugDelegate.BindUFunction(this, n"OnDebug");
+		DebugDelegate.BindUFunction(this, FName("OnDebug"));
 		EnhancedComponent.BindDebugKey(FInputChord(EKeys::SpaceBar), EInputEvent::IE_Pressed, DebugDelegate, true);
 		bDebugBindingAdded = EnhancedComponent.HasBindings();
 
@@ -1076,15 +1076,15 @@ class ACoverageEventBuiltInActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		OnActorBeginOverlap.AddUFunction(this, n"HandleActorBeginOverlap");
-		OnActorHit.AddUFunction(this, n"HandleActorHit");
-		OnClicked.AddUFunction(this, n"HandleActorClicked");
-		OnReleased.AddUFunction(this, n"HandleActorReleased");
+		OnActorBeginOverlap.AddUFunction(this, FName("HandleActorBeginOverlap"));
+		OnActorHit.AddUFunction(this, FName("HandleActorHit"));
+		OnClicked.AddUFunction(this, FName("HandleActorClicked"));
+		OnReleased.AddUFunction(this, FName("HandleActorReleased"));
 
-		SphereComp.OnComponentHit.AddUFunction(this, n"HandleComponentHit");
-		SphereComp.OnComponentBeginOverlap.AddUFunction(this, n"HandleComponentBeginOverlap");
-		SphereComp.OnClicked.AddUFunction(this, n"HandleComponentClicked");
-		SphereComp.OnReleased.AddUFunction(this, n"HandleComponentReleased");
+		SphereComp.OnComponentHit.AddUFunction(this, FName("HandleComponentHit"));
+		SphereComp.OnComponentBeginOverlap.AddUFunction(this, FName("HandleComponentBeginOverlap"));
+		SphereComp.OnClicked.AddUFunction(this, FName("HandleComponentClicked"));
+		SphereComp.OnReleased.AddUFunction(this, FName("HandleComponentReleased"));
 	}
 
 	/**
@@ -1116,7 +1116,7 @@ class ACoverageEventBuiltInActor : AActor
 	 * @Param Hit the hit result
 	 */
 	UFUNCTION()
-	void HandleActorHit(AActor SelfActor, AActor OtherActor, FVector NormalImpulse, const FHitResult&in Hit)
+	void HandleActorHit(AActor SelfActor, AActor OtherActor, FVector NormalImpulse, const FHitResult& Hit)
 	{
 		ActorHitCount += 1;
 	}
@@ -1167,7 +1167,7 @@ class ACoverageEventBuiltInActor : AActor
 	 * @Param Hit the hit result
 	 */
 	UFUNCTION()
-	void HandleComponentHit(UPrimitiveComponent HitComponent, AActor OtherActor, UPrimitiveComponent OtherComp, FVector NormalImpulse, const FHitResult&in Hit)
+	void HandleComponentHit(UPrimitiveComponent HitComponent, AActor OtherActor, UPrimitiveComponent OtherComp, FVector NormalImpulse, const FHitResult& Hit)
 	{
 		ComponentHitCount += 1;
 	}
@@ -1187,7 +1187,7 @@ class ACoverageEventBuiltInActor : AActor
 	 * @Param SweepResult the sweep result
 	 */
 	UFUNCTION()
-	void HandleComponentBeginOverlap(UPrimitiveComponent OverlappedComponent, AActor OtherActor, UPrimitiveComponent OtherComp, int OtherBodyIndex, bool bFromSweep, const FHitResult&in SweepResult)
+	void HandleComponentBeginOverlap(UPrimitiveComponent OverlappedComponent, AActor OtherActor, UPrimitiveComponent OtherComp, int OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 	{
 		ComponentBeginOverlapCount += 1;
 	}

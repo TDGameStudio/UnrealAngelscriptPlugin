@@ -48,7 +48,7 @@ for (int32 Idx = 0; Idx < StreamingLevels.Num(); ++Idx)
 	{
 		ActiveVisibleScenarios += 1;
 		FJsonObject Item;
-		Item.SetStringField("packageName", f"{Sublevel.GetWorldAssetPackageFName()}");
+		Item.SetStringField("packageName", FString::Format("{}", Sublevel.GetWorldAssetPackageFName()));
 		Item.SetBoolField("shouldBeVisible", Sublevel.ShouldBeVisible());
 		ActiveScenarios.AddObject(Item);
 	}
@@ -57,7 +57,7 @@ for (int32 Idx = 0; Idx < StreamingLevels.Num(); ++Idx)
 bool bMutuallyExclusiveValid = (ActiveVisibleScenarios <= 1);
 if (!bMutuallyExclusiveValid)
 {
-	Warning(f"Multiple lighting scenario sublevels ({ActiveVisibleScenarios}) are visible simultaneously.");
+	UE_LOGFMT(LogAngelscript, Warning, "Multiple lighting scenario sublevels ({}) are visible simultaneously.", ActiveVisibleScenarios);
 }
 
 FJsonObject Report;
@@ -66,6 +66,6 @@ Report.SetNumberField("activeVisibleScenarios", ActiveVisibleScenarios);
 Report.SetBoolField("mutuallyExclusiveValid", bMutuallyExclusiveValid);
 Report.SetArrayField("activeScenarios", ActiveScenarios);
 
-Log(f"Lighting scenario audit: {ActiveVisibleScenarios} visible out of {LightingScenarioTotal} loaded scenarios (valid={bMutuallyExclusiveValid}).");
+UE_LOGFMT(LogAngelscript, Log, "Lighting scenario audit: {} visible out of {} loaded scenarios (valid={}).", ActiveVisibleScenarios, LightingScenarioTotal, bMutuallyExclusiveValid);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

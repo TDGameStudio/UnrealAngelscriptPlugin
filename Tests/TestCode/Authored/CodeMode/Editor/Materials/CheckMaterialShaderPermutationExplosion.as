@@ -19,7 +19,7 @@
  */
 int32 MaxEstimatedPermutations = 512;
 TArray<FAssetData> Materials;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("Material")), Materials);
 
 FJsonArray ExplodingMaterials;
 int32 InspectedCount = 0;
@@ -27,7 +27,7 @@ int32 PeakPermutations = 0;
 
 for (int32 Index = 0; Index < Materials.Num(); ++Index)
 {
-	FString PackageStr = f"{Materials[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", Materials[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -69,11 +69,11 @@ Report.SetArrayField("explodingMaterials", ExplodingMaterials);
 
 if (ExplodingMaterials.Num() > 0)
 {
-	Warning(f"Detected {ExplodingMaterials.Num()} master materials exceeding {MaxEstimatedPermutations} estimated shader permutations (peak: {PeakPermutations}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} master materials exceeding {} estimated shader permutations (peak: {}).", ExplodingMaterials.Num(), MaxEstimatedPermutations, PeakPermutations);
 }
 else
 {
-	Log(f"All {InspectedCount} master materials stayed under {MaxEstimatedPermutations} estimated shader permutations.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} master materials stayed under {} estimated shader permutations.", InspectedCount, MaxEstimatedPermutations);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

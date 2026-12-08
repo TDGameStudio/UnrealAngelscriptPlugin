@@ -61,9 +61,9 @@ for (int32 Index = 0; Index < ActorDescs.Num(); ++Index)
 	{
 		FVector Size = Bounds.GetSize();
 		FJsonObject Entry;
-		Entry.SetStringField("actorLabel", f"{Desc.ActorLabel}");
-		Entry.SetStringField("nativeClass", f"{Desc.NativeClass}");
-		Entry.SetStringField("runtimeGrid", f"{Desc.RuntimeGrid}");
+		Entry.SetStringField("actorLabel", FString::Format("{}", Desc.ActorLabel));
+		Entry.SetStringField("nativeClass", FString::Format("{}", Desc.NativeClass));
+		Entry.SetStringField("runtimeGrid", FString::Format("{}", Desc.RuntimeGrid));
 		Entry.SetNumberField("cellSpanX", SpanX);
 		Entry.SetNumberField("cellSpanY", SpanY);
 		Entry.SetNumberField("cellFootprint", CellFootprint);
@@ -74,7 +74,7 @@ for (int32 Index = 0; Index < ActorDescs.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("referenceCellSizeCm", ReferenceCellSizeCm);
 Report.SetNumberField("maxAllowedCellFootprint", MaxAllowedCellFootprint);
 Report.SetNumberField("spatialActorsInspected", SpatialActorsInspected);
@@ -84,11 +84,11 @@ Report.SetArrayField("boundsOutliers", BoundsOutliers);
 
 if (BoundsOutliers.Num() > 0)
 {
-	Warning(f"Found {BoundsOutliers.Num()} World Partition actors spanning more than {MaxAllowedCellFootprint} streaming cells (peak {LargestCellFootprint}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} World Partition actors spanning more than {} streaming cells (peak {}).", BoundsOutliers.Num(), MaxAllowedCellFootprint, LargestCellFootprint);
 }
 else
 {
-	Log(f"Audited {SpatialActorsInspected} spatially loaded actors; all bounds fit within {MaxAllowedCellFootprint} cells.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} spatially loaded actors; all bounds fit within {} cells.", SpatialActorsInspected, MaxAllowedCellFootprint);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

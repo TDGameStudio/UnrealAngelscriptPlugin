@@ -46,8 +46,10 @@ for (int32 i = 0; i < Modules.Num(); ++i)
 }
 
 FJsonObject PhaseHistogram;
-for (auto PhaseName, auto Count : PhaseCounts)
+for (auto& __Pair : PhaseCounts)
 {
+	auto PhaseName = __Pair.Key;
+	auto Count = __Pair.Value;
 	PhaseHistogram.SetNumberField(PhaseName, Count);
 }
 
@@ -58,6 +60,6 @@ Report.SetNumberField("earlyProjectModuleCount", EarlyPhaseModules.Num());
 Report.SetObjectField("loadingPhaseHistogram", PhaseHistogram);
 Report.SetArrayField("earlyProjectModules", EarlyPhaseModules);
 
-Log(f"Audited {Modules.Num()} plugin module LoadingPhase entries: {EarlyPhaseModules.Num()} early-phase project modules.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} plugin module LoadingPhase entries: {} early-phase project modules.", Modules.Num(), EarlyPhaseModules.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

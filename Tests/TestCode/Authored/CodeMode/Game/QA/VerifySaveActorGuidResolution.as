@@ -24,7 +24,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> SaveableActors;
-GetAllActorsOfClassWithTag(n"Saveable", SaveableActors);
+GetAllActorsOfClassWithTag(FName("Saveable"), SaveableActors);
 
 TMap<FString, int32> LiveGuidCounts;
 FJsonArray DuplicateLiveGuids;
@@ -37,7 +37,7 @@ for (int32 Idx = 0; Idx < SaveableActors.Num(); ++Idx)
 		continue;
 	}
 
-	FString GuidStr = CodeMode::Reflection::GetPropertyText(Actor, n"SaveGuid");
+	FString GuidStr = CodeMode::Reflection::GetPropertyText(Actor, FName("SaveGuid"));
 	if (GuidStr.IsEmpty())
 	{
 		continue;
@@ -81,6 +81,6 @@ Report.SetBoolField("passed", DuplicateLiveGuids.Num() == 0 && DanglingSavedGuid
 Report.SetArrayField("duplicateLiveGuids", DuplicateLiveGuids);
 Report.SetArrayField("danglingSavedGuids", DanglingSavedGuids);
 
-Log(f"SaveGame GUID audit checked {SavedGuids.Num()} saved GUIDs against {SaveableActors.Num()} live actors ({DanglingSavedGuids.Num()} dangling, {DuplicateLiveGuids.Num()} duplicate).");
+UE_LOGFMT(LogAngelscript, Log, "SaveGame GUID audit checked {} saved GUIDs against {} live actors ({} dangling, {} duplicate).", SavedGuids.Num(), SaveableActors.Num(), DanglingSavedGuids.Num(), DuplicateLiveGuids.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

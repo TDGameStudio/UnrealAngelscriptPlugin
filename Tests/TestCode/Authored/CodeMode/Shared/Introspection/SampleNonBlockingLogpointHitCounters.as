@@ -53,6 +53,6 @@ Report.SetBoolField("removed", bRemoved);
 Report.SetNumberField("sampleCount", Samples.Num());
 Report.SetArrayField("samples", SampleEntries);
 
-Log(f"Logpoint lifecycle complete for {TargetScriptFile}:{TargetLine} (registered={bRegistered}, samples={Samples.Num()}, removed={bRemoved}).");
+UE_LOGFMT(LogAngelscript, Log, "Logpoint lifecycle complete for {}:{} (registered={}, samples={}, removed={}).", TargetScriptFile, TargetLine, bRegistered, Samples.Num(), bRemoved);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

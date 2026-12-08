@@ -74,6 +74,6 @@ Report.SetNumberField("clientCount", Clients.Num());
 Report.SetNumberField("saturatedClients", SaturatedCount);
 Report.SetArrayField("connections", ConnectionStats);
 
-Log(f"UNetDriver {NetDriver.NetDriverName}: Out={NetDriver.OutBytesPerSecond} B/s, In={NetDriver.InBytesPerSecond} B/s, {SaturatedCount}/{Clients.Num()} clients saturated.");
+UE_LOGFMT(LogAngelscript, Log, "UNetDriver {}: Out={} B/s, In={} B/s, {}/{} clients saturated.", NetDriver.NetDriverName, NetDriver.OutBytesPerSecond, NetDriver.InBytesPerSecond, SaturatedCount, Clients.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

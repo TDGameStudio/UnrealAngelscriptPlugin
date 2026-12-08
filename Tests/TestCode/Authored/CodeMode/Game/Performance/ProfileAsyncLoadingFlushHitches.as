@@ -38,11 +38,11 @@ Report.SetBoolField("syncHitchRiskDetected", bSyncHitchDetected);
 
 if (bSyncHitchDetected)
 {
-	Warning(f"Async loader hitch risk: {LoaderStats.SyncLoadCount} sync loads, last flush={LoaderStats.LastFlushDurationMs} ms ({LoaderStats.LastSyncLoadedPackage}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Async loader hitch risk: {} sync loads, last flush={} ms ({}).", LoaderStats.SyncLoadCount, LoaderStats.LastFlushDurationMs, LoaderStats.LastSyncLoadedPackage);
 }
 else
 {
-	Log(f"Async loader healthy: {LoaderStats.NumQueuedPackages} queued, {LoaderStats.NumAsyncLoadingPackages} loading, 0 sync loads.");
+	UE_LOGFMT(LogAngelscript, Log, "Async loader healthy: {} queued, {} loading, 0 sync loads.", LoaderStats.NumQueuedPackages, LoaderStats.NumAsyncLoadingPackages);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

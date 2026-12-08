@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllGameAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", AllGameAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), AllGameAssets, true);
 
 TMap<FString, FString> FirstOwnerById;
 TMap<FString, int32> CollisionCounts;
@@ -29,16 +29,16 @@ for (int32 Index = 0; Index < AllGameAssets.Num(); ++Index)
 	FAssetData Asset = AllGameAssets[Index];
 	FString PrimaryType;
 	FString PrimaryName;
-	bool bHasType = IAssetRegistry::GetAssetTagValue(Asset, n"PrimaryAssetType", PrimaryType) && !PrimaryType.IsEmpty();
-	bool bHasName = IAssetRegistry::GetAssetTagValue(Asset, n"PrimaryAssetName", PrimaryName) && !PrimaryName.IsEmpty();
+	bool bHasType = IAssetRegistry::GetAssetTagValue(Asset, FName("PrimaryAssetType"), PrimaryType) && !PrimaryType.IsEmpty();
+	bool bHasName = IAssetRegistry::GetAssetTagValue(Asset, FName("PrimaryAssetName"), PrimaryName) && !PrimaryName.IsEmpty();
 	if (!bHasType || !bHasName)
 	{
 		continue;
 	}
 
 	RegisteredPrimaryAssets += 1;
-	FString CompositeId = f"{PrimaryType}:{PrimaryName}";
-	FString PackageStr = f"{Asset.PackageName}";
+	FString CompositeId = FString::Format("{}:{}", PrimaryType, PrimaryName);
+	FString PackageStr = FString::Format("{}", Asset.PackageName);
 
 	FString ExistingOwner;
 	if (FirstOwnerById.Find(CompositeId, ExistingOwner))
@@ -77,11 +77,11 @@ Report.SetArrayField("collisions", Collisions);
 
 if (Collisions.Num() > 0)
 {
-	Warning(f"PrimaryAssetId collision audit detected {Collisions.Num()} duplicate Type:Name registrations.");
+	UE_LOGFMT(LogAngelscript, Warning, "PrimaryAssetId collision audit detected {} duplicate Type:Name registrations.", Collisions.Num());
 }
 else
 {
-	Log(f"Verified {RegisteredPrimaryAssets} PrimaryAssetId registrations with zero collisions.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} PrimaryAssetId registrations with zero collisions.", RegisteredPrimaryAssets);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

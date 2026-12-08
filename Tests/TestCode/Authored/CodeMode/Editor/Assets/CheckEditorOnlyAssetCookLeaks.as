@@ -30,7 +30,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 }
 
 TArray<FAssetData> ShippingMaps;
-IAssetRegistry::GetAssetsByPath(n"/Game/Maps/Shipping", ShippingMaps, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Maps/Shipping"), ShippingMaps, true);
 
 TArray<FName> Queue;
 TSet<FName> Visited;
@@ -55,7 +55,7 @@ while (QueueHead < Queue.Num())
 	for (int32 DepIdx = 0; DepIdx < DirectDeps.Num(); ++DepIdx)
 	{
 		FName DepPkg = DirectDeps[DepIdx];
-		FString DepStr = f"{DepPkg}";
+		FString DepStr = FString::Format("{}", DepPkg);
 		if (!DepStr.StartsWith("/Game/"))
 		{
 			continue;
@@ -69,7 +69,7 @@ while (QueueHead < Queue.Num())
 		if (bEditorFolder || bEditorClass)
 		{
 			FJsonObject Leak;
-			Leak.SetStringField("referencingPackage", f"{CurrentPkg}");
+			Leak.SetStringField("referencingPackage", FString::Format("{}", CurrentPkg));
 			Leak.SetStringField("editorOnlyPackage", DepStr);
 			Leak.SetStringField("assetClass", DepClass);
 			EditorLeaks.AddObject(Leak);
@@ -90,11 +90,11 @@ Report.SetArrayField("editorOnlyLeaks", EditorLeaks);
 
 if (EditorLeaks.Num() > 0)
 {
-	Warning(f"Cook readiness audit detected {EditorLeaks.Num()} EditorOnly or Blutility leaks reachable from shipping maps.");
+	UE_LOGFMT(LogAngelscript, Warning, "Cook readiness audit detected {} EditorOnly or Blutility leaks reachable from shipping maps.", EditorLeaks.Num());
 }
 else
 {
-	Log(f"Verified {Visited.Num()} shipping-closure packages with zero EditorOnly asset leaks.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} shipping-closure packages with zero EditorOnly asset leaks.", Visited.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

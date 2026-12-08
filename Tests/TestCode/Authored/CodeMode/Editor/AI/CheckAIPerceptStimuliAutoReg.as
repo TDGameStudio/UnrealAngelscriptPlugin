@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray Issues;
 int32 InspectedSources = 0;
@@ -27,7 +27,7 @@ int32 NullOrDuplicateCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"Blueprint")
+	if (Assets[Index].AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -108,11 +108,11 @@ Report.SetArrayField("issues", Issues);
 
 if (Issues.Num() > 0)
 {
-	Warning(f"Flagged {Issues.Num()} of {InspectedSources} UAIPerceptionStimuliSourceComponent templates with empty, null, or duplicate sense registrations.");
+	UE_LOGFMT(LogAngelscript, Warning, "Flagged {} of {} UAIPerceptionStimuliSourceComponent templates with empty, null, or duplicate sense registrations.", Issues.Num(), InspectedSources);
 }
 else
 {
-	Log(f"All {InspectedSources} UAIPerceptionStimuliSourceComponent templates have clean, deduplicated sense registration lists.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} UAIPerceptionStimuliSourceComponent templates have clean, deduplicated sense registration lists.", InspectedSources);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

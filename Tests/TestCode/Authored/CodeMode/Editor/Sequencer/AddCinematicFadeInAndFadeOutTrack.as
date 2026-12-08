@@ -61,6 +61,6 @@ Report.SetNumberField("fadeInFrames", 36);
 Report.SetNumberField("fadeOutFrames", 48);
 Report.SetBoolField("fadeAudio", true);
 
-Log(f"Added cinematic fade-in (36f) and fade-out (48f) track to {Sequence.GetPathName()}.");
+UE_LOGFMT(LogAngelscript, Log, "Added cinematic fade-in (36f) and fade-out (48f) track to {}.", Sequence.GetPathName());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

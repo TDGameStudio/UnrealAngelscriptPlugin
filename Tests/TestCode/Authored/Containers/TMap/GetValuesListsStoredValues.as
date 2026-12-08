@@ -13,8 +13,8 @@
 bool GetValuesListsStoredValues()
 {
 	TMap<FName, int32> Map;
-	Map.Add(n"Alpha", 1);
-	Map.Add(n"Beta", 2);
+	Map.Add(FName("Alpha"), 1);
+	Map.Add(FName("Beta"), 2);
 	TArray<int32> OutValues;
 	OutValues.Add(-7);
 	int Before = OutValues.Num();

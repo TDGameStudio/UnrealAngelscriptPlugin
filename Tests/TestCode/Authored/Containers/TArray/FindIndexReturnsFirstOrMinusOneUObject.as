@@ -19,9 +19,9 @@ bool FindIndexReturnsFirstOrMinusOneUObject()
 {
 	TArray<UObject> Empty;
 	TArray<UObject> Values;
-	UObject First = NewObject(GetTransientPackage(), UTArrayFindIndexReturnsFirstOrMinusOneUObjectHost::StaticClass(), n"FindIndex_First", true);
-	UObject Second = NewObject(GetTransientPackage(), UTArrayFindIndexReturnsFirstOrMinusOneUObjectHost::StaticClass(), n"FindIndex_Second", true);
-	UObject Miss = NewObject(GetTransientPackage(), UTArrayFindIndexReturnsFirstOrMinusOneUObjectHost::StaticClass(), n"FindIndex_Miss", true);
+	UObject First = NewObject(GetTransientPackage(), UTArrayFindIndexReturnsFirstOrMinusOneUObjectHost::StaticClass(), FName("FindIndex_First"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTArrayFindIndexReturnsFirstOrMinusOneUObjectHost::StaticClass(), FName("FindIndex_Second"), true);
+	UObject Miss = NewObject(GetTransientPackage(), UTArrayFindIndexReturnsFirstOrMinusOneUObjectHost::StaticClass(), FName("FindIndex_Miss"), true);
 	Values.Add(First);
 	Values.Add(Second);
 	Values.Add(First);

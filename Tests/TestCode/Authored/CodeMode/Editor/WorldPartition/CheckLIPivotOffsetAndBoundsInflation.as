@@ -79,11 +79,11 @@ Report.SetArrayField("outliers", Outliers);
 
 if (Outliers.Num() > 0)
 {
-	Warning(f"Flagged {OffsetOutlierCount} LevelInstances with far-off pivots and {InflatedBoundsCount} with inflated bounds.");
+	UE_LOGFMT(LogAngelscript, Warning, "Flagged {} LevelInstances with far-off pivots and {} with inflated bounds.", OffsetOutlierCount, InflatedBoundsCount);
 }
 else
 {
-	Log(f"Verified centered pivots and healthy bounds across {LevelInstances.Num()} LevelInstances.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified centered pivots and healthy bounds across {} LevelInstances.", LevelInstances.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

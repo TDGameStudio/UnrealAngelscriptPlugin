@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TMap<FString, int> is filled by FindOrAdd of three keys.
+ * @summary An & TMap<FString, int> is filled by FindOrAdd of three keys.
  * @topic Containers
  *
  * FillByFindOrAddInsertsFString
  */
 /**
  * @begin FillByFindOrAddInsertsFString
- * @summary An &out TMap<FString, int> is filled by FindOrAdd of three keys.
+ * @summary An & TMap<FString, int> is filled by FindOrAdd of three keys.
  * @topic Containers
  */
-void FillByFindOrAddInsertsFString(TMap<FString, int>&out Result)
+void FillByFindOrAddInsertsFString(TMap<FString, int>& Result)
 {
 	Result.FindOrAdd("alpha") = 100;
 	Result.FindOrAdd("beta") = 200;

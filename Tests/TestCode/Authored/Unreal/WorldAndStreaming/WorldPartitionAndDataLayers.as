@@ -102,7 +102,7 @@ int VerifyGroup(UWorld World)
 			return 4;
 		}
 
-		const UDataLayerInstance FromName = Manager.GetDataLayerInstanceFromName(n"NonExistentLayer");
+		const UDataLayerInstance FromName = Manager.GetDataLayerInstanceFromName(FName("NonExistentLayer"));
 		if (FromName != nullptr)
 		{
 			return 5;

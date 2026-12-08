@@ -339,8 +339,8 @@ bool ObserveDivideAssignNominal()
 bool ObserveAssignmentNominal()
 {
 	FLinearColor Color(0.2, 0.4, 0.6, 1.0);
-	FString Text = f"{Color}";
-	FString BlackText = f"{FLinearColor::Black}";
+	FString Text = FString::Format("{}", Color);
+	FString BlackText = FString::Format("{}", FLinearColor::Black);
 	return Text.Len() > 0 && BlackText.Len() > 0;
 }
 /** @end */
@@ -929,7 +929,7 @@ bool ToFColorSRGBNominal()
  * @inputs a runtime color curve
  * @return 1 after both keys are added
  */
-int PopulateCurve(FRuntimeCurveLinearColor&inout Curve)
+int PopulateCurve(FRuntimeCurveLinearColor& Curve)
 {
 	Curve.AddDefaultKey(0.0f, FLinearColor(1.0f, 0.0f, 0.0f, 0.25f));
 	Curve.AddDefaultKey(2.5f, FLinearColor(0.125f, 0.5f, 0.75f, 1.0f));
@@ -1261,7 +1261,7 @@ namespace FLinearColorTest
 	 * @Param c the color to measure
 	 */
 	UFUNCTION()
-	float AcceptColorIn(FLinearColor&in c)
+	float AcceptColorIn(const FLinearColor& c)
 	{
 		return c.GetLuminance();
 	}
@@ -1332,7 +1332,7 @@ namespace FLinearColorTest
 	 * @Param amount the factor to scale by
 	 */
 	UFUNCTION()
-	void BrightenColor(FLinearColor&inout c, float amount)
+	void BrightenColor(FLinearColor& c, float amount)
 	{
 		c = c * amount;
 	}
@@ -1405,7 +1405,7 @@ namespace FLinearColorTest
 	 * @Param c the color to write into
 	 */
 	UFUNCTION()
-	void WriteColor(FLinearColor&out c)
+	void WriteColor(FLinearColor& c)
 	{
 		c = FLinearColor(0.25, 0.5, 0.75, 1.0);
 	}
@@ -1421,7 +1421,7 @@ namespace FLinearColorTest
 	 * @Param b the second color to write into
 	 */
 	UFUNCTION()
-	void WriteMultipleColors(FLinearColor&out a, FLinearColor&out b)
+	void WriteMultipleColors(FLinearColor& a, FLinearColor& b)
 	{
 		a = FLinearColor::Red;
 		b = FLinearColor::Green;

@@ -58,7 +58,7 @@ for (int32 VolIdx = 0; VolIdx < Volumes.Num(); ++VolIdx)
 		ActiveVolumeCount += 1;
 	}
 
-	if (Volume.ActorHasTag(n"EditorPreVisOnly"))
+	if (Volume.ActorHasTag(FName("EditorPreVisOnly")))
 	{
 		PreVisOnlyCount += 1;
 		Issues.AddString("editor-previs-only-in-runtime-world");
@@ -128,6 +128,6 @@ Report.SetNumberField("totalPawns", Pawns.Num());
 Report.SetNumberField("pawnsCoveredByVolume", PawnsInsideAnyVolume);
 Report.SetArrayField("volumeIssues", VolumeIssues);
 
-Log(f"Streaming volume audit: {ActiveVolumeCount} active volumes, {PawnsInsideAnyVolume}/{Pawns.Num()} pawns covered, {VolumeIssues.Num()} volume warnings.");
+UE_LOGFMT(LogAngelscript, Log, "Streaming volume audit: {} active volumes, {}/{} pawns covered, {} volume warnings.", ActiveVolumeCount, PawnsInsideAnyVolume, Pawns.Num(), VolumeIssues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

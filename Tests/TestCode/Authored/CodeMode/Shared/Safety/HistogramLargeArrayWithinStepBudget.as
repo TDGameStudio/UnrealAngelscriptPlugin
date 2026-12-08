@@ -75,6 +75,6 @@ Report.SetNumberField("averageMs", TotalCostMs / float32(DrawCostsMs.Num()));
 Report.SetNumberField("maxMs", MaxCostMs);
 Report.SetObjectField("buckets", Buckets);
 
-Log(f"Histogrammed {DrawCostsMs.Num()} samples: spikesOver16ms={BucketOver16Ms}, maxMs={MaxCostMs}");
+UE_LOGFMT(LogAngelscript, Log, "Histogrammed {} samples: spikesOver16ms={}, maxMs={}", DrawCostsMs.Num(), BucketOver16Ms, MaxCostMs);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

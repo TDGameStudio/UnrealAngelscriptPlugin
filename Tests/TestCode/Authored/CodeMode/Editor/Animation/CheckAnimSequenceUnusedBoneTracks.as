@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Animations", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Animations"), Assets, true);
 
 int32 ScannedCount = 0;
 int32 TotalOrphanTracks = 0;
@@ -50,7 +50,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		FName TrackName = TrackNames[TrackIdx];
 		if (RefSkel.FindBoneIndex(TrackName) == INDEX_NONE)
 		{
-			OrphanTracks.AddString(f"{TrackName}");
+			OrphanTracks.AddString(FString::Format("{}", TrackName));
 			TotalOrphanTracks += 1;
 		}
 	}
@@ -73,6 +73,6 @@ Report.SetNumberField("totalOrphanTracks", TotalOrphanTracks);
 Report.SetNumberField("affectedSequenceCount", SequencesWithOrphans.Num());
 Report.SetArrayField("affectedSequences", SequencesWithOrphans);
 
-Log(f"Checked {ScannedCount} sequences; found {TotalOrphanTracks} stale bone tracks across {SequencesWithOrphans.Num()} assets.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} sequences; found {} stale bone tracks across {} assets.", ScannedCount, TotalOrphanTracks, SequencesWithOrphans.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

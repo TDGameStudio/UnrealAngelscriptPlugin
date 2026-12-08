@@ -50,14 +50,16 @@ for (int32 Index = 0; Index < Controllers.Num(); ++Index)
 		Entry.SetStringField("class", AI.GetClass().GetName());
 		Entry.SetStringField("pawn", AI.GetPawn() != nullptr ? AI.GetPawn().GetActorNameOrLabel() : "None");
 		UnassignedTeamAgents.AddObject(Entry);
-		Warning(f"AIController {AI.GetActorNameOrLabel()} has FGenericTeamId::NoTeam (255).");
+		UE_LOGFMT(LogAngelscript, Warning, "AIController {} has FGenericTeamId::NoTeam (255).", AI.GetActorNameOrLabel());
 	}
 }
 
 FJsonObject TeamCountsJson;
-for (auto TeamKey, auto MemberCount : TeamHistogram)
+for (auto& __Pair : TeamHistogram)
 {
-	TeamCountsJson.SetNumberField(f"team_{TeamKey}", MemberCount);
+	auto TeamKey = __Pair.Key;
+	auto MemberCount = __Pair.Value;
+	TeamCountsJson.SetNumberField(FString::Format("team_{}", TeamKey), MemberCount);
 }
 
 FJsonObject Report;
@@ -66,6 +68,6 @@ Report.SetNumberField("noTeamCount", UnassignedTeamAgents.Num());
 Report.SetObjectField("teamDistribution", TeamCountsJson);
 Report.SetArrayField("unassignedAgents", UnassignedTeamAgents);
 
-Log(f"AI TeamId audit: {UnassignedTeamAgents.Num()} controllers stuck at NoTeam (255) out of {Controllers.Num()}.");
+UE_LOGFMT(LogAngelscript, Log, "AI TeamId audit: {} controllers stuck at NoTeam (255) out of {}.", UnassignedTeamAgents.Num(), Controllers.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

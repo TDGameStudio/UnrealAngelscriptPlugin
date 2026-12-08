@@ -59,7 +59,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			OversizedCount++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{FieldComp.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", FieldComp.GetName()));
 			Item.SetNumberField("maxExtentCm", MaxAxis);
 			Item.SetNumberField("boundsRadiusCm", FieldComp.GetBoundsRadius());
 			Item.SetBoolField("degenerateScale", bZeroScale);
@@ -69,18 +69,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedFields", AuditedFields);
 Report.SetNumberField("oversizedOrDegenerateCount", OversizedCount);
 Report.SetArrayField("oversizedFields", OversizedFields);
 
 if (OversizedCount > 0)
 {
-	Warning(f"Found {OversizedCount} FieldSystem components with extents above {MaxAllowedExtentCm} cm or degenerate scale.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} FieldSystem components with extents above {} cm or degenerate scale.", OversizedCount, MaxAllowedExtentCm);
 }
 else
 {
-	Log(f"All {AuditedFields} FieldSystem components have bounded world extents.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} FieldSystem components have bounded world extents.", AuditedFields);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

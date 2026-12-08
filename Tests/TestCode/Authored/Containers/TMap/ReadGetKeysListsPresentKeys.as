@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TMap<int, int> reports GetKeys membership without writing the map back.
+ * @summary A const& TMap<int, int> reports GetKeys membership without writing the map back.
  * @topic Containers
  *
  * ReadGetKeysListsPresentKeys
  */
 /**
  * @begin ReadGetKeysListsPresentKeys
- * @summary A const&in TMap<int, int> reports GetKeys membership without writing the map back.
+ * @summary A const& TMap<int, int> reports GetKeys membership without writing the map back.
  * @topic Containers
  */
-bool ReadGetKeysListsPresentKeys(const TMap<int, int>&in Values)
+bool ReadGetKeysListsPresentKeys(const TMap<int, int>& Values)
 {
 	TArray<int> Keys;
 	Values.GetKeys(Keys);

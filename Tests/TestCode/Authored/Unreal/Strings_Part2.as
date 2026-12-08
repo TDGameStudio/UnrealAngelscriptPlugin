@@ -378,8 +378,8 @@ bool ObserveTrimCharNominal()
 bool ObserveTextNominal()
 {
 	FString FromInt(7);
-	FName ImplicitName = n"Alpha";
-	FString FromName = f"{ImplicitName}";
+	FName ImplicitName = FName("Alpha");
+	FString FromName = FString::Format("{}", ImplicitName);
 	return FromInt.Contains("7") && FromName.Contains("Alpha");
 }
 /** @end */

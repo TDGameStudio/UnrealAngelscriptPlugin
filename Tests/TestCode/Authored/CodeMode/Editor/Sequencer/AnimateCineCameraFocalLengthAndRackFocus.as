@@ -67,7 +67,7 @@ FFrameNumber PullEnd(72 * TicksPerFrame);
 
 // Focal length zoom track: 50mm -> 85mm
 UMovieSceneFloatTrack FocalTrack = MovieScene.AddTrack<UMovieSceneFloatTrack>(CamCompGuid);
-FocalTrack.SetPropertyNameAndPath(n"CurrentFocalLength", "CurrentFocalLength");
+FocalTrack.SetPropertyNameAndPath(FName("CurrentFocalLength"), "CurrentFocalLength");
 UMovieSceneFloatSection FocalSection = Cast<UMovieSceneFloatSection>(FocalTrack.CreateNewSection());
 FocalSection.SetRange(TRange<FFrameNumber>(FFrameNumber(0), FFrameNumber(120 * TicksPerFrame)));
 FocalTrack.AddSection(FocalSection);
@@ -78,7 +78,7 @@ FocalChannel.AddCubicKey(PullEnd, 85.0f);
 
 // Rack focus distance track: 165cm foreground -> 540cm background
 UMovieSceneFloatTrack FocusTrack = MovieScene.AddTrack<UMovieSceneFloatTrack>(CamCompGuid);
-FocusTrack.SetPropertyNameAndPath(n"ManualFocusDistance", "FocusSettings.ManualFocusDistance");
+FocusTrack.SetPropertyNameAndPath(FName("ManualFocusDistance"), "FocusSettings.ManualFocusDistance");
 UMovieSceneFloatSection FocusSection = Cast<UMovieSceneFloatSection>(FocusTrack.CreateNewSection());
 FocusSection.SetRange(TRange<FFrameNumber>(FFrameNumber(0), FFrameNumber(120 * TicksPerFrame)));
 FocusTrack.AddSection(FocusSection);
@@ -97,6 +97,6 @@ Report.SetNumberField("endFocalLengthMm", 85.0);
 Report.SetNumberField("startFocusDistanceCm", 165.0);
 Report.SetNumberField("endFocusDistanceCm", 540.0);
 
-Log(f"Animated focal length (50mm->85mm) and rack-focus pull (165cm->540cm) on {CineComp.GetName()}.");
+UE_LOGFMT(LogAngelscript, Log, "Animated focal length (50mm->85mm) and rack-focus pull (165cm->540cm) on {}.", CineComp.GetName());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

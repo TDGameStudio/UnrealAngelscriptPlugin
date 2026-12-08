@@ -45,6 +45,6 @@ Report.SetNumberField("activeModeCount", ModeList.Num());
 Report.SetBoolField("isDefaultSelectOnly", bIsDefaultSelectOnly);
 Report.SetArrayField("activeModes", ModeList);
 
-Log(f"GLevelEditorModeTools reports {ModeList.Num()} active editor modes (defaultSelectOnly={bIsDefaultSelectOnly}).");
+UE_LOGFMT(LogAngelscript, Log, "GLevelEditorModeTools reports {} active editor modes (defaultSelectOnly={}).", ModeList.Num(), bIsDefaultSelectOnly);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

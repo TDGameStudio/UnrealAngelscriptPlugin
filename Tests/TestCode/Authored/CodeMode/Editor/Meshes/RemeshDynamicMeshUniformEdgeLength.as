@@ -21,7 +21,7 @@ const float64 TargetEdgeLengthCm = 8.0;
 const float64 MaxSliverRatioThreshold = 0.12;
 
 TArray<AActor> SculptActors;
-GetAllActorsOfClassWithTag(n"UniformRemeshTarget", SculptActors);
+GetAllActorsOfClassWithTag(FName("UniformRemeshTarget"), SculptActors);
 
 FGeometryScriptRemeshOptions RemeshOpts;
 RemeshOpts.bDiscardAttributes = false;
@@ -92,6 +92,6 @@ Report.SetNumberField("targetEdgeLengthCm", TargetEdgeLengthCm);
 Report.SetNumberField("remeshedCount", RemeshedCount);
 Report.SetArrayField("remeshedActors", RemeshedEntries);
 
-Log(f"Uniformly remeshed {RemeshedCount} dynamic mesh actors to {TargetEdgeLengthCm} cm edge length.");
+UE_LOGFMT(LogAngelscript, Log, "Uniformly remeshed {} dynamic mesh actors to {} cm edge length.", RemeshedCount, TargetEdgeLengthCm);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

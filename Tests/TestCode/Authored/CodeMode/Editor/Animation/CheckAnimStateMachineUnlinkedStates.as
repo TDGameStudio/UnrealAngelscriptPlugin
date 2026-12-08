@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 int32 ScannedMachines = 0;
 FJsonArray Findings;
@@ -90,6 +90,6 @@ Report.SetNumberField("scannedStateMachines", ScannedMachines);
 Report.SetNumberField("findingCount", Findings.Num());
 Report.SetArrayField("findings", Findings);
 
-Log(f"Audited {ScannedMachines} animation state machines; found {Findings.Num()} graphs with unreachable or dead-end states.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} animation state machines; found {} graphs with unreachable or dead-end states.", ScannedMachines, Findings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

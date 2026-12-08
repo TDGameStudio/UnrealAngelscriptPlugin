@@ -39,7 +39,7 @@ for (int32 Idx = 0; Idx < MeshActors.Num(); ++Idx)
 	{
 		FJsonObject Item;
 		Item.SetStringField("actorLabel", Actor.GetActorNameOrLabel());
-		Item.SetStringField("componentName", f"{Comps[0].GetName()}");
+		Item.SetStringField("componentName", FString::Format("{}", Comps[0].GetName()));
 		MovableMeshes.AddObject(Item);
 	}
 }
@@ -49,6 +49,6 @@ Report.SetNumberField("totalStaticMeshActors", MeshActors.Num());
 Report.SetNumberField("movableCount", MovableMeshes.Num());
 Report.SetArrayField("movableMeshes", MovableMeshes);
 
-Log(f"Detected {MovableMeshes.Num()} movable static mesh actors that can invalidate VSM pages.");
+UE_LOGFMT(LogAngelscript, Log, "Detected {} movable static mesh actors that can invalidate VSM pages.", MovableMeshes.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

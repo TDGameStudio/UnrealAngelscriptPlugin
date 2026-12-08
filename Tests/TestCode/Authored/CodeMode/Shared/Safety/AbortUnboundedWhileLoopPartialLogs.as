@@ -17,8 +17,8 @@
  * @summary Logs initial progress milestones and then enters a non-terminating rolling-hash while loop to verify timeout abort preserves partial logs.
  * @topic CodeMode
  */
-Log("Safety checkpoint: initializing rolling-hash spin test.");
-Log("Safety checkpoint: entering unbounded while loop for timeout verification.");
+UE_LOGFMT(LogAngelscript, Log, "Safety checkpoint: initializing rolling-hash spin test.");
+UE_LOGFMT(LogAngelscript, Log, "Safety checkpoint: entering unbounded while loop for timeout verification.");
 
 int64 RollingHash = 1469598103;
 int32 Iteration = 0;
@@ -33,5 +33,5 @@ while (true)
 	}
 }
 
-CodeMode::Emit(f"unreachable-hash={RollingHash}");
+CodeMode::Emit(FString::Format("unreachable-hash={}", RollingHash));
 /** @end */

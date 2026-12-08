@@ -68,6 +68,6 @@ Report.SetNumberField("totalPostProcessBlends", TotalBlends);
 Report.SetNumberField("leakCount", LeakedOverrides.Num());
 Report.SetArrayField("leakedOverrides", LeakedOverrides);
 
-Log(f"Camera post-process cache audit inspected {TotalBlends} active blends ({LeakedOverrides.Num()} suspicious overrides).");
+UE_LOGFMT(LogAngelscript, Log, "Camera post-process cache audit inspected {} active blends ({} suspicious overrides).", TotalBlends, LeakedOverrides.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

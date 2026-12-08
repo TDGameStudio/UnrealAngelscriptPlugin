@@ -64,7 +64,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			ConstraintIssues++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Skel.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Skel.GetName()));
 			Item.SetNumberField("maxDistanceScale", Constraints.ClothMaxDistanceScale);
 			Item.SetNumberField("tetherStiffness", Constraints.TetherStiffness);
 			Item.SetNumberField("peakStretchRatio", Constraints.PeakStretchRatio);
@@ -74,18 +74,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedClothMeshes", AuditedCount);
 Report.SetNumberField("constraintIssues", ConstraintIssues);
 Report.SetArrayField("issues", IssueList);
 
 if (ConstraintIssues > 0)
 {
-	Warning(f"Found {ConstraintIssues} Chaos Cloth meshes with zero max-distance scale, weak tethers, or excessive stretch.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Chaos Cloth meshes with zero max-distance scale, weak tethers, or excessive stretch.", ConstraintIssues);
 }
 else
 {
-	Log(f"Validated tether and max-distance constraints across {AuditedCount} Chaos Cloth meshes.");
+	UE_LOGFMT(LogAngelscript, Log, "Validated tether and max-distance constraints across {} Chaos Cloth meshes.", AuditedCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

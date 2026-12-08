@@ -35,7 +35,7 @@ MovieScene.Modify();
 
 // Bind dialogue rig cameras from world
 TArray<AActor> CamActors;
-GetAllActorsOfClassWithTag(n"DialogueCameraRig", CamActors);
+GetAllActorsOfClassWithTag(FName("DialogueCameraRig"), CamActors);
 if (CamActors.Num() < 2)
 {
 	Throw("At least 2 DialogueCameraRig ACineCameraActors are required in the level.");
@@ -102,6 +102,6 @@ Report.SetNumberField("boundCameraCount", CameraGuids.Num());
 Report.SetNumberField("cutSectionCount", CutsJson.Num());
 Report.SetArrayField("cuts", CutsJson);
 
-Log(f"Populated {CutsJson.Num()} alternating camera cut sections in {Sequence.GetPathName()}.");
+UE_LOGFMT(LogAngelscript, Log, "Populated {} alternating camera cut sections in {}.", CutsJson.Num(), Sequence.GetPathName());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -39,7 +39,7 @@ for (int32 Idx = 0; Idx < Cubes.Num(); ++Idx)
 
 	FJsonObject Entry;
 	Entry.SetStringField("actor", CubeActor.GetActorNameOrLabel());
-	Entry.SetStringField("component", f"{Comps[0].GetName()}");
+	Entry.SetStringField("component", FString::Format("{}", Comps[0].GetName()));
 	Entries.AddObject(Entry);
 }
 
@@ -49,6 +49,6 @@ Report.SetNumberField("budgetLimit", MaxCaptureCubeBudget);
 Report.SetBoolField("overBudget", Entries.Num() > MaxCaptureCubeBudget);
 Report.SetArrayField("captures", Entries);
 
-Log(f"Inspected {Entries.Num()} active SceneCaptureCube actors (budget={MaxCaptureCubeBudget}).");
+UE_LOGFMT(LogAngelscript, Log, "Inspected {} active SceneCaptureCube actors (budget={}).", Entries.Num(), MaxCaptureCubeBudget);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -77,6 +77,6 @@ Report.SetNumberField("maxLocationDeltaCm", MaxLocationDeltaCm);
 Report.SetNumberField("maxVelocityDeltaCmPerSec", MaxVelocityDeltaCmPerSec);
 Report.SetArrayField("severeTeleportEvents", SevereTeleports);
 
-Log(f"Rubber-banding deltas: {Samples.Num()} corrections (minor={MinorNudgeCount}, moderate={ModerateSnapCount}, severe={SevereTeleportCount}, max={MaxLocationDeltaCm} cm).");
+UE_LOGFMT(LogAngelscript, Log, "Rubber-banding deltas: {} corrections (minor={}, moderate={}, severe={}, max={} cm).", Samples.Num(), MinorNudgeCount, ModerateSnapCount, SevereTeleportCount, MaxLocationDeltaCm);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

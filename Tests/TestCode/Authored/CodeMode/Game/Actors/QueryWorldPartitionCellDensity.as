@@ -58,7 +58,7 @@ for (int32 KeyIdx = 0; KeyIdx < CellActorCountsKeys.Num(); ++KeyIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalActorDescriptors", TotalDescriptors);
 Report.SetNumberField("nonSpatiallyLoadedCount", NonSpatiallyLoadedCount);
 Report.SetNumberField("uniqueCellCount", CellActorCounts.Num());
@@ -68,6 +68,6 @@ Report.SetNumberField("peakCellActors", PeakCellActors);
 Report.SetStringField("peakCellName", PeakCellName);
 Report.SetArrayField("hotspotCells", HotspotCells);
 
-Log(f"World Partition density audit: {HotspotCellCount} cells exceed {MaxActorsPerCell} actors (peak={PeakCellActors} in {PeakCellName}).");
+UE_LOGFMT(LogAngelscript, Log, "World Partition density audit: {} cells exceed {} actors (peak={} in {}).", HotspotCellCount, MaxActorsPerCell, PeakCellActors, PeakCellName);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

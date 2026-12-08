@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Platforms;
-GetAllActorsOfClassWithTag(n"MovingPlatform", Platforms);
+GetAllActorsOfClassWithTag(FName("MovingPlatform"), Platforms);
 
 int32 AuditedPlatforms = 0;
 int32 IssuePlatformCount = 0;
@@ -97,6 +97,6 @@ Report.SetNumberField("auditedPlatforms", AuditedPlatforms);
 Report.SetNumberField("issuePlatformCount", IssuePlatformCount);
 Report.SetArrayField("findings", Findings);
 
-Log(f"Moving platform audit: {IssuePlatformCount} of {AuditedPlatforms} platforms have mobility or collision defects.");
+UE_LOGFMT(LogAngelscript, Log, "Moving platform audit: {} of {} platforms have mobility or collision defects.", IssuePlatformCount, AuditedPlatforms);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

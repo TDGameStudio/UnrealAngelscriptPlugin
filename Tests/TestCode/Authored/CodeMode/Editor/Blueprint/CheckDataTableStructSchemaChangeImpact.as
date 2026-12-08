@@ -17,7 +17,7 @@
  * @summary Locates all DataTables referencing a target UserDefinedStruct, counts populated rows on deprecated columns, and writes pre-migration backups.
  * @topic CodeMode
  */
-FName TargetStructPkg = n"/Game/Data/Structs/S_QuestObjectiveRow";
+FName TargetStructPkg = FName("/Game/Data/Structs/S_QuestObjectiveRow");
 FString DeprecatedColumn = "LegacyRewardGold";
 FString BackupDir = FPaths::ProjectSavedDir() + "MigrationBackups/QuestObjectiveRow/";
 
@@ -39,7 +39,7 @@ for (int32 RIdx = 0; RIdx < ReferencerPkgs.Num(); ++RIdx)
 	IAssetRegistry::GetAssetsByPackageName(ReferencerPkgs[RIdx], PkgAssets);
 	for (int32 AIdx = 0; AIdx < PkgAssets.Num(); ++AIdx)
 	{
-		if (PkgAssets[AIdx].AssetClassPath.AssetName != n"DataTable")
+		if (PkgAssets[AIdx].AssetClassPath.AssetName != FName("DataTable"))
 		{
 			continue;
 		}
@@ -90,6 +90,6 @@ Report.SetNumberField("totalRowsImpacted", TotalRowsImpacted);
 Report.SetNumberField("nonZeroDeprecatedValues", NonZeroDeprecatedValues);
 Report.SetArrayField("tableSummaries", TableSummaries);
 
-Log(f"Audited {TablesMatched} DataTables ({TotalRowsImpacted} total rows) for {TargetStructPkg}; {NonZeroDeprecatedValues} rows hold non-default values in {DeprecatedColumn}.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} DataTables ({} total rows) for {}; {} rows hold non-default values in {}.", TablesMatched, TotalRowsImpacted, TargetStructPkg, NonZeroDeprecatedValues, DeprecatedColumn);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

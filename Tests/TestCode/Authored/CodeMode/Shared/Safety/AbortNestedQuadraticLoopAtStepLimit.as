@@ -17,14 +17,14 @@
  * @summary Executes a large nested row-by-column matrix scan that logs periodic outer checkpoints before tripping the execution step guardrail.
  * @topic CodeMode
  */
-Log("Starting nested quadratic matrix scan guardrail test.");
+UE_LOGFMT(LogAngelscript, Log, "Starting nested quadratic matrix scan guardrail test.");
 
 int64 PairSum = 0;
 for (int32 Row = 0; Row < 50000; ++Row)
 {
 	if ((Row % 500) == 0)
 	{
-		Log(f"Nested loop checkpoint row={Row} partialSum={PairSum}.");
+		UE_LOGFMT(LogAngelscript, Log, "Nested loop checkpoint row={} partialSum={}.", Row, PairSum);
 	}
 	for (int32 Col = 0; Col < 50000; ++Col)
 	{
@@ -32,5 +32,5 @@ for (int32 Row = 0; Row < 50000; ++Row)
 	}
 }
 
-CodeMode::Emit(f"nested-scan-finished={PairSum}");
+CodeMode::Emit(FString::Format("nested-scan-finished={}", PairSum));
 /** @end */

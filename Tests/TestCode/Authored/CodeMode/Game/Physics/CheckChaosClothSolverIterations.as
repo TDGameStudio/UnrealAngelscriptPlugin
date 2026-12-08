@@ -62,7 +62,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			OverIteratedCount++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Skel.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Skel.GetName()));
 			Item.SetNumberField("numIterations", SolverCfg.NumIterations);
 			Item.SetNumberField("maxNumIterations", SolverCfg.MaxNumIterations);
 			Item.SetNumberField("numSubsteps", SolverCfg.NumSubsteps);
@@ -73,18 +73,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedClothMeshes", AuditedCount);
 Report.SetNumberField("overIteratedCount", OverIteratedCount);
 Report.SetArrayField("overBudgetSolvers", OverBudgetList);
 
 if (OverIteratedCount > 0)
 {
-	Warning(f"Found {OverIteratedCount} Chaos Cloth components with solver work factor above {MaxRecommendedWorkFactor}.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Chaos Cloth components with solver work factor above {}.", OverIteratedCount, MaxRecommendedWorkFactor);
 }
 else
 {
-	Log(f"All {AuditedCount} Chaos Cloth components stay within iteration and substep budgets.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} Chaos Cloth components stay within iteration and substep budgets.", AuditedCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

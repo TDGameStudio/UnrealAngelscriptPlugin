@@ -74,6 +74,6 @@ Report.SetNumberField("versionMismatches", VersionMismatchCount);
 Report.SetNumberField("totalPayloadBytes", TotalPayloadBytes);
 Report.SetArrayField("invalidEntries", InvalidEntries);
 
-Log(f"Checked {Headers.Num()} ModuleCache headers: {ValidCount} valid, {CompatMismatchCount} compat mismatches, {VersionMismatchCount} version mismatches.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} ModuleCache headers: {} valid, {} compat mismatches, {} version mismatches.", Headers.Num(), ValidCount, CompatMismatchCount, VersionMismatchCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

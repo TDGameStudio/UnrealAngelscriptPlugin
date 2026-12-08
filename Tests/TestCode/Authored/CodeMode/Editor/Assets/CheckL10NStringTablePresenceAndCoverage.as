@@ -42,7 +42,7 @@ for (int32 Index = 0; Index < RequiredTables.Num(); ++Index)
 }
 
 TArray<FAssetData> AllLocAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Localization", AllLocAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Localization"), AllLocAssets, true);
 
 int32 DiscoveredStringTables = 0;
 for (int32 Index = 0; Index < AllLocAssets.Num(); ++Index)
@@ -63,11 +63,11 @@ Report.SetArrayField("missingTables", MissingTables);
 
 if (MissingTables.Num() > 0)
 {
-	Warning(f"Localization audit found {MissingTables.Num()} missing mandatory StringTable assets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Localization audit found {} missing mandatory StringTable assets.", MissingTables.Num());
 }
 else
 {
-	Log(f"All {PresentTables.Num()} mandatory StringTables exist ({DiscoveredStringTables} total StringTables in /Game/Localization/).");
+	UE_LOGFMT(LogAngelscript, Log, "All {} mandatory StringTables exist ({} total StringTables in /Game/Localization/).", PresentTables.Num(), DiscoveredStringTables);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

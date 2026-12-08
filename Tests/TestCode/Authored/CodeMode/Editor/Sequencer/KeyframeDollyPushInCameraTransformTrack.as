@@ -97,6 +97,6 @@ Report.SetStringField("cameraLabel", TargetCam.GetActorNameOrLabel());
 Report.SetNumberField("pushInDistanceCm", 180.0);
 Report.SetNumberField("durationFrames", 120);
 
-Log(f"Keyframed 180cm cubic dolly push-in on {TargetCam.GetActorNameOrLabel()} across 120 frames.");
+UE_LOGFMT(LogAngelscript, Log, "Keyframed 180cm cubic dolly push-in on {} across 120 frames.", TargetCam.GetActorNameOrLabel());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -17,16 +17,16 @@
  * @topic CodeMode
  */
 TArray<AActor> Targets;
-GetAllActorsOfClassWithTag(n"LookAtTarget", Targets);
+GetAllActorsOfClassWithTag(FName("LookAtTarget"), Targets);
 
 TArray<AActor> AimedActors;
-GetAllActorsOfClassWithTag(n"StageAimed", AimedActors);
+GetAllActorsOfClassWithTag(FName("StageAimed"), AimedActors);
 
 FJsonObject Report;
 
 if (Targets.Num() == 0 || Targets[0] == nullptr)
 {
-	Warning("No actor tagged LookAtTarget was found in the current world.");
+	UE_LOGFMT(LogAngelscript, Warning, "No actor tagged LookAtTarget was found in the current world.");
 	Report.SetBoolField("targetFound", false);
 	Report.SetNumberField("aimedCount", 0);
 	CodeMode::SetResultJson(Report.SaveToString(false));
@@ -71,7 +71,7 @@ else
 	Report.SetNumberField("aimedCount", AimedCount);
 	Report.SetArrayField("aimedActors", AimedList);
 
-	Log(f"Aimed {AimedCount} StageAimed actors toward focal target {FocalTarget.GetActorNameOrLabel()}.");
+	UE_LOGFMT(LogAngelscript, Log, "Aimed {} StageAimed actors toward focal target {}.", AimedCount, FocalTarget.GetActorNameOrLabel());
 	CodeMode::SetResultJson(Report.SaveToString(false));
 }
 /** @end */

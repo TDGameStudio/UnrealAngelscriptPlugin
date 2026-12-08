@@ -2,7 +2,7 @@
 
 Targets historical lowering & syntax collision regressions:
 - Single-statement (braceless) range-for loops (`for (int32 V : Arr) Sum += V;`)
-- Format string `f"{Expr}"` combined with ternary `?:` and namespace `::` colons
+- Compile-time `FString::Format(...)` combined with ternary `?:` and namespace `::` colons
 - Chained method calls and nested ternary lowering
 """
 
@@ -35,7 +35,7 @@ int FormatStringWithTernaryAndNamespace()
 {
 \tbool bFlag = true;
 \tint32 N = 7;
-\tFString S = f"R={(bFlag ? N * 6 : 0)}";
+\tFString S = FString::Format("R={}", bFlag ? N * 6 : 0);
 \treturn S == "R=42" ? 42 : 0;
 }""",
             "42",

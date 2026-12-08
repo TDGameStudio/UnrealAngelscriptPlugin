@@ -38,7 +38,7 @@ int VerifyGroup(UWorld World)
 		UEnvQueryInstanceBlueprintWrapper::StaticClass());
 	if (Wrapper != nullptr)
 	{
-		Wrapper.SetNamedParam(n"SearchRadius", 500.0f);
+		Wrapper.SetNamedParam(FName("SearchRadius"), 500.0f);
 
 		TArray<AActor> ResultActors;
 		bool bHasActors = Wrapper.GetQueryResultsAsActors(ResultActors);
@@ -71,7 +71,7 @@ int VerifyGroup(UWorld World)
 		QuerierPawn.DestroyActor();
 		return 7;
 	}
-	DirectWrapper.SetNamedParam(n"Weight", 1.5f);
+	DirectWrapper.SetNamedParam(FName("Weight"), 1.5f);
 
 	TArray<FVector> DirectLocations;
 	if (DirectWrapper.GetQueryResultsAsLocations(DirectLocations))
@@ -96,7 +96,7 @@ class UCustomRingEQSGenerator : UEnvQueryGenerator_BlueprintBase
 	int32 GenerationCalls = 0;
 
 	UFUNCTION(BlueprintOverride)
-	void DoItemGeneration(const TArray<FVector>&in ContextLocations) const
+	void DoItemGeneration(const TArray<FVector>& ContextLocations) const
 	{
 		UObject Querier = GetQuerier();
 		if (Querier != nullptr && ContextLocations.Num() > 0)
@@ -126,7 +126,7 @@ int VerifyGroup(UWorld World)
 		return 3;
 	}
 
-	if (GenClass.FindFunctionByName(n"DoItemGeneration") == nullptr)
+	if (GenClass.FindFunctionByName(FName("DoItemGeneration")) == nullptr)
 	{
 		return 4;
 	}

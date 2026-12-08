@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 TMap<FName, int32> PkgToNode;
 TArray<FName> NodeToPkg;
@@ -124,8 +124,8 @@ for (int32 Start = 0; Start < NodeCount; ++Start)
 		else if (Color[V] == 1 && CycleEdges.Num() < 200)
 		{
 			FJsonObject BackEdge;
-			BackEdge.SetStringField("fromPackage", f"{NodeToPkg[U]}");
-			BackEdge.SetStringField("toPackage", f"{NodeToPkg[V]}");
+			BackEdge.SetStringField("fromPackage", FString::Format("{}", NodeToPkg[U]));
+			BackEdge.SetStringField("toPackage", FString::Format("{}", NodeToPkg[V]));
 			CycleEdges.AddObject(BackEdge);
 		}
 	}
@@ -139,11 +139,11 @@ Report.SetArrayField("cycleBackEdges", CycleEdges);
 
 if (CycleEdges.Num() > 0)
 {
-	Warning(f"Detected {CycleEdges.Num()} hard cyclic package import back-edges across {NodeCount} packages.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} hard cyclic package import back-edges across {} packages.", CycleEdges.Num(), NodeCount);
 }
 else
 {
-	Log(f"Hard import graph ({NodeCount} packages, {EdgeTarget.Num()} edges) is strictly acyclic.");
+	UE_LOGFMT(LogAngelscript, Log, "Hard import graph ({} packages, {} edges) is strictly acyclic.", NodeCount, EdgeTarget.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

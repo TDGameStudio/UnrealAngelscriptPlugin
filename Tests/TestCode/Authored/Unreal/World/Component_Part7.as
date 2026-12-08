@@ -48,7 +48,7 @@ class UCoverageTimerRuntimeComponent : UActorComponent
 	UFUNCTION()
 	void ConfigureComponentTimer()
 	{
-		ComponentHandle = UKismetSystemLibrary::SetTimer(this, n"ComponentCallback", 0.1f, true);
+		ComponentHandle = UKismetSystemLibrary::SetTimer(this, FName("ComponentCallback"), 0.1f, true);
 		bActiveAfterSetup = UKismetSystemLibrary::IsTimerActiveHandle(ComponentHandle);
 	}
 
@@ -274,7 +274,7 @@ class UCoverageTimerDestroyableComponent : UActorComponent
 	UFUNCTION()
 	void ConfigureTimer()
 	{
-		DestroyedComponentHandle = UKismetSystemLibrary::SetTimer(this, n"CallbackAfterDestroy", 0.1f, true);
+		DestroyedComponentHandle = UKismetSystemLibrary::SetTimer(this, FName("CallbackAfterDestroy"), 0.1f, true);
 		bTimerActiveBeforeDestroy = UKismetSystemLibrary::IsTimerActiveHandle(DestroyedComponentHandle);
 	}
 }

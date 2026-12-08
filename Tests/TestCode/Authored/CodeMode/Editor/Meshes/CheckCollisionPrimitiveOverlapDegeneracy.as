@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), Assets, true);
 
 FJsonArray Issues;
 int32 AuditedCount = 0;
@@ -99,6 +99,6 @@ Report.SetNumberField("auditedMeshes", AuditedCount);
 Report.SetNumberField("issueCount", Issues.Num());
 Report.SetArrayField("issues", Issues);
 
-Log(f"Audited AggGeom simple primitives on {AuditedCount} meshes; found {Issues.Num()} with degenerate or detached shapes.");
+UE_LOGFMT(LogAngelscript, Log, "Audited AggGeom simple primitives on {} meshes; found {} with degenerate or detached shapes.", AuditedCount, Issues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

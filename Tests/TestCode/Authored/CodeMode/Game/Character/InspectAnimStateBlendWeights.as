@@ -51,8 +51,8 @@ for (int32 Index = 0; Index < Characters.Num(); ++Index)
 		FAnimStateMachineStateInfo Info = Machines[MIdx];
 		FJsonObject Snap;
 		Snap.SetStringField("actor", Char.GetActorNameOrLabel());
-		Snap.SetStringField("machineName", f"{Info.MachineName}");
-		Snap.SetStringField("currentState", f"{Info.CurrentStateName}");
+		Snap.SetStringField("machineName", FString::Format("{}", Info.MachineName));
+		Snap.SetStringField("currentState", FString::Format("{}", Info.CurrentStateName));
 		Snap.SetNumberField("currentStateWeight", Info.CurrentStateWeight);
 		Snap.SetNumberField("activeTransitionCount", Info.ActiveTransitionCount);
 		Snap.SetNumberField("elapsedTimeInState", Info.ElapsedTime);
@@ -62,7 +62,7 @@ for (int32 Index = 0; Index < Characters.Num(); ++Index)
 		{
 			FJsonObject Issue;
 			Issue.SetStringField("actor", Char.GetActorNameOrLabel());
-			Issue.SetStringField("machineName", f"{Info.MachineName}");
+			Issue.SetStringField("machineName", FString::Format("{}", Info.MachineName));
 			Issue.SetNumberField("activeTransitionCount", Info.ActiveTransitionCount);
 			Issue.SetStringField("issue", "ExcessiveConcurrentStateTransitions");
 			Anomalies.AddObject(Issue);
@@ -72,8 +72,8 @@ for (int32 Index = 0; Index < Characters.Num(); ++Index)
 		{
 			FJsonObject Issue;
 			Issue.SetStringField("actor", Char.GetActorNameOrLabel());
-			Issue.SetStringField("machineName", f"{Info.MachineName}");
-			Issue.SetStringField("currentState", f"{Info.CurrentStateName}");
+			Issue.SetStringField("machineName", FString::Format("{}", Info.MachineName));
+			Issue.SetStringField("currentState", FString::Format("{}", Info.CurrentStateName));
 			Issue.SetStringField("issue", "InvalidStateBlendWeight");
 			Anomalies.AddObject(Issue);
 		}
@@ -88,6 +88,6 @@ Report.SetNumberField("anomalyCount", Anomalies.Num());
 Report.SetArrayField("stateMachines", StateSnapshots);
 Report.SetArrayField("anomalies", Anomalies);
 
-Log(f"Anim state machine audit inspected {StateSnapshots.Num()} state machines ({Anomalies.Num()} anomalies).");
+UE_LOGFMT(LogAngelscript, Log, "Anim state machine audit inspected {} state machines ({} anomalies).", StateSnapshots.Num(), Anomalies.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

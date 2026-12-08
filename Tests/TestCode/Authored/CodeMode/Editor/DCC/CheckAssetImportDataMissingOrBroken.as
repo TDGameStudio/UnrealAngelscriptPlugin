@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ArtAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Art", ArtAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Art"), ArtAssets, true);
 
 FJsonArray BrokenSources;
 int32 AuditedAssets = 0;
@@ -75,6 +75,6 @@ Report.SetNumberField("missingFileCount", MissingFileCount);
 Report.SetNumberField("userLocalPathCount", UserLocalPathCount);
 Report.SetArrayField("brokenSources", BrokenSources);
 
-Log(f"Audited {AuditedAssets} imported assets; found {MissingFileCount} missing source files and {UserLocalPathCount} user-local paths.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} imported assets; found {} missing source files and {} user-local paths.", AuditedAssets, MissingFileCount, UserLocalPathCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

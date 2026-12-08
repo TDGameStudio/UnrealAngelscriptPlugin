@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> GameplayAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", GameplayAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Gameplay"), GameplayAssets, true);
 
 int32 VerifiedOnDisk = 0;
 FJsonArray MissingOrTransient;
@@ -25,7 +25,7 @@ FJsonArray MissingOrTransient;
 for (int32 Index = 0; Index < GameplayAssets.Num(); ++Index)
 {
 	FAssetData Asset = GameplayAssets[Index];
-	FString PkgPath = f"{Asset.PackageName}";
+	FString PkgPath = FString::Format("{}", Asset.PackageName);
 	if (PkgPath.StartsWith("/Temp/") || PkgPath.Contains("/Transient"))
 	{
 		FJsonObject TransientEntry;
@@ -58,11 +58,11 @@ Report.SetArrayField("anomalies", MissingOrTransient);
 
 if (MissingOrTransient.Num() > 0)
 {
-	Warning(f"Package integrity audit found {MissingOrTransient.Num()} transient or missing-on-disk assets under /Game/Gameplay/.");
+	UE_LOGFMT(LogAngelscript, Warning, "Package integrity audit found {} transient or missing-on-disk assets under /Game/Gameplay/.", MissingOrTransient.Num());
 }
 else
 {
-	Log(f"Verified all {VerifiedOnDisk} assets under /Game/Gameplay/ exist cleanly on disk.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified all {} assets under /Game/Gameplay/ exist cleanly on disk.", VerifiedOnDisk);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

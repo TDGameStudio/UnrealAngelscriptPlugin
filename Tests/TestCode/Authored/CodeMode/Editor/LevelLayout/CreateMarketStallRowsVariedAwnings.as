@@ -54,9 +54,9 @@ for (int32 Side = 0; Side < 2; ++Side)
 		if (Counter != nullptr)
 		{
 			Counter.Modify();
-			Counter.SetActorLabel(f"MarketStall_S{Side}_{SIdx}_Counter");
-			Counter.Tags.Add(n"SetDressing");
-			Counter.Tags.Add(n"MarketStall");
+			Counter.SetActorLabel(FString::Format("MarketStall_S{}_{}_Counter", Side, SIdx));
+			Counter.Tags.Add(FName("SetDressing"));
+			Counter.Tags.Add(FName("MarketStall"));
 			Counter.SetActorScale3D(FVector(2.8, 1.1, 0.9));
 			if (Counter.StaticMeshComponent != nullptr && CubeMesh != nullptr)
 			{
@@ -69,9 +69,9 @@ for (int32 Side = 0; Side < 2; ++Side)
 		if (Awning != nullptr)
 		{
 			Awning.Modify();
-			Awning.SetActorLabel(f"MarketStall_S{Side}_{SIdx}_Awning_{AwningPaletteNames[ColorIdx]}");
-			Awning.Tags.Add(n"SetDressing");
-			Awning.Tags.Add(n"MarketStall");
+			Awning.SetActorLabel(FString::Format("MarketStall_S{}_{}_Awning_{}", Side, SIdx, AwningPaletteNames[ColorIdx]));
+			Awning.Tags.Add(FName("SetDressing"));
+			Awning.Tags.Add(FName("MarketStall"));
 			Awning.SetActorScale3D(FVector(3.0, StallDepthCm / 100.0, 0.08));
 			if (Awning.StaticMeshComponent != nullptr)
 			{
@@ -82,7 +82,7 @@ for (int32 Side = 0; Side < 2; ++Side)
 				UMaterialInstanceDynamic DynMat = Awning.StaticMeshComponent.CreateDynamicMaterialInstance(0);
 				if (DynMat != nullptr)
 				{
-					DynMat.SetVectorParameterValue(n"BaseColorTint", AwningColors[ColorIdx]);
+					DynMat.SetVectorParameterValue(FName("BaseColorTint"), AwningColors[ColorIdx]);
 				}
 				CodeMode::Reflection::SetPropertyText(Awning.StaticMeshComponent, "bAffectDistanceFieldLighting", "False");
 			}
@@ -96,8 +96,8 @@ for (int32 Side = 0; Side < 2; ++Side)
 			if (Lantern != nullptr)
 			{
 				Lantern.Modify();
-				Lantern.SetActorLabel(f"MarketLane_Lantern_{SIdx}");
-				Lantern.Tags.Add(n"MarketStall");
+				Lantern.SetActorLabel(FString::Format("MarketLane_Lantern_{}", SIdx));
+				Lantern.Tags.Add(FName("MarketStall"));
 				if (Lantern.PointLightComponent != nullptr)
 				{
 					Lantern.PointLightComponent.SetIntensity(1400.0);
@@ -122,6 +122,6 @@ Report.SetNumberField("lanternsSpawned", LanternsSpawned);
 Report.SetNumberField("pedestrianLaneWidthCm", PedestrianLaneWidthCm);
 Report.SetArrayField("stalls", StallEntries);
 
-Log(f"Generated bazaar lane with {StallsSpawned} varied-awning market stalls and {LanternsSpawned} overhead lanterns.");
+UE_LOGFMT(LogAngelscript, Log, "Generated bazaar lane with {} varied-awning market stalls and {} overhead lanterns.", StallsSpawned, LanternsSpawned);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

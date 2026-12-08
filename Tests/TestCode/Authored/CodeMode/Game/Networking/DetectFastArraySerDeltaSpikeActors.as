@@ -61,6 +61,6 @@ Report.SetNumberField("totalDeltaBytes", TotalDeltaBytes);
 Report.SetNumberField("spikeCount", SpikeCount);
 Report.SetArrayField("spikes", SpikeEntries);
 
-Log(f"FastArray delta audit: {DeltaStats.Num()} tracked arrays, {TotalDeltaBytes} bytes sent, {SpikeCount} spike or full-resend offenders.");
+UE_LOGFMT(LogAngelscript, Log, "FastArray delta audit: {} tracked arrays, {} bytes sent, {} spike or full-resend offenders.", DeltaStats.Num(), TotalDeltaBytes, SpikeCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

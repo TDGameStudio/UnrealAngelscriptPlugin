@@ -47,5 +47,5 @@ Report.SetBoolField("mouseAttached", bIsMouseAttached);
 Report.SetBoolField("gamepadAttached", bIsGamepadAttached);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Slate pointer state: captor={MouseCaptor != nullptr ? MouseCaptor.GetTypeAsString() : \"None\"}, dragDrop={bIsDragDropping}, cursor=({CursorPos.X}, {CursorPos.Y}).");
+UE_LOGFMT(LogAngelscript, Log, "Slate pointer state: captor={}, dragDrop={}, cursor=({}, {}).", MouseCaptor != nullptr ? MouseCaptor.GetTypeAsString() : "None", bIsDragDropping, CursorPos.X, CursorPos.Y);
 /** @end */

@@ -22,7 +22,7 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	UChildActorComponent ChildComp = UChildActorComponent::Create(ParentActor, n"ChildSlot");
+	UChildActorComponent ChildComp = UChildActorComponent::Create(ParentActor, FName("ChildSlot"));
 	if (ChildComp == nullptr)
 	{
 		return 3;
@@ -83,8 +83,8 @@ int VerifyGroup(UWorld World)
 		return 4;
 	}
 
-	StartPoint.PlayerStartTag = n"SpawnPointAlpha";
-	if (StartPoint.PlayerStartTag != n"SpawnPointAlpha")
+	StartPoint.PlayerStartTag = FName("SpawnPointAlpha");
+	if (StartPoint.PlayerStartTag != FName("SpawnPointAlpha"))
 	{
 		return 5;
 	}

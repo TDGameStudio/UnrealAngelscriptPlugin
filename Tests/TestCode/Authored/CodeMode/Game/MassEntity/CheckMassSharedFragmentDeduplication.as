@@ -50,7 +50,7 @@ for (int32 Index = 0; Index < SharedStats.Num(); ++Index)
 		Item.SetNumberField("unreferencedInstances", Entry.UnreferencedInstanceCount);
 		Item.SetNumberField("referencingArchetypes", Entry.ReferencingArchetypeCount);
 		BloatedTypes.AddObject(Item);
-		Warning(f"Shared fragment {Entry.FragmentStructName} has {Entry.UniqueInstanceCount} variants ({Entry.UnreferencedInstanceCount} unreferenced).");
+		UE_LOGFMT(LogAngelscript, Warning, "Shared fragment {} has {} variants ({} unreferenced).", Entry.FragmentStructName, Entry.UniqueInstanceCount, Entry.UnreferencedInstanceCount);
 	}
 }
 
@@ -60,6 +60,6 @@ Report.SetNumberField("totalUniqueEntries", TotalUniqueEntries);
 Report.SetNumberField("flaggedTypeCount", BloatedTypes.Num());
 Report.SetArrayField("flaggedTypes", BloatedTypes);
 
-Log(f"Mass shared fragment audit: {SharedStats.Num()} types, {TotalUniqueEntries} unique entries, {BloatedTypes.Num()} flagged.");
+UE_LOGFMT(LogAngelscript, Log, "Mass shared fragment audit: {} types, {} unique entries, {} flagged.", SharedStats.Num(), TotalUniqueEntries, BloatedTypes.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

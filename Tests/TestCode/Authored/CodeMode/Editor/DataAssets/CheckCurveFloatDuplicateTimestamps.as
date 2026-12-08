@@ -20,7 +20,7 @@
 const float32 MinKeyTimeSeparation = 0.0001f;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray DuplicatePairs;
 int32 ScannedCurves = 0;
@@ -28,7 +28,7 @@ int32 ScannedCurves = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"CurveFloat")
+	if (Asset.AssetClassPath.AssetName != FName("CurveFloat"))
 	{
 		continue;
 	}
@@ -66,11 +66,11 @@ Report.SetArrayField("duplicatePairs", DuplicatePairs);
 
 if (DuplicatePairs.Num() > 0)
 {
-	Warning(f"Found {DuplicatePairs.Num()} duplicate or stacked timestamp key pairs across {ScannedCurves} UCurveFloat assets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} duplicate or stacked timestamp key pairs across {} UCurveFloat assets.", DuplicatePairs.Num(), ScannedCurves);
 }
 else
 {
-	Log(f"No duplicate timestamps detected across {ScannedCurves} UCurveFloat assets.");
+	UE_LOGFMT(LogAngelscript, Log, "No duplicate timestamps detected across {} UCurveFloat assets.", ScannedCurves);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

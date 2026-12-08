@@ -18,14 +18,14 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MatInstAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"MaterialInstanceConstant"), MatInstAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("MaterialInstanceConstant")), MatInstAssets);
 
 FJsonArray SamplerMismatches;
 int32 InspectedInstances = 0;
 
 for (int32 Index = 0; Index < MatInstAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{MatInstAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", MatInstAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -46,7 +46,7 @@ for (int32 Index = 0; Index < MatInstAssets.Num(); ++Index)
 		FMaterialSamplerMismatch Mis = Mismatches[MisIdx];
 		FJsonObject Entry;
 		Entry.SetStringField("materialInstancePath", MatInst.GetPathName());
-		Entry.SetStringField("parameterName", f"{Mis.ParameterName}");
+		Entry.SetStringField("parameterName", FString::Format("{}", Mis.ParameterName));
 		Entry.SetStringField("assignedTexturePath", Mis.TexturePath);
 		Entry.SetBoolField("textureIsVirtual", Mis.bTextureIsVirtual);
 		Entry.SetBoolField("samplerExpectsVirtual", Mis.bSamplerExpectsVirtual);
@@ -61,11 +61,11 @@ Report.SetArrayField("samplerMismatches", SamplerMismatches);
 
 if (SamplerMismatches.Num() > 0)
 {
-	Warning(f"Found {SamplerMismatches.Num()} Virtual Texture sampler mismatches across {InspectedInstances} material instances.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Virtual Texture sampler mismatches across {} material instances.", SamplerMismatches.Num(), InspectedInstances);
 }
 else
 {
-	Log(f"All {InspectedInstances} material instances matched their parent Virtual Texture sampler types.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} material instances matched their parent Virtual Texture sampler types.", InspectedInstances);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

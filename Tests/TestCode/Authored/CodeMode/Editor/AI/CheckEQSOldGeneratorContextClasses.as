@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray Findings;
 int32 ScannedQueries = 0;
@@ -28,7 +28,7 @@ int32 NullContextCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"EnvQuery")
+	if (Assets[Index].AssetClassPath.AssetName != FName("EnvQuery"))
 	{
 		continue;
 	}
@@ -98,11 +98,11 @@ Report.SetArrayField("findings", Findings);
 
 if (Findings.Num() > 0)
 {
-	Warning(f"Found {Findings.Num()} EQS generator/context class issues ({BlueprintGeneratorCount} BP generators, {DeprecatedClassCount} deprecated, {NullContextCount} invalid contexts).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} EQS generator/context class issues ({} BP generators, {} deprecated, {} invalid contexts).", Findings.Num(), BlueprintGeneratorCount, DeprecatedClassCount, NullContextCount);
 }
 else
 {
-	Log(f"All {ScannedQueries} UEnvQuery assets use native, non-deprecated generators and valid context classes.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} UEnvQuery assets use native, non-deprecated generators and valid context classes.", ScannedQueries);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

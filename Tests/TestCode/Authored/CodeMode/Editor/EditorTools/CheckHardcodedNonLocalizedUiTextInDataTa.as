@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> DataTables;
-FTopLevelAssetPath DtClass(n"/Script/Engine", n"DataTable");
+FTopLevelAssetPath DtClass(FName("/Script/Engine"), FName("DataTable"));
 IAssetRegistry::GetAssetsByClass(DtClass, DataTables);
 
 FJsonArray OffendingRows;
@@ -61,6 +61,6 @@ Report.SetNumberField("totalTextCells", TotalTextCells);
 Report.SetNumberField("nonLocalizedCellCount", OffendingRows.Num());
 Report.SetArrayField("offendingRows", OffendingRows);
 
-Log(f"Audited {TablesAudited} DataTables ({TotalTextCells} FText cells): {OffendingRows.Num()} hardcoded or culture-invariant entries.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} DataTables ({} FText cells): {} hardcoded or culture-invariant entries.", TablesAudited, TotalTextCells, OffendingRows.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

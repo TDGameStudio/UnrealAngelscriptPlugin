@@ -50,8 +50,8 @@ Report.SetBoolField("highEvictionChurn", bHighChurn);
 
 if (bAtlasSaturated || bHighChurn)
 {
-	Warning(f"Lumen surface cache alert: atlas={AtlasUtilPct}%, unallocatedCards={CacheStats.UnallocatedMeshCards}, evicted={CacheStats.EvictedPagesPerFrame}/frame.");
+	UE_LOGFMT(LogAngelscript, Warning, "Lumen surface cache alert: atlas={}%, unallocatedCards={}, evicted={}/frame.", AtlasUtilPct, CacheStats.UnallocatedMeshCards, CacheStats.EvictedPagesPerFrame);
 }
-Log(f"Lumen surface cache: {AtlasUtilPct}% full ({CacheStats.AtlasMemoryMB} MB), {CacheStats.CapturedCardsPerFrame} captures/frame.");
+UE_LOGFMT(LogAngelscript, Log, "Lumen surface cache: {}% full ({} MB), {} captures/frame.", AtlasUtilPct, CacheStats.AtlasMemoryMB, CacheStats.CapturedCardsPerFrame);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

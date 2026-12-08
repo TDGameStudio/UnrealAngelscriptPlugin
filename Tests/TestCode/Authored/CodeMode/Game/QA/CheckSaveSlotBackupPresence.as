@@ -65,6 +65,6 @@ Report.SetNumberField("warningCount", WarningCount);
 Report.SetBoolField("passed", WarningCount == 0);
 Report.SetArrayField("slotStatuses", SlotStatuses);
 
-Log(f"Save atomic backup audit checked {SlotBases.Num()} slots ({WarningCount} backup/temp warnings).");
+UE_LOGFMT(LogAngelscript, Log, "Save atomic backup audit checked {} slots ({} backup/temp warnings).", SlotBases.Num(), WarningCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

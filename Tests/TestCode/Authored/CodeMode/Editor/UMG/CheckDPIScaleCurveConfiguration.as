@@ -47,7 +47,7 @@ for (int32 i = 0; i < TestResolutions.Num(); ++i)
 	if (Scale < 0.5f || Scale > 3.0f)
 	{
 		FJsonObject Anomaly;
-		Anomaly.SetStringField("resolution", f"{Res.X}x{Res.Y}");
+		Anomaly.SetStringField("resolution", FString::Format("{}x{}", Res.X, Res.Y));
 		Anomaly.SetNumberField("dpiScale", Scale);
 		Anomaly.SetStringField("reason", "OutOfReadabilityBounds");
 		Anomalies.AddObject(Anomaly);
@@ -55,7 +55,7 @@ for (int32 i = 0; i < TestResolutions.Num(); ++i)
 	if (i > 0 && Res.Y > TestResolutions[i - 1].Y && Scale < PreviousScale)
 	{
 		FJsonObject Anomaly;
-		Anomaly.SetStringField("resolution", f"{Res.X}x{Res.Y}");
+		Anomaly.SetStringField("resolution", FString::Format("{}x{}", Res.X, Res.Y));
 		Anomaly.SetNumberField("dpiScale", Scale);
 		Anomaly.SetStringField("reason", "NonMonotonicDPIScale");
 		Anomalies.AddObject(Anomaly);
@@ -71,5 +71,5 @@ Report.SetNumberField("anomalyCount", Anomalies.Num());
 Report.SetArrayField("anomalies", Anomalies);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Evaluated DPI scale curve across {TestResolutions.Num()} resolutions; detected {Anomalies.Num()} scaling anomalies.");
+UE_LOGFMT(LogAngelscript, Log, "Evaluated DPI scale curve across {} resolutions; detected {} scaling anomalies.", TestResolutions.Num(), Anomalies.Num());
 /** @end */

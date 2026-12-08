@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> FoliageAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Foliage", FoliageAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Foliage"), FoliageAssets, true);
 
 FJsonArray MissingPreserveArea;
 int32 NaniteFoliageCount = 0;
@@ -56,11 +56,11 @@ Report.SetArrayField("missingPreserveArea", MissingPreserveArea);
 
 if (MissingPreserveArea.Num() > 0)
 {
-	Warning(f"Found {MissingPreserveArea.Num()} Nanite foliage meshes missing bPreserveArea, risking distant canopy thinning.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Nanite foliage meshes missing bPreserveArea, risking distant canopy thinning.", MissingPreserveArea.Num());
 }
 else
 {
-	Log(f"All {NaniteFoliageCount} Nanite foliage meshes have bPreserveArea enabled.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} Nanite foliage meshes have bPreserveArea enabled.", NaniteFoliageCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

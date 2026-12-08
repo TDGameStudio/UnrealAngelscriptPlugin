@@ -22,7 +22,7 @@ const int32 MinComponentTriangles = 48;
 const float64 MinComponentAreaCm2 = 12.0;
 
 TArray<AActor> ScanActors;
-GetAllActorsOfClassWithTag(n"PhotogrammetryCleanup", ScanActors);
+GetAllActorsOfClassWithTag(FName("PhotogrammetryCleanup"), ScanActors);
 
 FGeometryScriptWeldEdgesOptions WeldOpts;
 WeldOpts.Tolerance = WeldToleranceCm;
@@ -84,6 +84,6 @@ Report.SetNumberField("cleanedActorCount", CleanedCount);
 Report.SetNumberField("totalRemovedTriangles", TotalRemovedTris);
 Report.SetArrayField("cleanupResults", CleanupEntries);
 
-Log(f"Welded seams and pruned floating debris across {CleanedCount} scanned meshes ({TotalRemovedTris} triangles removed).");
+UE_LOGFMT(LogAngelscript, Log, "Welded seams and pruned floating debris across {} scanned meshes ({} triangles removed).", CleanedCount, TotalRemovedTris);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

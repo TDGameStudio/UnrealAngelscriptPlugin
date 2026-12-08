@@ -63,7 +63,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			OffscreenActiveCloth++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Skel.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Skel.GetName()));
 			Item.SetNumberField("simulatedParticles", ClothStats.SimulatedParticleCount);
 			Item.SetNumberField("substepCount", ClothStats.SubstepCount);
 			OffscreenList.AddObject(Item);
@@ -72,7 +72,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("activeClothMeshes", ActiveClothMeshes);
 Report.SetNumberField("totalSimulatedClothParticles", TotalSimulatedParticles);
 Report.SetNumberField("offscreenActiveClothCount", OffscreenActiveCloth);
@@ -80,11 +80,11 @@ Report.SetArrayField("offscreenActiveCloth", OffscreenList);
 
 if (OffscreenActiveCloth > 0)
 {
-	Warning(f"Found {OffscreenActiveCloth} off-screen skeletal meshes still stepping Chaos Cloth ({TotalSimulatedParticles} total particles).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} off-screen skeletal meshes still stepping Chaos Cloth ({} total particles).", OffscreenActiveCloth, TotalSimulatedParticles);
 }
 else
 {
-	Log(f"Chaos Cloth budget check: {ActiveClothMeshes} active meshes, {TotalSimulatedParticles} simulated particles.");
+	UE_LOGFMT(LogAngelscript, Log, "Chaos Cloth budget check: {} active meshes, {} simulated particles.", ActiveClothMeshes, TotalSimulatedParticles);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

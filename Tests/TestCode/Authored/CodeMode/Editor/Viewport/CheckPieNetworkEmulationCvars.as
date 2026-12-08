@@ -51,6 +51,6 @@ Report.SetNumberField("pktLossPercent", PktLossPct);
 Report.SetNumberField("pktOrderFlag", PktOrder);
 Report.SetNumberField("pktDupPercent", PktDupPct);
 
-Log(f"PIE network emulation profile={ProfileTier} (lag={PktLagMs}ms, loss={PktLossPct}%, dup={PktDupPct}%).");
+UE_LOGFMT(LogAngelscript, Log, "PIE network emulation profile={} (lag={}ms, loss={}%, dup={}%).", ProfileTier, PktLagMs, PktLossPct, PktDupPct);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

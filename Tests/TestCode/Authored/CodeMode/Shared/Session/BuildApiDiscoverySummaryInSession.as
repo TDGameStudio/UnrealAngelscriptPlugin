@@ -69,6 +69,6 @@ Report.SetStringField("resolvedOwner", OwnerType);
 Report.SetNumberField("totalMatchingMembers", TotalMembers);
 Report.SetArrayField("members", MemberList);
 
-Log(f"Session-backed API discovery for {OwnerType} (cacheHit={bCacheHit}, members={MemberList.Num()}).");
+UE_LOGFMT(LogAngelscript, Log, "Session-backed API discovery for {} (cacheHit={}, members={}).", OwnerType, bCacheHit, MemberList.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

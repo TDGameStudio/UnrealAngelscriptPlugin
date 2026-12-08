@@ -90,11 +90,11 @@ Report.SetArrayField("findings", Findings);
 
 if (Findings.Num() > 0)
 {
-	Warning(f"AI threat table audit detected {Findings.Num()} anomalies ({StaleDeadTargets} dead targets, {StalledDecayCount} stalled decay timers).");
+	UE_LOGFMT(LogAngelscript, Warning, "AI threat table audit detected {} anomalies ({} dead targets, {} stalled decay timers).", Findings.Num(), StaleDeadTargets, StalledDecayCount);
 }
 else
 {
-	Log(f"AI threat table audit clean across {AuditedEntries} entries on {Controllers.Num()} AI controllers.");
+	UE_LOGFMT(LogAngelscript, Log, "AI threat table audit clean across {} entries on {} AI controllers.", AuditedEntries, Controllers.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 int32 MaxRagdollBodies = 28;
 FJsonArray Issues;
@@ -74,6 +74,6 @@ Report.SetNumberField("auditedSkeletalMeshes", AuditedCount);
 Report.SetNumberField("issueCount", Issues.Num());
 Report.SetArrayField("issues", Issues);
 
-Log(f"Audited physics asset coverage across {AuditedCount} skeletal meshes; found {Issues.Num()} missing, bloated, or stale-bone physics setups.");
+UE_LOGFMT(LogAngelscript, Log, "Audited physics asset coverage across {} skeletal meshes; found {} missing, bloated, or stale-bone physics setups.", AuditedCount, Issues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

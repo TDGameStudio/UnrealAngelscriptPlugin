@@ -84,6 +84,6 @@ Report.SetNumberField("zeroFadeScreenSizeCount", NoFadeScreenSizeCount);
 Report.SetNumberField("oversizedDecalVolumeCount", OversizedDecalCount);
 Report.SetArrayField("flaggedDecals", FlaggedDecals);
 
-Log(f"Runtime decal audit: {TotalDecals} visible decals, {NoFadeScreenSizeCount} missing FadeScreenSize, {OversizedDecalCount} oversized volumes (>64 m^3).");
+UE_LOGFMT(LogAngelscript, Log, "Runtime decal audit: {} visible decals, {} missing FadeScreenSize, {} oversized volumes (>64 m^3).", TotalDecals, NoFadeScreenSizeCount, OversizedDecalCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

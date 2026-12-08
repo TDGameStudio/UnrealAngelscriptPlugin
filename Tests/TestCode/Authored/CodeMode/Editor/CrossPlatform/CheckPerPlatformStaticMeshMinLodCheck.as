@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MeshAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", MeshAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), MeshAssets, true);
 
 const int32 HighPolyLod0Threshold = 25000;
 int32 HighPolyMeshesChecked = 0;
@@ -30,7 +30,7 @@ FJsonArray Violations;
 for (int32 Index = 0; Index < MeshAssets.Num(); ++Index)
 {
 	FAssetData Asset = MeshAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"StaticMesh")
+	if (Asset.AssetClassPath.AssetName != FName("StaticMesh"))
 	{
 		continue;
 	}
@@ -72,7 +72,7 @@ for (int32 Index = 0; Index < MeshAssets.Num(); ++Index)
 	if (bTooFewLods || bBadMobile || bBadSwitch)
 	{
 		FJsonObject Hit;
-		Hit.SetStringField("packageName", f"{Asset.PackageName}");
+		Hit.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
 		Hit.SetNumberField("lod0Triangles", Lod0Tris);
 		Hit.SetNumberField("numLods", LodCount);
 		Hit.SetNumberField("mobileMinLod", MobileMinLod);
@@ -90,11 +90,11 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"StaticMesh MinLOD audit flagged {Violations.Num()} high-poly meshes lacking Mobile/Switch MinLOD overrides or adequate LOD chains.");
+	UE_LOGFMT(LogAngelscript, Warning, "StaticMesh MinLOD audit flagged {} high-poly meshes lacking Mobile/Switch MinLOD overrides or adequate LOD chains.", Violations.Num());
 }
 else
 {
-	Log(f"StaticMesh MinLOD audit passed across {HighPolyMeshesChecked} high-poly meshes.");
+	UE_LOGFMT(LogAngelscript, Log, "StaticMesh MinLOD audit passed across {} high-poly meshes.", HighPolyMeshesChecked);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

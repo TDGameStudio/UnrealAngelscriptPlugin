@@ -69,11 +69,11 @@ for (int32 Index = 0; Index < Portals.Num(); ++Index)
 
 if (PortalIssues.Num() > 0)
 {
-	Warning(f"LightmassPortal audit found {PortalIssues.Num()} invalid portals out of {Portals.Num()}.");
+	UE_LOGFMT(LogAngelscript, Warning, "LightmassPortal audit found {} invalid portals out of {}.", PortalIssues.Num(), Portals.Num());
 }
 else
 {
-	Log(f"All {Portals.Num()} LightmassPortal actors have valid non-degenerate bounds.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} LightmassPortal actors have valid non-degenerate bounds.", Portals.Num());
 }
 
 FJsonObject Report;

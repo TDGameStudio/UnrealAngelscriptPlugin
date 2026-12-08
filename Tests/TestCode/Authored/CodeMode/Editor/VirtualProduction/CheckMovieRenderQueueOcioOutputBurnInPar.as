@@ -18,14 +18,14 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MrqConfigs;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/MovieRenderPipelineCore", n"MoviePipelinePrimaryConfig"), MrqConfigs);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/MovieRenderPipelineCore"), FName("MoviePipelinePrimaryConfig")), MrqConfigs);
 
 FJsonArray MrqOcioViolations;
 int32 InspectedPresets = 0;
 
 for (int32 Index = 0; Index < MrqConfigs.Num(); ++Index)
 {
-	FString PackageStr = f"{MrqConfigs[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", MrqConfigs[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -64,11 +64,11 @@ Report.SetArrayField("mrqOcioViolations", MrqOcioViolations);
 
 if (MrqOcioViolations.Num() > 0)
 {
-	Warning(f"MRQ OCIO audit flagged {MrqOcioViolations.Num()} render presets with missing OCIO or double tone-mapping risks.");
+	UE_LOGFMT(LogAngelscript, Warning, "MRQ OCIO audit flagged {} render presets with missing OCIO or double tone-mapping risks.", MrqOcioViolations.Num());
 }
 else
 {
-	Log(f"All {InspectedPresets} Movie Render Queue presets have consistent OCIO color settings and tone-curve gating.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} Movie Render Queue presets have consistent OCIO color settings and tone-curve gating.", InspectedPresets);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -17,9 +17,9 @@ class UTArrayRemoveSwapUObjectHost : UObject
 
 bool RemoveSwapUObject()
 {
-	UObject First = NewObject(GetTransientPackage(), UTArrayRemoveSwapUObjectHost::StaticClass(), n"RemoveSwap_First", true);
-	UObject Second = NewObject(GetTransientPackage(), UTArrayRemoveSwapUObjectHost::StaticClass(), n"RemoveSwap_Second", true);
-	UObject MissingHandle = NewObject(GetTransientPackage(), UTArrayRemoveSwapUObjectHost::StaticClass(), n"RemoveSwap_Missing", true);
+	UObject First = NewObject(GetTransientPackage(), UTArrayRemoveSwapUObjectHost::StaticClass(), FName("RemoveSwap_First"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTArrayRemoveSwapUObjectHost::StaticClass(), FName("RemoveSwap_Second"), true);
+	UObject MissingHandle = NewObject(GetTransientPackage(), UTArrayRemoveSwapUObjectHost::StaticClass(), FName("RemoveSwap_Missing"), true);
 	TArray<UObject> Values;
 	Values.Add(First);
 	Values.Add(Second);

@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TMap<FString, int> reports GetKeys membership without writing the map back.
+ * @summary A const& TMap<FString, int> reports GetKeys membership without writing the map back.
  * @topic Containers
  *
  * ReadGetKeysListsPresentKeysFString
  */
 /**
  * @begin ReadGetKeysListsPresentKeysFString
- * @summary A const&in TMap<FString, int> reports GetKeys membership without writing the map back.
+ * @summary A const& TMap<FString, int> reports GetKeys membership without writing the map back.
  * @topic Containers
  */
-bool ReadGetKeysListsPresentKeysFString(const TMap<FString, int>&in Values)
+bool ReadGetKeysListsPresentKeysFString(const TMap<FString, int>& Values)
 {
 	TArray<FString> Keys;
 	Values.GetKeys(Keys);

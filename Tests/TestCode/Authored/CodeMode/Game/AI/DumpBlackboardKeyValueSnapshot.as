@@ -24,7 +24,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> DebugActors;
-GetAllActorsOfClassWithTag(n"DebugAI", DebugActors);
+GetAllActorsOfClassWithTag(FName("DebugAI"), DebugActors);
 
 FJsonArray AgentSnapshots;
 int32 TotalKeysDumped = 0;
@@ -52,7 +52,7 @@ for (int32 Index = 0; Index < DebugActors.Num(); ++Index)
 	{
 		FBlackboardKeyDump Dump = KeyDumps[KeyIdx];
 		FJsonObject KeyObj;
-		KeyObj.SetStringField("name", f"{Dump.KeyName}");
+		KeyObj.SetStringField("name", FString::Format("{}", Dump.KeyName));
 		KeyObj.SetStringField("type", Dump.KeyTypeName);
 		KeyObj.SetStringField("value", Dump.ValueText);
 		KeyObj.SetBoolField("isNull", Dump.bIsValueNull);
@@ -74,6 +74,6 @@ Report.SetNumberField("agentsSnapshotted", AgentSnapshots.Num());
 Report.SetNumberField("totalKeysDumped", TotalKeysDumped);
 Report.SetArrayField("snapshots", AgentSnapshots);
 
-Log(f"Blackboard snapshot dumped {TotalKeysDumped} keys across {AgentSnapshots.Num()} DebugAI agents.");
+UE_LOGFMT(LogAngelscript, Log, "Blackboard snapshot dumped {} keys across {} DebugAI agents.", TotalKeysDumped, AgentSnapshots.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

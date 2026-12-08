@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> TaggedActors;
-GetAllActorsOfClassWithTag(n"RpcDispatchTarget", TaggedActors);
+GetAllActorsOfClassWithTag(FName("RpcDispatchTarget"), TaggedActors);
 
 if (TaggedActors.Num() == 0)
 {
@@ -78,6 +78,6 @@ Report.SetNumberField("nonReplicatedCount", NonReplicatedMisconfig);
 Report.SetNumberField("simulatedProxyCount", SimulatedProxyMisconfig);
 Report.SetArrayField("flaggedActors", FlaggedActors);
 
-Log(f"RPC role readiness: {ValidAuthorityActors}/{TaggedActors.Num()} valid, {NonReplicatedMisconfig} non-replicated, {SimulatedProxyMisconfig} simulated proxies.");
+UE_LOGFMT(LogAngelscript, Log, "RPC role readiness: {}/{} valid, {} non-replicated, {} simulated proxies.", ValidAuthorityActors, TaggedActors.Num(), NonReplicatedMisconfig, SimulatedProxyMisconfig);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

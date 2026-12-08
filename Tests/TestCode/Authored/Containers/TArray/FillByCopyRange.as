@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<int32> is filled then overwritten by Copy.
+ * @summary An & TArray<int32> is filled then overwritten by Copy.
  * @topic Containers
  *
  * FillByCopyRange
  */
 /**
  * @begin FillByCopyRange
- * @summary An &out TArray<int32> is filled then overwritten by Copy.
+ * @summary An & TArray<int32> is filled then overwritten by Copy.
  * @topic Containers
  */
-void FillByCopyRange(TArray<int32>&out Result)
+void FillByCopyRange(TArray<int32>& Result)
 {
 	Result.Add(0);
 	Result.Add(0);

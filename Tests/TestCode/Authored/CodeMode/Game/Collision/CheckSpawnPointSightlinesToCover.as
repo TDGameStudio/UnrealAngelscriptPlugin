@@ -23,10 +23,10 @@ if (World == nullptr)
 }
 
 TArray<AActor> SpawnPoints;
-GetAllActorsOfClassWithTag(n"SpawnPoint", SpawnPoints);
+GetAllActorsOfClassWithTag(FName("SpawnPoint"), SpawnPoints);
 
 TArray<AActor> CoverNodes;
-GetAllActorsOfClassWithTag(n"CoverNode", CoverNodes);
+GetAllActorsOfClassWithTag(FName("CoverNode"), CoverNodes);
 
 const float64 EyeHeightOffset = 160.0;
 const float64 MaxAuditDistance = 8000.0;
@@ -94,8 +94,8 @@ Report.SetArrayField("exposedLanes", ExposedLanes);
 
 if (UnobstructedCount > 0)
 {
-	Warning(f"Detected {UnobstructedCount} unobstructed sightlines between spawns and cover nodes.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} unobstructed sightlines between spawns and cover nodes.", UnobstructedCount);
 }
-Log(f"Tested {TotalPairsTested} spawn-to-cover sightlines in {World.GetName()}.");
+UE_LOGFMT(LogAngelscript, Log, "Tested {} spawn-to-cover sightlines in {}.", TotalPairsTested, World.GetName());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

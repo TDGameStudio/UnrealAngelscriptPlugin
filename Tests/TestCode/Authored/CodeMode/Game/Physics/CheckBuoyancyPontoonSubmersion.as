@@ -70,18 +70,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("buoyancyComponents", BuoyancyCount);
 Report.SetNumberField("flaggedCount", FlaggedCount);
 Report.SetArrayField("flaggedActors", FlaggedActors);
 
 if (FlaggedCount > 0)
 {
-	Warning(f"Found {FlaggedCount} Buoyancy components with zero pontoons, excessive pontoon probes, or deep submersion.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Buoyancy components with zero pontoons, excessive pontoon probes, or deep submersion.", FlaggedCount);
 }
 else
 {
-	Log(f"Audited {BuoyancyCount} Water Buoyancy components within pontoon and submersion budgets.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} Water Buoyancy components within pontoon and submersion budgets.", BuoyancyCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

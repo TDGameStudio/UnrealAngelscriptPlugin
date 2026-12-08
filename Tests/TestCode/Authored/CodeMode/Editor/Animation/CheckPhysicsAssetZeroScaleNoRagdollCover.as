@@ -18,18 +18,18 @@
  * @topic CodeMode
  */
 TArray<FName> CoreRagdollBones;
-CoreRagdollBones.Add(n"pelvis");
-CoreRagdollBones.Add(n"spine_01");
-CoreRagdollBones.Add(n"head");
-CoreRagdollBones.Add(n"thigh_l");
-CoreRagdollBones.Add(n"thigh_r");
-CoreRagdollBones.Add(n"calf_l");
-CoreRagdollBones.Add(n"calf_r");
-CoreRagdollBones.Add(n"upperarm_l");
-CoreRagdollBones.Add(n"upperarm_r");
+CoreRagdollBones.Add(FName("pelvis"));
+CoreRagdollBones.Add(FName("spine_01"));
+CoreRagdollBones.Add(FName("head"));
+CoreRagdollBones.Add(FName("thigh_l"));
+CoreRagdollBones.Add(FName("thigh_r"));
+CoreRagdollBones.Add(FName("calf_l"));
+CoreRagdollBones.Add(FName("calf_r"));
+CoreRagdollBones.Add(FName("upperarm_l"));
+CoreRagdollBones.Add(FName("upperarm_r"));
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters/Humanoid", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters/Humanoid"), Assets, true);
 
 int32 ScannedAssets = 0;
 FJsonArray NonCompliant;
@@ -52,7 +52,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		int32 BodyIdx = PhysAsset.FindBodyIndex(BoneName);
 		if (BodyIdx == INDEX_NONE)
 		{
-			MissingCoreBones.AddString(f"{BoneName}");
+			MissingCoreBones.AddString(FString::Format("{}", BoneName));
 		}
 	}
 
@@ -68,7 +68,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		int32 ShapeCount = Body.AggGeom.GetElementCount();
 		if (ShapeCount == 0)
 		{
-			EmptyBodies.AddString(f"{Body.BoneName}");
+			EmptyBodies.AddString(FString::Format("{}", Body.BoneName));
 		}
 	}
 
@@ -79,7 +79,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		Entry.SetArrayField("missingCoreRagdollBones", MissingCoreBones);
 		Entry.SetArrayField("emptyCollisionBodies", EmptyBodies);
 		NonCompliant.AddObject(Entry);
-		Warning(f"Humanoid PhysicsAsset {PhysAsset.GetName()} missing {MissingCoreBones.Num()} core bones and has {EmptyBodies.Num()} empty bodies.");
+		UE_LOGFMT(LogAngelscript, Warning, "Humanoid PhysicsAsset {} missing {} core bones and has {} empty bodies.", PhysAsset.GetName(), MissingCoreBones.Num(), EmptyBodies.Num());
 	}
 }
 
@@ -88,6 +88,6 @@ Report.SetNumberField("scannedHumanoidPhysicsAssets", ScannedAssets);
 Report.SetNumberField("nonCompliantCount", NonCompliant.Num());
 Report.SetArrayField("nonCompliant", NonCompliant);
 
-Log(f"Audited core ragdoll coverage across {ScannedAssets} humanoid PhysicsAssets; {NonCompliant.Num()} require fixes.");
+UE_LOGFMT(LogAngelscript, Log, "Audited core ragdoll coverage across {} humanoid PhysicsAssets; {} require fixes.", ScannedAssets, NonCompliant.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

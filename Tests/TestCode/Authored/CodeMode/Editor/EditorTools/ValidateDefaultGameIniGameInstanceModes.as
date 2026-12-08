@@ -21,7 +21,7 @@ bool bIniExists = FPaths::FileExists(EngineIniPath);
 FString CurrentLevel = CodeMode::Editor::GetCurrentLevelName();
 
 TArray<FAssetData> WorldAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"World"), WorldAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("World")), WorldAssets);
 
 FJsonArray GameWorlds;
 for (int32 i = 0; i < WorldAssets.Num(); ++i)
@@ -40,6 +40,6 @@ Report.SetStringField("currentLevel", CurrentLevel);
 Report.SetNumberField("gameWorldCount", GameWorlds.Num());
 Report.SetArrayField("gameWorlds", GameWorlds);
 
-Log(f"Validated DefaultEngine.ini presence ({bIniExists}) and {GameWorlds.Num()} /Game worlds (current={CurrentLevel}).");
+UE_LOGFMT(LogAngelscript, Log, "Validated DefaultEngine.ini presence ({}) and {} /Game worlds (current={}).", bIniExists, GameWorlds.Num(), CurrentLevel);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

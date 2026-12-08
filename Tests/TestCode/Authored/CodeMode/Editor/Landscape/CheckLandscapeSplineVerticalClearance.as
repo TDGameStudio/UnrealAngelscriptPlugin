@@ -104,7 +104,7 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("requiredClearanceCm", RequiredClearanceCm);
 Report.SetNumberField("sweepsExecuted", SweepsExecuted);
 Report.SetNumberField("obstructionCount", ClearanceObstructions.Num());
@@ -112,11 +112,11 @@ Report.SetArrayField("clearanceObstructions", ClearanceObstructions);
 
 if (ClearanceObstructions.Num() > 0)
 {
-	Warning(f"Found {ClearanceObstructions.Num()} landscape spline segments with overhead clearance below {RequiredClearanceCm} cm.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} landscape spline segments with overhead clearance below {} cm.", ClearanceObstructions.Num(), RequiredClearanceCm);
 }
 else
 {
-	Log(f"Executed {SweepsExecuted} vertical clearance sweeps along landscape splines with zero obstructions.");
+	UE_LOGFMT(LogAngelscript, Log, "Executed {} vertical clearance sweeps along landscape splines with zero obstructions.", SweepsExecuted);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

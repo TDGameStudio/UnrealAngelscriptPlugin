@@ -29,14 +29,14 @@ else if (WorkingColorSpace.Contains("Rec2020"))
 }
 
 TArray<FAssetData> OcioAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/OpenColorIO", n"OpenColorIOConfiguration"), OcioAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/OpenColorIO"), FName("OpenColorIOConfiguration")), OcioAssets);
 
 FJsonArray MismatchedConfigs;
 int32 InspectedConfigs = 0;
 
 for (int32 Index = 0; Index < OcioAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{OcioAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", OcioAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -69,11 +69,11 @@ Report.SetArrayField("mismatchedConfigs", MismatchedConfigs);
 
 if (MismatchedConfigs.Num() > 0)
 {
-	Warning(f"Working Color Space ({WorkingColorSpace}) is missing a matching color space in {MismatchedConfigs.Num()} OCIO configs.");
+	UE_LOGFMT(LogAngelscript, Warning, "Working Color Space ({}) is missing a matching color space in {} OCIO configs.", WorkingColorSpace, MismatchedConfigs.Num());
 }
 else
 {
-	Log(f"All {InspectedConfigs} OCIO configs align with project Working Color Space ({WorkingColorSpace}).");
+	UE_LOGFMT(LogAngelscript, Log, "All {} OCIO configs align with project Working Color Space ({}).", InspectedConfigs, WorkingColorSpace);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

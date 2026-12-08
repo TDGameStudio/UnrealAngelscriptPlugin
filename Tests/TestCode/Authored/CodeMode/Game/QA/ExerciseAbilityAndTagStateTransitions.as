@@ -40,7 +40,7 @@ for (int32 Idx = 0; Idx < Characters.Num(); ++Idx)
 
 	FString ActiveEffectsJson = GASDebug::DumpActiveEffects(CharActor);
 	int32 ActiveCount = GASDebug::GetActiveEffectCount(CharActor);
-	bool bHasDeadAndAliveConflict = GASDebug::HasGameplayTag(CharActor, n"State.Dead") && GASDebug::HasGameplayTag(CharActor, n"State.Alive");
+	bool bHasDeadAndAliveConflict = GASDebug::HasGameplayTag(CharActor, FName("State.Dead")) && GASDebug::HasGameplayTag(CharActor, FName("State.Alive"));
 	bool bOverflow = ActiveCount > MaxExpectedActiveEffects;
 
 	if (bHasDeadAndAliveConflict || bOverflow)
@@ -64,6 +64,6 @@ Report.SetNumberField("anomalyCount", AnomalyCount);
 Report.SetBoolField("passed", AnomalyCount == 0);
 Report.SetArrayField("characters", CharacterAudits);
 
-Log(f"GAS state transition audit inspected {Characters.Num()} characters ({AnomalyCount} anomalies).");
+UE_LOGFMT(LogAngelscript, Log, "GAS state transition audit inspected {} characters ({} anomalies).", Characters.Num(), AnomalyCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

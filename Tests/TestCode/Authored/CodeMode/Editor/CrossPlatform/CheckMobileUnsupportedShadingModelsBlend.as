@@ -18,9 +18,9 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 TArray<FAssetData> EnvAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", EnvAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), EnvAssets, true);
 for (int32 AddIdx = 0; AddIdx < EnvAssets.Num(); ++AddIdx)
 {
 	Assets.Add(EnvAssets[AddIdx]);
@@ -33,7 +33,7 @@ FJsonArray Violations;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Material")
+	if (Asset.AssetClassPath.AssetName != FName("Material"))
 	{
 		continue;
 	}
@@ -72,7 +72,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		}
 
 		FJsonObject Issue;
-		Issue.SetStringField("packageName", f"{Asset.PackageName}");
+		Issue.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
 		Issue.SetStringField("shadingModel", ShadingModelStr);
 		Issue.SetStringField("blendMode", BlendModeStr);
 		Issue.SetBoolField("unsupportedOnMobile", bUnsupportedShading);
@@ -82,8 +82,10 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 }
 
 FJsonObject ModelBreakdown;
-for (auto ModelKey, auto ModelCount : DisallowedModelCounts)
+for (auto& __Pair : DisallowedModelCounts)
 {
+	auto ModelKey = __Pair.Key;
+	auto ModelCount = __Pair.Value;
 	ModelBreakdown.SetNumberField(ModelKey, ModelCount);
 }
 
@@ -95,11 +97,11 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"Mobile shading model audit flagged {Violations.Num()} materials using unsupported or high-cost mobile ShadingModels/BlendModes.");
+	UE_LOGFMT(LogAngelscript, Warning, "Mobile shading model audit flagged {} materials using unsupported or high-cost mobile ShadingModels/BlendModes.", Violations.Num());
 }
 else
 {
-	Log(f"Mobile shading model audit passed across {MaterialsChecked} materials.");
+	UE_LOGFMT(LogAngelscript, Log, "Mobile shading model audit passed across {} materials.", MaterialsChecked);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

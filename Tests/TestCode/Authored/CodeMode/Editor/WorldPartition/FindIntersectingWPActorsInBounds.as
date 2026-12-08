@@ -71,6 +71,6 @@ Report.SetNumberField("intersectingCount", IntersectingActors.Num());
 Report.SetNumberField("spilloverCount", SpilloverCount);
 Report.SetArrayField("intersectingActors", IntersectingActors);
 
-Log(f"Found {IntersectingActors.Num()} actors intersecting region ({SpilloverCount} spillover).");
+UE_LOGFMT(LogAngelscript, Log, "Found {} actors intersecting region ({} spillover).", IntersectingActors.Num(), SpilloverCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

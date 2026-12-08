@@ -41,19 +41,19 @@ bool bUseAmbientOcclusion = Reflection::GetEditorPropertyBool(Settings, "Lightma
 FJsonArray Violations;
 if (StaticLightingLevelScale < 0.25f || StaticLightingLevelScale > 2.0f)
 {
-	Violations.AddString(f"StaticLightingLevelScale out of recommended [0.25, 2.0] range: {StaticLightingLevelScale}");
+	Violations.AddString(FString::Format("StaticLightingLevelScale out of recommended [0.25, 2.0] range: {}", StaticLightingLevelScale));
 }
 if (NumIndirectBounces < 2 || NumIndirectBounces > 10)
 {
-	Violations.AddString(f"NumIndirectLightingBounces out of [2, 10] budget: {NumIndirectBounces}");
+	Violations.AddString(FString::Format("NumIndirectLightingBounces out of [2, 10] budget: {}", NumIndirectBounces));
 }
 if (NumSkyBounces < 1 || NumSkyBounces > 5)
 {
-	Violations.AddString(f"NumSkyLightingBounces out of [1, 5] budget: {NumSkyBounces}");
+	Violations.AddString(FString::Format("NumSkyLightingBounces out of [1, 5] budget: {}", NumSkyBounces));
 }
 if (IndirectLightingQuality > 4.0f)
 {
-	Violations.AddString(f"IndirectLightingQuality exceeds 4.0x build-time cap: {IndirectLightingQuality}");
+	Violations.AddString(FString::Format("IndirectLightingQuality exceeds 4.0x build-time cap: {}", IndirectLightingQuality));
 }
 if (!bCompressLightmaps)
 {
@@ -62,11 +62,11 @@ if (!bCompressLightmaps)
 
 if (Violations.Num() > 0)
 {
-	Warning(f"Lightmass WorldSettings audit on {World.GetName()} found {Violations.Num()} bake configuration issues.");
+	UE_LOGFMT(LogAngelscript, Warning, "Lightmass WorldSettings audit on {} found {} bake configuration issues.", World.GetName(), Violations.Num());
 }
 else
 {
-	Log(f"Lightmass WorldSettings on {World.GetName()} passed production bake thresholds.");
+	UE_LOGFMT(LogAngelscript, Log, "Lightmass WorldSettings on {} passed production bake thresholds.", World.GetName());
 }
 
 FJsonObject Report;

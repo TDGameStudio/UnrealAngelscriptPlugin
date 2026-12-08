@@ -29,9 +29,9 @@ double MatchRemainingSec = MatchDebug::GetMatchRemainingSeconds(World);
 int32 ReadyPlayers = MatchDebug::GetReadyPlayerCount(World);
 int32 MinPlayersToStart = MatchDebug::GetMinPlayersToStart(World);
 
-bool bStuckInLobby = (MatchState == n"WaitingToStart" && ReadyPlayers >= MinPlayersToStart && PhaseElapsedSec > 30.0);
-bool bNegativeClock = (MatchState == n"InProgress" && MatchRemainingSec < -5.0);
-bool bStuckPostMatch = (MatchState == n"WaitingPostMatch" && PhaseElapsedSec > 45.0);
+bool bStuckInLobby = (MatchState == FName("WaitingToStart") && ReadyPlayers >= MinPlayersToStart && PhaseElapsedSec > 30.0);
+bool bNegativeClock = (MatchState == FName("InProgress") && MatchRemainingSec < -5.0);
+bool bStuckPostMatch = (MatchState == FName("WaitingPostMatch") && PhaseElapsedSec > 45.0);
 
 FJsonObject Report;
 Report.SetStringField("world", World.GetName());
@@ -45,6 +45,6 @@ Report.SetBoolField("negativeMatchClock", bNegativeClock);
 Report.SetBoolField("stuckPostMatch", bStuckPostMatch);
 Report.SetBoolField("passed", !bStuckInLobby && !bNegativeClock && !bStuckPostMatch);
 
-Log(f"Match phase audit checked state={MatchState} (elapsed={PhaseElapsedSec}s, ready={ReadyPlayers}/{MinPlayersToStart}).");
+UE_LOGFMT(LogAngelscript, Log, "Match phase audit checked state={} (elapsed={}s, ready={}/{}).", MatchState, PhaseElapsedSec, ReadyPlayers, MinPlayersToStart);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -19,8 +19,8 @@
  */
 TArray<AActor> StartMarkers;
 TArray<AActor> EndMarkers;
-GetAllActorsOfClassWithTag(n"ConnectorStart", StartMarkers);
-GetAllActorsOfClassWithTag(n"ConnectorEnd", EndMarkers);
+GetAllActorsOfClassWithTag(FName("ConnectorStart"), StartMarkers);
+GetAllActorsOfClassWithTag(FName("ConnectorEnd"), EndMarkers);
 
 float64 MaxWalkableSlopeDeg = 22.0;
 float64 MaxRiserHeightCm = 20.0;
@@ -76,8 +76,8 @@ for (int32 Index = 0; Index < PairCount; ++Index)
 		if (Ramp != nullptr)
 		{
 			Ramp.Modify();
-			Ramp.Tags.Add(FName(f"GreyboxRamp_{Index}"));
-			Ramp.Tags.Add(n"GreyboxConnector");
+			Ramp.Tags.Add(FName(FString::Format("GreyboxRamp_{}", Index)));
+			Ramp.Tags.Add(FName("GreyboxConnector"));
 			Ramp.SetActorScale3D(FVector(HypotCm / 100.0, ConnectorWidthCm / 100.0, 0.25));
 		}
 
@@ -92,7 +92,7 @@ for (int32 Index = 0; Index < PairCount; ++Index)
 
 		if (ActualTreadCm < MinTreadDepthCm)
 		{
-			Warning(f"Connector pair {Index} tread depth {ActualTreadCm} cm is tighter than {MinTreadDepthCm} cm minimum.");
+			UE_LOGFMT(LogAngelscript, Warning, "Connector pair {} tread depth {} cm is tighter than {} cm minimum.", Index, ActualTreadCm, MinTreadDepthCm);
 			SteepWarnings += 1;
 		}
 
@@ -107,8 +107,8 @@ for (int32 Index = 0; Index < PairCount; ++Index)
 			if (Step != nullptr)
 			{
 				Step.Modify();
-				Step.Tags.Add(FName(f"GreyboxStair_{Index}_Step_{StepIdx}"));
-				Step.Tags.Add(n"GreyboxConnector");
+				Step.Tags.Add(FName(FString::Format("GreyboxStair_{}_Step_{}", Index, StepIdx)));
+				Step.Tags.Add(FName("GreyboxConnector"));
 				Step.SetActorScale3D(FVector(ActualTreadCm / 100.0, ConnectorWidthCm / 100.0, ActualRiserCm / 100.0));
 			}
 		}
@@ -130,6 +130,6 @@ Report.SetNumberField("stairsBuilt", StairsBuilt);
 Report.SetNumberField("steepWarnings", SteepWarnings);
 Report.SetArrayField("connectors", ConnectorEntries);
 
-Log(f"Generated {RampsBuilt} ramps and {StairsBuilt} staircases across {PairCount} elevation pairs ({SteepWarnings} steep warnings).");
+UE_LOGFMT(LogAngelscript, Log, "Generated {} ramps and {} staircases across {} elevation pairs ({} steep warnings).", RampsBuilt, StairsBuilt, PairCount, SteepWarnings);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -22,7 +22,7 @@ FString CandidatePlugin = "ModelingToolsEditorMode";
 TArray<FString> DependentPlugins;
 PluginManager::GetDependentPlugins(CandidatePlugin, DependentPlugins);
 
-FName PluginMountPath = FName(f"/{CandidatePlugin}");
+FName PluginMountPath = FName(FString::Format("/{}", CandidatePlugin));
 TArray<FAssetData> PluginAssets;
 IAssetRegistry::GetAssetsByPath(PluginMountPath, PluginAssets, true);
 
@@ -65,6 +65,6 @@ Report.SetNumberField("gameReferencerCount", GameReferencers.Num());
 Report.SetArrayField("dependentPlugins", DependentPluginList);
 Report.SetArrayField("gameReferencers", GameReferencers);
 
-Log(f"PluginToolset dry-run for '{CandidatePlugin}': safeToDisable={bSafeToDisable}, {DependentPlugins.Num()} dependent plugins, {GameReferencers.Num()} /Game refs.");
+UE_LOGFMT(LogAngelscript, Log, "PluginToolset dry-run for '{}': safeToDisable={}, {} dependent plugins, {} /Game refs.", CandidatePlugin, bSafeToDisable, DependentPlugins.Num(), GameReferencers.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

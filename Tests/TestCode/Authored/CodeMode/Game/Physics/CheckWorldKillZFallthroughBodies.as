@@ -60,7 +60,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			FallingOutCount++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Prim.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Prim.GetName()));
 			Item.SetNumberField("worldZ", Loc.Z);
 			Item.SetNumberField("verticalVelocityCmS", Vel.Z);
 			Item.SetNumberField("distanceToKillZ", Loc.Z - KillZ);
@@ -70,7 +70,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("killZ", KillZ);
 Report.SetNumberField("auditedBodies", AuditedBodies);
 Report.SetNumberField("fallingOutCount", FallingOutCount);
@@ -78,11 +78,11 @@ Report.SetArrayField("fallingBodies", FallingBodies);
 
 if (FallingOutCount > 0)
 {
-	Warning(f"Detected {FallingOutCount} simulating bodies falling toward KillZ ({KillZ}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} simulating bodies falling toward KillZ ({}).", FallingOutCount, KillZ);
 }
 else
 {
-	Log(f"Checked {AuditedBodies} simulating bodies; none are falling toward KillZ.");
+	UE_LOGFMT(LogAngelscript, Log, "Checked {} simulating bodies; none are falling toward KillZ.", AuditedBodies);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

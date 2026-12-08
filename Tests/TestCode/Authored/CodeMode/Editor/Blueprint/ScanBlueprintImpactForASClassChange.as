@@ -90,11 +90,11 @@ Report.SetArrayField("impactedPackages", ImpactedPackages);
 
 if (TargetClass == nullptr)
 {
-	Warning(f"Target AngelScript class {TargetClassName} was not found among loaded UClasses.");
+	UE_LOGFMT(LogAngelscript, Warning, "Target AngelScript class {} was not found among loaded UClasses.", TargetClassName);
 }
 else
 {
-	Log(f"Impact scan for {TargetClassName}: {DirectSubclasses.Num()} subclasses and {ImpactedPackages.Num()} impacted /Game/ packages.");
+	UE_LOGFMT(LogAngelscript, Log, "Impact scan for {}: {} subclasses and {} impacted /Game/ packages.", TargetClassName, DirectSubclasses.Num(), ImpactedPackages.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

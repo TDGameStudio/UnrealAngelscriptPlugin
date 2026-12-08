@@ -57,11 +57,11 @@ Report.SetArrayField("unthrottledClasses", Offenders);
 
 if (UnthrottledCount > 0)
 {
-	Warning(f"Found {UnthrottledCount} Actor Blueprint CDOs with unthrottled every-frame tick out of {ActorCDOs.Num()} scanned.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Actor Blueprint CDOs with unthrottled every-frame tick out of {} scanned.", UnthrottledCount, ActorCDOs.Num());
 }
 else
 {
-	Log(f"All {ActorCDOs.Num()} Actor Blueprint CDOs passed tick-throttling audit.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} Actor Blueprint CDOs passed tick-throttling audit.", ActorCDOs.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

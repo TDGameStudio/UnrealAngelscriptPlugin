@@ -50,7 +50,7 @@ for (int32 Index = 0; Index < RunningQueries.Num(); ++Index)
 		Item.SetNumberField("currentTestIndex", Query.CurrentTestIndex);
 		Item.SetNumberField("totalTestCount", Query.TotalTestCount);
 		StalledQueries.AddObject(Item);
-		Warning(f"EQS query #{Query.QueryID} ({Query.QueryTemplateName}) stalled for {Query.FramesInFlight} frames ({Query.ElapsedWallSeconds}s).");
+		UE_LOGFMT(LogAngelscript, Warning, "EQS query #{} ({}) stalled for {} frames ({}s).", Query.QueryID, Query.QueryTemplateName, Query.FramesInFlight, Query.ElapsedWallSeconds);
 	}
 }
 
@@ -59,6 +59,6 @@ Report.SetNumberField("runningQueryCount", RunningQueries.Num());
 Report.SetNumberField("stalledQueryCount", StalledQueries.Num());
 Report.SetArrayField("stalledQueries", StalledQueries);
 
-Log(f"EQS stall audit: {StalledQueries.Num()} stalled queries out of {RunningQueries.Num()} in flight.");
+UE_LOGFMT(LogAngelscript, Log, "EQS stall audit: {} stalled queries out of {} in flight.", StalledQueries.Num(), RunningQueries.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -20,14 +20,14 @@
 int32 MinRequiredLodCount = 3;
 
 TArray<FAssetData> GroomAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/HairStrandsCore", n"GroomAsset"), GroomAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/HairStrandsCore"), FName("GroomAsset")), GroomAssets);
 
 FJsonArray LodViolations;
 int32 InspectedGroups = 0;
 
 for (int32 Index = 0; Index < GroomAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{GroomAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", GroomAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -97,11 +97,11 @@ Report.SetArrayField("lodViolations", LodViolations);
 
 if (LodViolations.Num() > 0)
 {
-	Warning(f"Groom LOD audit found {LodViolations.Num()} hair groups with malformed screen size or decimation chains.");
+	UE_LOGFMT(LogAngelscript, Warning, "Groom LOD audit found {} hair groups with malformed screen size or decimation chains.", LodViolations.Num());
 }
 else
 {
-	Log(f"All {InspectedGroups} groom hair groups have monotonic LOD screen sizes and decimation progressions.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} groom hair groups have monotonic LOD screen sizes and decimation progressions.", InspectedGroups);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -20,14 +20,14 @@
 int32 MinDistortionSamplePoints = 6;
 
 TArray<FAssetData> LensFileAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/CameraCalibrationCore", n"LensFile"), LensFileAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/CameraCalibrationCore"), FName("LensFile")), LensFileAssets);
 
 FJsonArray CalibrationIssues;
 int32 InspectedLensFiles = 0;
 
 for (int32 Index = 0; Index < LensFileAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{LensFileAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", LensFileAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -67,11 +67,11 @@ Report.SetArrayField("calibrationIssues", CalibrationIssues);
 
 if (CalibrationIssues.Num() > 0)
 {
-	Warning(f"LensFile calibration audit flagged {CalibrationIssues.Num()} lens assets with sparse tables, invalid sensors, or non-finite coefficients.");
+	UE_LOGFMT(LogAngelscript, Warning, "LensFile calibration audit flagged {} lens assets with sparse tables, invalid sensors, or non-finite coefficients.", CalibrationIssues.Num());
 }
 else
 {
-	Log(f"Verified {InspectedLensFiles} ULensFile assets with complete calibration tables and finite distortion models.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} ULensFile assets with complete calibration tables and finite distortion models.", InspectedLensFiles);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

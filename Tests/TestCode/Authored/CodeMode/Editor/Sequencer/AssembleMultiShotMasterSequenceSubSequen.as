@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ShotAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Cinematics/Shots", ShotAssets, false);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Cinematics/Shots"), ShotAssets, false);
 
 TArray<ULevelSequence> ShotSequences;
 for (int32 Index = 0; Index < ShotAssets.Num(); ++Index)
@@ -94,6 +94,6 @@ Report.SetNumberField("shotCount", AssembledShots.Num());
 Report.SetNumberField("totalMasterFrames", CursorTick / TicksPerFrame);
 Report.SetArrayField("shots", AssembledShots);
 
-Log(f"Assembled master sequence {MasterSeq.GetPathName()} with {AssembledShots.Num()} contiguous shots ({CursorTick / TicksPerFrame} frames).");
+UE_LOGFMT(LogAngelscript, Log, "Assembled master sequence {} with {} contiguous shots ({} frames).", MasterSeq.GetPathName(), AssembledShots.Num(), CursorTick / TicksPerFrame);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -20,7 +20,7 @@ class UTOptionalPropertySetAndResetHolder : UObject
 bool PropertySetAndReset()
 {
 	UTOptionalPropertySetAndResetHolder Holder = Cast<UTOptionalPropertySetAndResetHolder>(
-		NewObject(GetTransientPackage(), UTOptionalPropertySetAndResetHolder::StaticClass(), n"TOptionalProperty_SetReset", true));
+		NewObject(GetTransientPackage(), UTOptionalPropertySetAndResetHolder::StaticClass(), FName("TOptionalProperty_SetReset"), true));
 	if (Holder == nullptr)
 	{
 		return false;

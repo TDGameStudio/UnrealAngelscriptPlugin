@@ -26,6 +26,6 @@ class UTransientGuardSceneComp : USceneComponent
 
 void Main()
 {
-	Log("Transient USceneComponent subclass declaration must never register or execute.");
+	UE_LOGFMT(LogAngelscript, Log, "Transient USceneComponent subclass declaration must never register or execute.");
 }
 /** @end */

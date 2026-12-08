@@ -82,6 +82,6 @@ Report.SetNumberField("baseValueMismatches", BaseValueMismatches);
 Report.SetNumberField("currentValueMismatches", CurrentValueMismatches);
 Report.SetArrayField("desyncEntries", DesyncEntries);
 
-Log(f"GAS attribute parity: {Diffs.Num()} desyncs found (base={BaseValueMismatches}, current={CurrentValueMismatches}).");
+UE_LOGFMT(LogAngelscript, Log, "GAS attribute parity: {} desyncs found (base={}, current={}).", Diffs.Num(), BaseValueMismatches, CurrentValueMismatches);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

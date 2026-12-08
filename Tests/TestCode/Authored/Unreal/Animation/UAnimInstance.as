@@ -126,7 +126,7 @@ int VerifyGroup(UWorld World)
 	}
 
 	float32 CurveValue = 0.0f;
-	bool bFound = Anim.GetCurveValueWithDefault(n"MissingCurve", 0.42f, CurveValue);
+	bool bFound = Anim.GetCurveValueWithDefault(FName("MissingCurve"), 0.42f, CurveValue);
 	if (bFound)
 	{
 		return 12;

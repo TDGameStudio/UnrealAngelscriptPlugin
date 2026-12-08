@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 FJsonArray UpdatedUiMaterials;
 int32 AuditedUiMaterials = 0;
@@ -74,6 +74,6 @@ Report.SetNumberField("updatedMaterialCount", UpdatedUiMaterials.Num());
 Report.SetNumberField("totalSamplersUpdated", TotalSamplersUpdated);
 Report.SetArrayField("updatedMaterials", UpdatedUiMaterials);
 
-Log(f"Enforced Shared:Clamp on {TotalSamplersUpdated} texture samples across {UpdatedUiMaterials.Num()} UI materials.");
+UE_LOGFMT(LogAngelscript, Log, "Enforced Shared:Clamp on {} texture samples across {} UI materials.", TotalSamplersUpdated, UpdatedUiMaterials.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

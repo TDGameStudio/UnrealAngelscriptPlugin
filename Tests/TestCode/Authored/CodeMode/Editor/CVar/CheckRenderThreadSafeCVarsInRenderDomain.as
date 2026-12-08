@@ -57,6 +57,6 @@ Report.SetNumberField("nonRenderThreadSafeCount", NonRenderThreadSafeCount);
 Report.SetNumberField("renderThreadSafeRatio", SafeRatio);
 Report.SetArrayField("modifiedNonRTSafeSamples", ModifiedNonRTSafe);
 
-Log(f"Classified {RenderCVars.Num()} r.* CVars: {RenderThreadSafeCount} RenderThreadSafe, {NonRenderThreadSafeCount} game-thread-only.");
+UE_LOGFMT(LogAngelscript, Log, "Classified {} r.* CVars: {} RenderThreadSafe, {} game-thread-only.", RenderCVars.Num(), RenderThreadSafeCount, NonRenderThreadSafeCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

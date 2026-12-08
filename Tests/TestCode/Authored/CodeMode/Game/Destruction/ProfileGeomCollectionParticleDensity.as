@@ -59,7 +59,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			DenseCount++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Geo.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Geo.GetName()));
 			Item.SetNumberField("totalCollisionParticles", CollStats.TotalCollisionParticles);
 			Item.SetNumberField("maxParticlesPerPiece", CollStats.MaxParticlesPerPiece);
 			Item.SetStringField("implicitType", CollStats.ImplicitTypeName);
@@ -69,7 +69,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedCollections", AuditedCount);
 Report.SetNumberField("totalCollisionSamples", TotalCollisionSamples);
 Report.SetNumberField("denseCollectionCount", DenseCount);
@@ -77,11 +77,11 @@ Report.SetArrayField("denseCollections", DenseCollections);
 
 if (DenseCount > 0)
 {
-	Warning(f"Found {DenseCount} GeometryCollections exceeding {MaxSamplesPerCollection} collision samples (world total {TotalCollisionSamples}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} GeometryCollections exceeding {} collision samples (world total {}).", DenseCount, MaxSamplesPerCollection, TotalCollisionSamples);
 }
 else
 {
-	Log(f"Audited {AuditedCount} GeometryCollections with {TotalCollisionSamples} total collision samples.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} GeometryCollections with {} total collision samples.", AuditedCount, TotalCollisionSamples);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

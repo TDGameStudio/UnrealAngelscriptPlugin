@@ -83,6 +83,6 @@ Report.SetArrayField("localPlayers", LocalPlayerList);
 Report.SetArrayField("subsystems", SubsystemNames);
 Report.SetArrayField("issues", Issues);
 
-Log(f"GameInstance audit inspected {LocalPlayers.Num()} local players and {SubsystemNames.Num()} subsystems ({Issues.Num()} issues).");
+UE_LOGFMT(LogAngelscript, Log, "GameInstance audit inspected {} local players and {} subsystems ({} issues).", LocalPlayers.Num(), SubsystemNames.Num(), Issues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

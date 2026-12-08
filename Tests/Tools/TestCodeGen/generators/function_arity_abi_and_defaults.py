@@ -71,7 +71,7 @@ int ComputeWeighted(int A = 1, int B = 2, int C = 3, int D = 4)
 \treturn A * 1000 + B * 100 + C * 10 + D;
 }
 
-void RefDirections(const int& in A, int& out B, int& inout C)
+void RefDirections(const int& A, int& B, int& C)
 {
 \tB = A * 2;
 \tC += A;
@@ -120,8 +120,8 @@ def _build_compile_fail() -> list[NegativeCase]:
         ),
         NegativeCase(
             "fn-fail-mutate-in-const-ref",
-            "Mutating a const& in parameter.",
-            "void Mut(const int& in X) { X = 3; }",
+            "Mutating a const T& parameter.",
+            "void Mut(const int& X) { X = 3; }",
         ),
     ]
 

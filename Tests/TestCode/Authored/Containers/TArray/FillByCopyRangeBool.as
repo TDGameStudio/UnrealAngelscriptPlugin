@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<bool> is filled then overwritten by Copy.
+ * @summary An & TArray<bool> is filled then overwritten by Copy.
  * @topic Containers
  *
  * FillByCopyRangeBool
  */
 /**
  * @begin FillByCopyRangeBool
- * @summary An &out TArray<bool> is filled then overwritten by Copy.
+ * @summary An & TArray<bool> is filled then overwritten by Copy.
  * @topic Containers
  */
-void FillByCopyRangeBool(TArray<bool>&out Result)
+void FillByCopyRangeBool(TArray<bool>& Result)
 {
 	Result.Add(false);
 	Result.Add(false);

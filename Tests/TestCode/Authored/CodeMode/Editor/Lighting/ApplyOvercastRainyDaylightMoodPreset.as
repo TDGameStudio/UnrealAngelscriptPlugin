@@ -105,6 +105,6 @@ Report.SetNumberField("skyAdjusted", SkyAdjusted);
 Report.SetNumberField("fogAdjusted", FogAdjusted);
 Report.SetNumberField("postProcessAdjusted", PostAdjusted);
 
-Log(f"Applied overcast rainy preset ({SunAdjusted} sun, {SkyAdjusted} sky, {FogAdjusted} fog, {PostAdjusted} post-process volumes).");
+UE_LOGFMT(LogAngelscript, Log, "Applied overcast rainy preset ({} sun, {} sky, {} fog, {} post-process volumes).", SunAdjusted, SkyAdjusted, FogAdjusted, PostAdjusted);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

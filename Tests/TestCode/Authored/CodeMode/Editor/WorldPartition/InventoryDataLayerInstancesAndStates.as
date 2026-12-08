@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> DataLayerAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"DataLayerAsset"), DataLayerAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("DataLayerAsset")), DataLayerAssets);
 
 FJsonArray AssetEntries;
 for (int32 Index = 0; Index < DataLayerAssets.Num(); ++Index)
@@ -69,6 +69,6 @@ Report.SetNumberField("activeTagLayerCount", LayerKeys.Num());
 Report.SetArrayField("dataLayerAssets", AssetEntries);
 Report.SetObjectField("tagLayerActorCounts", TagCountsJson);
 
-Log(f"Inventoried {DataLayerAssets.Num()} DataLayer assets and {LayerKeys.Num()} active DataLayer tag groups.");
+UE_LOGFMT(LogAngelscript, Log, "Inventoried {} DataLayer assets and {} active DataLayer tag groups.", DataLayerAssets.Num(), LayerKeys.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

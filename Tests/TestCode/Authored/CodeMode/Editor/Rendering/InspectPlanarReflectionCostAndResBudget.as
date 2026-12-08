@@ -39,7 +39,7 @@ for (int32 Idx = 0; Idx < PlanarActors.Num(); ++Idx)
 
 	FJsonObject Entry;
 	Entry.SetStringField("actor", Actor.GetActorNameOrLabel());
-	Entry.SetStringField("component", f"{Comps[0].GetName()}");
+	Entry.SetStringField("component", FString::Format("{}", Comps[0].GetName()));
 	Entries.AddObject(Entry);
 }
 
@@ -49,6 +49,6 @@ Report.SetNumberField("budgetLimit", MaxPlanarReflections);
 Report.SetBoolField("overBudget", Entries.Num() > MaxPlanarReflections);
 Report.SetArrayField("planarReflections", Entries);
 
-Log(f"Inspected {Entries.Num()} active PlanarReflection actors (budget={MaxPlanarReflections}).");
+UE_LOGFMT(LogAngelscript, Log, "Inspected {} active PlanarReflection actors (budget={}).", Entries.Num(), MaxPlanarReflections);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

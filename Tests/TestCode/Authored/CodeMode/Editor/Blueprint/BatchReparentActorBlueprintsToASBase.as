@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Interactables", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Interactables"), Assets, true);
 
 UClass TargetASBase = FindObject<UClass>(nullptr, "/Script/AngelscriptCode.ASInteractableActorBase");
 TArray<FString> PropertiesToPreserve;
@@ -35,7 +35,7 @@ FJsonArray MigrationResults;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -77,8 +77,10 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	int32 RestoredProps = 0;
 	if (NewCDO != nullptr)
 	{
-		for (auto PropName, auto PropVal : SavedPropText)
+		for (auto& __Pair : SavedPropText)
 		{
+			auto PropName = __Pair.Key;
+			auto PropVal = __Pair.Value;
 			if (CodeMode::Reflection::SetPropertyText(NewCDO, PropName, PropVal))
 			{
 				RestoredProps += 1;
@@ -109,6 +111,6 @@ Report.SetNumberField("skippedAlreadyDerived", SkippedAlreadyDerived);
 Report.SetNumberField("failedCompileCount", FailedCompileCount);
 Report.SetArrayField("results", MigrationResults);
 
-Log(f"Reparented {ReparentedCount} Actor Blueprints to ASInteractableActorBase ({FailedCompileCount} compile failures, {SkippedAlreadyDerived} already migrated).");
+UE_LOGFMT(LogAngelscript, Log, "Reparented {} Actor Blueprints to ASInteractableActorBase ({} compile failures, {} already migrated).", ReparentedCount, FailedCompileCount, SkippedAlreadyDerived);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

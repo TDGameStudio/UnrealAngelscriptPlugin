@@ -44,6 +44,6 @@ Report.SetNumberField("unboundedVolumeCount", UnboundedVolumes.Num());
 Report.SetBoolField("priorityConflictRisk", UnboundedVolumes.Num() > 1);
 Report.SetArrayField("unboundedVolumes", UnboundedVolumes);
 
-Log(f"Checked {Volumes.Num()} PostProcessVolumes ({UnboundedVolumes.Num()} active unbounded).");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} PostProcessVolumes ({} active unbounded).", Volumes.Num(), UnboundedVolumes.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

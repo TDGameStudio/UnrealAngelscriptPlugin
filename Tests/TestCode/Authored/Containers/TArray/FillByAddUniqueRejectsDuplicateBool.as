@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<bool> is filled by AddUnique including a skipped duplicate.
+ * @summary An & TArray<bool> is filled by AddUnique including a skipped duplicate.
  * @topic Containers
  *
  * FillByAddUniqueRejectsDuplicateBool
  */
 /**
  * @begin FillByAddUniqueRejectsDuplicateBool
- * @summary An &out TArray<bool> is filled by AddUnique including a skipped duplicate.
+ * @summary An & TArray<bool> is filled by AddUnique including a skipped duplicate.
  * @topic Containers
  */
-void FillByAddUniqueRejectsDuplicateBool(TArray<bool>&out Result)
+void FillByAddUniqueRejectsDuplicateBool(TArray<bool>& Result)
 {
 	Result.AddUnique(true);
 	Result.AddUnique(false);

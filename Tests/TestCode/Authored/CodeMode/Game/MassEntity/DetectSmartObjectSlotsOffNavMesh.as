@@ -54,7 +54,7 @@ for (int32 Index = 0; Index < Slots.Num(); ++Index)
 		Item.SetNumberField("y", Slot.WorldLocation.Y);
 		Item.SetNumberField("z", Slot.WorldLocation.Z);
 		OffNavSlots.AddObject(Item);
-		Warning(f"SmartObject slot {Slot.OwnerActorName}[{Slot.SlotIndex}] is off NavMesh at ({Slot.WorldLocation.X}, {Slot.WorldLocation.Y}, {Slot.WorldLocation.Z}).");
+		UE_LOGFMT(LogAngelscript, Warning, "SmartObject slot {}[{}] is off NavMesh at ({}, {}, {}).", Slot.OwnerActorName, Slot.SlotIndex, Slot.WorldLocation.X, Slot.WorldLocation.Y, Slot.WorldLocation.Z);
 	}
 }
 
@@ -63,6 +63,6 @@ Report.SetNumberField("checkedSlots", Slots.Num());
 Report.SetNumberField("offNavMeshCount", OffNavSlots.Num());
 Report.SetArrayField("offNavMeshSlots", OffNavSlots);
 
-Log(f"SmartObject NavMesh audit: {OffNavSlots.Num()} unreachable slots out of {Slots.Num()} checked.");
+UE_LOGFMT(LogAngelscript, Log, "SmartObject NavMesh audit: {} unreachable slots out of {} checked.", OffNavSlots.Num(), Slots.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

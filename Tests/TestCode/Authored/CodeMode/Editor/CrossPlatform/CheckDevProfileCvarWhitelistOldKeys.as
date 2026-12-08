@@ -58,11 +58,11 @@ Report.SetArrayField("findings", Findings);
 
 if (Findings.Num() > 0)
 {
-	Warning(f"DeviceProfile CVar check flagged {MobileUnsafeHitCount} desktop-only rendering CVars active.");
+	UE_LOGFMT(LogAngelscript, Warning, "DeviceProfile CVar check flagged {} desktop-only rendering CVars active.", MobileUnsafeHitCount);
 }
 else
 {
-	Log(f"DeviceProfile CVar check passed across {TotalCvarEntries} entries.");
+	UE_LOGFMT(LogAngelscript, Log, "DeviceProfile CVar check passed across {} entries.", TotalCvarEntries);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray Findings;
 int32 ScannedTrees = 0;
@@ -27,7 +27,7 @@ int32 SiblingKeyConflictCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"BehaviorTree")
+	if (Assets[Index].AssetClassPath.AssetName != FName("BehaviorTree"))
 	{
 		continue;
 	}
@@ -94,8 +94,10 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 			}
 		}
 
-		for (auto KeyName, auto AbortUsers : ObservedAbortKeyCounts)
+		for (auto& __Pair : ObservedAbortKeyCounts)
 		{
+			auto KeyName = __Pair.Key;
+			auto AbortUsers = __Pair.Value;
 			if (AbortUsers >= 3)
 			{
 				SiblingKeyConflictCount += 1;
@@ -119,11 +121,11 @@ Report.SetArrayField("findings", Findings);
 
 if (Findings.Num() > 0)
 {
-	Warning(f"Detected {Findings.Num()} decorator observer-abort issues across {ScannedTrees} BehaviorTrees.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} decorator observer-abort issues across {} BehaviorTrees.", Findings.Num(), ScannedTrees);
 }
 else
 {
-	Log(f"All {ScannedTrees} BehaviorTrees passed decorator observer-abort conflict checks.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} BehaviorTrees passed decorator observer-abort conflict checks.", ScannedTrees);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

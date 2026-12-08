@@ -17,7 +17,7 @@
  * @summary Finds consumers of a deprecated Blueprint MacroLibrary, swaps mapped UK2Node_MacroInstance nodes for BFL UK2Node_CallFunction nodes, and recompiles.
  * @topic CodeMode
  */
-FName LegacyMacroLibPkg = n"/Game/Core/Macros/ML_GameplayHelpers";
+FName LegacyMacroLibPkg = FName("/Game/Core/Macros/ML_GameplayHelpers");
 UClass TargetBFLClass = FindObject<UClass>(nullptr, "/Script/AngelscriptCode.GameplayHelperFunctionLibrary");
 
 TMap<FString, FString> MacroToBFLFunction;
@@ -136,6 +136,6 @@ Report.SetNumberField("replacedInstances", ReplacedInstances);
 Report.SetNumberField("modifiedBlueprints", ModifiedBlueprints);
 Report.SetArrayField("consumerResults", ConsumerResults);
 
-Log(f"Replaced {ReplacedInstances} macro instances with BFL calls across {ModifiedBlueprints} consumer Blueprints.");
+UE_LOGFMT(LogAngelscript, Log, "Replaced {} macro instances with BFL calls across {} consumer Blueprints.", ReplacedInstances, ModifiedBlueprints);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

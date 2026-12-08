@@ -42,13 +42,13 @@ if (!bHasExistingSnapshot)
 	if (PrimarySun != nullptr)
 	{
 		FRotator SunRot = PrimarySun.GetActorRotation();
-		CodeMode::SessionSet("MoodSnap_SunPitch", f"{SunRot.Pitch}");
-		CodeMode::SessionSet("MoodSnap_SunYaw", f"{SunRot.Yaw}");
+		CodeMode::SessionSet("MoodSnap_SunPitch", FString::Format("{}", SunRot.Pitch));
+		CodeMode::SessionSet("MoodSnap_SunYaw", FString::Format("{}", SunRot.Yaw));
 		TArray<UDirectionalLightComponent> Comps;
 		PrimarySun.GetComponentsByClass(Comps);
 		if (Comps.Num() > 0 && Comps[0] != nullptr)
 		{
-			CodeMode::SessionSet("MoodSnap_SunIntensity", f"{Comps[0].Intensity}");
+			CodeMode::SessionSet("MoodSnap_SunIntensity", FString::Format("{}", Comps[0].Intensity));
 			CapturedFields += 3;
 		}
 	}
@@ -124,6 +124,6 @@ Report.SetNumberField("capturedFields", CapturedFields);
 Report.SetNumberField("restoredFields", RestoredFields);
 Report.SetBoolField("snapshotActiveAfterRun", CodeMode::SessionHas(SnapshotKey));
 
-Log(f"Mood lighting session {ModeExecuted} completed (captured={CapturedFields}, restored={RestoredFields}).");
+UE_LOGFMT(LogAngelscript, Log, "Mood lighting session {} completed (captured={}, restored={}).", ModeExecuted, CapturedFields, RestoredFields);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

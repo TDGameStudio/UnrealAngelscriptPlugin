@@ -71,6 +71,6 @@ Report.SetNumberField("totalNiagaraComponents", TotalNiagaraComponents);
 Report.SetNumberField("flaggedCount", FlaggedComponents.Num());
 Report.SetArrayField("flaggedComponents", FlaggedComponents);
 
-Log(f"Checked {TotalNiagaraComponents} placed Niagara components in {World.GetName()}; flagged {FlaggedComponents.Num()} components.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} placed Niagara components in {}; flagged {} components.", TotalNiagaraComponents, World.GetName(), FlaggedComponents.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

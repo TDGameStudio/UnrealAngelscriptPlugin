@@ -22,7 +22,7 @@ bool ResetClearsUObject()
 	bool bNullWasSet = Optional.IsSet();
 	Optional.Reset();
 	bool bNullReset = !Optional.IsSet();
-	UObject First = NewObject(GetTransientPackage(), UTOptionalResetClearsUObjectHost::StaticClass(), n"ResetClears_First", true);
+	UObject First = NewObject(GetTransientPackage(), UTOptionalResetClearsUObjectHost::StaticClass(), FName("ResetClears_First"), true);
 	if (First == nullptr)
 	{
 		return false;

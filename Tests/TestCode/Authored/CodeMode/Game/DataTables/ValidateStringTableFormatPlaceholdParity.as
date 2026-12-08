@@ -110,11 +110,11 @@ Report.SetArrayField("syntaxErrors", SyntaxErrors);
 
 if (SyntaxErrors.Num() > 0)
 {
-	Warning(f"StringTable format audit found {SyntaxErrors.Num()} malformed format strings out of {ParameterizedStrings} parameterized entries.");
+	UE_LOGFMT(LogAngelscript, Warning, "StringTable format audit found {} malformed format strings out of {} parameterized entries.", SyntaxErrors.Num(), ParameterizedStrings);
 }
 else
 {
-	Log(f"StringTable format audit verified {ParameterizedStrings} parameterized entries across {CheckedStrings} total strings.");
+	UE_LOGFMT(LogAngelscript, Log, "StringTable format audit verified {} parameterized entries across {} total strings.", ParameterizedStrings, CheckedStrings);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

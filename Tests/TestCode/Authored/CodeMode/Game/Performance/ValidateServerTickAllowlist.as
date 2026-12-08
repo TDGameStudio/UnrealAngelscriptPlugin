@@ -67,6 +67,6 @@ Report.SetNumberField("allowedOnDedicatedServerCount", AllowedOnServerCount);
 Report.SetNumberField("cosmeticAllowedOnServerCount", CosmeticAllowedCount);
 Report.SetArrayField("cosmeticOffenders", CosmeticOffenders);
 
-Log(f"Dedicated server tick allowlist: {CosmeticAllowedCount} cosmetic tick functions allow dedicated server ticking out of {AllowedOnServerCount}.");
+UE_LOGFMT(LogAngelscript, Log, "Dedicated server tick allowlist: {} cosmetic tick functions allow dedicated server ticking out of {}.", CosmeticAllowedCount, AllowedOnServerCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

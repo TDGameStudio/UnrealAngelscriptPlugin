@@ -65,6 +65,6 @@ Report.SetNumberField("exceptionCount", ExceptionCount);
 Report.SetNumberField("maxStackDepth", MaxStackDepth);
 Report.SetArrayField("flaggedContexts", DeepContexts);
 
-Log(f"VM context pool audit: {Contexts.Num()} contexts ({ActiveCount} active, {SuspendedCount} suspended, {ExceptionCount} exception, maxDepth={MaxStackDepth}).");
+UE_LOGFMT(LogAngelscript, Log, "VM context pool audit: {} contexts ({} active, {} suspended, {} exception, maxDepth={}).", Contexts.Num(), ActiveCount, SuspendedCount, ExceptionCount, MaxStackDepth);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

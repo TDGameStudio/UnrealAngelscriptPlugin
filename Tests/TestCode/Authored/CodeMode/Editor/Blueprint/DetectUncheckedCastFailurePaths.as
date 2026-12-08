@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Gameplay"), BlueprintAssets, true);
 
 FJsonArray UncheckedCasts;
 int32 AuditedBlueprints = 0;
@@ -26,13 +26,13 @@ int32 ImpureCastCount = 0;
 for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 {
 	FAssetData Asset = BlueprintAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
 
 	AuditedBlueprints += 1;
-	FString PackagePath = f"{Asset.PackageName}";
+	FString PackagePath = FString::Format("{}", Asset.PackageName);
 	TArray<FBlueprintNodeInfo> Nodes = BlueprintAudit::GetAllNodes(PackagePath);
 
 	for (int32 NodeIdx = 0; NodeIdx < Nodes.Num(); ++NodeIdx)
@@ -65,6 +65,6 @@ Report.SetNumberField("impureCastCount", ImpureCastCount);
 Report.SetNumberField("uncheckedCastFailedCount", UncheckedCasts.Num());
 Report.SetArrayField("uncheckedCasts", UncheckedCasts);
 
-Log(f"Audited {ImpureCastCount} impure DynamicCast nodes across {AuditedBlueprints} Blueprints: {UncheckedCasts.Num()} leave Cast Failed unconnected.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} impure DynamicCast nodes across {} Blueprints: {} leave Cast Failed unconnected.", ImpureCastCount, AuditedBlueprints, UncheckedCasts.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

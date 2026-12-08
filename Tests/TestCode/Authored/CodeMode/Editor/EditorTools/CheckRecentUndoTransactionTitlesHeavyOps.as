@@ -43,7 +43,7 @@ for (int32 Idx = 0; Idx < RecentTransactions.Num(); ++Idx)
 	if (bHeavy)
 	{
 		HeavyTransactions.AddObject(Row);
-		Warning(f"Heavy undo transaction [{Tx.Title}]: {Tx.ModifiedObjectCount} objects, {TxSizeMB} MB.");
+		UE_LOGFMT(LogAngelscript, Warning, "Heavy undo transaction [{}]: {} objects, {} MB.", Tx.Title, Tx.ModifiedObjectCount, TxSizeMB);
 	}
 }
 
@@ -54,6 +54,6 @@ Report.SetNumberField("totalModifiedObjects", TotalModifiedObjects);
 Report.SetArrayField("recentTransactions", EntryList);
 Report.SetArrayField("heavyTransactions", HeavyTransactions);
 
-Log(f"Audited {EntryList.Num()} recent undo transactions; flagged {HeavyTransactions.Num()} heavy operations.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} recent undo transactions; flagged {} heavy operations.", EntryList.Num(), HeavyTransactions.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

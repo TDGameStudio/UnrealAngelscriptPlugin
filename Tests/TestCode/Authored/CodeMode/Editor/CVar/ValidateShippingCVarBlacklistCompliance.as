@@ -47,7 +47,7 @@ for (int32 Index = 0; Index < ForbiddenNonZeroCVars.Num(); ++Index)
 		Violation.SetStringField("priority", Info.PriorityName);
 		Violation.SetStringField("reason", "Debug or soak CVar left non-zero.");
 		Violations.AddObject(Violation);
-		Warning(f"Shipping compliance violation: {Name} = {Info.StringValue} ({Info.PriorityName}).");
+		UE_LOGFMT(LogAngelscript, Warning, "Shipping compliance violation: {} = {} ({}).", Name, Info.StringValue, Info.PriorityName);
 	}
 }
 
@@ -69,6 +69,6 @@ Report.SetNumberField("checkedBlacklistCount", CheckedCount);
 Report.SetNumberField("activeRenderCheatOverrides", ActiveCheatCVars);
 Report.SetArrayField("violations", Violations);
 
-Log(f"Shipping CVar audit checked {CheckedCount} blacklist keys: {Violations.Num()} violations, {ActiveCheatCVars} active cheat overrides.");
+UE_LOGFMT(LogAngelscript, Log, "Shipping CVar audit checked {} blacklist keys: {} violations, {} active cheat overrides.", CheckedCount, Violations.Num(), ActiveCheatCVars);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

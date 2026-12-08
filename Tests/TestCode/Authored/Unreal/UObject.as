@@ -227,11 +227,11 @@ bool ObserveNewObjectNominal()
 	{
 		throw("TS_UObject_Behavior_01 setup: required Transient package is null");
 	}
-	UObject Named = NewObject(Transient, UTexture2D::StaticClass(), n"TSObjectNew", true);
+	UObject Named = NewObject(Transient, UTexture2D::StaticClass(), FName("TSObjectNew"), true);
 	UObject DefaultName = NewObject(Transient, UTexture2D::StaticClass());
-	UObject NonTransient = NewObject(Transient, UTSObjectBehaviorCarrier::StaticClass(), n"TSObjectNewCarrier", false);
-	UObject NullOuter = NewObject(nullptr, UTexture2D::StaticClass(), n"TSObjectNewNullOuter", true);
-	return Named != nullptr && Named.GetName() == n"TSObjectNew" && Named.GetClass() == UTexture2D::StaticClass() && DefaultName != nullptr && NonTransient != nullptr && NullOuter != nullptr;
+	UObject NonTransient = NewObject(Transient, UTSObjectBehaviorCarrier::StaticClass(), FName("TSObjectNewCarrier"), false);
+	UObject NullOuter = NewObject(nullptr, UTexture2D::StaticClass(), FName("TSObjectNewNullOuter"), true);
+	return Named != nullptr && Named.GetName() == FName("TSObjectNew") && Named.GetClass() == UTexture2D::StaticClass() && DefaultName != nullptr && NonTransient != nullptr && NullOuter != nullptr;
 }
 /** @end */
 /**
@@ -1074,14 +1074,14 @@ bool ObserveIsFunctionImplementedInScriptNominal()
 	{
 		throw("TS_UObject_Queries_02 setup: required NativeClass is null");
 	}
-	bool bNativeImplemented = NativeClass.IsFunctionImplementedInScript(n"ReadStoredValue");
+	bool bNativeImplemented = NativeClass.IsFunctionImplementedInScript(FName("ReadStoredValue"));
 	UClass ScriptClass = UTSObjectQueries02Carrier::StaticClass();
 	if (ScriptClass == nullptr)
 	{
 		throw("TS_UObject_Queries_02 setup: required ScriptClass is null");
 	}
-	bool bScriptImplemented = ScriptClass.IsFunctionImplementedInScript(n"ReadStoredValue");
-	bool bMissingImplemented = ScriptClass.IsFunctionImplementedInScript(n"MissingFunction");
+	bool bScriptImplemented = ScriptClass.IsFunctionImplementedInScript(FName("ReadStoredValue"));
+	bool bMissingImplemented = ScriptClass.IsFunctionImplementedInScript(FName("MissingFunction"));
 	bool bNoneImplemented = ScriptClass.IsFunctionImplementedInScript(NAME_None);
 	return !bNativeImplemented && bScriptImplemented && !bMissingImplemented && !bNoneImplemented;
 }
@@ -1118,8 +1118,8 @@ bool ObserveFindFunctionByNameNominal()
 	{
 		throw("TS_UObject_Queries_03 setup: required ScriptClass is null");
 	}
-	UFunction Found = ScriptClass.FindFunctionByName(n"ReadStoredValue");
-	UFunction Missing = ScriptClass.FindFunctionByName(n"MissingFunction");
+	UFunction Found = ScriptClass.FindFunctionByName(FName("ReadStoredValue"));
+	UFunction Missing = ScriptClass.FindFunctionByName(FName("MissingFunction"));
 	UFunction NoneFunction = ScriptClass.FindFunctionByName(NAME_None);
 	return Found != nullptr && Missing == nullptr && NoneFunction == nullptr;
 }
@@ -1413,7 +1413,7 @@ bool ObserveGetSourceFilePathNominal()
 	{
 		throw("TS_UObject_Queries_03 setup: required ScriptClass is null");
 	}
-	UFunction ScriptFunction = ScriptClass.FindFunctionByName(n"ReadStoredValue");
+	UFunction ScriptFunction = ScriptClass.FindFunctionByName(FName("ReadStoredValue"));
 	if (ScriptFunction == nullptr)
 	{
 		throw("TS_UObject_Queries_03 setup: required ScriptFunction is null");
@@ -1454,7 +1454,7 @@ bool ObserveGetSourceLineNumberNominal()
 	{
 		throw("TS_UObject_Queries_03 setup: required ScriptClass is null");
 	}
-	UFunction ScriptFunction = ScriptClass.FindFunctionByName(n"ReadStoredValue");
+	UFunction ScriptFunction = ScriptClass.FindFunctionByName(FName("ReadStoredValue"));
 	if (ScriptFunction == nullptr)
 	{
 		throw("TS_UObject_Queries_03 setup: required ScriptFunction is null");
@@ -1495,7 +1495,7 @@ bool ObserveGetScriptFunctionDeclarationNominal()
 	{
 		throw("TS_UObject_Queries_03 setup: required ScriptClass is null");
 	}
-	UFunction ScriptFunction = ScriptClass.FindFunctionByName(n"ReadStoredValue");
+	UFunction ScriptFunction = ScriptClass.FindFunctionByName(FName("ReadStoredValue"));
 	if (ScriptFunction == nullptr)
 	{
 		throw("TS_UObject_Queries_03 setup: required ScriptFunction is null");

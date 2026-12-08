@@ -6,11 +6,11 @@
  * @topic GeneratedPositive
  * @topic GeneratedUE
  *
- * ue-sugar-fstring-fname-umeta // Format strings f"...", FName n"..." literals, and UENUM/UMETA combinations.
+ * ue-sugar-fstring-fname-umeta // FString::Format(...), FName("...") literals, and UENUM/UMETA combinations.
  */
 /**
  * @begin ue-sugar-fstring-fname-umeta
- * @summary Format strings f"...", FName n"..." literals, and UENUM/UMETA combinations.
+ * @summary FString::Format(...), FName("...") literals, and UENUM/UMETA combinations.
  * @topic Generated
  * @topic UnrealDirectivesSugar
  * @topic GeneratedPositive
@@ -31,7 +31,7 @@ enum EGenSugarMode
 int FormatStringBasicAndInt()
 {
 	int32 Val = 42;
-	FString S = f"V={Val}";
+	FString S = FString::Format("V={}", Val);
 	return S == "V=42" ? 42 : 0;
 }
 
@@ -39,15 +39,15 @@ int FormatStringMultiExpr()
 {
 	int32 A = 3;
 	int32 B = 7;
-	FString S = f"{A}+{B}={A + B}";
+	FString S = FString::Format("{}+{}={}", A, B, A + B);
 	return S == "3+7=10" ? 10 : 0;
 }
 
 int NameLiteralEquality()
 {
-	FName A = n"GenTag";
-	FName B = n"GenTag";
-	FName C = n"Other";
+	FName A = FName("GenTag");
+	FName B = FName("GenTag");
+	FName C = FName("Other");
 	return (A == B && A != C) ? 7 : 0;
 }
 

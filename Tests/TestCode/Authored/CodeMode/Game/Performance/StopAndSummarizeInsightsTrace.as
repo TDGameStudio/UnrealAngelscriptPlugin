@@ -29,7 +29,7 @@ bool bStoppedCleanly = false;
 
 if (bWasConnected)
 {
-	TraceAuxiliary::EmitBookmark(f"CodeMode_EndTrace_{World.GetName()}");
+	TraceAuxiliary::EmitBookmark(FString::Format("CodeMode_EndTrace_{}", World.GetName()));
 	bStoppedCleanly = TraceAuxiliary::Stop();
 }
 
@@ -41,6 +41,6 @@ Report.SetStringField("traceDestination", TraceStats.DestinationPath);
 Report.SetNumberField("bytesSent", TraceStats.BytesSent);
 Report.SetNumberField("activeChannelCount", TraceStats.ActiveChannelCount);
 
-Log(f"Unreal Insights stop summary: wasConnected={bWasConnected}, stopped={bStoppedCleanly}, bytesSent={TraceStats.BytesSent}.");
+UE_LOGFMT(LogAngelscript, Log, "Unreal Insights stop summary: wasConnected={}, stopped={}, bytesSent={}.", bWasConnected, bStoppedCleanly, TraceStats.BytesSent);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -64,6 +64,6 @@ Report.SetNumberField("failedMigrations", FailedMigrations);
 Report.SetBoolField("passed", FailedMigrations == 0);
 Report.SetArrayField("migrations", Results);
 
-Log(f"SaveGame schema migration audit tested {LegacySlots.Num()} legacy fixtures toward v{TargetSchemaVersion} ({FailedMigrations} failures).");
+UE_LOGFMT(LogAngelscript, Log, "SaveGame schema migration audit tested {} legacy fixtures toward v{} ({} failures).", LegacySlots.Num(), TargetSchemaVersion, FailedMigrations);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

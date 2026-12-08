@@ -73,6 +73,6 @@ Report.SetNumberField("wpOverrideCount", WpOverrides.Num());
 Report.SetArrayField("gcOverrides", GcOverrides);
 Report.SetArrayField("wpOverrides", WpOverrides);
 
-Log(f"Audited {GcVars.Num()} gc.* ({GcOverrides.Num()} overridden) and {WpVars.Num()} wp.* ({WpOverrides.Num()} overridden) CVars.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} gc.* ({} overridden) and {} wp.* ({} overridden) CVars.", GcVars.Num(), GcOverrides.Num(), WpVars.Num(), WpOverrides.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

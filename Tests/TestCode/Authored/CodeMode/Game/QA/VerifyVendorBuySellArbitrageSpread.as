@@ -24,7 +24,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Vendors;
-GetAllActorsOfClassWithTag(n"Vendor", Vendors);
+GetAllActorsOfClassWithTag(FName("Vendor"), Vendors);
 
 FJsonArray ArbitrageExploits;
 int32 ListingsChecked = 0;
@@ -74,6 +74,6 @@ Report.SetNumberField("exploitCount", ArbitrageExploits.Num());
 Report.SetBoolField("passed", ArbitrageExploits.Num() == 0);
 Report.SetArrayField("exploits", ArbitrageExploits);
 
-Log(f"Vendor arbitrage audit scanned {ListingsChecked} listings across {Vendors.Num()} vendors ({ArbitrageExploits.Num()} exploits).");
+UE_LOGFMT(LogAngelscript, Log, "Vendor arbitrage audit scanned {} listings across {} vendors ({} exploits).", ListingsChecked, Vendors.Num(), ArbitrageExploits.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -23,7 +23,7 @@ for (int32 Index = 0; Index < TargetCount; ++Index)
 {
 	FJsonObject Row;
 	Row.SetNumberField("id", Index);
-	Row.SetStringField("packagePath", f"/Game/SyntheticAudit/Sector_{Index % 32}/Asset_{Index}");
+	Row.SetStringField("packagePath", FString::Format("/Game/SyntheticAudit/Sector_{}/Asset_{}", Index % 32, Index));
 	Row.SetNumberField("memoryKb", (Index * 13) % 4096);
 	Row.SetBoolField("flagged", (Index % 7) == 0);
 	Records.AddObject(Row);
@@ -34,6 +34,6 @@ Report.SetNumberField("recordCount", Records.Num());
 Report.SetArrayField("records", Records);
 
 FString Serialized = Report.SaveToString(false);
-Log(f"Generated JSON array report with {Records.Num()} items ({Serialized.Len()} chars).");
+UE_LOGFMT(LogAngelscript, Log, "Generated JSON array report with {} items ({} chars).", Records.Num(), Serialized.Len());
 CodeMode::SetResultJson(Serialized);
 /** @end */

@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> OcioAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/OpenColorIO", n"OpenColorIOConfiguration"), OcioAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/OpenColorIO"), FName("OpenColorIOConfiguration")), OcioAssets);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -29,7 +29,7 @@ int32 UnreferencedConfigCount = 0;
 
 for (int32 Index = 0; Index < OcioAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{OcioAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", OcioAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -45,7 +45,7 @@ for (int32 Index = 0; Index < OcioAssets.Num(); ++Index)
 
 	FJsonObject Entry;
 	Entry.SetStringField("packageName", PackageStr);
-	Entry.SetStringField("assetName", f"{OcioAssets[Index].AssetName}");
+	Entry.SetStringField("assetName", FString::Format("{}", OcioAssets[Index].AssetName));
 	Entry.SetNumberField("referencerCount", Referencers.Num());
 	ConfigInventory.AddObject(Entry);
 }
@@ -58,11 +58,11 @@ Report.SetArrayField("configInventory", ConfigInventory);
 
 if (ProjectConfigCount > 1 || UnreferencedConfigCount > 0)
 {
-	Warning(f"OCIO asset hygiene found {ProjectConfigCount} project configs ({UnreferencedConfigCount} unreferenced); consolidate to one canonical config.");
+	UE_LOGFMT(LogAngelscript, Warning, "OCIO asset hygiene found {} project configs ({} unreferenced); consolidate to one canonical config.", ProjectConfigCount, UnreferencedConfigCount);
 }
 else
 {
-	Log(f"Verified {ProjectConfigCount} canonical project UOpenColorIOConfiguration asset with active referencers.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} canonical project UOpenColorIOConfiguration asset with active referencers.", ProjectConfigCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

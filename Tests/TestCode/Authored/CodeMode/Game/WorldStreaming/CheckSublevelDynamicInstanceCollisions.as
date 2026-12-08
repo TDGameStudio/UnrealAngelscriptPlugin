@@ -95,6 +95,6 @@ Report.SetNumberField("originCollisionCount", OriginCollisionCount);
 Report.SetArrayField("duplicatePackages", DuplicatePackages);
 Report.SetArrayField("originCollisions", OriginCollisions);
 
-Log(f"Dynamic sublevel collision audit: {DuplicatePackageCount} multi-instance packages, {OriginCollisionCount} overlapping origin pairs.");
+UE_LOGFMT(LogAngelscript, Log, "Dynamic sublevel collision audit: {} multi-instance packages, {} overlapping origin pairs.", DuplicatePackageCount, OriginCollisionCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

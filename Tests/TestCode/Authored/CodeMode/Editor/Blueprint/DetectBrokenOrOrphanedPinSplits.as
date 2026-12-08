@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), BlueprintAssets, true);
 
 FJsonArray BrokenPins;
 int32 AuditedBlueprints = 0;
@@ -27,13 +27,13 @@ int32 BrokenSplitStructCount = 0;
 for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 {
 	FAssetData Asset = BlueprintAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
 
 	AuditedBlueprints += 1;
-	FString PackagePath = f"{Asset.PackageName}";
+	FString PackagePath = FString::Format("{}", Asset.PackageName);
 	TArray<FBlueprintPinIssue> Issues = BlueprintAudit::FindBrokenOrOrphanedPins(PackagePath);
 
 	for (int32 IssueIdx = 0; IssueIdx < Issues.Num(); ++IssueIdx)
@@ -66,6 +66,6 @@ Report.SetNumberField("orphanedPinCount", OrphanedPinCount);
 Report.SetNumberField("brokenSplitStructCount", BrokenSplitStructCount);
 Report.SetArrayField("issues", BrokenPins);
 
-Log(f"Audited {AuditedBlueprints} Blueprints: found {OrphanedPinCount} orphaned pins and {BrokenSplitStructCount} broken split-struct pins.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Blueprints: found {} orphaned pins and {} broken split-struct pins.", AuditedBlueprints, OrphanedPinCount, BrokenSplitStructCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

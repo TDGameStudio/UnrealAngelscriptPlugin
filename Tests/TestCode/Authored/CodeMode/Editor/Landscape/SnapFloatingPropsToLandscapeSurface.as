@@ -26,7 +26,7 @@ TArray<ALandscapeProxy> Landscapes;
 GetAllActorsOfClass(Landscapes);
 
 TArray<AActor> SnapTargets;
-GetAllActorsOfClassWithTag(n"GroundSnap", SnapTargets);
+GetAllActorsOfClassWithTag(FName("GroundSnap"), SnapTargets);
 
 int32 SnappedCount = 0;
 int32 MissedTerrainCount = 0;
@@ -84,12 +84,12 @@ for (int32 Index = 0; Index < SnapTargets.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("candidateCount", SnapTargets.Num());
 Report.SetNumberField("snappedCount", SnappedCount);
 Report.SetNumberField("missedTerrainCount", MissedTerrainCount);
 Report.SetArrayField("snappedRecords", SnappedRecords);
 
-Log(f"Snapped {SnappedCount} of {SnapTargets.Num()} GroundSnap actors to landscape surface ({MissedTerrainCount} outside terrain coverage).");
+UE_LOGFMT(LogAngelscript, Log, "Snapped {} of {} GroundSnap actors to landscape surface ({} outside terrain coverage).", SnappedCount, SnapTargets.Num(), MissedTerrainCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

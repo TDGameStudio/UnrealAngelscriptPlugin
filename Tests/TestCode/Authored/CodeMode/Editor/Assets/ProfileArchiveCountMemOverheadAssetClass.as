@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), AllAssets, true);
 
 TMap<FString, int64> UsedBytesByClass;
 TMap<FString, int64> MaxBytesByClass;
@@ -62,8 +62,10 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 FJsonArray ClassProfiles;
 int32 HighSlackClassCount = 0;
 
-for (auto ClassName, auto UsedTotal : UsedBytesByClass)
+for (auto& __Pair : UsedBytesByClass)
 {
+	auto ClassName = __Pair.Key;
+	auto UsedTotal = __Pair.Value;
 	int64 MaxTotal = MaxBytesByClass[ClassName];
 	int32 Instances = CountByClass[ClassName];
 	int64 SlackBytes = MaxTotal - UsedTotal;
@@ -92,11 +94,11 @@ Report.SetArrayField("classProfiles", ClassProfiles);
 
 if (HighSlackClassCount > 0)
 {
-	Warning(f"FArchiveCountMem found {HighSlackClassCount} asset classes with over 25% container slack exceeding 1 MB.");
+	UE_LOGFMT(LogAngelscript, Warning, "FArchiveCountMem found {} asset classes with over 25% container slack exceeding 1 MB.", HighSlackClassCount);
 }
 else
 {
-	Log(f"Profiled {ProfiledCount} loaded assets across {ClassProfiles.Num()} classes with healthy allocation slack.");
+	UE_LOGFMT(LogAngelscript, Log, "Profiled {} loaded assets across {} classes with healthy allocation slack.", ProfiledCount, ClassProfiles.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

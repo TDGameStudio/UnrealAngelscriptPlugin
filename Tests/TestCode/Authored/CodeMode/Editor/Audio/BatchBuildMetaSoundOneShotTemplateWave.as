@@ -24,7 +24,7 @@ if (BuilderSubsystem == nullptr)
 }
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio/Staging", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio/Staging"), Assets, true);
 
 FJsonArray BuiltAssets;
 int32 ScannedWaves = 0;
@@ -61,17 +61,17 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	}
 
 	FMetasoundFrontendClassName WavePlayerClass;
-	WavePlayerClass.Namespace = n"UE";
-	WavePlayerClass.Name = n"Wave Player";
-	WavePlayerClass.Variant = n"Mono";
+	WavePlayerClass.Namespace = FName("UE");
+	WavePlayerClass.Name = FName("Wave Player");
+	WavePlayerClass.Variant = FName("Mono");
 
 	FMetaSoundNodeHandle WavePlayerNode = SourceBuilder.AddNodeByClassName(WavePlayerClass, Result, 1);
 	if (Result == EMetaSoundBuilderResult::Succeeded)
 	{
-		FMetaSoundBuilderNodeInputHandle PlayIn = SourceBuilder.FindNodeInputByName(WavePlayerNode, n"Play", Result);
-		FMetaSoundBuilderNodeInputHandle WaveAssetIn = SourceBuilder.FindNodeInputByName(WavePlayerNode, n"Wave Asset", Result);
-		FMetaSoundBuilderNodeOutputHandle FinishedOut = SourceBuilder.FindNodeOutputByName(WavePlayerNode, n"On Finished", Result);
-		FMetaSoundBuilderNodeOutputHandle MonoOut = SourceBuilder.FindNodeOutputByName(WavePlayerNode, n"Out Mono", Result);
+		FMetaSoundBuilderNodeInputHandle PlayIn = SourceBuilder.FindNodeInputByName(WavePlayerNode, FName("Play"), Result);
+		FMetaSoundBuilderNodeInputHandle WaveAssetIn = SourceBuilder.FindNodeInputByName(WavePlayerNode, FName("Wave Asset"), Result);
+		FMetaSoundBuilderNodeOutputHandle FinishedOut = SourceBuilder.FindNodeOutputByName(WavePlayerNode, FName("On Finished"), Result);
+		FMetaSoundBuilderNodeOutputHandle MonoOut = SourceBuilder.FindNodeOutputByName(WavePlayerNode, FName("Out Mono"), Result);
 
 		FMetasoundFrontendLiteral WaveLiteral = BuilderSubsystem.CreateObjectMetaSoundLiteral(Wave);
 		SourceBuilder.SetNodeInputDefault(WaveAssetIn, WaveLiteral, Result);
@@ -98,6 +98,6 @@ Report.SetNumberField("scannedStagedWaves", ScannedWaves);
 Report.SetNumberField("generatedMetaSoundCount", BuiltAssets.Num());
 Report.SetArrayField("generatedAssets", BuiltAssets);
 
-Log(f"Generated {BuiltAssets.Num()} standardized one-shot MetaSoundSource assets from {ScannedWaves} staged waves.");
+UE_LOGFMT(LogAngelscript, Log, "Generated {} standardized one-shot MetaSoundSource assets from {} staged waves.", BuiltAssets.Num(), ScannedWaves);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -23,7 +23,7 @@ GetAllActorsOfClass(MeshActors);
 int32 PushedWarnings = 0;
 FJsonArray FlaggedActors;
 
-EditorMessageLog::NewPage(n"MapCheck", "CodeMode Automated Level Audit");
+EditorMessageLog::NewPage(FName("MapCheck"), "CodeMode Automated Level Audit");
 
 for (int32 Idx = 0; Idx < MeshActors.Num(); ++Idx)
 {
@@ -35,8 +35,8 @@ for (int32 Idx = 0; Idx < MeshActors.Num(); ++Idx)
 
 	if (Actor.StaticMeshComponent.StaticMesh == nullptr)
 	{
-		FString Msg = f"StaticMeshActor '{Actor.GetActorNameOrLabel()}' has a null StaticMesh reference.";
-		EditorMessageLog::AddObjectWarning(n"MapCheck", Actor, Msg);
+		FString Msg = FString::Format("StaticMeshActor '{}' has a null StaticMesh reference.", Actor.GetActorNameOrLabel());
+		EditorMessageLog::AddObjectWarning(FName("MapCheck"), Actor, Msg);
 		PushedWarnings += 1;
 
 		FJsonObject Item;
@@ -48,7 +48,7 @@ for (int32 Idx = 0; Idx < MeshActors.Num(); ++Idx)
 
 if (PushedWarnings > 0)
 {
-	EditorMessageLog::Open(n"MapCheck", EMessageSeverity::Warning);
+	EditorMessageLog::Open(FName("MapCheck"), EMessageSeverity::Warning);
 }
 
 FJsonObject Report;
@@ -56,6 +56,6 @@ Report.SetNumberField("scannedMeshActors", MeshActors.Num());
 Report.SetNumberField("pushedMessageLogWarnings", PushedWarnings);
 Report.SetArrayField("flaggedActors", FlaggedActors);
 
-Log(f"Scanned {MeshActors.Num()} StaticMeshActors and pushed {PushedWarnings} clickable FUObjectToken warnings to MapCheck FMessageLog.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} StaticMeshActors and pushed {} clickable FUObjectToken warnings to MapCheck FMessageLog.", MeshActors.Num(), PushedWarnings);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

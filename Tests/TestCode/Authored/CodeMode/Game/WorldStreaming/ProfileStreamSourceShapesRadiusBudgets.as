@@ -68,7 +68,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 				OverBudgetShapes += 1;
 				FJsonObject Item;
 				Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-				Item.SetStringField("component", f"{Comp.GetName()}");
+				Item.SetStringField("component", FString::Format("{}", Comp.GetName()));
 				Item.SetNumberField("shapeIndex", ShapeIdx);
 				Item.SetNumberField("radiusCm", Radius);
 				Item.SetNumberField("sectorAngleDeg", Angle);
@@ -86,6 +86,6 @@ Report.SetNumberField("maxAllowedRadiusCm", MaxAllowedShapeRadiusCm);
 Report.SetNumberField("overBudgetShapes", OverBudgetShapes);
 Report.SetArrayField("violations", Violations);
 
-Log(f"Streaming source shape audit: {OverBudgetShapes} of {TotalShapes} shapes across {AuditedComponents} components violated radius or angle budgets.");
+UE_LOGFMT(LogAngelscript, Log, "Streaming source shape audit: {} of {} shapes across {} components violated radius or angle budgets.", OverBudgetShapes, TotalShapes, AuditedComponents);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

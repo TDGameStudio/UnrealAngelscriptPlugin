@@ -19,7 +19,7 @@
  */
 int32 MaxTextureSamplers = 12;
 TArray<FAssetData> Materials;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("Material")), Materials);
 
 FJsonArray SamplerViolations;
 int32 AuditedCount = 0;
@@ -27,7 +27,7 @@ int32 SharedSamplerOpportunities = 0;
 
 for (int32 Index = 0; Index < Materials.Num(); ++Index)
 {
-	FString PackageStr = f"{Materials[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", Materials[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -69,11 +69,11 @@ Report.SetArrayField("violations", SamplerViolations);
 
 if (SamplerViolations.Num() > 0)
 {
-	Warning(f"Flagged {SamplerViolations.Num()} materials with excessive texture samplers or unshared sampler states.");
+	UE_LOGFMT(LogAngelscript, Warning, "Flagged {} materials with excessive texture samplers or unshared sampler states.", SamplerViolations.Num());
 }
 else
 {
-	Log(f"All {AuditedCount} materials stay within the {MaxTextureSamplers}-sampler budget.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} materials stay within the {}-sampler budget.", AuditedCount, MaxTextureSamplers);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

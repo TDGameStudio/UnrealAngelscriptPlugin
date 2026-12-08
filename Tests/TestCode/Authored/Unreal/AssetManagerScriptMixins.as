@@ -34,23 +34,23 @@ bool ObserveCallOrRegisterOnCompletedInitialScanNominal()
 		throw("TS_AssetManagerScriptMixins_Behavior_01 setup: required AssetManager is null");
 	}
 	UTSAssetManagerScanReceiver Receiver = Cast<UTSAssetManagerScanReceiver>(
-		NewObject(GetTransientPackage(), UTSAssetManagerScanReceiver::StaticClass(), n"TSAssetManagerScanReceiver", true));
+		NewObject(GetTransientPackage(), UTSAssetManagerScanReceiver::StaticClass(), FName("TSAssetManagerScanReceiver"), true));
 	if (Receiver == nullptr)
 	{
 		throw("TS_AssetManagerScriptMixins_Behavior_01 setup: required Receiver is null");
 	}
 	int Before = Receiver.CallbackCount;
 
-	AssetManager.CallOrRegister_OnCompletedInitialScan(Receiver, n"OnInitialScanComplete");
+	AssetManager.CallOrRegister_OnCompletedInitialScan(Receiver, FName("OnInitialScanComplete"));
 	int AfterFirst = Receiver.CallbackCount;
 
-	AssetManager.CallOrRegister_OnCompletedInitialScan(Receiver, n"OnInitialScanComplete");
+	AssetManager.CallOrRegister_OnCompletedInitialScan(Receiver, FName("OnInitialScanComplete"));
 	int AfterRepeat = Receiver.CallbackCount;
 
 	UObject NullObject = nullptr;
-	AssetManager.CallOrRegister_OnCompletedInitialScan(NullObject, n"OnInitialScanComplete");
+	AssetManager.CallOrRegister_OnCompletedInitialScan(NullObject, FName("OnInitialScanComplete"));
 	AssetManager.CallOrRegister_OnCompletedInitialScan(Receiver, NAME_None);
-	AssetManager.CallOrRegister_OnCompletedInitialScan(Receiver, n"DoesNotExist");
+	AssetManager.CallOrRegister_OnCompletedInitialScan(Receiver, FName("DoesNotExist"));
 	int AfterInvalid = Receiver.CallbackCount;
 
 	return Before == 0 && AfterFirst >= 1 && AfterRepeat >= AfterFirst && AfterInvalid == AfterRepeat;

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Gameplay"), Assets, true);
 
 TMap<FString, FString> LegacyToModernFuncMap;
 LegacyToModernFuncMap.Add("K2_ApplyLegacyDamage", "ApplyStructuredDamage");
@@ -34,7 +34,7 @@ FJsonArray MigrationLog;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -152,6 +152,6 @@ Report.SetNumberField("replacedNodeCount", ReplacedNodeCount);
 Report.SetNumberField("failedPinRewires", FailedPinRewires);
 Report.SetArrayField("migrations", MigrationLog);
 
-Log(f"Replaced {ReplacedNodeCount} deprecated K2Node_CallFunction nodes across {ModifiedBlueprints} Blueprints ({FailedPinRewires} unmapped pin links).");
+UE_LOGFMT(LogAngelscript, Log, "Replaced {} deprecated K2Node_CallFunction nodes across {} Blueprints ({} unmapped pin links).", ReplacedNodeCount, ModifiedBlueprints, FailedPinRewires);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -60,11 +60,11 @@ Report.SetArrayField("viewportDiscrepancies", ViewportDiscrepancies);
 
 if (ViewportDiscrepancies.Num() > 0)
 {
-	Warning(f"Viewport OCIO audit flagged {ViewportDiscrepancies.Num()} of {ViewportCount} viewports with disabled or mismatched OCIO profiles.");
+	UE_LOGFMT(LogAngelscript, Warning, "Viewport OCIO audit flagged {} of {} viewports with disabled or mismatched OCIO profiles.", ViewportDiscrepancies.Num(), ViewportCount);
 }
 else
 {
-	Log(f"All {ViewportCount} level viewports share consistent OCIO profile: {CanonicalConfigPath}.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} level viewports share consistent OCIO profile: {}.", ViewportCount, CanonicalConfigPath);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -33,7 +33,7 @@ class UTMapStructPayloadHost : UObject
 bool StructsContainingArrays()
 {
 	UTMapStructPayloadHost Host = Cast<UTMapStructPayloadHost>(
-		NewObject(GetTransientPackage(), UTMapStructPayloadHost::StaticClass(), n"TMapStructPayload_Host", true));
+		NewObject(GetTransientPackage(), UTMapStructPayloadHost::StaticClass(), FName("TMapStructPayload_Host"), true));
 	if (Host == nullptr)
 	{
 		return false;

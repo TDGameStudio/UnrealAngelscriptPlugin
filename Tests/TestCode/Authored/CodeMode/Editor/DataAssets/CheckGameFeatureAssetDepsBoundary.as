@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BaseAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", BaseAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), BaseAssets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -59,11 +59,11 @@ Report.SetArrayField("boundaryViolations", BoundaryViolations);
 
 if (BoundaryViolations.Num() > 0)
 {
-	Warning(f"Found {BoundaryViolations.Num()} illegal base-game references into GameFeatures plugin packages.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} illegal base-game references into GameFeatures plugin packages.", BoundaryViolations.Num());
 }
 else
 {
-	Log(f"Verified modular isolation across {CheckedPackages.Num()} base /Game packages with zero GameFeatures boundary leaks.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified modular isolation across {} base /Game packages with zero GameFeatures boundary leaks.", CheckedPackages.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

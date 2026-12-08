@@ -18,14 +18,14 @@ bool NumCountsPairsFName()
 		return false;
 	}
 
-	Map.Add(n"Red", 1);
+	Map.Add(FName("Red"), 1);
 	if (Map.Num() != 1)
 	{
 		return false;
 	}
 
-	Map.Add(n"Green", 2);
-	Map.Add(n"Red", 9);
+	Map.Add(FName("Green"), 2);
+	Map.Add(FName("Red"), 9);
 	return Map.Num() == 2;
 }
 /** @end */

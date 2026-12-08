@@ -53,6 +53,6 @@ Report.SetNumberField("totalDependencies", TotalDependencies);
 Report.SetNumberField("totalReferencers", TotalReferencers);
 Report.SetArrayField("assets", AssetSummaries);
 
-Log(f"Audited {SelectedAssets.Num()} selected Content Browser assets (deps={TotalDependencies}, refs={TotalReferencers}).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} selected Content Browser assets (deps={}, refs={}).", SelectedAssets.Num(), TotalDependencies, TotalReferencers);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

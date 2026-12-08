@@ -58,7 +58,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 		{
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Audio.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Audio.GetName()));
 			Item.SetStringField("issue", "PlayingWhileInactive");
 			Findings.AddObject(Item);
 		}
@@ -66,12 +66,12 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalAudioComponents", TotalAudio);
 Report.SetNumberField("playingAudioComponents", PlayingAudio);
 Report.SetNumberField("findingCount", Findings.Num());
 Report.SetArrayField("findings", Findings);
 
-Log(f"Audio attenuation check: {TotalAudio} components, {PlayingAudio} playing, {Findings.Num()} findings.");
+UE_LOGFMT(LogAngelscript, Log, "Audio attenuation check: {} components, {} playing, {} findings.", TotalAudio, PlayingAudio, Findings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

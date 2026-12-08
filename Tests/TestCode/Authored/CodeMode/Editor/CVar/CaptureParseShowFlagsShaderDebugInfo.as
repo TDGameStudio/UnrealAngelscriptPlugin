@@ -53,7 +53,7 @@ bool bHasShaderDump = Console::FindCVar("r.DumpShaderDebugInfo", ShaderDumpInfo)
 bool bShaderDumpEnabled = bHasShaderDump && ShaderDumpInfo.StringValue != "0";
 if (bShaderDumpEnabled)
 {
-	Warning(f"r.DumpShaderDebugInfo is enabled ({ShaderDumpInfo.StringValue}); shader compilation disk I/O will degrade.");
+	UE_LOGFMT(LogAngelscript, Warning, "r.DumpShaderDebugInfo is enabled ({}); shader compilation disk I/O will degrade.", ShaderDumpInfo.StringValue);
 }
 
 FJsonObject Report;
@@ -62,6 +62,6 @@ Report.SetBoolField("shaderDebugDumpEnabled", bShaderDumpEnabled);
 Report.SetStringField("shaderDebugDumpValue", bHasShaderDump ? ShaderDumpInfo.StringValue : "unregistered");
 Report.SetArrayField("showFlags", ShowFlagStates);
 
-Log(f"Inspected {DiagnosticShowFlags.Num()} ShowFlags ({ActiveDebugFlagCount} active) and r.DumpShaderDebugInfo={bShaderDumpEnabled}.");
+UE_LOGFMT(LogAngelscript, Log, "Inspected {} ShowFlags ({} active) and r.DumpShaderDebugInfo={}.", DiagnosticShowFlags.Num(), ActiveDebugFlagCount, bShaderDumpEnabled);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

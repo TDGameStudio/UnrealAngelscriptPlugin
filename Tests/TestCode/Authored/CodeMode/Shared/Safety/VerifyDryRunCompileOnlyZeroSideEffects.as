@@ -34,6 +34,6 @@ FJsonObject Report;
 Report.SetBoolField("executedRuntimeBody", true);
 Report.SetNumberField("actorClassCount", ActorClasses.Num());
 
-Log(f"Runtime body executed with {ActorClasses.Num()} actor classes (must not run during bCompileOnly dry-run).");
+UE_LOGFMT(LogAngelscript, Log, "Runtime body executed with {} actor classes (must not run during bCompileOnly dry-run).", ActorClasses.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -19,7 +19,7 @@
  */
 float32 BinaryIntermediateCeiling = 0.02f;
 TArray<FAssetData> TextureAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Foliage", TextureAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Foliage"), TextureAssets, true);
 
 FJsonArray BinaryMaskCandidates;
 int32 AuditedAlphaTextures = 0;
@@ -64,11 +64,11 @@ Report.SetArrayField("candidates", BinaryMaskCandidates);
 
 if (BinaryMaskCandidates.Num() > 0)
 {
-	Warning(f"Found {BinaryMaskCandidates.Num()} binary alpha masks referenced by BLEND_Translucent materials that should use BLEND_Masked.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} binary alpha masks referenced by BLEND_Translucent materials that should use BLEND_Masked.", BinaryMaskCandidates.Num());
 }
 else
 {
-	Log(f"All {AuditedAlphaTextures} foliage alpha textures match their material blend modes.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} foliage alpha textures match their material blend modes.", AuditedAlphaTextures);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

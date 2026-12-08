@@ -82,7 +82,7 @@ for (int32 Idx = 0; Idx < Controllers.Num(); ++Idx)
 		Entry.SetNumberField("y", Pos.Y);
 		Entry.SetNumberField("z", Pos.Z);
 		OutOfBoundsAgents.AddObject(Entry);
-		Warning(f"AI pawn {Pawn.GetActorNameOrLabel()} is outside all {VolMinList.Num()} NavMeshBoundsVolumes.");
+		UE_LOGFMT(LogAngelscript, Warning, "AI pawn {} is outside all {} NavMeshBoundsVolumes.", Pawn.GetActorNameOrLabel(), VolMinList.Num());
 	}
 	else
 	{
@@ -96,6 +96,6 @@ Report.SetNumberField("agentsInsideBounds", InsideCount);
 Report.SetNumberField("agentsOutsideBounds", OutOfBoundsAgents.Num());
 Report.SetArrayField("outOfBoundsAgents", OutOfBoundsAgents);
 
-Log(f"NavMeshBoundsVolume coverage: {OutOfBoundsAgents.Num()} AI pawns outside {NavVolumes.Num()} volumes.");
+UE_LOGFMT(LogAngelscript, Log, "NavMeshBoundsVolume coverage: {} AI pawns outside {} volumes.", OutOfBoundsAgents.Num(), NavVolumes.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

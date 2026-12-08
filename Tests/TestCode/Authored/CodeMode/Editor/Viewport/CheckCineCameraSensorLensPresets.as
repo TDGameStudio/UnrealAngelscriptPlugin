@@ -46,7 +46,7 @@ for (int32 Index = 0; Index < CineCameras.Num(); ++Index)
 	if (Fov < 20.0f || Fov > 110.0f)
 	{
 		OutOfRangeFovCount += 1;
-		Warnings.AddString(f"FieldOfView ({Fov} deg) outside standard [20, 110] deg lens range.");
+		Warnings.AddString(FString::Format("FieldOfView ({} deg) outside standard [20, 110] deg lens range.", Fov));
 	}
 	if (FMath::Abs(Scale.X - 1.0) > 0.01 || FMath::Abs(Scale.Y - 1.0) > 0.01 || FMath::Abs(Scale.Z - 1.0) > 0.01)
 	{
@@ -61,7 +61,7 @@ for (int32 Index = 0; Index < CineCameras.Num(); ++Index)
 	CameraReports.AddObject(Entry);
 }
 
-Log(f"Checked {CineCameras.Num()} camera actors: {OutOfRangeFovCount} FOV out-of-range, {NonUniformScaleCount} non-unit scale.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} camera actors: {} FOV out-of-range, {} non-unit scale.", CineCameras.Num(), OutOfRangeFovCount, NonUniformScaleCount);
 
 FJsonObject Report;
 Report.SetNumberField("cameraCount", CineCameras.Num());

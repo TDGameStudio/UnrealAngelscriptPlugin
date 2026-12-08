@@ -66,6 +66,6 @@ Report.SetNumberField("totalSplitBlobsSent", TotalSplitBlobsSent);
 Report.SetNumberField("totalPendingReassembly", TotalPendingReassembly);
 Report.SetArrayField("congestedConnections", CongestedConnections);
 
-Log(f"Iris NetBlob queues: {TotalSplitBlobsSent} split blobs sent, {TotalPendingReassembly} pending reassembly, {CongestedConnections.Num()} congested connections.");
+UE_LOGFMT(LogAngelscript, Log, "Iris NetBlob queues: {} split blobs sent, {} pending reassembly, {} congested connections.", TotalSplitBlobsSent, TotalPendingReassembly, CongestedConnections.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

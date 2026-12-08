@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 FJsonObject Report;
 FJsonArray AggressiveClippingWidgets;
@@ -81,6 +81,6 @@ Report.SetNumberField("clipToBoundsAlwaysCount", AlwaysClippedCount);
 Report.SetNumberField("aggressiveClippingCount", AggressiveClippingWidgets.Num());
 Report.SetArrayField("aggressiveClippingWidgets", AggressiveClippingWidgets);
 
-Log(f"Found {TotalClippedWidgets} explicitly clipped widgets ({AggressiveClippingWidgets.Num()} non-scroll widgets breaking Slate batching).");
+UE_LOGFMT(LogAngelscript, Log, "Found {} explicitly clipped widgets ({} non-scroll widgets breaking Slate batching).", TotalClippedWidgets, AggressiveClippingWidgets.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

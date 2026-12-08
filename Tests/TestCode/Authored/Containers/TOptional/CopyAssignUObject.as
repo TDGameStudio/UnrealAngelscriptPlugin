@@ -22,8 +22,8 @@ bool CopyAssignUObject()
 	UnsetLeft = UnsetRight;
 	bool bCopiedUnset = !UnsetLeft.IsSet() && !UnsetRight.IsSet();
 
-	UObject First = NewObject(GetTransientPackage(), UTOptionalCopyAssignUObjectHost::StaticClass(), n"CopyAssign_First", true);
-	UObject Second = NewObject(GetTransientPackage(), UTOptionalCopyAssignUObjectHost::StaticClass(), n"CopyAssign_Second", true);
+	UObject First = NewObject(GetTransientPackage(), UTOptionalCopyAssignUObjectHost::StaticClass(), FName("CopyAssign_First"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTOptionalCopyAssignUObjectHost::StaticClass(), FName("CopyAssign_Second"), true);
 	if (First == nullptr || Second == nullptr || First == Second)
 	{
 		return false;

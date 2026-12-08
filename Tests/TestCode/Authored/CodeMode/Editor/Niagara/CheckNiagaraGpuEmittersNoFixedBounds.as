@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> NiagaraAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/VFX"), NiagaraAssets, true);
 
 FJsonArray Violations;
 int32 AuditedSystems = 0;
@@ -72,6 +72,6 @@ Report.SetNumberField("auditedGpuEmitters", AuditedGpuEmitters);
 Report.SetNumberField("violationCount", Violations.Num());
 Report.SetArrayField("violations", Violations);
 
-Log(f"Audited {AuditedGpuEmitters} GPU emitters across {AuditedSystems} Niagara systems; found {Violations.Num()} missing or degenerate fixed bounds.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} GPU emitters across {} Niagara systems; found {} missing or degenerate fixed bounds.", AuditedGpuEmitters, AuditedSystems, Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

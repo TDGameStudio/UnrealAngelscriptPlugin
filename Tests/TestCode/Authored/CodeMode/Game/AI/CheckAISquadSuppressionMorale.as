@@ -72,11 +72,11 @@ Report.SetArrayField("contradictions", Contradictions);
 
 if (Contradictions.Num() > 0)
 {
-	Warning(f"AI suppression/morale audit detected {Contradictions.Num()} tactical state contradictions across {Agents.Num()} squad agents.");
+	UE_LOGFMT(LogAngelscript, Warning, "AI suppression/morale audit detected {} tactical state contradictions across {} squad agents.", Contradictions.Num(), Agents.Num());
 }
 else
 {
-	Log(f"AI suppression/morale audit passed across {Agents.Num()} squad agents.");
+	UE_LOGFMT(LogAngelscript, Log, "AI suppression/morale audit passed across {} squad agents.", Agents.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

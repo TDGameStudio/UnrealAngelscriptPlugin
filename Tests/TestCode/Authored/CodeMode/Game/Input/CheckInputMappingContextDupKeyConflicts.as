@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ContextAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/EnhancedInput", n"InputMappingContext"), ContextAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/EnhancedInput"), FName("InputMappingContext")), ContextAssets);
 
 FJsonArray KeyConflicts;
 int32 ScannedContexts = 0;
@@ -74,11 +74,11 @@ Report.SetArrayField("keyConflicts", KeyConflicts);
 
 if (KeyConflicts.Num() > 0)
 {
-	Warning(f"EnhancedInput key conflict audit found {KeyConflicts.Num()} intra-context key collisions across {ScannedContexts} contexts.");
+	UE_LOGFMT(LogAngelscript, Warning, "EnhancedInput key conflict audit found {} intra-context key collisions across {} contexts.", KeyConflicts.Num(), ScannedContexts);
 }
 else
 {
-	Log(f"EnhancedInput key conflict audit found zero intra-context key collisions across {ScannedContexts} contexts.");
+	UE_LOGFMT(LogAngelscript, Log, "EnhancedInput key conflict audit found zero intra-context key collisions across {} contexts.", ScannedContexts);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -81,7 +81,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedVehicles", AuditedVehicles);
 Report.SetNumberField("flippedCount", FlippedCount);
 Report.SetNumberField("highCenteredCount", HighCenteredCount);
@@ -89,11 +89,11 @@ Report.SetArrayField("immobilizedVehicles", Immobilized);
 
 if (Immobilized.Num() > 0)
 {
-	Warning(f"Detected {Immobilized.Num()} immobilized Chaos Vehicles (flipped={FlippedCount}, highCentered={HighCenteredCount}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} immobilized Chaos Vehicles (flipped={}, highCentered={}).", Immobilized.Num(), FlippedCount, HighCenteredCount);
 }
 else
 {
-	Log(f"All {AuditedVehicles} Chaos Vehicles are upright and grounded cleanly.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} Chaos Vehicles are upright and grounded cleanly.", AuditedVehicles);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

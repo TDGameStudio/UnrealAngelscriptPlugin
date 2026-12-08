@@ -101,9 +101,11 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 }
 
 FJsonObject SortPrioJson;
-for (auto PrioKey, auto PrioCount : SortPriorityHistogram)
+for (auto& __Pair : SortPriorityHistogram)
 {
-	SortPrioJson.SetNumberField(f"{PrioKey}", PrioCount);
+	auto PrioKey = __Pair.Key;
+	auto PrioCount = __Pair.Value;
+	SortPrioJson.SetNumberField(FString::Format("{}", PrioKey), PrioCount);
 }
 
 FJsonObject Report;
@@ -115,11 +117,11 @@ Report.SetArrayField("overdrawRisks", OverdrawRisks);
 
 if (OversizedOverdrawCount > 0)
 {
-	Warning(f"Mobile translucent audit found {OversizedOverdrawCount} oversized translucent primitives (radius > {LargeTranslucentRadiusCm} cm) risking tile-GPU overdraw.");
+	UE_LOGFMT(LogAngelscript, Warning, "Mobile translucent audit found {} oversized translucent primitives (radius > {} cm) risking tile-GPU overdraw.", OversizedOverdrawCount, LargeTranslucentRadiusCm);
 }
 else
 {
-	Log(f"Mobile translucent audit passed across {TranslucentPrimitivesCount} translucent primitives.");
+	UE_LOGFMT(LogAngelscript, Log, "Mobile translucent audit passed across {} translucent primitives.", TranslucentPrimitivesCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

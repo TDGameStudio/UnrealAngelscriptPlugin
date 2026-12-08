@@ -22,8 +22,8 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	UFieldSystemComponent FieldComp = UFieldSystemComponent::Create(Host, n"FieldSystem");
-	URadialFalloff RadialNode = URadialFalloff::Create(Host, n"PersistentRadialFalloff");
+	UFieldSystemComponent FieldComp = UFieldSystemComponent::Create(Host, FName("FieldSystem"));
+	URadialFalloff RadialNode = URadialFalloff::Create(Host, FName("PersistentRadialFalloff"));
 	if (FieldComp == nullptr || RadialNode == nullptr)
 	{
 		return 3;
@@ -74,9 +74,9 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	URadialFalloff Radial = URadialFalloff::Create(Host, n"RadialFalloffNode");
-	UBoxFalloff Box = UBoxFalloff::Create(Host, n"BoxFalloffNode");
-	UPlaneFalloff Plane = UPlaneFalloff::Create(Host, n"PlaneFalloffNode");
+	URadialFalloff Radial = URadialFalloff::Create(Host, FName("RadialFalloffNode"));
+	UBoxFalloff Box = UBoxFalloff::Create(Host, FName("BoxFalloffNode"));
+	UPlaneFalloff Plane = UPlaneFalloff::Create(Host, FName("PlaneFalloffNode"));
 	if (Radial == nullptr || Box == nullptr || Plane == nullptr)
 	{
 		return 3;

@@ -71,18 +71,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("parkedVehicles", ParkedVehicles);
 Report.SetNumberField("awakeOrHighFreqParkedCount", AwakeParkedCount);
 Report.SetArrayField("flaggedVehicles", AwakeParkedList);
 
 if (AwakeParkedCount > 0)
 {
-	Warning(f"Found {AwakeParkedCount} parked Chaos Vehicles still awake in Chaos or replicating above 30 Hz.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} parked Chaos Vehicles still awake in Chaos or replicating above 30 Hz.", AwakeParkedCount);
 }
 else
 {
-	Log(f"All {ParkedVehicles} parked Chaos Vehicles are sleeping with appropriate network update rates.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} parked Chaos Vehicles are sleeping with appropriate network update rates.", ParkedVehicles);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

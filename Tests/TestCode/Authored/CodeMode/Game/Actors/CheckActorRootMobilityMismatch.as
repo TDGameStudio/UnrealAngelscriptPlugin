@@ -57,8 +57,8 @@ for (int32 ActorIndex = 0; ActorIndex < AllActors.Num(); ++ActorIndex)
 		{
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("childComponent", f"{Child.GetName()}");
-			Item.SetStringField("parentComponent", f"{Parent.GetName()}");
+			Item.SetStringField("childComponent", FString::Format("{}", Child.GetName()));
+			Item.SetStringField("parentComponent", FString::Format("{}", Parent.GetName()));
 			Item.SetStringField("childMobility", ChildMob == EComponentMobility::Static ? "Static" : (ChildMob == EComponentMobility::Stationary ? "Stationary" : "Movable"));
 			Item.SetStringField("parentMobility", ParentMob == EComponentMobility::Static ? "Static" : (ParentMob == EComponentMobility::Stationary ? "Stationary" : "Movable"));
 			Mismatches.AddObject(Item);
@@ -71,6 +71,6 @@ Report.SetNumberField("checkedAttachments", CheckedAttachments);
 Report.SetNumberField("mismatchCount", Mismatches.Num());
 Report.SetArrayField("mismatches", Mismatches);
 
-Log(f"Checked {CheckedAttachments} component attachments and found {Mismatches.Num()} mobility mismatches.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} component attachments and found {} mobility mismatches.", CheckedAttachments, Mismatches.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

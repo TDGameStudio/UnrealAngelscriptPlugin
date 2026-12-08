@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), BlueprintAssets, true);
 
 const int32 FanoutThreshold = 3;
 FJsonArray FanoutFindings;
@@ -26,13 +26,13 @@ int32 AuditedBlueprints = 0;
 for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 {
 	FAssetData Asset = BlueprintAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
 
 	AuditedBlueprints += 1;
-	FString PackagePath = f"{Asset.PackageName}";
+	FString PackagePath = FString::Format("{}", Asset.PackageName);
 	TArray<FBlueprintNodeInfo> Nodes = BlueprintAudit::GetAllNodes(PackagePath);
 
 	for (int32 NodeIdx = 0; NodeIdx < Nodes.Num(); ++NodeIdx)
@@ -72,6 +72,6 @@ Report.SetNumberField("fanoutThreshold", FanoutThreshold);
 Report.SetNumberField("pureFanoutFindings", FanoutFindings.Num());
 Report.SetArrayField("findings", FanoutFindings);
 
-Log(f"Audited {AuditedBlueprints} Blueprints and detected {FanoutFindings.Num()} pure-node fan-out anti-patterns (threshold >= {FanoutThreshold}).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Blueprints and detected {} pure-node fan-out anti-patterns (threshold >= {}).", AuditedBlueprints, FanoutFindings.Num(), FanoutThreshold);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

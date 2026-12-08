@@ -52,7 +52,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 		{
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("camera", f"{Cam.GetName()}");
+			Item.SetStringField("camera", FString::Format("{}", Cam.GetName()));
 			Item.SetNumberField("fieldOfView", Fov);
 			Item.SetStringField("issue", "OutOfRangeFOV");
 			Issues.AddObject(Item);
@@ -61,11 +61,11 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("cameraCount", CameraCount);
 Report.SetNumberField("issueCount", Issues.Num());
 Report.SetArrayField("issues", Issues);
 
-Log(f"Camera FOV validation: {CameraCount} cameras, {Issues.Num()} FOV anomalies.");
+UE_LOGFMT(LogAngelscript, Log, "Camera FOV validation: {} cameras, {} FOV anomalies.", CameraCount, Issues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

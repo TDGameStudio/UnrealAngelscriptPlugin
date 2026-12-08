@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Windows;
-GetAllActorsOfClassWithTag(n"WindowPane", Windows);
+GetAllActorsOfClassWithTag(FName("WindowPane"), Windows);
 
 int32 CompliantPanes = 0;
 int32 OpaqueToVisibilityCount = 0;
@@ -82,6 +82,6 @@ Report.SetNumberField("opaqueToVisibility", OpaqueToVisibilityCount);
 Report.SetNumberField("missingDynamicBlock", NonBlockingDynamicCount);
 Report.SetArrayField("anomalies", Anomalies);
 
-Log(f"Window glazing trace audit: {CompliantPanes} compliant, {Anomalies.Num()} anomalies across {Windows.Num()} panes.");
+UE_LOGFMT(LogAngelscript, Log, "Window glazing trace audit: {} compliant, {} anomalies across {} panes.", CompliantPanes, Anomalies.Num(), Windows.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

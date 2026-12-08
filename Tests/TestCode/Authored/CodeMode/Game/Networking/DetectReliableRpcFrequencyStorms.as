@@ -60,8 +60,10 @@ for (int32 i = 0; i < RpcRecords.Num(); ++i)
 }
 
 FJsonObject ClassSummary;
-for (auto ClassName, auto OffendingFuncs : StormHitsByClass)
+for (auto& __Pair : StormHitsByClass)
 {
+	auto ClassName = __Pair.Key;
+	auto OffendingFuncs = __Pair.Value;
 	ClassSummary.SetNumberField(ClassName, OffendingFuncs);
 }
 
@@ -74,11 +76,11 @@ Payload.SetArrayField("stormFunctions", StormFunctions);
 
 if (StormFunctions.Num() > 0)
 {
-	Warning(f"Reliable RPC storm detected: {StormFunctions.Num()} functions exceeded {StormCallsPerSecond} calls/sec.");
+	UE_LOGFMT(LogAngelscript, Warning, "Reliable RPC storm detected: {} functions exceeded {} calls/sec.", StormFunctions.Num(), StormCallsPerSecond);
 }
 else
 {
-	Log(f"Reliable RPC rates healthy across {RpcRecords.Num()} tracked functions ({TotalReliableCalls} calls in {SampleWindowSeconds}s).");
+	UE_LOGFMT(LogAngelscript, Log, "Reliable RPC rates healthy across {} tracked functions ({} calls in {}s).", RpcRecords.Num(), TotalReliableCalls, SampleWindowSeconds);
 }
 CodeMode::SetResultJson(Payload.SaveToString(false));
 /** @end */

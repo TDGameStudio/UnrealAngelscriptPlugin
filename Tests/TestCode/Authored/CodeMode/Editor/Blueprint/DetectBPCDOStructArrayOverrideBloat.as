@@ -56,11 +56,11 @@ Report.SetArrayField("bloatedCDOs", BloatedCDOs);
 
 if (BloatedCDOs.Num() > 0)
 {
-	Warning(f"Found {BloatedCDOs.Num()} Blueprint CDOs exceeding {MaxCDOJsonBytes} bytes of serialized property overrides.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Blueprint CDOs exceeding {} bytes of serialized property overrides.", BloatedCDOs.Num(), MaxCDOJsonBytes);
 }
 else
 {
-	Log(f"All {ActorCDOs.Num()} Blueprint CDOs stayed within the {MaxCDOJsonBytes}-byte override budget.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} Blueprint CDOs stayed within the {}-byte override budget.", ActorCDOs.Num(), MaxCDOJsonBytes);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

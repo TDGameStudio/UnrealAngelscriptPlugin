@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Cinematics", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Cinematics"), Assets, true);
 
 FJsonArray InvalidSpawnables;
 int32 ScannedSequences = 0;
@@ -80,6 +80,6 @@ Report.SetNumberField("totalSpawnables", TotalSpawnables);
 Report.SetNumberField("invalidSpawnableCount", InvalidSpawnables.Num());
 Report.SetArrayField("invalidSpawnables", InvalidSpawnables);
 
-Log(f"Audited {TotalSpawnables} spawnables across {ScannedSequences} LevelSequences; flagged {InvalidSpawnables.Num()} template issues.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} spawnables across {} LevelSequences; flagged {} template issues.", TotalSpawnables, ScannedSequences, InvalidSpawnables.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

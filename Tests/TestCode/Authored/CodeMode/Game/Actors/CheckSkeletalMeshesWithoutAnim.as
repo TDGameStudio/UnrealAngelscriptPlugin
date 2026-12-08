@@ -71,7 +71,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 		{
 			FJsonObject Entry;
 			Entry.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Entry.SetStringField("component", f"{Comp.GetName()}");
+			Entry.SetStringField("component", FString::Format("{}", Comp.GetName()));
 			Entry.SetBoolField("isHidden", bIsHidden);
 			Entry.SetNumberField("linkedAnimInstances", LinkedCount);
 			Entry.SetArrayField("issues", Issues);
@@ -86,6 +86,6 @@ Report.SetNumberField("tickingWithoutLinkedAnimCount", TickingWithoutLinkedAnimC
 Report.SetNumberField("hiddenTickingSkelCount", HiddenTickingSkelCount);
 Report.SetArrayField("anomalies", Anomalies);
 
-Log(f"Skeletal mesh hygiene: {TotalSkelComps} checked, {TickingWithoutLinkedAnimCount} ticking without linked anims, {HiddenTickingSkelCount} hidden ticking.");
+UE_LOGFMT(LogAngelscript, Log, "Skeletal mesh hygiene: {} checked, {} ticking without linked anims, {} hidden ticking.", TotalSkelComps, TickingWithoutLinkedAnimCount, HiddenTickingSkelCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

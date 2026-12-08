@@ -20,7 +20,7 @@ CodeMode::SessionSet("activeStage", "scan");
 CodeMode::SessionSet("checkpointJson", CheckpointJson);
 
 bool bStored = CodeMode::SessionHas("activeStage") && CodeMode::SessionHas("checkpointJson");
-CodeMode::SetResultJson("{" + f"\"stored\":{bStored}" + "}");
+CodeMode::SetResultJson("{" + FString::Format("\"stored\":{}", bStored) + "}");
 /** @end */
 /**
  * @begin session-read-and-update-turn
@@ -34,7 +34,7 @@ FString PriorJson = CodeMode::SessionGet("checkpointJson");
 CodeMode::SessionSet("activeStage", "filter");
 
 FString NextStage = CodeMode::SessionGet("activeStage");
-CodeMode::SetResultJson("{" + f"\"hadPriorStage\":{bHasStage},\"priorStage\":\"{PriorStage}\",\"nextStage\":\"{NextStage}\",\"hadCheckpointJson\":{PriorJson.Len() > 0}" + "}");
+CodeMode::SetResultJson("{" + FString::Format("\"hadPriorStage\":{},\"priorStage\":\"{}\",\"nextStage\":\"{}\",\"hadCheckpointJson\":{}", bHasStage, PriorStage, NextStage, PriorJson.Len() > 0) + "}");
 /** @end */
 /**
  * @begin session-clear-turn
@@ -44,7 +44,7 @@ CodeMode::SetResultJson("{" + f"\"hadPriorStage\":{bHasStage},\"priorStage\":\"{
 CodeMode::SessionClear();
 
 bool bStillPresent = CodeMode::SessionHas("activeStage") || CodeMode::SessionHas("checkpointJson");
-CodeMode::SetResultJson("{" + f"\"cleared\":{!bStillPresent}" + "}");
+CodeMode::SetResultJson("{" + FString::Format("\"cleared\":{}", !bStillPresent) + "}");
 /** @end */
 /**
  * @begin log-and-output-truncation-burst
@@ -53,7 +53,7 @@ CodeMode::SetResultJson("{" + f"\"cleared\":{!bStillPresent}" + "}");
  */
 for (int32 LineIndex = 0; LineIndex < 300; ++LineIndex)
 {
-	Log(f"Diagnostic burst entry index={LineIndex} payload=scene-audit-record-padding-sequence");
+	UE_LOGFMT(LogAngelscript, Log, "Diagnostic burst entry index={} payload=scene-audit-record-padding-sequence", LineIndex);
 }
 CodeMode::Emit("burst-completed");
 /** @end */

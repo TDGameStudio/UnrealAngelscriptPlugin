@@ -43,17 +43,17 @@ for (int32 Idx = 0; Idx < AllActors.Num(); ++Idx)
 		{
 			FJsonObject Entry;
 			Entry.SetStringField("actorLabel", Actor.GetActorNameOrLabel());
-			Entry.SetStringField("componentName", f"{Comp.GetName()}");
+			Entry.SetStringField("componentName", FString::Format("{}", Comp.GetName()));
 			SkelEntries.AddObject(Entry);
 		}
 	}
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("activeSkeletalMeshCount", SkelEntries.Num());
 Report.SetArrayField("skeletalMeshes", SkelEntries);
 
-Log(f"Inspected {SkelEntries.Num()} active skeletal mesh components for RT dynamic geometry cost.");
+UE_LOGFMT(LogAngelscript, Log, "Inspected {} active skeletal mesh components for RT dynamic geometry cost.", SkelEntries.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

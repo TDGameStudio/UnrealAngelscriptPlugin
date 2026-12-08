@@ -19,7 +19,7 @@
 const int32 MaxAllowedUvChannels = 3;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), Assets, true);
 
 FJsonArray PrunedMeshes;
 int32 ScannedCount = 0;
@@ -46,6 +46,6 @@ Report.SetNumberField("maxAllowedUvChannels", MaxAllowedUvChannels);
 Report.SetNumberField("prunedMeshCount", PrunedMeshes.Num());
 Report.SetArrayField("prunedMeshes", PrunedMeshes);
 
-Log(f"Checked UV channel budgets across {ScannedCount} static meshes ({PrunedMeshes.Num()} processed).");
+UE_LOGFMT(LogAngelscript, Log, "Checked UV channel budgets across {} static meshes ({} processed).", ScannedCount, PrunedMeshes.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

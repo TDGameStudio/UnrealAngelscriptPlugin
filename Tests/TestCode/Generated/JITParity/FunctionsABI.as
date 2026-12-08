@@ -72,7 +72,7 @@ int32 D3_CallWithDefaults(int32 A)
 	return D3_DefaultParams(A) + D3_DefaultParams(A, 5) + D3_DefaultParams(A, 5, 7);
 }
 
-void D3_RefParamsHelper(const int32&in InVal, int32&out OutDouble, int32&inout InOutAcc)
+void D3_RefParamsHelper(const int32& InVal, int32& OutDouble, int32& InOutAcc)
 {
 	OutDouble = InVal * 2;
 	InOutAcc += InVal + OutDouble;

@@ -104,6 +104,6 @@ Report.SetNumberField("simulatedProxyCount", SimulatedProxyCount);
 Report.SetNumberField("roleNoneCount", RoleNoneCount);
 Report.SetArrayField("anomalies", Anomalies);
 
-Log(f"NetMode={NetModeLabel}: scanned {AllActors.Num()} actors (Authority={AuthorityCount}, Autonomous={AutonomousProxyCount}, Simulated={SimulatedProxyCount}, Anomalies={Anomalies.Num()}).");
+UE_LOGFMT(LogAngelscript, Log, "NetMode={}: scanned {} actors (Authority={}, Autonomous={}, Simulated={}, Anomalies={}).", NetModeLabel, AllActors.Num(), AuthorityCount, AutonomousProxyCount, SimulatedProxyCount, Anomalies.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

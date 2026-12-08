@@ -63,6 +63,6 @@ Report.SetNumberField("normalizedCount", NormalizedCount);
 Report.SetNumberField("alreadyUniformCount", AlreadyUniformCount);
 Report.SetArrayField("normalizedActors", NormalizedActors);
 
-Log(f"Normalized {NormalizedCount} non-uniformly scaled static mesh actors out of {MeshActors.Num()} scanned.");
+UE_LOGFMT(LogAngelscript, Log, "Normalized {} non-uniformly scaled static mesh actors out of {} scanned.", NormalizedCount, MeshActors.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -64,11 +64,11 @@ for (int32 Index = 0; Index < DirLights.Num(); ++Index)
 bool bHasMultipleSuns = AtmosphereSunCount > 2;
 if (bHasMultipleSuns)
 {
-	Warning(f"Found {AtmosphereSunCount} atmosphere directional lights; UE SkyAtmosphere supports at most two sun indices.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} atmosphere directional lights; UE SkyAtmosphere supports at most two sun indices.", AtmosphereSunCount);
 }
 else
 {
-	Log(f"Audited {LightEntries.Num()} active directional lights ({AtmosphereSunCount} bound to SkyAtmosphere).");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} active directional lights ({} bound to SkyAtmosphere).", LightEntries.Num(), AtmosphereSunCount);
 }
 
 FJsonObject Report;

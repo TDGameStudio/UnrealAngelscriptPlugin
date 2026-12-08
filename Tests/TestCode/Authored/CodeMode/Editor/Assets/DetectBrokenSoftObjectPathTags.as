@@ -23,7 +23,7 @@ if (AssetSubsys == nullptr)
 }
 
 TArray<FAssetData> DataAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Data", DataAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Data"), DataAssets, true);
 
 FJsonArray BrokenPaths;
 int32 SoftRefsChecked = 0;
@@ -36,7 +36,7 @@ for (int32 Index = 0; Index < DataAssets.Num(); ++Index)
 
 	for (int32 DepIdx = 0; DepIdx < SoftDeps.Num(); ++DepIdx)
 	{
-		FString TargetPath = f"{SoftDeps[DepIdx]}";
+		FString TargetPath = FString::Format("{}", SoftDeps[DepIdx]);
 		if (!TargetPath.StartsWith("/Game/"))
 		{
 			continue;
@@ -46,20 +46,20 @@ for (int32 Index = 0; Index < DataAssets.Num(); ++Index)
 		if (!AssetSubsys.DoesAssetExist(TargetPath))
 		{
 			FJsonObject Broken;
-			Broken.SetStringField("sourcePackage", f"{Asset.PackageName}");
+			Broken.SetStringField("sourcePackage", FString::Format("{}", Asset.PackageName));
 			Broken.SetStringField("missingSoftTarget", TargetPath);
 			BrokenPaths.AddObject(Broken);
 		}
 	}
 
 	FString IconSoftPath;
-	if (IAssetRegistry::GetAssetTagValue(Asset, n"IconSoftObjectPath", IconSoftPath) && IconSoftPath.StartsWith("/Game/"))
+	if (IAssetRegistry::GetAssetTagValue(Asset, FName("IconSoftObjectPath"), IconSoftPath) && IconSoftPath.StartsWith("/Game/"))
 	{
 		SoftRefsChecked += 1;
 		if (!AssetSubsys.DoesAssetExist(IconSoftPath))
 		{
 			FJsonObject BrokenTag;
-			BrokenTag.SetStringField("sourcePackage", f"{Asset.PackageName}");
+			BrokenTag.SetStringField("sourcePackage", FString::Format("{}", Asset.PackageName));
 			BrokenTag.SetStringField("missingSoftTarget", IconSoftPath);
 			BrokenTag.SetStringField("tagSource", "IconSoftObjectPath");
 			BrokenPaths.AddObject(BrokenTag);
@@ -75,11 +75,11 @@ Report.SetArrayField("brokenPaths", BrokenPaths);
 
 if (BrokenPaths.Num() > 0)
 {
-	Warning(f"Found {BrokenPaths.Num()} broken soft object path references across {DataAssets.Num()} data assets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} broken soft object path references across {} data assets.", BrokenPaths.Num(), DataAssets.Num());
 }
 else
 {
-	Log(f"Verified {SoftRefsChecked} soft object paths across {DataAssets.Num()} data assets resolve cleanly.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} soft object paths across {} data assets resolve cleanly.", SoftRefsChecked, DataAssets.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

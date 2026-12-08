@@ -16,7 +16,7 @@
  * @summary Finds every UActorComponent matching ComponentHasTag(n"ToggleableEffect") and deactivates active ones or activates inactive ones.
  * @topic CodeMode
  */
-FName TargetComponentTag = n"ToggleableEffect";
+FName TargetComponentTag = FName("ToggleableEffect");
 
 TArray<AActor> AllActors;
 GetAllActorsOfClass(AllActors);
@@ -57,7 +57,7 @@ for (int32 ActorIndex = 0; ActorIndex < AllActors.Num(); ++ActorIndex)
 
 		FJsonObject Item;
 		Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-		Item.SetStringField("component", f"{Comp.GetName()}");
+		Item.SetStringField("component", FString::Format("{}", Comp.GetName()));
 		Item.SetBoolField("wasActive", bWasActive);
 		Item.SetBoolField("nowActive", Comp.IsActive());
 		ToggledList.AddObject(Item);
@@ -65,11 +65,11 @@ for (int32 ActorIndex = 0; ActorIndex < AllActors.Num(); ++ActorIndex)
 }
 
 FJsonObject Report;
-Report.SetStringField("componentTag", f"{TargetComponentTag}");
+Report.SetStringField("componentTag", FString::Format("{}", TargetComponentTag));
 Report.SetNumberField("activatedCount", ActivatedCount);
 Report.SetNumberField("deactivatedCount", DeactivatedCount);
 Report.SetArrayField("toggledComponents", ToggledList);
 
-Log(f"Toggled {ToggledList.Num()} components tagged '{TargetComponentTag}' (activated={ActivatedCount}, deactivated={DeactivatedCount}).");
+UE_LOGFMT(LogAngelscript, Log, "Toggled {} components tagged '{}' (activated={}, deactivated={}).", ToggledList.Num(), TargetComponentTag, ActivatedCount, DeactivatedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

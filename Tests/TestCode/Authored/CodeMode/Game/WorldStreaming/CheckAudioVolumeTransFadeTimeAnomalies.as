@@ -81,6 +81,6 @@ Report.SetNumberField("auditedAudioVolumes", AuditedVolumes);
 Report.SetNumberField("anomalyCount", AnomalyCount);
 Report.SetArrayField("anomalies", Anomalies);
 
-Log(f"AudioVolume transition fade audit: {AnomalyCount} of {AuditedVolumes} enabled volumes have fade time anomalies.");
+UE_LOGFMT(LogAngelscript, Log, "AudioVolume transition fade audit: {} of {} enabled volumes have fade time anomalies.", AnomalyCount, AuditedVolumes);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

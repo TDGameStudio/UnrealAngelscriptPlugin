@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 FAssetRegistryDependencyOptions HardOptions;
 HardOptions.bIncludeHardPackageReferences = true;
@@ -46,7 +46,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	FJsonArray SampleCinematicDeps;
 	for (int32 DIdx = 0; DIdx < HardDeps.Num(); ++DIdx)
 	{
-		FString DepStr = f"{HardDeps[DIdx]}";
+		FString DepStr = FString::Format("{}", HardDeps[DIdx]);
 		if (DepStr.Contains("/Cinematics/") || DepStr.Contains("/Sequences/"))
 		{
 			CinematicRefCount += 1;
@@ -60,12 +60,12 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	if (HardDeps.Num() > MaxHardDepsBudget || CinematicRefCount > 0)
 	{
 		FJsonObject Entry;
-		Entry.SetStringField("animBlueprint", f"{Assets[Index].PackageName}");
+		Entry.SetStringField("animBlueprint", FString::Format("{}", Assets[Index].PackageName));
 		Entry.SetNumberField("hardDependencyCount", HardDeps.Num());
 		Entry.SetNumberField("cinematicDependencyCount", CinematicRefCount);
 		Entry.SetArrayField("sampleCinematicDeps", SampleCinematicDeps);
 		BloatedAbps.AddObject(Entry);
-		Warning(f"AnimBlueprint {Assets[Index].AssetName} has {HardDeps.Num()} hard deps ({CinematicRefCount} cinematic refs).");
+		UE_LOGFMT(LogAngelscript, Warning, "AnimBlueprint {} has {} hard deps ({} cinematic refs).", Assets[Index].AssetName, HardDeps.Num(), CinematicRefCount);
 	}
 }
 
@@ -75,6 +75,6 @@ Report.SetNumberField("maxHardDepsBudget", MaxHardDepsBudget);
 Report.SetNumberField("bloatedCount", BloatedAbps.Num());
 Report.SetArrayField("bloatedAbps", BloatedAbps);
 
-Log(f"Audited hard dependencies on {ScannedCount} AnimBlueprints; flagged {BloatedAbps.Num()} bloated graphs.");
+UE_LOGFMT(LogAngelscript, Log, "Audited hard dependencies on {} AnimBlueprints; flagged {} bloated graphs.", ScannedCount, BloatedAbps.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

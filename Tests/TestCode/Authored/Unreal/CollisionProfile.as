@@ -25,7 +25,7 @@ bool ObserveSurface001Nominal()
 	FName Pawn = UCollisionProfile::Pawn;
 	FName Camera = UCollisionProfile::Camera;
 	FName Trigger = UCollisionProfile::Trigger;
-	return BlockAll == n"BlockAll" &&
+	return BlockAll == FName("BlockAll") &&
 		BlockAll != NAME_None &&
 		OverlapAll != NAME_None &&
 		OverlapAll != BlockAll &&

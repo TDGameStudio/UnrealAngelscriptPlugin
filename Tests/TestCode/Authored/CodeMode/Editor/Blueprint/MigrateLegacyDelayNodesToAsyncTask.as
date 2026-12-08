@@ -18,10 +18,10 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Abilities", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Abilities"), Assets, true);
 
 UClass WaitDelayTaskClass = FindObject<UClass>(nullptr, "/Script/GameplayAbilities.AbilityTask_WaitDelay");
-UFunction FactoryFunc = WaitDelayTaskClass != nullptr ? WaitDelayTaskClass.FindFunctionByName(n"WaitDelay") : nullptr;
+UFunction FactoryFunc = WaitDelayTaskClass != nullptr ? WaitDelayTaskClass.FindFunctionByName(FName("WaitDelay")) : nullptr;
 
 int32 ScannedBlueprints = 0;
 int32 MigratedNodes = 0;
@@ -31,7 +31,7 @@ FJsonArray MigratedRecords;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -63,12 +63,12 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 			}
 
 			FName FuncName = CallNode.FunctionReference.GetMemberName();
-			if (FuncName == n"RetriggerableDelay")
+			if (FuncName == FName("RetriggerableDelay"))
 			{
 				RetriggerableSkipped += 1;
 				continue;
 			}
-			if (FuncName != n"Delay")
+			if (FuncName != FName("Delay"))
 			{
 				continue;
 			}
@@ -77,7 +77,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 			Graph.Modify();
 
 			UK2Node_BaseAsyncTask AsyncNode = NewObject<UK2Node_BaseAsyncTask>(Graph);
-			AsyncNode.ProxyFactoryFunctionName = n"WaitDelay";
+			AsyncNode.ProxyFactoryFunctionName = FName("WaitDelay");
 			AsyncNode.ProxyFactoryClass = WaitDelayTaskClass;
 			AsyncNode.ProxyClass = WaitDelayTaskClass;
 			AsyncNode.NodePosX = CallNode.NodePosX;
@@ -85,8 +85,8 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 			Graph.AddNode(AsyncNode, false, false);
 			AsyncNode.AllocateDefaultPins();
 
-			UEdGraphPin OldExecIn = CallNode.FindPin(n"execute");
-			UEdGraphPin NewExecIn = AsyncNode.FindPin(n"execute");
+			UEdGraphPin OldExecIn = CallNode.FindPin(FName("execute"));
+			UEdGraphPin NewExecIn = AsyncNode.FindPin(FName("execute"));
 			if (OldExecIn != nullptr && NewExecIn != nullptr)
 			{
 				for (int32 LIdx = 0; LIdx < OldExecIn.LinkedTo.Num(); ++LIdx)
@@ -95,8 +95,8 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 				}
 			}
 
-			UEdGraphPin OldDuration = CallNode.FindPin(n"Duration");
-			UEdGraphPin NewTime = AsyncNode.FindPin(n"Time");
+			UEdGraphPin OldDuration = CallNode.FindPin(FName("Duration"));
+			UEdGraphPin NewTime = AsyncNode.FindPin(FName("Time"));
 			if (OldDuration != nullptr && NewTime != nullptr)
 			{
 				if (OldDuration.LinkedTo.Num() > 0)
@@ -109,8 +109,8 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 				}
 			}
 
-			UEdGraphPin OldCompleted = CallNode.FindPin(n"Completed");
-			UEdGraphPin NewOnFinish = AsyncNode.FindPin(n"OnFinish");
+			UEdGraphPin OldCompleted = CallNode.FindPin(FName("Completed"));
+			UEdGraphPin NewOnFinish = AsyncNode.FindPin(FName("OnFinish"));
 			if (OldCompleted != nullptr && NewOnFinish != nullptr)
 			{
 				for (int32 LIdx = 0; LIdx < OldCompleted.LinkedTo.Num(); ++LIdx)
@@ -145,6 +145,6 @@ Report.SetNumberField("migratedDelayNodes", MigratedNodes);
 Report.SetNumberField("retriggerableDelaysSkipped", RetriggerableSkipped);
 Report.SetArrayField("migratedRecords", MigratedRecords);
 
-Log(f"Migrated {MigratedNodes} Delay nodes to WaitDelay async tasks across {ScannedBlueprints} ability Blueprints ({RetriggerableSkipped} retriggerable skipped).");
+UE_LOGFMT(LogAngelscript, Log, "Migrated {} Delay nodes to WaitDelay async tasks across {} ability Blueprints ({} retriggerable skipped).", MigratedNodes, ScannedBlueprints, RetriggerableSkipped);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -44,6 +44,6 @@ Report.SetNumberField("dirtyPackageCount", DirtyPackages.Num());
 Report.SetNumberField("undoQueueLength", UndoDepth);
 Report.SetArrayField("blockers", Blockers);
 
-Log(f"Editor workflow pre-flight: ready={Blockers.Num() == 0}, level={LevelName}, isPlaying={bIsPlaying}.");
+UE_LOGFMT(LogAngelscript, Log, "Editor workflow pre-flight: ready={}, level={}, isPlaying={}.", Blockers.Num() == 0, LevelName, bIsPlaying);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

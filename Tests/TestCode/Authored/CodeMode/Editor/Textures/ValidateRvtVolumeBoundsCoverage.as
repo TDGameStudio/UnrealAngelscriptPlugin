@@ -103,7 +103,7 @@ for (int32 LIdx = 0; LIdx < LandscapeProxies.Num(); ++LIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("rvtVolumeCount", RvtVolumes.Num());
 Report.SetNumberField("landscapeProxyCount", LandscapeProxies.Num());
 Report.SetNumberField("volumeIssueCount", VolumeIssues.Num());
@@ -113,11 +113,11 @@ Report.SetArrayField("uncoveredLandscapes", UncoveredLandscapes);
 
 if (VolumeIssues.Num() > 0 || UncoveredLandscapes.Num() > 0)
 {
-	Warning(f"RVT bounds audit found {VolumeIssues.Num()} volume configuration issues and {UncoveredLandscapes.Num()} uncovered landscape proxies.");
+	UE_LOGFMT(LogAngelscript, Warning, "RVT bounds audit found {} volume configuration issues and {} uncovered landscape proxies.", VolumeIssues.Num(), UncoveredLandscapes.Num());
 }
 else
 {
-	Log(f"Verified {RvtVolumes.Num()} RVT volumes covering {LandscapeProxies.Num()} landscape proxies.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} RVT volumes covering {} landscape proxies.", RvtVolumes.Num(), LandscapeProxies.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

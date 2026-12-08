@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TSet<FString> is replaced by assigning a new set.
+ * @summary An & TSet<FString> is replaced by assigning a new set.
  * @topic Containers
  *
  * MutateCopyAssignFString
  */
 /**
  * @begin MutateCopyAssignFString
- * @summary An &inout TSet<FString> is replaced by assigning a new set.
+ * @summary An & TSet<FString> is replaced by assigning a new set.
  * @topic Containers
  */
-void MutateCopyAssignFString(TSet<FString>&inout Values)
+void MutateCopyAssignFString(TSet<FString>& Values)
 {
 	TSet<FString> Source;
 	Source.Add("alpha");

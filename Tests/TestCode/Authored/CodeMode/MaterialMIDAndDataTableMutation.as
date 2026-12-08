@@ -13,7 +13,7 @@
  * @topic CodeMode
  */
 TArray<AActor> TaggedActors;
-GetAllActorsOfClassWithTag(n"CodeModeMaterial", TaggedActors);
+GetAllActorsOfClassWithTag(FName("CodeModeMaterial"), TaggedActors);
 
 int32 UpdatedMaterials = 0;
 float32 ObservedRoughness = -1.0f;
@@ -43,25 +43,25 @@ for (int32 ActorIndex = 0; ActorIndex < TaggedActors.Num(); ++ActorIndex)
 			continue;
 		}
 
-		DynamicMat.SetScalarParameterValue(n"RoughnessScale", 0.35f);
-		DynamicMat.SetVectorParameterValue(n"BaseTint", FLinearColor(0.25f, 0.75f, 0.5f, 1.0f));
+		DynamicMat.SetScalarParameterValue(FName("RoughnessScale"), 0.35f);
+		DynamicMat.SetVectorParameterValue(FName("BaseTint"), FLinearColor(0.25f, 0.75f, 0.5f, 1.0f));
 
-		ObservedRoughness = DynamicMat.GetScalarParameterValue(n"RoughnessScale");
-		FLinearColor ReadTint = DynamicMat.GetVectorParameterValue(n"BaseTint");
+		ObservedRoughness = DynamicMat.GetScalarParameterValue(FName("RoughnessScale"));
+		FLinearColor ReadTint = DynamicMat.GetVectorParameterValue(FName("BaseTint"));
 		ObservedTintR = ReadTint.R;
 		UpdatedMaterials += 1;
 	}
 }
 
-Log(f"Updated {UpdatedMaterials} dynamic material instances.");
-CodeMode::SetResultJson("{" + f"\"updatedMaterials\":{UpdatedMaterials},\"roughnessScale\":{ObservedRoughness},\"tintR\":{ObservedTintR}" + "}");
+UE_LOGFMT(LogAngelscript, Log, "Updated {} dynamic material instances.", UpdatedMaterials);
+CodeMode::SetResultJson("{" + FString::Format("\"updatedMaterials\":{},\"roughnessScale\":{},\"tintR\":{}", UpdatedMaterials, ObservedRoughness, ObservedTintR) + "}");
 /** @end */
 /**
  * @begin transient-datatable-and-object-metadata
  * @summary Statements snippet creating a transient UDataTable in the transient package and inspecting its row names and UObject metadata.
  * @topic CodeMode
  */
-UObject Created = NewObject(GetTransientPackage(), UDataTable::StaticClass(), n"CodeModeTransientAuditTable", true);
+UObject Created = NewObject(GetTransientPackage(), UDataTable::StaticClass(), FName("CodeModeTransientAuditTable"), true);
 UDataTable TransientTable = Cast<UDataTable>(Created);
 if (TransientTable == nullptr)
 {
@@ -73,7 +73,7 @@ TransientTable.EmptyTable();
 TArray<FName> AfterEmptyRows = TransientTable.GetRowNames();
 
 UClass TableClass = TransientTable.GetClass();
-FString ClassName = TableClass != nullptr ? f"{TableClass.GetName()}" : "";
-Log(f"Inspected transient UDataTable {TransientTable.GetPathName()}.");
-CodeMode::SetResultJson("{" + f"\"objectName\":\"{TransientTable.GetName()}\",\"className\":\"{ClassName}\",\"initialRowCount\":{InitialRows.Num()},\"afterEmptyRowCount\":{AfterEmptyRows.Num()}" + "}");
+FString ClassName = TableClass != nullptr ? FString::Format("{}", TableClass.GetName()) : "";
+UE_LOGFMT(LogAngelscript, Log, "Inspected transient UDataTable {}.", TransientTable.GetPathName());
+CodeMode::SetResultJson("{" + FString::Format("\"objectName\":\"{}\",\"className\":\"{}\",\"initialRowCount\":{},\"afterEmptyRowCount\":{}", TransientTable.GetName(), ClassName, InitialRows.Num(), AfterEmptyRows.Num()) + "}");
 /** @end */

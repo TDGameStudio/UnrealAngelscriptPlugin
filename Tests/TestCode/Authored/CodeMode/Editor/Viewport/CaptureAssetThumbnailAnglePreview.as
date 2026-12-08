@@ -77,6 +77,6 @@ Report.SetNumberField("thumbnailFov", ThumbnailFov);
 Report.SetStringField("outputPath", OutputPath);
 Report.SetBoolField("viewportStateRestored", true);
 
-Log(f"Queued 35-degree thumbnail capture for {TargetActor.GetActorNameOrLabel()} at {Distance} cm distance.");
+UE_LOGFMT(LogAngelscript, Log, "Queued 35-degree thumbnail capture for {} at {} cm distance.", TargetActor.GetActorNameOrLabel(), Distance);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

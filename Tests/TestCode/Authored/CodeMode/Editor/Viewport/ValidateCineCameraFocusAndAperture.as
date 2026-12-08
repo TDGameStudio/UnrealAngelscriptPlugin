@@ -70,11 +70,11 @@ Report.SetArrayField("cameras", CameraResults);
 
 if (ClippedCount > 0)
 {
-	Warning(f"Found {ClippedCount} camera actor(s) with foreground geometry within {MinForegroundClearanceCm} cm.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} camera actor(s) with foreground geometry within {} cm.", ClippedCount, MinForegroundClearanceCm);
 }
 else
 {
-	Log(f"Validated {Cameras.Num()} camera actor(s) with clean foreground clearance.");
+	UE_LOGFMT(LogAngelscript, Log, "Validated {} camera actor(s) with clean foreground clearance.", Cameras.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

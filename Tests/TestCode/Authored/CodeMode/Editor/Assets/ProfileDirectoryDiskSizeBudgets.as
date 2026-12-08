@@ -19,16 +19,16 @@
 TArray<FName> FolderPaths;
 TArray<float64> BudgetMegabytes;
 
-FolderPaths.Add(n"/Game/Characters");
+FolderPaths.Add(FName("/Game/Characters"));
 BudgetMegabytes.Add(1500.0);
 
-FolderPaths.Add(n"/Game/Environments");
+FolderPaths.Add(FName("/Game/Environments"));
 BudgetMegabytes.Add(4000.0);
 
-FolderPaths.Add(n"/Game/Cinematics");
+FolderPaths.Add(FName("/Game/Cinematics"));
 BudgetMegabytes.Add(1000.0);
 
-FolderPaths.Add(n"/Game/Audio");
+FolderPaths.Add(FName("/Game/Audio"));
 BudgetMegabytes.Add(800.0);
 
 FJsonArray FolderSummaries;
@@ -68,7 +68,7 @@ for (int32 FolderIdx = 0; FolderIdx < FolderPaths.Num(); ++FolderIdx)
 	}
 
 	FJsonObject Summary;
-	Summary.SetStringField("folder", f"{FolderPath}");
+	Summary.SetStringField("folder", FString::Format("{}", FolderPath));
 	Summary.SetNumberField("packageCount", UniquePkgs.Num());
 	Summary.SetNumberField("actualMegabytes", ActualMB);
 	Summary.SetNumberField("budgetMegabytes", BudgetMB);
@@ -84,11 +84,11 @@ Report.SetArrayField("folders", FolderSummaries);
 
 if (OverBudgetFolders > 0)
 {
-	Warning(f"Directory disk budget audit found {OverBudgetFolders} content domains exceeding their MB limits.");
+	UE_LOGFMT(LogAngelscript, Warning, "Directory disk budget audit found {} content domains exceeding their MB limits.", OverBudgetFolders);
 }
 else
 {
-	Log(f"All {FolderPaths.Num()} audited content domains are within disk size budgets.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} audited content domains are within disk size budgets.", FolderPaths.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

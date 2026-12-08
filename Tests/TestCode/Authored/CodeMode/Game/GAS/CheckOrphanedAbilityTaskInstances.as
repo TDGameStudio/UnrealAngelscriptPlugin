@@ -73,8 +73,10 @@ for (int32 i = 0; i < Tasks.Num(); ++i)
 }
 
 FJsonObject ClassHistogram;
-for (auto ClassName, auto Count : OrphanByClass)
+for (auto& __Pair : OrphanByClass)
 {
+	auto ClassName = __Pair.Key;
+	auto Count = __Pair.Value;
 	ClassHistogram.SetNumberField(ClassName, Count);
 }
 
@@ -88,11 +90,11 @@ Report.SetArrayField("flaggedTasks", FlaggedTasks);
 
 if (FlaggedTasks.Num() > 0)
 {
-	Warning(f"AbilityTask audit detected {OrphanedCount} orphaned and {StaleActiveCount} stale tasks out of {Tasks.Num()} live UAbilityTasks.");
+	UE_LOGFMT(LogAngelscript, Warning, "AbilityTask audit detected {} orphaned and {} stale tasks out of {} live UAbilityTasks.", OrphanedCount, StaleActiveCount, Tasks.Num());
 }
 else
 {
-	Log(f"AbilityTask audit passed with zero orphans across {Tasks.Num()} live UAbilityTasks.");
+	UE_LOGFMT(LogAngelscript, Log, "AbilityTask audit passed with zero orphans across {} live UAbilityTasks.", Tasks.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

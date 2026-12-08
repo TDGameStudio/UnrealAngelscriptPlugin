@@ -68,6 +68,6 @@ Report.SetNumberField("maxStructBytes", MaxStructBytes);
 Report.SetStringField("largestStruct", LargestStructName);
 Report.SetArrayField("flaggedStructs", FlaggedStructs);
 
-Log(f"Audited {StructLayouts.Num()} UStruct layouts (oversized={OversizedCount}, highPadding={HighPaddingCount}, largest={LargestStructName} at {MaxStructBytes} bytes).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} UStruct layouts (oversized={}, highPadding={}, largest={} at {} bytes).", StructLayouts.Num(), OversizedCount, HighPaddingCount, LargestStructName, MaxStructBytes);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

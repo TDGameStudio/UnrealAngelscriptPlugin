@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio/Dialogue", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio/Dialogue"), Assets, true);
 
 FJsonArray Issues;
 int32 ScannedDialogue = 0;
@@ -78,6 +78,6 @@ Report.SetNumberField("missingSubtitlesCount", MissingSubtitlesCount);
 Report.SetNumberField("cueErrorCount", TimingErrorCount);
 Report.SetArrayField("issues", Issues);
 
-Log(f"Audited {ScannedDialogue} dialogue SoundWaves: {MissingSubtitlesCount} missing subtitles, {TimingErrorCount} cue defects.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} dialogue SoundWaves: {} missing subtitles, {} cue defects.", ScannedDialogue, MissingSubtitlesCount, TimingErrorCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

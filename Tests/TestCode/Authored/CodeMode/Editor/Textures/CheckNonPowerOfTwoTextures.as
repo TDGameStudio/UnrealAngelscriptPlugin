@@ -18,14 +18,14 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TextureAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Texture2D"), TextureAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("Texture2D")), TextureAssets);
 
 FJsonArray NpotTextures;
 int32 AuditedCount = 0;
 
 for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{TextureAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", TextureAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/") || PackageStr.StartsWith("/Game/UI/") || PackageStr.StartsWith("/Game/HUD/"))
 	{
 		continue;
@@ -49,8 +49,8 @@ for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 		Entry.SetStringField("texturePath", Texture.GetPathName());
 		Entry.SetNumberField("width", Width);
 		Entry.SetNumberField("height", Height);
-		Entry.SetStringField("powerOfTwoMode", f"{Texture.PowerOfTwoMode}");
-		Entry.SetStringField("lodGroup", f"{Texture.LODGroup}");
+		Entry.SetStringField("powerOfTwoMode", FString::Format("{}", Texture.PowerOfTwoMode));
+		Entry.SetStringField("lodGroup", FString::Format("{}", Texture.LODGroup));
 		NpotTextures.AddObject(Entry);
 	}
 }
@@ -62,11 +62,11 @@ Report.SetArrayField("npotTextures", NpotTextures);
 
 if (NpotTextures.Num() > 0)
 {
-	Warning(f"Found {NpotTextures.Num()} non-power-of-two world textures that disable streaming mip chains.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} non-power-of-two world textures that disable streaming mip chains.", NpotTextures.Num());
 }
 else
 {
-	Log(f"All {AuditedCount} non-UI textures use power-of-two dimensions.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} non-UI textures use power-of-two dimensions.", AuditedCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

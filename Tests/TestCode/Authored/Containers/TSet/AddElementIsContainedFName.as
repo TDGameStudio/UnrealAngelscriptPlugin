@@ -13,8 +13,8 @@
 bool AddElementIsContainedFName()
 {
 	TSet<FName> Values;
-	Values.Add(n"Red");
-	Values.Add(n"Green");
-	return Values.Num() == 2 && Values.Contains(n"Red") && Values.Contains(n"Green");
+	Values.Add(FName("Red"));
+	Values.Add(FName("Green"));
+	return Values.Num() == 2 && Values.Contains(FName("Red")) && Values.Contains(FName("Green"));
 }
 /** @end */

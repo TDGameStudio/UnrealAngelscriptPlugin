@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<int32> is filled by assigning a local source array.
+ * @summary An & TArray<int32> is filled by assigning a local source array.
  * @topic Containers
  *
  * FillByCopyAssign
  */
 /**
  * @begin FillByCopyAssign
- * @summary An &out TArray<int32> is filled by assigning a local source array.
+ * @summary An & TArray<int32> is filled by assigning a local source array.
  * @topic Containers
  */
-void FillByCopyAssign(TArray<int32>&out Result)
+void FillByCopyAssign(TArray<int32>& Result)
 {
 	TArray<int32> Source;
 	Source.Add(1);

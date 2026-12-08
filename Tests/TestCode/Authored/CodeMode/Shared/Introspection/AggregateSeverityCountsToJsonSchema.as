@@ -76,6 +76,6 @@ Report.SetNumberField("scannedClasses", AllClasses.Num());
 Report.SetObjectField("severityCounts", SeverityCounts);
 Report.SetArrayField("findings", Findings);
 
-Log(f"Normalized class hygiene audit: {ErrorCount} errors, {WarningCount} warnings, {InfoCount} clean classes.");
+UE_LOGFMT(LogAngelscript, Log, "Normalized class hygiene audit: {} errors, {} warnings, {} clean classes.", ErrorCount, WarningCount, InfoCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

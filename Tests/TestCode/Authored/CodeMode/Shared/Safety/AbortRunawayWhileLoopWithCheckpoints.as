@@ -17,8 +17,8 @@
  * @summary Emits structured pre-loop checkpoints before entering an infinite while(true) loop so timeout or step abort retains prior logs.
  * @topic CodeMode
  */
-Log("RunawayGuard[while]: checkpoint-1 initialized.");
-Log("RunawayGuard[while]: checkpoint-2 entering unbounded spin.");
+UE_LOGFMT(LogAngelscript, Log, "RunawayGuard[while]: checkpoint-1 initialized.");
+UE_LOGFMT(LogAngelscript, Log, "RunawayGuard[while]: checkpoint-2 entering unbounded spin.");
 CodeMode::Emit("while-loop-checkpoint-emitted");
 
 int32 Accumulator = 1;

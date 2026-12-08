@@ -34,8 +34,10 @@ Reflection::CollectEnabledBoolProperties(ExperimentalCdo, EnabledFlags);
 FJsonArray UnapprovedEnabled;
 FJsonArray ApprovedEnabled;
 
-for (auto PropName, auto bIsEnabled : EnabledFlags)
+for (auto& __Pair : EnabledFlags)
 {
+	auto PropName = __Pair.Key;
+	auto bIsEnabled = __Pair.Value;
 	if (!bIsEnabled)
 	{
 		continue;
@@ -64,11 +66,11 @@ Report.SetArrayField("unapprovedEnabledFlags", UnapprovedEnabled);
 
 if (!bCompliant)
 {
-	Warning(f"Experimental settings guardrail failed: {UnapprovedEnabled.Num()} unapproved experimental editor flags are enabled.");
+	UE_LOGFMT(LogAngelscript, Warning, "Experimental settings guardrail failed: {} unapproved experimental editor flags are enabled.", UnapprovedEnabled.Num());
 }
 else
 {
-	Log(f"Experimental settings guardrail passed ({ApprovedEnabled.Num()} approved flags enabled, 0 unapproved).");
+	UE_LOGFMT(LogAngelscript, Log, "Experimental settings guardrail passed ({} approved flags enabled, 0 unapproved).", ApprovedEnabled.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

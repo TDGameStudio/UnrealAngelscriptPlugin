@@ -18,7 +18,7 @@
  */
 FARFilter Filter;
 Filter.bRecursivePaths = true;
-Filter.PackagePaths.Add(n"/Game/Materials");
+Filter.PackagePaths.Add(FName("/Game/Materials"));
 Filter.ClassPaths.Add(FTopLevelAssetPath("/Script/Engine.Material"));
 Filter.ClassPaths.Add(FTopLevelAssetPath("/Script/Engine.MaterialInstanceConstant"));
 
@@ -60,6 +60,6 @@ Report.SetNumberField("unusedInstanceCount", UnusedInstances.Num());
 Report.SetArrayField("unusedMasters", UnusedMasters);
 Report.SetArrayField("unusedInstances", UnusedInstances);
 
-Log(f"Material audit finished: {UnusedMasters.Num()} unused masters, {UnusedInstances.Num()} unused instances.");
+UE_LOGFMT(LogAngelscript, Log, "Material audit finished: {} unused masters, {} unused instances.", UnusedMasters.Num(), UnusedInstances.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TSet<int32> is filled by range-for from a local source.
+ * @summary An & TSet<int32> is filled by range-for from a local source.
  * @topic Containers
  *
  * FillByForEachElement
  */
 /**
  * @begin FillByForEachElement
- * @summary An &out TSet<int32> is filled by range-for from a local source.
+ * @summary An & TSet<int32> is filled by range-for from a local source.
  * @topic Containers
  */
-void FillByForEachElement(TSet<int32>&out Result)
+void FillByForEachElement(TSet<int32>& Result)
 {
 	TSet<int32> Source;
 	Source.Add(1);

@@ -46,6 +46,6 @@ FJsonObject Report;
 Report.SetNumberField("skyLightCount", SkyLights.Num());
 Report.SetArrayField("skyLights", Entries);
 
-Log(f"Validated {SkyLights.Num()} SkyLight actors.");
+UE_LOGFMT(LogAngelscript, Log, "Validated {} SkyLight actors.", SkyLights.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

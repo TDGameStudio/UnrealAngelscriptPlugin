@@ -75,8 +75,10 @@ for (int32 Idx = 0; Idx < ChangelistFiles.Num(); ++Idx)
 }
 
 FJsonObject OwnerSummary;
-for (auto OwnerName, auto Count : LockCountByOwner)
+for (auto& __Pair : LockCountByOwner)
 {
+	auto OwnerName = __Pair.Key;
+	auto Count = __Pair.Value;
 	OwnerSummary.SetNumberField(OwnerName, Count);
 }
 
@@ -91,11 +93,11 @@ Report.SetArrayField("conflicts", Conflicts);
 
 if (!bGatePassed)
 {
-	Warning(f"OFPA changelist lock gate failed: {Conflicts.Num()} external actor packages have lock or revision conflicts.");
+	UE_LOGFMT(LogAngelscript, Warning, "OFPA changelist lock gate failed: {} external actor packages have lock or revision conflicts.", Conflicts.Num());
 }
 else
 {
-	Log(f"OFPA changelist lock gate passed for all {ExternalActorFiles} external actor packages.");
+	UE_LOGFMT(LogAngelscript, Log, "OFPA changelist lock gate passed for all {} external actor packages.", ExternalActorFiles);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

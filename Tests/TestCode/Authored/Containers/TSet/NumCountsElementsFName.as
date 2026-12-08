@@ -14,9 +14,9 @@ bool NumCountsElementsFName()
 {
 	TSet<FName> Empty;
 	TSet<FName> Values;
-	Values.Add(n"Red");
-	Values.Add(n"Green");
-	Values.Add(n"Red");
+	Values.Add(FName("Red"));
+	Values.Add(FName("Green"));
+	Values.Add(FName("Red"));
 	return Empty.Num() == 0 && Values.Num() == 2;
 }
 /** @end */

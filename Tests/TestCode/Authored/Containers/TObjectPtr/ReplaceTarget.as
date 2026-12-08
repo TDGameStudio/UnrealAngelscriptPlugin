@@ -1,13 +1,13 @@
 /**
  * @version v1
- * @summary An &inout TObjectPtr replaces its held target.
+ * @summary An & TObjectPtr replaces its held target.
  * @topic Containers
  *
  * ReplaceTarget
  */
 /**
  * @begin ReplaceTarget
- * @summary An &inout TObjectPtr replaces its held target.
+ * @summary An & TObjectPtr replaces its held target.
  * @topic Containers
  */
 UCLASS()
@@ -15,14 +15,14 @@ class UTObjectPtrReplaceObject : UObject
 {
 }
 
-void ReplaceInOut(TObjectPtr<UObject>&inout Value)
+void ReplaceInOut(TObjectPtr<UObject>& Value)
 {
-	Value = NewObject(GetTransientPackage(), UTObjectPtrReplaceObject::StaticClass(), n"TObjPtrAssign_Replace", true);
+	Value = NewObject(GetTransientPackage(), UTObjectPtrReplaceObject::StaticClass(), FName("TObjPtrAssign_Replace"), true);
 }
 
 bool ReplaceTarget()
 {
-	UObject First = NewObject(GetTransientPackage(), UTObjectPtrReplaceObject::StaticClass(), n"TObjPtrAssign_ReplaceFirst", true);
+	UObject First = NewObject(GetTransientPackage(), UTObjectPtrReplaceObject::StaticClass(), FName("TObjPtrAssign_ReplaceFirst"), true);
 	if (First == nullptr)
 	{
 		return false;

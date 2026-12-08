@@ -20,7 +20,7 @@
 float32 MaxReasonableWaitSec = 60.0f;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray Anomalies;
 int32 ScannedTrees = 0;
@@ -29,7 +29,7 @@ int32 ExcessiveDurationCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"BehaviorTree")
+	if (Assets[Index].AssetClassPath.AssetName != FName("BehaviorTree"))
 	{
 		continue;
 	}
@@ -93,11 +93,11 @@ Report.SetArrayField("anomalies", Anomalies);
 
 if (Anomalies.Num() > 0)
 {
-	Warning(f"Found {Anomalies.Num()} BT timing anomalies ({ZeroOrNegativeCount} zero/negative, {ExcessiveDurationCount} > {MaxReasonableWaitSec}s) across {ScannedTrees} trees.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} BT timing anomalies ({} zero/negative, {} > {}s) across {} trees.", Anomalies.Num(), ZeroOrNegativeCount, ExcessiveDurationCount, MaxReasonableWaitSec, ScannedTrees);
 }
 else
 {
-	Log(f"All cooldown, time-limit, and wait durations across {ScannedTrees} BehaviorTrees are within valid bounds.");
+	UE_LOGFMT(LogAngelscript, Log, "All cooldown, time-limit, and wait durations across {} BehaviorTrees are within valid bounds.", ScannedTrees);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

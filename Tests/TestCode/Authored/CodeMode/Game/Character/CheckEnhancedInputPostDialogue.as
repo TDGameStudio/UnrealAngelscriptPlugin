@@ -39,7 +39,7 @@ for (int32 i = 0; i < Controllers.Num(); ++i)
 	}
 
 	AuditedPlayers += 1;
-	bool bInDialogueOrCutscene = PC.ActorHasTag(n"State:InDialogue") || PC.ActorHasTag(n"State:InCutscene");
+	bool bInDialogueOrCutscene = PC.ActorHasTag(FName("State:InDialogue")) || PC.ActorHasTag(FName("State:InCutscene"));
 
 	TArray<FEnhancedInputContextEntry> ActiveContexts;
 	InputDebug::GetActiveInputMappingContexts(PC, ActiveContexts);
@@ -78,11 +78,11 @@ Report.SetArrayField("stackIssues", StackIssues);
 
 if (StackIssues.Num() > 0)
 {
-	Warning(f"Enhanced Input context audit detected {StackIssues.Num()} players with leaked dialogue/cutscene contexts or missing gameplay mappings.");
+	UE_LOGFMT(LogAngelscript, Warning, "Enhanced Input context audit detected {} players with leaked dialogue/cutscene contexts or missing gameplay mappings.", StackIssues.Num());
 }
 else
 {
-	Log(f"Enhanced Input context stack audit clean across {AuditedPlayers} local players.");
+	UE_LOGFMT(LogAngelscript, Log, "Enhanced Input context stack audit clean across {} local players.", AuditedPlayers);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

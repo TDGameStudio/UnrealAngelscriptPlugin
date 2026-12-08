@@ -20,7 +20,7 @@
 const int32 MaxMacroNodeCount = 60;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray MacroIssues;
 int32 ScannedMacroLibraries = 0;
@@ -29,7 +29,7 @@ int32 ScannedMacros = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -75,11 +75,11 @@ Report.SetArrayField("macroIssues", MacroIssues);
 
 if (MacroIssues.Num() > 0)
 {
-	Warning(f"Found {MacroIssues.Num()} macro graph issues across {ScannedMacros} macros in {ScannedMacroLibraries} libraries.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} macro graph issues across {} macros in {} libraries.", MacroIssues.Num(), ScannedMacros, ScannedMacroLibraries);
 }
 else
 {
-	Log(f"All {ScannedMacros} macros across {ScannedMacroLibraries} BlueprintMacroLibraries passed pin and complexity checks.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} macros across {} BlueprintMacroLibraries passed pin and complexity checks.", ScannedMacros, ScannedMacroLibraries);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

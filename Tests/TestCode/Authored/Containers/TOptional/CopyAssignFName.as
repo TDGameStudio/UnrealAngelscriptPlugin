@@ -18,12 +18,12 @@ bool CopyAssignFName()
 	bool bCopiedUnset = !UnsetLeft.IsSet() && !UnsetRight.IsSet();
 
 	TOptional<FName> SetRight;
-	SetRight.Set(n"Red");
+	SetRight.Set(FName("Red"));
 	TOptional<FName> SetLeft;
 	SetLeft = SetRight;
-	bool bCopiedSet = SetLeft.IsSet() && SetLeft.GetValue() == n"Red";
-	SetRight.Set(n"Green");
-	bool bCopyIndependent = SetLeft.GetValue() == n"Red" && SetRight.GetValue() == n"Green";
+	bool bCopiedSet = SetLeft.IsSet() && SetLeft.GetValue() == FName("Red");
+	SetRight.Set(FName("Green"));
+	bool bCopyIndependent = SetLeft.GetValue() == FName("Red") && SetRight.GetValue() == FName("Green");
 
 	return bCopiedUnset && bCopiedSet && bCopyIndependent;
 }

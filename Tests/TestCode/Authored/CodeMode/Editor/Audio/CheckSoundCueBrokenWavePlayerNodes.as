@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio"), Assets, true);
 
 FJsonArray BrokenCues;
 int32 ScannedCues = 0;
@@ -71,8 +71,8 @@ Report.SetArrayField("brokenCues", BrokenCues);
 
 if (BrokenCues.Num() > 0)
 {
-	Warning(f"Detected {BrokenCues.Num()} SoundCues with empty outputs or broken WavePlayer nodes.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} SoundCues with empty outputs or broken WavePlayer nodes.", BrokenCues.Num());
 }
-Log(f"Audited {ScannedCues} SoundCues; found {TotalBrokenPlayers} broken WavePlayer nodes.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} SoundCues; found {} broken WavePlayer nodes.", ScannedCues, TotalBrokenPlayers);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

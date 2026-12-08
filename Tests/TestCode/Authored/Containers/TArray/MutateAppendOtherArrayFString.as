@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<FString> receives Append of another array.
+ * @summary An & TArray<FString> receives Append of another array.
  * @topic Containers
  *
  * MutateAppendOtherArrayFString
  */
 /**
  * @begin MutateAppendOtherArrayFString
- * @summary An &inout TArray<FString> receives Append of another array.
+ * @summary An & TArray<FString> receives Append of another array.
  * @topic Containers
  */
-void MutateAppendOtherArrayFString(TArray<FString>&inout Values)
+void MutateAppendOtherArrayFString(TArray<FString>& Values)
 {
 	TArray<FString> Other;
 	Other.Add("beta");

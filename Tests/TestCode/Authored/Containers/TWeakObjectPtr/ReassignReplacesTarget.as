@@ -17,8 +17,8 @@ class UTWeakObjectPtrAssignObject : UObject
 
 bool ReassignReplacesTarget()
 {
-	UObject First = NewObject(GetTransientPackage(), UTWeakObjectPtrAssignObject::StaticClass(), n"TWeakObjAssign_Re_0", true);
-	UObject Second = NewObject(GetTransientPackage(), UTWeakObjectPtrAssignObject::StaticClass(), n"TWeakObjAssign_Re_1", true);
+	UObject First = NewObject(GetTransientPackage(), UTWeakObjectPtrAssignObject::StaticClass(), FName("TWeakObjAssign_Re_0"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTWeakObjectPtrAssignObject::StaticClass(), FName("TWeakObjAssign_Re_1"), true);
 	if (First == nullptr || Second == nullptr || First == Second)
 	{
 		return false;

@@ -74,6 +74,6 @@ Report.SetNumberField("alreadyAlignedCount", AlreadyAlignedCount);
 Report.SetNumberField("maxAdjustmentCm", MaxAdjustmentCm);
 Report.SetArrayField("snappedActors", SnappedEntries);
 
-Log(f"Snapped {SnappedCount} of {SelectedActors.Num()} selected actors to {GridSize} cm grid (max shift {MaxAdjustmentCm} cm).");
+UE_LOGFMT(LogAngelscript, Log, "Snapped {} of {} selected actors to {} cm grid (max shift {} cm).", SnappedCount, SelectedActors.Num(), GridSize, MaxAdjustmentCm);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

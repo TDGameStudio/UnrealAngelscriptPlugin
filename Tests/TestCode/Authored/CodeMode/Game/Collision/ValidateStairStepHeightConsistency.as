@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Stairs;
-GetAllActorsOfClassWithTag(n"Staircase", Stairs);
+GetAllActorsOfClassWithTag(FName("Staircase"), Stairs);
 
 const float64 MaxStepHeightCm = 35.0;
 const float64 ProbeStepCm = 15.0;
@@ -88,6 +88,6 @@ Report.SetNumberField("highRiserViolations", HighRiserViolations);
 Report.SetNumberField("tallestRiserCm", TallestRiserCm);
 Report.SetArrayField("violations", Violations);
 
-Log(f"Staircase step-height audit checked {Stairs.Num()} stairs: {HighRiserViolations} violations (tallest riser {TallestRiserCm} cm).");
+UE_LOGFMT(LogAngelscript, Log, "Staircase step-height audit checked {} stairs: {} violations (tallest riser {} cm).", Stairs.Num(), HighRiserViolations, TallestRiserCm);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

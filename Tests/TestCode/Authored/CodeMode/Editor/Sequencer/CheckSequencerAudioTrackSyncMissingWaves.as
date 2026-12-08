@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Cinematics", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Cinematics"), Assets, true);
 
 FJsonArray AudioTrackIssues;
 int32 ScannedAudioSections = 0;
@@ -96,6 +96,6 @@ Report.SetNumberField("scannedAudioSections", ScannedAudioSections);
 Report.SetNumberField("issueCount", AudioTrackIssues.Num());
 Report.SetArrayField("issues", AudioTrackIssues);
 
-Log(f"Audited {ScannedAudioSections} Sequencer audio sections; found {AudioTrackIssues.Num()} missing waves or timing overflows.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Sequencer audio sections; found {} missing waves or timing overflows.", ScannedAudioSections, AudioTrackIssues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

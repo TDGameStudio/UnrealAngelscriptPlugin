@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ArtAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Art", ArtAssets, true, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Art"), ArtAssets, true, true);
 
 FJsonArray UntrackedAssets;
 FJsonArray ConflictedAssets;
@@ -26,18 +26,18 @@ int32 TrackedCount = 0;
 for (int32 Index = 0; Index < ArtAssets.Num(); ++Index)
 {
 	FAssetData Asset = ArtAssets[Index];
-	FString PkgStr = f"{Asset.PackageName}";
+	FString PkgStr = FString::Format("{}", Asset.PackageName);
 	FString State = SourceControl::GetFileState(PkgStr);
 
 	if (State == "NotInDepot" || State == "Untracked")
 	{
 		UntrackedAssets.AddString(PkgStr);
-		Warning(f"Untracked local asset not in source control: {PkgStr}");
+		UE_LOGFMT(LogAngelscript, Warning, "Untracked local asset not in source control: {}", PkgStr);
 	}
 	else if (State == "Conflicted")
 	{
 		ConflictedAssets.AddString(PkgStr);
-		Warning(f"Source control conflict detected on asset: {PkgStr}");
+		UE_LOGFMT(LogAngelscript, Warning, "Source control conflict detected on asset: {}", PkgStr);
 	}
 	else
 	{
@@ -53,6 +53,6 @@ Report.SetNumberField("conflictedCount", ConflictedAssets.Num());
 Report.SetArrayField("untrackedAssets", UntrackedAssets);
 Report.SetArrayField("conflictedAssets", ConflictedAssets);
 
-Log(f"Source control hygiene check: {TrackedCount} tracked, {UntrackedAssets.Num()} untracked, {ConflictedAssets.Num()} conflicted.");
+UE_LOGFMT(LogAngelscript, Log, "Source control hygiene check: {} tracked, {} untracked, {} conflicted.", TrackedCount, UntrackedAssets.Num(), ConflictedAssets.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

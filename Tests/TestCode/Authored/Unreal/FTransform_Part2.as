@@ -315,7 +315,7 @@ namespace FTransformTest
 	 * @Param t the transform to read
 	 */
 	UFUNCTION()
-	FVector AcceptTransformIn(FTransform&in t)
+	FVector AcceptTransformIn(const FTransform& t)
 	{
 		return t.GetLocation();
 	}
@@ -388,7 +388,7 @@ namespace FTransformTest
 	 * @Param t the transform to replace
 	 */
 	UFUNCTION()
-	void AssignScaleTransform(FTransform&inout t)
+	void AssignScaleTransform(FTransform& t)
 	{
 		t = FTransform(t.GetRotation(), t.GetLocation(), FVector(2, 2, 2));
 	}
@@ -404,7 +404,7 @@ namespace FTransformTest
 	 * @Param offset the translation to add
 	 */
 	UFUNCTION()
-	void AssignTranslateTransform(FTransform&inout t, FVector offset)
+	void AssignTranslateTransform(FTransform& t, FVector offset)
 	{
 		t = FTransform(t.GetRotation(), t.GetLocation() + offset, t.GetScale3D());
 	}
@@ -419,7 +419,7 @@ namespace FTransformTest
 	 * @Param t the transform to mutate
 	 */
 	UFUNCTION()
-	void MutateScaleTransform(FTransform&inout t)
+	void MutateScaleTransform(FTransform& t)
 	{
 		t.SetScale3D(FVector(2, 2, 2));
 	}
@@ -535,7 +535,7 @@ namespace FTransformTest
 	 * @Param t the transform to write into
 	 */
 	UFUNCTION()
-	void WriteTransform(FTransform&out t)
+	void WriteTransform(FTransform& t)
 	{
 		t = FTransform(FVector(100, 200, 300));
 	}
@@ -551,7 +551,7 @@ namespace FTransformTest
 	 * @Param b the second transform to write into
 	 */
 	UFUNCTION()
-	void WriteMultipleTransforms(FTransform&out a, FTransform&out b)
+	void WriteMultipleTransforms(FTransform& a, FTransform& b)
 	{
 		a = FTransform(FVector(10, 0, 0));
 		b = FTransform(FVector(0, 20, 0));

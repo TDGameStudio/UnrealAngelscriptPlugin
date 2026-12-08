@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TMap<int, int> is filled so Find can copy stored values.
+ * @summary An & TMap<int, int> is filled so Find can copy stored values.
  * @topic Containers
  *
  * FillByFindValueReturnsStoredValue
  */
 /**
  * @begin FillByFindValueReturnsStoredValue
- * @summary An &out TMap<int, int> is filled so Find can copy stored values.
+ * @summary An & TMap<int, int> is filled so Find can copy stored values.
  * @topic Containers
  */
-void FillByFindValueReturnsStoredValue(TMap<int, int>&out Result)
+void FillByFindValueReturnsStoredValue(TMap<int, int>& Result)
 {
 	Result.Add(10, 100);
 	Result.Add(20, 200);

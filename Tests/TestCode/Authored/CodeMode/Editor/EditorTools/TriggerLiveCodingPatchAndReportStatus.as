@@ -28,12 +28,12 @@ bool bCompileAccepted = false;
 
 if (!bIsEnabledForSession)
 {
-	Warning("Live Coding is disabled for this editor session.");
+	UE_LOGFMT(LogAngelscript, Warning, "Live Coding is disabled for this editor session.");
 	ActionTaken = "SkippedDisabled";
 }
 else if (bIsPlaying)
 {
-	Warning("Cannot trigger Live Coding while PIE is active.");
+	UE_LOGFMT(LogAngelscript, Warning, "Cannot trigger Live Coding while PIE is active.");
 	ActionTaken = "BlockedByPIE";
 }
 else if (bIsCompiling)
@@ -54,6 +54,6 @@ Report.SetBoolField("isInPIE", bIsPlaying);
 Report.SetBoolField("compileAccepted", bCompileAccepted);
 Report.SetStringField("action", ActionTaken);
 
-Log(f"LiveCoding status: enabled={bIsEnabledForSession}, started={bHasStarted}, compiling={bIsCompiling}, action={ActionTaken}.");
+UE_LOGFMT(LogAngelscript, Log, "LiveCoding status: enabled={}, started={}, compiling={}, action={}.", bIsEnabledForSession, bHasStarted, bIsCompiling, ActionTaken);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -18,7 +18,7 @@
  */
 FARFilter Filter;
 Filter.bRecursivePaths = true;
-Filter.PackagePaths.Add(n"/Game/Characters");
+Filter.PackagePaths.Add(FName("/Game/Characters"));
 Filter.ClassPaths.Add(FTopLevelAssetPath("/Script/CoreUObject.ObjectRedirector"));
 
 TArray<FAssetData> FoundRedirectors;
@@ -46,11 +46,11 @@ if (RedirectorObjects.Num() > 0)
 		CodeMode::Editor::Modify(RedirectorObjects[RIdx]);
 	}
 	bInvokedFixup = true;
-	Log(f"Prepared fixup transaction for {RedirectorObjects.Num()} redirector(s) under /Game/Characters.");
+	UE_LOGFMT(LogAngelscript, Log, "Prepared fixup transaction for {} redirector(s) under /Game/Characters.", RedirectorObjects.Num());
 }
 else
 {
-	Log("No UObjectRedirector assets found under /Game/Characters.");
+	UE_LOGFMT(LogAngelscript, Log, "No UObjectRedirector assets found under /Game/Characters.");
 }
 
 FJsonObject Report;

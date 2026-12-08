@@ -22,7 +22,7 @@ if (RigRoot == nullptr)
 {
 	Throw("Failed to spawn rig root ATargetPoint.");
 }
-RigRoot.Tags.Add(n"TestRigRoot");
+RigRoot.Tags.Add(FName("TestRigRoot"));
 
 TArray<FVector> LocalOffsets;
 LocalOffsets.Add(FVector(100.0, 0.0, 0.0));
@@ -38,7 +38,7 @@ for (int32 Index = 0; Index < LocalOffsets.Num(); ++Index)
 		continue;
 	}
 
-	Child.Tags.Add(n"TestRigChild");
+	Child.Tags.Add(FName("TestRigChild"));
 	if (Child.GetRootComponent() != nullptr && RigRoot.GetRootComponent() != nullptr) { Child.GetRootComponent().AttachToComponent(RigRoot.GetRootComponent(), NAME_None, EAttachmentRule::KeepRelative, EAttachmentRule::KeepRelative, EAttachmentRule::KeepRelative, false); }
 }
 
@@ -70,6 +70,6 @@ Report.SetStringField("rigRoot", RigRoot.GetActorNameOrLabel());
 Report.SetNumberField("attachedChildCount", AttachedChildren.Num());
 Report.SetArrayField("children", ChildrenJson);
 
-Log(f"Assembled rig {RigRoot.GetActorNameOrLabel()} with {AttachedChildren.Num()} attached children.");
+UE_LOGFMT(LogAngelscript, Log, "Assembled rig {} with {} attached children.", RigRoot.GetActorNameOrLabel(), AttachedChildren.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

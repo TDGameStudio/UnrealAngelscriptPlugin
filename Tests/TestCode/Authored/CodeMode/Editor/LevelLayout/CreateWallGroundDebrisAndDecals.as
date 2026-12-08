@@ -24,7 +24,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> WallAnchors;
-GetAllActorsOfClassWithTag(n"WallPerimeterAnchor", WallAnchors);
+GetAllActorsOfClassWithTag(FName("WallPerimeterAnchor"), WallAnchors);
 
 
 float64 InwardOffsetCm = 75.0;
@@ -66,9 +66,9 @@ for (int32 WIdx = 0; WIdx < WallAnchors.Num(); ++WIdx)
 			if (Puddle != nullptr)
 			{
 				Puddle.Modify();
-				Puddle.Tags.Add(FName(f"NearWall_PuddleDecal_{WIdx}_{SIdx}"));
-				Puddle.Tags.Add(n"SetDressing");
-				Puddle.Tags.Add(n"GroundDecal");
+				Puddle.Tags.Add(FName(FString::Format("NearWall_PuddleDecal_{}_{}", WIdx, SIdx)));
+				Puddle.Tags.Add(FName("SetDressing"));
+				Puddle.Tags.Add(FName("GroundDecal"));
 				float64 RadiusScale = 0.65 + (float64(Seed % 5) * 0.14);
 				Puddle.SetActorScale3D(FVector(0.25, RadiusScale, RadiusScale));
 				PuddleDecalsSpawned += 1;
@@ -86,9 +86,9 @@ for (int32 WIdx = 0; WIdx < WallAnchors.Num(); ++WIdx)
 			if (Debris != nullptr)
 			{
 				Debris.Modify();
-				Debris.Tags.Add(FName(f"NearWall_Debris_{WIdx}_{SIdx}"));
-				Debris.Tags.Add(n"SetDressing");
-				Debris.Tags.Add(n"GroundDebris");
+				Debris.Tags.Add(FName(FString::Format("NearWall_Debris_{}_{}", WIdx, SIdx)));
+				Debris.Tags.Add(FName("SetDressing"));
+				Debris.Tags.Add(FName("GroundDebris"));
 				Debris.SetActorScale3D(FVector(ScaleX, ScaleY, ScaleZ));
 				DebrisSpawned += 1;
 			}
@@ -101,6 +101,6 @@ Report.SetNumberField("wallAnchorsProcessed", WallAnchors.Num());
 Report.SetNumberField("debrisChunksSpawned", DebrisSpawned);
 Report.SetNumberField("puddleDecalsSpawned", PuddleDecalsSpawned);
 
-Log(f"Scattered {DebrisSpawned} debris chunks and {PuddleDecalsSpawned} puddle decals along {WallAnchors.Num()} wall perimeters.");
+UE_LOGFMT(LogAngelscript, Log, "Scattered {} debris chunks and {} puddle decals along {} wall perimeters.", DebrisSpawned, PuddleDecalsSpawned, WallAnchors.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

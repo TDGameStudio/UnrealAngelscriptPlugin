@@ -60,6 +60,6 @@ Report.SetNumberField("largeModuleCount", LargeModules.Num());
 Report.SetArrayField("slowModules", SlowModules);
 Report.SetArrayField("largeModules", LargeModules);
 
-Log(f"Audited {LoadedModules.Num()} loaded DLLs: {TotalSizeMb} MB total, {TotalLoadTimeMs} ms cumulative load time.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} loaded DLLs: {} MB total, {} ms cumulative load time.", LoadedModules.Num(), TotalSizeMb, TotalLoadTimeMs);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

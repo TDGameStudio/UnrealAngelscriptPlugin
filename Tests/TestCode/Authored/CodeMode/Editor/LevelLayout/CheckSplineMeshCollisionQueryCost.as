@@ -71,8 +71,8 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 
 			FJsonObject Entry;
 			Entry.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Entry.SetStringField("component", f"{Comp.GetName()}");
-			Entry.SetStringField("collisionProfile", f"{Comp.GetCollisionProfileName()}");
+			Entry.SetStringField("component", FString::Format("{}", Comp.GetName()));
+			Entry.SetStringField("collisionProfile", FString::Format("{}", Comp.GetCollisionProfileName()));
 			Entry.SetBoolField("hasCollision", bHasCollision);
 			Entry.SetBoolField("generatesOverlapEvents", bGeneratesOverlaps);
 			Entry.SetBoolField("looksDecorative", bLooksDecorative);
@@ -90,11 +90,11 @@ Report.SetArrayField("collisionFindings", CollisionFindings);
 
 if (CollisionFindings.Num() > 0)
 {
-	Warning(f"Flagged {CollisionFindings.Num()} spline mesh components with unnecessary overlap or decorative collision ({DecorativeWithCollisionCount} decorative).");
+	UE_LOGFMT(LogAngelscript, Warning, "Flagged {} spline mesh components with unnecessary overlap or decorative collision ({} decorative).", CollisionFindings.Num(), DecorativeWithCollisionCount);
 }
 else
 {
-	Log(f"Audited {TotalSplineMeshes} spline mesh components with clean collision query budgets.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} spline mesh components with clean collision query budgets.", TotalSplineMeshes);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> ShippingAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Shipping", ShippingAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Shipping"), ShippingAssets, true);
 
 const int64 MaxSinglePackageBytes = 64 * 1024 * 1024;
 TSet<FName> AuditedPackages;
@@ -33,9 +33,9 @@ int64 TotalShippingBytes = 0;
 for (int32 Index = 0; Index < ShippingAssets.Num(); ++Index)
 {
 	FAssetData Asset = ShippingAssets[Index];
-	if (Asset.AssetClassPath.AssetName == n"ObjectRedirector")
+	if (Asset.AssetClassPath.AssetName == FName("ObjectRedirector"))
 	{
-		RedirectorHits.AddString(f"{Asset.PackageName}");
+		RedirectorHits.AddString(FString::Format("{}", Asset.PackageName));
 		continue;
 	}
 
@@ -53,7 +53,7 @@ for (int32 Index = 0; Index < ShippingAssets.Num(); ++Index)
 	if (DiskBytes > MaxSinglePackageBytes)
 	{
 		FJsonObject Heavy;
-		Heavy.SetStringField("packageName", f"{Asset.PackageName}");
+		Heavy.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
 		Heavy.SetNumberField("diskSizeMB", float64(DiskBytes) / (1024.0 * 1024.0));
 		OversizedHits.AddObject(Heavy);
 	}
@@ -62,11 +62,11 @@ for (int32 Index = 0; Index < ShippingAssets.Num(); ++Index)
 	IAssetRegistry::GetDependencies(Asset.PackageName, DepOptions, DirectDeps);
 	for (int32 DepIdx = 0; DepIdx < DirectDeps.Num(); ++DepIdx)
 	{
-		FString DepStr = f"{DirectDeps[DepIdx]}";
+		FString DepStr = FString::Format("{}", DirectDeps[DepIdx]);
 		if (DepStr.StartsWith("/Game/Developers/") || DepStr.StartsWith("/Game/EditorOnly/"))
 		{
 			FJsonObject Leak;
-			Leak.SetStringField("shippingPackage", f"{Asset.PackageName}");
+			Leak.SetStringField("shippingPackage", FString::Format("{}", Asset.PackageName));
 			Leak.SetStringField("illegalDependency", DepStr);
 			DevLeakHits.AddObject(Leak);
 		}
@@ -87,11 +87,11 @@ Report.SetArrayField("oversizedPackages", OversizedHits);
 
 if (!bCookGatePassed)
 {
-	Warning(f"Pre-cook governance gate FAILED: redirectors={RedirectorHits.Num()}, leaks={DevLeakHits.Num()}, oversized={OversizedHits.Num()}.");
+	UE_LOGFMT(LogAngelscript, Warning, "Pre-cook governance gate FAILED: redirectors={}, leaks={}, oversized={}.", RedirectorHits.Num(), DevLeakHits.Num(), OversizedHits.Num());
 }
 else
 {
-	Log(f"Pre-cook governance gate PASSED across {AuditedPackages.Num()} shipping packages ({TotalShippingBytes / (1024 * 1024)} MB).");
+	UE_LOGFMT(LogAngelscript, Log, "Pre-cook governance gate PASSED across {} shipping packages ({} MB).", AuditedPackages.Num(), TotalShippingBytes / (1024 * 1024));
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

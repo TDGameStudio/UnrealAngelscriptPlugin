@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MaterialAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Materials", MaterialAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Materials"), MaterialAssets, true);
 
 TArray<UMaterialInterface> DirtyMaterials;
 int32 InspectedCount = 0;
@@ -62,6 +62,6 @@ Report.SetNumberField("batchedRecompileCount", RecompiledCount);
 Report.SetNumberField("newlyQueuedShaderJobs", NewlyQueuedJobs);
 Report.SetArrayField("recompiledMaterialPaths", RecompiledPaths);
 
-Log(f"Batch-recompiled {RecompiledCount} dirty materials in one FMaterialUpdateContext ({NewlyQueuedJobs} new shader jobs queued).");
+UE_LOGFMT(LogAngelscript, Log, "Batch-recompiled {} dirty materials in one FMaterialUpdateContext ({} new shader jobs queued).", RecompiledCount, NewlyQueuedJobs);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

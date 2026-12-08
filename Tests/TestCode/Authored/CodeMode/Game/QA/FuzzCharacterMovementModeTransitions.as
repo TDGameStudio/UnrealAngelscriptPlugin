@@ -58,6 +58,6 @@ Report.SetNumberField("testedCharacters", TestedCharacters);
 Report.SetNumberField("transitionsApplied", TransitionsApplied);
 Report.SetBoolField("passed", true);
 
-Log(f"Character movement mode fuzz completed: {TestedCharacters} characters, {TransitionsApplied} transitions.");
+UE_LOGFMT(LogAngelscript, Log, "Character movement mode fuzz completed: {} characters, {} transitions.", TestedCharacters, TransitionsApplied);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

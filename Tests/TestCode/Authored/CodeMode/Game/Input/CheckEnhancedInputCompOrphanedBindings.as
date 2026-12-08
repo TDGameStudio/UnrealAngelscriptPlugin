@@ -90,6 +90,6 @@ Report.SetNumberField("totalActionBindings", TotalActionBindings);
 Report.SetNumberField("orphanedBindingCount", OrphanedBindings.Num());
 Report.SetArrayField("orphanedBindings", OrphanedBindings);
 
-Log(f"Live EnhancedInput binding audit in {World.GetName()}: {TotalActionBindings} bindings on {InspectedComponents} components; {OrphanedBindings.Num()} not mapped in any active context.");
+UE_LOGFMT(LogAngelscript, Log, "Live EnhancedInput binding audit in {}: {} bindings on {} components; {} not mapped in any active context.", World.GetName(), TotalActionBindings, InspectedComponents, OrphanedBindings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

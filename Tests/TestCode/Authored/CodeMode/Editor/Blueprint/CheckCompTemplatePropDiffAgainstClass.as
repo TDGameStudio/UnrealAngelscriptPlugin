@@ -20,7 +20,7 @@
 const int32 HighOverrideThreshold = 15;
 
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Gameplay"), BlueprintAssets, true);
 
 FJsonArray HeavyTemplates;
 int32 AuditedTemplates = 0;
@@ -73,6 +73,6 @@ Report.SetNumberField("highOverrideThreshold", HighOverrideThreshold);
 Report.SetNumberField("heavyTemplateCount", HeavyTemplates.Num());
 Report.SetArrayField("heavyTemplates", HeavyTemplates);
 
-Log(f"Diffed {AuditedTemplates} SCS component templates; {HeavyTemplates.Num()} exceed {HighOverrideThreshold} property overrides.");
+UE_LOGFMT(LogAngelscript, Log, "Diffed {} SCS component templates; {} exceed {} property overrides.", AuditedTemplates, HeavyTemplates.Num(), HighOverrideThreshold);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

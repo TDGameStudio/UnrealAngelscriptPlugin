@@ -34,7 +34,7 @@ FJsonArray OwnershipIssues;
 for (int32 i = 0; i < Pawns.Num(); ++i)
 {
 	APawn Vehicle = Pawns[i];
-	if (Vehicle == nullptr || (!Vehicle.ActorHasTag(n"Vehicle") && !Vehicle.ActorHasTag(n"Mount")))
+	if (Vehicle == nullptr || (!Vehicle.ActorHasTag(FName("Vehicle")) && !Vehicle.ActorHasTag(FName("Mount"))))
 	{
 		continue;
 	}
@@ -85,11 +85,11 @@ Report.SetArrayField("ownershipIssues", OwnershipIssues);
 
 if (OwnershipIssues.Num() > 0)
 {
-	Warning(f"Vehicle replication ownership audit found {OwnershipIssues.Num()} ownership or net-frequency mismatches across {VehiclesAudited} vehicles.");
+	UE_LOGFMT(LogAngelscript, Warning, "Vehicle replication ownership audit found {} ownership or net-frequency mismatches across {} vehicles.", OwnershipIssues.Num(), VehiclesAudited);
 }
 else
 {
-	Log(f"Vehicle replication ownership transfer audit passed across {VehiclesAudited} vehicles.");
+	UE_LOGFMT(LogAngelscript, Log, "Vehicle replication ownership transfer audit passed across {} vehicles.", VehiclesAudited);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

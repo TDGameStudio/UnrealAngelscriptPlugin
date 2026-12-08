@@ -70,18 +70,18 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("splineMeshComponentsChecked", SplineMeshCompsChecked);
 Report.SetNumberField("renderViolationCount", RenderViolations.Num());
 Report.SetArrayField("renderViolations", RenderViolations);
 
 if (RenderViolations.Num() > 0)
 {
-	Warning(f"Flagged {RenderViolations.Num()} landscape spline mesh components with uncapped draw distance, far shadows, or overlap events.");
+	UE_LOGFMT(LogAngelscript, Warning, "Flagged {} landscape spline mesh components with uncapped draw distance, far shadows, or overlap events.", RenderViolations.Num());
 }
 else
 {
-	Log(f"Audited {SplineMeshCompsChecked} landscape spline mesh components with compliant rendering settings.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} landscape spline mesh components with compliant rendering settings.", SplineMeshCompsChecked);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

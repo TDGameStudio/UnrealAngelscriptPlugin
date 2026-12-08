@@ -49,7 +49,7 @@ for (int32 Index = 0; Index < Collections.Num(); ++Index)
 		Item.SetBoolField("isRegistered", Coll.bIsRegistered);
 		Item.SetBoolField("hasValidSpacePartition", Coll.bHasValidSpacePartition);
 		ProblemCollections.AddObject(Item);
-		Warning(f"SmartObject collection {Coll.CollectionName} has issue: entries={Coll.EntryCount}, partitionValid={Coll.bHasValidSpacePartition}.");
+		UE_LOGFMT(LogAngelscript, Warning, "SmartObject collection {} has issue: entries={}, partitionValid={}.", Coll.CollectionName, Coll.EntryCount, Coll.bHasValidSpacePartition);
 	}
 }
 
@@ -59,6 +59,6 @@ Report.SetNumberField("totalEntries", TotalCollectionEntries);
 Report.SetNumberField("problemCollectionCount", ProblemCollections.Num());
 Report.SetArrayField("problemCollections", ProblemCollections);
 
-Log(f"SmartObject collection audit: {Collections.Num()} collections, {TotalCollectionEntries} entries, {ProblemCollections.Num()} flagged.");
+UE_LOGFMT(LogAngelscript, Log, "SmartObject collection audit: {} collections, {} entries, {} flagged.", Collections.Num(), TotalCollectionEntries, ProblemCollections.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

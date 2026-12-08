@@ -92,6 +92,6 @@ Report.SetNumberField("abilityDesyncCount", AbilityDesyncs.Num());
 Report.SetArrayField("stalePredictedEffects", StalePredictedEffects);
 Report.SetArrayField("abilityDesyncs", AbilityDesyncs);
 
-Log(f"GAS prediction audit in {World.GetName()}: {InspectedASCs} ASCs; {StalePredictedEffects.Num()} stale predicted effects (>{MaxUnconfirmedSeconds}s), {AbilityDesyncs.Num()} ability replication desyncs.");
+UE_LOGFMT(LogAngelscript, Log, "GAS prediction audit in {}: {} ASCs; {} stale predicted effects (>{}s), {} ability replication desyncs.", World.GetName(), InspectedASCs, StalePredictedEffects.Num(), MaxUnconfirmedSeconds, AbilityDesyncs.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -37,7 +37,7 @@ for (int32 ActorIndex = 0; ActorIndex < AllActors.Num(); ++ActorIndex)
 
 	for (int32 TagIdx = 0; TagIdx < Actor.Tags.Num(); ++TagIdx)
 	{
-		FString Raw = f"{Actor.Tags[TagIdx]}";
+		FString Raw = FString::Format("{}", Actor.Tags[TagIdx]);
 		FString Trimmed = Raw.TrimStartAndEnd();
 		if (Trimmed.IsEmpty())
 		{
@@ -84,6 +84,6 @@ Report.SetNumberField("mutatedActorCount", MutatedActorCount);
 Report.SetNumberField("removedDuplicateOrEmptyCount", RemovedDuplicateOrEmptyCount);
 Report.SetArrayField("mutatedActors", MutatedEntries);
 
-Log(f"Normalized actor tags on {MutatedActorCount} actors; removed {RemovedDuplicateOrEmptyCount} duplicate or blank tags.");
+UE_LOGFMT(LogAngelscript, Log, "Normalized actor tags on {} actors; removed {} duplicate or blank tags.", MutatedActorCount, RemovedDuplicateOrEmptyCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

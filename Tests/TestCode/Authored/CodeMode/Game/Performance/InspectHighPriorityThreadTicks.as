@@ -47,7 +47,7 @@ for (int32 Idx = 0; Idx < TickFunctions.Num(); ++Idx)
 			FJsonObject Item;
 			Item.SetStringField("ownerName", Fn.OwnerName);
 			Item.SetStringField("ownerClass", Fn.OwnerClassName);
-			Item.SetStringField("tickGroup", f"{Fn.TickGroup}");
+			Item.SetStringField("tickGroup", FString::Format("{}", Fn.TickGroup));
 			Item.SetBoolField("runOnAnyThread", Fn.bRunOnAnyThread);
 			HighPrioritySamples.AddObject(Item);
 		}
@@ -77,6 +77,6 @@ Report.SetNumberField("gameThreadOnlyCount", GameThreadOnlyCount);
 Report.SetBoolField("priorityInflationDetected", HighPriorityRatio > 0.25);
 Report.SetArrayField("highPrioritySamples", HighPrioritySamples);
 
-Log(f"Tick priority/thread audit: {HighPriorityCount}/{EnabledCount} high-priority, {RunOnAnyThreadCount}/{EnabledCount} any-thread.");
+UE_LOGFMT(LogAngelscript, Log, "Tick priority/thread audit: {}/{} high-priority, {}/{} any-thread.", HighPriorityCount, EnabledCount, RunOnAnyThreadCount, EnabledCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

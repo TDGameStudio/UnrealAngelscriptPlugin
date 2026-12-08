@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TOptional<bool> is filled by Set.
+ * @summary An & TOptional<bool> is filled by Set.
  * @topic Containers
  *
  * FillBySetValueBool
  */
 /**
  * @begin FillBySetValueBool
- * @summary An &out TOptional<bool> is filled by Set.
+ * @summary An & TOptional<bool> is filled by Set.
  * @topic Containers
  */
-void FillBySetValueBool(TOptional<bool>&out Result)
+void FillBySetValueBool(TOptional<bool>& Result)
 {
 	Result.Set(true);
 }

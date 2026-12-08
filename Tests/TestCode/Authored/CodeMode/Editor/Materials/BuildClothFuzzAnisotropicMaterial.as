@@ -17,13 +17,13 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ExistingAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Materials/Cloth", ExistingAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Materials/Cloth"), ExistingAssets, true);
 
 bool bAlreadyExists = false;
 FString TargetPath = "/Game/Materials/Cloth/M_ClothFuzzAnisotropic";
 for (int32 Idx = 0; Idx < ExistingAssets.Num(); ++Idx)
 {
-	if (f"{ExistingAssets[Idx].AssetName}" == "M_ClothFuzzAnisotropic")
+	if (FString::Format("{}", ExistingAssets[Idx].AssetName) == "M_ClothFuzzAnisotropic")
 	{
 		bAlreadyExists = true;
 		break;
@@ -51,6 +51,6 @@ Report.SetNumberField("nodeCount", GraphNodes.Num());
 Report.SetArrayField("graphNodes", GraphNodes);
 Report.SetArrayField("parameters", ExposedParams);
 
-Log(f"Prepared material graph specification for {TargetPath} ({GraphNodes.Num()} nodes, {ExposedParams.Num()} params).");
+UE_LOGFMT(LogAngelscript, Log, "Prepared material graph specification for {} ({} nodes, {} params).", TargetPath, GraphNodes.Num(), ExposedParams.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

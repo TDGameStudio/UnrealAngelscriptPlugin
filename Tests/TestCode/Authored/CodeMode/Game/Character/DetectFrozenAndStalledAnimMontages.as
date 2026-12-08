@@ -61,8 +61,8 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 			{
 				FJsonObject Item;
 				Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-				Item.SetStringField("montage", f"{Montage.GetName()}");
-				Item.SetStringField("section", f"{Anim.Montage_GetCurrentSection(Montage)}");
+				Item.SetStringField("montage", FString::Format("{}", Montage.GetName()));
+				Item.SetStringField("section", FString::Format("{}", Anim.Montage_GetCurrentSection(Montage)));
 				Item.SetNumberField("positionSec", Anim.Montage_GetPosition(Montage));
 				Stalled.AddObject(Item);
 			}
@@ -71,11 +71,11 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("playingMontageCount", PlayingMontageCount);
 Report.SetNumberField("stalledCount", Stalled.Num());
 Report.SetArrayField("stalled", Stalled);
 
-Log(f"Montage stall check: {PlayingMontageCount} playing, {Stalled.Num()} stalled.");
+UE_LOGFMT(LogAngelscript, Log, "Montage stall check: {} playing, {} stalled.", PlayingMontageCount, Stalled.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

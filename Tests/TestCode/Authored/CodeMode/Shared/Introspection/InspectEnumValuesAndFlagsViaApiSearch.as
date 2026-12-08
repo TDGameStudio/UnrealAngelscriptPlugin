@@ -52,6 +52,6 @@ Report.SetNumberField("enumsInspected", EnumNames.Num());
 Report.SetNumberField("totalEnumValues", TotalValues);
 Report.SetArrayField("catalog", EnumCatalog);
 
-Log(f"Enumerated {TotalValues} enum values across {EnumNames.Num()} engine enums.");
+UE_LOGFMT(LogAngelscript, Log, "Enumerated {} enum values across {} engine enums.", TotalValues, EnumNames.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

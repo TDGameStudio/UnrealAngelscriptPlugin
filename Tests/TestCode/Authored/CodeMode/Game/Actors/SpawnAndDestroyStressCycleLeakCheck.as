@@ -37,7 +37,7 @@ for (int32 Index = 0; Index < CycleTargetCount; ++Index)
 	AActor Temp = SpawnActor(ATargetPoint::StaticClass(), Pos, FRotator::ZeroRotator);
 	if (Temp != nullptr)
 	{
-		Temp.Tags.Add(n"LifecycleLeakCheck");
+		Temp.Tags.Add(FName("LifecycleLeakCheck"));
 		BatchActors.Add(Temp);
 		SpawnedTotal += 1;
 	}
@@ -54,7 +54,7 @@ for (int32 Index = 0; Index < BatchActors.Num(); ++Index)
 }
 
 TArray<AActor> RemainingTagged;
-GetAllActorsOfClassWithTag(n"LifecycleLeakCheck", RemainingTagged);
+GetAllActorsOfClassWithTag(FName("LifecycleLeakCheck"), RemainingTagged);
 
 int32 ActiveRemaining = 0;
 for (int32 Index = 0; Index < RemainingTagged.Num(); ++Index)
@@ -67,13 +67,13 @@ for (int32 Index = 0; Index < RemainingTagged.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("actorCountBefore", CountBefore);
 Report.SetNumberField("spawnedTotal", SpawnedTotal);
 Report.SetNumberField("destroyedTotal", DestroyedTotal);
 Report.SetNumberField("activeRemainingTagged", ActiveRemaining);
 Report.SetBoolField("cleanTeardown", ActiveRemaining == 0);
 
-Log(f"Spawn/destroy cycle completed: spawned={SpawnedTotal}, destroyed={DestroyedTotal}, activeRemaining={ActiveRemaining}.");
+UE_LOGFMT(LogAngelscript, Log, "Spawn/destroy cycle completed: spawned={}, destroyed={}, activeRemaining={}.", SpawnedTotal, DestroyedTotal, ActiveRemaining);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

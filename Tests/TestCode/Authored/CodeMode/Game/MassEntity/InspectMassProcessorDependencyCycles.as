@@ -52,7 +52,7 @@ for (int32 Index = 0; Index < Nodes.Num(); ++Index)
 		Issue.SetNumberField("unresolvedPrerequisites", Node.UnresolvedPrerequisiteCount);
 		Issue.SetBoolField("hasDependencyCycle", Node.bHasDependencyCycle);
 		GraphIssues.AddObject(Issue);
-		Warning(f"Mass processor {Node.ProcessorName} graph issue: scheduled={Node.bIsScheduled}, cycle={Node.bHasDependencyCycle}.");
+		UE_LOGFMT(LogAngelscript, Warning, "Mass processor {} graph issue: scheduled={}, cycle={}.", Node.ProcessorName, Node.bIsScheduled, Node.bHasDependencyCycle);
 	}
 }
 
@@ -62,6 +62,6 @@ Report.SetNumberField("scheduledProcessors", ActiveNodes);
 Report.SetNumberField("issueCount", GraphIssues.Num());
 Report.SetArrayField("graphIssues", GraphIssues);
 
-Log(f"Mass processor graph audit: {ActiveNodes}/{Nodes.Num()} scheduled, {GraphIssues.Num()} issues.");
+UE_LOGFMT(LogAngelscript, Log, "Mass processor graph audit: {}/{} scheduled, {} issues.", ActiveNodes, Nodes.Num(), GraphIssues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

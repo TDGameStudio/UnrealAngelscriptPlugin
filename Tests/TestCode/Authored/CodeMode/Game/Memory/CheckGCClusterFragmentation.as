@@ -39,11 +39,11 @@ Report.SetBoolField("fragmentationWarning", DissolutionRatio > 25.0f || AvgObjec
 
 if (DissolutionRatio > 25.0f)
 {
-	Warning(f"GC cluster dissolution high ({DissolutionRatio}%): {DissolvedClusters} dissolved vs {ActiveClusters} active clusters.");
+	UE_LOGFMT(LogAngelscript, Warning, "GC cluster dissolution high ({}%): {} dissolved vs {} active clusters.", DissolutionRatio, DissolvedClusters, ActiveClusters);
 }
 else
 {
-	Log(f"GC cluster audit: {ActiveClusters} active clusters ({ClusteredObjects} objects, avg {AvgObjectsPerCluster}/cluster, {DissolutionRatio}% dissolved).");
+	UE_LOGFMT(LogAngelscript, Log, "GC cluster audit: {} active clusters ({} objects, avg {}/cluster, {}% dissolved).", ActiveClusters, ClusteredObjects, AvgObjectsPerCluster, DissolutionRatio);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

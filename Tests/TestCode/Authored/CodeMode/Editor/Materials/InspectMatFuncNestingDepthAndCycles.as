@@ -19,7 +19,7 @@
  */
 int32 MaxSafeNestingDepth = 4;
 TArray<FAssetData> FuncAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"MaterialFunction"), FuncAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("MaterialFunction")), FuncAssets);
 
 FJsonArray DeepFunctions;
 int32 AuditedFunctions = 0;
@@ -27,7 +27,7 @@ int32 PeakDepthOverall = 0;
 
 for (int32 FuncIdx = 0; FuncIdx < FuncAssets.Num(); ++FuncIdx)
 {
-	FString PkgStr = f"{FuncAssets[FuncIdx].PackageName}";
+	FString PkgStr = FString::Format("{}", FuncAssets[FuncIdx].PackageName);
 	if (!PkgStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -112,11 +112,11 @@ Report.SetArrayField("overDepthFunctions", DeepFunctions);
 
 if (DeepFunctions.Num() > 0)
 {
-	Warning(f"Found {DeepFunctions.Num()} MaterialFunctions exceeding nesting depth {MaxSafeNestingDepth} (peak: {PeakDepthOverall}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} MaterialFunctions exceeding nesting depth {} (peak: {}).", DeepFunctions.Num(), MaxSafeNestingDepth, PeakDepthOverall);
 }
 else
 {
-	Log(f"All {AuditedFunctions} MaterialFunctions are within nesting depth {MaxSafeNestingDepth}.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} MaterialFunctions are within nesting depth {}.", AuditedFunctions, MaxSafeNestingDepth);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

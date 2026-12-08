@@ -115,5 +115,5 @@ Report.SetNumberField("totalDescendantNodes", TotalChildNodes);
 Report.SetArrayField("widgets", WidgetSummaries);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Audited {ActiveUserWidgets.Num()} active UUserWidgets totaling {TotalChildNodes} live UWidget nodes.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} active UUserWidgets totaling {} live UWidget nodes.", ActiveUserWidgets.Num(), TotalChildNodes);
 /** @end */

@@ -19,10 +19,10 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
-FName LegacySCSName = n"BP_HealthComponent";
-FName InheritedASName = n"HealthComponent";
+FName LegacySCSName = FName("BP_HealthComponent");
+FName InheritedASName = FName("HealthComponent");
 
 int32 MigratedBlueprints = 0;
 int32 RewiredVarNodes = 0;
@@ -32,7 +32,7 @@ FJsonArray MigrationEntries;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -108,6 +108,6 @@ Report.SetNumberField("copiedOverrides", CopiedOverrides);
 Report.SetNumberField("rewiredVarNodes", RewiredVarNodes);
 Report.SetArrayField("entries", MigrationEntries);
 
-Log(f"Migrated {MigratedBlueprints} Blueprints from SCS {LegacySCSName} to inherited {InheritedASName} ({CopiedOverrides} overrides copied, {RewiredVarNodes} getters rewired).");
+UE_LOGFMT(LogAngelscript, Log, "Migrated {} Blueprints from SCS {} to inherited {} ({} overrides copied, {} getters rewired).", MigratedBlueprints, LegacySCSName, InheritedASName, CopiedOverrides, RewiredVarNodes);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

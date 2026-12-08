@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> CurveAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"CurveTable"), CurveAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("CurveTable")), CurveAssets);
 
 FJsonArray ShortDomainCurves;
 FJsonArray RiskyExtrapCurves;
@@ -37,8 +37,10 @@ for (int32 i = 0; i < CurveAssets.Num(); ++i)
 	FString TablePath = Table.GetPathName();
 	TMap<FName, FRealCurve> RowMap = Table.GetRowMap();
 
-	for (auto RowName, auto CurvePtr : RowMap)
+	for (auto& __Pair : RowMap)
 	{
+		auto RowName = __Pair.Key;
+		auto CurvePtr = __Pair.Value;
 		if (CurvePtr == nullptr || CurvePtr.GetNumKeys() == 0)
 		{
 			continue;
@@ -83,6 +85,6 @@ Report.SetNumberField("riskyExtrapCount", RiskyExtrapCurves.Num());
 Report.SetArrayField("shortDomainCurves", ShortDomainCurves);
 Report.SetArrayField("riskyExtrapCurves", RiskyExtrapCurves);
 
-Log(f"CurveTable domain audit: {InspectedCurves} curves checked; {ShortDomainCurves.Num()} fall short of [{ExpectedMinLevel}, {ExpectedMaxLevel}], {RiskyExtrapCurves.Num()} use linear/oscillating extrapolation.");
+UE_LOGFMT(LogAngelscript, Log, "CurveTable domain audit: {} curves checked; {} fall short of [{}, {}], {} use linear/oscillating extrapolation.", InspectedCurves, ShortDomainCurves.Num(), ExpectedMinLevel, ExpectedMaxLevel, RiskyExtrapCurves.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

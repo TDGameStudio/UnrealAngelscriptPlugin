@@ -12,8 +12,8 @@
  * @summary Statements snippet logging progress lines before entering an unbounded while(true) loop so TimedOut abort retains prior logs.
  * @topic CodeMode
  */
-Log("Checkpoint alpha: preparing runaway guard test.");
-Log("Checkpoint beta: entering unbounded loop.");
+UE_LOGFMT(LogAngelscript, Log, "Checkpoint alpha: preparing runaway guard test.");
+UE_LOGFMT(LogAngelscript, Log, "Checkpoint beta: entering unbounded loop.");
 int32 SpinCounter = 0;
 while (true)
 {
@@ -30,11 +30,11 @@ CodeMode::Emit("unreachable-after-timeout");
  * @summary Statements snippet running a large deterministic arithmetic loop designed to trip MaxSteps cleanly via LineCallback.
  * @topic CodeMode
  */
-Log("Starting bounded step-limit stress loop.");
+UE_LOGFMT(LogAngelscript, Log, "Starting bounded step-limit stress loop.");
 int64 Checksum = 0;
 for (int32 Iteration = 0; Iteration < 200000000; ++Iteration)
 {
 	Checksum += (Iteration & 15);
 }
-CodeMode::Emit(f"checksum={Checksum}");
+CodeMode::Emit(FString::Format("checksum={}", Checksum));
 /** @end */

@@ -19,14 +19,14 @@
  */
 const int32 LargeTreeThreshold = 45;
 TArray<FAssetData> WidgetAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), WidgetAssets, true);
 
 FJsonArray CachingFindings;
 int32 BlueprintsAudited = 0;
 
 for (int32 i = 0; i < WidgetAssets.Num(); ++i)
 {
-	if (WidgetAssets[i].AssetClassPath.GetAssetName() != n"WidgetBlueprint")
+	if (WidgetAssets[i].AssetClassPath.GetAssetName() != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -83,5 +83,5 @@ Report.SetNumberField("findingCount", CachingFindings.Num());
 Report.SetArrayField("findings", CachingFindings);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Audited {BlueprintsAudited} WidgetBlueprints for Slate caching; flagged {CachingFindings.Num()} invalidation or retainer issues.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} WidgetBlueprints for Slate caching; flagged {} invalidation or retainer issues.", BlueprintsAudited, CachingFindings.Num());
 /** @end */

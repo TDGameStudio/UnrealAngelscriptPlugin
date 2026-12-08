@@ -45,6 +45,6 @@ Report.SetNumberField("hwrtBvhInstanceCount", SceneStats.HwrtBvhInstanceCount);
 Report.SetNumberField("lumenSceneGpuMs", SceneStats.LumenSceneUpdateGpuMs);
 Report.SetBoolField("sdfBudgetExceeded", bSdfBudgetExceeded);
 
-Log(f"Lumen tracing audit: path={ActivePath}, primitives={SceneStats.LumenPrimitiveCount}, meshSDFs={SceneStats.ActiveMeshSdfCount}, GPU={SceneStats.LumenSceneUpdateGpuMs}ms.");
+UE_LOGFMT(LogAngelscript, Log, "Lumen tracing audit: path={}, primitives={}, meshSDFs={}, GPU={}ms.", ActivePath, SceneStats.LumenPrimitiveCount, SceneStats.ActiveMeshSdfCount, SceneStats.LumenSceneUpdateGpuMs);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

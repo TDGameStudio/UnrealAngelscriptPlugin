@@ -68,6 +68,6 @@ Report.SetNumberField("scannedComponents", ScannedComps);
 Report.SetNumberField("flaggedCount", Flagged.Num());
 Report.SetArrayField("flagged", Flagged);
 
-Log(f"Scanned {ScannedComps} static mesh components for unused/null material slots ({Flagged.Num()} flagged).");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} static mesh components for unused/null material slots ({} flagged).", ScannedComps, Flagged.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

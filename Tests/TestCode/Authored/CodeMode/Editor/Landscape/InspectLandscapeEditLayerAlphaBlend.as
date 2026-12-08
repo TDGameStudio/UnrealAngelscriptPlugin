@@ -61,7 +61,7 @@ for (int32 Index = 0; Index < Landscapes.Num(); ++Index)
 		}
 
 		FJsonObject LayerObj;
-		LayerObj.SetStringField("name", f"{Layer.Name}");
+		LayerObj.SetStringField("name", FString::Format("{}", Layer.Name));
 		LayerObj.SetBoolField("visible", Layer.bVisible);
 		LayerObj.SetBoolField("locked", Layer.bLocked);
 		LayerObj.SetNumberField("heightmapAlpha", Layer.HeightmapAlpha);
@@ -87,7 +87,7 @@ for (int32 Index = 0; Index < Landscapes.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("landscapeCount", Landscapes.Num());
 Report.SetNumberField("maxRecommendedEditLayers", MaxRecommendedEditLayers);
 Report.SetNumberField("flaggedLandscapeCount", FlaggedLandscapeCount);
@@ -95,11 +95,11 @@ Report.SetArrayField("landscapes", LandscapeReports);
 
 if (FlaggedLandscapeCount > 0)
 {
-	Warning(f"Flagged {FlaggedLandscapeCount} landscapes with oversized, hidden, or negative-alpha edit layer stacks.");
+	UE_LOGFMT(LogAngelscript, Warning, "Flagged {} landscapes with oversized, hidden, or negative-alpha edit layer stacks.", FlaggedLandscapeCount);
 }
 else
 {
-	Log(f"Audited edit layer stacks on {Landscapes.Num()} landscapes with healthy configurations.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited edit layer stacks on {} landscapes with healthy configurations.", Landscapes.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -85,12 +85,12 @@ if (ExplodedRagdolls > 0 && !FChaosVisualDebuggerTrace::IsTracing())
 	FChaosVisualDebuggerTrace::SetChannelEnabled("ChaosVDChannel_Evolution", true);
 	TArray<FString> Args;
 	Args.Add("ToFile");
-	FChaosVisualDebuggerTrace::StartRecording(Args, f"CVD_RagdollExplosion_{WorstActorName}");
+	FChaosVisualDebuggerTrace::StartRecording(Args, FString::Format("CVD_RagdollExplosion_{}", WorstActorName));
 	bTriggeredCvd = true;
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("explodedRagdolls", ExplodedRagdolls);
 Report.SetNumberField("worstBoneSeparationCm", WorstSeparationCm);
 Report.SetStringField("worstActor", WorstActorName);
@@ -98,11 +98,11 @@ Report.SetBoolField("triggeredCvdRecording", bTriggeredCvd);
 
 if (ExplodedRagdolls > 0)
 {
-	Warning(f"Detected {ExplodedRagdolls} exploded ragdolls (max separation {WorstSeparationCm} cm on {WorstActorName}); CVD triggered={bTriggeredCvd}.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} exploded ragdolls (max separation {} cm on {}); CVD triggered={}.", ExplodedRagdolls, WorstSeparationCm, WorstActorName, bTriggeredCvd);
 }
 else
 {
-	Log(f"No ragdoll explosions detected; max constrained bone separation is {WorstSeparationCm} cm.");
+	UE_LOGFMT(LogAngelscript, Log, "No ragdoll explosions detected; max constrained bone separation is {} cm.", WorstSeparationCm);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

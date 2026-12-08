@@ -67,8 +67,8 @@ int VerifyGroup(UWorld World)
 		return 1;
 	}
 
-	USceneCaptureComponent2D Capture = USceneCaptureComponent2D::Create(Host, n"TestSceneCapture");
-	UStaticMeshComponent FilterMesh = UStaticMeshComponent::Create(Host, n"FilterTargetMesh");
+	USceneCaptureComponent2D Capture = USceneCaptureComponent2D::Create(Host, FName("TestSceneCapture"));
+	UStaticMeshComponent FilterMesh = UStaticMeshComponent::Create(Host, FName("FilterTargetMesh"));
 	if (Capture == nullptr || FilterMesh == nullptr)
 	{
 		return 2;

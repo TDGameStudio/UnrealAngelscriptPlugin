@@ -27,6 +27,6 @@ enum ETransientGuardState
 
 void Main()
 {
-	Log("Transient UENUM(BlueprintType) declaration must be rejected fail-closed.");
+	UE_LOGFMT(LogAngelscript, Log, "Transient UENUM(BlueprintType) declaration must be rejected fail-closed.");
 }
 /** @end */

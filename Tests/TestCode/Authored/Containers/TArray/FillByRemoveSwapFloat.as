@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<float> is filled then RemoveSwap deletes every match.
+ * @summary An & TArray<float> is filled then RemoveSwap deletes every match.
  * @topic Containers
  *
  * FillByRemoveSwapFloat
  */
 /**
  * @begin FillByRemoveSwapFloat
- * @summary An &out TArray<float> is filled then RemoveSwap deletes every match.
+ * @summary An & TArray<float> is filled then RemoveSwap deletes every match.
  * @topic Containers
  */
-void FillByRemoveSwapFloat(TArray<float>&out Result)
+void FillByRemoveSwapFloat(TArray<float>& Result)
 {
 	Result.Add(1.0f);
 	Result.Add(2.0f);

@@ -64,6 +64,6 @@ Report.SetNumberField("maxRewindDepthObserved", MaxRewindDepthObserved);
 Report.SetNumberField("inputStarvedActorCount", InputBufferStarvedActors);
 Report.SetArrayField("heavyRollbackActors", HeavyRollbackActors);
 
-Log(f"Network physics rollbacks: {RollbackStats.Num()} actors, {TotalResimulations} resims/min, maxRewind={MaxRewindDepthObserved} frames, {InputBufferStarvedActors} input-starved.");
+UE_LOGFMT(LogAngelscript, Log, "Network physics rollbacks: {} actors, {} resims/min, maxRewind={} frames, {} input-starved.", RollbackStats.Num(), TotalResimulations, MaxRewindDepthObserved, InputBufferStarvedActors);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

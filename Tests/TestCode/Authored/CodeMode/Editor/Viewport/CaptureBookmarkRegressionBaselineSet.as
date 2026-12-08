@@ -53,7 +53,7 @@ for (int32 Slot = 0; Slot < 10; ++Slot)
 	ActiveViewport.JumpToBookmark(Slot, JumpSettings);
 	ActiveViewport.Invalidate();
 
-	FString ShotFile = BaselineDir + f"Bookmark_{Slot}.png";
+	FString ShotFile = BaselineDir + FString::Format("Bookmark_{}.png", Slot);
 	FScreenshotRequest::RequestScreenshot(ShotFile, false, false);
 
 	FJsonObject Entry;
@@ -76,6 +76,6 @@ Report.SetStringField("baselineDir", BaselineDir);
 Report.SetArrayField("captures", CapturedSlots);
 
 FFileHelper::SaveStringToFile(Report.SaveToString(false), BaselineDir + "baseline_manifest.json");
-Log(f"Queued {CapturedSlots.Num()} bookmark regression screenshots for {World.GetName()}.");
+UE_LOGFMT(LogAngelscript, Log, "Queued {} bookmark regression screenshots for {}.", CapturedSlots.Num(), World.GetName());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

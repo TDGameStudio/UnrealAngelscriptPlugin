@@ -63,12 +63,12 @@ for (int32 Index = 0; Index < StreamingLevels.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("streamingLevelCount", StreamingLevels.Num());
 Report.SetNumberField("loadedLevelCount", LoadedCount);
 Report.SetNumberField("visibleLevelCount", VisibleCount);
 Report.SetArrayField("streamingLevels", LevelEntries);
 
-Log(f"Audited {StreamingLevels.Num()} streaming levels ({LoadedCount} loaded, {VisibleCount} visible).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} streaming levels ({} loaded, {} visible).", StreamingLevels.Num(), LoadedCount, VisibleCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

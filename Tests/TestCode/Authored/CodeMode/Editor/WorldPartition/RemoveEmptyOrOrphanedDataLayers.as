@@ -62,6 +62,6 @@ Report.SetNumberField("cleanedActorCount", CleanedActors);
 Report.SetNumberField("removedTempTagCount", RemovedTags);
 Report.SetArrayField("cleanedActors", CleanedLabels);
 
-Log(f"Cleaned {RemovedTags} temporary DataLayer tags across {CleanedActors} actors.");
+UE_LOGFMT(LogAngelscript, Log, "Cleaned {} temporary DataLayer tags across {} actors.", RemovedTags, CleanedActors);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

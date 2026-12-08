@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<FString> is filled by Insert at an index.
+ * @summary An & TArray<FString> is filled by Insert at an index.
  * @topic Containers
  *
  * FillByInsertShiftsFollowingFString
  */
 /**
  * @begin FillByInsertShiftsFollowingFString
- * @summary An &out TArray<FString> is filled by Insert at an index.
+ * @summary An & TArray<FString> is filled by Insert at an index.
  * @topic Containers
  */
-void FillByInsertShiftsFollowingFString(TArray<FString>&out Result)
+void FillByInsertShiftsFollowingFString(TArray<FString>& Result)
 {
 	Result.Add("alpha");
 	Result.Add("gamma");

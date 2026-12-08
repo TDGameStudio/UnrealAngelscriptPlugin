@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/"), BlueprintAssets, true);
 
 FJsonArray OrphanedRecords;
 int32 AuditedHandlers = 0;
@@ -53,11 +53,11 @@ Report.SetArrayField("orphanedRecords", OrphanedRecords);
 
 if (OrphanedRecords.Num() > 0)
 {
-	Warning(f"Detected {OrphanedRecords.Num()} orphaned UInheritableComponentHandler override records across {AuditedHandlers} Blueprints.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} orphaned UInheritableComponentHandler override records across {} Blueprints.", OrphanedRecords.Num(), AuditedHandlers);
 }
 else
 {
-	Log(f"All {AuditedHandlers} Blueprint inheritable component handlers are clean of orphaned records.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} Blueprint inheritable component handlers are clean of orphaned records.", AuditedHandlers);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

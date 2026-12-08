@@ -46,6 +46,6 @@ Report.SetBoolField("hasRootComponent", bHasRoot);
 Report.SetBoolField("tickDisabled", bTickDisabled);
 Report.SetBoolField("passed", bHasRoot && bTickDisabled);
 
-Log(f"Actor spawn initialization repro completed (hasRoot={bHasRoot}, tickDisabled={bTickDisabled}).");
+UE_LOGFMT(LogAngelscript, Log, "Actor spawn initialization repro completed (hasRoot={}, tickDisabled={}).", bHasRoot, bTickDisabled);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

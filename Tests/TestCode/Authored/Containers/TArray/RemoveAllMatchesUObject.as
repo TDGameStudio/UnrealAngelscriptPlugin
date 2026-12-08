@@ -17,9 +17,9 @@ class UTArrayRemoveAllMatchesUObjectHost : UObject
 
 bool RemoveAllMatchesUObject()
 {
-	UObject First = NewObject(GetTransientPackage(), UTArrayRemoveAllMatchesUObjectHost::StaticClass(), n"RemoveAllMatches_First", true);
-	UObject Second = NewObject(GetTransientPackage(), UTArrayRemoveAllMatchesUObjectHost::StaticClass(), n"RemoveAllMatches_Second", true);
-	UObject MissingHandle = NewObject(GetTransientPackage(), UTArrayRemoveAllMatchesUObjectHost::StaticClass(), n"RemoveAllMatches_Missing", true);
+	UObject First = NewObject(GetTransientPackage(), UTArrayRemoveAllMatchesUObjectHost::StaticClass(), FName("RemoveAllMatches_First"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTArrayRemoveAllMatchesUObjectHost::StaticClass(), FName("RemoveAllMatches_Second"), true);
+	UObject MissingHandle = NewObject(GetTransientPackage(), UTArrayRemoveAllMatchesUObjectHost::StaticClass(), FName("RemoveAllMatches_Missing"), true);
 	TArray<UObject> Values;
 	Values.Add(First);
 	Values.Add(Second);

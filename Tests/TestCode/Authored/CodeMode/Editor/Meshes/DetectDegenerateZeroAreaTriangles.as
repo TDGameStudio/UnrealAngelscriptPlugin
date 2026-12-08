@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), Assets, true);
 
 float AreaEpsilon = 0.0001;
 float MaxAspectRatio = 100.0;
@@ -96,6 +96,6 @@ Report.SetNumberField("auditedMeshes", AuditedMeshes);
 Report.SetNumberField("offenderCount", Offenders.Num());
 Report.SetArrayField("offenders", Offenders);
 
-Log(f"Scanned {AuditedMeshes} static meshes for degenerate triangles; flagged {Offenders.Num()} assets.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} static meshes for degenerate triangles; flagged {} assets.", AuditedMeshes, Offenders.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

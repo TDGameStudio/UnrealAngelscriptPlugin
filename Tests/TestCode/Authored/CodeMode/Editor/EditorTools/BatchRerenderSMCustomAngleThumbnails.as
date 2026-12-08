@@ -17,7 +17,7 @@
  * @summary Configures USceneThumbnailInfo orbit angles on StaticMeshes under /Game/Art/Props/ and regenerates 256x256 package thumbnails.
  * @topic CodeMode
  */
-FName TargetFolder = n"/Game/Art/Props/Furniture";
+FName TargetFolder = FName("/Game/Art/Props/Furniture");
 float StandardOrbitPitch = -22.5f;
 float StandardOrbitYaw = 135.0f;
 float StandardOrbitZoom = 0.0f;
@@ -33,7 +33,7 @@ FJsonArray FailedPackages;
 
 for (int32 Idx = 0; Idx < Assets.Num(); ++Idx)
 {
-	if (f"{Assets[Idx].AssetClassPath.AssetName}" != "StaticMesh")
+	if (FString::Format("{}", Assets[Idx].AssetClassPath.AssetName) != "StaticMesh")
 	{
 		continue;
 	}
@@ -42,7 +42,7 @@ for (int32 Idx = 0; Idx < Assets.Num(); ++Idx)
 	if (Mesh == nullptr)
 	{
 		FailedCount += 1;
-		FailedPackages.AddString(f"{Assets[Idx].PackageName}");
+		FailedPackages.AddString(FString::Format("{}", Assets[Idx].PackageName));
 		continue;
 	}
 
@@ -64,17 +64,17 @@ for (int32 Idx = 0; Idx < Assets.Num(); ++Idx)
 	if (bRendered)
 	{
 		RerenderedCount += 1;
-		UpdatedPackages.AddString(f"{Assets[Idx].PackageName}");
+		UpdatedPackages.AddString(FString::Format("{}", Assets[Idx].PackageName));
 	}
 	else
 	{
 		FailedCount += 1;
-		FailedPackages.AddString(f"{Assets[Idx].PackageName}");
+		FailedPackages.AddString(FString::Format("{}", Assets[Idx].PackageName));
 	}
 }
 
 FJsonObject Report;
-Report.SetStringField("targetFolder", f"{TargetFolder}");
+Report.SetStringField("targetFolder", FString::Format("{}", TargetFolder));
 Report.SetNumberField("orbitPitch", StandardOrbitPitch);
 Report.SetNumberField("orbitYaw", StandardOrbitYaw);
 Report.SetNumberField("resolution", ThumbnailResolution);
@@ -85,11 +85,11 @@ Report.SetArrayField("failedPackages", FailedPackages);
 
 if (FailedCount > 0)
 {
-	Warning(f"Custom-angle thumbnail batch completed with {RerenderedCount} updated and {FailedCount} failures.");
+	UE_LOGFMT(LogAngelscript, Warning, "Custom-angle thumbnail batch completed with {} updated and {} failures.", RerenderedCount, FailedCount);
 }
 else
 {
-	Log(f"Successfully re-rendered {RerenderedCount} StaticMesh thumbnails at ({StandardOrbitPitch}, {StandardOrbitYaw}).");
+	UE_LOGFMT(LogAngelscript, Log, "Successfully re-rendered {} StaticMesh thumbnails at ({}, {}).", RerenderedCount, StandardOrbitPitch, StandardOrbitYaw);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

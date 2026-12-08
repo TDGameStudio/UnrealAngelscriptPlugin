@@ -26,14 +26,14 @@ ApprovedPalette.Add(FLinearColor(0.16f, 0.68f, 0.42f, 1.0f));
 
 const float32 ColorTolerance = 0.02f;
 TArray<FAssetData> WidgetAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), WidgetAssets, true);
 
 FJsonArray OffPalette;
 int32 AuditedColors = 0;
 
 for (int32 i = 0; i < WidgetAssets.Num(); ++i)
 {
-	if (WidgetAssets[i].AssetClassPath.GetAssetName() != n"WidgetBlueprint")
+	if (WidgetAssets[i].AssetClassPath.GetAssetName() != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -87,5 +87,5 @@ Report.SetNumberField("offPaletteCount", OffPalette.Num());
 Report.SetArrayField("offPaletteWidgets", OffPalette);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Audited {AuditedColors} text color slots; found {OffPalette.Num()} hardcoded colors outside the approved palette.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} text color slots; found {} hardcoded colors outside the approved palette.", AuditedColors, OffPalette.Num());
 /** @end */

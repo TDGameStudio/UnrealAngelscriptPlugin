@@ -61,11 +61,11 @@ Report.SetNumberField("numUnableToValidate", Results.NumUnableToValidate);
 
 if (!bPassed)
 {
-	Warning(f"Changelist DataValidation failed: {Results.NumInvalid} invalid, {Results.NumUnableToValidate} unable to validate, {Results.NumWarnings} warnings.");
+	UE_LOGFMT(LogAngelscript, Warning, "Changelist DataValidation failed: {} invalid, {} unable to validate, {} warnings.", Results.NumInvalid, Results.NumUnableToValidate, Results.NumWarnings);
 }
 else
 {
-	Log(f"Changelist DataValidation passed: {Results.NumValid} valid, {Results.NumSkipped} skipped, {Results.NumWarnings} warnings.");
+	UE_LOGFMT(LogAngelscript, Log, "Changelist DataValidation passed: {} valid, {} skipped, {} warnings.", Results.NumValid, Results.NumSkipped, Results.NumWarnings);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

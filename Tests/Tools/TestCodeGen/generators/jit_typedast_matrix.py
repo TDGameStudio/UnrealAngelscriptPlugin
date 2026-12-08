@@ -15,7 +15,7 @@ def _build_typedast_abi_group() -> PositiveGroup:
     helper_lines = [
         "struct JitPair { int X = 0; int Y = 0; JitPair(int InX, int InY) { X = InX; Y = InY; } }",
         "JitPair MakePair(int A, int B) { return JitPair(A + 1, B + 2); }",
-        "void SplitOut(int Seed, int& out Lo, int& out Hi) { Lo = Seed & 0xF; Hi = Seed >> 4; }",
+        "void SplitOut(int Seed, int& Lo, int& Hi) { Lo = Seed & 0xF; Hi = Seed >> 4; }",
         "int RecFib(int N) { return N <= 1 ? N : RecFib(N - 1) + RecFib(N - 2); }",
     ]
     cases: list[PositiveCase] = []

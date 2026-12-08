@@ -20,7 +20,7 @@
 const int32 MaxRepairableLoopEdges = 64;
 
 TArray<FAssetData> AssetList;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment/Scanned", AssetList, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment/Scanned"), AssetList, true);
 
 FGeometryScriptCopyMeshFromAssetOptions ReadOpts;
 ReadOpts.bApplyBuildSettings = true;
@@ -75,7 +75,7 @@ for (int32 Index = 0; Index < AssetList.Num(); ++Index)
 	if (RemainingLoops > 0)
 	{
 		RemainingOpenMeshCount += 1;
-		Warning(f"{MeshAsset.GetName()} retains {RemainingLoops} open boundary loops after hole-fill pass.");
+		UE_LOGFMT(LogAngelscript, Warning, "{} retains {} open boundary loops after hole-fill pass.", MeshAsset.GetName(), RemainingLoops);
 	}
 
 	FJsonObject Entry;
@@ -93,6 +93,6 @@ Report.SetNumberField("repairedMeshCount", RepairedMeshCount);
 Report.SetNumberField("remainingOpenMeshCount", RemainingOpenMeshCount);
 Report.SetArrayField("meshResults", AuditEntries);
 
-Log(f"Filled open boundary holes on {RepairedMeshCount} meshes ({RemainingOpenMeshCount} still have large open boundaries).");
+UE_LOGFMT(LogAngelscript, Log, "Filled open boundary holes on {} meshes ({} still have large open boundaries).", RepairedMeshCount, RemainingOpenMeshCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

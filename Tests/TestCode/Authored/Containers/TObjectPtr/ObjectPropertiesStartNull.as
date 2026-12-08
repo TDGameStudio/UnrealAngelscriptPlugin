@@ -30,7 +30,7 @@ class UTObjectPtrStartNullHolder : UObject
 
 bool ObjectPropertiesStartNull()
 {
-	UTObjectPtrStartNullHolder Holder = NewObject(GetTransientPackage(), UTObjectPtrStartNullHolder::StaticClass(), n"TObjPtrProp_Unset", true);
+	UTObjectPtrStartNullHolder Holder = NewObject(GetTransientPackage(), UTObjectPtrStartNullHolder::StaticClass(), FName("TObjPtrProp_Unset"), true);
 	if (Holder == nullptr)
 	{
 		return false;

@@ -75,6 +75,6 @@ Report.SetNumberField("violationCount", Violations.Num());
 Report.SetBoolField("passed", Violations.Num() == 0);
 Report.SetArrayField("violations", Violations);
 
-Log(f"Currency guard audit checked {WalletsChecked} player wallets ({Violations.Num()} overflow/underflow violations).");
+UE_LOGFMT(LogAngelscript, Log, "Currency guard audit checked {} player wallets ({} overflow/underflow violations).", WalletsChecked, Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

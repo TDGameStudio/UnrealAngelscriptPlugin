@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Triggers;
-GetAllActorsOfClassWithTag(n"Trigger", Triggers);
+GetAllActorsOfClassWithTag(FName("Trigger"), Triggers);
 
 int32 MisconfiguredCount = 0;
 int32 ActiveOverlapTriggers = 0;
@@ -91,8 +91,8 @@ Report.SetArrayField("triggers", TriggerReports);
 
 if (MisconfiguredCount > 0)
 {
-	Warning(f"{MisconfiguredCount} trigger actors have invalid overlap or collision-enabled settings.");
+	UE_LOGFMT(LogAngelscript, Warning, "{} trigger actors have invalid overlap or collision-enabled settings.", MisconfiguredCount);
 }
-Log(f"Verified {Triggers.Num()} trigger volumes: {MisconfiguredCount} misconfigured, {ActiveOverlapTriggers} with current overlaps.");
+UE_LOGFMT(LogAngelscript, Log, "Verified {} trigger volumes: {} misconfigured, {} with current overlaps.", Triggers.Num(), MisconfiguredCount, ActiveOverlapTriggers);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -67,11 +67,11 @@ Report.SetArrayField("orphanSidecars", OrphanSidecars);
 
 if (OrphanSidecars.Num() > 0)
 {
-	Warning(f"Found {OrphanSidecars.Num()} orphaned bulk-data sidecar files wasting {TotalOrphanBytes / (1024 * 1024)} MB on disk.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} orphaned bulk-data sidecar files wasting {} MB on disk.", OrphanSidecars.Num(), TotalOrphanBytes / (1024 * 1024));
 }
 else
 {
-	Log(f"All {SidecarFiles.Num()} bulk-data sidecar files have valid .uasset or .umap owners.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} bulk-data sidecar files have valid .uasset or .umap owners.", SidecarFiles.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

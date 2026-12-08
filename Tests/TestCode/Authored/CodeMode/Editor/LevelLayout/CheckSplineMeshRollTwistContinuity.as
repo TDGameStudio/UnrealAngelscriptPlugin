@@ -55,6 +55,6 @@ FJsonObject Report;
 Report.SetNumberField("checkedSegments", CheckedSegments);
 Report.SetNumberField("twistIssues", TwistIssues);
 Report.SetArrayField("findings", Findings);
-Log(f"Checked {CheckedSegments} spline mesh segments for roll twist discontinuity ({TwistIssues} flagged).");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} spline mesh segments for roll twist discontinuity ({} flagged).", CheckedSegments, TwistIssues);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

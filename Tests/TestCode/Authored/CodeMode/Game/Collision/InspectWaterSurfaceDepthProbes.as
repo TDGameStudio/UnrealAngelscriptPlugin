@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> WaterProbes;
-GetAllActorsOfClassWithTag(n"WaterProbe", WaterProbes);
+GetAllActorsOfClassWithTag(FName("WaterProbe"), WaterProbes);
 
 const float64 MinSwimDepthCm = 140.0;
 const float64 MaxProbeDepthCm = 3000.0;
@@ -79,6 +79,6 @@ Report.SetNumberField("shallowZones", ShallowZoneCount);
 Report.SetNumberField("bottomlessProbes", BottomlessCount);
 Report.SetArrayField("depthSamples", DepthSamples);
 
-Log(f"Water depth audit checked {WaterProbes.Num()} probes: {ShallowZoneCount} shallow, {BottomlessCount} bottomless.");
+UE_LOGFMT(LogAngelscript, Log, "Water depth audit checked {} probes: {} shallow, {} bottomless.", WaterProbes.Num(), ShallowZoneCount, BottomlessCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

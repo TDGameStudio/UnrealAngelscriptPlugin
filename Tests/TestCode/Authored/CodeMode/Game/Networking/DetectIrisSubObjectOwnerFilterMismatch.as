@@ -72,6 +72,6 @@ Report.SetNumberField("matchedCount", MatchedCount);
 Report.SetNumberField("orphanedRootCount", OrphanedRootCount);
 Report.SetArrayField("mismatchedSubObjects", MismatchedSubObjects);
 
-Log(f"Iris subobject filter parity: {MatchedCount}/{Pairs.Num()} matched, {OrphanedRootCount} orphaned roots, {MismatchedSubObjects.Num()} mismatches.");
+UE_LOGFMT(LogAngelscript, Log, "Iris subobject filter parity: {}/{} matched, {} orphaned roots, {} mismatches.", MatchedCount, Pairs.Num(), OrphanedRootCount, MismatchedSubObjects.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

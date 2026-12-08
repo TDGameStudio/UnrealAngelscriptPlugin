@@ -66,11 +66,11 @@ Report.SetArrayField("compIssues", CompIssues);
 
 if (CompIssues.Num() > 0)
 {
-	Warning(f"Composure hierarchy audit found {CompIssues.Num()} compositing elements with broken links, missing cameras, or cycles.");
+	UE_LOGFMT(LogAngelscript, Warning, "Composure hierarchy audit found {} compositing elements with broken links, missing cameras, or cycles.", CompIssues.Num());
 }
 else
 {
-	Log(f"Verified {InspectedElements} Composure elements with clean camera bindings and acyclic input graphs.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} Composure elements with clean camera bindings and acyclic input graphs.", InspectedElements);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

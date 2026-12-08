@@ -26,7 +26,7 @@ int32 ScannedRegistries = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"DataRegistry")
+	if (Assets[Index].AssetClassPath.AssetName != FName("DataRegistry"))
 	{
 		continue;
 	}
@@ -74,11 +74,11 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"Found {Violations.Num()} RegistryType, ItemStruct, or IdFormat errors across {ScannedRegistries} UDataRegistry assets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} RegistryType, ItemStruct, or IdFormat errors across {} UDataRegistry assets.", Violations.Num(), ScannedRegistries);
 }
 else
 {
-	Log(f"All {ScannedRegistries} UDataRegistry assets declare unique RegistryTypes, valid ItemStructs, and registered IdFormat tags.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} UDataRegistry assets declare unique RegistryTypes, valid ItemStructs, and registered IdFormat tags.", ScannedRegistries);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

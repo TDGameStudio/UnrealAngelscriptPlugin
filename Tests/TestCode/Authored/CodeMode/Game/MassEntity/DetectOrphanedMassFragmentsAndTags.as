@@ -57,7 +57,7 @@ for (int32 Index = 0; Index < Compositions.Num(); ++Index)
 		Item.SetBoolField("representationWithoutLOD", bRepresentationWithoutLOD);
 		Item.SetBoolField("deadWithActiveMoveTarget", bDeadWithActiveMoveTag);
 		AnomalousCompositions.AddObject(Item);
-		Warning(f"Orphaned Mass composition {Comp.ArchetypeHashHex} affects {Comp.EntityCount} entities.");
+		UE_LOGFMT(LogAngelscript, Warning, "Orphaned Mass composition {} affects {} entities.", Comp.ArchetypeHashHex, Comp.EntityCount);
 	}
 }
 
@@ -67,6 +67,6 @@ Report.SetNumberField("anomalousArchetypeCount", AnomalousCompositions.Num());
 Report.SetNumberField("affectedEntityTotal", OrphanedEntityTotal);
 Report.SetArrayField("anomalousCompositions", AnomalousCompositions);
 
-Log(f"Mass orphaned fragment audit: {AnomalousCompositions.Num()} anomalous archetypes affecting {OrphanedEntityTotal} entities.");
+UE_LOGFMT(LogAngelscript, Log, "Mass orphaned fragment audit: {} anomalous archetypes affecting {} entities.", AnomalousCompositions.Num(), OrphanedEntityTotal);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

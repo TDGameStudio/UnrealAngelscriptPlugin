@@ -46,7 +46,7 @@ int VerifyGroup()
 		return 4;
 	}
 
-	if (UDataTableFunctionLibrary::DoesDataTableRowExist(Table, n"MissingRow"))
+	if (UDataTableFunctionLibrary::DoesDataTableRowExist(Table, FName("MissingRow")))
 	{
 		return 5;
 	}
@@ -58,7 +58,7 @@ int VerifyGroup()
 		return 6;
 	}
 
-	Table.RemoveRow(n"MissingRow");
+	Table.RemoveRow(FName("MissingRow"));
 	Table.EmptyTable();
 	if (Table.GetRowNames().Num() != 0)
 	{
@@ -83,26 +83,26 @@ int VerifyGroup()
 
 	EEvaluateCurveTableResult OutResult = EEvaluateCurveTableResult::RowFound;
 	float32 OutValue = -1.0f;
-	UDataTableFunctionLibrary::EvaluateCurveTableRow(CurveTable, n"MissingCurve", 0.5f, OutResult, OutValue, "AuthoredCurveTest");
+	UDataTableFunctionLibrary::EvaluateCurveTableRow(CurveTable, FName("MissingCurve"), 0.5f, OutResult, OutValue, "AuthoredCurveTest");
 	if (OutResult != EEvaluateCurveTableResult::RowNotFound)
 	{
 		return 2;
 	}
 
-	if (!UDataTableFunctionLibrary::AddSimpleCurveToTable(CurveTable, n"DamageScale"))
+	if (!UDataTableFunctionLibrary::AddSimpleCurveToTable(CurveTable, FName("DamageScale")))
 	{
 		return 3;
 	}
-	if (!UDataTableFunctionLibrary::AddCurveTableKey(CurveTable, n"DamageScale", 0.0f, 1.0f))
+	if (!UDataTableFunctionLibrary::AddCurveTableKey(CurveTable, FName("DamageScale"), 0.0f, 1.0f))
 	{
 		return 4;
 	}
-	if (!UDataTableFunctionLibrary::AddCurveTableKey(CurveTable, n"DamageScale", 1.0f, 3.0f))
+	if (!UDataTableFunctionLibrary::AddCurveTableKey(CurveTable, FName("DamageScale"), 1.0f, 3.0f))
 	{
 		return 5;
 	}
 
-	UDataTableFunctionLibrary::EvaluateCurveTableRow(CurveTable, n"DamageScale", 0.5f, OutResult, OutValue, "AuthoredCurveTest");
+	UDataTableFunctionLibrary::EvaluateCurveTableRow(CurveTable, FName("DamageScale"), 0.5f, OutResult, OutValue, "AuthoredCurveTest");
 	if (OutResult != EEvaluateCurveTableResult::RowFound || FMath::Abs(OutValue - 2.0f) > 0.01f)
 	{
 		return 6;

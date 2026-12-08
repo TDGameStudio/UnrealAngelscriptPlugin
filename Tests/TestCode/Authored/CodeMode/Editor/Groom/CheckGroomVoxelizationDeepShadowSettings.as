@@ -22,7 +22,7 @@ float32 MaxSafeHairWidthCm = 0.08f;
 float32 MaxShadowDensityScale = 4.0f;
 
 TArray<FAssetData> GroomAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/HairStrandsCore", n"GroomAsset"), GroomAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/HairStrandsCore"), FName("GroomAsset")), GroomAssets);
 
 FJsonArray RenderAnomalies;
 int32 InspectedGroups = 0;
@@ -30,7 +30,7 @@ int32 VoxelizedGroups = 0;
 
 for (int32 Index = 0; Index < GroomAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{GroomAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", GroomAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -76,11 +76,11 @@ Report.SetArrayField("renderAnomalies", RenderAnomalies);
 
 if (RenderAnomalies.Num() > 0)
 {
-	Warning(f"Groom rendering audit flagged {RenderAnomalies.Num()} groups with extreme hair width or shadow density settings.");
+	UE_LOGFMT(LogAngelscript, Warning, "Groom rendering audit flagged {} groups with extreme hair width or shadow density settings.", RenderAnomalies.Num());
 }
 else
 {
-	Log(f"Verified {InspectedGroups} groom groups ({VoxelizedGroups} voxelized) within hair width and shadow density limits.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} groom groups ({} voxelized) within hair width and shadow density limits.", InspectedGroups, VoxelizedGroups);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

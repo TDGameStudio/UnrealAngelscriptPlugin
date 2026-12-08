@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> DeprecatedAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Staging/Deprecated", DeprecatedAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Staging/Deprecated"), DeprecatedAssets, true);
 
 FJsonArray DeletedPackages;
 FJsonArray BlockedByReferencers;
@@ -31,7 +31,7 @@ for (int32 Index = 0; Index < DeprecatedAssets.Num(); ++Index)
 {
 	FAssetData Asset = DeprecatedAssets[Index];
 	FName PkgName = Asset.PackageName;
-	FString PkgPath = f"{PkgName}";
+	FString PkgPath = FString::Format("{}", PkgName);
 
 	TArray<FName> Referencers;
 	IAssetRegistry::GetReferencers(PkgName, DepOptions, Referencers);
@@ -74,6 +74,6 @@ Report.SetNumberField("deleteFailures", DeleteFailures);
 Report.SetArrayField("deletedPackages", DeletedPackages);
 Report.SetArrayField("blockedPackages", BlockedByReferencers);
 
-Log(f"Safe cleanup deleted {DeletedPackages.Num()} unreferenced assets and preserved {BlockedByReferencers.Num()} referenced assets.");
+UE_LOGFMT(LogAngelscript, Log, "Safe cleanup deleted {} unreferenced assets and preserved {} referenced assets.", DeletedPackages.Num(), BlockedByReferencers.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

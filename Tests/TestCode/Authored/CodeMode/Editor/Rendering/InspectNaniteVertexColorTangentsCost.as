@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MeshAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"StaticMesh"), MeshAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("StaticMesh")), MeshAssets);
 
 FJsonArray ExplicitTangentMeshes;
 FJsonArray UniformVertexColorMeshes;
@@ -26,7 +26,7 @@ int32 NaniteMeshCount = 0;
 
 for (int32 Index = 0; Index < MeshAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{MeshAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", MeshAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -74,11 +74,11 @@ Report.SetArrayField("uniformVertexColorMeshes", UniformVertexColorMeshes);
 
 if (ExplicitTangentMeshes.Num() > 0 || UniformVertexColorMeshes.Num() > 0)
 {
-	Warning(f"Nanite attribute audit found {ExplicitTangentMeshes.Num()} explicit-tangent meshes and {UniformVertexColorMeshes.Num()} meshes with redundant white vertex colors.");
+	UE_LOGFMT(LogAngelscript, Warning, "Nanite attribute audit found {} explicit-tangent meshes and {} meshes with redundant white vertex colors.", ExplicitTangentMeshes.Num(), UniformVertexColorMeshes.Num());
 }
 else
 {
-	Log(f"All {NaniteMeshCount} Nanite meshes have clean tangent and vertex color attribute payloads.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} Nanite meshes have clean tangent and vertex color attribute payloads.", NaniteMeshCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

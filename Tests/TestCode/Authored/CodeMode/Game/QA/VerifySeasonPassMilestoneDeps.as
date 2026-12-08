@@ -39,7 +39,7 @@ if (TierTable != nullptr)
 
 	for (int32 Tier = 1; Tier <= RowCount; ++Tier)
 	{
-		FName ExpectedRow = FName(f"Tier_{Tier}");
+		FName ExpectedRow = FName(FString::Format("Tier_{}", Tier));
 		bool bFound = false;
 		if (!PresentRows.Find(ExpectedRow, bFound))
 		{
@@ -56,6 +56,6 @@ Report.SetNumberField("missingTierCount", MissingTiers.Num());
 Report.SetBoolField("passed", TierTable != nullptr && RowCount > 0 && MissingTiers.Num() == 0);
 Report.SetArrayField("missingTiers", MissingTiers);
 
-Log(f"Season pass milestone audit verified {RowCount} tiers ({MissingTiers.Num()} sequence gaps).");
+UE_LOGFMT(LogAngelscript, Log, "Season pass milestone audit verified {} tiers ({} sequence gaps).", RowCount, MissingTiers.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

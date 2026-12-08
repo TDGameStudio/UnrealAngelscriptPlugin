@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TOptional<int32> reports IsSet after Set.
+ * @summary A const& TOptional<int32> reports IsSet after Set.
  * @topic Containers
  *
  * ReadIsSetAfterSet
  */
 /**
  * @begin ReadIsSetAfterSet
- * @summary A const&in TOptional<int32> reports IsSet after Set.
+ * @summary A const& TOptional<int32> reports IsSet after Set.
  * @topic Containers
  */
-bool ReadIsSetAfterSet(const TOptional<int32>&in Value)
+bool ReadIsSetAfterSet(const TOptional<int32>& Value)
 {
 	return Value.IsSet();
 }

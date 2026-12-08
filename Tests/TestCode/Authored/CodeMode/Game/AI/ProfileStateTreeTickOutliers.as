@@ -83,6 +83,6 @@ Report.SetNumberField("worstTickMs", WorstTickMs);
 Report.SetNumberField("outlierCount", SlowInstances.Num());
 Report.SetArrayField("outliers", SlowInstances);
 
-Log(f"StateTree tick audit: {TotalTickMs}ms total across {ActiveCount} instances ({SlowInstances.Num()} over {BudgetMs}ms budget).");
+UE_LOGFMT(LogAngelscript, Log, "StateTree tick audit: {}ms total across {} instances ({} over {}ms budget).", TotalTickMs, ActiveCount, SlowInstances.Num(), BudgetMs);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

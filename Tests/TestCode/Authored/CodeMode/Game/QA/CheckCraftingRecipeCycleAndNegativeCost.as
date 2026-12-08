@@ -87,6 +87,6 @@ Report.SetNumberField("invalidRecipeCount", InvalidRecipes.Num());
 Report.SetBoolField("passed", InvalidRecipes.Num() == 0);
 Report.SetArrayField("invalidRecipes", InvalidRecipes);
 
-Log(f"Crafting recipe audit verified {RecipeIds.Num()} recipes ({InvalidRecipes.Num()} invalid or cyclic).");
+UE_LOGFMT(LogAngelscript, Log, "Crafting recipe audit verified {} recipes ({} invalid or cyclic).", RecipeIds.Num(), InvalidRecipes.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

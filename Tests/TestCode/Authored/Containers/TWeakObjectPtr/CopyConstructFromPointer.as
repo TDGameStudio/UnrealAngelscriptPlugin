@@ -17,7 +17,7 @@ class UTWeakObjectPtrAssignObject : UObject
 
 bool CopyConstructFromPointer()
 {
-	UObject Target = NewObject(GetTransientPackage(), UTWeakObjectPtrAssignObject::StaticClass(), n"TWeakObjAssign_Ctor", true);
+	UObject Target = NewObject(GetTransientPackage(), UTWeakObjectPtrAssignObject::StaticClass(), FName("TWeakObjAssign_Ctor"), true);
 	if (Target == nullptr)
 	{
 		return false;

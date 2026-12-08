@@ -76,8 +76,10 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 }
 
 FJsonObject GroupHistogram;
-for (auto Key, auto Value : GroupIdCounts)
+for (auto& __Pair : GroupIdCounts)
 {
+	auto Key = __Pair.Key;
+	auto Value = __Pair.Value;
 	GroupHistogram.SetNumberField(Key, Value);
 }
 
@@ -91,11 +93,11 @@ Report.SetArrayField("missingRtLodBias", MissingRtLodBias);
 
 if (MissingRtLodBias.Num() > 0)
 {
-	Warning(f"Found {MissingRtLodBias.Num()} multi-LOD meshes using RayTracingMinLOD=0 in {World.GetName()}.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} multi-LOD meshes using RayTracingMinLOD=0 in {}.", MissingRtLodBias.Num(), World.GetName());
 }
 else
 {
-	Log(f"Audited {GroupedComponentCount} grouped and {UnassignedGroupCount} ungrouped Ray Tracing static mesh components.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} grouped and {} ungrouped Ray Tracing static mesh components.", GroupedComponentCount, UnassignedGroupCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -26,66 +26,66 @@ UWidgetBlueprint WidgetBP = Cast<UWidgetBlueprint>(
 );
 if (WidgetBP == nullptr || WidgetBP.WidgetTree == nullptr)
 {
-	Throw(f"Failed to create shop card WidgetBlueprint at {TargetFolder}/{AssetName}.");
+	Throw(FString::Format("Failed to create shop card WidgetBlueprint at {}/{}.", TargetFolder, AssetName));
 }
 
 UWidgetTree Tree = WidgetBP.WidgetTree;
-USizeBox CardSize = Tree.ConstructWidget<USizeBox>(USizeBox::StaticClass(), n"CardRootSizeBox");
+USizeBox CardSize = Tree.ConstructWidget<USizeBox>(USizeBox::StaticClass(), FName("CardRootSizeBox"));
 CardSize.SetWidthOverride(260.0f);
 CardSize.SetHeightOverride(340.0f);
 Tree.RootWidget = CardSize;
 
-UBorder RarityFrame = Tree.ConstructWidget<UBorder>(UBorder::StaticClass(), n"Border_RarityFrame");
+UBorder RarityFrame = Tree.ConstructWidget<UBorder>(UBorder::StaticClass(), FName("Border_RarityFrame"));
 RarityFrame.SetBrushColor(FLinearColor(0.14f, 0.16f, 0.22f, 0.96f));
 RarityFrame.SetPadding(FMargin(14.0f, 14.0f, 14.0f, 14.0f));
 RarityFrame.bIsVariable = true;
 CardSize.SetContent(RarityFrame);
 
-UVerticalBox CardStack = Tree.ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), n"CardVerticalStack");
+UVerticalBox CardStack = Tree.ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), FName("CardVerticalStack"));
 RarityFrame.SetContent(CardStack);
 
-UTextBlock BadgeText = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), n"Txt_DiscountBadge");
+UTextBlock BadgeText = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName("Txt_DiscountBadge"));
 BadgeText.SetText(FText::FromString("FEATURED"));
 BadgeText.bIsVariable = true;
 UVerticalBoxSlot BadgeSlot = CardStack.AddChildToVerticalBox(BadgeText);
 BadgeSlot.SetHorizontalAlignment(EHorizontalAlignment::HAlign_Right);
 
-USizeBox ThumbBox = Tree.ConstructWidget<USizeBox>(USizeBox::StaticClass(), n"ThumbnailSizeBox");
+USizeBox ThumbBox = Tree.ConstructWidget<USizeBox>(USizeBox::StaticClass(), FName("ThumbnailSizeBox"));
 ThumbBox.SetHeightOverride(164.0f);
 UVerticalBoxSlot ThumbSlot = CardStack.AddChildToVerticalBox(ThumbBox);
 ThumbSlot.SetPadding(FMargin(0.0f, 8.0f, 0.0f, 10.0f));
 
-UImage ItemThumb = Tree.ConstructWidget<UImage>(UImage::StaticClass(), n"Img_ItemThumbnail");
+UImage ItemThumb = Tree.ConstructWidget<UImage>(UImage::StaticClass(), FName("Img_ItemThumbnail"));
 ItemThumb.bIsVariable = true;
 ThumbBox.SetContent(ItemThumb);
 
-UTextBlock TitleText = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), n"Txt_ItemName");
+UTextBlock TitleText = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName("Txt_ItemName"));
 TitleText.SetText(FText::FromString("Obsidian Blade"));
 TitleText.bIsVariable = true;
 UVerticalBoxSlot TitleSlot = CardStack.AddChildToVerticalBox(TitleText);
 TitleSlot.SetPadding(FMargin(0.0f, 0.0f, 0.0f, 8.0f));
 
-UHorizontalBox PriceRow = Tree.ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(), n"PriceRow");
+UHorizontalBox PriceRow = Tree.ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(), FName("PriceRow"));
 UVerticalBoxSlot PriceSlot = CardStack.AddChildToVerticalBox(PriceRow);
 PriceSlot.SetPadding(FMargin(0.0f, 0.0f, 0.0f, 10.0f));
 
-USizeBox CoinSize = Tree.ConstructWidget<USizeBox>(USizeBox::StaticClass(), n"CoinIconSize");
+USizeBox CoinSize = Tree.ConstructWidget<USizeBox>(USizeBox::StaticClass(), FName("CoinIconSize"));
 CoinSize.SetWidthOverride(22.0f);
 CoinSize.SetHeightOverride(22.0f);
-UImage CoinIcon = Tree.ConstructWidget<UImage>(UImage::StaticClass(), n"Img_CurrencyIcon");
+UImage CoinIcon = Tree.ConstructWidget<UImage>(UImage::StaticClass(), FName("Img_CurrencyIcon"));
 CoinIcon.bIsVariable = true;
 CoinSize.SetContent(CoinIcon);
 UHorizontalBoxSlot CoinSlot = PriceRow.AddChildToHorizontalBox(CoinSize);
 CoinSlot.SetPadding(FMargin(0.0f, 0.0f, 6.0f, 0.0f));
 
-UTextBlock PriceText = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), n"Txt_ItemPrice");
+UTextBlock PriceText = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName("Txt_ItemPrice"));
 PriceText.SetText(FText::FromString("1,250"));
 PriceText.bIsVariable = true;
 PriceRow.AddChildToHorizontalBox(PriceText);
 
-UButton BuyButton = Tree.ConstructWidget<UButton>(UButton::StaticClass(), n"Btn_PurchaseItem");
+UButton BuyButton = Tree.ConstructWidget<UButton>(UButton::StaticClass(), FName("Btn_PurchaseItem"));
 BuyButton.bIsVariable = true;
-UTextBlock BuyLabel = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), n"Txt_PurchaseLabel");
+UTextBlock BuyLabel = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName("Txt_PurchaseLabel"));
 BuyLabel.SetText(FText::FromString("Buy Now"));
 BuyButton.SetContent(BuyLabel);
 UVerticalBoxSlot BuySlot = CardStack.AddChildToVerticalBox(BuyButton);
@@ -100,6 +100,6 @@ Report.SetNumberField("cardWidth", 260);
 Report.SetNumberField("cardHeight", 340);
 Report.SetBoolField("hasPurchaseButton", true);
 
-Log(f"Built reusable shop item card template at {WidgetBP.GetPathName()}.");
+UE_LOGFMT(LogAngelscript, Log, "Built reusable shop item card template at {}.", WidgetBP.GetPathName());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

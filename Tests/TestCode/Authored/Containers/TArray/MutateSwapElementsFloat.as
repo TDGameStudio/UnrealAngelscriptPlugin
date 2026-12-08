@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<float> receives Swap of the end indices.
+ * @summary An & TArray<float> receives Swap of the end indices.
  * @topic Containers
  *
  * MutateSwapElementsFloat
  */
 /**
  * @begin MutateSwapElementsFloat
- * @summary An &inout TArray<float> receives Swap of the end indices.
+ * @summary An & TArray<float> receives Swap of the end indices.
  * @topic Containers
  */
-void MutateSwapElementsFloat(TArray<float>&inout Values)
+void MutateSwapElementsFloat(TArray<float>& Values)
 {
 	Values.Swap(0, 2);
 }

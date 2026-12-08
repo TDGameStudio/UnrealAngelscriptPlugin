@@ -57,6 +57,6 @@ Report.SetNumberField("scannedActors", MeshActors.Num());
 Report.SetNumberField("thinWallCount", ThinWalls.Num());
 Report.SetArrayField("thinWalls", ThinWalls);
 
-Log(f"Detected {ThinWalls.Num()} thin wall static meshes (< {MinWallThicknessCm} cm) with Lumen light-leak risk.");
+UE_LOGFMT(LogAngelscript, Log, "Detected {} thin wall static meshes (< {} cm) with Lumen light-leak risk.", ThinWalls.Num(), MinWallThicknessCm);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -987,7 +987,7 @@ struct FBroken
 {
 \tint opForBegin() const { return 0; }
 \tbool opForEnd(int Iter) const { return Iter >= 1; }
-\tvoid opForNext(int64& inout Iter) const { ++Iter; }
+\tvoid opForNext(int64& Iter) const { ++Iter; }
 \tint opForValue(int Iter) const { return Iter; }
 }
 int Entry()

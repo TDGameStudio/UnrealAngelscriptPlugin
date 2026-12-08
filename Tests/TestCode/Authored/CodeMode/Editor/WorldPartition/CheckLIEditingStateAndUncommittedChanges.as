@@ -58,7 +58,7 @@ for (int32 Index = 0; Index < LevelInstances.Num(); ++Index)
 
 	if (bIsEditing || bHasDirty)
 	{
-		Warning(f"LevelInstance {Instance.GetActorNameOrLabel()} is still in Edit mode (dirty={bHasDirty}); commit or discard before saving.");
+		UE_LOGFMT(LogAngelscript, Warning, "LevelInstance {} is still in Edit mode (dirty={}); commit or discard before saving.", Instance.GetActorNameOrLabel(), bHasDirty);
 
 		FJsonObject Entry;
 		Entry.SetStringField("actor", Instance.GetActorNameOrLabel());
@@ -70,7 +70,7 @@ for (int32 Index = 0; Index < LevelInstances.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("levelInstanceCount", LevelInstances.Num());
 Report.SetNumberField("activeEditCount", ActiveEditCount);
 Report.SetNumberField("dirtySublevelCount", DirtySublevelCount);
@@ -78,11 +78,11 @@ Report.SetArrayField("openEdits", OpenEdits);
 
 if (OpenEdits.Num() > 0)
 {
-	Warning(f"Pre-submit block: {ActiveEditCount} LevelInstances remain in Edit mode ({DirtySublevelCount} with uncommitted changes).");
+	UE_LOGFMT(LogAngelscript, Warning, "Pre-submit block: {} LevelInstances remain in Edit mode ({} with uncommitted changes).", ActiveEditCount, DirtySublevelCount);
 }
 else
 {
-	Log(f"Verified all {LevelInstances.Num()} LevelInstances are committed and closed for editing.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified all {} LevelInstances are committed and closed for editing.", LevelInstances.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

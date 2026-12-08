@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<AActor> ClutterProps;
-GetAllActorsOfClassWithTag(n"ClutterProp", ClutterProps);
+GetAllActorsOfClassWithTag(FName("ClutterProp"), ClutterProps);
 
 int32 Seed = 4096;
 float32 MaxRadiusCm = 35.0f;
@@ -55,6 +55,6 @@ Report.SetNumberField("maxRadiusCm", MaxRadiusCm);
 Report.SetNumberField("jitteredCount", JitteredCount);
 Report.SetNumberField("averageShiftCm", AverageShiftCm);
 
-Log(f"Applied XY jitter to {JitteredCount} clutter props (average shift {AverageShiftCm} cm).");
+UE_LOGFMT(LogAngelscript, Log, "Applied XY jitter to {} clutter props (average shift {} cm).", JitteredCount, AverageShiftCm);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

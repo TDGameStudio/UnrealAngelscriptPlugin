@@ -40,7 +40,7 @@ for (int32 i = 0; i < TableIds.Num(); ++i)
 		FString Key = Keys[e];
 		FString Val = Values[e];
 
-		FString ContextMeta = StringTableDebug::GetEntryMetaData(TableId, Key, n"Context");
+		FString ContextMeta = StringTableDebug::GetEntryMetaData(TableId, Key, FName("Context"));
 		if (ContextMeta.TrimStartAndEnd().IsEmpty())
 		{
 			MissingContextMetadataCount++;
@@ -74,6 +74,6 @@ Report.SetNumberField("divergentKeyCollisionCount", DivergentKeyCollisions.Num()
 Report.SetNumberField("missingContextMetadataCount", MissingContextMetadataCount);
 Report.SetArrayField("divergentKeyCollisions", DivergentKeyCollisions);
 
-Log(f"StringTable key parity audit: {DivergentKeyCollisions.Num()} divergent cross-table key collisions and {MissingContextMetadataCount} entries lacking Context metadata.");
+UE_LOGFMT(LogAngelscript, Log, "StringTable key parity audit: {} divergent cross-table key collisions and {} entries lacking Context metadata.", DivergentKeyCollisions.Num(), MissingContextMetadataCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

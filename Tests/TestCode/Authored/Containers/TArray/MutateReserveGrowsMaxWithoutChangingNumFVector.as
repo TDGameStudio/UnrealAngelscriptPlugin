@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<FVector> is reserved in place without changing Num.
+ * @summary An & TArray<FVector> is reserved in place without changing Num.
  * @topic Containers
  *
  * MutateReserveGrowsMaxWithoutChangingNumFVector
  */
 /**
  * @begin MutateReserveGrowsMaxWithoutChangingNumFVector
- * @summary An &inout TArray<FVector> is reserved in place without changing Num.
+ * @summary An & TArray<FVector> is reserved in place without changing Num.
  * @topic Containers
  */
-void MutateReserveGrowsMaxWithoutChangingNumFVector(TArray<FVector>&inout Values)
+void MutateReserveGrowsMaxWithoutChangingNumFVector(TArray<FVector>& Values)
 {
 	Values.Reserve(100);
 }

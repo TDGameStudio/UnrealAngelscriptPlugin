@@ -63,7 +63,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 		{
 			FJsonObject Entry;
 			Entry.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Entry.SetStringField("component", f"{Comp.GetName()}");
+			Entry.SetStringField("component", FString::Format("{}", Comp.GetName()));
 			Entry.SetStringField("staticMesh", Comp.StaticMesh.GetPathName());
 			Entry.SetBoolField("naniteEnabled", NaniteCfg.bEnabled);
 			Entry.SetNumberField("lod0Triangles", Lod0Tris);
@@ -81,11 +81,11 @@ Report.SetArrayField("compatibilityWarnings", CompatibilityWarnings);
 
 if (CompatibilityWarnings.Num() > 0)
 {
-	Warning(f"Found {NonNaniteHighPolyCount} high-poly non-Nanite spline meshes and {AlwaysInvalidateVsmCount} always-invalidating VSM spline segments.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} high-poly non-Nanite spline meshes and {} always-invalidating VSM spline segments.", NonNaniteHighPolyCount, AlwaysInvalidateVsmCount);
 }
 else
 {
-	Log(f"Verified Nanite and VSM shadow compatibility across {AuditedComponents} spline mesh components.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified Nanite and VSM shadow compatibility across {} spline mesh components.", AuditedComponents);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

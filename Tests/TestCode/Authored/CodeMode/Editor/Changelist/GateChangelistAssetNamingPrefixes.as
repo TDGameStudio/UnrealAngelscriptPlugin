@@ -58,8 +58,8 @@ for (int32 Index = 0; Index < ChangelistFiles.Num(); ++Index)
 	for (int32 AssetIdx = 0; AssetIdx < PackageAssets.Num(); ++AssetIdx)
 	{
 		FAssetData Asset = PackageAssets[AssetIdx];
-		FString ClassName = f"{Asset.AssetClassPath.AssetName}";
-		FString AssetName = f"{Asset.AssetName}";
+		FString ClassName = FString::Format("{}", Asset.AssetClassPath.AssetName);
+		FString AssetName = FString::Format("{}", Asset.AssetName);
 		CheckedAssets += 1;
 
 		FString ExpectedPrefix;
@@ -75,7 +75,7 @@ for (int32 Index = 0; Index < ChangelistFiles.Num(); ++Index)
 			Entry.SetStringField("assetName", AssetName);
 			Entry.SetStringField("assetClass", ClassName);
 			Entry.SetStringField("expectedPrefix", ExpectedPrefix);
-			Entry.SetStringField("suggestedName", f"{ExpectedPrefix}{AssetName}");
+			Entry.SetStringField("suggestedName", FString::Format("{}{}", ExpectedPrefix, AssetName));
 			Violations.AddObject(Entry);
 		}
 	}
@@ -92,11 +92,11 @@ Report.SetArrayField("violations", Violations);
 
 if (!bGatePassed)
 {
-	Warning(f"Changelist naming gate failed with {Violations.Num()} prefix violations across {CheckedAssets} assets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Changelist naming gate failed with {} prefix violations across {} assets.", Violations.Num(), CheckedAssets);
 }
 else
 {
-	Log(f"Changelist naming gate passed for all {CheckedAssets} checked assets.");
+	UE_LOGFMT(LogAngelscript, Log, "Changelist naming gate passed for all {} checked assets.", CheckedAssets);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

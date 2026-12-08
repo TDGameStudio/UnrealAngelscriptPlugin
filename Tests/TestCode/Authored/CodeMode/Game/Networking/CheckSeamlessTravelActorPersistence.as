@@ -47,8 +47,10 @@ for (int32 AIdx = 0; AIdx < Diag.PersistedActors.Num(); ++AIdx)
 }
 
 FJsonObject ClassBreakdown;
-for (auto ClassName, auto Count : PersistedClassCounts)
+for (auto& __Pair : PersistedClassCounts)
 {
+	auto ClassName = __Pair.Key;
+	auto Count = __Pair.Value;
 	ClassBreakdown.SetNumberField(ClassName, Count);
 }
 
@@ -61,6 +63,6 @@ Report.SetNumberField("persistedActorCount", Diag.PersistedActors.Num());
 Report.SetObjectField("persistedByClass", ClassBreakdown);
 Report.SetArrayField("anomalousPersistedActors", UnexpectedActors);
 
-Log(f"Seamless travel: active={Diag.bIsInSeamlessTravel}, persistedActors={Diag.PersistedActors.Num()}, anomalies={UnexpectedActors.Num()}.");
+UE_LOGFMT(LogAngelscript, Log, "Seamless travel: active={}, persistedActors={}, anomalies={}.", Diag.bIsInSeamlessTravel, Diag.PersistedActors.Num(), UnexpectedActors.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

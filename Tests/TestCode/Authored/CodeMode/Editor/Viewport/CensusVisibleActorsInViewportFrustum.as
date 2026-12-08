@@ -96,6 +96,6 @@ Report.SetNumberField("visibleStaticMeshes", StaticMeshVisible);
 Report.SetNumberField("visibleLights", LightsVisible);
 Report.SetStringField("nearestVisibleActor", NearestActorName);
 
-Log(f"Frustum census: {VisibleCount} visible, {CulledCount} culled, {HiddenCount} hidden ({StaticMeshVisible} static meshes, {LightsVisible} lights).");
+UE_LOGFMT(LogAngelscript, Log, "Frustum census: {} visible, {} culled, {} hidden ({} static meshes, {} lights).", VisibleCount, CulledCount, HiddenCount, StaticMeshVisible, LightsVisible);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

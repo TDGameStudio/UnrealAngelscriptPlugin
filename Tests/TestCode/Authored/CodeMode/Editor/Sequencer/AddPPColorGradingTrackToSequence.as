@@ -58,7 +58,7 @@ TRange<FFrameNumber> FullRange(FFrameNumber(0), FFrameNumber(240 * TicksPerFrame
 
 // Exposure bias ramp for dark reveal beat
 UMovieSceneFloatTrack ExposureTrack = MovieScene.AddTrack<UMovieSceneFloatTrack>(PpvGuid);
-ExposureTrack.SetPropertyNameAndPath(n"AutoExposureBias", "Settings.AutoExposureBias");
+ExposureTrack.SetPropertyNameAndPath(FName("AutoExposureBias"), "Settings.AutoExposureBias");
 UMovieSceneFloatSection ExposureSec = Cast<UMovieSceneFloatSection>(ExposureTrack.CreateNewSection());
 ExposureSec.SetRange(FullRange);
 ExposureTrack.AddSection(ExposureSec);
@@ -70,7 +70,7 @@ ExpCh.AddCubicKey(FFrameNumber(220 * TicksPerFrame), 0.25f);
 
 // Vignette intensification
 UMovieSceneFloatTrack VignetteTrack = MovieScene.AddTrack<UMovieSceneFloatTrack>(PpvGuid);
-VignetteTrack.SetPropertyNameAndPath(n"VignetteIntensity", "Settings.VignetteIntensity");
+VignetteTrack.SetPropertyNameAndPath(FName("VignetteIntensity"), "Settings.VignetteIntensity");
 UMovieSceneFloatSection VignetteSec = Cast<UMovieSceneFloatSection>(VignetteTrack.CreateNewSection());
 VignetteSec.SetRange(FullRange);
 VignetteTrack.AddSection(VignetteSec);
@@ -82,7 +82,7 @@ VigCh.AddCubicKey(FFrameNumber(220 * TicksPerFrame), 0.40f);
 
 // Bloom surge on climax
 UMovieSceneFloatTrack BloomTrack = MovieScene.AddTrack<UMovieSceneFloatTrack>(PpvGuid);
-BloomTrack.SetPropertyNameAndPath(n"BloomIntensity", "Settings.BloomIntensity");
+BloomTrack.SetPropertyNameAndPath(FName("BloomIntensity"), "Settings.BloomIntensity");
 UMovieSceneFloatSection BloomSec = Cast<UMovieSceneFloatSection>(BloomTrack.CreateNewSection());
 BloomSec.SetRange(FullRange);
 BloomTrack.AddSection(BloomSec);
@@ -99,6 +99,6 @@ Report.SetStringField("sequencePath", Sequence.GetPathName());
 Report.SetStringField("postProcessVolume", GlobalPPV.GetActorNameOrLabel());
 Report.SetNumberField("animatedTrackCount", 3);
 
-Log(f"Bound {GlobalPPV.GetActorNameOrLabel()} and authored exposure, vignette, and bloom grading tracks in {Sequence.GetPathName()}.");
+UE_LOGFMT(LogAngelscript, Log, "Bound {} and authored exposure, vignette, and bloom grading tracks in {}.", GlobalPPV.GetActorNameOrLabel(), Sequence.GetPathName());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

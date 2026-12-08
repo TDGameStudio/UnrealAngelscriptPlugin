@@ -55,8 +55,8 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 			ParentChildMismatchCount += 1;
 			FJsonObject Mismatch;
 			Mismatch.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Mismatch.SetStringField("parentComponent", f"{Parent.GetName()}");
-			Mismatch.SetStringField("childComponent", f"{Child.GetName()}");
+			Mismatch.SetStringField("parentComponent", FString::Format("{}", Parent.GetName()));
+			Mismatch.SetStringField("childComponent", FString::Format("{}", Child.GetName()));
 			Mismatches.AddObject(Mismatch);
 		}
 	}
@@ -83,6 +83,6 @@ Report.SetNumberField("idleMovableStaticMeshActors", IdleMovableMeshCount);
 Report.SetArrayField("mismatches", Mismatches);
 Report.SetArrayField("idleMovableActors", IdleMovableActors);
 
-Log(f"Mobility audit: {ParentChildMismatchCount} parent-child mismatches, {IdleMovableMeshCount} idle Movable StaticMeshActors.");
+UE_LOGFMT(LogAngelscript, Log, "Mobility audit: {} parent-child mismatches, {} idle Movable StaticMeshActors.", ParentChildMismatchCount, IdleMovableMeshCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

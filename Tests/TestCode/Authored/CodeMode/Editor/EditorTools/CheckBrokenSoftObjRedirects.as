@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray BrokenSoftPaths;
 FJsonArray RedirectedSoftPaths;
@@ -70,6 +70,6 @@ Report.SetNumberField("staleRedirectedSoftPathCount", RedirectedSoftPaths.Num())
 Report.SetArrayField("brokenSoftPaths", BrokenSoftPaths);
 Report.SetArrayField("redirectedSoftPaths", RedirectedSoftPaths);
 
-Log(f"Inspected {InspectedPackages} packages for soft object redirect chains: {BrokenSoftPaths.Num()} broken, {RedirectedSoftPaths.Num()} stale redirects.");
+UE_LOGFMT(LogAngelscript, Log, "Inspected {} packages for soft object redirect chains: {} broken, {} stale redirects.", InspectedPackages, BrokenSoftPaths.Num(), RedirectedSoftPaths.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

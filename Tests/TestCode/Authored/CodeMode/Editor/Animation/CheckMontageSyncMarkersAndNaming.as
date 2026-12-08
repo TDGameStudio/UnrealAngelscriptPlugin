@@ -18,14 +18,14 @@
  * @topic CodeMode
  */
 TArray<FName> AllowedMarkers;
-AllowedMarkers.Add(n"LeftFootDown");
-AllowedMarkers.Add(n"RightFootDown");
-AllowedMarkers.Add(n"LeftFootUp");
-AllowedMarkers.Add(n"RightFootUp");
-AllowedMarkers.Add(n"PivotApex");
+AllowedMarkers.Add(FName("LeftFootDown"));
+AllowedMarkers.Add(FName("RightFootDown"));
+AllowedMarkers.Add(FName("LeftFootUp"));
+AllowedMarkers.Add(FName("RightFootUp"));
+AllowedMarkers.Add(FName("PivotApex"));
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Animations/Locomotion", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Animations/Locomotion"), Assets, true);
 
 int32 ScannedClips = 0;
 FJsonArray Issues;
@@ -50,7 +50,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		FAnimSyncMarker Marker = Markers[MIdx];
 		if (!AllowedMarkers.Contains(Marker.MarkerName))
 		{
-			UnknownNames.AddString(f"{Marker.MarkerName}");
+			UnknownNames.AddString(FString::Format("{}", Marker.MarkerName));
 		}
 
 		if (Marker.Time < 0.0 || Marker.Time > PlayLen + 0.001)
@@ -81,6 +81,6 @@ Report.SetNumberField("scannedLocomotionClips", ScannedClips);
 Report.SetNumberField("issueCount", Issues.Num());
 Report.SetArrayField("issues", Issues);
 
-Log(f"Audited sync markers across {ScannedClips} locomotion clips; found {Issues.Num()} clips with naming or timing defects.");
+UE_LOGFMT(LogAngelscript, Log, "Audited sync markers across {} locomotion clips; found {} clips with naming or timing defects.", ScannedClips, Issues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

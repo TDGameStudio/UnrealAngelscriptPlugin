@@ -38,7 +38,7 @@ namespace GenDumpNS
 		FDumpStruct Data;
 
 		UFUNCTION()
-		int32 Compute(int32 InA, int32& out OutB, int32& inout InOutC) const
+		int32 Compute(int32 InA, int32& OutB, int32& InOutC) const
 		{
 			OutB = InA * 2;
 			InOutC += InA;

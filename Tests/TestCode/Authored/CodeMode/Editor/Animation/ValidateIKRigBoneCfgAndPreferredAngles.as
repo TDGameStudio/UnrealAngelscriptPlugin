@@ -18,13 +18,13 @@
  * @topic CodeMode
  */
 TArray<FName> HingeBones;
-HingeBones.Add(n"calf_l");
-HingeBones.Add(n"calf_r");
-HingeBones.Add(n"lowerarm_l");
-HingeBones.Add(n"lowerarm_r");
+HingeBones.Add(FName("calf_l"));
+HingeBones.Add(FName("calf_r"));
+HingeBones.Add(FName("lowerarm_l"));
+HingeBones.Add(FName("lowerarm_r"));
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 int32 ScannedRigs = 0;
 FJsonArray MissingHinges;
@@ -62,7 +62,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 			bool bHasPreferredAngles = AnimAudit::HasFBIKPreferredAngles(FbikSolver, BoneName);
 			if (BoneSettingObj == nullptr || !bHasPreferredAngles)
 			{
-				UnconstrainedJoints.AddString(f"{BoneName}");
+				UnconstrainedJoints.AddString(FString::Format("{}", BoneName));
 			}
 		}
 
@@ -82,6 +82,6 @@ Report.SetNumberField("scannedIKRigs", ScannedRigs);
 Report.SetNumberField("missingHingeCount", MissingHinges.Num());
 Report.SetArrayField("missingHinges", MissingHinges);
 
-Log(f"Validated FBIK preferred hinge angles across {ScannedRigs} IK Rigs; {MissingHinges.Num()} solvers need hinge setup.");
+UE_LOGFMT(LogAngelscript, Log, "Validated FBIK preferred hinge angles across {} IK Rigs; {} solvers need hinge setup.", ScannedRigs, MissingHinges.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -37,7 +37,7 @@ float32 AmplificationRatio = ReloadReport.DirtySourceFiles.Num() > 0
 
 if (bHasReport && AmplificationRatio > 8.0f)
 {
-	Warning(f"High hot-reload blast radius: {ReloadReport.DirtySourceFiles.Num()} dirty files triggered {ReloadReport.RecompiledModules.Num()} module recompiles.");
+	UE_LOGFMT(LogAngelscript, Warning, "High hot-reload blast radius: {} dirty files triggered {} module recompiles.", ReloadReport.DirtySourceFiles.Num(), ReloadReport.RecompiledModules.Num());
 }
 
 FJsonObject Report;
@@ -52,6 +52,6 @@ Report.SetNumberField("amplificationRatio", AmplificationRatio);
 Report.SetArrayField("dirtyFiles", DirtyFiles);
 Report.SetArrayField("recompiledModules", RecompiledModules);
 
-Log(f"Last HotReload gen={ReloadReport.ReloadGeneration}: {ReloadReport.RecompiledModules.Num()} modules recompiled in {ReloadReport.DurationMs} ms (success={ReloadReport.bSucceeded}).");
+UE_LOGFMT(LogAngelscript, Log, "Last HotReload gen={}: {} modules recompiled in {} ms (success={}).", ReloadReport.ReloadGeneration, ReloadReport.RecompiledModules.Num(), ReloadReport.DurationMs, ReloadReport.bSucceeded);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

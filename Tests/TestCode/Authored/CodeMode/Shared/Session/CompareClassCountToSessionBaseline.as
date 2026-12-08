@@ -49,8 +49,8 @@ if (bHadBaseline)
 }
 else
 {
-	CodeMode::SessionSet("baseline_total_classes", f"{CurrentTotal}");
-	CodeMode::SessionSet("baseline_actor_classes", f"{CurrentActors}");
+	CodeMode::SessionSet("baseline_total_classes", FString::Format("{}", CurrentTotal));
+	CodeMode::SessionSet("baseline_actor_classes", FString::Format("{}", CurrentActors));
 }
 
 int32 DeltaTotal = CurrentTotal - BaselineTotal;
@@ -58,7 +58,7 @@ int32 DeltaActors = CurrentActors - BaselineActors;
 
 if (bHadBaseline && (DeltaTotal != 0 || DeltaActors != 0))
 {
-	Warning(f"Reflection class count drifted from session baseline (totalDelta={DeltaTotal}, actorDelta={DeltaActors}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Reflection class count drifted from session baseline (totalDelta={}, actorDelta={}).", DeltaTotal, DeltaActors);
 }
 
 FJsonObject Report;
@@ -70,6 +70,6 @@ Report.SetNumberField("baselineActorClasses", BaselineActors);
 Report.SetNumberField("currentActorClasses", CurrentActors);
 Report.SetNumberField("deltaActorClasses", DeltaActors);
 
-Log(f"Class baseline check: total={CurrentTotal} (delta={DeltaTotal}), actors={CurrentActors} (delta={DeltaActors}).");
+UE_LOGFMT(LogAngelscript, Log, "Class baseline check: total={} (delta={}), actors={} (delta={}).", CurrentTotal, DeltaTotal, CurrentActors, DeltaActors);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -71,6 +71,6 @@ Report.SetNumberField("totalStimuliInspected", TotalStimuli);
 Report.SetNumberField("staleOrExpiredCount", StaleStimuli.Num());
 Report.SetArrayField("staleStimuli", StaleStimuli);
 
-Log(f"AI Perception stimulus audit: {StaleStimuli.Num()} stale/expired/zero-strength stimuli out of {TotalStimuli}.");
+UE_LOGFMT(LogAngelscript, Log, "AI Perception stimulus audit: {} stale/expired/zero-strength stimuli out of {}.", StaleStimuli.Num(), TotalStimuli);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

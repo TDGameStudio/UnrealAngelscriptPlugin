@@ -1,13 +1,13 @@
 /**
  * @version v1
- * @summary An &inout TSet<UObject> receives Add of a present handle only.
+ * @summary An & TSet<UObject> receives Add of a present handle only.
  * @topic Containers
  *
  * MutateContainsMissingUObject
  */
 /**
  * @begin MutateContainsMissingUObject
- * @summary An &inout TSet<UObject> receives Add of a present handle only.
+ * @summary An & TSet<UObject> receives Add of a present handle only.
  * @topic Containers
  */
 UCLASS()
@@ -15,8 +15,8 @@ class UTSetMutateContainsMissingUObjectHost : UObject
 {
 }
 
-void MutateContainsMissingUObject(TSet<UObject>&inout Values)
+void MutateContainsMissingUObject(TSet<UObject>& Values)
 {
-	Values.Add(NewObject(GetTransientPackage(), UTSetMutateContainsMissingUObjectHost::StaticClass(), n"MutateContainsMissing_New", true));
+	Values.Add(NewObject(GetTransientPackage(), UTSetMutateContainsMissingUObjectHost::StaticClass(), FName("MutateContainsMissing_New"), true));
 }
 /** @end */

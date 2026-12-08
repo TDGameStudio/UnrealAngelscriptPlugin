@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 TMap<FString, FString> LegacyActionToAssetPath;
 LegacyActionToAssetPath.Add("Jump", "/Game/Input/Actions/IA_Jump.IA_Jump");
@@ -34,7 +34,7 @@ FJsonArray UnmappedActions;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -86,8 +86,8 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 			Graph.AddNode(EnhancedNode, false, false);
 			EnhancedNode.AllocateDefaultPins();
 
-			UEdGraphPin OldPressed = LegacyNode.FindPin(n"Pressed");
-			UEdGraphPin NewStarted = EnhancedNode.FindPin(n"Started");
+			UEdGraphPin OldPressed = LegacyNode.FindPin(FName("Pressed"));
+			UEdGraphPin NewStarted = EnhancedNode.FindPin(FName("Started"));
 			if (OldPressed != nullptr && NewStarted != nullptr)
 			{
 				for (int32 LIdx = 0; LIdx < OldPressed.LinkedTo.Num(); ++LIdx)
@@ -96,8 +96,8 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 				}
 			}
 
-			UEdGraphPin OldReleased = LegacyNode.FindPin(n"Released");
-			UEdGraphPin NewCompleted = EnhancedNode.FindPin(n"Completed");
+			UEdGraphPin OldReleased = LegacyNode.FindPin(FName("Released"));
+			UEdGraphPin NewCompleted = EnhancedNode.FindPin(FName("Completed"));
 			if (OldReleased != nullptr && NewCompleted != nullptr)
 			{
 				for (int32 LIdx = 0; LIdx < OldReleased.LinkedTo.Num(); ++LIdx)
@@ -127,6 +127,6 @@ Report.SetNumberField("unmappedLegacyActions", UnmappedCount);
 Report.SetNumberField("modifiedBlueprints", ModifiedBlueprints);
 Report.SetArrayField("unmappedDetails", UnmappedActions);
 
-Log(f"Converted {ConvertedNodes} legacy InputAction nodes to Enhanced Input across {ModifiedBlueprints} Blueprints ({UnmappedCount} unmapped).");
+UE_LOGFMT(LogAngelscript, Log, "Converted {} legacy InputAction nodes to Enhanced Input across {} Blueprints ({} unmapped).", ConvertedNodes, ModifiedBlueprints, UnmappedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -58,7 +58,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalActors", AllActors.Num());
 Report.SetNumberField("attachedActorsChecked", AttachedActorCount);
 Report.SetNumberField("crossLevelViolationCount", CrossLevelViolations.Num());
@@ -66,11 +66,11 @@ Report.SetArrayField("crossLevelViolations", CrossLevelViolations);
 
 if (CrossLevelViolations.Num() > 0)
 {
-	Warning(f"Detected {CrossLevelViolations.Num()} cross-level actor attachment violations across {AttachedActorCount} attached actors.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} cross-level actor attachment violations across {} attached actors.", CrossLevelViolations.Num(), AttachedActorCount);
 }
 else
 {
-	Log(f"Checked {AttachedActorCount} attached actors with zero cross-level attachment violations.");
+	UE_LOGFMT(LogAngelscript, Log, "Checked {} attached actors with zero cross-level attachment violations.", AttachedActorCount);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

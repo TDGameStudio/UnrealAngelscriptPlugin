@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 FJsonObject Report;
 FJsonArray DisabledBindings;
@@ -86,6 +86,6 @@ Report.SetArrayField("disabledBindings", DisabledBindings);
 Report.SetNumberField("conversionFunctionBindingCount", BlueprintConversionBindings.Num());
 Report.SetArrayField("conversionFunctionBindings", BlueprintConversionBindings);
 
-Log(f"Audited {TotalMvvmViews} MVVM views ({TotalMvvmBindings} bindings, {MissingViewModelClasses.Num()} missing ViewModel classes, {DisabledBindings.Num()} disabled).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} MVVM views ({} bindings, {} missing ViewModel classes, {} disabled).", TotalMvvmViews, TotalMvvmBindings, MissingViewModelClasses.Num(), DisabledBindings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

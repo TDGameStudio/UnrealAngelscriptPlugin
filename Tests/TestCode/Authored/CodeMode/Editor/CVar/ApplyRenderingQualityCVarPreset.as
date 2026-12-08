@@ -69,6 +69,6 @@ Report.SetNumberField("changed", ChangedCount);
 Report.SetNumberField("missing", MissingCount);
 Report.SetArrayField("cvars", AppliedChanges);
 
-Log(f"Applied rendering preset '{PresetName}' with {ChangedCount} CVar changes and {MissingCount} missing entries.");
+UE_LOGFMT(LogAngelscript, Log, "Applied rendering preset '{}' with {} CVar changes and {} missing entries.", PresetName, ChangedCount, MissingCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

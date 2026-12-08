@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 int32 ScannedRigs = 0;
 FJsonArray Findings;
@@ -54,7 +54,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		FName BoneName = Controller.GetBoneForGoal(Goal.GoalName);
 		if (BoneName == NAME_None)
 		{
-			InvalidBoneGoals.AddString(f"{Goal.GoalName}");
+			InvalidBoneGoals.AddString(FString::Format("{}", Goal.GoalName));
 		}
 
 		bool bConnectedToAnySolver = false;
@@ -69,7 +69,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 
 		if (!bConnectedToAnySolver)
 		{
-			OrphanGoals.AddString(f"{Goal.GoalName}");
+			OrphanGoals.AddString(FString::Format("{}", Goal.GoalName));
 		}
 	}
 
@@ -90,6 +90,6 @@ Report.SetNumberField("scannedIKRigs", ScannedRigs);
 Report.SetNumberField("findingCount", Findings.Num());
 Report.SetArrayField("findings", Findings);
 
-Log(f"Audited IK Rig goals and solver bindings across {ScannedRigs} rigs; found {Findings.Num()} assets with issues.");
+UE_LOGFMT(LogAngelscript, Log, "Audited IK Rig goals and solver bindings across {} rigs; found {} assets with issues.", ScannedRigs, Findings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

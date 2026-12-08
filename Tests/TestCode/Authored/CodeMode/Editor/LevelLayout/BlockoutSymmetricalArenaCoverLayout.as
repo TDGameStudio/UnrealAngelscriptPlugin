@@ -58,7 +58,7 @@ if (CenterObj != nullptr)
 {
 	CenterObj.Modify();
 	CenterObj.Tags.Add(FName("Arena_CenterObjectiveCover"));
-	CenterObj.Tags.Add(n"ArenaCover");
+	CenterObj.Tags.Add(FName("ArenaCover"));
 	CenterObj.SetActorScale3D(FVector(2.4, 2.4, 1.3));
 	CoverSpawned += 1;
 }
@@ -75,8 +75,8 @@ for (int32 Side = 0; Side < 2; ++Side)
 		if (Block != nullptr)
 		{
 			Block.Modify();
-			Block.Tags.Add(FName(f"Arena_{TeamTag}_{HalfCoverTypes[Idx]}_{Idx}"));
-			Block.Tags.Add(n"ArenaCover");
+			Block.Tags.Add(FName(FString::Format("Arena_{}_{}_{}", TeamTag, HalfCoverTypes[Idx], Idx)));
+			Block.Tags.Add(FName("ArenaCover"));
 			Block.SetActorScale3D(HalfCoverSizes[Idx] / 100.0);
 			CoverSpawned += 1;
 		}
@@ -117,6 +117,6 @@ Report.SetNumberField("coverActorsSpawned", CoverSpawned);
 Report.SetNumberField("blockedSpawnLanes", BlockedLanes);
 Report.SetArrayField("sightlines", SightlineResults);
 
-Log(f"Generated symmetrical arena cover layout ({CoverSpawned} blocks); {BlockedLanes}/{LaneOffsetsY.Num()} direct spawn sightlines occluded.");
+UE_LOGFMT(LogAngelscript, Log, "Generated symmetrical arena cover layout ({} blocks); {}/{} direct spawn sightlines occluded.", CoverSpawned, BlockedLanes, LaneOffsetsY.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

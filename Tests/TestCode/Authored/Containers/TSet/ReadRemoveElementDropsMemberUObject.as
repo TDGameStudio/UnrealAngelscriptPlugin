@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TSet<UObject> reports membership after Remove.
+ * @summary A const& TSet<UObject> reports membership after Remove.
  * @topic Containers
  *
  * ReadRemoveElementDropsMemberUObject
  */
 /**
  * @begin ReadRemoveElementDropsMemberUObject
- * @summary A const&in TSet<UObject> reports membership after Remove.
+ * @summary A const& TSet<UObject> reports membership after Remove.
  * @topic Containers
  */
-bool ReadRemoveElementDropsMemberUObject(const TSet<UObject>&in Values)
+bool ReadRemoveElementDropsMemberUObject(const TSet<UObject>& Values)
 {
 	int32 Count = 0;
 	for (UObject Item : Values)

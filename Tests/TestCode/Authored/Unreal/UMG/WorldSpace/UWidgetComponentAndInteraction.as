@@ -26,7 +26,7 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	UWidgetComponent WidgetComp = Cast<UWidgetComponent>(HostActor.CreateComponent(UWidgetComponent::StaticClass(), n"WorldPanel"));
+	UWidgetComponent WidgetComp = Cast<UWidgetComponent>(HostActor.CreateComponent(UWidgetComponent::StaticClass(), FName("WorldPanel")));
 	UUserWidget PanelWidget = UWidgetBlueprintStatics::CreateWidget(UTestWorldPanelWidget::StaticClass(), nullptr);
 	if (WidgetComp == nullptr || PanelWidget == nullptr)
 	{
@@ -130,7 +130,7 @@ int VerifyGroup(UWorld World)
 	}
 
 	UWidgetInteractionComponent Interaction = Cast<UWidgetInteractionComponent>(
-		InteractorActor.CreateComponent(UWidgetInteractionComponent::StaticClass(), n"PointerInteractor"));
+		InteractorActor.CreateComponent(UWidgetInteractionComponent::StaticClass(), FName("PointerInteractor")));
 	if (Interaction == nullptr)
 	{
 		return 3;

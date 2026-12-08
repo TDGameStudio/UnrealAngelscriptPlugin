@@ -17,10 +17,10 @@
  * @topic CodeMode
  */
 TArray<AActor> Anchors;
-GetAllActorsOfClassWithTag(n"SocketAnchor", Anchors);
+GetAllActorsOfClassWithTag(FName("SocketAnchor"), Anchors);
 
 TArray<AActor> LooseProps;
-GetAllActorsOfClassWithTag(n"LooseProp", LooseProps);
+GetAllActorsOfClassWithTag(FName("LooseProp"), LooseProps);
 
 float64 MaxAttachRadiusCm = 800.0;
 int32 AttachedCount = 0;
@@ -87,6 +87,6 @@ Report.SetNumberField("attachedCount", AttachedCount);
 Report.SetNumberField("unmatchedCount", UnmatchedCount);
 Report.SetArrayField("attachments", Attachments);
 
-Log(f"Attached {AttachedCount} loose props to their nearest anchor actors ({UnmatchedCount} beyond {MaxAttachRadiusCm} cm).");
+UE_LOGFMT(LogAngelscript, Log, "Attached {} loose props to their nearest anchor actors ({} beyond {} cm).", AttachedCount, UnmatchedCount, MaxAttachRadiusCm);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

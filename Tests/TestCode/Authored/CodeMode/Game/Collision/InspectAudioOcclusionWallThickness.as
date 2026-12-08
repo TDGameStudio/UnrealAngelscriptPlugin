@@ -23,10 +23,10 @@ if (World == nullptr)
 }
 
 TArray<AActor> Emitters;
-GetAllActorsOfClassWithTag(n"SoundEmitter", Emitters);
+GetAllActorsOfClassWithTag(FName("SoundEmitter"), Emitters);
 
 TArray<AActor> Listeners;
-GetAllActorsOfClassWithTag(n"ListenerProbe", Listeners);
+GetAllActorsOfClassWithTag(FName("ListenerProbe"), Listeners);
 
 const float64 MaxAcousticRangeCm = 4000.0;
 int32 DirectPaths = 0;
@@ -90,6 +90,6 @@ Report.SetNumberField("directPaths", DirectPaths);
 Report.SetNumberField("occludedPaths", OccludedPaths);
 Report.SetArrayField("occlusions", OcclusionEntries);
 
-Log(f"Audio occlusion wall-thickness audit: {DirectPaths} direct paths, {OccludedPaths} occluded paths measured.");
+UE_LOGFMT(LogAngelscript, Log, "Audio occlusion wall-thickness audit: {} direct paths, {} occluded paths measured.", DirectPaths, OccludedPaths);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

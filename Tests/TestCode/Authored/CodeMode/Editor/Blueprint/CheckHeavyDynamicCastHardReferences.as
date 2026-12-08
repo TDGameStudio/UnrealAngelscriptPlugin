@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), BlueprintAssets, true);
 
 FJsonArray HeavyCasts;
 int32 AuditedBlueprints = 0;
@@ -31,13 +31,13 @@ const int32 HeavyDependencyThreshold = 25;
 for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 {
 	FAssetData Asset = BlueprintAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
 
 	AuditedBlueprints += 1;
-	FString PackagePath = f"{Asset.PackageName}";
+	FString PackagePath = FString::Format("{}", Asset.PackageName);
 	TArray<FBlueprintNodeInfo> Nodes = BlueprintAudit::GetAllNodes(PackagePath);
 
 	for (int32 NodeIdx = 0; NodeIdx < Nodes.Num(); ++NodeIdx)
@@ -78,6 +78,6 @@ Report.SetNumberField("heavyBlueprintCasts", HeavyCasts.Num());
 Report.SetNumberField("dependencyThreshold", HeavyDependencyThreshold);
 Report.SetArrayField("heavyCasts", HeavyCasts);
 
-Log(f"Found {HeavyCasts.Num()} heavy Blueprint DynamicCast nodes out of {TotalDynamicCasts} total casts across {AuditedBlueprints} Blueprints.");
+UE_LOGFMT(LogAngelscript, Log, "Found {} heavy Blueprint DynamicCast nodes out of {} total casts across {} Blueprints.", HeavyCasts.Num(), TotalDynamicCasts, AuditedBlueprints);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

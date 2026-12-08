@@ -21,7 +21,7 @@ float LongWaveThresholdSeconds = 8.0;
 float ShortUiWaveThresholdSeconds = 0.5;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio"), Assets, true);
 
 FJsonArray PolicyViolations;
 int32 ScannedCount = 0;
@@ -53,7 +53,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	FJsonObject Entry;
 	Entry.SetStringField("asset", Wave.GetPathName());
 	Entry.SetNumberField("durationSeconds", Duration);
-	Entry.SetStringField("loadingBehavior", f"{Behavior}");
+	Entry.SetStringField("loadingBehavior", FString::Format("{}", Behavior));
 
 	if (bLongRetained)
 	{
@@ -77,6 +77,6 @@ Report.SetNumberField("longRetainedViolations", LongRetainedCount);
 Report.SetNumberField("shortOnDemandViolations", ShortOnDemandCount);
 Report.SetArrayField("violations", PolicyViolations);
 
-Log(f"Audited {ScannedCount} SoundWaves for streaming policy: {LongRetainedCount} long-retained, {ShortOnDemandCount} short-on-demand.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} SoundWaves for streaming policy: {} long-retained, {} short-on-demand.", ScannedCount, LongRetainedCount, ShortOnDemandCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

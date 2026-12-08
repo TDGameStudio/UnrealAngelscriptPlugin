@@ -63,7 +63,7 @@ for (int32 ActorIdx = 0; ActorIdx < PackedActors.Num(); ++ActorIdx)
 		{
 			FJsonObject Entry;
 			Entry.SetStringField("packedActor", Pack.GetActorNameOrLabel());
-			Entry.SetStringField("component", f"{Ism.GetName()}");
+			Entry.SetStringField("component", FString::Format("{}", Ism.GetName()));
 			Entry.SetBoolField("isHierarchicalISM", bIsHism);
 			Entry.SetNumberField("materialCount", MatCount);
 			CullFindings.AddObject(Entry);
@@ -81,11 +81,11 @@ Report.SetArrayField("cullFindings", CullFindings);
 
 if (CullFindings.Num() > 0)
 {
-	Warning(f"Flagged {CullFindings.Num()} high-instance ISM components ({ZeroCullHighInstanceCount} with zero end-cull distance, {PlainIsmHighInstanceCount} non-HISM).");
+	UE_LOGFMT(LogAngelscript, Warning, "Flagged {} high-instance ISM components ({} with zero end-cull distance, {} non-HISM).", CullFindings.Num(), ZeroCullHighInstanceCount, PlainIsmHighInstanceCount);
 }
 else
 {
-	Log(f"Audited {AuditedIsms} PackedLevelActor ISM components with healthy HISM and cull distance configuration.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} PackedLevelActor ISM components with healthy HISM and cull distance configuration.", AuditedIsms);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

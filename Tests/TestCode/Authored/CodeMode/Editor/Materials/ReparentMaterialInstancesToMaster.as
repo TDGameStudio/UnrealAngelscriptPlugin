@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Materials", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Materials"), Assets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -57,6 +57,6 @@ Report.SetNumberField("scannedCount", ScannedCount);
 Report.SetNumberField("processedCount", Processed.Num());
 Report.SetArrayField("items", Processed);
 
-Log(f"Reparent instances: scanned {ScannedCount} assets under /Game/Materials ({Processed.Num()} processed).");
+UE_LOGFMT(LogAngelscript, Log, "Reparent instances: scanned {} assets under /Game/Materials ({} processed).", ScannedCount, Processed.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

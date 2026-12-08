@@ -28,6 +28,6 @@ enum ETransientScratchPhase
 void Main()
 {
 	int32 PhaseMask = int32(ETransientScratchPhase::Discovery) | int32(ETransientScratchPhase::Report);
-	Log(f"Plain script enum mask={PhaseMask}");
+	UE_LOGFMT(LogAngelscript, Log, "Plain script enum mask={}", PhaseMask);
 }
 /** @end */

@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TOptional<FVector> is unset by Reset.
+ * @summary An & TOptional<FVector> is unset by Reset.
  * @topic Containers
  *
  * MutateResetClearsFVector
  */
 /**
  * @begin MutateResetClearsFVector
- * @summary An &inout TOptional<FVector> is unset by Reset.
+ * @summary An & TOptional<FVector> is unset by Reset.
  * @topic Containers
  */
-void MutateResetClearsFVector(TOptional<FVector>&inout Value)
+void MutateResetClearsFVector(TOptional<FVector>& Value)
 {
 	Value.Reset();
 }

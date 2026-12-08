@@ -77,7 +77,7 @@ for (int32 Idx = 0; Idx < Characters.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("probedCharacters", ProbedCount);
 Report.SetNumberField("missingGroundHits", MissingGroundHitCount);
 Report.SetNumberField("missingPhysMaterialHits", MissingPhysMatCount);
@@ -85,11 +85,11 @@ Report.SetArrayField("traceResults", TraceResults);
 
 if (MissingGroundHitCount > 0 || MissingPhysMatCount > 0)
 {
-	Warning(f"Footstep surface probe found {MissingGroundHitCount} airborne/no-hit characters and {MissingPhysMatCount} null PhysMaterial hits.");
+	UE_LOGFMT(LogAngelscript, Warning, "Footstep surface probe found {} airborne/no-hit characters and {} null PhysMaterial hits.", MissingGroundHitCount, MissingPhysMatCount);
 }
 else
 {
-	Log(f"All {ProbedCount} character footstep traces resolved valid ground hits and PhysicalMaterials.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} character footstep traces resolved valid ground hits and PhysicalMaterials.", ProbedCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

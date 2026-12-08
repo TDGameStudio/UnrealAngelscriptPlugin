@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Props", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Props"), Assets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -57,6 +57,6 @@ Report.SetNumberField("scannedCount", ScannedCount);
 Report.SetNumberField("processedCount", Processed.Num());
 Report.SetArrayField("items", Processed);
 
-Log(f"Toggle static switches: scanned {ScannedCount} assets under /Game/Props ({Processed.Num()} processed).");
+UE_LOGFMT(LogAngelscript, Log, "Toggle static switches: scanned {} assets under /Game/Props ({} processed).", ScannedCount, Processed.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

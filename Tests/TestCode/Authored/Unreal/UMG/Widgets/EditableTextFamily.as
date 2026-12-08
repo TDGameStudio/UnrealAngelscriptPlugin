@@ -16,14 +16,14 @@ class UEditableTextListener : UObject
 	FString LastText;
 
 	UFUNCTION()
-	void HandleChanged(const FText&in Text)
+	void HandleChanged(const FText& Text)
 	{
 		ChangedCount += 1;
 		LastText = Text.ToString();
 	}
 
 	UFUNCTION()
-	void HandleCommitted(const FText&in Text, ETextCommit CommitMethod)
+	void HandleCommitted(const FText& Text, ETextCommit CommitMethod)
 	{
 		CommittedCount += 1;
 		LastText = Text.ToString();
@@ -59,14 +59,14 @@ int VerifyGroup(UWorld World)
 		return 4;
 	}
 
-	InputField.OnTextChanged.AddUFunction(Listener, n"HandleChanged");
-	InputField.OnTextCommitted.AddUFunction(Listener, n"HandleCommitted");
+	InputField.OnTextChanged.AddUFunction(Listener, FName("HandleChanged"));
+	InputField.OnTextCommitted.AddUFunction(Listener, FName("HandleCommitted"));
 	if (!InputField.OnTextChanged.IsBound() || !InputField.OnTextCommitted.IsBound())
 	{
 		return 5;
 	}
 
-	InputField.OnTextChanged.Unbind(Listener, n"HandleChanged");
+	InputField.OnTextChanged.Unbind(Listener, FName("HandleChanged"));
 	if (InputField.OnTextChanged.IsBound() || !InputField.OnTextCommitted.IsBound())
 	{
 		return 6;
@@ -78,7 +78,7 @@ int VerifyGroup(UWorld World)
 		return 7;
 	}
 
-	InputField.OnTextChanged.AddUFunction(Listener, n"HandleChanged");
+	InputField.OnTextChanged.AddUFunction(Listener, FName("HandleChanged"));
 	InputField.OnTextChanged.Clear();
 	if (InputField.OnTextChanged.IsBound())
 	{

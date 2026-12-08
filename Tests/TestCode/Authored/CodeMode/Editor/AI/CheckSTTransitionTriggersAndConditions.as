@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray TransitionIssues;
 int32 ScannedTrees = 0;
@@ -26,7 +26,7 @@ int32 TotalTransitions = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"StateTree")
+	if (Assets[Index].AssetClassPath.AssetName != FName("StateTree"))
 	{
 		continue;
 	}
@@ -72,11 +72,11 @@ Report.SetArrayField("transitionIssues", TransitionIssues);
 
 if (TransitionIssues.Num() > 0)
 {
-	Warning(f"Found {TransitionIssues.Num()} misconfigured StateTree transitions across {TotalTransitions} transitions in {ScannedTrees} trees.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} misconfigured StateTree transitions across {} transitions in {} trees.", TransitionIssues.Num(), TotalTransitions, ScannedTrees);
 }
 else
 {
-	Log(f"All {TotalTransitions} transitions across {ScannedTrees} UStateTree assets have valid triggers, event tags, and delay bounds.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} transitions across {} UStateTree assets have valid triggers, event tags, and delay bounds.", TotalTransitions, ScannedTrees);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

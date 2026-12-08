@@ -70,8 +70,8 @@ Report.SetArrayField("brokenComponents", BrokenList);
 
 if (BrokenPhysicsCount > 0)
 {
-	Warning(f"Found {BrokenPhysicsCount} simulating physics primitives without physics collision enabled.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} simulating physics primitives without physics collision enabled.", BrokenPhysicsCount);
 }
-Log(f"Audited {SimulatingCount} simulating physics components; {BrokenPhysicsCount} lack physics collision.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} simulating physics components; {} lack physics collision.", SimulatingCount, BrokenPhysicsCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

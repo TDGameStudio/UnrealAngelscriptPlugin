@@ -33,7 +33,7 @@ FApp::SetUseFixedTimeStep(true);
 FApp::SetFixedDeltaTime(TargetFixedDt);
 
 TArray<AActor> ReproActors;
-GetAllActorsOfClassWithTag(n"PhysicsRepro", ReproActors);
+GetAllActorsOfClassWithTag(FName("PhysicsRepro"), ReproActors);
 
 FJsonArray Samples;
 int32 NanVelocityCount = 0;
@@ -78,6 +78,6 @@ Report.SetNumberField("nanFailures", NanVelocityCount);
 Report.SetBoolField("passed", NanVelocityCount == 0);
 Report.SetArrayField("samples", Samples);
 
-Log(f"Deterministic fixed-step physics repro stepped {StepCount} frames for {ReproActors.Num()} actors ({NanVelocityCount} NaN failures).");
+UE_LOGFMT(LogAngelscript, Log, "Deterministic fixed-step physics repro stepped {} frames for {} actors ({} NaN failures).", StepCount, ReproActors.Num(), NanVelocityCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

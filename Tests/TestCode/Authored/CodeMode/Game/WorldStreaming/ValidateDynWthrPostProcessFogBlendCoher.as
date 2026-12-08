@@ -23,10 +23,10 @@ if (World == nullptr)
 }
 
 TArray<APostProcessVolume> StormPP;
-GetAllActorsOfClassWithTag(n"Weather:Storm", StormPP);
+GetAllActorsOfClassWithTag(FName("Weather:Storm"), StormPP);
 
 TArray<APostProcessVolume> ClearPP;
-GetAllActorsOfClassWithTag(n"Weather:Clear", ClearPP);
+GetAllActorsOfClassWithTag(FName("Weather:Clear"), ClearPP);
 
 int32 ActiveStormCount = 0;
 for (int32 Idx = 0; Idx < StormPP.Num(); ++Idx)
@@ -81,6 +81,6 @@ Report.SetNumberField("activeFogActors", ActiveFogCount);
 Report.SetNumberField("warningCount", CoherenceWarnings.Num());
 Report.SetArrayField("warnings", CoherenceWarnings);
 
-Log(f"Weather blend coherence audit: activeStorm={ActiveStormCount}, activeClear={ActiveClearCount}, activeFog={ActiveFogCount}, warnings={CoherenceWarnings.Num()}.");
+UE_LOGFMT(LogAngelscript, Log, "Weather blend coherence audit: activeStorm={}, activeClear={}, activeFog={}, warnings={}.", ActiveStormCount, ActiveClearCount, ActiveFogCount, CoherenceWarnings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

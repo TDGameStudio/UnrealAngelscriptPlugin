@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TMap<int, int> is filled by assigning a local source map.
+ * @summary An & TMap<int, int> is filled by assigning a local source map.
  * @topic Containers
  *
  * FillByCopyAssign
  */
 /**
  * @begin FillByCopyAssign
- * @summary An &out TMap<int, int> is filled by assigning a local source map.
+ * @summary An & TMap<int, int> is filled by assigning a local source map.
  * @topic Containers
  */
-void FillByCopyAssign(TMap<int, int>&out Result)
+void FillByCopyAssign(TMap<int, int>& Result)
 {
 	TMap<int, int> Source;
 	Source.Add(10, 100);

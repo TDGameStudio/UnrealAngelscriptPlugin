@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TOptional<FString> is overwritten by Set.
+ * @summary An & TOptional<FString> is overwritten by Set.
  * @topic Containers
  *
  * MutateSetValueFString
  */
 /**
  * @begin MutateSetValueFString
- * @summary An &inout TOptional<FString> is overwritten by Set.
+ * @summary An & TOptional<FString> is overwritten by Set.
  * @topic Containers
  */
-void MutateSetValueFString(TOptional<FString>&inout Value)
+void MutateSetValueFString(TOptional<FString>& Value)
 {
 	Value.Set("beta");
 }

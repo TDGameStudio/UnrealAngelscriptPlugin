@@ -47,7 +47,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 			NullSkeletalMeshCount += 1;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{SkelComps[Idx].GetName()}");
+			Item.SetStringField("component", FString::Format("{}", SkelComps[Idx].GetName()));
 			Item.SetStringField("missingAssetType", "SkeletalMesh");
 			Findings.AddObject(Item);
 		}
@@ -62,7 +62,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 			InactiveAudioCount += 1;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{AudioComps[Idx].GetName()}");
+			Item.SetStringField("component", FString::Format("{}", AudioComps[Idx].GetName()));
 			Item.SetStringField("missingAssetType", "InactiveAudioComponent");
 			Findings.AddObject(Item);
 		}
@@ -77,7 +77,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 			ZeroBoundsPrimitiveCount += 1;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{StaticMeshComps[Idx].GetName()}");
+			Item.SetStringField("component", FString::Format("{}", StaticMeshComps[Idx].GetName()));
 			Item.SetStringField("missingAssetType", "StaticMesh");
 			Findings.AddObject(Item);
 		}
@@ -90,6 +90,6 @@ Report.SetNumberField("inactiveAudioComponents", InactiveAudioCount);
 Report.SetNumberField("zeroBoundsStaticMeshes", ZeroBoundsPrimitiveCount);
 Report.SetArrayField("findings", Findings);
 
-Log(f"Empty component check: {NullSkeletalMeshCount} skeletal, {InactiveAudioCount} inactive audio, {ZeroBoundsPrimitiveCount} empty static mesh components.");
+UE_LOGFMT(LogAngelscript, Log, "Empty component check: {} skeletal, {} inactive audio, {} empty static mesh components.", NullSkeletalMeshCount, InactiveAudioCount, ZeroBoundsPrimitiveCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

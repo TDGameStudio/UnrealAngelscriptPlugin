@@ -27,6 +27,6 @@ enum ELocalAuditPhase
 void Main()
 {
 	ELocalAuditPhase Phase = ELocalAuditPhase::Discover;
-	Log(f"Plain script enum phase={int32(Phase)}");
+	UE_LOGFMT(LogAngelscript, Log, "Plain script enum phase={}", int32(Phase));
 }
 /** @end */

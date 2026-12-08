@@ -64,13 +64,13 @@ for (int32 Index = 0; Index < FoliageStats.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("foliageTypeCount", FoliageStats.Num());
 Report.SetNumberField("missingWpoDisableCount", MissingWpoDisable.Num());
 Report.SetNumberField("distanceFieldOverheadCount", DistanceFieldEnabledOnSmallFoliage.Num());
 Report.SetArrayField("missingWpoDisable", MissingWpoDisable);
 Report.SetArrayField("distanceFieldOverhead", DistanceFieldEnabledOnSmallFoliage);
 
-Log(f"Foliage WPO/DF audit found {MissingWpoDisable.Num()} types missing WPO disable distance and {DistanceFieldEnabledOnSmallFoliage.Num()} small foliage types contributing to distance fields.");
+UE_LOGFMT(LogAngelscript, Log, "Foliage WPO/DF audit found {} types missing WPO disable distance and {} small foliage types contributing to distance fields.", MissingWpoDisable.Num(), DistanceFieldEnabledOnSmallFoliage.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -24,7 +24,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> FirepitAnchors;
-GetAllActorsOfClassWithTag(n"CampsiteFirepit", FirepitAnchors);
+GetAllActorsOfClassWithTag(FName("CampsiteFirepit"), FirepitAnchors);
 FVector CampCenter = (FirepitAnchors.Num() > 0 && FirepitAnchors[0] != nullptr) ? FirepitAnchors[0].GetActorLocation() : FVector(0.0, 0.0, 0.0);
 
 float64 InnerLogRingRadiusCm = 240.0;
@@ -54,9 +54,9 @@ for (int32 LIdx = 0; LIdx < LogBenchCount; ++LIdx)
 	if (LogBench != nullptr)
 	{
 		LogBench.Modify();
-		LogBench.Tags.Add(FName(f"Campsite_LogBench_{LIdx}"));
-		LogBench.Tags.Add(n"SetDressing");
-		LogBench.Tags.Add(n"CampsiteProp");
+		LogBench.Tags.Add(FName(FString::Format("Campsite_LogBench_{}", LIdx)));
+		LogBench.Tags.Add(FName("SetDressing"));
+		LogBench.Tags.Add(FName("CampsiteProp"));
 		LogBench.SetActorScale3D(FVector(0.42, 0.42, 1.75));
 		PropsSpawned += 1;
 	}
@@ -78,9 +78,9 @@ for (int32 TIdx = 0; TIdx < TentCount; ++TIdx)
 	if (Tent != nullptr)
 	{
 		Tent.Modify();
-		Tent.Tags.Add(FName(f"Campsite_Tent_{TIdx}"));
-		Tent.Tags.Add(n"SetDressing");
-		Tent.Tags.Add(n"CampsiteProp");
+		Tent.Tags.Add(FName(FString::Format("Campsite_Tent_{}", TIdx)));
+		Tent.Tags.Add(FName("SetDressing"));
+		Tent.Tags.Add(FName("CampsiteProp"));
 		Tent.SetActorScale3D(FVector(2.6, 2.2, 1.9));
 		PropsSpawned += 1;
 	}
@@ -103,9 +103,9 @@ for (int32 SIdx = 0; SIdx < SupplyPackCount; ++SIdx)
 	if (Supply != nullptr)
 	{
 		Supply.Modify();
-		Supply.Tags.Add(FName(f"Campsite_SupplyCrate_{SIdx}"));
-		Supply.Tags.Add(n"SetDressing");
-		Supply.Tags.Add(n"CampsiteProp");
+		Supply.Tags.Add(FName(FString::Format("Campsite_SupplyCrate_{}", SIdx)));
+		Supply.Tags.Add(FName("SetDressing"));
+		Supply.Tags.Add(FName("CampsiteProp"));
 		Supply.SetActorScale3D(FVector(0.75, 0.55, 0.6));
 		PropsSpawned += 1;
 	}
@@ -117,6 +117,6 @@ Report.SetNumberField("groundSnappedCount", GroundSnappedCount);
 Report.SetNumberField("innerLogRadiusCm", InnerLogRingRadiusCm);
 Report.SetNumberField("outerTentRadiusCm", OuterTentRingRadiusCm);
 
-Log(f"Scattered {PropsSpawned} campsite props around firepit ({GroundSnappedCount} ground-snapped via trace).");
+UE_LOGFMT(LogAngelscript, Log, "Scattered {} campsite props around firepit ({} ground-snapped via trace).", PropsSpawned, GroundSnappedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

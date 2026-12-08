@@ -24,7 +24,7 @@ if (World == nullptr)
 
 const float64 ClearanceCm = 12.0;
 TArray<AActor> Targets;
-GetAllActorsOfClassWithTag(n"TerrainHugSpline", Targets);
+GetAllActorsOfClassWithTag(FName("TerrainHugSpline"), Targets);
 
 int32 SnappedCount = 0;
 float64 MaxShiftCm = 0.0;
@@ -60,6 +60,6 @@ FJsonObject Report;
 Report.SetNumberField("targetCount", Targets.Num());
 Report.SetNumberField("snappedCount", SnappedCount);
 Report.SetNumberField("maxShiftCm", MaxShiftCm);
-Log(f"Snapped {SnappedCount} TerrainHugSpline components to terrain height (max shift {MaxShiftCm}cm).");
+UE_LOGFMT(LogAngelscript, Log, "Snapped {} TerrainHugSpline components to terrain height (max shift {}cm).", SnappedCount, MaxShiftCm);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

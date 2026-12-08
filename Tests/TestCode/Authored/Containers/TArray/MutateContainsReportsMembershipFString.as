@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<FString> Adds one value so Contains can see a new member.
+ * @summary An & TArray<FString> Adds one value so Contains can see a new member.
  * @topic Containers
  *
  * MutateContainsReportsMembershipFString
  */
 /**
  * @begin MutateContainsReportsMembershipFString
- * @summary An &inout TArray<FString> Adds one value so Contains can see a new member.
+ * @summary An & TArray<FString> Adds one value so Contains can see a new member.
  * @topic Containers
  */
-void MutateContainsReportsMembershipFString(TArray<FString>&inout Values)
+void MutateContainsReportsMembershipFString(TArray<FString>& Values)
 {
 	Values.Add("gamma");
 }

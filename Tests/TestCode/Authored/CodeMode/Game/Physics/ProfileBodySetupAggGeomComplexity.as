@@ -92,12 +92,12 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("uniqueBodySetupsAudited", AuditedSetups);
 Report.SetNumberField("heavySetupCount", HeavyConvexCount);
 Report.SetNumberField("maxConvexHulls", MaxConvexHulls);
 Report.SetArrayField("heavySetups", HeavyAssets);
 
-Log(f"AggGeom audit checked {AuditedSetups} unique BodySetups; {HeavyConvexCount} exceed complexity limits (max {MaxConvexHulls} convex hulls).");
+UE_LOGFMT(LogAngelscript, Log, "AggGeom audit checked {} unique BodySetups; {} exceed complexity limits (max {} convex hulls).", AuditedSetups, HeavyConvexCount, MaxConvexHulls);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

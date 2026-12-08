@@ -17,8 +17,8 @@ class UTOptionalGetValueReturnsStoredIntUObjectHost : UObject
 
 bool GetValueReturnsStoredIntUObject()
 {
-	UObject First = NewObject(GetTransientPackage(), UTOptionalGetValueReturnsStoredIntUObjectHost::StaticClass(), n"GetValueReturnsStoredInt_First", true);
-	UObject Second = NewObject(GetTransientPackage(), UTOptionalGetValueReturnsStoredIntUObjectHost::StaticClass(), n"GetValueReturnsStoredInt_Second", true);
+	UObject First = NewObject(GetTransientPackage(), UTOptionalGetValueReturnsStoredIntUObjectHost::StaticClass(), FName("GetValueReturnsStoredInt_First"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTOptionalGetValueReturnsStoredIntUObjectHost::StaticClass(), FName("GetValueReturnsStoredInt_Second"), true);
 	if (First == nullptr || Second == nullptr || First == Second)
 	{
 		return false;

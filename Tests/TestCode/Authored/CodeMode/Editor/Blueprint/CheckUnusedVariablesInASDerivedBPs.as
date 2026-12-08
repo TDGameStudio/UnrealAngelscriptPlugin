@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray StaleBlueprints;
 int32 AuditedASDerivedBPs = 0;
@@ -26,7 +26,7 @@ int32 TotalUnusedVars = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -73,11 +73,11 @@ Report.SetArrayField("staleBlueprints", StaleBlueprints);
 
 if (TotalUnusedVars > 0)
 {
-	Warning(f"Found {TotalUnusedVars} unused legacy Blueprint variables across {StaleBlueprints.Num()} AngelScript-derived Blueprints.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} unused legacy Blueprint variables across {} AngelScript-derived Blueprints.", TotalUnusedVars, StaleBlueprints.Num());
 }
 else
 {
-	Log(f"Zero unused Blueprint variables found across {AuditedASDerivedBPs} AngelScript-derived Blueprints.");
+	UE_LOGFMT(LogAngelscript, Log, "Zero unused Blueprint variables found across {} AngelScript-derived Blueprints.", AuditedASDerivedBPs);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

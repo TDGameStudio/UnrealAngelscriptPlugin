@@ -17,8 +17,8 @@ class UTObjectPtrDifferentTargets : UObject
 
 bool PointersToDifferentTargetsAreUnequal()
 {
-	UObject First = NewObject(GetTransientPackage(), UTObjectPtrDifferentTargets::StaticClass(), n"TObjPtrValid_Diff0", true);
-	UObject Second = NewObject(GetTransientPackage(), UTObjectPtrDifferentTargets::StaticClass(), n"TObjPtrValid_Diff1", true);
+	UObject First = NewObject(GetTransientPackage(), UTObjectPtrDifferentTargets::StaticClass(), FName("TObjPtrValid_Diff0"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTObjectPtrDifferentTargets::StaticClass(), FName("TObjPtrValid_Diff1"), true);
 	if (First == nullptr || Second == nullptr || First == Second)
 	{
 		return false;

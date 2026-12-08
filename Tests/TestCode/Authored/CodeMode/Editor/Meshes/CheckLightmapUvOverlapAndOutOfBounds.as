@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Architecture", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Architecture"), Assets, true);
 
 FJsonArray Offenders;
 int32 AuditedCount = 0;
@@ -96,6 +96,6 @@ Report.SetNumberField("auditedMeshes", AuditedCount);
 Report.SetNumberField("offenderCount", Offenders.Num());
 Report.SetArrayField("offenders", Offenders);
 
-Log(f"Audited lightmap UVs on {AuditedCount} architecture meshes; found {Offenders.Num()} with out-of-bounds, flipped, or overlapping UVs.");
+UE_LOGFMT(LogAngelscript, Log, "Audited lightmap UVs on {} architecture meshes; found {} with out-of-bounds, flipped, or overlapping UVs.", AuditedCount, Offenders.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

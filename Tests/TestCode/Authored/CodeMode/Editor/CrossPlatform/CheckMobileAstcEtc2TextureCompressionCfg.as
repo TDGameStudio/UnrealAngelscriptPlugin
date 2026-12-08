@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TexAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Mobile", TexAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Mobile"), TexAssets, true);
 
 int32 TexturesScanned = 0;
 int32 NonPotCount = 0;
@@ -30,7 +30,7 @@ FJsonArray Violations;
 for (int32 Index = 0; Index < TexAssets.Num(); ++Index)
 {
 	FAssetData Asset = TexAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Texture2D")
+	if (Asset.AssetClassPath.AssetName != FName("Texture2D"))
 	{
 		continue;
 	}
@@ -78,7 +78,7 @@ for (int32 Index = 0; Index < TexAssets.Num(); ++Index)
 	if ((bNonPot && !bIsUi) || (bUncompressed && !bIsUi) || bMissingMips)
 	{
 		FJsonObject Hit;
-		Hit.SetStringField("packageName", f"{Asset.PackageName}");
+		Hit.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
 		Hit.SetNumberField("width", SizeX);
 		Hit.SetNumberField("height", SizeY);
 		Hit.SetStringField("compressionSettings", CompSettings);
@@ -98,11 +98,11 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"Mobile ASTC/ETC2 texture audit flagged {Violations.Num()} textures ({NonPotCount} non-POT, {UncompressedFormatCount} uncompressed, {MissingMipsCount} missing mips).");
+	UE_LOGFMT(LogAngelscript, Warning, "Mobile ASTC/ETC2 texture audit flagged {} textures ({} non-POT, {} uncompressed, {} missing mips).", Violations.Num(), NonPotCount, UncompressedFormatCount, MissingMipsCount);
 }
 else
 {
-	Log(f"Mobile ASTC/ETC2 texture audit passed across {TexturesScanned} textures (~{MobileVramBytesTotal / (1024 * 1024)} MB ASTC VRAM).");
+	UE_LOGFMT(LogAngelscript, Log, "Mobile ASTC/ETC2 texture audit passed across {} textures (~{} MB ASTC VRAM).", TexturesScanned, MobileVramBytesTotal / (1024 * 1024));
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

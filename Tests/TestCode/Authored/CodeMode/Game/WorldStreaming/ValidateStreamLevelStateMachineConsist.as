@@ -69,6 +69,6 @@ Report.SetNumberField("visibleSublevels", VisibleCount);
 Report.SetNumberField("anomalyCount", AnomalyCount);
 Report.SetArrayField("anomalies", Anomalies);
 
-Log(f"Streaming level state-machine audit: {TotalSublevels} sublevels, {LoadedCount} loaded, {VisibleCount} visible, {AnomalyCount} anomalies.");
+UE_LOGFMT(LogAngelscript, Log, "Streaming level state-machine audit: {} sublevels, {} loaded, {} visible, {} anomalies.", TotalSublevels, LoadedCount, VisibleCount, AnomalyCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

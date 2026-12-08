@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), Assets, true);
 
 FJsonArray UpdatedMeshes;
 int32 ScannedCount = 0;
@@ -43,6 +43,6 @@ Report.SetNumberField("scannedMeshes", ScannedCount);
 Report.SetNumberField("updatedCount", UpdatedMeshes.Num());
 Report.SetArrayField("updatedMeshes", UpdatedMeshes);
 
-Log(f"Prepared lightmap UV channel assignments for {UpdatedMeshes.Num()} of {ScannedCount} static meshes.");
+UE_LOGFMT(LogAngelscript, Log, "Prepared lightmap UV channel assignments for {} of {} static meshes.", UpdatedMeshes.Num(), ScannedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

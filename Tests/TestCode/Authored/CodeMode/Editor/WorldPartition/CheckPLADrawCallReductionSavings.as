@@ -82,6 +82,6 @@ Report.SetNumberField("overallReductionPercent", OverallPct);
 Report.SetNumberField("zeroSavingPackCount", ZeroSavingPacks);
 Report.SetArrayField("packSavings", PackSavings);
 
-Log(f"PackedLevelActors reduce base draw calls from {TotalUnpackedDrawCalls} to {TotalPackedDrawCalls} ({OverallPct}% reduction, {NetSaved} calls saved).");
+UE_LOGFMT(LogAngelscript, Log, "PackedLevelActors reduce base draw calls from {} to {} ({}% reduction, {} calls saved).", TotalUnpackedDrawCalls, TotalPackedDrawCalls, OverallPct, NetSaved);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

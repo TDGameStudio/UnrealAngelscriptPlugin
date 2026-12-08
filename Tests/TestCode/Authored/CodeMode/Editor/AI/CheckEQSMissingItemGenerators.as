@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray Issues;
 int32 ScannedQueries = 0;
@@ -28,7 +28,7 @@ int32 MissingItemTypeCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"EnvQuery")
+	if (Assets[Index].AssetClassPath.AssetName != FName("EnvQuery"))
 	{
 		continue;
 	}
@@ -90,11 +90,11 @@ Report.SetArrayField("issues", Issues);
 
 if (Issues.Num() > 0)
 {
-	Warning(f"Found {Issues.Num()} missing or invalid EQS item generator issues across {ScannedQueries} UEnvQuery assets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} missing or invalid EQS item generator issues across {} UEnvQuery assets.", Issues.Num(), ScannedQueries);
 }
 else
 {
-	Log(f"All {ScannedQueries} UEnvQuery assets have valid options, generators, and ItemType definitions.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} UEnvQuery assets have valid options, generators, and ItemType definitions.", ScannedQueries);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

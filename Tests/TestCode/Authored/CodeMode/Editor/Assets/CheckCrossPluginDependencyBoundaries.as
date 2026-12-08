@@ -40,7 +40,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 		continue;
 	}
 
-	FString PkgPath = f"{PkgName}";
+	FString PkgPath = FString::Format("{}", PkgName);
 	if (PkgPath.StartsWith("/Game/") || PkgPath.StartsWith("/Engine/") || PkgPath.StartsWith("/Script/"))
 	{
 		continue;
@@ -59,7 +59,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 	IAssetRegistry::GetDependencies(PkgName, DepOptions, Deps);
 	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)
 	{
-		FString DepPath = f"{Deps[DepIdx]}";
+		FString DepPath = FString::Format("{}", Deps[DepIdx]);
 		if (DepPath.StartsWith(OwnerMount))
 		{
 			continue;
@@ -93,11 +93,11 @@ Report.SetArrayField("violations", BoundaryViolations);
 
 if (BoundaryViolations.Num() > 0)
 {
-	Warning(f"Found {BoundaryViolations.Num()} cross-plugin dependency boundary violations.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} cross-plugin dependency boundary violations.", BoundaryViolations.Num());
 }
 else
 {
-	Log(f"Verified {ScannedPluginPackages.Num()} plugin packages obey mount dependency boundaries.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} plugin packages obey mount dependency boundaries.", ScannedPluginPackages.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

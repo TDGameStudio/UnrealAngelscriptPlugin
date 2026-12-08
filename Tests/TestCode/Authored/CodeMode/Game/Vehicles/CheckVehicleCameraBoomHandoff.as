@@ -26,7 +26,7 @@ if (World == nullptr)
 const float32 MinVehicleArmLengthCm = 120.0f;
 
 TArray<AActor> Vehicles;
-GetAllActorsOfClassWithTag(n"Vehicle", Vehicles);
+GetAllActorsOfClassWithTag(FName("Vehicle"), Vehicles);
 
 FJsonArray HandoffIssues;
 int32 AuditedVehicles = 0;
@@ -125,11 +125,11 @@ Report.SetArrayField("handoffIssues", HandoffIssues);
 
 if (HandoffIssues.Num() > 0)
 {
-	Warning(f"Vehicle camera boom handoff audit flagged {HandoffIssues.Num()} camera conflicts across {AuditedVehicles} vehicles.");
+	UE_LOGFMT(LogAngelscript, Warning, "Vehicle camera boom handoff audit flagged {} camera conflicts across {} vehicles.", HandoffIssues.Num(), AuditedVehicles);
 }
 else
 {
-	Log(f"Vehicle camera boom handoff audit passed across {AuditedVehicles} vehicles.");
+	UE_LOGFMT(LogAngelscript, Log, "Vehicle camera boom handoff audit passed across {} vehicles.", AuditedVehicles);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

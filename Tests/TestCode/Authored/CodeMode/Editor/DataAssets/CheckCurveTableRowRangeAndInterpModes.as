@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Data", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Data"), Assets, true);
 
 FJsonArray Issues;
 int32 ScannedTables = 0;
@@ -27,7 +27,7 @@ int32 TotalRowsAudited = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"CurveTable")
+	if (Asset.AssetClassPath.AssetName != FName("CurveTable"))
 	{
 		continue;
 	}
@@ -70,11 +70,11 @@ Report.SetArrayField("issues", Issues);
 
 if (Issues.Num() > 0)
 {
-	Warning(f"Found {Issues.Num()} CurveTable row issues across {TotalRowsAudited} rows in {ScannedTables} tables.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} CurveTable row issues across {} rows in {} tables.", Issues.Num(), TotalRowsAudited, ScannedTables);
 }
 else
 {
-	Log(f"All {TotalRowsAudited} rows across {ScannedTables} CurveTables passed range and interpolation audits.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} rows across {} CurveTables passed range and interpolation audits.", TotalRowsAudited, ScannedTables);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

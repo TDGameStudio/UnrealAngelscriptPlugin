@@ -75,6 +75,6 @@ Report.SetArrayField("singleChildOverlays", SingleChildOverlays);
 Report.SetNumberField("paddingIssueCount", PaddingIssues.Num());
 Report.SetArrayField("paddingIssues", PaddingIssues);
 
-Log(f"Audited {TotalOverlays} UOverlay containers and {TotalOverlaySlots} UOverlaySlot entries ({PaddingIssues.Num()} padding issues, {SingleChildOverlays.Num()} single-child overlays).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} UOverlay containers and {} UOverlaySlot entries ({} padding issues, {} single-child overlays).", TotalOverlays, TotalOverlaySlots, PaddingIssues.Num(), SingleChildOverlays.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

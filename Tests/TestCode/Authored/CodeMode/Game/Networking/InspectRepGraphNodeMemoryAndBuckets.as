@@ -34,7 +34,7 @@ if (Nodes.Num() == 0)
 {
 	FJsonObject InactiveReport;
 	InactiveReport.SetBoolField("repGraphActive", false);
-	Log("UReplicationGraph is not active on this UNetDriver.");
+	UE_LOGFMT(LogAngelscript, Log, "UReplicationGraph is not active on this UNetDriver.");
 	CodeMode::SetResultJson(InactiveReport.SaveToString(false));
 }
 else
@@ -68,7 +68,7 @@ else
 	Report.SetNumberField("totalMemoryKB", float32(TotalGraphMemoryBytes) / 1024.0f);
 	Report.SetArrayField("heavyNodes", HeavyNodes);
 
-	Log(f"ReplicationGraph: {Nodes.Num()} nodes, {TotalNodeActors} actor refs, {float32(TotalGraphMemoryBytes) / 1024.0f} KB, {HeavyNodes.Num()} heavy nodes.");
+	UE_LOGFMT(LogAngelscript, Log, "ReplicationGraph: {} nodes, {} actor refs, {} KB, {} heavy nodes.", Nodes.Num(), TotalNodeActors, float32(TotalGraphMemoryBytes) / 1024.0f, HeavyNodes.Num());
 	CodeMode::SetResultJson(Report.SaveToString(false));
 }
 /** @end */

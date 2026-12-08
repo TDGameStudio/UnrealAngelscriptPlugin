@@ -60,6 +60,6 @@ Report.SetNumberField("checkedControllers", Checked);
 Report.SetNumberField("driftingCount", Drifting.Num());
 Report.SetArrayField("drifting", Drifting);
 
-Log(f"Inspected {Checked} AIControllers for yaw drift: {Drifting.Num()} exceed {MaxYawDriftDeg} deg.");
+UE_LOGFMT(LogAngelscript, Log, "Inspected {} AIControllers for yaw drift: {} exceed {} deg.", Checked, Drifting.Num(), MaxYawDriftDeg);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

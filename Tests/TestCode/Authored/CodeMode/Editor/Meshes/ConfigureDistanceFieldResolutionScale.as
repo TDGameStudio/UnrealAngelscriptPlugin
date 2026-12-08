@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), Assets, true);
 
 FJsonArray TunedMeshes;
 int32 AuditedCount = 0;
@@ -74,6 +74,6 @@ Report.SetNumberField("auditedMeshes", AuditedCount);
 Report.SetNumberField("tunedCount", TunedMeshes.Num());
 Report.SetArrayField("tunedMeshes", TunedMeshes);
 
-Log(f"Tuned Mesh Distance Field settings on {TunedMeshes.Num()} of {AuditedCount} environment static meshes.");
+UE_LOGFMT(LogAngelscript, Log, "Tuned Mesh Distance Field settings on {} of {} environment static meshes.", TunedMeshes.Num(), AuditedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

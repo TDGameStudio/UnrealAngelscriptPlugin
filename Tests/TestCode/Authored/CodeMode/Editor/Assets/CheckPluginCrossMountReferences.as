@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> GameAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", GameAssets, true, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), GameAssets, true, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -35,7 +35,7 @@ for (int32 Index = 0; Index < GameAssets.Num(); ++Index)
 
 	for (int32 DepIdx = 0; DepIdx < Dependencies.Num(); ++DepIdx)
 	{
-		FString DepStr = f"{Dependencies[DepIdx]}";
+		FString DepStr = FString::Format("{}", Dependencies[DepIdx]);
 		if (DepStr.StartsWith("/Game/") || DepStr.StartsWith("/Engine/") || DepStr.StartsWith("/Script/"))
 		{
 			continue;
@@ -46,7 +46,7 @@ for (int32 Index = 0; Index < GameAssets.Num(); ++Index)
 		FString MountRoot = DepStr;
 		if (Segments.Num() > 0)
 		{
-			MountRoot = f"/{Segments[0]}";
+			MountRoot = FString::Format("/{}", Segments[0]);
 		}
 
 		int32 MountCount = 0;
@@ -56,7 +56,7 @@ for (int32 Index = 0; Index < GameAssets.Num(); ++Index)
 		if (CrossMountSamples.Num() < MaxSamples)
 		{
 			FJsonObject Sample;
-			Sample.SetStringField("sourcePackage", f"{Asset.PackageName}");
+			Sample.SetStringField("sourcePackage", FString::Format("{}", Asset.PackageName));
 			Sample.SetStringField("externalDependency", DepStr);
 			Sample.SetStringField("mountRoot", MountRoot);
 			CrossMountSamples.AddObject(Sample);
@@ -81,6 +81,6 @@ Report.SetNumberField("distinctExternalMounts", ExternalMountCounts.Num());
 Report.SetObjectField("referencesByMount", MountSummary);
 Report.SetArrayField("sampleReferences", CrossMountSamples);
 
-Log(f"Cross-mount dependency audit found {ExternalMountCounts.Num()} distinct plugin/external mount points.");
+UE_LOGFMT(LogAngelscript, Log, "Cross-mount dependency audit found {} distinct plugin/external mount points.", ExternalMountCounts.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

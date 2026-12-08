@@ -18,9 +18,9 @@ class UTArrayShufflePreservesMembershipUObjectHost : UObject
 bool ShufflePreservesMembershipUObject()
 {
 	TArray<UObject> Values;
-	UObject First = NewObject(GetTransientPackage(), UTArrayShufflePreservesMembershipUObjectHost::StaticClass(), n"Shuffle_First", true);
-	UObject Second = NewObject(GetTransientPackage(), UTArrayShufflePreservesMembershipUObjectHost::StaticClass(), n"Shuffle_Second", true);
-	UObject Third = NewObject(GetTransientPackage(), UTArrayShufflePreservesMembershipUObjectHost::StaticClass(), n"Shuffle_Third", true);
+	UObject First = NewObject(GetTransientPackage(), UTArrayShufflePreservesMembershipUObjectHost::StaticClass(), FName("Shuffle_First"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTArrayShufflePreservesMembershipUObjectHost::StaticClass(), FName("Shuffle_Second"), true);
+	UObject Third = NewObject(GetTransientPackage(), UTArrayShufflePreservesMembershipUObjectHost::StaticClass(), FName("Shuffle_Third"), true);
 	Values.Add(First);
 	Values.Add(Second);
 	Values.Add(Third);

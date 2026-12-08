@@ -39,85 +39,85 @@ int VerifyGroup(UWorld World)
 		return 4;
 	}
 
-	BBComp.SetValueAsObject(n"ObjKey", Controller);
-	if (BBComp.GetValueAsObject(n"ObjKey") != nullptr)
+	BBComp.SetValueAsObject(FName("ObjKey"), Controller);
+	if (BBComp.GetValueAsObject(FName("ObjKey")) != nullptr)
 	{
 		Controller.DestroyActor();
 		return 5;
 	}
 
-	BBComp.SetValueAsClass(n"ClassKey", AActor::StaticClass());
-	if (BBComp.GetValueAsClass(n"ClassKey") != nullptr)
+	BBComp.SetValueAsClass(FName("ClassKey"), AActor::StaticClass());
+	if (BBComp.GetValueAsClass(FName("ClassKey")) != nullptr)
 	{
 		Controller.DestroyActor();
 		return 6;
 	}
 
-	BBComp.SetValueAsEnum(n"EnumKey", 2);
-	if (BBComp.GetValueAsEnum(n"EnumKey") != 0)
+	BBComp.SetValueAsEnum(FName("EnumKey"), 2);
+	if (BBComp.GetValueAsEnum(FName("EnumKey")) != 0)
 	{
 		Controller.DestroyActor();
 		return 7;
 	}
 
-	BBComp.SetValueAsInt(n"IntKey", 42);
-	if (BBComp.GetValueAsInt(n"IntKey") != 0)
+	BBComp.SetValueAsInt(FName("IntKey"), 42);
+	if (BBComp.GetValueAsInt(FName("IntKey")) != 0)
 	{
 		Controller.DestroyActor();
 		return 8;
 	}
 
-	BBComp.SetValueAsFloat(n"FloatKey", 3.5f);
-	if (BBComp.GetValueAsFloat(n"FloatKey") != 0.0f)
+	BBComp.SetValueAsFloat(FName("FloatKey"), 3.5f);
+	if (BBComp.GetValueAsFloat(FName("FloatKey")) != 0.0f)
 	{
 		Controller.DestroyActor();
 		return 9;
 	}
 
-	BBComp.SetValueAsBool(n"BoolKey", true);
-	if (BBComp.GetValueAsBool(n"BoolKey"))
+	BBComp.SetValueAsBool(FName("BoolKey"), true);
+	if (BBComp.GetValueAsBool(FName("BoolKey")))
 	{
 		Controller.DestroyActor();
 		return 10;
 	}
 
-	BBComp.SetValueAsString(n"StrKey", "Alpha");
-	if (BBComp.GetValueAsString(n"StrKey").Len() != 0)
+	BBComp.SetValueAsString(FName("StrKey"), "Alpha");
+	if (BBComp.GetValueAsString(FName("StrKey")).Len() != 0)
 	{
 		Controller.DestroyActor();
 		return 11;
 	}
 
-	BBComp.SetValueAsName(n"NameKey", n"Beta");
-	if (BBComp.GetValueAsName(n"NameKey") != NAME_None)
+	BBComp.SetValueAsName(FName("NameKey"), FName("Beta"));
+	if (BBComp.GetValueAsName(FName("NameKey")) != NAME_None)
 	{
 		Controller.DestroyActor();
 		return 12;
 	}
 
-	BBComp.SetValueAsVector(n"VecKey", FVector(1.0, 2.0, 3.0));
-	if (BBComp.IsVectorValueSet(n"VecKey"))
+	BBComp.SetValueAsVector(FName("VecKey"), FVector(1.0, 2.0, 3.0));
+	if (BBComp.IsVectorValueSet(FName("VecKey")))
 	{
 		Controller.DestroyActor();
 		return 13;
 	}
-	FVector VecOut = BBComp.GetValueAsVector(n"VecKey");
+	FVector VecOut = BBComp.GetValueAsVector(FName("VecKey"));
 	if (VecOut.ContainsNaN())
 	{
 		Controller.DestroyActor();
 		return 14;
 	}
 
-	BBComp.SetValueAsRotator(n"RotKey", FRotator(10.0, 20.0, 30.0));
-	FRotator RotOut = BBComp.GetValueAsRotator(n"RotKey");
+	BBComp.SetValueAsRotator(FName("RotKey"), FRotator(10.0, 20.0, 30.0));
+	FRotator RotOut = BBComp.GetValueAsRotator(FName("RotKey"));
 	if (RotOut.ContainsNaN())
 	{
 		Controller.DestroyActor();
 		return 15;
 	}
 
-	BBComp.ClearValue(n"IntKey");
-	BBComp.ClearValue(n"VecKey");
+	BBComp.ClearValue(FName("IntKey"));
+	BBComp.ClearValue(FName("VecKey"));
 
 	Controller.DestroyActor();
 	return 0;
@@ -215,7 +215,7 @@ int VerifyGroup(UWorld World)
 	}
 
 	FBlackboardKeySelector Key;
-	Key.SelectedKeyName = n"TargetKey";
+	Key.SelectedKeyName = FName("TargetKey");
 
 	UBTFunctionLibrary::SetBlackboardValueAsObject(WaitNode, Key, nullptr);
 	if (UBTFunctionLibrary::GetBlackboardValueAsObject(WaitNode, Key) != nullptr)
@@ -263,7 +263,7 @@ int VerifyGroup(UWorld World)
 		return 12;
 	}
 
-	UBTFunctionLibrary::SetBlackboardValueAsName(WaitNode, Key, n"Tag");
+	UBTFunctionLibrary::SetBlackboardValueAsName(WaitNode, Key, FName("Tag"));
 	if (UBTFunctionLibrary::GetBlackboardValueAsName(WaitNode, Key) != NAME_None)
 	{
 		return 13;

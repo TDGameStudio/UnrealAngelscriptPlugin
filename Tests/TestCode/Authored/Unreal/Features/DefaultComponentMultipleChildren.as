@@ -78,7 +78,7 @@ bool Verify_UF_71_DefaultComponent_Runtime()
 bool Verify_UF_71_DefaultComponent_Format()
 {
 	int32 N = 71;
-	FString Msg = f"Features_{N}";
+	FString Msg = FString::Format("Features_{}", N);
 	return Msg.Len() > 0 && Msg.Contains("Features");
 }
 /** @end */

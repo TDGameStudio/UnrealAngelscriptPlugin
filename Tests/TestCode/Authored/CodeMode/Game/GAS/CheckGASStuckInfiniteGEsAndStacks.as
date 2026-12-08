@@ -115,6 +115,6 @@ Report.SetArrayField("stuckInfiniteEffects", StuckInfiniteEffects);
 Report.SetArrayField("runawayStacks", RunawayStacks);
 Report.SetArrayField("expiredLingeringEffects", ExpiredLingeringEffects);
 
-Log(f"GAS active effects audit in {World.GetName()}: {TotalActiveEffects} effects across {InspectedASCs} ASCs; {StuckInfiniteEffects.Num()} stale infinite, {RunawayStacks.Num()} stack overflows, {ExpiredLingeringEffects.Num()} expired lingering.");
+UE_LOGFMT(LogAngelscript, Log, "GAS active effects audit in {}: {} effects across {} ASCs; {} stale infinite, {} stack overflows, {} expired lingering.", World.GetName(), TotalActiveEffects, InspectedASCs, StuckInfiniteEffects.Num(), RunawayStacks.Num(), ExpiredLingeringEffects.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

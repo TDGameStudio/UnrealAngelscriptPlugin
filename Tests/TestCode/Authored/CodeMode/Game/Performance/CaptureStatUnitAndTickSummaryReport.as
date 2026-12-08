@@ -53,6 +53,6 @@ Report.SetNumberField("gameThreadMs", Timings.GameThreadMs);
 Report.SetNumberField("renderThreadMs", Timings.RenderThreadMs);
 Report.SetNumberField("gpuTimeMs", Timings.GPUTimeMs);
 
-Log(f"Captured dumpticks ({Lines.Num()} lines, {EnabledLines} enabled) at {Timings.FrameTimeMs} ms frame time.");
+UE_LOGFMT(LogAngelscript, Log, "Captured dumpticks ({} lines, {} enabled) at {} ms frame time.", Lines.Num(), EnabledLines, Timings.FrameTimeMs);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

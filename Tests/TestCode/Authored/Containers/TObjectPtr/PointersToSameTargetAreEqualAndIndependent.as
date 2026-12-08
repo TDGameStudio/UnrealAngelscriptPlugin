@@ -17,7 +17,7 @@ class UTObjectPtrSameTarget : UObject
 
 bool PointersToSameTargetAreEqualAndIndependent()
 {
-	UObject Target = NewObject(GetTransientPackage(), UTObjectPtrSameTarget::StaticClass(), n"TObjPtrValid_Shared", true);
+	UObject Target = NewObject(GetTransientPackage(), UTObjectPtrSameTarget::StaticClass(), FName("TObjPtrValid_Shared"), true);
 	if (Target == nullptr)
 	{
 		return false;

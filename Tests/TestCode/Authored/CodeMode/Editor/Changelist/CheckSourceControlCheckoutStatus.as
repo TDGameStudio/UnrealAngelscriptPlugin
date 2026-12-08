@@ -27,7 +27,7 @@ FJsonArray AssetStates;
 
 for (int32 Index = 0; Index < SelectedAssets.Num(); ++Index)
 {
-	FString PkgPath = f"{SelectedAssets[Index].PackageName}";
+	FString PkgPath = FString::Format("{}", SelectedAssets[Index].PackageName);
 	FSourceControlFileState State;
 	bool bQueried = SourceControl::GetFileState(PkgPath, State);
 
@@ -74,11 +74,11 @@ Report.SetArrayField("assetStates", AssetStates);
 
 if (LockedByOther > 0 || OutOfDateCount > 0)
 {
-	Warning(f"Source Control audit found {LockedByOther} locked-by-other and {OutOfDateCount} out-of-date selected assets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Source Control audit found {} locked-by-other and {} out-of-date selected assets.", LockedByOther, OutOfDateCount);
 }
 else
 {
-	Log(f"Source Control audit inspected {SelectedAssets.Num()} selected assets ({CheckedOutBySelf} checked out, {NotInDepotCount} untracked).");
+	UE_LOGFMT(LogAngelscript, Log, "Source Control audit inspected {} selected assets ({} checked out, {} untracked).", SelectedAssets.Num(), CheckedOutBySelf, NotInDepotCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -26,6 +26,6 @@ class UTransientGuardWorldSubsystem : UScriptWorldSubsystem
 
 void Main()
 {
-	Log("Transient world subsystem declaration must be rejected fail-closed.");
+	UE_LOGFMT(LogAngelscript, Log, "Transient world subsystem declaration must be rejected fail-closed.");
 }
 /** @end */

@@ -47,7 +47,7 @@ for (int32 i = 0; i < KeysTracked; ++i)
 {
 	FString CurrentVal;
 	Config::GetString(TrackedSections[i], TrackedKeys[i], CurrentVal, TrackedInis[i]);
-	FString SlotKey = f"ConfigSettingsToolset.Key.{TrackedInis[i]}.{TrackedKeys[i]}";
+	FString SlotKey = FString::Format("ConfigSettingsToolset.Key.{}.{}", TrackedInis[i], TrackedKeys[i]);
 
 	if (!bHasBaseline)
 	{
@@ -83,6 +83,6 @@ Report.SetNumberField("trackedKeyCount", KeysTracked);
 Report.SetNumberField("driftCount", DriftEntries.Num());
 Report.SetArrayField("drifts", DriftEntries);
 
-Log(f"ConfigSettingsToolset governance ({ModeLabel}): {KeysTracked} keys tracked, {DriftEntries.Num()} drifts.");
+UE_LOGFMT(LogAngelscript, Log, "ConfigSettingsToolset governance ({}): {} keys tracked, {} drifts.", ModeLabel, KeysTracked, DriftEntries.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

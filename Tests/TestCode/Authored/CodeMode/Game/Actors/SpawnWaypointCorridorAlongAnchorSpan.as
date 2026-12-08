@@ -18,12 +18,12 @@
  */
 TArray<AActor> StartAnchors;
 TArray<AActor> EndAnchors;
-GetAllActorsOfClassWithTag(n"CorridorStart", StartAnchors);
-GetAllActorsOfClassWithTag(n"CorridorEnd", EndAnchors);
+GetAllActorsOfClassWithTag(FName("CorridorStart"), StartAnchors);
+GetAllActorsOfClassWithTag(FName("CorridorEnd"), EndAnchors);
 
 if (StartAnchors.Num() == 0 || EndAnchors.Num() == 0)
 {
-	Warning("CorridorStart and CorridorEnd tagged actors are required to spawn a waypoint corridor.");
+	UE_LOGFMT(LogAngelscript, Warning, "CorridorStart and CorridorEnd tagged actors are required to spawn a waypoint corridor.");
 	FJsonObject MissingReport;
 	MissingReport.SetBoolField("created", false);
 	MissingReport.SetNumberField("startAnchorCount", StartAnchors.Num());
@@ -49,8 +49,8 @@ for (int32 Step = 1; Step < SegmentCount; ++Step)
 		continue;
 	}
 
-	Point.Tags.Add(n"GeneratedWaypoint");
-	Point.Tags.Add(FName(f"WaypointStep_{Step}"));
+	Point.Tags.Add(FName("GeneratedWaypoint"));
+	Point.Tags.Add(FName(FString::Format("WaypointStep_{}", Step)));
 
 	FJsonObject Entry;
 	Entry.SetNumberField("step", Step);
@@ -67,6 +67,6 @@ Report.SetNumberField("totalDistanceCm", TotalDistance);
 Report.SetNumberField("waypointCount", Waypoints.Num());
 Report.SetArrayField("waypoints", Waypoints);
 
-Log(f"Spawned {Waypoints.Num()} corridor waypoints spanning {TotalDistance} cm.");
+UE_LOGFMT(LogAngelscript, Log, "Spawned {} corridor waypoints spanning {} cm.", Waypoints.Num(), TotalDistance);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

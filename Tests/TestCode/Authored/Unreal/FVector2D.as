@@ -1277,7 +1277,7 @@ namespace FVector2DTest
 	 * @Param v the vector to measure
 	 */
 	UFUNCTION()
-	float AcceptVectorIn(FVector2D&in v)
+	float AcceptVectorIn(const FVector2D& v)
 	{
 		return v.Size();
 	}
@@ -1354,7 +1354,7 @@ namespace FVector2DTest
 	 * @Param scale the factor to scale by
 	 */
 	UFUNCTION()
-	void ScaleVector(FVector2D&inout v, float scale)
+	void ScaleVector(FVector2D& v, float scale)
 	{
 		v = v * scale;
 	}
@@ -1433,7 +1433,7 @@ namespace FVector2DTest
 	 * @Param v the vector to write into
 	 */
 	UFUNCTION()
-	void WriteVector(FVector2D&out v)
+	void WriteVector(FVector2D& v)
 	{
 		v = FVector2D(100, 200);
 	}
@@ -1449,7 +1449,7 @@ namespace FVector2DTest
 	 * @Param b the second vector to write into
 	 */
 	UFUNCTION()
-	void WriteMultipleVectors(FVector2D&out a, FVector2D&out b)
+	void WriteMultipleVectors(FVector2D& a, FVector2D& b)
 	{
 		a = FVector2D(1, 0);
 		b = FVector2D(0, 1);

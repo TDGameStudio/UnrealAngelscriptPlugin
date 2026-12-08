@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ActionAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/EnhancedInput", n"InputAction"), ActionAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/EnhancedInput"), FName("InputAction")), ActionAssets);
 
 FJsonArray PauseFlagAnomalies;
 FJsonArray NonConsumingCombatActions;
@@ -66,6 +66,6 @@ Report.SetNumberField("nonConsumingCombatActionCount", NonConsumingCombatActions
 Report.SetArrayField("pauseFlagAnomalies", PauseFlagAnomalies);
 Report.SetArrayField("nonConsumingCombatActions", NonConsumingCombatActions);
 
-Log(f"EnhancedInput flag audit: {ScannedActions} actions inspected; {PauseFlagAnomalies.Num()} pause-behavior anomalies, {NonConsumingCombatActions.Num()} non-consuming combat actions.");
+UE_LOGFMT(LogAngelscript, Log, "EnhancedInput flag audit: {} actions inspected; {} pause-behavior anomalies, {} non-consuming combat actions.", ScannedActions, PauseFlagAnomalies.Num(), NonConsumingCombatActions.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -48,13 +48,13 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 
 		SpringArmCount += 1;
 		FVector Start = Arm.GetWorldLocation();
-		FVector Endpoint = Arm.GetSocketLocation(n"SpringEndpoint");
+		FVector Endpoint = Arm.GetSocketLocation(FName("SpringEndpoint"));
 		float64 ActualLen = Start.Distance(Endpoint);
 		if (Arm.TargetArmLength > 10.0f && ActualLen < float64(Arm.TargetArmLength) * 0.5)
 		{
 			FJsonObject Item;
 			Item.SetStringField("owner", Owner.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Arm.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Arm.GetName()));
 			Item.SetNumberField("targetArmLength", Arm.TargetArmLength);
 			Item.SetNumberField("actualLength", ActualLen);
 			Occluded.AddObject(Item);
@@ -63,11 +63,11 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("springArmCount", SpringArmCount);
 Report.SetNumberField("compressedCount", Occluded.Num());
 Report.SetArrayField("compressedArms", Occluded);
 
-Log(f"Spring arm occlusion inspection: {SpringArmCount} spring arms, {Occluded.Num()} compressed.");
+UE_LOGFMT(LogAngelscript, Log, "Spring arm occlusion inspection: {} spring arms, {} compressed.", SpringArmCount, Occluded.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

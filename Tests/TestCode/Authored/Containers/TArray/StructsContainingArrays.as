@@ -26,7 +26,7 @@ class UTArrayStructPayloadHost : UObject
 
 bool StructsContainingArrays()
 {
-	UTArrayStructPayloadHost Host = Cast<UTArrayStructPayloadHost>(NewObject(GetTransientPackage(), UTArrayStructPayloadHost::StaticClass(), n"TArrayStructPayload_Host", true));
+	UTArrayStructPayloadHost Host = Cast<UTArrayStructPayloadHost>(NewObject(GetTransientPackage(), UTArrayStructPayloadHost::StaticClass(), FName("TArrayStructPayload_Host"), true));
 	if (Host == nullptr)
 	{
 		return false;

@@ -81,11 +81,11 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"USD purpose/payload audit flagged {Violations.Num()} stages ({GuideOrProxyEnabledCount} loading guide/proxy, {UnloadedPayloadTotal} unloaded payloads).");
+	UE_LOGFMT(LogAngelscript, Warning, "USD purpose/payload audit flagged {} stages ({} loading guide/proxy, {} unloaded payloads).", Violations.Num(), GuideOrProxyEnabledCount, UnloadedPayloadTotal);
 }
 else
 {
-	Log(f"USD purpose/payload audit passed cleanly across {StagesChecked} stages.");
+	UE_LOGFMT(LogAngelscript, Log, "USD purpose/payload audit passed cleanly across {} stages.", StagesChecked);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

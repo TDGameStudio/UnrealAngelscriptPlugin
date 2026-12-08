@@ -54,7 +54,7 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 
 	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)
 	{
-		FString DepPath = f"{Deps[DepIdx]}";
+		FString DepPath = FString::Format("{}", Deps[DepIdx]);
 		FString ForbiddenZone = "";
 		if (DepPath.StartsWith("/Game/Developers/"))
 		{
@@ -89,11 +89,11 @@ Report.SetArrayField("leaks", LeakEntries);
 
 if (!bGatePassed)
 {
-	Warning(f"Developer-folder leakage gate blocked submit: {LeakEntries.Num()} production-to-dev/test references detected.");
+	UE_LOGFMT(LogAngelscript, Warning, "Developer-folder leakage gate blocked submit: {} production-to-dev/test references detected.", LeakEntries.Num());
 }
 else
 {
-	Log(f"Developer-folder leakage gate passed across {AuditedProdPackages} production changelist packages.");
+	UE_LOGFMT(LogAngelscript, Log, "Developer-folder leakage gate passed across {} production changelist packages.", AuditedProdPackages);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

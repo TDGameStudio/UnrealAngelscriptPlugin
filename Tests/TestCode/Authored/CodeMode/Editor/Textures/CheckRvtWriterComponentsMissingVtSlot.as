@@ -89,11 +89,11 @@ Report.SetArrayField("missingRvtTargets", MissingRvtTargets);
 
 if (MissingRvtTargets.Num() > 0)
 {
-	Warning(f"Found {MissingRvtTargets.Num()} RVT writer components with no RuntimeVirtualTextures target assigned.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} RVT writer components with no RuntimeVirtualTextures target assigned.", MissingRvtTargets.Num());
 }
 else
 {
-	Log(f"All {RvtMaterialWriterCount} RVT writer components have valid RuntimeVirtualTextures targets.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} RVT writer components have valid RuntimeVirtualTextures targets.", RvtMaterialWriterCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TOptional<int32> is overwritten by copy assignment.
+ * @summary An & TOptional<int32> is overwritten by copy assignment.
  * @topic Containers
  *
  * MutateCopyAssign
  */
 /**
  * @begin MutateCopyAssign
- * @summary An &inout TOptional<int32> is overwritten by copy assignment.
+ * @summary An & TOptional<int32> is overwritten by copy assignment.
  * @topic Containers
  */
-void MutateCopyAssign(TOptional<int32>&inout Value)
+void MutateCopyAssign(TOptional<int32>& Value)
 {
 	TOptional<int32> Other;
 	Other.Set(11);

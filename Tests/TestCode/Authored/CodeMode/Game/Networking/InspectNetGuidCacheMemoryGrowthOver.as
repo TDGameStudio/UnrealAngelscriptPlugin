@@ -41,8 +41,8 @@ if (bHasBaseline)
 }
 else
 {
-	CodeMode::SessionSet("NetGuidBaselineTotal", f"{Current.TotalObjectLookupEntries}");
-	CodeMode::SessionSet("NetGuidBaselineDynamic", f"{Current.DynamicGuidCount}");
+	CodeMode::SessionSet("NetGuidBaselineTotal", FString::Format("{}", Current.TotalObjectLookupEntries));
+	CodeMode::SessionSet("NetGuidBaselineDynamic", FString::Format("{}", Current.DynamicGuidCount));
 }
 
 int32 TotalDelta = Current.TotalObjectLookupEntries - BaselineTotal;
@@ -57,6 +57,6 @@ Report.SetNumberField("baselineDynamicGuids", BaselineDynamic);
 Report.SetNumberField("currentDynamicGuids", Current.DynamicGuidCount);
 Report.SetNumberField("dynamicGuidsDelta", DynamicDelta);
 
-Log(f"FNetGUIDCache growth check: total={Current.TotalObjectLookupEntries} (delta={TotalDelta}), dynamic={Current.DynamicGuidCount} (delta={DynamicDelta}).");
+UE_LOGFMT(LogAngelscript, Log, "FNetGUIDCache growth check: total={} (delta={}), dynamic={} (delta={}).", Current.TotalObjectLookupEntries, TotalDelta, Current.DynamicGuidCount, DynamicDelta);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

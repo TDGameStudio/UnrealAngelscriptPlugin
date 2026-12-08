@@ -25,7 +25,7 @@ FJsonArray CreatedLabels;
 
 if (SourceSelection.Num() == 0)
 {
-	Warning("No level actors are currently selected for linear array duplication.");
+	UE_LOGFMT(LogAngelscript, Warning, "No level actors are currently selected for linear array duplication.");
 }
 else
 {
@@ -61,6 +61,6 @@ Report.SetNumberField("copySteps", CopyCount);
 Report.SetNumberField("totalCreated", TotalCreated);
 Report.SetArrayField("createdActors", CreatedLabels);
 
-Log(f"Created {TotalCreated} duplicated actors across {CopyCount} linear offset steps.");
+UE_LOGFMT(LogAngelscript, Log, "Created {} duplicated actors across {} linear offset steps.", TotalCreated, CopyCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

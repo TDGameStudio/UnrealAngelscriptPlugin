@@ -19,9 +19,9 @@ class UTSSoftObjectPtrPropertyPerInstanceHolder : UObject
 bool PropertyPerInstance()
 {
 	UTSSoftObjectPtrPropertyPerInstanceHolder First = Cast<UTSSoftObjectPtrPropertyPerInstanceHolder>(
-		NewObject(GetTransientPackage(), UTSSoftObjectPtrPropertyPerInstanceHolder::StaticClass(), n"TSSoftObjectPtrProperty_First", true));
+		NewObject(GetTransientPackage(), UTSSoftObjectPtrPropertyPerInstanceHolder::StaticClass(), FName("TSSoftObjectPtrProperty_First"), true));
 	UTSSoftObjectPtrPropertyPerInstanceHolder Second = Cast<UTSSoftObjectPtrPropertyPerInstanceHolder>(
-		NewObject(GetTransientPackage(), UTSSoftObjectPtrPropertyPerInstanceHolder::StaticClass(), n"TSSoftObjectPtrProperty_Second", true));
+		NewObject(GetTransientPackage(), UTSSoftObjectPtrPropertyPerInstanceHolder::StaticClass(), FName("TSSoftObjectPtrProperty_Second"), true));
 	if (First == nullptr || Second == nullptr || First == Second)
 	{
 		return false;

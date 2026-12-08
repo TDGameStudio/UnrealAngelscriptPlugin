@@ -58,7 +58,7 @@ for (int32 Idx = 0; Idx < PersistentCommands.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalPersistentCommands", PersistentCommands.Num());
 Report.SetNumberField("staleCommandCount", StaleCount);
 Report.SetNumberField("orphanOwnerCount", OrphanOwnerCount);
@@ -66,11 +66,11 @@ Report.SetArrayField("staleCommands", StaleCommands);
 
 if (StaleCommands.Num() > 0)
 {
-	Warning(f"Found {StaleCommands.Num()} leaked or orphaned persistent Chaos field commands (stale={StaleCount}, orphan={OrphanOwnerCount}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} leaked or orphaned persistent Chaos field commands (stale={}, orphan={}).", StaleCommands.Num(), StaleCount, OrphanOwnerCount);
 }
 else
 {
-	Log(f"Verified {PersistentCommands.Num()} persistent Chaos field commands with no detected leaks.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} persistent Chaos field commands with no detected leaks.", PersistentCommands.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

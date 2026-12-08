@@ -89,18 +89,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedVehicles", AuditedVehicles);
 Report.SetNumberField("anomalyVehicles", AnomalyVehicles);
 Report.SetArrayField("flaggedVehicles", FlaggedVehicles);
 
 if (AnomalyVehicles > 0)
 {
-	Warning(f"Detected {AnomalyVehicles} Chaos Vehicles with runaway wheel slip or simultaneous drive and brake torque conflicts.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} Chaos Vehicles with runaway wheel slip or simultaneous drive and brake torque conflicts.", AnomalyVehicles);
 }
 else
 {
-	Log(f"Audited wheel slip and torque dynamics cleanly across {AuditedVehicles} Chaos Vehicles.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited wheel slip and torque dynamics cleanly across {} Chaos Vehicles.", AuditedVehicles);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -96,6 +96,6 @@ Report.SetNumberField("stuckActiveAbilityCount", StuckActiveAbilities.Num());
 Report.SetArrayField("cooldownIssues", CooldownIssues);
 Report.SetArrayField("stuckActiveAbilities", StuckActiveAbilities);
 
-Log(f"GAS granted abilities audit in {World.GetName()}: {TotalGrantedAbilities} abilities across {InspectedASCs} ASCs; {CooldownIssues.Num()} cooldown issues, {StuckActiveAbilities.Num()} stuck active.");
+UE_LOGFMT(LogAngelscript, Log, "GAS granted abilities audit in {}: {} abilities across {} ASCs; {} cooldown issues, {} stuck active.", World.GetName(), TotalGrantedAbilities, InspectedASCs, CooldownIssues.Num(), StuckActiveAbilities.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

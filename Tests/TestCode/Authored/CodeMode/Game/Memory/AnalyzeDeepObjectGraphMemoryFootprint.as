@@ -62,6 +62,6 @@ Report.SetNumberField("totalExclusiveMB", TotalExclMB);
 Report.SetNumberField("peakInclusiveMB", MaxInclMB);
 Report.SetArrayField("topConsumers", TopConsumers);
 
-Log(f"FObjectMemoryAnalyzer on {World.GetName()}: {TotalExclMB} MB total exclusive across {ResultClasses.Num()} classes (peak inclusive {MaxInclMB} MB).");
+UE_LOGFMT(LogAngelscript, Log, "FObjectMemoryAnalyzer on {}: {} MB total exclusive across {} classes (peak inclusive {} MB).", World.GetName(), TotalExclMB, ResultClasses.Num(), MaxInclMB);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

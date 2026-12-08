@@ -26,7 +26,7 @@ FJsonArray UpdatedActors;
 for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 {
 	AStaticMeshActor MeshActor = MeshActors[Index];
-	if (MeshActor == nullptr || MeshActor.ActorHasTag(n"KeepTickEnabled"))
+	if (MeshActor == nullptr || MeshActor.ActorHasTag(FName("KeepTickEnabled")))
 	{
 		continue;
 	}
@@ -76,6 +76,6 @@ Report.SetNumberField("actorsDisabled", ActorsDisabled);
 Report.SetNumberField("componentsDisabled", ComponentsDisabled);
 Report.SetArrayField("updatedActors", UpdatedActors);
 
-Log(f"Disabled unnecessary tick on {ActorsDisabled} static mesh actors and {ComponentsDisabled} components.");
+UE_LOGFMT(LogAngelscript, Log, "Disabled unnecessary tick on {} static mesh actors and {} components.", ActorsDisabled, ComponentsDisabled);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

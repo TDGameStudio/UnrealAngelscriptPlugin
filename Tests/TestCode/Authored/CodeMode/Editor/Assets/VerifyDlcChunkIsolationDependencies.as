@@ -21,14 +21,14 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> DlcAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/DLC", DlcAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/DLC"), DlcAssets, true);
 
 TMap<FName, int32> PackageChunkMap;
 for (int32 Index = 0; Index < DlcAssets.Num(); ++Index)
 {
 	FAssetData Asset = DlcAssets[Index];
 	FString ChunkTag;
-	if (IAssetRegistry::GetAssetTagValue(Asset, n"ChunkId", ChunkTag) && !ChunkTag.IsEmpty())
+	if (IAssetRegistry::GetAssetTagValue(Asset, FName("ChunkId"), ChunkTag) && !ChunkTag.IsEmpty())
 	{
 		int32 ChunkId = String::Conv_StringToInt(ChunkTag);
 		if (ChunkId > 0)
@@ -39,8 +39,10 @@ for (int32 Index = 0; Index < DlcAssets.Num(); ++Index)
 }
 
 FJsonArray CrossChunkViolations;
-for (auto MapKey, auto MapValue : PackageChunkMap)
+for (auto& __Pair : PackageChunkMap)
 {
+	auto MapKey = __Pair.Key;
+	auto MapValue = __Pair.Value;
 	FName SourcePkg = MapKey;
 	int32 SourceChunk = MapValue;
 
@@ -53,9 +55,9 @@ for (auto MapKey, auto MapValue : PackageChunkMap)
 		if (PackageChunkMap.Find(DepPkg, TargetChunk) && TargetChunk > 0 && TargetChunk != SourceChunk)
 		{
 			FJsonObject Violation;
-			Violation.SetStringField("sourcePackage", f"{SourcePkg}");
+			Violation.SetStringField("sourcePackage", FString::Format("{}", SourcePkg));
 			Violation.SetNumberField("sourceChunkId", SourceChunk);
-			Violation.SetStringField("targetPackage", f"{DepPkg}");
+			Violation.SetStringField("targetPackage", FString::Format("{}", DepPkg));
 			Violation.SetNumberField("targetChunkId", TargetChunk);
 			CrossChunkViolations.AddObject(Violation);
 		}
@@ -69,11 +71,11 @@ Report.SetArrayField("crossChunkViolations", CrossChunkViolations);
 
 if (CrossChunkViolations.Num() > 0)
 {
-	Warning(f"DLC chunk isolation audit detected {CrossChunkViolations.Num()} cross-DLC chunk dependencies.");
+	UE_LOGFMT(LogAngelscript, Warning, "DLC chunk isolation audit detected {} cross-DLC chunk dependencies.", CrossChunkViolations.Num());
 }
 else
 {
-	Log(f"Verified {PackageChunkMap.Num()} DLC packages maintain strict chunk boundary isolation.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} DLC packages maintain strict chunk boundary isolation.", PackageChunkMap.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

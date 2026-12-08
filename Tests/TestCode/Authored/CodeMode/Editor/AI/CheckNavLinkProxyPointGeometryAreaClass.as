@@ -21,7 +21,7 @@ float32 MinLinkLengthCm = 25.0f;
 float32 MinSnapRadiusCm = 15.0f;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray Issues;
 int32 ScannedBlueprints = 0;
@@ -30,7 +30,7 @@ int32 NullAreaClassCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"Blueprint")
+	if (Assets[Index].AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -83,11 +83,11 @@ Report.SetArrayField("issues", Issues);
 
 if (Issues.Num() > 0)
 {
-	Warning(f"Found {Issues.Num()} NavLinkProxy geometry or AreaClass issues across {ScannedBlueprints} Blueprints.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} NavLinkProxy geometry or AreaClass issues across {} Blueprints.", Issues.Num(), ScannedBlueprints);
 }
 else
 {
-	Log(f"All {ScannedBlueprints} ANavLinkProxy Blueprints have valid point link spans, snap radii, and AreaClass assignments.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} ANavLinkProxy Blueprints have valid point link spans, snap radii, and AreaClass assignments.", ScannedBlueprints);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

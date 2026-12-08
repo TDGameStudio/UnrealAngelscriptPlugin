@@ -39,7 +39,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 		continue;
 	}
 
-	FString ClassName = f"{Actor.GetClass().GetName()}";
+	FString ClassName = FString::Format("{}", Actor.GetClass().GetName());
 	if (!ClassName.Contains("WorldPartitionHLOD"))
 	{
 		continue;
@@ -90,13 +90,13 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("hlodActorCount", HlodActorCount);
 Report.SetNumberField("emptyProxyCount", EmptyProxyCount);
 Report.SetNumberField("hiddenProxyCount", HiddenProxyCount);
 Report.SetNumberField("degenerateBoundsCount", DegenerateBoundsCount);
 Report.SetArrayField("issues", Issues);
 
-Log(f"Audited {HlodActorCount} HLOD proxy actors: {EmptyProxyCount} empty, {HiddenProxyCount} hidden, {DegenerateBoundsCount} degenerate bounds.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} HLOD proxy actors: {} empty, {} hidden, {} degenerate bounds.", HlodActorCount, EmptyProxyCount, HiddenProxyCount, DegenerateBoundsCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

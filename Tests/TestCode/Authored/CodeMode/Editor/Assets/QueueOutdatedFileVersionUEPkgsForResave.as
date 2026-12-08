@@ -21,7 +21,7 @@ const int32 TargetFileVersionUE5 = EUnrealEngineObjectUE5Version::AUTOMATIC_VERS
 const int32 MinAllowedUE5Version = TargetFileVersionUE5 - 4;
 
 TArray<FAssetData> AllAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), AllAssets, true);
 
 TSet<FName> SeenPackages;
 TMap<int32, int32> VersionHistogram;
@@ -65,7 +65,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 	if (UE5Ver < MinAllowedUE5Version)
 	{
 		FJsonObject Item;
-		Item.SetStringField("packageName", f"{PackageName}");
+		Item.SetStringField("packageName", FString::Format("{}", PackageName));
 		Item.SetNumberField("fileVersionUE4", UE4Ver);
 		Item.SetNumberField("fileVersionUE5", UE5Ver);
 		Item.SetNumberField("versionDelta", TargetFileVersionUE5 - UE5Ver);
@@ -75,9 +75,11 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 }
 
 FJsonObject HistogramJson;
-for (auto VersionKey, auto CountValue : VersionHistogram)
+for (auto& __Pair : VersionHistogram)
 {
-	HistogramJson.SetNumberField(f"UE5_{VersionKey}", CountValue);
+	auto VersionKey = __Pair.Key;
+	auto CountValue = __Pair.Value;
+	HistogramJson.SetNumberField(FString::Format("UE5_{}", VersionKey), CountValue);
 }
 
 FJsonObject Report;
@@ -91,11 +93,11 @@ Report.SetArrayField("resaveQueue", ResaveQueue);
 
 if (ResaveQueue.Num() > 0)
 {
-	Warning(f"Queued {ResaveQueue.Num()} outdated packages (including {LegacyUE4Packages} UE4-era files) for batch resave.");
+	UE_LOGFMT(LogAngelscript, Warning, "Queued {} outdated packages (including {} UE4-era files) for batch resave.", ResaveQueue.Num(), LegacyUE4Packages);
 }
 else
 {
-	Log(f"All {SeenPackages.Num()} packages meet the minimum UE5 serialization version ({MinAllowedUE5Version}).");
+	UE_LOGFMT(LogAngelscript, Log, "All {} packages meet the minimum UE5 serialization version ({}).", SeenPackages.Num(), MinAllowedUE5Version);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

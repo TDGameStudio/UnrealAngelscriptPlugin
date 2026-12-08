@@ -78,7 +78,7 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalComponents", TotalComponents);
 Report.SetNumberField("staleGrassMapCount", StaleCount);
 Report.SetNumberField("missingGrassDataCount", MissingDataCount);
@@ -86,11 +86,11 @@ Report.SetArrayField("staleComponents", StaleComponents);
 
 if (StaleCount > 0 || MissingDataCount > 0)
 {
-	Warning(f"Found {StaleCount} stale and {MissingDataCount} missing landscape grass map caches across {TotalComponents} components.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} stale and {} missing landscape grass map caches across {} components.", StaleCount, MissingDataCount, TotalComponents);
 }
 else
 {
-	Log(f"All {TotalComponents} landscape components have up-to-date grass map caches.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} landscape components have up-to-date grass map caches.", TotalComponents);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

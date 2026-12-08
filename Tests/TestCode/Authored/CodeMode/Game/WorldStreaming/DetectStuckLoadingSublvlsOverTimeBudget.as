@@ -60,12 +60,12 @@ for (int32 Idx = 0; Idx < StreamingLevels.Num(); ++Idx)
 	{
 		StuckCount += 1;
 		FJsonObject Item;
-		Item.SetStringField("packageName", f"{Sublevel.GetWorldAssetPackageFName()}");
+		Item.SetStringField("packageName", FString::Format("{}", Sublevel.GetWorldAssetPackageFName()));
 		Item.SetStringField("internalState", InternalState);
 		Item.SetNumberField("secondsInState", SecondsInState);
 		Item.SetNumberField("pendingAsyncPackages", PendingAsyncPackages);
 		StuckSublevels.AddObject(Item);
-		Warning(f"Sublevel {Sublevel.GetWorldAssetPackageFName()} stuck in {InternalState} for {SecondsInState}s.");
+		UE_LOGFMT(LogAngelscript, Warning, "Sublevel {} stuck in {} for {}s.", Sublevel.GetWorldAssetPackageFName(), InternalState, SecondsInState);
 	}
 }
 
@@ -77,6 +77,6 @@ Report.SetNumberField("maxTransitionBudgetSec", MaxTransitionSeconds);
 Report.SetNumberField("longestTransitionSec", LongestTransitionSec);
 Report.SetArrayField("stuckSublevels", StuckSublevels);
 
-Log(f"Stuck sublevel audit: {StuckCount} of {TransitioningCount} transitioning sublevels exceeded {MaxTransitionSeconds}s.");
+UE_LOGFMT(LogAngelscript, Log, "Stuck sublevel audit: {} of {} transitioning sublevels exceeded {}s.", StuckCount, TransitioningCount, MaxTransitionSeconds);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

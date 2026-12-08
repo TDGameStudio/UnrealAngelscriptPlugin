@@ -83,11 +83,11 @@ Report.SetArrayField("driftFindings", DriftFindings);
 
 if (StaleMemoryCount > 0)
 {
-	Warning(f"AI stimulus memory audit detected {StaleMemoryCount} expired or leaked perception entries out of {AuditedStimuli}.");
+	UE_LOGFMT(LogAngelscript, Warning, "AI stimulus memory audit detected {} expired or leaked perception entries out of {}.", StaleMemoryCount, AuditedStimuli);
 }
 else
 {
-	Log(f"AI stimulus memory expiration audit clean across {AuditedStimuli} active stimulus records.");
+	UE_LOGFMT(LogAngelscript, Log, "AI stimulus memory expiration audit clean across {} active stimulus records.", AuditedStimuli);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

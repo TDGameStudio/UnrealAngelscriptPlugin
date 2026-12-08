@@ -24,7 +24,7 @@ class UFactoryPropertyHolder : UObject
 
 bool SubclassPropertyActsAsFactory()
 {
-	UFactoryPropertyHolder Holder = NewObject(GetTransientPackage(), UFactoryPropertyHolder::StaticClass(), n"FactoryPropertyHolder", true);
+	UFactoryPropertyHolder Holder = NewObject(GetTransientPackage(), UFactoryPropertyHolder::StaticClass(), FName("FactoryPropertyHolder"), true);
 	if (Holder == nullptr)
 	{
 		return false;
@@ -32,7 +32,7 @@ bool SubclassPropertyActsAsFactory()
 
 	Holder.ObjectClass = UFactoryPropertyDerived::StaticClass();
 
-	UObject Produced = NewObject(GetTransientPackage(), Holder.ObjectClass, n"FactoryPropertyProduced", true);
+	UObject Produced = NewObject(GetTransientPackage(), Holder.ObjectClass, FName("FactoryPropertyProduced"), true);
 	return Produced != nullptr
 		&& Cast<UFactoryPropertyDerived>(Produced) != nullptr;
 }

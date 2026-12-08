@@ -19,12 +19,12 @@
  */
 void OnAuditEnter()
 {
-	Log("Transient enter callback must never escape into storage.");
+	UE_LOGFMT(LogAngelscript, Log, "Transient enter callback must never escape into storage.");
 }
 
 void OnAuditExit()
 {
-	Log("Transient exit callback must never escape into storage.");
+	UE_LOGFMT(LogAngelscript, Log, "Transient exit callback must never escape into storage.");
 }
 
 void Main()
@@ -33,7 +33,7 @@ void Main()
 	auto SecondHandler = @OnAuditExit;
 	if (FirstHandler != nullptr && SecondHandler != nullptr)
 	{
-		Log("Captured transient handlers for deferred dispatch.");
+		UE_LOGFMT(LogAngelscript, Log, "Captured transient handlers for deferred dispatch.");
 	}
 }
 /** @end */

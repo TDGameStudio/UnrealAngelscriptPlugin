@@ -76,6 +76,6 @@ Report.SetNumberField("uniqueShortNames", ShortNameCounts.Num());
 Report.SetNumberField("collisionGroupCount", CollisionGroupCount);
 Report.SetArrayField("collisions", Collisions);
 
-Log(f"Scanned {RecordedNames.Num()} UClasses: found {CollisionGroupCount} duplicate short class name groups.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} UClasses: found {} duplicate short class name groups.", RecordedNames.Num(), CollisionGroupCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

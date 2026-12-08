@@ -52,7 +52,7 @@ class ACoverageStringNameTextActor : AActor
 
 		StringFromInt = FString::FromInt(314);
 		NumericStringRoundTrip = StringFromInt == "314" && FString::FromInt(-12) == "-12";
-		NameRoundTrip = StringFromName == Source && NameFromString == n"CoverageName";
+		NameRoundTrip = StringFromName == Source && NameFromString == FName("CoverageName");
 		TextRoundTrip = StringFromText == "CoverageText";
 	}
 }
@@ -204,15 +204,15 @@ class AFunctionalStringInterpolationActor : AActor
 	void BeginPlay()
 	{
 		FString WhoName = "World";
-		Greeting = f"Hello {WhoName}!";
+		Greeting = FString::Format("Hello {}!", WhoName);
 
 		int32 A = 1;
 		int32 B = 2;
 		int32 C = 3;
-		Composite = f"{A} {B} in {C}s";
+		Composite = FString::Format("{} {} in {}s", A, B, C);
 
-		bFNameLiteralEqualsConstructor = (n"Tag" == FName("Tag"));
-		bFNameLiteralIsCaseInsensitive = (n"tag" == FName("TAG"));
+		bFNameLiteralEqualsConstructor = (FName("Tag") == FName("Tag"));
+		bFNameLiteralIsCaseInsensitive = (FName("tag") == FName("TAG"));
 	}
 
 	/**
@@ -253,7 +253,7 @@ class AFunctionalStringInterpolationActor : AActor
 	FString InterpolateEmptyWhoName()
 	{
 		FString WhoName = "";
-		return f"Hello {WhoName}!";
+		return FString::Format("Hello {}!", WhoName);
 	}
 
 	/**
@@ -268,7 +268,7 @@ class AFunctionalStringInterpolationActor : AActor
 	UFUNCTION()
 	bool VerifyFNameNoneNotTag()
 	{
-		return n"Tag" != NAME_None;
+		return FName("Tag") != NAME_None;
 	}
 }
 /** @end */
@@ -323,8 +323,8 @@ class ACoverageFStringContainerActor : AActor
 		StringArray.Add("Second");
 		StringArray.Add("Third");
 
-		NameArray.Add(n"Alpha");
-		NameArray.Add(n"Beta");
+		NameArray.Add(FName("Alpha"));
+		NameArray.Add(FName("Beta"));
 		NameArray.Add(NAME_None);
 
 		TextArray.Add(FText::FromString("Text1"));
@@ -337,22 +337,22 @@ class ACoverageFStringContainerActor : AActor
 		IntToStringMap.Add(10, "Ten");
 		IntToStringMap.Add(20, "Twenty");
 
-		IntToNameMap.Add(10, n"TenName");
-		IntToNameMap.Add(20, n"TwentyName");
+		IntToNameMap.Add(10, FName("TenName"));
+		IntToNameMap.Add(20, FName("TwentyName"));
 
 		IntToTextMap.Add(10, FText::FromString("TenText"));
 		IntToTextMap.Add(20, FText::FromString("TwentyText"));
 
-		NameToIntMap.Add(n"First", 100);
-		NameToIntMap.Add(n"Second", 200);
+		NameToIntMap.Add(FName("First"), 100);
+		NameToIntMap.Add(FName("Second"), 200);
 		NameToIntMap.Add(NAME_None, 300);
 
 		StringSet.Add("Apple");
 		StringSet.Add("Banana");
 		StringSet.Add("Apple");  // Duplicate
 
-		NameSet.Add(n"Tag1");
-		NameSet.Add(n"Tag2");
+		NameSet.Add(FName("Tag1"));
+		NameSet.Add(FName("Tag2"));
 	}
 
 	/**
@@ -464,10 +464,10 @@ class ACoverageFStringDefaultsActor : AActor
 	FString NoDefaultString;
 
 	UPROPERTY()
-	FName NameValue = n"MyName";
+	FName NameValue = FName("MyName");
 
 	UPROPERTY()
-	FName EmptyName = n"";
+	FName EmptyName = FName("");
 
 	UPROPERTY()
 	FText TextValue;
@@ -495,11 +495,11 @@ class ACoverageFStringDefaultsActor : AActor
 		{
 			return false;
 		}
-		if (NameValue != n"MyName")
+		if (NameValue != FName("MyName"))
 		{
 			return false;
 		}
-		if (EmptyName != n"")
+		if (EmptyName != FName(""))
 		{
 			return false;
 		}
@@ -526,7 +526,7 @@ class ACoverageFStringDefaultsActor : AActor
 		{
 			return false;
 		}
-		return EmptyName == n"";
+		return EmptyName == FName("");
 	}
 
 	/**
@@ -565,7 +565,7 @@ class ACoverageFStringReplicationActor : AActor
 	FString ReplicatedString = "Initial";
 
 	UPROPERTY(Replicated)
-	FName ReplicatedName = n"InitialName";
+	FName ReplicatedName = FName("InitialName");
 
 	UPROPERTY(ReplicatedUsing=OnRep_DisplayText)
 	FText DisplayText;
@@ -596,7 +596,7 @@ class ACoverageFStringReplicationActor : AActor
 		{
 			return false;
 		}
-		if (ReplicatedName != n"InitialName")
+		if (ReplicatedName != FName("InitialName"))
 		{
 			return false;
 		}
@@ -740,14 +740,14 @@ class ACoverageFStringWriteActor : AActor
 	bool VerifyNameValueDefaultAndBoundary()
 	{
 		bool bDefaultNone = NameValue == NAME_None;
-		NameValue = n"TestName";
+		NameValue = FName("TestName");
 		FName Copy = NameValue;
 		Copy = NAME_None;
 		if (!bDefaultNone)
 		{
 			return false;
 		}
-		if (NameValue != n"TestName")
+		if (NameValue != FName("TestName"))
 		{
 			return false;
 		}
@@ -782,7 +782,7 @@ class ACoverageFStringScriptApiSurfaceActor : AActor
 	FString StoredString = "InitialString";
 
 	UPROPERTY()
-	FName StoredName = n"InitialName";
+	FName StoredName = FName("InitialName");
 
 	UPROPERTY()
 	FText StoredText;
@@ -802,7 +802,7 @@ class ACoverageFStringScriptApiSurfaceActor : AActor
 		{
 			Mask |= 1;
 		}
-		if (StoredName == n"InitialName")
+		if (StoredName == FName("InitialName"))
 		{
 			Mask |= 2;
 		}
@@ -825,7 +825,7 @@ class ACoverageFStringScriptApiSurfaceActor : AActor
 	int RewriteAndReadState()
 	{
 		StoredString = "ScriptString";
-		StoredName = n"ScriptName";
+		StoredName = FName("ScriptName");
 		StoredText = FText::FromString("Script Text");
 
 		int Mask = 0;
@@ -833,7 +833,7 @@ class ACoverageFStringScriptApiSurfaceActor : AActor
 		{
 			Mask |= 1;
 		}
-		if (StoredName == n"ScriptName")
+		if (StoredName == FName("ScriptName"))
 		{
 			Mask |= 2;
 		}
@@ -1092,7 +1092,7 @@ class UCompilerStringDefaultCarrier : UObject
 bool ObserveNameNominal()
 {
 	FName DefaultName;
-	FName Source = n"Alpha";
+	FName Source = FName("Alpha");
 	FName Copied(Source);
 	FName FromString("Alpha_1");
 	return DefaultName.IsNone() && Copied == Source && FromString.GetPlainNameString() == "Alpha" && FromString.GetNumber() == 1;
@@ -1134,9 +1134,9 @@ bool ObserveSurface016Nominal()
 
 bool ObserveSTATICNAMENominal()
 {
-	FName Literal = n"Alpha";
+	FName Literal = FName("Alpha");
 	const FName NoneRef = NAME_None;
-	return NoneRef.IsNone() && Literal != NAME_None && Literal == n"Alpha";
+	return NoneRef.IsNone() && Literal != NAME_None && Literal == FName("Alpha");
 }
 /** @end */
 /**
@@ -1154,9 +1154,9 @@ bool ObserveSTATICNAMENominal()
 bool ObserveAssignmentNominal()
 {
 	FName Left = NAME_None;
-	FName Right = n"Alpha";
+	FName Right = FName("Alpha");
 	Left = Right;
-	FString Formatted = f"{Left}";
+	FString Formatted = FString::Format("{}", Left);
 	return Left == Right && Left != NAME_None && Formatted.Len() > 0;
 }
 /** @end */
@@ -1174,7 +1174,7 @@ bool ObserveAssignmentNominal()
  */
 bool ObserveAddAssignNominal()
 {
-	FName Name = n"Alpha";
+	FName Name = FName("Alpha");
 	FString Combined = Name + "_Tail";
 	FString Operand = "_Tail";
 	Name += Operand;
@@ -1197,7 +1197,7 @@ bool ObserveAddAssignNominal()
  */
 bool ObserveSetNumberNominal()
 {
-	FName Name = n"Alpha";
+	FName Name = FName("Alpha");
 	int32 Before = Name.GetNumber();
 	Name.SetNumber(1);
 	int32 AfterFirst = Name.GetNumber();
@@ -1223,9 +1223,9 @@ bool ObserveSetNumberNominal()
  */
 bool ObserveEqualityNominal()
 {
-	FName Left = n"Alpha";
-	FName Right = n"Alpha";
-	FName Other = n"Beta";
+	FName Left = FName("Alpha");
+	FName Right = FName("Alpha");
+	FName Other = FName("Beta");
 	bool bSame = Left == Right;
 	bool bDifferent = Left == Other;
 	bool bVsNone = Left == NAME_None;
@@ -1248,8 +1248,8 @@ bool ObserveEqualityNominal()
  */
 bool ObserveCompareNominal()
 {
-	FName Alpha = n"Alpha";
-	FName Beta = n"Beta";
+	FName Alpha = FName("Alpha");
+	FName Beta = FName("Beta");
 	int32 Self = Alpha.Compare(Alpha);
 	int32 Ordered = Alpha.Compare(Beta);
 	return Self == 0 && Ordered != 0;
@@ -1270,7 +1270,7 @@ bool ObserveCompareNominal()
 bool ObserveIsNoneNominal()
 {
 	bool bNoneIsNone = NAME_None.IsNone();
-	bool bAlphaIsNone = n"Alpha".IsNone();
+	bool bAlphaIsNone = FName("Alpha").IsNone();
 	return bNoneIsNone && !bAlphaIsNone;
 }
 /** @end */
@@ -1288,9 +1288,9 @@ bool ObserveIsNoneNominal()
  */
 bool ObserveGetNumberNominal()
 {
-	FName Plain = n"Alpha";
+	FName Plain = FName("Alpha");
 	int32 PlainNumber = Plain.GetNumber();
-	FName Numbered = n"Alpha_1";
+	FName Numbered = FName("Alpha_1");
 	int32 NumberedValue = Numbered.GetNumber();
 	return PlainNumber == 0 && NumberedValue == 1 && Numbered.GetPlainNameString() == "Alpha";
 }
@@ -1309,7 +1309,7 @@ bool ObserveGetNumberNominal()
  */
 bool ObserveGetPlainNameStringNominal()
 {
-	FName Numbered = n"Alpha_1";
+	FName Numbered = FName("Alpha_1");
 	FString Plain = Numbered.GetPlainNameString();
 	FString NonePlain = NAME_None.GetPlainNameString();
 	return Plain == "Alpha" && NonePlain == "None";
@@ -1329,12 +1329,12 @@ bool ObserveGetPlainNameStringNominal()
  */
 bool ObserveIsEqualNominal()
 {
-	FName Alpha = n"Alpha";
-	FName Lower = n"alpha";
+	FName Alpha = FName("Alpha");
+	FName Lower = FName("alpha");
 	bool bIgnoreCase = Alpha.IsEqual(Lower);
 	bool bDefaultEqualsSelf = Alpha.IsEqual(Alpha);
 	bool bHonorSelf = Alpha.IsEqual(Alpha, false, true);
-	bool bHonorBeta = Alpha.IsEqual(n"Beta", false, true);
+	bool bHonorBeta = Alpha.IsEqual(FName("Beta"), false, true);
 	return bIgnoreCase && bDefaultEqualsSelf && bHonorSelf && !bHonorBeta;
 }
 /** @end */
@@ -1352,9 +1352,9 @@ bool ObserveIsEqualNominal()
  */
 bool ObserveGetHashNominal()
 {
-	FName Alpha = n"Alpha";
-	FName Same = n"Alpha";
-	FName Other = n"Beta";
+	FName Alpha = FName("Alpha");
+	FName Same = FName("Alpha");
+	FName Other = FName("Beta");
 	uint AlphaHash = Alpha.GetHash();
 	uint SameHash = Same.GetHash();
 	uint OtherHash = Other.GetHash();

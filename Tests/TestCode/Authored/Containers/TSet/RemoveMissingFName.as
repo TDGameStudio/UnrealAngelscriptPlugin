@@ -13,7 +13,7 @@
 bool RemoveMissingFName()
 {
 	TSet<FName> Values;
-	Values.Add(n"Red");
-	return !Values.Remove(n"Missing") && Values.Num() == 1 && Values.Contains(n"Red");
+	Values.Add(FName("Red"));
+	return !Values.Remove(FName("Missing")) && Values.Num() == 1 && Values.Contains(FName("Red"));
 }
 /** @end */

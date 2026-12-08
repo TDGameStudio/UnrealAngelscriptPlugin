@@ -53,7 +53,7 @@ for (int32 Index = 0; Index < Samples.Num(); ++Index)
 		Item.SetNumberField("driftCm", DriftCm);
 		Item.SetStringField("lodTier", Sample.LODTierName);
 		DesyncedEntities.AddObject(Item);
-		Warning(f"Mass entity {Sample.EntityHandleLabel} drifted {DriftCm} cm from actor {Sample.ActorName}.");
+		UE_LOGFMT(LogAngelscript, Warning, "Mass entity {} drifted {} cm from actor {}.", Sample.EntityHandleLabel, DriftCm, Sample.ActorName);
 	}
 }
 
@@ -63,6 +63,6 @@ Report.SetNumberField("desyncedCount", DesyncedEntities.Num());
 Report.SetNumberField("peakDriftCm", PeakDriftCm);
 Report.SetArrayField("desyncedEntities", DesyncedEntities);
 
-Log(f"Mass visual sync audit: {DesyncedEntities.Num()}/{Samples.Num()} entities drifted > {MaxAllowedDriftCm} cm (peak={PeakDriftCm} cm).");
+UE_LOGFMT(LogAngelscript, Log, "Mass visual sync audit: {}/{} entities drifted > {} cm (peak={} cm).", DesyncedEntities.Num(), Samples.Num(), MaxAllowedDriftCm, PeakDriftCm);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

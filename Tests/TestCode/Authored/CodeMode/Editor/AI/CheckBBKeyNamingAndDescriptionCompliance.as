@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray Violations;
 int32 ScannedBlackboards = 0;
@@ -28,7 +28,7 @@ int32 MissingDescriptionCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"BlackboardData")
+	if (Assets[Index].AssetClassPath.AssetName != FName("BlackboardData"))
 	{
 		continue;
 	}
@@ -79,11 +79,11 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"Found {Violations.Num()} Blackboard key hygiene issues ({NamingViolationCount} naming, {MissingDescriptionCount} missing descriptions) across {TotalKeysChecked} keys.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Blackboard key hygiene issues ({} naming, {} missing descriptions) across {} keys.", Violations.Num(), NamingViolationCount, MissingDescriptionCount, TotalKeysChecked);
 }
 else
 {
-	Log(f"All {TotalKeysChecked} Blackboard keys across {ScannedBlackboards} assets pass naming and description compliance.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} Blackboard keys across {} assets pass naming and description compliance.", TotalKeysChecked, ScannedBlackboards);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

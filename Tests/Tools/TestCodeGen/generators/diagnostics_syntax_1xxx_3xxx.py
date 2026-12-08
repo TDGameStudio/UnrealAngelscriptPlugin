@@ -74,8 +74,6 @@ def _build_syntax_diagnostics() -> list[NegativeCase]:
         (3204, "continue-missing-semi", "expected ';' after continue", f"void F() {{ while(true) {{ continue {r('}')} }} }}"),
         (3205, "default-missing-colon", "expected ':' after default", f"void F(int X) {{ switch(X) {{ default {r('break')}; }} }}"),
         (3206, "do-missing-while", "expected 'while' after do body", f"void F() {{ do {{ break; }} {r(';')}}}"),
-        (3207, "fallthrough-missing-semi", "expected ';' after fallthrough", f"void F(int X) {{ switch(X) {{ case 1: fallthrough {r('case')} 2: break; }} }}"),
-        (3208, "fallthrough-outside", "fallthrough outside switch", f"void F() {{ {r('fallthrough;')} }}"),
         (3209, "for-missing-rparen", "expected ')' after for header", f"void F() {{ for (int I = 0; I < 1; ++I {r('{')} }} }}"),
         (3210, "for-missing-cond-semi", "expected ';' after for condition", f"void F() {{ for (int I = 0; I < 1 {r(')')} {{}} }}"),
         (3211, "for-missing-init-semi", "expected ';' after for initializer", f"void F() {{ for (int I = 0 {r('I')} < 1; ++I) {{}} }}"),

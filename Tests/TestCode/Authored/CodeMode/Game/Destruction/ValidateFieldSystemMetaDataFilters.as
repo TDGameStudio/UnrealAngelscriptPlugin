@@ -58,7 +58,7 @@ for (int32 Idx = 0; Idx < FilterEntries.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("inspectedCommands", FilterEntries.Num());
 Report.SetNumberField("missingFilterCount", MissingFilterCount);
 Report.SetNumberField("broadFilterCount", BroadFilterCount);
@@ -66,11 +66,11 @@ Report.SetArrayField("flaggedFilters", FlaggedFilters);
 
 if (FlaggedFilters.Num() > 0)
 {
-	Warning(f"Found {FlaggedFilters.Num()} Chaos FieldSystem commands with missing or overly broad metadata filters.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Chaos FieldSystem commands with missing or overly broad metadata filters.", FlaggedFilters.Num());
 }
 else
 {
-	Log(f"All {FilterEntries.Num()} active FieldSystem commands use targeted metadata filters.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} active FieldSystem commands use targeted metadata filters.", FilterEntries.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

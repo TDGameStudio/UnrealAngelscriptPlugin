@@ -66,8 +66,10 @@ for (int32 DomainIdx = 0; DomainIdx < Domains.Num(); ++DomainIdx)
 }
 
 FJsonObject DomainBreakdown;
-for (auto Key, auto Value : ScalabilityCountByDomain)
+for (auto& __Pair : ScalabilityCountByDomain)
 {
+	auto Key = __Pair.Key;
+	auto Value = __Pair.Value;
 	DomainBreakdown.SetNumberField(Key, Value);
 }
 
@@ -77,6 +79,6 @@ Report.SetNumberField("overriddenOutsideScalability", HijackedCount);
 Report.SetObjectField("byDomain", DomainBreakdown);
 Report.SetArrayField("hijackedCVars", HijackedVars);
 
-Log(f"Audited {TotalScalabilityVars} ECVF_Scalability CVars; {HijackedCount} are overridden outside SetByScalability.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} ECVF_Scalability CVars; {} are overridden outside SetByScalability.", TotalScalabilityVars, HijackedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

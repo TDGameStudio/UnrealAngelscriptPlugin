@@ -18,14 +18,14 @@
  * @topic CodeMode
  */
 TArray<FAssetData> WidgetAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), WidgetAssets, true);
 
 FJsonArray MissingBrushResources;
 int32 ButtonsInspected = 0;
 
 for (int32 i = 0; i < WidgetAssets.Num(); ++i)
 {
-	if (WidgetAssets[i].AssetClassPath.GetAssetName() != n"WidgetBlueprint")
+	if (WidgetAssets[i].AssetClassPath.GetAssetName() != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -85,5 +85,5 @@ Report.SetNumberField("brokenButtonCount", MissingBrushResources.Num());
 Report.SetArrayField("brokenButtons", MissingBrushResources);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Inspected {ButtonsInspected} UButton styles; found {MissingBrushResources.Num()} buttons with missing brush resources.");
+UE_LOGFMT(LogAngelscript, Log, "Inspected {} UButton styles; found {} buttons with missing brush resources.", ButtonsInspected, MissingBrushResources.Num());
 /** @end */

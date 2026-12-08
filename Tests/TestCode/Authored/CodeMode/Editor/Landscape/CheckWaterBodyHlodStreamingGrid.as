@@ -44,12 +44,12 @@ for (int32 Index = 0; Index < WaterBodies.Num(); ++Index)
 	if (BodyType == "Ocean" && bSpatiallyLoaded)
 	{
 		SpatiallyLoadedOceans += 1;
-		StreamingWarnings.AddString(f"Ocean '{Body.GetActorNameOrLabel()}' is spatially loaded on grid '{RuntimeGrid}'; should remain always loaded.");
+		StreamingWarnings.AddString(FString::Format("Ocean '{}' is spatially loaded on grid '{}'; should remain always loaded.", Body.GetActorNameOrLabel(), RuntimeGrid));
 	}
 	if (bSpatiallyLoaded && HLODLayer.IsEmpty())
 	{
 		MissingHLODWaterBodies += 1;
-		StreamingWarnings.AddString(f"Spatially loaded WaterBody '{Body.GetActorNameOrLabel()}' has no HLODLayer assigned.");
+		StreamingWarnings.AddString(FString::Format("Spatially loaded WaterBody '{}' has no HLODLayer assigned.", Body.GetActorNameOrLabel()));
 	}
 }
 
@@ -63,11 +63,11 @@ for (int32 ZoneIdx = 0; ZoneIdx < WaterZones.Num(); ++ZoneIdx)
 	if (WorldPartitionAudit::IsActorSpatiallyLoaded(Zone))
 	{
 		SpatiallyLoadedZones += 1;
-		StreamingWarnings.AddString(f"WaterZone '{Zone.GetActorNameOrLabel()}' is spatially loaded; unload can drop WaterInfoTexture for overlapping rivers.");
+		StreamingWarnings.AddString(FString::Format("WaterZone '{}' is spatially loaded; unload can drop WaterInfoTexture for overlapping rivers.", Zone.GetActorNameOrLabel()));
 	}
 }
 
-Log(f"Water streaming audit: {SpatiallyLoadedOceans} spatial oceans, {MissingHLODWaterBodies} missing HLODs, {SpatiallyLoadedZones} spatial WaterZones.");
+UE_LOGFMT(LogAngelscript, Log, "Water streaming audit: {} spatial oceans, {} missing HLODs, {} spatial WaterZones.", SpatiallyLoadedOceans, MissingHLODWaterBodies, SpatiallyLoadedZones);
 
 FJsonObject Report;
 Report.SetNumberField("waterBodyCount", WaterBodies.Num());

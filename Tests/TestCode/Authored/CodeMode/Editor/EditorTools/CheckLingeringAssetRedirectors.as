@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> RedirectorAssets;
-FTopLevelAssetPath RedirectorClassPath(n"/Script/CoreUObject", n"ObjectRedirector");
+FTopLevelAssetPath RedirectorClassPath(FName("/Script/CoreUObject"), FName("ObjectRedirector"));
 IAssetRegistry::GetAssetsByClass(RedirectorClassPath, RedirectorAssets);
 
 FAssetRegistryDependencyOptions RefOptions;
@@ -64,8 +64,8 @@ Report.SetArrayField("activeRedirectors", ActiveRedirectors);
 
 if (GameRedirectorCount > 0)
 {
-	Warning(f"Found {GameRedirectorCount} lingering ObjectRedirectors under /Game ({OrphanRedirectors.Num()} orphans, {ActiveRedirectors.Num()} active).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} lingering ObjectRedirectors under /Game ({} orphans, {} active).", GameRedirectorCount, OrphanRedirectors.Num(), ActiveRedirectors.Num());
 }
-Log(f"Audited lingering /Game ObjectRedirectors: {GameRedirectorCount} total.");
+UE_LOGFMT(LogAngelscript, Log, "Audited lingering /Game ObjectRedirectors: {} total.", GameRedirectorCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

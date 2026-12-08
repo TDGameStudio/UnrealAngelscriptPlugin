@@ -18,7 +18,7 @@ class UTMapContainsObject : UObject
 bool ContainsKeyUObject()
 {
 	TMap<int, UObject> Map;
-	UObject First = NewObject(GetTransientPackage(), UTMapContainsObject::StaticClass(), n"TMapContains_First", true);
+	UObject First = NewObject(GetTransientPackage(), UTMapContainsObject::StaticClass(), FName("TMapContains_First"), true);
 	if (First == nullptr)
 	{
 		return false;

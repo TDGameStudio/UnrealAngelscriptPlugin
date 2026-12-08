@@ -61,7 +61,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			InvalidSetupCount++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Prim.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Prim.GetName()));
 			Item.SetNumberField("comNudgeLengthCm", ComNudgeLen);
 			Item.SetNumberField("boundsRadiusCm", BoundsRadius);
 			Item.SetNumberField("massScale", Body.MassScale);
@@ -73,18 +73,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedBodies", AuditedBodies);
 Report.SetNumberField("invalidSetupCount", InvalidSetupCount);
 Report.SetArrayField("invalidBodies", InvalidBodies);
 
 if (InvalidSetupCount > 0)
 {
-	Warning(f"Found {InvalidSetupCount} rigid bodies with invalid COMNudge, MassScale, or InertiaTensorScale.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} rigid bodies with invalid COMNudge, MassScale, or InertiaTensorScale.", InvalidSetupCount);
 }
 else
 {
-	Log(f"COM and mass scale audit passed for {AuditedBodies} simulating bodies.");
+	UE_LOGFMT(LogAngelscript, Log, "COM and mass scale audit passed for {} simulating bodies.", AuditedBodies);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

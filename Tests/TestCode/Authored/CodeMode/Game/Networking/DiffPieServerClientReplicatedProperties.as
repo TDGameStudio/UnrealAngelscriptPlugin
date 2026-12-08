@@ -87,11 +87,11 @@ Report.SetArrayField("desyncs", DesyncEntries);
 
 if (TotalDesyncs > 0)
 {
-	Warning(f"PIE Server-vs-Client diff found {TotalDesyncs} live CPF_Net property desyncs across {ComparedPairs} paired actors.");
+	UE_LOGFMT(LogAngelscript, Warning, "PIE Server-vs-Client diff found {} live CPF_Net property desyncs across {} paired actors.", TotalDesyncs, ComparedPairs);
 }
 else
 {
-	Log(f"PIE Server-vs-Client diff clean across {ComparedPairs} paired actors and {ClientWorlds.Num()} clients.");
+	UE_LOGFMT(LogAngelscript, Log, "PIE Server-vs-Client diff clean across {} paired actors and {} clients.", ComparedPairs, ClientWorlds.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment/HeroProps", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment/HeroProps"), Assets, true);
 
 TArray<float> TargetPercents;
 TargetPercents.Add(1.0);
@@ -81,6 +81,6 @@ Report.SetNumberField("auditedMultiLodProps", AuditedCount);
 Report.SetNumberField("updatedCount", UpdatedMeshes.Num());
 Report.SetArrayField("updatedMeshes", UpdatedMeshes);
 
-Log(f"Synchronized FMeshReductionSettings on {UpdatedMeshes.Num()} of {AuditedCount} hero prop static meshes.");
+UE_LOGFMT(LogAngelscript, Log, "Synchronized FMeshReductionSettings on {} of {} hero prop static meshes.", UpdatedMeshes.Num(), AuditedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

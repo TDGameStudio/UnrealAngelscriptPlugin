@@ -72,7 +72,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 		{
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Audio.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Audio.GetName()));
 			Item.SetBoolField("isAmbientSoundActor", Cast<AAmbientSound>(Actor) != nullptr);
 			Item.SetBoolField("isPlaying", bPlaying);
 			Item.SetBoolField("isActive", bActive);
@@ -88,6 +88,6 @@ Report.SetNumberField("activeNotPlayingCount", ActiveNotPlayingCount);
 Report.SetNumberField("tickingIdleAudioCount", TickingIdleAudioCount);
 Report.SetArrayField("findings", Findings);
 
-Log(f"Audio hygiene check: {TotalAudioComps} components, {ActiveNotPlayingCount} active-not-playing, {TickingIdleAudioCount} idle-ticking.");
+UE_LOGFMT(LogAngelscript, Log, "Audio hygiene check: {} components, {} active-not-playing, {} idle-ticking.", TotalAudioComps, ActiveNotPlayingCount, TickingIdleAudioCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

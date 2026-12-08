@@ -25,7 +25,7 @@ if (World == nullptr)
 TArray<AAIController> Controllers;
 GetAllActorsOfClass(Controllers);
 TArray<AActor> Targets;
-GetAllActorsOfClassWithTag(n"Objective", Targets);
+GetAllActorsOfClassWithTag(FName("Objective"), Targets);
 
 FCollisionShape AgentCapsule = FCollisionShape::MakeCapsule(38.0f, 88.0f);
 FJsonArray PartialPaths;
@@ -67,6 +67,6 @@ Report.SetNumberField("pairsTested", PairsTested);
 Report.SetNumberField("blockedCorridorCount", PartialPaths.Num());
 Report.SetArrayField("partialPaths", PartialPaths);
 
-Log(f"Tested {PairsTested} AI-to-objective corridors: {PartialPaths.Num()} obstructed.");
+UE_LOGFMT(LogAngelscript, Log, "Tested {} AI-to-objective corridors: {} obstructed.", PairsTested, PartialPaths.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

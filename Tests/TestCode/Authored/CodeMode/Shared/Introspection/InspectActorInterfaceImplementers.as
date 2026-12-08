@@ -76,7 +76,7 @@ for (int32 ActorIdx = 0; ActorIdx < ActorClasses.Num(); ++ActorIdx)
 
 	if (ImplementedForActor >= 4)
 	{
-		Log(f"Actor class {ActorCls.GetName().ToString()} implements {ImplementedForActor} UInterfaces.");
+		UE_LOGFMT(LogAngelscript, Log, "Actor class {} implements {} UInterfaces.", ActorCls.GetName().ToString(), ImplementedForActor);
 	}
 }
 
@@ -86,6 +86,6 @@ Report.SetNumberField("actorClassCount", ActorClasses.Num());
 Report.SetNumberField("totalInterfaceBindings", MatchedImplementations);
 Report.SetArrayField("sampleBindings", SampleBindings);
 
-Log(f"Found {MatchedImplementations} actor-to-interface implementations across {ActorClasses.Num()} actor classes.");
+UE_LOGFMT(LogAngelscript, Log, "Found {} actor-to-interface implementations across {} actor classes.", MatchedImplementations, ActorClasses.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

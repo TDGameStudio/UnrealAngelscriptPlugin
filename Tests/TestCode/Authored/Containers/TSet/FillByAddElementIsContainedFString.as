@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TSet<FString> is filled by Add.
+ * @summary An & TSet<FString> is filled by Add.
  * @topic Containers
  *
  * FillByAddElementIsContainedFString
  */
 /**
  * @begin FillByAddElementIsContainedFString
- * @summary An &out TSet<FString> is filled by Add.
+ * @summary An & TSet<FString> is filled by Add.
  * @topic Containers
  */
-void FillByAddElementIsContainedFString(TSet<FString>&out Result)
+void FillByAddElementIsContainedFString(TSet<FString>& Result)
 {
 	Result.Add("alpha");
 	Result.Add("beta");

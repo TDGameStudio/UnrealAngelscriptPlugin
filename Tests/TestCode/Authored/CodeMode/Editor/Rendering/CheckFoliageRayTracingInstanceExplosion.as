@@ -59,11 +59,11 @@ Report.SetArrayField("explodingFoliageTypes", ExplodingFoliageTypes);
 
 if (ExplodingFoliageTypes.Num() > 0)
 {
-	Warning(f"Found {ExplodingFoliageTypes.Num()} foliage types exceeding {MaxRtFoliageInstancesPerType} Ray Tracing instances ({TotalRtFoliageInstances} total).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} foliage types exceeding {} Ray Tracing instances ({} total).", ExplodingFoliageTypes.Num(), MaxRtFoliageInstancesPerType, TotalRtFoliageInstances);
 }
 else
 {
-	Log(f"Foliage Ray Tracing instance count is within limits ({TotalRtFoliageInstances} total instances).");
+	UE_LOGFMT(LogAngelscript, Log, "Foliage Ray Tracing instance count is within limits ({} total instances).", TotalRtFoliageInstances);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

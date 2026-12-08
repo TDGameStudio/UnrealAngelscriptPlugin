@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<int32> is filled by MoveAssignFrom of a local source.
+ * @summary An & TArray<int32> is filled by MoveAssignFrom of a local source.
  * @topic Containers
  *
  * FillByMoveAssignFrom
  */
 /**
  * @begin FillByMoveAssignFrom
- * @summary An &out TArray<int32> is filled by MoveAssignFrom of a local source.
+ * @summary An & TArray<int32> is filled by MoveAssignFrom of a local source.
  * @topic Containers
  */
-void FillByMoveAssignFrom(TArray<int32>&out Result)
+void FillByMoveAssignFrom(TArray<int32>& Result)
 {
 	TArray<int32> Source;
 	Source.Add(1);

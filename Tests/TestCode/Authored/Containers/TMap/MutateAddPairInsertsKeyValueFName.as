@@ -1,17 +1,17 @@
 /**
  * @version v1
- * @summary An &inout TMap<FName, int> receives Add of a third pair.
+ * @summary An & TMap<FName, int> receives Add of a third pair.
  * @topic Containers
  *
  * MutateAddPairInsertsKeyValueFName
  */
 /**
  * @begin MutateAddPairInsertsKeyValueFName
- * @summary An &inout TMap<FName, int> receives Add of a third pair.
+ * @summary An & TMap<FName, int> receives Add of a third pair.
  * @topic Containers
  */
-void MutateAddPairInsertsKeyValueFName(TMap<FName, int>&inout Values)
+void MutateAddPairInsertsKeyValueFName(TMap<FName, int>& Values)
 {
-	Values.Add(n"Blue", 3);
+	Values.Add(FName("Blue"), 3);
 }
 /** @end */

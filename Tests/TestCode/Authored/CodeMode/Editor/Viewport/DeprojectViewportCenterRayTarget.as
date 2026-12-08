@@ -72,6 +72,6 @@ Report.SetNumberField("raysCast", SampleUVs.Num());
 Report.SetNumberField("raysHit", HitCount);
 Report.SetArrayField("samples", Samples);
 
-Log(f"Deprojected {SampleUVs.Num()} composition rays from viewport; {HitCount} hit scene geometry.");
+UE_LOGFMT(LogAngelscript, Log, "Deprojected {} composition rays from viewport; {} hit scene geometry.", SampleUVs.Num(), HitCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

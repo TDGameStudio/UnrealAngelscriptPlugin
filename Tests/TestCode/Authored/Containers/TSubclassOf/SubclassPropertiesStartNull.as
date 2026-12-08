@@ -30,7 +30,7 @@ class USubclassPropsStartNullHolder : UObject
 
 bool SubclassPropertiesStartNull()
 {
-	USubclassPropsStartNullHolder Holder = NewObject(GetTransientPackage(), USubclassPropsStartNullHolder::StaticClass(), n"SubclassPropsStartNull", true);
+	USubclassPropsStartNullHolder Holder = NewObject(GetTransientPackage(), USubclassPropsStartNullHolder::StaticClass(), FName("SubclassPropsStartNull"), true);
 	if (Holder == nullptr)
 	{
 		return false;

@@ -52,6 +52,6 @@ Report.SetNumberField("overBudgetCount", OverBudgetCount);
 Report.SetNumberField("totalOverrunMs", TotalOverrunMs);
 Report.SetNumberField("worstOverrunMs", WorstOverrunMs);
 
-Log(f"Frame budget timespan check: {OverBudgetCount}/{FrameDurationsMs.Num()} frames exceeded {TargetBudget.GetTotalMilliseconds()}ms.");
+UE_LOGFMT(LogAngelscript, Log, "Frame budget timespan check: {}/{} frames exceeded {}ms.", OverBudgetCount, FrameDurationsMs.Num(), TargetBudget.GetTotalMilliseconds());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

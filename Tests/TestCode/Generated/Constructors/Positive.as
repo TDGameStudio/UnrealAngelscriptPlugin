@@ -42,7 +42,7 @@ struct FCopyTrackedVal
 {
 	int Value;
 	FCopyTrackedVal(int InVal) { Value = InVal; }
-	FCopyTrackedVal(const FCopyTrackedVal& in Other) { Value = Other.Value + 100; }
+	FCopyTrackedVal(const FCopyTrackedVal& Other) { Value = Other.Value + 100; }
 }
 
 class AClassBox

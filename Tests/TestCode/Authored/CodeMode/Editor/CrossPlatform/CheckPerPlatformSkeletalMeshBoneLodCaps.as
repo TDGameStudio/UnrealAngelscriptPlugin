@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> CharAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", CharAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), CharAssets, true);
 
 const int32 MobileMaxBonesPerChunk = 75;
 const int32 MobileMaxBoneInfluences = 4;
@@ -30,7 +30,7 @@ FJsonArray Violations;
 for (int32 Index = 0; Index < CharAssets.Num(); ++Index)
 {
 	FAssetData Asset = CharAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"SkeletalMesh")
+	if (Asset.AssetClassPath.AssetName != FName("SkeletalMesh"))
 	{
 		continue;
 	}
@@ -62,7 +62,7 @@ for (int32 Index = 0; Index < CharAssets.Num(); ++Index)
 	if (bOverBones || bOverInfluences)
 	{
 		FJsonObject Hit;
-		Hit.SetStringField("packageName", f"{Asset.PackageName}");
+		Hit.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
 		Hit.SetNumberField("mobileMinLod", MobileMinLod);
 		Hit.SetNumberField("maxBonesInSection", MaxBonesInSection);
 		Hit.SetNumberField("maxBoneInfluences", MaxInfluences);
@@ -79,11 +79,11 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"Mobile skeletal skinning audit flagged {Violations.Num()} meshes exceeding {MobileMaxBonesPerChunk} bones/chunk or {MobileMaxBoneInfluences} influences.");
+	UE_LOGFMT(LogAngelscript, Warning, "Mobile skeletal skinning audit flagged {} meshes exceeding {} bones/chunk or {} influences.", Violations.Num(), MobileMaxBonesPerChunk, MobileMaxBoneInfluences);
 }
 else
 {
-	Log(f"Mobile skeletal skinning audit passed across {MeshesChecked} SkeletalMeshes.");
+	UE_LOGFMT(LogAngelscript, Log, "Mobile skeletal skinning audit passed across {} SkeletalMeshes.", MeshesChecked);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

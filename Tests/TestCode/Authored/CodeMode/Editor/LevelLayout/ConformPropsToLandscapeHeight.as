@@ -26,7 +26,7 @@ TArray<ALandscapeProxy> Landscapes;
 GetAllActorsOfClass(Landscapes);
 
 TArray<AActor> TerrainProps;
-GetAllActorsOfClassWithTag(n"TerrainProp", TerrainProps);
+GetAllActorsOfClassWithTag(FName("TerrainProp"), TerrainProps);
 
 float64 EmbedDepthCm = 4.0;
 int32 ConformedCount = 0;
@@ -35,7 +35,7 @@ FJsonArray UpdatedProps;
 
 if (Landscapes.Num() == 0)
 {
-	Warning("No ALandscapeProxy found in the current world; skipping landscape height conform.");
+	UE_LOGFMT(LogAngelscript, Warning, "No ALandscapeProxy found in the current world; skipping landscape height conform.");
 }
 else
 {
@@ -81,6 +81,6 @@ Report.SetNumberField("outOfBoundsCount", OutOfBoundsCount);
 Report.SetNumberField("embedDepthCm", EmbedDepthCm);
 Report.SetArrayField("updatedProps", UpdatedProps);
 
-Log(f"Conformed {ConformedCount} terrain props to landscape height ({OutOfBoundsCount} outside landscape bounds).");
+UE_LOGFMT(LogAngelscript, Log, "Conformed {} terrain props to landscape height ({} outside landscape bounds).", ConformedCount, OutOfBoundsCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

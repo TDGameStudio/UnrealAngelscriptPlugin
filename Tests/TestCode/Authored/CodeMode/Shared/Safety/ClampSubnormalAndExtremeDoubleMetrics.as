@@ -59,6 +59,6 @@ Report.SetNumberField("flushedToZeroCount", FlushedToZeroCount);
 Report.SetNumberField("clampedMagnitudeCount", ClampedMagnitudeCount);
 Report.SetArrayField("normalized", NormalizedList);
 
-Log(f"Normalized {RawValues.Num()} extreme floats: zeroFlushed={FlushedToZeroCount}, clamped={ClampedMagnitudeCount}");
+UE_LOGFMT(LogAngelscript, Log, "Normalized {} extreme floats: zeroFlushed={}, clamped={}", RawValues.Num(), FlushedToZeroCount, ClampedMagnitudeCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

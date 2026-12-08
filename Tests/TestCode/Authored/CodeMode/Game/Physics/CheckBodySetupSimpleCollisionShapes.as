@@ -67,27 +67,27 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			EmptyGeomCount++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Prim.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Prim.GetName()));
 			Item.SetBoolField("simulatingPhysics", Prim.IsSimulatingPhysics());
-			Item.SetStringField("profile", f"{Prim.GetCollisionProfileName()}");
+			Item.SetStringField("profile", FString::Format("{}", Prim.GetCollisionProfileName()));
 			MissingShapes.AddObject(Item);
 		}
 	}
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("checkedPhysicsComponents", CheckedComponents);
 Report.SetNumberField("emptyAggGeomCount", EmptyGeomCount);
 Report.SetArrayField("missingShapes", MissingShapes);
 
 if (EmptyGeomCount > 0)
 {
-	Warning(f"Found {EmptyGeomCount} physics-enabled components with zero simple shapes in UBodySetup::AggGeom.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} physics-enabled components with zero simple shapes in UBodySetup::AggGeom.", EmptyGeomCount);
 }
 else
 {
-	Log(f"All {CheckedComponents} physics-enabled components have valid simple collision geometry.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} physics-enabled components have valid simple collision geometry.", CheckedComponents);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

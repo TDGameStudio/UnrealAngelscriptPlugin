@@ -18,7 +18,7 @@
  */
 FARFilter Filter;
 Filter.bRecursivePaths = true;
-Filter.PackagePaths.Add(n"/Game");
+Filter.PackagePaths.Add(FName("/Game"));
 Filter.ClassPaths.Add(FTopLevelAssetPath("/Script/Engine.StaticMesh"));
 Filter.ClassPaths.Add(FTopLevelAssetPath("/Script/Engine.SkeletalMesh"));
 
@@ -32,13 +32,13 @@ int32 CompliantCount = 0;
 for (int32 Index = 0; Index < MeshAssets.Num(); ++Index)
 {
 	FAssetData Asset = MeshAssets[Index];
-	FString PkgPath = f"{Asset.PackagePath}";
+	FString PkgPath = FString::Format("{}", Asset.PackagePath);
 	if (PkgPath.StartsWith("/Game/Developers"))
 	{
 		continue;
 	}
 
-	FString Name = f"{Asset.AssetName}";
+	FString Name = FString::Format("{}", Asset.AssetName);
 	bool bIsStatic = Asset.AssetClassPath == StaticMeshClass;
 	bool bValid = bIsStatic ? Name.StartsWith("SM_") : (Name.StartsWith("SK_") || Name.StartsWith("SKM_"));
 
@@ -48,11 +48,11 @@ for (int32 Index = 0; Index < MeshAssets.Num(); ++Index)
 	}
 	else
 	{
-		FString Suggested = f"SK_{Name}";
+		FString Suggested = FString::Format("SK_{}", Name);
 		FString MeshTypeLabel = "SkeletalMesh";
 		if (bIsStatic)
 		{
-			Suggested = f"SM_{Name}";
+			Suggested = FString::Format("SM_{}", Name);
 			MeshTypeLabel = "StaticMesh";
 		}
 		FJsonObject Item;
@@ -70,8 +70,8 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"Found {Violations.Num()} mesh assets violating SM_/SK_ naming conventions.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} mesh assets violating SM_/SK_ naming conventions.", Violations.Num());
 }
-Log(f"Mesh prefix audit checked {CompliantCount + Violations.Num()} meshes.");
+UE_LOGFMT(LogAngelscript, Log, "Mesh prefix audit checked {} meshes.", CompliantCount + Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

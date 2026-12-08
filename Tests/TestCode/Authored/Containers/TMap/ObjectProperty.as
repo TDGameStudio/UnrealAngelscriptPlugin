@@ -32,7 +32,7 @@ class UTMapPropertyHost : UObject
 bool ObjectProperty()
 {
 	UTMapPropertyHost Host = Cast<UTMapPropertyHost>(
-		NewObject(GetTransientPackage(), UTMapPropertyHost::StaticClass(), n"TMapProperty_Host", true));
+		NewObject(GetTransientPackage(), UTMapPropertyHost::StaticClass(), FName("TMapProperty_Host"), true));
 	if (Host == nullptr)
 	{
 		return false;
@@ -59,9 +59,9 @@ bool ObjectProperty()
 		return false;
 	}
 
-	Host.Names.Add(n"Player", 1);
-	Host.Names.Add(n"Enemy", 2);
-	if (Host.Names.Num() != 2 || Host.Names[n"Player"] != 1 || Host.Names[n"Enemy"] != 2)
+	Host.Names.Add(FName("Player"), 1);
+	Host.Names.Add(FName("Enemy"), 2);
+	if (Host.Names.Num() != 2 || Host.Names[FName("Player")] != 1 || Host.Names[FName("Enemy")] != 2)
 	{
 		return false;
 	}
@@ -75,7 +75,7 @@ bool ObjectProperty()
 		return false;
 	}
 
-	Host.StringToName.Add("StringKey", n"StringName");
-	return Host.StringToName.Num() == 1 && Host.StringToName["StringKey"] == n"StringName";
+	Host.StringToName.Add("StringKey", FName("StringName"));
+	return Host.StringToName.Num() == 1 && Host.StringToName["StringKey"] == FName("StringName");
 }
 /** @end */

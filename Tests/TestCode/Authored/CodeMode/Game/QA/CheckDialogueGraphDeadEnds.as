@@ -82,6 +82,6 @@ Report.SetBoolField("passed", BrokenEdges.Num() == 0 && DeadEnds.Num() == 0);
 Report.SetArrayField("brokenEdges", BrokenEdges);
 Report.SetArrayField("deadEnds", DeadEnds);
 
-Log(f"Dialogue graph audit checked {NodeIds.Num()} nodes ({DeadEnds.Num()} dead-ends, {BrokenEdges.Num()} broken edges).");
+UE_LOGFMT(LogAngelscript, Log, "Dialogue graph audit checked {} nodes ({} dead-ends, {} broken edges).", NodeIds.Num(), DeadEnds.Num(), BrokenEdges.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -22,7 +22,7 @@ struct FSetPayload
 	UPROPERTY()
 	TArray<int> Values;
 
-	bool opEquals(const FSetPayload&in Other) const
+	bool opEquals(const FSetPayload& Other) const
 	{
 		return Score == Other.Score;
 	}

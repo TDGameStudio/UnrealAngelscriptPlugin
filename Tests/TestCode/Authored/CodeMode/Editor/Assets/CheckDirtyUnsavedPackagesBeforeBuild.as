@@ -55,11 +55,11 @@ Report.SetArrayField("dirtyContent", DirtyContent);
 
 if (DirtyPackages.Num() > 0 && !bSaveSucceeded)
 {
-	Warning(f"Pre-build dirty package audit found {DirtyPackages.Num()} unsaved packages ({DirtyMaps.Num()} maps, {DirtyContent.Num()} content).");
+	UE_LOGFMT(LogAngelscript, Warning, "Pre-build dirty package audit found {} unsaved packages ({} maps, {} content).", DirtyPackages.Num(), DirtyMaps.Num(), DirtyContent.Num());
 }
 else
 {
-	Log(f"Pre-build dirty package audit complete; workspace has {DirtyPackages.Num()} dirty packages.");
+	UE_LOGFMT(LogAngelscript, Log, "Pre-build dirty package audit complete; workspace has {} dirty packages.", DirtyPackages.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

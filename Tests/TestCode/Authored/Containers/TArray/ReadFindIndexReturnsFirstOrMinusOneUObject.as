@@ -1,13 +1,13 @@
 /**
  * @version v1
- * @summary A const&in TArray<UObject> reports FindIndex first match by identity.
+ * @summary A const& TArray<UObject> reports FindIndex first match by identity.
  * @topic Containers
  *
  * ReadFindIndexReturnsFirstOrMinusOneUObject
  */
 /**
  * @begin ReadFindIndexReturnsFirstOrMinusOneUObject
- * @summary A const&in TArray<UObject> reports FindIndex first match by identity.
+ * @summary A const& TArray<UObject> reports FindIndex first match by identity.
  * @topic Containers
  */
 UCLASS()
@@ -15,7 +15,7 @@ class UTArrayReadFindIndexReturnsFirstOrMinusOneUObjectHost : UObject
 {
 }
 
-bool ReadFindIndexReturnsFirstOrMinusOneUObject(const TArray<UObject>&in Values)
+bool ReadFindIndexReturnsFirstOrMinusOneUObject(const TArray<UObject>& Values)
 {
 	return Values.Num() >= 3
 		&& Values.FindIndex(Values[0]) == 0

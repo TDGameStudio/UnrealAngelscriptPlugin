@@ -35,7 +35,7 @@ if (TrackBed != nullptr)
 {
 	TrackBed.Modify();
 	TrackBed.Tags.Add(FName("Subway_TrackBedSlab"));
-	TrackBed.Tags.Add(n"GreyboxSubway");
+	TrackBed.Tags.Add(FName("GreyboxSubway"));
 	TrackBed.SetActorScale3D(FVector(StationLengthCm / 100.0, TotalStationWidthCm / 100.0, 0.5));
 	SpawnedCount += 1;
 }
@@ -46,7 +46,7 @@ if (Island != nullptr)
 {
 	Island.Modify();
 	Island.Tags.Add(FName("Subway_CentralIslandPlatform"));
-	Island.Tags.Add(n"GreyboxSubway");
+	Island.Tags.Add(FName("GreyboxSubway"));
 	Island.SetActorScale3D(FVector((StationLengthCm - 300.0) / 100.0, PlatformWidthCm / 100.0, PlatformHeightCm / 100.0));
 	SpawnedCount += 1;
 }
@@ -59,8 +59,8 @@ for (int32 Side = 0; Side < 2; ++Side)
 	if (TunnelWall != nullptr)
 	{
 		TunnelWall.Modify();
-		TunnelWall.Tags.Add(FName(f"Subway_OuterTunnelWall_{Side}"));
-		TunnelWall.Tags.Add(n"GreyboxSubway");
+		TunnelWall.Tags.Add(FName(FString::Format("Subway_OuterTunnelWall_{}", Side)));
+		TunnelWall.Tags.Add(FName("GreyboxSubway"));
 		TunnelWall.SetActorScale3D(FVector(StationLengthCm / 100.0, 0.6, VaultHeightCm / 100.0));
 		SpawnedCount += 1;
 	}
@@ -76,8 +76,8 @@ for (int32 RibIdx = 0; RibIdx < RibCount; ++RibIdx)
 	if (Beam != nullptr)
 	{
 		Beam.Modify();
-		Beam.Tags.Add(FName(f"Subway_VaultRib_{RibIdx}"));
-		Beam.Tags.Add(n"GreyboxSubway");
+		Beam.Tags.Add(FName(FString::Format("Subway_VaultRib_{}", RibIdx)));
+		Beam.Tags.Add(FName("GreyboxSubway"));
 		Beam.SetActorScale3D(FVector(0.7, TotalStationWidthCm / 100.0, 0.65));
 		SpawnedCount += 1;
 	}
@@ -86,8 +86,8 @@ for (int32 RibIdx = 0; RibIdx < RibCount; ++RibIdx)
 	if (Pillar != nullptr)
 	{
 		Pillar.Modify();
-		Pillar.Tags.Add(FName(f"Subway_PlatformColumn_{RibIdx}"));
-		Pillar.Tags.Add(n"GreyboxSubway");
+		Pillar.Tags.Add(FName(FString::Format("Subway_PlatformColumn_{}", RibIdx)));
+		Pillar.Tags.Add(FName("GreyboxSubway"));
 		Pillar.SetActorScale3D(FVector(0.65, 0.65, (VaultHeightCm - PlatformHeightCm) / 100.0));
 		SpawnedCount += 1;
 	}
@@ -99,7 +99,7 @@ if (Mezzanine != nullptr)
 {
 	Mezzanine.Modify();
 	Mezzanine.Tags.Add(FName("Subway_ConcourseMezzanine"));
-	Mezzanine.Tags.Add(n"GreyboxSubway");
+	Mezzanine.Tags.Add(FName("GreyboxSubway"));
 	Mezzanine.SetActorScale3D(FVector(9.5, TotalStationWidthCm / 100.0, 0.4));
 	SpawnedCount += 1;
 }
@@ -110,6 +110,6 @@ Report.SetNumberField("totalWidthCm", TotalStationWidthCm);
 Report.SetNumberField("ribCount", RibCount);
 Report.SetNumberField("spawnedActors", SpawnedCount);
 
-Log(f"Blocked out twin-track subway station ({StationLengthCm}x{TotalStationWidthCm} cm) with {RibCount} roof ribs and mezzanine ({SpawnedCount} actors).");
+UE_LOGFMT(LogAngelscript, Log, "Blocked out twin-track subway station ({}x{} cm) with {} roof ribs and mezzanine ({} actors).", StationLengthCm, TotalStationWidthCm, RibCount, SpawnedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

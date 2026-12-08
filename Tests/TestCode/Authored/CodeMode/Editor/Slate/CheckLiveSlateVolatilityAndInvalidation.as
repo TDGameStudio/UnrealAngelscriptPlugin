@@ -89,5 +89,5 @@ Report.SetNumberField("volatileCulpritCount", VolatileCulprits.Num());
 Report.SetArrayField("volatileCulprits", VolatileCulprits);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Scanned {TotalSlateWidgets} live SWidgets across {InvalidationPanelsFound} SInvalidationPanels; found {VolatileCulprits.Num()} volatile cache-busters.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} live SWidgets across {} SInvalidationPanels; found {} volatile cache-busters.", TotalSlateWidgets, InvalidationPanelsFound, VolatileCulprits.Num());
 /** @end */

@@ -53,6 +53,6 @@ FJsonObject Report;
 Report.SetNumberField("checkedChains", TotalChains);
 Report.SetNumberField("inconsistentCount", InconsistentCount);
 Report.SetArrayField("findings", Findings);
-Log(f"Checked {TotalChains} spline mesh chains for up-vector consistency ({InconsistentCount} inverted).");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} spline mesh chains for up-vector consistency ({} inverted).", TotalChains, InconsistentCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

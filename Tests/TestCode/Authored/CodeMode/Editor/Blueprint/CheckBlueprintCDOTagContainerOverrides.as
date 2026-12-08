@@ -38,7 +38,7 @@ for (int32 Index = 0; Index < PawnCDOs.Num(); ++Index)
 
 	AuditedEnemies += 1;
 	FString TagText;
-	bool bFoundProp = CodeMode::Reflection::GetPropertyText(CDO, n"DefaultGameplayTags", TagText);
+	bool bFoundProp = CodeMode::Reflection::GetPropertyText(CDO, FName("DefaultGameplayTags"), TagText);
 	bool bHasFactionTag = bFoundProp && TagText.Contains("Faction.");
 	bool bHasArchetypeTag = bFoundProp && TagText.Contains("Archetype.");
 
@@ -59,6 +59,6 @@ Report.SetNumberField("auditedEnemyBlueprints", AuditedEnemies);
 Report.SetNumberField("missingTagCount", MissingTags.Num());
 Report.SetArrayField("missingTags", MissingTags);
 
-Log(f"Audited {AuditedEnemies} enemy Blueprint CDOs; {MissingTags.Num()} are missing required Faction or Archetype GameplayTags.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} enemy Blueprint CDOs; {} are missing required Faction or Archetype GameplayTags.", AuditedEnemies, MissingTags.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

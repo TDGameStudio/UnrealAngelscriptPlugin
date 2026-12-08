@@ -49,6 +49,6 @@ Report.SetNumberField("serverPort", DedicatedPort);
 Report.SetBoolField("separateServerEnabled", true);
 Report.SetBoolField("sessionRequested", true);
 
-Log(f"Requested Dedicated Server PIE topology on port {DedicatedPort} with {ClientCount} client(s).");
+UE_LOGFMT(LogAngelscript, Log, "Requested Dedicated Server PIE topology on port {} with {} client(s).", DedicatedPort, ClientCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

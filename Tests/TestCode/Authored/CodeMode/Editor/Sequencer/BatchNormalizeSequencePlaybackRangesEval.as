@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Cinematics/Generated", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Cinematics/Generated"), Assets, true);
 
 int32 ScannedCount = 0;
 int32 NormalizedCount = 0;
@@ -104,6 +104,6 @@ Report.SetNumberField("scannedSequences", ScannedCount);
 Report.SetNumberField("normalizedSequences", NormalizedCount);
 Report.SetArrayField("updatedSequences", UpdatedSequences);
 
-Log(f"Normalized {NormalizedCount} of {ScannedCount} generated LevelSequences (24fps, FrameLocked, cut-aligned bounds).");
+UE_LOGFMT(LogAngelscript, Log, "Normalized {} of {} generated LevelSequences (24fps, FrameLocked, cut-aligned bounds).", NormalizedCount, ScannedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

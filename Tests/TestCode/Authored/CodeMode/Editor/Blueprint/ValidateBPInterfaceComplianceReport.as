@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Gameplay"), BlueprintAssets, true);
 
 FJsonArray StubbedImplementations;
 int32 InspectedBlueprints = 0;
@@ -25,7 +25,7 @@ int32 InspectedBlueprints = 0;
 for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 {
 	FAssetData Asset = BlueprintAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -51,8 +51,10 @@ for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 		}
 	}
 
-	for (auto MapKey, auto MapValue : GraphNodeCounts)
+	for (auto& __Pair : GraphNodeCounts)
 	{
+		auto MapKey = __Pair.Key;
+		auto MapValue = __Pair.Value;
 		if (MapValue <= 2)
 		{
 			FJsonObject Stub;
@@ -71,11 +73,11 @@ Report.SetArrayField("stubbedImplementations", StubbedImplementations);
 
 if (StubbedImplementations.Num() > 0)
 {
-	Warning(f"Found {StubbedImplementations.Num()} stubbed interface graph implementations across {InspectedBlueprints} Blueprints.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} stubbed interface graph implementations across {} Blueprints.", StubbedImplementations.Num(), InspectedBlueprints);
 }
 else
 {
-	Log(f"All interface graphs across {InspectedBlueprints} inspected Gameplay Blueprints contain executable logic.");
+	UE_LOGFMT(LogAngelscript, Log, "All interface graphs across {} inspected Gameplay Blueprints contain executable logic.", InspectedBlueprints);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

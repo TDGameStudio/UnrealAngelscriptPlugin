@@ -66,30 +66,32 @@ for (int32 Index = 0; Index < LocalLights.Num(); ++Index)
 	if (Multiplier <= 0.0f)
 	{
 		ZeroMultiplierCount += 1;
-		IESWarnings.AddString(f"{LightActor.GetActorNameOrLabel()}: IES profile '{IESProfile.GetName()}' has zero lumen multiplier.");
+		IESWarnings.AddString(FString::Format("{}: IES profile '{}' has zero lumen multiplier.", LightActor.GetActorNameOrLabel(), IESProfile.GetName()));
 	}
 	if (bUseIESBrightness && (BrightnessScale < 0.05f || BrightnessScale > 10.0f))
 	{
 		ExtremeBrightnessScaleCount += 1;
-		IESWarnings.AddString(f"{LightActor.GetActorNameOrLabel()}: IESBrightnessScale ({BrightnessScale}) out of [0.05, 10.0] range.");
+		IESWarnings.AddString(FString::Format("{}: IESBrightnessScale ({}) out of [0.05, 10.0] range.", LightActor.GetActorNameOrLabel(), BrightnessScale));
 	}
 	if (!bUseIESBrightness && BrightnessScale != 1.0f)
 	{
 		MissingMultiplierUsageCount += 1;
-		IESWarnings.AddString(f"{LightActor.GetActorNameOrLabel()}: Modified IESBrightnessScale ({BrightnessScale}) ignored because bUseIESBrightness is false.");
+		IESWarnings.AddString(FString::Format("{}: Modified IESBrightnessScale ({}) ignored because bUseIESBrightness is false.", LightActor.GetActorNameOrLabel(), BrightnessScale));
 	}
 }
 
 FJsonArray ProfileHistogram;
-for (auto ProfileKey, auto UseCount : ProfileUsageCounts)
+for (auto& __Pair : ProfileUsageCounts)
 {
+	auto ProfileKey = __Pair.Key;
+	auto UseCount = __Pair.Value;
 	FJsonObject Bin;
 	Bin.SetStringField("profilePath", ProfileKey);
 	Bin.SetNumberField("lightCount", UseCount);
 	ProfileHistogram.AddObject(Bin);
 }
 
-Log(f"Audited {LightsWithIES} local lights using {ProfileUsageCounts.Num()} unique IES profiles ({IESWarnings.Num()} warnings).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} local lights using {} unique IES profiles ({} warnings).", LightsWithIES, ProfileUsageCounts.Num(), IESWarnings.Num());
 
 FJsonObject Report;
 Report.SetNumberField("localLightsScanned", LocalLights.Num());

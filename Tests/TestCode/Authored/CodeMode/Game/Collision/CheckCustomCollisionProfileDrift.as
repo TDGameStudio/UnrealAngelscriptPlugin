@@ -23,15 +23,15 @@ if (World == nullptr)
 }
 
 TArray<FName> ApprovedProfiles;
-ApprovedProfiles.Add(n"NoCollision");
-ApprovedProfiles.Add(n"BlockAll");
-ApprovedProfiles.Add(n"BlockAllDynamic");
-ApprovedProfiles.Add(n"OverlapAll");
-ApprovedProfiles.Add(n"OverlapAllDynamic");
-ApprovedProfiles.Add(n"Pawn");
-ApprovedProfiles.Add(n"Trigger");
-ApprovedProfiles.Add(n"PhysicsActor");
-ApprovedProfiles.Add(n"UI");
+ApprovedProfiles.Add(FName("NoCollision"));
+ApprovedProfiles.Add(FName("BlockAll"));
+ApprovedProfiles.Add(FName("BlockAllDynamic"));
+ApprovedProfiles.Add(FName("OverlapAll"));
+ApprovedProfiles.Add(FName("OverlapAllDynamic"));
+ApprovedProfiles.Add(FName("Pawn"));
+ApprovedProfiles.Add(FName("Trigger"));
+ApprovedProfiles.Add(FName("PhysicsActor"));
+ApprovedProfiles.Add(FName("UI"));
 
 TArray<AActor> AllActors;
 GetAllActorsOfClass(AllActors);
@@ -61,7 +61,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 
 		TotalPrimitives += 1;
 		FName Profile = Prim.GetCollisionProfileName();
-		if (Profile == n"Custom")
+		if (Profile == FName("Custom"))
 		{
 			CustomOverrideCount += 1;
 		}
@@ -94,6 +94,6 @@ Report.SetNumberField("customProfileCount", CustomOverrideCount);
 Report.SetNumberField("unapprovedProfileCount", UnapprovedProfileCount);
 Report.SetArrayField("driftedComponents", DriftList);
 
-Log(f"Collision profile audit inspected {TotalPrimitives} primitives: {UnapprovedProfileCount} unapproved ({CustomOverrideCount} Custom).");
+UE_LOGFMT(LogAngelscript, Log, "Collision profile audit inspected {} primitives: {} unapproved ({} Custom).", TotalPrimitives, UnapprovedProfileCount, CustomOverrideCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

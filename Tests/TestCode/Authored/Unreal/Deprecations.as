@@ -36,7 +36,7 @@ bool ObserveSurface001Nominal(UNiagaraComponent Component)
 	{
 		throw("TS_Deprecations_Behavior_01 setup: required Component is null");
 	}
-	FName ReplacementName = n"ReplacementFloat";
+	FName ReplacementName = FName("ReplacementFloat");
 	float32 ReplacementValue = 1.0;
 	Component.SetNiagaraVariableFloat("DeprecatedFloat", ReplacementValue);
 	Component.SetVariable(ReplacementName, ReplacementValue);

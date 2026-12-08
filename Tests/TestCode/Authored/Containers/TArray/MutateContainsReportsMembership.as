@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<int32> Adds one value so Contains can see a new member.
+ * @summary An & TArray<int32> Adds one value so Contains can see a new member.
  * @topic Containers
  *
  * MutateContainsReportsMembership
  */
 /**
  * @begin MutateContainsReportsMembership
- * @summary An &inout TArray<int32> Adds one value so Contains can see a new member.
+ * @summary An & TArray<int32> Adds one value so Contains can see a new member.
  * @topic Containers
  */
-void MutateContainsReportsMembership(TArray<int32>&inout Values)
+void MutateContainsReportsMembership(TArray<int32>& Values)
 {
 	Values.Add(30);
 }

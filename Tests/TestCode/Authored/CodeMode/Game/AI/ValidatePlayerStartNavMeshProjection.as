@@ -75,6 +75,6 @@ Report.SetNumberField("playerStartsChecked", Starts.Num());
 Report.SetNumberField("issueCount", Issues.Num());
 Report.SetArrayField("issues", Issues);
 
-Log(f"Validated {Starts.Num()} PlayerStarts against nav bounds and floor: {Issues.Num()} issues.");
+UE_LOGFMT(LogAngelscript, Log, "Validated {} PlayerStarts against nav bounds and floor: {} issues.", Starts.Num(), Issues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -30,7 +30,7 @@ float32 DeltaSec = World.GetDeltaSeconds();
 float64 PauseDrift = FMath::Abs(UnpausedSec - TimeSec);
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("timeSeconds", TimeSec);
 Report.SetNumberField("unpausedTimeSeconds", UnpausedSec);
 Report.SetNumberField("realTimeSeconds", RealSec);
@@ -38,6 +38,6 @@ Report.SetNumberField("deltaSeconds", DeltaSec);
 Report.SetNumberField("pauseDriftSeconds", PauseDrift);
 Report.SetBoolField("isTearingDown", World.IsTearingDown());
 
-Log(f"World time check: time={TimeSec}s, unpaused={UnpausedSec}s, delta={DeltaSec}s.");
+UE_LOGFMT(LogAngelscript, Log, "World time check: time={}s, unpaused={}s, delta={}s.", TimeSec, UnpausedSec, DeltaSec);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

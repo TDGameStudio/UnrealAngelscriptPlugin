@@ -47,8 +47,10 @@ const float64 MaxCellMemoryMB = 64.0;
 const int32 MaxCellActors = 300;
 FJsonArray OverBudgetCells;
 
-for (auto MapKey, auto MapValue : CellMemoryMB)
+for (auto& __Pair : CellMemoryMB)
 {
+	auto MapKey = __Pair.Key;
+	auto MapValue = __Pair.Value;
 	int32 ActorCount = 0;
 	CellActorCounts.Find(MapKey, ActorCount);
 	if (MapValue > MaxCellMemoryMB || ActorCount > MaxCellActors)
@@ -62,7 +64,7 @@ for (auto MapKey, auto MapValue : CellMemoryMB)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalCellsAnalyzed", CellMemoryMB.Num());
 Report.SetNumberField("maxCellMemoryBudgetMB", MaxCellMemoryMB);
 Report.SetNumberField("maxCellActorBudget", MaxCellActors);
@@ -71,11 +73,11 @@ Report.SetArrayField("overBudgetCells", OverBudgetCells);
 
 if (OverBudgetCells.Num() > 0)
 {
-	Warning(f"Found {OverBudgetCells.Num()} World Partition cells exceeding memory or actor count budgets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} World Partition cells exceeding memory or actor count budgets.", OverBudgetCells.Num());
 }
 else
 {
-	Log(f"All {CellMemoryMB.Num()} World Partition cells are within streaming budget.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} World Partition cells are within streaming budget.", CellMemoryMB.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

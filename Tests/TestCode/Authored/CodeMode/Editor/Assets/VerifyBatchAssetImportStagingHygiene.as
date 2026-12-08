@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> StagedAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Staging/Imports", StagedAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Staging/Imports"), StagedAssets, true);
 
 const int64 MaxStagedBytes = 32 * 1024 * 1024;
 int32 ImportableMediaCount = 0;
@@ -28,19 +28,19 @@ for (int32 Index = 0; Index < StagedAssets.Num(); ++Index)
 {
 	FAssetData Asset = StagedAssets[Index];
 	FName ClassName = Asset.AssetClassPath.AssetName;
-	if (ClassName != n"StaticMesh" && ClassName != n"SkeletalMesh" && ClassName != n"Texture2D")
+	if (ClassName != FName("StaticMesh") && ClassName != FName("SkeletalMesh") && ClassName != FName("Texture2D"))
 	{
 		continue;
 	}
 
 	ImportableMediaCount += 1;
 	FString ImportDataTag;
-	bool bHasImportData = IAssetRegistry::GetAssetTagValue(Asset, n"AssetImportData", ImportDataTag) && !ImportDataTag.IsEmpty();
+	bool bHasImportData = IAssetRegistry::GetAssetTagValue(Asset, FName("AssetImportData"), ImportDataTag) && !ImportDataTag.IsEmpty();
 	if (!bHasImportData)
 	{
 		FJsonObject Missing;
-		Missing.SetStringField("packageName", f"{Asset.PackageName}");
-		Missing.SetStringField("assetClass", f"{ClassName}");
+		Missing.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
+		Missing.SetStringField("assetClass", FString::Format("{}", ClassName));
 		MissingImportSource.AddObject(Missing);
 	}
 
@@ -48,8 +48,8 @@ for (int32 Index = 0; Index < StagedAssets.Num(); ++Index)
 	if (DiskBytes > MaxStagedBytes)
 	{
 		FJsonObject Heavy;
-		Heavy.SetStringField("packageName", f"{Asset.PackageName}");
-		Heavy.SetStringField("assetClass", f"{ClassName}");
+		Heavy.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
+		Heavy.SetStringField("assetClass", FString::Format("{}", ClassName));
 		Heavy.SetNumberField("diskSizeMB", float64(DiskBytes) / (1024.0 * 1024.0));
 		OversizedImports.AddObject(Heavy);
 	}
@@ -64,11 +64,11 @@ Report.SetArrayField("oversizedImports", OversizedImports);
 
 if (MissingImportSource.Num() > 0 || OversizedImports.Num() > 0)
 {
-	Warning(f"Staging import hygiene flagged {MissingImportSource.Num()} assets without AssetImportData and {OversizedImports.Num()} oversized packages.");
+	UE_LOGFMT(LogAngelscript, Warning, "Staging import hygiene flagged {} assets without AssetImportData and {} oversized packages.", MissingImportSource.Num(), OversizedImports.Num());
 }
 else
 {
-	Log(f"All {ImportableMediaCount} staged media assets have valid AssetImportData tags and compliant file sizes.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} staged media assets have valid AssetImportData tags and compliant file sizes.", ImportableMediaCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

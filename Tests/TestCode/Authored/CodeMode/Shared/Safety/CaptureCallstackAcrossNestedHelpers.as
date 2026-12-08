@@ -18,7 +18,7 @@
  */
 FString CaptureLeafStack(FString Tag)
 {
-	Log(f"Capturing AngelScript callstack at leaf tag={Tag}.");
+	UE_LOGFMT(LogAngelscript, Log, "Capturing AngelScript callstack at leaf tag={}.", Tag);
 	return FormatAngelscriptCallstack();
 }
 
@@ -43,7 +43,7 @@ void Main()
 	Report.SetNumberField("traceLength", TraceText.Len());
 	Report.SetStringField("callstack", TraceText);
 
-	Log(f"Captured callstack ({TraceText.Len()} chars, leaf={bHasLeafFrame}, middle={bHasMiddleFrame}).");
+	UE_LOGFMT(LogAngelscript, Log, "Captured callstack ({} chars, leaf={}, middle={}).", TraceText.Len(), bHasLeafFrame, bHasMiddleFrame);
 	CodeMode::SetResultJson(Report.SaveToString(false));
 }
 /** @end */

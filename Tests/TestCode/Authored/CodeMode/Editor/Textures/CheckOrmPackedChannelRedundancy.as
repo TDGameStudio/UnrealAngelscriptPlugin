@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TextureAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Props", TextureAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Props"), TextureAssets, true);
 
 FJsonArray RedundantOrms;
 int32 AuditedOrmCount = 0;
@@ -63,6 +63,6 @@ Report.SetNumberField("auditedOrmTextures", AuditedOrmCount);
 Report.SetNumberField("redundantCount", RedundantOrms.Num());
 Report.SetArrayField("redundantOrms", RedundantOrms);
 
-Log(f"Audited {AuditedOrmCount} ORM packed textures; flagged {RedundantOrms.Num()} with constant or duplicated channels.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} ORM packed textures; flagged {} with constant or duplicated channels.", AuditedOrmCount, RedundantOrms.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TSet<FString> receives Reset in place.
+ * @summary An & TSet<FString> receives Reset in place.
  * @topic Containers
  *
  * MutateResetClearsNumFString
  */
 /**
  * @begin MutateResetClearsNumFString
- * @summary An &inout TSet<FString> receives Reset in place.
+ * @summary An & TSet<FString> receives Reset in place.
  * @topic Containers
  */
-void MutateResetClearsNumFString(TSet<FString>&inout Values)
+void MutateResetClearsNumFString(TSet<FString>& Values)
 {
 	Values.Reset();
 }

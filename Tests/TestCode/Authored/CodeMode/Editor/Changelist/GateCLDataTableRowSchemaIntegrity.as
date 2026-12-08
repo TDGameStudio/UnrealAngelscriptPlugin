@@ -37,7 +37,7 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 	IAssetRegistry::GetAssetsByPackageName(FName(PackageName), Assets);
 	for (int32 AssetIdx = 0; AssetIdx < Assets.Num(); ++AssetIdx)
 	{
-		if (f"{Assets[AssetIdx].AssetClassPath.AssetName}" != "DataTable")
+		if (FString::Format("{}", Assets[AssetIdx].AssetClassPath.AssetName) != "DataTable")
 		{
 			continue;
 		}
@@ -65,7 +65,7 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 		FJsonArray BadKeys;
 		for (int32 RowIdx = 0; RowIdx < RowNames.Num(); ++RowIdx)
 		{
-			FString KeyStr = f"{RowNames[RowIdx]}";
+			FString KeyStr = FString::Format("{}", RowNames[RowIdx]);
 			if (KeyStr.Contains(" ") || KeyStr.StartsWith("NewRow"))
 			{
 				BadKeys.AddString(KeyStr);
@@ -104,11 +104,11 @@ Report.SetArrayField("violations", Violations);
 
 if (!bGatePassed)
 {
-	Warning(f"DataTable changelist gate failed on {Violations.Num()} of {AuditedTables} modified tables.");
+	UE_LOGFMT(LogAngelscript, Warning, "DataTable changelist gate failed on {} of {} modified tables.", Violations.Num(), AuditedTables);
 }
 else
 {
-	Log(f"DataTable changelist gate passed ({AuditedTables} tables, {TotalRowsChecked} rows verified).");
+	UE_LOGFMT(LogAngelscript, Log, "DataTable changelist gate passed ({} tables, {} rows verified).", AuditedTables, TotalRowsChecked);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

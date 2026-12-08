@@ -18,8 +18,8 @@ class UTMapCopyAssignUObjectHost : UObject
 bool CopyAssignUObject()
 {
 	TMap<int, UObject> Other;
-	UObject First = NewObject(GetTransientPackage(), UTMapCopyAssignUObjectHost::StaticClass(), n"CopyAssign_First", true);
-	UObject Second = NewObject(GetTransientPackage(), UTMapCopyAssignUObjectHost::StaticClass(), n"CopyAssign_Second", true);
+	UObject First = NewObject(GetTransientPackage(), UTMapCopyAssignUObjectHost::StaticClass(), FName("CopyAssign_First"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTMapCopyAssignUObjectHost::StaticClass(), FName("CopyAssign_Second"), true);
 	if (First == nullptr || Second == nullptr || First == Second)
 	{
 		return false;

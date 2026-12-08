@@ -1,21 +1,21 @@
 /**
  * @version v1
- * @summary A const&in TOptional<FName> copies by assignment and compares equal.
+ * @summary A const& TOptional<FName> copies by assignment and compares equal.
  * @topic Containers
  *
  * ReadCopyAssignFName
  */
 /**
  * @begin ReadCopyAssignFName
- * @summary A const&in TOptional<FName> copies by assignment and compares equal.
+ * @summary A const& TOptional<FName> copies by assignment and compares equal.
  * @topic Containers
  */
-bool ReadCopyAssignFName(const TOptional<FName>&in Value)
+bool ReadCopyAssignFName(const TOptional<FName>& Value)
 {
 	TOptional<FName> Copy;
 	Copy = Value;
 	TOptional<FName> Expected;
-	Expected.Set(n"Red");
-	return Copy.IsSet() && Copy == Expected && Copy.GetValue() == n"Red";
+	Expected.Set(FName("Red"));
+	return Copy.IsSet() && Copy == Expected && Copy.GetValue() == FName("Red");
 }
 /** @end */

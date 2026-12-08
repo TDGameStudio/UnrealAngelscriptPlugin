@@ -1131,8 +1131,8 @@ bool ObserveSubtractAssignNominal()
 bool ObserveAssignmentNominal()
 {
 	FVector3f Vector(1.0f, 2.0f, 3.0f);
-	FString Text = f"{Vector}";
-	FString ZeroText = f"{FVector3f::ZeroVector}";
+	FString Text = FString::Format("{}", Vector);
+	FString ZeroText = FString::Format("{}", FVector3f::ZeroVector);
 	return Text.Len() > 0 && ZeroText.Len() > 0 && Vector.Z == 3.0f;
 }
 /** @end */

@@ -1,19 +1,19 @@
 /**
  * @version v1
- * @summary An &out TSet<FName> is filled by Add.
+ * @summary An & TSet<FName> is filled by Add.
  * @topic Containers
  *
  * FillByAddElementIsContainedFName
  */
 /**
  * @begin FillByAddElementIsContainedFName
- * @summary An &out TSet<FName> is filled by Add.
+ * @summary An & TSet<FName> is filled by Add.
  * @topic Containers
  */
-void FillByAddElementIsContainedFName(TSet<FName>&out Result)
+void FillByAddElementIsContainedFName(TSet<FName>& Result)
 {
-	Result.Add(n"Red");
-	Result.Add(n"Green");
-	Result.Add(n"Blue");
+	Result.Add(FName("Red"));
+	Result.Add(FName("Green"));
+	Result.Add(FName("Blue"));
 }
 /** @end */

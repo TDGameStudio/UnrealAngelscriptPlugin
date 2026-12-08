@@ -60,7 +60,7 @@ for (int32 Index = 0; Index < Pawns.Num(); ++Index)
 		Entry.SetNumberField("stepHeight", AgentProps.AgentStepHeight);
 		Entry.SetBoolField("matchedSupportedAgent", bMatchedNavData);
 		MismatchedAgents.AddObject(Entry);
-		Warning(f"Pawn {Pawn.GetActorNameOrLabel()} FNavAgentProperties (R={AgentProps.AgentRadius}, H={AgentProps.AgentHeight}) failed nav data match.");
+		UE_LOGFMT(LogAngelscript, Warning, "Pawn {} FNavAgentProperties (R={}, H={}) failed nav data match.", Pawn.GetActorNameOrLabel(), AgentProps.AgentRadius, AgentProps.AgentHeight);
 	}
 	else
 	{
@@ -73,6 +73,6 @@ Report.SetNumberField("verifiedPawns", VerifiedCount);
 Report.SetNumberField("mismatchedCount", MismatchedAgents.Num());
 Report.SetArrayField("mismatchedAgents", MismatchedAgents);
 
-Log(f"NavAgent clearance audit: {VerifiedCount} matched supported agents, {MismatchedAgents.Num()} mismatched.");
+UE_LOGFMT(LogAngelscript, Log, "NavAgent clearance audit: {} matched supported agents, {} mismatched.", VerifiedCount, MismatchedAgents.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

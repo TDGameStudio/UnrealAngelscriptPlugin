@@ -41,7 +41,7 @@ if (bExpectGameMode && GameModes.Num() == 0)
 	Issue.SetStringField("type", "MissingGameMode");
 	Issue.SetStringField("detail", "No AGameModeBase found on authoritative world.");
 	Issues.AddObject(Issue);
-	Warning("No AGameModeBase actor found in authoritative runtime world.");
+	UE_LOGFMT(LogAngelscript, Warning, "No AGameModeBase actor found in authoritative runtime world.");
 }
 
 if (GameStates.Num() != 1)
@@ -50,7 +50,7 @@ if (GameStates.Num() != 1)
 	Issue.SetStringField("type", "UnexpectedGameStateCount");
 	Issue.SetNumberField("count", GameStates.Num());
 	Issues.AddObject(Issue);
-	Warning(f"Expected exactly 1 AGameStateBase, found {GameStates.Num()}.");
+	UE_LOGFMT(LogAngelscript, Warning, "Expected exactly 1 AGameStateBase, found {}.", GameStates.Num());
 }
 
 int32 UnpossessedControllers = 0;
@@ -79,6 +79,6 @@ Report.SetNumberField("unpossessedControllerCount", UnpossessedControllers);
 Report.SetNumberField("issueCount", Issues.Num());
 Report.SetArrayField("issues", Issues);
 
-Log(f"World framework health: Modes={GameModes.Num()}, States={GameStates.Num()}, PCs={PlayerControllers.Num()}, Issues={Issues.Num()}.");
+UE_LOGFMT(LogAngelscript, Log, "World framework health: Modes={}, States={}, PCs={}, Issues={}.", GameModes.Num(), GameStates.Num(), PlayerControllers.Num(), Issues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

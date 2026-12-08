@@ -18,14 +18,14 @@
  * @topic CodeMode
  */
 TArray<FAssetData> HudAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI/HUD", HudAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI/HUD"), HudAssets, true);
 
 FJsonArray MissingSafeZones;
 int32 HudBlueprintsAudited = 0;
 
 for (int32 i = 0; i < HudAssets.Num(); ++i)
 {
-	if (HudAssets[i].AssetClassPath.GetAssetName() != n"WidgetBlueprint")
+	if (HudAssets[i].AssetClassPath.GetAssetName() != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -67,5 +67,5 @@ Report.SetNumberField("nonCompliantHudCount", MissingSafeZones.Num());
 Report.SetArrayField("nonCompliantHuds", MissingSafeZones);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Audited {HudBlueprintsAudited} HUD WidgetBlueprints for USafeZone coverage; found {MissingSafeZones.Num()} gaps.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} HUD WidgetBlueprints for USafeZone coverage; found {} gaps.", HudBlueprintsAudited, MissingSafeZones.Num());
 /** @end */

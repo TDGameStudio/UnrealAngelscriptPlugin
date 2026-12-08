@@ -28,9 +28,9 @@ int64 ComputeRecursiveBranch(int32 Depth)
 
 void Main()
 {
-	Log("Entering exponential recursive branch guard test at depth=40.");
+	UE_LOGFMT(LogAngelscript, Log, "Entering exponential recursive branch guard test at depth=40.");
 	int64 Result = ComputeRecursiveBranch(40);
-	Log(f"Recursive branch completed unexpectedly with result={Result}.");
-	CodeMode::Emit(f"result={Result}");
+	UE_LOGFMT(LogAngelscript, Log, "Recursive branch completed unexpectedly with result={}.", Result);
+	CodeMode::Emit(FString::Format("result={}", Result));
 }
 /** @end */

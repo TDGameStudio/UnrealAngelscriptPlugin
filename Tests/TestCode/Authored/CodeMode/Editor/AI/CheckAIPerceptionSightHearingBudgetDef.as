@@ -21,7 +21,7 @@ float32 MaxAllowedSightRadiusCm = 12000.0f;
 float32 MaxAllowedHearingRangeCm = 15000.0f;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray Violations;
 int32 InspectedComponents = 0;
@@ -31,7 +31,7 @@ int32 InfiniteMaxAgeCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"Blueprint")
+	if (Assets[Index].AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -132,11 +132,11 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"Flagged {Violations.Num()} Sight/Hearing sense config issues across {InspectedComponents} perception templates.");
+	UE_LOGFMT(LogAngelscript, Warning, "Flagged {} Sight/Hearing sense config issues across {} perception templates.", Violations.Num(), InspectedComponents);
 }
 else
 {
-	Log(f"All {InspectedComponents} perception templates comply with Sight and Hearing radius and MaxAge budgets.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} perception templates comply with Sight and Hearing radius and MaxAge budgets.", InspectedComponents);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

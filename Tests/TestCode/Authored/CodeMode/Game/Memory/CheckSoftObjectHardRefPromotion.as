@@ -78,6 +78,6 @@ Report.SetNumberField("heavyHardPinnedCount", HeavyHardPinnedCount);
 Report.SetNumberField("thresholdMB", 2.0f);
 Report.SetArrayField("heavyHardPinnedAssets", HeavyAssets);
 
-Log(f"Hard-ref promotion audit: {HeavyHardPinnedCount} heavy UPrimaryDataAssets (>=2MB) pinned by CDO or GameInstance out of {TotalDataAssets}.");
+UE_LOGFMT(LogAngelscript, Log, "Hard-ref promotion audit: {} heavy UPrimaryDataAssets (>=2MB) pinned by CDO or GameInstance out of {}.", HeavyHardPinnedCount, TotalDataAssets);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

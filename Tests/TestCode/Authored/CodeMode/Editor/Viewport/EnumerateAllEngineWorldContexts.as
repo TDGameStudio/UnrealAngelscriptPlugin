@@ -67,6 +67,6 @@ Report.SetNumberField("pieWorlds", PieWorldCount);
 Report.SetNumberField("dedicatedServerWorlds", DedicatedCount);
 Report.SetArrayField("contexts", ContextList);
 
-Log(f"Enumerated {WorldContexts.Num()} engine world context(s): {EditorWorldCount} Editor, {PieWorldCount} PIE ({DedicatedCount} dedicated).");
+UE_LOGFMT(LogAngelscript, Log, "Enumerated {} engine world context(s): {} Editor, {} PIE ({} dedicated).", WorldContexts.Num(), EditorWorldCount, PieWorldCount, DedicatedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -66,6 +66,6 @@ Report.SetNumberField("timeSeconds", TimeSeconds);
 Report.SetNumberField("deltaSeconds", DeltaSeconds);
 Report.SetBoolField("isPieActive", bIsPlaying && WorldType == EWorldType::PIE);
 
-Log(f"World {World.GetName()} [{WorldTypeLabel}/{NetModeLabel}] isPlaying={bIsPlaying}, time={TimeSeconds}s.");
+UE_LOGFMT(LogAngelscript, Log, "World {} [{}/{}] isPlaying={}, time={}s.", World.GetName(), WorldTypeLabel, NetModeLabel, bIsPlaying, TimeSeconds);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

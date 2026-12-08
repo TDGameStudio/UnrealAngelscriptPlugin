@@ -106,6 +106,6 @@ Report.SetNumberField("maxOverlapObserved", MaxOverlapObserved);
 Report.SetNumberField("hotspotCount", HotspotCount);
 Report.SetArrayField("hotspots", Hotspots);
 
-Log(f"Point light overlap check: {HotspotCount} lights exceed {MaxOverlapsPerLight} overlapping neighbors (max={MaxOverlapObserved}).");
+UE_LOGFMT(LogAngelscript, Log, "Point light overlap check: {} lights exceed {} overlapping neighbors (max={}).", HotspotCount, MaxOverlapsPerLight, MaxOverlapObserved);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

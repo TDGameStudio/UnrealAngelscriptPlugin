@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), BlueprintAssets, true);
 
 TMap<FString, int32> SymbolUsageCounts;
 FJsonArray Violations;
@@ -27,13 +27,13 @@ int32 DeprecatedNodeCount = 0;
 for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 {
 	FAssetData Asset = BlueprintAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
 
 	ScannedBlueprints += 1;
-	FString PackagePath = f"{Asset.PackageName}";
+	FString PackagePath = FString::Format("{}", Asset.PackageName);
 	TArray<FBlueprintNodeInfo> Nodes = BlueprintAudit::GetAllNodes(PackagePath);
 
 	for (int32 NodeIdx = 0; NodeIdx < Nodes.Num(); ++NodeIdx)
@@ -60,8 +60,10 @@ for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 }
 
 FJsonObject SymbolSummary;
-for (auto MapKey, auto MapValue : SymbolUsageCounts)
+for (auto& __Pair : SymbolUsageCounts)
 {
+	auto MapKey = __Pair.Key;
+	auto MapValue = __Pair.Value;
 	SymbolSummary.SetNumberField(MapKey, MapValue);
 }
 
@@ -72,6 +74,6 @@ Report.SetNumberField("uniqueDeprecatedSymbols", SymbolUsageCounts.Num());
 Report.SetObjectField("symbolBreakdown", SymbolSummary);
 Report.SetArrayField("violations", Violations);
 
-Log(f"Scanned {ScannedBlueprints} Blueprints and found {DeprecatedNodeCount} deprecated function calls across {SymbolUsageCounts.Num()} symbols.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} Blueprints and found {} deprecated function calls across {} symbols.", ScannedBlueprints, DeprecatedNodeCount, SymbolUsageCounts.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

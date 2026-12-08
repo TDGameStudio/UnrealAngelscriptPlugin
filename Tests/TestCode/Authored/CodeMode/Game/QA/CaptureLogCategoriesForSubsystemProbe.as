@@ -27,7 +27,7 @@ LogDebug::BeginCapture();
 
 AGameModeBase GameMode = World.GetAuthGameMode();
 AGameStateBase GameState = World.GetGameState();
-Log(f"Probing world={World.GetName()} hasGameMode={GameMode != nullptr} hasGameState={GameState != nullptr}.");
+UE_LOGFMT(LogAngelscript, Log, "Probing world={} hasGameMode={} hasGameState={}.", World.GetName(), GameMode != nullptr, GameState != nullptr);
 
 TArray<FLogCaptureEntry> Entries;
 LogDebug::EndCapture(Entries);
@@ -54,8 +54,10 @@ const int32 MaxWarningsPerCategory = 5;
 FJsonArray CategorySummaries;
 int32 OverBudgetCategories = 0;
 
-for (auto CategoryName, auto TotalCount : CategoryCounts)
+for (auto& __Pair : CategoryCounts)
 {
+	auto CategoryName = __Pair.Key;
+	auto TotalCount = __Pair.Value;
 	int32 WarnCount = 0;
 	CategoryWarnings.Find(CategoryName, WarnCount);
 	bool bOverBudget = WarnCount > MaxWarningsPerCategory;
@@ -80,6 +82,6 @@ Report.SetNumberField("overBudgetCategories", OverBudgetCategories);
 Report.SetBoolField("passed", OverBudgetCategories == 0);
 Report.SetArrayField("categories", CategorySummaries);
 
-Log(f"Categorized log probe captured {Entries.Num()} entries across {CategoryCounts.Num()} categories ({OverBudgetCategories} over budget).");
+UE_LOGFMT(LogAngelscript, Log, "Categorized log probe captured {} entries across {} categories ({} over budget).", Entries.Num(), CategoryCounts.Num(), OverBudgetCategories);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

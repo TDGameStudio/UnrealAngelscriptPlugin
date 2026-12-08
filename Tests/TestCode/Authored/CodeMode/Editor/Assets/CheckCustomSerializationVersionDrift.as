@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FCustomVersionContainer CurrentVersions = FCurrentCustomVersions::GetAll();
 TMap<FString, int32> LatestByGuid;
@@ -29,7 +29,7 @@ for (int32 i = 0; i < RegisteredList.Num(); ++i)
 {
 	FString GuidStr = RegisteredList[i].GetGuid().ToString();
 	LatestByGuid.Add(GuidStr, RegisteredList[i].Version);
-	FriendlyByGuid.Add(GuidStr, f"{RegisteredList[i].GetFriendlyName()}");
+	FriendlyByGuid.Add(GuidStr, FString::Format("{}", RegisteredList[i].GetFriendlyName()));
 }
 
 TSet<FName> SeenPackages;
@@ -86,7 +86,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	if (StaleEntries.Num() > 0)
 	{
 		FJsonObject PkgObj;
-		PkgObj.SetStringField("packageName", f"{PackageName}");
+		PkgObj.SetStringField("packageName", FString::Format("{}", PackageName));
 		PkgObj.SetNumberField("staleCustomVersionCount", StaleEntries.Num());
 		PkgObj.SetArrayField("staleVersions", StaleEntries);
 		DriftedPackages.AddObject(PkgObj);
@@ -102,11 +102,11 @@ Report.SetArrayField("driftedPackages", DriftedPackages);
 
 if (DriftedPackages.Num() > 0)
 {
-	Warning(f"Custom version audit found {DriftedPackages.Num()} packages with stale or unregistered custom serialization versions.");
+	UE_LOGFMT(LogAngelscript, Warning, "Custom version audit found {} packages with stale or unregistered custom serialization versions.", DriftedPackages.Num());
 }
 else
 {
-	Log(f"All {SeenPackages.Num()} packages align with current registered custom serialization versions.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} packages align with current registered custom serialization versions.", SeenPackages.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

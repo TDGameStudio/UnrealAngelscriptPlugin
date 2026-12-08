@@ -62,7 +62,7 @@ const int32 MaxPersistentTickers = 50;
 bool bOverBudget = (PersistentActorCount > MaxPersistentActors) || (PersistentTickingCount > MaxPersistentTickers);
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetStringField("persistentLevelPath", PersistentLevel.GetPathName());
 Report.SetNumberField("persistentActorCount", PersistentActorCount);
 Report.SetNumberField("persistentPrimitiveCount", PersistentPrimitiveCount);
@@ -72,11 +72,11 @@ Report.SetArrayField("tickingPersistentActors", TickingPersistentActors);
 
 if (bOverBudget)
 {
-	Warning(f"Persistent level over budget: {PersistentActorCount} actors ({PersistentTickingCount} ticking, {PersistentPrimitiveCount} primitives).");
+	UE_LOGFMT(LogAngelscript, Warning, "Persistent level over budget: {} actors ({} ticking, {} primitives).", PersistentActorCount, PersistentTickingCount, PersistentPrimitiveCount);
 }
 else
 {
-	Log(f"Persistent level within budget: {PersistentActorCount} actors, {PersistentPrimitiveCount} primitives, {PersistentTickingCount} ticking.");
+	UE_LOGFMT(LogAngelscript, Log, "Persistent level within budget: {} actors, {} primitives, {} ticking.", PersistentActorCount, PersistentPrimitiveCount, PersistentTickingCount);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

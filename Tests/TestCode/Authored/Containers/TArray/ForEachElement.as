@@ -28,13 +28,15 @@ bool ForEachElement()
 		ConstSum += Value;
 	}
 	int32 IndexedMutable = 0;
-	for (int Index, int32& Value : Values)
+	for (int Index = 0; Index < Values.Num(); ++Index)
 	{
+		int32& Value = Values[Index];
 		IndexedMutable += Value + Index;
 	}
 	int32 IndexedConst = 0;
-	for (int Index, const int32& Value : ConstValues)
+	for (int Index = 0; Index < ConstValues.Num(); ++Index)
 	{
+		const int32& Value = ConstValues[Index];
 		IndexedConst += Value + Index;
 	}
 	return MutableSum == 60 && ConstSum == 60 && IndexedMutable == 63 && IndexedConst == 63;

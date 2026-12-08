@@ -30,7 +30,7 @@ if (NetDriver == nullptr)
 }
 
 TArray<AActor> TaggedActors;
-GetAllActorsOfClassWithTag(n"NeedsNetFlush", TaggedActors);
+GetAllActorsOfClassWithTag(FName("NeedsNetFlush"), TaggedActors);
 
 int32 FlushedActorCount = 0;
 int32 DormantChannelsWoken = 0;
@@ -79,6 +79,6 @@ Report.SetNumberField("flushedActorCount", FlushedActorCount);
 Report.SetNumberField("dormantChannelsWoken", DormantChannelsWoken);
 Report.SetArrayField("flushedActors", FlushedActors);
 
-Log(f"Flushed net dormancy on {FlushedActorCount} actors, waking {DormantChannelsWoken} dormant UActorChannels.");
+UE_LOGFMT(LogAngelscript, Log, "Flushed net dormancy on {} actors, waking {} dormant UActorChannels.", FlushedActorCount, DormantChannelsWoken);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

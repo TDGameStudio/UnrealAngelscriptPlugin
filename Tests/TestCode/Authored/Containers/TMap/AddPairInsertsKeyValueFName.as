@@ -13,8 +13,8 @@
 bool AddPairInsertsKeyValueFName()
 {
 	TMap<FName, int> Map;
-	Map.Add(n"Red", 1);
-	Map.Add(n"Green", 2);
-	return Map.Num() == 2 && Map[n"Red"] == 1 && Map[n"Green"] == 2 && Map.Contains(n"Green");
+	Map.Add(FName("Red"), 1);
+	Map.Add(FName("Green"), 2);
+	return Map.Num() == 2 && Map[FName("Red")] == 1 && Map[FName("Green")] == 2 && Map.Contains(FName("Green"));
 }
 /** @end */

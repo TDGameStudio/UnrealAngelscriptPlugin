@@ -21,7 +21,7 @@ int32 MaxEstimatedItemsPerOption = 400;
 float32 MinAllowedGridSpacingCm = 40.0f;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray OverBudgetOptions;
 int32 ScannedQueries = 0;
@@ -29,7 +29,7 @@ int32 PeakEstimatedItems = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"EnvQuery")
+	if (Assets[Index].AssetClassPath.AssetName != FName("EnvQuery"))
 	{
 		continue;
 	}
@@ -94,11 +94,11 @@ Report.SetArrayField("flaggedOptions", OverBudgetOptions);
 
 if (OverBudgetOptions.Num() > 0)
 {
-	Warning(f"Flagged {OverBudgetOptions.Num()} EQS generator options exceeding point-density budgets (peak {PeakEstimatedItems} items).");
+	UE_LOGFMT(LogAngelscript, Warning, "Flagged {} EQS generator options exceeding point-density budgets (peak {} items).", OverBudgetOptions.Num(), PeakEstimatedItems);
 }
 else
 {
-	Log(f"All {ScannedQueries} UEnvQuery assets stay within grid point-density budgets (peak {PeakEstimatedItems} items).");
+	UE_LOGFMT(LogAngelscript, Log, "All {} UEnvQuery assets stay within grid point-density budgets (peak {} items).", ScannedQueries, PeakEstimatedItems);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

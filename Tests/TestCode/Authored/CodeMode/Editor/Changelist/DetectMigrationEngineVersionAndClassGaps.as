@@ -17,7 +17,7 @@
  * @summary Uses FPackageReader and AssetRegistry script dependencies to identify source-project-specific C++ classes and newer UE version saves in a migration set.
  * @topic CodeMode
  */
-FName MigrationRoot = n"/Game/Systems/InventoryKit";
+FName MigrationRoot = FName("/Game/Systems/InventoryKit");
 int32 TargetEngineMinorVersion = 6;
 FString SourceGameScriptModule = "/Script/AngelscriptProject";
 
@@ -44,7 +44,7 @@ for (int32 Idx = 0; Idx < Assets.Num(); ++Idx)
 	if (VerInfo.EngineMinorVersion > TargetEngineMinorVersion)
 	{
 		FJsonObject VerItem;
-		VerItem.SetStringField("packageName", f"{PkgName}");
+		VerItem.SetStringField("packageName", FString::Format("{}", PkgName));
 		VerItem.SetNumberField("savedEngineMajor", VerInfo.EngineMajorVersion);
 		VerItem.SetNumberField("savedEngineMinor", VerInfo.EngineMinorVersion);
 		VerItem.SetNumberField("targetEngineMinor", TargetEngineMinorVersion);
@@ -55,11 +55,11 @@ for (int32 Idx = 0; Idx < Assets.Num(); ++Idx)
 	IAssetRegistry::GetDependencies(PkgName, ScriptDepOpts, Deps);
 	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)
 	{
-		FString DepStr = f"{Deps[DepIdx]}";
-		if (DepStr == SourceGameScriptModule || DepStr.StartsWith(f"{SourceGameScriptModule}."))
+		FString DepStr = FString::Format("{}", Deps[DepIdx]);
+		if (DepStr == SourceGameScriptModule || DepStr.StartsWith(FString::Format("{}.", SourceGameScriptModule)))
 		{
 			FJsonObject LockItem;
-			LockItem.SetStringField("packageName", f"{PkgName}");
+			LockItem.SetStringField("packageName", FString::Format("{}", PkgName));
 			LockItem.SetStringField("nativeScriptDependency", DepStr);
 			LockItem.SetStringField("remediation", "Reparent or move C++ type into a shared plugin before migration");
 			NativeModuleLocks.AddObject(LockItem);
@@ -69,7 +69,7 @@ for (int32 Idx = 0; Idx < Assets.Num(); ++Idx)
 
 bool bSafeToMigrate = VersionMismatches.Num() == 0 && NativeModuleLocks.Num() == 0;
 FJsonObject Report;
-Report.SetStringField("migrationRoot", f"{MigrationRoot}");
+Report.SetStringField("migrationRoot", FString::Format("{}", MigrationRoot));
 Report.SetBoolField("safeToMigrate", bSafeToMigrate);
 Report.SetNumberField("auditedPackages", AuditedPackages);
 Report.SetNumberField("versionMismatchCount", VersionMismatches.Num());
@@ -79,11 +79,11 @@ Report.SetArrayField("nativeModuleLocks", NativeModuleLocks);
 
 if (!bSafeToMigrate)
 {
-	Warning(f"Migration engine/class audit found {VersionMismatches.Num()} version mismatches and {NativeModuleLocks.Num()} game-module C++ locks.");
+	UE_LOGFMT(LogAngelscript, Warning, "Migration engine/class audit found {} version mismatches and {} game-module C++ locks.", VersionMismatches.Num(), NativeModuleLocks.Num());
 }
 else
 {
-	Log(f"Migration engine/class audit passed for {AuditedPackages} packages.");
+	UE_LOGFMT(LogAngelscript, Log, "Migration engine/class audit passed for {} packages.", AuditedPackages);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

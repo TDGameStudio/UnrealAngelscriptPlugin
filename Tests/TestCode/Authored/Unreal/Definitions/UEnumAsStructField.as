@@ -78,7 +78,7 @@ bool Verify_UD_43_UEnumAsStructFie_Runtime()
 bool Verify_UD_43_UEnumAsStructFie_Format()
 {
 	int32 N = 243;
-	FString Msg = f"Definitions_{N}";
+	FString Msg = FString::Format("Definitions_{}", N);
 	return Msg.Len() > 0 && Msg.Contains("Definitions");
 }
 /** @end */

@@ -30,7 +30,7 @@ for (int32 Index = 0; Index < StatusBadges.Num(); ++Index)
 {
 	FString Badge = StatusBadges[Index];
 	BadgeArray.AddString(Badge);
-	Log(f"Badge[{Index}] len={Badge.Len()} text={Badge}");
+	UE_LOGFMT(LogAngelscript, Log, "Badge[{}] len={} text={}", Index, Badge.Len(), Badge);
 	if (Badge.Len() > 4)
 	{
 		MatchedBadges += 1;

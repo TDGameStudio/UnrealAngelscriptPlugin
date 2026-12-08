@@ -70,6 +70,6 @@ Report.SetBoolField("primitivesOverBudget", bPrimitiveOverBudget);
 Report.SetNumberField("visiblePrimitiveComponents", VisiblePrimitives);
 Report.SetNumberField("highMaterialSlotPrimitives", HighMaterialSlotPrimitives);
 
-Log(f"Render budget audit: {Timings.DrawCalls} draw calls, {Timings.PrimitivesDrawn} primitives, {VisiblePrimitives} visible UPrimitiveComponents.");
+UE_LOGFMT(LogAngelscript, Log, "Render budget audit: {} draw calls, {} primitives, {} visible UPrimitiveComponents.", Timings.DrawCalls, Timings.PrimitivesDrawn, VisiblePrimitives);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

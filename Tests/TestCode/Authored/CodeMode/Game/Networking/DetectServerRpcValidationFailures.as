@@ -59,8 +59,10 @@ for (int32 EvIdx = 0; EvIdx < Failures.Num(); ++EvIdx)
 }
 
 FJsonObject FunctionBreakdown;
-for (auto FuncName, auto FailCount : FailuresByFunction)
+for (auto& __Pair : FailuresByFunction)
 {
+	auto FuncName = __Pair.Key;
+	auto FailCount = __Pair.Value;
 	FunctionBreakdown.SetNumberField(FuncName, FailCount);
 }
 
@@ -72,11 +74,11 @@ Result.SetArrayField("recentFailures", RecentEvents);
 
 if (Failures.Num() > 0)
 {
-	Warning(f"RPC _Validate failures observed: {Failures.Num()} events ({ConnectionsClosedForValidation} disconnects).");
+	UE_LOGFMT(LogAngelscript, Warning, "RPC _Validate failures observed: {} events ({} disconnects).", Failures.Num(), ConnectionsClosedForValidation);
 }
 else
 {
-	Log("Zero server RPC _Validate failures recorded on active UNetDriver.");
+	UE_LOGFMT(LogAngelscript, Log, "Zero server RPC _Validate failures recorded on active UNetDriver.");
 }
 CodeMode::SetResultJson(Result.SaveToString(false));
 /** @end */

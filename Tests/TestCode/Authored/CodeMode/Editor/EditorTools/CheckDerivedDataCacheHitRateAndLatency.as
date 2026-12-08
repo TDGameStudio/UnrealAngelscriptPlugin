@@ -31,13 +31,13 @@ float32 LocalGetMb = float32(Stats.LocalGetBytes) / (1024.0f * 1024.0f);
 FJsonArray Warnings;
 if (TotalRequests >= 100 && HitRatePercent < 65.0f)
 {
-	Warnings.AddString(f"DDC hit rate is degraded ({HitRatePercent}%); verify shared DDC mount and DerivedDataBackendGraph.");
-	Warning(f"Low DDC hit rate detected: {HitRatePercent}% across {TotalRequests} gets.");
+	Warnings.AddString(FString::Format("DDC hit rate is degraded ({}%); verify shared DDC mount and DerivedDataBackendGraph.", HitRatePercent));
+	UE_LOGFMT(LogAngelscript, Warning, "Low DDC hit rate detected: {}% across {} gets.", HitRatePercent, TotalRequests);
 }
 if (Stats.AverageSharedGetMs > 40.0f)
 {
-	Warnings.AddString(f"Shared DDC average get latency is elevated ({Stats.AverageSharedGetMs} ms).");
-	Warning(f"Elevated shared DDC latency: {Stats.AverageSharedGetMs} ms.");
+	Warnings.AddString(FString::Format("Shared DDC average get latency is elevated ({} ms).", Stats.AverageSharedGetMs));
+	UE_LOGFMT(LogAngelscript, Warning, "Elevated shared DDC latency: {} ms.", Stats.AverageSharedGetMs);
 }
 
 FJsonObject Report;
@@ -49,6 +49,6 @@ Report.SetNumberField("sharedGetMb", SharedGetMb);
 Report.SetNumberField("averageSharedGetMs", Stats.AverageSharedGetMs);
 Report.SetArrayField("warnings", Warnings);
 
-Log(f"DDC audit: hitRate={HitRatePercent}%, local={LocalGetMb} MB, shared={SharedGetMb} MB, sharedAvg={Stats.AverageSharedGetMs} ms.");
+UE_LOGFMT(LogAngelscript, Log, "DDC audit: hitRate={}%, local={} MB, shared={} MB, sharedAvg={} ms.", HitRatePercent, LocalGetMb, SharedGetMb, Stats.AverageSharedGetMs);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

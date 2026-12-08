@@ -47,7 +47,7 @@ for (int32 Index = 0; Index < WaterBodies.Num(); ++Index)
 	else if (!WaterSystem::IsSingleLayerWaterMaterial(WaterMat))
 	{
 		WrongShadingModelCount += 1;
-		Warnings.AddString(f"WaterMaterial '{WaterMat.GetName()}' does not use MSM_SingleLayerWater shading model.");
+		Warnings.AddString(FString::Format("WaterMaterial '{}' does not use MSM_SingleLayerWater shading model.", WaterMat.GetName()));
 	}
 
 	if (UnderwaterMat == nullptr)
@@ -58,7 +58,7 @@ for (int32 Index = 0; Index < WaterBodies.Num(); ++Index)
 	if (GerstnerWaveCount > 16)
 	{
 		HighWaveCountBodies += 1;
-		Warnings.AddString(f"Gerstner wave count ({GerstnerWaveCount}) exceeds 16-wave vertex displacement budget.");
+		Warnings.AddString(FString::Format("Gerstner wave count ({}) exceeds 16-wave vertex displacement budget.", GerstnerWaveCount));
 	}
 
 	FJsonObject Entry;
@@ -70,7 +70,7 @@ for (int32 Index = 0; Index < WaterBodies.Num(); ++Index)
 	MaterialReports.AddObject(Entry);
 }
 
-Log(f"Audited {WaterBodies.Num()} WaterBody materials: {WrongShadingModelCount} non-SLW, {MissingUnderwaterMatCount} missing underwater PP, {HighWaveCountBodies} >16 waves.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} WaterBody materials: {} non-SLW, {} missing underwater PP, {} >16 waves.", WaterBodies.Num(), WrongShadingModelCount, MissingUnderwaterMatCount, HighWaveCountBodies);
 
 FJsonObject Report;
 Report.SetNumberField("waterBodyCount", WaterBodies.Num());

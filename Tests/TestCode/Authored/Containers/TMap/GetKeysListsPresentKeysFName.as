@@ -13,10 +13,10 @@
 bool GetKeysListsPresentKeysFName()
 {
 	TMap<FName, int> Map;
-	Map.Add(n"Red", 1);
-	Map.Add(n"Green", 2);
+	Map.Add(FName("Red"), 1);
+	Map.Add(FName("Green"), 2);
 	TArray<FName> Keys;
 	Map.GetKeys(Keys);
-	return Keys.Num() == 2 && Keys.Contains(n"Red") && Keys.Contains(n"Green");
+	return Keys.Num() == 2 && Keys.Contains(FName("Red")) && Keys.Contains(FName("Green"));
 }
 /** @end */

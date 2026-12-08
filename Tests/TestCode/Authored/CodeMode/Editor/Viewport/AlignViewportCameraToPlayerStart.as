@@ -64,11 +64,11 @@ Report.SetBoolField("obstructedClose", bHit && SightlineClearanceCm < 200.0);
 
 if (bHit && SightlineClearanceCm < 200.0)
 {
-	Warning(f"PlayerStart {PrimaryStart.GetActorNameOrLabel()} has an immediate sightline obstruction at {SightlineClearanceCm} cm ({BlockingActorName}).");
+	UE_LOGFMT(LogAngelscript, Warning, "PlayerStart {} has an immediate sightline obstruction at {} cm ({}).", PrimaryStart.GetActorNameOrLabel(), SightlineClearanceCm, BlockingActorName);
 }
 else
 {
-	Log(f"Aligned viewport to {PrimaryStart.GetActorNameOrLabel()} with {SightlineClearanceCm} cm forward clearance.");
+	UE_LOGFMT(LogAngelscript, Log, "Aligned viewport to {} with {} cm forward clearance.", PrimaryStart.GetActorNameOrLabel(), SightlineClearanceCm);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

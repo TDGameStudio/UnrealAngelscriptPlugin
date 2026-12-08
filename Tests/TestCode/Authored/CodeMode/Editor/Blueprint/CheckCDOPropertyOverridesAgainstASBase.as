@@ -75,6 +75,6 @@ Report.SetNumberField("cdosWithOverrides", OverrideReports.Num());
 Report.SetNumberField("totalOverriddenProperties", TotalOverriddenProperties);
 Report.SetArrayField("overrideReports", OverrideReports);
 
-Log(f"Audited {AuditedCDOs} AS-derived Blueprint CDOs: {OverrideReports.Num()} contain {TotalOverriddenProperties} total property overrides.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} AS-derived Blueprint CDOs: {} contain {} total property overrides.", AuditedCDOs, OverrideReports.Num(), TotalOverriddenProperties);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -64,11 +64,11 @@ Report.SetArrayField("orphanBehaviorTrees", OrphanTrees);
 
 if (OrphanTrees.Num() > 0)
 {
-	Warning(f"Found {OrphanTrees.Num()} unreferenced orphan BehaviorTree assets out of {TotalTrees} scanned.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} unreferenced orphan BehaviorTree assets out of {} scanned.", OrphanTrees.Num(), TotalTrees);
 }
 else
 {
-	Log(f"All {TotalTrees} BehaviorTree assets under /Game have at least one external referencer.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} BehaviorTree assets under /Game have at least one external referencer.", TotalTrees);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

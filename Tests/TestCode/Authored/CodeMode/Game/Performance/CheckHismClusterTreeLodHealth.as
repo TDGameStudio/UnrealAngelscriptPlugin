@@ -71,6 +71,6 @@ Report.SetNumberField("activeOrRecentTreeRebuilds", PendingRebuildCount);
 Report.SetNumberField("highCustomDataBandwidthCount", HighCustomDataCount);
 Report.SetArrayField("flaggedHismComponents", FlaggedHisms);
 
-Log(f"HISM ClusterTree audit: {TreeStats.Num()} HISMs evaluated, {DeepTreeCount} deep trees, {PendingRebuildCount} rebuilding, {HighCustomDataCount} heavy custom data.");
+UE_LOGFMT(LogAngelscript, Log, "HISM ClusterTree audit: {} HISMs evaluated, {} deep trees, {} rebuilding, {} heavy custom data.", TreeStats.Num(), DeepTreeCount, PendingRebuildCount, HighCustomDataCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

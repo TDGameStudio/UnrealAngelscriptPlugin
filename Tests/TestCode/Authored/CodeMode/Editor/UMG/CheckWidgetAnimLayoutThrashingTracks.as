@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 FJsonObject Report;
 FJsonArray LayoutThrashingTracks;
@@ -69,6 +69,6 @@ Report.SetNumberField("scannedAnimationTracks", ScannedTracks);
 Report.SetNumberField("layoutThrashingTrackCount", LayoutThrashingTracks.Num());
 Report.SetArrayField("layoutThrashingTracks", LayoutThrashingTracks);
 
-Log(f"Scanned {ScannedTracks} UWidgetAnimation tracks ({LayoutThrashingTracks.Num()} layout-thrashing slot/geometry tracks flagged).");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} UWidgetAnimation tracks ({} layout-thrashing slot/geometry tracks flagged).", ScannedTracks, LayoutThrashingTracks.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

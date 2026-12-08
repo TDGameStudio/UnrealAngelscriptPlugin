@@ -70,7 +70,7 @@ for (int32 Index = 0; Index < Proxies.Num(); ++Index)
 bool bMixedNaniteState = (NaniteEnabledCount > 0) && (NaniteDisabledCount > 0);
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalProxies", Proxies.Num());
 Report.SetNumberField("naniteEnabledProxies", NaniteEnabledCount);
 Report.SetNumberField("naniteDisabledProxies", NaniteDisabledCount);
@@ -80,11 +80,11 @@ Report.SetArrayField("configurationIssues", ConfigurationIssues);
 
 if (bMixedNaniteState || ConfigurationIssues.Num() > 0)
 {
-	Warning(f"Landscape Nanite audit flagged {ConfigurationIssues.Num()} proxy issues (mixedState={bMixedNaniteState}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Landscape Nanite audit flagged {} proxy issues (mixedState={}).", ConfigurationIssues.Num(), bMixedNaniteState);
 }
 else
 {
-	Log(f"Validated Nanite settings across {Proxies.Num()} landscape proxies with consistent configuration.");
+	UE_LOGFMT(LogAngelscript, Log, "Validated Nanite settings across {} landscape proxies with consistent configuration.", Proxies.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

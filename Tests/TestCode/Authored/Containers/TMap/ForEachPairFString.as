@@ -22,8 +22,10 @@ bool ForEachPairFString()
 	}
 	int PairCount = 0;
 	int PairSum = 0;
-	for (FString Key, int Value : Map)
+	for (auto& __Pair : Map)
 	{
+		FString Key = __Pair.Key;
+		int Value = __Pair.Value;
 		PairCount += 1;
 		PairSum += Value;
 		if (Key != "alpha" && Key != "beta")

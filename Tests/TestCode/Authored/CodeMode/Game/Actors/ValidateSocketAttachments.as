@@ -53,9 +53,9 @@ for (int32 ActorIndex = 0; ActorIndex < AllActors.Num(); ++ActorIndex)
 
 		FJsonObject Entry;
 		Entry.SetStringField("actor", Actor.GetActorNameOrLabel());
-		Entry.SetStringField("component", f"{Comp.GetName()}");
-		Entry.SetStringField("parentComponent", f"{Parent.GetName()}");
-		Entry.SetStringField("socketName", f"{SocketName}");
+		Entry.SetStringField("component", FString::Format("{}", Comp.GetName()));
+		Entry.SetStringField("parentComponent", FString::Format("{}", Parent.GetName()));
+		Entry.SetStringField("socketName", FString::Format("{}", SocketName));
 		Entry.SetNumberField("offsetFromSocketCm", OffsetFromSocket);
 		SocketAttachments.AddObject(Entry);
 	}
@@ -65,6 +65,6 @@ FJsonObject Report;
 Report.SetNumberField("socketAttachmentCount", SocketAttachmentCount);
 Report.SetArrayField("socketAttachments", SocketAttachments);
 
-Log(f"Validated {SocketAttachmentCount} named socket attachments across {AllActors.Num()} actors.");
+UE_LOGFMT(LogAngelscript, Log, "Validated {} named socket attachments across {} actors.", SocketAttachmentCount, AllActors.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

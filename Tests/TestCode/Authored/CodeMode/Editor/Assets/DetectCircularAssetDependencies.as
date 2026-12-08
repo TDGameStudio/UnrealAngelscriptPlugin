@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ProjectAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", ProjectAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), ProjectAssets, true);
 
 TSet<FName> UniquePackages;
 for (int32 Index = 0; Index < ProjectAssets.Num(); ++Index)
@@ -103,8 +103,8 @@ for (FName StartPkg : UniquePackages)
 			if (CycleEdges.Num() < MaxReportedCycles)
 			{
 				FJsonObject EdgeObj;
-				EdgeObj.SetStringField("fromPackage", f"{CurrentPkg}");
-				EdgeObj.SetStringField("toPackage", f"{NextPkg}");
+				EdgeObj.SetStringField("fromPackage", FString::Format("{}", CurrentPkg));
+				EdgeObj.SetStringField("toPackage", FString::Format("{}", NextPkg));
 				EdgeObj.SetNumberField("stackDepth", StackPkg.Num());
 				CycleEdges.AddObject(EdgeObj);
 			}
@@ -134,11 +134,11 @@ Report.SetArrayField("cycleEdges", CycleEdges);
 
 if (CycleCount > 0)
 {
-	Warning(f"Detected {CycleCount} circular dependency back-edges across {UniquePackages.Num()} packages.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} circular dependency back-edges across {} packages.", CycleCount, UniquePackages.Num());
 }
 else
 {
-	Log(f"No circular asset dependencies detected across {UniquePackages.Num()} packages.");
+	UE_LOGFMT(LogAngelscript, Log, "No circular asset dependencies detected across {} packages.", UniquePackages.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

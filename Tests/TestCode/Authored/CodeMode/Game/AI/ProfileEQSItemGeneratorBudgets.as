@@ -53,7 +53,7 @@ for (int32 Index = 0; Index < Samples.Num(); ++Index)
 		Item.SetNumberField("survivingItems", Sample.SurvivingItemCount);
 		Item.SetNumberField("generationMs", Sample.GenerationDurationMs);
 		OverBudgetGenerators.AddObject(Item);
-		Warning(f"EQS generator {Sample.GeneratorClassName} in {Sample.QueryTemplateName} produced {Sample.GeneratedItemCount} items.");
+		UE_LOGFMT(LogAngelscript, Warning, "EQS generator {} in {} produced {} items.", Sample.GeneratorClassName, Sample.QueryTemplateName, Sample.GeneratedItemCount);
 	}
 }
 
@@ -63,6 +63,6 @@ Report.SetNumberField("peakGeneratedItems", PeakItemCount);
 Report.SetNumberField("overBudgetCount", OverBudgetGenerators.Num());
 Report.SetArrayField("overBudgetGenerators", OverBudgetGenerators);
 
-Log(f"EQS generator budget audit: peak={PeakItemCount} items, {OverBudgetGenerators.Num()}/{Samples.Num()} exceeded {MaxGeneratedItems}.");
+UE_LOGFMT(LogAngelscript, Log, "EQS generator budget audit: peak={} items, {}/{} exceeded {}.", PeakItemCount, OverBudgetGenerators.Num(), Samples.Num(), MaxGeneratedItems);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

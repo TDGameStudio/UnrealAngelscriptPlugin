@@ -62,6 +62,6 @@ Report.SetNumberField("inspectedMeshComponents", InspectedMeshComps);
 Report.SetNumberField("issueCount", Issues.Num());
 Report.SetArrayField("issues", Issues);
 
-Log(f"Inspected {InspectedMeshComps} CDO static mesh components; found {Issues.Num()} missing mesh or material slot issues.");
+UE_LOGFMT(LogAngelscript, Log, "Inspected {} CDO static mesh components; found {} missing mesh or material slot issues.", InspectedMeshComps, Issues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

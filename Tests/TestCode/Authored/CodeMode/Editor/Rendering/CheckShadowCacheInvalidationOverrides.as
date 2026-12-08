@@ -78,8 +78,10 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 }
 
 FJsonObject HistogramJson;
-for (auto Key, auto Value : ModeHistogram)
+for (auto& __Pair : ModeHistogram)
 {
+	auto Key = __Pair.Key;
+	auto Value = __Pair.Value;
 	HistogramJson.SetNumberField(Key, Value);
 }
 
@@ -92,11 +94,11 @@ Report.SetArrayField("suspiciousOverrides", SuspiciousOverrides);
 
 if (SuspiciousOverrides.Num() > 0)
 {
-	Warning(f"Found {SuspiciousOverrides.Num()} static primitives forcing Always VSM shadow cache invalidation.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} static primitives forcing Always VSM shadow cache invalidation.", SuspiciousOverrides.Num());
 }
 else
 {
-	Log(f"Inspected {InspectedComponents} shadow-casting primitives with no invalid Static+Always VSM overrides.");
+	UE_LOGFMT(LogAngelscript, Log, "Inspected {} shadow-casting primitives with no invalid Static+Always VSM overrides.", InspectedComponents);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

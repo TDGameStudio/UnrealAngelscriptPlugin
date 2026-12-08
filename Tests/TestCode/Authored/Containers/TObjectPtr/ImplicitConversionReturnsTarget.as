@@ -17,7 +17,7 @@ class UTObjectPtrImplicitConversionTarget : UObject
 
 bool ImplicitConversionReturnsTarget()
 {
-	UObject Target = NewObject(GetTransientPackage(), UTObjectPtrImplicitConversionTarget::StaticClass(), n"TObjPtrAssign_Conv", true);
+	UObject Target = NewObject(GetTransientPackage(), UTObjectPtrImplicitConversionTarget::StaticClass(), FName("TObjPtrAssign_Conv"), true);
 	if (Target == nullptr)
 	{
 		return false;

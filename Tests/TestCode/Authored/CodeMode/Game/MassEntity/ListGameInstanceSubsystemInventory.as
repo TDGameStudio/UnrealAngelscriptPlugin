@@ -48,7 +48,7 @@ for (int32 Index = 0; Index < Subsystems.Num(); ++Index)
 	if (!Info.bHasValidGameInstanceOuter || Info.bIsPendingKill)
 	{
 		Anomalies.AddObject(Entry);
-		Warning(f"GameInstanceSubsystem {Info.ClassName} has invalid outer or pending-kill state.");
+		UE_LOGFMT(LogAngelscript, Warning, "GameInstanceSubsystem {} has invalid outer or pending-kill state.", Info.ClassName);
 	}
 }
 
@@ -59,6 +59,6 @@ Report.SetNumberField("anomalyCount", Anomalies.Num());
 Report.SetArrayField("anomalies", Anomalies);
 Report.SetArrayField("inventory", Inventory);
 
-Log(f"GameInstanceSubsystem audit: {Subsystems.Num()} active ({BlueprintDerivedCount} BP-derived), {Anomalies.Num()} anomalies.");
+UE_LOGFMT(LogAngelscript, Log, "GameInstanceSubsystem audit: {} active ({} BP-derived), {} anomalies.", Subsystems.Num(), BlueprintDerivedCount, Anomalies.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

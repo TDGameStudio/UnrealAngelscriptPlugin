@@ -31,7 +31,7 @@ for (int32 SecIdx = 0; SecIdx < Sections.Num(); ++SecIdx)
 	TArray<FString> Lines;
 	if (!Config::GetSection(SectionName, Lines, "DefaultEngine.ini"))
 	{
-		Warning(f"Section [{SectionName}] not found in DefaultEngine.ini.");
+		UE_LOGFMT(LogAngelscript, Warning, "Section [{}] not found in DefaultEngine.ini.", SectionName);
 		continue;
 	}
 
@@ -75,6 +75,6 @@ Report.SetNumberField("missingRuntimeCount", MissingInRuntime.Num());
 Report.SetArrayField("drifts", DriftEntries);
 Report.SetArrayField("missingInRuntime", MissingInRuntime);
 
-Log(f"Checked {TotalChecked} DefaultEngine.ini CVars: {DriftEntries.Num()} drifted, {MissingInRuntime.Num()} not registered.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} DefaultEngine.ini CVars: {} drifted, {} not registered.", TotalChecked, DriftEntries.Num(), MissingInRuntime.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

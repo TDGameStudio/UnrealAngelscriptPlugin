@@ -86,6 +86,6 @@ Report.SetNumberField("missingUroCount", MissingUroCount);
 Report.SetNumberField("uroCoveragePct", CoveragePct);
 Report.SetArrayField("missingUroSamples", MissingUroSamples);
 
-Log(f"SkeletalMesh URO audit: {UroEnabledCount}/{TotalSkelComps} ({CoveragePct}%) non-player components have URO enabled.");
+UE_LOGFMT(LogAngelscript, Log, "SkeletalMesh URO audit: {}/{} ({}%) non-player components have URO enabled.", UroEnabledCount, TotalSkelComps, CoveragePct);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

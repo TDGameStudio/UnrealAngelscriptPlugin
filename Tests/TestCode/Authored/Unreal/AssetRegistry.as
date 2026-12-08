@@ -57,7 +57,7 @@ bool ObservePathNominal()
 {
 	FTopLevelAssetPath FromObject(AActor::StaticClass());
 	FTopLevelAssetPath FromString("/Script/Engine.Actor");
-	FTopLevelAssetPath FromNames(n"/Script/Engine", n"Actor");
+	FTopLevelAssetPath FromNames(FName("/Script/Engine"), FName("Actor"));
 
 	UObject NullObject = nullptr;
 	FTopLevelAssetPath FromNull(NullObject);
@@ -92,7 +92,7 @@ bool ObserveAssignmentNominal()
 	bool bDefaultIsNull = Path.IsNull();
 	FString ActorPath = "/Script/Engine.Actor";
 	Path = ActorPath;
-	FString Formatted = f"{Path}";
+	FString Formatted = FString::Format("{}", Path);
 	bool bAssignedIsValid = Path.IsValid();
 	bool bFormatterNonEmpty = Formatted.Len() > 0;
 
@@ -104,7 +104,7 @@ bool ObserveAssignmentNominal()
 
 	FString EmptyPath = "";
 	Path = EmptyPath;
-	FString EmptyFormatted = f"{Path}";
+	FString EmptyFormatted = FString::Format("{}", Path);
 	bool bEmptyAssignmentClears = Path.IsNull();
 	bool bEmptyFormatterConsumed = EmptyFormatted.IsEmpty() || EmptyFormatted != Formatted;
 
@@ -131,7 +131,7 @@ bool ObserveAssignmentNominal()
  */
 bool ObserveAssetCreatedNominal()
 {
-	UObject NewAsset = NewObject(GetTransientPackage(), UTexture2D::StaticClass(), n"TSAssetRegistryCreated", true);
+	UObject NewAsset = NewObject(GetTransientPackage(), UTexture2D::StaticClass(), FName("TSAssetRegistryCreated"), true);
 	if (NewAsset == nullptr)
 	{
 		throw("TS_AssetRegistry_ConversionAndFormatting_01 setup: required NewAsset is null");
@@ -183,12 +183,12 @@ bool ObserveResetNominal()
  */
 bool ObserveLoadAllBlueprintsUnderPathNominal()
 {
-	IAssetRegistry::LoadAllBlueprintsUnderPath(n"/Engine");
-	IAssetRegistry::LoadAllBlueprintsUnderPath(n"/Engine", "");
-	IAssetRegistry::LoadAllBlueprintsUnderPath(n"/Engine", ".*");
-	IAssetRegistry::LoadAllBlueprintsUnderPath(n"__MissingBlueprintPath__", "");
+	IAssetRegistry::LoadAllBlueprintsUnderPath(FName("/Engine"));
+	IAssetRegistry::LoadAllBlueprintsUnderPath(FName("/Engine"), "");
+	IAssetRegistry::LoadAllBlueprintsUnderPath(FName("/Engine"), ".*");
+	IAssetRegistry::LoadAllBlueprintsUnderPath(FName("__MissingBlueprintPath__"), "");
 	IAssetRegistry::LoadAllBlueprintsUnderPath(NAME_None);
-	return IAssetRegistry::HasAssets(n"/Engine") && !IAssetRegistry::HasAssets(n"__MissingBlueprintPath__");
+	return IAssetRegistry::HasAssets(FName("/Engine")) && !IAssetRegistry::HasAssets(FName("__MissingBlueprintPath__"));
 }
 /** @end */
 /**
@@ -319,7 +319,7 @@ bool ObserveIsValidNominal()
 	FTopLevelAssetPath Empty;
 	FTopLevelAssetPath ActorPath(AActor::StaticClass());
 	FTopLevelAssetPath Parsed("/Script/Engine.Actor");
-	FTopLevelAssetPath FromNames(n"/Script/Engine", n"Actor");
+	FTopLevelAssetPath FromNames(FName("/Script/Engine"), FName("Actor"));
 	return !Empty.IsValid() && ActorPath.IsValid() && Parsed.IsValid() && FromNames.IsValid();
 }
 /** @end */
@@ -373,9 +373,9 @@ bool ObserveIsLoadingAssetsNominal(bool bExpectLoading)
  */
 bool ObserveHasAssetsNominal()
 {
-	bool bEngineHasAssets = IAssetRegistry::HasAssets(n"/Engine");
-	bool bEngineRecursive = IAssetRegistry::HasAssets(n"/Engine", true);
-	bool bMissing = IAssetRegistry::HasAssets(n"__MissingPackagePath__", false);
+	bool bEngineHasAssets = IAssetRegistry::HasAssets(FName("/Engine"));
+	bool bEngineRecursive = IAssetRegistry::HasAssets(FName("/Engine"), true);
+	bool bMissing = IAssetRegistry::HasAssets(FName("__MissingPackagePath__"), false);
 	bool bNone = IAssetRegistry::HasAssets(NAME_None);
 	return (bEngineHasAssets || bEngineRecursive) && !bMissing && !bNone;
 }
@@ -396,12 +396,12 @@ bool ObserveGetAssetsByPackageNameNominal()
 {
 	TArray<FAssetData> OutAssetData;
 	int32 Before = OutAssetData.Num();
-	bool bFound = IAssetRegistry::GetAssetsByPackageName(n"/Script/Engine", OutAssetData);
+	bool bFound = IAssetRegistry::GetAssetsByPackageName(FName("/Script/Engine"), OutAssetData);
 	int32 After = OutAssetData.Num();
 	TArray<FAssetData> OnDiskOnly;
-	bool bOnDisk = IAssetRegistry::GetAssetsByPackageName(n"/Script/Engine", OnDiskOnly, true);
+	bool bOnDisk = IAssetRegistry::GetAssetsByPackageName(FName("/Script/Engine"), OnDiskOnly, true);
 	TArray<FAssetData> Missing;
-	bool bMissing = IAssetRegistry::GetAssetsByPackageName(n"__MissingPackageName__", Missing);
+	bool bMissing = IAssetRegistry::GetAssetsByPackageName(FName("__MissingPackageName__"), Missing);
 	return Before == 0 &&
 		After >= Before &&
 		!bMissing &&
@@ -426,12 +426,12 @@ bool ObserveGetAssetsByPathNominal()
 {
 	TArray<FAssetData> OutAssetData;
 	int32 Before = OutAssetData.Num();
-	bool bFound = IAssetRegistry::GetAssetsByPath(n"/Engine", OutAssetData);
+	bool bFound = IAssetRegistry::GetAssetsByPath(FName("/Engine"), OutAssetData);
 	int32 After = OutAssetData.Num();
 	TArray<FAssetData> Recursive;
-	bool bRecursive = IAssetRegistry::GetAssetsByPath(n"/Engine", Recursive, true, false);
+	bool bRecursive = IAssetRegistry::GetAssetsByPath(FName("/Engine"), Recursive, true, false);
 	TArray<FAssetData> Missing;
-	bool bMissing = IAssetRegistry::GetAssetsByPath(n"__MissingPackagePath__", Missing, true, false);
+	bool bMissing = IAssetRegistry::GetAssetsByPath(FName("__MissingPackagePath__"), Missing, true, false);
 	return Before == 0 &&
 		bFound &&
 		After > 0 &&
@@ -541,7 +541,7 @@ bool ObserveGetAssetsByTagsNominal()
 	bool bEmpty = IAssetRegistry::GetAssetsByTags(EmptyTags, EmptyOut);
 
 	TArray<FName> Tags;
-	Tags.Add(n"AssetTag");
+	Tags.Add(FName("AssetTag"));
 	TArray<FAssetData> Tagged;
 	bool bTagged = IAssetRegistry::GetAssetsByTags(Tags, Tagged);
 
@@ -641,10 +641,10 @@ bool ObserveGetDependenciesNominal()
 	FAssetRegistryDependencyOptions DependencyOptions;
 	TArray<FName> OutDependencies;
 	int32 Before = OutDependencies.Num();
-	bool bFound = IAssetRegistry::GetDependencies(n"/Engine/EngineMaterials", DependencyOptions, OutDependencies);
+	bool bFound = IAssetRegistry::GetDependencies(FName("/Engine/EngineMaterials"), DependencyOptions, OutDependencies);
 	int32 After = OutDependencies.Num();
 	TArray<FName> Missing;
-	bool bMissing = IAssetRegistry::GetDependencies(n"__MissingPackageName__", DependencyOptions, Missing);
+	bool bMissing = IAssetRegistry::GetDependencies(FName("__MissingPackageName__"), DependencyOptions, Missing);
 	return Before == 0 &&
 		(bFound || After == 0) &&
 		!bMissing &&
@@ -668,10 +668,10 @@ bool ObserveGetReferencersNominal()
 	FAssetRegistryDependencyOptions ReferenceOptions;
 	TArray<FName> OutReferencers;
 	int32 Before = OutReferencers.Num();
-	bool bFound = IAssetRegistry::GetReferencers(n"/Engine/EngineMaterials", ReferenceOptions, OutReferencers);
+	bool bFound = IAssetRegistry::GetReferencers(FName("/Engine/EngineMaterials"), ReferenceOptions, OutReferencers);
 	int32 After = OutReferencers.Num();
 	TArray<FName> Missing;
-	bool bMissing = IAssetRegistry::GetReferencers(n"__MissingPackageName__", ReferenceOptions, Missing);
+	bool bMissing = IAssetRegistry::GetReferencers(FName("__MissingPackageName__"), ReferenceOptions, Missing);
 	return Before == 0 &&
 		(bFound || After == 0) &&
 		!bMissing &&

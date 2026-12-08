@@ -18,14 +18,14 @@
  * @topic CodeMode
  */
 TArray<FAssetData> WidgetAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), WidgetAssets, true);
 
 FJsonArray UnlocalizedTooltips;
 int32 TooltipsChecked = 0;
 
 for (int32 i = 0; i < WidgetAssets.Num(); ++i)
 {
-	if (WidgetAssets[i].AssetClassPath.GetAssetName() != n"WidgetBlueprint")
+	if (WidgetAssets[i].AssetClassPath.GetAssetName() != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -71,5 +71,5 @@ Report.SetNumberField("unlocalizedTooltipCount", UnlocalizedTooltips.Num());
 Report.SetArrayField("unlocalizedTooltips", UnlocalizedTooltips);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Audited {TooltipsChecked} non-empty widget tooltips; found {UnlocalizedTooltips.Num()} unlocalized entries.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} non-empty widget tooltips; found {} unlocalized entries.", TooltipsChecked, UnlocalizedTooltips.Num());
 /** @end */

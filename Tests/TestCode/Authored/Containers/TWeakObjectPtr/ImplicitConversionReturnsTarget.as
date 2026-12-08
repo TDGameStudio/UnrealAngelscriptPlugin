@@ -17,7 +17,7 @@ class UTWeakObjectPtrAssignObject : UObject
 
 bool ImplicitConversionReturnsTarget()
 {
-	UObject Target = NewObject(GetTransientPackage(), UTWeakObjectPtrAssignObject::StaticClass(), n"TWeakObjAssign_Conv", true);
+	UObject Target = NewObject(GetTransientPackage(), UTWeakObjectPtrAssignObject::StaticClass(), FName("TWeakObjAssign_Conv"), true);
 	if (Target == nullptr)
 	{
 		return false;

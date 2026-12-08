@@ -93,23 +93,23 @@ else
 {
 	if (DetectedPhase == "Noon" && SunTemp < 4800.0f)
 	{
-		Mismatches.AddString(f"Noon sun angle ({SunPitch} deg) paired with overly warm Kelvin ({SunTemp}K).");
+		Mismatches.AddString(FString::Format("Noon sun angle ({} deg) paired with overly warm Kelvin ({}K).", SunPitch, SunTemp));
 	}
 	if (DetectedPhase == "GoldenHour" && SunTemp > 5800.0f)
 	{
-		Mismatches.AddString(f"GoldenHour sun angle ({SunPitch} deg) paired with cold midday Kelvin ({SunTemp}K).");
+		Mismatches.AddString(FString::Format("GoldenHour sun angle ({} deg) paired with cold midday Kelvin ({}K).", SunPitch, SunTemp));
 	}
 	if (DetectedPhase == "Night" && SunIntensity > 2.0f)
 	{
-		Mismatches.AddString(f"Night sun angle ({SunPitch} deg) still has daytime intensity ({SunIntensity} lux).");
+		Mismatches.AddString(FString::Format("Night sun angle ({} deg) still has daytime intensity ({} lux).", SunPitch, SunIntensity));
 	}
 	if (bFoundUnboundPPV && DetectedPhase == "Night" && MinEV100 > 2.0f)
 	{
-		Mismatches.AddString(f"Night lighting paired with bright AutoExposureMinBrightness ({MinEV100} EV100).");
+		Mismatches.AddString(FString::Format("Night lighting paired with bright AutoExposureMinBrightness ({} EV100).", MinEV100));
 	}
 }
 
-Log(f"Time-of-Day consistency audit: phase={DetectedPhase}, sunPitch={SunPitch}, mismatches={Mismatches.Num()}.");
+UE_LOGFMT(LogAngelscript, Log, "Time-of-Day consistency audit: phase={}, sunPitch={}, mismatches={}.", DetectedPhase, SunPitch, Mismatches.Num());
 
 FJsonObject Report;
 Report.SetStringField("detectedPhase", DetectedPhase);

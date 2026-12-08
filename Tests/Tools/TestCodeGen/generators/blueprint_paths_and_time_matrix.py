@@ -141,11 +141,11 @@ int KismetArrayLibraryTypedSorts()
 \tif (Strings[0] != "alpha" || Strings[1] != "bravo" || Strings[2] != "charlie") return 1;
 
 \tTArray<FName> Names;
-\tNames.Add(n"Zeta");
-\tNames.Add(n"Alpha");
-\tNames.Add(n"Mu");
+\tNames.Add(FName("Zeta"));
+\tNames.Add(FName("Alpha"));
+\tNames.Add(FName("Mu"));
 \tUKismetArrayLibrary::SortNameArray(Names, false, true, EArraySortOrder::Ascending);
-\tif (Names[0] != n"Alpha" || Names[2] != n"Zeta") return 2;
+\tif (Names[0] != FName("Alpha") || Names[2] != FName("Zeta")) return 2;
 
 \tTArray<int32> Ints;
 \tInts.Add(30);

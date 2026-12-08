@@ -22,7 +22,7 @@ def _build_toptional_group() -> PositiveGroup:
         ("Float32", "float32", "1.5f", "2.5f"),
         ("Float64", "float64", "3.5", "4.5"),
         ("FString", "FString", '"Hi"', '"Def"'),
-        ("FName", "FName", 'n"Ok"', 'n"Def"'),
+        ("FName", "FName", 'FName("Ok")', 'FName("Def")'),
         ("FVector", "FVector", "FVector(1,2,3)", "FVector(0,0,0)"),
     ]
     cases: list[PositiveCase] = []

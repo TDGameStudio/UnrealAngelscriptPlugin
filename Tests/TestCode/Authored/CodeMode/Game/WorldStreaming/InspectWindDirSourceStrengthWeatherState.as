@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> StormMarkers;
-GetAllActorsOfClassWithTag(n"Weather:Storm", StormMarkers);
+GetAllActorsOfClassWithTag(FName("Weather:Storm"), StormMarkers);
 bool bIsStormActive = StormMarkers.Num() > 0;
 
 TArray<AWindDirectionalSource> WindSources;
@@ -78,6 +78,6 @@ Report.SetNumberField("auditedWindSources", AuditedSources);
 Report.SetNumberField("anomalyCount", AnomalyCount);
 Report.SetArrayField("anomalies", Anomalies);
 
-Log(f"Runtime wind source audit: storm={bIsStormActive}, {AnomalyCount} anomalies across {AuditedSources} wind sources.");
+UE_LOGFMT(LogAngelscript, Log, "Runtime wind source audit: storm={}, {} anomalies across {} wind sources.", bIsStormActive, AnomalyCount, AuditedSources);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

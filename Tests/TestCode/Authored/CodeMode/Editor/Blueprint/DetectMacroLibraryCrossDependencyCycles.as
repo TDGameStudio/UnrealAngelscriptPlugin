@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MacroLibraryAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", MacroLibraryAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), MacroLibraryAssets, true);
 
 const int32 MaxMacroNestingDepth = 4;
 FJsonArray DeepNestingFindings;
@@ -27,13 +27,13 @@ int32 AuditedLibraries = 0;
 for (int32 Index = 0; Index < MacroLibraryAssets.Num(); ++Index)
 {
 	FAssetData Asset = MacroLibraryAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"BlueprintMacroLibrary")
+	if (Asset.AssetClassPath.AssetName != FName("BlueprintMacroLibrary"))
 	{
 		continue;
 	}
 
 	AuditedLibraries += 1;
-	FString PackagePath = f"{Asset.PackageName}";
+	FString PackagePath = FString::Format("{}", Asset.PackageName);
 	TArray<FBlueprintMacroAuditInfo> Macros = BlueprintAudit::AnalyzeMacroLibrary(PackagePath);
 
 	for (int32 MacroIdx = 0; MacroIdx < Macros.Num(); ++MacroIdx)
@@ -56,7 +56,7 @@ for (int32 Index = 0; Index < MacroLibraryAssets.Num(); ++Index)
 			CycleEntry.SetStringField("macroName", Macro.MacroName);
 			CycleEntry.SetStringField("cyclePath", Macro.CycleDescription);
 			LibraryCycles.AddObject(CycleEntry);
-			Warning(f"Circular macro library dependency in {PackagePath}::{Macro.MacroName}: {Macro.CycleDescription}");
+			UE_LOGFMT(LogAngelscript, Warning, "Circular macro library dependency in {}::{}: {}", PackagePath, Macro.MacroName, Macro.CycleDescription);
 		}
 	}
 }
@@ -68,6 +68,6 @@ Report.SetNumberField("cycleCount", LibraryCycles.Num());
 Report.SetArrayField("deepNesting", DeepNestingFindings);
 Report.SetArrayField("cycles", LibraryCycles);
 
-Log(f"Audited {AuditedLibraries} Macro Libraries: {DeepNestingFindings.Num()} deep nesting warnings and {LibraryCycles.Num()} circular dependencies.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Macro Libraries: {} deep nesting warnings and {} circular dependencies.", AuditedLibraries, DeepNestingFindings.Num(), LibraryCycles.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

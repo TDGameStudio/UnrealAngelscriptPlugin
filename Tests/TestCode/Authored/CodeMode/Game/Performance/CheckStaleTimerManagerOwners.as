@@ -66,6 +66,6 @@ Report.SetNumberField("invalidOwnerTimerCount", InvalidOwnerCount);
 Report.SetNumberField("rawLambdaTimerCount", UnboundLambdaCount);
 Report.SetArrayField("staleSamples", StaleSamples);
 
-Log(f"Timer hygiene audit: {PausedCount} paused, {InvalidOwnerCount} invalid-owner, {UnboundLambdaCount} raw-lambda timers out of {Timers.Num()}.");
+UE_LOGFMT(LogAngelscript, Log, "Timer hygiene audit: {} paused, {} invalid-owner, {} raw-lambda timers out of {}.", PausedCount, InvalidOwnerCount, UnboundLambdaCount, Timers.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

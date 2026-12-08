@@ -33,13 +33,13 @@ bool ObserveEvtExecuteDelegateNominal()
 		throw("TS_BlueprintEvent_Behavior_01 setup: required Owner is null");
 	}
 	FTSBlueprintEventBehaviorDelegate SingleCast;
-	SingleCast.BindUFunction(Owner, n"Store");
+	SingleCast.BindUFunction(Owner, FName("Store"));
 	__Evt_PushArgument__int(21);
 	__Evt_ExecuteDelegate(SingleCast);
 	int SingleCastResult = Owner.LastValue;
 
 	FTSBlueprintEventBehaviorMulticast Multicast;
-	Multicast.AddUFunction(Owner, n"Store");
+	Multicast.AddUFunction(Owner, FName("Store"));
 	__Evt_PushArgument__int(7);
 	__Evt_ExecuteDelegate(Multicast);
 	int MulticastResult = Owner.LastValue;
@@ -97,7 +97,7 @@ bool ObserveBroadcastNominal()
 	}
 	Receiver.ReceivedValue = -1;
 	Receiver.InvocationCount = 0;
-	Receiver.MutationEvent.AddUFunction(Receiver, n"OnMutation");
+	Receiver.MutationEvent.AddUFunction(Receiver, FName("OnMutation"));
 
 	Receiver.MutationEvent.Broadcast(41);
 	bool bFirstDelivered = Receiver.ReceivedValue == 41 && Receiver.InvocationCount == 1;
@@ -137,7 +137,7 @@ bool ObserveExecuteNominal()
 	}
 	Receiver.ReceivedValue = 0;
 	FTSBlueprintEventMutationDelegate Bound;
-	Bound.BindUFunction(Receiver, n"OnMutation");
+	Bound.BindUFunction(Receiver, FName("OnMutation"));
 
 	Bound.Execute(41);
 	bool bBoundExecuteDelivered = Receiver.ReceivedValue == 41;
@@ -171,7 +171,7 @@ bool ObserveExecuteIfBoundNominal()
 	}
 	Receiver.ReceivedValue = 3;
 	FTSBlueprintEventMutationDelegate Bound;
-	Bound.BindUFunction(Receiver, n"OnMutation");
+	Bound.BindUFunction(Receiver, FName("OnMutation"));
 
 	Bound.ExecuteIfBound(41);
 	bool bBoundPathInvoked = Receiver.ReceivedValue == 41;

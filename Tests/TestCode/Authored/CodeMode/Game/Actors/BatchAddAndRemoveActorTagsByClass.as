@@ -19,8 +19,8 @@
 TArray<AStaticMeshActor> MeshActors;
 GetAllActorsOfClass(MeshActors);
 
-FName StandardTag = n"EnvStaticAudited";
-FName DeprecatedTag = n"LegacyStaticProp";
+FName StandardTag = FName("EnvStaticAudited");
+FName DeprecatedTag = FName("LegacyStaticProp");
 
 int32 AddedCount = 0;
 int32 RemovedCount = 0;
@@ -65,9 +65,9 @@ Report.SetNumberField("staticMeshActorCount", MeshActors.Num());
 Report.SetNumberField("touchedActors", TouchedActors);
 Report.SetNumberField("standardTagsAdded", AddedCount);
 Report.SetNumberField("deprecatedTagsRemoved", RemovedCount);
-Report.SetStringField("addedTag", f"{StandardTag}");
-Report.SetStringField("removedTag", f"{DeprecatedTag}");
+Report.SetStringField("addedTag", FString::Format("{}", StandardTag));
+Report.SetStringField("removedTag", FString::Format("{}", DeprecatedTag));
 
-Log(f"Updated tags on {TouchedActors}/{MeshActors.Num()} static mesh actors (+{AddedCount} {StandardTag}, -{RemovedCount} {DeprecatedTag}).");
+UE_LOGFMT(LogAngelscript, Log, "Updated tags on {}/{} static mesh actors (+{} {}, -{} {}).", TouchedActors, MeshActors.Num(), AddedCount, StandardTag, RemovedCount, DeprecatedTag);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

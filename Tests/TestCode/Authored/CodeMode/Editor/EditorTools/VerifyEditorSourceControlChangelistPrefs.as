@@ -73,11 +73,11 @@ Report.SetArrayField("violations", Violations);
 
 if (!bCompliant)
 {
-	Warning(f"Source control preference audit found {Violations.Num()} workflow deviations (provider={Provider.ProviderName}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Source control preference audit found {} workflow deviations (provider={}).", Violations.Num(), Provider.ProviderName);
 }
 else
 {
-	Log(f"Source control preferences verified for provider '{Provider.ProviderName}'.");
+	UE_LOGFMT(LogAngelscript, Log, "Source control preferences verified for provider '{}'.", Provider.ProviderName);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

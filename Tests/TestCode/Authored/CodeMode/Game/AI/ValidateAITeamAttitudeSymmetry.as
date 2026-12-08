@@ -92,11 +92,11 @@ Report.SetArrayField("anomalies", Anomalies);
 
 if (UnassignedTeamCount > 0 || AsymmetricPairCount > 0)
 {
-	Warning(f"AI team attitude audit found {UnassignedTeamCount} NoTeam pawns and {AsymmetricPairCount} asymmetric attitude pairs.");
+	UE_LOGFMT(LogAngelscript, Warning, "AI team attitude audit found {} NoTeam pawns and {} asymmetric attitude pairs.", UnassignedTeamCount, AsymmetricPairCount);
 }
 else
 {
-	Log(f"AI team attitude symmetry audit passed across {CombatPawns.Num()} pawns.");
+	UE_LOGFMT(LogAngelscript, Log, "AI team attitude symmetry audit passed across {} pawns.", CombatPawns.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<float> is filled with a FindIndex sequence that repeats the first value.
+ * @summary An & TArray<float> is filled with a FindIndex sequence that repeats the first value.
  * @topic Containers
  *
  * FillByFindIndexReturnsFirstOrMinusOneFloat
  */
 /**
  * @begin FillByFindIndexReturnsFirstOrMinusOneFloat
- * @summary An &out TArray<float> is filled with a FindIndex sequence that repeats the first value.
+ * @summary An & TArray<float> is filled with a FindIndex sequence that repeats the first value.
  * @topic Containers
  */
-void FillByFindIndexReturnsFirstOrMinusOneFloat(TArray<float>&out Result)
+void FillByFindIndexReturnsFirstOrMinusOneFloat(TArray<float>& Result)
 {
 	Result.Add(10.0f);
 	Result.Add(20.0f);

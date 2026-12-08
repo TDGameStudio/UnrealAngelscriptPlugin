@@ -89,7 +89,7 @@ for (int32 FirstIdx = 0; FirstIdx < FogVolumes.Num(); ++FirstIdx)
 	}
 }
 
-Log(f"Audited {FogVolumes.Num()} LocalFogVolume actors: {HighOverlapCount} heavy overlaps, {ExtremeDensityCount} extreme extinction.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} LocalFogVolume actors: {} heavy overlaps, {} extreme extinction.", FogVolumes.Num(), HighOverlapCount, ExtremeDensityCount);
 
 FJsonObject Report;
 Report.SetNumberField("localFogVolumeCount", FogVolumes.Num());

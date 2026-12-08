@@ -31,7 +31,7 @@ int32 PresentPoCount = 0;
 for (int32 c = 0; c < Cultures.Num(); ++c)
 {
 	FString Culture = Cultures[c];
-	FString PoPath = f"{LocRoot}{Culture}/Game.po";
+	FString PoPath = FString::Format("{}{}/Game.po", LocRoot, Culture);
 	bool bExists = FPaths::FileExists(PoPath);
 	if (bExists)
 	{
@@ -51,6 +51,6 @@ Report.SetNumberField("culturesChecked", Cultures.Num());
 Report.SetNumberField("presentPoCount", PresentPoCount);
 Report.SetArrayField("cultures", CultureReports);
 
-Log(f"Checked PO translation files across {Cultures.Num()} cultures: {PresentPoCount} present.");
+UE_LOGFMT(LogAngelscript, Log, "Checked PO translation files across {} cultures: {} present.", Cultures.Num(), PresentPoCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

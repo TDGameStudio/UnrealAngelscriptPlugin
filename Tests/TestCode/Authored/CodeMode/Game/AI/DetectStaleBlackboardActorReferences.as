@@ -55,12 +55,12 @@ for (int32 Index = 0; Index < Controllers.Num(); ++Index)
 		{
 			FJsonObject Issue;
 			Issue.SetStringField("controller", AI.GetActorNameOrLabel());
-			Issue.SetStringField("keyName", f"{Dump.KeyName}");
+			Issue.SetStringField("keyName", FString::Format("{}", Dump.KeyName));
 			Issue.SetStringField("referencedActor", RefActor.GetActorNameOrLabel());
 			Issue.SetBoolField("beingDestroyed", RefActor.IsActorBeingDestroyed());
 			Issue.SetBoolField("isHidden", RefActor.IsHidden());
 			StaleReferences.AddObject(Issue);
-			Warning(f"AI {AI.GetActorNameOrLabel()} Blackboard key {Dump.KeyName} points to hidden/dying actor {RefActor.GetActorNameOrLabel()}.");
+			UE_LOGFMT(LogAngelscript, Warning, "AI {} Blackboard key {} points to hidden/dying actor {}.", AI.GetActorNameOrLabel(), Dump.KeyName, RefActor.GetActorNameOrLabel());
 		}
 	}
 }
@@ -70,6 +70,6 @@ Report.SetNumberField("objectKeysScanned", ObjectKeysScanned);
 Report.SetNumberField("staleReferenceCount", StaleReferences.Num());
 Report.SetArrayField("staleReferences", StaleReferences);
 
-Log(f"Stale Blackboard reference audit: {StaleReferences.Num()} stale actor refs across {ObjectKeysScanned} object keys.");
+UE_LOGFMT(LogAngelscript, Log, "Stale Blackboard reference audit: {} stale actor refs across {} object keys.", StaleReferences.Num(), ObjectKeysScanned);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

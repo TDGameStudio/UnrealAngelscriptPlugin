@@ -59,7 +59,7 @@ for (int32 Idx = 0; Idx < StreamingLevels.Num(); ++Idx)
 	}
 
 	FJsonObject Entry;
-	Entry.SetStringField("packageName", f"{Sublevel.GetWorldAssetPackageFName()}");
+	Entry.SetStringField("packageName", FString::Format("{}", Sublevel.GetWorldAssetPackageFName()));
 	Entry.SetBoolField("isCurrentlyVisible", Sublevel.IsLevelVisible());
 	Entry.SetNumberField("makeVisibleMs", MakeVisibleMs);
 	Entry.SetNumberField("makeInvisibleMs", MakeInvisibleMs);
@@ -76,6 +76,6 @@ Report.SetNumberField("overBudgetCount", OverBudgetCount);
 Report.SetNumberField("worstToggleMs", WorstToggleMs);
 Report.SetArrayField("samples", Samples);
 
-Log(f"Sublevel visibility latency audit: {OverBudgetCount} of {MeasuredCount} sublevels exceeded {VisibilityBudgetMs}ms (worst {WorstToggleMs}ms).");
+UE_LOGFMT(LogAngelscript, Log, "Sublevel visibility latency audit: {} of {} sublevels exceeded {}ms (worst {}ms).", OverBudgetCount, MeasuredCount, VisibilityBudgetMs, WorstToggleMs);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

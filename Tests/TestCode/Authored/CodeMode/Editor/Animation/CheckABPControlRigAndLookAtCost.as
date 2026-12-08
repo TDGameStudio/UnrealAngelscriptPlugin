@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 int32 ScannedCount = 0;
 FJsonArray UnculledNodes;
@@ -62,6 +62,6 @@ Report.SetNumberField("scannedAnimBlueprints", ScannedCount);
 Report.SetNumberField("unculledControlNodeCount", UnculledNodes.Num());
 Report.SetArrayField("unculledNodes", UnculledNodes);
 
-Log(f"Scanned {ScannedCount} AnimBlueprints; found {UnculledNodes.Num()} expensive skeletal control nodes lacking LOD culling.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} AnimBlueprints; found {} expensive skeletal control nodes lacking LOD culling.", ScannedCount, UnculledNodes.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

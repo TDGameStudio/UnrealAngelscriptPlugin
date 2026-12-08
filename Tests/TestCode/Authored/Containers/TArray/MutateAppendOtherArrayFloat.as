@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<float> receives Append of another array.
+ * @summary An & TArray<float> receives Append of another array.
  * @topic Containers
  *
  * MutateAppendOtherArrayFloat
  */
 /**
  * @begin MutateAppendOtherArrayFloat
- * @summary An &inout TArray<float> receives Append of another array.
+ * @summary An & TArray<float> receives Append of another array.
  * @topic Containers
  */
-void MutateAppendOtherArrayFloat(TArray<float>&inout Values)
+void MutateAppendOtherArrayFloat(TArray<float>& Values)
 {
 	TArray<float> Other;
 	Other.Add(20.0f);

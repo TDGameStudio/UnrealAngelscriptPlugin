@@ -24,7 +24,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> TeleportTargets;
-GetAllActorsOfClassWithTag(n"TeleporterTarget", TeleportTargets);
+GetAllActorsOfClassWithTag(FName("TeleporterTarget"), TeleportTargets);
 
 int32 ReadyCount = 0;
 int32 NotReadyCount = 0;
@@ -66,6 +66,6 @@ Report.SetNumberField("streamingReadyCount", ReadyCount);
 Report.SetNumberField("streamingNotReadyCount", NotReadyCount);
 Report.SetArrayField("unreadyTargets", UnreadyTargets);
 
-Log(f"Pre-teleport streaming readiness: {ReadyCount} ready, {NotReadyCount} unready out of {TeleportTargets.Num()} destinations.");
+UE_LOGFMT(LogAngelscript, Log, "Pre-teleport streaming readiness: {} ready, {} unready out of {} destinations.", ReadyCount, NotReadyCount, TeleportTargets.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

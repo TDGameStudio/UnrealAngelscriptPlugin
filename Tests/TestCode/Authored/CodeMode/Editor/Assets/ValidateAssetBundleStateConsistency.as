@@ -25,9 +25,9 @@ ApprovedBundles.Add("Cinematic");
 ApprovedBundles.Add("Audio");
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 TArray<FAssetData> WeaponAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Weapons", WeaponAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Weapons"), WeaponAssets, true);
 Assets.Append(WeaponAssets);
 
 int32 TaggedAssets = 0;
@@ -37,7 +37,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
 	FString BundlesRaw;
-	if (!IAssetRegistry::GetAssetTagValue(Asset, n"AssetBundles", BundlesRaw) || BundlesRaw.IsEmpty())
+	if (!IAssetRegistry::GetAssetTagValue(Asset, FName("AssetBundles"), BundlesRaw) || BundlesRaw.IsEmpty())
 	{
 		continue;
 	}
@@ -60,7 +60,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	if (InvalidTokens.Num() > 0)
 	{
 		FJsonObject Violation;
-		Violation.SetStringField("packageName", f"{Asset.PackageName}");
+		Violation.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
 		Violation.SetStringField("rawBundlesTag", BundlesRaw);
 		Violation.SetArrayField("unknownBundles", InvalidTokens);
 		UnknownBundleEntries.AddObject(Violation);
@@ -75,11 +75,11 @@ Report.SetArrayField("violations", UnknownBundleEntries);
 
 if (UnknownBundleEntries.Num() > 0)
 {
-	Warning(f"AssetBundle vocabulary audit found {UnknownBundleEntries.Num()} assets using unapproved bundle names.");
+	UE_LOGFMT(LogAngelscript, Warning, "AssetBundle vocabulary audit found {} assets using unapproved bundle names.", UnknownBundleEntries.Num());
 }
 else
 {
-	Log(f"All {TaggedAssets} bundled assets conform to the approved AssetBundle vocabulary.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} bundled assets conform to the approved AssetBundle vocabulary.", TaggedAssets);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

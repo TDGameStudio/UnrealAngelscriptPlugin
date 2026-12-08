@@ -364,7 +364,7 @@ struct FStageToken
 	int Id;
 	FStageToken() { Id = 0; }
 	FStageToken(int InId) { Id = InId; }
-	FStageToken& opAssign(const FStageToken& in Other)
+	FStageToken& opAssign(const FStageToken& Other)
 	{
 		Id = Other.Id;
 		return this;

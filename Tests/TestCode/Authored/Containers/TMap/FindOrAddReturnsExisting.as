@@ -13,8 +13,8 @@
 bool FindOrAddReturnsExisting()
 {
 	TMap<FName, int32> Map;
-	int32& WithDefault = Map.FindOrAdd(n"Delta", 9);
-	int32& Existing = Map.FindOrAdd(n"Delta", 3);
-	return WithDefault == 9 && Map[n"Delta"] == 9 && Existing == 9;
+	int32& WithDefault = Map.FindOrAdd(FName("Delta"), 9);
+	int32& Existing = Map.FindOrAdd(FName("Delta"), 3);
+	return WithDefault == 9 && Map[FName("Delta")] == 9 && Existing == 9;
 }
 /** @end */

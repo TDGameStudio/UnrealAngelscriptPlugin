@@ -114,7 +114,7 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	USceneComponent DynamicChild = USceneComponent::Create(Host, n"DynamicChild");
+	USceneComponent DynamicChild = USceneComponent::Create(Host, FName("DynamicChild"));
 	if (DynamicChild == nullptr)
 	{
 		Host.DestroyActor();

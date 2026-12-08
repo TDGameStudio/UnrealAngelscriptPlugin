@@ -59,8 +59,10 @@ for (int32 Index = 0; Index < Subclasses.Num(); ++Index)
 }
 
 FJsonArray ModuleBreakdown;
-for (auto ModuleName, auto Count : ModuleCounts)
+for (auto& __Pair : ModuleCounts)
 {
+	auto ModuleName = __Pair.Key;
+	auto Count = __Pair.Value;
 	FJsonObject ModEntry;
 	ModEntry.SetStringField("module", ModuleName);
 	ModEntry.SetNumberField("actorClassCount", Count);
@@ -74,6 +76,6 @@ Report.SetNumberField("nativeOrBpActorClasses", NativeCount);
 Report.SetArrayField("modules", ModuleBreakdown);
 Report.SetArrayField("sampleScriptActors", ScriptActors);
 
-Log(f"Inventoried {ScriptCount} AngelScript actor subclasses across {ModuleCounts.Num()} modules.");
+UE_LOGFMT(LogAngelscript, Log, "Inventoried {} AngelScript actor subclasses across {} modules.", ScriptCount, ModuleCounts.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

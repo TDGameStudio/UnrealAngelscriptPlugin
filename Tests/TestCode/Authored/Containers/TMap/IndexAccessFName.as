@@ -13,13 +13,13 @@
 bool IndexAccessFName()
 {
 	TMap<FName, int> Map;
-	Map.Add(n"Red", 1);
-	if (Map[n"Red"] != 1)
+	Map.Add(FName("Red"), 1);
+	if (Map[FName("Red")] != 1)
 	{
 		return false;
 	}
 
-	Map[n"Red"] = 9;
-	return Map[n"Red"] == 9 && Map.Num() == 1;
+	Map[FName("Red")] = 9;
+	return Map[FName("Red")] == 9 && Map.Num() == 1;
 }
 /** @end */

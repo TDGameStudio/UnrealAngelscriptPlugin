@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MapAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Maps", MapAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Maps"), MapAssets, true);
 
 TArray<FString> ForbiddenPrefixes;
 ForbiddenPrefixes.Add("/Game/Developers/");
@@ -68,8 +68,8 @@ Report.SetArrayField("leaks", Leaks);
 
 if (Leaks.Num() > 0)
 {
-	Warning(f"Found {Leaks.Num()} hard references from /Game/Maps into NeverCook/Developers folders.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} hard references from /Game/Maps into NeverCook/Developers folders.", Leaks.Num());
 }
-Log(f"Scanned {MapsScanned} maps under /Game/Maps for NeverCook leaks: {Leaks.Num()} found.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} maps under /Game/Maps for NeverCook leaks: {} found.", MapsScanned, Leaks.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Animations", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Animations"), Assets, true);
 
 int32 ScannedMontages = 0;
 FJsonArray Findings;
@@ -54,11 +54,11 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		int32 TargetIdx = INDEX_NONE;
 		if (!SectionNameToIdx.Find(NextName, TargetIdx))
 		{
-			BrokenLinks.AddString(f"{Name}->{NextName}");
+			BrokenLinks.AddString(FString::Format("{}->{}", Name, NextName));
 		}
-		else if (NextName == Name && !f"{Name}".ToLower().Contains("loop"))
+		else if (NextName == Name && !FString::Format("{}", Name).ToLower().Contains("loop"))
 		{
-			UnflaggedSelfLoops.AddString(f"{Name}");
+			UnflaggedSelfLoops.AddString(FString::Format("{}", Name));
 		}
 	}
 
@@ -70,7 +70,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		Entry.SetArrayField("brokenLinks", BrokenLinks);
 		Entry.SetArrayField("unflaggedSelfLoops", UnflaggedSelfLoops);
 		Findings.AddObject(Entry);
-		Warning(f"Montage {Montage.GetName()} has {BrokenLinks.Num()} broken links and {UnflaggedSelfLoops.Num()} unflagged self-loops.");
+		UE_LOGFMT(LogAngelscript, Warning, "Montage {} has {} broken links and {} unflagged self-loops.", Montage.GetName(), BrokenLinks.Num(), UnflaggedSelfLoops.Num());
 	}
 }
 
@@ -79,6 +79,6 @@ Report.SetNumberField("scannedMontages", ScannedMontages);
 Report.SetNumberField("findingCount", Findings.Num());
 Report.SetArrayField("findings", Findings);
 
-Log(f"Audited composite sections on {ScannedMontages} montages; found {Findings.Num()} assets with link issues.");
+UE_LOGFMT(LogAngelscript, Log, "Audited composite sections on {} montages; found {} assets with link issues.", ScannedMontages, Findings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

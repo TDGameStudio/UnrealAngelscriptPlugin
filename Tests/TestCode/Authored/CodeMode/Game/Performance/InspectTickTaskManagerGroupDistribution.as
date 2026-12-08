@@ -32,7 +32,7 @@ int32 TotalDisabled = 0;
 for (int32 Idx = 0; Idx < TickFunctions.Num(); ++Idx)
 {
 	auto Fn = TickFunctions[Idx];
-	FString GroupName = f"{Fn.TickGroup}";
+	FString GroupName = FString::Format("{}", Fn.TickGroup);
 	if (Fn.bTickEnabled)
 	{
 		TotalEnabled += 1;
@@ -60,8 +60,10 @@ for (int32 Idx = 0; Idx < TickFunctions.Num(); ++Idx)
 }
 
 FJsonArray GroupHistogram;
-for (auto Key, auto Value : EnabledByGroup)
+for (auto& __Pair : EnabledByGroup)
 {
+	auto Key = __Pair.Key;
+	auto Value = __Pair.Value;
 	FJsonObject Bucket;
 	Bucket.SetStringField("tickGroup", Key);
 	Bucket.SetNumberField("enabledCount", Value);
@@ -78,6 +80,6 @@ Report.SetNumberField("totalEnabled", TotalEnabled);
 Report.SetNumberField("totalDisabled", TotalDisabled);
 Report.SetArrayField("groupHistogram", GroupHistogram);
 
-Log(f"FTickTaskManager distribution: {TotalEnabled} enabled, {TotalDisabled} disabled across {EnabledByGroup.Num()} tick groups.");
+UE_LOGFMT(LogAngelscript, Log, "FTickTaskManager distribution: {} enabled, {} disabled across {} tick groups.", TotalEnabled, TotalDisabled, EnabledByGroup.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

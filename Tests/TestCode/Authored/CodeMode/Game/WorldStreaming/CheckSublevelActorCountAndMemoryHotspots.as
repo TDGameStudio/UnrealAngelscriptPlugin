@@ -52,7 +52,7 @@ for (int32 Idx = 0; Idx < StreamingLevels.Num(); ++Idx)
 	{
 		HotspotCount += 1;
 		FJsonObject Entry;
-		Entry.SetStringField("packageName", f"{Sublevel.GetWorldAssetPackageFName()}");
+		Entry.SetStringField("packageName", FString::Format("{}", Sublevel.GetWorldAssetPackageFName()));
 		Entry.SetNumberField("actorCount", ActorCount);
 		Entry.SetNumberField("tickableActorCount", TickableActorCount);
 		Entry.SetNumberField("residentMemoryMb", ResidentMemoryMb);
@@ -68,6 +68,6 @@ Report.SetNumberField("totalResidentMb", TotalResidentMb);
 Report.SetNumberField("hotspotCount", HotspotCount);
 Report.SetArrayField("hotspots", Hotspots);
 
-Log(f"Sublevel hotspot audit: {HotspotCount} of {AuditedLoadedCount} loaded sublevels exceed actor or memory budgets ({TotalResidentMb} MB total).");
+UE_LOGFMT(LogAngelscript, Log, "Sublevel hotspot audit: {} of {} loaded sublevels exceed actor or memory budgets ({} MB total).", HotspotCount, AuditedLoadedCount, TotalResidentMb);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

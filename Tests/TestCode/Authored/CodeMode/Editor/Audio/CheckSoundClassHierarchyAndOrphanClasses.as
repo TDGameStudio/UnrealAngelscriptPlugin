@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio"), Assets, true);
 
 FJsonArray HierarchyIssues;
 int32 ScannedClasses = 0;
@@ -95,6 +95,6 @@ Report.SetNumberField("scannedSoundClasses", ScannedClasses);
 Report.SetNumberField("issueCount", HierarchyIssues.Num());
 Report.SetArrayField("issues", HierarchyIssues);
 
-Log(f"Audited {ScannedClasses} SoundClass assets; detected {HierarchyIssues.Num()} hierarchy defects.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} SoundClass assets; detected {} hierarchy defects.", ScannedClasses, HierarchyIssues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

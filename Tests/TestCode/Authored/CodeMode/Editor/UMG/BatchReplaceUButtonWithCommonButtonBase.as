@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI/Menus", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI/Menus"), Assets, true);
 
 UClass CommonButtonClass = FindObject<UClass>(nullptr, "/Script/CommonUI.CommonButtonBase");
 int32 ReplacedButtons = 0;
@@ -28,7 +28,7 @@ FJsonArray ReplacedRecords;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"WidgetBlueprint")
+	if (Asset.AssetClassPath.AssetName != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -73,7 +73,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		ParentPanel.ReplaceChildAt(ChildIndex, NewCommonBtn);
 		if (InnerContent != nullptr)
 		{
-			UNamedSlot ContentSlot = Cast<UNamedSlot>(WidgetBP.WidgetTree.FindWidget(n"ContentSlot"));
+			UNamedSlot ContentSlot = Cast<UNamedSlot>(WidgetBP.WidgetTree.FindWidget(FName("ContentSlot")));
 			if (ContentSlot != nullptr)
 			{
 				ContentSlot.AddChild(InnerContent);
@@ -104,6 +104,6 @@ Report.SetNumberField("replacedButtons", ReplacedButtons);
 Report.SetNumberField("modifiedWidgetBPs", ModifiedWidgetBPs);
 Report.SetArrayField("replacedRecords", ReplacedRecords);
 
-Log(f"Replaced {ReplacedButtons} legacy UButton widgets with UCommonButtonBase across {ModifiedWidgetBPs} WidgetBlueprints.");
+UE_LOGFMT(LogAngelscript, Log, "Replaced {} legacy UButton widgets with UCommonButtonBase across {} WidgetBlueprints.", ReplacedButtons, ModifiedWidgetBPs);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

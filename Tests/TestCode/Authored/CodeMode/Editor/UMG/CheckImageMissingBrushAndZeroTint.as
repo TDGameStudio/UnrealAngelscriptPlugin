@@ -66,6 +66,6 @@ Report.SetArrayField("missingBrushFindings", MissingBrushFindings);
 Report.SetNumberField("zeroAlphaTintCount", ZeroTintFindings.Num());
 Report.SetArrayField("zeroAlphaTintFindings", ZeroTintFindings);
 
-Log(f"Audited {TotalImages} UImage widgets ({MissingBrushFindings.Num()} missing brush resources, {ZeroTintFindings.Num()} zero-alpha tints).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} UImage widgets ({} missing brush resources, {} zero-alpha tints).", TotalImages, MissingBrushFindings.Num(), ZeroTintFindings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

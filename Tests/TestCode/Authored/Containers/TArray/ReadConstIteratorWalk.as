@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TArray<int32> is walked with TArrayConstIterator.
+ * @summary A const& TArray<int32> is walked with TArrayConstIterator.
  * @topic Containers
  *
  * ReadConstIteratorWalk
  */
 /**
  * @begin ReadConstIteratorWalk
- * @summary A const&in TArray<int32> is walked with TArrayConstIterator.
+ * @summary A const& TArray<int32> is walked with TArrayConstIterator.
  * @topic Containers
  */
-bool ReadConstIteratorWalk(const TArray<int32>&in Values)
+bool ReadConstIteratorWalk(const TArray<int32>& Values)
 {
 	TArrayConstIterator<int32> ConstIterator = Values.Iterator();
 	const int32& First = ConstIterator.Proceed();

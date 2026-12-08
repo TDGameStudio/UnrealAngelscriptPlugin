@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 int32 TriangleThreshold = 4000;
 FJsonArray Offenders;
@@ -64,6 +64,6 @@ Report.SetNumberField("triangleThreshold", TriangleThreshold);
 Report.SetNumberField("offenderCount", Offenders.Num());
 Report.SetArrayField("offenders", Offenders);
 
-Log(f"Found {ComplexAsSimpleCount} CTF_UseComplexAsSimple meshes; flagged {Offenders.Num()} high-poly or redundant-simple offenders.");
+UE_LOGFMT(LogAngelscript, Log, "Found {} CTF_UseComplexAsSimple meshes; flagged {} high-poly or redundant-simple offenders.", ComplexAsSimpleCount, Offenders.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -13,11 +13,11 @@
 bool GetReturnsStoredValueFName()
 {
 	TOptional<FName> Empty;
-	FName Fallback = n"Fallback";
+	FName Fallback = FName("Fallback");
 	const FName& FromEmpty = Empty.Get(Fallback);
 	TOptional<FName> SetValue;
-	SetValue.Set(n"Red");
+	SetValue.Set(FName("Red"));
 	const FName& FromSet = SetValue.Get(Fallback);
-	return FromEmpty == n"Fallback" && Fallback == n"Fallback" && FromSet == n"Red";
+	return FromEmpty == FName("Fallback") && Fallback == FName("Fallback") && FromSet == FName("Red");
 }
 /** @end */

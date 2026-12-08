@@ -17,8 +17,8 @@ class UTOptionalGetReturnsStoredValueUObjectHost : UObject
 
 bool GetReturnsStoredValueUObject()
 {
-	UObject First = NewObject(GetTransientPackage(), UTOptionalGetReturnsStoredValueUObjectHost::StaticClass(), n"GetReturnsStoredValue_First", true);
-	UObject Fallback = NewObject(GetTransientPackage(), UTOptionalGetReturnsStoredValueUObjectHost::StaticClass(), n"GetReturnsStoredValue_Fallback", true);
+	UObject First = NewObject(GetTransientPackage(), UTOptionalGetReturnsStoredValueUObjectHost::StaticClass(), FName("GetReturnsStoredValue_First"), true);
+	UObject Fallback = NewObject(GetTransientPackage(), UTOptionalGetReturnsStoredValueUObjectHost::StaticClass(), FName("GetReturnsStoredValue_Fallback"), true);
 	if (First == nullptr || Fallback == nullptr || First == Fallback)
 	{
 		return false;

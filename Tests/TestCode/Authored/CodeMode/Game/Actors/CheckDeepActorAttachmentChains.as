@@ -59,7 +59,7 @@ for (int32 Idx = 0; Idx < Actors.Num(); ++Idx)
 			break;
 		}
 		Depth += 1;
-		ChainPath = f"{NextParent.GetActorNameOrLabel()} -> {ChainPath}";
+		ChainPath = FString::Format("{} -> {}", NextParent.GetActorNameOrLabel(), ChainPath);
 		Cursor = NextParent;
 	}
 
@@ -86,6 +86,6 @@ Report.SetNumberField("maxObservedDepth", MaxObservedDepth);
 Report.SetNumberField("thresholdDepth", MaxRecommendedDepth);
 Report.SetArrayField("deepChains", DeepChains);
 
-Log(f"Attachment depth audit: {AttachedActorCount} attached actors, max depth {MaxObservedDepth}, {DeepChains.Num()} deep chains.");
+UE_LOGFMT(LogAngelscript, Log, "Attachment depth audit: {} attached actors, max depth {}, {} deep chains.", AttachedActorCount, MaxObservedDepth, DeepChains.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

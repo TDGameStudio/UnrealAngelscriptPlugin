@@ -41,11 +41,11 @@ Report.SetBoolField("renderTargetOverBudget", bRTAlert);
 
 if (bRTAlert)
 {
-	Warning(f"RHI RenderTarget pool spike: {RenderTargetsMB} MB across {RHIStats.RenderTargetCount} targets (budget {RenderTargetBudgetMB} MB).");
+	UE_LOGFMT(LogAngelscript, Warning, "RHI RenderTarget pool spike: {} MB across {} targets (budget {} MB).", RenderTargetsMB, RHIStats.RenderTargetCount, RenderTargetBudgetMB);
 }
 else
 {
-	Log(f"RHI GPU pool audit: {TotalRHIMB} MB total ({RenderTargetsMB} MB RTs, {VertexBuffersMB} MB VBs, {StructuredBuffersMB} MB SBs).");
+	UE_LOGFMT(LogAngelscript, Log, "RHI GPU pool audit: {} MB total ({} MB RTs, {} MB VBs, {} MB SBs).", TotalRHIMB, RenderTargetsMB, VertexBuffersMB, StructuredBuffersMB);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

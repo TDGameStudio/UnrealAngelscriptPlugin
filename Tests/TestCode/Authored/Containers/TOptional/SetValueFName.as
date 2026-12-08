@@ -13,7 +13,7 @@
 bool SetValueFName()
 {
 	TOptional<FName> Optional;
-	Optional.Set(n"Red");
-	return Optional.IsSet() && Optional.GetValue() == n"Red";
+	Optional.Set(FName("Red"));
+	return Optional.IsSet() && Optional.GetValue() == FName("Red");
 }
 /** @end */

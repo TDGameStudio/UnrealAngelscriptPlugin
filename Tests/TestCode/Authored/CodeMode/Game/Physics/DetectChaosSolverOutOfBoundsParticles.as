@@ -59,7 +59,7 @@ for (int32 Idx = 0; Idx < Snapshots.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("scannedActiveParticles", Snapshots.Num());
 Report.SetNumberField("outOfBoundsCount", OutOfBoundsCount);
 Report.SetNumberField("nonFiniteCount", NonFiniteCount);
@@ -67,11 +67,11 @@ Report.SetArrayField("anomalies", Anomalies);
 
 if (OutOfBoundsCount > 0 || NonFiniteCount > 0)
 {
-	Warning(f"Chaos solver has {OutOfBoundsCount} out-of-bounds and {NonFiniteCount} non-finite active particles.");
+	UE_LOGFMT(LogAngelscript, Warning, "Chaos solver has {} out-of-bounds and {} non-finite active particles.", OutOfBoundsCount, NonFiniteCount);
 }
 else
 {
-	Log(f"All {Snapshots.Num()} active Chaos particles are finite and within world extents.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} active Chaos particles are finite and within world extents.", Snapshots.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

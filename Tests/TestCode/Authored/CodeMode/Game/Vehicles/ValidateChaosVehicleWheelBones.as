@@ -76,18 +76,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedVehicles", AuditedVehicles);
 Report.SetNumberField("mismatchedWheels", MismatchedWheels);
 Report.SetArrayField("mismatches", Mismatches);
 
 if (MismatchedWheels > 0)
 {
-	Warning(f"Found {MismatchedWheels} Chaos Vehicle wheels with radius-to-bone alignment deltas exceeding {ToleranceCm} cm.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Chaos Vehicle wheels with radius-to-bone alignment deltas exceeding {} cm.", MismatchedWheels, ToleranceCm);
 }
 else
 {
-	Log(f"Verified wheel radius and bone alignment cleanly across {AuditedVehicles} Chaos Vehicles.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified wheel radius and bone alignment cleanly across {} Chaos Vehicles.", AuditedVehicles);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

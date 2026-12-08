@@ -67,11 +67,11 @@ Report.SetArrayField("clearedReferences", ClearedReferences);
 
 if (ClearedReferences.Num() > 0)
 {
-	Warning(f"Detected {ClearedReferences.Num()} Blueprint CDO properties explicitly cleared to None over valid parent references.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} Blueprint CDO properties explicitly cleared to None over valid parent references.", ClearedReferences.Num());
 }
 else
 {
-	Log(f"No Blueprint CDO properties were cleared to None across {ActorCDOs.Num()} scanned classes.");
+	UE_LOGFMT(LogAngelscript, Log, "No Blueprint CDO properties were cleared to None across {} scanned classes.", ActorCDOs.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

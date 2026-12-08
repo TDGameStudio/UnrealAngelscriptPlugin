@@ -40,7 +40,7 @@ for (int32 Index = 0; Index < BalanceAssets.Num(); ++Index)
 	}
 	Processed.Add(PkgName);
 
-	FString PkgPath = f"{PkgName}";
+	FString PkgPath = FString::Format("{}", PkgName);
 	if (DirtySet.Contains(PkgPath))
 	{
 		SavedPackages.AddString(PkgPath);
@@ -59,11 +59,11 @@ Report.SetArrayField("failedPackages", FailedPackages);
 
 if (FailedPackages.Num() > 0 || !bDirectorySaved)
 {
-	Warning(f"Save pass for {TargetDir} encountered {FailedPackages.Num()} package save failures.");
+	UE_LOGFMT(LogAngelscript, Warning, "Save pass for {} encountered {} package save failures.", TargetDir, FailedPackages.Num());
 }
 else
 {
-	Log(f"Saved dirty packages under {TargetDir} ({SavedPackages.Num()} packages processed cleanly).");
+	UE_LOGFMT(LogAngelscript, Log, "Saved dirty packages under {} ({} packages processed cleanly).", TargetDir, SavedPackages.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

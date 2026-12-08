@@ -76,6 +76,6 @@ Report.SetNumberField("appliedCount", AppliedCount);
 Report.SetNumberField("restoredCount", RestoredCount);
 Report.SetArrayField("scopedCVars", AppliedEntries);
 
-Log(f"Executed scoped CVar override cycle: applied {AppliedCount}, cleanly restored {RestoredCount} to session checkpoint.");
+UE_LOGFMT(LogAngelscript, Log, "Executed scoped CVar override cycle: applied {}, cleanly restored {} to session checkpoint.", AppliedCount, RestoredCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<AActor> FloorActors;
-GetAllActorsOfClassWithTag(n"FloorSeated", FloorActors);
+GetAllActorsOfClassWithTag(FName("FloorSeated"), FloorActors);
 
 float64 TargetFloorElevationZ = 0.0;
 int32 SeatedCount = 0;
@@ -66,6 +66,6 @@ Report.SetNumberField("targetFloorElevationZ", TargetFloorElevationZ);
 Report.SetNumberField("seatedCount", SeatedCount);
 Report.SetArrayField("seatedActors", SeatedEntries);
 
-Log(f"Seated {SeatedCount} actors so their visual bounding-box floors align cleanly to Z={TargetFloorElevationZ}.");
+UE_LOGFMT(LogAngelscript, Log, "Seated {} actors so their visual bounding-box floors align cleanly to Z={}.", SeatedCount, TargetFloorElevationZ);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

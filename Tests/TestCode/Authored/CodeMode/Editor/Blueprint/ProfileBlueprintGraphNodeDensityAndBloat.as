@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), BlueprintAssets, true);
 
 const int32 TotalNodeLimit = 250;
 const int32 SingleGraphNodeLimit = 150;
@@ -28,13 +28,13 @@ int32 MaxNodeCountObserved = 0;
 for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 {
 	FAssetData Asset = BlueprintAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
 
 	AuditedBlueprints += 1;
-	FString PackagePath = f"{Asset.PackageName}";
+	FString PackagePath = FString::Format("{}", Asset.PackageName);
 	TArray<FBlueprintGraphSummary> Graphs = BlueprintAudit::GetGraphSummaries(PackagePath);
 
 	int32 TotalNodes = 0;
@@ -78,6 +78,6 @@ Report.SetNumberField("bloatedBlueprintCount", BloatedBlueprints.Num());
 Report.SetNumberField("maxNodeCountObserved", MaxNodeCountObserved);
 Report.SetArrayField("bloatedBlueprints", BloatedBlueprints);
 
-Log(f"Audited {AuditedBlueprints} Blueprints: {BloatedBlueprints.Num()} exceeded node density limits (max observed: {MaxNodeCountObserved} nodes).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Blueprints: {} exceeded node density limits (max observed: {} nodes).", AuditedBlueprints, BloatedBlueprints.Num(), MaxNodeCountObserved);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

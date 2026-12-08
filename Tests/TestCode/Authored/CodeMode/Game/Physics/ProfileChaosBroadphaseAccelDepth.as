@@ -31,7 +31,7 @@ bool bDirtyBacklog = Stats.DirtyElementCount > 256;
 bool bNeedsAttention = bTreeTooDeep || bDirtyBacklog || Stats.LastRebuildMs > 2.5;
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalElements", Stats.TotalElements);
 Report.SetNumberField("dynamicTreeLeaves", Stats.DynamicLeafCount);
 Report.SetNumberField("staticTreeLeaves", Stats.StaticLeafCount);
@@ -43,11 +43,11 @@ Report.SetBoolField("dirtyBacklogHigh", bDirtyBacklog);
 
 if (bNeedsAttention)
 {
-	Warning(f"Chaos broadphase pressure: depth={Stats.MaxTreeDepth}, dirty={Stats.DirtyElementCount}, rebuild={Stats.LastRebuildMs} ms.");
+	UE_LOGFMT(LogAngelscript, Warning, "Chaos broadphase pressure: depth={}, dirty={}, rebuild={} ms.", Stats.MaxTreeDepth, Stats.DirtyElementCount, Stats.LastRebuildMs);
 }
 else
 {
-	Log(f"Chaos broadphase AABBTree healthy: {Stats.TotalElements} elements, max depth {Stats.MaxTreeDepth}.");
+	UE_LOGFMT(LogAngelscript, Log, "Chaos broadphase AABBTree healthy: {} elements, max depth {}.", Stats.TotalElements, Stats.MaxTreeDepth);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

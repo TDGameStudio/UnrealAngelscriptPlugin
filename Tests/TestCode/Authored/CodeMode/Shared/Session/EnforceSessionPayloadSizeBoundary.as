@@ -37,6 +37,6 @@ Report.SetBoolField("keyPresentAfterSet", bHasKey);
 Report.SetNumberField("storedChars", StoredBytes);
 Report.SetBoolField("exactMatch", StoredBytes == RequestedBytes);
 
-Log(f"Session boundary probe requested={RequestedBytes} chars, stored={StoredBytes} chars (present={bHasKey}).");
+UE_LOGFMT(LogAngelscript, Log, "Session boundary probe requested={} chars, stored={} chars (present={}).", RequestedBytes, StoredBytes, bHasKey);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

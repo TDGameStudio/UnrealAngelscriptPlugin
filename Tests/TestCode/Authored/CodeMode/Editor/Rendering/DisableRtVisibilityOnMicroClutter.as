@@ -38,7 +38,7 @@ for (int32 Idx = 0; Idx < MeshActors.Num(); ++Idx)
 		continue;
 	}
 
-	if (Actor.ActorHasTag(n"KeepInRayTracing"))
+	if (Actor.ActorHasTag(FName("KeepInRayTracing")))
 	{
 		SkippedProtectedCount += 1;
 		continue;
@@ -67,11 +67,11 @@ for (int32 Idx = 0; Idx < MeshActors.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("modifiedCount", ModifiedActors.Num());
 Report.SetNumberField("skippedProtectedCount", SkippedProtectedCount);
 Report.SetArrayField("modifiedActors", ModifiedActors);
 
-Log(f"Optimized {ModifiedActors.Num()} micro-clutter static meshes (preserved {SkippedProtectedCount} tagged actors).");
+UE_LOGFMT(LogAngelscript, Log, "Optimized {} micro-clutter static meshes (preserved {} tagged actors).", ModifiedActors.Num(), SkippedProtectedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

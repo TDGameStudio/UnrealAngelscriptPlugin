@@ -44,6 +44,6 @@ Report.SetNumberField("volumeVramMB", TransStats.VolumeMemoryMB);
 Report.SetNumberField("translucencyVolumeGpuMs", TransStats.TranslucencyVolumeGpuMs);
 Report.SetBoolField("froxelBudgetExceeded", bFroxelBudgetExceeded);
 
-Log(f"Lumen TranslucencyVolume audit: {TransStats.GridDimX}x{TransStats.GridDimY}x{TransStats.GridDimZ} ({TotalFroxels} froxels), {TransStats.TranslucencyVolumeGpuMs}ms GPU.");
+UE_LOGFMT(LogAngelscript, Log, "Lumen TranslucencyVolume audit: {}x{}x{} ({} froxels), {}ms GPU.", TransStats.GridDimX, TransStats.GridDimY, TransStats.GridDimZ, TotalFroxels, TransStats.TranslucencyVolumeGpuMs);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

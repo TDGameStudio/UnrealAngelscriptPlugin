@@ -118,7 +118,7 @@ string InferredString()
  */
 FName InferredName()
 {
-	auto Name = n"Ready";
+	auto Name = FName("Ready");
 	return Name;
 }
 /** @end */

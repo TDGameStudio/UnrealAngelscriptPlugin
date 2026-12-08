@@ -86,12 +86,12 @@ int VerifyGroup()
 		return 4;
 	}
 
-	if (UKismetStringTableLibrary::IsRegisteredTableId(n"NonExistentStringTableId"))
+	if (UKismetStringTableLibrary::IsRegisteredTableId(FName("NonExistentStringTableId")))
 	{
 		return 3;
 	}
 
-	FText MissingEntry = UKismetTextLibrary::TextFromStringTable(n"NonExistentStringTableId", "MissingKey");
+	FText MissingEntry = UKismetTextLibrary::TextFromStringTable(FName("NonExistentStringTableId"), "MissingKey");
 	if (MissingEntry.ToString().IsEmpty())
 	{
 		return 5;

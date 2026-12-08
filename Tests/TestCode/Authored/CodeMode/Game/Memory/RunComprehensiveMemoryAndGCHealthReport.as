@@ -36,19 +36,19 @@ float TotalGCHitchMs = GCStats.MarkTimeMs + GCStats.SweepTimeMs + GCStats.Cluste
 FJsonArray Alerts;
 if (UsedPhysicalMB > 4096.0f)
 {
-	Alerts.AddString(f"Physical RAM {UsedPhysicalMB} MB exceeds 4096 MB budget.");
+	Alerts.AddString(FString::Format("Physical RAM {} MB exceeds 4096 MB budget.", UsedPhysicalMB));
 }
 if (UObjectUsagePct > 75.0f)
 {
-	Alerts.AddString(f"GUObjectArray utilization {UObjectUsagePct}% exceeds 75% threshold.");
+	Alerts.AddString(FString::Format("GUObjectArray utilization {}% exceeds 75% threshold.", UObjectUsagePct));
 }
 if (TotalGCHitchMs > 8.0f)
 {
-	Alerts.AddString(f"Last GC blocking hitch {TotalGCHitchMs} ms exceeds 8 ms frame budget.");
+	Alerts.AddString(FString::Format("Last GC blocking hitch {} ms exceeds 8 ms frame budget.", TotalGCHitchMs));
 }
 if (ActiveWorlds.Num() > 2)
 {
-	Alerts.AddString(f"Detected {ActiveWorlds.Num()} active UWorlds; inspect for PIE or travel leaks.");
+	Alerts.AddString(FString::Format("Detected {} active UWorlds; inspect for PIE or travel leaks.", ActiveWorlds.Num()));
 }
 
 FJsonObject MemoryObj;
@@ -77,11 +77,11 @@ Report.SetStringField("overallStatus", Alerts.Num() == 0 ? "HEALTHY" : "ATTENTIO
 
 if (Alerts.Num() > 0)
 {
-	Warning(f"Memory/GC health report flagged {Alerts.Num()} alerts (RAM {UsedPhysicalMB} MB, UObjects {UObjectUsagePct}%, GC {TotalGCHitchMs} ms).");
+	UE_LOGFMT(LogAngelscript, Warning, "Memory/GC health report flagged {} alerts (RAM {} MB, UObjects {}%, GC {} ms).", Alerts.Num(), UsedPhysicalMB, UObjectUsagePct, TotalGCHitchMs);
 }
 else
 {
-	Log(f"Memory/GC health report HEALTHY (RAM {UsedPhysicalMB} MB, UObjects {UObjectUsagePct}%, GC {TotalGCHitchMs} ms).");
+	UE_LOGFMT(LogAngelscript, Log, "Memory/GC health report HEALTHY (RAM {} MB, UObjects {}%, GC {} ms).", UsedPhysicalMB, UObjectUsagePct, TotalGCHitchMs);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

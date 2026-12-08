@@ -40,9 +40,9 @@ FApp::SetUseFixedTimeStep(true);
 FApp::SetFixedDeltaTime(1.0 / 60.0);
 
 TArray<FName> KeysToInject;
-KeysToInject.Add(n"W");
-KeysToInject.Add(n"SpaceBar");
-KeysToInject.Add(n"D");
+KeysToInject.Add(FName("W"));
+KeysToInject.Add(FName("SpaceBar"));
+KeysToInject.Add(FName("D"));
 
 FJsonArray Events;
 for (int32 Idx = 0; Idx < KeysToInject.Num(); ++Idx)
@@ -72,6 +72,6 @@ Report.SetNumberField("injectedKeyCount", KeysToInject.Num());
 Report.SetNumberField("displacementCm", DisplacementCm);
 Report.SetArrayField("events", Events);
 
-Log(f"Synthetic keyboard input injected {KeysToInject.Num()} key sequences on {Pawn.GetActorNameOrLabel()} (displacement={DisplacementCm} cm).");
+UE_LOGFMT(LogAngelscript, Log, "Synthetic keyboard input injected {} key sequences on {} (displacement={} cm).", KeysToInject.Num(), Pawn.GetActorNameOrLabel(), DisplacementCm);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

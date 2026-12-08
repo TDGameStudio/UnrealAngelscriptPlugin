@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), BlueprintAssets, true);
 
 FJsonArray CriticalFindings;
 int32 AuditedBlueprints = 0;
@@ -25,13 +25,13 @@ int32 AuditedBlueprints = 0;
 for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 {
 	FAssetData Asset = BlueprintAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
 
 	AuditedBlueprints += 1;
-	FString PackagePath = f"{Asset.PackageName}";
+	FString PackagePath = FString::Format("{}", Asset.PackageName);
 	TArray<FBlueprintNodeInfo> Nodes = BlueprintAudit::GetAllNodes(PackagePath);
 
 	for (int32 NodeIdx = 0; NodeIdx < Nodes.Num(); ++NodeIdx)
@@ -64,7 +64,7 @@ for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 		Finding.SetBoolField("reachableFromTick", bInTick);
 		Finding.SetBoolField("insideLoopBody", bInLoop);
 		CriticalFindings.AddObject(Finding);
-		Warning(f"Expensive actor scan {Node.TargetMemberName} in hot path of {PackagePath} ({Node.GraphName}).");
+		UE_LOGFMT(LogAngelscript, Warning, "Expensive actor scan {} in hot path of {} ({}).", Node.TargetMemberName, PackagePath, Node.GraphName);
 	}
 }
 
@@ -73,6 +73,6 @@ Report.SetNumberField("auditedBlueprints", AuditedBlueprints);
 Report.SetNumberField("hotPathScanViolations", CriticalFindings.Num());
 Report.SetArrayField("violations", CriticalFindings);
 
-Log(f"Audited {AuditedBlueprints} Blueprints and detected {CriticalFindings.Num()} world-scan calls inside Tick or loop bodies.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Blueprints and detected {} world-scan calls inside Tick or loop bodies.", AuditedBlueprints, CriticalFindings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

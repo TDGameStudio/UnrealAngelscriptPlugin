@@ -49,11 +49,11 @@ Report.SetArrayField("brokenGuidPaths", BrokenSamples);
 
 if (Summary.BrokenGuidCount > 0)
 {
-	Warning(f"FNetGUIDCache contains {Summary.BrokenGuidCount} broken GUIDs and {Summary.UnmappedGuidCount} unmapped GUIDs.");
+	UE_LOGFMT(LogAngelscript, Warning, "FNetGUIDCache contains {} broken GUIDs and {} unmapped GUIDs.", Summary.BrokenGuidCount, Summary.UnmappedGuidCount);
 }
 else
 {
-	Log(f"FNetGUIDCache healthy: {Summary.TotalObjectLookupEntries} entries (Static={Summary.StaticGuidCount}, Dynamic={Summary.DynamicGuidCount}, Unmapped={Summary.UnmappedGuidCount}).");
+	UE_LOGFMT(LogAngelscript, Log, "FNetGUIDCache healthy: {} entries (Static={}, Dynamic={}, Unmapped={}).", Summary.TotalObjectLookupEntries, Summary.StaticGuidCount, Summary.DynamicGuidCount, Summary.UnmappedGuidCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

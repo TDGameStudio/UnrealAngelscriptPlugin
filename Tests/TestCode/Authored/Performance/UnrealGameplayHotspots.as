@@ -74,7 +74,7 @@ int32 Perf_FormatString(int32 Loop)
 	int32 Acc = 0;
 	for (int32 i = 0; i < Loop; ++i)
 	{
-		FString S = f"Entity_{i & 63}_HP_{i & 255}";
+		FString S = FString::Format("Entity_{}_HP_{}", i & 63, i & 255);
 		Acc += S.Len();
 	}
 	return Acc;

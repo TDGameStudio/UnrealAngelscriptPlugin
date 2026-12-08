@@ -73,6 +73,6 @@ Report.SetNumberField("executedSmokeCount", RunResults.Num());
 Report.SetNumberField("failedSmokeCount", FailedCount);
 Report.SetArrayField("slowOrFailedTests", SlowOrFailedTests);
 
-Log(f"AutomationTestToolset audit: {ProjectTests.Num()} project tests ({SmokeCount} smoke), {FailedCount} smoke failures.");
+UE_LOGFMT(LogAngelscript, Log, "AutomationTestToolset audit: {} project tests ({} smoke), {} smoke failures.", ProjectTests.Num(), SmokeCount, FailedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

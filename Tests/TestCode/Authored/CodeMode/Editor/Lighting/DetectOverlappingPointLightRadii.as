@@ -58,6 +58,6 @@ Report.SetNumberField("pointLightCount", Positions.Num());
 Report.SetNumberField("overlappingPairCount", OverlappingPairs.Num());
 Report.SetArrayField("overlappingPairs", OverlappingPairs);
 
-Log(f"Checked {Positions.Num()} PointLights for tight overlap ({OverlappingPairs.Num()} pairs).");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} PointLights for tight overlap ({} pairs).", Positions.Num(), OverlappingPairs.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

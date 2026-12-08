@@ -33,7 +33,7 @@ FJsonArray PresentPlugins;
 for (int32 i = 0; i < ApprovedPlugins.Num(); ++i)
 {
 	FString Name = ApprovedPlugins[i];
-	if (FPaths::DirectoryExists(f"{PluginsDir}{Name}"))
+	if (FPaths::DirectoryExists(FString::Format("{}{}", PluginsDir, Name)))
 	{
 		PresentPlugins.AddString(Name);
 	}
@@ -46,6 +46,6 @@ Report.SetStringField("uprojectPath", UProjectPath);
 Report.SetNumberField("approvedPluginsPresentCount", PresentPlugins.Num());
 Report.SetArrayField("presentPlugins", PresentPlugins);
 
-Log(f"Checked .uproject and approved plugin directories: uprojectExists={bUProjectExists}, present={PresentPlugins.Num()}.");
+UE_LOGFMT(LogAngelscript, Log, "Checked .uproject and approved plugin directories: uprojectExists={}, present={}.", bUProjectExists, PresentPlugins.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

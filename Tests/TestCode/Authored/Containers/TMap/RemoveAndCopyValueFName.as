@@ -13,11 +13,11 @@
 bool RemoveAndCopyValueFName()
 {
 	TMap<FName, int> Map;
-	Map.Add(n"Red", 9);
+	Map.Add(FName("Red"), 9);
 	int OutValue = -1;
-	bool bRemoved = Map.RemoveAndCopyValue(n"Red", OutValue);
+	bool bRemoved = Map.RemoveAndCopyValue(FName("Red"), OutValue);
 	int MissingOut = -1;
-	bool bMissing = Map.RemoveAndCopyValue(n"Red", MissingOut);
+	bool bMissing = Map.RemoveAndCopyValue(FName("Red"), MissingOut);
 	return bRemoved && OutValue == 9 && !bMissing && MissingOut == -1 && Map.IsEmpty();
 }
 /** @end */

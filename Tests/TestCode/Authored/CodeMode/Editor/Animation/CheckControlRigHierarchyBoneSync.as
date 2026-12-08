@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 int32 ScannedRigs = 0;
 FJsonArray DriftedRigs;
@@ -50,7 +50,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		RigBoneSet.Add(BoneName, true);
 		if (RefSkel.FindBoneIndex(BoneName) == INDEX_NONE)
 		{
-			StaleRigBones.AddString(f"{BoneName}");
+			StaleRigBones.AddString(FString::Format("{}", BoneName));
 		}
 	}
 
@@ -62,7 +62,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		bool bPresent = false;
 		if (!RigBoneSet.Find(RefBone, bPresent))
 		{
-			MissingSkelBones.AddString(f"{RefBone}");
+			MissingSkelBones.AddString(FString::Format("{}", RefBone));
 		}
 	}
 
@@ -74,7 +74,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		Entry.SetArrayField("staleRigBones", StaleRigBones);
 		Entry.SetArrayField("missingSkelBones", MissingSkelBones);
 		DriftedRigs.AddObject(Entry);
-		Warning(f"Control Rig {RigBp.GetName()} drifted from {PreviewMesh.GetName()}: stale={StaleRigBones.Num()}, missing={MissingSkelBones.Num()}.");
+		UE_LOGFMT(LogAngelscript, Warning, "Control Rig {} drifted from {}: stale={}, missing={}.", RigBp.GetName(), PreviewMesh.GetName(), StaleRigBones.Num(), MissingSkelBones.Num());
 	}
 }
 
@@ -83,6 +83,6 @@ Report.SetNumberField("scannedControlRigs", ScannedRigs);
 Report.SetNumberField("driftedRigCount", DriftedRigs.Num());
 Report.SetArrayField("driftedRigs", DriftedRigs);
 
-Log(f"Checked hierarchy bone sync on {ScannedRigs} Control Rigs; found {DriftedRigs.Num()} drifted rigs.");
+UE_LOGFMT(LogAngelscript, Log, "Checked hierarchy bone sync on {} Control Rigs; found {} drifted rigs.", ScannedRigs, DriftedRigs.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

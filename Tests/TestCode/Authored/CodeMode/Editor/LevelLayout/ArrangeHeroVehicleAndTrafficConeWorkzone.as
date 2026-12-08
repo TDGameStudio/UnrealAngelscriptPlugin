@@ -24,7 +24,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Vehicles;
-GetAllActorsOfClassWithTag(n"HeroWorkVehicle", Vehicles);
+GetAllActorsOfClassWithTag(FName("HeroWorkVehicle"), Vehicles);
 
 FVector VehicleOrigin = (Vehicles.Num() > 0 && Vehicles[0] != nullptr) ? Vehicles[0].GetActorLocation() : FVector(0.0, 0.0, 0.0);
 FRotator VehicleRot = (Vehicles.Num() > 0 && Vehicles[0] != nullptr) ? Vehicles[0].GetActorRotation() : FRotator::ZeroRotator;
@@ -53,9 +53,9 @@ for (int32 CIdx = 0; CIdx < TaperConeCount; ++CIdx)
 	if (Cone != nullptr)
 	{
 		Cone.Modify();
-		Cone.Tags.Add(FName(f"Workzone_TaperCone_{CIdx}"));
-		Cone.Tags.Add(n"SetDressing");
-		Cone.Tags.Add(n"RoadWorkzone");
+		Cone.Tags.Add(FName(FString::Format("Workzone_TaperCone_{}", CIdx)));
+		Cone.Tags.Add(FName("SetDressing"));
+		Cone.Tags.Add(FName("RoadWorkzone"));
 		Cone.SetActorScale3D(FVector(0.36, 0.36, 0.64));
 		ConesSpawned += 1;
 	}
@@ -75,9 +75,9 @@ for (int32 PIdx = 0; PIdx < PerimeterConeCount; ++PIdx)
 	if (Cone != nullptr)
 	{
 		Cone.Modify();
-		Cone.Tags.Add(FName(f"Workzone_SideCone_{PIdx}"));
-		Cone.Tags.Add(n"SetDressing");
-		Cone.Tags.Add(n"RoadWorkzone");
+		Cone.Tags.Add(FName(FString::Format("Workzone_SideCone_{}", PIdx)));
+		Cone.Tags.Add(FName("SetDressing"));
+		Cone.Tags.Add(FName("RoadWorkzone"));
 		Cone.SetActorScale3D(FVector(0.36, 0.36, 0.64));
 		ConesSpawned += 1;
 	}
@@ -90,7 +90,7 @@ if (Sawhorse != nullptr)
 {
 	Sawhorse.Modify();
 	Sawhorse.Tags.Add(FName("Workzone_WarningBarricade"));
-	Sawhorse.Tags.Add(n"SetDressing");
+	Sawhorse.Tags.Add(FName("SetDressing"));
 	Sawhorse.SetActorScale3D(FVector(0.25, 2.2, 0.96));
 }
 
@@ -99,7 +99,7 @@ if (WorkFlood != nullptr)
 {
 	WorkFlood.Modify();
 	WorkFlood.Tags.Add(FName("Workzone_FloodlightTripod"));
-	WorkFlood.Tags.Add(n"RoadWorkzone");
+	WorkFlood.Tags.Add(FName("RoadWorkzone"));
 }
 
 FJsonObject Report;
@@ -107,6 +107,6 @@ Report.SetNumberField("conesSpawned", ConesSpawned);
 Report.SetBoolField("barricadeSpawned", Sawhorse != nullptr);
 Report.SetBoolField("workFloodlightSpawned", WorkFlood != nullptr);
 
-Log(f"Arranged roadwork perimeter around hero vehicle with {ConesSpawned} traffic cones, barricade, and work floodlight.");
+UE_LOGFMT(LogAngelscript, Log, "Arranged roadwork perimeter around hero vehicle with {} traffic cones, barricade, and work floodlight.", ConesSpawned);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -60,7 +60,7 @@ for (int32 Idx = 0; Idx < ExtensionClasses.Num(); ++Idx)
 	}
 	else if (!bMenuRegistered)
 	{
-		Reasons.AddString(f"Target menu '{TargetMenuName}' is not registered in UToolMenus");
+		Reasons.AddString(FString::Format("Target menu '{}' is not registered in UToolMenus", TargetMenuName));
 	}
 
 	if (MenuFunctions.Num() == 0)
@@ -72,7 +72,7 @@ for (int32 Idx = 0; Idx < ExtensionClasses.Num(); ++Idx)
 	{
 		FJsonObject Bad;
 		Bad.SetStringField("extensionClass", ExtClass.GetName());
-		Bad.SetStringField("extensionPoint", f"{TargetMenuName}");
+		Bad.SetStringField("extensionPoint", FString::Format("{}", TargetMenuName));
 		Bad.SetNumberField("boundFunctionCount", MenuFunctions.Num());
 		Bad.SetArrayField("reasons", Reasons);
 		Violations.AddObject(Bad);
@@ -81,7 +81,7 @@ for (int32 Idx = 0; Idx < ExtensionClasses.Num(); ++Idx)
 	{
 		FJsonObject Good;
 		Good.SetStringField("extensionClass", ExtClass.GetName());
-		Good.SetStringField("extensionPoint", f"{TargetMenuName}");
+		Good.SetStringField("extensionPoint", FString::Format("{}", TargetMenuName));
 		Good.SetNumberField("boundFunctionCount", MenuFunctions.Num());
 		HealthyExtensions.AddObject(Good);
 	}
@@ -97,11 +97,11 @@ Report.SetArrayField("healthyExtensions", HealthyExtensions);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"UScriptEditorMenuExtension audit found {Violations.Num()} misconfigured extensions out of {AuditedExtensions}.");
+	UE_LOGFMT(LogAngelscript, Warning, "UScriptEditorMenuExtension audit found {} misconfigured extensions out of {}.", Violations.Num(), AuditedExtensions);
 }
 else
 {
-	Log(f"UScriptEditorMenuExtension audit passed: all {AuditedExtensions} extensions ({TotalCallableEntries} menu entries) are valid.");
+	UE_LOGFMT(LogAngelscript, Log, "UScriptEditorMenuExtension audit passed: all {} extensions ({} menu entries) are valid.", AuditedExtensions, TotalCallableEntries);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

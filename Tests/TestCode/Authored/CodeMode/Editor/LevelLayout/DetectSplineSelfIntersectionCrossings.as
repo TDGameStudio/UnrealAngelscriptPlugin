@@ -60,6 +60,6 @@ FJsonObject Report;
 Report.SetNumberField("splineCount", AllSplines.Num());
 Report.SetNumberField("crossingPairs", CrossingPairs);
 Report.SetArrayField("crossings", Crossings);
-Log(f"Checked {AllSplines.Num()} splines for overlapping crossings ({CrossingPairs} pairs flagged).");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} splines for overlapping crossings ({} pairs flagged).", AllSplines.Num(), CrossingPairs);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

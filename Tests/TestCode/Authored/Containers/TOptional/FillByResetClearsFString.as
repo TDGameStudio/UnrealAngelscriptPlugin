@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TOptional<FString> is set then Reset back to unset.
+ * @summary An & TOptional<FString> is set then Reset back to unset.
  * @topic Containers
  *
  * FillByResetClearsFString
  */
 /**
  * @begin FillByResetClearsFString
- * @summary An &out TOptional<FString> is set then Reset back to unset.
+ * @summary An & TOptional<FString> is set then Reset back to unset.
  * @topic Containers
  */
-void FillByResetClearsFString(TOptional<FString>&out Result)
+void FillByResetClearsFString(TOptional<FString>& Result)
 {
 	Result.Set("alpha");
 	Result.Reset();

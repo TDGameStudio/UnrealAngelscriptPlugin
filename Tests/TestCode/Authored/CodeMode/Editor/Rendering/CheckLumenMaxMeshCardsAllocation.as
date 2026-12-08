@@ -23,7 +23,7 @@ float32 LargeStructureRadiusCm = 600.0f;
 int32 MinCardsForLargeStructure = 12;
 
 TArray<FAssetData> MeshAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"StaticMesh"), MeshAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("StaticMesh")), MeshAssets);
 
 FJsonArray OverallocatedProps;
 FJsonArray UnderallocatedStructures;
@@ -32,7 +32,7 @@ int32 TotalCardBudget = 0;
 
 for (int32 Index = 0; Index < MeshAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{MeshAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", MeshAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -77,11 +77,11 @@ Report.SetArrayField("underallocatedStructures", UnderallocatedStructures);
 
 if (OverallocatedProps.Num() > 0 || UnderallocatedStructures.Num() > 0)
 {
-	Warning(f"Lumen card audit found {OverallocatedProps.Num()} overallocated tiny props and {UnderallocatedStructures.Num()} underallocated structures.");
+	UE_LOGFMT(LogAngelscript, Warning, "Lumen card audit found {} overallocated tiny props and {} underallocated structures.", OverallocatedProps.Num(), UnderallocatedStructures.Num());
 }
 else
 {
-	Log(f"All {InspectedCount} static meshes fit Lumen MaxLumenMeshCards allocation budgets.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} static meshes fit Lumen MaxLumenMeshCards allocation budgets.", InspectedCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

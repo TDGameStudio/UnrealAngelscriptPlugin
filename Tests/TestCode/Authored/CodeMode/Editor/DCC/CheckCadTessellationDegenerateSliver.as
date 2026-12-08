@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> CadAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/CAD/Imported", CadAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/CAD/Imported"), CadAssets, true);
 
 const float32 MaxDegenerateRatio = 0.02f;
 const int32 MaxSliverTriangleCount = 250;
@@ -31,7 +31,7 @@ FJsonArray DirtyMeshes;
 for (int32 Index = 0; Index < CadAssets.Num(); ++Index)
 {
 	FAssetData Asset = CadAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"StaticMesh")
+	if (Asset.AssetClassPath.AssetName != FName("StaticMesh"))
 	{
 		continue;
 	}
@@ -57,7 +57,7 @@ for (int32 Index = 0; Index < CadAssets.Num(); ++Index)
 	if (DegenRatio > MaxDegenerateRatio || SliverTris > MaxSliverTriangleCount || CoincidentVerts > 500)
 	{
 		FJsonObject Hit;
-		Hit.SetStringField("packageName", f"{Asset.PackageName}");
+		Hit.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
 		Hit.SetNumberField("totalTriangles", TotalTris);
 		Hit.SetNumberField("degenerateTriangles", DegenerateTris);
 		Hit.SetNumberField("degenerateRatio", DegenRatio);
@@ -77,11 +77,11 @@ Report.SetArrayField("flaggedMeshes", DirtyMeshes);
 
 if (DirtyMeshes.Num() > 0)
 {
-	Warning(f"CAD tessellation audit flagged {DirtyMeshes.Num()} meshes with {TotalDegenerateTris} degenerate and {TotalSliverTris} sliver triangles.");
+	UE_LOGFMT(LogAngelscript, Warning, "CAD tessellation audit flagged {} meshes with {} degenerate and {} sliver triangles.", DirtyMeshes.Num(), TotalDegenerateTris, TotalSliverTris);
 }
 else
 {
-	Log(f"CAD tessellation audit passed across {MeshesAnalyzed} StaticMeshes.");
+	UE_LOGFMT(LogAngelscript, Log, "CAD tessellation audit passed across {} StaticMeshes.", MeshesAnalyzed);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

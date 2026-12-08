@@ -24,7 +24,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> SaveableActors;
-GetAllActorsOfClassWithTag(n"Saveable", SaveableActors);
+GetAllActorsOfClassWithTag(FName("Saveable"), SaveableActors);
 
 FJsonArray InvalidEntries;
 
@@ -59,6 +59,6 @@ Report.SetNumberField("invalidEntryCount", InvalidEntries.Num());
 Report.SetBoolField("passed", InvalidEntries.Num() == 0);
 Report.SetArrayField("invalidEntries", InvalidEntries);
 
-Log(f"Checkpoint save exclusion audit checked {SaveableActors.Num()} saveable actors ({InvalidEntries.Num()} transient/invalid).");
+UE_LOGFMT(LogAngelscript, Log, "Checkpoint save exclusion audit checked {} saveable actors ({} transient/invalid).", SaveableActors.Num(), InvalidEntries.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

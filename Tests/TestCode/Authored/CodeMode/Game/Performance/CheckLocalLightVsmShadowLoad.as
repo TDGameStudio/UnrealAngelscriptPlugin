@@ -90,6 +90,6 @@ Report.SetNumberField("missingMaxDrawDistanceCount", MissingDrawDistanceCount);
 Report.SetNumberField("hugeRadiusShadowLights", HugeRadiusShadowLights);
 Report.SetArrayField("offenderLights", OffenderLights);
 
-Log(f"Local light VSM audit: {ShadowCastingLocalLights}/{TotalLocalLights} cast shadows, {MissingDrawDistanceCount} lack MaxDrawDistance, {HugeRadiusShadowLights} have radius > 25m.");
+UE_LOGFMT(LogAngelscript, Log, "Local light VSM audit: {}/{} cast shadows, {} lack MaxDrawDistance, {} have radius > 25m.", ShadowCastingLocalLights, TotalLocalLights, MissingDrawDistanceCount, HugeRadiusShadowLights);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

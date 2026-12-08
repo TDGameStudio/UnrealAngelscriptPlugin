@@ -65,6 +65,6 @@ Report.SetNumberField("allowAsyncTickCleanup", AsyncCleanup);
 Report.SetNumberField("warningCount", Warnings.Num());
 Report.SetArrayField("warnings", Warnings);
 
-Log(f"Perf CVar baseline: MaxFPS={MaxFps}, VSync={VSync}, ScreenPct={ScreenPct}, PoolMB={PoolSizeMB}, Warnings={Warnings.Num()}.");
+UE_LOGFMT(LogAngelscript, Log, "Perf CVar baseline: MaxFPS={}, VSync={}, ScreenPct={}, PoolMB={}, Warnings={}.", MaxFps, VSync, ScreenPct, PoolSizeMB, Warnings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

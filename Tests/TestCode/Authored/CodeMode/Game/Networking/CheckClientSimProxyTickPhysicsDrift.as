@@ -61,6 +61,6 @@ Report.SetNumberField("simulatedProxyCount", SimulatedProxyCount);
 Report.SetNumberField("physicsDriftRiskCount", DriftRisks.Num());
 Report.SetArrayField("driftRisks", DriftRisks);
 
-Log(f"SimulatedProxy audit: {SimulatedProxyCount} simulated proxies scanned, {DriftRisks.Num()} running local physics with bReplicateMovement=true.");
+UE_LOGFMT(LogAngelscript, Log, "SimulatedProxy audit: {} simulated proxies scanned, {} running local physics with bReplicateMovement=true.", SimulatedProxyCount, DriftRisks.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

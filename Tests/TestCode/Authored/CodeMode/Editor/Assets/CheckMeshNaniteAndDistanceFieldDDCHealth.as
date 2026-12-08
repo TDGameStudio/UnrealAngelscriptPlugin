@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), Assets, true);
 
 FJsonArray ColdMeshEntries;
 int32 AuditedMeshes = 0;
@@ -27,7 +27,7 @@ int32 ColdDistanceFieldCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"StaticMesh")
+	if (Assets[Index].AssetClassPath.AssetName != FName("StaticMesh"))
 	{
 		continue;
 	}
@@ -88,11 +88,11 @@ Report.SetArrayField("affectedMeshes", ColdMeshEntries);
 
 if (ColdMeshEntries.Num() > 0)
 {
-	Warning(f"StaticMesh DDC audit found {ColdNaniteCount} cold Nanite builds and {ColdDistanceFieldCount} cold Distance Field builds.");
+	UE_LOGFMT(LogAngelscript, Warning, "StaticMesh DDC audit found {} cold Nanite builds and {} cold Distance Field builds.", ColdNaniteCount, ColdDistanceFieldCount);
 }
 else
 {
-	Log(f"All {AuditedMeshes} environment static meshes have warm Nanite and Distance Field DDC entries.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} environment static meshes have warm Nanite and Distance Field DDC entries.", AuditedMeshes);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

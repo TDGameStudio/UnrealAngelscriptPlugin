@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> RedirectorAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/CoreUObject", n"ObjectRedirector"), RedirectorAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/CoreUObject"), FName("ObjectRedirector")), RedirectorAssets);
 
 const bool bApplyFixup = true;
 const int32 MaxBatchSize = 50;
@@ -32,7 +32,7 @@ int32 GameRedirectorCount = 0;
 for (int32 Index = 0; Index < RedirectorAssets.Num(); ++Index)
 {
 	FAssetData Asset = RedirectorAssets[Index];
-	FString PkgPath = f"{Asset.PackageName}";
+	FString PkgPath = FString::Format("{}", Asset.PackageName);
 	if (!PkgPath.StartsWith("/Game/"))
 	{
 		continue;
@@ -77,11 +77,11 @@ Report.SetArrayField("redirectors", RedirectorEntries);
 
 if (GameRedirectorCount > 0)
 {
-	Log(f"Found {GameRedirectorCount} ObjectRedirector assets under /Game/; fixed up {LoadedRedirectors.Num()}.");
+	UE_LOGFMT(LogAngelscript, Log, "Found {} ObjectRedirector assets under /Game/; fixed up {}.", GameRedirectorCount, LoadedRedirectors.Num());
 }
 else
 {
-	Log("No ObjectRedirector assets found under /Game/.");
+	UE_LOGFMT(LogAngelscript, Log, "No ObjectRedirector assets found under /Game/.");
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

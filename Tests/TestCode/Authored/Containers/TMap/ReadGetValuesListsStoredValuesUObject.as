@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TMap<int, UObject> reports GetValues membership without writing the map back.
+ * @summary A const& TMap<int, UObject> reports GetValues membership without writing the map back.
  * @topic Containers
  *
  * ReadGetValuesListsStoredValuesUObject
  */
 /**
  * @begin ReadGetValuesListsStoredValuesUObject
- * @summary A const&in TMap<int, UObject> reports GetValues membership without writing the map back.
+ * @summary A const& TMap<int, UObject> reports GetValues membership without writing the map back.
  * @topic Containers
  */
-bool ReadGetValuesListsStoredValuesUObject(const TMap<int, UObject>&in Values)
+bool ReadGetValuesListsStoredValuesUObject(const TMap<int, UObject>& Values)
 {
 	TArray<UObject> OutValues;
 	Values.GetValues(OutValues);

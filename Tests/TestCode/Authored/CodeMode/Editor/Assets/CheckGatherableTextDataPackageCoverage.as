@@ -18,9 +18,9 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 TArray<FAssetData> DialogueAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Dialogue", DialogueAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Dialogue"), DialogueAssets, true);
 Assets.Append(DialogueAssets);
 
 TSet<FName> SeenPackages;
@@ -31,7 +31,7 @@ int32 TotalGatherEntries = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FName ClassName = Assets[Index].AssetClassPath.AssetName;
-	if (ClassName != n"WidgetBlueprint" && ClassName != n"DataTable" && ClassName != n"DialogueWave")
+	if (ClassName != FName("WidgetBlueprint") && ClassName != FName("DataTable") && ClassName != FName("DialogueWave"))
 	{
 		continue;
 	}
@@ -58,8 +58,8 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	else
 	{
 		FJsonObject Missing;
-		Missing.SetStringField("packageName", f"{PackageName}");
-		Missing.SetStringField("assetClass", f"{ClassName}");
+		Missing.SetStringField("packageName", FString::Format("{}", PackageName));
+		Missing.SetStringField("assetClass", FString::Format("{}", ClassName));
 		Missing.SetNumberField("gatherableTextDataOffset", Summary.GatherableTextDataOffset);
 		ZeroGatherPackages.AddObject(Missing);
 	}
@@ -74,11 +74,11 @@ Report.SetArrayField("zeroGatherPackages", ZeroGatherPackages);
 
 if (ZeroGatherPackages.Num() > 0)
 {
-	Warning(f"Found {ZeroGatherPackages.Num()} UI/Dialogue packages with zero serialized GatherableTextData entries.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} UI/Dialogue packages with zero serialized GatherableTextData entries.", ZeroGatherPackages.Num());
 }
 else
 {
-	Log(f"All {PackagesWithTextData} UI/Dialogue packages contain valid GatherableTextData headers ({TotalGatherEntries} entries).");
+	UE_LOGFMT(LogAngelscript, Log, "All {} UI/Dialogue packages contain valid GatherableTextData headers ({} entries).", PackagesWithTextData, TotalGatherEntries);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

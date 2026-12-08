@@ -50,6 +50,6 @@ Report.SetNumberField("totalVolumes", Volumes.Num());
 Report.SetNumberField("adjustedCount", Adjusted.Num());
 Report.SetArrayField("adjusted", Adjusted);
 
-Log(f"Normalized BlendRadius on {Adjusted.Num()} bounded PostProcessVolumes.");
+UE_LOGFMT(LogAngelscript, Log, "Normalized BlendRadius on {} bounded PostProcessVolumes.", Adjusted.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

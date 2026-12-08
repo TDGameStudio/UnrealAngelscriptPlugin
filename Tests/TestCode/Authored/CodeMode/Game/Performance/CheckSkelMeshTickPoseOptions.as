@@ -81,6 +81,6 @@ Report.SetNumberField("alwaysTickPoseAndRefreshBonesCount", AlwaysTickPoseCount)
 Report.SetNumberField("nonPlayerAlwaysTickEveryFrameCount", NonPlayerAlwaysTickCount);
 Report.SetArrayField("flaggedMeshes", FlaggedMeshes);
 
-Log(f"Skeletal tick pose audit: {NonPlayerAlwaysTickCount} non-player meshes always ticking pose & refreshing bones every frame.");
+UE_LOGFMT(LogAngelscript, Log, "Skeletal tick pose audit: {} non-player meshes always ticking pose & refreshing bones every frame.", NonPlayerAlwaysTickCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

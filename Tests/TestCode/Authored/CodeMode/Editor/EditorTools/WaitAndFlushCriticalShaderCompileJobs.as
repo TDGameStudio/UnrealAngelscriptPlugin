@@ -33,7 +33,7 @@ if (InitialRemaining > 0)
 		if (SlowTask.ShouldCancel())
 		{
 			bCancelled = true;
-			Warning("Shader flush cancelled by user request.");
+			UE_LOGFMT(LogAngelscript, Warning, "Shader flush cancelled by user request.");
 			break;
 		}
 
@@ -42,7 +42,7 @@ if (InitialRemaining > 0)
 		int32 CompletedDelta = FMath::Max(0, PreviousRemaining - CurrentRemaining);
 		if (CompletedDelta > 0)
 		{
-			SlowTask.EnterProgressFrame(float32(CompletedDelta), f"Remaining shader jobs: {CurrentRemaining}");
+			SlowTask.EnterProgressFrame(float32(CompletedDelta), FString::Format("Remaining shader jobs: {}", CurrentRemaining));
 			PreviousRemaining = CurrentRemaining;
 		}
 		IterationsRun += 1;
@@ -59,6 +59,6 @@ Report.SetNumberField("pollIterations", IterationsRun);
 Report.SetBoolField("cancelled", bCancelled);
 Report.SetBoolField("fullyFlushed", FinalRemaining == 0);
 
-Log(f"Shader flush finished: {InitialRemaining} -> {FinalRemaining} remaining jobs (cancelled={bCancelled}).");
+UE_LOGFMT(LogAngelscript, Log, "Shader flush finished: {} -> {} remaining jobs (cancelled={}).", InitialRemaining, FinalRemaining, bCancelled);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

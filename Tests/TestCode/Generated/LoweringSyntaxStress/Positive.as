@@ -34,7 +34,7 @@ int FormatStringWithTernaryAndNamespace()
 {
 	bool bFlag = true;
 	int32 N = 7;
-	FString S = f"R={(bFlag ? N * 6 : 0)}";
+	FString S = FString::Format("R={}", bFlag ? N * 6 : 0);
 	return S == "R=42" ? 42 : 0;
 }
 

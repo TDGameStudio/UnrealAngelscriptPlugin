@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary Bracket access on a const TMap<int,int>&in reads stored values without writing the map back.
+ * @summary Bracket access on a const TMap<int,int>& reads stored values without writing the map back.
  * @topic Containers
  *
  * IndexAccessIn
  */
 /**
  * @begin IndexAccessIn
- * @summary Bracket access on a const TMap<int,int>&in reads stored values without writing the map back.
+ * @summary Bracket access on a const TMap<int,int>& reads stored values without writing the map back.
  * @topic Containers
  */
-bool IndexAccessIn(const TMap<int, int>&in Values)
+bool IndexAccessIn(const TMap<int, int>& Values)
 {
 	return Values.Num() == 3
 		&& Values[10] == 100

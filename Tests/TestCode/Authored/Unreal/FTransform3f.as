@@ -609,7 +609,7 @@ bool ObserveConcatenateRotationNominal()
 bool ObserveInitFromStringNominal()
 {
 	FTransform3f Source(FRotator3f(0.0, 90.0, 0.0), FVector3f(1.0, 2.0, 3.0), FVector3f::OneVector);
-	FString Text = f"{Source}";
+	FString Text = FString::Format("{}", Source);
 	FTransform3f Parsed;
 	bool bValid = Parsed.InitFromString(Text);
 	FTransform3f Failed;

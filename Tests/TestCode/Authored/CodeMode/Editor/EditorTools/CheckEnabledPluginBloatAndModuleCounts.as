@@ -58,7 +58,7 @@ for (int32 Index = 0; Index < EnabledPlugins.Num(); ++Index)
 
 if (EnabledPlugins.Num() > 150)
 {
-	Warning(f"High enabled plugin count ({EnabledPlugins.Num()} plugins, {TotalModules} modules) may slow editor startup and packaging.");
+	UE_LOGFMT(LogAngelscript, Warning, "High enabled plugin count ({} plugins, {} modules) may slow editor startup and packaging.", EnabledPlugins.Num(), TotalModules);
 }
 
 FJsonObject Report;
@@ -69,6 +69,6 @@ Report.SetNumberField("contentBearingPluginCount", ContentBearingPlugins);
 Report.SetNumberField("totalModuleCount", TotalModules);
 Report.SetArrayField("heavyPlugins", HeavyPlugins);
 
-Log(f"Audited {EnabledPlugins.Num()} enabled plugins ({ProjectPlugins} project, {EnginePlugins} engine, {TotalModules} total modules).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} enabled plugins ({} project, {} engine, {} total modules).", EnabledPlugins.Num(), ProjectPlugins, EnginePlugins, TotalModules);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -55,6 +55,6 @@ Report.SetNumberField("scannedActors", AllActors.Num());
 Report.SetNumberField("hugeActorCount", HugeActors.Num());
 Report.SetArrayField("hugeActors", HugeActors);
 
-Log(f"Checked {AllActors.Num()} actors for oversized bounds (>100m): {HugeActors.Num()} outliers.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} actors for oversized bounds (>100m): {} outliers.", AllActors.Num(), HugeActors.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

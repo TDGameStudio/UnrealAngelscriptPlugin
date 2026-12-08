@@ -60,8 +60,10 @@ for (int32 Index = 0; Index < Diagnostics.Num(); ++Index)
 }
 
 FJsonArray FailingModules;
-for (auto ModName, auto ModErrors : ModuleErrorCounts)
+for (auto& __Pair : ModuleErrorCounts)
 {
+	auto ModName = __Pair.Key;
+	auto ModErrors = __Pair.Value;
 	FJsonObject Entry;
 	Entry.SetStringField("moduleName", ModName);
 	Entry.SetNumberField("errorCount", ModErrors);
@@ -76,6 +78,6 @@ Report.SetNumberField("noteCount", NoteCount);
 Report.SetArrayField("failingModules", FailingModules);
 Report.SetArrayField("sampleErrors", SampleErrors);
 
-Log(f"Compile toolset diagnostics: {ErrorCount} errors, {WarningCount} warnings, {NoteCount} notes across {ModuleErrorCounts.Num()} failing modules.");
+UE_LOGFMT(LogAngelscript, Log, "Compile toolset diagnostics: {} errors, {} warnings, {} notes across {} failing modules.", ErrorCount, WarningCount, NoteCount, ModuleErrorCounts.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

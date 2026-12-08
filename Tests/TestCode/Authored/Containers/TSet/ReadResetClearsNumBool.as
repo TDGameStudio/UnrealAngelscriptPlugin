@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TSet<bool> reports empty after Reset.
+ * @summary A const& TSet<bool> reports empty after Reset.
  * @topic Containers
  *
  * ReadResetClearsNumBool
  */
 /**
  * @begin ReadResetClearsNumBool
- * @summary A const&in TSet<bool> reports empty after Reset.
+ * @summary A const& TSet<bool> reports empty after Reset.
  * @topic Containers
  */
-bool ReadResetClearsNumBool(const TSet<bool>&in Values)
+bool ReadResetClearsNumBool(const TSet<bool>& Values)
 {
 	return Values.IsEmpty() && Values.Num() == 0;
 }

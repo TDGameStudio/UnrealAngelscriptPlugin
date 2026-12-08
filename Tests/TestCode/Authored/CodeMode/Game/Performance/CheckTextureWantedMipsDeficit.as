@@ -65,6 +65,6 @@ Report.SetNumberField("severeMipDeficitCount", SevereDeficitCount);
 Report.SetNumberField("maxMipDeficit", MaxMipDeficit);
 Report.SetArrayField("severeBlurryTextures", BlurryTextures);
 
-Log(f"Texture mip deficit audit: {DeficientCount} deficient ({SevereDeficitCount} missing >= 2 mips, max deficit={MaxMipDeficit}).");
+UE_LOGFMT(LogAngelscript, Log, "Texture mip deficit audit: {} deficient ({} missing >= 2 mips, max deficit={}).", DeficientCount, SevereDeficitCount, MaxMipDeficit);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

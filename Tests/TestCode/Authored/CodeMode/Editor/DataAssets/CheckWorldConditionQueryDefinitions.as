@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Data", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Data"), Assets, true);
 
 FJsonArray QueryErrors;
 int32 ScannedAssets = 0;
@@ -67,11 +67,11 @@ Report.SetArrayField("queryErrors", QueryErrors);
 
 if (QueryErrors.Num() > 0)
 {
-	Warning(f"Detected {QueryErrors.Num()} invalid FWorldConditionQueryDefinition properties across {ScannedAssets} gameplay assets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} invalid FWorldConditionQueryDefinition properties across {} gameplay assets.", QueryErrors.Num(), ScannedAssets);
 }
 else
 {
-	Log(f"All {AuditedQueries} WorldCondition query definitions across {ScannedAssets} assets validated cleanly against their schemas.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} WorldCondition query definitions across {} assets validated cleanly against their schemas.", AuditedQueries, ScannedAssets);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

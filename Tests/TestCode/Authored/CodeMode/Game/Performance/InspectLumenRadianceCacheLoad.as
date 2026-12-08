@@ -47,6 +47,6 @@ Report.SetNumberField("screenProbeGatherGpuMs", GatherStats.ScreenProbeGatherGpu
 Report.SetBoolField("probeOverflowDetected", bOverflowDetected);
 Report.SetBoolField("temporalInstabilityFlag", bTemporalInstability);
 
-Log(f"Lumen ScreenProbeGather: pool={ProbePoolPct}%, reject={ReprojectionRejectPct}%, GPU={GatherStats.ScreenProbeGatherGpuMs}ms.");
+UE_LOGFMT(LogAngelscript, Log, "Lumen ScreenProbeGather: pool={}%, reject={}%, GPU={}ms.", ProbePoolPct, ReprojectionRejectPct, GatherStats.ScreenProbeGatherGpuMs);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

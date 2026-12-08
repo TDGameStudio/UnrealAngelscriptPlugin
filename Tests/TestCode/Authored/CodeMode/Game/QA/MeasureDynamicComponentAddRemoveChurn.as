@@ -45,6 +45,6 @@ Report.SetNumberField("spawnedCount", SpawnedCount);
 Report.SetNumberField("destroyedCount", DestroyedCount);
 Report.SetBoolField("passed", SpawnedCount == DestroyedCount && SpawnedCount == Iterations);
 
-Log(f"Dynamic churn measurement completed: {SpawnedCount} spawned, {DestroyedCount} destroyed.");
+UE_LOGFMT(LogAngelscript, Log, "Dynamic churn measurement completed: {} spawned, {} destroyed.", SpawnedCount, DestroyedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

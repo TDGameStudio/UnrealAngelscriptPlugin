@@ -26,7 +26,7 @@ if (CanonicalMatches.Num() > 0)
 }
 
 TArray<FAssetData> SharedAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Art/Shared", SharedAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Art/Shared"), SharedAssets, true);
 
 TArray<UObject> DuplicatesToMerge;
 FJsonArray MergedPaths;
@@ -39,8 +39,8 @@ for (int32 Index = 0; Index < SharedAssets.Num(); ++Index)
 		continue;
 	}
 
-	FString PkgPath = f"{Asset.PackageName}";
-	FString AssetName = f"{Asset.AssetName}";
+	FString PkgPath = FString::Format("{}", Asset.PackageName);
+	FString AssetName = FString::Format("{}", Asset.AssetName);
 	if (PkgPath == CanonicalTexturePath)
 	{
 		continue;
@@ -72,11 +72,11 @@ Report.SetArrayField("mergedPackages", MergedPaths);
 
 if (bConsolidated)
 {
-	Log(f"Consolidated {DuplicatesToMerge.Num()} duplicate textures into {CanonicalTexturePath}.");
+	UE_LOGFMT(LogAngelscript, Log, "Consolidated {} duplicate textures into {}.", DuplicatesToMerge.Num(), CanonicalTexturePath);
 }
 else
 {
-	Log(f"No duplicate textures required consolidation for {CanonicalTexturePath}.");
+	UE_LOGFMT(LogAngelscript, Log, "No duplicate textures required consolidation for {}.", CanonicalTexturePath);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

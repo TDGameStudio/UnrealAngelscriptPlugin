@@ -25,7 +25,7 @@ int32 ScannedRegistryActions = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"GameFeatureData")
+	if (Assets[Index].AssetClassPath.AssetName != FName("GameFeatureData"))
 	{
 		continue;
 	}
@@ -79,11 +79,11 @@ Report.SetArrayField("brokenBindings", BrokenBindings);
 
 if (BrokenBindings.Num() > 0)
 {
-	Warning(f"Detected {BrokenBindings.Num()} broken or mismatched DataRegistry GameFeature action bindings.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} broken or mismatched DataRegistry GameFeature action bindings.", BrokenBindings.Num());
 }
 else
 {
-	Log(f"All {ScannedRegistryActions} GameFeature DataRegistry actions reference valid registries and compatible tables.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} GameFeature DataRegistry actions reference valid registries and compatible tables.", ScannedRegistryActions);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

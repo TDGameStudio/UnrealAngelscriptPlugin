@@ -25,7 +25,7 @@ if (WidgetBP == nullptr || WidgetBP.WidgetTree == nullptr)
 	Throw("Target HUD WidgetBlueprint /Game/UI/Generated/HUD/WBP_HUD_VitalsCluster was not found.");
 }
 
-UClass ViewModelClass = UClass::FindClass(n"HeroVitalsViewModel");
+UClass ViewModelClass = UClass::FindClass(FName("HeroVitalsViewModel"));
 if (ViewModelClass == nullptr)
 {
 	Throw("ViewModel class HeroVitalsViewModel is not loaded.");
@@ -40,7 +40,7 @@ if (BlueprintView == nullptr)
 	BlueprintView = ViewExt.GetBlueprintView();
 }
 
-FMVVMBlueprintViewModelContext VmContext(ViewModelClass, n"VM_HeroVitals");
+FMVVMBlueprintViewModelContext VmContext(ViewModelClass, FName("VM_HeroVitals"));
 VmContext.CreationType = EMVVMBlueprintViewModelContextCreationType::CreateInstance;
 BlueprintView.AddViewModel(VmContext);
 
@@ -61,7 +61,7 @@ for (int32 Idx = 0; Idx < SourceFields.Num(); ++Idx)
 	UWidget TargetWidget = WidgetBP.WidgetTree.FindWidget(FName(TargetWidgets[Idx]));
 	if (TargetWidget == nullptr)
 	{
-		Warning(f"Skipping missing target widget {TargetWidgets[Idx]} in {WidgetBP.GetName()}.");
+		UE_LOGFMT(LogAngelscript, Warning, "Skipping missing target widget {} in {}.", TargetWidgets[Idx], WidgetBP.GetName());
 		continue;
 	}
 
@@ -69,13 +69,13 @@ for (int32 Idx = 0; Idx < SourceFields.Num(); ++Idx)
 	NewBinding.BindingType = EMVVMBindingMode::OneWayToDestination;
 	NewBinding.bEnabled = true;
 	NewBinding.bCompile = true;
-	NewBinding.ViewModelPath.SetPropertyPath(n"VM_HeroVitals", FName(SourceFields[Idx]));
-	NewBinding.WidgetPath.SetPropertyPath(FName(TargetWidgets[Idx]), n"Percent");
+	NewBinding.ViewModelPath.SetPropertyPath(FName("VM_HeroVitals"), FName(SourceFields[Idx]));
+	NewBinding.WidgetPath.SetPropertyPath(FName(TargetWidgets[Idx]), FName("Percent"));
 	AddedCount += 1;
 
 	FJsonObject Entry;
-	Entry.SetStringField("sourceField", f"VM_HeroVitals.{SourceFields[Idx]}");
-	Entry.SetStringField("destinationWidget", f"{TargetWidgets[Idx]}.Percent");
+	Entry.SetStringField("sourceField", FString::Format("VM_HeroVitals.{}", SourceFields[Idx]));
+	Entry.SetStringField("destinationWidget", FString::Format("{}.Percent", TargetWidgets[Idx]));
 	Entry.SetStringField("mode", "OneWayToDestination");
 	WiredBindings.AddObject(Entry);
 }
@@ -89,6 +89,6 @@ Report.SetStringField("viewModelClass", ViewModelClass.GetName());
 Report.SetNumberField("bindingsAdded", AddedCount);
 Report.SetArrayField("bindings", WiredBindings);
 
-Log(f"Wired {AddedCount} MVVM FieldNotify bindings on {WidgetBP.GetPathName()}.");
+UE_LOGFMT(LogAngelscript, Log, "Wired {} MVVM FieldNotify bindings on {}.", AddedCount, WidgetBP.GetPathName());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

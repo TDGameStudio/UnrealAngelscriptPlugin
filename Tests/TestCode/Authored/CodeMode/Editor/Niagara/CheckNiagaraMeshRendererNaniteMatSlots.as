@@ -21,7 +21,7 @@ int32 MaxParticleMeshTriangles = 2500;
 int32 MaxParticleMaterialSlots = 2;
 
 TArray<FAssetData> NiagaraAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/VFX"), NiagaraAssets, true);
 
 FJsonArray HeavyMeshRenderers;
 int32 AuditedMeshRenderers = 0;
@@ -84,6 +84,6 @@ Report.SetNumberField("auditedMeshRenderers", AuditedMeshRenderers);
 Report.SetNumberField("heavyMeshRendererCount", HeavyMeshRenderers.Num());
 Report.SetArrayField("heavyMeshRenderers", HeavyMeshRenderers);
 
-Log(f"Audited {AuditedMeshRenderers} Niagara mesh renderers; {HeavyMeshRenderers.Num()} reference heavy meshes or excessive material slots.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Niagara mesh renderers; {} reference heavy meshes or excessive material slots.", AuditedMeshRenderers, HeavyMeshRenderers.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

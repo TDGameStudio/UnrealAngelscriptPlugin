@@ -18,8 +18,8 @@ class UTMapFindOrAddReturnsExistingUObjectHost : UObject
 bool FindOrAddReturnsExistingUObject()
 {
 	TMap<int, UObject> Map;
-	UObject First = NewObject(GetTransientPackage(), UTMapFindOrAddReturnsExistingUObjectHost::StaticClass(), n"FindOrAddExisting_First", true);
-	UObject Second = NewObject(GetTransientPackage(), UTMapFindOrAddReturnsExistingUObjectHost::StaticClass(), n"FindOrAddExisting_Second", true);
+	UObject First = NewObject(GetTransientPackage(), UTMapFindOrAddReturnsExistingUObjectHost::StaticClass(), FName("FindOrAddExisting_First"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTMapFindOrAddReturnsExistingUObjectHost::StaticClass(), FName("FindOrAddExisting_Second"), true);
 	if (First == nullptr || Second == nullptr || First == Second)
 	{
 		return false;

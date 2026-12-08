@@ -25,7 +25,7 @@ FJsonArray StaleRevisionAssets;
 
 for (int32 Index = 0; Index < SelectedAssets.Num(); ++Index)
 {
-	FString PkgPath = f"{SelectedAssets[Index].PackageName}";
+	FString PkgPath = FString::Format("{}", SelectedAssets[Index].PackageName);
 	FString State;
 	if (!SourceControl::GetFileState(PkgPath, State))
 	{
@@ -66,11 +66,11 @@ Report.SetArrayField("staleOrConflicted", StaleRevisionAssets);
 
 if (LockedByOthers.Num() > 0 || StaleRevisionAssets.Num() > 0)
 {
-	Warning(f"Batch edit preflight blocked: {LockedByOthers.Num()} locked by others, {StaleRevisionAssets.Num()} stale/conflicted.");
+	UE_LOGFMT(LogAngelscript, Warning, "Batch edit preflight blocked: {} locked by others, {} stale/conflicted.", LockedByOthers.Num(), StaleRevisionAssets.Num());
 }
 else
 {
-	Log(f"All {EditableAssets.Num()} selected assets are unlocked and current for batch editing.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} selected assets are unlocked and current for batch editing.", EditableAssets.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

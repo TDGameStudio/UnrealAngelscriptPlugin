@@ -46,6 +46,6 @@ Report.SetBoolField("runUnderOneProcess", true);
 Report.SetBoolField("launchSeparateServer", false);
 Report.SetBoolField("sessionRequested", true);
 
-Log("Requested 3-player ListenServer PIE session under one process.");
+UE_LOGFMT(LogAngelscript, Log, "Requested 3-player ListenServer PIE session under one process.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

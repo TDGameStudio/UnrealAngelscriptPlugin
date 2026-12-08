@@ -61,7 +61,7 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 
 			bool bNullMesh = Entry.Mesh == nullptr;
 			bool bZeroScale = Entry.Scale.X <= 0.001 || Entry.Scale.Y <= 0.001 || Entry.Scale.Z <= 0.001;
-			bool bMissingCollision = Segment.BodyInstance.GetCollisionProfileName() == n"NoCollision";
+			bool bMissingCollision = Segment.BodyInstance.GetCollisionProfileName() == FName("NoCollision");
 
 			if (bNullMesh || bZeroScale || bMissingCollision)
 			{
@@ -79,7 +79,7 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("segmentsInspected", SegmentsInspected);
 Report.SetNumberField("meshEntriesInspected", MeshEntriesInspected);
 Report.SetNumberField("meshIssueCount", MeshIssues.Num());
@@ -87,11 +87,11 @@ Report.SetArrayField("meshIssues", MeshIssues);
 
 if (MeshIssues.Num() > 0)
 {
-	Warning(f"Found {MeshIssues.Num()} landscape spline mesh assignment or collision issues.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} landscape spline mesh assignment or collision issues.", MeshIssues.Num());
 }
 else
 {
-	Log(f"Verified {MeshEntriesInspected} landscape spline mesh entries across {SegmentsInspected} segments.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} landscape spline mesh entries across {} segments.", MeshEntriesInspected, SegmentsInspected);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

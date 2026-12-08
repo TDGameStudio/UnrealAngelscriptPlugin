@@ -35,7 +35,7 @@ int VerifyGroup()
 	}
 
 	UKismetSystemSampleObject Instance = Cast<UKismetSystemSampleObject>(
-		NewObject(GetTransientPackage(), SampleClass, n"KismetSampleInstance", true));
+		NewObject(GetTransientPackage(), SampleClass, FName("KismetSampleInstance"), true));
 	if (Instance == nullptr || !UKismetSystemLibrary::IsValid(Instance))
 	{
 		return 4;

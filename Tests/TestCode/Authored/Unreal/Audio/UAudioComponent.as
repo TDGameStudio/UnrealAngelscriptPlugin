@@ -180,13 +180,13 @@ int VerifyGroup(UWorld World)
 	}
 
 	UAudioComponent Audio = Host.Audio;
-	Audio.SetBoolParameter(n"IsUnderwater", true);
-	Audio.SetFloatParameter(n"EngineRpm", 3450.5f);
-	Audio.SetIntParameter(n"SurfaceIndex", 4);
+	Audio.SetBoolParameter(FName("IsUnderwater"), true);
+	Audio.SetFloatParameter(FName("EngineRpm"), 3450.5f);
+	Audio.SetIntParameter(FName("SurfaceIndex"), 4);
 
-	Audio.SetBoolParameter(n"IsUnderwater", false);
-	Audio.SetFloatParameter(n"EngineRpm", 0.0f);
-	Audio.SetIntParameter(n"SurfaceIndex", 0);
+	Audio.SetBoolParameter(FName("IsUnderwater"), false);
+	Audio.SetFloatParameter(FName("EngineRpm"), 0.0f);
+	Audio.SetIntParameter(FName("SurfaceIndex"), 0);
 
 	Audio.SetSound(nullptr);
 	Audio.SetAttenuationSettings(nullptr);

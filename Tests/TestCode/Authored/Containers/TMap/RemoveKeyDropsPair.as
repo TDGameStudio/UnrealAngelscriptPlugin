@@ -13,10 +13,10 @@
 bool RemoveKeyDropsPair()
 {
 	TMap<FName, int32> Map;
-	Map.Add(n"Alpha", 1);
-	Map.Add(n"Beta", 2);
-	bool bRemoved = Map.Remove(n"Alpha");
-	bool bMissing = Map.Remove(n"Gamma");
-	return bRemoved && !bMissing && Map.Num() == 1 && Map.Contains(n"Beta") && !Map.Contains(n"Alpha");
+	Map.Add(FName("Alpha"), 1);
+	Map.Add(FName("Beta"), 2);
+	bool bRemoved = Map.Remove(FName("Alpha"));
+	bool bMissing = Map.Remove(FName("Gamma"));
+	return bRemoved && !bMissing && Map.Num() == 1 && Map.Contains(FName("Beta")) && !Map.Contains(FName("Alpha"));
 }
 /** @end */

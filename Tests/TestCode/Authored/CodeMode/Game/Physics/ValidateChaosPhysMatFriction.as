@@ -72,7 +72,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 		{
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("physicalMaterial", f"{PhysMat.GetName()}");
+			Item.SetStringField("physicalMaterial", FString::Format("{}", PhysMat.GetName()));
 			Item.SetNumberField("friction", PhysMat.Friction);
 			Item.SetNumberField("restitution", PhysMat.Restitution);
 			Item.SetNumberField("density", PhysMat.Density);
@@ -82,12 +82,12 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedBodies", AuditedBodies);
 Report.SetNumberField("highRestitutionCount", HighRestitutionCount);
 Report.SetNumberField("zeroFrictionCount", ZeroFrictionCount);
 Report.SetArrayField("outliers", Outliers);
 
-Log(f"PhysicalMaterial audit scanned {AuditedBodies} bodies: {HighRestitutionCount} high-restitution, {ZeroFrictionCount} near-zero friction.");
+UE_LOGFMT(LogAngelscript, Log, "PhysicalMaterial audit scanned {} bodies: {} high-restitution, {} near-zero friction.", AuditedBodies, HighRestitutionCount, ZeroFrictionCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -18,7 +18,7 @@ class UTMapEmptyClearsNumUObjectHost : UObject
 bool EmptyClearsNumUObject()
 {
 	TMap<int, UObject> Map;
-	UObject First = NewObject(GetTransientPackage(), UTMapEmptyClearsNumUObjectHost::StaticClass(), n"EmptyClears_First", true);
+	UObject First = NewObject(GetTransientPackage(), UTMapEmptyClearsNumUObjectHost::StaticClass(), FName("EmptyClears_First"), true);
 	if (First == nullptr)
 	{
 		return false;

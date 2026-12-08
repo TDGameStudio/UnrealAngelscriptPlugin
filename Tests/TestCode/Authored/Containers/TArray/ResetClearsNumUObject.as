@@ -18,11 +18,11 @@ class UTArrayResetClearsNumUObjectHost : UObject
 bool ResetClearsNumUObject()
 {
 	TArray<UObject> Values;
-	Values.Add(NewObject(GetTransientPackage(), UTArrayResetClearsNumUObjectHost::StaticClass(), n"ResetClearsNum_0", true));
-	Values.Add(NewObject(GetTransientPackage(), UTArrayResetClearsNumUObjectHost::StaticClass(), n"ResetClearsNum_1", true));
+	Values.Add(NewObject(GetTransientPackage(), UTArrayResetClearsNumUObjectHost::StaticClass(), FName("ResetClearsNum_0"), true));
+	Values.Add(NewObject(GetTransientPackage(), UTArrayResetClearsNumUObjectHost::StaticClass(), FName("ResetClearsNum_1"), true));
 	Values.Reset();
 	bool bDefaultReset = Values.IsEmpty();
-	Values.Add(NewObject(GetTransientPackage(), UTArrayResetClearsNumUObjectHost::StaticClass(), n"ResetClearsNum_2", true));
+	Values.Add(NewObject(GetTransientPackage(), UTArrayResetClearsNumUObjectHost::StaticClass(), FName("ResetClearsNum_2"), true));
 	Values.Reset(4);
 	return bDefaultReset && Values.IsEmpty() && Values.Max() >= 4;
 }

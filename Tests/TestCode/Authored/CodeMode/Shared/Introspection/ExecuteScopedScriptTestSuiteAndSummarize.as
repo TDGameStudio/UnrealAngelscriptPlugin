@@ -50,7 +50,7 @@ for (int32 Index = 0; Index < Results.Num(); ++Index)
 	else
 	{
 		FailedCount += 1;
-		Warning(f"Script test failed: {Res.TestName} ({Res.FailureMessage}).");
+		UE_LOGFMT(LogAngelscript, Warning, "Script test failed: {} ({}).", Res.TestName, Res.FailureMessage);
 		if (FailedCases.Num() < 25)
 		{
 			FJsonObject FailObj;
@@ -73,6 +73,6 @@ Report.SetStringField("slowestTest", SlowestTestName);
 Report.SetNumberField("slowestDurationMs", SlowestDurationMs);
 Report.SetArrayField("failures", FailedCases);
 
-Log(f"Executed {Results.Num()} tests for '{TestFilter}': {PassedCount} passed, {FailedCount} failed, {SkippedCount} skipped ({TotalDurationMs} ms).");
+UE_LOGFMT(LogAngelscript, Log, "Executed {} tests for '{}': {} passed, {} failed, {} skipped ({} ms).", Results.Num(), TestFilter, PassedCount, FailedCount, SkippedCount, TotalDurationMs);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

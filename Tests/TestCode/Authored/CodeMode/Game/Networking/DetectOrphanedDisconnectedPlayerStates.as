@@ -73,6 +73,6 @@ Report.SetNumberField("unownedNonBotCount", UnownedNonBotCount);
 Report.SetNumberField("missingFromPlayerArrayCount", MissingFromPlayerArrayCount);
 Report.SetArrayField("orphanedPlayerStates", OrphanedStates);
 
-Log(f"PlayerState hygiene: {AllPlayerStates.Num()} total, {UnownedNonBotCount} unowned non-bots, {MissingFromPlayerArrayCount} absent from GameState PlayerArray.");
+UE_LOGFMT(LogAngelscript, Log, "PlayerState hygiene: {} total, {} unowned non-bots, {} absent from GameState PlayerArray.", AllPlayerStates.Num(), UnownedNonBotCount, MissingFromPlayerArrayCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

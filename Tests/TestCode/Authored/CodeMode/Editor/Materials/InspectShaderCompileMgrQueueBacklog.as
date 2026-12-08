@@ -42,11 +42,11 @@ Report.SetArrayField("topPendingMaterials", PendingMaterials);
 
 if (bIsBacklogged)
 {
-	Warning(f"Shader compiler backlog detected: {Snapshot.NumRemainingJobs} remaining jobs across {Snapshot.NumWorkerThreads} workers.");
+	UE_LOGFMT(LogAngelscript, Warning, "Shader compiler backlog detected: {} remaining jobs across {} workers.", Snapshot.NumRemainingJobs, Snapshot.NumWorkerThreads);
 }
 else
 {
-	Log(f"Shader compiler queue healthy: {Snapshot.NumRemainingJobs} remaining jobs.");
+	UE_LOGFMT(LogAngelscript, Log, "Shader compiler queue healthy: {} remaining jobs.", Snapshot.NumRemainingJobs);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

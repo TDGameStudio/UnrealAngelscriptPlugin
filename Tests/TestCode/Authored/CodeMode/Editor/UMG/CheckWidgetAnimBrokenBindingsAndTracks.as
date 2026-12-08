@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 FJsonObject Report;
 FJsonArray BrokenBindings;
@@ -77,11 +77,11 @@ Report.SetArrayField("brokenBindings", BrokenBindings);
 
 if (BrokenBindings.Num() > 0)
 {
-	Warning(f"Detected {BrokenBindings.Num()} broken FWidgetAnimationBinding tracks out of {TotalBindingsChecked} checked.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} broken FWidgetAnimationBinding tracks out of {} checked.", BrokenBindings.Num(), TotalBindingsChecked);
 }
 else
 {
-	Log(f"All {TotalBindingsChecked} FWidgetAnimationBinding targets resolved cleanly in WidgetTree.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} FWidgetAnimationBinding targets resolved cleanly in WidgetTree.", TotalBindingsChecked);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

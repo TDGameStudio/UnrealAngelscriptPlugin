@@ -81,11 +81,11 @@ Report.SetArrayField("rootedComponents", RootedComponents);
 
 if (RootedActors.Num() > 0 || RootedComponents.Num() > 0)
 {
-	Warning(f"Detected {RootedActors.Num()} rooted actors and {RootedComponents.Num()} rooted components in world {World.GetName().ToString()}.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} rooted actors and {} rooted components in world {}.", RootedActors.Num(), RootedComponents.Num(), World.GetName().ToString());
 }
 else
 {
-	Log(f"Rooted audit passed cleanly across {Actors.Num()} actors and {TotalComponents} components.");
+	UE_LOGFMT(LogAngelscript, Log, "Rooted audit passed cleanly across {} actors and {} components.", Actors.Num(), TotalComponents);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

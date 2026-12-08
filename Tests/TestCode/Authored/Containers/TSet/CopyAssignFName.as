@@ -13,15 +13,15 @@
 bool CopyAssignFName()
 {
 	TSet<FName> Other;
-	Other.Add(n"Red");
-	Other.Add(n"Green");
+	Other.Add(FName("Red"));
+	Other.Add(FName("Green"));
 	TSet<FName> Values;
 	Values = Other;
-	Other.Add(n"Blue");
+	Other.Add(FName("Blue"));
 	return Values.Num() == 2
-		&& Values.Contains(n"Red")
-		&& Values.Contains(n"Green")
-		&& !Values.Contains(n"Blue")
+		&& Values.Contains(FName("Red"))
+		&& Values.Contains(FName("Green"))
+		&& !Values.Contains(FName("Blue"))
 		&& Other.Num() == 3;
 }
 /** @end */

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Materials;
-FTopLevelAssetPath MatClass(n"/Script/Engine", n"Material");
+FTopLevelAssetPath MatClass(FName("/Script/Engine"), FName("Material"));
 IAssetRegistry::GetAssetsByClass(MatClass, Materials);
 
 FJsonArray UncoveredMaterials;
@@ -62,6 +62,6 @@ Report.SetNumberField("uncoveredMaterialCount", UncoveredMaterials.Num());
 Report.SetNumberField("totalMissingVertexFactories", TotalMissingVertexFactories);
 Report.SetArrayField("uncoveredMaterials", UncoveredMaterials);
 
-Log(f"Audited PSO vertex factory coverage across {AuditedCount} materials: {UncoveredMaterials.Num()} have coverage gaps.");
+UE_LOGFMT(LogAngelscript, Log, "Audited PSO vertex factory coverage across {} materials: {} have coverage gaps.", AuditedCount, UncoveredMaterials.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

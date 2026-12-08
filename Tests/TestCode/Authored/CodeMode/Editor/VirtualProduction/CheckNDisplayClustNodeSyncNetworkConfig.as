@@ -66,8 +66,10 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	}
 
 	int32 DuplicateEndpointCount = 0;
-	for (auto EndpointKey, auto EndpointCount : EndpointCounts)
+	for (auto& __Pair : EndpointCounts)
 	{
+		auto EndpointKey = __Pair.Key;
+		auto EndpointCount = __Pair.Value;
 		if (EndpointCount > 1)
 		{
 			DuplicateEndpointCount += 1;
@@ -96,11 +98,11 @@ Report.SetArrayField("clusterIssues", ClusterIssues);
 
 if (ClusterIssues.Num() > 0)
 {
-	Warning(f"nDisplay cluster audit flagged {ClusterIssues.Num()} cluster configs with missing primary nodes, duplicate endpoints, or no sync policy.");
+	UE_LOGFMT(LogAngelscript, Warning, "nDisplay cluster audit flagged {} cluster configs with missing primary nodes, duplicate endpoints, or no sync policy.", ClusterIssues.Num());
 }
 else
 {
-	Log(f"Verified {InspectedClusters} nDisplay clusters ({TotalClusterNodes} nodes) with clean network and sync settings.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} nDisplay clusters ({} nodes) with clean network and sync settings.", InspectedClusters, TotalClusterNodes);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

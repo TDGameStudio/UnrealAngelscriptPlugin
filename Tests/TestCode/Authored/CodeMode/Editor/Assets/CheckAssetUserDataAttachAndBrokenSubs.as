@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Art", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Art"), Assets, true);
 
 FJsonArray Violations;
 int32 AuditedAssets = 0;
@@ -96,11 +96,11 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"AssetUserData audit found {Violations.Num()} assets with null slots ({NullSlotCount}), duplicate classes ({DuplicateClassCount}), or transient leaks.");
+	UE_LOGFMT(LogAngelscript, Warning, "AssetUserData audit found {} assets with null slots ({}), duplicate classes ({}), or transient leaks.", Violations.Num(), NullSlotCount, DuplicateClassCount);
 }
 else
 {
-	Log(f"All {TotalAttachments} AssetUserData attachments across {AuditedAssets} assets are clean and unique per class.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} AssetUserData attachments across {} assets are clean and unique per class.", TotalAttachments, AuditedAssets);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -19,7 +19,7 @@
  */
 int32 MinSvtResolution = 2048;
 TArray<FAssetData> TextureAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Texture2D"), TextureAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("Texture2D")), TextureAssets);
 
 FJsonArray SvtCandidates;
 int32 InspectedHighRes = 0;
@@ -27,7 +27,7 @@ float64 CandidateVramMb = 0.0;
 
 for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{TextureAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", TextureAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/") || PackageStr.Contains("/UI/") || PackageStr.Contains("/HUD/"))
 	{
 		continue;
@@ -59,7 +59,7 @@ for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 		Entry.SetNumberField("width", Width);
 		Entry.SetNumberField("height", Height);
 		Entry.SetNumberField("vramMb", VramMb);
-		Entry.SetStringField("lodGroup", f"{Tex.LODGroup}");
+		Entry.SetStringField("lodGroup", FString::Format("{}", Tex.LODGroup));
 		SvtCandidates.AddObject(Entry);
 	}
 }
@@ -73,11 +73,11 @@ Report.SetArrayField("svtCandidates", SvtCandidates);
 
 if (SvtCandidates.Num() > 0)
 {
-	Warning(f"Identified {SvtCandidates.Num()} high-resolution textures ({CandidateVramMb} MB VRAM) eligible for Streaming Virtual Texturing.");
+	UE_LOGFMT(LogAngelscript, Warning, "Identified {} high-resolution textures ({} MB VRAM) eligible for Streaming Virtual Texturing.", SvtCandidates.Num(), CandidateVramMb);
 }
 else
 {
-	Log(f"All {InspectedHighRes} eligible high-resolution textures already utilize Streaming Virtual Texturing.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} eligible high-resolution textures already utilize Streaming Virtual Texturing.", InspectedHighRes);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

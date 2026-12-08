@@ -63,6 +63,6 @@ Report.SetNumberField("assignedCount", AssignedCount);
 Report.SetNumberField("unassignedCount", UnassignedActors.Num());
 Report.SetArrayField("unassignedActors", UnassignedActors);
 
-Log(f"Checked {MeshActors.Num()} StaticMeshActors: {AssignedCount} assigned to DataLayers, {UnassignedActors.Num()} unassigned.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} StaticMeshActors: {} assigned to DataLayers, {} unassigned.", MeshActors.Num(), AssignedCount, UnassignedActors.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

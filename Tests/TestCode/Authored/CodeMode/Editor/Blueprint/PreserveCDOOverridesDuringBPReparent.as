@@ -87,6 +87,6 @@ Report.SetNumberField("droppedCount", DroppedList.Num());
 Report.SetArrayField("restoredProperties", RestoredList);
 Report.SetArrayField("droppedProperties", DroppedList);
 
-Log(f"Reparented {BlueprintPath}: restored {RestoredList.Num()} CDO overrides, {DroppedList.Num()} incompatible properties dropped.");
+UE_LOGFMT(LogAngelscript, Log, "Reparented {}: restored {} CDO overrides, {} incompatible properties dropped.", BlueprintPath, RestoredList.Num(), DroppedList.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

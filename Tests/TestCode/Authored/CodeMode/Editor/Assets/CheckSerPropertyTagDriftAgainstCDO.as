@@ -20,7 +20,7 @@
 const int32 RedundantPropThreshold = 20;
 
 TArray<FAssetData> DataAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Data", DataAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Data"), DataAssets, true);
 
 FJsonArray RedundantAssets;
 int32 AuditedAssets = 0;
@@ -59,7 +59,7 @@ for (int32 Index = 0; Index < DataAssets.Num(); ++Index)
 			RedundantCount += 1;
 			if (SampleRedundant.Num() < 8)
 			{
-				SampleRedundant.AddString(f"{PropName}");
+				SampleRedundant.AddString(FString::Format("{}", PropName));
 			}
 		}
 	}
@@ -85,11 +85,11 @@ Report.SetArrayField("flaggedAssets", RedundantAssets);
 
 if (RedundantAssets.Num() > 0)
 {
-	Warning(f"Property-tag audit found {RedundantAssets.Num()} DataAssets serializing >= {RedundantPropThreshold} redundant default-equal properties.");
+	UE_LOGFMT(LogAngelscript, Warning, "Property-tag audit found {} DataAssets serializing >= {} redundant default-equal properties.", RedundantAssets.Num(), RedundantPropThreshold);
 }
 else
 {
-	Log(f"Audited {AuditedAssets} DataAssets with clean delta serialization against CDO defaults.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} DataAssets with clean delta serialization against CDO defaults.", AuditedAssets);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

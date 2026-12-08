@@ -1,17 +1,17 @@
 /**
  * @version v1
- * @summary A const&in TOptional<FName> returns the stored value from GetValue.
+ * @summary A const& TOptional<FName> returns the stored value from GetValue.
  * @topic Containers
  *
  * ReadGetValueReturnsStoredIntFName
  */
 /**
  * @begin ReadGetValueReturnsStoredIntFName
- * @summary A const&in TOptional<FName> returns the stored value from GetValue.
+ * @summary A const& TOptional<FName> returns the stored value from GetValue.
  * @topic Containers
  */
-bool ReadGetValueReturnsStoredIntFName(const TOptional<FName>&in Value)
+bool ReadGetValueReturnsStoredIntFName(const TOptional<FName>& Value)
 {
-	return Value.GetValue() == n"Red";
+	return Value.GetValue() == FName("Red");
 }
 /** @end */

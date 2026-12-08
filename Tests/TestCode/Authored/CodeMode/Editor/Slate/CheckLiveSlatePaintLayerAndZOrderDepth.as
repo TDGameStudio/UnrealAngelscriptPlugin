@@ -101,5 +101,5 @@ Report.SetNumberField("deepBranchCount", DeepBranchCount);
 Report.SetArrayField("deepSamples", DeepestPathSamples);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Profiled {TotalWidgets} live SWidgets: maxDepth={MaxDepth}, retainers={RetainerWidgets}, heavyOverlays={HighFanoutOverlays}.");
+UE_LOGFMT(LogAngelscript, Log, "Profiled {} live SWidgets: maxDepth={}, retainers={}, heavyOverlays={}.", TotalWidgets, MaxDepth, RetainerWidgets, HighFanoutOverlays);
 /** @end */

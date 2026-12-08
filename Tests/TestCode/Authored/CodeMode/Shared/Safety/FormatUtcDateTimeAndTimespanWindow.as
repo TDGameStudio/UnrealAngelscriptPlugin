@@ -32,6 +32,6 @@ Report.SetNumberField("durationSeconds", ComputedDelta.GetTotalSeconds());
 Report.SetStringField("utcNowIso", CurrentUtc.ToIso8601());
 Report.SetBoolField("clockComparable", bCurrentAfterBaseline);
 
-Log(f"Audit window {WindowStart.ToIso8601()} -> {WindowEnd.ToIso8601()} ({ComputedDelta.GetTotalSeconds()}s).");
+UE_LOGFMT(LogAngelscript, Log, "Audit window {} -> {} ({}s).", WindowStart.ToIso8601(), WindowEnd.ToIso8601(), ComputedDelta.GetTotalSeconds());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

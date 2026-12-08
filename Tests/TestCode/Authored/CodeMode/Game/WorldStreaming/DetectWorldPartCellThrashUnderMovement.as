@@ -61,6 +61,6 @@ Report.SetNumberField("thrashingCellCount", ThrashingCellCount);
 Report.SetNumberField("peakTransitions", PeakTransitions);
 Report.SetArrayField("thrashingCells", ThrashingCells);
 
-Log(f"World Partition thrashing audit: {ThrashingCellCount} cells transitioned >= {ThrashTransitionThreshold} times in {WindowSeconds}s (peak {PeakTransitions}).");
+UE_LOGFMT(LogAngelscript, Log, "World Partition thrashing audit: {} cells transitioned >= {} times in {}s (peak {}).", ThrashingCellCount, ThrashTransitionThreshold, WindowSeconds, PeakTransitions);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

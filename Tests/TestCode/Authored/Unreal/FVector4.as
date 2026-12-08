@@ -150,8 +150,8 @@ bool ObserveAssignmentNominal()
 	FVector4 Scaled = Vector * 2.0;
 	FVector4 Quotient = Vector / 2.0;
 	FVector4 Zero;
-	FString Text = f"{Vector}";
-	FString ZeroText = f"{Zero}";
+	FString Text = FString::Format("{}", Vector);
+	FString ZeroText = FString::Format("{}", Zero);
 	return Left.W == 9.0 &&
 		Right.W == 1.0 &&
 		Sum.X == 3.0 &&

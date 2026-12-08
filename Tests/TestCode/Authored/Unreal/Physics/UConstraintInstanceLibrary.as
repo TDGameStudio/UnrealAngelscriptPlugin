@@ -20,8 +20,8 @@ int VerifyGroup()
 
 	FConstraintInstanceAccessor Accessor = Constraint.GetConstraint();
 
-	FName ParentBody = n"Sentinel";
-	FName ChildBody = n"Sentinel";
+	FName ParentBody = FName("Sentinel");
+	FName ChildBody = FName("Sentinel");
 	UConstraintInstanceBlueprintLibrary::GetAttachedBodyNames(Accessor, ParentBody, ChildBody);
 	if (ParentBody != NAME_None || ChildBody != NAME_None)
 	{

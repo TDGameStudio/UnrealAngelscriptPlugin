@@ -63,12 +63,12 @@ for (int32 Index = 0; Index < CellSnapshots.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedActors", AuditedActors);
 Report.SetNumberField("nonExternalActors", NonExternalActors);
 Report.SetNumberField("emptyRuntimeGridActors", EmptyRuntimeGridActors);
 Report.SetArrayField("anomalies", Anomalies);
 
-Log(f"Audited {AuditedActors} World Partition actors for OFPA hygiene: {NonExternalActors} non-external, {EmptyRuntimeGridActors} default/empty runtime grid.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} World Partition actors for OFPA hygiene: {} non-external, {} default/empty runtime grid.", AuditedActors, NonExternalActors, EmptyRuntimeGridActors);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

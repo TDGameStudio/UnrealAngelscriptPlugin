@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio/SFX", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio/SFX"), Assets, true);
 
 FJsonArray Mismatches;
 int32 ScannedSources = 0;
@@ -47,7 +47,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	{
 		FJsonObject Entry;
 		Entry.SetStringField("metaSound", MetaSource.GetPathName());
-		Entry.SetStringField("outputFormat", f"{MetaSource.OutputFormat}");
+		Entry.SetStringField("outputFormat", FString::Format("{}", MetaSource.OutputFormat));
 		Entry.SetBoolField("spatialized", bSpatialized);
 		Entry.SetStringField("recommendation", "Switch OutputFormat to Mono for point-source 3D spatialized SFX.");
 		Mismatches.AddObject(Entry);
@@ -59,6 +59,6 @@ Report.SetNumberField("scannedMetaSoundSources", ScannedSources);
 Report.SetNumberField("formatMismatchCount", Mismatches.Num());
 Report.SetArrayField("mismatches", Mismatches);
 
-Log(f"Checked output channel format vs spatialization on {ScannedSources} MetaSoundSources; flagged {Mismatches.Num()} mismatches.");
+UE_LOGFMT(LogAngelscript, Log, "Checked output channel format vs spatialization on {} MetaSoundSources; flagged {} mismatches.", ScannedSources, Mismatches.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -81,6 +81,6 @@ Report.SetNumberField("visualizationComponentCount", VisualizationCount);
 Report.SetNumberField("editorOnlyComponentCount", EditorOnlyCount);
 Report.SetArrayField("editorHeavyActors", EditorHeavyActors);
 
-Log(f"Component budget split: Runtime={RuntimeCount}, Visualization={VisualizationCount}, EditorOnly={EditorOnlyCount}.");
+UE_LOGFMT(LogAngelscript, Log, "Component budget split: Runtime={}, Visualization={}, EditorOnly={}.", RuntimeCount, VisualizationCount, EditorOnlyCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

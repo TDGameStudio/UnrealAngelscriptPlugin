@@ -18,16 +18,16 @@
  * @topic CodeMode
  */
 TArray<FName> KnownNomadTabIds;
-KnownNomadTabIds.Add(n"OutputLog");
-KnownNomadTabIds.Add(n"MessageLog");
-KnownNomadTabIds.Add(n"ContentBrowserTab1");
-KnownNomadTabIds.Add(n"ProjectSettings");
-KnownNomadTabIds.Add(n"EditorSettings");
-KnownNomadTabIds.Add(n"PluginsEditor");
-KnownNomadTabIds.Add(n"SessionFrontend");
-KnownNomadTabIds.Add(n"DeviceManager");
-KnownNomadTabIds.Add(n"ReferenceViewer");
-KnownNomadTabIds.Add(n"SizeMap");
+KnownNomadTabIds.Add(FName("OutputLog"));
+KnownNomadTabIds.Add(FName("MessageLog"));
+KnownNomadTabIds.Add(FName("ContentBrowserTab1"));
+KnownNomadTabIds.Add(FName("ProjectSettings"));
+KnownNomadTabIds.Add(FName("EditorSettings"));
+KnownNomadTabIds.Add(FName("PluginsEditor"));
+KnownNomadTabIds.Add(FName("SessionFrontend"));
+KnownNomadTabIds.Add(FName("DeviceManager"));
+KnownNomadTabIds.Add(FName("ReferenceViewer"));
+KnownNomadTabIds.Add(FName("SizeMap"));
 
 FJsonArray OpenTabs;
 int32 OpenCount = 0;
@@ -62,6 +62,6 @@ Report.SetNumberField("openNomadTabCount", OpenCount);
 Report.SetNumberField("floatingTabCount", FloatingCount);
 Report.SetArrayField("openTabs", OpenTabs);
 
-Log(f"Inspected FGlobalTabmanager: {OpenCount}/{KnownNomadTabIds.Num()} probed nomad tabs open ({FloatingCount} floating).");
+UE_LOGFMT(LogAngelscript, Log, "Inspected FGlobalTabmanager: {}/{} probed nomad tabs open ({} floating).", OpenCount, KnownNomadTabIds.Num(), FloatingCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

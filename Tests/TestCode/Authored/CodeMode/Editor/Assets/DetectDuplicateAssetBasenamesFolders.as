@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), AllAssets, true, true);
 
 TMap<FString, FString> FirstSeenPathByName;
 TMap<FString, int32> CountByName;
@@ -26,13 +26,13 @@ FJsonArray Collisions;
 for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 {
 	FAssetData Asset = AllAssets[Index];
-	FString PkgPath = f"{Asset.PackagePath}";
+	FString PkgPath = FString::Format("{}", Asset.PackagePath);
 	if (PkgPath.StartsWith("/Game/Developers"))
 	{
 		continue;
 	}
 
-	FString LowerName = f"{Asset.AssetName}".ToLower();
+	FString LowerName = FString::Format("{}", Asset.AssetName).ToLower();
 	int32 ExistingCount = 0;
 	if (!CountByName.Find(LowerName, ExistingCount))
 	{
@@ -46,7 +46,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 		FirstSeenPathByName.Find(LowerName, FirstPath);
 
 		FJsonObject Collision;
-		Collision.SetStringField("basename", f"{Asset.AssetName}");
+		Collision.SetStringField("basename", FString::Format("{}", Asset.AssetName));
 		Collision.SetStringField("firstPath", FirstPath);
 		Collision.SetStringField("duplicatePath", Asset.GetObjectPathString());
 		Collisions.AddObject(Collision);
@@ -61,8 +61,8 @@ Report.SetArrayField("collisions", Collisions);
 
 if (Collisions.Num() > 0)
 {
-	Warning(f"Found {Collisions.Num()} duplicate asset basename collisions across /Game.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} duplicate asset basename collisions across /Game.", Collisions.Num());
 }
-Log(f"Basename uniqueness audit checked {AllAssets.Num()} assets ({CountByName.Num()} unique names).");
+UE_LOGFMT(LogAngelscript, Log, "Basename uniqueness audit checked {} assets ({} unique names).", AllAssets.Num(), CountByName.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

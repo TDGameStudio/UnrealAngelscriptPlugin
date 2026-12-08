@@ -42,7 +42,7 @@ for (int32 Idx = 0; Idx < Pawns.Num(); ++Idx)
 	FVector Loc = Pawn.GetActorLocation();
 	int32 CellX = FMath::FloorToInt(Loc.X / CellSizeCm);
 	int32 CellY = FMath::FloorToInt(Loc.Y / CellSizeCm);
-	FString Key = f"{CellX}:{CellY}";
+	FString Key = FString::Format("{}:{}", CellX, CellY);
 
 	int32 CurrentCount = 0;
 	if (CellCounts.Find(Key, CurrentCount))
@@ -93,6 +93,6 @@ FString OutPath = FPaths::ProjectSavedDir() + "QAReports/PlaytestHeatmapOccupanc
 CodeMode::WriteArtifact("qa_out_" + FPaths::GetCleanFilename(World.GetName().ToString()) + ".json", Report.SaveToString(false));
 Report.SetStringField("reportPath", OutPath);
 
-Log(f"Playtest heatmap captured {Pawns.Num()} pawns across {CellKeys.Num()} cells (hottest={HottestCell}, count={MaxOccupancy}).");
+UE_LOGFMT(LogAngelscript, Log, "Playtest heatmap captured {} pawns across {} cells (hottest={}, count={}).", Pawns.Num(), CellKeys.Num(), HottestCell, MaxOccupancy);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

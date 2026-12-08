@@ -21,14 +21,14 @@ int32 MaxRecommendedTileCount = 1024;
 int32 MaxRecommendedTileSize = 512;
 
 TArray<FAssetData> RvtAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"RuntimeVirtualTexture"), RvtAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("RuntimeVirtualTexture")), RvtAssets);
 
 FJsonArray OverBudgetRvts;
 int32 InspectedCount = 0;
 
 for (int32 Index = 0; Index < RvtAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{RvtAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", RvtAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -69,11 +69,11 @@ Report.SetArrayField("overBudgetRvts", OverBudgetRvts);
 
 if (OverBudgetRvts.Num() > 0)
 {
-	Warning(f"Found {OverBudgetRvts.Num()} RuntimeVirtualTexture assets exceeding tile count, tile size, or border budgets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} RuntimeVirtualTexture assets exceeding tile count, tile size, or border budgets.", OverBudgetRvts.Num());
 }
 else
 {
-	Log(f"All {InspectedCount} RuntimeVirtualTexture assets fit within tile and page-table budgets.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} RuntimeVirtualTexture assets fit within tile and page-table budgets.", InspectedCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

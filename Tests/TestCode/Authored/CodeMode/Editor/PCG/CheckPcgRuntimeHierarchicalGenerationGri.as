@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> PcgAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/PCG/OpenWorld", PcgAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/PCG/OpenWorld"), PcgAssets, true);
 
 FJsonArray HiGenIssues;
 int32 AuditedGraphs = 0;
@@ -51,6 +51,6 @@ Report.SetNumberField("auditedOpenWorldGraphs", AuditedGraphs);
 Report.SetNumberField("hiGenIssueCount", HiGenIssues.Num());
 Report.SetArrayField("hiGenIssues", HiGenIssues);
 
-Log(f"Audited {AuditedGraphs} open-world PCG graphs; {HiGenIssues.Num()} have HiGen grid size or dependency issues.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} open-world PCG graphs; {} have HiGen grid size or dependency issues.", AuditedGraphs, HiGenIssues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

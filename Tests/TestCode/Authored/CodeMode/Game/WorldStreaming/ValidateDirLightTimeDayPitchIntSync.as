@@ -64,6 +64,6 @@ Report.SetNumberField("auditedDirectionalLights", AuditedLights);
 Report.SetNumberField("horizonLeakCount", HorizonLeakCount);
 Report.SetArrayField("findings", Findings);
 
-Log(f"Time-of-Day directional light audit: {HorizonLeakCount} of {AuditedLights} visible directional lights emit intensity from below the horizon.");
+UE_LOGFMT(LogAngelscript, Log, "Time-of-Day directional light audit: {} of {} visible directional lights emit intensity from below the horizon.", HorizonLeakCount, AuditedLights);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

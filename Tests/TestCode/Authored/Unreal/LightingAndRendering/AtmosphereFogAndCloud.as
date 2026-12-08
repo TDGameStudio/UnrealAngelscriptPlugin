@@ -16,7 +16,7 @@ int VerifyGroup(UWorld World)
 		return 1;
 	}
 
-	UExponentialHeightFogComponent FogComp = UExponentialHeightFogComponent::Create(Host, n"TestHeightFog");
+	UExponentialHeightFogComponent FogComp = UExponentialHeightFogComponent::Create(Host, FName("TestHeightFog"));
 	if (FogComp == nullptr)
 	{
 		return 2;
@@ -62,7 +62,7 @@ int VerifyGroup(UWorld World)
 		return 1;
 	}
 
-	USkyAtmosphereComponent SkyAtmo = USkyAtmosphereComponent::Create(Host, n"TestSkyAtmosphere");
+	USkyAtmosphereComponent SkyAtmo = USkyAtmosphereComponent::Create(Host, FName("TestSkyAtmosphere"));
 	if (SkyAtmo == nullptr)
 	{
 		return 2;

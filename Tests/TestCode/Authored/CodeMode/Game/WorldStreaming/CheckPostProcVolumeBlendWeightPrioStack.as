@@ -39,7 +39,7 @@ for (int32 Idx = 0; Idx < Volumes.Num(); ++Idx)
 	}
 
 	EnabledCount += 1;
-	bool bTaggedUnbound = Vol.ActorHasTag(n"Unbound");
+	bool bTaggedUnbound = Vol.ActorHasTag(FName("Unbound"));
 	if (bTaggedUnbound)
 	{
 		UnboundCount += 1;
@@ -69,6 +69,6 @@ Report.SetNumberField("unboundVolumes", UnboundCount);
 Report.SetNumberField("degenerateBoundsVolumes", DegenerateBoundsCount);
 Report.SetArrayField("volumes", VolumeSummaries);
 
-Log(f"PostProcess volume stack audit: {EnabledCount} visible ({UnboundCount} tagged unbound), {DegenerateBoundsCount} degenerate bounds.");
+UE_LOGFMT(LogAngelscript, Log, "PostProcess volume stack audit: {} visible ({} tagged unbound), {} degenerate bounds.", EnabledCount, UnboundCount, DegenerateBoundsCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

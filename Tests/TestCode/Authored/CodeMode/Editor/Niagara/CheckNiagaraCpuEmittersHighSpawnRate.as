@@ -21,7 +21,7 @@ float32 MaxCpuSpawnRatePerSec = 500.0f;
 int32 MaxCpuBurstCount = 1000;
 
 TArray<FAssetData> NiagaraAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/VFX"), NiagaraAssets, true);
 
 FJsonArray CpuCandidates;
 int32 AuditedCpuEmitters = 0;
@@ -67,6 +67,6 @@ Report.SetNumberField("auditedCpuEmitters", AuditedCpuEmitters);
 Report.SetNumberField("highSpawnCpuCount", CpuCandidates.Num());
 Report.SetArrayField("highSpawnCpuEmitters", CpuCandidates);
 
-Log(f"Audited {AuditedCpuEmitters} CPU Niagara emitters; {CpuCandidates.Num()} exceed CPU spawn rate or burst budgets.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} CPU Niagara emitters; {} exceed CPU spawn rate or burst budgets.", AuditedCpuEmitters, CpuCandidates.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

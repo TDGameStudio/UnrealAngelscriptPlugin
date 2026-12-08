@@ -17,7 +17,7 @@
  * @summary Reads embedded FThumbnailMap compressed sizes via FPackageReader without loading assets and flags thumbnails exceeding 128 KB.
  * @topic CodeMode
  */
-FName AuditRoot = n"/Game";
+FName AuditRoot = FName("/Game");
 int32 MaxThumbnailBytes = 131072;
 
 TArray<FAssetData> Assets;
@@ -49,7 +49,7 @@ for (int32 Idx = 0; Idx < Assets.Num(); ++Idx)
 	if (ThumbSummary.TotalCompressedBytes > MaxThumbnailBytes)
 	{
 		FJsonObject Offender;
-		Offender.SetStringField("packageName", f"{PkgName}");
+		Offender.SetStringField("packageName", FString::Format("{}", PkgName));
 		Offender.SetNumberField("thumbnailCount", ThumbSummary.ThumbnailCount);
 		Offender.SetNumberField("compressedBytes", ThumbSummary.TotalCompressedBytes);
 		Offender.SetNumberField("compressedKB", float(ThumbSummary.TotalCompressedBytes) / 1024.0f);
@@ -60,7 +60,7 @@ for (int32 Idx = 0; Idx < Assets.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("auditRoot", f"{AuditRoot}");
+Report.SetStringField("auditRoot", FString::Format("{}", AuditRoot));
 Report.SetNumberField("uniquePackagesScanned", VisitedPackages.Num());
 Report.SetNumberField("packagesWithThumbnails", PackagesWithThumbnails);
 Report.SetNumberField("totalThumbnailMB", float(TotalThumbnailBytes) / (1024.0f * 1024.0f));
@@ -70,11 +70,11 @@ Report.SetArrayField("oversizedPackages", OversizedEntries);
 
 if (OversizedEntries.Num() > 0)
 {
-	Warning(f"Embedded thumbnail audit found {OversizedEntries.Num()} packages exceeding {MaxThumbnailBytes / 1024} KB (total {float(TotalThumbnailBytes) / (1024.0f * 1024.0f)} MB).");
+	UE_LOGFMT(LogAngelscript, Warning, "Embedded thumbnail audit found {} packages exceeding {} KB (total {} MB).", OversizedEntries.Num(), MaxThumbnailBytes / 1024, float(TotalThumbnailBytes) / (1024.0f * 1024.0f));
 }
 else
 {
-	Log(f"Embedded thumbnail audit passed across {PackagesWithThumbnails} packages ({float(TotalThumbnailBytes) / (1024.0f * 1024.0f)} MB total).");
+	UE_LOGFMT(LogAngelscript, Log, "Embedded thumbnail audit passed across {} packages ({} MB total).", PackagesWithThumbnails, float(TotalThumbnailBytes) / (1024.0f * 1024.0f));
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

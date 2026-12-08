@@ -22,7 +22,7 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	UBoxComponent Box = UBoxComponent::Create(Host, n"TestBoxShape");
+	UBoxComponent Box = UBoxComponent::Create(Host, FName("TestBoxShape"));
 	if (Box == nullptr)
 	{
 		return 3;
@@ -66,7 +66,7 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	USphereComponent Sphere = USphereComponent::Create(Host, n"TestSphereShape");
+	USphereComponent Sphere = USphereComponent::Create(Host, FName("TestSphereShape"));
 	if (Sphere == nullptr)
 	{
 		return 3;
@@ -110,7 +110,7 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	UCapsuleComponent Capsule = UCapsuleComponent::Create(Host, n"TestCapsuleShape");
+	UCapsuleComponent Capsule = UCapsuleComponent::Create(Host, FName("TestCapsuleShape"));
 	if (Capsule == nullptr)
 	{
 		return 3;

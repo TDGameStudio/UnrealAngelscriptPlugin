@@ -56,6 +56,6 @@ FJsonObject Report;
 Report.SetNumberField("characterBlueprintsAudited", CategoryReports.Num());
 Report.SetArrayField("categoryReports", CategoryReports);
 
-Log(f"Collected Replication, Rendering, and Physics CDO property dumps for {CategoryReports.Num()} character Blueprints.");
+UE_LOGFMT(LogAngelscript, Log, "Collected Replication, Rendering, and Physics CDO property dumps for {} character Blueprints.", CategoryReports.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

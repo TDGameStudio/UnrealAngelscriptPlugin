@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TableAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"DataTable"), TableAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("DataTable")), TableAssets);
 
 FJsonArray BrokenRefs;
 int32 ScannedTables = 0;
@@ -38,8 +38,10 @@ for (int32 i = 0; i < TableAssets.Num(); ++i)
 	UScriptStruct RowStruct = Table.GetRowStruct();
 	TMap<FName, FDataTableRowView> RowMap = Table.GetRowMap();
 
-	for (auto RowName, auto RowView : RowMap)
+	for (auto& __Pair : RowMap)
 	{
+		auto RowName = __Pair.Key;
+		auto RowView = __Pair.Value;
 		if (!RowView.IsValid())
 		{
 			continue;
@@ -80,11 +82,11 @@ Report.SetArrayField("brokenReferences", BrokenRefs);
 
 if (BrokenRefs.Num() > 0)
 {
-	Warning(f"Found {BrokenRefs.Num()} broken soft references across {ScannedSoftCells} DataTable cells in {ScannedTables} tables.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} broken soft references across {} DataTable cells in {} tables.", BrokenRefs.Num(), ScannedSoftCells, ScannedTables);
 }
 else
 {
-	Log(f"Verified {ScannedSoftCells} soft references across {ScannedTables} DataTables with zero broken paths.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} soft references across {} DataTables with zero broken paths.", ScannedSoftCells, ScannedTables);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

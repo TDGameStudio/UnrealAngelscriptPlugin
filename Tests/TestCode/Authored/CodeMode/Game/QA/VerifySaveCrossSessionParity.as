@@ -37,7 +37,7 @@ if (TargetActor == nullptr)
 
 FVector Loc = TargetActor != nullptr ? TargetActor.GetActorLocation() : FVector::ZeroVector;
 FRotator Rot = TargetActor != nullptr ? TargetActor.GetActorRotation() : FRotator::ZeroRotator;
-FString CurrentSignature = f"{Loc.X},{Loc.Y},{Loc.Z}|{Rot.Yaw}";
+FString CurrentSignature = FString::Format("{},{},{}|{}", Loc.X, Loc.Y, Loc.Z, Rot.Yaw);
 
 FString Key = "QA.CrossSessionCheckpointSignature";
 bool bHadPrior = CodeMode::SessionHas(Key);
@@ -54,6 +54,6 @@ Report.SetBoolField("hadPriorCheckpoint", bHadPrior);
 Report.SetBoolField("signatureMatched", bMatched);
 Report.SetStringField("signature", CurrentSignature);
 
-Log(f"Cross-session checkpoint parity check: matched={bMatched}, hadPrior={bHadPrior}.");
+UE_LOGFMT(LogAngelscript, Log, "Cross-session checkpoint parity check: matched={}, hadPrior={}.", bMatched, bHadPrior);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

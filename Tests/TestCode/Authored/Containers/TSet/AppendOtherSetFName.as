@@ -13,15 +13,15 @@
 bool AppendOtherSetFName()
 {
 	TSet<FName> Values;
-	Values.Add(n"Red");
+	Values.Add(FName("Red"));
 	TSet<FName> Other;
-	Other.Add(n"Blue");
-	Other.Add(n"Yellow");
+	Other.Add(FName("Blue"));
+	Other.Add(FName("Yellow"));
 	Values.Append(Other);
 	return Values.Num() == 3
-		&& Values.Contains(n"Red")
-		&& Values.Contains(n"Blue")
-		&& Values.Contains(n"Yellow")
+		&& Values.Contains(FName("Red"))
+		&& Values.Contains(FName("Blue"))
+		&& Values.Contains(FName("Yellow"))
 		&& Other.Num() == 2;
 }
 /** @end */

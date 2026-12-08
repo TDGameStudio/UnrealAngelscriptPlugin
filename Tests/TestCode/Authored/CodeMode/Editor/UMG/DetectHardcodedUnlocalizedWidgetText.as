@@ -18,14 +18,14 @@
  * @topic CodeMode
  */
 TArray<FAssetData> WidgetAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), WidgetAssets, true);
 
 FJsonArray UnlocalizedEntries;
 int32 InspectedTexts = 0;
 
 for (int32 i = 0; i < WidgetAssets.Num(); ++i)
 {
-	if (WidgetAssets[i].AssetClassPath.GetAssetName() != n"WidgetBlueprint")
+	if (WidgetAssets[i].AssetClassPath.GetAssetName() != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -75,5 +75,5 @@ Report.SetNumberField("unlocalizedCount", UnlocalizedEntries.Num());
 Report.SetArrayField("unlocalizedEntries", UnlocalizedEntries);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Inspected {InspectedTexts} widget texts via FTextInspector; flagged {UnlocalizedEntries.Num()} unlocalized or non-StringTable entries.");
+UE_LOGFMT(LogAngelscript, Log, "Inspected {} widget texts via FTextInspector; flagged {} unlocalized or non-StringTable entries.", InspectedTexts, UnlocalizedEntries.Num());
 /** @end */

@@ -52,6 +52,6 @@ FJsonObject Report;
 Report.SetNumberField("splineCount", SplineCount);
 Report.SetNumberField("anomalyCount", AnomalyCount);
 Report.SetArrayField("anomalies", Anomalies);
-Log(f"Checked {SplineCount} splines for twist and roll anomalies ({AnomalyCount} flagged).");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} splines for twist and roll anomalies ({} flagged).", SplineCount, AnomalyCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

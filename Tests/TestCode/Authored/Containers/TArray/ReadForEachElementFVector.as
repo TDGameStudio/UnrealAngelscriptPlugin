@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TArray<FVector> is counted by range-for.
+ * @summary A const& TArray<FVector> is counted by range-for.
  * @topic Containers
  *
  * ReadForEachElementFVector
  */
 /**
  * @begin ReadForEachElementFVector
- * @summary A const&in TArray<FVector> is counted by range-for.
+ * @summary A const& TArray<FVector> is counted by range-for.
  * @topic Containers
  */
-bool ReadForEachElementFVector(const TArray<FVector>&in Values)
+bool ReadForEachElementFVector(const TArray<FVector>& Values)
 {
 	int32 Count = 0;
 	for (const FVector& Value : Values)

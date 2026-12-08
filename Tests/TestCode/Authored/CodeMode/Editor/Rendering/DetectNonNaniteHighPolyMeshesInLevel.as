@@ -106,11 +106,11 @@ Report.SetArrayField("conversionCandidates", ConversionCandidates);
 
 if (ConversionCandidates.Num() > 0)
 {
-	Warning(f"Identified {ConversionCandidates.Num()} high-poly opaque non-Nanite static meshes in {World.GetName()}.");
+	UE_LOGFMT(LogAngelscript, Warning, "Identified {} high-poly opaque non-Nanite static meshes in {}.", ConversionCandidates.Num(), World.GetName());
 }
 else
 {
-	Log(f"No high-poly opaque non-Nanite conversion candidates found in {World.GetName()}.");
+	UE_LOGFMT(LogAngelscript, Log, "No high-poly opaque non-Nanite conversion candidates found in {}.", World.GetName());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

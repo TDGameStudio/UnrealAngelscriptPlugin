@@ -24,7 +24,7 @@ class UActorClassPropertyAssignHolder : UObject
 
 bool ActorClassPropertyAssign()
 {
-	UActorClassPropertyAssignHolder Holder = NewObject(GetTransientPackage(), UActorClassPropertyAssignHolder::StaticClass(), n"ActorClassPropertyAssignHolder", true);
+	UActorClassPropertyAssignHolder Holder = NewObject(GetTransientPackage(), UActorClassPropertyAssignHolder::StaticClass(), FName("ActorClassPropertyAssignHolder"), true);
 	if (Holder == nullptr)
 	{
 		return false;

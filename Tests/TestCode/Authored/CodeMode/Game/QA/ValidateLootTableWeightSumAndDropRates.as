@@ -87,6 +87,6 @@ Report.SetNumberField("issueCount", IssueCount);
 Report.SetBoolField("passed", IssueCount == 0);
 Report.SetArrayField("tables", TableSummaries);
 
-Log(f"Loot table validation checked {LootTablePaths.Num()} tables ({IssueCount} issues).");
+UE_LOGFMT(LogAngelscript, Log, "Loot table validation checked {} tables ({} issues).", LootTablePaths.Num(), IssueCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

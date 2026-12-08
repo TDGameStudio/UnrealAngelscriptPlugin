@@ -20,7 +20,7 @@ bool WeakReferenceDoesNotKeepTargetAlive()
 	TWeakObjectPtr<UObject> Weak;
 
 	{
-		UObject Target = NewObject(GetTransientPackage(), UTWeakObjectPtrInvalidationObject::StaticClass(), n"TWeakObjInvalid_Reach", true);
+		UObject Target = NewObject(GetTransientPackage(), UTWeakObjectPtrInvalidationObject::StaticClass(), FName("TWeakObjInvalid_Reach"), true);
 		if (Target == nullptr)
 		{
 			return false;

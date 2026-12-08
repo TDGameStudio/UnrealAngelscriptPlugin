@@ -116,6 +116,6 @@ Report.SetNumberField("submergedVolumesUpdated", SubmergedVolumesUpdated);
 Report.SetNumberField("skippedAboveWaterVolumes", SkippedAboveWaterVolumes);
 Report.SetArrayField("updatedVolumeNames", UpdatedVolumeNames);
 
-Log(f"Applied underwater caustics preset at Z={WaterSurfaceZ} ({CausticLightsConfigured} lights, {VolumetricFogUpdated} volumetric fog, {SubmergedVolumesUpdated} submerged PPVs).");
+UE_LOGFMT(LogAngelscript, Log, "Applied underwater caustics preset at Z={} ({} lights, {} volumetric fog, {} submerged PPVs).", WaterSurfaceZ, CausticLightsConfigured, VolumetricFogUpdated, SubmergedVolumesUpdated);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

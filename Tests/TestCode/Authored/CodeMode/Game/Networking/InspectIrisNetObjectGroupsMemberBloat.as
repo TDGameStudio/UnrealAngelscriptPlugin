@@ -68,6 +68,6 @@ Report.SetNumberField("oversizedGroupCount", OversizedGroupCount);
 Report.SetNumberField("totalMemberships", TotalMemberships);
 Report.SetArrayField("oversizedGroups", OversizedGroups);
 
-Log(f"Iris NetObjectGroups audit: {Groups.Num()} groups ({EmptyGroupCount} empty, {OversizedGroupCount} >= {OversizedMemberThreshold} members).");
+UE_LOGFMT(LogAngelscript, Log, "Iris NetObjectGroups audit: {} groups ({} empty, {} >= {} members).", Groups.Num(), EmptyGroupCount, OversizedGroupCount, OversizedMemberThreshold);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

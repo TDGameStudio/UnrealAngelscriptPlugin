@@ -17,7 +17,7 @@ class UTObjectPtrAssignObjectStoresTarget : UObject
 
 bool AssignObjectStoresTarget()
 {
-	UObject Target = NewObject(GetTransientPackage(), UTObjectPtrAssignObjectStoresTarget::StaticClass(), n"TObjPtrAssign_First", true);
+	UObject Target = NewObject(GetTransientPackage(), UTObjectPtrAssignObjectStoresTarget::StaticClass(), FName("TObjPtrAssign_First"), true);
 	if (Target == nullptr)
 	{
 		return false;

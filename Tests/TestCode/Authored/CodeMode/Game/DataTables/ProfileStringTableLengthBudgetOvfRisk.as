@@ -37,7 +37,7 @@ for (int32 i = 0; i < TableIds.Num(); ++i)
 		FString Text = Values[e];
 		int32 Budget = 0;
 
-		FString MetaMaxLen = StringTableDebug::GetEntryMetaData(TableId, Key, n"MaxLength");
+		FString MetaMaxLen = StringTableDebug::GetEntryMetaData(TableId, Key, FName("MaxLength"));
 		if (!MetaMaxLen.IsEmpty())
 		{
 			Budget = String::Conv_StringToInt(MetaMaxLen);
@@ -77,6 +77,6 @@ Report.SetNumberField("expansionFactor", ExpansionFactor);
 Report.SetNumberField("overflowRiskCount", OverflowRisks.Num());
 Report.SetArrayField("overflowRisks", OverflowRisks);
 
-Log(f"StringTable length budget audit: {OverflowRisks.Num()} of {EvaluatedEntries} budgeted entries exceed limit after {ExpansionFactor}x localization expansion.");
+UE_LOGFMT(LogAngelscript, Log, "StringTable length budget audit: {} of {} budgeted entries exceed limit after {}x localization expansion.", OverflowRisks.Num(), EvaluatedEntries, ExpansionFactor);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -53,7 +53,7 @@ for (int32 Index = 0; Index < TestTimings.Num(); ++Index)
 		Item.SetNumberField("itemsEvaluated", Entry.ItemsEvaluated);
 		Item.SetNumberField("invocations", Entry.InvocationCount);
 		ExpensiveTests.AddObject(Item);
-		Warning(f"EQS test {Entry.TestClassName} ({Entry.QueryTemplateName}) avg={Entry.AvgExecutionMs} ms, peak={Entry.PeakExecutionMs} ms.");
+		UE_LOGFMT(LogAngelscript, Warning, "EQS test {} ({}) avg={} ms, peak={} ms.", Entry.TestClassName, Entry.QueryTemplateName, Entry.AvgExecutionMs, Entry.PeakExecutionMs);
 	}
 }
 
@@ -63,6 +63,6 @@ Report.SetNumberField("totalScoringMs", TotalScoringMs);
 Report.SetNumberField("expensiveTestCount", ExpensiveTests.Num());
 Report.SetArrayField("expensiveTests", ExpensiveTests);
 
-Log(f"EQS test timing profile: {TestTimings.Num()} tests, total={TotalScoringMs} ms, {ExpensiveTests.Num()} expensive.");
+UE_LOGFMT(LogAngelscript, Log, "EQS test timing profile: {} tests, total={} ms, {} expensive.", TestTimings.Num(), TotalScoringMs, ExpensiveTests.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

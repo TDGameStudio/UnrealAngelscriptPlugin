@@ -30,14 +30,14 @@ class UGenSigHost : UObject
 \tint32 SigValAndDefault(int32 A, int32 B = 7) const { return A + B; }
 
 \tUFUNCTION()
-\tvoid SigOutStruct(int32 Seed, FGenSigPair& out OutPair) const
+\tvoid SigOutStruct(int32 Seed, FGenSigPair& OutPair) const
 \t{
 \t\tOutPair.A = Seed;
 \t\tOutPair.B = Seed * 2;
 \t}
 
 \tUFUNCTION()
-\tint32 SigInOutArray(TArray<int32>& inout Arr) const
+\tint32 SigInOutArray(TArray<int32>& Arr) const
 \t{
 \t\tArr.Add(9);
 \t\tint32 Total = 0;
@@ -100,7 +100,7 @@ int SigInOutTArray()
 int SigFStringFName()
 {
 \tUGenSigHost H = Cast<UGenSigHost>(NewObject(nullptr, UGenSigHost::StaticClass()));
-\treturn H.SigStringAndName("Hello", n"Tag");
+\treturn H.SigStringAndName("Hello", FName("Tag"));
 }""",
             "15",
         ),

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> RigAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/MetaHumans", RigAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/MetaHumans"), RigAssets, true);
 
 FJsonArray UnmatchedCurvesReport;
 int32 InspectedFaceRigs = 0;
@@ -26,7 +26,7 @@ int32 TotalDeadCurves = 0;
 
 for (int32 Index = 0; Index < RigAssets.Num(); ++Index)
 {
-	FString AssetName = f"{RigAssets[Index].AssetName}";
+	FString AssetName = FString::Format("{}", RigAssets[Index].AssetName);
 	if (!AssetName.Contains("Face_ControlBoard") && !AssetName.Contains("FaceRig"))
 	{
 		continue;
@@ -55,7 +55,7 @@ for (int32 Index = 0; Index < RigAssets.Num(); ++Index)
 	{
 		if (ValidControlSet.Num() > 0 && !ValidControlSet.Contains(RigCurves[CurveIdx]))
 		{
-			DeadCurves.AddString(f"{RigCurves[CurveIdx]}");
+			DeadCurves.AddString(FString::Format("{}", RigCurves[CurveIdx]));
 			TotalDeadCurves += 1;
 		}
 	}
@@ -80,11 +80,11 @@ Report.SetArrayField("affectedRigs", UnmatchedCurvesReport);
 
 if (TotalDeadCurves > 0)
 {
-	Warning(f"Face Control Rig audit found {TotalDeadCurves} dead or mismatched curve channels across {UnmatchedCurvesReport.Num()} rigs.");
+	UE_LOGFMT(LogAngelscript, Warning, "Face Control Rig audit found {} dead or mismatched curve channels across {} rigs.", TotalDeadCurves, UnmatchedCurvesReport.Num());
 }
 else
 {
-	Log(f"Verified {InspectedFaceRigs} MetaHuman face Control Rigs with complete RigLogic curve parity.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} MetaHuman face Control Rigs with complete RigLogic curve parity.", InspectedFaceRigs);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 int32 MaxTotalCurves = 128;
 int32 ScannedCount = 0;
@@ -61,7 +61,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 			UnflaggedCurveCount += 1;
 			if (SampleUnflagged.Num() < 10)
 			{
-				SampleUnflagged.AddString(f"{CurveName}");
+				SampleUnflagged.AddString(FString::Format("{}", CurveName));
 			}
 		}
 	}
@@ -76,7 +76,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		Entry.SetNumberField("unflaggedCurves", UnflaggedCurveCount);
 		Entry.SetArrayField("sampleUnflagged", SampleUnflagged);
 		BloatedSkeletons.AddObject(Entry);
-		Warning(f"Skeleton {Skeleton.GetName()} has {CurveNames.Num()} total curves ({UnflaggedCurveCount} unflagged).");
+		UE_LOGFMT(LogAngelscript, Warning, "Skeleton {} has {} total curves ({} unflagged).", Skeleton.GetName(), CurveNames.Num(), UnflaggedCurveCount);
 	}
 }
 
@@ -86,6 +86,6 @@ Report.SetNumberField("maxTotalCurves", MaxTotalCurves);
 Report.SetNumberField("bloatedCount", BloatedSkeletons.Num());
 Report.SetArrayField("bloatedSkeletons", BloatedSkeletons);
 
-Log(f"Scanned {ScannedCount} skeletons for curve bloat; flagged {BloatedSkeletons.Num()} assets.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} skeletons for curve bloat; flagged {} assets.", ScannedCount, BloatedSkeletons.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -27,7 +27,7 @@ const float32 PlayerHalfHeightCm = 92.0f;
 const float64 MaxFloorDropCm = 300.0;
 
 TArray<AActor> Targets;
-GetAllActorsOfClassWithTag(n"TeleporterTarget", Targets);
+GetAllActorsOfClassWithTag(FName("TeleporterTarget"), Targets);
 
 int32 SafeDestinations = 0;
 int32 UnsafeDestinations = 0;
@@ -98,6 +98,6 @@ Report.SetNumberField("safeDestinations", SafeDestinations);
 Report.SetNumberField("unsafeDestinations", UnsafeDestinations);
 Report.SetArrayField("unsafeEntries", UnsafeEntries);
 
-Log(f"Teleporter clearance audit: {UnsafeDestinations} unsafe destinations out of {Targets.Num()} targets.");
+UE_LOGFMT(LogAngelscript, Log, "Teleporter clearance audit: {} unsafe destinations out of {} targets.", UnsafeDestinations, Targets.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

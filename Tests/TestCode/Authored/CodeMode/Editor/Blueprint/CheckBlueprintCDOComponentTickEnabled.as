@@ -59,6 +59,6 @@ Report.SetNumberField("totalCDOComponents", TotalComponents);
 Report.SetNumberField("defaultTickingComponents", TickingComponents.Num());
 Report.SetArrayField("tickingComponents", TickingComponents);
 
-Log(f"Scanned {TotalComponents} CDO components across {ActorCDOs.Num()} Blueprints; {TickingComponents.Num()} start with tick enabled.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} CDO components across {} Blueprints; {} start with tick enabled.", TotalComponents, ActorCDOs.Num(), TickingComponents.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

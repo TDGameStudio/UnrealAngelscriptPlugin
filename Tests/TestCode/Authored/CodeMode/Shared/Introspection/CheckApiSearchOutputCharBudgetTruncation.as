@@ -49,6 +49,6 @@ Report.SetNumberField("wideTextLen", WideText.Len());
 Report.SetBoolField("wideTruncated", WideRes.bTruncated);
 Report.SetBoolField("monotonicExpansion", bWideReturnedMoreOrEqual);
 
-Log(f"API search char-budget probe: tight={TightText.Len()} chars ({TightRes.Entries.Num()} hits), wide={WideText.Len()} chars ({WideRes.Entries.Num()} hits).");
+UE_LOGFMT(LogAngelscript, Log, "API search char-budget probe: tight={} chars ({} hits), wide={} chars ({} hits).", TightText.Len(), TightRes.Entries.Num(), WideText.Len(), WideRes.Entries.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

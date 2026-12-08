@@ -31,7 +31,7 @@ FString SkipReason = "";
 if (BeforeStats.bIsActiveTransaction)
 {
 	SkipReason = "Skipped reset because an editor transaction is currently active.";
-	Warning(SkipReason);
+	UE_LOGFMT(LogAngelscript, Warning, "{}", SkipReason);
 }
 else if (BeforeMB < ThresholdMB)
 {
@@ -55,6 +55,6 @@ Report.SetNumberField("afterQueueLength", AfterStats.QueueLength);
 Report.SetBoolField("purged", bPurged);
 Report.SetStringField("note", SkipReason);
 
-Log(f"Undo buffer check: before={BeforeMB} MB, after={AfterMB} MB, purged={bPurged}.");
+UE_LOGFMT(LogAngelscript, Log, "Undo buffer check: before={} MB, after={} MB, purged={}.", BeforeMB, AfterMB, bPurged);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

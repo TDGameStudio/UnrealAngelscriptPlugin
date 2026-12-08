@@ -78,6 +78,6 @@ Report.SetNumberField("actorRatio", ActorRatio);
 Report.SetNumberField("componentRatio", ComponentRatio);
 Report.SetObjectField("familyCounts", Counts);
 
-Log(f"Class family breakdown across {TotalValid} UClasses: {ActorFamily} Actors, {ComponentFamily} Components, {WidgetFamily} Widgets, {DataAssetFamily} DataAssets.");
+UE_LOGFMT(LogAngelscript, Log, "Class family breakdown across {} UClasses: {} Actors, {} Components, {} Widgets, {} DataAssets.", TotalValid, ActorFamily, ComponentFamily, WidgetFamily, DataAssetFamily);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

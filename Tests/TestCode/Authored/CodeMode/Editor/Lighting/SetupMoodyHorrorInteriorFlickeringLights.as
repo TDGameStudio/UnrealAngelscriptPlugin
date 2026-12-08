@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<AActor> CorridorNodes;
-GetAllActorsOfClassWithTag(n"HorrorCorridorNode", CorridorNodes);
+GetAllActorsOfClassWithTag(FName("HorrorCorridorNode"), CorridorNodes);
 
 // Dim any existing SkyLight to near-zero so unlit corners drop into pitch shadow
 TArray<ASkyLight> SkyLights;
@@ -67,13 +67,13 @@ for (int32 LIdx = 0; LIdx < LightPositions.Num(); ++LIdx)
 
 	bool bIsFlickering = (LIdx % 2 == 1);
 	Spot.Modify();
-	Spot.SetActorLabel(bIsFlickering ? f"Horror_FlickerFluorescent_{LIdx}" : f"Horror_SteadyFluorescent_{LIdx}");
-	Spot.Tags.Add(n"MoodLightingRig");
-	Spot.Tags.Add(n"HorrorInterior");
+	Spot.SetActorLabel(bIsFlickering ? FString::Format("Horror_FlickerFluorescent_{}", LIdx) : FString::Format("Horror_SteadyFluorescent_{}", LIdx));
+	Spot.Tags.Add(FName("MoodLightingRig"));
+	Spot.Tags.Add(FName("HorrorInterior"));
 
 	if (bIsFlickering)
 	{
-		Spot.Tags.Add(n"FlickerProfile:BrokenBallast");
+		Spot.Tags.Add(FName("FlickerProfile:BrokenBallast"));
 		FlickerTaggedCount += 1;
 	}
 
@@ -118,6 +118,6 @@ Report.SetNumberField("practicalSpotsSpawned", PracticalSpotsSpawned);
 Report.SetNumberField("flickerTaggedLights", FlickerTaggedCount);
 Report.SetArrayField("lights", FlickerManifest);
 
-Log(f"Configured horror interior rig: {PracticalSpotsSpawned} narrow fluorescent spots ({FlickerTaggedCount} tagged BrokenBallast flicker).");
+UE_LOGFMT(LogAngelscript, Log, "Configured horror interior rig: {} narrow fluorescent spots ({} tagged BrokenBallast flicker).", PracticalSpotsSpawned, FlickerTaggedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

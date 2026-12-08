@@ -90,11 +90,11 @@ Report.SetArrayField("offenders", Offenders);
 
 if (Offenders.Num() > 0)
 {
-	Warning(f"Found {Offenders.Num()} static or non-ticking replicated actors polling at >= {HighFrequencyThreshold} Hz.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} static or non-ticking replicated actors polling at >= {} Hz.", Offenders.Num(), HighFrequencyThreshold);
 }
 else
 {
-	Log(f"All {ReplicatedCount} replicated actors passed high-frequency static check.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} replicated actors passed high-frequency static check.", ReplicatedCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

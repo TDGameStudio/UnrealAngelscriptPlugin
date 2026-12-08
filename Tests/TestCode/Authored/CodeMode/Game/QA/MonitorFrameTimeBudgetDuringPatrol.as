@@ -29,7 +29,7 @@ APawn LocalPawn = (Controllers.Num() > 0 && Controllers[0] != nullptr) ? Control
 FVector SavedLoc = LocalPawn != nullptr ? LocalPawn.GetActorLocation() : FVector::ZeroVector;
 
 TArray<AActor> Pois;
-GetAllActorsOfClassWithTag(n"PlaytestPOI", Pois);
+GetAllActorsOfClassWithTag(FName("PlaytestPOI"), Pois);
 
 const double BudgetMs = 16.67;
 FJsonArray Samples;
@@ -82,6 +82,6 @@ FString OutPath = FPaths::ProjectSavedDir() + "QAReports/PatrolFrameTimeBudget.j
 FFileHelper::SaveStringToFile(Report.SaveToString(false), OutPath);
 Report.SetStringField("reportPath", OutPath);
 
-Log(f"Patrol frame-time monitor checked {Pois.Num()} POIs ({OverBudgetCount} over {BudgetMs}ms budget).");
+UE_LOGFMT(LogAngelscript, Log, "Patrol frame-time monitor checked {} POIs ({} over {}ms budget).", Pois.Num(), OverBudgetCount, BudgetMs);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

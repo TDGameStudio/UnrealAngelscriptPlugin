@@ -59,7 +59,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			FJsonObject Entry;
 			Entry.SetStringField("issue", "WastefulCCDOnLargeSlowBody");
 			Entry.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Entry.SetStringField("component", f"{Prim.GetName()}");
+			Entry.SetStringField("component", FString::Format("{}", Prim.GetName()));
 			Entry.SetNumberField("boundsRadiusCm", Radius);
 			Entry.SetNumberField("speedCmS", Speed);
 			Findings.AddObject(Entry);
@@ -70,7 +70,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			FJsonObject Entry;
 			Entry.SetStringField("issue", "MissingCCDOnFastSmallBody");
 			Entry.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Entry.SetStringField("component", f"{Prim.GetName()}");
+			Entry.SetStringField("component", FString::Format("{}", Prim.GetName()));
 			Entry.SetNumberField("boundsRadiusCm", Radius);
 			Entry.SetNumberField("speedCmS", Speed);
 			Findings.AddObject(Entry);
@@ -79,12 +79,12 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalSimulating", TotalSimulating);
 Report.SetNumberField("wastefulCcdCount", WastefulCcdCount);
 Report.SetNumberField("missingCcdCount", MissingCcdCount);
 Report.SetArrayField("findings", Findings);
 
-Log(f"CCD audit complete across {TotalSimulating} simulating bodies: {WastefulCcdCount} wasteful, {MissingCcdCount} missing.");
+UE_LOGFMT(LogAngelscript, Log, "CCD audit complete across {} simulating bodies: {} wasteful, {} missing.", TotalSimulating, WastefulCcdCount, MissingCcdCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

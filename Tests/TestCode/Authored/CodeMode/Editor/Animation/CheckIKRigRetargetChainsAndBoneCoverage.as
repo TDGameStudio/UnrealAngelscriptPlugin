@@ -18,15 +18,15 @@
  * @topic CodeMode
  */
 TArray<FName> RequiredChains;
-RequiredChains.Add(n"Spine");
-RequiredChains.Add(n"Head");
-RequiredChains.Add(n"LeftArm");
-RequiredChains.Add(n"RightArm");
-RequiredChains.Add(n"LeftLeg");
-RequiredChains.Add(n"RightLeg");
+RequiredChains.Add(FName("Spine"));
+RequiredChains.Add(FName("Head"));
+RequiredChains.Add(FName("LeftArm"));
+RequiredChains.Add(FName("RightArm"));
+RequiredChains.Add(FName("LeftLeg"));
+RequiredChains.Add(FName("RightLeg"));
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 int32 ScannedRigs = 0;
 FJsonArray NonCompliant;
@@ -57,7 +57,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		PresentChains.Add(Chain.ChainName, true);
 		if (Chain.StartBone.BoneName == NAME_None || Chain.EndBone.BoneName == NAME_None)
 		{
-			InvalidChains.AddString(f"{Chain.ChainName}");
+			InvalidChains.AddString(FString::Format("{}", Chain.ChainName));
 		}
 	}
 
@@ -67,7 +67,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		bool bFound = false;
 		if (!PresentChains.Find(RequiredChains[ReqIdx], bFound))
 		{
-			MissingChains.AddString(f"{RequiredChains[ReqIdx]}");
+			MissingChains.AddString(FString::Format("{}", RequiredChains[ReqIdx]));
 		}
 	}
 
@@ -75,7 +75,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	{
 		FJsonObject Entry;
 		Entry.SetStringField("ikRig", IKRig.GetPathName());
-		Entry.SetStringField("retargetRoot", f"{RetargetRoot}");
+		Entry.SetStringField("retargetRoot", FString::Format("{}", RetargetRoot));
 		Entry.SetArrayField("missingRequiredChains", MissingChains);
 		Entry.SetArrayField("invalidChains", InvalidChains);
 		NonCompliant.AddObject(Entry);
@@ -87,6 +87,6 @@ Report.SetNumberField("scannedIKRigs", ScannedRigs);
 Report.SetNumberField("nonCompliantCount", NonCompliant.Num());
 Report.SetArrayField("nonCompliant", NonCompliant);
 
-Log(f"Audited {ScannedRigs} IK Rigs for retarget chain coverage; {NonCompliant.Num()} failed validation.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} IK Rigs for retarget chain coverage; {} failed validation.", ScannedRigs, NonCompliant.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

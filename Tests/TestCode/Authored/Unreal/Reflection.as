@@ -403,7 +403,7 @@ class ACoverageBoolDefaultsActor : AActor
 	{
 		ACoverageBoolDefaultsActor Other =
 			Cast<ACoverageBoolDefaultsActor>(
-				NewObject(GetTransientPackage(), ACoverageBoolDefaultsActor::StaticClass(), n"CoverageBoolDefaultsActorOther"));
+				NewObject(GetTransientPackage(), ACoverageBoolDefaultsActor::StaticClass(), FName("CoverageBoolDefaultsActorOther")));
 		if (Other == nullptr)
 		{
 			throw("Test_BoolDeclarationDefaults setup: NewObject returned null");
@@ -494,7 +494,7 @@ class ACoverageBoolReplicationActor : AActor
 	{
 		ACoverageBoolReplicationActor Other =
 			Cast<ACoverageBoolReplicationActor>(
-				NewObject(GetTransientPackage(), ACoverageBoolReplicationActor::StaticClass(), n"CoverageBoolReplicationActorOther"));
+				NewObject(GetTransientPackage(), ACoverageBoolReplicationActor::StaticClass(), FName("CoverageBoolReplicationActorOther")));
 		if (Other == nullptr)
 		{
 			throw("Test_BoolReplicatedProperties setup: NewObject returned null");
@@ -589,7 +589,7 @@ class ACoverageBoolWriteActor : AActor
 	{
 		ACoverageBoolWriteActor Other =
 			Cast<ACoverageBoolWriteActor>(
-				NewObject(GetTransientPackage(), ACoverageBoolWriteActor::StaticClass(), n"CoverageBoolWriteActorOther"));
+				NewObject(GetTransientPackage(), ACoverageBoolWriteActor::StaticClass(), FName("CoverageBoolWriteActorOther")));
 		if (Other == nullptr)
 		{
 			throw("Test_BoolWriteRoundTrip setup: NewObject returned null");
@@ -777,7 +777,7 @@ class UFunctionalWeaponData : UDataAsset
 	{
 		UFunctionalWeaponData Other =
 			Cast<UFunctionalWeaponData>(
-				NewObject(GetTransientPackage(), UFunctionalWeaponData::StaticClass(), n"FunctionalWeaponDataOther"));
+				NewObject(GetTransientPackage(), UFunctionalWeaponData::StaticClass(), FName("FunctionalWeaponDataOther")));
 		if (Other == nullptr)
 		{
 			throw("Test_CompilesAndRegistersProperties setup: NewObject returned null");
@@ -865,7 +865,7 @@ class ACoverageContainerParameterActor : AActor
 	 * @Return nothing; the caller's container gains one element
 	 * @Param Arr the container to modify in place
 	 */
-	void ModifyByRef(TArray<int>&inout Arr)
+	void ModifyByRef(TArray<int>& Arr)
 	{
 		Arr.Add(999);
 	}
@@ -878,7 +878,7 @@ class ACoverageContainerParameterActor : AActor
 	 * @Return nothing; the container receives three elements
 	 * @Param Result the out container to fill
 	 */
-	void FillOut(TArray<int>&out Result)
+	void FillOut(TArray<int>& Result)
 	{
 		Result.Add(100);
 		Result.Add(200);
@@ -1420,7 +1420,7 @@ class UDefaultEnumCarrier : UObject
 	{
 		UDefaultEnumCarrier Other =
 			Cast<UDefaultEnumCarrier>(
-				NewObject(GetTransientPackage(), UDefaultEnumCarrier::StaticClass(), n"DefaultEnumCarrierOther"));
+				NewObject(GetTransientPackage(), UDefaultEnumCarrier::StaticClass(), FName("DefaultEnumCarrierOther")));
 		if (Other == nullptr)
 		{
 			throw("Test_DefaultEnumPropertyApplied setup: NewObject returned null");

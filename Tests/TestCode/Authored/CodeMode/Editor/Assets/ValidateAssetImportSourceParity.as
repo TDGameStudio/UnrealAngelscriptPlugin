@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ArtAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Art", ArtAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Art"), ArtAssets, true);
 
 FJsonArray StaleHashAssets;
 FJsonArray MissingSourceAssets;
@@ -38,7 +38,7 @@ for (int32 Index = 0; Index < ArtAssets.Num(); ++Index)
 	if (SourceFilePath.Contains(":/Users/") || SourceFilePath.Contains(":\\Users\\"))
 	{
 		FJsonObject BadPath;
-		BadPath.SetStringField("packageName", f"{ArtAssets[Index].PackageName}");
+		BadPath.SetStringField("packageName", FString::Format("{}", ArtAssets[Index].PackageName));
 		BadPath.SetStringField("sourcePath", SourceFilePath);
 		PersonalDrivePaths.AddObject(BadPath);
 	}
@@ -48,7 +48,7 @@ for (int32 Index = 0; Index < ArtAssets.Num(); ++Index)
 		if (MissingSourceAssets.Num() < 150)
 		{
 			FJsonObject Miss;
-			Miss.SetStringField("packageName", f"{ArtAssets[Index].PackageName}");
+			Miss.SetStringField("packageName", FString::Format("{}", ArtAssets[Index].PackageName));
 			Miss.SetStringField("missingSourcePath", SourceFilePath);
 			MissingSourceAssets.AddObject(Miss);
 		}
@@ -61,7 +61,7 @@ for (int32 Index = 0; Index < ArtAssets.Num(); ++Index)
 		if (!StoredMD5.Equals(DiskMD5, ESearchCase::IgnoreCase))
 		{
 			FJsonObject Stale;
-			Stale.SetStringField("packageName", f"{ArtAssets[Index].PackageName}");
+			Stale.SetStringField("packageName", FString::Format("{}", ArtAssets[Index].PackageName));
 			Stale.SetStringField("sourcePath", SourceFilePath);
 			Stale.SetStringField("storedMD5", StoredMD5);
 			Stale.SetStringField("diskMD5", DiskMD5);
@@ -82,11 +82,11 @@ Report.SetArrayField("personalDrivePaths", PersonalDrivePaths);
 
 if (StaleHashAssets.Num() > 0 || PersonalDrivePaths.Num() > 0)
 {
-	Warning(f"Import source parity audit found {StaleHashAssets.Num()} stale-MD5 assets, {MissingSourceAssets.Num()} missing sources, and {PersonalDrivePaths.Num()} personal-drive paths.");
+	UE_LOGFMT(LogAngelscript, Warning, "Import source parity audit found {} stale-MD5 assets, {} missing sources, and {} personal-drive paths.", StaleHashAssets.Num(), MissingSourceAssets.Num(), PersonalDrivePaths.Num());
 }
 else
 {
-	Log(f"Verified import source parity across {AuditedWithImportData} /Game/Art assets.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified import source parity across {} /Game/Art assets.", AuditedWithImportData);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -44,7 +44,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	for (int32 CompIdx = 0; CompIdx < Components.Num(); ++CompIdx)
 	{
 		UActorComponent Comp = Components[CompIdx];
-		if (Comp != nullptr && Comp.ComponentHasTag(n"Replicated"))
+		if (Comp != nullptr && Comp.ComponentHasTag(FName("Replicated")))
 		{
 			StrandedNames.AddString(Comp.GetName().ToString());
 			StrandedComponentCount += 1;
@@ -69,11 +69,11 @@ Report.SetArrayField("brokenActors", BrokenActors);
 
 if (BrokenActorCount > 0)
 {
-	Warning(f"Found {BrokenActorCount} non-replicated actors hosting {StrandedComponentCount} stranded replicated components.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} non-replicated actors hosting {} stranded replicated components.", BrokenActorCount, StrandedComponentCount);
 }
 else
 {
-	Log("No non-replicated actors with stranded replicated components detected.");
+	UE_LOGFMT(LogAngelscript, Log, "No non-replicated actors with stranded replicated components detected.");
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -67,8 +67,8 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			UnweldedConflictCount++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("childComponent", f"{Child.GetName()}");
-			Item.SetStringField("parentComponent", f"{ParentPrim.GetName()}");
+			Item.SetStringField("childComponent", FString::Format("{}", Child.GetName()));
+			Item.SetStringField("parentComponent", FString::Format("{}", ParentPrim.GetName()));
 			Item.SetBoolField("autoWeldEnabled", ChildBody.bAutoWeld);
 			Conflicts.AddObject(Item);
 		}
@@ -76,12 +76,12 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("attachedToSimulatingParent", AttachedPrimitives);
 Report.SetNumberField("weldedChildren", WeldedCount);
 Report.SetNumberField("unweldedConflicts", UnweldedConflictCount);
 Report.SetArrayField("conflicts", Conflicts);
 
-Log(f"Weld audit: {WeldedCount}/{AttachedPrimitives} children welded; {UnweldedConflictCount} unwelded collision conflicts.");
+UE_LOGFMT(LogAngelscript, Log, "Weld audit: {}/{} children welded; {} unwelded collision conflicts.", WeldedCount, AttachedPrimitives, UnweldedConflictCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -28,7 +28,7 @@ float64 UtilizationRatio = Stats.MaxAgents > 0 ? float64(Stats.ActiveAgentCount)
 
 if (UtilizationRatio > 0.85)
 {
-	Warning(f"Detour UCrowdManager utilization is high: {Stats.ActiveAgentCount}/{Stats.MaxAgents} agents.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detour UCrowdManager utilization is high: {}/{} agents.", Stats.ActiveAgentCount, Stats.MaxAgents);
 }
 
 FJsonArray StalledEntries;
@@ -47,6 +47,6 @@ Report.SetNumberField("velocityClampedCount", Stats.ClampedAgentNames.Num());
 Report.SetNumberField("lastCrowdTickMs", Stats.LastTickDurationMs);
 Report.SetArrayField("velocityClampedAgents", StalledEntries);
 
-Log(f"Detour CrowdManager audit: {Stats.ActiveAgentCount}/{Stats.MaxAgents} active agents, {Stats.ClampedAgentNames.Num()} velocity-clamped.");
+UE_LOGFMT(LogAngelscript, Log, "Detour CrowdManager audit: {}/{} active agents, {} velocity-clamped.", Stats.ActiveAgentCount, Stats.MaxAgents, Stats.ClampedAgentNames.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

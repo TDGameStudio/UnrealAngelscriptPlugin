@@ -65,7 +65,7 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 		{
 			RedirectorCount += 1;
 		}
-		FString Cls = f"{Assets[AssetIdx].AssetClassPath.AssetName}";
+		FString Cls = FString::Format("{}", Assets[AssetIdx].AssetClassPath.AssetName);
 		int32 Prev = 0;
 		CountByClass.Find(Cls, Prev);
 		CountByClass.Add(Cls, Prev + 1);
@@ -75,7 +75,7 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 	IAssetRegistry::GetDependencies(FName(LongPkg), HardOpts, Deps);
 	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)
 	{
-		FString DepStr = f"{Deps[DepIdx]}";
+		FString DepStr = FString::Format("{}", Deps[DepIdx]);
 		if (DepStr.StartsWith("/Script/"))
 		{
 			continue;
@@ -94,22 +94,24 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 bool bReadyToSubmit = (RedirectorCount == 0) && (MissingRefCount == 0) && (DevLeakCount == 0) && (DirtyOverlapCount == 0);
 FString Verdict = bReadyToSubmit ? "PASS" : "BLOCKED";
 
-FString Markdown = f"# Changelist Pre-Submit Review Report ({Verdict})\n\n";
-Markdown += f"- Changelist files: {ChangelistFiles.Num()}\n";
-Markdown += f"- Unsaved dirty overlaps: {DirtyOverlapCount}\n";
-Markdown += f"- Redirectors in CL: {RedirectorCount}\n";
-Markdown += f"- Broken hard references: {MissingRefCount}\n";
-Markdown += f"- Developer folder leaks: {DevLeakCount}\n\n## Asset Class Breakdown\n";
+FString Markdown = FString::Format("# Changelist Pre-Submit Review Report ({})\n\n", Verdict);
+Markdown += FString::Format("- Changelist files: {}\n", ChangelistFiles.Num());
+Markdown += FString::Format("- Unsaved dirty overlaps: {}\n", DirtyOverlapCount);
+Markdown += FString::Format("- Redirectors in CL: {}\n", RedirectorCount);
+Markdown += FString::Format("- Broken hard references: {}\n", MissingRefCount);
+Markdown += FString::Format("- Developer folder leaks: {}\n\n## Asset Class Breakdown\n", DevLeakCount);
 
 FJsonObject ClassHistogram;
-for (auto ClassName, auto Count : CountByClass)
+for (auto& __Pair : CountByClass)
 {
+	auto ClassName = __Pair.Key;
+	auto Count = __Pair.Value;
 	ClassHistogram.SetNumberField(ClassName, Count);
-	Markdown += f"- {ClassName}: {Count}\n";
+	Markdown += FString::Format("- {}: {}\n", ClassName, Count);
 }
 
-FString OutputDir = f"{FPaths::ProjectSavedDir()}PreFlight/";
-FString MarkdownPath = f"{OutputDir}ChangelistReviewReport.md";
+FString OutputDir = FString::Format("{}PreFlight/", FPaths::ProjectSavedDir());
+FString MarkdownPath = FString::Format("{}ChangelistReviewReport.md", OutputDir);
 FFileHelper::SaveStringToFile(Markdown, MarkdownPath);
 
 FJsonObject Report;
@@ -125,11 +127,11 @@ Report.SetObjectField("classBreakdown", ClassHistogram);
 
 if (!bReadyToSubmit)
 {
-	Warning(f"Pre-submit report verdict is BLOCKED; details written to {MarkdownPath}.");
+	UE_LOGFMT(LogAngelscript, Warning, "Pre-submit report verdict is BLOCKED; details written to {}.", MarkdownPath);
 }
 else
 {
-	Log(f"Pre-submit report verdict is PASS; summary written to {MarkdownPath}.");
+	UE_LOGFMT(LogAngelscript, Log, "Pre-submit report verdict is PASS; summary written to {}.", MarkdownPath);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

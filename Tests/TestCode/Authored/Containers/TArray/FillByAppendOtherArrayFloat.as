@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<float> is filled by Append of another array.
+ * @summary An & TArray<float> is filled by Append of another array.
  * @topic Containers
  *
  * FillByAppendOtherArrayFloat
  */
 /**
  * @begin FillByAppendOtherArrayFloat
- * @summary An &out TArray<float> is filled by Append of another array.
+ * @summary An & TArray<float> is filled by Append of another array.
  * @topic Containers
  */
-void FillByAppendOtherArrayFloat(TArray<float>&out Result)
+void FillByAppendOtherArrayFloat(TArray<float>& Result)
 {
 	Result.Add(10.0f);
 	TArray<float> Other;

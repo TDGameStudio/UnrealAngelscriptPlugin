@@ -13,10 +13,10 @@
 bool EmptyClearsNumFName()
 {
 	TMap<FName, int> Map;
-	Map.Add(n"Red", 1);
+	Map.Add(FName("Red"), 1);
 	Map.Empty();
 	bool bDefaultEmpty = Map.IsEmpty();
-	Map.Add(n"Red", 1);
+	Map.Add(FName("Red"), 1);
 	Map.Empty(4);
 	return bDefaultEmpty && Map.IsEmpty() && Map.Num() == 0;
 }

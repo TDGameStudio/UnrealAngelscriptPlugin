@@ -27,7 +27,7 @@ void Main()
 	auto EscapedHandle = @ComputeGuardScore;
 	if (EscapedHandle != nullptr)
 	{
-		Log("Direct function pointer capture must be rejected fail-closed.");
+		UE_LOGFMT(LogAngelscript, Log, "Direct function pointer capture must be rejected fail-closed.");
 	}
 }
 /** @end */

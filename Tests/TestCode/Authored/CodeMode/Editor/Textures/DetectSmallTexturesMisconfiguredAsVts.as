@@ -19,14 +19,14 @@
  */
 int32 SmallTextureThresholdPx = 512;
 TArray<FAssetData> TextureAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Texture2D"), TextureAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("Texture2D")), TextureAssets);
 
 FJsonArray MisconfiguredVts;
 int32 TotalVtTextures = 0;
 
 for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{TextureAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", TextureAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -50,7 +50,7 @@ for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 		Entry.SetStringField("texturePath", Tex.GetPathName());
 		Entry.SetNumberField("width", Width);
 		Entry.SetNumberField("height", Height);
-		Entry.SetStringField("lodGroup", f"{Tex.LODGroup}");
+		Entry.SetStringField("lodGroup", FString::Format("{}", Tex.LODGroup));
 		Entry.SetNumberField("vramBytes", TextureAudit::CalcVRAMBytes(Tex));
 		Entry.SetStringField("reason", bForbiddenGroup ? "UI or LUT texture should never use VT streaming." : "Small texture incurs VT page-table overhead without streaming savings.");
 		MisconfiguredVts.AddObject(Entry);
@@ -65,11 +65,11 @@ Report.SetArrayField("misconfiguredVirtualTextures", MisconfiguredVts);
 
 if (MisconfiguredVts.Num() > 0)
 {
-	Warning(f"Found {MisconfiguredVts.Num()} small or UI/LUT textures misconfigured with VirtualTextureStreaming enabled.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} small or UI/LUT textures misconfigured with VirtualTextureStreaming enabled.", MisconfiguredVts.Num());
 }
 else
 {
-	Log(f"All {TotalVtTextures} Streaming Virtual Textures meet resolution and LODGroup guidelines.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} Streaming Virtual Textures meet resolution and LODGroup guidelines.", TotalVtTextures);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

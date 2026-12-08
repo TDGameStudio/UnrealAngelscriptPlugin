@@ -18,7 +18,7 @@ class UTMapFindValueReturnsStoredValueUObjectHost : UObject
 bool FindValueReturnsStoredValueUObject()
 {
 	TMap<int, UObject> Map;
-	UObject First = NewObject(GetTransientPackage(), UTMapFindValueReturnsStoredValueUObjectHost::StaticClass(), n"FindValue_First", true);
+	UObject First = NewObject(GetTransientPackage(), UTMapFindValueReturnsStoredValueUObjectHost::StaticClass(), FName("FindValue_First"), true);
 	if (First == nullptr)
 	{
 		return false;

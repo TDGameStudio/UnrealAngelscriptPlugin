@@ -17,16 +17,16 @@
  * @topic CodeMode
  */
 TArray<FAssetData> RedirectorAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/CoreUObject", n"ObjectRedirector"), RedirectorAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/CoreUObject"), FName("ObjectRedirector")), RedirectorAssets);
 
 TSet<FString> RedirectorPackages;
 for (int32 Index = 0; Index < RedirectorAssets.Num(); ++Index)
 {
-	RedirectorPackages.Add(f"{RedirectorAssets[Index].PackageName}");
+	RedirectorPackages.Add(FString::Format("{}", RedirectorAssets[Index].PackageName));
 }
 
 TArray<FAssetData> DataAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Data", DataAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Data"), DataAssets, true);
 
 FJsonArray StaleSoftLinks;
 int32 SoftLinksChecked = 0;
@@ -35,7 +35,7 @@ for (int32 Index = 0; Index < DataAssets.Num(); ++Index)
 {
 	FAssetData Asset = DataAssets[Index];
 	FString SoftPathsRaw;
-	if (!IAssetRegistry::GetAssetTagValue(Asset, n"SoftObjectPaths", SoftPathsRaw) || SoftPathsRaw.IsEmpty())
+	if (!IAssetRegistry::GetAssetTagValue(Asset, FName("SoftObjectPaths"), SoftPathsRaw) || SoftPathsRaw.IsEmpty())
 	{
 		continue;
 	}
@@ -56,7 +56,7 @@ for (int32 Index = 0; Index < DataAssets.Num(); ++Index)
 		if (RedirectorPackages.Contains(TargetPkg))
 		{
 			FJsonObject Hit;
-			Hit.SetStringField("sourcePackage", f"{Asset.PackageName}");
+			Hit.SetStringField("sourcePackage", FString::Format("{}", Asset.PackageName));
 			Hit.SetStringField("redirectorTarget", TargetPkg);
 			Hit.SetStringField("rawSoftPath", PathVal);
 			StaleSoftLinks.AddObject(Hit);
@@ -72,11 +72,11 @@ Report.SetArrayField("staleSoftLinks", StaleSoftLinks);
 
 if (StaleSoftLinks.Num() > 0)
 {
-	Warning(f"Found {StaleSoftLinks.Num()} SoftObjectPath references still pointing at ObjectRedirectors.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} SoftObjectPath references still pointing at ObjectRedirectors.", StaleSoftLinks.Num());
 }
 else
 {
-	Log(f"Checked {SoftLinksChecked} soft links against {RedirectorPackages.Num()} redirectors with zero stale targets.");
+	UE_LOGFMT(LogAngelscript, Log, "Checked {} soft links against {} redirectors with zero stale targets.", SoftLinksChecked, RedirectorPackages.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

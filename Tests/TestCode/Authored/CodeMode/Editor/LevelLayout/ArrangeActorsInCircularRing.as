@@ -17,10 +17,10 @@
  * @topic CodeMode
  */
 TArray<AActor> RingMembers;
-GetAllActorsOfClassWithTag(n"RingMember", RingMembers);
+GetAllActorsOfClassWithTag(FName("RingMember"), RingMembers);
 
 TArray<AActor> CenterAnchors;
-GetAllActorsOfClassWithTag(n"RingCenter", CenterAnchors);
+GetAllActorsOfClassWithTag(FName("RingCenter"), CenterAnchors);
 
 FVector RingOrigin = FVector::ZeroVector;
 if (CenterAnchors.Num() > 0 && CenterAnchors[0] != nullptr)
@@ -82,6 +82,6 @@ Report.SetNumberField("radiusCm", RadiusCm);
 Report.SetNumberField("placedCount", PlacedCount);
 Report.SetArrayField("placements", Placements);
 
-Log(f"Arranged {PlacedCount} RingMember actors in a {RadiusCm} cm circular ring facing inward.");
+UE_LOGFMT(LogAngelscript, Log, "Arranged {} RingMember actors in a {} cm circular ring facing inward.", PlacedCount, RadiusCm);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

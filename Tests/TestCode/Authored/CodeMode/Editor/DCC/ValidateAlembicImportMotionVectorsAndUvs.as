@@ -18,9 +18,9 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/VFX", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/VFX"), Assets, true);
 TArray<FAssetData> CineAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Cinematics", CineAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Cinematics"), CineAssets, true);
 for (int32 AddIdx = 0; AddIdx < CineAssets.Num(); ++AddIdx)
 {
 	Assets.Add(CineAssets[AddIdx]);
@@ -35,7 +35,7 @@ FJsonArray Findings;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"GeometryCache")
+	if (Asset.AssetClassPath.AssetName != FName("GeometryCache"))
 	{
 		continue;
 	}
@@ -69,7 +69,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	if (!bHasMotionVectors || !bHasUv0 || bTooFinePrecision)
 	{
 		FJsonObject Issue;
-		Issue.SetStringField("packageName", f"{Asset.PackageName}");
+		Issue.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
 		Issue.SetBoolField("hasMotionVectors", bHasMotionVectors);
 		Issue.SetBoolField("hasUv0", bHasUv0);
 		Issue.SetNumberField("positionPrecisionMm", PositionPrecisionMm);
@@ -86,11 +86,11 @@ Report.SetArrayField("findings", Findings);
 
 if (Findings.Num() > 0)
 {
-	Warning(f"Alembic channel validation flagged {Findings.Num()} caches ({MissingMotionVectors} lacking motion vectors, {MissingUvs} missing UV0).");
+	UE_LOGFMT(LogAngelscript, Warning, "Alembic channel validation flagged {} caches ({} lacking motion vectors, {} missing UV0).", Findings.Num(), MissingMotionVectors, MissingUvs);
 }
 else
 {
-	Log(f"Alembic channel validation passed across {CachesChecked} GeometryCaches.");
+	UE_LOGFMT(LogAngelscript, Log, "Alembic channel validation passed across {} GeometryCaches.", CachesChecked);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

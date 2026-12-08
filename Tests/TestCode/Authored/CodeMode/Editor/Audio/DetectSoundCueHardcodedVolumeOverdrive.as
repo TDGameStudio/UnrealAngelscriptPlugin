@@ -20,7 +20,7 @@
 float MaxSafeGain = 1.5;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio"), Assets, true);
 
 FJsonArray GainHazards;
 int32 ScannedCues = 0;
@@ -88,6 +88,6 @@ Report.SetNumberField("maxSafeGain", MaxSafeGain);
 Report.SetNumberField("hazardCount", GainHazards.Num());
 Report.SetArrayField("gainHazards", GainHazards);
 
-Log(f"Audited gain staging on {ScannedCues} SoundCues; flagged {GainHazards.Num()} clipping or muted hazards.");
+UE_LOGFMT(LogAngelscript, Log, "Audited gain staging on {} SoundCues; flagged {} clipping or muted hazards.", ScannedCues, GainHazards.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

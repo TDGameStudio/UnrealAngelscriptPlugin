@@ -64,7 +64,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			BadTeleportConfigCount++;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Skel.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Skel.GetName()));
 			Item.SetNumberField("teleportDistanceThreshold", TpCfg.TeleportDistanceThreshold);
 			Item.SetNumberField("teleportRotationThreshold", TpCfg.TeleportRotationThreshold);
 			Item.SetNumberField("resetsInLastSecond", TpCfg.ResetsInLastSecond);
@@ -74,18 +74,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedClothMeshes", AuditedCloth);
 Report.SetNumberField("badTeleportConfigCount", BadTeleportConfigCount);
 Report.SetArrayField("flaggedComponents", FlaggedComponents);
 
 if (BadTeleportConfigCount > 0)
 {
-	Warning(f"Found {BadTeleportConfigCount} Chaos Cloth meshes with disabled, overly tight, or thrashing teleport reset thresholds.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Chaos Cloth meshes with disabled, overly tight, or thrashing teleport reset thresholds.", BadTeleportConfigCount);
 }
 else
 {
-	Log(f"Validated Chaos Cloth teleport reset thresholds across {AuditedCloth} active cloth meshes.");
+	UE_LOGFMT(LogAngelscript, Log, "Validated Chaos Cloth teleport reset thresholds across {} active cloth meshes.", AuditedCloth);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

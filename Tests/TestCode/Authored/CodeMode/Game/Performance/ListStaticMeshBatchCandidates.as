@@ -55,7 +55,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 		TotalStaticMeshComps += 1;
 		UMaterialInterface Mat0 = Comp.GetMaterial(0);
 		FString MatPath = Mat0 != nullptr ? Mat0.GetPathName() : "None";
-		FString Signature = f"{MeshKey}|{MatPath}";
+		FString Signature = FString::Format("{}|{}", MeshKey, MatPath);
 
 		int32 Prev = SignatureCounts.Contains(Signature) ? SignatureCounts[Signature] : 0;
 		SignatureCounts.Add(Signature, Prev + 1);
@@ -95,6 +95,6 @@ Report.SetNumberField("batchingCandidateGroups", CandidateGroupCount);
 Report.SetNumberField("potentialDrawCallsSaved", PotentialDrawCallsSaved);
 Report.SetArrayField("batchingCandidates", Candidates);
 
-Log(f"Draw-call batching audit: {CandidateGroupCount} mesh/material groups (>=25 copies) could save ~{PotentialDrawCallsSaved} draw calls via HISM/ISM.");
+UE_LOGFMT(LogAngelscript, Log, "Draw-call batching audit: {} mesh/material groups (>=25 copies) could save ~{} draw calls via HISM/ISM.", CandidateGroupCount, PotentialDrawCallsSaved);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

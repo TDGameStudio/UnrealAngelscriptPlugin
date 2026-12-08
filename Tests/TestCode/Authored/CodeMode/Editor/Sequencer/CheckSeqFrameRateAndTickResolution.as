@@ -19,7 +19,7 @@
  */
 int32 ExpectedTickResolutionNum = 24000;
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Cinematics", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Cinematics"), Assets, true);
 
 FJsonArray Mismatches;
 TMap<FString, int32> FrameRateCounts;
@@ -42,7 +42,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	ScannedSequences += 1;
 	FFrameRate DisplayRate = MovieScene.GetDisplayRate();
 	FFrameRate TickRes = MovieScene.GetTickResolution();
-	FString RateKey = f"{DisplayRate.Numerator}/{DisplayRate.Denominator}";
+	FString RateKey = FString::Format("{}/{}", DisplayRate.Numerator, DisplayRate.Denominator);
 
 	int32 Existing = 0;
 	if (FrameRateCounts.Find(RateKey, Existing))
@@ -62,7 +62,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		FJsonObject Entry;
 		Entry.SetStringField("sequence", Sequence.GetPathName());
 		Entry.SetStringField("displayRate", RateKey);
-		Entry.SetStringField("tickResolution", f"{TickRes.Numerator}/{TickRes.Denominator}");
+		Entry.SetStringField("tickResolution", FString::Format("{}/{}", TickRes.Numerator, TickRes.Denominator));
 		Entry.SetBoolField("invalidDisplayRate", !bValidDisplay);
 		Entry.SetBoolField("invalidTickResolution", !bValidTickRes);
 		Mismatches.AddObject(Entry);
@@ -70,8 +70,10 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 }
 
 FJsonObject RateSummary;
-for (auto RateStr, auto Count : FrameRateCounts)
+for (auto& __Pair : FrameRateCounts)
 {
+	auto RateStr = __Pair.Key;
+	auto Count = __Pair.Value;
 	RateSummary.SetNumberField(RateStr, Count);
 }
 
@@ -81,6 +83,6 @@ Report.SetNumberField("mismatchCount", Mismatches.Num());
 Report.SetObjectField("displayRateHistogram", RateSummary);
 Report.SetArrayField("mismatches", Mismatches);
 
-Log(f"Audited frame rates across {ScannedSequences} LevelSequences; found {Mismatches.Num()} DisplayRate or TickResolution mismatches.");
+UE_LOGFMT(LogAngelscript, Log, "Audited frame rates across {} LevelSequences; found {} DisplayRate or TickResolution mismatches.", ScannedSequences, Mismatches.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

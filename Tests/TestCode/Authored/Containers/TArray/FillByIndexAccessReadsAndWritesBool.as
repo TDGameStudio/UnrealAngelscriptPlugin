@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<bool> is filled then [] writes one slot.
+ * @summary An & TArray<bool> is filled then [] writes one slot.
  * @topic Containers
  *
  * FillByIndexAccessReadsAndWritesBool
  */
 /**
  * @begin FillByIndexAccessReadsAndWritesBool
- * @summary An &out TArray<bool> is filled then [] writes one slot.
+ * @summary An & TArray<bool> is filled then [] writes one slot.
  * @topic Containers
  */
-void FillByIndexAccessReadsAndWritesBool(TArray<bool>&out Result)
+void FillByIndexAccessReadsAndWritesBool(TArray<bool>& Result)
 {
 	Result.Add(false);
 	Result.Add(true);

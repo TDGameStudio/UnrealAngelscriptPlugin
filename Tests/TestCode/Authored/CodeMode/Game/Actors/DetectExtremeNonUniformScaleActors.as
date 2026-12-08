@@ -94,6 +94,6 @@ Result.SetNumberField("worstAspectRatio", WorstRatio);
 Result.SetStringField("worstActor", WorstActorName);
 Result.SetArrayField("flaggedActors", FlaggedActors);
 
-Log(f"Non-uniform scale audit: {ModerateCount} moderate, {SevereCount} severe (worst={WorstRatio}).");
+UE_LOGFMT(LogAngelscript, Log, "Non-uniform scale audit: {} moderate, {} severe (worst={}).", ModerateCount, SevereCount, WorstRatio);
 CodeMode::SetResultJson(Result.SaveToString(false));
 /** @end */

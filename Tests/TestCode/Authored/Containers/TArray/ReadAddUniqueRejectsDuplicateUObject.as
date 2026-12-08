@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TArray<UObject> reports unique AddUnique order by identity.
+ * @summary A const& TArray<UObject> reports unique AddUnique order by identity.
  * @topic Containers
  *
  * ReadAddUniqueRejectsDuplicateUObject
  */
 /**
  * @begin ReadAddUniqueRejectsDuplicateUObject
- * @summary A const&in TArray<UObject> reports unique AddUnique order by identity.
+ * @summary A const& TArray<UObject> reports unique AddUnique order by identity.
  * @topic Containers
  */
-bool ReadAddUniqueRejectsDuplicateUObject(const TArray<UObject>&in Values)
+bool ReadAddUniqueRejectsDuplicateUObject(const TArray<UObject>& Values)
 {
 	return Values.Num() == 3
 		&& Values[0] != nullptr && Values[1] != nullptr && Values[2] != nullptr

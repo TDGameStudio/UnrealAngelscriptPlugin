@@ -60,8 +60,8 @@ Report.SetArrayField("configIssues", Issues);
 
 if (Issues.Num() > 0)
 {
-	Warning(f"Texture streaming CVar audit found {Issues.Num()} configuration issues.");
+	UE_LOGFMT(LogAngelscript, Warning, "Texture streaming CVar audit found {} configuration issues.", Issues.Num());
 }
-Log(f"Texture streaming CVar config: PoolSize={PoolSizeMB} MB, Boost={Boost}, FullyLoad={FullyLoadUsed}, Issues={Issues.Num()}.");
+UE_LOGFMT(LogAngelscript, Log, "Texture streaming CVar config: PoolSize={} MB, Boost={}, FullyLoad={}, Issues={}.", PoolSizeMB, Boost, FullyLoadUsed, Issues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

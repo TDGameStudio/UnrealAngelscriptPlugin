@@ -61,11 +61,11 @@ Report.SetArrayField("warnings", Warnings);
 
 if (Warnings.Num() > 0)
 {
-	Warning(f"GC CVar audit raised {Warnings.Num()} configuration warnings.");
+	UE_LOGFMT(LogAngelscript, Warning, "GC CVar audit raised {} configuration warnings.", Warnings.Num());
 }
 else
 {
-	Log("GC CVar audit passed: parallel GC, clustering, incremental destroy, and purge intervals are within production thresholds.");
+	UE_LOGFMT(LogAngelscript, Log, "GC CVar audit passed: parallel GC, clustering, incremental destroy, and purge intervals are within production thresholds.");
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

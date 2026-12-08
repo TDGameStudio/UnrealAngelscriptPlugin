@@ -27,13 +27,13 @@ void AssertNonEmptyScope(FString ScopeName)
 
 void ValidateAuditConfig(FString ScopeName, int32 MaxItems)
 {
-	Log(f"Validating audit config maxItems={MaxItems}.");
+	UE_LOGFMT(LogAngelscript, Log, "Validating audit config maxItems={}.", MaxItems);
 	AssertNonEmptyScope(ScopeName);
 }
 
 void Main()
 {
-	Log("Starting nested helper exception propagation test.");
+	UE_LOGFMT(LogAngelscript, Log, "Starting nested helper exception propagation test.");
 	ValidateAuditConfig("", 100);
 	CodeMode::Emit("unreachable-after-nested-throw");
 }

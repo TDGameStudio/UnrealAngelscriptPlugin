@@ -73,8 +73,10 @@ for (int32 Index = 0; Index < Entries.Num(); ++Index)
 }
 
 FJsonObject ClassHistogram;
-for (auto ClassName, auto Count : HighPollByClass)
+for (auto& __Pair : HighPollByClass)
 {
+	auto ClassName = __Pair.Key;
+	auto Count = __Pair.Value;
 	ClassHistogram.SetNumberField(ClassName, Count);
 }
 
@@ -85,6 +87,6 @@ Report.SetNumberField("highPollCount", HighPollCount);
 Report.SetObjectField("highPollByClass", ClassHistogram);
 Report.SetArrayField("highPollSamples", HighPollSamples);
 
-Log(f"Iris poll audit: {Entries.Num()} objects, {DirtyOnlyCount} dirty-only, {HighPollCount} polling >= {HighPollThresholdHz} Hz.");
+UE_LOGFMT(LogAngelscript, Log, "Iris poll audit: {} objects, {} dirty-only, {} polling >= {} Hz.", Entries.Num(), DirtyOnlyCount, HighPollCount, HighPollThresholdHz);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

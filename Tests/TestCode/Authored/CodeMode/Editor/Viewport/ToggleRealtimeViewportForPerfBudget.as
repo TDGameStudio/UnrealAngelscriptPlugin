@@ -71,6 +71,6 @@ Report.SetNumberField("disabledBackgroundRealtime", DisabledCount);
 Report.SetNumberField("keptFocusedRealtime", KeptRealtimeCount);
 Report.SetArrayField("viewports", Actions);
 
-Log(f"Disabled realtime rendering on {DisabledCount} unfocused viewport(s); {KeptRealtimeCount} focused viewport(s) remain realtime.");
+UE_LOGFMT(LogAngelscript, Log, "Disabled realtime rendering on {} unfocused viewport(s); {} focused viewport(s) remain realtime.", DisabledCount, KeptRealtimeCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

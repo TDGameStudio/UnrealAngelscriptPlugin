@@ -13,7 +13,7 @@
 bool GetValueReturnsStoredValue()
 {
 	TMap<FName, int32> Map;
-	Map.Add(n"Alpha", 1);
+	Map.Add(FName("Alpha"), 1);
 	TMapIterator<FName, int32> It = Map.Iterator();
 	It.Proceed();
 	int32& Value = It.GetValue();
@@ -22,6 +22,6 @@ bool GetValueReturnsStoredValue()
 	const TMap<FName, int32> ConstMap = Map;
 	TMapConstIterator<FName, int32> ConstIt = ConstMap.Iterator();
 	ConstIt.Proceed();
-	return bValueIsOne && Map[n"Alpha"] == 8 && ConstIt.GetValue() == 8;
+	return bValueIsOne && Map[FName("Alpha")] == 8 && ConstIt.GetValue() == 8;
 }
 /** @end */

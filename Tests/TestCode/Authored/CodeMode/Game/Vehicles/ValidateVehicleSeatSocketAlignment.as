@@ -40,7 +40,7 @@ for (int32 i = 0; i < Characters.Num(); ++i)
 		continue;
 	}
 
-	bool bTaggedSeated = Rider.ActorHasTag(n"SeatedOccupant") || Rider.ActorHasTag(n"MountedRider");
+	bool bTaggedSeated = Rider.ActorHasTag(FName("SeatedOccupant")) || Rider.ActorHasTag(FName("MountedRider"));
 	AActor ParentActor = Rider.GetAttachParentActor();
 	if (!bTaggedSeated && ParentActor == nullptr)
 	{
@@ -94,11 +94,11 @@ Report.SetArrayField("anomalies", Anomalies);
 
 if (Anomalies.Num() > 0)
 {
-	Warning(f"Vehicle seat attachment audit found {Anomalies.Num()} alignment or duplicate-seat issues across {SeatedCount} riders.");
+	UE_LOGFMT(LogAngelscript, Warning, "Vehicle seat attachment audit found {} alignment or duplicate-seat issues across {} riders.", Anomalies.Num(), SeatedCount);
 }
 else
 {
-	Log(f"Vehicle seat attachment audit clean across {SeatedCount} seated occupants.");
+	UE_LOGFMT(LogAngelscript, Log, "Vehicle seat attachment audit clean across {} seated occupants.", SeatedCount);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

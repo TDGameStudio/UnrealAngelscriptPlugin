@@ -51,13 +51,13 @@ for (int32 Idx = 0; Idx < SelectedActors.Num(); ++Idx)
 	FGuid SpawnGuid = Sequence.MakeSpawnableTemplateFromInstance(SourceActor, FName(SourceActor.GetActorNameOrLabel()));
 	if (!SpawnGuid.IsValid())
 	{
-		Warning(f"Could not create spawnable template for {SourceActor.GetActorNameOrLabel()}.");
+		UE_LOGFMT(LogAngelscript, Warning, "Could not create spawnable template for {}.", SourceActor.GetActorNameOrLabel());
 		continue;
 	}
 
 	// Add actor visibility track so props can appear mid-shot
 	UMovieSceneVisibilityTrack VisTrack = MovieScene.AddTrack<UMovieSceneVisibilityTrack>(SpawnGuid);
-	VisTrack.SetPropertyNameAndPath(n"bHidden", "bHidden");
+	VisTrack.SetPropertyNameAndPath(FName("bHidden"), "bHidden");
 	UMovieSceneBoolSection VisSec = Cast<UMovieSceneBoolSection>(VisTrack.CreateNewSection());
 	VisSec.SetRange(TRange<FFrameNumber>(FFrameNumber(0), FFrameNumber(180 * TicksPerFrame)));
 	VisTrack.AddSection(VisSec);
@@ -80,6 +80,6 @@ Report.SetStringField("sequencePath", Sequence.GetPathName());
 Report.SetNumberField("spawnableCount", SpawnablesJson.Num());
 Report.SetArrayField("spawnables", SpawnablesJson);
 
-Log(f"Configured {SpawnablesJson.Num()} self-contained spawnable templates with visibility tracks in {Sequence.GetPathName()}.");
+UE_LOGFMT(LogAngelscript, Log, "Configured {} self-contained spawnable templates with visibility tracks in {}.", SpawnablesJson.Num(), Sequence.GetPathName());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ContextAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/EnhancedInput", n"InputMappingContext"), ContextAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/EnhancedInput"), FName("InputMappingContext")), ContextAssets);
 
 FJsonArray Mismatches;
 int32 CheckedMappings = 0;
@@ -101,6 +101,6 @@ Report.SetNumberField("checkedMappings", CheckedMappings);
 Report.SetNumberField("mismatchCount", Mismatches.Num());
 Report.SetArrayField("mismatches", Mismatches);
 
-Log(f"EnhancedInput modifier audit: checked {CheckedMappings} mappings, found {Mismatches.Num()} value-type or deadzone mismatches.");
+UE_LOGFMT(LogAngelscript, Log, "EnhancedInput modifier audit: checked {} mappings, found {} value-type or deadzone mismatches.", CheckedMappings, Mismatches.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

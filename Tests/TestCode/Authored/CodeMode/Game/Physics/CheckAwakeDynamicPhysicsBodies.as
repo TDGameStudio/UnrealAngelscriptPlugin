@@ -61,7 +61,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 				JitterStuckAwakeCount++;
 				FJsonObject Entry;
 				Entry.SetStringField("actor", Actor.GetActorNameOrLabel());
-				Entry.SetStringField("component", f"{Prim.GetName()}");
+				Entry.SetStringField("component", FString::Format("{}", Prim.GetName()));
 				Entry.SetNumberField("linearSpeedCmS", LinSpeed);
 				Entry.SetNumberField("angularSpeedRadS", AngSpeed);
 				StuckAwakeBodies.AddObject(Entry);
@@ -75,13 +75,13 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalSimulating", TotalSimulating);
 Report.SetNumberField("awakeCount", AwakeCount);
 Report.SetNumberField("sleepingCount", SleepingCount);
 Report.SetNumberField("jitterStuckAwakeCount", JitterStuckAwakeCount);
 Report.SetArrayField("stuckAwakeBodies", StuckAwakeBodies);
 
-Log(f"Sleep audit: {AwakeCount} awake, {SleepingCount} sleeping, {JitterStuckAwakeCount} stuck-awake micro-jittering.");
+UE_LOGFMT(LogAngelscript, Log, "Sleep audit: {} awake, {} sleeping, {} stuck-awake micro-jittering.", AwakeCount, SleepingCount, JitterStuckAwakeCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

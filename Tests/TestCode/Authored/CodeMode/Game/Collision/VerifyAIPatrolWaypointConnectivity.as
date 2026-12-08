@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Waypoints;
-GetAllActorsOfClassWithTag(n"PatrolWaypoint", Waypoints);
+GetAllActorsOfClassWithTag(FName("PatrolWaypoint"), Waypoints);
 
 const float32 AgentRadius = 38.0f;
 const float32 AgentHalfHeight = 90.0f;
@@ -79,6 +79,6 @@ Report.SetNumberField("linksTested", LinksTested);
 Report.SetNumberField("blockedLinks", BlockedLinks);
 Report.SetArrayField("brokenLinks", BrokenLinks);
 
-Log(f"AI patrol connectivity audit tested {LinksTested} links: {BlockedLinks} blocked.");
+UE_LOGFMT(LogAngelscript, Log, "AI patrol connectivity audit tested {} links: {} blocked.", LinksTested, BlockedLinks);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

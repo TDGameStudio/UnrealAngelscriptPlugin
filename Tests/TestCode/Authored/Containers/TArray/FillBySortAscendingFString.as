@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<FString> is filled then Sort orders it ascending.
+ * @summary An & TArray<FString> is filled then Sort orders it ascending.
  * @topic Containers
  *
  * FillBySortAscendingFString
  */
 /**
  * @begin FillBySortAscendingFString
- * @summary An &out TArray<FString> is filled then Sort orders it ascending.
+ * @summary An & TArray<FString> is filled then Sort orders it ascending.
  * @topic Containers
  */
-void FillBySortAscendingFString(TArray<FString>&out Result)
+void FillBySortAscendingFString(TArray<FString>& Result)
 {
 	Result.Add("c");
 	Result.Add("a");

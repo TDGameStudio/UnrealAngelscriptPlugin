@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Masters;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Masters);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("Material")), Masters);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -31,7 +31,7 @@ int32 CheckedMasters = 0;
 
 for (int32 Idx = 0; Idx < Masters.Num(); ++Idx)
 {
-	FString Pkg = f"{Masters[Idx].PackageName}";
+	FString Pkg = FString::Format("{}", Masters[Idx].PackageName);
 	if (!Pkg.StartsWith("/Game/"))
 	{
 		continue;
@@ -51,6 +51,6 @@ FJsonObject Report;
 Report.SetNumberField("checkedMasters", CheckedMasters);
 Report.SetArrayField("masters", MasterSummaries);
 
-Log(f"Checked parameter usage across {CheckedMasters} project master materials.");
+UE_LOGFMT(LogAngelscript, Log, "Checked parameter usage across {} project master materials.", CheckedMasters);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

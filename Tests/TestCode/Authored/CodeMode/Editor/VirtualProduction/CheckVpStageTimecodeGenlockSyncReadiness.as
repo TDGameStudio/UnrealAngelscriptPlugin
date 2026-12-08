@@ -77,11 +77,11 @@ Report.SetArrayField("readinessFindings", ReadinessFindings);
 
 if (ReadinessFindings.Num() > 0)
 {
-	Warning(f"VP stage sync audit flagged {ReadinessFindings.Num()} Timecode or Genlock readiness issues.");
+	UE_LOGFMT(LogAngelscript, Warning, "VP stage sync audit flagged {} Timecode or Genlock readiness issues.", ReadinessFindings.Num());
 }
 else
 {
-	Log(f"VP stage Timecode ({TimecodeProviderClass} @ {TimecodeFps} fps) and Genlock ({CustomTimeStepClass}) are synchronized.");
+	UE_LOGFMT(LogAngelscript, Log, "VP stage Timecode ({} @ {} fps) and Genlock ({}) are synchronized.", TimecodeProviderClass, TimecodeFps, CustomTimeStepClass);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -29,7 +29,7 @@ const float32 ExitCapsuleRadiusCm = 34.0f;
 const float32 ExitCapsuleHalfHeightCm = 88.0f;
 
 TArray<AActor> Vehicles;
-GetAllActorsOfClassWithTag(n"Vehicle", Vehicles);
+GetAllActorsOfClassWithTag(FName("Vehicle"), Vehicles);
 
 FJsonArray TrappedVehicles;
 int32 AuditedVehicles = 0;
@@ -91,11 +91,11 @@ Report.SetArrayField("trappedVehicles", TrappedVehicles);
 
 if (TrappedVehicles.Num() > 0)
 {
-	Warning(f"Vehicle exit clearance audit found {TrappedVehicles.Num()} vehicles with all candidate dismount spots obstructed.");
+	UE_LOGFMT(LogAngelscript, Warning, "Vehicle exit clearance audit found {} vehicles with all candidate dismount spots obstructed.", TrappedVehicles.Num());
 }
 else
 {
-	Log(f"Vehicle exit clearance sweep audit passed across {AuditedVehicles} vehicles.");
+	UE_LOGFMT(LogAngelscript, Log, "Vehicle exit clearance sweep audit passed across {} vehicles.", AuditedVehicles);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

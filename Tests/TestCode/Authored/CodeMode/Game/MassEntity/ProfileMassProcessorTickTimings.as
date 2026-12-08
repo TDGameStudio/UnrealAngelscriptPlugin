@@ -63,13 +63,15 @@ for (int32 Index = 0; Index < Timings.Num(); ++Index)
 		SlowObj.SetNumberField("matchedEntities", Entry.MatchedEntityCount);
 		SlowObj.SetBoolField("runsOnGameThread", Entry.bRequiresGameThreadExecution);
 		SlowProcessors.AddObject(SlowObj);
-		Warning(f"Mass processor {Entry.ProcessorClassName} took {Entry.LastExecutionMs} ms on {Entry.MatchedEntityCount} entities.");
+		UE_LOGFMT(LogAngelscript, Warning, "Mass processor {} took {} ms on {} entities.", Entry.ProcessorClassName, Entry.LastExecutionMs, Entry.MatchedEntityCount);
 	}
 }
 
 FJsonObject PhaseSummary;
-for (auto PhaseName, auto PhaseMs : PhaseTotalsMs)
+for (auto& __Pair : PhaseTotalsMs)
 {
+	auto PhaseName = __Pair.Key;
+	auto PhaseMs = __Pair.Value;
 	PhaseSummary.SetNumberField(PhaseName, PhaseMs);
 }
 
@@ -80,6 +82,6 @@ Report.SetNumberField("slowProcessorCount", SlowProcessors.Num());
 Report.SetObjectField("phaseTotalsMs", PhaseSummary);
 Report.SetArrayField("slowProcessors", SlowProcessors);
 
-Log(f"Mass processor profile: {Timings.Num()} processors, total={TotalMassCpuMs} ms, slow={SlowProcessors.Num()}.");
+UE_LOGFMT(LogAngelscript, Log, "Mass processor profile: {} processors, total={} ms, slow={}.", Timings.Num(), TotalMassCpuMs, SlowProcessors.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -43,7 +43,7 @@ for (int32 Index = 0; Index < AllClasses.Num(); ++Index)
 	if (SourcePath.IsEmpty())
 	{
 		MissingSourcePathCount += 1;
-		Warning(f"Script class {Cls.GetName()} in module {ModuleName} has no recorded source file path.");
+		UE_LOGFMT(LogAngelscript, Warning, "Script class {} in module {} has no recorded source file path.", Cls.GetName(), ModuleName);
 	}
 
 	int32 Prev = ModuleClassCounts.Contains(ModuleName) ? ModuleClassCounts[ModuleName] : 0;
@@ -60,8 +60,10 @@ for (int32 Index = 0; Index < AllClasses.Num(); ++Index)
 }
 
 FJsonArray ModuleSummary;
-for (auto ModName, auto Count : ModuleClassCounts)
+for (auto& __Pair : ModuleClassCounts)
 {
+	auto ModName = __Pair.Key;
+	auto Count = __Pair.Value;
 	if (ModuleSummary.Num() < 50)
 	{
 		FJsonObject Bucket;
@@ -79,6 +81,6 @@ Report.SetNumberField("missingSourcePathCount", MissingSourcePathCount);
 Report.SetArrayField("moduleSummary", ModuleSummary);
 Report.SetArrayField("sampleMappings", SampleMappings);
 
-Log(f"Mapped {ScriptClassCount} AngelScript classes across {ModuleClassCounts.Num()} modules ({MissingSourcePathCount} missing source paths).");
+UE_LOGFMT(LogAngelscript, Log, "Mapped {} AngelScript classes across {} modules ({} missing source paths).", ScriptClassCount, ModuleClassCounts.Num(), MissingSourcePathCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

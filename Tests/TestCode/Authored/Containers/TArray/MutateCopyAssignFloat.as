@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<float> is replaced by assigning a new sequence.
+ * @summary An & TArray<float> is replaced by assigning a new sequence.
  * @topic Containers
  *
  * MutateCopyAssignFloat
  */
 /**
  * @begin MutateCopyAssignFloat
- * @summary An &inout TArray<float> is replaced by assigning a new sequence.
+ * @summary An & TArray<float> is replaced by assigning a new sequence.
  * @topic Containers
  */
-void MutateCopyAssignFloat(TArray<float>&inout Values)
+void MutateCopyAssignFloat(TArray<float>& Values)
 {
 	TArray<float> Source;
 	Source.Add(1.0f);

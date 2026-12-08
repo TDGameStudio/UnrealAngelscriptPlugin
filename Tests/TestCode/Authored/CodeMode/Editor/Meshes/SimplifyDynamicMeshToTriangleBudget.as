@@ -21,7 +21,7 @@ const int32 TargetTriangleBudget = 6000;
 const float64 MaxAllowedDeviationCm = 1.25;
 
 TArray<FAssetData> MeshAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment/Props", MeshAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment/Props"), MeshAssets, true);
 
 FGeometryScriptCopyMeshFromAssetOptions ReadOpts;
 ReadOpts.bApplyBuildSettings = true;
@@ -82,7 +82,7 @@ for (int32 Index = 0; Index < MeshAssets.Num(); ++Index)
 	if (MaxErrorCm > MaxAllowedDeviationCm)
 	{
 		SkippedDeviationCount += 1;
-		Warning(f"Skipped {StaticMesh.GetName()} because simplification error {MaxErrorCm} cm exceeds {MaxAllowedDeviationCm} cm.");
+		UE_LOGFMT(LogAngelscript, Warning, "Skipped {} because simplification error {} cm exceeds {} cm.", StaticMesh.GetName(), MaxErrorCm, MaxAllowedDeviationCm);
 		continue;
 	}
 
@@ -106,6 +106,6 @@ Report.SetNumberField("simplifiedCount", ProcessedCount);
 Report.SetNumberField("skippedDeviationCount", SkippedDeviationCount);
 Report.SetArrayField("simplifiedMeshes", SimplifiedList);
 
-Log(f"Simplified {ProcessedCount} prop meshes to LOD1 budget {TargetTriangleBudget} tris ({SkippedDeviationCount} rejected for deviation).");
+UE_LOGFMT(LogAngelscript, Log, "Simplified {} prop meshes to LOD1 budget {} tris ({} rejected for deviation).", ProcessedCount, TargetTriangleBudget, SkippedDeviationCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

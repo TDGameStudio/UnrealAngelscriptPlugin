@@ -43,7 +43,7 @@ for (int32 ActorIndex = 0; ActorIndex < AllActors.Num(); ++ActorIndex)
 		TaggedComponentCount += 1;
 		for (int32 TagIdx = 0; TagIdx < Comp.ComponentTags.Num(); ++TagIdx)
 		{
-			FString TagStr = f"{Comp.ComponentTags[TagIdx]}";
+			FString TagStr = FString::Format("{}", Comp.ComponentTags[TagIdx]);
 			if (TagHistogram.Contains(TagStr))
 			{
 				TagHistogram[TagStr] = TagHistogram[TagStr] + 1;
@@ -78,6 +78,6 @@ Report.SetNumberField("singletonTagCount", SingletonTags.Num());
 Report.SetObjectField("tagHistogram", HistogramJson);
 Report.SetArrayField("singletonTags", SingletonTags);
 
-Log(f"Component tag inventory: {TagHistogram.Num()} unique tags across {TaggedComponentCount} components ({SingletonTags.Num()} singletons).");
+UE_LOGFMT(LogAngelscript, Log, "Component tag inventory: {} unique tags across {} components ({} singletons).", TagHistogram.Num(), TaggedComponentCount, SingletonTags.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

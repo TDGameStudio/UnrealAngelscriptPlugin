@@ -18,10 +18,10 @@
  * @topic CodeMode
  */
 TArray<FAssetData> CombatAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio/SFX/Combat", CombatAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio/SFX/Combat"), CombatAssets, true);
 
 TArray<FAssetData> FoleyAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio/SFX/Foley", FoleyAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio/SFX/Foley"), FoleyAssets, true);
 
 TArray<FAssetData> CombinedAssets;
 for (int32 i = 0; i < CombatAssets.Num(); ++i)
@@ -61,6 +61,6 @@ Report.SetNumberField("scannedHighFrequencySfx", ScannedSounds);
 Report.SetNumberField("missingConcurrencyCount", UnboundedSounds.Num());
 Report.SetArrayField("unboundedSounds", UnboundedSounds);
 
-Log(f"Audited {ScannedSounds} Combat/Foley sounds; {UnboundedSounds.Num()} lack a concurrency group.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Combat/Foley sounds; {} lack a concurrency group.", ScannedSounds, UnboundedSounds.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

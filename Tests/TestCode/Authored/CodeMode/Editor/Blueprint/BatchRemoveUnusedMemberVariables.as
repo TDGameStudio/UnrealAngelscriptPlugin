@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Gameplay"), Assets, true);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -32,7 +32,7 @@ FJsonArray CleanupRecords;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -99,6 +99,6 @@ Report.SetNumberField("removedVarCount", RemovedVarCount);
 Report.SetNumberField("skippedPublicOrExternal", SkippedPublicOrExternal);
 Report.SetArrayField("cleanupRecords", CleanupRecords);
 
-Log(f"Removed {RemovedVarCount} unused member variables across {CleanedBlueprints} Blueprints ({SkippedPublicOrExternal} public/exposed vars preserved).");
+UE_LOGFMT(LogAngelscript, Log, "Removed {} unused member variables across {} Blueprints ({} public/exposed vars preserved).", RemovedVarCount, CleanedBlueprints, SkippedPublicOrExternal);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

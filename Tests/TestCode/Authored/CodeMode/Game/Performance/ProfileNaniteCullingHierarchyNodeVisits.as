@@ -48,6 +48,6 @@ Report.SetNumberField("visibleClusters", CullStats.VisibleClusters);
 Report.SetNumberField("nodesPerVisibleCluster", NodesPerVisibleCluster);
 Report.SetBoolField("inefficientTraversalFlag", bInefficientTraversal);
 
-Log(f"Nanite culling profile: {CullStats.CandidateInstances} candidates, mainCull={MainPassCullRatePct}%, nodes/cluster={NodesPerVisibleCluster}.");
+UE_LOGFMT(LogAngelscript, Log, "Nanite culling profile: {} candidates, mainCull={}%, nodes/cluster={}.", CullStats.CandidateInstances, MainPassCullRatePct, NodesPerVisibleCluster);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

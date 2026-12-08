@@ -20,7 +20,7 @@
 const int32 MaxAllowedDepth = 12;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 FJsonObject Report;
 FJsonArray DeepAssets;
@@ -93,11 +93,11 @@ Report.SetArrayField("deepAssets", DeepAssets);
 
 if (DeepAssets.Num() > 0)
 {
-	Warning(f"Found {DeepAssets.Num()} WidgetBlueprints exceeding nesting depth {MaxAllowedDepth} (peak depth {GlobalMaxDepth}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} WidgetBlueprints exceeding nesting depth {} (peak depth {}).", DeepAssets.Num(), MaxAllowedDepth, GlobalMaxDepth);
 }
 else
 {
-	Log(f"All {ScannedBlueprints} WidgetBlueprints remain within depth limit {MaxAllowedDepth} (peak depth {GlobalMaxDepth}).");
+	UE_LOGFMT(LogAngelscript, Log, "All {} WidgetBlueprints remain within depth limit {} (peak depth {}).", ScannedBlueprints, MaxAllowedDepth, GlobalMaxDepth);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<bool> is replaced by MoveAssignFrom.
+ * @summary An & TArray<bool> is replaced by MoveAssignFrom.
  * @topic Containers
  *
  * MutateMoveAssignFromBool
  */
 /**
  * @begin MutateMoveAssignFromBool
- * @summary An &inout TArray<bool> is replaced by MoveAssignFrom.
+ * @summary An & TArray<bool> is replaced by MoveAssignFrom.
  * @topic Containers
  */
-void MutateMoveAssignFromBool(TArray<bool>&inout Values)
+void MutateMoveAssignFromBool(TArray<bool>& Values)
 {
 	TArray<bool> Source;
 	Source.Add(false);

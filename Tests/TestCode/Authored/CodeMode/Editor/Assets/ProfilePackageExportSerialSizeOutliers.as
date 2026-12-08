@@ -20,7 +20,7 @@
 const int64 ExportSizeWarnBytes = 8 * 1024 * 1024;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 TSet<FName> SeenPackages;
 TMap<FString, int64> BytesByExportClass;
@@ -57,7 +57,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 			int32 ImpIdx = Exp.ClassIndex.ToImport();
 			if (ImpIdx >= 0 && ImpIdx < Imports.Num())
 			{
-				ClassName = f"{Imports[ImpIdx].ObjectName}";
+				ClassName = FString::Format("{}", Imports[ImpIdx].ObjectName);
 			}
 		}
 
@@ -74,8 +74,8 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		if (Exp.SerialSize > ExportSizeWarnBytes)
 		{
 			FJsonObject Outlier;
-			Outlier.SetStringField("packageName", f"{PackageName}");
-			Outlier.SetStringField("exportName", f"{Exp.ObjectName}");
+			Outlier.SetStringField("packageName", FString::Format("{}", PackageName));
+			Outlier.SetStringField("exportName", FString::Format("{}", Exp.ObjectName));
 			Outlier.SetStringField("exportClass", ClassName);
 			Outlier.SetNumberField("serialSizeMB", float64(Exp.SerialSize) / (1024.0 * 1024.0));
 			Outlier.SetBoolField("isAsset", Exp.bIsAsset);
@@ -85,8 +85,10 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 }
 
 FJsonObject ClassTotalsMB;
-for (auto ClsName, auto TotalBytes : BytesByExportClass)
+for (auto& __Pair : BytesByExportClass)
 {
+	auto ClsName = __Pair.Key;
+	auto TotalBytes = __Pair.Value;
 	if (TotalBytes >= 1024 * 1024)
 	{
 		ClassTotalsMB.SetNumberField(ClsName, float64(TotalBytes) / (1024.0 * 1024.0));
@@ -103,11 +105,11 @@ Report.SetArrayField("exportOutliers", ExportOutliers);
 
 if (ExportOutliers.Num() > 0)
 {
-	Warning(f"Export serial-size audit found {ExportOutliers.Num()} individual UObject exports exceeding 8 MB.");
+	UE_LOGFMT(LogAngelscript, Warning, "Export serial-size audit found {} individual UObject exports exceeding 8 MB.", ExportOutliers.Num());
 }
 else
 {
-	Log(f"All {TotalExports} exports across {SeenPackages.Num()} packages are under the 8 MB serial-size threshold.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} exports across {} packages are under the 8 MB serial-size threshold.", TotalExports, SeenPackages.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

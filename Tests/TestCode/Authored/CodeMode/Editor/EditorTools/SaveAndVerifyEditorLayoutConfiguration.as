@@ -17,7 +17,7 @@
  * @summary Persists the active Unreal Editor tab layout via EditorTabManager::SaveCurrentLayout and verifies the saved JSON payload on disk.
  * @topic CodeMode
  */
-FString LayoutExportPath = f"{FPaths::ProjectSavedDir()}Config/CodeModeVerifiedLayout.json";
+FString LayoutExportPath = FString::Format("{}Config/CodeModeVerifiedLayout.json", FPaths::ProjectSavedDir());
 bool bSaved = EditorTabManager::SaveCurrentLayoutToFile(LayoutExportPath);
 
 FString LayoutContents;
@@ -26,7 +26,7 @@ bool bValidJsonStructure = bReadBack && LayoutContents.Contains("Type") && Layou
 
 if (!bValidJsonStructure)
 {
-	Warning(f"Saved editor layout failed structural verification at {LayoutExportPath}.");
+	UE_LOGFMT(LogAngelscript, Warning, "Saved editor layout failed structural verification at {}.", LayoutExportPath);
 }
 
 FJsonObject Report;
@@ -36,6 +36,6 @@ Report.SetBoolField("readBackSucceeded", bReadBack);
 Report.SetBoolField("validLayoutStructure", bValidJsonStructure);
 Report.SetNumberField("serializedCharCount", LayoutContents.Len());
 
-Log(f"Editor layout save verified={bValidJsonStructure} ({LayoutContents.Len()} chars) at {LayoutExportPath}.");
+UE_LOGFMT(LogAngelscript, Log, "Editor layout save verified={} ({} chars) at {}.", bValidJsonStructure, LayoutContents.Len(), LayoutExportPath);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

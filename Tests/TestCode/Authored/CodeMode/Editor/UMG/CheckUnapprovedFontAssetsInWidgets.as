@@ -23,7 +23,7 @@ ApprovedFontPrefixes.Add("/Game/UI/Fonts/DisplaySerif");
 ApprovedFontPrefixes.Add("/Game/UI/Fonts/MonoNumeric");
 
 TArray<FAssetData> WidgetAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), WidgetAssets, true);
 
 FJsonArray Violations;
 int32 AuditedWidgets = 0;
@@ -32,7 +32,7 @@ int32 AuditedTextNodes = 0;
 for (int32 i = 0; i < WidgetAssets.Num(); ++i)
 {
 	const FAssetData& Asset = WidgetAssets[i];
-	if (Asset.AssetClassPath.GetAssetName() != n"WidgetBlueprint")
+	if (Asset.AssetClassPath.GetAssetName() != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -104,5 +104,5 @@ Report.SetNumberField("unapprovedFontCount", Violations.Num());
 Report.SetArrayField("violations", Violations);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Audited {AuditedTextNodes} text nodes across {AuditedWidgets} WidgetBlueprints; found {Violations.Num()} unapproved font references.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} text nodes across {} WidgetBlueprints; found {} unapproved font references.", AuditedTextNodes, AuditedWidgets, Violations.Num());
 /** @end */

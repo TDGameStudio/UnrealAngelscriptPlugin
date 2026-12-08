@@ -66,6 +66,6 @@ Report.SetNumberField("totalMovesProcessed", TotalMovesProcessed);
 Report.SetNumberField("totalCorrectionsSent", TotalCorrectionsSent);
 Report.SetArrayField("rubberBandingPlayers", RubberBandingPlayers);
 
-Log(f"Movement corrections: {TotalCorrectionsSent}/{TotalMovesProcessed} moves corrected across {CharacterActors.Num()} characters; {RubberBandingPlayers.Num()} players flagged.");
+UE_LOGFMT(LogAngelscript, Log, "Movement corrections: {}/{} moves corrected across {} characters; {} players flagged.", TotalCorrectionsSent, TotalMovesProcessed, CharacterActors.Num(), RubberBandingPlayers.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

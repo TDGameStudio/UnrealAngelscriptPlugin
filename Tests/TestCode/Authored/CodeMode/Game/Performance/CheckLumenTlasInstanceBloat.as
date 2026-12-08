@@ -53,6 +53,6 @@ Report.SetNumberField("ismCullClusterMaxRadius", IsmCullRadius);
 Report.SetBoolField("dynamicRebuildBudgetExceeded", bDynamicRebuildHeavy);
 Report.SetArrayField("categoryBreakdown", TopCategories);
 
-Log(f"HWRT TLAS audit: {RtStats.TotalTlasInstances} instances ({RtStats.TotalBlasMemoryMB} MB BLAS), {RtStats.DynamicBlasRebuildsPerFrame} dynamic rebuilds/frame.");
+UE_LOGFMT(LogAngelscript, Log, "HWRT TLAS audit: {} instances ({} MB BLAS), {} dynamic rebuilds/frame.", RtStats.TotalTlasInstances, RtStats.TotalBlasMemoryMB, RtStats.DynamicBlasRebuildsPerFrame);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

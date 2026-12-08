@@ -1,8 +1,8 @@
 """Offline generator for UnrealDirectivesSugar (G2, GeneratedUE).
 
 Covers UE-specific language sugar & directives:
-1. Format strings `f"{Expr}"` with width/precision/sign/fill format specifiers.
-2. Name literals `n"Literal"`, Text literals `FText::FromString(...)`, UENUM + UMETA(DisplayName=...).
+1. Compile-time `FString::Format(...)` with width/precision/sign/fill format specifiers.
+2. Name literals `FName("Literal")`, Text literals `FText::FromString(...)`, UENUM + UMETA(DisplayName=...).
 3. UE preprocessor flags (`#if EDITOR`, `#if TEST`, etc.) and default statements.
 4. Strictly excludes retired `asset` syntax and `BlueprintGetter`/`BlueprintSetter`.
 """
@@ -29,7 +29,7 @@ enum EGenSugarMode
 int FormatStringBasicAndInt()
 {
 \tint32 Val = 42;
-\tFString S = f"V={Val}";
+\tFString S = FString::Format("V={}", Val);
 \treturn S == "V=42" ? 42 : 0;
 }""",
             "42",
@@ -41,7 +41,7 @@ int FormatStringMultiExpr()
 {
 \tint32 A = 3;
 \tint32 B = 7;
-\tFString S = f"{A}+{B}={A + B}";
+\tFString S = FString::Format("{}+{}={}", A, B, A + B);
 \treturn S == "3+7=10" ? 10 : 0;
 }""",
             "10",
@@ -51,9 +51,9 @@ int FormatStringMultiExpr()
             """\
 int NameLiteralEquality()
 {
-\tFName A = n"GenTag";
-\tFName B = n"GenTag";
-\tFName C = n"Other";
+\tFName A = FName("GenTag");
+\tFName B = FName("GenTag");
+\tFName C = FName("Other");
 \treturn (A == B && A != C) ? 7 : 0;
 }""",
             "7",
@@ -71,7 +71,7 @@ int UEnumUMetaValues()
     )
     return PositiveGroup(
         version_tag="ue-sugar-fstring-fname-umeta",
-        summary="Format strings f\"...\", FName n\"...\" literals, and UENUM/UMETA combinations.",
+        summary="FString::Format(...), FName(\"...\") literals, and UENUM/UMETA combinations.",
         helpers_code=helpers,
         cases=cases,
         extra_topics=("FormatString", "FName", "UMETA"),

@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), AllAssets, true, true);
 
 FJsonArray SpaceViolations;
 FJsonArray SymbolViolations;
@@ -26,8 +26,8 @@ FJsonArray DoubleUnderscoreViolations;
 for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 {
 	FAssetData Asset = AllAssets[Index];
-	FString AssetName = f"{Asset.AssetName}";
-	FString PackagePath = f"{Asset.PackagePath}";
+	FString AssetName = FString::Format("{}", Asset.AssetName);
+	FString PackagePath = FString::Format("{}", Asset.PackagePath);
 	FString FullObjectPath = Asset.GetObjectPathString();
 
 	if (AssetName.Contains(" ") || PackagePath.Contains(" "))
@@ -55,8 +55,8 @@ Report.SetArrayField("underscoreViolations", DoubleUnderscoreViolations);
 
 if (TotalIssues > 0)
 {
-	Warning(f"Character hygiene check flagged {TotalIssues} naming issues across {AllAssets.Num()} assets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Character hygiene check flagged {} naming issues across {} assets.", TotalIssues, AllAssets.Num());
 }
-Log(f"Completed asset character hygiene scan for {AllAssets.Num()} assets.");
+UE_LOGFMT(LogAngelscript, Log, "Completed asset character hygiene scan for {} assets.", AllAssets.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -66,6 +66,6 @@ Report.SetNumberField("activeStreamableHandles", ActiveHandleDebugNames.Num());
 Report.SetNumberField("totalPinnedAssets", TotalPinnedAssets);
 Report.SetArrayField("handles", HandleEntries);
 
-Log(f"Async/Streamable audit: {ActiveHandleDebugNames.Num()} active handles pinning {TotalPinnedAssets} assets ({AsyncLoadingObjects} async-loading objects).");
+UE_LOGFMT(LogAngelscript, Log, "Async/Streamable audit: {} active handles pinning {} assets ({} async-loading objects).", ActiveHandleDebugNames.Num(), TotalPinnedAssets, AsyncLoadingObjects);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

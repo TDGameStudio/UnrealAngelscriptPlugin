@@ -85,7 +85,7 @@ for (int32 Index = 0; Index < Triggers.Num(); ++Index)
 	}
 }
 
-Log(f"Audited {Triggers.Num()} TriggerVolumes: missingOverlap={MissingOverlapCount}, noCollision={NoCollisionCount}, tinyBounds={DegenerateBoundsCount}.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} TriggerVolumes: missingOverlap={}, noCollision={}, tinyBounds={}.", Triggers.Num(), MissingOverlapCount, NoCollisionCount, DegenerateBoundsCount);
 
 FJsonObject Report;
 Report.SetNumberField("totalTriggerVolumes", Triggers.Num());

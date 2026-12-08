@@ -61,7 +61,7 @@ GuidRaw.ParseIntoArrayLines(GuidLines, true);
 
 if (OutLossPercent > 1.0f || SaturatedLines > 0)
 {
-	Warning(f"Network health warning: OutLoss={OutLossPercent}%, SaturatedMarkers={SaturatedLines}.");
+	UE_LOGFMT(LogAngelscript, Warning, "Network health warning: OutLoss={}%, SaturatedMarkers={}.", OutLossPercent, SaturatedLines);
 }
 
 FJsonObject Report;
@@ -72,6 +72,6 @@ Report.SetNumberField("outLossPercent", OutLossPercent);
 Report.SetNumberField("saturatedMarkers", SaturatedLines);
 Report.SetNumberField("netGuidLineCount", GuidLines.Num());
 
-Log(f"Captured net diagnostics: In={InBytesPerSec} B/s, Out={OutBytesPerSec} B/s, NetGUID lines={GuidLines.Num()}.");
+UE_LOGFMT(LogAngelscript, Log, "Captured net diagnostics: In={} B/s, Out={} B/s, NetGUID lines={}.", InBytesPerSec, OutBytesPerSec, GuidLines.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

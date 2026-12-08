@@ -64,7 +64,7 @@ if (bReachedEnd)
 }
 else
 {
-	CodeMode::SessionSet(CursorKey, f"{EndIndex}");
+	CodeMode::SessionSet(CursorKey, FString::Format("{}", EndIndex));
 }
 
 FJsonObject Report;
@@ -75,6 +75,6 @@ Report.SetNumberField("pageCount", PageItems.Num());
 Report.SetBoolField("reachedEnd", bReachedEnd);
 Report.SetArrayField("items", PageItems);
 
-Log(f"Class scan page [{StartIndex}..{EndIndex}) of {AllClasses.Num()} (reachedEnd={bReachedEnd}).");
+UE_LOGFMT(LogAngelscript, Log, "Class scan page [{}..{}) of {} (reachedEnd={}).", StartIndex, EndIndex, AllClasses.Num(), bReachedEnd);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

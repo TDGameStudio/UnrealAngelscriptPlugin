@@ -20,7 +20,7 @@ bool EmptyConstructionUObject()
 	TOptional<UObject> First;
 	TOptional<UObject> Second;
 	bool bDefaultUnset = !First.IsSet() && !Second.IsSet();
-	UObject Object = NewObject(GetTransientPackage(), UTOptionalEmptyConstructionUObjectHost::StaticClass(), n"EmptyConstruction_First", true);
+	UObject Object = NewObject(GetTransientPackage(), UTOptionalEmptyConstructionUObjectHost::StaticClass(), FName("EmptyConstruction_First"), true);
 	if (Object == nullptr)
 	{
 		return false;

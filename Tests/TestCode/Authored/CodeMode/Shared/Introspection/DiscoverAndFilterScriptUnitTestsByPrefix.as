@@ -50,8 +50,10 @@ for (int32 Index = 0; Index < DiscoveredTests.Num(); ++Index)
 }
 
 FJsonArray ModuleHistogram;
-for (auto ModName, auto Count : ModuleCounts)
+for (auto& __Pair : ModuleCounts)
 {
+	auto ModName = __Pair.Key;
+	auto Count = __Pair.Value;
 	FJsonObject Bucket;
 	Bucket.SetStringField("moduleName", ModName);
 	Bucket.SetNumberField("testCount", Count);
@@ -66,6 +68,6 @@ Report.SetNumberField("uniqueTestModules", ModuleCounts.Num());
 Report.SetArrayField("moduleHistogram", ModuleHistogram);
 Report.SetArrayField("sampleTests", SampleTests);
 
-Log(f"Discovered {DiscoveredTests.Num()} AngelScript tests ({UnitTestCount} unit, {IntegrationTestCount} integration across {ModuleCounts.Num()} modules).");
+UE_LOGFMT(LogAngelscript, Log, "Discovered {} AngelScript tests ({} unit, {} integration across {} modules).", DiscoveredTests.Num(), UnitTestCount, IntegrationTestCount, ModuleCounts.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -19,7 +19,7 @@
  */
 float MaxFalloffDistanceCm = 15000.0;
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio/SFX", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio/SFX"), Assets, true);
 
 FJsonArray Violations;
 int32 ScannedSounds = 0;
@@ -65,6 +65,6 @@ Report.SetNumberField("maxFalloffDistanceCm", MaxFalloffDistanceCm);
 Report.SetNumberField("violationCount", Violations.Num());
 Report.SetArrayField("violations", Violations);
 
-Log(f"Audited spatial attenuation policy on {ScannedSounds} SFX sounds; found {Violations.Num()} violations.");
+UE_LOGFMT(LogAngelscript, Log, "Audited spatial attenuation policy on {} SFX sounds; found {} violations.", ScannedSounds, Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -55,11 +55,11 @@ bool bAtRiskOfTruncation = EstimatedMemoryMb > MaxBrickMemoryMb;
 
 if (bAtRiskOfTruncation)
 {
-	Warning(f"Volumetric Lightmap estimate ({EstimatedMemoryMb} MB) exceeds cap ({MaxBrickMemoryMb} MB); dynamic GI quality will truncate.");
+	UE_LOGFMT(LogAngelscript, Warning, "Volumetric Lightmap estimate ({} MB) exceeds cap ({} MB); dynamic GI quality will truncate.", EstimatedMemoryMb, MaxBrickMemoryMb);
 }
 else
 {
-	Log(f"Volumetric Lightmap brick estimate: {EstimatedMemoryMb} MB / {MaxBrickMemoryMb} MB cap (cell size {DetailCellSizeCm} cm).");
+	UE_LOGFMT(LogAngelscript, Log, "Volumetric Lightmap brick estimate: {} MB / {} MB cap (cell size {} cm).", EstimatedMemoryMb, MaxBrickMemoryMb, DetailCellSizeCm);
 }
 
 FJsonObject Report;

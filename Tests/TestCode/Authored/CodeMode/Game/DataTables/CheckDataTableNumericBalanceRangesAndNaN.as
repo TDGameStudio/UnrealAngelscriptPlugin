@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TableAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"DataTable"), TableAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("DataTable")), TableAssets);
 
 FJsonArray NonFiniteFindings;
 FJsonArray NegativeBalanceFindings;
@@ -41,8 +41,10 @@ for (int32 i = 0; i < TableAssets.Num(); ++i)
 	UScriptStruct RowStruct = Table.GetRowStruct();
 	TMap<FName, FDataTableRowView> RowMap = Table.GetRowMap();
 
-	for (auto RowName, auto RowView : RowMap)
+	for (auto& __Pair : RowMap)
 	{
+		auto RowName = __Pair.Key;
+		auto RowView = __Pair.Value;
 		if (!RowView.IsValid())
 		{
 			continue;
@@ -103,6 +105,6 @@ Report.SetArrayField("nonFiniteFindings", NonFiniteFindings);
 Report.SetArrayField("negativeBalanceFindings", NegativeBalanceFindings);
 Report.SetArrayField("extremeOutliers", ExtremeOutliers);
 
-Log(f"DataTable numeric balance audit: {ScannedNumericCells} cells in {ScannedTables} tables; {NonFiniteFindings.Num()} NaN/Inf, {NegativeBalanceFindings.Num()} negative balance, {ExtremeOutliers.Num()} extreme outliers.");
+UE_LOGFMT(LogAngelscript, Log, "DataTable numeric balance audit: {} cells in {} tables; {} NaN/Inf, {} negative balance, {} extreme outliers.", ScannedNumericCells, ScannedTables, NonFiniteFindings.Num(), NegativeBalanceFindings.Num(), ExtremeOutliers.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

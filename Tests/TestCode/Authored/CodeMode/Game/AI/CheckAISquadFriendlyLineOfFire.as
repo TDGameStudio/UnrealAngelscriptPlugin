@@ -25,7 +25,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> RangedShooters;
-GetAllActorsOfClassWithTag(n"RangedAI", RangedShooters);
+GetAllActorsOfClassWithTag(FName("RangedAI"), RangedShooters);
 
 TArray<APlayerController> PlayerControllers;
 GetAllActorsOfClass(PlayerControllers);
@@ -73,7 +73,7 @@ for (int32 i = 0; i < RangedShooters.Num(); ++i)
 	if (bBlocked && Hit.GetActor() != nullptr && Hit.GetActor() != NearestTarget)
 	{
 		AActor HitActor = Hit.GetActor();
-		bool bFriendlyBlocker = HitActor.ActorHasTag(n"RangedAI") || HitActor.ActorHasTag(n"SquadAI");
+		bool bFriendlyBlocker = HitActor.ActorHasTag(FName("RangedAI")) || HitActor.ActorHasTag(FName("SquadAI"));
 		if (bFriendlyBlocker)
 		{
 			FJsonObject Entry;
@@ -95,11 +95,11 @@ Report.SetArrayField("obstructions", Obstructions);
 
 if (Obstructions.Num() > 0)
 {
-	Warning(f"AI squad line-of-fire audit found {Obstructions.Num()} friendly-fire obstructions across {TracesEvaluated} firing lanes.");
+	UE_LOGFMT(LogAngelscript, Warning, "AI squad line-of-fire audit found {} friendly-fire obstructions across {} firing lanes.", Obstructions.Num(), TracesEvaluated);
 }
 else
 {
-	Log(f"AI squad line-of-fire audit clear across {TracesEvaluated} evaluated ranged firing lanes.");
+	UE_LOGFMT(LogAngelscript, Log, "AI squad line-of-fire audit clear across {} evaluated ranged firing lanes.", TracesEvaluated);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

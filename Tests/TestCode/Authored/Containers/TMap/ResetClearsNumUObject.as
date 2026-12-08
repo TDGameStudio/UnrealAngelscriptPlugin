@@ -18,7 +18,7 @@ class UTMapResetClearsNumUObjectHost : UObject
 bool ResetClearsNumUObject()
 {
 	TMap<int, UObject> Map;
-	UObject First = NewObject(GetTransientPackage(), UTMapResetClearsNumUObjectHost::StaticClass(), n"ResetClears_First", true);
+	UObject First = NewObject(GetTransientPackage(), UTMapResetClearsNumUObjectHost::StaticClass(), FName("ResetClears_First"), true);
 	if (First == nullptr)
 	{
 		return false;

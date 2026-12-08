@@ -17,7 +17,7 @@
  * @summary Inspects SwitchEnum and Select nodes across consumer Blueprints of a UserDefinedEnum to detect orphaned pins and missing default branches.
  * @topic CodeMode
  */
-FName TargetEnumPkg = n"/Game/Data/Enums/E_CombatDamageType";
+FName TargetEnumPkg = FName("/Game/Data/Enums/E_CombatDamageType");
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -71,7 +71,7 @@ for (int32 CIdx = 0; CIdx < ConsumerPkgs.Num(); ++CIdx)
 					{
 						OrphanCount += 1;
 					}
-					else if (Pin.Direction == EGPD_Output && Pin.PinType.PinCategory == n"exec" && Pin.LinkedTo.Num() == 0)
+					else if (Pin.Direction == EGPD_Output && Pin.PinType.PinCategory == FName("exec") && Pin.LinkedTo.Num() == 0)
 					{
 						UnwiredEnumPins += 1;
 					}
@@ -109,6 +109,6 @@ Report.SetNumberField("nodesWithOrphanPins", NodesWithOrphanPins);
 Report.SetNumberField("nodesMissingDefaultPin", NodesMissingDefaultPin);
 Report.SetArrayField("findings", Findings);
 
-Log(f"Audited {SwitchNodesScanned} SwitchEnum nodes for {TargetEnumPkg}: {NodesWithOrphanPins} with orphan pins, {NodesMissingDefaultPin} missing default pin.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} SwitchEnum nodes for {}: {} with orphan pins, {} missing default pin.", SwitchNodesScanned, TargetEnumPkg, NodesWithOrphanPins, NodesMissingDefaultPin);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

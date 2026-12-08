@@ -46,6 +46,6 @@ Report.SetNumberField("unbuiltLightingObjectCount", BuildState.UnbuiltLightingOb
 Report.SetBoolField("triggeredBuildPaths", bTriggeredPaths);
 Report.SetBoolField("triggeredBuildLighting", bTriggeredLighting);
 
-Log(f"Build check for '{World.GetName()}': unbuiltLights={BuildState.UnbuiltLightingObjectCount}, navDirty={BuildState.bNavigationNeedsRebuild}, triggeredPaths={bTriggeredPaths}, triggeredLighting={bTriggeredLighting}.");
+UE_LOGFMT(LogAngelscript, Log, "Build check for '{}': unbuiltLights={}, navDirty={}, triggeredPaths={}, triggeredLighting={}.", World.GetName(), BuildState.UnbuiltLightingObjectCount, BuildState.bNavigationNeedsRebuild, bTriggeredPaths, bTriggeredLighting);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

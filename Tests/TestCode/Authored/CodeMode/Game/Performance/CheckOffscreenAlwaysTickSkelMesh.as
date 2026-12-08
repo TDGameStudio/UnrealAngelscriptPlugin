@@ -73,6 +73,6 @@ Report.SetNumberField("alwaysTickAndRefreshCount", AlwaysRefreshTotal);
 Report.SetNumberField("offscreenAlwaysRefreshOffenders", OffscreenWastefulCount);
 Report.SetArrayField("offscreenOffenderSamples", Offenders);
 
-Log(f"Offscreen SkeletalMesh audit: {OffscreenWastefulCount}/{AlwaysRefreshTotal} AlwaysTickPoseAndRefreshBones components were not rendered in the last 1.0s.");
+UE_LOGFMT(LogAngelscript, Log, "Offscreen SkeletalMesh audit: {}/{} AlwaysTickPoseAndRefreshBones components were not rendered in the last 1.0s.", OffscreenWastefulCount, AlwaysRefreshTotal);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

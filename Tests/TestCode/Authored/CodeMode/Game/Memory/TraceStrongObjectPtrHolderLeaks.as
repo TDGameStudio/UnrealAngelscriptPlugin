@@ -65,11 +65,11 @@ Report.SetArrayField("pinnedSamples", NativePinnedEntries);
 
 if (NativePinnedCount > 0)
 {
-	Warning(f"StrongObjectPtr/FGCObject audit found {NativePinnedCount} transient objects pinned by native AddReferencedObjects roots.");
+	UE_LOGFMT(LogAngelscript, Warning, "StrongObjectPtr/FGCObject audit found {} transient objects pinned by native AddReferencedObjects roots.", NativePinnedCount);
 }
 else
 {
-	Log("StrongObjectPtr/FGCObject audit clean: no transient objects pinned by native AddReferencedObjects chains.");
+	UE_LOGFMT(LogAngelscript, Log, "StrongObjectPtr/FGCObject audit clean: no transient objects pinned by native AddReferencedObjects chains.");
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

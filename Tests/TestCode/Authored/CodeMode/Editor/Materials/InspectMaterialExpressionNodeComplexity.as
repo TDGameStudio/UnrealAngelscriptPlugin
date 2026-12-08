@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Materials;
-IAssetRegistry::GetAssetsByPath(n"/Game/Materials", Materials, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Materials"), Materials, true);
 
 FJsonArray ComplexGraphs;
 int32 AuditedCount = 0;
@@ -53,6 +53,6 @@ Report.SetNumberField("auditedMaterials", AuditedCount);
 Report.SetNumberField("flaggedGraphs", ComplexGraphs.Num());
 Report.SetArrayField("complexGraphs", ComplexGraphs);
 
-Log(f"Audited {AuditedCount} material expression graphs; flagged {ComplexGraphs.Num()} with high-cost or custom HLSL nodes.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} material expression graphs; flagged {} with high-cost or custom HLSL nodes.", AuditedCount, ComplexGraphs.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

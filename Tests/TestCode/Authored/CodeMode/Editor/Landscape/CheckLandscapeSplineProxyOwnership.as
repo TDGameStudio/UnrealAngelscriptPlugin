@@ -71,7 +71,7 @@ for (int32 ActorIdx = 0; ActorIdx < SplineActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("splineActorCount", SplineActors.Num());
 Report.SetNumberField("segmentsChecked", SegmentsChecked);
 Report.SetNumberField("ownershipIssueCount", OwnershipIssues.Num());
@@ -79,11 +79,11 @@ Report.SetArrayField("ownershipIssues", OwnershipIssues);
 
 if (OwnershipIssues.Num() > 0)
 {
-	Warning(f"Detected {OwnershipIssues.Num()} long landscape spline segments not placing spline meshes into streaming levels.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} long landscape spline segments not placing spline meshes into streaming levels.", OwnershipIssues.Num());
 }
 else
 {
-	Log(f"Audited {SegmentsChecked} landscape spline segments across {SplineActors.Num()} spline actors with proper streaming ownership.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} landscape spline segments across {} spline actors with proper streaming ownership.", SegmentsChecked, SplineActors.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

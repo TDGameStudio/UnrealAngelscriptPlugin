@@ -47,7 +47,7 @@ class TArrayQueryTypeDirectionTests(unittest.TestCase):
         parentless = [version for version in parsed.versions if version.parent is None]
         self.assertEqual(1, len(parentless))
         self.assertEqual("ReadContainsReportsMembership", parentless[0].tag)
-        self.assertIn(b"const TArray<int32>&in", parentless[0].clean_source)
+        self.assertIn(b"const TArray<int32>&", parentless[0].clean_source)
 
     def test_EmptyConstructionFStringParses(self) -> None:
         parsed = parse_author("Containers/TArray/EmptyConstructionFString.as")

@@ -50,6 +50,6 @@ Report.SetNumberField("activeDirectionalLightCount", ActiveCount);
 Report.SetBoolField("multiSunConflict", ActiveCount > 2);
 Report.SetArrayField("lights", LightList);
 
-Log(f"Checked {DirLights.Num()} DirectionalLight actors ({ActiveCount} active).");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} DirectionalLight actors ({} active).", DirLights.Num(), ActiveCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

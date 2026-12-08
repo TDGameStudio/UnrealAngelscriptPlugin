@@ -19,7 +19,7 @@
  */
 float32 MaxAllowedCullDistance = 15000.0f;
 TArray<FAssetData> NiagaraAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/VFX"), NiagaraAssets, true);
 
 FJsonArray UnculledSystems;
 int32 AuditedSystems = 0;
@@ -57,6 +57,6 @@ Report.SetNumberField("maxAllowedCullDistance", MaxAllowedCullDistance);
 Report.SetNumberField("unculledCount", UnculledSystems.Num());
 Report.SetArrayField("unculledSystems", UnculledSystems);
 
-Log(f"Audited {AuditedSystems} Niagara systems for scalability culling; {UnculledSystems.Num()} lack distance or off-screen culling.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Niagara systems for scalability culling; {} lack distance or off-screen culling.", AuditedSystems, UnculledSystems.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

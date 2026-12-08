@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), BlueprintAssets, true);
 
 FJsonArray ReliableRpcRisks;
 int32 AuditedBlueprints = 0;
@@ -26,13 +26,13 @@ int32 TotalReliableRpcCalls = 0;
 for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 {
 	FAssetData Asset = BlueprintAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
 
 	AuditedBlueprints += 1;
-	FString PackagePath = f"{Asset.PackageName}";
+	FString PackagePath = FString::Format("{}", Asset.PackageName);
 	TArray<FBlueprintNodeInfo> Nodes = BlueprintAudit::GetAllNodes(PackagePath);
 
 	for (int32 NodeIdx = 0; NodeIdx < Nodes.Num(); ++NodeIdx)
@@ -60,7 +60,7 @@ for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 		Risk.SetBoolField("reachableFromTick", bFromTick);
 		Risk.SetBoolField("reachableFromTimelineUpdate", bFromTimeline);
 		ReliableRpcRisks.AddObject(Risk);
-		Warning(f"Reliable RPC {Node.TargetMemberName} ({Node.RpcNetScope}) invoked on high-frequency path in {PackagePath}.");
+		UE_LOGFMT(LogAngelscript, Warning, "Reliable RPC {} ({}) invoked on high-frequency path in {}.", Node.TargetMemberName, Node.RpcNetScope, PackagePath);
 	}
 }
 
@@ -70,6 +70,6 @@ Report.SetNumberField("totalReliableRpcCalls", TotalReliableRpcCalls);
 Report.SetNumberField("highFrequencyReliableRisks", ReliableRpcRisks.Num());
 Report.SetArrayField("risks", ReliableRpcRisks);
 
-Log(f"Audited {TotalReliableRpcCalls} Reliable RPC calls across {AuditedBlueprints} Blueprints; flagged {ReliableRpcRisks.Num()} Tick/Timeline saturation risks.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Reliable RPC calls across {} Blueprints; flagged {} Tick/Timeline saturation risks.", TotalReliableRpcCalls, AuditedBlueprints, ReliableRpcRisks.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

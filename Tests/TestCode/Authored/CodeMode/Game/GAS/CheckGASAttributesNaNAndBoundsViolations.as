@@ -88,8 +88,10 @@ for (int32 i = 0; i < AllActors.Num(); ++i)
 			}
 		}
 
-		for (auto AttrName, auto CurVal : CurrentByName)
+		for (auto& __Pair : CurrentByName)
 		{
+			auto AttrName = __Pair.Key;
+			auto CurVal = __Pair.Value;
 			int32 DotPos = AttrName.Find(".");
 			if (DotPos <= 0)
 			{
@@ -98,7 +100,7 @@ for (int32 i = 0; i < AllActors.Num(); ++i)
 
 			FString SetPrefix = AttrName.Left(DotPos + 1);
 			FString FieldOnly = AttrName.Mid(DotPos + 1);
-			FString MaxAttrKey = f"{SetPrefix}Max{FieldOnly}";
+			FString MaxAttrKey = FString::Format("{}Max{}", SetPrefix, FieldOnly);
 			if (CurrentByName.Contains(MaxAttrKey))
 			{
 				float32 MaxVal = CurrentByName[MaxAttrKey];
@@ -127,6 +129,6 @@ Report.SetArrayField("nonFiniteAttributes", NonFiniteAttrs);
 Report.SetArrayField("negativeVitals", NegativeVitals);
 Report.SetArrayField("clampingViolations", ClampingViolations);
 
-Log(f"GAS attribute audit in {World.GetName()}: {InspectedAttributes} attributes across {InspectedASCs} ASCs; {NonFiniteAttrs.Num()} NaN/Inf, {NegativeVitals.Num()} negative vitals, {ClampingViolations.Num()} Current>Max.");
+UE_LOGFMT(LogAngelscript, Log, "GAS attribute audit in {}: {} attributes across {} ASCs; {} NaN/Inf, {} negative vitals, {} Current>Max.", World.GetName(), InspectedAttributes, InspectedASCs, NonFiniteAttrs.Num(), NegativeVitals.Num(), ClampingViolations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

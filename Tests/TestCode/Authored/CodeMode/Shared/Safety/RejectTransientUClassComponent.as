@@ -26,6 +26,6 @@ class UTransientAuditComponent : UActorComponent
 
 void Main()
 {
-	Log("Transient UActorComponent declaration must fail closed before execution.");
+	UE_LOGFMT(LogAngelscript, Log, "Transient UActorComponent declaration must fail closed before execution.");
 }
 /** @end */

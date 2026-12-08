@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> SkelAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/USD/Characters", SkelAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/USD/Characters"), SkelAssets, true);
 
 const int32 MaxUsdJointBudget = 256;
 const float32 RootScaleTolerance = 0.01f;
@@ -31,7 +31,7 @@ FJsonArray AuditFindings;
 for (int32 Index = 0; Index < SkelAssets.Num(); ++Index)
 {
 	FAssetData Asset = SkelAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"SkeletalMesh")
+	if (Asset.AssetClassPath.AssetName != FName("SkeletalMesh"))
 	{
 		continue;
 	}
@@ -68,11 +68,11 @@ for (int32 Index = 0; Index < SkelAssets.Num(); ++Index)
 		FJsonArray MorphJson;
 		for (int32 MorphIdx = 0; MorphIdx < EmptyMorphNames.Num(); ++MorphIdx)
 		{
-			MorphJson.AddString(f"{EmptyMorphNames[MorphIdx]}");
+			MorphJson.AddString(FString::Format("{}", EmptyMorphNames[MorphIdx]));
 		}
 
 		FJsonObject Finding;
-		Finding.SetStringField("packageName", f"{Asset.PackageName}");
+		Finding.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
 		Finding.SetNumberField("boneCount", BoneCount);
 		Finding.SetBoolField("exceedsBoneBudget", bOverBones);
 		Finding.SetBoolField("rootScaleDrift", bRootScaleDrift);
@@ -92,11 +92,11 @@ Report.SetArrayField("findings", AuditFindings);
 
 if (AuditFindings.Num() > 0)
 {
-	Warning(f"USD skeletal audit flagged {AuditFindings.Num()} meshes ({RootScaleDriftCount} root scale drift, {EmptyMorphTargetTotal} empty blendshapes).");
+	UE_LOGFMT(LogAngelscript, Warning, "USD skeletal audit flagged {} meshes ({} root scale drift, {} empty blendshapes).", AuditFindings.Num(), RootScaleDriftCount, EmptyMorphTargetTotal);
 }
 else
 {
-	Log(f"USD skeletal audit passed across {MeshesScanned} SkeletalMeshes.");
+	UE_LOGFMT(LogAngelscript, Log, "USD skeletal audit passed across {} SkeletalMeshes.", MeshesScanned);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

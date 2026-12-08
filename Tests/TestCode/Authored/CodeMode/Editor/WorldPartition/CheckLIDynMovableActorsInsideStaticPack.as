@@ -83,7 +83,7 @@ for (int32 Index = 0; Index < LevelInstances.Num(); ++Index)
 	if (Blockers > 0)
 	{
 		UnpackableActorCount += Blockers;
-		Warning(f"LevelInstance {Instance.GetActorNameOrLabel()} contains {MovableCount} Movable and {TickingCount} ticking actors unsuitable for static packing.");
+		UE_LOGFMT(LogAngelscript, Warning, "LevelInstance {} contains {} Movable and {} ticking actors unsuitable for static packing.", Instance.GetActorNameOrLabel(), MovableCount, TickingCount);
 
 		FJsonObject Entry;
 		Entry.SetStringField("levelInstance", Instance.GetActorNameOrLabel());
@@ -100,6 +100,6 @@ Report.SetNumberField("auditedLoadedInstances", AuditedInstances);
 Report.SetNumberField("totalUnpackableBlockers", UnpackableActorCount);
 Report.SetArrayField("instancesWithBlockers", UnpackableEntries);
 
-Log(f"Audited {AuditedInstances} loaded LevelInstances for static ISM packability; found {UnpackableEntries.Num()} with dynamic/movable blockers.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} loaded LevelInstances for static ISM packability; found {} with dynamic/movable blockers.", AuditedInstances, UnpackableEntries.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

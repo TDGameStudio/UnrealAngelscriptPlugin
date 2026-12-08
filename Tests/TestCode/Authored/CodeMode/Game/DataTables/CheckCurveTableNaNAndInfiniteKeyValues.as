@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> CurveAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"CurveTable"), CurveAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("CurveTable")), CurveAssets);
 
 FJsonArray NonFiniteKeys;
 FJsonArray DuplicateTimeKeys;
@@ -38,8 +38,10 @@ for (int32 i = 0; i < CurveAssets.Num(); ++i)
 	TMap<FName, FRealCurve> RowMap = Table.GetRowMap();
 	bool bIsRich = (Table.GetCurveTableMode() == ECurveTableMode::RichCurves);
 
-	for (auto RowName, auto CurvePtr : RowMap)
+	for (auto& __Pair : RowMap)
 	{
+		auto RowName = __Pair.Key;
+		auto CurvePtr = __Pair.Value;
 		if (CurvePtr == nullptr)
 		{
 			continue;
@@ -103,6 +105,6 @@ Report.SetArrayField("nonFiniteKeys", NonFiniteKeys);
 Report.SetArrayField("duplicateTimeKeys", DuplicateTimeKeys);
 Report.SetArrayField("extremeTangents", ExtremeTangents);
 
-Log(f"CurveTable key integrity: {ScannedKeys} keys checked; {NonFiniteKeys.Num()} NaN/Inf, {DuplicateTimeKeys.Num()} duplicate times, {ExtremeTangents.Num()} tangent spikes.");
+UE_LOGFMT(LogAngelscript, Log, "CurveTable key integrity: {} keys checked; {} NaN/Inf, {} duplicate times, {} tangent spikes.", ScannedKeys, NonFiniteKeys.Num(), DuplicateTimeKeys.Num(), ExtremeTangents.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

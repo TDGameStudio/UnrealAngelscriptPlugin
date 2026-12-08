@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Resettables;
-GetAllActorsOfClassWithTag(n"ResettableInteractive", Resettables);
+GetAllActorsOfClassWithTag(FName("ResettableInteractive"), Resettables);
 
 int32 CleanCount = 0;
 int32 DirtyCount = 0;
@@ -55,7 +55,7 @@ for (int32 Idx = 0; Idx < Resettables.Num(); ++Idx)
 
 		FJsonObject Item;
 		Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-		Item.SetStringField("className", f"{Actor.GetClass().GetName()}");
+		Item.SetStringField("className", FString::Format("{}", Actor.GetClass().GetName()));
 		Item.SetNumberField("dirtyPropertyCount", DiffProps.Num());
 		Item.SetArrayField("dirtyProperties", PropsJson);
 		DirtyActors.AddObject(Item);
@@ -68,6 +68,6 @@ Report.SetNumberField("cleanResetCount", CleanCount);
 Report.SetNumberField("dirtyActorCount", DirtyCount);
 Report.SetArrayField("dirtyActors", DirtyActors);
 
-Log(f"Interactive reset consistency audit: {DirtyCount} of {Resettables.Num()} resettable actors retain non-default state.");
+UE_LOGFMT(LogAngelscript, Log, "Interactive reset consistency audit: {} of {} resettable actors retain non-default state.", DirtyCount, Resettables.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

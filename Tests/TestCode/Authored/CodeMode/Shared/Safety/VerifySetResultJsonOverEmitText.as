@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 CodeMode::Emit("stage=init status=running");
-Log("Running structured result precedence check.");
+UE_LOGFMT(LogAngelscript, Log, "Running structured result precedence check.");
 
 FJsonObject CanonicalResult;
 CanonicalResult.SetStringField("channel", "SetResultJson");
@@ -27,5 +27,5 @@ CanonicalResult.SetNumberField("emittedAfterJson", 1);
 
 CodeMode::SetResultJson(CanonicalResult.SaveToString(false));
 CodeMode::Emit("stage=finalize status=emitted-after-json");
-Log("Completed Emit vs SetResultJson precedence scenario.");
+UE_LOGFMT(LogAngelscript, Log, "Completed Emit vs SetResultJson precedence scenario.");
 /** @end */

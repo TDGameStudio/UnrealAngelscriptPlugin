@@ -62,6 +62,6 @@ Report.SetNumberField("memberHitCount", MemberSignatures.Num());
 Report.SetArrayField("types", DiscoveredTypes);
 Report.SetArrayField("lodMembers", MemberSignatures);
 
-Log(f"Progressive API search found {TypeHits.Num()} StaticMesh types and {MemberSignatures.Num()} LOD members on {PrimaryTypeName}.");
+UE_LOGFMT(LogAngelscript, Log, "Progressive API search found {} StaticMesh types and {} LOD members on {}.", TypeHits.Num(), MemberSignatures.Num(), PrimaryTypeName);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

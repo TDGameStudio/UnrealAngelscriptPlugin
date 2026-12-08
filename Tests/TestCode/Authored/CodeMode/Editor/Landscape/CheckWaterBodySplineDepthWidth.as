@@ -50,19 +50,19 @@ for (int32 Index = 0; Index < WaterBodies.Num(); ++Index)
 		{
 			NegativeDepthCount += 1;
 			bHasIssue = true;
-			PointWarnings.AddString(f"Point {PtIdx} has non-positive depth ({Depth} cm).");
+			PointWarnings.AddString(FString::Format("Point {} has non-positive depth ({} cm).", PtIdx, Depth));
 		}
 		if (BodyType == "River" && Width < 50.0f)
 		{
 			ZeroWidthCount += 1;
 			bHasIssue = true;
-			PointWarnings.AddString(f"River point {PtIdx} has narrow or zero width ({Width} cm).");
+			PointWarnings.AddString(FString::Format("River point {} has narrow or zero width ({} cm).", PtIdx, Width));
 		}
 		if (PrevDepth > 0.0f && FMath::Abs(Depth - PrevDepth) > 500.0f)
 		{
 			DepthSpikeCount += 1;
 			bHasIssue = true;
-			PointWarnings.AddString(f"Abrupt depth jump between points {PtIdx - 1} and {PtIdx}: {PrevDepth} -> {Depth} cm.");
+			PointWarnings.AddString(FString::Format("Abrupt depth jump between points {} and {}: {} -> {} cm.", PtIdx - 1, PtIdx, PrevDepth, Depth));
 		}
 		PrevDepth = Depth;
 	}
@@ -78,7 +78,7 @@ for (int32 Index = 0; Index < WaterBodies.Num(); ++Index)
 	}
 }
 
-Log(f"Audited {AuditedBodies} WaterBody splines: {NegativeDepthCount} non-positive depths, {ZeroWidthCount} narrow river points, {DepthSpikeCount} depth spikes.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} WaterBody splines: {} non-positive depths, {} narrow river points, {} depth spikes.", AuditedBodies, NegativeDepthCount, ZeroWidthCount, DepthSpikeCount);
 
 FJsonObject Report;
 Report.SetNumberField("auditedWaterBodies", AuditedBodies);

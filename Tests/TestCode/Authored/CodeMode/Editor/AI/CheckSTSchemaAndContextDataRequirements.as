@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray Issues;
 int32 ScannedTrees = 0;
@@ -28,7 +28,7 @@ int32 MissingContextCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"StateTree")
+	if (Assets[Index].AssetClassPath.AssetName != FName("StateTree"))
 	{
 		continue;
 	}
@@ -87,11 +87,11 @@ Report.SetArrayField("issues", Issues);
 
 if (Issues.Num() > 0)
 {
-	Warning(f"Detected {Issues.Num()} StateTree schema issues ({NullSchemaCount} null schemas, {DisallowedNodeCount} disallowed nodes, {MissingContextCount} missing contexts).");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} StateTree schema issues ({} null schemas, {} disallowed nodes, {} missing contexts).", Issues.Num(), NullSchemaCount, DisallowedNodeCount, MissingContextCount);
 }
 else
 {
-	Log(f"All {ScannedTrees} UStateTree assets have valid schemas, allowed node types, and complete context data descriptors.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} UStateTree assets have valid schemas, allowed node types, and complete context data descriptors.", ScannedTrees);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

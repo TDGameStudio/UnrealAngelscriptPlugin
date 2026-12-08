@@ -45,7 +45,7 @@ for (int32 i = 0; i < Controllers.Num(); ++i)
 
 	bool bBlendOverlong = (Snap.bHasPendingViewTarget && Snap.BlendTimeRemainingSec > MaxReasonableBlendSec);
 	bool bPendingTargetDestroyed = (Snap.bHasPendingViewTarget && !Snap.bPendingTargetValid);
-	bool bScreenStuckBlackFade = (Snap.FadeAmount >= 0.98f && !Snap.bIsFading && !PC.ActorHasTag(n"State:InCutscene"));
+	bool bScreenStuckBlackFade = (Snap.FadeAmount >= 0.98f && !Snap.bIsFading && !PC.ActorHasTag(FName("State:InCutscene")));
 
 	if (bBlendOverlong || bPendingTargetDestroyed || bScreenStuckBlackFade)
 	{
@@ -70,11 +70,11 @@ Report.SetArrayField("stalledBlends", StalledBlends);
 
 if (StalledBlends.Num() > 0)
 {
-	Warning(f"Camera blend audit detected {StalledBlends.Num()} stalled view-target blends or black-fade locks.");
+	UE_LOGFMT(LogAngelscript, Warning, "Camera blend audit detected {} stalled view-target blends or black-fade locks.", StalledBlends.Num());
 }
 else
 {
-	Log(f"Camera blend and pending view target audit passed across {AuditedCameras} player cameras.");
+	UE_LOGFMT(LogAngelscript, Log, "Camera blend and pending view target audit passed across {} player cameras.", AuditedCameras);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

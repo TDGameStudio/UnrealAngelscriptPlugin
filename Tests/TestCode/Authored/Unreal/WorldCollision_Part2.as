@@ -71,7 +71,7 @@ bool ObserveOverlapAnyTestByObjectTypeNominal(const FVector& Start, const FVecto
 bool ObserveOverlapBlockingTestByProfileNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
-	FName ProfileName = n"BlockAll";
+	FName ProfileName = FName("BlockAll");
 	bool bDefaulted = GetCurrentWorld().OverlapBlockingTestByProfile(Start, FQuat::Identity, ProfileName, Sphere);
 	bool bExplicit = GetCurrentWorld().OverlapBlockingTestByProfile(
 		Start,
@@ -97,7 +97,7 @@ bool ObserveOverlapBlockingTestByProfileNominal(const FVector& Start, const FVec
 bool ObserveOverlapAnyTestByProfileNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
-	FName ProfileName = n"BlockAll";
+	FName ProfileName = FName("BlockAll");
 	bool bDefaulted = GetCurrentWorld().OverlapAnyTestByProfile(Start, FQuat::Identity, ProfileName, Sphere);
 	bool bExplicit = GetCurrentWorld().OverlapAnyTestByProfile(
 		Start,
@@ -189,7 +189,7 @@ bool ObserveOverlapMultiByObjectTypeNominal(const FVector& Start, const FVector&
 bool ObserveOverlapMultiByProfileNominal(const FVector& Start, const FVector& End, bool bExpectHit, TArray<FOverlapResult>& OutHits)
 {
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
-	FName ProfileName = n"BlockAll";
+	FName ProfileName = FName("BlockAll");
 	int32 Before = OutHits.Num();
 	bool bDefaulted = GetCurrentWorld().OverlapMultiByProfile(OutHits, Start, FQuat::Identity, ProfileName, Sphere);
 	TArray<FOverlapResult> ExplicitHits;

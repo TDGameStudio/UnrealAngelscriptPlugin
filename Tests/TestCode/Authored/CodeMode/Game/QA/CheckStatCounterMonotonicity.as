@@ -47,7 +47,7 @@ for (int32 PIdx = 0; PIdx < PlayerStates.Num(); ++PIdx)
 		StatsAudited += 1;
 		double Val = CurrentValues[SIdx];
 		double MaxVal = MaxBounds[SIdx];
-		FString WatermarkKey = f"QA.StatWatermark.{PS.GetPlayerId()}.{StatIds[SIdx]}";
+		FString WatermarkKey = FString::Format("QA.StatWatermark.{}.{}", PS.GetPlayerId(), StatIds[SIdx]);
 
 		bool bNegativeOrNan = !FMath::IsFinite(Val) || Val < 0.0;
 		bool bExceedsBound = MaxVal > 0.0 && Val > MaxVal + 0.001;
@@ -62,7 +62,7 @@ for (int32 PIdx = 0; PIdx < PlayerStates.Num(); ++PIdx)
 				bRegressed = true;
 			}
 		}
-		CodeMode::SessionSet(WatermarkKey, f"{Val}");
+		CodeMode::SessionSet(WatermarkKey, FString::Format("{}", Val));
 
 		if (bNegativeOrNan || bExceedsBound || bRegressed)
 		{
@@ -85,6 +85,6 @@ Report.SetNumberField("regressionCount", Regressions.Num());
 Report.SetBoolField("passed", Regressions.Num() == 0);
 Report.SetArrayField("regressions", Regressions);
 
-Log(f"Monotonic stats audit checked {StatsAudited} counters ({Regressions.Num()} regressions or bound errors).");
+UE_LOGFMT(LogAngelscript, Log, "Monotonic stats audit checked {} counters ({} regressions or bound errors).", StatsAudited, Regressions.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

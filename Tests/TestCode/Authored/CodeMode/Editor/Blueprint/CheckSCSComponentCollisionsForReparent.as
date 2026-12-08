@@ -47,7 +47,7 @@ for (int32 Index = 0; Index < ActorClasses.Num(); ++Index)
 }
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Gameplay"), Assets, true);
 
 FJsonArray Collisions;
 int32 AuditedBlueprints = 0;
@@ -55,7 +55,7 @@ int32 AuditedBlueprints = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -93,11 +93,11 @@ Report.SetArrayField("collisions", Collisions);
 
 if (Collisions.Num() > 0)
 {
-	Warning(f"Found {Collisions.Num()} SCS component name collisions against {TargetASClassName} across {AuditedBlueprints} Blueprints.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} SCS component name collisions against {} across {} Blueprints.", Collisions.Num(), TargetASClassName, AuditedBlueprints);
 }
 else
 {
-	Log(f"No SCS component collisions found against {TargetASClassName} across {AuditedBlueprints} Blueprints.");
+	UE_LOGFMT(LogAngelscript, Log, "No SCS component collisions found against {} across {} Blueprints.", TargetASClassName, AuditedBlueprints);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -71,7 +71,7 @@ for (int32 Index = 0; Index < PhysicsVolumes.Num(); ++Index)
 	VolumeEntries.AddObject(Entry);
 }
 
-Log(f"Audited {PhysicsVolumes.Num()} PhysicsVolumes (water={WaterVolumeCount}, pain={PainVolumeCount}, misconfiguredPain={MisconfiguredPainCount}).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} PhysicsVolumes (water={}, pain={}, misconfiguredPain={}).", PhysicsVolumes.Num(), WaterVolumeCount, PainVolumeCount, MisconfiguredPainCount);
 
 FJsonObject Report;
 Report.SetNumberField("totalPhysicsVolumes", PhysicsVolumes.Num());

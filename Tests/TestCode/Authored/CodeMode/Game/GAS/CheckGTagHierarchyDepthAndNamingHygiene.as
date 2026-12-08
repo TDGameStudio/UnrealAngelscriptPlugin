@@ -74,6 +74,6 @@ Report.SetNumberField("missingCommentCount", MissingCommentCount);
 Report.SetArrayField("deepTags", DeepTags);
 Report.SetArrayField("namingViolations", NamingViolations);
 
-Log(f"GameplayTag hygiene audit: {AllTags.Num()} tags; {DeepTags.Num()} exceed depth {MaxAllowedDepth}, {NamingViolations.Num()} naming issues, {MissingCommentCount} without comments.");
+UE_LOGFMT(LogAngelscript, Log, "GameplayTag hygiene audit: {} tags; {} exceed depth {}, {} naming issues, {} without comments.", AllTags.Num(), DeepTags.Num(), MaxAllowedDepth, NamingViolations.Num(), MissingCommentCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

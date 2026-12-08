@@ -61,7 +61,7 @@ for (int32 Index = 0; Index < AllClasses.Num(); ++Index)
 		Item.SetStringField("sourcePath", SourcePath);
 		Item.SetStringField("reason", Reason);
 		Orphans.AddObject(Item);
-		Warning(f"Orphaned script class {Cls.GetName()} ({ModuleName}): {Reason}.");
+		UE_LOGFMT(LogAngelscript, Warning, "Orphaned script class {} ({}): {}.", Cls.GetName(), ModuleName, Reason);
 	}
 }
 
@@ -71,6 +71,6 @@ Report.SetNumberField("emptyPathCount", EmptyPathCount);
 Report.SetNumberField("missingOnDiskCount", MissingOnDiskCount);
 Report.SetArrayField("orphanedClasses", Orphans);
 
-Log(f"Checked {ScriptClassTotal} script classes and detected {Orphans.Num()} orphaned entries.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} script classes and detected {} orphaned entries.", ScriptClassTotal, Orphans.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -259,7 +259,7 @@ class AAdvancedInputBindingPawn : APawn
 		PlayerInputComponent.BindChord(FInputChord(EKeys::LeftMouseButton, true, false, false, false), EInputEvent::IE_Pressed, ChordDelegate);
 
 		FInputAxisHandlerDynamicSignature AxisKeyDelegate;
-		PlayerInputComponent.BindAxisKey(n"MouseX", AxisKeyDelegate);
+		PlayerInputComponent.BindAxisKey(FName("MouseX"), AxisKeyDelegate);
 
 		FInputVectorAxisHandlerDynamicSignature VectorAxisDelegate;
 		PlayerInputComponent.BindVectorAxis(EKeys::Tilt, VectorAxisDelegate);
@@ -359,9 +359,9 @@ class ACoverageAudioComponentActor : AActor
 		Audio.Stop();
 		bPlaybackControlsCallable = true;
 
-		Audio.SetBoolParameter(n"CoverageBool", true);
-		Audio.SetFloatParameter(n"CoverageFloat", 0.75f);
-		Audio.SetIntParameter(n"CoverageInt", 12);
+		Audio.SetBoolParameter(FName("CoverageBool"), true);
+		Audio.SetFloatParameter(FName("CoverageFloat"), 0.75f);
+		Audio.SetIntParameter(FName("CoverageInt"), 12);
 		bParameterControlsCallable = true;
 
 		bAudioRemainsStoppedWithoutSound = !Audio.IsPlaying();
@@ -1113,7 +1113,7 @@ class UCoverageRootLifecycleComponent : USceneComponent
 		AActor Owner = GetOwner();
 		if (Owner != nullptr)
 		{
-			Owner.Tags.Add(n"RootBeginPlay");
+			Owner.Tags.Add(FName("RootBeginPlay"));
 			BeginPlayOrder = Owner.Tags.Num();
 		}
 	}
@@ -1146,7 +1146,7 @@ class UCoverageChildLifecycleComponent : USceneComponent
 		AActor Owner = GetOwner();
 		if (Owner != nullptr)
 		{
-			Owner.Tags.Add(n"ChildBeginPlay");
+			Owner.Tags.Add(FName("ChildBeginPlay"));
 			BeginPlayOrder = Owner.Tags.Num();
 		}
 	}
@@ -1179,7 +1179,7 @@ class UCoverageLaterLifecycleComponent : UActorComponent
 		AActor Owner = GetOwner();
 		if (Owner != nullptr)
 		{
-			Owner.Tags.Add(n"LaterBeginPlay");
+			Owner.Tags.Add(FName("LaterBeginPlay"));
 			BeginPlayOrder = Owner.Tags.Num();
 		}
 	}
@@ -1212,7 +1212,7 @@ class UCoverageDynamicLifecycleComponent : UActorComponent
 		AActor Owner = GetOwner();
 		if (Owner != nullptr)
 		{
-			Owner.Tags.Add(n"DynamicBeginPlay");
+			Owner.Tags.Add(FName("DynamicBeginPlay"));
 			BeginPlayOrder = Owner.Tags.Num();
 		}
 	}
@@ -1262,7 +1262,7 @@ class ACoverageComponentMultiDynamicLifecycleActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		Tags.Add(n"ActorBeginPlay");
+		Tags.Add(FName("ActorBeginPlay"));
 		ActorBeginPlayOrder = Tags.Num();
 	}
 
@@ -1277,7 +1277,7 @@ class ACoverageComponentMultiDynamicLifecycleActor : AActor
 	UFUNCTION()
 	void CreateRuntimeProbe()
 	{
-		DynamicProbe = UCoverageDynamicLifecycleComponent::Create(this, n"DynamicProbe");
+		DynamicProbe = UCoverageDynamicLifecycleComponent::Create(this, FName("DynamicProbe"));
 		if (DynamicProbe == nullptr)
 		{
 			return;

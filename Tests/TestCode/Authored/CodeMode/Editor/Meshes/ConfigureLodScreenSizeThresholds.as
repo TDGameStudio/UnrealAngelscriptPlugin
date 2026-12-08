@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), Assets, true);
 
 FJsonArray ConfiguredMeshes;
 int32 ScannedCount = 0;
@@ -46,6 +46,6 @@ Report.SetNumberField("scannedMeshes", ScannedCount);
 Report.SetNumberField("configuredCount", ConfiguredMeshes.Num());
 Report.SetArrayField("configuredMeshes", ConfiguredMeshes);
 
-Log(f"Configured standardized LOD screen-size thresholds across {ConfiguredMeshes.Num()} static meshes.");
+UE_LOGFMT(LogAngelscript, Log, "Configured standardized LOD screen-size thresholds across {} static meshes.", ConfiguredMeshes.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -82,6 +82,6 @@ Report.SetNumberField("speedThresholdCmPerSec", HighSpeedThresholdCmPerSec);
 Report.SetNumberField("insufficientLeadCount", InsufficientLeadCount);
 Report.SetArrayField("warnings", Warnings);
 
-Log(f"Player-ahead streaming lead audit: {InsufficientLeadCount} of {FastPawnsCount} high-speed pawns lack dedicated look-ahead streaming sources.");
+UE_LOGFMT(LogAngelscript, Log, "Player-ahead streaming lead audit: {} of {} high-speed pawns lack dedicated look-ahead streaming sources.", InsufficientLeadCount, FastPawnsCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

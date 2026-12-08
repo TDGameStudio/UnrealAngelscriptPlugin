@@ -23,14 +23,14 @@ RequiredCultures.Add("zh-Hans");
 RequiredCultures.Add("ru");
 
 TArray<FAssetData> FontAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI/Fonts", FontAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI/Fonts"), FontAssets, true);
 
 FJsonArray IncompleteFonts;
 int32 InspectedFonts = 0;
 
 for (int32 i = 0; i < FontAssets.Num(); ++i)
 {
-	if (FontAssets[i].AssetClassPath.GetAssetName() != n"Font")
+	if (FontAssets[i].AssetClassPath.GetAssetName() != FName("Font"))
 	{
 		continue;
 	}
@@ -80,5 +80,5 @@ Report.SetNumberField("incompleteFontCount", IncompleteFonts.Num());
 Report.SetArrayField("incompleteFonts", IncompleteFonts);
 
 CodeMode::SetResultJson(Report.SaveToString(false));
-Log(f"Inspected {InspectedFonts} UFont assets; {IncompleteFonts.Num()} lack fallback or required regional sub-typefaces.");
+UE_LOGFMT(LogAngelscript, Log, "Inspected {} UFont assets; {} lack fallback or required regional sub-typefaces.", InspectedFonts, IncompleteFonts.Num());
 /** @end */

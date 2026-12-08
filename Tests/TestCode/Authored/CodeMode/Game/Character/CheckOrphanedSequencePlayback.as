@@ -67,11 +67,11 @@ Report.SetArrayField("flaggedPlayers", FlaggedPlayers);
 
 if (FlaggedPlayers.Num() > 0)
 {
-	Warning(f"LevelSequencePlayer audit flagged {FlaggedPlayers.Num()} orphaned or stuck sequence players out of {Players.Num()}.");
+	UE_LOGFMT(LogAngelscript, Warning, "LevelSequencePlayer audit flagged {} orphaned or stuck sequence players out of {}.", FlaggedPlayers.Num(), Players.Num());
 }
 else
 {
-	Log(f"LevelSequencePlayer audit passed across {Players.Num()} sequence players ({PlayingCount} playing).");
+	UE_LOGFMT(LogAngelscript, Log, "LevelSequencePlayer audit passed across {} sequence players ({} playing).", Players.Num(), PlayingCount);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

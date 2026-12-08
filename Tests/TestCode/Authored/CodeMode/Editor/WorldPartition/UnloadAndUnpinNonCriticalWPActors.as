@@ -61,6 +61,6 @@ Report.SetStringField("worldName", World.GetName().ToString());
 Report.SetNumberField("keptInZoneCount", KeptActors.Num());
 Report.SetNumberField("outsideZoneCount", OutsideCount);
 
-Log(f"Focused work zone: {KeptActors.Num()} actors inside safety box, {OutsideCount} outside.");
+UE_LOGFMT(LogAngelscript, Log, "Focused work zone: {} actors inside safety box, {} outside.", KeptActors.Num(), OutsideCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

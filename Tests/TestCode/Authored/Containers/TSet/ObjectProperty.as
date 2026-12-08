@@ -29,7 +29,7 @@ class UTSetPropertyHost : UObject
 bool ObjectProperty()
 {
 	UTSetPropertyHost Host = Cast<UTSetPropertyHost>(
-		NewObject(GetTransientPackage(), UTSetPropertyHost::StaticClass(), n"TSetProperty_Host", true));
+		NewObject(GetTransientPackage(), UTSetPropertyHost::StaticClass(), FName("TSetProperty_Host"), true));
 	if (Host == nullptr)
 	{
 		return false;
@@ -55,9 +55,9 @@ bool ObjectProperty()
 		return false;
 	}
 
-	Host.Names.Add(n"Player");
-	Host.Names.Add(n"Enemy");
-	if (Host.Names.Num() != 2 || !Host.Names.Contains(n"Player") || !Host.Names.Contains(n"Enemy"))
+	Host.Names.Add(FName("Player"));
+	Host.Names.Add(FName("Enemy"));
+	if (Host.Names.Num() != 2 || !Host.Names.Contains(FName("Player")) || !Host.Names.Contains(FName("Enemy")))
 	{
 		return false;
 	}

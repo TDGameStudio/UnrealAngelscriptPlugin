@@ -13,8 +13,8 @@
 bool IteratorProceed()
 {
 	TMap<FName, int32> Map;
-	Map.Add(n"Alpha", 1);
-	Map.Add(n"Beta", 2);
+	Map.Add(FName("Alpha"), 1);
+	Map.Add(FName("Beta"), 2);
 	TMapIterator<FName, int32> It = Map.Iterator();
 	bool bCanEnter = It.CanProceed;
 	TMapIterator<FName, int32>& Alias = It.Proceed();

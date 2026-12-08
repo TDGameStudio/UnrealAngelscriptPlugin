@@ -53,6 +53,6 @@ Report.SetNumberField("rectLightCount", RectLights.Num());
 Report.SetNumberField("flaggedCount", Flagged.Num());
 Report.SetArrayField("flagged", Flagged);
 
-Log(f"Checked {RectLights.Num()} RectLight actors ({Flagged.Num()} flagged).");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} RectLight actors ({} flagged).", RectLights.Num(), Flagged.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

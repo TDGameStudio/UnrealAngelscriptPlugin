@@ -131,6 +131,6 @@ Report.SetNumberField("hotParentCount", HotParents.Num());
 Report.SetArrayField("hotParents", HotParents);
 Report.SetArrayField("midByActorClass", HotClasses);
 
-Log(f"MID audit: {UniqueMidPaths} unique UMaterialInstanceDynamic objects across {TotalPrimitiveComps} primitives ({HotParents.Num()} hot parent materials).");
+UE_LOGFMT(LogAngelscript, Log, "MID audit: {} unique UMaterialInstanceDynamic objects across {} primitives ({} hot parent materials).", UniqueMidPaths, TotalPrimitiveComps, HotParents.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -49,11 +49,11 @@ for (int32 Idx = 0; Idx < Controllers.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("controllerCount", Controllers.Num());
 Report.SetNumberField("cameraManagerCount", Managers.Num());
 Report.SetArrayField("cameraManagers", Managers);
 
-Log(f"Camera manager inspection: {Managers.Num()} active PlayerCameraManagers.");
+UE_LOGFMT(LogAngelscript, Log, "Camera manager inspection: {} active PlayerCameraManagers.", Managers.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

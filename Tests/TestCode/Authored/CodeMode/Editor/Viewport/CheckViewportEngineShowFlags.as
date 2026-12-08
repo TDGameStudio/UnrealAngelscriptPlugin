@@ -74,11 +74,11 @@ Report.SetObjectField("showFlags", Snapshot);
 
 if (Warnings.Num() > 0)
 {
-	Warning(f"Viewport show-flag audit raised {Warnings.Num()} capture-readiness warning(s).");
+	UE_LOGFMT(LogAngelscript, Warning, "Viewport show-flag audit raised {} capture-readiness warning(s).", Warnings.Num());
 }
 else
 {
-	Log("Active viewport show flags are clean and capture-ready.");
+	UE_LOGFMT(LogAngelscript, Log, "Active viewport show flags are clean and capture-ready.");
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

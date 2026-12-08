@@ -71,18 +71,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedVehicles", AuditedVehicles);
 Report.SetNumberField("drivetrainIssues", DrivetrainIssues);
 Report.SetArrayField("issues", IssueList);
 
 if (DrivetrainIssues > 0)
 {
-	Warning(f"Found {DrivetrainIssues} Chaos Vehicles with redline saturation, invalid RPM bounds, or stuck neutral gears.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Chaos Vehicles with redline saturation, invalid RPM bounds, or stuck neutral gears.", DrivetrainIssues);
 }
 else
 {
-	Log(f"Engine RPM and transmission states verified cleanly across {AuditedVehicles} Chaos Vehicles.");
+	UE_LOGFMT(LogAngelscript, Log, "Engine RPM and transmission states verified cleanly across {} Chaos Vehicles.", AuditedVehicles);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

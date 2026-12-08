@@ -18,7 +18,7 @@
  */
 FARFilter Filter;
 Filter.bRecursivePaths = true;
-Filter.PackagePaths.Add(n"/Game/Art");
+Filter.PackagePaths.Add(FName("/Game/Art"));
 Filter.ClassPaths.Add(FTopLevelAssetPath("/Script/Engine.Texture2D"));
 
 TArray<FAssetData> Textures;
@@ -43,7 +43,7 @@ int32 FullyCompliant = 0;
 for (int32 Index = 0; Index < Textures.Num(); ++Index)
 {
 	FAssetData Asset = Textures[Index];
-	FString Name = f"{Asset.AssetName}";
+	FString Name = FString::Format("{}", Asset.AssetName);
 	bool bHasPrefix = Name.StartsWith("T_");
 
 	bool bHasSuffix = false;
@@ -78,6 +78,6 @@ Report.SetNumberField("missingSuffixCount", MissingSuffix.Num());
 Report.SetArrayField("missingPrefix", MissingPrefix);
 Report.SetArrayField("missingSuffix", MissingSuffix);
 
-Log(f"Texture naming audit: {FullyCompliant}/{Textures.Num()} textures follow T_*_<Channel> convention.");
+UE_LOGFMT(LogAngelscript, Log, "Texture naming audit: {}/{} textures follow T_*_<Channel> convention.", FullyCompliant, Textures.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

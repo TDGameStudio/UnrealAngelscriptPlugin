@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TMap<FString, int> is filled then Remove drops the middle key.
+ * @summary An & TMap<FString, int> is filled then Remove drops the middle key.
  * @topic Containers
  *
  * FillByRemoveKeyDropsPairFString
  */
 /**
  * @begin FillByRemoveKeyDropsPairFString
- * @summary An &out TMap<FString, int> is filled then Remove drops the middle key.
+ * @summary An & TMap<FString, int> is filled then Remove drops the middle key.
  * @topic Containers
  */
-void FillByRemoveKeyDropsPairFString(TMap<FString, int>&out Result)
+void FillByRemoveKeyDropsPairFString(TMap<FString, int>& Result)
 {
 	Result.Add("alpha", 100);
 	Result.Add("beta", 200);

@@ -51,7 +51,7 @@ for (int32 Index = 0; Index < Claims.Num(); ++Index)
 		Item.SetBoolField("hasValidUserActor", Claim.bHasValidUserActor);
 		Item.SetStringField("claimantName", Claim.UserActorName);
 		LeakedClaims.AddObject(Item);
-		Warning(f"SmartObject {Claim.OwnerActorName}[{Claim.SlotIndex}] stuck in {Claim.StateName} for {Claim.ElapsedSeconds}s.");
+		UE_LOGFMT(LogAngelscript, Warning, "SmartObject {}[{}] stuck in {} for {}s.", Claim.OwnerActorName, Claim.SlotIndex, Claim.StateName, Claim.ElapsedSeconds);
 	}
 }
 
@@ -60,6 +60,6 @@ Report.SetNumberField("activeClaimCount", Claims.Num());
 Report.SetNumberField("leakedClaimCount", LeakedClaims.Num());
 Report.SetArrayField("leakedClaims", LeakedClaims);
 
-Log(f"SmartObject reservation audit: {LeakedClaims.Num()} leaked/stuck claims out of {Claims.Num()} active.");
+UE_LOGFMT(LogAngelscript, Log, "SmartObject reservation audit: {} leaked/stuck claims out of {} active.", LeakedClaims.Num(), Claims.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

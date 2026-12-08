@@ -46,10 +46,10 @@ for (int32 Idx = 0; Idx < Controllers.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("listenerCount", Listeners.Num());
 Report.SetArrayField("listeners", Listeners);
 
-Log(f"Audio listener focus inspection: {Listeners.Num()} player listeners.");
+UE_LOGFMT(LogAngelscript, Log, "Audio listener focus inspection: {} player listeners.", Listeners.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

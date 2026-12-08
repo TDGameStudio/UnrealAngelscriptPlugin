@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> GameAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", GameAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), GameAssets, true);
 
 TArray<FName> PackageList;
 TArray<int32> RefCounts;
@@ -84,7 +84,7 @@ for (int32 Rank = 0; Rank < TopLimit && Rank < PackageList.Num(); ++Rank)
 	SelectedIndices.Add(BestIdx);
 	FJsonObject HubObj;
 	HubObj.SetNumberField("rank", Rank + 1);
-	HubObj.SetStringField("packageName", f"{PackageList[BestIdx]}");
+	HubObj.SetStringField("packageName", FString::Format("{}", PackageList[BestIdx]));
 	HubObj.SetNumberField("referencerCount", BestCount);
 	TopHubs.AddObject(HubObj);
 }
@@ -94,6 +94,6 @@ Report.SetNumberField("uniquePackagesEvaluated", Seen.Num());
 Report.SetNumberField("packagesWithReferencers", PackageList.Num());
 Report.SetArrayField("topHubs", TopHubs);
 
-Log(f"Ranked top {TopHubs.Num()} fan-in hub packages out of {Seen.Num()} scanned /Game/ packages.");
+UE_LOGFMT(LogAngelscript, Log, "Ranked top {} fan-in hub packages out of {} scanned /Game/ packages.", TopHubs.Num(), Seen.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

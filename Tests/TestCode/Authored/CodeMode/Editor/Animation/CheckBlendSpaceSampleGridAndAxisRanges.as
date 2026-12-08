@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Animations", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Animations"), Assets, true);
 
 int32 ScannedSpaces = 0;
 FJsonArray Issues;
@@ -72,7 +72,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		Entry.SetNumberField("duplicateCoords", DuplicateCoordCount);
 		Entry.SetNumberField("skeletonMismatches", SkeletonMismatchCount);
 		Issues.AddObject(Entry);
-		Warning(f"BlendSpace issue on {BlendSpace.GetName()}: null={NullSamples}, dupCoords={DuplicateCoordCount}, skelMismatch={SkeletonMismatchCount}.");
+		UE_LOGFMT(LogAngelscript, Warning, "BlendSpace issue on {}: null={}, dupCoords={}, skelMismatch={}.", BlendSpace.GetName(), NullSamples, DuplicateCoordCount, SkeletonMismatchCount);
 	}
 }
 
@@ -81,6 +81,6 @@ Report.SetNumberField("scannedBlendSpaces", ScannedSpaces);
 Report.SetNumberField("issueCount", Issues.Num());
 Report.SetArrayField("issues", Issues);
 
-Log(f"Audited {ScannedSpaces} BlendSpaces; detected {Issues.Num()} sample grid or axis issues.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} BlendSpaces; detected {} sample grid or axis issues.", ScannedSpaces, Issues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

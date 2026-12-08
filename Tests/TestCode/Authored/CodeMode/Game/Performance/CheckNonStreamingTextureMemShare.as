@@ -58,6 +58,6 @@ Report.SetNumberField("largeNeverStreamCount", NeverStreamLargeCount);
 Report.SetBoolField("excessiveNonStreamingShare", NonStreamingSharePct > 35.0);
 Report.SetArrayField("largeNonStreamingTextures", LargeNonStreamingTextures);
 
-Log(f"Non-streaming texture share: {PoolStats.NonStreamingMemoryMB} MB ({NonStreamingSharePct}% of pool), {NeverStreamLargeCount} NeverStream textures >= 4 MB.");
+UE_LOGFMT(LogAngelscript, Log, "Non-streaming texture share: {} MB ({}% of pool), {} NeverStream textures >= 4 MB.", PoolStats.NonStreamingMemoryMB, NonStreamingSharePct, NeverStreamLargeCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

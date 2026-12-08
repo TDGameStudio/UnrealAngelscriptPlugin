@@ -21,14 +21,14 @@ FString RequiredSourceSpace = "ACES - ACEScg";
 FString RequiredTargetSpace = "Output - Rec.709";
 
 TArray<FAssetData> OcioAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/OpenColorIO", n"OpenColorIOConfiguration"), OcioAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/OpenColorIO"), FName("OpenColorIOConfiguration")), OcioAssets);
 
 FJsonArray TransformFailures;
 int32 InspectedConfigs = 0;
 
 for (int32 Index = 0; Index < OcioAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{OcioAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", OcioAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -65,11 +65,11 @@ Report.SetArrayField("transformFailures", TransformFailures);
 
 if (TransformFailures.Num() > 0)
 {
-	Warning(f"OCIO transform parity audit found {TransformFailures.Num()} configs missing display views or valid ACEScg-to-Rec709 transforms.");
+	UE_LOGFMT(LogAngelscript, Warning, "OCIO transform parity audit found {} configs missing display views or valid ACEScg-to-Rec709 transforms.", TransformFailures.Num());
 }
 else
 {
-	Log(f"Verified {InspectedConfigs} OCIO configurations with valid display views and compiled color transforms.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} OCIO configurations with valid display views and compiled color transforms.", InspectedConfigs);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

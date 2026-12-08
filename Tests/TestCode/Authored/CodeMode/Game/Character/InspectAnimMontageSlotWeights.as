@@ -63,7 +63,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 				UAnimMontage Active = Anim.GetCurrentActiveMontage();
 				FJsonObject Item;
 				Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-				Item.SetStringField("montage", Active != nullptr ? f"{Active.GetName()}" : "None");
+				Item.SetStringField("montage", Active != nullptr ? FString::Format("{}", Active.GetName()) : "None");
 				Item.SetNumberField("position", Active != nullptr ? Anim.Montage_GetPosition(Active) : 0.0f);
 				Montages.AddObject(Item);
 			}
@@ -72,11 +72,11 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("animInstanceCount", AnimInstanceCount);
 Report.SetNumberField("activeMontageCount", ActiveMontages);
 Report.SetArrayField("montages", Montages);
 
-Log(f"Anim montage inspection: {AnimInstanceCount} instances, {ActiveMontages} active montages.");
+UE_LOGFMT(LogAngelscript, Log, "Anim montage inspection: {} instances, {} active montages.", AnimInstanceCount, ActiveMontages);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

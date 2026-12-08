@@ -45,8 +45,10 @@ for (int32 SIdx = 0; SIdx < StaleEntries.Num(); ++SIdx)
 }
 
 FJsonObject ClassCounts;
-for (auto ClsName, auto LeakCnt : StaleByActorClass)
+for (auto& __Pair : StaleByActorClass)
 {
+	auto ClsName = __Pair.Key;
+	auto LeakCnt = __Pair.Value;
 	ClassCounts.SetNumberField(ClsName, LeakCnt);
 }
 
@@ -57,11 +59,11 @@ Report.SetArrayField("staleEntries", LeakedDetails);
 
 if (StaleEntries.Num() > 0)
 {
-	Warning(f"Found {StaleEntries.Num()} stale or pending-kill subobjects still registered in actor subobject lists.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} stale or pending-kill subobjects still registered in actor subobject lists.", StaleEntries.Num());
 }
 else
 {
-	Log("All registered replicated subobject handles are valid and live.");
+	UE_LOGFMT(LogAngelscript, Log, "All registered replicated subobject handles are valid and live.");
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

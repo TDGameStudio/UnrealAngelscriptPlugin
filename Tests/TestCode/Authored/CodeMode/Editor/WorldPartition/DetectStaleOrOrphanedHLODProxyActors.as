@@ -62,7 +62,7 @@ for (int32 Index = 0; Index < HlodActors.Num(); ++Index)
 	{
 		FJsonObject Entry;
 		Entry.SetStringField("hlodLabel", HlodActor.GetActorNameOrLabel());
-		Entry.SetStringField("sourceCellName", f"{HlodActor.GetSourceCellName()}");
+		Entry.SetStringField("sourceCellName", FString::Format("{}", HlodActor.GetSourceCellName()));
 		Entry.SetNumberField("lodLevel", HlodActor.GetLODLevel());
 		Entry.SetBoolField("isStaleHash", bIsStale);
 		Entry.SetBoolField("isEmptySourceActors", bIsEmpty);
@@ -72,7 +72,7 @@ for (int32 Index = 0; Index < HlodActors.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalHLODActors", HlodActors.Num());
 Report.SetNumberField("staleCount", StaleCount);
 Report.SetNumberField("emptyCount", EmptyCount);
@@ -81,11 +81,11 @@ Report.SetArrayField("problematicHlodActors", ProblematicHlodActors);
 
 if (ProblematicHlodActors.Num() > 0)
 {
-	Warning(f"Found {ProblematicHlodActors.Num()} stale, empty, or orphaned AWorldPartitionHLOD proxy actors.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} stale, empty, or orphaned AWorldPartitionHLOD proxy actors.", ProblematicHlodActors.Num());
 }
 else
 {
-	Log(f"Verified {HlodActors.Num()} AWorldPartitionHLOD proxy actors are fresh and valid.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} AWorldPartitionHLOD proxy actors are fresh and valid.", HlodActors.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

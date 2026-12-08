@@ -40,11 +40,11 @@ bool bMediumOverBudget = Dist.MediumCount > MediumTierBudget;
 
 if (bHighOverBudget)
 {
-	Warning(f"Mass LOD High tier has {Dist.HighCount} entities (budget {HighTierBudget}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Mass LOD High tier has {} entities (budget {}).", Dist.HighCount, HighTierBudget);
 }
 if (bMediumOverBudget)
 {
-	Warning(f"Mass LOD Medium tier has {Dist.MediumCount} entities (budget {MediumTierBudget}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Mass LOD Medium tier has {} entities (budget {}).", Dist.MediumCount, MediumTierBudget);
 }
 
 FJsonObject Report;
@@ -56,6 +56,6 @@ Report.SetNumberField("totalEntities", TotalCrowd);
 Report.SetBoolField("highOverBudget", bHighOverBudget);
 Report.SetBoolField("mediumOverBudget", bMediumOverBudget);
 
-Log(f"Mass LOD distribution: High={Dist.HighCount}, Med={Dist.MediumCount}, Low={Dist.LowCount}, Off={Dist.OffCount}.");
+UE_LOGFMT(LogAngelscript, Log, "Mass LOD distribution: High={}, Med={}, Low={}, Off={}.", Dist.HighCount, Dist.MediumCount, Dist.LowCount, Dist.OffCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

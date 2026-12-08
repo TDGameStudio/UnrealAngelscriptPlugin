@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 float32 MaxAllowedOffsetDeg = 45.0;
 int32 ScannedRetargeters = 0;
@@ -46,13 +46,15 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	FIKRetargetPose TargetPose = Controller.GetCurrentRetargetPose(ERetargetSourceOrTarget::Target);
 
 	FJsonArray ExtremeOffsets;
-	for (auto BoneName, auto OffsetQuat : TargetPose.BoneRotationOffsets)
+	for (auto& __Pair : TargetPose.BoneRotationOffsets)
 	{
+		auto BoneName = __Pair.Key;
+		auto OffsetQuat = __Pair.Value;
 		float32 AngleDeg = FMath::RadiansToDegrees(OffsetQuat.GetAngle());
 		if (AngleDeg > MaxAllowedOffsetDeg)
 		{
 			FJsonObject BoneItem;
-			BoneItem.SetStringField("bone", f"{BoneName}");
+			BoneItem.SetStringField("bone", FString::Format("{}", BoneName));
 			BoneItem.SetNumberField("angleDeg", AngleDeg);
 			ExtremeOffsets.AddObject(BoneItem);
 		}
@@ -62,7 +64,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	{
 		FJsonObject Entry;
 		Entry.SetStringField("retargeter", Retargeter.GetPathName());
-		Entry.SetStringField("targetPose", f"{CurrentTargetPose}");
+		Entry.SetStringField("targetPose", FString::Format("{}", CurrentTargetPose));
 		Entry.SetBoolField("enableRoot", GlobalSettings.bEnableRoot);
 		Entry.SetBoolField("enableFK", GlobalSettings.bEnableFK);
 		Entry.SetBoolField("enableIK", GlobalSettings.bEnableIK);
@@ -76,6 +78,6 @@ Report.SetNumberField("scannedRetargeters", ScannedRetargeters);
 Report.SetNumberField("findingCount", Findings.Num());
 Report.SetArrayField("findings", Findings);
 
-Log(f"Audited global settings and retarget poses on {ScannedRetargeters} IK Retargeters; flagged {Findings.Num()} assets.");
+UE_LOGFMT(LogAngelscript, Log, "Audited global settings and retarget poses on {} IK Retargeters; flagged {} assets.", ScannedRetargeters, Findings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

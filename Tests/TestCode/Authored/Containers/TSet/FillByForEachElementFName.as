@@ -1,20 +1,20 @@
 /**
  * @version v1
- * @summary An &out TSet<FName> is filled by range-for from a local source.
+ * @summary An & TSet<FName> is filled by range-for from a local source.
  * @topic Containers
  *
  * FillByForEachElementFName
  */
 /**
  * @begin FillByForEachElementFName
- * @summary An &out TSet<FName> is filled by range-for from a local source.
+ * @summary An & TSet<FName> is filled by range-for from a local source.
  * @topic Containers
  */
-void FillByForEachElementFName(TSet<FName>&out Result)
+void FillByForEachElementFName(TSet<FName>& Result)
 {
 	TSet<FName> Source;
-	Source.Add(n"Red");
-	Source.Add(n"Green");
+	Source.Add(FName("Red"));
+	Source.Add(FName("Green"));
 	for (FName Value : Source)
 	{
 		Result.Add(Value);

@@ -78,6 +78,6 @@ Report.SetNumberField("gameContentSubsystems", GameContentCount);
 Report.SetNumberField("otherSubsystems", OtherCount);
 Report.SetArrayField("scriptSubsystems", ScriptSubsystems);
 
-Log(f"Classified {SubsystemClasses.Num()} USubsystem subclasses ({NativeEngineCount} native, {AngelscriptCount} AngelScript, {GameContentCount} game).");
+UE_LOGFMT(LogAngelscript, Log, "Classified {} USubsystem subclasses ({} native, {} AngelScript, {} game).", SubsystemClasses.Num(), NativeEngineCount, AngelscriptCount, GameContentCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

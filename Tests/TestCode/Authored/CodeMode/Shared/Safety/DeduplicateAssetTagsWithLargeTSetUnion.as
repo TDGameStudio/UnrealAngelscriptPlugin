@@ -21,13 +21,13 @@ TSet<FName> CandidateTags;
 
 for (int32 Index = 0; Index < 300; ++Index)
 {
-	FName TagName = FName(f"AssetTag_{Index % 180}");
+	FName TagName = FName(FString::Format("AssetTag_{}", Index % 180));
 	BaselineTags.Add(TagName);
 }
 
 for (int32 Index = 90; Index < 390; ++Index)
 {
-	FName TagName = FName(f"AssetTag_{Index % 240}");
+	FName TagName = FName(FString::Format("AssetTag_{}", Index % 240));
 	CandidateTags.Add(TagName);
 }
 
@@ -66,6 +66,6 @@ Report.SetNumberField("intersectionCount", IntersectionCount);
 Report.SetNumberField("onlyBaselineCount", OnlyBaselineCount);
 Report.SetNumberField("onlyCandidateCount", OnlyCandidateCount);
 
-Log(f"TSet algebra complete: union={UnionTags.Num()}, intersection={IntersectionCount}");
+UE_LOGFMT(LogAngelscript, Log, "TSet algebra complete: union={}, intersection={}", UnionTags.Num(), IntersectionCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

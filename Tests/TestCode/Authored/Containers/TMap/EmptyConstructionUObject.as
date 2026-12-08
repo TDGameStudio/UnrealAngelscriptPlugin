@@ -18,7 +18,7 @@ class UTMapEmptyConstructionUObjectHost : UObject
 bool EmptyConstructionUObject()
 {
 	TMap<int, UObject> Map;
-	UObject Probe = NewObject(GetTransientPackage(), UTMapEmptyConstructionUObjectHost::StaticClass(), n"EmptyConstruction_Probe", true);
+	UObject Probe = NewObject(GetTransientPackage(), UTMapEmptyConstructionUObjectHost::StaticClass(), FName("EmptyConstruction_Probe"), true);
 	return Map.IsEmpty() && Map.Num() == 0 && !Map.Contains(42) && Probe != nullptr;
 }
 /** @end */

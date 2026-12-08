@@ -37,7 +37,7 @@ for (int32 Idx = 0; Idx < PhysicsCVars.Num(); ++Idx)
 	if (bIsCheat)
 	{
 		CheatActiveCount += 1;
-		Warning(f"Physics cheat CVar modified: {Info.Name}={Info.StringValue} (setBy={Info.PriorityName}).");
+		UE_LOGFMT(LogAngelscript, Warning, "Physics cheat CVar modified: {}={} (setBy={}).", Info.Name, Info.StringValue, Info.PriorityName);
 	}
 
 	if (OverriddenPhysicsVars.Num() < 50)
@@ -58,6 +58,6 @@ Report.SetNumberField("nonDefaultCount", NonDefaultCount);
 Report.SetNumberField("activeCheatCount", CheatActiveCount);
 Report.SetArrayField("overrides", OverriddenPhysicsVars);
 
-Log(f"Audited {PhysicsCVars.Num()} p.* Chaos physics CVars: {NonDefaultCount} non-default, {CheatActiveCount} cheat-flagged.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} p.* Chaos physics CVars: {} non-default, {} cheat-flagged.", PhysicsCVars.Num(), NonDefaultCount, CheatActiveCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

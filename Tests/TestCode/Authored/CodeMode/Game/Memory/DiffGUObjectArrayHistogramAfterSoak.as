@@ -30,8 +30,10 @@ FJsonArray GrownClasses;
 int32 TotalReclaimed = 0;
 int32 TotalGrown = 0;
 
-for (auto Key, auto BeforeVal : BeforeHist)
+for (auto& __Pair : BeforeHist)
 {
+	auto Key = __Pair.Key;
+	auto BeforeVal = __Pair.Value;
 	int32 AfterVal = AfterHist.Contains(Key) ? AfterHist[Key] : 0;
 	int32 Delta = AfterVal - BeforeVal;
 	if (Delta < 0)
@@ -67,6 +69,6 @@ Report.SetNumberField("totalObjectsGrown", TotalGrown);
 Report.SetArrayField("reclaimedClasses", ReclaimedClasses);
 Report.SetArrayField("grownClasses", GrownClasses);
 
-Log(f"GC histogram diff: reclaimed {TotalReclaimed} UObjects, unexpected growth {TotalGrown} across {BeforeHist.Num()} classes.");
+UE_LOGFMT(LogAngelscript, Log, "GC histogram diff: reclaimed {} UObjects, unexpected growth {} across {} classes.", TotalReclaimed, TotalGrown, BeforeHist.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

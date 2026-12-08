@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TOptional<UObject> copies by assignment and compares equal.
+ * @summary A const& TOptional<UObject> copies by assignment and compares equal.
  * @topic Containers
  *
  * ReadCopyAssignUObject
  */
 /**
  * @begin ReadCopyAssignUObject
- * @summary A const&in TOptional<UObject> copies by assignment and compares equal.
+ * @summary A const& TOptional<UObject> copies by assignment and compares equal.
  * @topic Containers
  */
-bool ReadCopyAssignUObject(const TOptional<UObject>&in Value)
+bool ReadCopyAssignUObject(const TOptional<UObject>& Value)
 {
 	TOptional<UObject> Copy;
 	Copy = Value;

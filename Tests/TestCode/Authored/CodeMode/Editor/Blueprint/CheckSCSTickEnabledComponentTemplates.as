@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/"), BlueprintAssets, true);
 
 FJsonArray TickingCosmetics;
 int32 AuditedNodes = 0;
@@ -67,6 +67,6 @@ Report.SetNumberField("auditedCosmeticTemplates", AuditedNodes);
 Report.SetNumberField("tickEnabledCount", TickingCosmetics.Num());
 Report.SetArrayField("tickingCosmetics", TickingCosmetics);
 
-Log(f"Audited {AuditedNodes} cosmetic SCS component templates; found {TickingCosmetics.Num()} with ticking enabled.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} cosmetic SCS component templates; found {} with ticking enabled.", AuditedNodes, TickingCosmetics.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

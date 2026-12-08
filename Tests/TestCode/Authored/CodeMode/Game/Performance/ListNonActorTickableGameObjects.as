@@ -67,6 +67,6 @@ Report.SetNumberField("tickWhenPausedCount", TickWhenPausedCount);
 Report.SetNumberField("debugOrEditorNamedCount", DebugOrEditorNamedCount);
 Report.SetArrayField("tickables", TickableList);
 
-Log(f"FTickableGameObject audit: {Tickables.Num()} registered, {AlwaysTickCount} active, {DebugOrEditorNamedCount} debug/editor-named.");
+UE_LOGFMT(LogAngelscript, Log, "FTickableGameObject audit: {} registered, {} active, {} debug/editor-named.", Tickables.Num(), AlwaysTickCount, DebugOrEditorNamedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

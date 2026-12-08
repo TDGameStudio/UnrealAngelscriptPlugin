@@ -61,6 +61,6 @@ Report.SetNumberField("structsAudited", StructNames.Num());
 Report.SetNumberField("totalFieldsDiscovered", TotalFieldsDiscovered);
 Report.SetArrayField("structs", StructReports);
 
-Log(f"Audited {StructNames.Num()} core structs via FAngelscriptApiSearch ({TotalFieldsDiscovered} bound fields).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} core structs via FAngelscriptApiSearch ({} bound fields).", StructNames.Num(), TotalFieldsDiscovered);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

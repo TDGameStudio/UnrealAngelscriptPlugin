@@ -62,7 +62,7 @@ for (int32 Index = 0; Index < AllClasses.Num(); ++Index)
 	}
 }
 
-CodeMode::SessionSet("last_query_match_count", f"{TotalMatches}");
+CodeMode::SessionSet("last_query_match_count", FString::Format("{}", TotalMatches));
 
 FJsonObject Report;
 Report.SetStringField("queryPrefix", QueryPrefix);
@@ -72,6 +72,6 @@ Report.SetNumberField("returnedCount", MatchedClasses.Num());
 Report.SetBoolField("truncated", TotalMatches > MatchedClasses.Num());
 Report.SetArrayField("matches", MatchedClasses);
 
-Log(f"Filtered UClasses by '{QueryPrefix}': {TotalMatches} matches (returned {MatchedClasses.Num()}).");
+UE_LOGFMT(LogAngelscript, Log, "Filtered UClasses by '{}': {} matches (returned {}).", QueryPrefix, TotalMatches, MatchedClasses.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

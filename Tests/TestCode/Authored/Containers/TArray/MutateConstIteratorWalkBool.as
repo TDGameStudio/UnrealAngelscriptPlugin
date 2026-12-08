@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<bool> is walked in place with an iterator.
+ * @summary An & TArray<bool> is walked in place with an iterator.
  * @topic Containers
  *
  * MutateConstIteratorWalkBool
  */
 /**
  * @begin MutateConstIteratorWalkBool
- * @summary An &inout TArray<bool> is walked in place with an iterator.
+ * @summary An & TArray<bool> is walked in place with an iterator.
  * @topic Containers
  */
-void MutateConstIteratorWalkBool(TArray<bool>&inout Values)
+void MutateConstIteratorWalkBool(TArray<bool>& Values)
 {
 	TArrayIterator<bool> Iterator = Values.Iterator();
 	while (Iterator.CanProceed)

@@ -23,13 +23,13 @@ if (AssetSubsys == nullptr)
 }
 
 TArray<FAssetData> AllUiTextures;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", AllUiTextures, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), AllUiTextures, true);
 TSet<FString> KnownTexturePackages;
 for (int32 Index = 0; Index < AllUiTextures.Num(); ++Index)
 {
-	if (AllUiTextures[Index].AssetClassPath.AssetName == n"Texture2D")
+	if (AllUiTextures[Index].AssetClassPath.AssetName == FName("Texture2D"))
 	{
-		KnownTexturePackages.Add(f"{AllUiTextures[Index].PackageName}");
+		KnownTexturePackages.Add(FString::Format("{}", AllUiTextures[Index].PackageName));
 	}
 }
 
@@ -40,14 +40,14 @@ FJsonArray BrokenIconRefs;
 for (int32 Index = 0; Index < AllUiTextures.Num(); ++Index)
 {
 	FAssetData Asset = AllUiTextures[Index];
-	if (Asset.AssetClassPath.AssetName != n"WidgetBlueprint")
+	if (Asset.AssetClassPath.AssetName != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
 
 	WidgetsChecked += 1;
 	FString SoftPathsRaw;
-	if (!IAssetRegistry::GetAssetTagValue(Asset, n"SoftObjectPaths", SoftPathsRaw) || SoftPathsRaw.IsEmpty())
+	if (!IAssetRegistry::GetAssetTagValue(Asset, FName("SoftObjectPaths"), SoftPathsRaw) || SoftPathsRaw.IsEmpty())
 	{
 		continue;
 	}
@@ -67,7 +67,7 @@ for (int32 Index = 0; Index < AllUiTextures.Num(); ++Index)
 		if (!AssetSubsys.DoesAssetExist(PkgPath))
 		{
 			FJsonObject Broken;
-			Broken.SetStringField("widgetBlueprint", f"{Asset.PackageName}");
+			Broken.SetStringField("widgetBlueprint", FString::Format("{}", Asset.PackageName));
 			Broken.SetStringField("iconPath", Candidate);
 			Broken.SetStringField("reason", "MissingIconPackage");
 			BrokenIconRefs.AddObject(Broken);
@@ -75,7 +75,7 @@ for (int32 Index = 0; Index < AllUiTextures.Num(); ++Index)
 		else if (!KnownTexturePackages.Contains(PkgPath))
 		{
 			FJsonObject WrongType;
-			WrongType.SetStringField("widgetBlueprint", f"{Asset.PackageName}");
+			WrongType.SetStringField("widgetBlueprint", FString::Format("{}", Asset.PackageName));
 			WrongType.SetStringField("iconPath", Candidate);
 			WrongType.SetStringField("reason", "TargetNotUiTexture2D");
 			BrokenIconRefs.AddObject(WrongType);
@@ -95,11 +95,11 @@ Report.SetArrayField("brokenIconRefs", BrokenIconRefs);
 
 if (BrokenIconRefs.Num() > 0)
 {
-	Warning(f"UI icon soft-path audit found {BrokenIconRefs.Num()} missing or mistyped icon references.");
+	UE_LOGFMT(LogAngelscript, Warning, "UI icon soft-path audit found {} missing or mistyped icon references.", BrokenIconRefs.Num());
 }
 else
 {
-	Log(f"Verified {IconPathsVerified} UI icon soft paths across {WidgetsChecked} WidgetBlueprints.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} UI icon soft paths across {} WidgetBlueprints.", IconPathsVerified, WidgetsChecked);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

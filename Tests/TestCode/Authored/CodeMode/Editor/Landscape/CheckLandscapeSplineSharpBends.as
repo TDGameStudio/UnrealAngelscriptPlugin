@@ -112,7 +112,7 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("minSafeTurnRadiusCm", MinSafeTurnRadiusCm);
 Report.SetNumberField("segmentsEvaluated", SegmentsEvaluated);
 Report.SetNumberField("tightestRadiusCm", TightestRadiusCm);
@@ -121,11 +121,11 @@ Report.SetArrayField("sharpBends", SharpBends);
 
 if (SharpBends.Num() > 0)
 {
-	Warning(f"Found {SharpBends.Num()} landscape spline segments with turning radius below {MinSafeTurnRadiusCm} cm.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} landscape spline segments with turning radius below {} cm.", SharpBends.Num(), MinSafeTurnRadiusCm);
 }
 else
 {
-	Log(f"Evaluated {SegmentsEvaluated} landscape spline segments; all curves meet minimum turning radius.");
+	UE_LOGFMT(LogAngelscript, Log, "Evaluated {} landscape spline segments; all curves meet minimum turning radius.", SegmentsEvaluated);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

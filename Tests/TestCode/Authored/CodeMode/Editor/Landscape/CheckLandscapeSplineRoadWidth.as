@@ -90,18 +90,18 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("segmentsChecked", SegmentsChecked);
 Report.SetNumberField("widthAnomalyCount", WidthAnomalies.Num());
 Report.SetArrayField("widthAnomalies", WidthAnomalies);
 
 if (WidthAnomalies.Num() > 0)
 {
-	Warning(f"Detected {WidthAnomalies.Num()} landscape spline segments with narrow widths, abrupt jumps, or zero falloff.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} landscape spline segments with narrow widths, abrupt jumps, or zero falloff.", WidthAnomalies.Num());
 }
 else
 {
-	Log(f"Audited {SegmentsChecked} landscape spline segments with consistent road widths.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} landscape spline segments with consistent road widths.", SegmentsChecked);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

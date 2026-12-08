@@ -76,6 +76,6 @@ Report.SetNumberField("outOfBoundsObjectCount", OutOfBoundsCount);
 Report.SetNumberField("hotspotCellCount", HotspotCells.Num());
 Report.SetArrayField("hotspotCells", HotspotCells);
 
-Log(f"Iris spatial grid: {GridCells.Num()} active cells, {TotalGridObjects} objects, max={MaxObjectsInCell}/cell, {HotspotCells.Num()} hotspots, {OutOfBoundsCount} out-of-bounds.");
+UE_LOGFMT(LogAngelscript, Log, "Iris spatial grid: {} active cells, {} objects, max={}/cell, {} hotspots, {} out-of-bounds.", GridCells.Num(), TotalGridObjects, MaxObjectsInCell, HotspotCells.Num(), OutOfBoundsCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

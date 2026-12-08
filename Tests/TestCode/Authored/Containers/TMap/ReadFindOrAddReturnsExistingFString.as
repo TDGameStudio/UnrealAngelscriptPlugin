@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TMap<FString, int> reports the existing FindOrAdd value.
+ * @summary A const& TMap<FString, int> reports the existing FindOrAdd value.
  * @topic Containers
  *
  * ReadFindOrAddReturnsExistingFString
  */
 /**
  * @begin ReadFindOrAddReturnsExistingFString
- * @summary A const&in TMap<FString, int> reports the existing FindOrAdd value.
+ * @summary A const& TMap<FString, int> reports the existing FindOrAdd value.
  * @topic Containers
  */
-bool ReadFindOrAddReturnsExistingFString(const TMap<FString, int>&in Values)
+bool ReadFindOrAddReturnsExistingFString(const TMap<FString, int>& Values)
 {
 	return Values.Num() == 1 && Values.Contains("delta") && Values["delta"] == 9;
 }

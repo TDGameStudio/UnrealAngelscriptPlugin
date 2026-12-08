@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/"), BlueprintAssets, true);
 
 FJsonArray Collisions;
 
@@ -52,8 +52,10 @@ for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 		}
 	}
 
-	for (auto MapKey, auto MapValue : NameCounts)
+	for (auto& __Pair : NameCounts)
 	{
+		auto MapKey = __Pair.Key;
+		auto MapValue = __Pair.Value;
 		if (MapValue > 1)
 		{
 			FJsonObject Item;
@@ -71,11 +73,11 @@ Report.SetArrayField("collisions", Collisions);
 
 if (Collisions.Num() > 0)
 {
-	Warning(f"Detected {Collisions.Num()} duplicate SCS component variable names across project Blueprints.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} duplicate SCS component variable names across project Blueprints.", Collisions.Num());
 }
 else
 {
-	Log("No duplicate SCS component variable names were detected.");
+	UE_LOGFMT(LogAngelscript, Log, "No duplicate SCS component variable names were detected.");
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

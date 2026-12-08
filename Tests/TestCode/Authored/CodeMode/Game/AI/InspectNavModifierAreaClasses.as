@@ -54,7 +54,7 @@ for (int32 Index = 0; Index < Modifiers.Num(); ++Index)
 		Issue.SetBoolField("isHidden", bHidden);
 		Issue.SetNumberField("maxExtent", MaxDim);
 		FlaggedModifiers.AddObject(Issue);
-		Warning(f"NavModifierVolume {ModVol.GetActorNameOrLabel()} flagged (zero={bZeroExtent}, huge={bOversized}, hidden={bHidden}).");
+		UE_LOGFMT(LogAngelscript, Warning, "NavModifierVolume {} flagged (zero={}, huge={}, hidden={}).", ModVol.GetActorNameOrLabel(), bZeroExtent, bOversized, bHidden);
 	}
 	else
 	{
@@ -68,6 +68,6 @@ Report.SetNumberField("healthyCount", HealthyCount);
 Report.SetNumberField("flaggedCount", FlaggedModifiers.Num());
 Report.SetArrayField("flaggedModifiers", FlaggedModifiers);
 
-Log(f"NavModifierVolume audit: {HealthyCount}/{Modifiers.Num()} healthy, {FlaggedModifiers.Num()} flagged.");
+UE_LOGFMT(LogAngelscript, Log, "NavModifierVolume audit: {}/{} healthy, {} flagged.", HealthyCount, Modifiers.Num(), FlaggedModifiers.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

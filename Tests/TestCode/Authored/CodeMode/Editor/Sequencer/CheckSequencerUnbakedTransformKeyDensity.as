@@ -19,7 +19,7 @@
  */
 float MaxKeysPerSecond = 120.0;
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Cinematics", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Cinematics"), Assets, true);
 
 FJsonArray DenseTracks;
 int32 ScannedTransformSections = 0;
@@ -100,6 +100,6 @@ Report.SetNumberField("maxKeysPerSecondBudget", MaxKeysPerSecond);
 Report.SetNumberField("overDenseSectionCount", DenseTracks.Num());
 Report.SetArrayField("overDenseSections", DenseTracks);
 
-Log(f"Audited key density on {ScannedTransformSections} 3D transform sections; flagged {DenseTracks.Num()} exceeding {MaxKeysPerSecond} keys/sec.");
+UE_LOGFMT(LogAngelscript, Log, "Audited key density on {} 3D transform sections; flagged {} exceeding {} keys/sec.", ScannedTransformSections, DenseTracks.Num(), MaxKeysPerSecond);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

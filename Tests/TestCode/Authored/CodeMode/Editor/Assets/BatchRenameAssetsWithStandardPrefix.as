@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> StagedAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Staging/Imports", StagedAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Staging/Imports"), StagedAssets, true);
 
 FJsonArray RenamedEntries;
 FJsonArray SkippedCollisions;
@@ -49,16 +49,16 @@ for (int32 Index = 0; Index < StagedAssets.Num(); ++Index)
 		continue;
 	}
 
-	FString AssetName = f"{Asset.AssetName}";
+	FString AssetName = FString::Format("{}", Asset.AssetName);
 	if (AssetName.StartsWith(RequiredPrefix))
 	{
 		AlreadyCompliant += 1;
 		continue;
 	}
 
-	FString SourcePath = f"{Asset.PackageName}";
-	FString FolderPath = f"{Asset.PackagePath}";
-	FString DestPath = f"{FolderPath}/{RequiredPrefix}{AssetName}";
+	FString SourcePath = FString::Format("{}", Asset.PackageName);
+	FString FolderPath = FString::Format("{}", Asset.PackagePath);
+	FString DestPath = FString::Format("{}/{}{}", FolderPath, RequiredPrefix, AssetName);
 
 	TArray<FAssetData> Conflicting;
 	IAssetRegistry::GetAssetsByPackageName(FName(DestPath), Conflicting);
@@ -91,6 +91,6 @@ Report.SetNumberField("skippedCollisionCount", SkippedCollisions.Num());
 Report.SetArrayField("renamedAssets", RenamedEntries);
 Report.SetArrayField("skippedCollisions", SkippedCollisions);
 
-Log(f"Prefix batch rename finished: {RenamedEntries.Num()} renamed, {AlreadyCompliant} compliant, {SkippedCollisions.Num()} collisions skipped.");
+UE_LOGFMT(LogAngelscript, Log, "Prefix batch rename finished: {} renamed, {} compliant, {} collisions skipped.", RenamedEntries.Num(), AlreadyCompliant, SkippedCollisions.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

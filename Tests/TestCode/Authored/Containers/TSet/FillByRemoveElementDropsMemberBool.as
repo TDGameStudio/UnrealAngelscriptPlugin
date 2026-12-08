@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TSet<bool> is filled then Remove drops one member.
+ * @summary An & TSet<bool> is filled then Remove drops one member.
  * @topic Containers
  *
  * FillByRemoveElementDropsMemberBool
  */
 /**
  * @begin FillByRemoveElementDropsMemberBool
- * @summary An &out TSet<bool> is filled then Remove drops one member.
+ * @summary An & TSet<bool> is filled then Remove drops one member.
  * @topic Containers
  */
-void FillByRemoveElementDropsMemberBool(TSet<bool>&out Result)
+void FillByRemoveElementDropsMemberBool(TSet<bool>& Result)
 {
 	Result.Add(true);
 	Result.Add(false);

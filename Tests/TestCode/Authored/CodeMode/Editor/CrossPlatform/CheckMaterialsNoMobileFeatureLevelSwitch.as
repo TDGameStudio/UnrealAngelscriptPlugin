@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MaterialAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Materials", MaterialAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Materials"), MaterialAssets, true);
 
 const int32 ComplexInstructionThreshold = 120;
 int32 MasterMaterialsScanned = 0;
@@ -29,7 +29,7 @@ FJsonArray MissingSwitchList;
 for (int32 Index = 0; Index < MaterialAssets.Num(); ++Index)
 {
 	FAssetData Asset = MaterialAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Material")
+	if (Asset.AssetClassPath.AssetName != FName("Material"))
 	{
 		continue;
 	}
@@ -60,7 +60,7 @@ for (int32 Index = 0; Index < MaterialAssets.Num(); ++Index)
 	{
 		MissingSwitchCount += 1;
 		FJsonObject Hit;
-		Hit.SetStringField("packageName", f"{Asset.PackageName}");
+		Hit.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
 		Hit.SetNumberField("sm5PixelInstructions", Sm5PixelInstr);
 		Hit.SetNumberField("sm5VertexInstructions", Sm5VertInstr);
 		Hit.SetBoolField("hasFeatureLevelSwitch", bHasFeatureSwitch);
@@ -77,11 +77,11 @@ Report.SetArrayField("missingSwitchMaterials", MissingSwitchList);
 
 if (MissingSwitchCount > 0)
 {
-	Warning(f"Found {MissingSwitchCount} complex master materials (>{ComplexInstructionThreshold} instructions) missing FeatureLevelSwitch or QualitySwitch mobile fallbacks.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} complex master materials (>{} instructions) missing FeatureLevelSwitch or QualitySwitch mobile fallbacks.", MissingSwitchCount, ComplexInstructionThreshold);
 }
 else
 {
-	Log(f"All {ComplexMaterialsCount} complex master materials include mobile FeatureLevelSwitch or QualitySwitch paths.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} complex master materials include mobile FeatureLevelSwitch or QualitySwitch paths.", ComplexMaterialsCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

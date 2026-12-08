@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), BlueprintAssets, true);
 
 TArray<FString> HeavyAssetClasses;
 HeavyAssetClasses.Add("StaticMesh");
@@ -33,13 +33,13 @@ int32 AuditedBlueprints = 0;
 for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 {
 	FAssetData Asset = BlueprintAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
 
 	AuditedBlueprints += 1;
-	FString PackagePath = f"{Asset.PackageName}";
+	FString PackagePath = FString::Format("{}", Asset.PackageName);
 	TArray<FBlueprintPinObjectRef> PinRefs = BlueprintAudit::GetDefaultObjectPinReferences(PackagePath);
 
 	for (int32 RefIdx = 0; RefIdx < PinRefs.Num(); ++RefIdx)
@@ -66,6 +66,6 @@ Report.SetNumberField("auditedBlueprints", AuditedBlueprints);
 Report.SetNumberField("hardPinLiteralCount", HardPinLiterals.Num());
 Report.SetArrayField("hardPinLiterals", HardPinLiterals);
 
-Log(f"Audited {AuditedBlueprints} Blueprints and detected {HardPinLiterals.Num()} heavy hard-referenced asset literals on K2Node pins.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Blueprints and detected {} heavy hard-referenced asset literals on K2Node pins.", AuditedBlueprints, HardPinLiterals.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

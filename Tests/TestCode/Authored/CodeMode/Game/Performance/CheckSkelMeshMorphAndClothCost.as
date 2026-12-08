@@ -63,6 +63,6 @@ Report.SetNumberField("activeClothComponents", ActiveClothComponents);
 Report.SetNumberField("hotspotCount", HeavyHotspots.Num());
 Report.SetArrayField("skinningHotspots", HeavyHotspots);
 
-Log(f"Skeletal skinning audit: {TotalSkinnedVertices} skinned verts, {TotalActiveMorphs} active morphs, {ActiveClothComponents} active cloth meshes.");
+UE_LOGFMT(LogAngelscript, Log, "Skeletal skinning audit: {} skinned verts, {} active morphs, {} active cloth meshes.", TotalSkinnedVertices, TotalActiveMorphs, ActiveClothComponents);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -21,7 +21,7 @@ int32 VertexInstructionBudget = 160;
 int32 MaxInterpolatorScalars = 16;
 
 TArray<FAssetData> Materials;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", Materials, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), Materials, true);
 
 FJsonArray Offenders;
 int32 WpoMaterialCount = 0;
@@ -63,6 +63,6 @@ Report.SetNumberField("wpoMaterialsAudited", WpoMaterialCount);
 Report.SetNumberField("offenderCount", Offenders.Num());
 Report.SetArrayField("offenders", Offenders);
 
-Log(f"Audited {WpoMaterialCount} WPO materials; flagged {Offenders.Num()} exceeding vertex shader or interpolator limits.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} WPO materials; flagged {} exceeding vertex shader or interpolator limits.", WpoMaterialCount, Offenders.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

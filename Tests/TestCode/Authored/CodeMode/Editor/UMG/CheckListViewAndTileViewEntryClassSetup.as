@@ -80,11 +80,11 @@ Report.SetArrayField("invalidTileDimensions", InvalidTileDimensions);
 
 if (MissingEntryClass.Num() > 0 || InvalidTileDimensions.Num() > 0)
 {
-	Warning(f"Found {MissingEntryClass.Num()} ListViews missing EntryWidgetClass and {InvalidTileDimensions.Num()} invalid TileViews.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} ListViews missing EntryWidgetClass and {} invalid TileViews.", MissingEntryClass.Num(), InvalidTileDimensions.Num());
 }
 else
 {
-	Log(f"Verified {TotalListViews} UListView ({TotalTileViews} UTileView) widgets with valid entry setup.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} UListView ({} UTileView) widgets with valid entry setup.", TotalListViews, TotalTileViews);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

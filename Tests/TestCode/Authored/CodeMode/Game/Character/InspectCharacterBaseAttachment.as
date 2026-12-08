@@ -48,11 +48,11 @@ for (int32 Idx = 0; Idx < Characters.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("characterCount", Characters.Num());
 Report.SetNumberField("attachedCharacterCount", AttachedCount);
 Report.SetArrayField("attachments", Attachments);
 
-Log(f"Character attachment inspection: {AttachedCount}/{Characters.Num()} attached to parent actors.");
+UE_LOGFMT(LogAngelscript, Log, "Character attachment inspection: {}/{} attached to parent actors.", AttachedCount, Characters.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -20,7 +20,7 @@
 const float64 MinPivotShiftCm = 1.0;
 
 TArray<AActor> TargetActors;
-GetAllActorsOfClassWithTag(n"BakePivotBottom", TargetActors);
+GetAllActorsOfClassWithTag(FName("BakePivotBottom"), TargetActors);
 
 int32 BakedCount = 0;
 FJsonArray BakedEntries;
@@ -77,6 +77,6 @@ Report.SetNumberField("candidateCount", TargetActors.Num());
 Report.SetNumberField("bakedPivotCount", BakedCount);
 Report.SetArrayField("bakedActors", BakedEntries);
 
-Log(f"Baked bottom-center pivots on {BakedCount} dynamic mesh actors without shifting world geometry.");
+UE_LOGFMT(LogAngelscript, Log, "Baked bottom-center pivots on {} dynamic mesh actors without shifting world geometry.", BakedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

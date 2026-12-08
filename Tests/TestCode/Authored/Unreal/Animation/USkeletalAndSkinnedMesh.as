@@ -48,14 +48,14 @@ int VerifyGroup(UWorld World)
 	Mesh.SetAnimationMode(EAnimationMode::AnimationBlueprint, false);
 	Mesh.SetAnimInstanceClass(UAnimInstance::StaticClass());
 
-	Mesh.SetMorphTarget(n"Smile", 0.75f, false);
-	if (FMath::Abs(Mesh.GetMorphTarget(n"Smile") - 0.75f) > 0.001f)
+	Mesh.SetMorphTarget(FName("Smile"), 0.75f, false);
+	if (FMath::Abs(Mesh.GetMorphTarget(FName("Smile")) - 0.75f) > 0.001f)
 	{
 		return 5;
 	}
 
 	Mesh.ClearMorphTargets();
-	if (FMath::Abs(Mesh.GetMorphTarget(n"Smile")) > 0.001f)
+	if (FMath::Abs(Mesh.GetMorphTarget(FName("Smile"))) > 0.001f)
 	{
 		return 6;
 	}
@@ -115,7 +115,7 @@ int VerifyGroup(UWorld World)
 	{
 		return 3;
 	}
-	if (Leader.GetBoneIndex(n"Root") != -1)
+	if (Leader.GetBoneIndex(FName("Root")) != -1)
 	{
 		return 4;
 	}
@@ -123,13 +123,13 @@ int VerifyGroup(UWorld World)
 	{
 		return 5;
 	}
-	if (Leader.GetParentBone(n"Root") != NAME_None)
+	if (Leader.GetParentBone(FName("Root")) != NAME_None)
 	{
 		return 6;
 	}
 
-	Leader.HideBoneByName(n"Root", EPhysBodyOp::PBO_None);
-	if (Leader.IsBoneHiddenByName(n"Root"))
+	Leader.HideBoneByName(FName("Root"), EPhysBodyOp::PBO_None);
+	if (Leader.IsBoneHiddenByName(FName("Root")))
 	{
 		return 7;
 	}
@@ -175,14 +175,14 @@ int VerifyGroup(UWorld World)
 	FTransform TargetTransform;
 	TargetTransform.SetLocation(FVector(10.0, 20.0, 30.0));
 
-	Poseable.SetBoneTransformByName(n"MissingBone", TargetTransform, EBoneSpaces::ComponentSpace);
-	FTransform ReadBack = Poseable.GetBoneTransformByName(n"MissingBone", EBoneSpaces::ComponentSpace);
+	Poseable.SetBoneTransformByName(FName("MissingBone"), TargetTransform, EBoneSpaces::ComponentSpace);
+	FTransform ReadBack = Poseable.GetBoneTransformByName(FName("MissingBone"), EBoneSpaces::ComponentSpace);
 	if (ReadBack.GetScale3D().SizeSquared() <= 0.0)
 	{
 		return 3;
 	}
 
-	Poseable.ResetBoneTransformByName(n"MissingBone");
+	Poseable.ResetBoneTransformByName(FName("MissingBone"));
 	Poseable.CopyPoseFromSkeletalComponent(Host.SourceMesh);
 
 	Host.DestroyActor();

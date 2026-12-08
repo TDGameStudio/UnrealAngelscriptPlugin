@@ -53,6 +53,6 @@ Report.SetNumberField("scannedTargetCDOs", ScannedTargetCDOs);
 Report.SetNumberField("riskyCount", RiskyCDOs.Num());
 Report.SetArrayField("riskyCDOs", RiskyCDOs);
 
-Log(f"Scanned {ScannedTargetCDOs} projectile/pickup Blueprint CDOs; found {RiskyCDOs.Num()} risky SpawnCollisionHandlingMethod defaults.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} projectile/pickup Blueprint CDOs; found {} risky SpawnCollisionHandlingMethod defaults.", ScannedTargetCDOs, RiskyCDOs.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

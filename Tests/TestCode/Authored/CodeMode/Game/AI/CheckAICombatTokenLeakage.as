@@ -77,11 +77,11 @@ Report.SetArrayField("leakedTokens", LeakedTokens);
 
 if (LeakedTokens.Num() > 0)
 {
-	Warning(f"AI combat token audit found {LeakedTokens.Num()} leaked or invalid tokens across {Tokens.Num()} active leases.");
+	UE_LOGFMT(LogAngelscript, Warning, "AI combat token audit found {} leaked or invalid tokens across {} active leases.", LeakedTokens.Num(), Tokens.Num());
 }
 else
 {
-	Log(f"AI combat token audit passed across {Tokens.Num()} active attack tokens.");
+	UE_LOGFMT(LogAngelscript, Log, "AI combat token audit passed across {} active attack tokens.", Tokens.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

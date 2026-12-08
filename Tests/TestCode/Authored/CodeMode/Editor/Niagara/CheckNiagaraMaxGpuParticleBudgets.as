@@ -21,7 +21,7 @@ int32 MaxGpuAllocationBudget = 100000;
 int32 MaxGpuSpawnPerFrameBudget = 20000;
 
 TArray<FAssetData> NiagaraAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/VFX"), NiagaraAssets, true);
 
 FJsonArray OverBudgetEmitters;
 int32 TotalGpuEmitters = 0;
@@ -73,6 +73,6 @@ Report.SetNumberField("maxGpuAllocationBudget", MaxGpuAllocationBudget);
 Report.SetNumberField("overBudgetCount", OverBudgetEmitters.Num());
 Report.SetArrayField("overBudgetEmitters", OverBudgetEmitters);
 
-Log(f"Audited {TotalGpuEmitters} GPU emitters; {OverBudgetEmitters.Num()} exceed GPU particle allocation or per-frame spawn budgets.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} GPU emitters; {} exceed GPU particle allocation or per-frame spawn budgets.", TotalGpuEmitters, OverBudgetEmitters.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

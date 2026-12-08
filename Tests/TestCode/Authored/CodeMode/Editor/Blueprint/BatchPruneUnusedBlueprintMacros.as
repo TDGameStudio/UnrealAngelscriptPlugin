@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 int32 RemovedMacros = 0;
 int32 FreedNodeCount = 0;
@@ -28,7 +28,7 @@ FJsonArray PrunedMacros;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -99,6 +99,6 @@ Report.SetNumberField("freedNodeCount", FreedNodeCount);
 Report.SetNumberField("modifiedBlueprints", ModifiedBlueprints);
 Report.SetArrayField("prunedMacros", PrunedMacros);
 
-Log(f"Pruned {RemovedMacros} unused local macros ({FreedNodeCount} graph nodes freed) across {ModifiedBlueprints} Blueprints.");
+UE_LOGFMT(LogAngelscript, Log, "Pruned {} unused local macros ({} graph nodes freed) across {} Blueprints.", RemovedMacros, FreedNodeCount, ModifiedBlueprints);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

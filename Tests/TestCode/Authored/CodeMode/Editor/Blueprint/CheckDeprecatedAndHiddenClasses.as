@@ -79,11 +79,11 @@ Report.SetArrayField("offendingBases", OffendingBases);
 
 if (TotalActiveDescendants > 0)
 {
-	Warning(f"Found {TotalActiveDescendants} project classes deriving from {OffendingBases.Num()} deprecated or hidden base classes.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} project classes deriving from {} deprecated or hidden base classes.", TotalActiveDescendants, OffendingBases.Num());
 }
 else
 {
-	Log(f"No project classes derive from the {DeprecatedBaseCount} deprecated or hidden classes scanned.");
+	UE_LOGFMT(LogAngelscript, Log, "No project classes derive from the {} deprecated or hidden classes scanned.", DeprecatedBaseCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

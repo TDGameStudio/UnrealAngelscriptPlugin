@@ -21,7 +21,7 @@ const float64 MaxSourceToRuntimeRatio = 16.0;
 const int64 MinSourceAuditBytes = 4 * 1024 * 1024;
 
 TArray<FAssetData> TextureAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Texture2D"), TextureAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("Texture2D")), TextureAssets);
 
 FJsonArray BloatedTextures;
 int64 TotalSourceBytes = 0;
@@ -54,7 +54,7 @@ for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 		Item.SetStringField("texturePath", Tex.GetPathName());
 		Item.SetNumberField("sourceWidth", Tex.Source.GetSizeX());
 		Item.SetNumberField("sourceHeight", Tex.Source.GetSizeY());
-		Item.SetStringField("sourceFormat", f"{Tex.Source.GetFormat()}");
+		Item.SetStringField("sourceFormat", FString::Format("{}", Tex.Source.GetFormat()));
 		Item.SetNumberField("sourceMB", float64(SourceBytes) / (1024.0 * 1024.0));
 		Item.SetNumberField("runtimeVramMB", float64(RuntimeBytes) / (1024.0 * 1024.0));
 		Item.SetNumberField("sourceToRuntimeRatio", Ratio);
@@ -71,11 +71,11 @@ Report.SetArrayField("bloatedTextures", BloatedTextures);
 
 if (BloatedTextures.Num() > 0)
 {
-	Warning(f"Texture source audit flagged {BloatedTextures.Num()} textures whose raw source bulk data exceeds {MaxSourceToRuntimeRatio}x cooked VRAM.");
+	UE_LOGFMT(LogAngelscript, Warning, "Texture source audit flagged {} textures whose raw source bulk data exceeds {}x cooked VRAM.", BloatedTextures.Num(), MaxSourceToRuntimeRatio);
 }
 else
 {
-	Log(f"All {AuditedCount} textures maintain balanced source-to-cooked payload ratios.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} textures maintain balanced source-to-cooked payload ratios.", AuditedCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

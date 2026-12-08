@@ -26,27 +26,27 @@ UWidgetBlueprint WidgetBP = Cast<UWidgetBlueprint>(
 );
 if (WidgetBP == nullptr || WidgetBP.WidgetTree == nullptr)
 {
-	Throw(f"Failed to create radial weapon wheel WidgetBlueprint at {TargetFolder}/{AssetName}.");
+	Throw(FString::Format("Failed to create radial weapon wheel WidgetBlueprint at {}/{}.", TargetFolder, AssetName));
 }
 
 UWidgetTree Tree = WidgetBP.WidgetTree;
-UCanvasPanel RootCanvas = Tree.ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass(), n"WheelRootCanvas");
+UCanvasPanel RootCanvas = Tree.ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass(), FName("WheelRootCanvas"));
 Tree.RootWidget = RootCanvas;
 
 // Center selection summary
-UVerticalBox CenterReadout = Tree.ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), n"CenterSelectionReadout");
+UVerticalBox CenterReadout = Tree.ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), FName("CenterSelectionReadout"));
 UCanvasPanelSlot CenterSlot = RootCanvas.AddChildToCanvas(CenterReadout);
 CenterSlot.SetAnchors(FAnchors(0.5f, 0.5f, 0.5f, 0.5f));
 CenterSlot.SetAlignment(FVector2D(0.5f, 0.5f));
 CenterSlot.SetPosition(FVector2D(0.0f, 0.0f));
 CenterSlot.SetAutoSize(true);
 
-UTextBlock SelectedWeaponText = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), n"Txt_SelectedWeapon");
+UTextBlock SelectedWeaponText = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName("Txt_SelectedWeapon"));
 SelectedWeaponText.SetText(FText::FromString("Pulse Rifle"));
 SelectedWeaponText.bIsVariable = true;
 CenterReadout.AddChildToVerticalBox(SelectedWeaponText);
 
-UTextBlock SelectedAmmoText = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), n"Txt_SelectedAmmo");
+UTextBlock SelectedAmmoText = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName("Txt_SelectedAmmo"));
 SelectedAmmoText.SetText(FText::FromString("32 / 160"));
 SelectedAmmoText.bIsVariable = true;
 CenterReadout.AddChildToVerticalBox(SelectedAmmoText);
@@ -62,7 +62,7 @@ for (int32 Sector = 0; Sector < SectorCount; ++Sector)
 	float PosX = FMath::Cos(AngleRad) * WheelRadius;
 	float PosY = FMath::Sin(AngleRad) * WheelRadius;
 
-	UBorder SectorBadge = Tree.ConstructWidget<UBorder>(UBorder::StaticClass(), FName(f"Border_Sector_{Sector}"));
+	UBorder SectorBadge = Tree.ConstructWidget<UBorder>(UBorder::StaticClass(), FName(FString::Format("Border_Sector_{}", Sector)));
 	SectorBadge.SetBrushColor(FLinearColor(0.07f, 0.09f, 0.13f, 0.86f));
 	SectorBadge.SetPadding(FMargin(10.0f, 8.0f, 10.0f, 8.0f));
 	SectorBadge.bIsVariable = true;
@@ -73,16 +73,16 @@ for (int32 Sector = 0; Sector < SectorCount; ++Sector)
 	BadgeSlot.SetPosition(FVector2D(PosX, PosY));
 	BadgeSlot.SetSize(FVector2D(104.0f, 88.0f));
 
-	UVerticalBox CellStack = Tree.ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), FName(f"Stack_Sector_{Sector}"));
+	UVerticalBox CellStack = Tree.ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), FName(FString::Format("Stack_Sector_{}", Sector)));
 	SectorBadge.SetContent(CellStack);
 
-	UImage WeaponIcon = Tree.ConstructWidget<UImage>(UImage::StaticClass(), FName(f"Img_Weapon_{Sector}"));
+	UImage WeaponIcon = Tree.ConstructWidget<UImage>(UImage::StaticClass(), FName(FString::Format("Img_Weapon_{}", Sector)));
 	WeaponIcon.bIsVariable = true;
 	UVerticalBoxSlot IconSlot = CellStack.AddChildToVerticalBox(WeaponIcon);
 	IconSlot.SetSize(FSlateChildSize(ESlateSizeRule::Fill));
 
-	UTextBlock AmmoLabel = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName(f"Txt_Ammo_{Sector}"));
-	AmmoLabel.SetText(FText::FromString(f"S{Sector + 1}"));
+	UTextBlock AmmoLabel = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName(FString::Format("Txt_Ammo_{}", Sector)));
+	AmmoLabel.SetText(FText::FromString(FString::Format("S{}", Sector + 1)));
 	AmmoLabel.bIsVariable = true;
 	UVerticalBoxSlot AmmoSlot = CellStack.AddChildToVerticalBox(AmmoLabel);
 	AmmoSlot.SetHorizontalAlignment(EHorizontalAlignment::HAlign_Center);
@@ -103,6 +103,6 @@ Report.SetNumberField("sectorCount", SectorCount);
 Report.SetNumberField("wheelRadius", WheelRadius);
 Report.SetArrayField("sectors", SectorPositions);
 
-Log(f"Generated {SectorCount}-sector radial weapon wheel at {WidgetBP.GetPathName()} with radius {WheelRadius}.");
+UE_LOGFMT(LogAngelscript, Log, "Generated {}-sector radial weapon wheel at {} with radius {}.", SectorCount, WidgetBP.GetPathName(), WheelRadius);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

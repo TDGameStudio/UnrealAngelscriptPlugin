@@ -17,7 +17,7 @@
  * @summary Discovers staged FBX source files on disk and runs automated headless Interchange imports with Nanite and collision generation settings.
  * @topic CodeMode
  */
-FString StagingDir = f"{FPaths::ProjectDir()}ArtSource/Staging/Props";
+FString StagingDir = FString::Format("{}ArtSource/Staging/Props", FPaths::ProjectDir());
 FString DestContentPath = "/Game/Art/Imported/Props";
 
 UInterchangeManager Manager = UInterchangeManager::GetInterchangeManagerScripted();
@@ -70,6 +70,6 @@ Report.SetNumberField("succeededCount", SucceededCount);
 Report.SetNumberField("failedCount", FailedCount);
 Report.SetArrayField("results", ImportResults);
 
-Log(f"Interchange FBX batch import finished: {SucceededCount} succeeded, {FailedCount} failed out of {FbxFiles.Num()} files.");
+UE_LOGFMT(LogAngelscript, Log, "Interchange FBX batch import finished: {} succeeded, {} failed out of {} files.", SucceededCount, FailedCount, FbxFiles.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

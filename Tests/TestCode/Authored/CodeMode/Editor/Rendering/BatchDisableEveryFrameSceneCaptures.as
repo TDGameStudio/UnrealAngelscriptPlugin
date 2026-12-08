@@ -77,6 +77,6 @@ Report.SetNumberField("planarReflectionCount", PlanarActors.Num());
 Report.SetNumberField("updatedCount", Updated.Num());
 Report.SetArrayField("updated", Updated);
 
-Log(f"Processed {Updated.Num()} scene capture and planar reflection components.");
+UE_LOGFMT(LogAngelscript, Log, "Processed {} scene capture and planar reflection components.", Updated.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -50,7 +50,7 @@ for (int32 Index = 0; Index < Viewers.Num(); ++Index)
 		Item.SetNumberField("fovDegrees", Viewer.FOVDegrees);
 		Item.SetNumberField("streamingRadius", Viewer.StreamingRadius);
 		InvalidViewers.AddObject(Item);
-		Warning(f"Mass LOD viewer {Viewer.HandleLabel} is invalid: validActor={Viewer.bHasValidActor}, FOV={Viewer.FOVDegrees}.");
+		UE_LOGFMT(LogAngelscript, Warning, "Mass LOD viewer {} is invalid: validActor={}, FOV={}.", Viewer.HandleLabel, Viewer.bHasValidActor, Viewer.FOVDegrees);
 	}
 	else
 	{
@@ -60,7 +60,7 @@ for (int32 Index = 0; Index < Viewers.Num(); ++Index)
 
 if (Viewers.Num() == 0)
 {
-	Warning("UMassLODSubsystem has zero registered viewers; all crowd entities may remain Off LOD.");
+	UE_LOGFMT(LogAngelscript, Warning, "UMassLODSubsystem has zero registered viewers; all crowd entities may remain Off LOD.");
 }
 
 FJsonObject Report;
@@ -69,6 +69,6 @@ Report.SetNumberField("validViewerCount", ValidViewerCount);
 Report.SetNumberField("invalidViewerCount", InvalidViewers.Num());
 Report.SetArrayField("invalidViewers", InvalidViewers);
 
-Log(f"Mass LOD viewer audit: {ValidViewerCount}/{Viewers.Num()} valid viewers, {InvalidViewers.Num()} invalid.");
+UE_LOGFMT(LogAngelscript, Log, "Mass LOD viewer audit: {}/{} valid viewers, {} invalid.", ValidViewerCount, Viewers.Num(), InvalidViewers.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -21,6 +21,6 @@ funcdef bool FTransientFilterPredicate(int32 CandidateIndex);
 
 void Main()
 {
-	Log("Transient funcdef declaration must fail closed before execution.");
+	UE_LOGFMT(LogAngelscript, Log, "Transient funcdef declaration must fail closed before execution.");
 }
 /** @end */

@@ -89,6 +89,6 @@ Report.SetNumberField("replicationWarningCount", ReplicationWarnings.Num());
 Report.SetArrayField("uninitializedASCs", UninitializedASCs);
 Report.SetArrayField("replicationWarnings", ReplicationWarnings);
 
-Log(f"GAS registration audit in {World.GetName()}: {TotalASCs} ASCs inspected; {UninitializedASCs.Num()} missing Owner/Avatar, {ReplicationWarnings.Num()} replication mode warnings.");
+UE_LOGFMT(LogAngelscript, Log, "GAS registration audit in {}: {} ASCs inspected; {} missing Owner/Avatar, {} replication mode warnings.", World.GetName(), TotalASCs, UninitializedASCs.Num(), ReplicationWarnings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

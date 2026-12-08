@@ -49,11 +49,11 @@ if (MacroBP != nullptr && MacroBP.BlueprintType == BPTYPE_MacroLibrary)
 			for (int32 PIdx = 0; PIdx < Tunnel.Pins.Num(); ++PIdx)
 			{
 				UEdGraphPin Pin = Tunnel.Pins[PIdx];
-				if (Pin.PinType.PinCategory == n"wildcard")
+				if (Pin.PinType.PinCategory == FName("wildcard"))
 				{
 					bHasWildcard = true;
 				}
-				if (Pin.PinType.PinCategory == n"exec")
+				if (Pin.PinType.PinCategory == FName("exec"))
 				{
 					bPure = false;
 					continue;
@@ -71,7 +71,7 @@ if (MacroBP != nullptr && MacroBP.BlueprintType == BPTYPE_MacroLibrary)
 					{
 						ParamList += ", ";
 					}
-					ParamList += f"{PinTypeName} {Pin.PinName}";
+					ParamList += FString::Format("{} {}", PinTypeName, Pin.PinName);
 				}
 				else if (Tunnel.bCanHaveInputs)
 				{
@@ -85,7 +85,7 @@ if (MacroBP != nullptr && MacroBP.BlueprintType == BPTYPE_MacroLibrary)
 						{
 							ParamList += ", ";
 						}
-						ParamList += f"{PinTypeName}&out {Pin.PinName}";
+						ParamList += FString::Format("{}& {}", PinTypeName, Pin.PinName);
 					}
 				}
 			}
@@ -97,7 +97,7 @@ if (MacroBP != nullptr && MacroBP.BlueprintType == BPTYPE_MacroLibrary)
 		}
 
 		FString Specifier = bPure ? "UFUNCTION(BlueprintPure)" : "UFUNCTION(BlueprintCallable)";
-		FString StubLine = f"{Specifier} {ReturnType} {MacroGraph.GetName()}({ParamList})";
+		FString StubLine = FString::Format("{} {} {}({})", Specifier, ReturnType, MacroGraph.GetName(), ParamList);
 		GeneratedStubCount += 1;
 
 		FJsonObject Entry;
@@ -113,6 +113,6 @@ Report.SetStringField("sourceMacroLibrary", TargetMacroLibPath);
 Report.SetNumberField("generatedStubCount", GeneratedStubCount);
 Report.SetArrayField("stubs", StubManifest);
 
-Log(f"Generated {GeneratedStubCount} AngelScript UFUNCTION stubs from {TargetMacroLibPath}.");
+UE_LOGFMT(LogAngelscript, Log, "Generated {} AngelScript UFUNCTION stubs from {}.", GeneratedStubCount, TargetMacroLibPath);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

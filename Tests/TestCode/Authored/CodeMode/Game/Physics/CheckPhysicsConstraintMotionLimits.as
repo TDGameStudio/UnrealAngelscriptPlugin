@@ -70,7 +70,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			StrainedJoints++;
 			FJsonObject Item;
 			Item.SetStringField("ownerActor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("constraint", f"{Joint.GetName()}");
+			Item.SetStringField("constraint", FString::Format("{}", Joint.GetName()));
 			Item.SetNumberField("swing1Deg", Swing1Deg);
 			Item.SetNumberField("swing2Deg", Swing2Deg);
 			Item.SetNumberField("twistDeg", TwistDeg);
@@ -80,11 +80,11 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("activeJoints", ActiveJoints);
 Report.SetNumberField("strainedJoints", StrainedJoints);
 Report.SetArrayField("strained", StrainedList);
 
-Log(f"Inspected {ActiveJoints} active joints and found {StrainedJoints} approaching angular singularity.");
+UE_LOGFMT(LogAngelscript, Log, "Inspected {} active joints and found {} approaching angular singularity.", ActiveJoints, StrainedJoints);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

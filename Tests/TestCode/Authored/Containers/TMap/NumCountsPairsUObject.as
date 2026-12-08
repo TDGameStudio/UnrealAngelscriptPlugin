@@ -18,7 +18,7 @@ class UTMapNumObject : UObject
 bool NumCountsPairsUObject()
 {
 	TMap<int, UObject> Map;
-	UObject First = NewObject(GetTransientPackage(), UTMapNumObject::StaticClass(), n"TMapNum_First", true);
+	UObject First = NewObject(GetTransientPackage(), UTMapNumObject::StaticClass(), FName("TMapNum_First"), true);
 	if (Map.Num() != 0 || First == nullptr)
 	{
 		return false;

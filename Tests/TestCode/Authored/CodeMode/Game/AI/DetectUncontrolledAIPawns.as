@@ -60,7 +60,7 @@ for (int32 Index = 0; Index < Pawns.Num(); ++Index)
 	Entry.SetNumberField("y", Pos.Y);
 	Entry.SetNumberField("z", Pos.Z);
 	UncontrolledPawns.AddObject(Entry);
-	Warning(f"Non-player pawn {Pawn.GetActorNameOrLabel()} has no AAIController.");
+	UE_LOGFMT(LogAngelscript, Warning, "Non-player pawn {} has no AAIController.", Pawn.GetActorNameOrLabel());
 }
 
 FJsonObject Report;
@@ -70,6 +70,6 @@ Report.SetNumberField("aiControlledPawns", AIControlledCount);
 Report.SetNumberField("uncontrolledCount", UncontrolledPawns.Num());
 Report.SetArrayField("uncontrolledPawns", UncontrolledPawns);
 
-Log(f"Uncontrolled AI pawn audit: {UncontrolledPawns.Num()} uncontrolled non-player pawns out of {Pawns.Num()} total.");
+UE_LOGFMT(LogAngelscript, Log, "Uncontrolled AI pawn audit: {} uncontrolled non-player pawns out of {} total.", UncontrolledPawns.Num(), Pawns.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

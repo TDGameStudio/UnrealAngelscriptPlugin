@@ -13,10 +13,10 @@
 bool SetValueOverwritesPair()
 {
 	TMap<FName, int32> Map;
-	Map.Add(n"Alpha", 1);
+	Map.Add(FName("Alpha"), 1);
 	TMapIterator<FName, int32> It = Map.Iterator();
 	It.Proceed();
 	It.SetValue(8);
-	return Map[n"Alpha"] == 8 && It.GetValue() == 8;
+	return Map[FName("Alpha")] == 8 && It.GetValue() == 8;
 }
 /** @end */

@@ -47,21 +47,21 @@ int VerifyGroup(UWorld World)
 	}
 
 	FWidgetAnimationDynamicEvent StartDelegate;
-	StartDelegate.BindUFunction(Target, n"OnAnimStarted");
+	StartDelegate.BindUFunction(Target, FName("OnAnimStarted"));
 	FWidgetAnimationDynamicEvent FinishDelegate;
-	FinishDelegate.BindUFunction(Target, n"OnAnimFinished");
+	FinishDelegate.BindUFunction(Target, FName("OnAnimFinished"));
 
 	Widget.BindToAnimationStarted(Anim, StartDelegate);
 	Widget.BindToAnimationFinished(Anim, FinishDelegate);
 
 	FWidgetAnimationHandle Handle = Widget.PlayAnimation(nullptr, 0.0f, 1, EUMGSequencePlayMode::Forward, 1.0f, false);
-	Handle.SetUserTag(n"IntroFade");
+	Handle.SetUserTag(FName("IntroFade"));
 	if (Handle.IsValid())
 	{
 		return 3;
 	}
 	FName TagReadback = Handle.GetUserTag();
-	if (TagReadback != NAME_None && TagReadback != n"IntroFade")
+	if (TagReadback != NAME_None && TagReadback != FName("IntroFade"))
 	{
 		return 4;
 	}
@@ -116,8 +116,8 @@ int VerifyGroup(UWorld World)
 		return 3;
 	}
 
-	UCanvasPanel RootCanvas = Cast<UCanvasPanel>(Screen.ConstructWidget(UCanvasPanel::StaticClass(), n"MainCanvas"));
-	UTextBlock Header = Cast<UTextBlock>(Screen.ConstructWidget(UTextBlock::StaticClass(), n"HeaderLabel"));
+	UCanvasPanel RootCanvas = Cast<UCanvasPanel>(Screen.ConstructWidget(UCanvasPanel::StaticClass(), FName("MainCanvas")));
+	UTextBlock Header = Cast<UTextBlock>(Screen.ConstructWidget(UTextBlock::StaticClass(), FName("HeaderLabel")));
 	if (RootCanvas == nullptr || Header == nullptr)
 	{
 		return 4;

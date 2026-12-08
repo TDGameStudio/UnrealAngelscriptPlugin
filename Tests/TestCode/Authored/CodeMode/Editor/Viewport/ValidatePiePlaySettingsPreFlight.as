@@ -56,11 +56,11 @@ Report.SetArrayField("issues", Issues);
 
 if (Issues.Num() > 0)
 {
-	Warning(f"PIE pre-flight validation failed with {Issues.Num()} configuration issue(s).");
+	UE_LOGFMT(LogAngelscript, Warning, "PIE pre-flight validation failed with {} configuration issue(s).", Issues.Num());
 }
 else
 {
-	Log(f"PIE pre-flight passed: {ClientCount} client(s) at {WindowWidth}x{WindowHeight}.");
+	UE_LOGFMT(LogAngelscript, Log, "PIE pre-flight passed: {} client(s) at {}x{}.", ClientCount, WindowWidth, WindowHeight);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

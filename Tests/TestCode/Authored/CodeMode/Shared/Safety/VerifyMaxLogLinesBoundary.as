@@ -43,17 +43,17 @@ for (int32 LineNumber = 1; LineNumber <= TotalLines; ++LineNumber)
 
 	if ((LineNumber % 16) == 0)
 	{
-		Error(f"BoundaryCheck line={LineNumber} marker={Marker} severity=error");
+		UE_LOGFMT(LogAngelscript, Error, "BoundaryCheck line={} marker={} severity=error", LineNumber, Marker);
 		ErrorCount += 1;
 	}
 	else if ((LineNumber % 8) == 0)
 	{
-		Warning(f"BoundaryCheck line={LineNumber} marker={Marker} severity=warning");
+		UE_LOGFMT(LogAngelscript, Warning, "BoundaryCheck line={} marker={} severity=warning", LineNumber, Marker);
 		WarnCount += 1;
 	}
 	else
 	{
-		Log(f"BoundaryCheck line={LineNumber} marker={Marker} severity=info");
+		UE_LOGFMT(LogAngelscript, Log, "BoundaryCheck line={} marker={} severity=info", LineNumber, Marker);
 		InfoCount += 1;
 	}
 }

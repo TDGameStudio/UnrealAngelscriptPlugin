@@ -17,7 +17,7 @@ class UTObjectPtrCopyConstructTarget : UObject
 
 bool CopyConstructFromPointer()
 {
-	UObject Target = NewObject(GetTransientPackage(), UTObjectPtrCopyConstructTarget::StaticClass(), n"TObjPtrCopy_Source", true);
+	UObject Target = NewObject(GetTransientPackage(), UTObjectPtrCopyConstructTarget::StaticClass(), FName("TObjPtrCopy_Source"), true);
 	if (Target == nullptr)
 	{
 		return false;

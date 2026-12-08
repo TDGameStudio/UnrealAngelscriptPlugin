@@ -74,18 +74,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("floatingActors", FloatingCount);
 Report.SetNumberField("unstableBuoyancyCount", UnstableCount);
 Report.SetArrayField("unstableActors", UnstableActors);
 
 if (UnstableCount > 0)
 {
-	Warning(f"Detected {UnstableCount} floating actors with under-damped buoyancy or violent vertical bobbing.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} floating actors with under-damped buoyancy or violent vertical bobbing.", UnstableCount);
 }
 else
 {
-	Log(f"All {FloatingCount} floating buoyant actors exhibit stable damping and vertical velocity.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} floating buoyant actors exhibit stable damping and vertical velocity.", FloatingCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

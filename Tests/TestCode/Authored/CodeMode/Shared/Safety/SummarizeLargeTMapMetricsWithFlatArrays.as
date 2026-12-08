@@ -19,7 +19,7 @@
 TMap<FName, int32> ModuleMemoryKB;
 for (int32 Index = 0; Index < 256; ++Index)
 {
-	FName ModuleName = FName(f"RuntimeModule_{Index}");
+	FName ModuleName = FName(FString::Format("RuntimeModule_{}", Index));
 	int32 CostKB = ((Index * 73 + 19) % 4096) + 128;
 	ModuleMemoryKB.Add(ModuleName, CostKB);
 }
@@ -74,6 +74,6 @@ Report.SetNumberField("moduleCount", ModuleMemoryKB.Num());
 Report.SetNumberField("totalMemoryKB", float64(TotalKB));
 Report.SetArrayField("topHotspots", TopHotspots);
 
-Log(f"Summarized {ModuleMemoryKB.Num()} TMap entries totaling {TotalKB} KB.");
+UE_LOGFMT(LogAngelscript, Log, "Summarized {} TMap entries totaling {} KB.", ModuleMemoryKB.Num(), TotalKB);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

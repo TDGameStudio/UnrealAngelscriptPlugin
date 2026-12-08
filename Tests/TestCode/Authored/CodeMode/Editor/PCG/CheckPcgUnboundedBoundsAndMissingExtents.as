@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> PcgAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/PCG", PcgAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/PCG"), PcgAssets, true);
 
 FJsonArray UnboundedFindings;
 int32 AuditedGraphs = 0;
@@ -60,6 +60,6 @@ Report.SetNumberField("auditedGraphs", AuditedGraphs);
 Report.SetNumberField("unboundedNodeCount", UnboundedFindings.Num());
 Report.SetArrayField("unboundedNodes", UnboundedFindings);
 
-Log(f"Audited {AuditedGraphs} PCG graphs; found {UnboundedFindings.Num()} unbounded nodes without downstream bounds clamping.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} PCG graphs; found {} unbounded nodes without downstream bounds clamping.", AuditedGraphs, UnboundedFindings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

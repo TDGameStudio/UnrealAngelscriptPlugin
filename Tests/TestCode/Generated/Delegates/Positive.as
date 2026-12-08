@@ -178,7 +178,7 @@ int DelegateInClassField()
 {
 	UCallbackHolder H = Cast<UCallbackHolder>(NewObject(nullptr, UCallbackHolder::StaticClass()));
 	int Before = H.Run(3);
-	H.Stored.BindUFunction(H, n"TripleMethod");
+	H.Stored.BindUFunction(H, FName("TripleMethod"));
 	int After = H.Run(3);
 	return Before + After;
 }

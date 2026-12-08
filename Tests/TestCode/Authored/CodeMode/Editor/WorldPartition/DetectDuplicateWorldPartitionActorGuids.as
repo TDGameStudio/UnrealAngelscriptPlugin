@@ -34,14 +34,14 @@ int32 ZeroGuidCount = 0;
 for (int32 Index = 0; Index < ActorDescs.Num(); ++Index)
 {
 	FWorldPartitionActorDesc Desc = ActorDescs[Index];
-	FString PkgStr = f"{Desc.ActorPackage}";
+	FString PkgStr = FString::Format("{}", Desc.ActorPackage);
 
 	if (!Desc.Guid.IsValid())
 	{
 		ZeroGuidCount += 1;
 		FJsonObject Entry;
 		Entry.SetStringField("issue", "InvalidZeroGuid");
-		Entry.SetStringField("actorLabel", f"{Desc.ActorLabel}");
+		Entry.SetStringField("actorLabel", FString::Format("{}", Desc.ActorLabel));
 		Entry.SetStringField("actorPackage", PkgStr);
 		InvalidOrCollidingDescs.AddObject(Entry);
 		continue;
@@ -58,7 +58,7 @@ for (int32 Index = 0; Index < ActorDescs.Num(); ++Index)
 		FJsonObject Entry;
 		Entry.SetStringField("issue", "DuplicateGuidCollision");
 		Entry.SetStringField("guid", GuidStr);
-		Entry.SetStringField("actorLabel", f"{Desc.ActorLabel}");
+		Entry.SetStringField("actorLabel", FString::Format("{}", Desc.ActorLabel));
 		Entry.SetStringField("actorPackage", PkgStr);
 		Entry.SetStringField("collidesWithPackage", ExistingPkg);
 		InvalidOrCollidingDescs.AddObject(Entry);
@@ -70,7 +70,7 @@ for (int32 Index = 0; Index < ActorDescs.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalDescriptors", ActorDescs.Num());
 Report.SetNumberField("uniqueValidGuids", FirstSeenPackageByGuid.Num());
 Report.SetNumberField("zeroGuidCount", ZeroGuidCount);
@@ -80,11 +80,11 @@ Report.SetArrayField("issues", InvalidOrCollidingDescs);
 
 if (InvalidOrCollidingDescs.Num() > 0)
 {
-	Warning(f"Found {DuplicateCountByGuid.Num()} duplicate actor GUID collisions and {ZeroGuidCount} invalid zero GUIDs.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} duplicate actor GUID collisions and {} invalid zero GUIDs.", DuplicateCountByGuid.Num(), ZeroGuidCount);
 }
 else
 {
-	Log(f"Verified {ActorDescs.Num()} World Partition actor descriptors have unique valid GUIDs.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} World Partition actor descriptors have unique valid GUIDs.", ActorDescs.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -21,7 +21,7 @@ const int32 RaySamplesPerVertex = 64;
 const float64 MaxOcclusionDistanceCm = 75.0;
 
 TArray<AActor> AoTargetActors;
-GetAllActorsOfClassWithTag(n"VertexAOTarget", AoTargetActors);
+GetAllActorsOfClassWithTag(FName("VertexAOTarget"), AoTargetActors);
 
 FGeometryScriptBakeVertexOptions BakeOpts;
 BakeOpts.bSplitAtNormalSeams = false;
@@ -84,6 +84,6 @@ Report.SetNumberField("bakedMeshCount", BakedCount);
 Report.SetNumberField("raySamplesPerVertex", RaySamplesPerVertex);
 Report.SetArrayField("bakedMeshes", BakeReports);
 
-Log(f"Baked per-vertex ambient occlusion into red vertex color on {BakedCount} meshes.");
+UE_LOGFMT(LogAngelscript, Log, "Baked per-vertex ambient occlusion into red vertex color on {} meshes.", BakedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

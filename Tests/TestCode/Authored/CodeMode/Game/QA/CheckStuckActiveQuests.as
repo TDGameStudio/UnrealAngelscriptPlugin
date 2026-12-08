@@ -61,6 +61,6 @@ Report.SetNumberField("deadlockedCount", DeadlockedQuests.Num());
 Report.SetBoolField("passed", DeadlockedQuests.Num() == 0);
 Report.SetArrayField("deadlockedQuests", DeadlockedQuests);
 
-Log(f"Active quest deadlock audit inspected {ActiveQuestIds.Num()} quests ({DeadlockedQuests.Num()} stuck).");
+UE_LOGFMT(LogAngelscript, Log, "Active quest deadlock audit inspected {} quests ({} stuck).", ActiveQuestIds.Num(), DeadlockedQuests.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

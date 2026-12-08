@@ -62,6 +62,6 @@ Report.SetNumberField("stationaryFound", StationaryComps.Num());
 Report.SetNumberField("convertedToStaticCount", Converted.Num());
 Report.SetArrayField("converted", Converted);
 
-Log(f"Converted {Converted.Num()} excess stationary lights to Static mobility.");
+UE_LOGFMT(LogAngelscript, Log, "Converted {} excess stationary lights to Static mobility.", Converted.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> AllGameAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", AllGameAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), AllGameAssets, true);
 
 TSet<FName> CheckedPackages;
 FJsonArray Violations;
@@ -36,7 +36,7 @@ for (int32 Index = 0; Index < AllGameAssets.Num(); ++Index)
 	}
 	CheckedPackages.Add(PkgName);
 
-	FString PkgPath = f"{PkgName}";
+	FString PkgPath = FString::Format("{}", PkgName);
 	if (PkgPath.StartsWith("/Game/Developers/") || PkgPath.StartsWith("/Game/Sandbox/"))
 	{
 		continue;
@@ -48,7 +48,7 @@ for (int32 Index = 0; Index < AllGameAssets.Num(); ++Index)
 	IAssetRegistry::GetDependencies(PkgName, DepOptions, Deps);
 	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)
 	{
-		FString DepPath = f"{Deps[DepIdx]}";
+		FString DepPath = FString::Format("{}", Deps[DepIdx]);
 		bool bIsDevLeak = DepPath.StartsWith("/Game/Developers/");
 		bool bIsSandboxLeak = DepPath.StartsWith("/Game/Sandbox/");
 		if (bIsDevLeak || bIsSandboxLeak)
@@ -69,11 +69,11 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"Found {Violations.Num()} production-to-developer/sandbox dependency leaks.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} production-to-developer/sandbox dependency leaks.", Violations.Num());
 }
 else
 {
-	Log(f"Verified {ProductionPackages} production packages have zero leaks into Developers or Sandbox.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} production packages have zero leaks into Developers or Sandbox.", ProductionPackages);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

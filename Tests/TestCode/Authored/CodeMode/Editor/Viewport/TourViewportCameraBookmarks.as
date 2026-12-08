@@ -80,6 +80,6 @@ Report.SetNumberField("totalTravelDistanceCm", TotalTravelDistance);
 Report.SetBoolField("restoredInitialPose", true);
 Report.SetArrayField("stops", StopsArray);
 
-Log(f"Completed bookmark tour across {ActiveBookmarkCount} slots in {World.GetName()} (total path {TotalTravelDistance} cm).");
+UE_LOGFMT(LogAngelscript, Log, "Completed bookmark tour across {} slots in {} (total path {} cm).", ActiveBookmarkCount, World.GetName(), TotalTravelDistance);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

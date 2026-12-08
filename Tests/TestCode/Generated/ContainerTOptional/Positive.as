@@ -143,12 +143,12 @@ int TOptional_FName()
 {
 	TOptional<FName> Opt;
 	int32 S0 = Opt.IsSet() ? 1 : 0;
-	Opt.Set(n"Ok");
+	Opt.Set(FName("Ok"));
 	int32 S1 = Opt.IsSet() ? 10 : 0;
-	FName Read = Opt.Get(n"Def");
+	FName Read = Opt.Get(FName("Def"));
 	Opt.Reset();
 	int32 S2 = Opt.IsSet() ? 100 : 0;
-	return S0 + S1 + S2 + (Read == (n"Ok") ? 1 : 0);
+	return S0 + S1 + S2 + (Read == (FName("Ok")) ? 1 : 0);
 }
 
 int TOptional_FVector()

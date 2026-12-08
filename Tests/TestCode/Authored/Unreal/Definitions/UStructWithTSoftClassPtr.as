@@ -78,7 +78,7 @@ bool Verify_UD_12_UStructWithTSoft_Runtime()
 bool Verify_UD_12_UStructWithTSoft_Format()
 {
 	int32 N = 212;
-	FString Msg = f"Definitions_{N}";
+	FString Msg = FString::Format("Definitions_{}", N);
 	return Msg.Len() > 0 && Msg.Contains("Definitions");
 }
 /** @end */

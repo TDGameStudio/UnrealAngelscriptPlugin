@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FTopLevelAssetPath> BaseClasses;
-BaseClasses.Add(FTopLevelAssetPath(n"/Script/Engine", n"PrimaryDataAsset"));
+BaseClasses.Add(FTopLevelAssetPath(FName("/Script/Engine"), FName("PrimaryDataAsset")));
 TSet<FTopLevelAssetPath> ExcludedClasses;
 TSet<FTopLevelAssetPath> DerivedClasses;
 IAssetRegistry::GetDerivedClassNames(BaseClasses, ExcludedClasses, DerivedClasses);
@@ -34,7 +34,7 @@ for (FTopLevelAssetPath ClassPath : DerivedClasses)
 	int32 GameCount = 0;
 	for (int32 Idx = 0; Idx < ClassAssets.Num(); ++Idx)
 	{
-		FString PkgStr = f"{ClassAssets[Idx].PackageName}";
+		FString PkgStr = FString::Format("{}", ClassAssets[Idx].PackageName);
 		if (PkgStr.StartsWith("/Game/"))
 		{
 			GameCount += 1;
@@ -59,6 +59,6 @@ Report.SetNumberField("totalGameInstances", TotalInstances);
 Report.SetNumberField("zeroInstanceSubclasses", EmptySubclasses);
 Report.SetArrayField("subclasses", SubclassStats);
 
-Log(f"PrimaryDataAsset census found {DerivedClasses.Num()} subclasses with {TotalInstances} total /Game/ instances ({EmptySubclasses} unused).");
+UE_LOGFMT(LogAngelscript, Log, "PrimaryDataAsset census found {} subclasses with {} total /Game/ instances ({} unused).", DerivedClasses.Num(), TotalInstances, EmptySubclasses);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

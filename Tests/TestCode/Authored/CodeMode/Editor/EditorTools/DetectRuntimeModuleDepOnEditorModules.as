@@ -69,8 +69,8 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"Found {Violations.Num()} Runtime modules depending on Editor/UncookedOnly modules.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Runtime modules depending on Editor/UncookedOnly modules.", Violations.Num());
 }
-Log(f"Checked {RuntimeModulesChecked} Runtime modules for Editor module leaks: {Violations.Num()} violations.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} Runtime modules for Editor module leaks: {} violations.", RuntimeModulesChecked, Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -13,7 +13,7 @@
  * switch-default-only              // A switch with only default still selects that clause.
  * switch-no-default                // A switch with only cases leaves unmatched values to the following return.
  * switch-empty-case-fallthrough    // An empty case falls into the next case body.
- * switch-explicit-fallthrough      // Explicit fallthrough continues from one case into the next.
+ * switch-fallthrough-identifier    // fallthrough is a normal identifier after keyword removal.
  */
 /**
  * @begin switch
@@ -223,23 +223,20 @@ int SwitchEmptyCaseFallthrough(int Value)
 }
 /** @end */
 /**
- * @begin switch-explicit-fallthrough
- * @summary Explicit fallthrough continues from one case into the next.
+ * @begin switch-fallthrough-identifier
+ * @summary fallthrough is a normal identifier after removing the fallthrough keyword.
  * @topic ControlFlow
  */
-int SwitchExplicitFallthrough(int Value)
+int SwitchFallthroughIdentifier(int fallthrough)
 {
-	int Result = 0;
-	switch (Value)
+	int Result = fallthrough;
+	switch (fallthrough)
 	{
 		case 1:
-			Result = 1;
-			fallthrough;
-		case 2:
 			Result += 2;
 			break;
 		default:
-			Result = 4;
+			Result += 4;
 			break;
 	}
 	return Result;

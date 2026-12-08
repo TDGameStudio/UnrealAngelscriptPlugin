@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeSoftPackageReferences = true;
@@ -35,7 +35,7 @@ FJsonArray ConsolidationPlans;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData AssetData = Assets[Index];
-	FString AssetKey = f"{AssetData.AssetClassPath.AssetName}::{AssetData.AssetName}";
+	FString AssetKey = FString::Format("{}::{}", AssetData.AssetClassPath.AssetName, AssetData.AssetName);
 
 	TArray<FName> Refs;
 	IAssetRegistry::GetReferencers(AssetData.PackageName, DepOptions, Refs);
@@ -64,8 +64,8 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		bool bCanCheckoutReplace = SourceControl::IsPackageModifiable(ReplacePkg);
 		FJsonObject Plan;
 		Plan.SetStringField("assetKey", AssetKey);
-		Plan.SetStringField("canonicalSurvivor", f"{SurvivorPkg}");
-		Plan.SetStringField("duplicateToConsolidate", f"{ReplacePkg}");
+		Plan.SetStringField("canonicalSurvivor", FString::Format("{}", SurvivorPkg));
+		Plan.SetStringField("duplicateToConsolidate", FString::Format("{}", ReplacePkg));
 		Plan.SetNumberField("survivorReferencerCount", (RefCount > ExistingRefs) ? RefCount : ExistingRefs);
 		Plan.SetNumberField("duplicateReferencerCount", (RefCount > ExistingRefs) ? ExistingRefs : RefCount);
 		Plan.SetBoolField("readyForConsolidateObjects", bCanCheckoutReplace);
@@ -80,11 +80,11 @@ Report.SetArrayField("consolidationPlans", ConsolidationPlans);
 
 if (ConsolidationPlans.Num() > 0)
 {
-	Warning(f"Consolidation governance identified {ConsolidationPlans.Num()} duplicate same-class asset pairs for ObjectTools::ConsolidateObjects.");
+	UE_LOGFMT(LogAngelscript, Warning, "Consolidation governance identified {} duplicate same-class asset pairs for ObjectTools::ConsolidateObjects.", ConsolidationPlans.Num());
 }
 else
 {
-	Log(f"No duplicate same-class asset names found across {Assets.Num()} scanned assets.");
+	UE_LOGFMT(LogAngelscript, Log, "No duplicate same-class asset names found across {} scanned assets.", Assets.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

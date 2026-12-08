@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Props;
-GetAllActorsOfClassWithTag(n"Prop", Props);
+GetAllActorsOfClassWithTag(FName("Prop"), Props);
 
 const float64 PenetrationTolerance = 5.0;
 int32 PenetratingCount = 0;
@@ -91,6 +91,6 @@ Report.SetNumberField("penetratingProps", PenetratingCount);
 Report.SetNumberField("unsupportedProps", UnsupportedCount);
 Report.SetArrayField("violations", Violations);
 
-Log(f"Floor penetration audit checked {Props.Num()} props: {PenetratingCount} sunk into floor, {UnsupportedCount} unsupported.");
+UE_LOGFMT(LogAngelscript, Log, "Floor penetration audit checked {} props: {} sunk into floor, {} unsupported.", Props.Num(), PenetratingCount, UnsupportedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

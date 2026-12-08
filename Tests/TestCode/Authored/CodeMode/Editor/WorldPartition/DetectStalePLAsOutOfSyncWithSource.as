@@ -58,7 +58,7 @@ for (int32 Index = 0; Index < PackedActors.Num(); ++Index)
 	if (bIsOutOfDate)
 	{
 		StaleBlueprintCount += 1;
-		Warning(f"PackedLevelActor blueprint {ClassPath} is out of sync with its source level asset.");
+		UE_LOGFMT(LogAngelscript, Warning, "PackedLevelActor blueprint {} is out of sync with its source level asset.", ClassPath);
 
 		FJsonObject Entry;
 		Entry.SetStringField("actor", Pack.GetActorNameOrLabel());
@@ -75,6 +75,6 @@ Report.SetNumberField("uniquePackBlueprints", UniquePackBlueprints);
 Report.SetNumberField("staleBlueprintCount", StaleBlueprintCount);
 Report.SetArrayField("stalePacks", StalePacks);
 
-Log(f"Checked {UniquePackBlueprints} unique PackedLevelActor blueprints; found {StaleBlueprintCount} stale packs needing rebuild.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} unique PackedLevelActor blueprints; found {} stale packs needing rebuild.", UniquePackBlueprints, StaleBlueprintCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

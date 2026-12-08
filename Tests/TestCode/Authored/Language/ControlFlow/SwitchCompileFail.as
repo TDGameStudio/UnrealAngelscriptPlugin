@@ -14,7 +14,7 @@
  * invalid-switch-string-case-label      // Compile-rejection form retained from legacy switch string case label.
  * invalid-switch-variable-case-label    // Compile-rejection form retained from legacy switch variable case label.
  * invalid-switch-without-braces         // Compile-rejection form retained from legacy switch without braces.
- * invalid-fallthrough-outside-switch    // fallthrough is only valid inside a switch clause.
+ * invalid-bare-fallthrough-undeclared   // Bare fallthrough fails as an undeclared identifier.
  */
 /**
  * @begin invalid-switch-on-float
@@ -167,12 +167,18 @@ void Test()
 }
 /** @end */
 /**
- * @begin invalid-fallthrough-outside-switch
- * @summary fallthrough is only valid inside a switch clause.
+ * @begin invalid-bare-fallthrough-undeclared
+ * @summary Bare fallthrough; is no longer a keyword and fails as an undeclared identifier.
  * @topic Negative
  */
 void Test()
 {
-	fallthrough;
+	switch (1)
+	{
+		case 1:
+			fallthrough;
+		case 2:
+			break;
+	}
 }
 /** @end */

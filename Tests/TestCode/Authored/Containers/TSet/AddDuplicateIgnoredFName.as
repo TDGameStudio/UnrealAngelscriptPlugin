@@ -13,13 +13,13 @@
 bool AddDuplicateIgnoredFName()
 {
 	TSet<FName> Values;
-	Values.Add(n"Red");
-	if (Values.Num() != 1 || !Values.Contains(n"Red"))
+	Values.Add(FName("Red"));
+	if (Values.Num() != 1 || !Values.Contains(FName("Red")))
 	{
 		return false;
 	}
 
-	Values.Add(n"Red");
-	return Values.Num() == 1 && Values.Contains(n"Red");
+	Values.Add(FName("Red"));
+	return Values.Num() == 1 && Values.Contains(FName("Red"));
 }
 /** @end */

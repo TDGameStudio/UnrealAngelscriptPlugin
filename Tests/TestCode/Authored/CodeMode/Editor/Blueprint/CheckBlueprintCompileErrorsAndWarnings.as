@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Blueprints", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Blueprints"), BlueprintAssets, true);
 
 FJsonArray FailingBlueprints;
 int32 ScannedCount = 0;
@@ -29,13 +29,13 @@ int32 TotalWarnings = 0;
 for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 {
 	FAssetData Asset = BlueprintAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
 
 	ScannedCount += 1;
-	FString PackagePath = f"{Asset.PackageName}";
+	FString PackagePath = FString::Format("{}", Asset.PackageName);
 	FBlueprintCompileAuditReport CompileReport = BlueprintAudit::CompileWithReport(PackagePath);
 
 	if (CompileReport.ErrorCount == 0 && CompileReport.WarningCount == 0)
@@ -67,7 +67,7 @@ for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 	}
 	Entry.SetArrayField("messages", Messages);
 	FailingBlueprints.AddObject(Entry);
-	Warning(f"Blueprint compile issue in {PackagePath}: {CompileReport.ErrorCount} errors, {CompileReport.WarningCount} warnings.");
+	UE_LOGFMT(LogAngelscript, Warning, "Blueprint compile issue in {}: {} errors, {} warnings.", PackagePath, CompileReport.ErrorCount, CompileReport.WarningCount);
 }
 
 FJsonObject Report;
@@ -78,6 +78,6 @@ Report.SetNumberField("totalErrors", TotalErrors);
 Report.SetNumberField("totalWarnings", TotalWarnings);
 Report.SetArrayField("failingBlueprints", FailingBlueprints);
 
-Log(f"Compiled {ScannedCount} Blueprints: {ErrorBlueprintCount} with errors ({TotalErrors}), {WarningBlueprintCount} with warnings ({TotalWarnings}).");
+UE_LOGFMT(LogAngelscript, Log, "Compiled {} Blueprints: {} with errors ({}), {} with warnings ({}).", ScannedCount, ErrorBlueprintCount, TotalErrors, WarningBlueprintCount, TotalWarnings);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

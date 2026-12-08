@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 TSet<FName> SeenPackages;
 TMap<FString, FString> FirstPackageByGuid;
@@ -55,12 +55,12 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		FJsonObject Collision;
 		Collision.SetStringField("persistentGuid", GuidStr);
 		Collision.SetStringField("firstPackage", ExistingPkg);
-		Collision.SetStringField("duplicatePackage", f"{PackageName}");
+		Collision.SetStringField("duplicatePackage", FString::Format("{}", PackageName));
 		GuidCollisions.AddObject(Collision);
 	}
 	else
 	{
-		FirstPackageByGuid.Add(GuidStr, f"{PackageName}");
+		FirstPackageByGuid.Add(GuidStr, FString::Format("{}", PackageName));
 	}
 }
 
@@ -73,11 +73,11 @@ Report.SetArrayField("collisions", GuidCollisions);
 
 if (GuidCollisions.Num() > 0)
 {
-	Warning(f"PersistentGuid audit detected {GuidCollisions.Num()} package GUID collisions that can corrupt DDC and incremental cook tracking.");
+	UE_LOGFMT(LogAngelscript, Warning, "PersistentGuid audit detected {} package GUID collisions that can corrupt DDC and incremental cook tracking.", GuidCollisions.Num());
 }
 else
 {
-	Log(f"All {FirstPackageByGuid.Num()} valid packages have unique PersistentGuids ({InvalidGuidCount} packages had uninitialized GUIDs).");
+	UE_LOGFMT(LogAngelscript, Log, "All {} valid packages have unique PersistentGuids ({} packages had uninitialized GUIDs).", FirstPackageByGuid.Num(), InvalidGuidCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

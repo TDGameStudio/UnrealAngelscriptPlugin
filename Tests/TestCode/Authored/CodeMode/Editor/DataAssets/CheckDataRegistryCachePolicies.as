@@ -28,7 +28,7 @@ int32 ScannedRegistries = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"DataRegistry")
+	if (Assets[Index].AssetClassPath.AssetName != FName("DataRegistry"))
 	{
 		continue;
 	}
@@ -70,11 +70,11 @@ Report.SetArrayField("policyIssues", PolicyIssues);
 
 if (PolicyIssues.Num() > 0)
 {
-	Warning(f"Found {PolicyIssues.Num()} UDataRegistry cache policy anomalies across {ScannedRegistries} registries.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} UDataRegistry cache policy anomalies across {} registries.", PolicyIssues.Num(), ScannedRegistries);
 }
 else
 {
-	Log(f"All {ScannedRegistries} UDataRegistry assets have well-bounded cache policies and timer intervals.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} UDataRegistry assets have well-bounded cache policies and timer intervals.", ScannedRegistries);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

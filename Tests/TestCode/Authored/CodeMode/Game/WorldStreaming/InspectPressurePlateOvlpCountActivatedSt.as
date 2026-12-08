@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Plates;
-GetAllActorsOfClassWithTag(n"PressurePlate", Plates);
+GetAllActorsOfClassWithTag(FName("PressurePlate"), Plates);
 
 TArray<APawn> Pawns;
 GetAllActorsOfClass(Pawns);
@@ -62,7 +62,7 @@ for (int32 PlateIdx = 0; PlateIdx < Plates.Num(); ++PlateIdx)
 		}
 	}
 
-	bool bTaggedPressed = Plate.ActorHasTag(n"State:Pressed");
+	bool bTaggedPressed = Plate.ActorHasTag(FName("State:Pressed"));
 	bool bMismatch = (bTaggedPressed && OverlappingPawns == 0) || (!bTaggedPressed && OverlappingPawns > 0);
 
 	if (bMismatch)
@@ -87,6 +87,6 @@ Report.SetNumberField("consistentPlates", ConsistentCount);
 Report.SetNumberField("desyncCount", DesyncCount);
 Report.SetArrayField("desyncs", Desyncs);
 
-Log(f"Pressure plate state audit: {DesyncCount} occupancy/state mismatches across {Plates.Num()} plates.");
+UE_LOGFMT(LogAngelscript, Log, "Pressure plate state audit: {} occupancy/state mismatches across {} plates.", DesyncCount, Plates.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

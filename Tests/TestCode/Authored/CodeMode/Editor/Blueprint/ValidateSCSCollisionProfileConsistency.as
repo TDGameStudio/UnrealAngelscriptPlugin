@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), BlueprintAssets, true);
 
 FJsonArray NonStandardProfiles;
 int32 AuditedTemplates = 0;
@@ -49,8 +49,8 @@ for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 
 		AuditedTemplates += 1;
 		FName Profile = Prim.GetCollisionProfileName();
-		bool bIsCustom = Profile == n"Custom";
-		bool bIsOverlapAll = Profile == n"OverlapAllDynamic" || Profile == n"OverlapAll";
+		bool bIsCustom = Profile == FName("Custom");
+		bool bIsOverlapAll = Profile == FName("OverlapAllDynamic") || Profile == FName("OverlapAll");
 
 		if (bIsCustom || bIsOverlapAll)
 		{
@@ -69,6 +69,6 @@ Report.SetNumberField("auditedEnvironmentTemplates", AuditedTemplates);
 Report.SetNumberField("nonStandardProfileCount", NonStandardProfiles.Num());
 Report.SetArrayField("nonStandardProfiles", NonStandardProfiles);
 
-Log(f"Audited {AuditedTemplates} environment SCS primitive templates; found {NonStandardProfiles.Num()} non-standard collision profiles.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} environment SCS primitive templates; found {} non-standard collision profiles.", AuditedTemplates, NonStandardProfiles.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -70,11 +70,11 @@ Report.SetArrayField("frustumViolations", FrustumViolations);
 
 if (FrustumViolations.Num() > 0)
 {
-	Warning(f"ICVFX inner frustum audit flagged {FrustumViolations.Num()} cameras exceeding resolution, overscan, or camera binding limits.");
+	UE_LOGFMT(LogAngelscript, Warning, "ICVFX inner frustum audit flagged {} cameras exceeding resolution, overscan, or camera binding limits.", FrustumViolations.Num());
 }
 else
 {
-	Log(f"Verified {InspectedIcvfxCameras} ICVFX inner frustum cameras within LED stage pixel and overscan budgets.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} ICVFX inner frustum cameras within LED stage pixel and overscan budgets.", InspectedIcvfxCameras);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -1,17 +1,17 @@
 /**
  * @version v1
- * @summary [Generated/SwitchAndForeachExt] 64-bit switch, explicit fallthrough, opForKey custom iterables, and switch/foreach rejections. (Positive cohesive groups).
+ * @summary [Generated/SwitchAndForeachExt] 64-bit switch, implicit fallthrough, opForKey custom iterables, and switch/foreach rejections. (Positive cohesive groups).
  * @topic Generated
  * @topic SwitchAndForeachExt
  * @topic GeneratedPositive
  * @topic GeneratedCore
  *
- * switch-64bit-fallthrough-enum // 64-bit sparse/dense switches, explicit fallthrough chains, and exhaustive enum switches.
+ * switch-64bit-fallthrough-enum // 64-bit sparse/dense switches, implicit fallthrough chains, and exhaustive enum switches.
  * foreach-opforkey-custom-range // Custom iterable range with opForKey and opForValue across full and break-terminated loops.
  */
 /**
  * @begin switch-64bit-fallthrough-enum
- * @summary 64-bit sparse/dense switches, explicit fallthrough chains, and exhaustive enum switches.
+ * @summary 64-bit sparse/dense switches, implicit fallthrough chains, and exhaustive enum switches.
  * @topic Generated
  * @topic SwitchAndForeachExt
  * @topic GeneratedPositive
@@ -55,17 +55,15 @@ int SwitchUInt64Dense()
 	return int(Sum);
 }
 
-int SwitchExplicitFallthrough()
+int SwitchImplicitFallthrough()
 {
 	int Acc = 0;
 	switch (1)
 	{
 	case 1:
 		Acc += 10;
-		fallthrough;
 	case 2:
 		Acc += 20;
-		fallthrough;
 	default:
 		Acc += 12;
 		break;
@@ -89,7 +87,7 @@ int VerifyGroup()
 {
 	if (Switch64BitSparse() != (42)) return 1;
 	if (SwitchUInt64Dense() != (31)) return 2;
-	if (SwitchExplicitFallthrough() != (42)) return 3;
+	if (SwitchImplicitFallthrough() != (42)) return 3;
 	if (SwitchExhaustiveEnum() != (42)) return 4;
 	return 0;
 }

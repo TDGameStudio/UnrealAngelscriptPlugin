@@ -89,6 +89,6 @@ Report.SetNumberField("highFanoutActorCount", HighFanoutActors);
 Report.SetNumberField("peakTickingComponentFanout", PeakFanout);
 Report.SetArrayField("highFanoutActors", Offenders);
 
-Log(f"Component tick fan-out audit: {HighFanoutActors} actors have >= {FanoutThreshold} ticking components (peak={PeakFanout}).");
+UE_LOGFMT(LogAngelscript, Log, "Component tick fan-out audit: {} actors have >= {} ticking components (peak={}).", HighFanoutActors, FanoutThreshold, PeakFanout);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

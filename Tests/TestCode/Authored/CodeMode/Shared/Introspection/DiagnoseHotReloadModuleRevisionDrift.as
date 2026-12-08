@@ -55,7 +55,7 @@ for (int32 Index = 0; Index < Modules.Num(); ++Index)
 		Entry.SetBoolField("modifiedOnDisk", Mod.bModifiedOnDisk);
 		Entry.SetStringField("lastError", Mod.LastErrorMessage);
 		FlaggedModules.AddObject(Entry);
-		Warning(f"Module {Mod.ModuleName} hot-reload issue (gen={Mod.ReloadGeneration}, modified={Mod.bModifiedOnDisk}).");
+		UE_LOGFMT(LogAngelscript, Warning, "Module {} hot-reload issue (gen={}, modified={}).", Mod.ModuleName, Mod.ReloadGeneration, Mod.bModifiedOnDisk);
 	}
 }
 
@@ -66,6 +66,6 @@ Report.SetNumberField("errorModules", ErrorModuleCount);
 Report.SetNumberField("driftedModules", DriftedModuleCount);
 Report.SetArrayField("flaggedModules", FlaggedModules);
 
-Log(f"Inspected {Modules.Num()} AngelScript modules (maxGen={MaxGeneration}, errors={ErrorModuleCount}, drifted={DriftedModuleCount}).");
+UE_LOGFMT(LogAngelscript, Log, "Inspected {} AngelScript modules (maxGen={}, errors={}, drifted={}).", Modules.Num(), MaxGeneration, ErrorModuleCount, DriftedModuleCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

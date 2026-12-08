@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 int32 MaxRigVmNodes = 350;
 int32 ScannedRigs = 0;
@@ -35,8 +35,8 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 
 	ScannedRigs += 1;
 	int32 NodeCount = AnimAudit::GetControlRigGraphNodeCount(RigBp);
-	bool bHasForwardSolve = AnimAudit::ControlRigHasEvent(RigBp, n"Forwards Solve");
-	bool bHasBackwardSolve = AnimAudit::ControlRigHasEvent(RigBp, n"Backwards Solve");
+	bool bHasForwardSolve = AnimAudit::ControlRigHasEvent(RigBp, FName("Forwards Solve"));
+	bool bHasBackwardSolve = AnimAudit::ControlRigHasEvent(RigBp, FName("Backwards Solve"));
 
 	if (NodeCount > MaxRigVmNodes || !bHasForwardSolve || !bHasBackwardSolve)
 	{
@@ -56,6 +56,6 @@ Report.SetNumberField("maxRigVmNodes", MaxRigVmNodes);
 Report.SetNumberField("flaggedCount", FlaggedRigs.Num());
 Report.SetArrayField("flaggedRigs", FlaggedRigs);
 
-Log(f"Audited RigVM node budgets across {ScannedRigs} Control Rigs; flagged {FlaggedRigs.Num()} assets.");
+UE_LOGFMT(LogAngelscript, Log, "Audited RigVM node budgets across {} Control Rigs; flagged {} assets.", ScannedRigs, FlaggedRigs.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

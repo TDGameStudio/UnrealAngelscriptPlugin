@@ -19,8 +19,8 @@
 const int32 MaxWarningsPerBlueprint = 2;
 
 TArray<FName> TargetFolders;
-TargetFolders.Add(n"/Game/UI");
-TargetFolders.Add(n"/Game/Characters");
+TargetFolders.Add(FName("/Game/UI"));
+TargetFolders.Add(FName("/Game/Characters"));
 
 FJsonArray OverBudgetBlueprints;
 int32 TotalChecked = 0;
@@ -34,7 +34,7 @@ for (int32 FIdx = 0; FIdx < TargetFolders.Num(); ++FIdx)
 	for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	{
 		FAssetData Asset = Assets[Index];
-		if (Asset.AssetClassPath.AssetName != n"Blueprint" && Asset.AssetClassPath.AssetName != n"WidgetBlueprint")
+		if (Asset.AssetClassPath.AssetName != FName("Blueprint") && Asset.AssetClassPath.AssetName != FName("WidgetBlueprint"))
 		{
 			continue;
 		}
@@ -70,11 +70,11 @@ Report.SetArrayField("overBudgetBlueprints", OverBudgetBlueprints);
 
 if (OverBudgetBlueprints.Num() > 0)
 {
-	Warning(f"{OverBudgetBlueprints.Num()} Blueprints exceeded the warning budget of {MaxWarningsPerBlueprint} (total warnings: {TotalWarnings}).");
+	UE_LOGFMT(LogAngelscript, Warning, "{} Blueprints exceeded the warning budget of {} (total warnings: {}).", OverBudgetBlueprints.Num(), MaxWarningsPerBlueprint, TotalWarnings);
 }
 else
 {
-	Log(f"All {TotalChecked} UI and Character Blueprints are within the warning budget ({TotalWarnings} total warnings).");
+	UE_LOGFMT(LogAngelscript, Log, "All {} UI and Character Blueprints are within the warning budget ({} total warnings).", TotalChecked, TotalWarnings);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

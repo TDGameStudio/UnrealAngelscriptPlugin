@@ -70,14 +70,16 @@ for (int32 ProbeIdx = 0; ProbeIdx < CandidateTypoProbes.Num(); ++ProbeIdx)
 	else
 	{
 		MissingCount += 1;
-		Warning(f"Skipped unregistered CVar candidate without auto-registering: {ProbeName}");
+		UE_LOGFMT(LogAngelscript, Warning, "Skipped unregistered CVar candidate without auto-registering: {}", ProbeName);
 	}
 	ProbeResults.AddObject(ProbeEntry);
 }
 
 FJsonObject PrefixSummary;
-for (auto Key, auto Value : PrefixCounts)
+for (auto& __Pair : PrefixCounts)
 {
+	auto Key = __Pair.Key;
+	auto Value = __Pair.Value;
 	PrefixSummary.SetNumberField(Key, Value);
 }
 
@@ -88,6 +90,6 @@ Report.SetObjectField("prefixCounts", PrefixSummary);
 Report.SetArrayField("samples", MatchedSamples);
 Report.SetArrayField("typoProbes", ProbeResults);
 
-Log(f"Prefix query matched {TotalMatched} CVars across {TargetPrefixes.Num()} prefixes; {MissingCount} typo probes safely rejected.");
+UE_LOGFMT(LogAngelscript, Log, "Prefix query matched {} CVars across {} prefixes; {} typo probes safely rejected.", TotalMatched, TargetPrefixes.Num(), MissingCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

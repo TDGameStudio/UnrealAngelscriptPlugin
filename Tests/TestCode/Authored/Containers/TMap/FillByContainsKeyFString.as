@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TMap<FString, int> is filled with a Contains sequence.
+ * @summary An & TMap<FString, int> is filled with a Contains sequence.
  * @topic Containers
  *
  * FillByContainsKeyFString
  */
 /**
  * @begin FillByContainsKeyFString
- * @summary An &out TMap<FString, int> is filled with a Contains sequence.
+ * @summary An & TMap<FString, int> is filled with a Contains sequence.
  * @topic Containers
  */
-void FillByContainsKeyFString(TMap<FString, int>&out Result)
+void FillByContainsKeyFString(TMap<FString, int>& Result)
 {
 	Result.Add("alpha", 100);
 	Result.Add("beta", 200);

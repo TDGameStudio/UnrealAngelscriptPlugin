@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 TMap<FString, FString> LegacyToThemeBrushMap;
 LegacyToThemeBrushMap.Add("/Game/UI/Legacy/T_PanelFrame_Old.T_PanelFrame_Old", "/Game/UI/Theme/T_Theme_PanelFrame_9Slice.T_Theme_PanelFrame_9Slice");
@@ -32,7 +32,7 @@ FJsonArray BrushMigrations;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"WidgetBlueprint")
+	if (Asset.AssetClassPath.AssetName != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -127,6 +127,6 @@ Report.SetNumberField("updatedBrushes", UpdatedBrushes);
 Report.SetNumberField("modifiedWidgetBPs", ModifiedWidgetBPs);
 Report.SetArrayField("brushMigrations", BrushMigrations);
 
-Log(f"Migrated {UpdatedBrushes} legacy SlateBrush textures to theme 9-slice assets across {ModifiedWidgetBPs} WidgetBlueprints.");
+UE_LOGFMT(LogAngelscript, Log, "Migrated {} legacy SlateBrush textures to theme 9-slice assets across {} WidgetBlueprints.", UpdatedBrushes, ModifiedWidgetBPs);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

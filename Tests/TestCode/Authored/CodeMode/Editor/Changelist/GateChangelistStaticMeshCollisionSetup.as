@@ -43,7 +43,7 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 	IAssetRegistry::GetAssetsByPackageName(FName(PackageName), Assets);
 	for (int32 AssetIdx = 0; AssetIdx < Assets.Num(); ++AssetIdx)
 	{
-		if (f"{Assets[AssetIdx].AssetClassPath.AssetName}" != "StaticMesh")
+		if (FString::Format("{}", Assets[AssetIdx].AssetClassPath.AssetName) != "StaticMesh")
 		{
 			continue;
 		}
@@ -71,7 +71,7 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 		}
 		else if (ConvexCount > MaxConvexHullsAllowed)
 		{
-			FailureReason = f"ExcessiveConvexHullCount({ConvexCount}>{MaxConvexHullsAllowed})";
+			FailureReason = FString::Format("ExcessiveConvexHullCount({}>{})", ConvexCount, MaxConvexHullsAllowed);
 		}
 
 		if (!FailureReason.IsEmpty())
@@ -98,11 +98,11 @@ Report.SetArrayField("violations", Violations);
 
 if (!bGatePassed)
 {
-	Warning(f"Changelist StaticMesh collision gate failed for {Violations.Num()} of {AuditedMeshes} meshes.");
+	UE_LOGFMT(LogAngelscript, Warning, "Changelist StaticMesh collision gate failed for {} of {} meshes.", Violations.Num(), AuditedMeshes);
 }
 else
 {
-	Log(f"Changelist StaticMesh collision gate passed for {AuditedMeshes} meshes.");
+	UE_LOGFMT(LogAngelscript, Log, "Changelist StaticMesh collision gate passed for {} meshes.", AuditedMeshes);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -71,8 +71,10 @@ for (int32 Idx = 0; Idx < ArrayNum; ++Idx)
 }
 
 FJsonArray ClassSummary;
-for (auto Key, auto Value : StuckByClass)
+for (auto& __Pair : StuckByClass)
 {
+	auto Key = __Pair.Key;
+	auto Value = __Pair.Value;
 	FJsonObject Row;
 	Row.SetStringField("className", Key);
 	Row.SetNumberField("stuckCount", Value);
@@ -88,11 +90,11 @@ Report.SetArrayField("samples", StuckSamples);
 
 if (StuckGarbageCount > 0 || StuckBeginDestroyedCount > 0)
 {
-	Warning(f"Post-GC audit found {StuckGarbageCount} garbage and {StuckBeginDestroyedCount} BeginDestroyed objects still alive.");
+	UE_LOGFMT(LogAngelscript, Warning, "Post-GC audit found {} garbage and {} BeginDestroyed objects still alive.", StuckGarbageCount, StuckBeginDestroyedCount);
 }
 else
 {
-	Log(f"Post-GC audit clean: zero stalled garbage or BeginDestroyed objects across {ArrayNum} GUObjectArray slots.");
+	UE_LOGFMT(LogAngelscript, Log, "Post-GC audit clean: zero stalled garbage or BeginDestroyed objects across {} GUObjectArray slots.", ArrayNum);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

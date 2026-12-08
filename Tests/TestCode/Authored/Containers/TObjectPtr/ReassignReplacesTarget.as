@@ -17,8 +17,8 @@ class UTObjectPtrReassignTarget : UObject
 
 bool ReassignReplacesTarget()
 {
-	UObject First = NewObject(GetTransientPackage(), UTObjectPtrReassignTarget::StaticClass(), n"TObjPtrAssign_Re0", true);
-	UObject Second = NewObject(GetTransientPackage(), UTObjectPtrReassignTarget::StaticClass(), n"TObjPtrAssign_Re1", true);
+	UObject First = NewObject(GetTransientPackage(), UTObjectPtrReassignTarget::StaticClass(), FName("TObjPtrAssign_Re0"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTObjectPtrReassignTarget::StaticClass(), FName("TObjPtrAssign_Re1"), true);
 	if (First == nullptr || Second == nullptr || First == Second)
 	{
 		return false;

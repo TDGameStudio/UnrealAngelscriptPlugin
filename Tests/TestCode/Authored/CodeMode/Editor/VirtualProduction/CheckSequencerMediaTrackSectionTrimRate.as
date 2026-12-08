@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> SequenceAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/LevelSequence", n"LevelSequence"), SequenceAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/LevelSequence"), FName("LevelSequence")), SequenceAssets);
 
 FJsonArray BrokenSections;
 int32 InspectedSequences = 0;
@@ -26,7 +26,7 @@ int32 InspectedMediaSections = 0;
 
 for (int32 Index = 0; Index < SequenceAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{SequenceAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", SequenceAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -70,11 +70,11 @@ Report.SetArrayField("brokenSections", BrokenSections);
 
 if (BrokenSections.Num() > 0)
 {
-	Warning(f"Sequencer media audit found {BrokenSections.Num()} broken UMovieSceneMediaSection entries across {InspectedSequences} sequences.");
+	UE_LOGFMT(LogAngelscript, Warning, "Sequencer media audit found {} broken UMovieSceneMediaSection entries across {} sequences.", BrokenSections.Num(), InspectedSequences);
 }
 else
 {
-	Log(f"Verified {InspectedMediaSections} Sequencer media sections across {InspectedSequences} Level Sequences.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} Sequencer media sections across {} Level Sequences.", InspectedMediaSections, InspectedSequences);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

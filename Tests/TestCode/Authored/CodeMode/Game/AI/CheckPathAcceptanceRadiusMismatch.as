@@ -66,6 +66,6 @@ Report.SetNumberField("checkedAgents", Checked);
 Report.SetNumberField("mismatchCount", Mismatches.Num());
 Report.SetArrayField("mismatches", Mismatches);
 
-Log(f"Checked {Checked} AI character agents for capsule/path-following radius mismatches: {Mismatches.Num()} found.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} AI character agents for capsule/path-following radius mismatches: {} found.", Checked, Mismatches.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

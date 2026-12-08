@@ -85,11 +85,11 @@ Report.SetArrayField("desyncs", Desyncs);
 
 if (Desyncs.Num() > 0)
 {
-	Warning(f"GAS montage sync audit detected {Desyncs.Num()} root-motion/montage desyncs across {AuditedCharacters} characters.");
+	UE_LOGFMT(LogAngelscript, Warning, "GAS montage sync audit detected {} root-motion/montage desyncs across {} characters.", Desyncs.Num(), AuditedCharacters);
 }
 else
 {
-	Log(f"GAS montage sync audit passed across {AuditedCharacters} ASC characters.");
+	UE_LOGFMT(LogAngelscript, Log, "GAS montage sync audit passed across {} ASC characters.", AuditedCharacters);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

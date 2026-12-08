@@ -21,12 +21,12 @@ DraftReport.SetStringField("phase", "draft");
 DraftReport.SetStringField("staleMarker", "must-be-overwritten");
 DraftReport.SetNumberField("revision", 1);
 CodeMode::SetResultJson(DraftReport.SaveToString(false));
-Log("Published draft JSON payload (revision 1).");
+UE_LOGFMT(LogAngelscript, Log, "Published draft JSON payload (revision 1).");
 
 FJsonObject FinalReport;
 FinalReport.SetStringField("phase", "final");
 FinalReport.SetBoolField("overwroteDraft", true);
 FinalReport.SetNumberField("revision", 2);
 CodeMode::SetResultJson(FinalReport.SaveToString(false));
-Log("Published final JSON payload (revision 2).");
+UE_LOGFMT(LogAngelscript, Log, "Published final JSON payload (revision 2).");
 /** @end */

@@ -61,21 +61,25 @@ for (int32 Index = 0; Index < RunningQueries.Num(); ++Index)
 }
 
 FJsonObject ClassHistogram;
-for (auto ClassName, auto Count : ByQuerierClass)
+for (auto& __Pair : ByQuerierClass)
 {
+	auto ClassName = __Pair.Key;
+	auto Count = __Pair.Value;
 	ClassHistogram.SetNumberField(ClassName, Count);
 }
 
 FJsonArray MultiQueryActors;
-for (auto ActorName, auto ActiveCount : ByQuerierActor)
+for (auto& __Pair : ByQuerierActor)
 {
+	auto ActorName = __Pair.Key;
+	auto ActiveCount = __Pair.Value;
 	if (ActiveCount > 2)
 	{
 		FJsonObject Item;
 		Item.SetStringField("querierActor", ActorName);
 		Item.SetNumberField("simultaneousQueries", ActiveCount);
 		MultiQueryActors.AddObject(Item);
-		Warning(f"AI querier {ActorName} has {ActiveCount} simultaneous EQS queries in flight.");
+		UE_LOGFMT(LogAngelscript, Warning, "AI querier {} has {} simultaneous EQS queries in flight.", ActorName, ActiveCount);
 	}
 }
 
@@ -86,6 +90,6 @@ Report.SetNumberField("multiQueryActorCount", MultiQueryActors.Num());
 Report.SetObjectField("queriesByClass", ClassHistogram);
 Report.SetArrayField("multiQueryActors", MultiQueryActors);
 
-Log(f"EQS querier audit: {RunningQueries.Num()} queries across {ByQuerierClass.Num()} classes, {MultiQueryActors.Num()} actors with >2 active.");
+UE_LOGFMT(LogAngelscript, Log, "EQS querier audit: {} queries across {} classes, {} actors with >2 active.", RunningQueries.Num(), ByQuerierClass.Num(), MultiQueryActors.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

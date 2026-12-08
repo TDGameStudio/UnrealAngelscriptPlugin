@@ -43,7 +43,7 @@ for (int32 i = 0; i < Controllers.Num(); ++i)
 		continue;
 	}
 
-	if (!Controlled.ActorHasTag(n"Vehicle") && !Controlled.ActorHasTag(n"Mount"))
+	if (!Controlled.ActorHasTag(FName("Vehicle")) && !Controlled.ActorHasTag(FName("Mount")))
 	{
 		continue;
 	}
@@ -104,11 +104,11 @@ Report.SetArrayField("anomalies", PossessionAnomalies);
 
 if (PossessionAnomalies.Num() > 0)
 {
-	Warning(f"Vehicle driver possession audit found {PossessionAnomalies.Num()} sync issues across {VehicleDriversAudited} active drivers.");
+	UE_LOGFMT(LogAngelscript, Warning, "Vehicle driver possession audit found {} sync issues across {} active drivers.", PossessionAnomalies.Num(), VehicleDriversAudited);
 }
 else
 {
-	Log(f"Vehicle driver controller possession sync audit passed across {VehicleDriversAudited} driven vehicles.");
+	UE_LOGFMT(LogAngelscript, Log, "Vehicle driver controller possession sync audit passed across {} driven vehicles.", VehicleDriversAudited);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -19,12 +19,12 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI/HUD", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI/HUD"), Assets, true);
 
 TSet<FName> PropertiesToMigrateToMVVM;
-PropertiesToMigrateToMVVM.Add(n"Text");
-PropertiesToMigrateToMVVM.Add(n"Percent");
-PropertiesToMigrateToMVVM.Add(n"Visibility");
+PropertiesToMigrateToMVVM.Add(FName("Text"));
+PropertiesToMigrateToMVVM.Add(FName("Percent"));
+PropertiesToMigrateToMVVM.Add(FName("Visibility"));
 
 bool bRemoveLegacyBindings = true;
 int32 StrippedBindings = 0;
@@ -34,7 +34,7 @@ FJsonArray FieldNotifySpecs;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"WidgetBlueprint")
+	if (Asset.AssetClassPath.AssetName != FName("WidgetBlueprint"))
 	{
 		continue;
 	}
@@ -59,7 +59,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		Spec.SetStringField("widgetObjectName", Binding.ObjectName);
 		Spec.SetStringField("boundProperty", Binding.PropertyName.ToString());
 		Spec.SetStringField("legacyGetterFunction", Binding.FunctionName.ToString());
-		Spec.SetStringField("suggestedFieldNotify", f"VM_{Binding.ObjectName}_{Binding.PropertyName}");
+		Spec.SetStringField("suggestedFieldNotify", FString::Format("VM_{}_{}", Binding.ObjectName, Binding.PropertyName));
 		FieldNotifySpecs.AddObject(Spec);
 
 		if (bRemoveLegacyBindings)
@@ -85,6 +85,6 @@ Report.SetNumberField("strippedBindings", StrippedBindings);
 Report.SetNumberField("modifiedWidgetBPs", ModifiedWidgetBPs);
 Report.SetArrayField("fieldNotifySpecs", FieldNotifySpecs);
 
-Log(f"Migrated {StrippedBindings} per-frame UMG property bindings to FieldNotify descriptors across {ModifiedWidgetBPs} HUD WidgetBlueprints.");
+UE_LOGFMT(LogAngelscript, Log, "Migrated {} per-frame UMG property bindings to FieldNotify descriptors across {} HUD WidgetBlueprints.", StrippedBindings, ModifiedWidgetBPs);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

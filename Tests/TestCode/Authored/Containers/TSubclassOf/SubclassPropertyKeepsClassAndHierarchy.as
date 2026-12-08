@@ -29,7 +29,7 @@ class UKeepsHierarchyHolder : UObject
 
 bool SubclassPropertyKeepsClassAndHierarchy()
 {
-	UKeepsHierarchyHolder Holder = NewObject(GetTransientPackage(), UKeepsHierarchyHolder::StaticClass(), n"KeepsHierarchyHolder", true);
+	UKeepsHierarchyHolder Holder = NewObject(GetTransientPackage(), UKeepsHierarchyHolder::StaticClass(), FName("KeepsHierarchyHolder"), true);
 	if (Holder == nullptr)
 	{
 		return false;

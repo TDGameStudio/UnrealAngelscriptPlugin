@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/"), BlueprintAssets, true);
 
 FJsonArray BrokenSockets;
 int32 CheckedAttachments = 0;
@@ -67,11 +67,11 @@ Report.SetArrayField("brokenSockets", BrokenSockets);
 
 if (BrokenSockets.Num() > 0)
 {
-	Warning(f"Found {BrokenSockets.Num()} SCS nodes referencing nonexistent parent sockets out of {CheckedAttachments} checked.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} SCS nodes referencing nonexistent parent sockets out of {} checked.", BrokenSockets.Num(), CheckedAttachments);
 }
 else
 {
-	Log(f"All {CheckedAttachments} SCS socket attachments resolved cleanly.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} SCS socket attachments resolved cleanly.", CheckedAttachments);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

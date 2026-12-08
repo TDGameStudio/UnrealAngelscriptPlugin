@@ -20,14 +20,14 @@
 int32 MaxSafeBufferFrames = 15;
 
 TArray<FAssetData> PresetAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/LiveLinkInterface", n"LiveLinkPreset"), PresetAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/LiveLinkInterface"), FName("LiveLinkPreset")), PresetAssets);
 
 FJsonArray PresetViolations;
 int32 InspectedPresets = 0;
 
 for (int32 Index = 0; Index < PresetAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{PresetAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", PresetAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -67,11 +67,11 @@ Report.SetArrayField("presetViolations", PresetViolations);
 
 if (PresetViolations.Num() > 0)
 {
-	Warning(f"LiveLink preset audit flagged {PresetViolations.Num()} presets with empty sources, localhost endpoints, or excessive buffering.");
+	UE_LOGFMT(LogAngelscript, Warning, "LiveLink preset audit flagged {} presets with empty sources, localhost endpoints, or excessive buffering.", PresetViolations.Num());
 }
 else
 {
-	Log(f"Verified {InspectedPresets} ULiveLinkPreset assets for multi-machine VP stage network readiness.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} ULiveLinkPreset assets for multi-machine VP stage network readiness.", InspectedPresets);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

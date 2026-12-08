@@ -95,11 +95,11 @@ Report.SetArrayField("issues", Issues);
 
 if (Issues.Num() > 0)
 {
-	Warning(f"Found {Issues.Num()} UNavigationQueryFilter issues ({NullAreaCount} null areas, {DuplicateAreaCount} duplicates, {NegativeCostCount} invalid costs).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} UNavigationQueryFilter issues ({} null areas, {} duplicates, {} invalid costs).", Issues.Num(), NullAreaCount, DuplicateAreaCount, NegativeCostCount);
 }
 else
 {
-	Log(f"All {InspectedFilters} UNavigationQueryFilter subclasses have valid, unique UNavArea overrides.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} UNavigationQueryFilter subclasses have valid, unique UNavArea overrides.", InspectedFilters);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

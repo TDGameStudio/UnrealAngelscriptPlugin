@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<FString> is filled by range-for from a local source.
+ * @summary An & TArray<FString> is filled by range-for from a local source.
  * @topic Containers
  *
  * FillByForEachElementFString
  */
 /**
  * @begin FillByForEachElementFString
- * @summary An &out TArray<FString> is filled by range-for from a local source.
+ * @summary An & TArray<FString> is filled by range-for from a local source.
  * @topic Containers
  */
-void FillByForEachElementFString(TArray<FString>&out Result)
+void FillByForEachElementFString(TArray<FString>& Result)
 {
 	TArray<FString> Source;
 	Source.Add("alpha");

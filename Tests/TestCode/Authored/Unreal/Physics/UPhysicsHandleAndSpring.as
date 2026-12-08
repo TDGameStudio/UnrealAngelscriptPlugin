@@ -23,8 +23,8 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	UPhysicsHandleComponent Handle = UPhysicsHandleComponent::Create(HandleHost, n"GrabHandle");
-	UBoxComponent TargetBox = UBoxComponent::Create(TargetHost, n"GrabbedBox");
+	UPhysicsHandleComponent Handle = UPhysicsHandleComponent::Create(HandleHost, FName("GrabHandle"));
+	UBoxComponent TargetBox = UBoxComponent::Create(TargetHost, FName("GrabbedBox"));
 	if (Handle == nullptr || TargetBox == nullptr)
 	{
 		return 3;
@@ -90,7 +90,7 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	UPhysicsHandleComponent Handle = UPhysicsHandleComponent::Create(Host, n"TunedHandle");
+	UPhysicsHandleComponent Handle = UPhysicsHandleComponent::Create(Host, FName("TunedHandle"));
 	if (Handle == nullptr)
 	{
 		return 3;
@@ -129,8 +129,8 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	UPhysicsSpringComponent Spring = UPhysicsSpringComponent::Create(Host, n"SuspensionSpring");
-	UPhysicsThrusterComponent Thruster = UPhysicsThrusterComponent::Create(Host, n"RocketThruster");
+	UPhysicsSpringComponent Spring = UPhysicsSpringComponent::Create(Host, FName("SuspensionSpring"));
+	UPhysicsThrusterComponent Thruster = UPhysicsThrusterComponent::Create(Host, FName("RocketThruster"));
 	if (Spring == nullptr || Thruster == nullptr)
 	{
 		return 3;

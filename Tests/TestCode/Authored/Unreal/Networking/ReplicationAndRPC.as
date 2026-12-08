@@ -63,7 +63,7 @@ int VerifyGroup(UWorld World)
 		return 4;
 	}
 
-	UFunction RepFn = AReplicatedPropertiesActor::StaticClass().FindFunctionByName(n"OnRep_Shield");
+	UFunction RepFn = AReplicatedPropertiesActor::StaticClass().FindFunctionByName(FName("OnRep_Shield"));
 	if (RepFn == nullptr)
 	{
 		Actor.DestroyActor();
@@ -126,17 +126,17 @@ int VerifyGroup(UWorld World)
 	Actor.SetReplicates(true);
 
 	UClass ActorClass = ANetworkRpcProbeActor::StaticClass();
-	if (ActorClass.FindFunctionByName(n"ServerReportAction") == nullptr)
+	if (ActorClass.FindFunctionByName(FName("ServerReportAction")) == nullptr)
 	{
 		Actor.DestroyActor();
 		return 3;
 	}
-	if (ActorClass.FindFunctionByName(n"ClientNotifyResult") == nullptr)
+	if (ActorClass.FindFunctionByName(FName("ClientNotifyResult")) == nullptr)
 	{
 		Actor.DestroyActor();
 		return 4;
 	}
-	if (ActorClass.FindFunctionByName(n"MulticastBroadcastState") == nullptr)
+	if (ActorClass.FindFunctionByName(FName("MulticastBroadcastState")) == nullptr)
 	{
 		Actor.DestroyActor();
 		return 5;

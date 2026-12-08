@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<int32> is replaced by MoveAssignFrom.
+ * @summary An & TArray<int32> is replaced by MoveAssignFrom.
  * @topic Containers
  *
  * MutateMoveAssignFrom
  */
 /**
  * @begin MutateMoveAssignFrom
- * @summary An &inout TArray<int32> is replaced by MoveAssignFrom.
+ * @summary An & TArray<int32> is replaced by MoveAssignFrom.
  * @topic Containers
  */
-void MutateMoveAssignFrom(TArray<int32>&inout Values)
+void MutateMoveAssignFrom(TArray<int32>& Values)
 {
 	TArray<int32> Source;
 	Source.Add(1);

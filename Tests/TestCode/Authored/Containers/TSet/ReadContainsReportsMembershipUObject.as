@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TSet<UObject> reports Contains for each present handle.
+ * @summary A const& TSet<UObject> reports Contains for each present handle.
  * @topic Containers
  *
  * ReadContainsReportsMembershipUObject
  */
 /**
  * @begin ReadContainsReportsMembershipUObject
- * @summary A const&in TSet<UObject> reports Contains for each present handle.
+ * @summary A const& TSet<UObject> reports Contains for each present handle.
  * @topic Containers
  */
-bool ReadContainsReportsMembershipUObject(const TSet<UObject>&in Values)
+bool ReadContainsReportsMembershipUObject(const TSet<UObject>& Values)
 {
 	int32 Count = 0;
 	for (UObject Item : Values)

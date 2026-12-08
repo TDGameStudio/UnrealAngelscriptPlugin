@@ -46,8 +46,8 @@ for (int32 TowerIdx = 0; TowerIdx < 2; ++TowerIdx)
 		if (Leg != nullptr)
 		{
 			Leg.Modify();
-			Leg.Tags.Add(FName(f"Watchtower_{SideName}_Leg_{Corner}"));
-			Leg.Tags.Add(n"GreyboxWatchtower");
+			Leg.Tags.Add(FName(FString::Format("Watchtower_{}_Leg_{}", SideName, Corner)));
+			Leg.Tags.Add(FName("GreyboxWatchtower"));
 			Leg.SetActorScale3D(FVector(0.45, 0.45, TowerDeckHeightCm / 100.0));
 			TowerParts += 1;
 		}
@@ -57,8 +57,8 @@ for (int32 TowerIdx = 0; TowerIdx < 2; ++TowerIdx)
 	if (Deck != nullptr)
 	{
 		Deck.Modify();
-		Deck.Tags.Add(FName(f"Watchtower_{SideName}_LookoutDeck"));
-		Deck.Tags.Add(n"GreyboxWatchtower");
+		Deck.Tags.Add(FName(FString::Format("Watchtower_{}_LookoutDeck", SideName)));
+		Deck.Tags.Add(FName("GreyboxWatchtower"));
 		Deck.SetActorScale3D(FVector(TowerFootprintCm / 100.0, TowerFootprintCm / 100.0, 0.3));
 		TowerParts += 1;
 	}
@@ -86,8 +86,8 @@ for (int32 SegIdx = 0; SegIdx < BridgePlankSegments; ++SegIdx)
 	if (Plank != nullptr)
 	{
 		Plank.Modify();
-		Plank.Tags.Add(FName(f"Bridge_DeckSeg_{SegIdx}"));
-		Plank.Tags.Add(n"GreyboxBridge");
+		Plank.Tags.Add(FName(FString::Format("Bridge_DeckSeg_{}", SegIdx)));
+		Plank.Tags.Add(FName("GreyboxBridge"));
 		Plank.SetActorScale3D(FVector(SegmentLenCm / 100.0, BridgeWidthCm / 100.0, 0.18));
 		BridgeParts += 1;
 	}
@@ -99,8 +99,8 @@ for (int32 SegIdx = 0; SegIdx < BridgePlankSegments; ++SegIdx)
 		if (Rail != nullptr)
 		{
 			Rail.Modify();
-			Rail.Tags.Add(FName(f"Bridge_Rail_{RailSide}_{SegIdx}"));
-			Rail.Tags.Add(n"GreyboxBridge");
+			Rail.Tags.Add(FName(FString::Format("Bridge_Rail_{}_{}", RailSide, SegIdx)));
+			Rail.Tags.Add(FName("GreyboxBridge"));
 			Rail.SetActorScale3D(FVector(SegmentLenCm / 100.0, 0.12, 0.14));
 			BridgeParts += 1;
 		}
@@ -113,6 +113,6 @@ Report.SetNumberField("bridgeParts", BridgeParts);
 Report.SetNumberField("bridgeSpanCm", TotalSpanCm);
 Report.SetNumberField("maxCatenarySagCm", MaxSagCm);
 
-Log(f"Built twin watchtowers ({TowerParts} parts) linked by {TotalSpanCm} cm suspension bridge ({BridgeParts} parts).");
+UE_LOGFMT(LogAngelscript, Log, "Built twin watchtowers ({} parts) linked by {} cm suspension bridge ({} parts).", TowerParts, TotalSpanCm, BridgeParts);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -1,19 +1,21 @@
 /**
  * @version v1
- * @summary An &inout TMap<FName, int> doubles each value through range-for.
+ * @summary An & TMap<FName, int> doubles each value through range-for.
  * @topic Containers
  *
  * MutateForEachPairFName
  */
 /**
  * @begin MutateForEachPairFName
- * @summary An &inout TMap<FName, int> doubles each value through range-for.
+ * @summary An & TMap<FName, int> doubles each value through range-for.
  * @topic Containers
  */
-void MutateForEachPairFName(TMap<FName, int>&inout Values)
+void MutateForEachPairFName(TMap<FName, int>& Values)
 {
-	for (FName Key, int Value : Values)
+	for (auto& __Pair : Values)
 	{
+		FName Key = __Pair.Key;
+		int Value = __Pair.Value;
 		Values[Key] = Value * 2;
 	}
 }

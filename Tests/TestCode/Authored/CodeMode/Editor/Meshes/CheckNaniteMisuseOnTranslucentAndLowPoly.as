@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"StaticMesh"), Assets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("StaticMesh")), Assets);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -31,7 +31,7 @@ int32 AuditedCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	FString Pkg = f"{Assets[Index].PackageName}";
+	FString Pkg = FString::Format("{}", Assets[Index].PackageName);
 	if (!Pkg.StartsWith("/Game/"))
 	{
 		continue;
@@ -72,6 +72,6 @@ Report.SetNumberField("auditedMeshes", AuditedCount);
 Report.SetNumberField("violationCount", Violations.Num());
 Report.SetArrayField("violations", Violations);
 
-Log(f"Checked {AuditedCount} static meshes for Nanite misuse ({Violations.Num()} flagged).");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} static meshes for Nanite misuse ({} flagged).", AuditedCount, Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -48,7 +48,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 		{
 			FJsonObject Item;
 			Item.SetStringField("actorLabel", Actor.GetActorNameOrLabel());
-			Item.SetStringField("componentName", f"{Comp.GetName()}");
+			Item.SetStringField("componentName", FString::Format("{}", Comp.GetName()));
 			Flagged.AddObject(Item);
 		}
 	}
@@ -59,6 +59,6 @@ Report.SetNumberField("skinnedComponentCount", SkinnedCount);
 Report.SetNumberField("flaggedCount", Flagged.Num());
 Report.SetArrayField("flagged", Flagged);
 
-Log(f"Checked {SkinnedCount} skinned mesh components for VSM bounds padding ({Flagged.Num()} flagged).");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} skinned mesh components for VSM bounds padding ({} flagged).", SkinnedCount, Flagged.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

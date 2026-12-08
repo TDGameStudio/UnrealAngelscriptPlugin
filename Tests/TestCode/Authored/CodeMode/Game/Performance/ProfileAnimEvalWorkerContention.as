@@ -66,6 +66,6 @@ Report.SetNumberField("highMontageBlendCount", HighMontageBlendCount);
 Report.SetNumberField("totalParallelWaitGameThreadMs", EvalStats.GameThreadWaitForAnimWorkersMs);
 Report.SetArrayField("mainThreadFallbackSamples", FallbackSamples);
 
-Log(f"Parallel AnimEval audit: {WorkerPct}% on worker threads, {MainThreadFallbackCount} game-thread fallbacks, wait={EvalStats.GameThreadWaitForAnimWorkersMs}ms.");
+UE_LOGFMT(LogAngelscript, Log, "Parallel AnimEval audit: {}% on worker threads, {} game-thread fallbacks, wait={}ms.", WorkerPct, MainThreadFallbackCount, EvalStats.GameThreadWaitForAnimWorkersMs);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

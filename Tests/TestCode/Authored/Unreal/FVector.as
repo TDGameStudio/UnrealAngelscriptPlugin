@@ -444,7 +444,7 @@ namespace FVectorTest
 	 * @Param v the vector to measure
 	 */
 	UFUNCTION()
-	float AcceptVectorIn(FVector&in v)
+	float AcceptVectorIn(const FVector& v)
 	{
 		return v.Size();
 	}

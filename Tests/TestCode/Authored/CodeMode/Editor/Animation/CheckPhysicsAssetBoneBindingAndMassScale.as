@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Characters"), Assets, true);
 
 int32 ScannedAssets = 0;
 FJsonArray Issues;
@@ -54,13 +54,13 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 
 		if (RefSkel.FindBoneIndex(Body.BoneName) == INDEX_NONE)
 		{
-			OrphanBodies.AddString(f"{Body.BoneName}");
+			OrphanBodies.AddString(FString::Format("{}", Body.BoneName));
 		}
 
 		float32 MassScale = Body.DefaultInstance.MassScale;
 		if (MassScale <= 0.01 || MassScale > 25.0)
 		{
-			BadMassBodies.AddString(f"{Body.BoneName}:{MassScale}");
+			BadMassBodies.AddString(FString::Format("{}:{}", Body.BoneName, MassScale));
 		}
 	}
 
@@ -80,6 +80,6 @@ Report.SetNumberField("scannedPhysicsAssets", ScannedAssets);
 Report.SetNumberField("issueCount", Issues.Num());
 Report.SetArrayField("issues", Issues);
 
-Log(f"Verified bone bindings and mass scales across {ScannedAssets} PhysicsAssets; flagged {Issues.Num()} assets.");
+UE_LOGFMT(LogAngelscript, Log, "Verified bone bindings and mass scales across {} PhysicsAssets; flagged {} assets.", ScannedAssets, Issues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

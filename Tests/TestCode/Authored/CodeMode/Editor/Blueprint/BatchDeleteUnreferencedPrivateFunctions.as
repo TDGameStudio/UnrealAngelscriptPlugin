@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Gameplay"), Assets, true);
 
 int32 DeletedFunctions = 0;
 int32 ModifiedBlueprints = 0;
@@ -27,7 +27,7 @@ FJsonArray DeletedList;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -58,7 +58,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	for (int32 FIdx = 0; FIdx < BP.FunctionGraphs.Num(); ++FIdx)
 	{
 		UEdGraph FuncGraph = BP.FunctionGraphs[FIdx];
-		if (FuncGraph == nullptr || FuncGraph.GetFName() == n"UserConstructionScript")
+		if (FuncGraph == nullptr || FuncGraph.GetFName() == FName("UserConstructionScript"))
 		{
 			continue;
 		}
@@ -118,6 +118,6 @@ Report.SetNumberField("deletedPrivateFunctions", DeletedFunctions);
 Report.SetNumberField("modifiedBlueprints", ModifiedBlueprints);
 Report.SetArrayField("deletedList", DeletedList);
 
-Log(f"Deleted {DeletedFunctions} unreferenced private functions across {ModifiedBlueprints} Blueprints.");
+UE_LOGFMT(LogAngelscript, Log, "Deleted {} unreferenced private functions across {} Blueprints.", DeletedFunctions, ModifiedBlueprints);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Gameplay"), Assets, true);
 
 FJsonArray CompileResults;
 int32 TotalCompiled = 0;
@@ -27,7 +27,7 @@ int32 WarningBlueprints = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -60,7 +60,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 
 		FJsonObject Row;
 		Row.SetStringField("blueprintPath", Asset.PackageName.ToString());
-		Row.SetStringField("status", f"{CompileReport.Status}");
+		Row.SetStringField("status", FString::Format("{}", CompileReport.Status));
 		Row.SetNumberField("errorCount", CompileReport.ErrorCount);
 		Row.SetNumberField("warningCount", CompileReport.WarningCount);
 		Row.SetArrayField("messages", Messages);
@@ -76,11 +76,11 @@ Report.SetArrayField("diagnostics", CompileResults);
 
 if (ErrorBlueprints > 0)
 {
-	Warning(f"Batch compile finished: {ErrorBlueprints} errors, {WarningBlueprints} warnings out of {TotalCompiled} Gameplay Blueprints.");
+	UE_LOGFMT(LogAngelscript, Warning, "Batch compile finished: {} errors, {} warnings out of {} Gameplay Blueprints.", ErrorBlueprints, WarningBlueprints, TotalCompiled);
 }
 else
 {
-	Log(f"Batch compile succeeded cleanly across {TotalCompiled} Gameplay Blueprints ({WarningBlueprints} with warnings).");
+	UE_LOGFMT(LogAngelscript, Log, "Batch compile succeeded cleanly across {} Gameplay Blueprints ({} with warnings).", TotalCompiled, WarningBlueprints);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -35,14 +35,14 @@ ApprovedTopFolders.Add("VFX");
 ApprovedTopFolders.Add("Weapons");
 
 TArray<FAssetData> AllGameAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", AllGameAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), AllGameAssets, true);
 
 TMap<FString, int32> UnapprovedFolderCounts;
 int32 ApprovedAssetCount = 0;
 
 for (int32 Index = 0; Index < AllGameAssets.Num(); ++Index)
 {
-	FString PkgStr = f"{AllGameAssets[Index].PackageName}";
+	FString PkgStr = FString::Format("{}", AllGameAssets[Index].PackageName);
 	if (!PkgStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -92,11 +92,11 @@ Report.SetArrayField("unapprovedFolders", UnapprovedFolders);
 
 if (UnapprovedFolders.Num() > 0)
 {
-	Warning(f"Staging whitelist audit found {UnapprovedFolders.Num()} unapproved top-level directories under /Game/.");
+	UE_LOGFMT(LogAngelscript, Warning, "Staging whitelist audit found {} unapproved top-level directories under /Game/.", UnapprovedFolders.Num());
 }
 else
 {
-	Log(f"All {ApprovedAssetCount} /Game/ assets reside inside approved shipping top-level folders.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} /Game/ assets reside inside approved shipping top-level folders.", ApprovedAssetCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

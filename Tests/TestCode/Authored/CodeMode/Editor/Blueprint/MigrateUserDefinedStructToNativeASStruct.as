@@ -18,7 +18,7 @@
  * @summary Rebinds member variables, MakeStruct, and BreakStruct nodes from a legacy UserDefinedStruct to an AngelScript UScriptStruct across consumers.
  * @topic CodeMode
  */
-FName LegacyStructPkg = n"/Game/Data/Structs/S_WeaponStats";
+FName LegacyStructPkg = FName("/Game/Data/Structs/S_WeaponStats");
 UScriptStruct NativeASStruct = FindObject<UScriptStruct>(nullptr, "/Script/AngelscriptCode.FWeaponStatsData");
 
 FAssetRegistryDependencyOptions RefOptions;
@@ -107,6 +107,6 @@ Report.SetNumberField("reboundVariables", ReboundVariables);
 Report.SetNumberField("reboundStructNodes", ReboundStructNodes);
 Report.SetArrayField("migrationLog", MigrationLog);
 
-Log(f"Migrated {MigratedBlueprints} Blueprints from {LegacyStructPkg} to native FWeaponStatsData ({ReboundVariables} vars, {ReboundStructNodes} struct nodes).");
+UE_LOGFMT(LogAngelscript, Log, "Migrated {} Blueprints from {} to native FWeaponStatsData ({} vars, {} struct nodes).", MigratedBlueprints, LegacyStructPkg, ReboundVariables, ReboundStructNodes);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

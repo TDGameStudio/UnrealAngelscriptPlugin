@@ -11,7 +11,7 @@
 int VerifyGroup()
 {
 	TArray<FName> RegisteredTables = UKismetStringTableLibrary::GetRegisteredStringTables();
-	FName MissingTableId = n"NonExistentAuthoredStringTable";
+	FName MissingTableId = FName("NonExistentAuthoredStringTable");
 	if (RegisteredTables.Contains(MissingTableId))
 	{
 		return 1;

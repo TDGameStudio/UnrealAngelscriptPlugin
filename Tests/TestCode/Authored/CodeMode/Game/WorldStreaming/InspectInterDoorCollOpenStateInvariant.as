@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Doors;
-GetAllActorsOfClassWithTag(n"InteractiveDoor", Doors);
+GetAllActorsOfClassWithTag(FName("InteractiveDoor"), Doors);
 
 int32 OpenDoors = 0;
 int32 ClosedDoors = 0;
@@ -38,8 +38,8 @@ for (int32 Idx = 0; Idx < Doors.Num(); ++Idx)
 		continue;
 	}
 
-	bool bTaggedOpen = Door.ActorHasTag(n"State:Open");
-	bool bTaggedClosed = Door.ActorHasTag(n"State:Closed");
+	bool bTaggedOpen = Door.ActorHasTag(FName("State:Open"));
+	bool bTaggedClosed = Door.ActorHasTag(FName("State:Closed"));
 
 	TArray<UStaticMeshComponent> Meshes;
 	Door.GetComponentsByClass(Meshes);
@@ -103,6 +103,6 @@ Report.SetNumberField("closedDoors", ClosedDoors);
 Report.SetNumberField("violationCount", ViolationCount);
 Report.SetArrayField("violations", Violations);
 
-Log(f"Interactive door invariant audit: {ViolationCount} state/collision violations across {Doors.Num()} doors.");
+UE_LOGFMT(LogAngelscript, Log, "Interactive door invariant audit: {} state/collision violations across {} doors.", ViolationCount, Doors.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

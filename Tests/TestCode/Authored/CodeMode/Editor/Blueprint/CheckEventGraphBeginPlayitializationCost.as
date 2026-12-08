@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), BlueprintAssets, true);
 
 FJsonArray HitchRisks;
 int32 AuditedBlueprints = 0;
@@ -25,13 +25,13 @@ int32 AuditedBlueprints = 0;
 for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 {
 	FAssetData Asset = BlueprintAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
 
 	AuditedBlueprints += 1;
-	FString PackagePath = f"{Asset.PackageName}";
+	FString PackagePath = FString::Format("{}", Asset.PackageName);
 	TArray<FBlueprintNodeInfo> Nodes = BlueprintAudit::GetAllNodes(PackagePath);
 
 	int32 BlockingLoads = 0;
@@ -76,6 +76,6 @@ Report.SetNumberField("auditedBlueprints", AuditedBlueprints);
 Report.SetNumberField("beginPlayHitchRisks", HitchRisks.Num());
 Report.SetArrayField("risks", HitchRisks);
 
-Log(f"Audited BeginPlay chains across {AuditedBlueprints} Blueprints; flagged {HitchRisks.Num()} streaming hitch risks.");
+UE_LOGFMT(LogAngelscript, Log, "Audited BeginPlay chains across {} Blueprints; flagged {} streaming hitch risks.", AuditedBlueprints, HitchRisks.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

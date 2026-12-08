@@ -26,14 +26,14 @@ if (World == nullptr)
 
 TArray<FName> ExclusiveLeft;
 TArray<FName> ExclusiveRight;
-ExclusiveLeft.Add(n"State.Dead");
-ExclusiveRight.Add(n"State.Alive");
-ExclusiveLeft.Add(n"State.Stunned");
-ExclusiveRight.Add(n"State.Dashing");
-ExclusiveLeft.Add(n"State.Movement.Grounded");
-ExclusiveRight.Add(n"State.Movement.Airborne");
-ExclusiveLeft.Add(n"State.Combat.Invulnerable");
-ExclusiveRight.Add(n"State.Combat.Vulnerable");
+ExclusiveLeft.Add(FName("State.Dead"));
+ExclusiveRight.Add(FName("State.Alive"));
+ExclusiveLeft.Add(FName("State.Stunned"));
+ExclusiveRight.Add(FName("State.Dashing"));
+ExclusiveLeft.Add(FName("State.Movement.Grounded"));
+ExclusiveRight.Add(FName("State.Movement.Airborne"));
+ExclusiveLeft.Add(FName("State.Combat.Invulnerable"));
+ExclusiveRight.Add(FName("State.Combat.Vulnerable"));
 
 UGameplayTagsManager TagsManager = UGameplayTagsManager::Get();
 TArray<AActor> AllActors;
@@ -87,11 +87,11 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"GameplayTag invariant audit in {World.GetName()} found {Violations.Num()} mutually-exclusive state violations across {AuditedActors} actors.");
+	UE_LOGFMT(LogAngelscript, Warning, "GameplayTag invariant audit in {} found {} mutually-exclusive state violations across {} actors.", World.GetName(), Violations.Num(), AuditedActors);
 }
 else
 {
-	Log(f"GameplayTag invariant audit in {World.GetName()} passed across {AuditedActors} tagged actors.");
+	UE_LOGFMT(LogAngelscript, Log, "GameplayTag invariant audit in {} passed across {} tagged actors.", World.GetName(), AuditedActors);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

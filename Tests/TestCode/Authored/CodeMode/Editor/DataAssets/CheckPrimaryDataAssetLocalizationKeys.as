@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 TMap<FString, FString> LocKeyOwner;
 FJsonArray LocIssues;
@@ -83,11 +83,11 @@ Report.SetArrayField("localizationIssues", LocIssues);
 
 if (LocIssues.Num() > 0)
 {
-	Warning(f"Detected {LocIssues.Num()} FText localization issues across {AuditedTextFields} fields in {ScannedPrimaryAssets} PrimaryDataAssets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} FText localization issues across {} fields in {} PrimaryDataAssets.", LocIssues.Num(), AuditedTextFields, ScannedPrimaryAssets);
 }
 else
 {
-	Log(f"All {AuditedTextFields} FText properties across {ScannedPrimaryAssets} PrimaryDataAssets have valid, unique localization keys.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} FText properties across {} PrimaryDataAssets have valid, unique localization keys.", AuditedTextFields, ScannedPrimaryAssets);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

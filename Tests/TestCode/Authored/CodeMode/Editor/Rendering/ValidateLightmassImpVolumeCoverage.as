@@ -79,11 +79,11 @@ for (int32 LightIdx = 0; LightIdx < AllLights.Num(); ++LightIdx)
 bool bMissingVolume = ImportanceVolumes.Num() == 0;
 if (bMissingVolume)
 {
-	Warning("Level contains zero LightmassImportanceVolume actors; indirect lighting cache density may be degraded.");
+	UE_LOGFMT(LogAngelscript, Warning, "Level contains zero LightmassImportanceVolume actors; indirect lighting cache density may be degraded.");
 }
 else
 {
-	Log(f"Found {ImportanceVolumes.Num()} LightmassImportanceVolumes covering {InsideCount} local lights ({OutsideCount} outside).");
+	UE_LOGFMT(LogAngelscript, Log, "Found {} LightmassImportanceVolumes covering {} local lights ({} outside).", ImportanceVolumes.Num(), InsideCount, OutsideCount);
 }
 
 FJsonObject Report;

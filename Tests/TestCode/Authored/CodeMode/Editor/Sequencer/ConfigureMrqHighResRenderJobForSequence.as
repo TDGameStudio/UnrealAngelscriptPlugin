@@ -77,6 +77,6 @@ Report.SetNumberField("spatialSamples", AaSetting.SpatialSampleCount);
 Report.SetNumberField("temporalSamples", AaSetting.TemporalSampleCount);
 Report.SetNumberField("engineWarmUpFrames", AaSetting.EngineWarmUpCount);
 
-Log(f"Configured MRQ job {Job.JobName} (3840x2160 EXR, 4x8 AA, 32 warmup frames) for {SequencePath.ToString()}.");
+UE_LOGFMT(LogAngelscript, Log, "Configured MRQ job {} (3840x2160 EXR, 4x8 AA, 32 warmup frames) for {}.", Job.JobName, SequencePath.ToString());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

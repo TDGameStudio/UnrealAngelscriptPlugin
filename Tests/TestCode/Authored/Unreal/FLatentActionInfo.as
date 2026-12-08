@@ -29,12 +29,12 @@ bool ObserveInfoNominal()
 	{
 		throw("TS_FLatentActionInfo_Behavior_01 setup: required UObject CDO is null");
 	}
-	FLatentActionInfo Info(7, 99, n"OnLatentComplete", Target);
+	FLatentActionInfo Info(7, 99, FName("OnLatentComplete"), Target);
 	UObject NullTarget;
 	FLatentActionInfo NullInfo(0, 0, NAME_None, NullTarget);
 	return Info.Linkage == 7 &&
 		Info.UUID == 99 &&
-		Info.ExecutionFunction == n"OnLatentComplete" &&
+		Info.ExecutionFunction == FName("OnLatentComplete") &&
 		Info.CallbackTarget == Target &&
 		NullInfo.CallbackTarget == nullptr &&
 		NullInfo.ExecutionFunction == NAME_None;
@@ -99,8 +99,8 @@ bool ObserveSurface004Nominal()
 	UObject Target;
 	FLatentActionInfo Info(0, 0, NAME_None, Target);
 	FName DefaultFunction = Info.ExecutionFunction;
-	Info.ExecutionFunction = n"OnLatentComplete";
-	return DefaultFunction == NAME_None && Info.ExecutionFunction == n"OnLatentComplete";
+	Info.ExecutionFunction = FName("OnLatentComplete");
+	return DefaultFunction == NAME_None && Info.ExecutionFunction == FName("OnLatentComplete");
 }
 /** @end */
 /**

@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Barriers;
-GetAllActorsOfClassWithTag(n"BreakableBarrier", Barriers);
+GetAllActorsOfClassWithTag(FName("BreakableBarrier"), Barriers);
 
 int32 IntactCount = 0;
 int32 DestroyedCount = 0;
@@ -38,8 +38,8 @@ for (int32 Idx = 0; Idx < Barriers.Num(); ++Idx)
 		continue;
 	}
 
-	bool bDestroyed = Barrier.ActorHasTag(n"State:Destroyed");
-	bool bIntact = Barrier.ActorHasTag(n"State:Intact");
+	bool bDestroyed = Barrier.ActorHasTag(FName("State:Destroyed"));
+	bool bIntact = Barrier.ActorHasTag(FName("State:Intact"));
 	if (bDestroyed)
 	{
 		DestroyedCount += 1;
@@ -97,6 +97,6 @@ Report.SetNumberField("destroyedCount", DestroyedCount);
 Report.SetNumberField("defectCount", DefectCount);
 Report.SetArrayField("defects", Defects);
 
-Log(f"Breakable barrier audit: {DefectCount} collision/state defects across {Barriers.Num()} barriers.");
+UE_LOGFMT(LogAngelscript, Log, "Breakable barrier audit: {} collision/state defects across {} barriers.", DefectCount, Barriers.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

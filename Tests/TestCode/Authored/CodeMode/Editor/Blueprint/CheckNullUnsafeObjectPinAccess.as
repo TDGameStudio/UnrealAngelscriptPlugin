@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), BlueprintAssets, true);
 
 TArray<FString> NullableGetters;
 NullableGetters.Add("GetPlayerController");
@@ -32,13 +32,13 @@ int32 AuditedBlueprints = 0;
 for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 {
 	FAssetData Asset = BlueprintAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
 
 	AuditedBlueprints += 1;
-	FString PackagePath = f"{Asset.PackageName}";
+	FString PackagePath = FString::Format("{}", Asset.PackageName);
 	TArray<FBlueprintNodeInfo> Nodes = BlueprintAudit::GetAllNodes(PackagePath);
 
 	for (int32 NodeIdx = 0; NodeIdx < Nodes.Num(); ++NodeIdx)
@@ -69,6 +69,6 @@ Report.SetNumberField("auditedBlueprints", AuditedBlueprints);
 Report.SetNumberField("unsafeNullAccessCount", UnsafeAccesses.Num());
 Report.SetArrayField("unsafeAccesses", UnsafeAccesses);
 
-Log(f"Audited {AuditedBlueprints} Blueprints and flagged {UnsafeAccesses.Num()} unvalidated nullable-getter dereferences.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Blueprints and flagged {} unvalidated nullable-getter dereferences.", AuditedBlueprints, UnsafeAccesses.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

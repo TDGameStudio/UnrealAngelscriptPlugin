@@ -68,6 +68,6 @@ Report.SetNumberField("listenersAudited", ListenersAudited);
 Report.SetNumberField("flaggedListenerCount", FlaggedListeners.Num());
 Report.SetArrayField("flaggedListeners", FlaggedListeners);
 
-Log(f"AI Hearing/Damage sense audit: {FlaggedListeners.Num()} flagged perception listeners out of {ListenersAudited}.");
+UE_LOGFMT(LogAngelscript, Log, "AI Hearing/Damage sense audit: {} flagged perception listeners out of {}.", FlaggedListeners.Num(), ListenersAudited);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

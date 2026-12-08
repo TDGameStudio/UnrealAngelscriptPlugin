@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Data", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Data"), Assets, true);
 
 FJsonArray ModifiedTables;
 int32 ScannedTables = 0;
@@ -30,7 +30,7 @@ FScopedTransaction Transaction(FText::FromString("Prune Deprecated DataTable Row
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"DataTable")
+	if (Asset.AssetClassPath.AssetName != FName("DataTable"))
 	{
 		continue;
 	}
@@ -62,7 +62,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	if (RowsToDelete.Num() == RowNames.Num())
 	{
 		ProtectedTablesSkipped += 1;
-		Warning(f"Skipped {Table.GetPathName()} because pruning would remove all {RowNames.Num()} rows.");
+		UE_LOGFMT(LogAngelscript, Warning, "Skipped {} because pruning would remove all {} rows.", Table.GetPathName(), RowNames.Num());
 		continue;
 	}
 
@@ -100,6 +100,6 @@ Report.SetNumberField("totalRemovedRows", TotalRemovedRows);
 Report.SetNumberField("protectedTablesSkipped", ProtectedTablesSkipped);
 Report.SetArrayField("modifiedTables", ModifiedTables);
 
-Log(f"Pruned {TotalRemovedRows} deprecated rows across {ModifiedTables.Num()} of {ScannedTables} DataTables.");
+UE_LOGFMT(LogAngelscript, Log, "Pruned {} deprecated rows across {} of {} DataTables.", TotalRemovedRows, ModifiedTables.Num(), ScannedTables);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

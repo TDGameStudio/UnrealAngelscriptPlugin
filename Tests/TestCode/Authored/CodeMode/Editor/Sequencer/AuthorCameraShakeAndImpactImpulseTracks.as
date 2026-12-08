@@ -24,7 +24,7 @@ if (Sequence == nullptr || Sequence.GetMovieScene() == nullptr)
 	Throw("LevelSequence /Game/Cinematics/Generated/LS_AI_ActionImpact was not found.");
 }
 
-UClass ShakeClass = UClass::FindClass(n"BP_CameraShake_HeavyExplosion_C");
+UClass ShakeClass = UClass::FindClass(FName("BP_CameraShake_HeavyExplosion_C"));
 if (ShakeClass == nullptr)
 {
 	ShakeClass = UCameraShakeBase::StaticClass();
@@ -107,6 +107,6 @@ Report.SetStringField("shakeClass", ShakeClass.GetName());
 Report.SetNumberField("shakeBurstCount", ScheduledShakes.Num());
 Report.SetArrayField("shakes", ScheduledShakes);
 
-Log(f"Authored {ScheduledShakes.Num()} camera shake bursts on {Sequence.GetPathName()}.");
+UE_LOGFMT(LogAngelscript, Log, "Authored {} camera shake bursts on {}.", ScheduledShakes.Num(), Sequence.GetPathName());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

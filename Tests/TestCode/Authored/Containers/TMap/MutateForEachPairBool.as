@@ -1,19 +1,21 @@
 /**
  * @version v1
- * @summary An &inout TMap<int, bool> flips each value through range-for.
+ * @summary An & TMap<int, bool> flips each value through range-for.
  * @topic Containers
  *
  * MutateForEachPairBool
  */
 /**
  * @begin MutateForEachPairBool
- * @summary An &inout TMap<int, bool> flips each value through range-for.
+ * @summary An & TMap<int, bool> flips each value through range-for.
  * @topic Containers
  */
-void MutateForEachPairBool(TMap<int, bool>&inout Values)
+void MutateForEachPairBool(TMap<int, bool>& Values)
 {
-	for (int Key, bool Value : Values)
+	for (auto& __Pair : Values)
 	{
+		int Key = __Pair.Key;
+		bool Value = __Pair.Value;
 		Values[Key] = !Value;
 	}
 }

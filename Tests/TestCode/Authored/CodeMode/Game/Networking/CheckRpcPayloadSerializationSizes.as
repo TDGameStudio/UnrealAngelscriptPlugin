@@ -68,6 +68,6 @@ Report.SetNumberField("largestObservedBits", LargestObservedBits);
 Report.SetNumberField("partialBunchTriggerCount", SplitTriggeringRpcs);
 Report.SetArrayField("oversizedRpcs", OversizedRpcs);
 
-Log(f"RPC payload sizing: {SizeStats.Num()} profiled, max={LargestObservedBits} bits, {OversizedRpcs.Num()} oversized, {SplitTriggeringRpcs} causing partial bunches.");
+UE_LOGFMT(LogAngelscript, Log, "RPC payload sizing: {} profiled, max={} bits, {} oversized, {} causing partial bunches.", SizeStats.Num(), LargestObservedBits, OversizedRpcs.Num(), SplitTriggeringRpcs);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

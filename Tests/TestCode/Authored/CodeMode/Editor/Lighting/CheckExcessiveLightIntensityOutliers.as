@@ -46,7 +46,7 @@ for (int32 Index = 0; Index < Lights.Num(); ++Index)
 		{
 			FJsonObject Item;
 			Item.SetStringField("actor", LightActor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{LightComp.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", LightComp.GetName()));
 			Item.SetStringField("mobility", (LightComp.Mobility == EComponentMobility::Static ? "Static" : (LightComp.Mobility == EComponentMobility::Stationary ? "Stationary" : "Movable")));
 			Outliers.AddObject(Item);
 		}
@@ -58,6 +58,6 @@ Report.SetNumberField("checkedLights", CheckedCount);
 Report.SetNumberField("outlierCount", Outliers.Num());
 Report.SetArrayField("outliers", Outliers);
 
-Log(f"Checked {CheckedCount} active light components ({Outliers.Num()} outliers).");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} active light components ({} outliers).", CheckedCount, Outliers.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -16,7 +16,7 @@ int VerifyGroup(UWorld World)
 		return 1;
 	}
 
-	UTextRenderComponent TextComp = UTextRenderComponent::Create(Host, n"TestTextRender");
+	UTextRenderComponent TextComp = UTextRenderComponent::Create(Host, FName("TestTextRender"));
 	if (TextComp == nullptr)
 	{
 		return 2;
@@ -57,7 +57,7 @@ int VerifyGroup(UWorld World)
 		return 1;
 	}
 
-	UBillboardComponent Billboard = UBillboardComponent::Create(Host, n"TestBillboard");
+	UBillboardComponent Billboard = UBillboardComponent::Create(Host, FName("TestBillboard"));
 	UTexture2D SpriteTex = Cast<UTexture2D>(NewObject(GetTransientPackage(), UTexture2D::StaticClass()));
 	if (Billboard == nullptr || SpriteTex == nullptr)
 	{
@@ -92,7 +92,7 @@ int VerifyGroup(UWorld World)
 		return 1;
 	}
 
-	UArrowComponent Arrow = UArrowComponent::Create(Host, n"TestArrow");
+	UArrowComponent Arrow = UArrowComponent::Create(Host, FName("TestArrow"));
 	if (Arrow == nullptr)
 	{
 		return 2;

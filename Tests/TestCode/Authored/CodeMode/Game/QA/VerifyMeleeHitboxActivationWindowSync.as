@@ -43,7 +43,7 @@ for (int32 Idx = 0; Idx < Characters.Num(); ++Idx)
 	{
 		UAnimMontage Montage = AnimInst.GetCurrentActiveMontage();
 		double Pos = AnimInst.Montage_GetPosition(Montage);
-		bInMeleeNotifyWindow = AnimAudit::IsPositionInsideNotifyState(Montage, n"MeleeHitboxWindow", Pos);
+		bInMeleeNotifyWindow = AnimAudit::IsPositionInsideNotifyState(Montage, FName("MeleeHitboxWindow"), Pos);
 	}
 
 	TArray<AActor> Attached;
@@ -51,7 +51,7 @@ for (int32 Idx = 0; Idx < Characters.Num(); ++Idx)
 	for (int32 AIdx = 0; AIdx < Attached.Num(); ++AIdx)
 	{
 		AActor Weapon = Attached[AIdx];
-		if (Weapon == nullptr || !Weapon.ActorHasTag(n"MeleeWeapon"))
+		if (Weapon == nullptr || !Weapon.ActorHasTag(FName("MeleeWeapon")))
 		{
 			continue;
 		}
@@ -89,6 +89,6 @@ Report.SetNumberField("desyncCount", Desyncs.Num());
 Report.SetBoolField("passed", Desyncs.Num() == 0);
 Report.SetArrayField("desyncs", Desyncs);
 
-Log(f"Melee hitbox window audit inspected {MeleeWeaponsChecked} weapons ({Desyncs.Num()} notify desyncs).");
+UE_LOGFMT(LogAngelscript, Log, "Melee hitbox window audit inspected {} weapons ({} notify desyncs).", MeleeWeaponsChecked, Desyncs.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

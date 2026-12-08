@@ -57,7 +57,6 @@ def _build_semantic_errors() -> list[NegativeCase]:
         (4433, "inc-modifiable", "increment requires modifiable lvalue", f"void F() {{ const int X = 1; ++{r('X')}; }}"),
         (4435, "dup-case", "duplicate case value", f"void F(int X) {{ switch(X) {{ case 1: break; case {r('1')}: break; }} }}"),
         (4436, "dup-default", "duplicate default clause", f"void F(int X) {{ switch(X) {{ default: break; {r('default')}: break; }} }}"),
-        (4438, "fallthrough-last", "fallthrough from last case", f"void F(int X) {{ switch(X) {{ case 1: {r('fallthrough;')} }} }}"),
         (4439, "empty-switch", "empty switch", f"void F(int X) {{ {r('switch(X) {}')} }}"),
         (4440, "foreach-not-iter", "foreach range not iterable", f"void F() {{ int X = 0; for (int V : {r('X')}) {{}} }}"),
         (4447, "auto-needs-init", "auto requires initializer", f"void F() {{ {r('auto X;')} }}"),

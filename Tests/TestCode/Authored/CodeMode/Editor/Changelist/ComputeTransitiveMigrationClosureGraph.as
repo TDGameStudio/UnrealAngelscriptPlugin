@@ -16,7 +16,7 @@
  * @summary Performs iterative breadth-first traversal over 3-arg IAssetRegistry::GetDependencies to enumerate every package required by a migration root.
  * @topic CodeMode
  */
-FName MigrationRoot = n"/Game/Weapons/RiflePack";
+FName MigrationRoot = FName("/Game/Weapons/RiflePack");
 TArray<FAssetData> RootAssets;
 IAssetRegistry::GetAssetsByPath(MigrationRoot, RootAssets, true);
 
@@ -58,7 +58,7 @@ while (Cursor < Queue.Num())
 		MaxDepth = Depth;
 	}
 
-	FString PkgStr = f"{CurrentPkg}";
+	FString PkgStr = FString::Format("{}", CurrentPkg);
 	FString MountRoot = "/Other";
 	if (PkgStr.StartsWith("/Game/"))
 	{
@@ -74,7 +74,7 @@ while (Cursor < Queue.Num())
 		PkgStr.ParseIntoArray(Segments, "/", true);
 		if (Segments.Num() > 0)
 		{
-			MountRoot = f"/{Segments[0]}";
+			MountRoot = FString::Format("/{}", Segments[0]);
 		}
 	}
 
@@ -86,7 +86,7 @@ while (Cursor < Queue.Num())
 	IAssetRegistry::GetDependencies(CurrentPkg, ClosureOptions, Deps);
 	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)
 	{
-		FString DepStr = f"{Deps[DepIdx]}";
+		FString DepStr = FString::Format("{}", Deps[DepIdx]);
 		if (DepStr.StartsWith("/Script/") || DepStr.StartsWith("/Memory/"))
 		{
 			continue;
@@ -116,11 +116,11 @@ FJsonArray SampleClosure;
 int32 SampleCap = Queue.Num() < 50 ? Queue.Num() : 50;
 for (int32 SampleIdx = 0; SampleIdx < SampleCap; ++SampleIdx)
 {
-	SampleClosure.AddString(f"{Queue[SampleIdx]}");
+	SampleClosure.AddString(FString::Format("{}", Queue[SampleIdx]));
 }
 
 FJsonObject Report;
-Report.SetStringField("migrationRoot", f"{MigrationRoot}");
+Report.SetStringField("migrationRoot", FString::Format("{}", MigrationRoot));
 Report.SetNumberField("rootAssetCount", RootAssets.Num());
 Report.SetNumberField("totalClosurePackages", Queue.Num());
 Report.SetNumberField("totalDependencyEdges", TotalEdges);
@@ -128,6 +128,6 @@ Report.SetNumberField("maxDependencyDepth", MaxDepth);
 Report.SetObjectField("packagesByMountRoot", MountBreakdown);
 Report.SetArrayField("sampleClosurePackages", SampleClosure);
 
-Log(f"Computed transitive migration closure for {MigrationRoot}: {Queue.Num()} packages across {TotalEdges} edges (max depth {MaxDepth}).");
+UE_LOGFMT(LogAngelscript, Log, "Computed transitive migration closure for {}: {} packages across {} edges (max depth {}).", MigrationRoot, Queue.Num(), TotalEdges, MaxDepth);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

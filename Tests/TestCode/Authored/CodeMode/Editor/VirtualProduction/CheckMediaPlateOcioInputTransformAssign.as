@@ -64,11 +64,11 @@ Report.SetArrayField("uncalibratedPlates", UncalibratedPlates);
 
 if (UncalibratedPlates.Num() > 0)
 {
-	Warning(f"MediaPlate OCIO audit flagged {UncalibratedPlates.Num()} plates missing OpenColorIO input conversion settings.");
+	UE_LOGFMT(LogAngelscript, Warning, "MediaPlate OCIO audit flagged {} plates missing OpenColorIO input conversion settings.", UncalibratedPlates.Num());
 }
 else
 {
-	Log(f"Verified {InspectedPlates} AMediaPlate actors with valid OpenColorIO input color transforms.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} AMediaPlate actors with valid OpenColorIO input color transforms.", InspectedPlates);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

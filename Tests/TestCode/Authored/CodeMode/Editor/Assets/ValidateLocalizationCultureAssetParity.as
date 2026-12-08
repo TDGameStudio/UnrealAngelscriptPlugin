@@ -18,7 +18,7 @@
  */
 const FString SourcePrefix = "/Game/L10N/en/";
 TArray<FAssetData> EnAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/L10N/en", EnAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/L10N/en"), EnAssets, true);
 
 TArray<FString> TargetCultures;
 TargetCultures.Add("ja");
@@ -29,7 +29,7 @@ FJsonArray MissingCounterparts;
 
 for (int32 Index = 0; Index < EnAssets.Num(); ++Index)
 {
-	FString EnPkg = f"{EnAssets[Index].PackageName}";
+	FString EnPkg = FString::Format("{}", EnAssets[Index].PackageName);
 	if (!EnPkg.StartsWith(SourcePrefix))
 	{
 		continue;
@@ -45,7 +45,7 @@ for (int32 Index = 0; Index < EnAssets.Num(); ++Index)
 	for (int32 CultIdx = 0; CultIdx < TargetCultures.Num(); ++CultIdx)
 	{
 		FString Culture = TargetCultures[CultIdx];
-		FString ExpectedPkg = f"/Game/L10N/{Culture}/{RelPath}";
+		FString ExpectedPkg = FString::Format("/Game/L10N/{}/{}", Culture, RelPath);
 		TArray<FAssetData> FoundCounterparts;
 		IAssetRegistry::GetAssetsByPackageName(FName(ExpectedPkg), FoundCounterparts);
 		if (FoundCounterparts.Num() == 0)
@@ -67,11 +67,11 @@ Report.SetArrayField("missingCounterparts", MissingCounterparts);
 
 if (MissingCounterparts.Num() > 0)
 {
-	Warning(f"Localization parity audit found {MissingCounterparts.Num()} missing localized asset counterparts across ja and zh-Hans.");
+	UE_LOGFMT(LogAngelscript, Warning, "Localization parity audit found {} missing localized asset counterparts across ja and zh-Hans.", MissingCounterparts.Num());
 }
 else
 {
-	Log(f"Verified 100% localized asset parity for {CheckedRelativePaths.Num()} baseline assets across ja and zh-Hans.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified 100% localized asset parity for {} baseline assets across ja and zh-Hans.", CheckedRelativePaths.Num());
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TArray<FVector> reports Swap order.
+ * @summary A const& TArray<FVector> reports Swap order.
  * @topic Containers
  *
  * ReadSwapElementsFVector
  */
 /**
  * @begin ReadSwapElementsFVector
- * @summary A const&in TArray<FVector> reports Swap order.
+ * @summary A const& TArray<FVector> reports Swap order.
  * @topic Containers
  */
-bool ReadSwapElementsFVector(const TArray<FVector>&in Values)
+bool ReadSwapElementsFVector(const TArray<FVector>& Values)
 {
 	return Values.Num() == 3
 		&& Values[0].Equals(FVector(0.0f, 0.0f, 1.0f))

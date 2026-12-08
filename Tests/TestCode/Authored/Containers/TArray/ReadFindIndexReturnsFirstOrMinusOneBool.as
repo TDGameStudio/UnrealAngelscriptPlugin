@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary A const&in TArray<bool> reports FindIndex first match for each value.
+ * @summary A const& TArray<bool> reports FindIndex first match for each value.
  * @topic Containers
  *
  * ReadFindIndexReturnsFirstOrMinusOneBool
  */
 /**
  * @begin ReadFindIndexReturnsFirstOrMinusOneBool
- * @summary A const&in TArray<bool> reports FindIndex first match for each value.
+ * @summary A const& TArray<bool> reports FindIndex first match for each value.
  * @topic Containers
  */
-bool ReadFindIndexReturnsFirstOrMinusOneBool(const TArray<bool>&in Values)
+bool ReadFindIndexReturnsFirstOrMinusOneBool(const TArray<bool>& Values)
 {
 	return Values.FindIndex(false) == 0 && Values.FindIndex(true) == 1;
 }

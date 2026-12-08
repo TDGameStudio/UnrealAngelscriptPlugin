@@ -17,7 +17,7 @@ def _build_tmap_group() -> PositiveGroup:
         ("Int32", "int32", "10", "20"),
         ("Int64", "int64", "100", "200"),
         ("UInt8", "uint8", "1", "2"),
-        ("FName", "FName", 'n"K1"', 'n"K2"'),
+        ("FName", "FName", 'FName("K1")', 'FName("K2")'),
         ("FString", "FString", '"K1"', '"K2"'),
     ]
     vals = [
@@ -62,7 +62,7 @@ def _build_tset_group() -> PositiveGroup:
         ("Int32", "int32", "1", "2"),
         ("Int64", "int64", "10", "20"),
         ("UInt32", "uint32", "3", "4"),
-        ("FName", "FName", 'n"S1"', 'n"S2"'),
+        ("FName", "FName", 'FName("S1")', 'FName("S2")'),
         ("FString", "FString", '"S1"', '"S2"'),
     ]
     cases: list[PositiveCase] = []

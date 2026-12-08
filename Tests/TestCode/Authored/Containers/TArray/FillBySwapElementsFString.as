@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<FString> is filled then Swap exchanges ends.
+ * @summary An & TArray<FString> is filled then Swap exchanges ends.
  * @topic Containers
  *
  * FillBySwapElementsFString
  */
 /**
  * @begin FillBySwapElementsFString
- * @summary An &out TArray<FString> is filled then Swap exchanges ends.
+ * @summary An & TArray<FString> is filled then Swap exchanges ends.
  * @topic Containers
  */
-void FillBySwapElementsFString(TArray<FString>&out Result)
+void FillBySwapElementsFString(TArray<FString>& Result)
 {
 	Result.Add("alpha");
 	Result.Add("beta");

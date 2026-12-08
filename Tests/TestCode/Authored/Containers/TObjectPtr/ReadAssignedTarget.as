@@ -1,13 +1,13 @@
 /**
  * @version v1
- * @summary A const&in TObjectPtr reads the assigned target.
+ * @summary A const& TObjectPtr reads the assigned target.
  * @topic Containers
  *
  * ReadAssignedTarget
  */
 /**
  * @begin ReadAssignedTarget
- * @summary A const&in TObjectPtr reads the assigned target.
+ * @summary A const& TObjectPtr reads the assigned target.
  * @topic Containers
  */
 UCLASS()
@@ -15,14 +15,14 @@ class UTObjectPtrReadAssignedTarget : UObject
 {
 }
 
-bool ReadIn(const TObjectPtr<UObject>&in Value)
+bool ReadIn(const TObjectPtr<UObject>& Value)
 {
 	return Value.Get() != nullptr;
 }
 
 bool ReadAssignedTarget()
 {
-	UObject Target = NewObject(GetTransientPackage(), UTObjectPtrReadAssignedTarget::StaticClass(), n"TObjPtrAssign_Read", true);
+	UObject Target = NewObject(GetTransientPackage(), UTObjectPtrReadAssignedTarget::StaticClass(), FName("TObjPtrAssign_Read"), true);
 	if (Target == nullptr)
 	{
 		return false;

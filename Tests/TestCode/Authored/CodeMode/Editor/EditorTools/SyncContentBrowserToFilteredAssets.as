@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> CandidateAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", CandidateAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), CandidateAssets, true);
 
 TArray<FAssetData> MatchedAssets;
 FJsonArray MatchedPaths;
@@ -43,7 +43,7 @@ if (MatchedAssets.Num() > 0)
 }
 else
 {
-	Warning("No StaticMesh assets with prefix SM_ found under /Game/Environment to sync.");
+	UE_LOGFMT(LogAngelscript, Warning, "No StaticMesh assets with prefix SM_ found under /Game/Environment to sync.");
 }
 
 FJsonObject Report;
@@ -52,6 +52,6 @@ Report.SetNumberField("matchedCount", MatchedAssets.Num());
 Report.SetBoolField("contentBrowserSynced", bSynced);
 Report.SetArrayField("syncedPackages", MatchedPaths);
 
-Log(f"Synced Content Browser to {MatchedAssets.Num()} SM_ StaticMesh assets (scanned={CandidateAssets.Num()}).");
+UE_LOGFMT(LogAngelscript, Log, "Synced Content Browser to {} SM_ StaticMesh assets (scanned={}).", MatchedAssets.Num(), CandidateAssets.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

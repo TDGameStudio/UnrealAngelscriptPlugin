@@ -21,7 +21,7 @@ FTopLevelAssetPath TexturePath("/Script/Engine.Texture2D");
 
 FARFilter Filter;
 Filter.bRecursivePaths = true;
-Filter.PackagePaths.Add(n"/Game");
+Filter.PackagePaths.Add(FName("/Game"));
 Filter.ClassPaths.Add(StaticMeshPath);
 Filter.ClassPaths.Add(TexturePath);
 
@@ -39,8 +39,8 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 
 	if (Asset.AssetClassPath == StaticMeshPath)
 	{
-		FString LodTag = IAssetRegistry::GetAssetTagValue(Asset, n"LODs");
-		FString TriTag = IAssetRegistry::GetAssetTagValue(Asset, n"Triangles");
+		FString LodTag = IAssetRegistry::GetAssetTagValue(Asset, FName("LODs"));
+		FString TriTag = IAssetRegistry::GetAssetTagValue(Asset, FName("Triangles"));
 		if (LodTag.IsEmpty())
 		{
 			bMissingTag = true;
@@ -54,7 +54,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	}
 	else
 	{
-		FString DimTag = IAssetRegistry::GetAssetTagValue(Asset, n"Dimensions");
+		FString DimTag = IAssetRegistry::GetAssetTagValue(Asset, FName("Dimensions"));
 		if (DimTag.IsEmpty())
 		{
 			bMissingTag = true;
@@ -81,6 +81,6 @@ Report.SetNumberField("completeMetadataCount", CompleteCount);
 Report.SetNumberField("incompleteMetadataCount", IncompleteAssets.Num());
 Report.SetArrayField("incompleteAssets", IncompleteAssets);
 
-Log(f"AssetRegistry tag audit: {CompleteCount}/{Assets.Num()} assets contain required cooked metadata tags.");
+UE_LOGFMT(LogAngelscript, Log, "AssetRegistry tag audit: {}/{} assets contain required cooked metadata tags.", CompleteCount, Assets.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

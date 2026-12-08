@@ -19,14 +19,14 @@
  */
 int32 HighDensityTriThreshold = 25000;
 TArray<FAssetData> MeshAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"StaticMesh"), MeshAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("StaticMesh")), MeshAssets);
 
 FJsonArray MaskedNaniteOffenders;
 int32 NaniteMeshCount = 0;
 
 for (int32 Index = 0; Index < MeshAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{MeshAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", MeshAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -90,11 +90,11 @@ Report.SetArrayField("offenders", MaskedNaniteOffenders);
 
 if (MaskedNaniteOffenders.Num() > 0)
 {
-	Warning(f"Found {MaskedNaniteOffenders.Num()} Nanite meshes with masked materials risking programmable rasterizer overdraw.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} Nanite meshes with masked materials risking programmable rasterizer overdraw.", MaskedNaniteOffenders.Num());
 }
 else
 {
-	Log(f"All {NaniteMeshCount} Nanite meshes passed the masked material overdraw audit.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} Nanite meshes passed the masked material overdraw audit.", NaniteMeshCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

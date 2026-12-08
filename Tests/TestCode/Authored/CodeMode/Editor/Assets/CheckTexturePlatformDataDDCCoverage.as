@@ -23,7 +23,7 @@ TargetPlatforms.Add("PS5");
 TargetPlatforms.Add("Android_ASTC");
 
 TArray<FAssetData> TextureAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Textures", TextureAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Textures"), TextureAssets, true);
 
 TMap<FString, int32> WarmByPlatform;
 TMap<FString, int32> ColdByPlatform;
@@ -77,8 +77,10 @@ for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 
 FJsonObject PlatformSummary;
 int32 TotalColdMisses = 0;
-for (auto PlatName, auto WarmCount : WarmByPlatform)
+for (auto& __Pair : WarmByPlatform)
 {
+	auto PlatName = __Pair.Key;
+	auto WarmCount = __Pair.Value;
 	int32 ColdCount = ColdByPlatform[PlatName];
 	TotalColdMisses += ColdCount;
 	int32 Total = WarmCount + ColdCount;
@@ -99,11 +101,11 @@ Report.SetArrayField("coldTextures", MultiPlatformColdTextures);
 
 if (TotalColdMisses > 0)
 {
-	Warning(f"Texture DDC coverage audit detected {TotalColdMisses} cold platform builds across {MultiPlatformColdTextures.Num()} textures.");
+	UE_LOGFMT(LogAngelscript, Warning, "Texture DDC coverage audit detected {} cold platform builds across {} textures.", TotalColdMisses, MultiPlatformColdTextures.Num());
 }
 else
 {
-	Log(f"All {AuditedTextures} textures have 100% warm DDC coverage across Windows, PS5, and Android_ASTC.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} textures have 100% warm DDC coverage across Windows, PS5, and Android_ASTC.", AuditedTextures);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

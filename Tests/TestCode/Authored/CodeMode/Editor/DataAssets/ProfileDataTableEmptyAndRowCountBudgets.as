@@ -19,7 +19,7 @@
 const int32 MaxRowBudget = 2000;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray EmptyTables;
 FJsonArray OversizedTables;
@@ -90,11 +90,11 @@ Report.SetArrayField("caseCollisions", CaseCollisions);
 
 if (EmptyTables.Num() > 0 || OversizedTables.Num() > 0 || CaseCollisions.Num() > 0)
 {
-	Warning(f"DataTable budget audit found {EmptyTables.Num()} empty, {OversizedTables.Num()} oversized, and {CaseCollisions.Num()} case-colliding rows across {ScannedTables} tables.");
+	UE_LOGFMT(LogAngelscript, Warning, "DataTable budget audit found {} empty, {} oversized, and {} case-colliding rows across {} tables.", EmptyTables.Num(), OversizedTables.Num(), CaseCollisions.Num(), ScannedTables);
 }
 else
 {
-	Log(f"All {ScannedTables} DataTables passed emptiness, row-budget, and case-uniqueness checks.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} DataTables passed emptiness, row-budget, and case-uniqueness checks.", ScannedTables);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

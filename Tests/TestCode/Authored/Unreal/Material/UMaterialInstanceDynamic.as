@@ -16,7 +16,7 @@ int VerifyGroup(UWorld World)
 		return 1;
 	}
 
-	UMaterialInstanceDynamic Mid = UKismetMaterialLibrary::CreateDynamicMaterialInstance(BaseMat, n"TestDynamicMat", EMIDCreationFlags::None);
+	UMaterialInstanceDynamic Mid = UKismetMaterialLibrary::CreateDynamicMaterialInstance(BaseMat, FName("TestDynamicMat"), EMIDCreationFlags::None);
 	if (Mid == nullptr)
 	{
 		return 2;
@@ -54,23 +54,23 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	Mid.SetScalarParameterValue(n"RoughnessScale", 0.75f);
-	float32 ScalarRead = Mid.GetScalarParameterValue(n"RoughnessScale");
+	Mid.SetScalarParameterValue(FName("RoughnessScale"), 0.75f);
+	float32 ScalarRead = Mid.GetScalarParameterValue(FName("RoughnessScale"));
 	if (FMath::Abs(ScalarRead - 0.75f) > 0.001f)
 	{
 		return 3;
 	}
 
-	Mid.SetScalarParameterValue(n"RoughnessScale", 0.25f);
-	float32 UpdatedScalar = Mid.GetScalarParameterValue(n"RoughnessScale");
+	Mid.SetScalarParameterValue(FName("RoughnessScale"), 0.25f);
+	float32 UpdatedScalar = Mid.GetScalarParameterValue(FName("RoughnessScale"));
 	if (FMath::Abs(UpdatedScalar - 0.25f) > 0.001f)
 	{
 		return 4;
 	}
 
 	FLinearColor TintColor = FLinearColor(0.2f, 0.4f, 0.8f, 0.9f);
-	Mid.SetVectorParameterValue(n"BaseTint", TintColor);
-	FLinearColor VectorRead = Mid.GetVectorParameterValue(n"BaseTint");
+	Mid.SetVectorParameterValue(FName("BaseTint"), TintColor);
+	FLinearColor VectorRead = Mid.GetVectorParameterValue(FName("BaseTint"));
 	if (FMath::Abs(VectorRead.R - 0.2f) > 0.001f ||
 		FMath::Abs(VectorRead.G - 0.4f) > 0.001f ||
 		FMath::Abs(VectorRead.B - 0.8f) > 0.001f ||
@@ -102,15 +102,15 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	Mid.SetTextureParameterValue(n"AlbedoMap", TransientTex);
-	UTexture ReadTex = Mid.GetTextureParameterValue(n"AlbedoMap");
+	Mid.SetTextureParameterValue(FName("AlbedoMap"), TransientTex);
+	UTexture ReadTex = Mid.GetTextureParameterValue(FName("AlbedoMap"));
 	if (ReadTex != TransientTex)
 	{
 		return 3;
 	}
 
-	Mid.SetTextureParameterValue(n"AlbedoMap", ReplacementTex);
-	UTexture UpdatedTex = Mid.GetTextureParameterValue(n"AlbedoMap");
+	Mid.SetTextureParameterValue(FName("AlbedoMap"), ReplacementTex);
+	UTexture UpdatedTex = Mid.GetTextureParameterValue(FName("AlbedoMap"));
 	if (UpdatedTex != ReplacementTex)
 	{
 		return 4;
@@ -140,37 +140,37 @@ int VerifyGroup(UWorld World)
 		return 2;
 	}
 
-	SourceMid.SetScalarParameterValue(n"Metallic", 0.65f);
-	SourceMid.SetVectorParameterValue(n"EmissiveColor", FLinearColor(1.0f, 0.5f, 0.25f, 1.0f));
-	SourceMid.SetTextureParameterValue(n"DetailTex", DetailTex);
+	SourceMid.SetScalarParameterValue(FName("Metallic"), 0.65f);
+	SourceMid.SetVectorParameterValue(FName("EmissiveColor"), FLinearColor(1.0f, 0.5f, 0.25f, 1.0f));
+	SourceMid.SetTextureParameterValue(FName("DetailTex"), DetailTex);
 
 	TargetOverrides.CopyParameterOverrides(SourceMid);
-	if (FMath::Abs(TargetOverrides.GetScalarParameterValue(n"Metallic") - 0.65f) > 0.001f)
+	if (FMath::Abs(TargetOverrides.GetScalarParameterValue(FName("Metallic")) - 0.65f) > 0.001f)
 	{
 		return 3;
 	}
 
-	FLinearColor CopiedVec = TargetOverrides.GetVectorParameterValue(n"EmissiveColor");
+	FLinearColor CopiedVec = TargetOverrides.GetVectorParameterValue(FName("EmissiveColor"));
 	if (FMath::Abs(CopiedVec.R - 1.0f) > 0.001f || FMath::Abs(CopiedVec.G - 0.5f) > 0.001f)
 	{
 		return 4;
 	}
 
-	if (TargetOverrides.GetTextureParameterValue(n"DetailTex") != DetailTex)
+	if (TargetOverrides.GetTextureParameterValue(FName("DetailTex")) != DetailTex)
 	{
 		return 5;
 	}
 
-	TargetFullCopy.SetScalarParameterValue(n"Metallic", 0.9f);
+	TargetFullCopy.SetScalarParameterValue(FName("Metallic"), 0.9f);
 	TargetFullCopy.CopyMaterialInstanceParameters(SourceMid, false);
-	if (FMath::Abs(TargetFullCopy.GetScalarParameterValue(n"Metallic")) > 0.001f)
+	if (FMath::Abs(TargetFullCopy.GetScalarParameterValue(FName("Metallic"))) > 0.001f)
 	{
 		return 6;
 	}
 
 	TargetFullCopy.CopyParameterOverrides(SourceMid);
-	if (FMath::Abs(TargetFullCopy.GetScalarParameterValue(n"Metallic") - 0.65f) > 0.001f ||
-		TargetFullCopy.GetTextureParameterValue(n"DetailTex") != DetailTex)
+	if (FMath::Abs(TargetFullCopy.GetScalarParameterValue(FName("Metallic")) - 0.65f) > 0.001f ||
+		TargetFullCopy.GetTextureParameterValue(FName("DetailTex")) != DetailTex)
 	{
 		return 7;
 	}

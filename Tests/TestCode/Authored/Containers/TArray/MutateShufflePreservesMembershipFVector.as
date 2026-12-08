@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &inout TArray<FVector> receives Shuffle in place.
+ * @summary An & TArray<FVector> receives Shuffle in place.
  * @topic Containers
  *
  * MutateShufflePreservesMembershipFVector
  */
 /**
  * @begin MutateShufflePreservesMembershipFVector
- * @summary An &inout TArray<FVector> receives Shuffle in place.
+ * @summary An & TArray<FVector> receives Shuffle in place.
  * @topic Containers
  */
-void MutateShufflePreservesMembershipFVector(TArray<FVector>&inout Values)
+void MutateShufflePreservesMembershipFVector(TArray<FVector>& Values)
 {
 	Values.Shuffle();
 }

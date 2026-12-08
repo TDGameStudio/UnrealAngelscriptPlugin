@@ -22,7 +22,7 @@ int32 MaxFarLodInfluences = 4;
 int32 MaxFarLodActiveBones = 95;
 
 TArray<FAssetData> SkelMeshAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/MetaHumans", SkelMeshAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/MetaHumans"), SkelMeshAssets, true);
 
 FJsonArray BoneBudgetViolations;
 int32 InspectedMeshes = 0;
@@ -63,11 +63,11 @@ Report.SetArrayField("boneBudgetViolations", BoneBudgetViolations);
 
 if (BoneBudgetViolations.Num() > 0)
 {
-	Warning(f"MetaHuman LOD bone audit flagged {BoneBudgetViolations.Num()} LODs exceeding bone count or skinning influence budgets.");
+	UE_LOGFMT(LogAngelscript, Warning, "MetaHuman LOD bone audit flagged {} LODs exceeding bone count or skinning influence budgets.", BoneBudgetViolations.Num());
 }
 else
 {
-	Log(f"Verified {InspectedMeshes} MetaHuman skeletal meshes within per-LOD bone and skinning influence budgets.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} MetaHuman skeletal meshes within per-LOD bone and skinning influence budgets.", InspectedMeshes);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

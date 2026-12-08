@@ -22,7 +22,7 @@ FString DeepestClassName = "";
 TMap<int32, int32> DepthHistogram;
 
 {
-	FCpuProfilerTraceScoped ScopedTrace(n"CodeMode.ProfileClassReflectionScan");
+	FCpuProfilerTraceScoped ScopedTrace(FName("CodeMode.ProfileClassReflectionScan"));
 	UClass::GetAllClasses(AllClasses);
 
 	for (int32 Index = 0; Index < AllClasses.Num(); ++Index)
@@ -75,6 +75,6 @@ Report.SetNumberField("maxInheritanceDepth", MaxDepth);
 Report.SetStringField("deepestClass", DeepestClassName);
 Report.SetArrayField("depthHistogram", HistogramRows);
 
-Log(f"Profiled {AllClasses.Num()} UClasses; max inheritance depth={MaxDepth} ({DeepestClassName}).");
+UE_LOGFMT(LogAngelscript, Log, "Profiled {} UClasses; max inheritance depth={} ({}).", AllClasses.Num(), MaxDepth, DeepestClassName);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -67,7 +67,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("cacheManagerCount", ManagerCount);
 Report.SetNumberField("recordingManagers", RecordingManagers);
 Report.SetNumberField("invalidCacheManagers", InvalidCacheManagers);
@@ -75,11 +75,11 @@ Report.SetArrayField("issues", Issues);
 
 if (Issues.Num() > 0)
 {
-	Warning(f"Found {Issues.Num()} ChaosCacheManager runtime issues ({RecordingManagers} actively recording).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} ChaosCacheManager runtime issues ({} actively recording).", Issues.Num(), RecordingManagers);
 }
 else
 {
-	Log(f"Audited {ManagerCount} ChaosCacheManager actors with valid runtime playback states.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} ChaosCacheManager actors with valid runtime playback states.", ManagerCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -40,7 +40,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	FVector Loc = Actor.GetActorLocation();
 	int32 CellX = FMath::FloorToInt(Loc.X / CellSizeCm);
 	int32 CellY = FMath::FloorToInt(Loc.Y / CellSizeCm);
-	FString CellKey = f"{CellX}_{CellY}";
+	FString CellKey = FString::Format("{}_{}", CellX, CellY);
 
 	int32 Prev = 0;
 	CellCounts.Find(CellKey, Prev);
@@ -70,6 +70,6 @@ Report.SetNumberField("occupiedCells", CellKeys.Num());
 Report.SetNumberField("hotspotCellCount", Hotspots.Num());
 Report.SetArrayField("hotspots", Hotspots);
 
-Log(f"Bucketed {AllActors.Num()} actors across {CellKeys.Num()} spatial cells ({Hotspots.Num()} hotspots).");
+UE_LOGFMT(LogAngelscript, Log, "Bucketed {} actors across {} spatial cells ({} hotspots).", AllActors.Num(), CellKeys.Num(), Hotspots.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

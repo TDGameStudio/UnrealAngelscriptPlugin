@@ -39,11 +39,11 @@ Report.SetBoolField("overBudget", bOverBudget);
 
 if (bOverBudget)
 {
-	Warning(f"FNamePool bloat warning: {TotalEntries} entries consuming {AllocatedMB} MB across {AllocatedBlocks} blocks (possible dynamic FName leak).");
+	UE_LOGFMT(LogAngelscript, Warning, "FNamePool bloat warning: {} entries consuming {} MB across {} blocks (possible dynamic FName leak).", TotalEntries, AllocatedMB, AllocatedBlocks);
 }
 else
 {
-	Log(f"FNamePool healthy: {TotalEntries} entries ({AnsiEntryCount} ANSI, {WideEntryCount} Wide) using {AllocatedMB} MB.");
+	UE_LOGFMT(LogAngelscript, Log, "FNamePool healthy: {} entries ({} ANSI, {} Wide) using {} MB.", TotalEntries, AnsiEntryCount, WideEntryCount, AllocatedMB);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -77,6 +77,6 @@ Report.SetNumberField("stationaryLightCount", Positions.Num());
 Report.SetNumberField("redXRiskCount", CrowdedLights.Num());
 Report.SetArrayField("crowdedLights", CrowdedLights);
 
-Log(f"Checked {Positions.Num()} stationary lights for 4+ overlap Red-X risk ({CrowdedLights.Num()} flagged).");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} stationary lights for 4+ overlap Red-X risk ({} flagged).", Positions.Num(), CrowdedLights.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

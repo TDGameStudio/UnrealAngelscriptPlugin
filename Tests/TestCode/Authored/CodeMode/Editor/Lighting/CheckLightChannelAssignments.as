@@ -61,7 +61,7 @@ for (int32 Index = 0; Index < Lights.Num(); ++Index)
 	}
 }
 
-Log(f"Inspected {TotalInspected} lights; found {CustomChannelCount} lights with non-default lighting channels.");
+UE_LOGFMT(LogAngelscript, Log, "Inspected {} lights; found {} lights with non-default lighting channels.", TotalInspected, CustomChannelCount);
 
 FJsonObject Report;
 Report.SetNumberField("inspectedLights", TotalInspected);

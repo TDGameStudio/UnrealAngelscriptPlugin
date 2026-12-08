@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray ASParentedBlueprints;
 int32 TotalBlueprintsScanned = 0;
@@ -27,7 +27,7 @@ int32 NativeASParentCount = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -35,8 +35,8 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	TotalBlueprintsScanned += 1;
 	FString ParentClassTag;
 	FString NativeParentTag;
-	IAssetRegistry::GetAssetTagValue(Asset, n"ParentClass", ParentClassTag);
-	IAssetRegistry::GetAssetTagValue(Asset, n"NativeParentClass", NativeParentTag);
+	IAssetRegistry::GetAssetTagValue(Asset, FName("ParentClass"), ParentClassTag);
+	IAssetRegistry::GetAssetTagValue(Asset, FName("NativeParentClass"), NativeParentTag);
 
 	bool bDirectAS = ParentClassTag.Contains("/Script/Angelscript");
 	bool bNativeAS = NativeParentTag.Contains("/Script/Angelscript");
@@ -68,6 +68,6 @@ Report.SetNumberField("directASParentCount", DirectASParentCount);
 Report.SetNumberField("nativeASParentCount", NativeASParentCount);
 Report.SetArrayField("asParentedBlueprints", ASParentedBlueprints);
 
-Log(f"Tag-only scan of {TotalBlueprintsScanned} Blueprints found {ASParentedBlueprints.Num()} AngelScript-parented assets without loading packages.");
+UE_LOGFMT(LogAngelscript, Log, "Tag-only scan of {} Blueprints found {} AngelScript-parented assets without loading packages.", TotalBlueprintsScanned, ASParentedBlueprints.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

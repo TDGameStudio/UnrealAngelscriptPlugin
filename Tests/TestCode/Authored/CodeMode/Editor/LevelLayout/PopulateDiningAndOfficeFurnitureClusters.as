@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<AActor> TableAnchors;
-GetAllActorsOfClassWithTag(n"TableAnchor", TableAnchors);
+GetAllActorsOfClassWithTag(FName("TableAnchor"), TableAnchors);
 
 
 float64 ChairClearanceCm = 52.0;
@@ -74,9 +74,9 @@ for (int32 TIdx = 0; TIdx < TableAnchors.Num(); ++TIdx)
 			if (Chair != nullptr)
 			{
 				Chair.Modify();
-				Chair.Tags.Add(FName(f"{Table.GetActorNameOrLabel()}_Chair_{Side}_{SeatIdx}"));
-				Chair.Tags.Add(n"SetDressing");
-				Chair.Tags.Add(n"FurnitureCluster");
+				Chair.Tags.Add(FName(FString::Format("{}_Chair_{}_{}", Table.GetActorNameOrLabel(), Side, SeatIdx)));
+				Chair.Tags.Add(FName("SetDressing"));
+				Chair.Tags.Add(FName("FurnitureCluster"));
 				Chair.SetActorScale3D(FVector(0.48, 0.48, ChairSeatHeightCm / 100.0));
 				ChairsSpawned += 1;
 				ClusterChairs += 1;
@@ -89,8 +89,8 @@ for (int32 TIdx = 0; TIdx < TableAnchors.Num(); ++TIdx)
 	if (Centerpiece != nullptr)
 	{
 		Centerpiece.Modify();
-		Centerpiece.Tags.Add(FName(f"{Table.GetActorNameOrLabel()}_Centerpiece"));
-		Centerpiece.Tags.Add(n"SetDressing");
+		Centerpiece.Tags.Add(FName(FString::Format("{}_Centerpiece", Table.GetActorNameOrLabel())));
+		Centerpiece.Tags.Add(FName("SetDressing"));
 		Centerpiece.SetActorScale3D(FVector(0.28, 0.28, 0.36));
 		CenterpiecesSpawned += 1;
 	}
@@ -109,6 +109,6 @@ Report.SetNumberField("chairsSpawned", ChairsSpawned);
 Report.SetNumberField("centerpiecesSpawned", CenterpiecesSpawned);
 Report.SetArrayField("clusters", ClusterReports);
 
-Log(f"Populated {ClustersPopulated} furniture clusters with {ChairsSpawned} chairs and {CenterpiecesSpawned} tabletop props.");
+UE_LOGFMT(LogAngelscript, Log, "Populated {} furniture clusters with {} chairs and {} tabletop props.", ClustersPopulated, ChairsSpawned, CenterpiecesSpawned);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

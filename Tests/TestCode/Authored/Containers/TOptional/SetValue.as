@@ -15,8 +15,8 @@ bool SetValue()
 	TOptional<int32> Optional;
 	Optional.Set(7);
 	TOptional<FName> Named;
-	Named.Set(n"Alpha");
+	Named.Set(FName("Alpha"));
 	return Optional.IsSet() && Optional.GetValue() == 7
-		&& Named.IsSet() && Named.GetValue() == n"Alpha";
+		&& Named.IsSet() && Named.GetValue() == FName("Alpha");
 }
 /** @end */

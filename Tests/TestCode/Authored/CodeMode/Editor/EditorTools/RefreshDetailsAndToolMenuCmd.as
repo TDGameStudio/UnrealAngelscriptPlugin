@@ -19,8 +19,8 @@
  */
 int32 RefreshedDetailsViews = PropertyEditorInternals::RefreshAllDetailsViews();
 
-FName TargetMenuName = n"LevelEditor.MainMenu.Build";
-FName TargetEntryName = n"ValidateAssets";
+FName TargetMenuName = FName("LevelEditor.MainMenu.Build");
+FName TargetEntryName = FName("ValidateAssets");
 bool bMenuExists = ToolMenusInternals::DoesMenuExist(TargetMenuName);
 bool bCommandExecuted = false;
 
@@ -30,7 +30,7 @@ if (bMenuExists)
 }
 else
 {
-	Warning(f"UToolMenus menu not registered: {TargetMenuName}");
+	UE_LOGFMT(LogAngelscript, Warning, "UToolMenus menu not registered: {}", TargetMenuName);
 }
 
 TArray<FName> RegisteredToolbars;
@@ -51,6 +51,6 @@ Report.SetBoolField("commandExecuted", bCommandExecuted);
 Report.SetNumberField("matchedToolbarMenus", RegisteredToolbars.Num());
 Report.SetArrayField("toolbarMenus", ToolbarNames);
 
-Log(f"Refreshed {RefreshedDetailsViews} Details views; UToolMenus '{TargetMenuName}.{TargetEntryName}' executed={bCommandExecuted}.");
+UE_LOGFMT(LogAngelscript, Log, "Refreshed {} Details views; UToolMenus '{}.{}' executed={}.", RefreshedDetailsViews, TargetMenuName, TargetEntryName, bCommandExecuted);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

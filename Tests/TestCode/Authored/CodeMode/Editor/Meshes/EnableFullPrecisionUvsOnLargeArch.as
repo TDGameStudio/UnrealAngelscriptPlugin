@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ArchAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Architecture", ArchAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Architecture"), ArchAssets, true);
 
 FJsonArray UpgradedMeshes;
 float LargeExtentThresholdCm = 1000.0;
@@ -74,6 +74,6 @@ Report.SetNumberField("extentThresholdCm", LargeExtentThresholdCm);
 Report.SetNumberField("upgradedMeshCount", UpgradedMeshes.Num());
 Report.SetArrayField("upgradedMeshes", UpgradedMeshes);
 
-Log(f"Enabled full-precision UVs and tangents on {UpgradedMeshes.Num()} large architecture static meshes.");
+UE_LOGFMT(LogAngelscript, Log, "Enabled full-precision UVs and tangents on {} large architecture static meshes.", UpgradedMeshes.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

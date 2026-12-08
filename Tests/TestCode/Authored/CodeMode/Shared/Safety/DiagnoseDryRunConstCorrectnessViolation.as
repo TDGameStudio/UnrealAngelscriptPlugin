@@ -22,5 +22,5 @@ const TArray<int32> ImmutableSamples;
 
 ImmutableOrigin.X = 99.0;
 ImmutableSamples.Add(42);
-Log(f"Const violation should fail before execution: {ImmutableOrigin.X}");
+UE_LOGFMT(LogAngelscript, Log, "Const violation should fail before execution: {}", ImmutableOrigin.X);
 /** @end */

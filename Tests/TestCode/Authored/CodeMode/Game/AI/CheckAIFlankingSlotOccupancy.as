@@ -96,11 +96,11 @@ Report.SetArrayField("anomalies", Anomalies);
 
 if (Anomalies.Num() > 0)
 {
-	Warning(f"AI flanking slot audit found {Anomalies.Num()} issues across {Rings.Num()} active combat rings.");
+	UE_LOGFMT(LogAngelscript, Warning, "AI flanking slot audit found {} issues across {} active combat rings.", Anomalies.Num(), Rings.Num());
 }
 else
 {
-	Log(f"AI flanking slot audit passed across {Rings.Num()} flanking rings ({TotalSlotsAudited} slots).");
+	UE_LOGFMT(LogAngelscript, Log, "AI flanking slot audit passed across {} flanking rings ({} slots).", Rings.Num(), TotalSlotsAudited);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

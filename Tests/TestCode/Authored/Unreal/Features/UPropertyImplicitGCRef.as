@@ -78,7 +78,7 @@ bool Verify_UF_36_UPropertyImplici_Runtime()
 bool Verify_UF_36_UPropertyImplici_Format()
 {
 	int32 N = 36;
-	FString Msg = f"Features_{N}";
+	FString Msg = FString::Format("Features_{}", N);
 	return Msg.Len() > 0 && Msg.Contains("Features");
 }
 /** @end */

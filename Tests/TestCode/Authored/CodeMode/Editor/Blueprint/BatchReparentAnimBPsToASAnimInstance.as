@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Animation/Locomotion", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Animation/Locomotion"), Assets, true);
 
 UClass TargetASAnimClass = FindObject<UClass>(nullptr, "/Script/AngelscriptCode.ASLocomotionAnimInstance");
 
@@ -30,7 +30,7 @@ FJsonArray AnimMigrationReport;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"AnimBlueprint")
+	if (Asset.AssetClassPath.AssetName != FName("AnimBlueprint"))
 	{
 		continue;
 	}
@@ -81,6 +81,6 @@ Report.SetNumberField("compileErrorCount", CompileErrorCount);
 Report.SetNumberField("postMigrationFastPathWarnings", FastPathWarningsTotal);
 Report.SetArrayField("details", AnimMigrationReport);
 
-Log(f"Reparented {ReparentedAnimBPs} AnimBlueprints to ASLocomotionAnimInstance ({CompileErrorCount} errors, {FastPathWarningsTotal} Fast-Path warnings).");
+UE_LOGFMT(LogAngelscript, Log, "Reparented {} AnimBlueprints to ASLocomotionAnimInstance ({} errors, {} Fast-Path warnings).", ReparentedAnimBPs, CompileErrorCount, FastPathWarningsTotal);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

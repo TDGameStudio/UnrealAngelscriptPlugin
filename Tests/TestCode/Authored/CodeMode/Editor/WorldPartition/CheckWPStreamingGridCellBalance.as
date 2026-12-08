@@ -44,7 +44,7 @@ for (int32 Index = 0; Index < ActorDescs.Num(); ++Index)
 	FVector Center = Desc.Bounds.GetCenter();
 	int32 CellX = FMath::FloorToInt(Center.X / GridCellSizeCm);
 	int32 CellY = FMath::FloorToInt(Center.Y / GridCellSizeCm);
-	FString CellKey = f"{Desc.RuntimeGrid}_{CellX}_{CellY}";
+	FString CellKey = FString::Format("{}_{}_{}", Desc.RuntimeGrid, CellX, CellY);
 
 	int32 CurrentCount = 0;
 	ActorsPerCell.Find(CellKey, CurrentCount);
@@ -53,8 +53,10 @@ for (int32 Index = 0; Index < ActorDescs.Num(); ++Index)
 
 int32 PeakCellActors = 0;
 FJsonArray HotspotCells;
-for (auto CellKey, auto ActorCount : ActorsPerCell)
+for (auto& __Pair : ActorsPerCell)
 {
+	auto CellKey = __Pair.Key;
+	auto ActorCount = __Pair.Value;
 	if (ActorCount > PeakCellActors)
 	{
 		PeakCellActors = ActorCount;
@@ -69,7 +71,7 @@ for (auto CellKey, auto ActorCount : ActorsPerCell)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("gridCellSizeCm", GridCellSizeCm);
 Report.SetNumberField("maxActorsPerCell", MaxActorsPerCell);
 Report.SetNumberField("spatialActorsBucketed", SpatialActorsCount);
@@ -80,11 +82,11 @@ Report.SetArrayField("hotspotCells", HotspotCells);
 
 if (HotspotCells.Num() > 0)
 {
-	Warning(f"Found {HotspotCells.Num()} World Partition cells exceeding {MaxActorsPerCell} actors (peak {PeakCellActors}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} World Partition cells exceeding {} actors (peak {}).", HotspotCells.Num(), MaxActorsPerCell, PeakCellActors);
 }
 else
 {
-	Log(f"Bucketed {SpatialActorsCount} actors across {ActorsPerCell.Num()} cells; peak cell density is {PeakCellActors}.");
+	UE_LOGFMT(LogAngelscript, Log, "Bucketed {} actors across {} cells; peak cell density is {}.", SpatialActorsCount, ActorsPerCell.Num(), PeakCellActors);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

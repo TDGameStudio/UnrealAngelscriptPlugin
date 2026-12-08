@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 FJsonObject Report;
 FJsonArray UnusedVariables;
@@ -73,11 +73,11 @@ Report.SetArrayField("unusedVariableWidgets", UnusedVariables);
 
 if (UnusedVariables.Num() > 0)
 {
-	Warning(f"Identified {UnusedVariables.Num()} unused bIsVariable widgets out of {TotalVariableWidgets} variable widgets across {ScannedBlueprints} assets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Identified {} unused bIsVariable widgets out of {} variable widgets across {} assets.", UnusedVariables.Num(), TotalVariableWidgets, ScannedBlueprints);
 }
 else
 {
-	Log(f"All {TotalVariableWidgets} bIsVariable widgets across {ScannedBlueprints} WidgetBlueprints are actively referenced.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} bIsVariable widgets across {} WidgetBlueprints are actively referenced.", TotalVariableWidgets, ScannedBlueprints);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

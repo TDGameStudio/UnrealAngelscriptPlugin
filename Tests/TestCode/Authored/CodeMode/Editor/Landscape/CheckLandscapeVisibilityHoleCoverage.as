@@ -105,7 +105,7 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("componentsChecked", ComponentsChecked);
 Report.SetNumberField("missingHoleMaterialCount", MissingHoleMaterial.Num());
 Report.SetNumberField("unneededOverrideCount", UnneededHoleMaterial.Num());
@@ -114,11 +114,11 @@ Report.SetArrayField("unneededHoleMaterial", UnneededHoleMaterial);
 
 if (MissingHoleMaterial.Num() > 0 || UnneededHoleMaterial.Num() > 0)
 {
-	Warning(f"Landscape hole audit found {MissingHoleMaterial.Num()} components missing hole materials and {UnneededHoleMaterial.Num()} unneeded overrides.");
+	UE_LOGFMT(LogAngelscript, Warning, "Landscape hole audit found {} components missing hole materials and {} unneeded overrides.", MissingHoleMaterial.Num(), UnneededHoleMaterial.Num());
 }
 else
 {
-	Log(f"Checked {ComponentsChecked} landscape components; visibility holes and hole materials are aligned.");
+	UE_LOGFMT(LogAngelscript, Log, "Checked {} landscape components; visibility holes and hole materials are aligned.", ComponentsChecked);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -79,6 +79,6 @@ Report.SetNumberField("orphanSublevelCount", OrphanCount);
 Report.SetNumberField("relevanceRadiusCm", MaxRelevantDistanceCm);
 Report.SetArrayField("orphans", Orphans);
 
-Log(f"Orphan sublevel audit: {OrphanCount} of {LoadedCount} loaded sublevels appear unreferenced or out of player range.");
+UE_LOGFMT(LogAngelscript, Log, "Orphan sublevel audit: {} of {} loaded sublevels appear unreferenced or out of player range.", OrphanCount, LoadedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

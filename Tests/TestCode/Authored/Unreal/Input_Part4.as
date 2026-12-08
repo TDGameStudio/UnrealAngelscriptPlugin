@@ -749,13 +749,13 @@ bool ObserveClearActionEventBindingsNominal(UEnhancedInputComponent Component)
 		throw("TS_UEnhancedInputComponent_MutationAndLifecycle_01 setup: required Component is null");
 	}
 	UTSEnhancedInputMutationHost Host;
-	UInputAction Action = Cast<UInputAction>(NewObject(Host, UInputAction::StaticClass(), n"TestSource.EnhancedInput.ClearEventsAction", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(Host, UInputAction::StaticClass(), FName("TestSource.EnhancedInput.ClearEventsAction"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UEnhancedInputComponent_MutationAndLifecycle_01 setup: required Action is null");
 	}
 	FEnhancedInputActionHandlerDynamicSignature Delegate;
-	Delegate.BindUFunction(Host, n"OnAction");
+	Delegate.BindUFunction(Host, FName("OnAction"));
 	Component.ClearActionBindings();
 	Component.ClearDebugKeyBindings();
 	Component.BindAction(Action, ETriggerEvent::Triggered, Delegate);
@@ -789,7 +789,7 @@ bool ObserveClearActionValueBindingsNominal(UEnhancedInputComponent Component)
 		throw("TS_UEnhancedInputComponent_MutationAndLifecycle_01 setup: required Component is null");
 	}
 	UTSEnhancedInputMutationHost Host;
-	UInputAction Action = Cast<UInputAction>(NewObject(Host, UInputAction::StaticClass(), n"TestSource.EnhancedInput.ClearValuesAction", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(Host, UInputAction::StaticClass(), FName("TestSource.EnhancedInput.ClearValuesAction"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UEnhancedInputComponent_MutationAndLifecycle_01 setup: required Action is null");
@@ -828,7 +828,7 @@ bool ObserveClearDebugKeyBindingsNominal(UEnhancedInputComponent Component)
 	}
 	UTSEnhancedInputMutationHost Host;
 	FInputDebugKeyHandlerDynamicSignature Delegate;
-	Delegate.BindUFunction(Host, n"OnDebug");
+	Delegate.BindUFunction(Host, FName("OnDebug"));
 	Component.ClearActionBindings();
 	Component.ClearDebugKeyBindings();
 	Component.BindDebugKey(FInputChord(EKeys::SpaceBar), EInputEvent::IE_Pressed, Delegate);
@@ -862,13 +862,13 @@ bool ObserveClearActionBindingsNominal(UEnhancedInputComponent Component)
 		throw("TS_UEnhancedInputComponent_MutationAndLifecycle_01 setup: required Component is null");
 	}
 	UTSEnhancedInputMutationHost Host;
-	UInputAction Action = Cast<UInputAction>(NewObject(Host, UInputAction::StaticClass(), n"TestSource.EnhancedInput.ClearActionsAction", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(Host, UInputAction::StaticClass(), FName("TestSource.EnhancedInput.ClearActionsAction"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UEnhancedInputComponent_MutationAndLifecycle_01 setup: required Action is null");
 	}
 	FEnhancedInputActionHandlerDynamicSignature Delegate;
-	Delegate.BindUFunction(Host, n"OnAction");
+	Delegate.BindUFunction(Host, FName("OnAction"));
 	Component.ClearActionBindings();
 	Component.ClearDebugKeyBindings();
 	Component.BindAction(Action, ETriggerEvent::Started, Delegate);
@@ -903,13 +903,13 @@ bool ObserveClearBindingsForObjectNominal(UEnhancedInputComponent Component)
 		throw("TS_UEnhancedInputComponent_MutationAndLifecycle_01 setup: required Component is null");
 	}
 	UTSEnhancedInputMutationHost Host;
-	UInputAction Action = Cast<UInputAction>(NewObject(Host, UInputAction::StaticClass(), n"TestSource.EnhancedInput.ClearForObjectAction", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(Host, UInputAction::StaticClass(), FName("TestSource.EnhancedInput.ClearForObjectAction"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UEnhancedInputComponent_MutationAndLifecycle_01 setup: required Action is null");
 	}
 	FEnhancedInputActionHandlerDynamicSignature Delegate;
-	Delegate.BindUFunction(Host, n"OnAction");
+	Delegate.BindUFunction(Host, FName("OnAction"));
 	Component.ClearActionBindings();
 	Component.ClearDebugKeyBindings();
 	Component.BindAction(Action, ETriggerEvent::Triggered, Delegate);
@@ -946,13 +946,13 @@ bool ObserveRemoveActionEventBindingNominal(UEnhancedInputComponent Component)
 		throw("TS_UEnhancedInputComponent_MutationAndLifecycle_01 setup: required Component is null");
 	}
 	UTSEnhancedInputMutationHost Host;
-	UInputAction Action = Cast<UInputAction>(NewObject(Host, UInputAction::StaticClass(), n"TestSource.EnhancedInput.RemoveEventAction", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(Host, UInputAction::StaticClass(), FName("TestSource.EnhancedInput.RemoveEventAction"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UEnhancedInputComponent_MutationAndLifecycle_01 setup: required Action is null");
 	}
 	FEnhancedInputActionHandlerDynamicSignature Delegate;
-	Delegate.BindUFunction(Host, n"OnAction");
+	Delegate.BindUFunction(Host, FName("OnAction"));
 	Component.ClearActionEventBindings();
 	Component.BindAction(Action, ETriggerEvent::Triggered, Delegate);
 	bool bRemovedFirst = Component.RemoveActionEventBinding(0);
@@ -985,7 +985,7 @@ bool ObserveRemoveDebugKeyBindingNominal(UEnhancedInputComponent Component)
 	}
 	UTSEnhancedInputMutationHost Host;
 	FInputDebugKeyHandlerDynamicSignature Delegate;
-	Delegate.BindUFunction(Host, n"OnDebug");
+	Delegate.BindUFunction(Host, FName("OnDebug"));
 	Component.ClearDebugKeyBindings();
 	Component.BindDebugKey(FInputChord(EKeys::F), EInputEvent::IE_Pressed, Delegate, true);
 	bool bRemovedFirst = Component.RemoveDebugKeyBinding(0);
@@ -1016,7 +1016,7 @@ bool ObserveRemoveActionValueBindingNominal(UEnhancedInputComponent Component)
 		throw("TS_UEnhancedInputComponent_MutationAndLifecycle_01 setup: required Component is null");
 	}
 	UTSEnhancedInputMutationHost Host;
-	UInputAction Action = Cast<UInputAction>(NewObject(Host, UInputAction::StaticClass(), n"TestSource.EnhancedInput.RemoveValueAction", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(Host, UInputAction::StaticClass(), FName("TestSource.EnhancedInput.RemoveValueAction"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UEnhancedInputComponent_MutationAndLifecycle_01 setup: required Action is null");
@@ -1051,13 +1051,13 @@ bool ObserveRemoveBindingByHandleNominal(UEnhancedInputComponent Component)
 		throw("TS_UEnhancedInputComponent_MutationAndLifecycle_01 setup: required Component is null");
 	}
 	UTSEnhancedInputMutationHost Host;
-	UInputAction Action = Cast<UInputAction>(NewObject(Host, UInputAction::StaticClass(), n"TestSource.EnhancedInput.RemoveHandleAction", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(Host, UInputAction::StaticClass(), FName("TestSource.EnhancedInput.RemoveHandleAction"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UEnhancedInputComponent_MutationAndLifecycle_01 setup: required Action is null");
 	}
 	FEnhancedInputActionHandlerDynamicSignature Delegate;
-	Delegate.BindUFunction(Host, n"OnAction");
+	Delegate.BindUFunction(Host, FName("OnAction"));
 	Component.ClearActionEventBindings();
 	FEnhancedInputActionEventBinding& EventBinding = Component.BindAction(Action, ETriggerEvent::Started, Delegate);
 	uint32 Handle = EventBinding.GetHandle();
@@ -1090,15 +1090,15 @@ bool ObserveRemoveBindingNominal(UEnhancedInputComponent Component)
 		throw("TS_UEnhancedInputComponent_MutationAndLifecycle_02 setup: required Component is null");
 	}
 	UTSEnhancedInputBindHost Host;
-	UInputAction Action = Cast<UInputAction>(NewObject(Host, UInputAction::StaticClass(), n"TestSource.EnhancedInput.RemoveBindingAction", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(Host, UInputAction::StaticClass(), FName("TestSource.EnhancedInput.RemoveBindingAction"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UEnhancedInputComponent_MutationAndLifecycle_02 setup: required Action is null");
 	}
 	FEnhancedInputActionHandlerDynamicSignature ActionDelegate;
-	ActionDelegate.BindUFunction(Host, n"OnAction");
+	ActionDelegate.BindUFunction(Host, FName("OnAction"));
 	FInputDebugKeyHandlerDynamicSignature DebugDelegate;
-	DebugDelegate.BindUFunction(Host, n"OnDebug");
+	DebugDelegate.BindUFunction(Host, FName("OnDebug"));
 
 	Component.ClearActionBindings();
 	Component.ClearDebugKeyBindings();
@@ -1156,13 +1156,13 @@ bool ObserveBindActionNominal(UEnhancedInputComponent Component)
 		throw("TS_UEnhancedInputComponent_MutationAndLifecycle_02 setup: required Component is null");
 	}
 	UTSEnhancedInputBindHost Host;
-	UInputAction Action = Cast<UInputAction>(NewObject(Host, UInputAction::StaticClass(), n"TestSource.EnhancedInput.BindActionAction", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(Host, UInputAction::StaticClass(), FName("TestSource.EnhancedInput.BindActionAction"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UEnhancedInputComponent_MutationAndLifecycle_02 setup: required Action is null");
 	}
 	FEnhancedInputActionHandlerDynamicSignature Delegate;
-	Delegate.BindUFunction(Host, n"OnAction");
+	Delegate.BindUFunction(Host, FName("OnAction"));
 	Component.ClearActionEventBindings();
 	FEnhancedInputActionEventBinding& Started = Component.BindAction(Action, ETriggerEvent::Started, Delegate);
 	FEnhancedInputActionEventBinding& Triggered = Component.BindAction(Action, ETriggerEvent::Triggered, Delegate);
@@ -1200,7 +1200,7 @@ bool ObserveBindActionValueNominal(UEnhancedInputComponent Component)
 		throw("TS_UEnhancedInputComponent_MutationAndLifecycle_02 setup: required Component is null");
 	}
 	UTSEnhancedInputBindHost Host;
-	UInputAction Action = Cast<UInputAction>(NewObject(Host, UInputAction::StaticClass(), n"TestSource.EnhancedInput.BindActionValueAction", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(Host, UInputAction::StaticClass(), FName("TestSource.EnhancedInput.BindActionValueAction"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UEnhancedInputComponent_MutationAndLifecycle_02 setup: required Action is null");
@@ -1242,7 +1242,7 @@ bool ObserveBindDebugKeyNominal(UEnhancedInputComponent Component)
 	}
 	UTSEnhancedInputBindHost Host;
 	FInputDebugKeyHandlerDynamicSignature Delegate;
-	Delegate.BindUFunction(Host, n"OnDebug");
+	Delegate.BindUFunction(Host, FName("OnDebug"));
 	Component.ClearDebugKeyBindings();
 	FInputDebugKeyBinding& DefaultPaused = Component.BindDebugKey(FInputChord(EKeys::SpaceBar), EInputEvent::IE_Pressed, Delegate);
 	FInputDebugKeyBinding& ExplicitPaused = Component.BindDebugKey(FInputChord(EKeys::F), EInputEvent::IE_Pressed, Delegate, true);
@@ -1279,7 +1279,7 @@ bool ObserveHasBindingsNominal(UEnhancedInputComponent Component)
 		throw("TS_UEnhancedInputComponent_Queries_01 setup: required Component is null");
 	}
 	UTSEnhancedInputQueryHost Host;
-	UInputAction Action = Cast<UInputAction>(NewObject(Host, UInputAction::StaticClass(), n"TestSource.EnhancedInput.HasBindingsAction", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(Host, UInputAction::StaticClass(), FName("TestSource.EnhancedInput.HasBindingsAction"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UEnhancedInputComponent_Queries_01 setup: required Action is null");
@@ -1317,7 +1317,7 @@ bool ObserveGetBoundActionValueNominal(UEnhancedInputComponent Component)
 		throw("TS_UEnhancedInputComponent_Queries_01 setup: required Component is null");
 	}
 	UTSEnhancedInputQueryHost Host;
-	UInputAction Action = Cast<UInputAction>(NewObject(Host, UInputAction::StaticClass(), n"TestSource.EnhancedInput.BoundValueAction", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(Host, UInputAction::StaticClass(), FName("TestSource.EnhancedInput.BoundValueAction"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UEnhancedInputComponent_Queries_01 setup: required Action is null");
@@ -1349,7 +1349,7 @@ bool ObserveGetBoundActionValueNominal(UEnhancedInputComponent Component)
  */
 bool ObserveMappingNominal()
 {
-	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"TestSource.Mapping.Construct", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("TestSource.Mapping.Construct"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UInputMappingContext_Behavior_01 setup: required Action is null");
@@ -1377,8 +1377,8 @@ bool ObserveMappingNominal()
  */
 bool ObserveMapKeyNominal()
 {
-	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"TestSource.Mapping.MapKey", true));
-	UInputMappingContext Context = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), n"TestSource.Mapping.MapKeyContext", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("TestSource.Mapping.MapKey"), true));
+	UInputMappingContext Context = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), FName("TestSource.Mapping.MapKeyContext"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UInputMappingContext_Behavior_01 setup: required Action is null");
@@ -1417,8 +1417,8 @@ bool ObserveMapKeyNominal()
  */
 bool ObserveUnmapKeyNominal()
 {
-	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"TestSource.Mapping.UnmapKey", true));
-	UInputMappingContext Context = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), n"TestSource.Mapping.UnmapKeyContext", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("TestSource.Mapping.UnmapKey"), true));
+	UInputMappingContext Context = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), FName("TestSource.Mapping.UnmapKeyContext"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UInputMappingContext_Behavior_01 setup: required Action is null");
@@ -1450,9 +1450,9 @@ bool ObserveUnmapKeyNominal()
  */
 bool ObserveUnmapAllKeysFromActionNominal()
 {
-	UInputAction Move = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"TestSource.Mapping.UnmapActionMove", true));
-	UInputAction Confirm = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"TestSource.Mapping.UnmapActionConfirm", true));
-	UInputMappingContext Context = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), n"TestSource.Mapping.UnmapActionContext", true));
+	UInputAction Move = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("TestSource.Mapping.UnmapActionMove"), true));
+	UInputAction Confirm = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("TestSource.Mapping.UnmapActionConfirm"), true));
+	UInputMappingContext Context = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), FName("TestSource.Mapping.UnmapActionContext"), true));
 	if (Move == nullptr || Confirm == nullptr)
 	{
 		throw("TS_UInputMappingContext_Behavior_01 setup: required Action is null");

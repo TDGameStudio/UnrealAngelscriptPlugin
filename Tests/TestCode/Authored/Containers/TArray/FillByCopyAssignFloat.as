@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TArray<float> is filled by assigning a local source array.
+ * @summary An & TArray<float> is filled by assigning a local source array.
  * @topic Containers
  *
  * FillByCopyAssignFloat
  */
 /**
  * @begin FillByCopyAssignFloat
- * @summary An &out TArray<float> is filled by assigning a local source array.
+ * @summary An & TArray<float> is filled by assigning a local source array.
  * @topic Containers
  */
-void FillByCopyAssignFloat(TArray<float>&out Result)
+void FillByCopyAssignFloat(TArray<float>& Result)
 {
 	TArray<float> Source;
 	Source.Add(1.0f);

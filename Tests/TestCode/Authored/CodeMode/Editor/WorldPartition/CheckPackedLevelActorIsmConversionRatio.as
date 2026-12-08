@@ -64,7 +64,7 @@ for (int32 Index = 0; Index < PackedActors.Num(); ++Index)
 	if (bLowEfficiency)
 	{
 		LowEfficiencyPacks += 1;
-		Warning(f"{Pack.GetActorNameOrLabel()} has low ISM batching ratio {BatchRatio} ({PackInstances} instances across {IsmComps.Num()} ISM components).");
+		UE_LOGFMT(LogAngelscript, Warning, "{} has low ISM batching ratio {} ({} instances across {} ISM components).", Pack.GetActorNameOrLabel(), BatchRatio, PackInstances, IsmComps.Num());
 	}
 
 	FJsonObject Entry;
@@ -87,6 +87,6 @@ Report.SetNumberField("globalBatchRatio", GlobalRatio);
 Report.SetNumberField("lowEfficiencyPackCount", LowEfficiencyPacks);
 Report.SetArrayField("packedActors", PackMetrics);
 
-Log(f"Audited {PackedActors.Num()} PackedLevelActors: {TotalInstances} instances in {TotalIsmComponents} ISMs (avg {GlobalRatio}x, {LowEfficiencyPacks} low-efficiency).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} PackedLevelActors: {} instances in {} ISMs (avg {}x, {} low-efficiency).", PackedActors.Num(), TotalInstances, TotalIsmComponents, GlobalRatio, LowEfficiencyPacks);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

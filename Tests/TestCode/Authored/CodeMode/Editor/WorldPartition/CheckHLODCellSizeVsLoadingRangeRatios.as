@@ -20,7 +20,7 @@
 const float64 MinLoadingToCellRatio = 1.5;
 
 TArray<FAssetData> HlodAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"HLODLayer"), HlodAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("HLODLayer")), HlodAssets);
 
 FJsonArray RatioViolations;
 int32 SpatiallyLoadedLayers = 0;
@@ -71,11 +71,11 @@ Report.SetArrayField("ratioViolations", RatioViolations);
 
 if (RatioViolations.Num() > 0)
 {
-	Warning(f"Found {RatioViolations.Num()} HLOD layers with insufficient LoadingRange-to-CellSize ratios.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} HLOD layers with insufficient LoadingRange-to-CellSize ratios.", RatioViolations.Num());
 }
 else
 {
-	Log(f"Validated LoadingRange-to-CellSize ratios across {SpatiallyLoadedLayers} spatially loaded HLOD layers.");
+	UE_LOGFMT(LogAngelscript, Log, "Validated LoadingRange-to-CellSize ratios across {} spatially loaded HLOD layers.", SpatiallyLoadedLayers);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

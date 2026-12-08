@@ -80,11 +80,11 @@ Report.SetArrayField("misconfiguredFactories", MisconfiguredFactories);
 
 if (MisconfiguredFactories.Num() > 0)
 {
-	Warning(f"Factory CDO audit found {MisconfiguredFactories.Num()} misconfigured factories with invalid SupportedClass or mode flags.");
+	UE_LOGFMT(LogAngelscript, Warning, "Factory CDO audit found {} misconfigured factories with invalid SupportedClass or mode flags.", MisconfiguredFactories.Num());
 }
 else
 {
-	Log(f"All {ConcreteFactories} concrete UFactory CDOs pass SupportedClass and creation-mode invariants.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} concrete UFactory CDOs pass SupportedClass and creation-mode invariants.", ConcreteFactories);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray Violations;
 int32 ScannedTrees = 0;
@@ -28,7 +28,7 @@ int32 UnboundInputCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"StateTree")
+	if (Assets[Index].AssetClassPath.AssetName != FName("StateTree"))
 	{
 		continue;
 	}
@@ -81,11 +81,11 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"Found {Violations.Num()} StateTree binding errors ({BrokenPathCount} broken paths, {TypeMismatchCount} type mismatches, {UnboundInputCount} unbound inputs).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} StateTree binding errors ({} broken paths, {} type mismatches, {} unbound inputs).", Violations.Num(), BrokenPathCount, TypeMismatchCount, UnboundInputCount);
 }
 else
 {
-	Log(f"All evaluator and task property bindings across {ScannedTrees} UStateTree assets resolved with matching types.");
+	UE_LOGFMT(LogAngelscript, Log, "All evaluator and task property bindings across {} UStateTree assets resolved with matching types.", ScannedTrees);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

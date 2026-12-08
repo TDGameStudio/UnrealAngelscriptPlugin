@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Data", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Data"), Assets, true);
 
 FAssetRegistryDependencyOptions HardOnlyOptions;
 HardOnlyOptions.bIncludeHardPackageReferences = true;
@@ -68,11 +68,11 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"Found {Violations.Num()} UDataAsset packages with hard references to heavy Art/Audio/VFX assets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} UDataAsset packages with hard references to heavy Art/Audio/VFX assets.", Violations.Num());
 }
 else
 {
-	Log(f"All {ScannedDataAssets} UDataAsset packages keep heavy content behind soft references.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} UDataAsset packages keep heavy content behind soft references.", ScannedDataAssets);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

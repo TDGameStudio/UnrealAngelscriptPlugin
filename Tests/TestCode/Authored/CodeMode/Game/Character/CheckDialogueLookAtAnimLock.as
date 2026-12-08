@@ -53,7 +53,7 @@ for (int32 Idx = 0; Idx < Characters.Num(); ++Idx)
 			UAnimMontage Montage = Anim.GetCurrentActiveMontage();
 			FJsonObject Item;
 			Item.SetStringField("character", Char.GetActorNameOrLabel());
-			Item.SetStringField("montage", Montage != nullptr ? f"{Montage.GetName()}" : "None");
+			Item.SetStringField("montage", Montage != nullptr ? FString::Format("{}", Montage.GetName()) : "None");
 			Item.SetNumberField("positionSec", Montage != nullptr ? Anim.Montage_GetPosition(Montage) : 0.0f);
 			Findings.AddObject(Item);
 		}
@@ -61,11 +61,11 @@ for (int32 Idx = 0; Idx < Characters.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("characterCount", Characters.Num());
 Report.SetNumberField("activeMontageCount", ActiveMontageCount);
 Report.SetArrayField("findings", Findings);
 
-Log(f"Dialogue anim lock check: {Characters.Num()} characters, {ActiveMontageCount} playing montages.");
+UE_LOGFMT(LogAngelscript, Log, "Dialogue anim lock check: {} characters, {} playing montages.", Characters.Num(), ActiveMontageCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

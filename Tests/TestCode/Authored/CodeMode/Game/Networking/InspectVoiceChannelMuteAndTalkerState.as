@@ -77,6 +77,6 @@ Report.SetNumberField("muteDesyncCount", MuteDesyncCount);
 Report.SetNumberField("totalVoiceKBps", TotalVoiceKBps);
 Report.SetArrayField("flaggedTalkers", FlaggedTalkers);
 
-Log(f"Voice channels: {ActiveTalkerCount}/{Talkers.Num()} talking ({TotalVoiceKBps} KB/s), {StuckOpenMicCount} stuck mics, {MuteDesyncCount} mute desyncs.");
+UE_LOGFMT(LogAngelscript, Log, "Voice channels: {}/{} talking ({} KB/s), {} stuck mics, {} mute desyncs.", ActiveTalkerCount, Talkers.Num(), TotalVoiceKBps, StuckOpenMicCount, MuteDesyncCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

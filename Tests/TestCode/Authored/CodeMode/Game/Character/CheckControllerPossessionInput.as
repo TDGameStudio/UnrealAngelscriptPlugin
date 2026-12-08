@@ -55,12 +55,12 @@ for (int32 Idx = 0; Idx < Controllers.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("controllerCount", Controllers.Num());
 Report.SetNumberField("possessedCount", PossessedCount);
 Report.SetNumberField("unpossessedCount", UnpossessedCount);
 Report.SetArrayField("findings", Findings);
 
-Log(f"Controller possession check: {Controllers.Num()} PCs, {PossessedCount} possessed, {UnpossessedCount} unpossessed.");
+UE_LOGFMT(LogAngelscript, Log, "Controller possession check: {} PCs, {} possessed, {} unpossessed.", Controllers.Num(), PossessedCount, UnpossessedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -19,7 +19,7 @@
  */
 float32 MaxViolationRatio = 0.10f;
 TArray<FAssetData> TextureAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", TextureAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), TextureAssets, true);
 
 FJsonArray OutOfRangeAlbedos;
 int32 AuditedAlbedos = 0;
@@ -56,6 +56,6 @@ Report.SetNumberField("auditedAlbedoTextures", AuditedAlbedos);
 Report.SetNumberField("violationCount", OutOfRangeAlbedos.Num());
 Report.SetArrayField("violations", OutOfRangeAlbedos);
 
-Log(f"Audited {AuditedAlbedos} albedo textures; {OutOfRangeAlbedos.Num()} exceed {MaxViolationRatio * 100.0f}% PBR luminance violation ratio.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} albedo textures; {} exceed {}% PBR luminance violation ratio.", AuditedAlbedos, OutOfRangeAlbedos.Num(), MaxViolationRatio * 100.0f);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

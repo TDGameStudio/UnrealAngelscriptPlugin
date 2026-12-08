@@ -74,11 +74,11 @@ Report.SetArrayField("driftFindings", DriftFindings);
 
 if (DriftFindings.Num() > 0)
 {
-	Warning(f"nDisplay OCIO audit detected {DriftFindings.Num()} viewports with disabled or mismatched color profiles.");
+	UE_LOGFMT(LogAngelscript, Warning, "nDisplay OCIO audit detected {} viewports with disabled or mismatched color profiles.", DriftFindings.Num());
 }
 else
 {
-	Log(f"Verified {InspectedViewports} nDisplay viewports across {InspectedClusters} cluster roots with uniform OCIO profiles.");
+	UE_LOGFMT(LogAngelscript, Log, "Verified {} nDisplay viewports across {} cluster roots with uniform OCIO profiles.", InspectedViewports, InspectedClusters);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -66,7 +66,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 		Item.SetNumberField("distanceFromOriginCm", DistFromOrigin);
 		Item.SetBoolField("dormantUnreaped", bDormantUnreaped);
 		LifetimeAnomalies.AddObject(Item);
-		Warning(f"Projectile {Actor.GetActorNameOrLabel()} has lifecycle anomaly: dormant={bDormantUnreaped}, dist={DistFromOrigin}cm.");
+		UE_LOGFMT(LogAngelscript, Warning, "Projectile {} has lifecycle anomaly: dormant={}, dist={}cm.", Actor.GetActorNameOrLabel(), bDormantUnreaped, DistFromOrigin);
 	}
 }
 
@@ -76,6 +76,6 @@ Report.SetNumberField("immortalProjectileCount", ImmortalCount);
 Report.SetNumberField("anomalyCount", LifetimeAnomalies.Num());
 Report.SetArrayField("lifetimeAnomalies", LifetimeAnomalies);
 
-Log(f"Projectile lifetime audit: {ImmortalCount} immortal, {LifetimeAnomalies.Num()} total anomalies across {ProjectileActorCount} projectiles.");
+UE_LOGFMT(LogAngelscript, Log, "Projectile lifetime audit: {} immortal, {} total anomalies across {} projectiles.", ImmortalCount, LifetimeAnomalies.Num(), ProjectileActorCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

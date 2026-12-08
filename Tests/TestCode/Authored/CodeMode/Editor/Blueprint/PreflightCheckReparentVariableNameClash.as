@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Enemies", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Enemies"), Assets, true);
 
 UClass TargetASClass = FindObject<UClass>(nullptr, "/Script/AngelscriptCode.ASEnemyCharacterBase");
 TSet<FName> TargetMemberNames;
@@ -46,7 +46,7 @@ FJsonArray RenamePlan;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -66,7 +66,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 			FJsonObject Col;
 			Col.SetStringField("kind", "MemberVariable");
 			Col.SetStringField("name", VarName.ToString());
-			Col.SetStringField("suggestedRename", f"LegacyBP_{VarName}");
+			Col.SetStringField("suggestedRename", FString::Format("LegacyBP_{}", VarName));
 			Collisions.AddObject(Col);
 		}
 	}
@@ -82,7 +82,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 				FJsonObject Col;
 				Col.SetStringField("kind", "SCSComponent");
 				Col.SetStringField("name", CompVarName.ToString());
-				Col.SetStringField("suggestedRename", f"LegacyComp_{CompVarName}");
+				Col.SetStringField("suggestedRename", FString::Format("LegacyComp_{}", CompVarName));
 				Collisions.AddObject(Col);
 			}
 		}
@@ -110,11 +110,11 @@ Report.SetArrayField("renamePlan", RenamePlan);
 
 if (CollidingBlueprints > 0)
 {
-	Warning(f"Reparent pre-flight found member collisions in {CollidingBlueprints} Enemy Blueprints; {SafeBlueprints} are clear.");
+	UE_LOGFMT(LogAngelscript, Warning, "Reparent pre-flight found member collisions in {} Enemy Blueprints; {} are clear.", CollidingBlueprints, SafeBlueprints);
 }
 else
 {
-	Log(f"All {SafeBlueprints} Enemy Blueprints passed member collision pre-flight checks.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} Enemy Blueprints passed member collision pre-flight checks.", SafeBlueprints);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

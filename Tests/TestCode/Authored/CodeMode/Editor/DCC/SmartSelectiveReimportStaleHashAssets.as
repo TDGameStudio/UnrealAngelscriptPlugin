@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> CharacterAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Art/Characters", CharacterAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Art/Characters"), CharacterAssets, true);
 
 FJsonArray ReimportedList;
 int32 SkippedUpToDate = 0;
@@ -64,6 +64,6 @@ Report.SetNumberField("reimportSucceededCount", ReimportSucceeded);
 Report.SetNumberField("reimportFailedCount", ReimportFailed);
 Report.SetArrayField("reimportedAssets", ReimportedList);
 
-Log(f"Smart selective reimport complete: {ReimportSucceeded} succeeded, {ReimportFailed} failed, {SkippedUpToDate} skipped as up-to-date.");
+UE_LOGFMT(LogAngelscript, Log, "Smart selective reimport complete: {} succeeded, {} failed, {} skipped as up-to-date.", ReimportSucceeded, ReimportFailed, SkippedUpToDate);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

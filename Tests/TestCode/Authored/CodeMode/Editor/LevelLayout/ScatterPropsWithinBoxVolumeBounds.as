@@ -23,13 +23,13 @@ if (World == nullptr)
 }
 
 TArray<AActor> ScatterZones;
-GetAllActorsOfClassWithTag(n"ScatterZone", ScatterZones);
+GetAllActorsOfClassWithTag(FName("ScatterZone"), ScatterZones);
 
 FJsonObject Report;
 
 if (ScatterZones.Num() == 0 || ScatterZones[0] == nullptr)
 {
-	Warning("No actor tagged ScatterZone was found to define scatter bounds.");
+	UE_LOGFMT(LogAngelscript, Warning, "No actor tagged ScatterZone was found to define scatter bounds.");
 	Report.SetBoolField("zoneFound", false);
 	Report.SetNumberField("spawnedCount", 0);
 	CodeMode::SetResultJson(Report.SaveToString(false));
@@ -82,8 +82,8 @@ else
 		}
 
 		Spawned.Modify();
-		Spawned.Tags.Add(n"Procedural/ScatteredProps");
-		Spawned.Tags.Add(n"ProceduralScatter");
+		Spawned.Tags.Add(FName("Procedural/ScatteredProps"));
+		Spawned.Tags.Add(FName("ProceduralScatter"));
 		SpawnedCount += 1;
 		SpawnedLabels.AddString(Spawned.GetActorNameOrLabel());
 	}
@@ -96,7 +96,7 @@ else
 	Report.SetNumberField("missedGroundCount", MissedGroundCount);
 	Report.SetArrayField("spawnedActors", SpawnedLabels);
 
-	Log(f"Scattered {SpawnedCount} procedural props inside {Zone.GetActorNameOrLabel()} ({MissedGroundCount} missed ground).");
+	UE_LOGFMT(LogAngelscript, Log, "Scattered {} procedural props inside {} ({} missed ground).", SpawnedCount, Zone.GetActorNameOrLabel(), MissedGroundCount);
 	CodeMode::SetResultJson(Report.SaveToString(false));
 }
 /** @end */

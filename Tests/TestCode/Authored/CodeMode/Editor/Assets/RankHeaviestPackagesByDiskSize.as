@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> GameAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", GameAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), GameAssets, true);
 
 TSet<FName> SeenPackages;
 TArray<FName> PackageNames;
@@ -41,7 +41,7 @@ for (int32 Index = 0; Index < GameAssets.Num(); ++Index)
 		continue;
 	}
 
-	FString ClassName = f"{Asset.AssetClassPath.AssetName}";
+	FString ClassName = FString::Format("{}", Asset.AssetClassPath.AssetName);
 	PackageNames.Add(Asset.PackageName);
 	PackageClasses.Add(ClassName);
 	PackageBytes.Add(DiskBytes);
@@ -87,7 +87,7 @@ for (int32 Rank = 0; Rank < TopLimit && Rank < PackageNames.Num(); ++Rank)
 	Picked.Add(BestIdx);
 	FJsonObject Entry;
 	Entry.SetNumberField("rank", Rank + 1);
-	Entry.SetStringField("packageName", f"{PackageNames[BestIdx]}");
+	Entry.SetStringField("packageName", FString::Format("{}", PackageNames[BestIdx]));
 	Entry.SetStringField("assetClass", PackageClasses[BestIdx]);
 	Entry.SetNumberField("sizeBytes", float64(BestSize));
 	Entry.SetNumberField("sizeMegabytes", float64(BestSize) / (1024.0 * 1024.0));
@@ -95,8 +95,10 @@ for (int32 Rank = 0; Rank < TopLimit && Rank < PackageNames.Num(); ++Rank)
 }
 
 FJsonObject ClassMegabytes;
-for (auto MapKey, auto MapValue : BytesByClass)
+for (auto& __Pair : BytesByClass)
 {
+	auto MapKey = __Pair.Key;
+	auto MapValue = __Pair.Value;
 	ClassMegabytes.SetNumberField(MapKey, float64(MapValue) / (1024.0 * 1024.0));
 }
 
@@ -106,6 +108,6 @@ Report.SetNumberField("totalMegabytes", float64(TotalBytes) / (1024.0 * 1024.0))
 Report.SetArrayField("heaviestPackages", HeaviestPackages);
 Report.SetObjectField("megabytesByClass", ClassMegabytes);
 
-Log(f"Measured {PackageNames.Num()} packages totaling {float64(TotalBytes) / (1024.0 * 1024.0)} MB on disk.");
+UE_LOGFMT(LogAngelscript, Log, "Measured {} packages totaling {} MB on disk.", PackageNames.Num(), float64(TotalBytes) / (1024.0 * 1024.0));
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

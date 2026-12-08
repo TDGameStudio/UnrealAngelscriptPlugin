@@ -58,8 +58,8 @@ for (int32 ActorIndex = 0; ActorIndex < AllActors.Num(); ++ActorIndex)
 			{
 				FJsonObject Item;
 				Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-				Item.SetStringField("component", f"{Comp.GetName()}");
-				Item.SetStringField("componentClass", f"{Comp.GetClass().GetName()}");
+				Item.SetStringField("component", FString::Format("{}", Comp.GetName()));
+				Item.SetStringField("componentClass", FString::Format("{}", Comp.GetClass().GetName()));
 				Item.SetNumberField("tickInterval", Interval);
 				EveryFrameList.AddObject(Item);
 			}
@@ -78,6 +78,6 @@ Report.SetNumberField("unthrottledEveryFrameCount", UnthrottledTickers);
 Report.SetNumberField("throttledTickerCount", ThrottledTickers);
 Report.SetArrayField("sampleUnthrottledComponents", EveryFrameList);
 
-Log(f"Component tick audit: {TickingComponents}/{TotalComponents} ticking ({UnthrottledTickers} every-frame, {ThrottledTickers} throttled).");
+UE_LOGFMT(LogAngelscript, Log, "Component tick audit: {}/{} ticking ({} every-frame, {} throttled).", TickingComponents, TotalComponents, UnthrottledTickers, ThrottledTickers);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

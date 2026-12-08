@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ImportedAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Art/Imports", ImportedAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Art/Imports"), ImportedAssets, true);
 
 int32 InterchangeAssetsChecked = 0;
 int32 NonStudioPipelineCount = 0;
@@ -30,7 +30,7 @@ for (int32 Index = 0; Index < ImportedAssets.Num(); ++Index)
 {
 	FAssetData Asset = ImportedAssets[Index];
 	FName ClassName = Asset.AssetClassPath.AssetName;
-	if (ClassName != n"StaticMesh" && ClassName != n"SkeletalMesh" && ClassName != n"Texture2D")
+	if (ClassName != FName("StaticMesh") && ClassName != FName("SkeletalMesh") && ClassName != FName("Texture2D"))
 	{
 		continue;
 	}
@@ -81,7 +81,7 @@ for (int32 Index = 0; Index < ImportedAssets.Num(); ++Index)
 		}
 
 		FJsonObject Hit;
-		Hit.SetStringField("packageName", f"{Asset.PackageName}");
+		Hit.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
 		Hit.SetStringField("translator", TranslatorName);
 		Hit.SetArrayField("pipelines", PipeJson);
 		NonCompliantImports.AddObject(Hit);
@@ -89,8 +89,10 @@ for (int32 Index = 0; Index < ImportedAssets.Num(); ++Index)
 }
 
 FJsonObject TranslatorJson;
-for (auto TransKey, auto TransCount : TranslatorHistogram)
+for (auto& __Pair : TranslatorHistogram)
 {
+	auto TransKey = __Pair.Key;
+	auto TransCount = __Pair.Value;
 	TranslatorJson.SetNumberField(TransKey, TransCount);
 }
 
@@ -103,11 +105,11 @@ Report.SetArrayField("nonCompliantImports", NonCompliantImports);
 
 if (NonStudioPipelineCount > 0)
 {
-	Warning(f"Interchange pipeline audit found {NonStudioPipelineCount} assets imported without an approved Studio_ pipeline stack.");
+	UE_LOGFMT(LogAngelscript, Warning, "Interchange pipeline audit found {} assets imported without an approved Studio_ pipeline stack.", NonStudioPipelineCount);
 }
 else
 {
-	Log(f"Interchange pipeline audit passed across {InterchangeAssetsChecked} assets ({LegacyFbxCount} legacy imports skipped).");
+	UE_LOGFMT(LogAngelscript, Log, "Interchange pipeline audit passed across {} assets ({} legacy imports skipped).", InterchangeAssetsChecked, LegacyFbxCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

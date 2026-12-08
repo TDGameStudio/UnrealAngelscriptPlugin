@@ -31,7 +31,7 @@ for (int32 Index = 0; Index < WidgetCDOs.Num(); ++Index)
 		continue;
 	}
 
-	FString ClassName = f"{WidgetCDO.GetClass().GetName()}";
+	FString ClassName = FString::Format("{}", WidgetCDO.GetClass().GetName());
 	bool bHasWbpPrefix = ClassName.StartsWith("WBP_");
 	if (!bHasWbpPrefix)
 	{
@@ -58,6 +58,6 @@ Report.SetNumberField("focusableCount", FocusableCount);
 Report.SetNumberField("nonWbpPrefixCount", NonWbpPrefixCount);
 Report.SetArrayField("widgets", WidgetSummaries);
 
-Log(f"Discovered {WidgetSummaries.Num()} WidgetBlueprint CDOs ({FocusableCount} focusable, {NonWbpPrefixCount} missing WBP_ prefix).");
+UE_LOGFMT(LogAngelscript, Log, "Discovered {} WidgetBlueprint CDOs ({} focusable, {} missing WBP_ prefix).", WidgetSummaries.Num(), FocusableCount, NonWbpPrefixCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

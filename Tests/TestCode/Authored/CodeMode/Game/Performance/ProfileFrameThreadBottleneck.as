@@ -59,6 +59,6 @@ Report.SetNumberField("peakStageMs", PeakStageMs);
 Report.SetNumberField("budgetHeadroomMs", HeadroomMs);
 Report.SetBoolField("overSixtyFpsBudget", bOverBudget);
 
-Log(f"Frame bottleneck: {Bottleneck} ({PeakStageMs} ms peak, Frame={Timings.FrameTimeMs} ms, OverBudget={bOverBudget}).");
+UE_LOGFMT(LogAngelscript, Log, "Frame bottleneck: {} ({} ms peak, Frame={} ms, OverBudget={}).", Bottleneck, PeakStageMs, Timings.FrameTimeMs, bOverBudget);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

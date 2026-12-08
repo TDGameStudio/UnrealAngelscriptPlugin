@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> DataAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Data", DataAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Data"), DataAssets, true);
 
 const int64 HeavyDepBytesThreshold = 2 * 1024 * 1024;
 int32 BundledAssetsAudited = 0;
@@ -31,7 +31,7 @@ for (int32 Index = 0; Index < DataAssets.Num(); ++Index)
 {
 	FAssetData Asset = DataAssets[Index];
 	FString BundlesTag;
-	if (!IAssetRegistry::GetAssetTagValue(Asset, n"AssetBundles", BundlesTag) || BundlesTag.IsEmpty())
+	if (!IAssetRegistry::GetAssetTagValue(Asset, FName("AssetBundles"), BundlesTag) || BundlesTag.IsEmpty())
 	{
 		continue;
 	}
@@ -45,7 +45,7 @@ for (int32 Index = 0; Index < DataAssets.Num(); ++Index)
 	for (int32 DepIdx = 0; DepIdx < DirectDeps.Num(); ++DepIdx)
 	{
 		FName DepPkg = DirectDeps[DepIdx];
-		FString DepStr = f"{DepPkg}";
+		FString DepStr = FString::Format("{}", DepPkg);
 		if (!DepStr.StartsWith("/Game/"))
 		{
 			continue;
@@ -65,7 +65,7 @@ for (int32 Index = 0; Index < DataAssets.Num(); ++Index)
 	if (HeavyDeps.Num() > 0)
 	{
 		FJsonObject Finding;
-		Finding.SetStringField("packageName", f"{Asset.PackageName}");
+		Finding.SetStringField("packageName", FString::Format("{}", Asset.PackageName));
 		Finding.SetStringField("assetBundles", BundlesTag);
 		Finding.SetNumberField("heavyHardDepCount", HeavyDeps.Num());
 		Finding.SetNumberField("totalHeavyDepKB", TotalHeavyBytes / 1024);
@@ -81,11 +81,11 @@ Report.SetArrayField("bundleLeaks", BundleLeakFindings);
 
 if (BundleLeakFindings.Num() > 0)
 {
-	Warning(f"Found {BundleLeakFindings.Num()} bundled PrimaryDataAssets with heavy direct hard dependencies.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} bundled PrimaryDataAssets with heavy direct hard dependencies.", BundleLeakFindings.Num());
 }
 else
 {
-	Log(f"All {BundledAssetsAudited} bundled PrimaryDataAssets are free of heavy hard-reference leaks.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} bundled PrimaryDataAssets are free of heavy hard-reference leaks.", BundledAssetsAudited);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

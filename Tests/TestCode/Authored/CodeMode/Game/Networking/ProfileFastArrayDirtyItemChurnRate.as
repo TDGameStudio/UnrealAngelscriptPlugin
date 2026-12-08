@@ -61,6 +61,6 @@ Report.SetNumberField("inspectedFastArrays", Samples.Num());
 Report.SetNumberField("totalDirtyMarksInWindow", TotalDirtyMarks);
 Report.SetArrayField("highChurnArrays", ChurningArrays);
 
-Log(f"FastArray dirty churn: {Samples.Num()} arrays sampled, {TotalDirtyMarks} dirty marks, {ChurningArrays.Num()} exceeding {HighChurnPerSec}/sec.");
+UE_LOGFMT(LogAngelscript, Log, "FastArray dirty churn: {} arrays sampled, {} dirty marks, {} exceeding {}/sec.", Samples.Num(), TotalDirtyMarks, ChurningArrays.Num(), HighChurnPerSec);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

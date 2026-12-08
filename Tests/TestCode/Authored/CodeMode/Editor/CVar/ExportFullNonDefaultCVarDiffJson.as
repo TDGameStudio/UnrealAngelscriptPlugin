@@ -54,12 +54,14 @@ for (int32 Idx = 0; Idx < AllCVars.Num(); ++Idx)
 }
 
 FJsonObject LayerSummary;
-for (auto Key, auto Value : LayerCounts)
+for (auto& __Pair : LayerCounts)
 {
+	auto Key = __Pair.Key;
+	auto Value = __Pair.Value;
 	LayerSummary.SetNumberField(Key, Value);
 }
 
-FString OutputPath = f"{FPaths::ProjectSavedDir()}CodeMode/NonDefaultCVarDiff.json";
+FString OutputPath = FString::Format("{}CodeMode/NonDefaultCVarDiff.json", FPaths::ProjectSavedDir());
 
 FJsonObject Report;
 Report.SetNumberField("totalRegisteredCVars", AllCVars.Num());
@@ -73,6 +75,6 @@ FString Serialized = Report.SaveToString(false);
 bool bSaved = FFileHelper::SaveStringToFile(Serialized, OutputPath);
 Report.SetBoolField("savedToDisk", bSaved);
 
-Log(f"Exported {NonDefaultCount} non-default CVars out of {AllCVars.Num()} registered (saved={bSaved}).");
+UE_LOGFMT(LogAngelscript, Log, "Exported {} non-default CVars out of {} registered (saved={}).", NonDefaultCount, AllCVars.Num(), bSaved);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

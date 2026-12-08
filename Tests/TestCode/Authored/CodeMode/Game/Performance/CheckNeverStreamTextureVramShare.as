@@ -56,8 +56,10 @@ for (int32 Idx = 0; Idx < NonStreamList.Num(); ++Idx)
 }
 
 FJsonObject GroupBreakdown;
-for (auto GroupName, auto MemMB : GroupMemoryMB)
+for (auto& __Pair : GroupMemoryMB)
 {
+	auto GroupName = __Pair.Key;
+	auto MemMB = __Pair.Value;
 	GroupBreakdown.SetNumberField(GroupName, MemMB);
 }
 
@@ -69,6 +71,6 @@ Report.SetNumberField("highRes2kOrLargerCount", HighResNonStreamCount);
 Report.SetObjectField("memoryByTextureGroupMB", GroupBreakdown);
 Report.SetArrayField("largeNonStreamingSamples", LargeSamples);
 
-Log(f"Non-streaming texture audit: {NonStreamList.Num()} textures totaling {TotalNonStreamMB} MB ({HighResNonStreamCount} at >=2K).");
+UE_LOGFMT(LogAngelscript, Log, "Non-streaming texture audit: {} textures totaling {} MB ({} at >=2K).", NonStreamList.Num(), TotalNonStreamMB, HighResNonStreamCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

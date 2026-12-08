@@ -25,14 +25,14 @@ UObject CreatedObj = UAssetToolsStatics::CreateAsset(AssetName, TargetFolder, UW
 UWidgetBlueprint WidgetBP = Cast<UWidgetBlueprint>(CreatedObj);
 if (WidgetBP == nullptr || WidgetBP.WidgetTree == nullptr)
 {
-	Throw(f"Failed to create WidgetBlueprint {TargetFolder}/{AssetName}.");
+	Throw(FString::Format("Failed to create WidgetBlueprint {}/{}.", TargetFolder, AssetName));
 }
 
 UWidgetTree Tree = WidgetBP.WidgetTree;
-UCanvasPanel RootCanvas = Tree.ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass(), n"RootCanvas");
+UCanvasPanel RootCanvas = Tree.ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass(), FName("RootCanvas"));
 Tree.RootWidget = RootCanvas;
 
-UBorder Backdrop = Tree.ConstructWidget<UBorder>(UBorder::StaticClass(), n"VitalsBackdrop");
+UBorder Backdrop = Tree.ConstructWidget<UBorder>(UBorder::StaticClass(), FName("VitalsBackdrop"));
 Backdrop.SetBrushColor(FLinearColor(0.04f, 0.05f, 0.08f, 0.72f));
 Backdrop.SetPadding(FMargin(14.0f, 10.0f, 14.0f, 10.0f));
 
@@ -42,7 +42,7 @@ BackdropSlot.SetAlignment(FVector2D(0.0f, 1.0f));
 BackdropSlot.SetPosition(FVector2D(36.0f, -36.0f));
 BackdropSlot.SetSize(FVector2D(340.0f, 118.0f));
 
-UVerticalBox BarStack = Tree.ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), n"VitalsBarStack");
+UVerticalBox BarStack = Tree.ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), FName("VitalsBarStack"));
 Backdrop.SetContent(BarStack);
 
 TArray<FString> BarIds;
@@ -64,13 +64,13 @@ FJsonArray CreatedBars;
 for (int32 Index = 0; Index < BarIds.Num(); ++Index)
 {
 	FString BarId = BarIds[Index];
-	USizeBox RowSize = Tree.ConstructWidget<USizeBox>(USizeBox::StaticClass(), FName(f"Size_{BarId}"));
+	USizeBox RowSize = Tree.ConstructWidget<USizeBox>(USizeBox::StaticClass(), FName(FString::Format("Size_{}", BarId)));
 	RowSize.SetHeightOverride(BarHeights[Index]);
 
-	UOverlay RowOverlay = Tree.ConstructWidget<UOverlay>(UOverlay::StaticClass(), FName(f"Overlay_{BarId}"));
+	UOverlay RowOverlay = Tree.ConstructWidget<UOverlay>(UOverlay::StaticClass(), FName(FString::Format("Overlay_{}", BarId)));
 	RowSize.SetContent(RowOverlay);
 
-	UProgressBar Progress = Tree.ConstructWidget<UProgressBar>(UProgressBar::StaticClass(), FName(f"PB_{BarId}"));
+	UProgressBar Progress = Tree.ConstructWidget<UProgressBar>(UProgressBar::StaticClass(), FName(FString::Format("PB_{}", BarId)));
 	Progress.SetFillColorAndOpacity(BarColors[Index]);
 	Progress.SetPercent(1.0f);
 	Progress.bIsVariable = true;
@@ -79,8 +79,8 @@ for (int32 Index = 0; Index < BarIds.Num(); ++Index)
 	BarSlot.SetHorizontalAlignment(EHorizontalAlignment::HAlign_Fill);
 	BarSlot.SetVerticalAlignment(EVerticalAlignment::VAlign_Fill);
 
-	UTextBlock Label = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName(f"Txt_{BarId}Value"));
-	Label.SetText(FText::FromString(f"{BarId}: 100 / 100"));
+	UTextBlock Label = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName(FString::Format("Txt_{}Value", BarId)));
+	Label.SetText(FText::FromString(FString::Format("{}: 100 / 100", BarId)));
 	Label.bIsVariable = true;
 
 	UOverlaySlot TextSlot = RowOverlay.AddChildToOverlay(Label);
@@ -105,6 +105,6 @@ Report.SetStringField("assetPath", WidgetBP.GetPathName());
 Report.SetNumberField("barCount", CreatedBars.Num());
 Report.SetArrayField("bars", CreatedBars);
 
-Log(f"Scaffolded HUD vitals cluster {WidgetBP.GetPathName()} with {CreatedBars.Num()} ProgressBars.");
+UE_LOGFMT(LogAngelscript, Log, "Scaffolded HUD vitals cluster {} with {} ProgressBars.", WidgetBP.GetPathName(), CreatedBars.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

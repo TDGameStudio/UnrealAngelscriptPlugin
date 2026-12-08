@@ -60,6 +60,6 @@ Report.SetNumberField("maxActiveCellsPerGrid", MaxActiveCellsPerGrid);
 Report.SetNumberField("overBudgetGrids", OverBudgetGrids);
 Report.SetArrayField("grids", GridSummaries);
 
-Log(f"World Partition runtime grid audit: {OverBudgetGrids} of {GridNames.Num()} spatial hash grids exceeded active cell or loading range budgets.");
+UE_LOGFMT(LogAngelscript, Log, "World Partition runtime grid audit: {} of {} spatial hash grids exceeded active cell or loading range budgets.", OverBudgetGrids, GridNames.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

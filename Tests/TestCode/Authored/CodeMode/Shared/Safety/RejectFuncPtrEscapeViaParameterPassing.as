@@ -22,9 +22,9 @@ bool FilterByThreshold(int32 Value)
 	return Value >= 50;
 }
 
-void DispatchFilterCheck(const FString&in Tag, bool bHasCandidate)
+void DispatchFilterCheck(const FString& Tag, bool bHasCandidate)
 {
-	Log(f"Dispatching filter check for {Tag} candidate={bHasCandidate}");
+	UE_LOGFMT(LogAngelscript, Log, "Dispatching filter check for {} candidate={}", Tag, bHasCandidate);
 }
 
 void Main()

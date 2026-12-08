@@ -69,6 +69,6 @@ Report.SetNumberField("missingReferenceCount", MissingReferences.Num());
 Report.SetBoolField("passed", RewardTable != nullptr && ItemTable != nullptr && MissingReferences.Num() == 0);
 Report.SetArrayField("missingReferences", MissingReferences);
 
-Log(f"Quest reward cross-check inspected {RewardRowCount} reward rows against {MasterItemCount} items ({MissingReferences.Num()} missing).");
+UE_LOGFMT(LogAngelscript, Log, "Quest reward cross-check inspected {} reward rows against {} items ({} missing).", RewardRowCount, MasterItemCount, MissingReferences.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

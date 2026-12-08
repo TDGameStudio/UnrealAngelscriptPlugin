@@ -97,11 +97,11 @@ Report.SetArrayField("leakedTags", LeakedTags);
 
 if (LeakedTags.Num() > 0)
 {
-	Warning(f"GAS ActivationOwnedTag leak audit detected {LeakedTags.Num()} stranded tags across {AuditedActors} ASC actors.");
+	UE_LOGFMT(LogAngelscript, Warning, "GAS ActivationOwnedTag leak audit detected {} stranded tags across {} ASC actors.", LeakedTags.Num(), AuditedActors);
 }
 else
 {
-	Log(f"GAS ActivationOwnedTag leak audit passed across {AuditedActors} ASC actors.");
+	UE_LOGFMT(LogAngelscript, Log, "GAS ActivationOwnedTag leak audit passed across {} ASC actors.", AuditedActors);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

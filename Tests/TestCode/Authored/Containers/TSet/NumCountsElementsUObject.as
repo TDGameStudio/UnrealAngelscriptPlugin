@@ -19,8 +19,8 @@ bool NumCountsElementsUObject()
 {
 	TSet<UObject> Empty;
 	TSet<UObject> Values;
-	UObject First = NewObject(GetTransientPackage(), UTSetNumCountsElementsUObjectHost::StaticClass(), n"NumCountsElements_First", true);
-	UObject Second = NewObject(GetTransientPackage(), UTSetNumCountsElementsUObjectHost::StaticClass(), n"NumCountsElements_Second", true);
+	UObject First = NewObject(GetTransientPackage(), UTSetNumCountsElementsUObjectHost::StaticClass(), FName("NumCountsElements_First"), true);
+	UObject Second = NewObject(GetTransientPackage(), UTSetNumCountsElementsUObjectHost::StaticClass(), FName("NumCountsElements_Second"), true);
 	Values.Add(First);
 	Values.Add(Second);
 	Values.Add(First);

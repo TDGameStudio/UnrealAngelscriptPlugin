@@ -52,7 +52,7 @@ struct FCopyTrackedVal
 {
 \tint Value;
 \tFCopyTrackedVal(int InVal) { Value = InVal; }
-\tFCopyTrackedVal(const FCopyTrackedVal& in Other) { Value = Other.Value + 100; }
+\tFCopyTrackedVal(const FCopyTrackedVal& Other) { Value = Other.Value + 100; }
 }
 
 class AClassBox

@@ -42,7 +42,7 @@ for (int32 Index = 0; Index < Keys.Num(); ++Index)
 	if (bPlatformOverridesProject)
 	{
 		PlatformOverrideCount += 1;
-		Warning(f"WindowsEngine.ini overrides DefaultEngine.ini for {Key}: {DefaultVal} -> {WindowsVal}.");
+		UE_LOGFMT(LogAngelscript, Warning, "WindowsEngine.ini overrides DefaultEngine.ini for {}: {} -> {}.", Key, DefaultVal, WindowsVal);
 	}
 
 	FJsonObject Entry;
@@ -59,6 +59,6 @@ Report.SetNumberField("tracedKeyCount", Keys.Num());
 Report.SetNumberField("platformOverrideCount", PlatformOverrideCount);
 Report.SetArrayField("overrideChains", Chains);
 
-Log(f"Traced {Keys.Num()} INI hierarchy keys across Base/Default/Windows layers ({PlatformOverrideCount} platform overrides).");
+UE_LOGFMT(LogAngelscript, Log, "Traced {} INI hierarchy keys across Base/Default/Windows layers ({} platform overrides).", Keys.Num(), PlatformOverrideCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

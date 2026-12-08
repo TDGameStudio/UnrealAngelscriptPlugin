@@ -51,7 +51,7 @@ for (int32 Idx = 0; Idx < StaticMeshActors.Num(); ++Idx)
 	}
 
 	UnneededOverlapCount += 1;
-	FString MeshName = f"{Comp.GetName()}";
+	FString MeshName = FString::Format("{}", Comp.GetName());
 	int32 PrevCount = 0;
 	OffendingMeshAssets.Find(MeshName, PrevCount);
 	OffendingMeshAssets.Add(MeshName, PrevCount + 1);
@@ -61,7 +61,7 @@ for (int32 Idx = 0; Idx < StaticMeshActors.Num(); ++Idx)
 		FJsonObject Item;
 		Item.SetStringField("actor", MeshActor.GetActorNameOrLabel());
 		Item.SetStringField("staticMesh", MeshName);
-		Item.SetStringField("collisionProfile", f"{Comp.GetCollisionProfileName()}");
+		Item.SetStringField("collisionProfile", FString::Format("{}", Comp.GetCollisionProfileName()));
 		FlaggedActors.AddObject(Item);
 	}
 }
@@ -82,6 +82,6 @@ Report.SetNumberField("unneededOverlapEventCount", UnneededOverlapCount);
 Report.SetObjectField("offendingMeshHistogram", MeshHistogram);
 Report.SetArrayField("flaggedActors", FlaggedActors);
 
-Log(f"Static overlap audit: {UnneededOverlapCount} of {StaticMobilityTotal} static meshes have GenerateOverlapEvents enabled.");
+UE_LOGFMT(LogAngelscript, Log, "Static overlap audit: {} of {} static meshes have GenerateOverlapEvents enabled.", UnneededOverlapCount, StaticMobilityTotal);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

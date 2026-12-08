@@ -26,10 +26,10 @@ TArray<AActor> Actors;
 GetAllActorsOfClass(Actors);
 
 TArray<FName> ProbeCurves;
-ProbeCurves.Add(n"Speed");
-ProbeCurves.Add(n"Weight");
-ProbeCurves.Add(n"Mask_AimOffset");
-ProbeCurves.Add(n"DistanceCurve");
+ProbeCurves.Add(FName("Speed"));
+ProbeCurves.Add(FName("Weight"));
+ProbeCurves.Add(FName("Mask_AimOffset"));
+ProbeCurves.Add(FName("DistanceCurve"));
 
 int32 ScannedInstances = 0;
 FJsonArray Findings;
@@ -70,7 +70,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 				{
 					FJsonObject Item;
 					Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-					Item.SetStringField("curve", f"{ProbeCurves[CurveIdx]}");
+					Item.SetStringField("curve", FString::Format("{}", ProbeCurves[CurveIdx]));
 					Item.SetNumberField("value", Val);
 					Findings.AddObject(Item);
 				}
@@ -80,11 +80,11 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("scannedAnimInstances", ScannedInstances);
 Report.SetNumberField("findingCount", Findings.Num());
 Report.SetArrayField("findings", Findings);
 
-Log(f"Anim curve check scanned {ScannedInstances} linked AnimInstances and found {Findings.Num()} anomalies.");
+UE_LOGFMT(LogAngelscript, Log, "Anim curve check scanned {} linked AnimInstances and found {} anomalies.", ScannedInstances, Findings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

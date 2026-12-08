@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray DriftedTables;
 FJsonArray MissingSources;
@@ -27,7 +27,7 @@ int32 ScannedCsvTables = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"DataTable")
+	if (Asset.AssetClassPath.AssetName != FName("DataTable"))
 	{
 		continue;
 	}
@@ -86,11 +86,11 @@ Report.SetArrayField("missingSources", MissingSources);
 
 if (DriftedTables.Num() > 0 || MissingSources.Num() > 0)
 {
-	Warning(f"CSV parity audit found {DriftedTables.Num()} drifted tables and {MissingSources.Num()} missing source files across {ScannedCsvTables} CSV-backed DataTables.");
+	UE_LOGFMT(LogAngelscript, Warning, "CSV parity audit found {} drifted tables and {} missing source files across {} CSV-backed DataTables.", DriftedTables.Num(), MissingSources.Num(), ScannedCsvTables);
 }
 else
 {
-	Log(f"All {ScannedCsvTables} CSV-backed DataTables match their on-disk source files.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} CSV-backed DataTables match their on-disk source files.", ScannedCsvTables);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

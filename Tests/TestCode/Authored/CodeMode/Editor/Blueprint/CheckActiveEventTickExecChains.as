@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), BlueprintAssets, true);
 
 FJsonArray ActiveTickBlueprints;
 FJsonArray GhostTickBlueprints;
@@ -26,13 +26,13 @@ int32 ScannedBlueprints = 0;
 for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 {
 	FAssetData Asset = BlueprintAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
 
 	ScannedBlueprints += 1;
-	FString PackagePath = f"{Asset.PackageName}";
+	FString PackagePath = FString::Format("{}", Asset.PackageName);
 	TArray<FBlueprintNodeInfo> Nodes = BlueprintAudit::GetAllNodes(PackagePath);
 
 	for (int32 NodeIdx = 0; NodeIdx < Nodes.Num(); ++NodeIdx)
@@ -70,6 +70,6 @@ Report.SetNumberField("ghostTickCount", GhostTickBlueprints.Num());
 Report.SetArrayField("activeTickBlueprints", ActiveTickBlueprints);
 Report.SetArrayField("ghostTickBlueprints", GhostTickBlueprints);
 
-Log(f"Audited {ScannedBlueprints} Blueprints: {ActiveTickBlueprints.Num()} active ReceiveTick chains and {GhostTickBlueprints.Num()} ghost Tick nodes.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Blueprints: {} active ReceiveTick chains and {} ghost Tick nodes.", ScannedBlueprints, ActiveTickBlueprints.Num(), GhostTickBlueprints.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

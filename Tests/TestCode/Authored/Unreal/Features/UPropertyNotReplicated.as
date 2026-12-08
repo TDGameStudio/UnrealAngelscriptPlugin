@@ -78,7 +78,7 @@ bool Verify_UF_26_UPropertyNotRepl_Runtime()
 bool Verify_UF_26_UPropertyNotRepl_Format()
 {
 	int32 N = 26;
-	FString Msg = f"Features_{N}";
+	FString Msg = FString::Format("Features_{}", N);
 	return Msg.Len() > 0 && Msg.Contains("Features");
 }
 /** @end */

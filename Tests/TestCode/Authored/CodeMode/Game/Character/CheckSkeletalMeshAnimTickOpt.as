@@ -54,7 +54,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 			HiddenTickingCount += 1;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Skel.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Skel.GetName()));
 			Item.SetNumberField("tickInterval", Skel.GetComponentTickInterval());
 			Findings.AddObject(Item);
 		}
@@ -62,11 +62,11 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("checkedSkeletalMeshes", CheckedMeshes);
 Report.SetNumberField("hiddenTickingCount", HiddenTickingCount);
 Report.SetArrayField("findings", Findings);
 
-Log(f"Skeletal tick optimization check: {CheckedMeshes} meshes, {HiddenTickingCount} hidden-and-ticking.");
+UE_LOGFMT(LogAngelscript, Log, "Skeletal tick optimization check: {} meshes, {} hidden-and-ticking.", CheckedMeshes, HiddenTickingCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

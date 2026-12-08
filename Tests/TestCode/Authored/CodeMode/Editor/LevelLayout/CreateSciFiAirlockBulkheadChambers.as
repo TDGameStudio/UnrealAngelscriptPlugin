@@ -36,7 +36,7 @@ for (int32 Cap = 0; Cap < 2; ++Cap)
 	{
 		Disc.Modify();
 		Disc.Tags.Add(FName(Cap == 0 ? "Airlock_FloorDisc" : "Airlock_CeilingDisc"));
-		Disc.Tags.Add(n"GreyboxAirlock");
+		Disc.Tags.Add(FName("GreyboxAirlock"));
 		Disc.SetActorScale3D(FVector((ChamberRadiusCm * 2.15) / 100.0, (ChamberRadiusCm * 2.15) / 100.0, 0.3));
 	}
 }
@@ -59,8 +59,8 @@ for (int32 SideIdx = 0; SideIdx < OctagonSides; ++SideIdx)
 		if (Header != nullptr)
 		{
 			Header.Modify();
-			Header.Tags.Add(FName(f"Airlock_BulkheadHeader_{SideIdx}"));
-			Header.Tags.Add(n"GreyboxAirlock");
+			Header.Tags.Add(FName(FString::Format("Airlock_BulkheadHeader_{}", SideIdx)));
+			Header.Tags.Add(FName("GreyboxAirlock"));
 			Header.SetActorScale3D(FVector(0.65, FacetWidthCm / 100.0, 0.7));
 			BulkheadPartsSpawned += 1;
 		}
@@ -72,8 +72,8 @@ for (int32 SideIdx = 0; SideIdx < OctagonSides; ++SideIdx)
 	if (Wall != nullptr)
 	{
 		Wall.Modify();
-		Wall.Tags.Add(FName(f"Airlock_FacetWall_{SideIdx}"));
-		Wall.Tags.Add(n"GreyboxAirlock");
+		Wall.Tags.Add(FName(FString::Format("Airlock_FacetWall_{}", SideIdx)));
+		Wall.Tags.Add(FName("GreyboxAirlock"));
 		Wall.SetActorScale3D(FVector(WallThicknessCm / 100.0, FacetWidthCm / 100.0, ChamberHeightCm / 100.0));
 		WallPanelsSpawned += 1;
 	}
@@ -85,7 +85,7 @@ if (Console != nullptr)
 {
 	Console.Modify();
 	Console.Tags.Add(FName("Airlock_DecompressionConsole"));
-	Console.Tags.Add(n"GreyboxAirlock");
+	Console.Tags.Add(FName("GreyboxAirlock"));
 	Console.SetActorScale3D(FVector(1.4, 0.7, 1.2));
 }
 
@@ -94,7 +94,7 @@ if (Beacon != nullptr)
 {
 	Beacon.Modify();
 	Beacon.Tags.Add(FName("Airlock_CycleWarningBeacon"));
-	Beacon.Tags.Add(n"GreyboxAirlock");
+	Beacon.Tags.Add(FName("GreyboxAirlock"));
 }
 
 FJsonObject Report;
@@ -104,6 +104,6 @@ Report.SetNumberField("bulkheadPortals", BulkheadPartsSpawned);
 Report.SetBoolField("consoleSpawned", Console != nullptr);
 Report.SetBoolField("beaconSpawned", Beacon != nullptr);
 
-Log(f"Constructed octagonal sci-fi airlock chamber with {WallPanelsSpawned} wall facets and {BulkheadPartsSpawned} bulkhead portals.");
+UE_LOGFMT(LogAngelscript, Log, "Constructed octagonal sci-fi airlock chamber with {} wall facets and {} bulkhead portals.", WallPanelsSpawned, BulkheadPartsSpawned);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

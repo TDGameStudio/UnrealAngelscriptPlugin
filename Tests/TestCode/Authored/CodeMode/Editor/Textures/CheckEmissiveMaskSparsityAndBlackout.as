@@ -19,7 +19,7 @@
  */
 float32 SparseCoverageCutoff = 0.01f;
 TArray<FAssetData> TextureAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Props", TextureAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Props"), TextureAssets, true);
 
 FJsonArray FlaggedEmissives;
 int32 AuditedEmissives = 0;
@@ -62,6 +62,6 @@ Report.SetNumberField("auditedEmissiveTextures", AuditedEmissives);
 Report.SetNumberField("flaggedCount", FlaggedEmissives.Num());
 Report.SetArrayField("flaggedEmissives", FlaggedEmissives);
 
-Log(f"Audited {AuditedEmissives} emissive maps; flagged {FlaggedEmissives.Num()} black or ultra-sparse high-resolution textures.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} emissive maps; flagged {} black or ultra-sparse high-resolution textures.", AuditedEmissives, FlaggedEmissives.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

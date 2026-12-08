@@ -13,8 +13,8 @@
 bool ResetClearsNumFName()
 {
 	TSet<FName> Values;
-	Values.Add(n"Red");
-	Values.Add(n"Green");
+	Values.Add(FName("Red"));
+	Values.Add(FName("Green"));
 	Values.Reset();
 	return Values.IsEmpty() && Values.Num() == 0;
 }

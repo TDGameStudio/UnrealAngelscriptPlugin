@@ -39,11 +39,11 @@ Report.SetBoolField("highFragmentationAlert", bHighFragmentation);
 
 if (bHighFragmentation)
 {
-	Warning(f"Heap fragmentation alert ({AllocStats.AllocatorName}): {FragmentationPct}% waste ({WasteMB} MB unused out of {OSCommittedMB} MB OS committed).");
+	UE_LOGFMT(LogAngelscript, Warning, "Heap fragmentation alert ({}): {}% waste ({} MB unused out of {} MB OS committed).", AllocStats.AllocatorName, FragmentationPct, WasteMB, OSCommittedMB);
 }
 else
 {
-	Log(f"Heap allocator ({AllocStats.AllocatorName}) healthy: {UsedMB}/{OSCommittedMB} MB used ({FragmentationPct}% fragmentation).");
+	UE_LOGFMT(LogAngelscript, Log, "Heap allocator ({}) healthy: {}/{} MB used ({}% fragmentation).", AllocStats.AllocatorName, UsedMB, OSCommittedMB, FragmentationPct);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

@@ -38,7 +38,7 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 	}
 
 	FString Label = MeshActor.GetActorNameOrLabel();
-	if (!MeshActor.ActorHasTag(n"Datasmith") && !Label.StartsWith("DSM_"))
+	if (!MeshActor.ActorHasTag(FName("Datasmith")) && !Label.StartsWith("DSM_"))
 	{
 		continue;
 	}
@@ -63,7 +63,7 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 	{
 		MatPath = Mat0.GetPathName();
 	}
-	FString Signature = f"{MeshActor.GetClass().GetPathName()}|slots:{NumMats}|{MatPath}";
+	FString Signature = FString::Format("{}|slots:{}|{}", MeshActor.GetClass().GetPathName(), NumMats, MatPath);
 
 	int32 PrevCount = 0;
 	if (SignatureCounts.Find(Signature, PrevCount))
@@ -108,11 +108,11 @@ Report.SetArrayField("candidates", ConsolidationCandidates);
 
 if (ConsolidationCandidates.Num() > 0)
 {
-	Warning(f"Datasmith ISM audit identified {ConsolidationCandidates.Num()} repeated mesh groups; instancing saves ~{EstimatedDrawCallsSaved} draw calls.");
+	UE_LOGFMT(LogAngelscript, Warning, "Datasmith ISM audit identified {} repeated mesh groups; instancing saves ~{} draw calls.", ConsolidationCandidates.Num(), EstimatedDrawCallsSaved);
 }
 else
 {
-	Log(f"Datasmith ISM audit checked {DatasmithMeshesScanned} actors with no high-duplication groups above {MinInstancesToConsolidate}.");
+	UE_LOGFMT(LogAngelscript, Log, "Datasmith ISM audit checked {} actors with no high-duplication groups above {}.", DatasmithMeshesScanned, MinInstancesToConsolidate);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

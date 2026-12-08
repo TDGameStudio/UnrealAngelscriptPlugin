@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), BlueprintAssets, true);
 
 FJsonArray LatentViolations;
 int32 AuditedBlueprints = 0;
@@ -26,13 +26,13 @@ int32 TotalLatentNodes = 0;
 for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 {
 	FAssetData Asset = BlueprintAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
 
 	AuditedBlueprints += 1;
-	FString PackagePath = f"{Asset.PackageName}";
+	FString PackagePath = FString::Format("{}", Asset.PackageName);
 	TArray<FBlueprintNodeInfo> Nodes = BlueprintAudit::GetAllNodes(PackagePath);
 
 	for (int32 NodeIdx = 0; NodeIdx < Nodes.Num(); ++NodeIdx)
@@ -58,7 +58,7 @@ for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 			Violation.SetBoolField("insideLoopBody", bInsideLoop);
 			Violation.SetBoolField("guardedByDoOnce", bGuardedByDoOnce);
 			LatentViolations.AddObject(Violation);
-			Warning(f"Unsafe latent node {Node.TargetMemberName} in {PackagePath} ({Node.GraphName}).");
+			UE_LOGFMT(LogAngelscript, Warning, "Unsafe latent node {} in {} ({}).", Node.TargetMemberName, PackagePath, Node.GraphName);
 		}
 	}
 }
@@ -69,6 +69,6 @@ Report.SetNumberField("totalLatentNodes", TotalLatentNodes);
 Report.SetNumberField("unsafeLatentCount", LatentViolations.Num());
 Report.SetArrayField("violations", LatentViolations);
 
-Log(f"Audited {TotalLatentNodes} latent nodes across {AuditedBlueprints} Blueprints; flagged {LatentViolations.Num()} unsafe Tick/loop usages.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} latent nodes across {} Blueprints; flagged {} unsafe Tick/loop usages.", TotalLatentNodes, AuditedBlueprints, LatentViolations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

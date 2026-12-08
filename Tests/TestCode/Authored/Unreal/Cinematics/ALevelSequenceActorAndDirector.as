@@ -42,7 +42,7 @@ int VerifyGroup(UWorld World)
 	TArray<AActor> BoundActors;
 	BoundActors.Add(TargetActor);
 	SeqActor.SetBinding(EmptyBinding, BoundActors, false);
-	SeqActor.SetBindingByTag(n"MissingSequenceTag", BoundActors, false);
+	SeqActor.SetBindingByTag(FName("MissingSequenceTag"), BoundActors, false);
 	SeqActor.AddBinding(EmptyBinding, TargetActor, false);
 
 	TargetActor.DestroyActor();

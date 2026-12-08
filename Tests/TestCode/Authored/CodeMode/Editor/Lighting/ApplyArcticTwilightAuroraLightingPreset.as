@@ -86,9 +86,9 @@ for (int32 AIdx = 0; AIdx < AuroraPositions.Num(); ++AIdx)
 	ARectLight Ribbon = Cast<ARectLight>(Actor::SpawnActor(ARectLight::StaticClass(), AuroraPositions[AIdx], FRotator(-78.0, 0.0, 0.0)));
 	if (Ribbon == nullptr) continue;
 	Ribbon.Modify();
-	Ribbon.SetActorLabel(f"Arctic_AuroraRibbonLight_{AIdx}");
-	Ribbon.Tags.Add(n"MoodLightingRig");
-	Ribbon.Tags.Add(n"ArcticAurora");
+	Ribbon.SetActorLabel(FString::Format("Arctic_AuroraRibbonLight_{}", AIdx));
+	Ribbon.Tags.Add(FName("MoodLightingRig"));
+	Ribbon.Tags.Add(FName("ArcticAurora"));
 	if (Ribbon.RectLightComponent != nullptr)
 	{
 		Ribbon.RectLightComponent.SetIntensity(12500.0);
@@ -106,6 +106,6 @@ Report.SetStringField("preset", "ArcticTwilightAurora");
 Report.SetNumberField("auroraLightsSpawned", AuroraLightsSpawned);
 Report.SetNumberField("fogActorsTuned", FogActors.Num());
 
-Log(f"Applied arctic twilight aurora preset with {AuroraLightsSpawned} overhead emerald-violet ribbon lights.");
+UE_LOGFMT(LogAngelscript, Log, "Applied arctic twilight aurora preset with {} overhead emerald-violet ribbon lights.", AuroraLightsSpawned);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

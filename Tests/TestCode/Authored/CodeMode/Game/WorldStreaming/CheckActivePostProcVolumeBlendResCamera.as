@@ -82,6 +82,6 @@ Report.SetNumberField("evaluatedCameras", EvaluatedCameras);
 Report.SetNumberField("extremeExposureCount", ExtremeExposureCount);
 Report.SetArrayField("cameraResults", CameraResults);
 
-Log(f"Camera post-process blend audit: {EvaluatedCameras} cameras evaluated, {ExtremeExposureCount} extreme exposure overrides.");
+UE_LOGFMT(LogAngelscript, Log, "Camera post-process blend audit: {} cameras evaluated, {} extreme exposure overrides.", EvaluatedCameras, ExtremeExposureCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -29,8 +29,8 @@ if (ActiveSave == nullptr)
 	Throw("Could not obtain active USaveGame instance for property audit.");
 }
 
-FString ProfileId = CodeMode::Reflection::GetPropertyText(ActiveSave, n"ProfileId");
-FString LastMapName = CodeMode::Reflection::GetPropertyText(ActiveSave, n"LastSavedMapName");
+FString ProfileId = CodeMode::Reflection::GetPropertyText(ActiveSave, FName("ProfileId"));
+FString LastMapName = CodeMode::Reflection::GetPropertyText(ActiveSave, FName("LastSavedMapName"));
 FString FullDump = Reflection::DumpObjectPropertiesToJson(ActiveSave);
 FString ArchetypeDiff = Reflection::DiffAgainstArchetype(ActiveSave);
 
@@ -49,6 +49,6 @@ Report.SetBoolField("unmodifiedFromCdo", bUnmodifiedFromCdo);
 Report.SetNumberField("archetypeDiffBytes", ArchetypeDiff.Len());
 Report.SetBoolField("passed", !bMissingProfileId && !bMissingMapName && !bContainsNan && !bUnmodifiedFromCdo);
 
-Log(f"SaveGame property reflection audit inspected {ActiveSave.GetClass().GetName()} (NaN={bContainsNan}, diffBytes={ArchetypeDiff.Len()}).");
+UE_LOGFMT(LogAngelscript, Log, "SaveGame property reflection audit inspected {} (NaN={}, diffBytes={}).", ActiveSave.GetClass().GetName(), bContainsNan, ArchetypeDiff.Len());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

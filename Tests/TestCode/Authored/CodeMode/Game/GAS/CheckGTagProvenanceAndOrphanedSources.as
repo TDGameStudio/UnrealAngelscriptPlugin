@@ -63,14 +63,18 @@ for (int32 i = 0; i < AllTagNames.Num(); ++i)
 }
 
 FJsonObject SourceHistogramJson;
-for (auto Key, auto Val : SourceTypeHistogram)
+for (auto& __Pair : SourceTypeHistogram)
 {
+	auto Key = __Pair.Key;
+	auto Val = __Pair.Value;
 	SourceHistogramJson.SetNumberField(Key, Val);
 }
 
 FJsonObject RootHistogramJson;
-for (auto Key, auto Val : RootNamespaceHistogram)
+for (auto& __Pair : RootNamespaceHistogram)
 {
+	auto Key = __Pair.Key;
+	auto Val = __Pair.Value;
 	RootHistogramJson.SetNumberField(Key, Val);
 }
 
@@ -82,6 +86,6 @@ Report.SetObjectField("sourceTypeHistogram", SourceHistogramJson);
 Report.SetObjectField("rootNamespaceHistogram", RootHistogramJson);
 Report.SetArrayField("orphanedSourceTags", OrphanedSourceTags);
 
-Log(f"GameplayTag provenance audit: {AllTagNames.Num()} tags across {RootNamespaceHistogram.Num()} root namespaces; {OrphanedSourceTags.Num()} orphaned source entries.");
+UE_LOGFMT(LogAngelscript, Log, "GameplayTag provenance audit: {} tags across {} root namespaces; {} orphaned source entries.", AllTagNames.Num(), RootNamespaceHistogram.Num(), OrphanedSourceTags.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

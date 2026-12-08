@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), Assets, true);
 
 FJsonArray Issues;
 int32 NaniteCount = 0;
@@ -62,6 +62,6 @@ Report.SetNumberField("naniteAssetCount", NaniteCount);
 Report.SetNumberField("issueCount", Issues.Num());
 Report.SetArrayField("issues", Issues);
 
-Log(f"Audited {NaniteCount} Nanite static meshes; found {Issues.Num()} preserve-area or fallback proxy configuration issues.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} Nanite static meshes; found {} preserve-area or fallback proxy configuration issues.", NaniteCount, Issues.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

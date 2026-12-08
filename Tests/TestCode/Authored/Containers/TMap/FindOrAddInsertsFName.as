@@ -13,7 +13,7 @@
 bool FindOrAddInsertsFName()
 {
 	TMap<FName, int> Map;
-	int Added = Map.FindOrAdd(n"Green");
-	return Added == 0 && Map.Num() == 1 && Map.Contains(n"Green") && Map[n"Green"] == 0;
+	int Added = Map.FindOrAdd(FName("Green"));
+	return Added == 0 && Map.Num() == 1 && Map.Contains(FName("Green")) && Map[FName("Green")] == 0;
 }
 /** @end */

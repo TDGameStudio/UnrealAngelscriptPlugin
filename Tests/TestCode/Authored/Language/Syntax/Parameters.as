@@ -35,17 +35,17 @@ int ValueParam(int Amount)
 	return Amount + 1;
 }
 
-int ConstInParam(const int&in Amount)
+int ConstInParam(const int& Amount)
 {
 	return Amount;
 }
 
-void OutParam(int&out Amount)
+void OutParam(int& Amount)
 {
 	Amount = 4;
 }
 
-void InOutParam(int&inout Amount)
+void InOutParam(int& Amount)
 {
 	Amount += 1;
 }
@@ -65,7 +65,7 @@ int UseDirections()
  * @summary Positive language form retained from legacy bool in out parameter.
  * @topic Syntax
  */
-void Toggle(bool&inout b)
+void Toggle(bool& b)
 	{
 		b = !b;
 	}
@@ -75,7 +75,7 @@ void Toggle(bool&inout b)
  * @summary Positive language form retained from legacy bool out parameter.
  * @topic Syntax
  */
-void SetTrue(bool&out b)
+void SetTrue(bool& b)
 	{
 		b = true;
 	}
@@ -85,7 +85,7 @@ void SetTrue(bool&out b)
  * @summary Positive language form retained from legacy bool reference in parameter.
  * @topic Syntax
  */
-bool PassThrough(const bool&in b)
+bool PassThrough(const bool& b)
 	{
 		return b;
 	}
@@ -105,12 +105,12 @@ bool Negate(bool b)
  * @summary Positive language form retained from legacy float in out parameters.
  * @topic Syntax
  */
-void SquareFloat(float&inout X)
+void SquareFloat(float& X)
 	{
 		X = X * X;
 	}
 
-	void SquareDouble(double&inout X)
+	void SquareDouble(double& X)
 	{
 		X = X * X;
 	}
@@ -120,23 +120,23 @@ void SquareFloat(float&inout X)
  * @summary Positive language form retained from legacy float out parameters.
  * @topic Syntax
  */
-void WriteFloat(float&out X)
+void WriteFloat(float& X)
 	{
 		X = 3.14159f;
 	}
 
-	void WriteDouble(double&out X)
+	void WriteDouble(double& X)
 	{
 		X = 2.71828;
 	}
 
-	void WriteFloatPair(float Seed, float&out A, float&out B)
+	void WriteFloatPair(float Seed, float& A, float& B)
 	{
 		A = Seed + 1.0f;
 		B = Seed + 2.0f;
 	}
 
-	void WriteDoublePair(double Seed, double&out A, double&out B)
+	void WriteDoublePair(double Seed, double& A, double& B)
 	{
 		A = Seed + 1.0;
 		B = Seed + 2.0;
@@ -147,12 +147,12 @@ void WriteFloat(float&out X)
  * @summary Positive language form retained from legacy float reference in parameters.
  * @topic Syntax
  */
-float AcceptFloatIn(const float&in X)
+float AcceptFloatIn(const float& X)
 	{
 		return X * 2.0f;
 	}
 
-	double AcceptDoubleIn(const double&in X)
+	double AcceptDoubleIn(const double& X)
 	{
 		return X * 3.0;
 	}
@@ -177,7 +177,7 @@ float AcceptFloat(float X)
  * @summary Positive language form retained from legacy function parameters multiple out.
  * @topic Syntax
  */
-void SetPair(bool&out First, bool&out Second)
+void SetPair(bool& First, bool& Second)
 	{
 		First = true;
 		Second = false;
@@ -188,42 +188,42 @@ void SetPair(bool&out First, bool&out Second)
  * @summary Positive language form retained from legacy int family in out parameters.
  * @topic Syntax
  */
-void DoubleInt8(int8&inout x)
+void DoubleInt8(int8& x)
 	{
 		x *= 2;
 	}
 
-	void DoubleInt16(int16&inout x)
+	void DoubleInt16(int16& x)
 	{
 		x *= 2;
 	}
 
-	void DoubleInt(int&inout x)
+	void DoubleInt(int& x)
 	{
 		x *= 2;
 	}
 
-	void IncrementInt64(int64&inout x)
+	void IncrementInt64(int64& x)
 	{
 		x += 1000;
 	}
 
-	void DoubleUInt8(uint8&inout x)
+	void DoubleUInt8(uint8& x)
 	{
 		x *= 2;
 	}
 
-	void DoubleUInt16(uint16&inout x)
+	void DoubleUInt16(uint16& x)
 	{
 		x *= 2;
 	}
 
-	void DecrementUInt(uint&inout x)
+	void DecrementUInt(uint& x)
 	{
 		x -= 50;
 	}
 
-	void IncrementUInt64(uint64&inout x)
+	void IncrementUInt64(uint64& x)
 	{
 		x += 1000;
 	}
@@ -233,47 +233,47 @@ void DoubleInt8(int8&inout x)
  * @summary Positive language form retained from legacy int family out parameters.
  * @topic Syntax
  */
-void WriteInt8(int8&out x)
+void WriteInt8(int8& x)
 	{
 		x = 127;
 	}
 
-	void WriteInt16(int16&out x)
+	void WriteInt16(int16& x)
 	{
 		x = 30000;
 	}
 
-	void WriteInt(int&out x)
+	void WriteInt(int& x)
 	{
 		x = 42;
 	}
 
-	void WriteInt64(int64&out x)
+	void WriteInt64(int64& x)
 	{
 		x = 10000000000;
 	}
 
-	void WriteUInt8(uint8&out x)
+	void WriteUInt8(uint8& x)
 	{
 		x = 255;
 	}
 
-	void WriteUInt16(uint16&out x)
+	void WriteUInt16(uint16& x)
 	{
 		x = 60000;
 	}
 
-	void WriteUInt(uint&out x)
+	void WriteUInt(uint& x)
 	{
 		x = 3000000000;
 	}
 
-	void WriteUInt64(uint64&out x)
+	void WriteUInt64(uint64& x)
 	{
 		x = 18000000000000000000;
 	}
 
-	void MultipleOut(int&out a, int&out b)
+	void MultipleOut(int& a, int& b)
 	{
 		a = 10;
 		b = 20;
@@ -284,42 +284,42 @@ void WriteInt8(int8&out x)
  * @summary Positive language form retained from legacy int family reference in parameters.
  * @topic Syntax
  */
-int8 AcceptInt8In(int8&in x)
+int8 AcceptInt8In(const int8& x)
 	{
 		return x + 10;
 	}
 
-	int16 AcceptInt16In(int16&in x)
+	int16 AcceptInt16In(const int16& x)
 	{
 		return x + 100;
 	}
 
-	int AcceptIntIn(int&in x)
+	int AcceptIntIn(const int& x)
 	{
 		return x * 3;
 	}
 
-	int64 AcceptInt64In(int64&in x)
+	int64 AcceptInt64In(const int64& x)
 	{
 		return x + 1;
 	}
 
-	uint8 AcceptUInt8In(uint8&in x)
+	uint8 AcceptUInt8In(const uint8& x)
 	{
 		return x + 5;
 	}
 
-	uint16 AcceptUInt16In(uint16&in x)
+	uint16 AcceptUInt16In(const uint16& x)
 	{
 		return x + 50;
 	}
 
-	uint AcceptUIntIn(uint&in x)
+	uint AcceptUIntIn(const uint& x)
 	{
 		return x - 100;
 	}
 
-	uint64 AcceptUInt64In(uint64&in x)
+	uint64 AcceptUInt64In(const uint64& x)
 	{
 		return x + 1000;
 	}
@@ -374,7 +374,7 @@ int8 AcceptInt8(int8 x)
  * @summary Positive language form retained from legacy reference write parameter.
  * @topic Syntax
  */
-void Foo(int&out Out)
+void Foo(int& Out)
 	{
 		Out = 42;
 	}
@@ -414,7 +414,7 @@ struct FScriptQuat
 	float W;
 }
 
-void Identity(FScriptQuat&out Value)
+void Identity(FScriptQuat& Value)
 {
 	Value.X = 0.0f;
 	Value.Y = 0.0f;
@@ -437,7 +437,7 @@ string Prefix(string Text)
  * @summary A const-in string parameter.
  * @topic Syntax
  */
-int LengthOf(const string&in Text)
+int LengthOf(const string& Text)
 {
 	return Text.length();
 }
@@ -447,7 +447,7 @@ int LengthOf(const string&in Text)
  * @summary A string written through an out parameter.
  * @topic Syntax
  */
-void WriteHello(string&out Text)
+void WriteHello(string& Text)
 {
 	Text = "Hello";
 }
@@ -457,7 +457,7 @@ void WriteHello(string&out Text)
  * @summary A string updated through an inout parameter.
  * @topic Syntax
  */
-void AppendMark(string&inout Text)
+void AppendMark(string& Text)
 {
 	Text += "!";
 }

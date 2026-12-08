@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TMap<int, bool> is filled then RemoveAndCopyValue drops the pair.
+ * @summary An & TMap<int, bool> is filled then RemoveAndCopyValue drops the pair.
  * @topic Containers
  *
  * FillByRemoveAndCopyValueBool
  */
 /**
  * @begin FillByRemoveAndCopyValueBool
- * @summary An &out TMap<int, bool> is filled then RemoveAndCopyValue drops the pair.
+ * @summary An & TMap<int, bool> is filled then RemoveAndCopyValue drops the pair.
  * @topic Containers
  */
-void FillByRemoveAndCopyValueBool(TMap<int, bool>&out Result)
+void FillByRemoveAndCopyValueBool(TMap<int, bool>& Result)
 {
 	bool OutValue = false;
 	Result.Add(1, true);

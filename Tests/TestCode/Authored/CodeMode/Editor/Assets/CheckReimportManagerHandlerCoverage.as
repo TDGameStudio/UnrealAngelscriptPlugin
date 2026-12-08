@@ -18,12 +18,12 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 TMap<FString, FAssetData> SampleByClass;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	FString ClassName = f"{Assets[Index].AssetClassPath.AssetName}";
+	FString ClassName = FString::Format("{}", Assets[Index].AssetClassPath.AssetName);
 	if (!SampleByClass.Contains(ClassName))
 	{
 		FString SourcePath;
@@ -39,8 +39,10 @@ FJsonArray CoveredClasses;
 FJsonArray UncoveredClasses;
 int32 RegisteredHandlerCount = ImportAudit::GetRegisteredReimportHandlerCount();
 
-for (auto ClassName, auto SampleAsset : SampleByClass)
+for (auto& __Pair : SampleByClass)
 {
+	auto ClassName = __Pair.Key;
+	auto SampleAsset = __Pair.Value;
 	UObject Obj = SampleAsset.GetAsset();
 	if (Obj == nullptr)
 	{
@@ -73,11 +75,11 @@ Report.SetArrayField("uncoveredClasses", UncoveredClasses);
 
 if (UncoveredClasses.Num() > 0)
 {
-	Warning(f"FReimportManager audit found {UncoveredClasses.Num()} imported asset classes with no active reimport handler.");
+	UE_LOGFMT(LogAngelscript, Warning, "FReimportManager audit found {} imported asset classes with no active reimport handler.", UncoveredClasses.Num());
 }
 else
 {
-	Log(f"All {CoveredClasses.Num()} sampled imported asset classes are covered by {RegisteredHandlerCount} registered reimport handlers.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} sampled imported asset classes are covered by {} registered reimport handlers.", CoveredClasses.Num(), RegisteredHandlerCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

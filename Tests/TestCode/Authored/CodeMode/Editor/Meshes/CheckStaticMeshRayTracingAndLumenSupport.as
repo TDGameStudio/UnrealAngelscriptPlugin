@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), Assets, true);
 
 int32 MaxRenderSections = 6;
 FJsonArray Findings;
@@ -65,6 +65,6 @@ Report.SetNumberField("auditedMeshes", AuditedCount);
 Report.SetNumberField("findingCount", Findings.Num());
 Report.SetArrayField("findings", Findings);
 
-Log(f"Audited HWRT and render section budgets across {AuditedCount} static meshes; flagged {Findings.Num()} assets.");
+UE_LOGFMT(LogAngelscript, Log, "Audited HWRT and render section budgets across {} static meshes; flagged {} assets.", AuditedCount, Findings.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

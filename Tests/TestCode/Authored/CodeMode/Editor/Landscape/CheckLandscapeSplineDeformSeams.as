@@ -98,7 +98,7 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("maxSeamOffsetCm", MaxSeamOffsetCm);
 Report.SetNumberField("samplePointsEvaluated", SamplePointsEvaluated);
 Report.SetNumberField("maxObservedOffsetCm", MaxObservedOffsetCm);
@@ -107,11 +107,11 @@ Report.SetArrayField("deformationSeams", DeformationSeams);
 
 if (DeformationSeams.Num() > 0)
 {
-	Warning(f"Found {DeformationSeams.Num()} landscape spline segments with terrain deformation seams exceeding {MaxSeamOffsetCm} cm.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} landscape spline segments with terrain deformation seams exceeding {} cm.", DeformationSeams.Num(), MaxSeamOffsetCm);
 }
 else
 {
-	Log(f"Checked {SamplePointsEvaluated} spline sample points against terrain height with zero seam violations.");
+	UE_LOGFMT(LogAngelscript, Log, "Checked {} spline sample points against terrain height with zero seam violations.", SamplePointsEvaluated);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

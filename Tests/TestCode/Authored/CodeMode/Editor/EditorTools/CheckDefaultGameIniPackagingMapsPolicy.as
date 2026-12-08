@@ -71,8 +71,8 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"DefaultGame.ini packaging policy found {Violations.Num()} violations.");
+	UE_LOGFMT(LogAngelscript, Warning, "DefaultGame.ini packaging policy found {} violations.", Violations.Num());
 }
-Log(f"Audited DefaultGame.ini packaging policy: {MapsToCook.Num()} maps, {Violations.Num()} violations.");
+UE_LOGFMT(LogAngelscript, Log, "Audited DefaultGame.ini packaging policy: {} maps, {} violations.", MapsToCook.Num(), Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

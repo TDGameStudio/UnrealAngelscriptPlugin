@@ -98,7 +98,7 @@ for (int32 Index = 0; Index < HlodActors.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetStringField("worldName", FString::Format("{}", World.GetName()));
 Report.SetNumberField("hlodActorCount", HlodActors.Num());
 Report.SetNumberField("totalTriangles", TotalTriangles);
 Report.SetNumberField("totalTextureVramMB", TotalVramMB);
@@ -107,11 +107,11 @@ Report.SetArrayField("overBudgetHlodCells", OverBudgetHlodCells);
 
 if (OverBudgetHlodCells.Num() > 0)
 {
-	Warning(f"Found {OverBudgetHlodCells.Num()} HLOD cells exceeding triangle, draw call, or VRAM budgets.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} HLOD cells exceeding triangle, draw call, or VRAM budgets.", OverBudgetHlodCells.Num());
 }
 else
 {
-	Log(f"Audited {HlodActors.Num()} HLOD cells ({TotalTriangles} tris, {TotalVramMB} MB VRAM) within budgets.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} HLOD cells ({} tris, {} MB VRAM) within budgets.", HlodActors.Num(), TotalTriangles, TotalVramMB);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

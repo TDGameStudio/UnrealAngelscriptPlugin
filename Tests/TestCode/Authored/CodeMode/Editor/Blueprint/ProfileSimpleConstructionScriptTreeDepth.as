@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Blueprints", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Blueprints"), BlueprintAssets, true);
 
 const int32 MaxRecommendedDepth = 6;
 FJsonArray DeepHierarchies;
@@ -27,13 +27,13 @@ int32 TotalScsNodes = 0;
 for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 {
 	FAssetData Asset = BlueprintAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
 
 	AuditedBlueprints += 1;
-	FString PackagePath = f"{Asset.PackageName}";
+	FString PackagePath = FString::Format("{}", Asset.PackageName);
 	TArray<FBlueprintScsNodeInfo> ScsNodes = BlueprintAudit::GetSCSNodes(PackagePath);
 	TotalScsNodes += ScsNodes.Num();
 
@@ -76,6 +76,6 @@ Report.SetNumberField("totalScsNodes", TotalScsNodes);
 Report.SetNumberField("flaggedBlueprints", DeepHierarchies.Num());
 Report.SetArrayField("flagged", DeepHierarchies);
 
-Log(f"Audited {TotalScsNodes} SCS nodes across {AuditedBlueprints} Blueprints; flagged {DeepHierarchies.Num()} hierarchy or tick issues.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} SCS nodes across {} Blueprints; flagged {} hierarchy or tick issues.", TotalScsNodes, AuditedBlueprints, DeepHierarchies.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -23,13 +23,13 @@ const FString StagingCsvPath = FPaths::ProjectContentDir() + "Data/Staging/Weapo
 UDataTable TargetTable = Cast<UDataTable>(UEditorAssetSubsystem::Get().LoadAsset(TargetTablePath));
 if (TargetTable == nullptr)
 {
-	Throw(f"Unable to load target DataTable: {TargetTablePath}");
+	Throw(FString::Format("Unable to load target DataTable: {}", TargetTablePath));
 }
 
 FString CsvContent;
 if (!FFileHelper::LoadFileToString(CsvContent, StagingCsvPath))
 {
-	Throw(f"Unable to read staging CSV file: {StagingCsvPath}");
+	Throw(FString::Format("Unable to read staging CSV file: {}", StagingCsvPath));
 }
 
 TArray<FString> Lines;
@@ -97,6 +97,6 @@ Report.SetNumberField("malformedLineCount", MalformedLines);
 Report.SetArrayField("insertedRows", InsertedRows);
 Report.SetArrayField("skippedRows", SkippedRows);
 
-Log(f"Inserted {InsertedRows.Num()} new rows into {TargetTable.GetName()} ({SkippedRows.Num()} already existed, {MalformedLines} malformed).");
+UE_LOGFMT(LogAngelscript, Log, "Inserted {} new rows into {} ({} already existed, {} malformed).", InsertedRows.Num(), TargetTable.GetName(), SkippedRows.Num(), MalformedLines);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

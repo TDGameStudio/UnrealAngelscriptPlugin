@@ -64,6 +64,6 @@ Report.SetNumberField("pieStaticMeshes", PieStaticMeshes);
 Report.SetNumberField("pieRuntimePawns", PiePawns);
 Report.SetNumberField("pieRuntimeControllers", PieControllers);
 
-Log(f"Editor vs PIE delta: {EditorActors} editor actors -> {PieActors} PIE actors (delta {NetDelta}, runtime pawns={PiePawns}).");
+UE_LOGFMT(LogAngelscript, Log, "Editor vs PIE delta: {} editor actors -> {} PIE actors (delta {}, runtime pawns={}).", EditorActors, PieActors, NetDelta, PiePawns);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

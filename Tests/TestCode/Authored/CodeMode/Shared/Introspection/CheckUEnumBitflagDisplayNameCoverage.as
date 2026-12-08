@@ -62,6 +62,6 @@ Report.SetNumberField("emptyEnumCount", EmptyEnumCount);
 Report.SetNumberField("missingDisplayNameEnums", MissingDisplayNameEnums);
 Report.SetArrayField("flaggedEnums", FlaggedEnums);
 
-Log(f"Audited {AllEnums.Num()} UEnums ({BitflagEnumCount} bitflags, {EmptyEnumCount} empty, {MissingDisplayNameEnums} missing display names).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} UEnums ({} bitflags, {} empty, {} missing display names).", AllEnums.Num(), BitflagEnumCount, EmptyEnumCount, MissingDisplayNameEnums);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

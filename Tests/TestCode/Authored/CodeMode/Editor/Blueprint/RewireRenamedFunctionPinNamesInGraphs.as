@@ -18,9 +18,9 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
-FName TargetFunctionName = n"ApplyStatusEffect";
+FName TargetFunctionName = FName("ApplyStatusEffect");
 TMap<FString, FString> PinRenameMap;
 PinRenameMap.Add("EffectDuration", "DurationSeconds");
 PinRenameMap.Add("bRefreshStacks", "bResetExistingTimer");
@@ -34,7 +34,7 @@ FJsonArray RepairDetails;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (Asset.AssetClassPath.AssetName != FName("Blueprint"))
 	{
 		continue;
 	}
@@ -132,6 +132,6 @@ Report.SetNumberField("pinsRemapped", PinsRemapped);
 Report.SetNumberField("modifiedBlueprints", ModifiedBlueprints);
 Report.SetArrayField("repairs", RepairDetails);
 
-Log(f"Repaired {NodesRepaired} call nodes ({PinsRemapped} orphaned pins remapped) across {ModifiedBlueprints} Blueprints.");
+UE_LOGFMT(LogAngelscript, Log, "Repaired {} call nodes ({} orphaned pins remapped) across {} Blueprints.", NodesRepaired, PinsRemapped, ModifiedBlueprints);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

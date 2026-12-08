@@ -51,8 +51,8 @@ Report.SetBoolField("poolExhaustionDetected", bPoolExhausted);
 
 if (bPoolExhausted)
 {
-	Warning(f"VSM physical page pool exhaustion: {PoolStats.AllocatedPhysicalPages}/{EffectivePoolCap} ({PoolUtilPct}%), overflow={PoolStats.OverflowPageCount}.");
+	UE_LOGFMT(LogAngelscript, Warning, "VSM physical page pool exhaustion: {}/{} ({}%), overflow={}.", PoolStats.AllocatedPhysicalPages, EffectivePoolCap, PoolUtilPct, PoolStats.OverflowPageCount);
 }
-Log(f"VSM page pool: {PoolUtilPct}% used ({PoolStats.DirectionalClipmapPages} clipmap, {PoolStats.LocalLightPages} local), {PoolStats.PhysicalPoolMemoryMB} MB.");
+UE_LOGFMT(LogAngelscript, Log, "VSM page pool: {}% used ({} clipmap, {} local), {} MB.", PoolUtilPct, PoolStats.DirectionalClipmapPages, PoolStats.LocalLightPages, PoolStats.PhysicalPoolMemoryMB);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

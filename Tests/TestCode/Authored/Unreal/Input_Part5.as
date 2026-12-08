@@ -18,8 +18,8 @@
  */
 bool ObserveUnmapAllNominal()
 {
-	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"TestSource.Mapping.UnmapAll", true));
-	UInputMappingContext Context = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), n"TestSource.Mapping.UnmapAllContext", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("TestSource.Mapping.UnmapAll"), true));
+	UInputMappingContext Context = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), FName("TestSource.Mapping.UnmapAllContext"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UInputMappingContext_Behavior_01 setup: required Action is null");
@@ -51,7 +51,7 @@ bool ObserveUnmapAllNominal()
  */
 bool ObserveSetValueTypeNominal()
 {
-	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"TestSource.Mapping.SetValueType", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("TestSource.Mapping.SetValueType"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UInputMappingContext_MutationAndLifecycle_01 setup: required Action is null");
@@ -81,7 +81,7 @@ bool ObserveSetValueTypeNominal()
  */
 bool ObserveSetAccumulationBehaviorNominal()
 {
-	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"TestSource.Mapping.SetAccumulation", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("TestSource.Mapping.SetAccumulation"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UInputMappingContext_MutationAndLifecycle_01 setup: required Action is null");
@@ -111,8 +111,8 @@ bool ObserveSetAccumulationBehaviorNominal()
  */
 bool ObserveSetActionNominal()
 {
-	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"TestSource.Mapping.SetAction", true));
-	UInputAction Other = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"TestSource.Mapping.SetActionOther", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("TestSource.Mapping.SetAction"), true));
+	UInputAction Other = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("TestSource.Mapping.SetActionOther"), true));
 	if (Action == nullptr || Other == nullptr)
 	{
 		throw("TS_UInputMappingContext_MutationAndLifecycle_01 setup: required Action is null");
@@ -144,7 +144,7 @@ bool ObserveSetActionNominal()
  */
 bool ObserveSetKeyNominal()
 {
-	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"TestSource.Mapping.SetKey", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("TestSource.Mapping.SetKey"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UInputMappingContext_MutationAndLifecycle_01 setup: required Action is null");
@@ -175,8 +175,8 @@ bool ObserveSetKeyNominal()
  */
 bool ObserveAddModifierNominal()
 {
-	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"TestSource.Mapping.AddModifier", true));
-	UInputMappingContext Context = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), n"TestSource.Mapping.AddModifierContext", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("TestSource.Mapping.AddModifier"), true));
+	UInputMappingContext Context = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), FName("TestSource.Mapping.AddModifierContext"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UInputMappingContext_MutationAndLifecycle_01 setup: required Action is null");
@@ -186,8 +186,8 @@ bool ObserveAddModifierNominal()
 		throw("TS_UInputMappingContext_MutationAndLifecycle_01 setup: required Context is null");
 	}
 	FEnhancedActionKeyMapping& Mapping = Context.MapKey(Action, EKeys::SpaceBar);
-	UInputModifierNegate Negate = Cast<UInputModifierNegate>(NewObject(Context, UInputModifierNegate::StaticClass(), n"TestSource.Mapping.AddNegate", true));
-	UInputModifierScalar Scalar = Cast<UInputModifierScalar>(NewObject(Context, UInputModifierScalar::StaticClass(), n"TestSource.Mapping.AddScalar", true));
+	UInputModifierNegate Negate = Cast<UInputModifierNegate>(NewObject(Context, UInputModifierNegate::StaticClass(), FName("TestSource.Mapping.AddNegate"), true));
+	UInputModifierScalar Scalar = Cast<UInputModifierScalar>(NewObject(Context, UInputModifierScalar::StaticClass(), FName("TestSource.Mapping.AddScalar"), true));
 	if (Negate == nullptr || Scalar == nullptr)
 	{
 		throw("TS_UInputMappingContext_MutationAndLifecycle_01 setup: required Modifier is null");
@@ -218,8 +218,8 @@ bool ObserveAddModifierNominal()
  */
 bool ObserveClearModifiersNominal()
 {
-	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"TestSource.Mapping.ClearModifiers", true));
-	UInputMappingContext Context = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), n"TestSource.Mapping.ClearModifiersContext", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("TestSource.Mapping.ClearModifiers"), true));
+	UInputMappingContext Context = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), FName("TestSource.Mapping.ClearModifiersContext"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UInputMappingContext_MutationAndLifecycle_01 setup: required Action is null");
@@ -229,7 +229,7 @@ bool ObserveClearModifiersNominal()
 		throw("TS_UInputMappingContext_MutationAndLifecycle_01 setup: required Context is null");
 	}
 	FEnhancedActionKeyMapping& Mapping = Context.MapKey(Action, EKeys::SpaceBar);
-	UInputModifierNegate Negate = Cast<UInputModifierNegate>(NewObject(Context, UInputModifierNegate::StaticClass(), n"TestSource.Mapping.ClearNegate", true));
+	UInputModifierNegate Negate = Cast<UInputModifierNegate>(NewObject(Context, UInputModifierNegate::StaticClass(), FName("TestSource.Mapping.ClearNegate"), true));
 	if (Negate == nullptr)
 	{
 		throw("TS_UInputMappingContext_MutationAndLifecycle_01 setup: required Modifier is null");
@@ -256,8 +256,8 @@ bool ObserveClearModifiersNominal()
  */
 bool ObserveAddTriggerNominal()
 {
-	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"TestSource.Mapping.AddTrigger", true));
-	UInputMappingContext Context = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), n"TestSource.Mapping.AddTriggerContext", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("TestSource.Mapping.AddTrigger"), true));
+	UInputMappingContext Context = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), FName("TestSource.Mapping.AddTriggerContext"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UInputMappingContext_MutationAndLifecycle_01 setup: required Action is null");
@@ -267,8 +267,8 @@ bool ObserveAddTriggerNominal()
 		throw("TS_UInputMappingContext_MutationAndLifecycle_01 setup: required Context is null");
 	}
 	FEnhancedActionKeyMapping& Mapping = Context.MapKey(Action, EKeys::SpaceBar);
-	UInputTriggerDown Down = Cast<UInputTriggerDown>(NewObject(Context, UInputTriggerDown::StaticClass(), n"TestSource.Mapping.AddDown", true));
-	UInputTriggerPressed Pressed = Cast<UInputTriggerPressed>(NewObject(Context, UInputTriggerPressed::StaticClass(), n"TestSource.Mapping.AddPressed", true));
+	UInputTriggerDown Down = Cast<UInputTriggerDown>(NewObject(Context, UInputTriggerDown::StaticClass(), FName("TestSource.Mapping.AddDown"), true));
+	UInputTriggerPressed Pressed = Cast<UInputTriggerPressed>(NewObject(Context, UInputTriggerPressed::StaticClass(), FName("TestSource.Mapping.AddPressed"), true));
 	if (Down == nullptr || Pressed == nullptr)
 	{
 		throw("TS_UInputMappingContext_MutationAndLifecycle_01 setup: required Trigger is null");
@@ -299,8 +299,8 @@ bool ObserveAddTriggerNominal()
  */
 bool ObserveClearTriggersNominal()
 {
-	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"TestSource.Mapping.ClearTriggers", true));
-	UInputMappingContext Context = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), n"TestSource.Mapping.ClearTriggersContext", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("TestSource.Mapping.ClearTriggers"), true));
+	UInputMappingContext Context = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), FName("TestSource.Mapping.ClearTriggersContext"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UInputMappingContext_MutationAndLifecycle_01 setup: required Action is null");
@@ -310,7 +310,7 @@ bool ObserveClearTriggersNominal()
 		throw("TS_UInputMappingContext_MutationAndLifecycle_01 setup: required Context is null");
 	}
 	FEnhancedActionKeyMapping& Mapping = Context.MapKey(Action, EKeys::SpaceBar);
-	UInputTriggerDown Down = Cast<UInputTriggerDown>(NewObject(Context, UInputTriggerDown::StaticClass(), n"TestSource.Mapping.ClearDown", true));
+	UInputTriggerDown Down = Cast<UInputTriggerDown>(NewObject(Context, UInputTriggerDown::StaticClass(), FName("TestSource.Mapping.ClearDown"), true));
 	if (Down == nullptr)
 	{
 		throw("TS_UInputMappingContext_MutationAndLifecycle_01 setup: required Trigger is null");
@@ -337,8 +337,8 @@ bool ObserveClearTriggersNominal()
  */
 bool ObserveEqualityNominal()
 {
-	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"TestSource.Mapping.EqualityAction", true));
-	UInputAction OtherAction = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"TestSource.Mapping.EqualityOtherAction", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("TestSource.Mapping.EqualityAction"), true));
+	UInputAction OtherAction = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("TestSource.Mapping.EqualityOtherAction"), true));
 	if (Action == nullptr || OtherAction == nullptr)
 	{
 		throw("TS_UInputMappingContext_Operators_01 setup: required Action is null");
@@ -375,7 +375,7 @@ bool ObserveEqualityNominal()
 // setup failure.
 bool ObserveGetValueTypeNominal()
 {
-	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"TestSource.Mapping.ValueType", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("TestSource.Mapping.ValueType"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UInputMappingContext_Queries_01 setup: required Action is null");
@@ -406,7 +406,7 @@ bool ObserveGetValueTypeNominal()
 
 bool ObserveGetAccumulationBehaviorNominal()
 {
-	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"TestSource.Mapping.Accumulation", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("TestSource.Mapping.Accumulation"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UInputMappingContext_Queries_01 setup: required Action is null");
@@ -437,7 +437,7 @@ bool ObserveGetAccumulationBehaviorNominal()
 
 bool ObserveGetActionNominal()
 {
-	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"TestSource.Mapping.GetAction", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("TestSource.Mapping.GetAction"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UInputMappingContext_Queries_01 setup: required Action is null");
@@ -463,7 +463,7 @@ bool ObserveGetActionNominal()
 
 bool ObserveGetKeyNominal()
 {
-	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"TestSource.Mapping.GetKey", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("TestSource.Mapping.GetKey"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UInputMappingContext_Queries_01 setup: required Action is null");
@@ -489,8 +489,8 @@ bool ObserveGetKeyNominal()
 
 bool ObserveGetModifierCountNominal()
 {
-	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"TestSource.Mapping.ModifierCount", true));
-	UInputMappingContext Context = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), n"TestSource.Mapping.ModifierCountContext", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("TestSource.Mapping.ModifierCount"), true));
+	UInputMappingContext Context = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), FName("TestSource.Mapping.ModifierCountContext"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UInputMappingContext_Queries_01 setup: required Action is null");
@@ -501,7 +501,7 @@ bool ObserveGetModifierCountNominal()
 	}
 	FEnhancedActionKeyMapping& Mapping = Context.MapKey(Action, EKeys::SpaceBar);
 	int32 EmptyCount = Mapping.GetModifierCount();
-	UInputModifierNegate Negate = Cast<UInputModifierNegate>(NewObject(Context, UInputModifierNegate::StaticClass(), n"TestSource.Mapping.Negate", true));
+	UInputModifierNegate Negate = Cast<UInputModifierNegate>(NewObject(Context, UInputModifierNegate::StaticClass(), FName("TestSource.Mapping.Negate"), true));
 	if (Negate == nullptr)
 	{
 		throw("TS_UInputMappingContext_Queries_01 setup: required Modifier is null");
@@ -527,8 +527,8 @@ bool ObserveGetModifierCountNominal()
 
 bool ObserveGetTriggerCountNominal()
 {
-	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"TestSource.Mapping.TriggerCount", true));
-	UInputMappingContext Context = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), n"TestSource.Mapping.TriggerCountContext", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("TestSource.Mapping.TriggerCount"), true));
+	UInputMappingContext Context = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), FName("TestSource.Mapping.TriggerCountContext"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UInputMappingContext_Queries_01 setup: required Action is null");
@@ -539,7 +539,7 @@ bool ObserveGetTriggerCountNominal()
 	}
 	FEnhancedActionKeyMapping& Mapping = Context.MapKey(Action, EKeys::SpaceBar);
 	int32 EmptyCount = Mapping.GetTriggerCount();
-	UInputTriggerDown Down = Cast<UInputTriggerDown>(NewObject(Context, UInputTriggerDown::StaticClass(), n"TestSource.Mapping.Down", true));
+	UInputTriggerDown Down = Cast<UInputTriggerDown>(NewObject(Context, UInputTriggerDown::StaticClass(), FName("TestSource.Mapping.Down"), true));
 	if (Down == nullptr)
 	{
 		throw("TS_UInputMappingContext_Queries_01 setup: required Trigger is null");
@@ -565,9 +565,9 @@ bool ObserveGetTriggerCountNominal()
 
 bool ObserveHasMappingForInputActionNominal()
 {
-	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"TestSource.Mapping.HasMapping", true));
-	UInputAction Other = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"TestSource.Mapping.HasMappingOther", true));
-	UInputMappingContext Context = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), n"TestSource.Mapping.HasMappingContext", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("TestSource.Mapping.HasMapping"), true));
+	UInputAction Other = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("TestSource.Mapping.HasMappingOther"), true));
+	UInputMappingContext Context = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), FName("TestSource.Mapping.HasMappingContext"), true));
 	if (Action == nullptr || Other == nullptr)
 	{
 		throw("TS_UInputMappingContext_Queries_01 setup: required Action is null");
@@ -601,8 +601,8 @@ bool ObserveHasMappingForInputActionNominal()
 
 bool ObserveGetMappingCountNominal()
 {
-	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"TestSource.Mapping.Count", true));
-	UInputMappingContext Context = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), n"TestSource.Mapping.CountContext", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("TestSource.Mapping.Count"), true));
+	UInputMappingContext Context = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), FName("TestSource.Mapping.CountContext"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UInputMappingContext_Queries_01 setup: required Action is null");
@@ -635,8 +635,8 @@ bool ObserveGetMappingCountNominal()
 
 bool ObserveGetMappingNominal()
 {
-	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"TestSource.Mapping.GetMapping", true));
-	UInputMappingContext Context = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), n"TestSource.Mapping.GetMappingContext", true));
+	UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("TestSource.Mapping.GetMapping"), true));
+	UInputMappingContext Context = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), FName("TestSource.Mapping.GetMappingContext"), true));
 	if (Action == nullptr)
 	{
 		throw("TS_UInputMappingContext_Queries_01 setup: required Action is null");
@@ -676,7 +676,7 @@ bool ObserveDoesActionExistNominal()
 	{
 		throw("TS_UInputSettings_Behavior_01 setup: required Settings is null");
 	}
-	bool bMissing = Settings.DoesActionExist(n"TestSource.MissingAction");
+	bool bMissing = Settings.DoesActionExist(FName("TestSource.MissingAction"));
 	bool bNone = Settings.DoesActionExist(NAME_None);
 	const TArray<FInputActionKeyMapping>& Mappings = Settings.GetActionMappings();
 	if (Mappings.Num() > 0)
@@ -705,7 +705,7 @@ bool ObserveDoesAxisExistNominal()
 	{
 		throw("TS_UInputSettings_Behavior_01 setup: required Settings is null");
 	}
-	bool bMissing = Settings.DoesAxisExist(n"TestSource.MissingAxis");
+	bool bMissing = Settings.DoesAxisExist(FName("TestSource.MissingAxis"));
 	bool bNone = Settings.DoesAxisExist(NAME_None);
 	const TArray<FInputAxisKeyMapping>& Mappings = Settings.GetAxisMappings();
 	if (Mappings.Num() > 0)
@@ -734,7 +734,7 @@ bool ObserveDoesSpeechExistNominal()
 	{
 		throw("TS_UInputSettings_Behavior_01 setup: required Settings is null");
 	}
-	bool bMissing = Settings.DoesSpeechExist(n"TestSource.MissingSpeech");
+	bool bMissing = Settings.DoesSpeechExist(FName("TestSource.MissingSpeech"));
 	bool bNone = Settings.DoesSpeechExist(NAME_None);
 	return !bMissing && !bNone;
 }
@@ -758,8 +758,8 @@ bool ObserveGetUniqueActionNameNominal()
 	{
 		throw("TS_UInputSettings_Queries_01 setup: required Settings is null");
 	}
-	FName Unique = Settings.GetUniqueActionName(n"TestSource.Action");
-	FName Again = Settings.GetUniqueActionName(n"TestSource.Action");
+	FName Unique = Settings.GetUniqueActionName(FName("TestSource.Action"));
+	FName Again = Settings.GetUniqueActionName(FName("TestSource.Action"));
 	FName FromNone = Settings.GetUniqueActionName(NAME_None);
 	return !Unique.IsNone() && !Again.IsNone() && FromNone != Unique;
 }
@@ -783,8 +783,8 @@ bool ObserveGetUniqueAxisNameNominal()
 	{
 		throw("TS_UInputSettings_Queries_01 setup: required Settings is null");
 	}
-	FName Unique = Settings.GetUniqueAxisName(n"TestSource.Axis");
-	FName Again = Settings.GetUniqueAxisName(n"TestSource.Axis");
+	FName Unique = Settings.GetUniqueAxisName(FName("TestSource.Axis"));
+	FName Again = Settings.GetUniqueAxisName(FName("TestSource.Axis"));
 	FName FromNone = Settings.GetUniqueAxisName(NAME_None);
 	return !Unique.IsNone() && !Again.IsNone() && FromNone != Unique;
 }

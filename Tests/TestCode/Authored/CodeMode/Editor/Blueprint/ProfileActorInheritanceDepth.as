@@ -73,11 +73,11 @@ Report.SetArrayField("deepChains", DeepChains);
 
 if (DeepChains.Num() > 0)
 {
-	Warning(f"Found {DeepChains.Num()} actor classes deeper than {MaxRecommendedDepth} levels (deepest: {DeepestClassName} at depth {MaxObservedDepth}).");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} actor classes deeper than {} levels (deepest: {} at depth {}).", DeepChains.Num(), MaxRecommendedDepth, DeepestClassName, MaxObservedDepth);
 }
 else
 {
-	Log(f"All {ActorClasses.Num()} actor classes are within depth budget {MaxRecommendedDepth} (max observed: {MaxObservedDepth}).");
+	UE_LOGFMT(LogAngelscript, Log, "All {} actor classes are within depth budget {} (max observed: {}).", ActorClasses.Num(), MaxRecommendedDepth, MaxObservedDepth);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

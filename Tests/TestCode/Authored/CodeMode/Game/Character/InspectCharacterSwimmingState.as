@@ -49,11 +49,11 @@ for (int32 Idx = 0; Idx < Characters.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("characterCount", Characters.Num());
 Report.SetNumberField("swimmingCount", SwimmingCount);
 Report.SetArrayField("swimmers", Swimmers);
 
-Log(f"Character swimming inspection: {SwimmingCount}/{Characters.Num()} currently swimming.");
+UE_LOGFMT(LogAngelscript, Log, "Character swimming inspection: {}/{} currently swimming.", SwimmingCount, Characters.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

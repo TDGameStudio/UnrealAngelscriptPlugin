@@ -49,11 +49,11 @@ Report.SetArrayField("topPendingMaterialMaps", PendingList);
 
 if (bHasStalledWorker || bHasBacklog)
 {
-	Warning(f"Shader compiler reports {QueueStats.NumRemainingJobs} pending jobs across {QueueStats.NumActiveWorkers} workers (longest active: {QueueStats.LongestActiveJobSeconds}s).");
+	UE_LOGFMT(LogAngelscript, Warning, "Shader compiler reports {} pending jobs across {} workers (longest active: {}s).", QueueStats.NumRemainingJobs, QueueStats.NumActiveWorkers, QueueStats.LongestActiveJobSeconds);
 }
 else
 {
-	Log(f"Shader compiler queue healthy: {QueueStats.NumRemainingJobs} remaining jobs, {QueueStats.TotalCompletedJobs} completed.");
+	UE_LOGFMT(LogAngelscript, Log, "Shader compiler queue healthy: {} remaining jobs, {} completed.", QueueStats.NumRemainingJobs, QueueStats.TotalCompletedJobs);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

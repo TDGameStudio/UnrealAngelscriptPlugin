@@ -59,6 +59,6 @@ Report.SetNumberField("aspectRatio", AspectRatio);
 Report.SetBoolField("constrainAspectRatio", bConstrainAspect);
 Report.SetBoolField("isLockedCameraView", ActiveViewport.bLockedCameraView);
 
-Log(f"Viewport now piloting {HeroCamera.GetActorNameOrLabel()} (FOV {FieldOfView}, Aspect {AspectRatio}).");
+UE_LOGFMT(LogAngelscript, Log, "Viewport now piloting {} (FOV {}, Aspect {}).", HeroCamera.GetActorNameOrLabel(), FieldOfView, AspectRatio);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

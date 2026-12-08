@@ -18,14 +18,14 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray Collisions;
 int32 ScannedBlackboards = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"BlackboardData")
+	if (Assets[Index].AssetClassPath.AssetName != FName("BlackboardData"))
 	{
 		continue;
 	}
@@ -85,11 +85,11 @@ Report.SetArrayField("collisions", Collisions);
 
 if (Collisions.Num() > 0)
 {
-	Warning(f"Detected {Collisions.Num()} duplicate Blackboard keys colliding with parent assets across {ScannedBlackboards} derived Blackboards.");
+	UE_LOGFMT(LogAngelscript, Warning, "Detected {} duplicate Blackboard keys colliding with parent assets across {} derived Blackboards.", Collisions.Num(), ScannedBlackboards);
 }
 else
 {
-	Log(f"Zero parent-child Blackboard key name collisions found across {ScannedBlackboards} derived Blackboards.");
+	UE_LOGFMT(LogAngelscript, Log, "Zero parent-child Blackboard key name collisions found across {} derived Blackboards.", ScannedBlackboards);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

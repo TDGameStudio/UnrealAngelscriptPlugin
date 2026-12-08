@@ -27,7 +27,7 @@ int32 TotalActions = 0;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"GameFeatureData")
+	if (Asset.AssetClassPath.AssetName != FName("GameFeatureData"))
 	{
 		continue;
 	}
@@ -71,11 +71,11 @@ Report.SetArrayField("issues", Issues);
 
 if (Issues.Num() > 0)
 {
-	Warning(f"Found {Issues.Num()} UGameFeatureData assets with null actions or invalid plugin registration across {ScannedFeatures} features.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} UGameFeatureData assets with null actions or invalid plugin registration across {} features.", Issues.Num(), ScannedFeatures);
 }
 else
 {
-	Log(f"All {ScannedFeatures} UGameFeatureData assets ({TotalActions} total actions) passed structural validity checks.");
+	UE_LOGFMT(LogAngelscript, Log, "All {} UGameFeatureData assets ({} total actions) passed structural validity checks.", ScannedFeatures, TotalActions);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

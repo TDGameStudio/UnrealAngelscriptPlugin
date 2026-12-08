@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/UI"), Assets, true);
 
 FJsonObject Report;
 FJsonArray NestedCanvases;
@@ -86,6 +86,6 @@ Report.SetArrayField("nestedCanvases", NestedCanvases);
 Report.SetNumberField("singleChildCanvasCount", SingleChildCanvases.Num());
 Report.SetArrayField("singleChildCanvases", SingleChildCanvases);
 
-Warning(f"Scanned {TotalCanvasPanels} UCanvasPanels: found {NestedCanvases.Num()} nested canvases and {SingleChildCanvases.Num()} single-child canvases.");
+UE_LOGFMT(LogAngelscript, Warning, "Scanned {} UCanvasPanels: found {} nested canvases and {} single-child canvases.", TotalCanvasPanels, NestedCanvases.Num(), SingleChildCanvases.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -67,8 +67,10 @@ for (int32 Index = 0; Index < AllClasses.Num(); ++Index)
 }
 
 FJsonArray NativeBaseBuckets;
-for (auto BaseName, auto Count : NativeBaseHistogram)
+for (auto& __Pair : NativeBaseHistogram)
 {
+	auto BaseName = __Pair.Key;
+	auto Count = __Pair.Value;
 	if (NativeBaseBuckets.Num() < 40)
 	{
 		FJsonObject Bucket;
@@ -84,6 +86,6 @@ Report.SetNumberField("deepScriptChainCount", DeepScriptChainCount);
 Report.SetArrayField("nativeBaseHistogram", NativeBaseBuckets);
 Report.SetArrayField("deepScriptChains", DeepScriptChains);
 
-Log(f"Audited {ScriptClassCount} AngelScript class chains ({DeepScriptChainCount} with >=4 script inheritance hops).");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} AngelScript class chains ({} with >=4 script inheritance hops).", ScriptClassCount, DeepScriptChainCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

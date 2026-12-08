@@ -78,7 +78,7 @@ bool Verify_UF_19_UPropertyEditDef_Runtime()
 bool Verify_UF_19_UPropertyEditDef_Format()
 {
 	int32 N = 19;
-	FString Msg = f"Features_{N}";
+	FString Msg = FString::Format("Features_{}", N);
 	return Msg.Len() > 0 && Msg.Contains("Features");
 }
 /** @end */

@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Targets;
-GetAllActorsOfClassWithTag(n"StressTarget", Targets);
+GetAllActorsOfClassWithTag(FName("StressTarget"), Targets);
 if (Targets.Num() == 0)
 {
 	TArray<AStaticMeshActor> FallbackMeshes;
@@ -78,7 +78,7 @@ for (int32 ActorIdx = 0; ActorIdx < Targets.Num(); ++ActorIdx)
 			}
 
 			CreatedInstances += 1;
-			DynMat.SetScalarParameterValue(n"QAStressPulse", float(Iter) * 0.25f);
+			DynMat.SetScalarParameterValue(FName("QAStressPulse"), float(Iter) * 0.25f);
 		}
 
 		Prim.SetMaterial(0, OriginalMat);
@@ -100,6 +100,6 @@ Report.SetNumberField("nullFailures", NullFailures);
 Report.SetBoolField("passed", NullFailures == 0);
 Report.SetArrayField("components", ComponentResults);
 
-Log(f"Dynamic material churn created {CreatedInstances} instances across {ComponentResults.Num()} components ({NullFailures} null failures).");
+UE_LOGFMT(LogAngelscript, Log, "Dynamic material churn created {} instances across {} components ({} null failures).", CreatedInstances, ComponentResults.Num(), NullFailures);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

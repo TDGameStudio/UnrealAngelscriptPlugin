@@ -57,7 +57,7 @@ for (int32 Idx = 0; Idx < Actors.Num(); ++Idx)
 
 		FJsonObject Entry;
 		Entry.SetStringField("actor", Actor.GetActorNameOrLabel());
-		Entry.SetStringField("className", f"{Actor.GetClass().GetName()}");
+		Entry.SetStringField("className", FString::Format("{}", Actor.GetClass().GetName()));
 		Entry.SetNumberField("totalComponents", CompCount);
 		Entry.SetNumberField("sceneComponents", SceneComps.Num());
 		BloatedActors.AddObject(Entry);
@@ -75,6 +75,6 @@ Report.SetNumberField("maxComponentsOnOneActor", MaxComponentsOnOneActor);
 Report.SetStringField("heaviestActor", HeaviestActorLabel);
 Report.SetArrayField("bloatedActors", BloatedActors);
 
-Log(f"Component budget audit: avg={AverageComponents} comps/actor, max={MaxComponentsOnOneActor} ({HeaviestActorLabel}), {BloatedActors.Num()} over budget.");
+UE_LOGFMT(LogAngelscript, Log, "Component budget audit: avg={} comps/actor, max={} ({}), {} over budget.", AverageComponents, MaxComponentsOnOneActor, HeaviestActorLabel, BloatedActors.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

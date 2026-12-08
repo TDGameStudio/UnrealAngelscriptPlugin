@@ -73,6 +73,6 @@ Report.SetNumberField("totalExplicitDenies", TotalExplicitDenies);
 Report.SetNumberField("zeroVisibleConnections", ZeroVisibleObjectConnections);
 Report.SetArrayField("flaggedConnections", ConnectionSummaries);
 
-Log(f"Iris connection filters: {FilterReports.Num()} connections, allows={TotalExplicitAllows}, denies={TotalExplicitDenies}, flagged={ConnectionSummaries.Num()}.");
+UE_LOGFMT(LogAngelscript, Log, "Iris connection filters: {} connections, allows={}, denies={}, flagged={}.", FilterReports.Num(), TotalExplicitAllows, TotalExplicitDenies, ConnectionSummaries.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

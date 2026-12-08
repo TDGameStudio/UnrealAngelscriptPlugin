@@ -20,7 +20,7 @@
 float32 MaxEntranceOffsetCm = 300.0f;
 
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game"), Assets, true);
 
 FJsonArray Issues;
 int32 ScannedDefs = 0;
@@ -29,7 +29,7 @@ int32 ExcessiveOffsetCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"SmartObjectDefinition")
+	if (Assets[Index].AssetClassPath.AssetName != FName("SmartObjectDefinition"))
 	{
 		continue;
 	}
@@ -83,11 +83,11 @@ Report.SetArrayField("issues", Issues);
 
 if (Issues.Num() > 0)
 {
-	Warning(f"Flagged {Issues.Num()} SmartObject slot annotation issues ({SlotsWithoutEntranceCount} missing entry/exit, {ExcessiveOffsetCount} > {MaxEntranceOffsetCm}cm offset).");
+	UE_LOGFMT(LogAngelscript, Warning, "Flagged {} SmartObject slot annotation issues ({} missing entry/exit, {} > {}cm offset).", Issues.Num(), SlotsWithoutEntranceCount, ExcessiveOffsetCount, MaxEntranceOffsetCm);
 }
 else
 {
-	Log(f"All slots across {ScannedDefs} USmartObjectDefinition assets have valid entry/exit annotations within {MaxEntranceOffsetCm}cm.");
+	UE_LOGFMT(LogAngelscript, Log, "All slots across {} USmartObjectDefinition assets have valid entry/exit annotations within {}cm.", ScannedDefs, MaxEntranceOffsetCm);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

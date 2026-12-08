@@ -55,7 +55,7 @@ for (int32 ActorIndex = 0; ActorIndex < AllActors.Num(); ++ActorIndex)
 		if (Depth > ActorMaxDepth)
 		{
 			ActorMaxDepth = Depth;
-			DeepestCompName = f"{Comp.GetName()}";
+			DeepestCompName = FString::Format("{}", Comp.GetName());
 		}
 	}
 
@@ -82,6 +82,6 @@ Report.SetNumberField("globalMaxDepth", GlobalMaxDepth);
 Report.SetNumberField("deepActorCount", DeepActors.Num());
 Report.SetArrayField("deepActors", DeepActors);
 
-Log(f"Scanned {AllActors.Num()} actors: global max scene hierarchy depth is {GlobalMaxDepth}; {DeepActors.Num()} exceeded threshold {MaxDepthThreshold}.");
+UE_LOGFMT(LogAngelscript, Log, "Scanned {} actors: global max scene hierarchy depth is {}; {} exceeded threshold {}.", AllActors.Num(), GlobalMaxDepth, DeepActors.Num(), MaxDepthThreshold);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

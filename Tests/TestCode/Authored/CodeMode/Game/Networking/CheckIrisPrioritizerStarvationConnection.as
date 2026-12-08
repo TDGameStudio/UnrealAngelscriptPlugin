@@ -71,6 +71,6 @@ Report.SetNumberField("totalStarvedObjects", TotalStarvedObjects);
 Report.SetNumberField("worstWaitFrames", WorstWaitFrames);
 Report.SetArrayField("starvedClients", StarvedClients);
 
-Log(f"Iris prioritizer starvation (>={StarvationFrameThreshold} frames): {StarvedClients.Num()}/{ConnStats.Num()} clients affected, total={TotalStarvedObjects}, worst={WorstWaitFrames} frames.");
+UE_LOGFMT(LogAngelscript, Log, "Iris prioritizer starvation (>={} frames): {}/{} clients affected, total={}, worst={} frames.", StarvationFrameThreshold, StarvedClients.Num(), ConnStats.Num(), TotalStarvedObjects, WorstWaitFrames);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

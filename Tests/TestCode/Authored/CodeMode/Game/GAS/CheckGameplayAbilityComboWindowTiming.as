@@ -89,11 +89,11 @@ Report.SetArrayField("anomalies", Anomalies);
 
 if (Anomalies.Num() > 0)
 {
-	Warning(f"GAS combo window audit found {Anomalies.Num()} timing anomalies across {ActiveComboAbilities} active combo abilities.");
+	UE_LOGFMT(LogAngelscript, Warning, "GAS combo window audit found {} timing anomalies across {} active combo abilities.", Anomalies.Num(), ActiveComboAbilities);
 }
 else
 {
-	Log(f"GAS combo window audit passed across {AuditedActors} ASC actors ({ActiveComboAbilities} active combo windows).");
+	UE_LOGFMT(LogAngelscript, Log, "GAS combo window audit passed across {} ASC actors ({} active combo windows).", AuditedActors, ActiveComboAbilities);
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -2,11 +2,10 @@
 
 Covers:
 1. Extended `switch`: 64-bit signed/unsigned sparse & dense jump tables, exhaustive enum switches,
-   explicit `fallthrough;`, and nested switch/loop transfers.
-2. Extended `foreach`: custom iterable with `opForBegin`/`opForEnd`/`opForNext`/`opForValue`/`opForKey`
-   supporting key-value iteration (`for (int K, int V : Range)`).
-3. CompileFail: `fallthrough;` outside switch (AS3208), `fallthrough;` from last case (AS4438),
-   empty switch (AS4439), non-iterable foreach range (AS4440).
+   implicit fallthrough chains, and nested switch/loop transfers.
+2. Extended range-for: custom iterable with `opForBegin`/`opForEnd`/`opForNext`/`opForValue`/`opForKey`
+   supporting explicit protocol iteration.
+3. CompileFail: empty switch (AS4439), non-iterable foreach range (AS4440).
 """
 
 from __future__ import annotations
@@ -62,19 +61,17 @@ int SwitchUInt64Dense()
             "31",
         ),
         PositiveCase(
-            "SwitchExplicitFallthrough",
+            "SwitchImplicitFallthrough",
             """\
-int SwitchExplicitFallthrough()
+int SwitchImplicitFallthrough()
 {
 \tint Acc = 0;
 \tswitch (1)
 \t{
 \tcase 1:
 \t\tAcc += 10;
-\t\tfallthrough;
 \tcase 2:
 \t\tAcc += 20;
-\t\tfallthrough;
 \tdefault:
 \t\tAcc += 12;
 \t\tbreak;
@@ -102,7 +99,7 @@ int SwitchExhaustiveEnum()
     )
     return PositiveGroup(
         version_tag="switch-64bit-fallthrough-enum",
-        summary="64-bit sparse/dense switches, explicit fallthrough chains, and exhaustive enum switches.",
+        summary="64-bit sparse/dense switches, implicit fallthrough chains, and exhaustive enum switches.",
         helpers_code=helpers,
         cases=cases,
         extra_topics=("SwitchExt",),
@@ -169,8 +166,6 @@ int ForeachKeyValueBreak()
 
 def _build_compile_fail() -> list[NegativeCase]:
     return [
-        NegativeCase("sw-fail-3208-fallthrough-outside", "fallthrough outside switch (AS3208).", "void Bad() { fallthrough; }"),
-        NegativeCase("sw-fail-4438-fallthrough-last", "fallthrough from last switch case (AS4438).", "void Bad(int X) { switch (X) { case 1: fallthrough; } }"),
         NegativeCase("sw-fail-4439-empty-switch", "Empty switch statement (AS4439).", "void Bad(int X) { switch (X) {} }"),
         NegativeCase("fe-fail-4440-not-iterable", "Foreach over non-iterable int (AS4440).", "void Bad() { int X = 5; for (int V : X) {} }"),
     ]
@@ -179,7 +174,7 @@ def _build_compile_fail() -> list[NegativeCase]:
 def build_theme() -> ThemeOutput:
     return ThemeOutput(
         theme="SwitchAndForeachExt",
-        summary="64-bit switch, explicit fallthrough, opForKey custom iterables, and switch/foreach rejections.",
+        summary="64-bit switch, implicit fallthrough, opForKey custom iterables, and switch/foreach rejections.",
         positive_groups=[_build_switch_ext_group(), _build_foreach_key_group()],
         compile_fail_cases=_build_compile_fail(),
         domain_topic="GeneratedCore",

@@ -111,11 +111,11 @@ Report.SetArrayField("entries", SwitchLog);
 
 if (MissingVariantCount > 0)
 {
-	Warning(f"Switched {SwitchedCount} USD prims to '{DesiredVariant}', but {MissingVariantCount} prims lack that variant.");
+	UE_LOGFMT(LogAngelscript, Warning, "Switched {} USD prims to '{}', but {} prims lack that variant.", SwitchedCount, DesiredVariant, MissingVariantCount);
 }
 else
 {
-	Log(f"USD VariantSet batch update complete: {SwitchedCount} switched, {AlreadyMatchedCount} already '{DesiredVariant}'.");
+	UE_LOGFMT(LogAngelscript, Log, "USD VariantSet batch update complete: {} switched, {} already '{}'.", SwitchedCount, AlreadyMatchedCount, DesiredVariant);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

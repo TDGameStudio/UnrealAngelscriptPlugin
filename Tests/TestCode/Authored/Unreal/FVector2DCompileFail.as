@@ -44,7 +44,7 @@ float TryDotOperator()
 /** @end */
 /**
  * @begin param-in-length-unsupported
- * @summary FVector2D::Length is not bound, so calling it through an `&in` parameter fails to compile.
+ * @summary FVector2D::Length is not bound, so calling it through an `&` parameter fails to compile.
  * @topic Negative
  */
 /**
@@ -57,7 +57,7 @@ float TryDotOperator()
  * @Return does not compile; FVector2D::Length is not bound
  * @Param v the vector whose length is requested
  */
-float TryVectorLength(FVector2D&in v)
+float TryVectorLength(const FVector2D& v)
 {
 	return v.Length();
 }

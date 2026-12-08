@@ -39,11 +39,11 @@ Report.SetBoolField("isOverBudget", OverBudgetMB > 0.0f);
 
 if (OverBudgetMB > 0.0f)
 {
-	Warning(f"Texture streaming pool over budget by {OverBudgetMB} MB (required {RequiredMB} MB vs pool {PoolSizeMB} MB).");
+	UE_LOGFMT(LogAngelscript, Warning, "Texture streaming pool over budget by {} MB (required {} MB vs pool {} MB).", OverBudgetMB, RequiredMB, PoolSizeMB);
 }
 else
 {
-	Log(f"Texture streaming pool healthy: {AllocatedMB}/{PoolSizeMB} MB allocated ({UtilizationPct}%), {NonStreamingMB} MB non-streaming.");
+	UE_LOGFMT(LogAngelscript, Log, "Texture streaming pool healthy: {}/{} MB allocated ({}%), {} MB non-streaming.", AllocatedMB, PoolSizeMB, UtilizationPct, NonStreamingMB);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

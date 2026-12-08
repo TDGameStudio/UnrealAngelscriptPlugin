@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<AActor> Anchors;
-GetAllActorsOfClassWithTag(n"CombatZone", Anchors);
+GetAllActorsOfClassWithTag(FName("CombatZone"), Anchors);
 
 const float64 SearchRadius = 600.0;
 const int32 SampleCount = 8;
@@ -61,6 +61,6 @@ Report.SetStringField("world", World.GetName().ToString());
 Report.SetNumberField("zonesSampled", Anchors.Num());
 Report.SetArrayField("zones", ZoneSummaries);
 
-Log(f"Sampled navigable floor density across {Anchors.Num()} CombatZone anchors.");
+UE_LOGFMT(LogAngelscript, Log, "Sampled navigable floor density across {} CombatZone anchors.", Anchors.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

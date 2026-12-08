@@ -52,11 +52,11 @@ if (SkyAtmospheres.Num() > 0 && SkyLights.Num() == 0)
 
 if (WarningsList.Num() > 0)
 {
-	Warning(f"Sky stack audit found {WarningsList.Num()} configuration issues.");
+	UE_LOGFMT(LogAngelscript, Warning, "Sky stack audit found {} configuration issues.", WarningsList.Num());
 }
 else
 {
-	Log(f"Sky stack is balanced: Dir={DirLights.Num()}, SkyLight={SkyLights.Num()}, SkyAtmo={SkyAtmospheres.Num()}, Clouds={VolumetricClouds.Num()}, Fog={HeightFogs.Num()}.");
+	UE_LOGFMT(LogAngelscript, Log, "Sky stack is balanced: Dir={}, SkyLight={}, SkyAtmo={}, Clouds={}, Fog={}.", DirLights.Num(), SkyLights.Num(), SkyAtmospheres.Num(), VolumetricClouds.Num(), HeightFogs.Num());
 }
 
 FJsonObject Report;

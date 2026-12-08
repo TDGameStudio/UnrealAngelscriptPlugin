@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TMap<int, bool> is filled so GetKeys can list present keys.
+ * @summary An & TMap<int, bool> is filled so GetKeys can list present keys.
  * @topic Containers
  *
  * FillByGetKeysListsPresentKeysBool
  */
 /**
  * @begin FillByGetKeysListsPresentKeysBool
- * @summary An &out TMap<int, bool> is filled so GetKeys can list present keys.
+ * @summary An & TMap<int, bool> is filled so GetKeys can list present keys.
  * @topic Containers
  */
-void FillByGetKeysListsPresentKeysBool(TMap<int, bool>&out Result)
+void FillByGetKeysListsPresentKeysBool(TMap<int, bool>& Result)
 {
 	Result.Add(1, true);
 	Result.Add(2, false);

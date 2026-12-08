@@ -73,7 +73,7 @@ for (int32 MapIdx = 0; MapIdx < SimulatingProfilesKeys.Num(); ++MapIdx)
 {
 	FName Key = SimulatingProfilesKeys[MapIdx];
 	int32 Value = SimulatingProfiles[Key];
-	SimProfileJson.SetNumberField(f"{Key}", Value);
+	SimProfileJson.SetNumberField(FString::Format("{}", Key), Value);
 }
 
 FJsonObject StaticProfileJson;
@@ -83,16 +83,16 @@ for (int32 MapIdx = 0; MapIdx < StaticProfilesKeys.Num(); ++MapIdx)
 {
 	FName Key = StaticProfilesKeys[MapIdx];
 	int32 Value = StaticProfiles[Key];
-	StaticProfileJson.SetNumberField(f"{Key}", Value);
+	StaticProfileJson.SetNumberField(FString::Format("{}", Key), Value);
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("totalPrimitives", TotalPrimitives);
 Report.SetNumberField("simulatingPrimitives", SimulatingPrimitives);
 Report.SetObjectField("simulatingByProfile", SimProfileJson);
 Report.SetObjectField("nonSimulatingByProfile", StaticProfileJson);
 
-Log(f"Aggregated collision profiles for {TotalPrimitives} primitives ({SimulatingPrimitives} simulating).");
+UE_LOGFMT(LogAngelscript, Log, "Aggregated collision profiles for {} primitives ({} simulating).", TotalPrimitives, SimulatingPrimitives);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

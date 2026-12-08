@@ -45,11 +45,11 @@ Report.SetBoolField("mixedScalabilityTiers", bMixedTiers);
 
 if (bNonNativeResolution || bMixedTiers)
 {
-	Warning(f"Viewport rendering parity warning: ScreenPercentage={ScreenPercentage}, mixedTiers={bMixedTiers}.");
+	UE_LOGFMT(LogAngelscript, Warning, "Viewport rendering parity warning: ScreenPercentage={}, mixedTiers={}.", ScreenPercentage, bMixedTiers);
 }
 else
 {
-	Log(f"Viewport scalability is uniform at tier {ShadowQuality} with {ScreenPercentage}% screen percentage.");
+	UE_LOGFMT(LogAngelscript, Log, "Viewport scalability is uniform at tier {} with {}% screen percentage.", ShadowQuality, ScreenPercentage);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));

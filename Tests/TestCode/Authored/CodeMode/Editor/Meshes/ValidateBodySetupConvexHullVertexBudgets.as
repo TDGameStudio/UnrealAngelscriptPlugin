@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Environment"), Assets, true);
 
 int32 MaxHullCount = 16;
 int32 MaxVertsPerHull = 32;
@@ -73,6 +73,6 @@ Report.SetNumberField("maxVertsPerHull", MaxVertsPerHull);
 Report.SetNumberField("violationCount", Violations.Num());
 Report.SetArrayField("violations", Violations);
 
-Log(f"Audited convex collision hulls on {AuditedCount} static meshes; found {Violations.Num()} Chaos vertex/hull budget violations.");
+UE_LOGFMT(LogAngelscript, Log, "Audited convex collision hulls on {} static meshes; found {} Chaos vertex/hull budget violations.", AuditedCount, Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

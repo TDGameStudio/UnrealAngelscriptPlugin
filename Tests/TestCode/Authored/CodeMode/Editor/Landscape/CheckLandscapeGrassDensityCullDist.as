@@ -22,7 +22,7 @@ const int32 MaxSafeCullDistanceCm = 12000;
 const float32 ShadowDensityThreshold = 150.0f;
 
 TArray<FAssetData> GrassAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Landscape", n"LandscapeGrassType"), GrassAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Landscape"), FName("LandscapeGrassType")), GrassAssets);
 
 int32 VarietiesInspected = 0;
 FJsonArray Violations;
@@ -75,11 +75,11 @@ Report.SetArrayField("violations", Violations);
 
 if (Violations.Num() > 0)
 {
-	Warning(f"Found {Violations.Num()} LandscapeGrassType variety budget violations across {VarietiesInspected} varieties.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} LandscapeGrassType variety budget violations across {} varieties.", Violations.Num(), VarietiesInspected);
 }
 else
 {
-	Log(f"Audited {VarietiesInspected} landscape grass varieties across {GrassAssets.Num()} assets with zero violations.");
+	UE_LOGFMT(LogAngelscript, Log, "Audited {} landscape grass varieties across {} assets with zero violations.", VarietiesInspected, GrassAssets.Num());
 }
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

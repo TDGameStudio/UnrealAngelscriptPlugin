@@ -71,7 +71,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 		{
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", f"{Comp.GetName()}");
+			Item.SetStringField("component", FString::Format("{}", Comp.GetName()));
 			Item.SetNumberField("recommendedMaxRes", RecommendedMaxRes);
 			Item.SetNumberField("boundsRadiusCm", RadiusCm);
 			OversizedEntries.AddObject(Item);
@@ -80,11 +80,11 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", f"{World.GetName()}");
+Report.SetStringField("world", FString::Format("{}", World.GetName()));
 Report.SetNumberField("auditedComponents", AuditedComponents);
 Report.SetNumberField("oversizedCount", OversizedEntries.Num());
 Report.SetArrayField("oversizedEntries", OversizedEntries);
 
-Log(f"Checked {AuditedComponents} level static mesh components; found {OversizedEntries.Num()} oversized lightmap overrides.");
+UE_LOGFMT(LogAngelscript, Log, "Checked {} level static mesh components; found {} oversized lightmap overrides.", AuditedComponents, OversizedEntries.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

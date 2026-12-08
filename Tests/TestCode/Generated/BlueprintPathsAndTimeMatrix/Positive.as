@@ -127,11 +127,11 @@ int KismetArrayLibraryTypedSorts()
 	if (Strings[0] != "alpha" || Strings[1] != "bravo" || Strings[2] != "charlie") return 1;
 
 	TArray<FName> Names;
-	Names.Add(n"Zeta");
-	Names.Add(n"Alpha");
-	Names.Add(n"Mu");
+	Names.Add(FName("Zeta"));
+	Names.Add(FName("Alpha"));
+	Names.Add(FName("Mu"));
 	UKismetArrayLibrary::SortNameArray(Names, false, true, EArraySortOrder::Ascending);
-	if (Names[0] != n"Alpha" || Names[2] != n"Zeta") return 2;
+	if (Names[0] != FName("Alpha") || Names[2] != FName("Zeta")) return 2;
 
 	TArray<int32> Ints;
 	Ints.Add(30);

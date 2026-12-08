@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary An &out TSet<FString> is filled so Num becomes 2.
+ * @summary An & TSet<FString> is filled so Num becomes 2.
  * @topic Containers
  *
  * FillByNumCountsElementsFString
  */
 /**
  * @begin FillByNumCountsElementsFString
- * @summary An &out TSet<FString> is filled so Num becomes 2.
+ * @summary An & TSet<FString> is filled so Num becomes 2.
  * @topic Containers
  */
-void FillByNumCountsElementsFString(TSet<FString>&out Result)
+void FillByNumCountsElementsFString(TSet<FString>& Result)
 {
 	Result.Add("alpha");
 	Result.Add("beta");

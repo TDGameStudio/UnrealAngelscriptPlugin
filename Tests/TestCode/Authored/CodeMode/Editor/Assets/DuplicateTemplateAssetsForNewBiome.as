@@ -30,15 +30,15 @@ int32 FailedCount = 0;
 for (int32 Index = 0; Index < TemplateAssets.Num(); ++Index)
 {
 	FAssetData Asset = TemplateAssets[Index];
-	FString SourcePkg = f"{Asset.PackageName}";
-	FString SourceName = f"{Asset.AssetName}";
+	FString SourcePkg = FString::Format("{}", Asset.PackageName);
+	FString SourceName = FString::Format("{}", Asset.AssetName);
 	FString DestName = SourceName.Replace("Template", TargetToken);
 	if (DestName == SourceName)
 	{
-		DestName = f"{SourceName}_{TargetToken}";
+		DestName = FString::Format("{}_{}", SourceName, TargetToken);
 	}
 
-	FString DestPkg = f"{TargetFolder}/{DestName}";
+	FString DestPkg = FString::Format("{}/{}", TargetFolder, DestName);
 	TArray<FAssetData> Existing;
 	IAssetRegistry::GetAssetsByPackageName(FName(DestPkg), Existing);
 	if (Existing.Num() > 0)
@@ -71,6 +71,6 @@ Report.SetNumberField("failedCount", FailedCount);
 Report.SetArrayField("createdAssets", CreatedAssets);
 Report.SetArrayField("skippedExisting", SkippedExisting);
 
-Log(f"Biome template duplication created {CreatedAssets.Num()} assets in {TargetFolder} ({SkippedExisting.Num()} skipped, {FailedCount} failed).");
+UE_LOGFMT(LogAngelscript, Log, "Biome template duplication created {} assets in {} ({} skipped, {} failed).", CreatedAssets.Num(), TargetFolder, SkippedExisting.Num(), FailedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

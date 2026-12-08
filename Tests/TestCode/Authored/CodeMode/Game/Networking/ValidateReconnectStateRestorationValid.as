@@ -53,8 +53,10 @@ for (int32 Idx = 0; Idx < Snapshot.AllPlayerStates.Num(); ++Idx)
 	}
 }
 
-for (auto NetId, auto Occurrences : NetIdOccurrences)
+for (auto& __Pair : NetIdOccurrences)
 {
+	auto NetId = __Pair.Key;
+	auto Occurrences = __Pair.Value;
 	if (Occurrences > 1)
 	{
 		FJsonObject DupObj;
@@ -72,6 +74,6 @@ Report.SetNumberField("missingUniqueNetIdCount", MissingNetIdCount);
 Report.SetNumberField("expiredInactiveNotCleanedCount", ExpiredNotCleanedCount);
 Report.SetArrayField("duplicateUniqueNetIds", DuplicateNetIdEntries);
 
-Log(f"Reconnect pool: active={Snapshot.ActiveCount}, inactive={Snapshot.InactivePoolCount}/{Snapshot.MaxInactivePlayers}, duplicates={DuplicateNetIdEntries.Num()}, expired={ExpiredNotCleanedCount}.");
+UE_LOGFMT(LogAngelscript, Log, "Reconnect pool: active={}, inactive={}/{}, duplicates={}, expired={}.", Snapshot.ActiveCount, Snapshot.InactivePoolCount, Snapshot.MaxInactivePlayers, DuplicateNetIdEntries.Num(), ExpiredNotCleanedCount);
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

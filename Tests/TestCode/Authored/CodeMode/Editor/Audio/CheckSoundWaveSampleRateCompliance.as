@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(FName("/Game/Audio"), Assets, true);
 
 FJsonArray Violations;
 TMap<int32, int32> SampleRateHistogram;
@@ -81,9 +81,11 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 }
 
 FJsonObject HistogramJson;
-for (auto Rate, auto Count : SampleRateHistogram)
+for (auto& __Pair : SampleRateHistogram)
 {
-	HistogramJson.SetNumberField(f"{Rate}", Count);
+	auto Rate = __Pair.Key;
+	auto Count = __Pair.Value;
+	HistogramJson.SetNumberField(FString::Format("{}", Rate), Count);
 }
 
 FJsonObject Report;
@@ -92,6 +94,6 @@ Report.SetNumberField("violationCount", Violations.Num());
 Report.SetObjectField("sampleRateHistogram", HistogramJson);
 Report.SetArrayField("violations", Violations);
 
-Log(f"Audited {ScannedCount} SoundWave assets for sample rate compliance; found {Violations.Num()} violations.");
+UE_LOGFMT(LogAngelscript, Log, "Audited {} SoundWave assets for sample rate compliance; found {} violations.", ScannedCount, Violations.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -64,8 +64,10 @@ for (int32 Index = 0; Index < SlotTags.Num(); ++Index)
 }
 
 FJsonObject TagCountsObj;
-for (auto TagName, auto SlotCount : ActivityTagHistogram)
+for (auto& __Pair : ActivityTagHistogram)
 {
+	auto TagName = __Pair.Key;
+	auto SlotCount = __Pair.Value;
 	TagCountsObj.SetNumberField(TagName, SlotCount);
 }
 
@@ -76,6 +78,6 @@ Report.SetNumberField("untaggedSlotCount", UntaggedSlots.Num());
 Report.SetObjectField("activityTagHistogram", TagCountsObj);
 Report.SetArrayField("untaggedSlots", UntaggedSlots);
 
-Log(f"SmartObject tag coverage: {ActivityTagHistogram.Num()} unique tags, {UntaggedSlots.Num()} untagged slots out of {SlotTags.Num()}.");
+UE_LOGFMT(LogAngelscript, Log, "SmartObject tag coverage: {} unique tags, {} untagged slots out of {}.", ActivityTagHistogram.Num(), UntaggedSlots.Num(), SlotTags.Num());
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

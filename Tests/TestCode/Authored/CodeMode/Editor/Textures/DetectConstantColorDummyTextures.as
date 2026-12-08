@@ -19,7 +19,7 @@
  */
 int32 MinDimensionToAudit = 256;
 TArray<FAssetData> TextureAssets;
-IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Texture2D"), TextureAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(FName("/Script/Engine"), FName("Texture2D")), TextureAssets);
 
 FJsonArray ConstantTextures;
 int32 InspectedCount = 0;
@@ -27,7 +27,7 @@ int64 WastedVramBytes = 0;
 
 for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 {
-	FString PackageStr = f"{TextureAssets[Index].PackageName}";
+	FString PackageStr = FString::Format("{}", TextureAssets[Index].PackageName);
 	if (!PackageStr.StartsWith("/Game/"))
 	{
 		continue;
@@ -76,11 +76,11 @@ Report.SetArrayField("constantTextures", ConstantTextures);
 
 if (ConstantTextures.Num() > 0)
 {
-	Warning(f"Found {ConstantTextures.Num()} high-res uniform single-color textures wasting {float64(WastedVramBytes) / (1024.0 * 1024.0)} MB.");
+	UE_LOGFMT(LogAngelscript, Warning, "Found {} high-res uniform single-color textures wasting {} MB.", ConstantTextures.Num(), float64(WastedVramBytes) / (1024.0 * 1024.0));
 }
 else
 {
-	Log(f"No uniform single-color textures found among {InspectedCount} inspected assets.");
+	UE_LOGFMT(LogAngelscript, Log, "No uniform single-color textures found among {} inspected assets.", InspectedCount);
 }
 
 CodeMode::SetResultJson(Report.SaveToString(false));
