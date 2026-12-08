@@ -86,11 +86,11 @@ TEST_CLASS_WITH_FLAGS(InputBoundariesCoverage, "Angelscript.UnitTest.Runtime",
 	{
 		FRuntimeLiteralFixture Runtime(*TestRunner);
 
-		const TArray<FString> ExpectedDiagnostics = { TEXT("GetInputAxisValue") };
-		const bool bFailedAsExpected = CompileAndExpectFailure(
-			*TestRunner,
-			Runtime,
+		// APlayerController::GetInputAxisValue is now bound natively via Engine In-DLL NativeBindingTable.
+		FCompileObservation Observation;
+		const bool bCompiled = Runtime.Compile(
 			TEXT("ASCoverageInput_StateQuery"),
+			TEXT("ASCoverageInput_StateQuery.as"),
 			TEXT(R"AS(
 			UCLASS()
 			class AInputQueryController : APlayerController
@@ -126,9 +126,8 @@ TEST_CLASS_WITH_FLAGS(InputBoundariesCoverage, "Angelscript.UnitTest.Runtime",
 				}
 			}
 			)AS"),
-			TEXT("GetInputAxisValue by action name should remain an explicit AS binding boundary"),
-			MakeArrayView(ExpectedDiagnostics));
-		ASSERT_THAT(IsTrue(bFailedAsExpected, TEXT("Input state axis query should stay unavailable to AS")));
+			Observation);
+		ASSERT_THAT(IsTrue(bCompiled, TEXT("APlayerController::GetInputAxisValue should compile via Engine NativeBindingTable")));
 	}
 
 	TEST_METHOD(InputComponentFinding)

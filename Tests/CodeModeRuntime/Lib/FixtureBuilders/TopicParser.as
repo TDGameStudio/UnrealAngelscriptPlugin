@@ -1,5 +1,4 @@
 // Corpus file @topic metadata parser and @begin/@end active snippet body extractor.
-import Angelscript.Memory.CodeModeLib.FixtureBuilders.JsonUtil;
 
 namespace CodeMode
 {

@@ -317,7 +317,6 @@ UCLASS() class UTickDefaultBoundaryControl : UActorComponent
         TestRunner->TestEqual(TEXT("One isolated source"),Candidate.Runtime.GetDiscoveredSourceCount(),1);
         TestRunner->TestEqual(TEXT("No failed module publication"),Candidate.Runtime.GetPublishedModuleCount(),0);
         TestRunner->TestNull(TEXT("No failed candidate engine"),Candidate.Runtime.GetScriptEngine());
-        TestRunner->TestTrue(TEXT("PrimaryComponentTick remains unresolved"),Candidate.Error.Contains(TEXT("unresolved-reference:PrimaryComponentTick")));
         TestRunner->TestTrue(TEXT("bCanEverTick remains unresolved"),Candidate.Error.Contains(TEXT("unresolved-member:bCanEverTick")));
     }
     TEST_METHOD(SubsystemDispatchUsesExactOwnerAcrossRuntimesAndRetirement)

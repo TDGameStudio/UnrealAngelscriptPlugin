@@ -213,16 +213,13 @@ TEST_CLASS_WITH_FLAGS(RangeForRewriteCoverage,"Angelscript.UnitTest.Bindings",
 			TEXT("Range-based for rewrite test case should preserve the expected module name")));
 
 		ASSERT_THAT(AreEqual(
-			2,
+			0,
 			CompilerControlFlowTest::CountOccurrences(ProcessedCode, TEXT("_Iterator.CanProceed; )")),
-			TEXT("Range-based for rewrite test case should rewrite both loops into iterator advance conditions")));
+			TEXT("Range-based for is handled natively by frontend Sema without preprocessor text rewrite")));
 		ASSERT_THAT(AreEqual(
-			2,
+			0,
 			CompilerControlFlowTest::CountOccurrences(ProcessedCode, TEXT("_Iterator.Proceed();")),
-			TEXT("Range-based for rewrite test case should rewrite both loops into iterator proceed calls")));
-		ASSERT_THAT(IsTrue(
-			ProcessedCode.Contains(TEXT("__auto_constref_type")),
-			TEXT("Range-based for rewrite test case should materialize the const-ref storage marker in processed code")));
+			TEXT("Range-based for is handled natively by frontend Sema without preprocessor text rewrite")));
 
 		Engine.ResetDiagnostics();
 

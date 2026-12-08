@@ -8474,20 +8474,21 @@ TEST_CLASS_WITH_FLAGS(ControlFlowBoundaryCurrentContracts,"Angelscript.UnitTest.
     }
     TEST_METHOD(OriginalMapPairForeachRejectsWithCurrentLocatedPrimaryDiagnostic)
     {
+        // Plan 3 aligns TMap range-for with UE C++ TPair<K, V> and rejects dual-variable range-for.
         CheckRejected(TEXT("CurrentMapPairBoundary"),ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
-				int UnsupportedMapPair()
+				int UnsupportedDualVarMap()
 				{
 					TMap<int, int> Map;
 					Map.Add(1, 10);
 
 					int Sum = 0;
-					for (auto& Pair : Map)
+					for (int K, int V : Map)
 					{
-						Sum += Pair.Key + Pair.Value;
+						Sum += K + V;
 					}
 					return Sum;
 				}
-				)AS")),FIntPoint(8,4),TEXT("malformed statement"));
+				)AS")),FIntPoint(7,2),TEXT("invalid foreach key variable"));
     }
     TEST_METHOD(OriginalImplicitFallthroughWarningsRemainStructuredAtThreeSites)
     {
@@ -17653,16 +17654,16 @@ public:
 		const FString UELogSource = ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
 			void TryNativeUELogMacro()
 			{
-				UE_LOG(LogTemp, Verbose, TEXT("Coverage verbose"));
+				UE_LOG(LogTemp, InvalidVerbosityName, TEXT("Coverage invalid verbosity"));
 			}
 			)AS"));
-		const TArray<FString> UELogFragments = { TEXT("LogTemp"), TEXT("Verbose"), TEXT("TEXT") };
+		const TArray<FString> UELogFragments = { TEXT("InvalidVerbosityName") };
 		ASSERT_THAT(IsTrue(CompileAndExpectFailure(
 			*TestRunner,
 			Engine,
-			TEXT("ASCoverageLogging_UELogMacroUnsupported"),
+			TEXT("ASCoverageLogging_UELogMacroInvalidVerbosity"),
 			*UELogSource,
-			TEXT("native UE_LOG macro syntax is not AS-facing"),
+			TEXT("invalid UE_LOG verbosity must fail to compile"),
 			MakeArrayView(UELogFragments))));
 
 		const FString ELogVerbositySource = ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(

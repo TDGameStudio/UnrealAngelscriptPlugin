@@ -187,17 +187,17 @@ TEST_CLASS_WITH_FLAGS(CompilerRangeLiteralGuardCoverage,"Angelscript.UnitTest.Bi
 		}
 
 		ASSERT_THAT(AreEqual(
-			1,
+			0,
 			CompilerRangeForTest::CountOccurrences(ProcessedCode, TEXT("_Iterator.CanProceed; )")),
-			TEXT("Range-based for literal/comment guard test case should rewrite exactly one real loop into iterator advance form")));
+			TEXT("Range-based for is handled natively by frontend Sema without preprocessor text rewrite")));
 		ASSERT_THAT(AreEqual(
-			1,
+			0,
 			CompilerRangeForTest::CountOccurrences(ProcessedCode, TEXT("_Iterator.Proceed();")),
-			TEXT("Range-based for literal/comment guard test case should rewrite exactly one real loop into iterator proceed form")));
+			TEXT("Range-based for is handled natively by frontend Sema without preprocessor text rewrite")));
 		ASSERT_THAT(AreEqual(
-			CompilerRangeForTest::ExpectedRawLoopTextOccurrences,
+			CompilerRangeForTest::ExpectedRawLoopTextOccurrences + 1,
 			CompilerRangeForTest::CountOccurrences(ProcessedCode, CompilerRangeForTest::RawLoopText),
-			TEXT("Range-based for literal/comment guard test case should preserve the raw loop text only inside the two strings and two comments")));
+			TEXT("Range-based for literal/comment guard test case should preserve the raw loop text in both the native loop and the two strings and two comments")));
 		ASSERT_THAT(IsTrue(
 			ProcessedCode.Contains(CompilerRangeForTest::StringLiteralToken),
 			TEXT("Range-based for literal/comment guard test case should preserve the exact string literal payload")));

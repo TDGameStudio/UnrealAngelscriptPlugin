@@ -139,6 +139,7 @@ private:
 			return nullptr;
 		}
 		const char* Decls[] = {
+			"void PrintDirectToScreen(const FString& Text, float32 Duration, FLinearColor Color)",
 			"void Print(const FString& Text, float Duration, FLinearColor Color)",
 			"void Print(const FString& Text, float32 Duration, FLinearColor Color)",
 		};
@@ -156,7 +157,7 @@ private:
 			{
 				continue;
 			}
-			if (FCStringAnsi::Strcmp(Function->GetName(), "Print") == 0)
+			if (FCStringAnsi::Strcmp(Function->GetName(), "PrintDirectToScreen") == 0)
 			{
 				return static_cast<asCScriptFunction*>(Function);
 			}
@@ -306,10 +307,23 @@ public:
 		ON_SCOPE_EXIT { Context->Release(); };
 
 		FString Message(TEXT("temp-bind-ok"));
+		FLinearColor Color = FLinearColor::Blue;
 		ASSERT_THAT(IsTrue(Context->Prepare(PrintOrLog) >= 0, TEXT("Prepare Print/Log")));
 		if (PrintOrLog->GetParamCount() >= 1)
 		{
 			ASSERT_THAT(AreEqual(0, Context->SetArgObject(0, &Message)));
+		}
+		if (PrintOrLog->GetParamCount() >= 2)
+		{
+			ASSERT_THAT(AreEqual(0, Context->SetArgFloat(1, 5.0f)));
+		}
+		if (PrintOrLog->GetParamCount() >= 3)
+		{
+			asCObjectType* ColorType = FindObject("FLinearColor");
+			ASSERT_THAT(IsNotNull(ColorType));
+			void* ColorCopy = Engine->CreateScriptObjectCopy(&Color, ColorType);
+			ASSERT_THAT(IsNotNull(ColorCopy));
+			ASSERT_THAT(AreEqual(0, Context->SetArgObject(2, ColorCopy)));
 		}
 		ASSERT_THAT(AreNotEqual(asEXECUTION_EXCEPTION, Context->Execute()));
 	}

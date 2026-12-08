@@ -66,6 +66,9 @@ TEST_CLASS_WITH_FLAGS(CurrentMacroRejectionControls,"Angelscript.UnitTest.Bindin
     }
     TEST_METHOD(UParamMacroUsesCurrentLocatedDiagnostic)
     {
+        // Plan 4 aligns UPARAM(ref) with UE C++ UHT inside UFUNCTION parameter lists.
+        FCurrentCompilerStringRuntime Fixture(*TestRunner);auto* Engine=Fixture.Start();
+        ASSERT_THAT(IsNotNull(Engine));if(!Engine)return;FAngelscriptEngineScope Scope(*Engine);
         const FString Source=ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
 			UCLASS()
 			class ACoverageMacrosUParamActor : AActor
@@ -78,7 +81,9 @@ TEST_CLASS_WITH_FLAGS(CurrentMacroRejectionControls,"Angelscript.UnitTest.Bindin
 				}
 			}
 			)AS"));
-        ASSERT_THAT(IsTrue(CheckRejected(*TestRunner,Source,TEXT("Expected ',' or ')' after parameter. Instead found '('."),6,9)));
+        FAngelscriptCompileTraceSummary Summary;
+        ASSERT_THAT(IsTrue(CompileModuleWithSummary(&Fixture,ECompileType::FullReload,FName(TEXT("CurrentMacroUParam")),TEXT("CurrentMacroUParam.as"),Source,true,Summary,true)));
+        ASSERT_THAT(IsTrue(Summary.bCompileSucceeded));
     }
     TEST_METHOD(OriginalPlainScriptInterfacePublishesActualInterfaceMetadata)
     {

@@ -1,6 +1,4 @@
 // Editor-only scene, asset sandbox, and cleanup fixture builders for CodeMode test harnesses.
-import Angelscript.Memory.CodeModeLib.FixtureBuilders.JsonUtil;
-import Angelscript.Memory.CodeModeLib.FixtureBuilders.WorldFixtures;
 
 #if EDITOR
 namespace CodeMode

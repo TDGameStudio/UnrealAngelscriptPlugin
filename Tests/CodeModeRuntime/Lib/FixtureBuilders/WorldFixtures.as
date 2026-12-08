@@ -1,5 +1,4 @@
 // Shared Runtime and Editor world fixture builders for CodeMode scene tests.
-import Angelscript.Memory.CodeModeLib.FixtureBuilders.JsonUtil;
 
 namespace CodeMode
 {

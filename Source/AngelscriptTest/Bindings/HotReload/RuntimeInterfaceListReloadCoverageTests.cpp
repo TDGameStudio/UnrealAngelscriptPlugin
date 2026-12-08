@@ -269,7 +269,7 @@ private:
 				}
 
 				UFUNCTION()
-				void AdjustNativeValue(int Delta, int& InOutValue)
+				void AdjustNativeValue(int Delta, UPARAM(ref) int& InOutValue)
 				{
 					InOutValue += Delta;
 				}

@@ -230,9 +230,9 @@ TEST_CLASS_WITH_FLAGS(WidgetPlaybackFocusControls,"Angelscript.UnitTest.Runtime"
             {
                 auto* Candidate=Sdk->GetGlobalFunctionByIndex(I);
                 if(Candidate&&Pair.Key==UTF8_TO_TCHAR(Candidate->GetName())
-                    &&FCStringAnsi::Strcmp(Candidate->GetNamespace(),"WidgetBlueprint")==0)
+                    &&FCStringAnsi::Strcmp(Candidate->GetNamespace(),"UWidgetBlueprintLibrary")==0)
                 {
-                    if(Found){TestRunner->AddError(TEXT("Ambiguous WidgetBlueprint input mode"));Complete=false;}Found=Candidate;
+                    if(Found){TestRunner->AddError(TEXT("Ambiguous UWidgetBlueprintLibrary input mode"));Complete=false;}Found=Candidate;
                 }
             }
             if(!TestRunner->TestNotNull(*Pair.Key,Found)){Complete=false;continue;}
