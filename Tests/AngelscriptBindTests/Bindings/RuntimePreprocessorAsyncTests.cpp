@@ -44,12 +44,17 @@ bool ExecuteUseProvider(FRuntimeLiteralFixture& Fixture, int32& Result)
 
 void VerifyAsyncProgramRuntime(FRuntimeLiteralFixture& Fixture, const FFixtureFile& Provider, const FFixtureFile& Consumer)
 {
-    FAngelscriptPreprocessor Processor(FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
-    Processor.AddFile(Provider.RelativePath, Provider.AbsolutePath);
-    Processor.AddFile(Consumer.RelativePath, Consumer.AbsolutePath);
-    if (!Fixture.Test.TestTrue(TEXT("Original padded program preprocesses for Runtime"), Processor.Preprocess())) return;
+    const FAngelscriptSource Sources[] = {
+        FAngelscriptSource::FromGameFile(Provider.RelativePath, Provider.AbsolutePath),
+        FAngelscriptSource::FromGameFile(Consumer.RelativePath, Consumer.AbsolutePath),
+    };
+    const FAngelscriptRawModuleBuildInput Inputs[] = { {&Sources[0], false}, {&Sources[1], false} };
+    TArray<TSharedRef<FAngelscriptModuleDesc>> Prepared;
+    FString BuildError;
+    if (!Fixture.Test.TestTrue(TEXT("Original padded program builds raw module shells for Runtime"),
+        FAngelscriptSinglePassASTLowering::BuildRawModuleShells(Inputs, nullptr, Prepared, BuildError))) return;
     TArray<TSharedRef<FAngelscriptModuleDesc>> Modules;
-    const ECompileResult Result = Fixture.CompileModules(ECompileType::SoftReloadOnly, Processor.GetModulesToCompile(), Modules);
+    const ECompileResult Result = Fixture.CompileModules(ECompileType::SoftReloadOnly, Prepared, Modules);
     if (!Fixture.Test.TestTrue(TEXT("Original padded program reaches Runtime Ready"), Fixture.CompiledOwner && Fixture.CompiledOwner->IsReady()) || !Fixture.Test.TestTrue(TEXT("Original padded program compile succeeds"), Result != ECompileResult::Error)) return;
     Fixture.Test.TestEqual(TEXT("Original padded program publishes both modules"), Modules.Num(), 2);
     int32 Value = 0;
@@ -439,12 +444,15 @@ int UseProvider()
 		{
 			Engine.ResetDiagnostics();
 
-			FAngelscriptPreprocessor Preprocessor;
-			Preprocessor.AddFile(ProviderFile.RelativePath, ProviderFile.AbsolutePath, bLoadAsynchronous);
-			Preprocessor.AddFile(ConsumerFile.RelativePath, ConsumerFile.AbsolutePath, bLoadAsynchronous);
-
-			const bool bSucceeded = Preprocessor.Preprocess();
-			OutModules = CaptureModuleSnapshots(Preprocessor.GetModulesToCompile());
+			const FAngelscriptSource Sources[] = {
+				FAngelscriptSource::FromGameFile(ProviderFile.RelativePath, ProviderFile.AbsolutePath),
+				FAngelscriptSource::FromGameFile(ConsumerFile.RelativePath, ConsumerFile.AbsolutePath),
+			};
+			FAngelscriptPreprocessorContext Context = FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext();
+			(void)bLoadAsynchronous;
+			const FSession Session = RunSinglePassLowering(Engine, Sources, Context);
+			const bool bSucceeded = Session.Result.bSuccess;
+			OutModules = CaptureModuleSnapshots(Session.Result.Modules);
 			OutDiagnostics = CollectDiagnosticMessages(
 				Engine,
 				{ProviderFile.AbsolutePath, ConsumerFile.AbsolutePath},
@@ -526,12 +534,16 @@ int UseProvider()
 		{
 			Engine.ResetDiagnostics();
 
-			FAngelscriptPreprocessor Preprocessor;
-			Preprocessor.AddFile(ZeroByteFile.RelativePath, ZeroByteFile.AbsolutePath, bLoadAsynchronous);
-			const bool bSucceeded = Preprocessor.Preprocess();
+			const FAngelscriptSource Sources[] = {
+				FAngelscriptSource::FromGameFile(ZeroByteFile.RelativePath, ZeroByteFile.AbsolutePath),
+			};
+			FAngelscriptPreprocessorContext Context = FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext();
+			(void)bLoadAsynchronous;
+			const FSession Session = RunSinglePassLowering(Engine, Sources, Context);
+			const bool bSucceeded = Session.Result.bSuccess;
 
 			if (!CaptureSingleModuleSnapshot(
-					Preprocessor.GetModulesToCompile(),
+					Session.Result.Modules,
 					OutSnapshot,
 					bLoadAsynchronous
 						? TEXT("Asynchronous zero-byte preprocess")
@@ -620,11 +632,19 @@ class UDeletedFileProbe : UObject
 
 		FString SourceBefore;
 		TestRunner->TestTrue(TEXT("Original deleted fixture source exists before preprocessing"), FFileHelper::LoadFileToString(SourceBefore, *DeletedFile.AbsolutePath));
-		FAngelscriptPreprocessor Preprocessor;
-		Preprocessor.AddFile(DeletedFile.RelativePath, DeletedFile.AbsolutePath, false, true);
+		const FAngelscriptSource Sources[] = {
+			FAngelscriptSource::FromGameFile(DeletedFile.RelativePath, DeletedFile.AbsolutePath),
+		};
+		const bool DeletedFlags[] = { true };
+		const FSession Session = RunSinglePassLowering(
+			Engine,
+			Sources,
+			FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext(),
+			nullptr,
+			DeletedFlags);
 
-		const bool bPreprocessSucceeded = Preprocessor.Preprocess();
-		const TArray<TSharedRef<FAngelscriptModuleDesc>> Modules = Preprocessor.GetModulesToCompile();
+		const bool bPreprocessSucceeded = Session.Result.bSuccess;
+		const TArray<TSharedRef<FAngelscriptModuleDesc>>& Modules = Session.Result.Modules;
 
 		int32 ErrorCount = 0;
 		const TArray<FString> DiagnosticMessages = CollectDiagnosticMessages(

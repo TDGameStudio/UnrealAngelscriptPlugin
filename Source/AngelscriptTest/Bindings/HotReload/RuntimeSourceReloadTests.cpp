@@ -282,6 +282,7 @@ public:
 
     TEST_METHOD(PreprocessFailureRetainsCallsAndCorrectedFileCanRetry)
     {
+        TestRunner->AddExpectedError(TEXT("Hot reload failed due to script compile errors. Keeping all old script code."), EAutomationExpectedErrorFlags::Contains, 1);
         FRuntimeReloadFixture Fixture;
         ASSERT_THAT(IsTrue(Fixture.Write(TEXT("Control.as"),ControlCode(TEXT("Counter + 5")))));
         ASSERT_THAT(IsTrue(Fixture.Start(),*Fixture.Runtime.GetDiagnostic()));

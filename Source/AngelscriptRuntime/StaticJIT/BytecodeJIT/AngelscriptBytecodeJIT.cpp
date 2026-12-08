@@ -9,7 +9,6 @@
 
 #include "Core/Artifacts/AngelscriptEnvironmentIdentity.h"
 #include "Core/Artifacts/AngelscriptStableSymbolIdentity.h"
-#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
 #include "StaticJIT/PrecompiledData.h"
 #include "StaticJIT/AngelscriptJITBindingContext.h"
 #include "StaticJIT/AngelscriptJITGeneration.h"

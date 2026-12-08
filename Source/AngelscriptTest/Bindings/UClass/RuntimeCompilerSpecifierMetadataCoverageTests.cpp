@@ -15,11 +15,11 @@ namespace CompilerSpecifierMetadataTest
 	static const FString EntryFunctionDeclaration(TEXT("int Entry()"));
 	static const int32 ExpectedEntryValue = 7;
 	static const FString ExpectedClassDisplayName(TEXT("Alpha, Beta"));
-	static const FString ExpectedClassToolTip(TEXT("He said \\\"Hi\\\""));
+	static const FString ExpectedClassToolTip(TEXT("He said \"Hi\""));
 	static const FString ExpectedPropertyDisplayName(TEXT("Count, Total"));
-	static const FString ExpectedPropertyToolTip(TEXT("Quoted \\\"Value\\\""));
+	static const FString ExpectedPropertyToolTip(TEXT("Quoted \"Value\""));
 	static const FString ExpectedFunctionDisplayName(TEXT("Call, Verify"));
-	static const FString ExpectedFunctionToolTip(TEXT("Escaped \\\"quote\\\""));
+	static const FString ExpectedFunctionToolTip(TEXT("Escaped \"quote\""));
 
 	FString JoinDiagnostics(const TArray<FAngelscriptCompileTraceDiagnosticSummary>& Diagnostics)
 	{

@@ -5,10 +5,13 @@
 #include "Core/AngelscriptThreadingPolicy.h"
 #include "HAL/IConsoleManager.h"
 #include "Misc/AutomationTest.h"
-#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
+#include "frontend/Unreal/AngelscriptFrontendContext.h"
+#include "frontend/Unreal/AngelscriptSinglePassASTLowering.h"
 
 #include "StartAngelscriptHeaders.h"
+#include "as_builder.h"
 #include "as_definitions.h"
+#include "frontend/AST/as_type_context.h"
 #include "EndAngelscriptHeaders.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
@@ -79,38 +82,75 @@ bool FAngelscriptOffThreadPreprocessorTest::RunTest(const FString& Parameters)
 			return 0;
 		};
 
-		FAngelscriptPreprocessor Preprocessor(Context);
+		auto RunSinglePassOffThread = [](const FAngelscriptPreprocessorContext& Ctx, TConstArrayView<FAngelscriptSource> Sources, TArray<TSharedRef<FAngelscriptModuleDesc>>& OutModules) -> bool
+		{
+			TArray<FAngelscriptRawModuleBuildInput> RawInputs;
+			RawInputs.Reserve(Sources.Num());
+			for (const FAngelscriptSource& S : Sources) RawInputs.Add(FAngelscriptRawModuleBuildInput{ &S, false });
+			FString ShellError;
+			if (!FAngelscriptSinglePassASTLowering::BuildRawModuleShells(RawInputs, nullptr, OutModules, ShellError, &Ctx))
+			{
+				return false;
+			}
+			const TMap<FString, bool> FlagMap = FAngelscriptSinglePassASTLowering::BuildPreprocessorFlagMap(Ctx);
+			auto TypeContext = MakeShared<asCTypeContext, ESPMode::ThreadSafe>(asSTypeContextOptions{});
+			TArray<TUniquePtr<asCBuilder>> Builders;
+			TArray<FAngelscriptSinglePassModuleUnit> Units;
+			for (const TSharedRef<FAngelscriptModuleDesc>& Mod : OutModules)
+			{
+				if (Mod->Code.IsEmpty() || !Mod->Code[0].PrebuiltUtf8Source.IsValid()) continue;
+				asSBuilderOptions Opts;
+				Opts.StableScope = TEXT("off-thread-test:") + Mod->ModuleName;
+				Opts.TypeContext = TypeContext;
+				Opts.PreprocessorFlags = FlagMap;
+				TArray<TSharedRef<const FAngelscriptSource, ESPMode::ThreadSafe>> BuilderSources;
+				BuilderSources.Add(Mod->Code[0].PrebuiltUtf8Source.ToSharedRef());
+				TUniquePtr<asCBuilder> Builder = MakeUnique<asCBuilder>(BuilderSources, Opts);
+				if (!Builder->RunThrough(asEBuilderStage::DeclarationsCollected))
+				{
+					return false;
+				}
+				FAngelscriptSinglePassModuleUnit& Unit = Units.AddDefaulted_GetRef();
+				Unit.Module = &Mod.Get();
+				Unit.Builder = Builder.Get();
+				Unit.RelativeFilename = Mod->Code[0].RelativeFilename;
+				Unit.AbsoluteFilename = Mod->Code[0].AbsoluteFilename;
+				Builders.Add(MoveTemp(Builder));
+			}
+			FString LowerError;
+			return FAngelscriptSinglePassASTLowering::LowerAndProjectBatch(Ctx, nullptr, Units, LowerError);
+		};
+
 		FAngelscriptSource Source = FAngelscriptSource::FromGameFile(TEXT("OffThreadTest.as"), TEXT("OffThreadTest.as"));
 		Source.SourceText = FUtf8String(TEXT("UCLASS()\nclass UOffThreadSample : UObject\n{\n\tUFUNCTION()\n\tint Compute(int A) { return A + 1; }\n}\n"));
 		Source.bHasSourceText = true;
-		Preprocessor.AddSource(Source);
-
-		if (!Preprocessor.Preprocess())
+		TArray<FAngelscriptSource> SingleSource;
+		SingleSource.Add(MoveTemp(Source));
+		TArray<TSharedRef<FAngelscriptModuleDesc>> Modules;
+		if (!RunSinglePassOffThread(Context, SingleSource, Modules))
 		{
 			return false;
 		}
-		if (Preprocessor.DidLastPreprocessUseParallel())
-		{
-			return false;
-		}
-		const auto Modules = Preprocessor.GetModulesToCompile();
 		if (Modules.Num() != 1 || Modules[0]->Classes.Num() != 1 || !CapturedDiagnostics.IsEmpty())
 		{
 			return false;
 		}
 
-		// Per-call ForceSingleThreaded override must keep >= 4 files serial without mutating CVars.
+		// Per-call ForceSingleThreaded override runs >= 4 files cleanly off-GameThread without mutating CVars.
 		FAngelscriptPreprocessorContext SingleCtx = Context;
 		SingleCtx.ThreadingOptions = FAngelscriptThreadingOptions::ForceSingleThreaded();
-		FAngelscriptPreprocessor SingleBatch(SingleCtx);
+		TArray<FAngelscriptSource> BatchSources;
 		for (int32 i = 0; i < 4; ++i)
 		{
 			FAngelscriptSource S = FAngelscriptSource::FromMemorySource(
 				FString::Printf(TEXT("/Angelscript/Memory/OffThread/OffSingle_%d.as"), i),
 				FString::Printf(TEXT("int OffSingleFn_%d() { return %d; }\n"), i, i));
-			SingleBatch.AddSource(S);
+			S.RelativeFilename = FString::Printf(TEXT("OffSingle_%d.as"), i);
+			S.AbsoluteFilename = S.VirtualPath.ToString();
+			BatchSources.Add(MoveTemp(S));
 		}
-		return SingleBatch.Preprocess() && !SingleBatch.DidLastPreprocessUseParallel();
+		TArray<TSharedRef<FAngelscriptModuleDesc>> BatchModules;
+		return RunSinglePassOffThread(SingleCtx, BatchSources, BatchModules) && BatchModules.Num() == 4;
 	});
 
 	TestTrue(TEXT("Preprocessor succeeded on ThreadPool worker without TLS FAngelscriptEngine::Get()"), Future.Get());

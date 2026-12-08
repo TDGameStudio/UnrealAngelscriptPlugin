@@ -24,7 +24,7 @@
 #include "UObject/ObjectKey.h"
 #include "UObject/UObjectGlobals.h"
 #include "UObject/UObjectIterator.h"
-#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
+#include "frontend/Unreal/AngelscriptSinglePassASTLowering.h"
 
 #include "StartAngelscriptHeaders.h"
 #include "as_bytecode_image.h"
@@ -669,19 +669,20 @@ void FAngelscriptEngine::LoadInitialSources()
 			}
 
 			EngineState = EAngelscriptEngineState::Preprocessing;
-			FAngelscriptPreprocessor Preprocessor(FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
-			Preprocessor.SetSourceProvider(&Provider);
+			TArray<FAngelscriptRawModuleBuildInput> RawInputs;
+			RawInputs.Reserve(Sources.Num());
 			for (const FAngelscriptSource& Source : Sources)
 			{
-				Preprocessor.AddSource(Source);
+				RawInputs.Add(FAngelscriptRawModuleBuildInput{ &Source, false });
 			}
-			if (!Preprocessor.Preprocess())
+			TArray<TSharedRef<FAngelscriptModuleDesc>> Modules;
+			FString ShellError;
+			if (!FAngelscriptSinglePassASTLowering::BuildRawModuleShells(RawInputs, &Provider, Modules, ShellError))
 			{
-				StartupDiagnostic = TEXT("Preprocess failed: ") + FormatDiagnostics();
+				StartupDiagnostic = TEXT("Source load failed: ") + ShellError;
 				return false;
 			}
 
-			auto Modules = Preprocessor.GetModulesToCompile();
 			EngineState = EAngelscriptEngineState::Compiling;
 			if (!CompileRuntimeModules(
 				Modules,
@@ -1013,8 +1014,8 @@ EAngelscriptSourceReloadResult FAngelscriptEngine::ReloadSources(EAngelscriptSou
 
 	const FAngelscriptPreprocessorContext PreprocessorContext =
 		FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext();
-	FAngelscriptPreprocessor Preprocessor(PreprocessorContext);
-	Preprocessor.SetSourceProvider(&Provider);
+	TArray<FAngelscriptRawModuleBuildInput> RawInputs;
+	TArray<FAngelscriptSource> DeletedSources;
 	if (bUseIncrementalDependencyReload)
 	{
 		for (const FString& ModName : InitialReloadModuleNames)
@@ -1023,16 +1024,17 @@ EAngelscriptSourceReloadResult FAngelscriptEngine::ReloadSources(EAngelscriptSou
 			{
 				for (int32 SrcIdx : Group->SourceIndices)
 				{
-					Preprocessor.AddSource(Sources[SrcIdx]);
+					RawInputs.Add(FAngelscriptRawModuleBuildInput{ &Sources[SrcIdx], false });
 				}
 			}
 		}
 	}
 	else
 	{
+		RawInputs.Reserve(Sources.Num());
 		for (const FAngelscriptSource& Source : Sources)
 		{
-			Preprocessor.AddSource(Source);
+			RawInputs.Add(FAngelscriptRawModuleBuildInput{ &Source, false });
 		}
 	}
 
@@ -1052,19 +1054,24 @@ EAngelscriptSourceReloadResult FAngelscriptEngine::ReloadSources(EAngelscriptSou
 					{
 						FAngelscriptVirtualPath::TryParse(Section.VirtualPath, Deleted.VirtualPath);
 					}
-					Preprocessor.AddSource(Deleted, false, true);
+					DeletedSources.Add(MoveTemp(Deleted));
 				}
 			}
 		}
+		for (const FAngelscriptSource& Deleted : DeletedSources)
+		{
+			RawInputs.Add(FAngelscriptRawModuleBuildInput{ &Deleted, true });
+		}
 	}
 
-	if (!Preprocessor.Preprocess())
+	TArray<TSharedRef<FAngelscriptModuleDesc>> Modules;
+	FString ReloadShellError;
+	if (!FAngelscriptSinglePassASTLowering::BuildRawModuleShells(
+		RawInputs, &Provider, Modules, ReloadShellError, &PreprocessorContext))
 	{
-		StartupDiagnostic = TEXT("Source reload preprocessing failed: ") + FormatDiagnostics();
+		StartupDiagnostic = TEXT("Source reload failed loading sources: ") + ReloadShellError;
 		return EAngelscriptSourceReloadResult::Failed;
 	}
-
-	auto Modules = Preprocessor.GetModulesToCompile();
 
 	TUniquePtr<IAngelscriptRuntimeReloadSession> EditorReload;
 	if (Mode == EAngelscriptSourceReloadMode::Structural)
@@ -1098,24 +1105,20 @@ EAngelscriptSourceReloadResult FAngelscriptEngine::ReloadSources(EAngelscriptSou
 				const TSet<FString>& ModuleNames,
 				TArray<TSharedRef<FAngelscriptModuleDesc>>& OutModules) -> bool
 			{
-				FAngelscriptPreprocessor DepPreprocessor(PreprocessorContext);
-				DepPreprocessor.SetSourceProvider(&Provider);
+				TArray<FAngelscriptRawModuleBuildInput> DepInputs;
 				for (const FString& ModName : ModuleNames)
 				{
 					if (const FModuleSourceGroup* Group = CurrentGroups.Find(ModName))
 					{
 						for (int32 SrcIdx : Group->SourceIndices)
 						{
-							DepPreprocessor.AddSource(Sources[SrcIdx]);
+							DepInputs.Add(FAngelscriptRawModuleBuildInput{ &Sources[SrcIdx], false });
 						}
 					}
 				}
-				if (!DepPreprocessor.Preprocess())
-				{
-					return false;
-				}
-				OutModules = DepPreprocessor.GetModulesToCompile();
-				return true;
+				FString DepShellError;
+				return FAngelscriptSinglePassASTLowering::BuildRawModuleShells(
+					DepInputs, &Provider, OutModules, DepShellError, &PreprocessorContext);
 			};
 	}
 	TArray<TSharedRef<FAngelscriptModuleDesc>> Compiled;

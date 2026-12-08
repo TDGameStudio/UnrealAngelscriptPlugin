@@ -42,15 +42,16 @@ namespace CompilerClassLikeExecutionTest
             ||!Test.TestTrue(TEXT("Complete original class-like source reaches disk"),FFileHelper::SaveStringToFile(Source,*Path)))return false;
         auto* Owner=FAngelscriptEngine::TryGetByScriptEngine(Fixture->Runtime.CompiledOwner->GetScriptEngine());Owner->ResetDiagnostics();
         int32 Observed=0;
-        const auto Hook=FAngelscriptPreprocessor::OnPostProcessCode.AddLambda([&](FAngelscriptPreprocessor& Processor)
+        const FDelegateHandle Hook=FAngelscriptCompilationEvents::RegisterListener([&](const FAngelscriptCompilationEvent& Event)
         {
-            const auto Actual=Processor.GetSummary();
+            if(Event.Type!=EAngelscriptCompilationEventType::PreprocessPostProcessCode)return;
+            const auto& Actual=Event.PreprocessorSummary;
             for(const auto& File:Actual.Files)
                 if(FPaths::IsSamePath(File.AbsoluteFilename,Path)&&File.ModuleName==ModuleName.ToString()
                     &&File.ProcessedCodeCharacterCount>0&&Actual.Stage==EAngelscriptPreprocessorSummaryStage::PostProcessCode)
                 {Summary.bUsedPreprocessor=true;++Observed;}
         });
-        ON_SCOPE_EXIT{FAngelscriptPreprocessor::OnPostProcessCode.Remove(Hook);};
+        ON_SCOPE_EXIT{FAngelscriptCompilationEvents::UnregisterListener(Hook);};
         const auto Result=Fixture->Runtime.CompiledOwner->ReloadSources(EAngelscriptSourceReloadMode::Structural);
         Summary.bCompileSucceeded=Result==EAngelscriptSourceReloadResult::Applied;
         for(const auto& Pair:Owner->Diagnostics)for(const auto& D:Pair.Value.Diagnostics)Summary.Diagnostics.Add({D.Message,D.bIsError});

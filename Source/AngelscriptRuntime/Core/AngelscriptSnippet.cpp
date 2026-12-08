@@ -23,7 +23,7 @@
 #include "Misc/ScopeExit.h"
 #include "UObject/UObjectGlobals.h"
 #include "UObject/WeakObjectPtr.h"
-#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
+#include "frontend/Unreal/AngelscriptSinglePassASTLowering.h"
 
 #include "StartAngelscriptHeaders.h"
 #include "angelscript.h"
@@ -1329,7 +1329,8 @@ bool FAngelscriptSnippetRunner::LoadLibraryRoot(
 	}
 
 	FAngelscriptEngineScope EngineScope(Engine, nullptr);
-	FAngelscriptPreprocessor Preprocessor;
+	TArray<FAngelscriptSource> LibSources;
+	LibSources.Reserve(ScriptFiles.Num());
 	for (FString& FilePath : ScriptFiles)
 	{
 		FPaths::NormalizeFilename(FilePath);
@@ -1357,19 +1358,27 @@ bool FAngelscriptSnippetRunner::LoadLibraryRoot(
 			}
 			return false;
 		}
-		Preprocessor.AddSource(Source);
+		LibSources.Add(MoveTemp(Source));
 	}
 
-	if (!Preprocessor.Preprocess())
+	TArray<FAngelscriptRawModuleBuildInput> LibInputs;
+	LibInputs.Reserve(LibSources.Num());
+	for (const FAngelscriptSource& LibSource : LibSources)
+	{
+		LibInputs.Add(FAngelscriptRawModuleBuildInput{ &LibSource, false });
+	}
+
+	TArray<TSharedRef<FAngelscriptModuleDesc>> ModulesToCompile;
+	FString ShellError;
+	if (!FAngelscriptSinglePassASTLowering::BuildRawModuleShells(LibInputs, nullptr, ModulesToCompile, ShellError))
 	{
 		if (OutError != nullptr)
 		{
-			*OutError = FString::Printf(TEXT("Failed to preprocess library root: %s"), *FullDir);
+			*OutError = FString::Printf(TEXT("Failed to prepare library root: %s (%s)"), *FullDir, *ShellError);
 		}
 		return false;
 	}
 
-	TArray<TSharedRef<FAngelscriptModuleDesc>> ModulesToCompile = Preprocessor.GetModulesToCompile();
 	TArray<TSharedRef<FAngelscriptModuleDesc>> CompiledModules;
 	const ECompileResult CompileResult = Engine.CompileModules(ECompileType::SoftReloadOnly, ModulesToCompile, CompiledModules);
 	if (CompileResult != ECompileResult::FullyHandled && CompileResult != ECompileResult::PartiallyHandled)
@@ -1605,38 +1614,17 @@ FAngelscriptSnippetResult FAngelscriptSnippetRunner::Execute(FAngelscriptEngine&
 		FAngelscriptEngineScope EngineScope(Engine, Request.WorldContextObject);
 
 		const double PreprocessStart = FPlatformTime::Seconds();
-		FAngelscriptPreprocessor Preprocessor;
-		Preprocessor.AddSource(Source);
-		const bool bPreprocessed = Preprocessor.Preprocess();
+		FAngelscriptRawModuleBuildInput SnippetInput{ &Source, false };
+		FString ShellError;
+		const bool bPrepared = FAngelscriptSinglePassASTLowering::BuildRawModuleShells(
+			MakeArrayView(&SnippetInput, 1), nullptr, ModulesToCompile, ShellError);
 		Result.PreprocessMs = FMath::Max(0.0, (FPlatformTime::Seconds() - PreprocessStart) * 1000.0);
-		if (!bPreprocessed)
+		if (!bPrepared || ModulesToCompile.IsEmpty())
 		{
 			Result.ResultCode = EAngelscriptSnippetResultCode::PreprocessFailed;
-			Result.ErrorMessage = TEXT("Snippet preprocessing failed.");
+			Result.ErrorMessage = !ShellError.IsEmpty() ? ShellError : TEXT("Snippet preparation produced no module.");
 			CollectDiagnostics(Engine, Result.VirtualPath, Request.SourceMode, AutoImportLineOffset, Result.Diagnostics);
 			return Result;
-		}
-
-		ModulesToCompile = Preprocessor.GetModulesToCompile();
-		if (ModulesToCompile.Num() == 0)
-		{
-			Result.ResultCode = EAngelscriptSnippetResultCode::PreprocessFailed;
-			Result.ErrorMessage = TEXT("Snippet preprocessing produced no module.");
-			CollectDiagnostics(Engine, Result.VirtualPath, Request.SourceMode, AutoImportLineOffset, Result.Diagnostics);
-			return Result;
-		}
-
-		if (Request.bDisallowTypeDeclarations)
-		{
-			for (const TSharedRef<FAngelscriptModuleDesc>& Desc : ModulesToCompile)
-			{
-				if (!Desc->Classes.IsEmpty() || !Desc->Enums.IsEmpty() || !Desc->Delegates.IsEmpty())
-				{
-					Result.ResultCode = EAngelscriptSnippetResultCode::DisallowedDeclaration;
-					Result.ErrorMessage = TEXT("Code Mode disallows declaring types (UCLASS/USTRUCT/UENUM/delegate/class) in transient snippets.");
-					return Result;
-				}
-			}
 		}
 
 		const double CompileStart = FPlatformTime::Seconds();
@@ -1655,6 +1643,18 @@ FAngelscriptSnippetResult FAngelscriptSnippetRunner::Execute(FAngelscriptEngine&
 		Result.CompileMs = FMath::Max(0.0, (FPlatformTime::Seconds() - CompileStart) * 1000.0);
 		if (!bCompileSucceeded)
 		{
+			if (Request.bDisallowTypeDeclarations)
+			{
+				for (const TSharedRef<FAngelscriptModuleDesc>& Desc : ModulesToCompile)
+				{
+					if (!Desc->Classes.IsEmpty() || !Desc->Enums.IsEmpty() || !Desc->Delegates.IsEmpty())
+					{
+						Result.ResultCode = EAngelscriptSnippetResultCode::DisallowedDeclaration;
+						Result.ErrorMessage = TEXT("Code Mode disallows declaring types (UCLASS/USTRUCT/UENUM/delegate/class) in transient snippets.");
+						return Result;
+					}
+				}
+			}
 			Result.ResultCode = EAngelscriptSnippetResultCode::CompileFailed;
 			Result.ErrorMessage = TEXT("Snippet compilation failed.");
 			CollectDiagnostics(Engine, Result.VirtualPath, Request.SourceMode, AutoImportLineOffset, Result.Diagnostics);

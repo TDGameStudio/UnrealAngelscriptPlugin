@@ -1,16 +1,21 @@
 #pragma once
 #include "BindTestHarness.h"
 #include "Core/AngelscriptEngine.h"
-#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
+#include "Compilation/AngelscriptCompilationEvents.h"
+#include "frontend/Unreal/AngelscriptFrontendContext.h"
+#include "frontend/Unreal/AngelscriptSinglePassASTLowering.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Guid.h"
 #include "Misc/Paths.h"
 #include "Misc/ScopeExit.h"
 #include "StartAngelscriptHeaders.h"
+#include "as_builder.h"
 #include "as_scriptengine.h"
 #include "as_module.h"
 #include "as_context.h"
+#include "frontend/Basic/as_diagnostics.h"
+#include "frontend/Basic/as_diagnostic_renderer.h"
 #include "EndAngelscriptHeaders.h"
 
 #if WITH_ANGELSCRIPT_TESTS
@@ -102,15 +107,16 @@ struct FRuntimeLiteralFixture
             || !Test.TestTrue(TEXT("Original literal nested directory exists"), IFileManager::Get().MakeDirectory(*FPaths::GetPath(AbsolutePath), true))
             || !Test.TestTrue(TEXT("Original literal source reaches disk"), FFileHelper::SaveStringToFile(TrimLeadingNewline(Source), *AbsolutePath))) return false;
         CompiledOwner = MakeUnique<FAngelscriptEngine>();
-        const FDelegateHandle Hook = FAngelscriptPreprocessor::OnPostProcessCode.AddLambda([&](FAngelscriptPreprocessor& Processor)
+        const FDelegateHandle Hook = FAngelscriptCompilationEvents::RegisterListener([&](const FAngelscriptCompilationEvent& Event)
         {
-            const auto Summary = Processor.GetSummary();
+            if (Event.Type != EAngelscriptCompilationEventType::PreprocessPostProcessCode) return;
+            const auto& Summary = Event.PreprocessorSummary;
             for (const auto& File : Summary.Files)
                 if (FPaths::IsSamePath(File.AbsoluteFilename, AbsolutePath) && File.ModuleName == ModuleName.ToString()
                     && File.ProcessedCodeCharacterCount > 0 && Summary.Stage == EAngelscriptPreprocessorSummaryStage::PostProcessCode)
                 { Observation.bUsedPreprocessor = true; ++Observation.ObservedFiles; }
         });
-        ON_SCOPE_EXIT { FAngelscriptPreprocessor::OnPostProcessCode.Remove(Hook); };
+        ON_SCOPE_EXIT { FAngelscriptCompilationEvents::UnregisterListener(Hook); };
         FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(CompileRoot);
         Request.ScriptPackageName = FString::Printf(TEXT("/Script/ASSourceLiteral_%s_%d"), *Id, CompileIndex);
         CompiledOwner->Start(Request);
@@ -166,13 +172,14 @@ struct FRuntimeLiteralFixture
         if (!Test.TestTrue(TEXT("Import compilation has actual source files"), SourceFiles.Num() > 0)) return ECompileResult::Error;
         StopCompiled(); CompiledOwner = MakeUnique<FAngelscriptEngine>();
         int32 ObservedSourceCount = 0;
-        const FDelegateHandle Hook = FAngelscriptPreprocessor::OnPostProcessCode.AddLambda([&](FAngelscriptPreprocessor& Processor)
+        const FDelegateHandle Hook = FAngelscriptCompilationEvents::RegisterListener([&](const FAngelscriptCompilationEvent& Event)
         {
-            for (const auto& File : Processor.GetSummary().Files)
+            if (Event.Type != EAngelscriptCompilationEventType::PreprocessPostProcessCode) return;
+            for (const auto& File : Event.PreprocessorSummary.Files)
                 for (const auto& ExpectedPath : SourceFiles)
                     if (FPaths::IsSamePath(File.AbsoluteFilename, ExpectedPath)) ++ObservedSourceCount;
         });
-        ON_SCOPE_EXIT { FAngelscriptPreprocessor::OnPostProcessCode.Remove(Hook); };
+        ON_SCOPE_EXIT { FAngelscriptCompilationEvents::UnregisterListener(Hook); };
         FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(CompileRoot);
         Request.ScriptPackageName = FString::Printf(TEXT("/Script/ASImportCompile_%s_%d"), *Id, CompileIndex);
         CompiledOwner->Start(Request);
@@ -217,26 +224,261 @@ namespace PreprocessorTestHelpers
         int32 ErrorCount = 0;
         TArray<TSharedRef<FAngelscriptModuleDesc>> Modules;
         TArray<FAngelscriptEngine::FDiagnostic> AllDiagnostics;
+        TMap<FString, FString> SyntheticCodeByModule;
+        FAngelscriptPreprocessorSummary Summary;
         FAngelscriptModuleDesc* FindModule(const FString& Name) const
         { for (const auto& Module : Modules) if (Module->ModuleName == Name) return &Module.Get(); return nullptr; }
         FString ModuleOrder() const
         { return FString::JoinBy(Modules, TEXT(" -> "), [](const auto& Module) { return Module->ModuleName; }); }
         FString JoinedCode(const FAngelscriptModuleDesc& Module) const
-        { FString Code; for (const auto& Section : Module.Code) { if (!Code.IsEmpty()) Code += TEXT("\n"); Code += Section.Code; } return Code; }
+        {
+            FString Code;
+            for (const auto& Section : Module.Code)
+            {
+                FString SectionText = Section.Code;
+                if (SectionText.IsEmpty() && Section.PrebuiltUtf8Source.IsValid())
+                {
+                    const FUtf8String& Utf8 = Section.PrebuiltUtf8Source->GetSourceText();
+                    if (!Utf8.IsEmpty())
+                    {
+                        FUTF8ToTCHAR Converter(reinterpret_cast<const ANSICHAR*>(Utf8.GetCharArray().GetData()), Utf8.Len());
+                        SectionText.AppendChars(Converter.Get(), Converter.Length());
+                    }
+                }
+                if (!SectionText.IsEmpty())
+                {
+                    if (!Code.IsEmpty()) Code += TEXT("\n");
+                    Code += SectionText;
+                }
+            }
+            if (const FString* Synthetic = SyntheticCodeByModule.Find(Module.ModuleName))
+            {
+                if (!Synthetic->IsEmpty())
+                {
+                    if (!Code.IsEmpty()) Code += TEXT("\n");
+                    Code += *Synthetic;
+                }
+            }
+            return Code;
+        }
     };
+
+    struct FSession
+    {
+        TArray<TUniquePtr<asCBuilder>> Builders;
+        FResult Result;
+    };
+
+    inline FSession RunSinglePassLowering(
+        FAngelscriptEngine& Owner,
+        TConstArrayView<FAngelscriptSource> Sources,
+        const FAngelscriptPreprocessorContext& Context,
+        IAngelscriptSourceProvider* SourceProvider = nullptr,
+        TConstArrayView<bool> TreatAsDeleted = {})
+    {
+        FSession Session;
+        Owner.ResetDiagnostics();
+
+        TArray<FAngelscriptRawModuleBuildInput> Inputs;
+        Inputs.Reserve(Sources.Num());
+        for (int32 Index = 0; Index < Sources.Num(); ++Index)
+        {
+            FAngelscriptRawModuleBuildInput Input;
+            Input.Source = &Sources[Index];
+            Input.bTreatAsDeleted = TreatAsDeleted.IsValidIndex(Index) ? TreatAsDeleted[Index] : false;
+            Inputs.Add(Input);
+        }
+
+        FString BuildError;
+        if (!FAngelscriptSinglePassASTLowering::BuildRawModuleShells(
+            Inputs, SourceProvider, Session.Result.Modules, BuildError, &Context))
+        {
+            Session.Result.bSuccess = false;
+            Session.Result.Summary.bHasError = true;
+            for (const auto& Pair : Owner.Diagnostics) Session.Result.AllDiagnostics.Append(Pair.Value.Diagnostics);
+            if (!BuildError.IsEmpty() && Session.Result.AllDiagnostics.IsEmpty())
+            {
+                FAngelscriptEngine::FDiagnostic Diag;
+                Diag.Message = BuildError;
+                Diag.Row = 1;
+                Diag.Column = 1;
+                Diag.bIsError = true;
+                Session.Result.AllDiagnostics.Add(MoveTemp(Diag));
+            }
+            for (const auto& Diagnostic : Session.Result.AllDiagnostics) if (Diagnostic.bIsError) ++Session.Result.ErrorCount;
+            return Session;
+        }
+
+        asSBuilderOptions Options;
+        Options.PreprocessorFlags = FAngelscriptSinglePassASTLowering::BuildPreprocessorFlagMap(Context);
+        Options.bTwoPhaseDeclarationFirst = false;
+
+        bool bAnyBuilderFailed = false;
+        TArray<FAngelscriptSinglePassModuleUnit> Units;
+        Units.Reserve(Session.Result.Modules.Num());
+        Session.Builders.Reserve(Session.Result.Modules.Num());
+
+        for (int32 Index = 0; Index < Session.Result.Modules.Num(); ++Index)
+        {
+            FAngelscriptModuleDesc& Module = Session.Result.Modules[Index].Get();
+            if (Module.Code.IsEmpty() || !Module.Code[0].PrebuiltUtf8Source.IsValid())
+            {
+                bAnyBuilderFailed = true;
+                continue;
+            }
+            FAngelscriptModuleDesc::FCodeSection& Section = Module.Code[0];
+            if (Section.Code.IsEmpty())
+            {
+                const FUtf8String& Utf8 = Section.PrebuiltUtf8Source->GetSourceText();
+                if (!Utf8.IsEmpty())
+                {
+                    FUTF8ToTCHAR Converter(reinterpret_cast<const ANSICHAR*>(Utf8.GetCharArray().GetData()), Utf8.Len());
+                    Section.Code.AppendChars(Converter.Get(), Converter.Length());
+                }
+            }
+
+            TArray<TSharedRef<const FAngelscriptSource, ESPMode::ThreadSafe>> BuilderSources;
+            BuilderSources.Add(Section.PrebuiltUtf8Source.ToSharedRef());
+            Options.StableScope = FString::Printf(TEXT("test-single-pass:%s"), *Module.ModuleName);
+            TUniquePtr<asCBuilder> Builder = MakeUnique<asCBuilder>(BuilderSources, Options);
+            const bool bStageOk = Builder->RunThrough(asEBuilderStage::SourceReady)
+                && Builder->RunThrough(asEBuilderStage::DeclarationsCollected);
+            if (!bStageOk)
+            {
+                bAnyBuilderFailed = true;
+                const auto DiagResult = Builder->CaptureDiagnosticResult();
+                const auto AppendRecord = [&](const asSDiagnosticRecord& Record)
+                {
+                    if (const auto* Descriptor = asFindDiagnosticCatalog(Record.DiagnosticID))
+                    {
+                        FAngelscriptEngine::FDiagnostic Diag;
+                        Diag.Message = asCDiagnosticRenderer::Render(Descriptor->Format, Record);
+                        Diag.bIsError = true;
+                        asSPresumedLocation Location;
+                        if (Record.bHasLocation && DiagResult->GetSources().TryGetPresumedLocation(Record.PrimaryRange.Begin, Location))
+                        {
+                            Diag.Row = static_cast<int32>(Location.Line);
+                            Diag.Column = static_cast<int32>(Location.Column);
+                        }
+                        Session.Result.AllDiagnostics.Add(MoveTemp(Diag));
+                    }
+                };
+                for (const auto& Group : DiagResult->GetVisibleGroups())
+                {
+                    if (Group.Primary.Severity == asEDiagnosticSeverity::Error)
+                    {
+                        AppendRecord(Group.Primary);
+                    }
+                }
+            }
+
+            FAngelscriptSinglePassModuleUnit Unit;
+            Unit.Module = &Module;
+            Unit.Builder = Builder.Get();
+            Unit.RelativeFilename = !Section.RelativeFilename.IsEmpty() ? Section.RelativeFilename : Section.VirtualPath;
+            Unit.AbsoluteFilename = !Section.AbsoluteFilename.IsEmpty() ? Section.AbsoluteFilename : Section.VirtualPath;
+            Units.Add(MoveTemp(Unit));
+            Session.Builders.Add(MoveTemp(Builder));
+        }
+
+        if (bAnyBuilderFailed)
+        {
+            Session.Result.bSuccess = false;
+            Session.Result.Summary.bHasError = true;
+            for (const auto& Pair : Owner.Diagnostics) Session.Result.AllDiagnostics.Append(Pair.Value.Diagnostics);
+            for (const auto& Diagnostic : Session.Result.AllDiagnostics) if (Diagnostic.bIsError) ++Session.Result.ErrorCount;
+            return Session;
+        }
+
+        const FDelegateHandle SummaryHook = FAngelscriptCompilationEvents::RegisterListener(
+            [&](const FAngelscriptCompilationEvent& Event)
+            {
+                if (Event.Type == EAngelscriptCompilationEventType::PreprocessPostProcessCode)
+                {
+                    Session.Result.Summary = Event.PreprocessorSummary;
+                }
+            });
+        ON_SCOPE_EXIT { FAngelscriptCompilationEvents::UnregisterListener(SummaryHook); };
+
+        FString LowerError;
+        Session.Result.bSuccess = FAngelscriptSinglePassASTLowering::LowerAndProjectBatch(
+            Context, &Owner, Units, LowerError);
+        if (!Session.Result.bSuccess)
+        {
+            Session.Result.Summary.bHasError = true;
+        }
+
+        for (int32 Index = 0; Index < Units.Num(); ++Index)
+        {
+            const asCSourceManager* SourceManager = Units[Index].Builder ? Units[Index].Builder->GetSourceManager() : nullptr;
+            if (SourceManager == nullptr || SourceManager->GetFileCount() <= 1) continue;
+            FString SyntheticCombined;
+            for (asUINT FileIdx = 1; FileIdx < SourceManager->GetFileCount(); ++FileIdx)
+            {
+                TConstArrayView<uint8> Bytes;
+                if (SourceManager->TryGetBytes(asCSourceFileID(FileIdx), Bytes) && !Bytes.IsEmpty())
+                {
+                    if (!SyntheticCombined.IsEmpty()) SyntheticCombined += TEXT("\n");
+                    FUTF8ToTCHAR Converter(reinterpret_cast<const ANSICHAR*>(Bytes.GetData()), Bytes.Num());
+                    SyntheticCombined.AppendChars(Converter.Get(), Converter.Length());
+                }
+            }
+            if (!SyntheticCombined.IsEmpty())
+            {
+                Session.Result.SyntheticCodeByModule.Add(Units[Index].Module->ModuleName, MoveTemp(SyntheticCombined));
+            }
+        }
+
+        for (const auto& Pair : Owner.Diagnostics) Session.Result.AllDiagnostics.Append(Pair.Value.Diagnostics);
+        for (const auto& Diagnostic : Session.Result.AllDiagnostics) if (Diagnostic.bIsError) ++Session.Result.ErrorCount;
+        return Session;
+    }
+
+    inline FSession RunPreprocessSession(
+        FAngelscriptEngine& Owner,
+        const TArray<FFixtureFile>& Files,
+        const FAngelscriptPreprocessorContext& Context)
+    {
+        TArray<FAngelscriptSource> Sources;
+        Sources.Reserve(Files.Num());
+        for (const FFixtureFile& File : Files)
+        {
+            Sources.Add(FAngelscriptSource::FromGameFile(File.RelativePath, File.AbsolutePath));
+        }
+        return RunSinglePassLowering(Owner, Sources, Context);
+    }
+
+    inline FSession RunPreprocessSession(
+        FAngelscriptEngine& Owner,
+        const FFixtureFile& File,
+        const FAngelscriptPreprocessorContext& Context)
+    {
+        return RunPreprocessSession(Owner, TArray<FFixtureFile>{File}, Context);
+    }
+
+    inline FSession RunPreprocessSession(FRuntimeLiteralFixture& Fixture, const FFixtureFile& File)
+    {
+        if (!Fixture.EnsurePreprocessOwner()) return FSession();
+        auto* Owner = Fixture.PreprocessContext(); if (!Owner) return FSession();
+        FAngelscriptEngineScope Scope(*Owner);
+        return RunPreprocessSession(*Owner, File, FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
+    }
+
+    inline FResult RunPreprocess(FRuntimeLiteralFixture& Fixture, const TArray<FFixtureFile>& Files, const TMap<FString, bool>& Flags = {})
+    {
+        if (!Fixture.EnsurePreprocessOwner()) return FResult();
+        auto* Owner = Fixture.PreprocessContext(); if (!Owner) return FResult();
+        FAngelscriptEngineScope Scope(*Owner);
+        FAngelscriptPreprocessorContext Context = FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext();
+        for (const auto& Flag : Flags) Context.PreprocessorFlags.Add(Flag.Key, Flag.Value);
+        return RunPreprocessSession(*Owner, Files, Context).Result;
+    }
+
     inline FResult RunPreprocess(FRuntimeLiteralFixture& Fixture, const FFixtureFile& File, const TMap<FString, bool>& Flags = {})
     {
-        FResult Result; if (!Fixture.EnsurePreprocessOwner()) return Result;
-        auto* Owner = Fixture.PreprocessContext(); if (!Fixture.Test.TestNotNull(TEXT("Borrowed literal preprocessor context"), Owner)) return Result;
-        FAngelscriptEngineScope Scope(*Owner); Owner->ResetDiagnostics();
-        FAngelscriptPreprocessor Processor(FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
-        for (const auto& Flag : Flags) Processor.PreprocessorFlags.Add(Flag.Key, Flag.Value);
-        Processor.AddFile(File.RelativePath, File.AbsolutePath);
-        Result.bSuccess = Processor.Preprocess(); Result.Modules = Processor.GetModulesToCompile();
-        for (const auto& Pair : Owner->Diagnostics) Result.AllDiagnostics.Append(Pair.Value.Diagnostics);
-        for (const auto& Diagnostic : Result.AllDiagnostics) if (Diagnostic.bIsError) ++Result.ErrorCount;
-        return Result;
+        return RunPreprocess(Fixture, TArray<FFixtureFile>{File}, Flags);
     }
+
     inline void LogProcessedCode(const FResult& Result, const FString& Label)
     {
         const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/source-literal-output") / FGuid::NewGuid().ToString(EGuidFormats::Digits));
@@ -255,55 +497,6 @@ namespace PreprocessorTestHelpers
     inline bool AssertNoDiagnostics(FAutomationTestBase& Test, const FResult& Result) { return Test.TestEqual(TEXT("Should emit no diagnostics"), Result.AllDiagnostics.Num(), 0); }
     inline FAngelscriptModuleDesc* AssertModuleExists(FAutomationTestBase& Test, const FResult& Result, const FString& Name)
     { auto* Module = Result.FindModule(Name); Test.TestNotNull(*FString::Printf(TEXT("Module '%s' should exist"), *Name), Module); return Module; }
-
-    struct FSession
-    {
-        TUniquePtr<FAngelscriptPreprocessor> Preprocessor;
-        FResult Result;
-        const TArray<FAngelscriptPreprocessor::FFile>& GetFiles() const
-        { check(Preprocessor); return Preprocessor->Files; }
-        const FAngelscriptPreprocessor::FChunk* FindFirstChunkOfType(FAngelscriptPreprocessor::EChunkType Type) const
-        {
-            for (const auto& File : GetFiles())
-                for (const auto& Chunk : File.ChunkedCode) if (Chunk.Type == Type) return &Chunk;
-            return nullptr;
-        }
-        TArray<const FAngelscriptPreprocessor::FMacro*> GatherMacros() const
-        {
-            TArray<const FAngelscriptPreprocessor::FMacro*> Macros;
-            if (Preprocessor)
-                for (const auto& File : Preprocessor->Files)
-                    for (const auto& Chunk : File.ChunkedCode)
-                        for (const auto& Macro : Chunk.Macros) Macros.Add(&Macro);
-            return Macros;
-        }
-    };
-    inline FSession RunPreprocessSession(FRuntimeLiteralFixture& Fixture, const FFixtureFile& File)
-    {
-        FSession Session; if (!Fixture.EnsurePreprocessOwner()) return Session;
-        auto* Owner = Fixture.PreprocessContext(); if (!Owner) return Session;
-        FAngelscriptEngineScope Scope(*Owner); Owner->ResetDiagnostics();
-        Session.Preprocessor = MakeUnique<FAngelscriptPreprocessor>(FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
-        Session.Preprocessor->AddFile(File.RelativePath, File.AbsolutePath);
-        Session.Result.bSuccess = Session.Preprocessor->Preprocess();
-        Session.Result.Modules = Session.Preprocessor->GetModulesToCompile();
-        for (const auto& Pair : Owner->Diagnostics) Session.Result.AllDiagnostics.Append(Pair.Value.Diagnostics);
-        for (const auto& Diagnostic : Session.Result.AllDiagnostics) if (Diagnostic.bIsError) ++Session.Result.ErrorCount;
-        return Session;
-    }
-    inline FResult RunPreprocess(FRuntimeLiteralFixture& Fixture, const TArray<FFixtureFile>& Files, const TMap<FString, bool>& Flags = {})
-    {
-        FResult Result; if (!Fixture.EnsurePreprocessOwner()) return Result;
-        auto* Owner = Fixture.PreprocessContext(); if (!Owner) return Result;
-        FAngelscriptEngineScope Scope(*Owner); Owner->ResetDiagnostics();
-        FAngelscriptPreprocessor Processor(FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
-        for (const auto& Flag : Flags) Processor.PreprocessorFlags.Add(Flag.Key, Flag.Value);
-        for (const auto& File : Files) Processor.AddFile(File.RelativePath, File.AbsolutePath);
-        Result.bSuccess = Processor.Preprocess(); Result.Modules = Processor.GetModulesToCompile();
-        for (const auto& Pair : Owner->Diagnostics) Result.AllDiagnostics.Append(Pair.Value.Diagnostics);
-        for (const auto& Diagnostic : Result.AllDiagnostics) if (Diagnostic.bIsError) ++Result.ErrorCount;
-        return Result;
-    }
     inline bool AssertModuleNotDeclaresClass(FAutomationTestBase& Test, FAngelscriptModuleDesc& Module, const FString& Name)
     { return Test.TestFalse(TEXT("Failed preprocessing module has no declared class"), Module.GetClass(Name).IsValid()); }
     inline bool AssertModuleCodeNotContains(FAutomationTestBase& Test, const FResult& Result, const FAngelscriptModuleDesc& Module, const FString& Text)

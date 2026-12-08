@@ -14,8 +14,8 @@
 #include "AngelscriptSource.h"
 #include "Core/AngelscriptEngine.h"
 #include "Core/AngelscriptSourceProvider.h"
-#include "angelscript/frontend/Unreal/AngelscriptUnrealDirectivePass.h"
-#include "angelscript/frontend/Unreal/AngelscriptUnrealPreprocessor.h"
+#include "frontend/Unreal/AngelscriptFrontendContext.h"
+#include "frontend/Unreal/AngelscriptSinglePassASTLowering.h"
 #include "as_builder.h"
 
 namespace AngelscriptZeroCopySourcePipelineTest_Private
@@ -124,32 +124,29 @@ bool FAngelscriptZeroCopyUtf8LoadersAndHashParityTest::RunTest(const FString& Pa
 	TestTrue(TEXT("QuerySourceState succeeds"), DiskProvider.QuerySourceState(SourceBom, StateBom));
 	TestTrue(TEXT("QuerySourceState has content hash"), StateBom.bHasContentHash && StateBom.ContentHash != 0);
 
-	FAngelscriptPreprocessor SyncPP;
-	SyncPP.SetSourceProvider(&DiskProvider);
-	SyncPP.AddSource(SourceBom, false);
-	SyncPP.AddSource(SourceUtf16, false);
-	TestTrue(TEXT("Sync preprocess succeeds"), SyncPP.Preprocess());
-
-	FAngelscriptPreprocessor AsyncPP;
-	AsyncPP.SetSourceProvider(&DiskProvider);
-	AsyncPP.AddSource(SourceBom, true);
-	AsyncPP.AddSource(SourceUtf16, true);
-	TestTrue(TEXT("Async preprocess succeeds"), AsyncPP.Preprocess());
-
-	const TArray<TSharedRef<FAngelscriptModuleDesc>> SyncMods = SyncPP.GetModulesToCompile();
-	const TArray<TSharedRef<FAngelscriptModuleDesc>> AsyncMods = AsyncPP.GetModulesToCompile();
-	TestEqual(TEXT("Module count matches"), AsyncMods.Num(), SyncMods.Num());
-	if (SyncMods.Num() == 2 && AsyncMods.Num() == 2)
+	TArray<FAngelscriptRawModuleBuildInput> RawInputs = {
+		FAngelscriptRawModuleBuildInput{ &SourceBom, false },
+		FAngelscriptRawModuleBuildInput{ &SourceUtf16, false }
+	};
+	TArray<TSharedRef<FAngelscriptModuleDesc>> ShellMods;
+	FString ShellError;
+	TestTrue(TEXT("BuildRawModuleShells succeeds"),
+		FAngelscriptSinglePassASTLowering::BuildRawModuleShells(RawInputs, &DiskProvider, ShellMods, ShellError));
+	TestEqual(TEXT("Module count matches"), ShellMods.Num(), 2);
+	if (ShellMods.Num() == 2)
 	{
+		TestEqual(TEXT("BOM and UTF-16LE CodeHash match"), ShellMods[1]->CodeHash, ShellMods[0]->CodeHash);
+		TestEqual(TEXT("BOM and UTF-16LE SourceTextHash match"),
+			ShellMods[1]->Code[0].SourceTextHash, ShellMods[0]->Code[0].SourceTextHash);
 		for (int32 i = 0; i < 2; ++i)
 		{
-			TestEqual(TEXT("CodeHash matches sync vs async"), AsyncMods[i]->CodeHash, SyncMods[i]->CodeHash);
-			TestEqual(TEXT("SourceTextHash matches sync vs async"),
-				AsyncMods[i]->Code[0].SourceTextHash, SyncMods[i]->Code[0].SourceTextHash);
-			TestTrue(TEXT("PrebuiltUtf8Source populated"), AsyncMods[i]->Code[0].PrebuiltUtf8Source.IsValid());
-			TestEqual(TEXT("PrebuiltUtf8Source content matches"),
-				AsyncMods[i]->Code[0].PrebuiltUtf8Source->GetSourceText(),
-				SyncMods[i]->Code[0].PrebuiltUtf8Source->GetSourceText());
+			TestTrue(TEXT("PrebuiltUtf8Source populated"), ShellMods[i]->Code[0].PrebuiltUtf8Source.IsValid());
+			if (ShellMods[i]->Code[0].PrebuiltUtf8Source.IsValid())
+			{
+				TestEqual(TEXT("PrebuiltUtf8Source matches decoded UTF-8"),
+					ShellMods[i]->Code[0].PrebuiltUtf8Source->GetSourceText(),
+					DecodedRaw);
+			}
 		}
 	}
 
@@ -181,29 +178,6 @@ bool FAngelscriptZeroCopyDirectivePassAndProvenanceTest::RunTest(const FString& 
 {
 	using namespace AngelscriptZeroCopySourcePipelineTest_Private;
 
-	const FString DirectiveCode =
-		TEXT("// 注释 🚀\n")
-		TEXT("#if EDITOR\n")
-		TEXT("int ActiveBranch() { return 1; }\n")
-		TEXT("#else\n")
-		TEXT("int InactiveBranch() { return 2; }\n")
-		TEXT("#endif\n");
-
-	TMap<FString, bool> Flags;
-	Flags.Add(TEXT("EDITOR"), true);
-
-	const UE::Angelscript::Frontend::FAngelscriptUnrealDirectivePassResult TCharRes =
-		UE::Angelscript::Frontend::RunUnrealDirectivePass(DirectiveCode, TEXT("Test.as"), Flags);
-
-	const TArray<uint8> Utf8Bytes = ToUtf8Bytes(DirectiveCode);
-	FUtf8String Utf8Str = FAngelscriptSource::DecodeBytesToUtf8(Utf8Bytes);
-	const UE::Angelscript::Frontend::FAngelscriptUnrealDirectivePassResult Utf8Res =
-		UE::Angelscript::Frontend::RunUnrealDirectivePassUtf8(MoveTemp(Utf8Str), TEXT("Test.as"), Flags);
-
-	TestEqual(TEXT("RunUnrealDirectivePassUtf8 matches TCHAR active code"), Utf8Res.ActiveCode, TCharRes.ActiveCode);
-	TestEqual(TEXT("Diagnostics count matches"), Utf8Res.Diagnostics.Num(), TCharRes.Diagnostics.Num());
-
-	// Verify OnPostProcessCode unbound vs bound provenance remapping
 	const FString ClassCode =
 		TEXT("// 前置中文 🚀\n")
 		TEXT("UCLASS()\n")
@@ -213,22 +187,25 @@ bool FAngelscriptZeroCopyDirectivePassAndProvenanceTest::RunTest(const FString& 
 		TEXT("\tvoid DoThing() {}\n")
 		TEXT("};\n");
 
-	const FAngelscriptSource Src = FAngelscriptSource::FromMemorySource(
+	FAngelscriptSource Src = FAngelscriptSource::FromMemorySource(
 		TEXT("/Angelscript/Memory/Test/ZeroCopyProv.as"), ClassCode);
+	Src.RelativeFilename = TEXT("ZeroCopyProv.as");
+	Src.AbsoluteFilename = Src.VirtualPath.ToString();
 
-	// Unbound hook run
-	FAngelscriptPreprocessor PPUnbound;
-	PPUnbound.AddSource(Src, false);
-	TestTrue(TEXT("Unbound preprocess succeeds"), PPUnbound.Preprocess());
-	const TArray<TSharedRef<FAngelscriptModuleDesc>> UnboundMods = PPUnbound.GetModulesToCompile();
-	TestEqual(TEXT("Unbound module count"), UnboundMods.Num(), 1);
-	if (UnboundMods.Num() == 1)
+	TArray<FAngelscriptRawModuleBuildInput> RawInputs = { FAngelscriptRawModuleBuildInput{ &Src, false } };
+	TArray<TSharedRef<FAngelscriptModuleDesc>> ShellMods;
+	FString ShellError;
+	TestTrue(TEXT("BuildRawModuleShells succeeds"),
+		FAngelscriptSinglePassASTLowering::BuildRawModuleShells(RawInputs, nullptr, ShellMods, ShellError));
+	TestEqual(TEXT("Shell module count"), ShellMods.Num(), 1);
+	if (ShellMods.Num() == 1)
 	{
-		const auto& Section = UnboundMods[0]->Code[0];
+		const auto& Section = ShellMods[0]->Code[0];
 		TestTrue(TEXT("PrebuiltUtf8Source is valid"), Section.PrebuiltUtf8Source.IsValid());
 		// Verify asCBuilder accepts the exact prebuilt source pointer with zero copy
 		auto TypeContext = MakeShared<AS_NAMESPACE_QUALIFIER asCTypeContext, ESPMode::ThreadSafe>();
 		AS_NAMESPACE_QUALIFIER asSBuilderOptions Opts;
+		Opts.StableScope = TEXT("test-zero-copy-prov");
 		Opts.TypeContext = TypeContext;
 		Opts.WorkerCount = 1;
 		TArray<TSharedRef<const FAngelscriptSource, ESPMode::ThreadSafe>> BuilderSources;
@@ -236,49 +213,9 @@ bool FAngelscriptZeroCopyDirectivePassAndProvenanceTest::RunTest(const FString& 
 		const FAngelscriptSource* ExpectedPtr = Section.PrebuiltUtf8Source.Get();
 		TestEqual(TEXT("Single-section pointer identity preserved"), &BuilderSources[0].Get(), ExpectedPtr);
 
-		// Verify generated provenance anchor has valid UTF-8 byte offset & row
-		bool bFoundAnchor = false;
-		for (const auto& Range : Section.SourceProvenance)
-		{
-			if (Range.bHasGeneratedAuthoredAnchor && Range.GeneratedAuthoredAnchor.Row >= 2)
-			{
-				bFoundAnchor = true;
-				// Line 1 is "// 前置中文 🚀\n" -> 3 + 12 + 1 + 4 + 1 = 21 UTF-8 bytes
-				TestTrue(TEXT("AuthoredAnchor SourceOffset accounts for multi-byte UTF-8"),
-					Range.GeneratedAuthoredAnchor.SourceOffset >= 21u);
-				break;
-			}
-		}
-		TestTrue(TEXT("Found generated authored anchor with UTF-8 offset"), bFoundAnchor);
-	}
-
-	// Bound OnPostProcessCode hook run (prepends a line, provenance offsets must shift)
-	const FString PrependText = TEXT("// HookPrependedLine\n");
-	FDelegateHandle HookHandle = FAngelscriptPreprocessor::OnPostProcessCode.AddLambda(
-		[&PrependText](FAngelscriptPreprocessor& PP)
-		{
-			for (FAngelscriptPreprocessor::FFile& File : PP.Files)
-			{
-				File.ProcessedCode = PrependText + File.ProcessedCode;
-			}
-		});
-	ON_SCOPE_EXIT
-	{
-		FAngelscriptPreprocessor::OnPostProcessCode.Remove(HookHandle);
-	};
-
-	FAngelscriptPreprocessor PPBound;
-	PPBound.AddSource(Src, false);
-	TestTrue(TEXT("Bound preprocess succeeds"), PPBound.Preprocess());
-	const TArray<TSharedRef<FAngelscriptModuleDesc>> BoundMods = PPBound.GetModulesToCompile();
-	if (UnboundMods.Num() == 1 && BoundMods.Num() == 1
-		&& !UnboundMods[0]->Code[0].SourceProvenance.IsEmpty()
-		&& !BoundMods[0]->Code[0].SourceProvenance.IsEmpty())
-	{
-		const int32 UnboundOffset = UnboundMods[0]->Code[0].SourceProvenance[0].ProcessedCodeUnitOffset;
-		const int32 BoundOffset = BoundMods[0]->Code[0].SourceProvenance[0].ProcessedCodeUnitOffset;
-		TestEqual(TEXT("OnPostProcessCode shifts provenance offset by exact prepended length"),
-			BoundOffset, UnboundOffset + PrependText.Len());
+		AS_NAMESPACE_QUALIFIER asCBuilder Builder(BuilderSources, Opts);
+		TestTrue(TEXT("asCBuilder reaches DeclarationsCollected on raw UTF-8 source"),
+			Builder.RunThrough(AS_NAMESPACE_QUALIFIER asEBuilderStage::DeclarationsCollected));
 	}
 
 	return true;
@@ -323,9 +260,6 @@ bool FAngelscriptZeroCopyDiagnosticsAndMultiSectionTest::RunTest(const FString& 
 		return false;
 	}
 
-	FAngelscriptPreprocessorContext Ctx = FAngelscriptPreprocessorContext::CreateFromEngine(Engine);
-
-	FAngelscriptPreprocessor PP(Ctx);
 	FAngelscriptInMemorySource MemSrc;
 	MemSrc.VirtualPath = TEXT("/Angelscript/Memory/Test/ZeroCopyDiag.as");
 	MemSrc.SourceBytes = ToUtf8BytesWithBom(BadCode);
@@ -335,12 +269,13 @@ bool FAngelscriptZeroCopyDiagnosticsAndMultiSectionTest::RunTest(const FString& 
 	TestEqual(TEXT("Found 1 memory source"), Found.Num(), 1);
 	if (Found.Num() == 1)
 	{
-		PP.SetSourceProvider(&MemProvider);
-		PP.AddSource(Found[0], false);
-		TestTrue(TEXT("Preprocess succeeds"), PP.Preprocess());
+		TArray<FAngelscriptRawModuleBuildInput> RawInputs = { FAngelscriptRawModuleBuildInput{ &Found[0], false } };
+		TArray<TSharedRef<FAngelscriptModuleDesc>> Modules;
+		FString ShellError;
+		TestTrue(TEXT("BuildRawModuleShells succeeds"),
+			FAngelscriptSinglePassASTLowering::BuildRawModuleShells(RawInputs, &MemProvider, Modules, ShellError));
 
 		FAngelscriptEngineScope EngineScope(Engine);
-		TArray<TSharedRef<FAngelscriptModuleDesc>> Modules = PP.GetModulesToCompile();
 		TArray<TSharedRef<FAngelscriptModuleDesc>> Compiled;
 		const bool bCompiled = Engine.CompileModules(ECompileType::Initial, Modules, Compiled) == ECompileResult::FullyHandled;
 		TestFalse(TEXT("Intentional error fails compilation"), bCompiled);
@@ -459,19 +394,18 @@ bool FAngelscriptZeroCopySourcePipelineBenchmarkTest::RunTest(const FString& Par
 		const FPlatformMemoryStats MemBefore = FPlatformMemory::GetStats();
 		const double T0 = FPlatformTime::Seconds();
 
-		FAngelscriptPreprocessorContext Ctx = FAngelscriptPreprocessorContext::CreateFromEngine(Engine);
 		FAngelscriptDiskSourceProvider DiskProvider;
-		FAngelscriptPreprocessor PP(Ctx);
-		PP.SetSourceProvider(&DiskProvider);
+		TArray<FAngelscriptRawModuleBuildInput> RawInputs;
+		RawInputs.Reserve(Sources.Num());
 		for (const FAngelscriptSource& Src : Sources)
 		{
-			PP.AddSource(Src, false);
+			RawInputs.Add(FAngelscriptRawModuleBuildInput{ &Src, false });
 		}
-		const bool bPreprocessed = PP.Preprocess();
+		TArray<TSharedRef<FAngelscriptModuleDesc>> Modules;
+		FString ShellError;
+		const bool bPreprocessed = FAngelscriptSinglePassASTLowering::BuildRawModuleShells(RawInputs, &DiskProvider, Modules, ShellError);
 		const double T1 = FPlatformTime::Seconds();
-		TestTrue(TEXT("Bench preprocess succeeded"), bPreprocessed);
-
-		TArray<TSharedRef<FAngelscriptModuleDesc>> Modules = PP.GetModulesToCompile();
+		TestTrue(TEXT("Bench BuildRawModuleShells succeeded"), bPreprocessed);
 		int32 PrebuiltHits = 0;
 		for (const auto& Mod : Modules)
 		{

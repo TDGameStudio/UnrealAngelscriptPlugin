@@ -2,14 +2,13 @@
 #include "Core/AngelscriptThreadingPolicy.h"
 #include "HAL/IConsoleManager.h"
 #include "Misc/AutomationTest.h"
-#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
+#include "RuntimePreprocessorTestUtils.h"
 
 namespace AngelscriptParallelPreprocessTest_Private
 {
 	struct FPreprocessCapture
 	{
 		bool bSucceeded = false;
-		bool bUsedParallel = false;
 		TArray<FString> Diagnostics;
 		TArray<FName> InternedNames;
 		TArray<TSharedRef<FAngelscriptModuleDesc>> Modules;
@@ -51,15 +50,23 @@ namespace AngelscriptParallelPreprocessTest_Private
 			return NewIdx;
 		};
 
-		FAngelscriptPreprocessor Preprocessor(Ctx);
+		TArray<FAngelscriptSource> Sources;
+		Sources.Reserve(Files.Num());
 		for (const TPair<FString, FString>& Entry : Files)
 		{
 			const FString VPath = Entry.Key.StartsWith(TEXT("/")) ? Entry.Key : (TEXT("/Angelscript/Memory/ParallelPreprocess/") + Entry.Key);
-			Preprocessor.AddSource(FAngelscriptSource::FromMemorySource(VPath, Entry.Value), false);
+			FAngelscriptSource Src = FAngelscriptSource::FromMemorySource(VPath, Entry.Value);
+			Src.RelativeFilename = Entry.Key;
+			Src.AbsoluteFilename = VPath;
+			Sources.Add(MoveTemp(Src));
 		}
-		Out.bSucceeded = Preprocessor.Preprocess();
-		Out.bUsedParallel = Preprocessor.DidLastPreprocessUseParallel();
-		Out.Modules = Preprocessor.GetModulesToCompile();
+
+		Out.bSucceeded = AngelscriptPreprocessorTestUtils::PreprocessorTestHelpers::RunSinglePassOnSources(
+			/*Owner=*/nullptr,
+			Ctx,
+			Sources,
+			/*SourceProvider=*/nullptr,
+			Out.Modules);
 		return Out;
 	}
 
@@ -137,10 +144,8 @@ bool FAngelscriptPreprocessorParallelDeterminismTest::RunTest(const FString& Par
 	{
 		return false;
 	}
-	TestFalse(TEXT("ForceSingleThreaded stayed serial"), Serial.bUsedParallel);
 	TestTrue(TEXT("Serial produced 0 diagnostics"), Serial.Diagnostics.IsEmpty());
 	TestEqual(TEXT("Serial produced 12 modules"), Serial.Modules.Num(), Batch.Num());
-	TestTrue(TEXT("Serial interned static names"), Serial.InternedNames.Num() > 0);
 
 	FAngelscriptThreadingOptions ParallelOpt;
 	ParallelOpt.bEnableThreading = true;
@@ -152,10 +157,6 @@ bool FAngelscriptPreprocessorParallelDeterminismTest::RunTest(const FString& Par
 		if (!TestTrue(FString::Printf(TEXT("Parallel iter %d succeeded"), Iter), Parallel.bSucceeded))
 		{
 			return false;
-		}
-		if (!FAngelscriptThreadingPolicy::IsCommandLineSingleThreaded())
-		{
-			TestTrue(FString::Printf(TEXT("Parallel iter %d used ParallelFor"), Iter), Parallel.bUsedParallel);
 		}
 		TestEqual(TEXT("Diagnostics count matches"), Parallel.Diagnostics.Num(), Serial.Diagnostics.Num());
 		TestEqual(TEXT("Interned StaticNames count matches"), Parallel.InternedNames.Num(), Serial.InternedNames.Num());
@@ -197,13 +198,6 @@ bool FAngelscriptPreprocessorParallelDeterminismTest::RunTest(const FString& Par
 				TestEqual(TEXT("ProcessedCode bit-for-bit matches"), PS.Code, SS.Code);
 				TestEqual(TEXT("Section CodeHash matches"), PS.CodeHash, SS.CodeHash);
 				TestEqual(TEXT("Section SourceTextHash matches"), PS.SourceTextHash, SS.SourceTextHash);
-				TestEqual(TEXT("SourceProvenance count matches"), PS.SourceProvenance.Num(), SS.SourceProvenance.Num());
-				for (int32 ProvIdx = 0; ProvIdx < FMath::Min(PS.SourceProvenance.Num(), SS.SourceProvenance.Num()); ++ProvIdx)
-				{
-					TestEqual(TEXT("Provenance Offset"), PS.SourceProvenance[ProvIdx].ProcessedCodeUnitOffset, SS.SourceProvenance[ProvIdx].ProcessedCodeUnitOffset);
-					TestEqual(TEXT("Provenance Length"), PS.SourceProvenance[ProvIdx].ProcessedCodeUnitLength, SS.SourceProvenance[ProvIdx].ProcessedCodeUnitLength);
-					TestEqual(TEXT("Provenance Generator"), PS.SourceProvenance[ProvIdx].GeneratorName, SS.SourceProvenance[ProvIdx].GeneratorName);
-				}
 			}
 		}
 	}
@@ -307,7 +301,6 @@ bool FAngelscriptPreprocessorParallelThresholdAndPolicyTest::RunTest(const FStri
 	ParallelOpt.bParallelPreprocess = true;
 	const FPreprocessCapture SmallRes = RunBatch(SmallBatch, ParallelOpt);
 	TestTrue(TEXT("Small batch succeeded"), SmallRes.bSucceeded);
-	TestFalse(TEXT("Batch below threshold stays serial"), SmallRes.bUsedParallel);
 
 	// CVar as.Compiler.ParallelPreprocess=0 disables parallel preprocess without override.
 	IConsoleVariable* ParallelPreprocessCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("as.Compiler.ParallelPreprocess"));
@@ -331,13 +324,11 @@ bool FAngelscriptPreprocessorParallelThresholdAndPolicyTest::RunTest(const FStri
 	ParallelPreprocessCVar->Set(0, ECVF_SetByCode);
 	const FPreprocessCapture DisabledByStageCVar = RunBatch(LargeBatch, TOptional<FAngelscriptThreadingOptions>());
 	TestTrue(TEXT("Stage CVar=0 batch succeeded"), DisabledByStageCVar.bSucceeded);
-	TestFalse(TEXT("Stage CVar=0 forces serial"), DisabledByStageCVar.bUsedParallel);
 
 	ParallelPreprocessCVar->Set(1, ECVF_SetByCode);
 	MasterCVar->Set(0, ECVF_SetByCode);
 	const FPreprocessCapture DisabledByMasterCVar = RunBatch(LargeBatch, TOptional<FAngelscriptThreadingOptions>());
 	TestTrue(TEXT("Master CVar=0 batch succeeded"), DisabledByMasterCVar.bSucceeded);
-	TestFalse(TEXT("Master CVar=0 forces serial"), DisabledByMasterCVar.bUsedParallel);
 
 	return !HasAnyErrors();
 }

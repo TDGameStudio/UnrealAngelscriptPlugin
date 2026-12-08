@@ -12,7 +12,12 @@
 #include "Misc/Paths.h"
 #include "ModuleCache/AngelscriptModuleCacheStore.h"
 #include "ModuleCache/AngelscriptModuleCacheWriter.h"
-#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
+#include "frontend/Unreal/AngelscriptFrontendContext.h"
+#include "frontend/Unreal/AngelscriptSinglePassASTLowering.h"
+#include "StartAngelscriptHeaders.h"
+#include "as_builder.h"
+#include "frontend/AST/as_type_context.h"
+#include "EndAngelscriptHeaders.h"
 
 namespace AngelscriptAutoImportPerf_Private
 {
@@ -521,16 +526,64 @@ bool FAngelscriptPreprocessorThroughputPerformanceTest::RunTest(const FString& P
 		Ctx.bDefaultFunctionBlueprintCallable = true;
 		Ctx.bScriptFloatIsFloat64 = true;
 
-		FAngelscriptPreprocessor Preprocessor(Ctx);
+		TArray<FAngelscriptSource> Sources;
+		Sources.Reserve(SourceSpecs.Num());
+		TArray<FAngelscriptRawModuleBuildInput> RawInputs;
+		RawInputs.Reserve(SourceSpecs.Num());
 		for (const TPair<FString, FString>& Spec : SourceSpecs)
 		{
-			Preprocessor.AddSource(FAngelscriptSource::FromMemorySource(Spec.Key, Spec.Value), false);
+			FAngelscriptSource Src = FAngelscriptSource::FromMemorySource(Spec.Key, Spec.Value);
+			Src.RelativeFilename = Spec.Key;
+			Src.AbsoluteFilename = Spec.Key;
+			Sources.Add(MoveTemp(Src));
+		}
+		for (const FAngelscriptSource& Src : Sources)
+		{
+			RawInputs.Add(FAngelscriptRawModuleBuildInput{ &Src, false });
 		}
 
 		const double T0 = FPlatformTime::Seconds();
-		const bool bOk = Preprocessor.Preprocess();
+		TArray<TSharedRef<FAngelscriptModuleDesc>> Modules;
+		FString ShellError;
+		bool bOk = FAngelscriptSinglePassASTLowering::BuildRawModuleShells(RawInputs, nullptr, Modules, ShellError, &Ctx);
+		if (bOk)
+		{
+			const TMap<FString, bool> FlagMap = FAngelscriptSinglePassASTLowering::BuildPreprocessorFlagMap(Ctx);
+			auto TypeContext = MakeShared<asCTypeContext, ESPMode::ThreadSafe>(asSTypeContextOptions{});
+			TArray<TUniquePtr<asCBuilder>> Builders;
+			Builders.Reserve(Modules.Num());
+			TArray<FAngelscriptSinglePassModuleUnit> Units;
+			Units.Reserve(Modules.Num());
+			for (const TSharedRef<FAngelscriptModuleDesc>& Mod : Modules)
+			{
+				if (Mod->Code.IsEmpty() || !Mod->Code[0].PrebuiltUtf8Source.IsValid()) continue;
+				asSBuilderOptions Opts;
+				Opts.StableScope = TEXT("perf-single-pass:") + Mod->ModuleName;
+				Opts.TypeContext = TypeContext;
+				Opts.PreprocessorFlags = FlagMap;
+				TArray<TSharedRef<const FAngelscriptSource, ESPMode::ThreadSafe>> BuilderSources;
+				BuilderSources.Add(Mod->Code[0].PrebuiltUtf8Source.ToSharedRef());
+				TUniquePtr<asCBuilder> Builder = MakeUnique<asCBuilder>(BuilderSources, Opts);
+				if (!Builder->RunThrough(asEBuilderStage::DeclarationsCollected))
+				{
+					bOk = false;
+					break;
+				}
+				FAngelscriptSinglePassModuleUnit& Unit = Units.AddDefaulted_GetRef();
+				Unit.Module = &Mod.Get();
+				Unit.Builder = Builder.Get();
+				Unit.RelativeFilename = Mod->Code[0].RelativeFilename;
+				Unit.AbsoluteFilename = Mod->Code[0].AbsoluteFilename;
+				Builders.Add(MoveTemp(Builder));
+			}
+			if (bOk)
+			{
+				FString LowerError;
+				bOk = FAngelscriptSinglePassASTLowering::LowerAndProjectBatch(Ctx, nullptr, Units, LowerError);
+			}
+		}
 		const double ElapsedMs = (FPlatformTime::Seconds() - T0) * 1000.0;
-		if (!TestTrue(TEXT("Preprocessor succeeded on 200 files"), bOk))
+		if (!TestTrue(TEXT("Single-pass AST lowering succeeded on 200 files"), bOk))
 		{
 			return false;
 		}
@@ -541,7 +594,7 @@ bool FAngelscriptPreprocessorThroughputPerformanceTest::RunTest(const FString& P
 	const double FilesPerSec = MedianMs > 0.0 ? (static_cast<double>(FileCount) / (MedianMs / 1000.0)) : 0.0;
 
 	TArray<FAngelscriptPerformanceMetric> Metrics = {
-		{TEXT("preprocessor_200files_ms"), SamplesMs, MedianMs, TEXT("ms"), TEXT("FAngelscriptPreprocessor::Preprocess")},
+		{TEXT("preprocessor_200files_ms"), SamplesMs, MedianMs, TEXT("ms"), TEXT("FAngelscriptSinglePassASTLowering::LowerAndProjectBatch")},
 		{TEXT("preprocessor_200files_throughput"), {FilesPerSec}, FilesPerSec, TEXT("files/sec"), TEXT("FileCount/MedianSec")},
 	};
 	const FString ArtifactPath = WritePerformanceMetricsArtifact(
@@ -623,23 +676,71 @@ bool FAngelscriptPreprocessorParallelThroughputPerformanceTest::RunTest(const FS
 					return Idx;
 				};
 
-				FAngelscriptPreprocessor Preprocessor(Ctx);
+				TArray<FAngelscriptSource> Sources;
+				Sources.Reserve(SourceSpecs.Num());
+				TArray<FAngelscriptRawModuleBuildInput> RawInputs;
+				RawInputs.Reserve(SourceSpecs.Num());
 				for (const TPair<FString, FString>& Spec : SourceSpecs)
 				{
-					Preprocessor.AddSource(FAngelscriptSource::FromMemorySource(Spec.Key, Spec.Value), false);
+					FAngelscriptSource Src = FAngelscriptSource::FromMemorySource(Spec.Key, Spec.Value);
+					Src.RelativeFilename = Spec.Key;
+					Src.AbsoluteFilename = Spec.Key;
+					Sources.Add(MoveTemp(Src));
+				}
+				for (const FAngelscriptSource& Src : Sources)
+				{
+					RawInputs.Add(FAngelscriptRawModuleBuildInput{ &Src, false });
 				}
 
 				const double T0 = FPlatformTime::Seconds();
-				const bool bOk = Preprocessor.Preprocess();
+				TArray<TSharedRef<FAngelscriptModuleDesc>> Modules;
+				FString ShellError;
+				bool bOk = FAngelscriptSinglePassASTLowering::BuildRawModuleShells(RawInputs, nullptr, Modules, ShellError, &Ctx);
+				if (bOk)
+				{
+					const TMap<FString, bool> FlagMap = FAngelscriptSinglePassASTLowering::BuildPreprocessorFlagMap(Ctx);
+					auto TypeContext = MakeShared<asCTypeContext, ESPMode::ThreadSafe>(asSTypeContextOptions{});
+					TArray<TUniquePtr<asCBuilder>> Builders;
+					Builders.Reserve(Modules.Num());
+					TArray<FAngelscriptSinglePassModuleUnit> Units;
+					Units.Reserve(Modules.Num());
+					for (const TSharedRef<FAngelscriptModuleDesc>& Mod : Modules)
+					{
+						if (Mod->Code.IsEmpty() || !Mod->Code[0].PrebuiltUtf8Source.IsValid()) continue;
+						asSBuilderOptions Opts;
+						Opts.StableScope = TEXT("perf-single-pass-par:") + Mod->ModuleName;
+						Opts.TypeContext = TypeContext;
+						Opts.PreprocessorFlags = FlagMap;
+						TArray<TSharedRef<const FAngelscriptSource, ESPMode::ThreadSafe>> BuilderSources;
+						BuilderSources.Add(Mod->Code[0].PrebuiltUtf8Source.ToSharedRef());
+						TUniquePtr<asCBuilder> Builder = MakeUnique<asCBuilder>(BuilderSources, Opts);
+						if (!Builder->RunThrough(asEBuilderStage::DeclarationsCollected))
+						{
+							bOk = false;
+							break;
+						}
+						FAngelscriptSinglePassModuleUnit& Unit = Units.AddDefaulted_GetRef();
+						Unit.Module = &Mod.Get();
+						Unit.Builder = Builder.Get();
+						Unit.RelativeFilename = Mod->Code[0].RelativeFilename;
+						Unit.AbsoluteFilename = Mod->Code[0].AbsoluteFilename;
+						Builders.Add(MoveTemp(Builder));
+					}
+					if (bOk)
+					{
+						FString LowerError;
+						bOk = FAngelscriptSinglePassASTLowering::LowerAndProjectBatch(Ctx, nullptr, Units, LowerError);
+					}
+				}
 				const double ElapsedMs = (FPlatformTime::Seconds() - T0) * 1000.0;
-				if (!TestTrue(FString::Printf(TEXT("Preprocess %d files succeeded"), FileCount), bOk))
+				if (!TestTrue(FString::Printf(TEXT("Single-pass lower %d files succeeded"), FileCount), bOk))
 				{
 					return false;
 				}
 				OutSamples.Add(ElapsedMs);
 				if (Iter == 0)
 				{
-					for (const TSharedRef<FAngelscriptModuleDesc>& Mod : Preprocessor.GetModulesToCompile())
+					for (const TSharedRef<FAngelscriptModuleDesc>& Mod : Modules)
 					{
 						OutCombinedHash ^= Mod->CodeHash;
 					}
@@ -663,8 +764,8 @@ bool FAngelscriptPreprocessorParallelThroughputPerformanceTest::RunTest(const FS
 		const double SerialFps = SerialMed > 0.0 ? (FileCount / (SerialMed / 1000.0)) : 0.0;
 		const double ParallelFps = ParallelMed > 0.0 ? (FileCount / (ParallelMed / 1000.0)) : 0.0;
 
-		Metrics.Add({FString::Printf(TEXT("preprocess_%d_serial_ms"), FileCount), SerialSamples, SerialMed, TEXT("ms"), TEXT("FAngelscriptPreprocessor::Preprocess(serial)")});
-		Metrics.Add({FString::Printf(TEXT("preprocess_%d_parallel_ms"), FileCount), ParallelSamples, ParallelMed, TEXT("ms"), TEXT("FAngelscriptPreprocessor::Preprocess(parallel)")});
+		Metrics.Add({FString::Printf(TEXT("preprocess_%d_serial_ms"), FileCount), SerialSamples, SerialMed, TEXT("ms"), TEXT("FAngelscriptSinglePassASTLowering(serial)")});
+		Metrics.Add({FString::Printf(TEXT("preprocess_%d_parallel_ms"), FileCount), ParallelSamples, ParallelMed, TEXT("ms"), TEXT("FAngelscriptSinglePassASTLowering(parallel)")});
 		Metrics.Add({FString::Printf(TEXT("preprocess_%d_speedup"), FileCount), {Speedup}, Speedup, TEXT("ratio"), TEXT("Serial/Parallel")});
 		Notes.Add(FString::Printf(TEXT("%d files: serial=%.2fms (%.0f files/s) parallel=%.2fms (%.0f files/s) speedup=%.2fx"),
 			FileCount, SerialMed, SerialFps, ParallelMed, ParallelFps, Speedup));

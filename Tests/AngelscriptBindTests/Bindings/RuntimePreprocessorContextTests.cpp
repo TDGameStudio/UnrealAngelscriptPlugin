@@ -8,15 +8,7 @@ using namespace AngelscriptPreprocessorTestUtils;
 PreprocessorTestHelpers::FSession RunPreprocessSession(FAngelscriptEngine& Engine,
     const PreprocessorTestHelpers::FFixtureFile& File, const FAngelscriptPreprocessorContext& Context)
 {
-    PreprocessorTestHelpers::FSession Session;
-    Engine.ResetDiagnostics();
-    Session.Preprocessor = MakeUnique<FAngelscriptPreprocessor>(Context);
-    Session.Preprocessor->AddFile(File.RelativePath, File.AbsolutePath);
-    Session.Result.bSuccess = Session.Preprocessor->Preprocess();
-    Session.Result.Modules = Session.Preprocessor->GetModulesToCompile();
-    for (const auto& Pair : Engine.Diagnostics) Session.Result.AllDiagnostics.Append(Pair.Value.Diagnostics);
-    for (const auto& Diagnostic : Session.Result.AllDiagnostics) if (Diagnostic.bIsError) ++Session.Result.ErrorCount;
-    return Session;
+    return PreprocessorTestHelpers::RunPreprocessSession(Engine, File, Context);
 }
 
 struct FBindFixture_RuntimePreprocessorContextTests_PreprocessorContext_0 : ::AngelscriptBindTest::FBindTestFixtureBase
@@ -59,7 +51,7 @@ class UWrongContextCarrier : UObject
 #endif
 )"));
 
-		PreprocessorTestHelpers::FSession Session = RunPreprocessSession(Engine, File, Context);
+		PreprocessorTestHelpers::FSession Session = PreprocessorTestHelpers::RunPreprocessSession(Engine, File, Context);
 
 		AssertPreprocessSucceeded(*TestRunner, Session.Result);
 		AssertErrorCount(*TestRunner, Session.Result, 0);
@@ -118,18 +110,20 @@ class UWrongContextCarrier : UObject
         FAngelscriptEngine& Engine = *RuntimeOwner.PreprocessContext();
 		{ FAngelscriptEngineScope _AutoEngineScope(Engine);
 
-		FAngelscriptPreprocessor CompatibilityPreprocessor;
-		const FAngelscriptPreprocessorContext Context = FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext();
-		FAngelscriptPreprocessor ExplicitPreprocessor(Context);
+		const FAngelscriptPreprocessorContext EngineContext = FAngelscriptPreprocessorContext::CreateFromEngine(Engine);
+		const FAngelscriptPreprocessorContext CurrentContext = FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext();
+
+		const TMap<FString, bool> EngineFlagMap = FAngelscriptSinglePassASTLowering::BuildPreprocessorFlagMap(EngineContext);
+		const TMap<FString, bool> CurrentFlagMap = FAngelscriptSinglePassASTLowering::BuildPreprocessorFlagMap(CurrentContext);
 
 		ASSERT_THAT(AreEqual(
-			CompatibilityPreprocessor.PreprocessorFlags.Num(),
-			ExplicitPreprocessor.PreprocessorFlags.Num(),
-			TEXT("Context factory should preserve compatibility constructor flag count")));
+			EngineFlagMap.Num(),
+			CurrentFlagMap.Num(),
+			TEXT("Context factory should preserve engine flag count")));
 
-		for (const TPair<FString, bool>& Flag : CompatibilityPreprocessor.PreprocessorFlags)
+		for (const TPair<FString, bool>& Flag : EngineFlagMap)
 		{
-			const bool* ExplicitValue = ExplicitPreprocessor.PreprocessorFlags.Find(Flag.Key);
+			const bool* ExplicitValue = CurrentFlagMap.Find(Flag.Key);
 			if (this->Assert.IsNotNull(
 				ExplicitValue,
 				*FString::Printf(TEXT("Explicit context should contain flag %s"), *Flag.Key)))
@@ -137,26 +131,26 @@ class UWrongContextCarrier : UObject
 				ASSERT_THAT(AreEqual(
 					Flag.Value,
 					*ExplicitValue,
-					*FString::Printf(TEXT("Explicit context flag %s should match compatibility constructor"), *Flag.Key)));
+					*FString::Printf(TEXT("Explicit context flag %s should match engine context"), *Flag.Key)));
 			}
 		}
 
 		ASSERT_THAT(AreEqual(
-			CompatibilityPreprocessor.bDefaultFunctionBlueprintCallable,
-			ExplicitPreprocessor.bDefaultFunctionBlueprintCallable,
-			TEXT("Default function callable setting should match compatibility constructor")));
+			EngineContext.bDefaultFunctionBlueprintCallable,
+			CurrentContext.bDefaultFunctionBlueprintCallable,
+			TEXT("Default function callable setting should match engine context")));
 		ASSERT_THAT(AreEqual(
-			CompatibilityPreprocessor.DefaultPropertyEditSpecifier,
-			ExplicitPreprocessor.DefaultPropertyEditSpecifier,
-			TEXT("Default class property edit setting should match compatibility constructor")));
+			EngineContext.DefaultPropertyEditSpecifier,
+			CurrentContext.DefaultPropertyEditSpecifier,
+			TEXT("Default class property edit setting should match engine context")));
 		ASSERT_THAT(AreEqual(
-			CompatibilityPreprocessor.DefaultPropertyEditSpecifierForStructs,
-			ExplicitPreprocessor.DefaultPropertyEditSpecifierForStructs,
-			TEXT("Default struct property edit setting should match compatibility constructor")));
+			EngineContext.DefaultPropertyEditSpecifierForStructs,
+			CurrentContext.DefaultPropertyEditSpecifierForStructs,
+			TEXT("Default struct property edit setting should match engine context")));
 		ASSERT_THAT(AreEqual(
-			CompatibilityPreprocessor.DefaultPropertyBlueprintSpecifier,
-			ExplicitPreprocessor.DefaultPropertyBlueprintSpecifier,
-			TEXT("Default property blueprint setting should match compatibility constructor")));
+			EngineContext.DefaultPropertyBlueprintSpecifier,
+			CurrentContext.DefaultPropertyBlueprintSpecifier,
+			TEXT("Default property blueprint setting should match engine context")));
 
         TestRunner->AddInfo(TEXT("PreprocessorCompatibilityContext AllFlagKeysAndValuesCompared=1 DefaultSettingsCompared=1"));
 		}

@@ -18,7 +18,7 @@
 #include "Binds/Bind_Delegates.h"
 #include "Binds/Helper_GetTypeInfo.h"
 #include "Binds/Helper_ToString.h"
-#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
+#include "frontend/Unreal/AngelscriptSinglePassASTLowering.h"
 #include "frontend/Basic/as_diagnostic_renderer.h"
 #include "frontend/Basic/as_diagnostics.h"
 #include "frontend/Sema/as_ast_checks.h"
@@ -323,8 +323,19 @@ namespace AngelscriptEngineBuilderJoin_Private
 			}
 			Diagnostic.Row = 0; Diagnostic.Column = 0;
 			FString Filename = Host.ModuleName;
+			asSPresumedLocation PresumedLocation;
 			TConstArrayView<uint8> Bytes;
-			if (Record.bHasLocation && Result->GetSources().TryGetBytes(Record.PrimaryRange.Begin.FileID, Bytes)
+			if (Record.bHasLocation
+				&& Host.Code.Num() == 1
+				&& Result->GetSources().TryGetPresumedLocation(Record.PrimaryRange.Begin, PresumedLocation))
+			{
+				const auto& Section = Host.Code[0];
+				Filename = !Section.AbsoluteFilename.IsEmpty() ? Section.AbsoluteFilename
+					: !Section.VirtualPath.IsEmpty() ? Section.VirtualPath : Section.RelativeFilename;
+				Diagnostic.Row = int32(PresumedLocation.Line);
+				Diagnostic.Column = int32(PresumedLocation.Column);
+			}
+			else if (Record.bHasLocation && Result->GetSources().TryGetBytes(Record.PrimaryRange.Begin.FileID, Bytes)
 				&& Record.PrimaryRange.Begin.ByteOffset <= uint32(Bytes.Num()))
 			{
 				int32 Offset = CountUtf16CodeUnitsFromUtf8Prefix(Bytes.GetData(), Record.PrimaryRange.Begin.ByteOffset);
@@ -337,25 +348,9 @@ namespace AngelscriptEngineBuilderJoin_Private
 					Filename = !Section.AbsoluteFilename.IsEmpty() ? Section.AbsoluteFilename
 						: !Section.VirtualPath.IsEmpty() ? Section.VirtualPath : Section.RelativeFilename;
 					Diagnostic.Row = 1; Diagnostic.Column = 1;
-					int32 Begin = 0;
-					bool bGeneratedAnchor = false;
-					for (const auto& Provenance : Section.SourceProvenance)
-					{
-						if (Offset < Provenance.ProcessedCodeUnitOffset || Offset >= Provenance.ProcessedCodeUnitOffset + Provenance.ProcessedCodeUnitLength) continue;
-						const FAngelscriptSourceProvenanceAnchor* Anchor = Provenance.bHasAuthoredOrigin ? &Provenance.AuthoredOrigin
-							: Provenance.bHasGeneratedAuthoredAnchor ? &Provenance.GeneratedAuthoredAnchor : nullptr;
-						if (Anchor && Anchor->Row && Anchor->Column)
-						{
-							if (!Anchor->Section.IsEmpty()) Filename = Anchor->Section;
-							Diagnostic.Row = int32(Anchor->Row); Diagnostic.Column = int32(Anchor->Column);
-							Begin = Provenance.ProcessedCodeUnitOffset; bGeneratedAnchor = !Provenance.bHasAuthoredOrigin;
-						}
-						break;
-					}
-					if (!bGeneratedAnchor)
-						for (int32 Index = Begin; Index < FMath::Min(Offset, Length); ++Index)
-							if (Section.Code[Index] == TEXT('\n')) { ++Diagnostic.Row; Diagnostic.Column = 1; }
-							else ++Diagnostic.Column;
+					for (int32 Index = 0; Index < FMath::Min(Offset, Length); ++Index)
+						if (Section.Code[Index] == TEXT('\n')) { ++Diagnostic.Row; Diagnostic.Column = 1; }
+						else ++Diagnostic.Column;
 					break;
 				}
 			}
@@ -771,7 +766,8 @@ namespace AngelscriptEngineBuilderJoin_Private
 		const bool bIncludeJITInstructions,
 		const bool bTwoPhaseDeclarationFirst,
 		FBuiltModuleCandidate& OutCandidate,
-		const TSharedPtr<const asCSharedSymbolIndexSnapshot, ESPMode::ThreadSafe>& SharedSymbolIndex = nullptr)
+		const TSharedPtr<const asCSharedSymbolIndexSnapshot, ESPMode::ThreadSafe>& SharedSymbolIndex = nullptr,
+		const TMap<FString, bool>* PreprocessorFlags = nullptr)
 	{
 		OutCandidate = FBuiltModuleCandidate();
 		// A retained source section may intentionally contain no declarations:
@@ -800,6 +796,11 @@ namespace AngelscriptEngineBuilderJoin_Private
 		Options.TagSourceValueStorage = true;
 		Options.ReadOnlyValueParameters = true;
 		Options.NativeCallableLayouts = {sizeof(FScriptDelegate), alignof(FScriptDelegate), sizeof(FMulticastScriptDelegate), alignof(FMulticastScriptDelegate)};
+		if (PreprocessorFlags != nullptr)
+		{
+			Options.PreprocessorFlags = *PreprocessorFlags;
+			Options.PreprocessorIfdefRequiresEnabled = true;
+		}
 		if (SharedSymbolIndex.IsValid())
 		{
 			Options.SharedSymbolIndex = SharedSymbolIndex;
@@ -817,18 +818,28 @@ namespace AngelscriptEngineBuilderJoin_Private
 	}
 
 	void BuildModuleCandidateThroughBuilder(
-		const FAngelscriptModuleDesc& Host,
+		FAngelscriptModuleDesc& Host,
 		const asCDefinitions* Graph,
 		const TSharedPtr<asCTypeContext, ESPMode::ThreadSafe>& TypeContext,
 		const TConstArrayView<asCDefinitions*> AttachedScriptSets,
 		const int32 InnerWorkerCount,
 		const bool bIncludeJITInstructions,
 		FBuiltModuleCandidate& OutCandidate,
-		const TSharedPtr<const asCSharedSymbolIndexSnapshot, ESPMode::ThreadSafe>& SharedSymbolIndex = nullptr)
+		const TSharedPtr<const asCSharedSymbolIndexSnapshot, ESPMode::ThreadSafe>& SharedSymbolIndex = nullptr,
+		const FAngelscriptPreprocessorContext* PreprocessorContext = nullptr,
+		FAngelscriptEngine* OwnerEngine = nullptr,
+		const bool bRejectUETypeDeclarations = false)
 	{
+		TMap<FString, bool> PreprocessorFlagMap;
+		const TMap<FString, bool>* PreprocessorFlagPtr = nullptr;
+		if (PreprocessorContext != nullptr)
+		{
+			PreprocessorFlagMap = FAngelscriptSinglePassASTLowering::BuildPreprocessorFlagMap(*PreprocessorContext);
+			PreprocessorFlagPtr = &PreprocessorFlagMap;
+		}
 		if (!CreateModuleCandidateBuilder(
 			Host, Graph, TypeContext, AttachedScriptSets, InnerWorkerCount, bIncludeJITInstructions,
-			/*bTwoPhaseDeclarationFirst=*/ false, OutCandidate, SharedSymbolIndex))
+			/*bTwoPhaseDeclarationFirst=*/ false, OutCandidate, SharedSymbolIndex, PreprocessorFlagPtr))
 		{
 			return;
 		}
@@ -842,8 +853,89 @@ namespace AngelscriptEngineBuilderJoin_Private
 			}
 			return bSucceeded;
 		};
-		for (asEBuilderStage Stage : {asEBuilderStage::SourceReady, asEBuilderStage::DeclarationsCollected,
-			asEBuilderStage::DefinitionsBuilt, asEBuilderStage::LayoutsFinalized})
+		const auto BroadcastPreprocessFailure = [&]()
+		{
+			if (!Host.bNeedsSinglePassLowering || !FAngelscriptCompilationEvents::HasListeners())
+			{
+				return;
+			}
+			FAngelscriptCompilationEvent Event;
+			Event.Type = EAngelscriptCompilationEventType::PreprocessPostProcessCode;
+			Event.Phase = TEXT("Preprocess.PostProcessCode");
+			Event.bSucceeded = false;
+			Event.bFailed = true;
+			Event.PreprocessorSummary.Stage = EAngelscriptPreprocessorSummaryStage::PostProcessCode;
+			Event.PreprocessorSummary.bSucceeded = false;
+			Event.PreprocessorSummary.bHasError = true;
+			Event.PreprocessorSummary.FileCount = 1;
+			Event.PreprocessorSummary.ModuleCount = 1;
+			FAngelscriptPreprocessorFileSummary FileSummary;
+			FileSummary.ModuleName = Host.ModuleName;
+			if (!Host.Code.IsEmpty())
+			{
+				FileSummary.RelativeFilename = Host.Code[0].RelativeFilename;
+				FileSummary.AbsoluteFilename = !Host.Code[0].AbsoluteFilename.IsEmpty()
+					? Host.Code[0].AbsoluteFilename : Host.Code[0].VirtualPath;
+				FileSummary.ProcessedCodeCharacterCount = Host.Code[0].PrebuiltUtf8Source.IsValid()
+					? Host.Code[0].PrebuiltUtf8Source->SourceText.Len()
+					: Host.Code[0].Code.Len();
+			}
+			Event.PreprocessorSummary.ProcessedCodeCharacterCount = FileSummary.ProcessedCodeCharacterCount;
+			Event.PreprocessorSummary.Files.Add(MoveTemp(FileSummary));
+			FAngelscriptCompilationEvents::Broadcast(Event);
+		};
+		for (asEBuilderStage Stage : {asEBuilderStage::SourceReady, asEBuilderStage::DeclarationsCollected})
+		{
+			if (!RunObserved(Stage))
+			{
+				BroadcastPreprocessFailure();
+				OutCandidate.Error = BuilderFailure(Builder);
+				return;
+			}
+		}
+
+		if (Host.bNeedsSinglePassLowering)
+		{
+			FAngelscriptPreprocessorContext LocalContext;
+			const FAngelscriptPreprocessorContext* EffectiveContext = PreprocessorContext;
+			if (EffectiveContext == nullptr)
+			{
+				LocalContext = FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext();
+				EffectiveContext = &LocalContext;
+			}
+			FAngelscriptSinglePassModuleUnit Unit;
+			Unit.Module = &Host;
+			Unit.Builder = &Builder;
+			if (!Host.Code.IsEmpty())
+			{
+				Unit.RelativeFilename = !Host.Code[0].RelativeFilename.IsEmpty()
+					? Host.Code[0].RelativeFilename : Host.Code[0].VirtualPath;
+				Unit.AbsoluteFilename = !Host.Code[0].AbsoluteFilename.IsEmpty()
+					? Host.Code[0].AbsoluteFilename : Host.Code[0].VirtualPath;
+			}
+			FString LowerError;
+			FString LowerFailureFilename;
+			if (!FAngelscriptSinglePassASTLowering::LowerAndProjectBatch(
+				*EffectiveContext, OwnerEngine, MakeArrayView(&Unit, 1), LowerError, &LowerFailureFilename))
+			{
+				const FString RawReason = LowerError.IsEmpty() ? TEXT("Single-pass AST lowering failed.") : LowerError;
+				const FString& FailFile = !LowerFailureFilename.IsEmpty() ? LowerFailureFilename : Unit.AbsoluteFilename;
+				OutCandidate.Error = !FailFile.IsEmpty()
+					? FString::Printf(TEXT("Preprocess failed: %s: %s"), *FailFile, *RawReason)
+					: FString::Printf(TEXT("Preprocess failed: %s"), *RawReason);
+				return;
+			}
+			Host.bNeedsSinglePassLowering = false;
+		}
+
+		if (bRejectUETypeDeclarations
+			&& (!Host.Classes.IsEmpty() || !Host.Enums.IsEmpty() || !Host.Delegates.IsEmpty()))
+		{
+			OutCandidate.Error = TEXT("Transient snippet fast path does not allow UE type declarations.");
+			return;
+		}
+
+		for (asEBuilderStage Stage : {asEBuilderStage::DefinitionsBuilt, asEBuilderStage::LayoutsFinalized})
 		{
 			if (!RunObserved(Stage))
 			{
@@ -1367,6 +1459,14 @@ namespace AngelscriptEngineBuilderJoin_Private
 				? TSharedPtr<const asCSharedSymbolIndexSnapshot, ESPMode::ThreadSafe>(SharedSymbolIndex->FreezeSnapshot())
 				: nullptr;
 
+		FAngelscriptEngine* OwnerEngine = FAngelscriptEngine::TryGetByScriptEngine(&ScriptEngine);
+		const FAngelscriptPreprocessorContext PreprocessorContext =
+			(OwnerEngine != nullptr && FAngelscriptEngine::TryGetCurrentEngine() != OwnerEngine)
+				? FAngelscriptPreprocessorContext::CreateFromEngine(*OwnerEngine)
+				: FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext();
+		const TMap<FString, bool> PreprocessorFlagMap =
+			FAngelscriptSinglePassASTLowering::BuildPreprocessorFlagMap(PreprocessorContext);
+
 		// Single-module fast path: no sibling cross-module dependencies exist, so run the
 		// single-phase Builder directly (avoids two-phase snapshot overhead and preserves
 		// exact single-module stage-failure observability).
@@ -1381,7 +1481,9 @@ namespace AngelscriptEngineBuilderJoin_Private
 				TotalWorkers,
 				bIncludeJITInstructions,
 				SingleCandidate,
-				InitialSnapshot);
+				InitialSnapshot,
+				&PreprocessorContext,
+				OwnerEngine);
 			asCDefinitions* CompiledDefinitions = nullptr;
 			if (!CommitBuiltModuleCandidate(
 				ScriptEngine,
@@ -1458,7 +1560,8 @@ namespace AngelscriptEngineBuilderJoin_Private
 				bIncludeJITInstructions,
 				/*bTwoPhaseDeclarationFirst=*/ bSharedIndexReady,
 				Candidate,
-				InitialSnapshot))
+				InitialSnapshot,
+				&PreprocessorFlagMap))
 			{
 				return;
 			}
@@ -1495,12 +1598,90 @@ namespace AngelscriptEngineBuilderJoin_Private
 						ObserveStage(Pending[Index], Observed.Key, Observed.Value);
 					}
 				}
+				if (FAngelscriptCompilationEvents::HasListeners())
+				{
+					FAngelscriptCompilationEvent Event;
+					Event.Type = EAngelscriptCompilationEventType::PreprocessPostProcessCode;
+					Event.Phase = TEXT("Preprocess.PostProcessCode");
+					Event.bSucceeded = false;
+					Event.bFailed = true;
+					Event.PreprocessorSummary.Stage = EAngelscriptPreprocessorSummaryStage::PostProcessCode;
+					Event.PreprocessorSummary.bSucceeded = false;
+					Event.PreprocessorSummary.bHasError = true;
+					for (const TSharedRef<FAngelscriptModuleDesc>& PendingMod : Pending)
+					{
+						if (!PendingMod->bNeedsSinglePassLowering)
+						{
+							continue;
+						}
+						FAngelscriptPreprocessorFileSummary FileSummary;
+						FileSummary.ModuleName = PendingMod->ModuleName;
+						if (!PendingMod->Code.IsEmpty())
+						{
+							FileSummary.RelativeFilename = PendingMod->Code[0].RelativeFilename;
+							FileSummary.AbsoluteFilename = !PendingMod->Code[0].AbsoluteFilename.IsEmpty()
+								? PendingMod->Code[0].AbsoluteFilename : PendingMod->Code[0].VirtualPath;
+							FileSummary.ProcessedCodeCharacterCount = PendingMod->Code[0].PrebuiltUtf8Source.IsValid()
+								? PendingMod->Code[0].PrebuiltUtf8Source->SourceText.Len()
+								: PendingMod->Code[0].Code.Len();
+						}
+						Event.PreprocessorSummary.ProcessedCodeCharacterCount += FileSummary.ProcessedCodeCharacterCount;
+						Event.PreprocessorSummary.Files.Add(MoveTemp(FileSummary));
+					}
+					Event.PreprocessorSummary.FileCount = Event.PreprocessorSummary.Files.Num();
+					Event.PreprocessorSummary.ModuleCount = Event.PreprocessorSummary.Files.Num();
+					if (Event.PreprocessorSummary.FileCount > 0)
+					{
+						FAngelscriptCompilationEvents::Broadcast(Event);
+					}
+				}
 				OutError = Candidates[Index].Error.IsEmpty() ? TEXT("Phase 1A declaration collection failed.") : Candidates[Index].Error;
 				if (OutFailureFilename && !Pending[Index]->Code.IsEmpty())
 				{
 					*OutFailureFilename = Pending[Index]->Code[0].AbsoluteFilename;
 				}
 				return false;
+			}
+		}
+
+		// Single-pass AST lowering and UE descriptor projection across all raw-source modules
+		// right after DeclarationsCollected and before building the AST dependency graph.
+		TArray<FAngelscriptSinglePassModuleUnit> SinglePassUnits;
+		for (int32 Index = 0; Index < Pending.Num(); ++Index)
+		{
+			if (Pending[Index]->bNeedsSinglePassLowering)
+			{
+				FAngelscriptSinglePassModuleUnit& Unit = SinglePassUnits.AddDefaulted_GetRef();
+				Unit.Module = &Pending[Index].Get();
+				Unit.Builder = Candidates[Index].Builder.Get();
+				if (!Pending[Index]->Code.IsEmpty())
+				{
+					Unit.RelativeFilename = !Pending[Index]->Code[0].RelativeFilename.IsEmpty()
+						? Pending[Index]->Code[0].RelativeFilename : Pending[Index]->Code[0].VirtualPath;
+					Unit.AbsoluteFilename = !Pending[Index]->Code[0].AbsoluteFilename.IsEmpty()
+						? Pending[Index]->Code[0].AbsoluteFilename : Pending[Index]->Code[0].VirtualPath;
+				}
+			}
+		}
+		if (!SinglePassUnits.IsEmpty())
+		{
+			if (!FAngelscriptSinglePassASTLowering::LowerAndProjectBatch(
+				PreprocessorContext, OwnerEngine, SinglePassUnits, OutError, OutFailureFilename))
+			{
+				const FString RawReason = OutError.IsEmpty() ? TEXT("Single-pass AST lowering failed.") : OutError;
+				if (OutFailureFilename && !OutFailureFilename->IsEmpty())
+				{
+					OutError = FString::Printf(TEXT("Preprocess failed: %s: %s"), **OutFailureFilename, *RawReason);
+				}
+				else
+				{
+					OutError = FString::Printf(TEXT("Preprocess failed: %s"), *RawReason);
+				}
+				return false;
+			}
+			for (FAngelscriptSinglePassModuleUnit& Unit : SinglePassUnits)
+			{
+				Unit.Module->bNeedsSinglePassLowering = false;
 			}
 		}
 
@@ -3878,28 +4059,28 @@ bool FAngelscriptEngine::CompileRuntimeModulesFromCacheAndSources(
 			}
 		}
 
-		// 2b. Preprocess & compile WaveMisses via asCBuilder (reusing AttachedScriptSets from prior/current hit waves).
+		// 2b. Build raw module shells & compile WaveMisses via single-pass asCBuilder (reusing AttachedScriptSets from prior/current hit waves).
 		if (!WaveMisses.IsEmpty())
 		{
 			const double CompileStart = FPlatformTime::Seconds();
-			FAngelscriptPreprocessor Preprocessor(FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
-			Preprocessor.SetSourceProvider(&Provider);
+			TArray<FAngelscriptRawModuleBuildInput> RawInputs;
 			for (const FString& ModuleName : WaveMisses)
 			{
 				const FModuleSourceGroup& Group = CurrentGroups[ModuleName];
 				for (int32 SrcIdx : Group.SourceIndices)
 				{
-					Preprocessor.AddSource(Sources[SrcIdx]);
+					RawInputs.Add(FAngelscriptRawModuleBuildInput{ &Sources[SrcIdx], false });
 				}
 			}
-			if (!Preprocessor.Preprocess())
+			TArray<TSharedRef<FAngelscriptModuleDesc>> MissedModules;
+			FString ShellError;
+			if (!FAngelscriptSinglePassASTLowering::BuildRawModuleShells(
+				RawInputs, &Provider, MissedModules, ShellError))
 			{
-				OutDiagnostic = TEXT("Preprocess failed: ") + FormatDiagnostics();
+				OutDiagnostic = TEXT("Source load failed: ") + ShellError;
 				bWavesSucceeded = false;
 				break;
 			}
-
-			TArray<TSharedRef<FAngelscriptModuleDesc>> MissedModules = Preprocessor.GetModulesToCompile();
 			FString FailureFilename;
 			TArray<asCDefinitions*> UpdatedAttachedSets;
 			struct FCapturedMissedModule
@@ -6470,16 +6651,14 @@ void FAngelscriptEngine::InitialCompile()
 	const FAngelscriptPreprocessorContext PreprocessorContext =
 		FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext();
 
-	// Use preprocessor to read authoritative script files.
-	FAngelscriptPreprocessor Preprocessor(PreprocessorContext);
-	Preprocessor.SetSourceProvider(Dependencies.SourceProvider.Get());
-
 	{
 		FAngelscriptScopeTimer Timer(TEXT("load script files from disk"));
 
 		/* Add all files from the script root recursively.*/
 		FindAllScriptSources(Sources);
 
+		TArray<FAngelscriptRawModuleBuildInput> RawInputs;
+		RawInputs.Reserve(Sources.Num());
 		for (const FAngelscriptSource& Source : Sources)
 		{
 			Filenames.Add(FFilenamePair{
@@ -6487,12 +6666,21 @@ void FAngelscriptEngine::InitialCompile()
 				Source.RelativeFilename,
 				Source.VirtualPath.ToString()
 			});
-			Preprocessor.AddSource(Source);
+			RawInputs.Add(FAngelscriptRawModuleBuildInput{ &Source, false });
+		}
+
+		FString ShellError;
+		bSuccess = FAngelscriptSinglePassASTLowering::BuildRawModuleShells(
+			RawInputs,
+			Dependencies.SourceProvider.Get(),
+			ModulesToCompile,
+			ShellError,
+			&PreprocessorContext);
+		if (!bSuccess)
+		{
+			UE_LOG(Angelscript, Error, TEXT("Failed to load script sources: %s"), *ShellError);
 		}
 	}
-
-	bSuccess = Preprocessor.Preprocess();
-	ModulesToCompile = Preprocessor.GetModulesToCompile();
 
 	if (bSuccess)
 	{
@@ -6823,8 +7011,6 @@ bool FAngelscriptEngine::PerformHotReload(
 
 	const FAngelscriptPreprocessorContext PreprocessorContext =
 		FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext();
-	FAngelscriptPreprocessor Preprocessor(PreprocessorContext);
-	Preprocessor.SetSourceProvider(Dependencies.SourceProvider.Get());
 
 	TSet<FFilenamePair> AlreadyDeletedFiles;
 	TArray<FFilenamePair> FileList;
@@ -6851,8 +7037,12 @@ bool FAngelscriptEngine::PerformHotReload(
 		FilesToHotReload.Append(FileList);
 	}
 
-	// Mark all needed files for preprocessing
+	// Build raw module shells for all directly changed/deleted files
 	TSet<FString> DeletedModuleNames;
+	TArray<FAngelscriptSource> ReloadSources;
+	TArray<bool> ReloadDeletedFlags;
+	ReloadSources.Reserve(FilesToHotReload.Num());
+	ReloadDeletedFlags.Reserve(FilesToHotReload.Num());
 	for (const auto& PathPair : FilesToHotReload)
 	{
 		const bool bTreatAsDeleted = AlreadyDeletedFiles.Num() != 0 && AlreadyDeletedFiles.Contains(PathPair);
@@ -6871,31 +7061,39 @@ bool FAngelscriptEngine::PerformHotReload(
 				}
 			}
 		}
-		Preprocessor.AddSource(
-			AngelscriptEngineSourceProvider_Private::MakeSourceFromFilenamePair(PathPair),
-			false,
-			bTreatAsDeleted);
+		ReloadSources.Add(AngelscriptEngineSourceProvider_Private::MakeSourceFromFilenamePair(PathPair));
+		ReloadDeletedFlags.Add(bTreatAsDeleted);
 	}
 
-	bool bPreprocessSuccess = Preprocessor.Preprocess();
-	if (!bPreprocessSuccess)
+	TArray<FAngelscriptRawModuleBuildInput> ReloadInputs;
+	ReloadInputs.Reserve(ReloadSources.Num());
+	for (int32 Index = 0; Index < ReloadSources.Num(); ++Index)
 	{
-		UE_LOG(Angelscript, Error, TEXT("Hot reload failed in preprocessing. Keeping all old angelscript code."));
+		ReloadInputs.Add(FAngelscriptRawModuleBuildInput{ &ReloadSources[Index], ReloadDeletedFlags[Index] });
+	}
+
+	TArray<TSharedRef<FAngelscriptModuleDesc>> ModulesToCompile;
+	FString ReloadShellError;
+	if (!FAngelscriptSinglePassASTLowering::BuildRawModuleShells(
+		ReloadInputs,
+		Dependencies.SourceProvider.Get(),
+		ModulesToCompile,
+		ReloadShellError,
+		&PreprocessorContext))
+	{
+		UE_LOG(Angelscript, Error, TEXT("Hot reload failed loading sources (%s). Keeping all old angelscript code."), *ReloadShellError);
 		PreviouslyFailedReloadFiles.Append(FileList);
 		EmitDiagnostics();
 		return false;
 	}
 
-	// Notify for progress after preprocessor
+	// Notify for progress after source loading
 	SlowTask.EnterProgressFrame(2.5f);
 
-	// Preprocessing is side-effect free for the active VM. Once it has
-	// succeeded, retire any leaf that still owns objects from a module which
+	// Retire any leaf that still owns objects from a module which
 	// is about to be replaced. This deliberately happens before class
 	// generation swaps the module so AfterEach/teardown callbacks still
 	// execute against the generation that created the leaf.
-	TArray<TSharedRef<FAngelscriptModuleDesc>> ModulesToCompile =
-		Preprocessor.GetModulesToCompile();
 	TSet<FString> ReloadedModuleNames;
 	ReloadedModuleNames.Reserve(ModulesToCompile.Num());
 	for (const TSharedRef<FAngelscriptModuleDesc>& Module : ModulesToCompile)
@@ -6942,28 +7140,31 @@ bool FAngelscriptEngine::PerformHotReload(
 					ScriptTestHotReloadRunner->CancelModulesBeforeReload(ModuleNames);
 				}
 			}
-			FAngelscriptPreprocessor DepPreprocessor(PreprocessorContext);
-			DepPreprocessor.SetSourceProvider(Dependencies.SourceProvider.Get());
+			TArray<FAngelscriptSource> DepSources;
 			for (const FString& ModName : ModuleNames)
 			{
 				if (const TSharedRef<FAngelscriptModuleDesc>* Existing = ActiveModules.Find(MakeModuleName(ModName)))
 				{
 					for (const FAngelscriptModuleDesc::FCodeSection& Section : (*Existing)->Code)
 					{
-						DepPreprocessor.AddSource(
-							AngelscriptEngineSourceProvider_Private::MakeSourceFromFilenamePair(
-								FFilenamePair{ Section.AbsoluteFilename, Section.RelativeFilename, Section.VirtualPath }),
-							false,
-							false);
+						DepSources.Add(AngelscriptEngineSourceProvider_Private::MakeSourceFromFilenamePair(
+							FFilenamePair{ Section.AbsoluteFilename, Section.RelativeFilename, Section.VirtualPath }));
 					}
 				}
 			}
-			if (!DepPreprocessor.Preprocess())
+			TArray<FAngelscriptRawModuleBuildInput> DepInputs;
+			DepInputs.Reserve(DepSources.Num());
+			for (const FAngelscriptSource& DepSource : DepSources)
 			{
-				return false;
+				DepInputs.Add(FAngelscriptRawModuleBuildInput{ &DepSource, false });
 			}
-			OutModules = DepPreprocessor.GetModulesToCompile();
-			return true;
+			FString DepShellError;
+			return FAngelscriptSinglePassASTLowering::BuildRawModuleShells(
+				DepInputs,
+				Dependencies.SourceProvider.Get(),
+				OutModules,
+				DepShellError,
+				&PreprocessorContext);
 		};
 	ECompileResult Result =
 		CompileModules(
@@ -8017,6 +8218,8 @@ bool FAngelscriptEngine::CompileTransientSnippetModule(
 		bIgnoreCompileErrorDiagnostics = false;
 	};
 
+	const FAngelscriptPreprocessorContext PreprocessorContext =
+		FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext();
 	AngelscriptEngineBuilderJoin_Private::FBuiltModuleCandidate Candidate;
 	AngelscriptEngineBuilderJoin_Private::BuildModuleCandidateThroughBuilder(
 		*Module,
@@ -8025,7 +8228,11 @@ bool FAngelscriptEngine::CompileTransientSnippetModule(
 		AttachedScriptSets,
 		/*InnerWorkerCount=*/ 1,
 		bIncludeJITInstructions,
-		Candidate);
+		Candidate,
+		/*SharedSymbolIndex=*/ nullptr,
+		&PreprocessorContext,
+		this,
+		/*bRejectUETypeDeclarations=*/ true);
 
 	asCDefinitions* CompiledDefinitions = nullptr;
 	FString CommitError;

@@ -129,12 +129,10 @@ int UseShared()
 
 	void FilenameToModuleNameOnlyStripsTerminalExtension()
 	{
-		FAngelscriptPreprocessor Preprocessor(FAngelscriptPreprocessorContext{});
-
-		const FString FolderAsModuleName    = Preprocessor.FilenameToModuleName(TEXT("Tests/Foo.as/Bar.as"));
-		const FString RegularModuleName     = Preprocessor.FilenameToModuleName(TEXT("Tests/Foo/Bar.as"));
-		const FString BackslashModuleName   = Preprocessor.FilenameToModuleName(TEXT("Tests\\Foo\\Bar.as"));
-		const FString AssetSuffixModuleName = Preprocessor.FilenameToModuleName(TEXT("Tests/Foo.as/Baz.asset.as"));
+		const FString FolderAsModuleName    = FAngelscriptSinglePassASTLowering::FilenameToModuleName(TEXT("Tests/Foo.as/Bar.as"));
+		const FString RegularModuleName     = FAngelscriptSinglePassASTLowering::FilenameToModuleName(TEXT("Tests/Foo/Bar.as"));
+		const FString BackslashModuleName   = FAngelscriptSinglePassASTLowering::FilenameToModuleName(TEXT("Tests\\Foo\\Bar.as"));
+		const FString AssetSuffixModuleName = FAngelscriptSinglePassASTLowering::FilenameToModuleName(TEXT("Tests/Foo.as/Baz.asset.as"));
 
 		ASSERT_THAT(AreEqual(
 			FString(TEXT("Tests.Foo.as.Bar")),

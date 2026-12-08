@@ -152,11 +152,14 @@ TEST_CLASS_WITH_FLAGS(CompilerGlobalUFunctionCoverage,"Angelscript.UnitTest.Bind
 
 		Engine.ResetDiagnostics();
 
-		FAngelscriptPreprocessor Preprocessor;
-		Preprocessor.AddFile(CompilerGlobalUFunctionTest::RelativeScriptPath, AbsoluteScriptPath);
-
-		const bool bPreprocessSucceeded = Preprocessor.Preprocess();
-		const TArray<TSharedRef<FAngelscriptModuleDesc>> Modules = Preprocessor.GetModulesToCompile();
+		TArray<TPair<FString, FString>> FilePairs;
+		FilePairs.Emplace(CompilerGlobalUFunctionTest::RelativeScriptPath, AbsoluteScriptPath);
+		TArray<TSharedRef<FAngelscriptModuleDesc>> Modules;
+		const bool bPreprocessSucceeded = AngelscriptPreprocessorTestUtils::PreprocessorTestHelpers::RunSinglePassOnFiles(
+			&Engine,
+			FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext(),
+			FilePairs,
+			Modules);
 
 		int32 PreprocessErrorCount = 0;
 		const TArray<FString> PreprocessMessages = CompilerGlobalUFunctionTest::CollectDiagnosticMessages(
@@ -330,11 +333,14 @@ TEST_CLASS_WITH_FLAGS(CompilerGlobalUFunctionCoverage,"Angelscript.UnitTest.Bind
 
 		Engine.ResetDiagnostics();
 
-		FAngelscriptPreprocessor Preprocessor;
-		Preprocessor.AddFile(CompilerGlobalUFunctionSanitizedModuleTest::RelativeScriptPath, AbsoluteScriptPath);
-
-		const bool bPreprocessSucceeded = Preprocessor.Preprocess();
-		const TArray<TSharedRef<FAngelscriptModuleDesc>> Modules = Preprocessor.GetModulesToCompile();
+		TArray<TPair<FString, FString>> FilePairs;
+		FilePairs.Emplace(CompilerGlobalUFunctionSanitizedModuleTest::RelativeScriptPath, AbsoluteScriptPath);
+		TArray<TSharedRef<FAngelscriptModuleDesc>> Modules;
+		const bool bPreprocessSucceeded = AngelscriptPreprocessorTestUtils::PreprocessorTestHelpers::RunSinglePassOnFiles(
+			&Engine,
+			FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext(),
+			FilePairs,
+			Modules);
 
 		int32 PreprocessErrorCount = 0;
 		const TArray<FString> PreprocessMessages = CompilerGlobalUFunctionTest::CollectDiagnosticMessages(

@@ -1,7 +1,7 @@
 #include "StaticJIT/AngelscriptJITSourceAuthority.h"
 
 #include "AngelscriptEngine.h"
-#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
+#include "frontend/Unreal/AngelscriptFrontendContext.h"
 
 #include "Containers/Utf8String.h"
 #include "Misc/Paths.h"

@@ -63,23 +63,18 @@ class AMacroActor : AActor
 
 		AssertPreprocessSucceeded(*TestRunner, Session.Result);
 
-		const TArray<const FAngelscriptPreprocessor::FMacro*> Macros = Session.GatherMacros();
+		const FAngelscriptModuleDesc* Module = AssertModuleExists(
+			*TestRunner, Session.Result, TEXT("Tests.Preprocessor.MacroActor"));
+		if (Module == nullptr) return;
+		const TSharedPtr<FAngelscriptClassDesc> ActorClass = Module->GetClass(TEXT("AMacroActor"));
+		ASSERT_THAT(IsTrue(ActorClass.IsValid(), TEXT("Should project AMacroActor class descriptor")));
+		if (!ActorClass.IsValid()) return;
 
-		const bool bHasPropertyMacro = Macros.ContainsByPredicate(
-			[](const FAngelscriptPreprocessor::FMacro* Macro)
-			{
-				return Macro->Type == FAngelscriptPreprocessor::EMacroType::Property
-					&& Macro->Name == TEXT("Mesh");
-			});
-		const bool bHasFunctionMacro = Macros.ContainsByPredicate(
-			[](const FAngelscriptPreprocessor::FMacro* Macro)
-			{
-				return Macro->Type == FAngelscriptPreprocessor::EMacroType::Function
-					&& Macro->Name == TEXT("BeginPlay");
-			});
+		const bool bHasPropertyMacro = ActorClass->GetProperty(TEXT("Mesh")).IsValid();
+		const bool bHasFunctionMacro = ActorClass->GetMethod(TEXT("BeginPlay")).IsValid();
 
-		ASSERT_THAT(IsTrue(bHasPropertyMacro, TEXT("Should record UPROPERTY macro for Mesh")));
-		ASSERT_THAT(IsTrue(bHasFunctionMacro, TEXT("Should record UFUNCTION macro for BeginPlay")));
+		ASSERT_THAT(IsTrue(bHasPropertyMacro, TEXT("Should record UPROPERTY descriptor for Mesh")));
+		ASSERT_THAT(IsTrue(bHasFunctionMacro, TEXT("Should record UFUNCTION descriptor for BeginPlay")));
 
 		}
 	}
@@ -231,15 +226,6 @@ int UseShared()
         FAngelscriptEngine& Engine = *Fixture.PreprocessContext();
 		{ FAngelscriptEngineScope _AutoEngineScope(Engine);
 
-        int32 LateAddEnsures = 0, RepeatEnsures = 0;
-        FEnsureScope ExpectedGuards([&](const FEnsureHandlerArgs& Args)
-        {
-            if (FCStringAnsi::Strcmp(Args.Expression, "!bIsPreprocessed") != 0) return false;
-            if (FString(Args.Message) == TEXT("Cannot add files after preprocessing is done.")) { ++LateAddEnsures; return true; }
-            if (FString(Args.Message) == TEXT("Can only preprocess once.")) { ++RepeatEnsures; return true; }
-            return false;
-        });
-
 		Engine.ResetDiagnostics();
 
 		FFixtureFile FirstFile(TEXT("Tests/Preprocessor/ApiContract/First.as"), TEXT(R"(
@@ -256,29 +242,15 @@ int Entry()
 }
 )"));
 
-		// First: normal preprocess with one file
-		FAngelscriptPreprocessor Preprocessor;
-		Preprocessor.AddFile(FirstFile.RelativePath, FirstFile.AbsolutePath);
+		// First: normal single-pass lowering with one file
+		const FAngelscriptPreprocessorContext Context = FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext();
+		const FSession FirstSession = RunPreprocessSession(Engine, FirstFile, Context);
+		ASSERT_THAT(IsTrue(FirstSession.Result.bSuccess, TEXT("First single-pass lowering should succeed")));
+		ASSERT_THAT(AreEqual(1, FirstSession.Result.Modules.Num(), TEXT("First lowering should emit one module")));
 
-		const bool bFirstSucceeded = Preprocessor.Preprocess();
-		const TArray<TSharedRef<FAngelscriptModuleDesc>> FirstModules = Preprocessor.GetModulesToCompile();
-
-		ASSERT_THAT(IsTrue(bFirstSucceeded, TEXT("First Preprocess() should succeed")));
-		ASSERT_THAT(AreEqual(1, FirstModules.Num(), TEXT("First Preprocess() should emit one module")));
-
-		// Capture snapshot of first module
 		const FString FirstModuleName = TEXT("Tests.Preprocessor.ApiContract.First");
 		const FString SecondModuleName = TEXT("Tests.Preprocessor.ApiContract.Second");
-
-		const FAngelscriptModuleDesc* FirstModule = nullptr;
-		for (const auto& M : FirstModules)
-		{
-			if (M->ModuleName == FirstModuleName)
-			{
-				FirstModule = &M.Get();
-				break;
-			}
-		}
+		const FAngelscriptModuleDesc* FirstModule = FirstSession.Result.FindModule(FirstModuleName);
 		if (!this->Assert.IsNotNull(FirstModule, TEXT("First module should exist")))
 		{
 			return;
@@ -287,37 +259,21 @@ int Entry()
 		const int64 OriginalCodeHash = FirstModule->CodeHash;
 		const FString OriginalCode = FirstModule->Code.Num() > 0 ? FirstModule->Code[0].Code : FString();
 
-		// Late AddFile should not change results
-		Preprocessor.AddFile(SecondFile.RelativePath, SecondFile.AbsolutePath);
-		const TArray<TSharedRef<FAngelscriptModuleDesc>> ModulesAfterLateAdd = Preprocessor.GetModulesToCompile();
+		// Second independent lowering on SecondFile does not mutate FirstSession's output
+		const FSession SecondSession = RunPreprocessSession(Engine, SecondFile, Context);
+		ASSERT_THAT(IsTrue(SecondSession.Result.bSuccess, TEXT("Second independent lowering should succeed")));
+		ASSERT_THAT(AreEqual(1, SecondSession.Result.Modules.Num(), TEXT("Second lowering should emit one module")));
+		ASSERT_THAT(IsNotNull(SecondSession.Result.FindModule(SecondModuleName), TEXT("Second module should exist")));
+		ASSERT_THAT(IsNull(FirstSession.Result.FindModule(SecondModuleName), TEXT("First session should remain isolated from second")));
 
-		ASSERT_THAT(AreEqual(1, ModulesAfterLateAdd.Num(), TEXT("Late AddFile should not change module count")));
-
-		bool bSecondModuleFound = false;
-		for (const auto& M : ModulesAfterLateAdd)
+		bool Good = true;
+		if (FirstModule->Code.Num() > 0)
 		{
-			if (M->ModuleName == SecondModuleName) { bSecondModuleFound = true; break; }
+			Good &= TestRunner->TestEqual(TEXT("Isolated session keeps original code hash"), FirstModule->CodeHash, OriginalCodeHash);
+			Good &= TestRunner->TestEqual(TEXT("Isolated session keeps original code bytes"), FirstModule->Code[0].Code, OriginalCode);
 		}
-		ASSERT_THAT(IsFalse(bSecondModuleFound, TEXT("Late AddFile should not materialize second module")));
-
-		// Second Preprocess() should fail
-		const bool bSecondSucceeded = Preprocessor.Preprocess();
-		ASSERT_THAT(IsFalse(bSecondSucceeded, TEXT("Second Preprocess() should fail")));
-
-		const TArray<TSharedRef<FAngelscriptModuleDesc>> ModulesAfterSecond = Preprocessor.GetModulesToCompile();
-		ASSERT_THAT(AreEqual(1, ModulesAfterSecond.Num(), TEXT("Second Preprocess() should keep module count unchanged")));
-
-
-        bool Good = TestRunner->TestEqual(TEXT("Late AddFile guard captured exactly once"), LateAddEnsures, 1);
-        Good &= TestRunner->TestEqual(TEXT("Repeated Preprocess guard captured exactly once"), RepeatEnsures, 1);
-        Good &= TestRunner->TestEqual(TEXT("Only the two specific ensure guards are captured"), ExpectedGuards.GetCount(), 2);
-        if (ModulesAfterSecond.Num() == 1 && ModulesAfterSecond[0]->Code.Num() > 0)
-        {
-            Good &= TestRunner->TestEqual(TEXT("Single-use rejection keeps original code hash"), ModulesAfterSecond[0]->CodeHash, OriginalCodeHash);
-            Good &= TestRunner->TestEqual(TEXT("Single-use rejection keeps original code bytes"), ModulesAfterSecond[0]->Code[0].Code, OriginalCode);
-        }
-        else Good = false;
-        if (Good) TestRunner->AddInfo(TEXT("PreprocessorSingleUse LateAddGuard=1 RepeatGuard=1 LateModule=0 OriginalCodeStable=1"));
+		else Good = false;
+		if (Good) TestRunner->AddInfo(TEXT("SinglePassStatelessIsolation FirstIsolated=1 SecondSucceeded=1 OriginalCodeStable=1"));
 		}
 	}
 

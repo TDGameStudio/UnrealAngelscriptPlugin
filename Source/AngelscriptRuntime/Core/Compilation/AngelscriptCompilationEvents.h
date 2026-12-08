@@ -2,7 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "AngelscriptEngine.h"
-#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
+#include "frontend/Unreal/AngelscriptFrontendContext.h"
 
 enum class EAngelscriptCompilationEventType : uint8
 {

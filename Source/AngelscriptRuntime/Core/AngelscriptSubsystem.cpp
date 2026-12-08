@@ -8,7 +8,12 @@
 #include "HAL/FileManager.h"
 #include "HAL/PlatformTime.h"
 #include "Misc/Paths.h"
-#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
+#include "frontend/Unreal/AngelscriptSinglePassASTLowering.h"
+#include "StartAngelscriptHeaders.h"
+#include "as_builder.h"
+#include "frontend/AST/as_type_context.h"
+#include "frontend/Basic/as_diagnostic_renderer.h"
+#include "EndAngelscriptHeaders.h"
 #if WITH_EDITOR
 #include "Editor.h"
 #include "Editor/EditorEngine.h"
@@ -128,16 +133,100 @@ void UAngelscriptSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 		};
 		PreContext.StaticNameInterner = [](const FName&) { return 0; };
 
-		FAngelscriptPreprocessor Preprocessor(PreContext);
-		Preprocessor.SetSourceProvider(&DiskProvider);
+		TArray<FAngelscriptRawModuleBuildInput> RawInputs;
+		RawInputs.Reserve(Sources.Num());
 		for (const FAngelscriptSource& Source : Sources)
 		{
-			Preprocessor.AddSource(Source);
+			RawInputs.Add(FAngelscriptRawModuleBuildInput{ &Source, false });
 		}
-		if (!Preprocessor.Preprocess())
+		TArray<TSharedRef<FAngelscriptModuleDesc>> Modules;
+		FString ShellError;
+		if (!FAngelscriptSinglePassASTLowering::BuildRawModuleShells(RawInputs, &DiskProvider, Modules, ShellError, &PreContext))
 		{
 			Candidate.bCompileSucceeded = false;
-			Candidate.Diagnostic = TEXT("Async preprocess failed: ") + FString::Join(BgDiagnostics, TEXT("\n"));
+			Candidate.Diagnostic = TEXT("Async source load failed: ") + ShellError;
+			return Candidate;
+		}
+
+		const TMap<FString, bool> FlagMap = FAngelscriptSinglePassASTLowering::BuildPreprocessorFlagMap(PreContext);
+		const TSharedRef<asCTypeContext, ESPMode::ThreadSafe> CheckTypeContext =
+			MakeShared<asCTypeContext, ESPMode::ThreadSafe>(asSTypeContextOptions{});
+		TArray<TUniquePtr<asCBuilder>> Builders;
+		Builders.Reserve(Modules.Num());
+		TArray<FAngelscriptSinglePassModuleUnit> SinglePassUnits;
+		SinglePassUnits.Reserve(Modules.Num());
+
+		for (const TSharedRef<FAngelscriptModuleDesc>& Module : Modules)
+		{
+			if (CancelFlag->Load())
+			{
+				Candidate.bCancelled = true;
+				return Candidate;
+			}
+			if (Module->Code.IsEmpty() || !Module->Code[0].PrebuiltUtf8Source.IsValid())
+			{
+				continue;
+			}
+			asSBuilderOptions Options;
+			Options.StableScope = TEXT("async-reload-check:") + Module->ModuleName;
+			Options.TypeContext = CheckTypeContext;
+			Options.WorkerCount = 1;
+			Options.PreprocessorFlags = FlagMap;
+			Options.PreprocessorIfdefRequiresEnabled = true;
+			Options.TagSourceValueStorage = true;
+			Options.ReadOnlyValueParameters = true;
+			Options.NativeCallableLayouts = {
+				sizeof(FScriptDelegate), alignof(FScriptDelegate),
+				sizeof(FMulticastScriptDelegate), alignof(FMulticastScriptDelegate)
+			};
+			TArray<TSharedRef<const FAngelscriptSource, ESPMode::ThreadSafe>> BuilderSources;
+			BuilderSources.Add(Module->Code[0].PrebuiltUtf8Source.ToSharedRef());
+			TUniquePtr<asCBuilder> Builder = MakeUnique<asCBuilder>(BuilderSources, Options);
+			if (!Builder->RunThrough(asEBuilderStage::DeclarationsCollected))
+			{
+				const auto DiagResult = Builder->CaptureDiagnosticResult();
+				TArray<FString> ParseErrors;
+				for (const auto& Group : DiagResult->GetVisibleGroups())
+				{
+					if (const auto* Desc = asFindDiagnosticCatalog(Group.Primary.DiagnosticID))
+					{
+						const FString Msg = asCDiagnosticRenderer::Render(Desc->Format, Group.Primary);
+						asSPresumedLocation Loc;
+						if (Group.Primary.bHasLocation && DiagResult->GetSources().TryGetPresumedLocation(Group.Primary.PrimaryRange.Begin, Loc))
+						{
+							ParseErrors.Add(FString::Printf(TEXT("%s(%u:%u): %s"), *Module->Code[0].AbsoluteFilename, Loc.Line, Loc.Column, *Msg));
+						}
+						else
+						{
+							ParseErrors.Add(Msg);
+						}
+					}
+				}
+				Candidate.bCompileSucceeded = false;
+				Candidate.Diagnostic = TEXT("Async frontend parse failed: ") + FString::Join(ParseErrors, TEXT("\n"));
+				return Candidate;
+			}
+
+			FAngelscriptSinglePassModuleUnit& Unit = SinglePassUnits.AddDefaulted_GetRef();
+			Unit.Module = &Module.Get();
+			Unit.Builder = Builder.Get();
+			Unit.RelativeFilename = Module->Code[0].RelativeFilename;
+			Unit.AbsoluteFilename = Module->Code[0].AbsoluteFilename;
+			Builders.Add(MoveTemp(Builder));
+		}
+
+		if (CancelFlag->Load())
+		{
+			Candidate.bCancelled = true;
+			return Candidate;
+		}
+
+		FString LowerError;
+		if (!FAngelscriptSinglePassASTLowering::LowerAndProjectBatch(PreContext, /*Engine=*/ nullptr, SinglePassUnits, LowerError))
+		{
+			Candidate.bCompileSucceeded = false;
+			Candidate.Diagnostic = TEXT("Async frontend lowering failed: ")
+				+ (!BgDiagnostics.IsEmpty() ? FString::Join(BgDiagnostics, TEXT("\n")) : LowerError);
 			return Candidate;
 		}
 

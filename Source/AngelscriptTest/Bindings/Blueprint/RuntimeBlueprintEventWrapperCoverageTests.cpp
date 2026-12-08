@@ -35,15 +35,16 @@ using namespace ScriptClassCoverageUtils;
             ||!Test.TestTrue(TEXT("Complete original event wrapper source reaches disk"),FFileHelper::SaveStringToFile(Source,*Path)))return false;
         auto* Owner=FAngelscriptEngine::TryGetByScriptEngine(Fixture->Runtime.CompiledOwner->GetScriptEngine());Owner->ResetDiagnostics();
         int32 Observed=0;
-        const auto Hook=FAngelscriptPreprocessor::OnPostProcessCode.AddLambda([&](FAngelscriptPreprocessor& Processor)
+        const FDelegateHandle Hook=FAngelscriptCompilationEvents::RegisterListener([&](const FAngelscriptCompilationEvent& Event)
         {
-            const auto Actual=Processor.GetSummary();
+            if(Event.Type!=EAngelscriptCompilationEventType::PreprocessPostProcessCode)return;
+            const auto& Actual=Event.PreprocessorSummary;
             for(const auto& File:Actual.Files)
                 if(FPaths::IsSamePath(File.AbsoluteFilename,Path)&&File.ModuleName==ModuleName.ToString()
                     &&File.ProcessedCodeCharacterCount>0&&Actual.Stage==EAngelscriptPreprocessorSummaryStage::PostProcessCode)
                 {Summary.bUsedPreprocessor=true;++Observed;}
         });
-        ON_SCOPE_EXIT{FAngelscriptPreprocessor::OnPostProcessCode.Remove(Hook);};
+        ON_SCOPE_EXIT{FAngelscriptCompilationEvents::UnregisterListener(Hook);};
         const auto Result=Fixture->Runtime.CompiledOwner->ReloadSources(EAngelscriptSourceReloadMode::Structural);
         Summary.bCompileSucceeded=Result==EAngelscriptSourceReloadResult::Applied;
         for(const auto& Pair:Owner->Diagnostics)for(const auto& D:Pair.Value.Diagnostics)Summary.Diagnostics.Add({D.Message,D.bIsError});
@@ -133,15 +134,15 @@ public:
 	}
 	)AS");
         const FString Path=CompilerBlueprintEventWrapperTest::WriteFixture(Runtime,CompilerBlueprintEventWrapperTest::RelativeScriptPath,ScriptSource);
-        Engine.ResetDiagnostics();FAngelscriptPreprocessor Processor;Processor.AddFile(CompilerBlueprintEventWrapperTest::RelativeScriptPath,Path);
-        ASSERT_THAT(IsTrue(Processor.Preprocess()));const auto Modules=Processor.GetModulesToCompile();ASSERT_THAT(AreEqual(1,Modules.Num()));
+        Engine.ResetDiagnostics();
+        TArray<TPair<FString,FString>> FilePairs;FilePairs.Emplace(CompilerBlueprintEventWrapperTest::RelativeScriptPath,Path);
+        TArray<TSharedRef<FAngelscriptModuleDesc>> Modules;
+        ASSERT_THAT(IsTrue(AngelscriptPreprocessorTestUtils::PreprocessorTestHelpers::RunSinglePassOnFiles(&Engine,FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext(),FilePairs,Modules)));
+        ASSERT_THAT(AreEqual(1,Modules.Num()));
         const auto Class=Modules[0]->GetClass(CompilerBlueprintEventWrapperTest::ClassName);ASSERT_THAT(IsTrue(Class.IsValid()));
         const auto Event=Class->GetMethod(TEXT("Compute"));ASSERT_THAT(IsTrue(Event.IsValid()));
         ASSERT_THAT(IsTrue(Event->bBlueprintEvent));ASSERT_THAT(IsTrue(Event->bCanOverrideEvent));ASSERT_THAT(IsFalse(Event->bBlueprintCallable));
         ASSERT_THAT(AreEqual(FString(TEXT("Compute_Implementation")),Event->ScriptFunctionName));
-        const FString& Code=Modules[0]->Code[0].Code;
-        ASSERT_THAT(IsTrue(Code.Contains(TEXT("__AS_InvokeBlueprintEventReturn(this,"))));
-        ASSERT_THAT(IsFalse(Code.Contains(TEXT("__Evt_Execute("))));ASSERT_THAT(IsFalse(Code.Contains(TEXT("__Evt_PushArgument"))));
         FAngelscriptCompileTraceSummary Summary;
         ASSERT_THAT(IsTrue(CompileModuleWithSummary(&Runtime,ECompileType::FullReload,CompilerBlueprintEventWrapperTest::ModuleName,CompilerBlueprintEventWrapperTest::RelativeScriptPath,ScriptSource,true,Summary)));
         ASSERT_THAT(IsTrue(Summary.bUsedPreprocessor));ASSERT_THAT(IsTrue(Summary.bCompileSucceeded));ASSERT_THAT(AreEqual(0,Summary.Diagnostics.Num()));
@@ -175,15 +176,15 @@ public:
 	}
 	)AS");
         const FString Path=CompilerBlueprintEventWrapperTest::WriteFixture(Runtime,CompilerBlueprintEventMixedPushTest::RelativeScriptPath,ScriptSource);
-        Engine.ResetDiagnostics();FAngelscriptPreprocessor Processor;Processor.AddFile(CompilerBlueprintEventMixedPushTest::RelativeScriptPath,Path);
-        ASSERT_THAT(IsTrue(Processor.Preprocess()));const auto Modules=Processor.GetModulesToCompile();ASSERT_THAT(AreEqual(1,Modules.Num()));
+        Engine.ResetDiagnostics();
+        TArray<TPair<FString,FString>> FilePairs;FilePairs.Emplace(CompilerBlueprintEventMixedPushTest::RelativeScriptPath,Path);
+        TArray<TSharedRef<FAngelscriptModuleDesc>> Modules;
+        ASSERT_THAT(IsTrue(AngelscriptPreprocessorTestUtils::PreprocessorTestHelpers::RunSinglePassOnFiles(&Engine,FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext(),FilePairs,Modules)));
+        ASSERT_THAT(AreEqual(1,Modules.Num()));
         const auto Class=Modules[0]->GetClass(CompilerBlueprintEventMixedPushTest::ClassName);ASSERT_THAT(IsTrue(Class.IsValid()));
         const auto Event=Class->GetMethod(TEXT("EvaluateMixedPush"));ASSERT_THAT(IsTrue(Event.IsValid()));
         ASSERT_THAT(IsTrue(Event->bBlueprintEvent));ASSERT_THAT(IsTrue(Event->bCanOverrideEvent));ASSERT_THAT(IsFalse(Event->bBlueprintCallable));
         ASSERT_THAT(AreEqual(FString(TEXT("EvaluateMixedPush_Implementation")),Event->ScriptFunctionName));
-        const FString& Code=Modules[0]->Code[0].Code;
-        ASSERT_THAT(IsTrue(Code.Contains(TEXT("__AS_InvokeBlueprintEventReturn(this,"))));
-        ASSERT_THAT(IsFalse(Code.Contains(TEXT("__Evt_Execute("))));ASSERT_THAT(IsFalse(Code.Contains(TEXT("__Evt_PushArgument"))));
         FAngelscriptCompileTraceSummary Summary;
         ASSERT_THAT(IsTrue(CompileModuleWithSummary(&Runtime,ECompileType::FullReload,CompilerBlueprintEventMixedPushTest::ModuleName,CompilerBlueprintEventMixedPushTest::RelativeScriptPath,ScriptSource,true,Summary)));
         ASSERT_THAT(IsTrue(Summary.bUsedPreprocessor));ASSERT_THAT(IsTrue(Summary.bCompileSucceeded));ASSERT_THAT(AreEqual(0,Summary.Diagnostics.Num()));

@@ -7,7 +7,7 @@
 #include "Misc/Guid.h"
 #include "Misc/Paths.h"
 #include "Misc/ScopeExit.h"
-#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
+#include "frontend/Unreal/AngelscriptSinglePassASTLowering.h"
 #if WITH_ANGELSCRIPT_TESTS
 namespace ComposeRejectionCoveragePrivate
 {
@@ -254,16 +254,17 @@ private:
 			return false;
 		}
 
-		FAngelscriptPreprocessor Preprocessor;
-		Preprocessor.AddFile(RelativeFilename, OutPreparedModules.AbsoluteFilename);
-		if (!Preprocessor.Preprocess())
+		const FAngelscriptSource Source = FAngelscriptSource::FromGameFile(
+			RelativeFilename, OutPreparedModules.AbsoluteFilename);
+		const FAngelscriptRawModuleBuildInput Inputs[] = { {&Source, false} };
+		FString BuildError;
+		if (!FAngelscriptSinglePassASTLowering::BuildRawModuleShells(
+			Inputs, nullptr, OutPreparedModules.Modules, BuildError))
 		{
-			Test.AddInfo(Engine.FormatDiagnostics());
-			Test.AddError(TEXT("ComposeOntoClass missing-target test failed to preprocess the prepared annotated module."));
+			Test.AddInfo(BuildError);
+			Test.AddError(TEXT("ComposeOntoClass missing-target test failed to build raw module shell for the prepared annotated module."));
 			return false;
 		}
-
-		OutPreparedModules.Modules = Preprocessor.GetModulesToCompile();
 		FNoDiscardAsserter LocalAssert(Test);
 		if (!LocalAssert.AreEqual(
 			1,

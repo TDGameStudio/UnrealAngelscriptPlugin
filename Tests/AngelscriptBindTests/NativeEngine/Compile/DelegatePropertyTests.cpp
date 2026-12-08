@@ -4,7 +4,7 @@
 #include "AngelscriptEngine.h"
 #include "Binds/Bind_Delegates.h"
 #include "AngelscriptDescriptors.h"
-#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
+#include "frontend/Unreal/AngelscriptSinglePassASTLowering.h"
 
 #include "StartAngelscriptHeaders.h"
 #include "as_context.h"
@@ -70,14 +70,16 @@ namespace DelegatePropertyTests
 			OutError = FString::Printf(TEXT("could not write %s"), *AbsoluteFilename);
 			return false;
 		}
-		FAngelscriptPreprocessor Preprocessor;
-		Preprocessor.AddFile(RelativeFilename, AbsoluteFilename);
-		if (!Preprocessor.Preprocess())
+		const FAngelscriptSource Source = FAngelscriptSource::FromGameFile(RelativeFilename, AbsoluteFilename);
+		const FAngelscriptRawModuleBuildInput Inputs[] = { {&Source, false} };
+		if (!FAngelscriptSinglePassASTLowering::BuildRawModuleShells(Inputs, nullptr, OutModules, OutError))
 		{
-			OutError = TEXT("preprocessor failed");
+			if (OutError.IsEmpty())
+			{
+				OutError = TEXT("raw module shell build failed");
+			}
 			return false;
 		}
-		OutModules = Preprocessor.GetModulesToCompile();
 		if (OutModules.Num() != 1)
 		{
 			OutError = FString::Printf(TEXT("expected 1 module, got %d"), OutModules.Num());

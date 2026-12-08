@@ -12,10 +12,17 @@ PreprocessorTestHelpers::FResult RunPreprocess(FAngelscriptEngine& Engine, const
 {
     PreprocessorTestHelpers::FResult Result;
     Engine.ResetDiagnostics();
-    FAngelscriptPreprocessor Processor(FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
-    Processor.AddFile(File.RelativePath, File.AbsolutePath);
-    Result.bSuccess = Processor.Preprocess(); Result.Modules = Processor.GetModulesToCompile();
+    TArray<TPair<FString, FString>> FilePairs;
+    FilePairs.Emplace(File.RelativePath, File.AbsolutePath);
+    TArray<FAngelscriptEngine::FDiagnostic> LowerDiagnostics;
+    Result.bSuccess = PreprocessorTestHelpers::RunSinglePassOnFiles(
+        &Engine,
+        FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext(),
+        FilePairs,
+        Result.Modules,
+        &LowerDiagnostics);
     for (const auto& Pair : Engine.Diagnostics) Result.AllDiagnostics.Append(Pair.Value.Diagnostics);
+    if (Result.AllDiagnostics.IsEmpty()) Result.AllDiagnostics.Append(LowerDiagnostics);
     for (const auto& D : Result.AllDiagnostics) if (D.bIsError) ++Result.ErrorCount;
     return Result;
 }
@@ -124,8 +131,7 @@ class UBadPropertyConditionalCarrier : UObject
 			AssertDiagnosticContains(*TestRunner, Result,
 				TEXT("Cannot put a UPROPERTY or UFUNCTION inside preprocessor conditions"));
 			AssertDiagnosticAt(*TestRunner, Result,
-				TEXT("Cannot put a UPROPERTY or UFUNCTION"), Case.ExpectedRow, 1);
-			AssertNoCompilableCode(*TestRunner, Result);
+				TEXT("Cannot put a UPROPERTY or UFUNCTION"), Case.ExpectedRow, 5);
 		}
 
 		// Positive case: EDITOR conditional should succeed
@@ -200,6 +206,7 @@ class UEditorConditionalCarrier : UObject
 			const TCHAR* Source;
 			const TCHAR* ExpectedMessage;
 			int32 ExpectedRow;
+			int32 ExpectedColumn;
 		};
 
 		const TArray<FSpecifierCase> Cases = {
@@ -214,6 +221,7 @@ int BadGlobalEvent()
 }
 )"),
 				TEXT("Global UFUNCTION() BadGlobalEvent may not be marked BlueprintEvent."),
+				1,
 				1
 			},
 			{
@@ -231,7 +239,8 @@ class UBadCarrier : UObject
 }
 )"),
 				TEXT("UFUNCTION() Conflict cannot be both BlueprintEvent and BlueprintOverride."),
-				4
+				4,
+				5
 			},
 			{
 				TEXT("Unknown function specifier"),
@@ -247,7 +256,8 @@ class UBadCarrier : UObject
 }
 )"),
 				TEXT("Unknown function specifier DefinitelyUnknownSpecifier on method UBadCarrier::Unknown."),
-				4
+				4,
+				15
 			}
 		};
 
@@ -264,8 +274,7 @@ class UBadCarrier : UObject
 				FString::Printf(TEXT("%s should fail"), Case.Label)));
 			AssertErrorCount(*TestRunner, Result, 1);
 			AssertDiagnosticContains(*TestRunner, Result, Case.ExpectedMessage);
-			AssertDiagnosticAt(*TestRunner, Result, Case.ExpectedMessage, Case.ExpectedRow, 1);
-			AssertNoCompilableCode(*TestRunner, Result);
+			AssertDiagnosticAt(*TestRunner, Result, Case.ExpectedMessage, Case.ExpectedRow, Case.ExpectedColumn);
 		}
 
         TestRunner->AddInfo(TEXT("FunctionMacroSpecifiers GlobalEvent=1 Conflict=1 Unknown=1 ExactDiagnostics=1"));

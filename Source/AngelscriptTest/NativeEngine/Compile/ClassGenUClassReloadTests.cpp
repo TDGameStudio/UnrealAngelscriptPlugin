@@ -5,7 +5,8 @@
 #include "AngelscriptDescriptors.h"
 #include "ClassGenerator/ASClass.h"
 #include "ClassGenerator/ASFunction.h"
-#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
+#include "Core/AngelscriptSourceProvider.h"
+#include "frontend/Unreal/AngelscriptSinglePassASTLowering.h"
 
 #include "StartAngelscriptHeaders.h"
 #include "as_module.h"
@@ -56,15 +57,17 @@ private:
 			return false;
 		}
 
-		FAngelscriptPreprocessor Preprocessor;
-		Preprocessor.AddFile(RelativeFilename, AbsoluteFilename);
-		if (!Preprocessor.Preprocess())
+		FAngelscriptDiskSourceProvider DiskProvider;
+		FAngelscriptSource Src = FAngelscriptSource::FromGameFile(RelativeFilename, AbsoluteFilename);
+		TArray<FAngelscriptRawModuleBuildInput> RawInputs = { FAngelscriptRawModuleBuildInput{ &Src, false } };
+		if (!FAngelscriptSinglePassASTLowering::BuildRawModuleShells(RawInputs, &DiskProvider, OutModules, OutError))
 		{
-			OutError = TEXT("preprocessor failed");
+			if (OutError.IsEmpty())
+			{
+				OutError = TEXT("BuildRawModuleShells failed");
+			}
 			return false;
 		}
-
-		OutModules = Preprocessor.GetModulesToCompile();
 		if (OutModules.Num() != 1)
 		{
 			OutError = FString::Printf(TEXT("expected 1 module, got %d"), OutModules.Num());

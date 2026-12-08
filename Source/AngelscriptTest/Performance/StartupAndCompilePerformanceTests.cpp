@@ -15,7 +15,12 @@
 #include "Misc/Guid.h"
 #include "Misc/Paths.h"
 #include "UObject/StrongObjectPtr.h"
-#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
+#include "frontend/Unreal/AngelscriptFrontendContext.h"
+#include "frontend/Unreal/AngelscriptSinglePassASTLowering.h"
+#include "StartAngelscriptHeaders.h"
+#include "as_builder.h"
+#include "frontend/AST/as_type_context.h"
+#include "EndAngelscriptHeaders.h"
 
 namespace AngelscriptPerfBenchmark_Private
 {
@@ -265,12 +270,36 @@ bool FAngelscriptHotReloadPerformanceTest::RunTest(const FString& Parameters)
 			FAngelscriptPreprocessorContext PreCtx = FAngelscriptPreprocessorContext::CreateFromEngine(Engine);
 			PreCtx.DiagnosticSink = [](const FString&, const FAngelscriptEngine::FDiagnostic&) {};
 			PreCtx.StaticNameInterner = [](const FName&) { return 0; };
-			FAngelscriptPreprocessor Preprocessor(PreCtx);
 			FAngelscriptSource Bad = FAngelscriptSource::FromGameFile(TEXT("BadAsync.as"), TEXT("BadAsync.as"));
 			Bad.SourceText = FUtf8String(TEXT("UCLASS()\nclass UBroken : NonExistentSuperClass { }\n"));
 			Bad.bHasSourceText = true;
-			Preprocessor.AddSource(Bad);
-			Candidate.bCompileSucceeded = Preprocessor.Preprocess();
+			TArray<FAngelscriptRawModuleBuildInput> RawInputs = { FAngelscriptRawModuleBuildInput{ &Bad, false } };
+			TArray<TSharedRef<FAngelscriptModuleDesc>> Modules;
+			FString ShellError;
+			bool bSucceeded = FAngelscriptSinglePassASTLowering::BuildRawModuleShells(RawInputs, nullptr, Modules, ShellError, &PreCtx);
+			if (bSucceeded && Modules.Num() == 1 && !Modules[0]->Code.IsEmpty() && Modules[0]->Code[0].PrebuiltUtf8Source.IsValid())
+			{
+				asSBuilderOptions Opts;
+				Opts.StableScope = TEXT("perf-async-bad:") + Modules[0]->ModuleName;
+				Opts.TypeContext = MakeShared<asCTypeContext, ESPMode::ThreadSafe>(asSTypeContextOptions{});
+				Opts.PreprocessorFlags = FAngelscriptSinglePassASTLowering::BuildPreprocessorFlagMap(PreCtx);
+				TArray<TSharedRef<const FAngelscriptSource, ESPMode::ThreadSafe>> BuilderSources;
+				BuilderSources.Add(Modules[0]->Code[0].PrebuiltUtf8Source.ToSharedRef());
+				asCBuilder Builder(BuilderSources, Opts);
+				bSucceeded = Builder.RunThrough(asEBuilderStage::DeclarationsCollected);
+				if (bSucceeded)
+				{
+					FAngelscriptSinglePassModuleUnit Unit;
+					Unit.Module = &Modules[0].Get();
+					Unit.Builder = &Builder;
+					Unit.RelativeFilename = Modules[0]->Code[0].RelativeFilename;
+					Unit.AbsoluteFilename = Modules[0]->Code[0].AbsoluteFilename;
+					TArray<FAngelscriptSinglePassModuleUnit> Units = { Unit };
+					FString LowerError;
+					bSucceeded = FAngelscriptSinglePassASTLowering::LowerAndProjectBatch(PreCtx, nullptr, Units, LowerError);
+				}
+			}
+			Candidate.bCompileSucceeded = bSucceeded;
 			Candidate.Diagnostic = TEXT("Background error caught off-GameThread");
 			return Candidate;
 		};

@@ -216,11 +216,14 @@ TEST_CLASS_WITH_FLAGS(CompilerFunctionFlagCoverage,"Angelscript.UnitTest.Binding
 				Settings->bDefaultFunctionBlueprintCallable = TestCase.bDefaultFunctionBlueprintCallable;
 				Engine.ResetDiagnostics();
 
-				FAngelscriptPreprocessor Preprocessor;
-				Preprocessor.AddFile(TestCase.RelativeScriptPath, AbsoluteScriptPath);
-
-				const bool bPreprocessSucceeded = Preprocessor.Preprocess();
-				const TArray<TSharedRef<FAngelscriptModuleDesc>> Modules = Preprocessor.GetModulesToCompile();
+				TArray<TPair<FString, FString>> FilePairs;
+				FilePairs.Emplace(TestCase.RelativeScriptPath, AbsoluteScriptPath);
+				TArray<TSharedRef<FAngelscriptModuleDesc>> Modules;
+				const bool bPreprocessSucceeded = AngelscriptPreprocessorTestUtils::PreprocessorTestHelpers::RunSinglePassOnFiles(
+					&Engine,
+					FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext(),
+					FilePairs,
+					Modules);
 
 				int32 PreprocessErrorCount = 0;
 				const TArray<FString> PreprocessMessages = CompilerFunctionFlagTest::CollectDiagnosticMessages(

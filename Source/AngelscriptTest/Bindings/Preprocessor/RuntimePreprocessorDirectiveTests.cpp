@@ -1,9 +1,43 @@
 #include "RuntimePreprocessorTestUtils.h"
+#include "StartAngelscriptHeaders.h"
+#include "frontend/Lexer/as_preprocessor.h"
+#include "EndAngelscriptHeaders.h"
 
 #if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 namespace AngelscriptPreprocessorDirectiveFile
 {
 using namespace AngelscriptPreprocessorTestUtils;
+
+FString JoinActiveTokens(const PreprocessorTestHelpers::FSession& Session)
+{
+	FString Out;
+	for (const TUniquePtr<asCBuilder>& Builder : Session.Builders)
+	{
+		if (!Builder.IsValid() || Builder->GetSourceManager() == nullptr)
+		{
+			continue;
+		}
+		const asCSourceManager& Sources = *Builder->GetSourceManager();
+		for (const asSDirectiveProcessResult& Preprocessed : Builder->GetPreprocessedSources())
+		{
+			for (const asCToken& Token : Preprocessed.ActiveTokens)
+			{
+				TConstArrayView<uint8> Bytes;
+				if (Sources.TryGetBytes(Token.Range, Bytes) && Bytes.Num() > 0)
+				{
+					if (!Out.IsEmpty())
+					{
+						Out += TEXT(" ");
+					}
+					const FUTF8ToTCHAR Converter(reinterpret_cast<const ANSICHAR*>(Bytes.GetData()), Bytes.Num());
+					Out.AppendChars(Converter.Get(), Converter.Length());
+				}
+			}
+		}
+	}
+	return Out;
+}
+
 TEST_CLASS_WITH_FLAGS(PreprocessorDirectives, "Angelscript.UnitTest.Runtime", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 {
 	TEST_METHOD(IfdefRespectsBooleanFlagValue)
@@ -47,7 +81,8 @@ TEST_CLASS_WITH_FLAGS(PreprocessorDirectives, "Angelscript.UnitTest.Runtime", EA
 
 		FFixtureFile File(RelativeScriptPath, ScriptSource);
 
-		auto Result = RunPreprocess(Engine, File, {{TEXT("MYFLAG"), false}});
+		auto Session = RunPreprocessSession(Engine, File, {{TEXT("MYFLAG"), false}});
+		const auto& Result = Session.Result;
 		LogProcessedCode(Result, TEXT("IfdefBoolean"));
 
 		AssertPreprocessSucceeded(*TestRunner, Result);
@@ -59,10 +94,11 @@ TEST_CLASS_WITH_FLAGS(PreprocessorDirectives, "Angelscript.UnitTest.Runtime", EA
 			*TestRunner, Result, TEXT("Tests.Preprocessor.Directives.IfdefBooleanFlagValue"));
 		if (Module != nullptr)
 		{
-			AssertModuleCodeContains(*TestRunner, Result, *Module, TEXT("return 2;"));
-			AssertModuleCodeContains(*TestRunner, Result, *Module, TEXT("return 3;"));
-			AssertModuleCodeNotContains(*TestRunner, Result, *Module, TEXT("return 1;"));
-			AssertModuleCodeNotContains(*TestRunner, Result, *Module, TEXT("return 4;"));
+			const FString ActiveTokens = JoinActiveTokens(Session);
+			ASSERT_THAT(IsTrue(ActiveTokens.Contains(TEXT("return 2 ;")), TEXT("Active tokens should keep #ifdef else branch")));
+			ASSERT_THAT(IsTrue(ActiveTokens.Contains(TEXT("return 3 ;")), TEXT("Active tokens should keep #ifndef body branch")));
+			ASSERT_THAT(IsFalse(ActiveTokens.Contains(TEXT("return 1")), TEXT("Active tokens should skip inactive #ifdef body")));
+			ASSERT_THAT(IsFalse(ActiveTokens.Contains(TEXT("return 4")), TEXT("Active tokens should skip inactive #ifndef else")));
 		}
 
 		// Compile and execute
@@ -146,21 +182,23 @@ TEST_CLASS_WITH_FLAGS(PreprocessorDirectives, "Angelscript.UnitTest.Runtime", EA
 
 		FFixtureFile File(RelativeScriptPath, ScriptSource);
 
-		auto Result = RunPreprocess(Engine, File);
+		auto Session = RunPreprocessSession(Engine, File);
+		const auto& Result = Session.Result;
 		LogProcessedCode(Result, TEXT("InactiveBranchSkipsUnknown"));
 
 		AssertPreprocessSucceeded(*TestRunner, Result);
 		AssertModuleCount(*TestRunner, Result, 1);
 		AssertErrorCount(*TestRunner, Result, 0);
-		AssertDiagnosticNotContains(*TestRunner, Result, TEXT("Invalid preprocessor condition"));
+		AssertDiagnosticNotContains(*TestRunner, Result, TEXT("unknown preprocessor flag"));
 
 		const FAngelscriptModuleDesc* Module = Result.FindModule(
 			TEXT("Tests.Preprocessor.Directives.InactiveUnknownConditions"));
 		if (Module != nullptr)
 		{
-			AssertModuleCodeContains(*TestRunner, Result, *Module, TEXT("return 7;"));
-			AssertModuleCodeNotContains(*TestRunner, Result, *Module, TEXT("UNKNOWN_FLAG"));
-			AssertModuleCodeNotContains(*TestRunner, Result, *Module, TEXT("return 3;"));
+			const FString ActiveTokens = JoinActiveTokens(Session);
+			ASSERT_THAT(IsTrue(ActiveTokens.Contains(TEXT("return 7 ;")), TEXT("Active tokens should keep EDITOR branch")));
+			ASSERT_THAT(IsFalse(ActiveTokens.Contains(TEXT("UNKNOWN_FLAG")), TEXT("Active tokens should omit inactive directive text")));
+			ASSERT_THAT(IsFalse(ActiveTokens.Contains(TEXT("return 3")), TEXT("Active tokens should skip inactive else branch")));
 		}
 
 		// Compile and execute through the full pipeline
@@ -236,7 +274,8 @@ TEST_CLASS_WITH_FLAGS(PreprocessorDirectives, "Angelscript.UnitTest.Runtime", EA
 
 		FFixtureFile File(RelativeScriptPath, ScriptSource);
 
-		auto Result = RunPreprocess(Engine, File);
+		auto Session = RunPreprocessSession(Engine, File);
+		const auto& Result = Session.Result;
 		LogProcessedCode(Result, TEXT("ElifShortCircuits"));
 
 		AssertPreprocessSucceeded(*TestRunner, Result);
@@ -248,8 +287,11 @@ TEST_CLASS_WITH_FLAGS(PreprocessorDirectives, "Angelscript.UnitTest.Runtime", EA
 			TEXT("Tests.Preprocessor.Directives.ElifShortCircuitsAfterTakenBranch"));
 		if (Module != nullptr)
 		{
-			AssertModuleCodeContains(*TestRunner, Result, *Module, TEXT("return 7;"));
-			AssertModuleCodeNotContains(*TestRunner, Result, *Module, TEXT("UNKNOWN_FLAG"));
+			const FString ActiveTokens = JoinActiveTokens(Session);
+			ASSERT_THAT(IsTrue(ActiveTokens.Contains(TEXT("return 7 ;")), TEXT("Active tokens should keep taken EDITOR branch")));
+			ASSERT_THAT(IsFalse(ActiveTokens.Contains(TEXT("UNKNOWN_FLAG")), TEXT("Active tokens should omit short-circuited #elif condition")));
+			ASSERT_THAT(IsFalse(ActiveTokens.Contains(TEXT("return 9")), TEXT("Active tokens should omit short-circuited #elif body")));
+			ASSERT_THAT(IsFalse(ActiveTokens.Contains(TEXT("return 3")), TEXT("Active tokens should omit untaken #else body")));
 		}
 
 		// Compile and execute
@@ -360,7 +402,7 @@ int Entry()
 		{
 
 		const FString RelativeScriptPath = TEXT("Tests/Preprocessor/Directives/CompoundConditionReportsUnsupportedSyntax.as");
-		const FString ScriptSource = TEXT(
+		const FString ValidCompoundSource = TEXT(
 			"#if EDITOR && TEST\n"
 			"int Entry()\n"
 			"{\n"
@@ -368,17 +410,34 @@ int Entry()
 			"}\n"
 			"#endif\n");
 
-		FFixtureFile File(RelativeScriptPath, ScriptSource);
+		FFixtureFile ValidFile(RelativeScriptPath, ValidCompoundSource);
+		auto ValidSession = RunPreprocessSession(Engine, ValidFile, {{TEXT("EDITOR"), true}, {TEXT("TEST"), true}});
+		LogProcessedCode(ValidSession.Result, TEXT("CompoundCondition_Valid"));
 
-		// Use EDITOR flag so the compound condition is the actual error, not a missing flag
-		auto Result = RunPreprocess(Engine, File, {{TEXT("EDITOR"), true}});
-		LogProcessedCode(Result, TEXT("CompoundCondition"));
+		AssertPreprocessFailed(*TestRunner, ValidSession.Result);
+		AssertDiagnosticContains(*TestRunner, ValidSession.Result, TEXT("Invalid preprocessor condition"));
+
+		const FString MalformedSource = TEXT(
+			"#if EDITOR TEST\n"
+			"int Entry()\n"
+			"{\n"
+			"    return 7;\n"
+			"}\n"
+			"#endif\n");
+
+		FFixtureFile MalformedFile(TEXT("Tests/Preprocessor/Directives/MalformedCompoundCondition.as"), MalformedSource);
+		auto Result = RunPreprocess(Engine, MalformedFile, {{TEXT("EDITOR"), true}, {TEXT("TEST"), true}});
+		LogProcessedCode(Result, TEXT("CompoundCondition_Malformed"));
 
 		AssertPreprocessFailed(*TestRunner, Result);
 		AssertErrorCount(*TestRunner, Result, 1);
-		AssertDiagnosticContains(*TestRunner, Result, TEXT("Invalid preprocessor condition: EDITOR && TEST"));
-		AssertDiagnosticAt(*TestRunner, Result, TEXT("Invalid preprocessor condition"), 1, 1);
-		AssertNoCompilableCode(*TestRunner, Result);
+		AssertDiagnosticContains(*TestRunner, Result, TEXT("malformed preprocessor condition"));
+		AssertDiagnosticAt(*TestRunner, Result, TEXT("malformed preprocessor condition"), 1, 12);
+		for (const TSharedRef<FAngelscriptModuleDesc>& Module : Result.Modules)
+		{
+			ASSERT_THAT(IsTrue(Module->bCompileError, TEXT("Malformed compound condition should mark module with compile error")));
+			ASSERT_THAT(IsTrue(Module->Classes.IsEmpty(), TEXT("Malformed compound condition should not declare classes")));
+		}
 
 		}
 	}
@@ -405,28 +464,28 @@ int Entry()
 				TEXT("Isolated #elif"),
 				TEXT("Tests/Preprocessor/DirectiveErrors/InvalidElif.as"),
 				TEXT("#elif EDITOR\nint Value = 1;\n"),
-				TEXT("Invalid #elif, no matching #if found."),
+				TEXT("unexpected #elif"),
 				1
 			},
 			{
 				TEXT("Isolated #else"),
 				TEXT("Tests/Preprocessor/DirectiveErrors/InvalidElse.as"),
 				TEXT("#else\nint Value = 1;\n"),
-				TEXT("Invalid #else, no matching #if found."),
+				TEXT("unexpected #else"),
 				1
 			},
 			{
 				TEXT("Isolated #endif"),
 				TEXT("Tests/Preprocessor/DirectiveErrors/InvalidEndif.as"),
 				TEXT("#endif\nint Value = 1;\n"),
-				TEXT("Invalid #endif, no matching #if found."),
+				TEXT("unexpected #endif"),
 				1
 			},
 			{
 				TEXT("Missing #endif"),
 				TEXT("Tests/Preprocessor/DirectiveErrors/MissingEndif.as"),
 				TEXT("#if EDITOR\nint Value = 1;\n"),
-				TEXT("Preceding preprocessor #if/#ifdef/#else was not closed, missing #endif."),
+				TEXT("missing #endif"),
 				1
 			}
 		};
@@ -450,9 +509,15 @@ int Entry()
 				FString::Printf(TEXT("%s should emit exactly one error"), Case.Label)));
 			AssertDiagnosticContains(*TestRunner, Result, Case.ExpectedMessage);
 			AssertDiagnosticAt(*TestRunner, Result, Case.ExpectedMessage, Case.ExpectedRow, 1);
-			ASSERT_THAT(IsFalse(
-				ContainsCompilableCode(Result),
-				FString::Printf(TEXT("%s should not leave compilable code"), Case.Label)));
+			for (const TSharedRef<FAngelscriptModuleDesc>& Module : Result.Modules)
+			{
+				ASSERT_THAT(IsTrue(
+					Module->bCompileError,
+					FString::Printf(TEXT("%s should mark module with compile error"), Case.Label)));
+				ASSERT_THAT(IsTrue(
+					Module->Classes.IsEmpty(),
+					FString::Printf(TEXT("%s should not declare classes"), Case.Label)));
+			}
 		}
 
 		}
@@ -508,7 +573,8 @@ int Entry()
 
 		FFixtureFile File(RelativeScriptPath, ScriptSource);
 
-		auto Result = RunPreprocess(Engine, File);
+		auto Session = RunPreprocessSession(Engine, File);
+		const auto& Result = Session.Result;
 		LogProcessedCode(Result, TEXT("TabSeparated"));
 
 		AssertPreprocessSucceeded(*TestRunner, Result);
@@ -520,12 +586,13 @@ int Entry()
 			TEXT("Game.Preprocessor.Directives.TabSeparatedDirectiveParsing"));
 		if (Module != nullptr)
 		{
-			AssertModuleCodeContains(*TestRunner, Result, *Module, TEXT("return 74;"));
-			AssertModuleCodeContains(*TestRunner, Result, *Module, TEXT("int Entry()"));
-			AssertModuleCodeNotContains(*TestRunner, Result, *Module, TEXT("return 704;"));
-			AssertModuleCodeNotContains(*TestRunner, Result, *Module, TEXT("return 0;"));
-			AssertModuleCodeNotContains(*TestRunner, Result, *Module, TEXT("#if"));
-			AssertModuleCodeNotContains(*TestRunner, Result, *Module, TEXT("#restrict"));
+			const FString ActiveTokens = JoinActiveTokens(Session);
+			ASSERT_THAT(IsTrue(ActiveTokens.Contains(TEXT("return 74 ;")), TEXT("Active tokens should keep nested EDITOR branch")));
+			ASSERT_THAT(IsTrue(ActiveTokens.Contains(TEXT("int Entry ( )")), TEXT("Active tokens should keep Entry signature")));
+			ASSERT_THAT(IsFalse(ActiveTokens.Contains(TEXT("return 704")), TEXT("Active tokens should omit inner else branch")));
+			ASSERT_THAT(IsFalse(ActiveTokens.Contains(TEXT("return 0")), TEXT("Active tokens should omit outer else branch")));
+			ASSERT_THAT(IsFalse(ActiveTokens.Contains(TEXT("#if")), TEXT("Active tokens should not include #if directives")));
+			ASSERT_THAT(IsFalse(ActiveTokens.Contains(TEXT("#restrict")), TEXT("Active tokens should not include #restrict directives")));
 
 #if WITH_EDITOR
 			ASSERT_THAT(AreEqual(
@@ -567,7 +634,7 @@ int Entry()
 	{
 		using namespace PreprocessorTestHelpers;
 
-		static const FString ExpectedDiagnostic(TEXT("Unsupported preprocessor directive '#include'. Use import or automatic imports instead."));
+		static const FString ExpectedDiagnostic(TEXT("unsupported #include"));
 
 
 		FRuntimeLiteralFixture Engine(*TestRunner);
@@ -651,8 +718,9 @@ int Entry()
 
 		// OUTER=false → #else branch → MIDDLE not defined → #ifndef taken → INNER=true → return 4
 		FFixtureFile File(RelativeScriptPath, ScriptSource);
-		auto Result = RunPreprocess(Engine, File,
+		auto Session = RunPreprocessSession(Engine, File,
 			{{TEXT("OUTER"), false}, {TEXT("MIDDLE"), false}, {TEXT("INNER"), true}});
+		const auto& Result = Session.Result;
 		LogProcessedCode(Result, TEXT("DeeplyNested_Custom"));
 
 		AssertPreprocessSucceeded(*TestRunner, Result);
@@ -664,27 +732,30 @@ int Entry()
 			*TestRunner, Result, TEXT("Tests.Preprocessor.Directives.DeeplyNestedConditionals"));
 		if (Module != nullptr)
 		{
-			AssertModuleCodeContains(*TestRunner, Result, *Module, TEXT("return 4;"));
-			AssertModuleCodeNotContains(*TestRunner, Result, *Module, TEXT("return 1;"));
-			AssertModuleCodeNotContains(*TestRunner, Result, *Module, TEXT("return 2;"));
-			AssertModuleCodeNotContains(*TestRunner, Result, *Module, TEXT("return 3;"));
-			AssertModuleCodeNotContains(*TestRunner, Result, *Module, TEXT("return 5;"));
-			AssertModuleCodeNotContains(*TestRunner, Result, *Module, TEXT("return 6;"));
+			const FString ActiveTokens = JoinActiveTokens(Session);
+			ASSERT_THAT(IsTrue(ActiveTokens.Contains(TEXT("return 4 ;")), TEXT("Custom flags should activate return 4 branch")));
+			ASSERT_THAT(IsFalse(ActiveTokens.Contains(TEXT("return 1")), TEXT("Custom flags should skip return 1 branch")));
+			ASSERT_THAT(IsFalse(ActiveTokens.Contains(TEXT("return 2")), TEXT("Custom flags should skip return 2 branch")));
+			ASSERT_THAT(IsFalse(ActiveTokens.Contains(TEXT("return 3")), TEXT("Custom flags should skip return 3 branch")));
+			ASSERT_THAT(IsFalse(ActiveTokens.Contains(TEXT("return 5")), TEXT("Custom flags should skip return 5 branch")));
+			ASSERT_THAT(IsFalse(ActiveTokens.Contains(TEXT("return 6")), TEXT("Custom flags should skip return 6 branch")));
 		}
 
 		// Cross-check: with no flag overrides, the default-undefined path
 		// (OUTER undef → #else; MIDDLE undef → #ifndef true; INNER undef → #else)
 		// should select 'return 5;'. This validates that flag overrides actually
 		// drove the result above, instead of being a no-op.
-		auto DefaultResult = RunPreprocess(Engine, File);
+		auto DefaultSession = RunPreprocessSession(Engine, File);
+		const auto& DefaultResult = DefaultSession.Result;
 		LogProcessedCode(DefaultResult, TEXT("DeeplyNested_Default"));
 		AssertPreprocessSucceeded(*TestRunner, DefaultResult);
 		FAngelscriptModuleDesc* DefaultModule = AssertModuleExists(
 			*TestRunner, DefaultResult, TEXT("Tests.Preprocessor.Directives.DeeplyNestedConditionals"));
 		if (DefaultModule != nullptr)
 		{
-			AssertModuleCodeContains(*TestRunner, DefaultResult, *DefaultModule, TEXT("return 5;"));
-			AssertModuleCodeNotContains(*TestRunner, DefaultResult, *DefaultModule, TEXT("return 4;"));
+			const FString DefaultActiveTokens = JoinActiveTokens(DefaultSession);
+			ASSERT_THAT(IsTrue(DefaultActiveTokens.Contains(TEXT("return 5 ;")), TEXT("Default flags should activate return 5 branch")));
+			ASSERT_THAT(IsFalse(DefaultActiveTokens.Contains(TEXT("return 4")), TEXT("Default flags should skip return 4 branch")));
 		}
 
 		}

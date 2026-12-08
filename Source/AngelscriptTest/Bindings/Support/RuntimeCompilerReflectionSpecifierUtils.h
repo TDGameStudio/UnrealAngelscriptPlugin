@@ -25,14 +25,15 @@ inline bool CompileModuleWithResult(FCurrentCompilerSpecifierRuntime* Fixture,EC
         ||!Test.TestTrue(TEXT("Original reflection specifier directory exists"),IFileManager::Get().MakeDirectory(*FPaths::GetPath(Path),true))
         ||!Test.TestTrue(TEXT("Complete original reflection specifier source reaches disk"),FFileHelper::SaveStringToFile(Source,*Path)))return false;
     int32 Observed=0;
-    const auto Hook=FAngelscriptPreprocessor::OnPostProcessCode.AddLambda([&](FAngelscriptPreprocessor& Processor)
+    const FDelegateHandle Hook=FAngelscriptCompilationEvents::RegisterListener([&](const FAngelscriptCompilationEvent& Event)
     {
-        const auto Actual=Processor.GetSummary();
+        if(Event.Type!=EAngelscriptCompilationEventType::PreprocessPostProcessCode)return;
+        const auto& Actual=Event.PreprocessorSummary;
         for(const auto& File:Actual.Files)
             if(FPaths::IsSamePath(File.AbsoluteFilename,Path)&&File.ModuleName==ModuleName.ToString()
                 &&File.ProcessedCodeCharacterCount>0&&Actual.Stage==EAngelscriptPreprocessorSummaryStage::PostProcessCode)++Observed;
     });
-    ON_SCOPE_EXIT{FAngelscriptPreprocessor::OnPostProcessCode.Remove(Hook);};
+    ON_SCOPE_EXIT{FAngelscriptCompilationEvents::UnregisterListener(Hook);};
     const auto Reload=Fixture->Runtime.CompiledOwner->ReloadSources(EAngelscriptSourceReloadMode::Structural);
     if(Reload!=EAngelscriptSourceReloadResult::Applied){Test.AddInfo(Fixture->Runtime.CompiledOwner->GetDiagnostic());return false;}
     if(!Test.TestEqual(TEXT("Original reflection source actually preprocesses once"),Observed,1))return false;

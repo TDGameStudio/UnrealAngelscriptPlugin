@@ -293,39 +293,7 @@ struct FAngelscriptDelegateDesc
 	int32 LineNumber = 1;
 };
 
-enum class EAngelscriptGeneratedSourceKind : uint8
-{
-	None = 0,
-	SubsystemAccessor,
-	ClassHelper,
-	StaticClassHelper,
-	DelegateHelper,
-	RangeBasedFor,
-};
-
-struct FAngelscriptSourceProvenanceAnchor
-{
-	FString Section;
-	uint32 SourceOffset = 0;
-	uint32 SourceLength = 0;
-	uint32 Row = 0;
-	uint32 Column = 0;
-};
-
-struct FAngelscriptProcessedSourceProvenanceRange
-{
-	int32 ProcessedCodeUnitOffset = 0;
-	int32 ProcessedCodeUnitLength = 0;
-	bool bHasAuthoredOrigin = false;
-	FAngelscriptSourceProvenanceAnchor AuthoredOrigin;
-	bool bHasGeneratedOrigin = false;
-	EAngelscriptGeneratedSourceKind GeneratedKind = EAngelscriptGeneratedSourceKind::None;
-	FString GeneratorName;
-	bool bHasGeneratedAuthoredAnchor = false;
-	FAngelscriptSourceProvenanceAnchor GeneratedAuthoredAnchor;
-};
-
-/** Description of a script module during preprocessing. */
+/** Description of a script module during compilation. */
 struct FAngelscriptModuleDesc
 {
 	FAngelscriptDescriptorSemanticInfo Semantic;
@@ -340,7 +308,6 @@ struct FAngelscriptModuleDesc
 		TSharedPtr<const struct FAngelscriptSource, ESPMode::ThreadSafe> PrebuiltUtf8Source;
 		int64 CodeHash = 0;
 		FAngelscriptHash256 SourceTextHash;
-		TArray<FAngelscriptProcessedSourceProvenanceRange> SourceProvenance;
 	};
 	TArray<FCodeSection> Code;
 	int64 CodeHash = 0;
@@ -369,8 +336,9 @@ struct FAngelscriptModuleDesc
 	bool bLoadedPrecompiledCode = false;
 	bool bLoadedIncrementalCache = false;
 	bool bModuleSwapInError = false;
+	bool bNeedsSinglePassLowering = false;
 
-	TSharedPtr<FAngelscriptClassDesc> GetClass(const FString& ClassName)
+	TSharedPtr<FAngelscriptClassDesc> GetClass(const FString& ClassName) const
 	{
 		for (const TSharedRef<FAngelscriptClassDesc>& ClassDesc : Classes)
 		{
@@ -378,7 +346,7 @@ struct FAngelscriptModuleDesc
 		}
 		return nullptr;
 	}
-	TSharedPtr<FAngelscriptClassDesc> GetClass(asITypeInfo* Type)
+	TSharedPtr<FAngelscriptClassDesc> GetClass(asITypeInfo* Type) const
 	{
 		for (const TSharedRef<FAngelscriptClassDesc>& ClassDesc : Classes)
 		{
@@ -386,7 +354,7 @@ struct FAngelscriptModuleDesc
 		}
 		return nullptr;
 	}
-	TSharedPtr<FAngelscriptEnumDesc> GetEnum(const FString& EnumName)
+	TSharedPtr<FAngelscriptEnumDesc> GetEnum(const FString& EnumName) const
 	{
 		for (const TSharedRef<FAngelscriptEnumDesc>& EnumDesc : Enums)
 		{

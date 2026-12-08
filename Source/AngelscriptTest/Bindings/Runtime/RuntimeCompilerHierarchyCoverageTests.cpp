@@ -23,14 +23,15 @@ using namespace ScriptClassCoverageUtils;
             auto* Owner=FAngelscriptEngine::TryGetByScriptEngine(Runtime.CompiledOwner->GetScriptEngine());
             if(!Test.TestNotNull(TEXT("Original hierarchy keeps explicit Runtime owner"),Owner))return ECompileResult::Error;
             TSet<FString> Observed;
-            const auto Hook=FAngelscriptPreprocessor::OnPostProcessCode.AddLambda([&](FAngelscriptPreprocessor& Processor)
+            const FDelegateHandle Hook=FAngelscriptCompilationEvents::RegisterListener([&](const FAngelscriptCompilationEvent& Event)
             {
-                const auto Actual=Processor.GetSummary();
+                if(Event.Type!=EAngelscriptCompilationEventType::PreprocessPostProcessCode)return;
+                const auto& Actual=Event.PreprocessorSummary;
                 if(Actual.Stage!=EAngelscriptPreprocessorSummaryStage::PostProcessCode)return;
                 for(const auto& File:Actual.Files)for(const FString& Path:OriginalPaths)
                     if(FPaths::IsSamePath(File.AbsoluteFilename,Path)&&File.ProcessedCodeCharacterCount>0)Observed.Add(Path);
             });
-            ON_SCOPE_EXIT{FAngelscriptPreprocessor::OnPostProcessCode.Remove(Hook);};
+            ON_SCOPE_EXIT{FAngelscriptCompilationEvents::UnregisterListener(Hook);};
             const auto Result=Runtime.CompiledOwner->ReloadSources(EAngelscriptSourceReloadMode::Structural);
             if(Result!=EAngelscriptSourceReloadResult::Applied){Test.AddInfo(Runtime.CompiledOwner->GetDiagnostic());return ECompileResult::Error;}
             if(!Test.TestEqual(TEXT("Both complete original hierarchy sources really preprocess"),Observed.Num(),OriginalPaths.Num()))return ECompileResult::Error;
@@ -157,12 +158,15 @@ TEST_CLASS_WITH_FLAGS(CompilerHierarchyCoverage,"Angelscript.UnitTest.Bindings",
 		Engine.ResetDiagnostics();
 		Engine.LastEmittedDiagnostics.Empty();
 
-		FAngelscriptPreprocessor Preprocessor;
-		Preprocessor.AddFile(CompilerClassHierarchyTest::BaseRelativeScriptPath, BaseAbsoluteScriptPath);
-		Preprocessor.AddFile(CompilerClassHierarchyTest::ChildRelativeScriptPath, ChildAbsoluteScriptPath);
-
-		const bool bPreprocessSucceeded = Preprocessor.Preprocess();
-		TArray<TSharedRef<FAngelscriptModuleDesc>> ModulesToCompile = Preprocessor.GetModulesToCompile();
+		TArray<TPair<FString, FString>> FilePairs;
+		FilePairs.Emplace(CompilerClassHierarchyTest::BaseRelativeScriptPath, BaseAbsoluteScriptPath);
+		FilePairs.Emplace(CompilerClassHierarchyTest::ChildRelativeScriptPath, ChildAbsoluteScriptPath);
+		TArray<TSharedRef<FAngelscriptModuleDesc>> ModulesToCompile;
+		const bool bPreprocessSucceeded = AngelscriptPreprocessorTestUtils::PreprocessorTestHelpers::RunSinglePassOnFiles(
+			&Engine,
+			FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext(),
+			FilePairs,
+			ModulesToCompile);
 
 		int32 PreprocessErrorCount = 0;
 		const FString PreprocessDiagnostics = FString::Join(

@@ -1,7 +1,7 @@
 #include "BindTestHarness.h"
 #include "Framework/RuntimeCompilationTestOwner.h"
 #include "Core/AngelscriptEngine.h"
-#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
+#include "frontend/Unreal/AngelscriptSinglePassASTLowering.h"
 #include "Misc/ScopeExit.h"
 #include "Containers/StringConv.h"
 #include "StartAngelscriptHeaders.h"
@@ -43,14 +43,15 @@ bool CompileMemorySource(FAngelscriptEngine* Engine, const FString& VirtualPath,
 		return false;
 	}
 
-	FAngelscriptPreprocessor Preprocessor;
-	Preprocessor.AddSource(FAngelscriptSource::FromMemorySource(VirtualPath, MoveTemp(Script)));
-	if (!Preprocessor.Preprocess())
+	const FAngelscriptSource Source = FAngelscriptSource::FromMemorySource(VirtualPath, MoveTemp(Script));
+	const FAngelscriptRawModuleBuildInput Inputs[] = { {&Source, false} };
+	TArray<TSharedRef<FAngelscriptModuleDesc>> ModulesToCompile;
+	FString BuildError;
+	if (!FAngelscriptSinglePassASTLowering::BuildRawModuleShells(
+		Inputs, nullptr, ModulesToCompile, BuildError))
 	{
 		return false;
 	}
-
-	TArray<TSharedRef<FAngelscriptModuleDesc>> ModulesToCompile = Preprocessor.GetModulesToCompile();
 	if (ModulesToCompile.Num() == 0)
 	{
 		return false;

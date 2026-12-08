@@ -127,11 +127,14 @@ TEST_CLASS_WITH_FLAGS(CompilerMetadataSpecifierCoverage,"Angelscript.UnitTest.Bi
 
 		Engine.ResetDiagnostics();
 
-		FAngelscriptPreprocessor Preprocessor;
-		Preprocessor.AddFile(CompilerMetadataSpecifierTest::RelativeScriptPath, AbsoluteScriptPath);
-
-		const bool bPreprocessSucceeded = Preprocessor.Preprocess();
-		const TArray<TSharedRef<FAngelscriptModuleDesc>> Modules = Preprocessor.GetModulesToCompile();
+		TArray<TPair<FString, FString>> FilePairs;
+		FilePairs.Emplace(CompilerMetadataSpecifierTest::RelativeScriptPath, AbsoluteScriptPath);
+		TArray<TSharedRef<FAngelscriptModuleDesc>> Modules;
+		const bool bPreprocessSucceeded = AngelscriptPreprocessorTestUtils::PreprocessorTestHelpers::RunSinglePassOnFiles(
+			&Engine,
+			FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext(),
+			FilePairs,
+			Modules);
 
 		int32 PreprocessErrorCount = 0;
 		const TArray<FString> PreprocessMessages = CompilerMetadataSpecifierTest::CollectDiagnosticMessages(

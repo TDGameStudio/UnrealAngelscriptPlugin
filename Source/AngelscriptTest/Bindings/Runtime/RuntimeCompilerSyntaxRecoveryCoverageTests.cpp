@@ -62,14 +62,15 @@ namespace CompilerFailureTest
         const auto Prior=Owner->GetModuleByModuleName(ModuleName.ToString());
         if(!Test.TestTrue(TEXT("Syntax recovery edits an existing published module"),Prior.IsValid()&&Prior->ScriptModule))return false;
         Owner->ResetDiagnostics();int32 Observed=0;
-        const auto Hook=FAngelscriptPreprocessor::OnPostProcessCode.AddLambda([&](FAngelscriptPreprocessor& Processor)
+        const FDelegateHandle Hook=FAngelscriptCompilationEvents::RegisterListener([&](const FAngelscriptCompilationEvent& Event)
         {
-            const auto Actual=Processor.GetSummary();for(const auto& File:Actual.Files)
+            if(Event.Type!=EAngelscriptCompilationEventType::PreprocessPostProcessCode)return;
+            const auto& Actual=Event.PreprocessorSummary;for(const auto& File:Actual.Files)
                 if(FPaths::IsSamePath(File.AbsoluteFilename,Path)&&File.ModuleName==ModuleName.ToString()
                     &&File.ProcessedCodeCharacterCount>0&&Actual.Stage==EAngelscriptPreprocessorSummaryStage::PostProcessCode)
                 {Summary.bUsedPreprocessor=true;++Observed;Summary.ModuleNames.AddUnique(File.ModuleName);}
         });
-        ON_SCOPE_EXIT{FAngelscriptPreprocessor::OnPostProcessCode.Remove(Hook);};
+        ON_SCOPE_EXIT{FAngelscriptCompilationEvents::UnregisterListener(Hook);};
         const auto Previous=Angelscript.GetVerbosity();if(SuppressErrors)UE_SET_LOG_VERBOSITY(Angelscript,Fatal);
         ON_SCOPE_EXIT{if(SuppressErrors)Angelscript.SetVerbosity(Previous);};
         const auto Reload=Fixture->Runtime.CompiledOwner->ReloadSources(EAngelscriptSourceReloadMode::Compatible);

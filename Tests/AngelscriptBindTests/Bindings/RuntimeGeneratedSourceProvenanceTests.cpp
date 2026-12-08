@@ -8,62 +8,54 @@ using FPreprocessSession = PreprocessorTestHelpers::FSession;
 
 FPreprocessSession RunPreprocessSession(FAngelscriptEngine& Engine, const PreprocessorTestHelpers::FFixtureFile& File)
 {
-    FPreprocessSession Session;
-    Engine.ResetDiagnostics();
-    Session.Preprocessor = MakeUnique<FAngelscriptPreprocessor>(FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
-    Session.Preprocessor->AddFile(File.RelativePath, File.AbsolutePath);
-    Session.Result.bSuccess = Session.Preprocessor->Preprocess();
-    Session.Result.Modules = Session.Preprocessor->GetModulesToCompile();
-    for (const auto& Pair : Engine.Diagnostics) Session.Result.AllDiagnostics.Append(Pair.Value.Diagnostics);
-    for (const auto& Diagnostic : Session.Result.AllDiagnostics) if (Diagnostic.bIsError) ++Session.Result.ErrorCount;
-    return Session;
+	return PreprocessorTestHelpers::RunPreprocessSession(
+		Engine,
+		File,
+		FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
 }
 
 bool ExecuteOriginalAnswer(FRuntimeLiteralFixture& Owner)
 {
-    auto Module = Owner.GetModule(TEXT("Tests.Preprocessor.SourceProvenance.PostProcessHook"));
-    if (!Owner.Test.TestTrue(TEXT("Original postprocess module is published"), Module.IsValid()) || !Owner.Test.TestNotNull(TEXT("Original module owns SDK code"), Module->ScriptModule)) return false;
-    asIScriptFunction* Function = nullptr;
-    for (asUINT Index = 0; Index < Module->ScriptModule->GetFunctionCount(); ++Index)
-    {
-        auto* Candidate = Module->ScriptModule->GetFunctionByIndex(Index);
-        if (!Candidate || FCStringAnsi::Strcmp(Candidate->GetName(), "GetCacheAnswer") || Candidate->GetParamCount() || Candidate->GetReturnTypeId() != asTYPEID_INT32 || Candidate->GetObjectType()) continue;
-        const char* Namespace = Candidate->GetNamespace(); if (Namespace && *Namespace) continue;
-        if (Function) { Owner.Test.AddError(TEXT("Original GetCacheAnswer is ambiguous")); return false; }
-        Function = Candidate;
-    }
-    if (!Owner.Test.TestNotNull(TEXT("Original GetCacheAnswer function is published"), Function)) return false;
-    auto* SDK = Owner.CompiledOwner->GetScriptEngine();
-    auto* ContextOwner = FAngelscriptEngine::TryGetByScriptEngine(SDK);
-    if (!Owner.Test.TestNotNull(TEXT("Original postprocess code uses new Runtime context"), ContextOwner)) return false;
-    FAngelscriptEngineScope Scope(*ContextOwner);
-    asIScriptContext* Context = SDK->CreateContext(); if (!Owner.Test.TestNotNull(TEXT("Original GetCacheAnswer VM context exists"), Context)) return false;
-    ON_SCOPE_EXIT { Context->Release(); };
-    if (!Owner.Test.TestTrue(TEXT("Original GetCacheAnswer prepares"), Context->Prepare(Function) >= 0) || !Owner.Test.TestEqual(TEXT("Original GetCacheAnswer executes"), Context->Execute(), asEXECUTION_FINISHED)) return false;
-    return Owner.Test.TestEqual(TEXT("Actual rewritten original function returns7"), int32(Context->GetReturnDWord()), 7);
-}
-
-namespace AngelscriptPreprocessorGeneratedSourceProvenanceTests
-{
-	static const FAngelscriptProcessedSourceProvenanceRange* FindGeneratedRange(
-		const FAngelscriptModuleDesc::FCodeSection& Section,
-		const EAngelscriptGeneratedSourceKind Kind)
+	auto Module = Owner.GetModule(TEXT("Tests.Preprocessor.SourceFidelity.RuntimeHelpers"));
+	if (!Owner.Test.TestTrue(TEXT("Single-pass runtime helper module is published"), Module.IsValid())
+		|| !Owner.Test.TestNotNull(TEXT("Single-pass module owns SDK code"), Module->ScriptModule))
 	{
-		return Section.SourceProvenance.FindByPredicate(
-			[Kind](const FAngelscriptProcessedSourceProvenanceRange& Range)
-			{
-				return Range.bHasGeneratedOrigin
-					&& Range.GeneratedKind == Kind;
-			});
+		return false;
 	}
+	asIScriptFunction* Function = nullptr;
+	for (asUINT Index = 0; Index < Module->ScriptModule->GetFunctionCount(); ++Index)
+	{
+		auto* Candidate = Module->ScriptModule->GetFunctionByIndex(Index);
+		if (!Candidate || FCStringAnsi::Strcmp(Candidate->GetName(), "GetCacheAnswer") || Candidate->GetParamCount()
+			|| Candidate->GetReturnTypeId() != asTYPEID_INT32 || Candidate->GetObjectType())
+		{
+			continue;
+		}
+		const char* Namespace = Candidate->GetNamespace();
+		if (Namespace && *Namespace) continue;
+		if (Function) { Owner.Test.AddError(TEXT("GetCacheAnswer is ambiguous")); return false; }
+		Function = Candidate;
+	}
+	if (!Owner.Test.TestNotNull(TEXT("GetCacheAnswer function is published"), Function)) return false;
+	auto* SDK = Owner.CompiledOwner->GetScriptEngine();
+	auto* ContextOwner = FAngelscriptEngine::TryGetByScriptEngine(SDK);
+	if (!Owner.Test.TestNotNull(TEXT("Single-pass runtime uses owned engine context"), ContextOwner)) return false;
+	FAngelscriptEngineScope Scope(*ContextOwner);
+	asIScriptContext* Context = SDK->CreateContext();
+	if (!Owner.Test.TestNotNull(TEXT("GetCacheAnswer VM context exists"), Context)) return false;
+	ON_SCOPE_EXIT { Context->Release(); };
+	if (!Owner.Test.TestTrue(TEXT("GetCacheAnswer prepares"), Context->Prepare(Function) >= 0)
+		|| !Owner.Test.TestEqual(TEXT("GetCacheAnswer executes"), Context->Execute(), asEXECUTION_FINISHED))
+	{
+		return false;
+	}
+	return Owner.Test.TestEqual(TEXT("GetCacheAnswer returns 7"), int32(Context->GetReturnDWord()), 7);
 }
 
-
-struct FBindFixture_RuntimeGeneratedSourceProvenanceTests_GeneratedSourceProvenance_0 : ::AngelscriptBindTest::FBindTestFixtureBase
+struct FBindFixture_RuntimeGeneratedSourceFidelityTests_0 : ::AngelscriptBindTest::FBindTestFixtureBase
 {
-	void SubsystemGeneratedRangesRetainHonestAnchors()
+	void RawSourceLocationFidelityWithNonAsciiAndSubsystemSyntheticHelper()
 	{
-		using namespace AngelscriptPreprocessorGeneratedSourceProvenanceTests;
 		using namespace PreprocessorTestHelpers;
 
 		FRuntimeLiteralFixture RuntimeOwner(*TestRunner);
@@ -73,18 +65,17 @@ struct FBindFixture_RuntimeGeneratedSourceProvenanceTests_GeneratedSourceProvena
 			FAngelscriptEngineScope EngineScope(Engine);
 
 			FFixtureFile File(
-				TEXT("Tests/Preprocessor/SourceProvenance/Generated.as"),
+				TEXT("Tests/Preprocessor/SourceFidelity/Generated.as"),
 				TEXT(R"AS(
 // 非 ASCII 前缀验证 TCHAR/UTF-8 offset 不会混用。
 UCLASS()
-class USourceProvenanceSubsystem : UEngineSubsystem
+class USourceFidelitySubsystem : UEngineSubsystem
 {
 }
 			)AS"));
 			FString AuthoredSource;
-			ASSERT_THAT(IsTrue(FFileHelper::LoadFileToString(
-				AuthoredSource,
-				*File.AbsolutePath)));
+			ASSERT_THAT(IsTrue(FFileHelper::LoadFileToString(AuthoredSource, *File.AbsolutePath)));
+
 			const FPreprocessSession Session = RunPreprocessSession(Engine, File);
 			AssertPreprocessSucceeded(*TestRunner, Session.Result);
 			AssertModuleCount(*TestRunner, Session.Result, 1);
@@ -93,59 +84,48 @@ class USourceProvenanceSubsystem : UEngineSubsystem
 			const FAngelscriptModuleDesc* const Module = AssertModuleExists(
 				*TestRunner,
 				Session.Result,
-				TEXT("Tests.Preprocessor.SourceProvenance.Generated"));
+				TEXT("Tests.Preprocessor.SourceFidelity.Generated"));
 			ASSERT_THAT(IsNotNull(Module));
-			if (Module == nullptr)
-			{
-				return;
-			}
+			if (Module == nullptr) return;
+
 			ASSERT_THAT(AreEqual(1, Module->Code.Num()));
-			if (Module->Code.Num() != 1)
-			{
-				return;
-			}
+			ASSERT_THAT(AreEqual(1, Session.Builders.Num()));
+			if (Module->Code.Num() != 1 || Session.Builders.Num() != 1) return;
 
-			const FAngelscriptModuleDesc::FCodeSection& Section = Module->Code[0];
-			const FAngelscriptProcessedSourceProvenanceRange* const Subsystem =
-				FindGeneratedRange(Section,
-					EAngelscriptGeneratedSourceKind::SubsystemAccessor);
-			ASSERT_THAT(IsNotNull(Subsystem));
-			if (Subsystem == nullptr)
-			{
-				return;
-			}
+			const asCSourceManager* SourceManager = Session.Builders[0]->GetSourceManager();
+			ASSERT_THAT(IsNotNull(SourceManager));
+			if (SourceManager == nullptr) return;
 
-			ASSERT_THAT(IsTrue(Subsystem->ProcessedCodeUnitLength > 0));
-			ASSERT_THAT(IsTrue(Section.Code.Mid(
-				Subsystem->ProcessedCodeUnitOffset,
-				Subsystem->ProcessedCodeUnitLength).Contains(TEXT("Get()"))));
+			// File 0 is raw authored UTF-8; File 1+ are synthetic helpers appended via AppendSyntheticSource.
+			ASSERT_THAT(IsTrue(SourceManager->GetFileCount() >= 2u));
 
-			ASSERT_THAT(AreEqual(
-				FString(TEXT("SubsystemAccessor:USourceProvenanceSubsystem")),
-				Subsystem->GeneratorName));
-			ASSERT_THAT(IsTrue(Subsystem->bHasGeneratedAuthoredAnchor));
-			ASSERT_THAT(AreEqual(3u, Subsystem->GeneratedAuthoredAnchor.Row));
-
-			// Authored anchors are already UTF-8 byte offsets; the Chinese comment
-			// makes this differ from the corresponding TCHAR code-unit offset.
-			const int32 AuthoredClassOffset = AuthoredSource.Find(
-				TEXT("class USourceProvenanceSubsystem"));
+			const int32 AuthoredClassOffset = AuthoredSource.Find(TEXT("class USourceFidelitySubsystem"));
 			ASSERT_THAT(IsTrue(AuthoredClassOffset != INDEX_NONE));
 			const FString AuthoredPrefix = AuthoredSource.Left(AuthoredClassOffset);
 			const FTCHARToUTF8 AuthoredPrefixUtf8(*AuthoredPrefix);
-			ASSERT_THAT(AreEqual(
-				static_cast<uint32>(AuthoredPrefixUtf8.Length()),
-				Subsystem->GeneratedAuthoredAnchor.SourceOffset));
-			ASSERT_THAT(IsTrue(
-				Subsystem->GeneratedAuthoredAnchor.SourceOffset
-					> static_cast<uint32>(AuthoredClassOffset)));
-			TestRunner->AddInfo(TEXT("GeneratedProvenanceAnchors SubsystemRow3=1 Utf8BytesDistinctFromTChar=1"));
+			const uint32 Utf8ByteOffset = static_cast<uint32>(AuthoredPrefixUtf8.Length());
+			ASSERT_THAT(IsTrue(Utf8ByteOffset > static_cast<uint32>(AuthoredClassOffset)));
+
+			const asCSourceLocation ClassLoc = SourceManager->MakeLocation(asCSourceFileID(0), Utf8ByteOffset);
+			asSPresumedLocation Presumed;
+			ASSERT_THAT(IsTrue(SourceManager->TryGetPresumedLocation(ClassLoc, Presumed)));
+			ASSERT_THAT(AreEqual(3u, Presumed.Line));
+			ASSERT_THAT(AreEqual(1u, Presumed.Column));
+
+			const FString* Synthetic = Session.Result.SyntheticCodeByModule.Find(Module->ModuleName);
+			ASSERT_THAT(IsNotNull(Synthetic));
+			if (Synthetic != nullptr)
+			{
+				ASSERT_THAT(IsTrue(Synthetic->Contains(TEXT("Get()"))));
+				ASSERT_THAT(IsTrue(Synthetic->Contains(TEXT("StaticClass()"))));
+			}
+
+			TestRunner->AddInfo(TEXT("SinglePassSourceFidelity SubsystemRow3=1 Utf8BytesDistinctFromTChar=1 SyntheticSourceEmitted=1"));
 		}
 	}
 
-	void PostProcessCodeReplacementKeepsTrailingGeneratedRangesInBounds()
+	void SyntheticHelpersEmitForStaticClassAndBlueprintEvent()
 	{
-		using namespace AngelscriptPreprocessorGeneratedSourceProvenanceTests;
 		using namespace PreprocessorTestHelpers;
 
 		FRuntimeLiteralFixture RuntimeOwner(*TestRunner);
@@ -154,142 +134,112 @@ class USourceProvenanceSubsystem : UEngineSubsystem
 		{
 			FAngelscriptEngineScope EngineScope(Engine);
 
-			int32 ReplacementCount = 0;
-			const FDelegateHandle HookHandle =
-				FAngelscriptPreprocessor::OnPostProcessCode.AddLambda(
-					[&ReplacementCount](FAngelscriptPreprocessor& Preprocessor)
-					{
-						for (FAngelscriptPreprocessor::FFile& File
-							: Preprocessor.Files)
-						{
-							ReplacementCount += File.ProcessedCode.ReplaceInline(
-								TEXT("CACHE_EXTERNAL_VALUE"),
-								TEXT("7"),
-								ESearchCase::CaseSensitive);
-						}
-					});
-			ON_SCOPE_EXIT
-			{
-				FAngelscriptPreprocessor::OnPostProcessCode.Remove(HookHandle);
-			};
-
 			FFixtureFile File(
-				TEXT("Tests/Preprocessor/SourceProvenance/PostProcessHook.as"),
+				TEXT("Tests/Preprocessor/SourceFidelity/SyntheticHelpers.as"),
 				TEXT(R"AS(
-class FCachePayload
+struct FCachePayload
 {
 	int Count;
 }
 
-int GetCacheAnswer()
+UCLASS()
+class UProvenanceEventCarrier : UObject
 {
-	return CACHE_EXTERNAL_VALUE;
+	UFUNCTION(BlueprintEvent)
+	void OnNotify(int Value)
+	{
+	}
 }
 			)AS"));
+
 			const FPreprocessSession Session = RunPreprocessSession(Engine, File);
 			AssertPreprocessSucceeded(*TestRunner, Session.Result);
 			AssertModuleCount(*TestRunner, Session.Result, 1);
 			AssertNoDiagnostics(*TestRunner, Session.Result);
-			ASSERT_THAT(AreEqual(1, ReplacementCount));
 
 			const FAngelscriptModuleDesc* const Module = AssertModuleExists(
 				*TestRunner,
 				Session.Result,
-				TEXT("Tests.Preprocessor.SourceProvenance.PostProcessHook"));
+				TEXT("Tests.Preprocessor.SourceFidelity.SyntheticHelpers"));
 			ASSERT_THAT(IsNotNull(Module));
-			if (Module == nullptr)
+			if (Module == nullptr) return;
+
+			const TSharedPtr<FAngelscriptClassDesc> ClassDesc = Module->GetClass(TEXT("UProvenanceEventCarrier"));
+			ASSERT_THAT(IsTrue(ClassDesc.IsValid()));
+			if (ClassDesc.IsValid())
 			{
-				return;
-			}
-			ASSERT_THAT(AreEqual(1, Module->Code.Num()));
-			if (Module->Code.Num() != 1)
-			{
-				return;
+				const TSharedPtr<FAngelscriptFunctionDesc> EventFunc = ClassDesc->GetMethod(TEXT("OnNotify"));
+				ASSERT_THAT(IsTrue(EventFunc.IsValid() && EventFunc->bBlueprintEvent));
 			}
 
-			const FAngelscriptModuleDesc::FCodeSection& Section = Module->Code[0];
-			ASSERT_THAT(IsTrue(Section.Code.Contains(TEXT("return 7;"))));
-			ASSERT_THAT(IsFalse(Section.Code.Contains(
-				TEXT("CACHE_EXTERNAL_VALUE"))));
-
-			for (const FAngelscriptProcessedSourceProvenanceRange& Range
-				: Section.SourceProvenance)
+			const FString* Synthetic = Session.Result.SyntheticCodeByModule.Find(Module->ModuleName);
+			ASSERT_THAT(IsNotNull(Synthetic));
+			if (Synthetic != nullptr)
 			{
-				ASSERT_THAT(IsTrue(Range.ProcessedCodeUnitOffset >= 0));
-				ASSERT_THAT(IsTrue(Range.ProcessedCodeUnitLength > 0));
-				ASSERT_THAT(IsTrue(
-					Range.ProcessedCodeUnitOffset <= Section.Code.Len()));
-				ASSERT_THAT(IsTrue(
-					Range.ProcessedCodeUnitLength
-						<= Section.Code.Len()
-							- Range.ProcessedCodeUnitOffset));
+				ASSERT_THAT(IsTrue(Synthetic->Contains(TEXT("StaticClass"))));
+				ASSERT_THAT(IsTrue(Synthetic->Contains(TEXT("FCachePayload"))));
 			}
 
-			const FAngelscriptProcessedSourceProvenanceRange* const Helper =
-				FindGeneratedRange(
-					Section,
-					EAngelscriptGeneratedSourceKind::StaticClassHelper);
-			ASSERT_THAT(IsNotNull(Helper));
-			if (Helper == nullptr)
+			// Raw authored source remains unmodified in Module->Code[0].
+			ASSERT_THAT(IsTrue(Module->Code.Num() == 1));
+			if (Module->Code.Num() == 1)
 			{
-				return;
+				ASSERT_THAT(IsTrue(Module->Code[0].Code.Contains(TEXT("struct FCachePayload"))));
+				ASSERT_THAT(IsFalse(Module->Code[0].Code.Contains(TEXT("__StaticType_FCachePayload"))));
 			}
-			ASSERT_THAT(IsTrue(Section.Code.Mid(
-				Helper->ProcessedCodeUnitOffset,
-				Helper->ProcessedCodeUnitLength).Contains(
-					TEXT("__StaticType_FCachePayload"))));
-			TestRunner->AddInfo(TEXT("GeneratedProvenanceRanges Replacement1=1 AllRangesBounded=1 StaticHelperRetained=1"));
+
+			TestRunner->AddInfo(TEXT("SinglePassSyntheticHelpers StaticClass=1 BlueprintEvent=1 RawSourcePreserved=1"));
 		}
 	}
 
-
-    void OriginalPostprocessSourceExecutesThroughRuntime()
-    {
-        FRuntimeLiteralFixture Owner(*TestRunner);
-        if (!Owner.EnsurePreprocessOwner()) return;
-        int32 ReplacementCount = 0;
-        const FDelegateHandle Hook = FAngelscriptPreprocessor::OnPostProcessCode.AddLambda([&](FAngelscriptPreprocessor& Processor)
-        {
-            for (auto& File : Processor.Files)
-                if (File.Module->ModuleName == TEXT("Tests.Preprocessor.SourceProvenance.PostProcessHook"))
-                    ReplacementCount += File.ProcessedCode.ReplaceInline(TEXT("CACHE_EXTERNAL_VALUE"), TEXT("7"), ESearchCase::CaseSensitive);
-        });
-        ON_SCOPE_EXIT { FAngelscriptPreprocessor::OnPostProcessCode.Remove(Hook); };
-        const FString Source = TEXT(R"AS(
-class FCachePayload
+	void SinglePassRuntimeCompilesAndExecutesWithSyntheticHelpers()
+	{
+		FRuntimeLiteralFixture Owner(*TestRunner);
+		if (!Owner.EnsurePreprocessOwner()) return;
+		const FString Source = TEXT(R"AS(
+struct FCachePayload
 {
 	int Count;
 }
 
+UCLASS()
+class UProvenanceRuntimeCarrier : UObject
+{
+	UPROPERTY()
+	FCachePayload Payload;
+}
+
 int GetCacheAnswer()
 {
-	return CACHE_EXTERNAL_VALUE;
+	return 7;
 }
 			)AS");
-        FCompileObservation Observation;
-        const bool Ready = Owner.Compile(FName(TEXT("Tests.Preprocessor.SourceProvenance.PostProcessHook")), TEXT("Tests/Preprocessor/SourceProvenance/PostProcessHook.as"), Source, Observation);
-        if (!TestRunner->TestTrue(TEXT("Exact original postprocess program reaches Runtime Ready"), Ready)) return;
-        bool Good = TestRunner->TestEqual(TEXT("Original source is rewritten once during Runtime compilation"), ReplacementCount, 1);
-        Good &= ExecuteOriginalAnswer(Owner);
-        if (Good) TestRunner->AddInfo(TEXT("GeneratedProvenanceRuntime OriginalSource=1 Replacement1=1 GetCacheAnswer=7"));
-    }
-
+		FCompileObservation Observation;
+		const bool Ready = Owner.Compile(
+			FName(TEXT("Tests.Preprocessor.SourceFidelity.RuntimeHelpers")),
+			TEXT("Tests/Preprocessor/SourceFidelity/RuntimeHelpers.as"),
+			Source,
+			Observation);
+		if (!TestRunner->TestTrue(TEXT("Single-pass runtime helper program reaches Runtime Ready"), Ready)) return;
+		const bool Good = ExecuteOriginalAnswer(Owner);
+		if (Good) TestRunner->AddInfo(TEXT("SinglePassRuntimeHelpers OriginalSource=1 GetCacheAnswer=7"));
+	}
 };
 
-TEST_CASE("AngelscriptBind.Bindings.GeneratedSourceProvenance.SubsystemGeneratedRangesRetainHonestAnchors", "[Bindings][GeneratedSourceProvenance]")
+TEST_CASE("AngelscriptBind.Bindings.SinglePassSourceFidelity.RawSourceLocationFidelityWithNonAsciiAndSubsystemSyntheticHelper", "[Bindings][SinglePassSourceFidelity]")
 {
-	FBindFixture_RuntimeGeneratedSourceProvenanceTests_GeneratedSourceProvenance_0 FixtureInstance;
-	FixtureInstance.SubsystemGeneratedRangesRetainHonestAnchors();
+	FBindFixture_RuntimeGeneratedSourceFidelityTests_0 FixtureInstance;
+	FixtureInstance.RawSourceLocationFidelityWithNonAsciiAndSubsystemSyntheticHelper();
 }
-TEST_CASE("AngelscriptBind.Bindings.GeneratedSourceProvenance.PostProcessCodeReplacementKeepsTrailingGeneratedRangesInBounds", "[Bindings][GeneratedSourceProvenance]")
+TEST_CASE("AngelscriptBind.Bindings.SinglePassSourceFidelity.SyntheticHelpersEmitForStaticClassAndBlueprintEvent", "[Bindings][SinglePassSourceFidelity]")
 {
-	FBindFixture_RuntimeGeneratedSourceProvenanceTests_GeneratedSourceProvenance_0 FixtureInstance;
-	FixtureInstance.PostProcessCodeReplacementKeepsTrailingGeneratedRangesInBounds();
+	FBindFixture_RuntimeGeneratedSourceFidelityTests_0 FixtureInstance;
+	FixtureInstance.SyntheticHelpersEmitForStaticClassAndBlueprintEvent();
 }
-TEST_CASE("AngelscriptBind.Bindings.GeneratedSourceProvenance.OriginalPostprocessSourceExecutesThroughRuntime", "[Bindings][GeneratedSourceProvenance]")
+TEST_CASE("AngelscriptBind.Bindings.SinglePassSourceFidelity.SinglePassRuntimeCompilesAndExecutesWithSyntheticHelpers", "[Bindings][SinglePassSourceFidelity]")
 {
-	FBindFixture_RuntimeGeneratedSourceProvenanceTests_GeneratedSourceProvenance_0 FixtureInstance;
-	FixtureInstance.OriginalPostprocessSourceExecutesThroughRuntime();
+	FBindFixture_RuntimeGeneratedSourceFidelityTests_0 FixtureInstance;
+	FixtureInstance.SinglePassRuntimeCompilesAndExecutesWithSyntheticHelpers();
 }
 
 }

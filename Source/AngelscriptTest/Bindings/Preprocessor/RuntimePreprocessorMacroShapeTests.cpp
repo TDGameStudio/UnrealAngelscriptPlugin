@@ -13,27 +13,25 @@ using FAngelscriptCompileTraceSummary = FCompileObservation;
 
 struct FMacroSession : FSession
 {
-    const FAngelscriptPreprocessor::FMacro* FindMacro(FAngelscriptPreprocessor::EMacroType Type, const FString& Name) const
-    {
-        for (const auto* Macro : GatherMacros()) if (Macro->Type == Type && Macro->Name == Name) return Macro;
-        return nullptr;
-    }
-    const FAngelscriptPreprocessor::FMacro* FindMacroBySubjectIndex(FAngelscriptPreprocessor::EMacroType Type, int32 SubjectIndex) const
-    {
-        for (const auto* Macro : GatherMacros()) if (Macro->Type == Type && Macro->SubjectIndex == SubjectIndex) return Macro;
-        return nullptr;
-    }
 };
 
 FMacroSession RunPreprocessSession(FAngelscriptEngine& Engine, const FFixtureFile& File)
 {
     FMacroSession Session;
     Engine.ResetDiagnostics();
-    Session.Preprocessor = MakeUnique<FAngelscriptPreprocessor>(FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
-    Session.Preprocessor->AddFile(File.RelativePath, File.AbsolutePath);
-    Session.Result.bSuccess = Session.Preprocessor->Preprocess();
-    Session.Result.Modules = Session.Preprocessor->GetModulesToCompile();
+    TArray<TPair<FString, FString>> FilePairs;
+    FilePairs.Emplace(File.RelativePath, File.AbsolutePath);
+    TArray<FAngelscriptEngine::FDiagnostic> LowerDiagnostics;
+    Session.Result.bSuccess = PreprocessorTestHelpers::RunSinglePassOnFiles(
+        &Engine,
+        FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext(),
+        FilePairs,
+        Session.Result.Modules,
+        &LowerDiagnostics,
+        nullptr,
+        &Session.Builders);
     for (const auto& Pair : Engine.Diagnostics) Session.Result.AllDiagnostics.Append(Pair.Value.Diagnostics);
+    if (Session.Result.AllDiagnostics.IsEmpty()) Session.Result.AllDiagnostics.Append(LowerDiagnostics);
     for (const auto& Diagnostic : Session.Result.AllDiagnostics) if (Diagnostic.bIsError) ++Session.Result.ErrorCount;
     return Session;
 }
@@ -151,113 +149,38 @@ enum class EMacroState : uint8
 
 		AssertPreprocessSucceeded(*TestRunner, Session.Result);
 		AssertNoDiagnostics(*TestRunner, Session.Result);
+		AssertModuleCount(*TestRunner, Session.Result, 1);
 
-		const TArray<const FAngelscriptPreprocessor::FMacro*> Macros = Session.GatherMacros();
-
-		ASSERT_THAT(AreEqual(
-			4,
-			Macros.Num(),
-			TEXT("Class/enum/meta macro shape fixture should emit exactly four macro records")));
-
-		// Look up individual macro records
-		const FAngelscriptPreprocessor::FMacro* ClassMacro =
-			Session.FindMacro(FAngelscriptPreprocessor::EMacroType::Class, TEXT("UMacroCarrier"));
-		const FAngelscriptPreprocessor::FMacro* EnumMacro =
-			Session.FindMacro(FAngelscriptPreprocessor::EMacroType::Enum, TEXT("EMacroState"));
-		const FAngelscriptPreprocessor::FMacro* EnumValueMacro =
-			Session.FindMacroBySubjectIndex(FAngelscriptPreprocessor::EMacroType::EnumValue, 0);
-		const FAngelscriptPreprocessor::FMacro* EnumMetaMacro =
-			Session.FindMacroBySubjectIndex(FAngelscriptPreprocessor::EMacroType::EnumMeta, 1);
-
-		ASSERT_THAT(IsNotNull(
-			ClassMacro,
-			TEXT("Macro set should include a named UCLASS record for UMacroCarrier")));
-		ASSERT_THAT(IsNotNull(
-			EnumMacro,
-			TEXT("Macro set should include a named UENUM record for EMacroState")));
-		ASSERT_THAT(IsNotNull(
-			EnumValueMacro,
-			TEXT("Macro set should include an EnumValue record for subject index 0")));
-		ASSERT_THAT(IsNotNull(
-			EnumMetaMacro,
-			TEXT("Macro set should include an EnumMeta record for subject index 1")));
-
-		// Validate UCLASS record details
-		if (ClassMacro != nullptr)
+		const FAngelscriptModuleDesc* Module = AssertModuleExists(
+			*TestRunner, Session.Result,
+			TEXT("Tests.Preprocessor.MacroShapes.ClassEnumMetaShapes"));
+		if (Module == nullptr)
 		{
-			ASSERT_THAT(AreEqual(
-				FString(TEXT("Abstract, BlueprintType")),
-				ClassMacro->Arguments,
-				TEXT("UCLASS record should keep the original class specifier list")));
-
-			const FAngelscriptPreprocessor::FChunk* ClassChunk =
-				Session.FindFirstChunkOfType(FAngelscriptPreprocessor::EChunkType::Class);
-			ASSERT_THAT(IsNotNull(
-				ClassChunk,
-				TEXT("UCLASS record should stay attached to a class chunk")));
-			if (ClassChunk != nullptr)
-			{
-				ASSERT_THAT(AreEqual(
-					static_cast<int32>(FAngelscriptPreprocessor::EChunkType::Class),
-					static_cast<int32>(ClassChunk->Type),
-					TEXT("UCLASS record should belong to a class chunk")));
-				ASSERT_THAT(IsNotNull(
-					ClassChunk->ClassDesc.Get(),
-					TEXT("UCLASS chunk should keep the resolved class descriptor")));
-				if (ClassChunk->ClassDesc.IsValid())
-				{
-					ASSERT_THAT(AreEqual(
-						FString(TEXT("UMacroCarrier")),
-						ClassChunk->ClassDesc->ClassName,
-						TEXT("UCLASS chunk should resolve the same class name as the macro")));
-				}
-			}
+			return;
 		}
 
-		// Validate UENUM record details
-		if (EnumMacro != nullptr)
+		// Validate UCLASS descriptor projection
+		const TSharedPtr<FAngelscriptClassDesc> ClassDesc = Module->GetClass(TEXT("UMacroCarrier"));
+		ASSERT_THAT(IsTrue(ClassDesc.IsValid(), TEXT("Module should project UMacroCarrier class descriptor")));
+		if (ClassDesc.IsValid())
 		{
-			ASSERT_THAT(AreEqual(
-				FString(TEXT("BlueprintType")),
-				EnumMacro->Arguments,
-				TEXT("UENUM record should keep the original enum specifier list")));
-
-			const FAngelscriptPreprocessor::FChunk* EnumChunk =
-				Session.FindFirstChunkOfType(FAngelscriptPreprocessor::EChunkType::Enum);
-			ASSERT_THAT(IsNotNull(
-				EnumChunk,
-				TEXT("UENUM record should stay attached to an enum chunk")));
-			if (EnumChunk != nullptr)
-			{
-				ASSERT_THAT(AreEqual(
-					static_cast<int32>(FAngelscriptPreprocessor::EChunkType::Enum),
-					static_cast<int32>(EnumChunk->Type),
-					TEXT("UENUM record should belong to an enum chunk")));
-			}
+			ASSERT_THAT(IsTrue(ClassDesc->bAbstract, TEXT("UMacroCarrier should preserve Abstract specifier")));
+			ASSERT_THAT(IsTrue(ClassDesc->Meta.Contains(TEXT("BlueprintType")), TEXT("UMacroCarrier should preserve BlueprintType specifier")));
 		}
 
-		// Validate EnumValue record details
-		if (EnumValueMacro != nullptr)
+		// Validate UENUM + UMETA descriptor projection
+		const TSharedPtr<FAngelscriptEnumDesc> EnumDesc = FindEnum(*Module, TEXT("EMacroState"));
+		ASSERT_THAT(IsTrue(EnumDesc.IsValid(), TEXT("Module should project EMacroState enum descriptor")));
+		if (EnumDesc.IsValid())
 		{
-			ASSERT_THAT(IsTrue(
-				EnumValueMacro->Comment.Contains(TEXT("Alpha Friendly")),
-				TEXT("EnumValue record should preserve the preceding comment text")));
-			ASSERT_THAT(AreEqual(
-				0,
-				EnumValueMacro->SubjectIndex,
-				TEXT("EnumValue record should pin its subject index to the first enum entry")));
-		}
-
-		// Validate EnumMeta record details
-		if (EnumMetaMacro != nullptr)
-		{
-			ASSERT_THAT(IsTrue(
-				EnumMetaMacro->Arguments.Contains(TEXT("DisplayName=\"Beta Friendly\"")),
-				TEXT("EnumMeta record should preserve the DisplayName payload")));
-			ASSERT_THAT(AreEqual(
-				1,
-				EnumMetaMacro->SubjectIndex,
-				TEXT("EnumMeta record should pin its subject index to the second enum entry")));
+			ASSERT_THAT(IsTrue(EnumDesc->Meta.Contains(TPair<FName, int32>(TEXT("BlueprintType"), INDEX_NONE)),
+				TEXT("EMacroState should preserve BlueprintType metadata")));
+			const FString* AlphaToolTip = EnumDesc->Meta.Find(TPair<FName, int32>(TEXT("ToolTip"), 0));
+			ASSERT_THAT(IsTrue(AlphaToolTip && AlphaToolTip->Contains(TEXT("Alpha Friendly")),
+				TEXT("Enum value 0 should preserve preceding comment as ToolTip")));
+			const FString* BetaDisplay = EnumDesc->Meta.Find(TPair<FName, int32>(TEXT("DisplayName"), 1));
+			ASSERT_THAT(IsTrue(BetaDisplay && *BetaDisplay == TEXT("Beta Friendly"),
+				TEXT("Enum value 1 should preserve UMETA DisplayName")));
 		}
 
 		TestRunner->AddInfo(TEXT("MacroShapeRecords ClassEnumValueMeta=4 OriginalChecks=17"));
@@ -455,42 +378,19 @@ enum class EMacroState : uint8
 		ASSERT_THAT(AreEqual(FString(TEXT("EWeaponType")), EnumDesc.EnumName, TEXT("Enum name should be EWeaponType")));
 		ASSERT_THAT(AreEqual(3, EnumDesc.ValueNames.Num(), TEXT("Should have 3 enum value names")));
 
-		// Verify macro records for UMETA
-		const TArray<const FAngelscriptPreprocessor::FMacro*> Macros = Session.GatherMacros();
-
-		// Find EnumValue macros (should be 3 - one per value)
-		TArray<const FAngelscriptPreprocessor::FMacro*> EnumValueMacros;
-		TArray<const FAngelscriptPreprocessor::FMacro*> EnumMetaMacros;
-		for (const FAngelscriptPreprocessor::FMacro* Macro : Macros)
+		// Verify projected UMETA metadata on the preprocessed enum descriptor
+		if (PreprocessedModule->Enums.Num() >= 1)
 		{
-			if (Macro->Type == FAngelscriptPreprocessor::EMacroType::EnumValue)
-			{
-				EnumValueMacros.Add(Macro);
-			}
-			else if (Macro->Type == FAngelscriptPreprocessor::EMacroType::EnumMeta)
-			{
-				EnumMetaMacros.Add(Macro);
-			}
-		}
-
-		ASSERT_THAT(AreEqual(3, EnumValueMacros.Num(), TEXT("Should have 3 EnumValue macro records")));
-		ASSERT_THAT(AreEqual(3, EnumMetaMacros.Num(), TEXT("Should have 3 EnumMeta macro records")));
-
-		// Check first value comment
-		if (EnumValueMacros.Num() > 0)
-		{
-			ASSERT_THAT(IsTrue(EnumValueMacros[0]->Comment.Contains(TEXT("melee weapon")), TEXT("First EnumValue should have 'melee weapon' comment")));
-		}
-
-		// Check UMETA arguments
-		if (EnumMetaMacros.Num() >= 3)
-		{
-			ASSERT_THAT(IsTrue(EnumMetaMacros[0]->Arguments.Contains(TEXT("DisplayName=\"Melee Sword\"")), TEXT("First UMETA should contain 'Melee Sword'")));
-			ASSERT_THAT(IsTrue(EnumMetaMacros[1]->Arguments.Contains(TEXT("DisplayName=\"Ranged Bow\"")), TEXT("Second UMETA should contain 'Ranged Bow'")));
-			ASSERT_THAT(IsTrue(
-				EnumMetaMacros[2]->Arguments.Contains(TEXT("DisplayName=\"Magic Staff\""))
-				&& EnumMetaMacros[2]->Arguments.Contains(TEXT("Hidden")),
-				TEXT("Third UMETA should contain 'Magic Staff' and Hidden")));
+			const FAngelscriptEnumDesc& PreEnum = PreprocessedModule->Enums[0].Get();
+			const FString* SwordToolTip = PreEnum.Meta.Find(TPair<FName, int32>(TEXT("ToolTip"), 0));
+			ASSERT_THAT(IsTrue(SwordToolTip && SwordToolTip->Contains(TEXT("melee weapon")), TEXT("First enum value should preserve 'melee weapon' comment as ToolTip")));
+			const FString* SwordName = PreEnum.Meta.Find(TPair<FName, int32>(TEXT("DisplayName"), 0));
+			const FString* BowName = PreEnum.Meta.Find(TPair<FName, int32>(TEXT("DisplayName"), 1));
+			const FString* StaffName = PreEnum.Meta.Find(TPair<FName, int32>(TEXT("DisplayName"), 2));
+			ASSERT_THAT(IsTrue(SwordName && *SwordName == TEXT("Melee Sword"), TEXT("First UMETA should project 'Melee Sword'")));
+			ASSERT_THAT(IsTrue(BowName && *BowName == TEXT("Ranged Bow"), TEXT("Second UMETA should project 'Ranged Bow'")));
+			ASSERT_THAT(IsTrue(StaffName && *StaffName == TEXT("Magic Staff") && PreEnum.Meta.Contains(TPair<FName, int32>(TEXT("Hidden"), 2)),
+				TEXT("Third UMETA should project 'Magic Staff' and Hidden")));
 		}
 
 		VerifyPublishedEnum(*TestRunner, *Module, TEXT("EWeaponType"), {{TEXT("Sword"), 0}, {TEXT("Bow"), 1}, {TEXT("Staff"), 2}});

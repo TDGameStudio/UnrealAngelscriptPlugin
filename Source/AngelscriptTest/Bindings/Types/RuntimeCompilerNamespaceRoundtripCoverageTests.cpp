@@ -88,11 +88,18 @@ TEST_CLASS_WITH_FLAGS(CompilerNamespaceRoundtripCoverage,"Angelscript.UnitTest.B
 
 		Engine.ResetDiagnostics();
 
-		FAngelscriptPreprocessor Preprocessor;
-		Preprocessor.AddFile(CompilerNamespaceTest::RelativeScriptPath, AbsoluteScriptPath);
-
-		const bool bPreprocessSucceeded = Preprocessor.Preprocess();
-		const TArray<TSharedRef<FAngelscriptModuleDesc>> Modules = Preprocessor.GetModulesToCompile();
+		TArray<TPair<FString, FString>> FilePairs;
+		FilePairs.Emplace(CompilerNamespaceTest::RelativeScriptPath, AbsoluteScriptPath);
+		TArray<TSharedRef<FAngelscriptModuleDesc>> Modules;
+		TArray<TUniquePtr<asCBuilder>> Builders;
+		const bool bPreprocessSucceeded = AngelscriptPreprocessorTestUtils::PreprocessorTestHelpers::RunSinglePassOnFiles(
+			&Engine,
+			FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext(),
+			FilePairs,
+			Modules,
+			nullptr,
+			nullptr,
+			&Builders);
 
 		int32 PreprocessErrorCount = 0;
 		const TArray<FString> PreprocessMessages = CompilerNamespaceTest::CollectDiagnosticMessages(
@@ -143,15 +150,33 @@ TEST_CLASS_WITH_FLAGS(CompilerNamespaceRoundtripCoverage,"Angelscript.UnitTest.B
 			return;
 		}
 
-		const FString& ProcessedCode = ModuleDesc->Code[0].Code;
+		if (!this->Assert.IsTrue(
+			Builders.Num() == 1 && Builders[0].IsValid() && Builders[0]->GetSourceManager() != nullptr,
+			TEXT("Namespaced annotated class test case should expose the single-pass builder source manager")))
+		{
+			return;
+		}
+
+		const asCSourceManager& SourceManager = *Builders[0]->GetSourceManager();
+		FString SyntheticCode;
+		for (asUINT FileIndex = 2; FileIndex <= SourceManager.GetFileCount(); ++FileIndex)
+		{
+			TConstArrayView<uint8> Bytes;
+			if (SourceManager.TryGetBytes(asCSourceFileID(FileIndex), Bytes) && Bytes.Num() > 0)
+			{
+				const FUTF8ToTCHAR Converter(reinterpret_cast<const ANSICHAR*>(Bytes.GetData()), Bytes.Num());
+				SyntheticCode.AppendChars(Converter.Get(), Converter.Length());
+			}
+		}
+
 		ASSERT_THAT(IsTrue(
-			ProcessedCode.Contains(TEXT("namespace Gameplay")),
+			SyntheticCode.Contains(TEXT("namespace Gameplay")),
 			TEXT("Namespaced annotated class test case should keep the generated helper inside the Gameplay namespace")));
 		ASSERT_THAT(IsTrue(
-			ProcessedCode.Contains(TEXT("__StaticType_UNamespaceCarrier")),
+			SyntheticCode.Contains(TEXT("__StaticType_UNamespaceCarrier")),
 			TEXT("Namespaced annotated class test case should emit the __StaticType global for the namespaced class")));
 		ASSERT_THAT(IsTrue(
-			ProcessedCode.Contains(TEXT("namespace UNamespaceCarrier { UClass StaticClass()")),
+			SyntheticCode.Contains(TEXT("namespace UNamespaceCarrier { UClass StaticClass()")),
 			TEXT("Namespaced annotated class test case should emit the nested StaticClass helper wrapper")));
 
 		Engine.ResetDiagnostics();

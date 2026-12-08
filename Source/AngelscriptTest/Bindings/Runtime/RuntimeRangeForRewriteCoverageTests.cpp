@@ -35,15 +35,16 @@ using namespace ScriptClassCoverageUtils;
             ||!Test.TestTrue(TEXT("Complete original range for source reaches disk"),FFileHelper::SaveStringToFile(Source,*Path)))return false;
         auto* Owner=FAngelscriptEngine::TryGetByScriptEngine(Fixture->Runtime.CompiledOwner->GetScriptEngine());Owner->ResetDiagnostics();
         int32 Observed=0;
-        const auto Hook=FAngelscriptPreprocessor::OnPostProcessCode.AddLambda([&](FAngelscriptPreprocessor& Processor)
+        const FDelegateHandle Hook=FAngelscriptCompilationEvents::RegisterListener([&](const FAngelscriptCompilationEvent& Event)
         {
-            const auto Actual=Processor.GetSummary();
+            if(Event.Type!=EAngelscriptCompilationEventType::PreprocessPostProcessCode)return;
+            const auto& Actual=Event.PreprocessorSummary;
             for(const auto& File:Actual.Files)
                 if(FPaths::IsSamePath(File.AbsoluteFilename,Path)&&File.ModuleName==ModuleName.ToString()
                     &&File.ProcessedCodeCharacterCount>0&&Actual.Stage==EAngelscriptPreprocessorSummaryStage::PostProcessCode)
                 {Summary.bUsedPreprocessor=true;++Observed;}
         });
-        ON_SCOPE_EXIT{FAngelscriptPreprocessor::OnPostProcessCode.Remove(Hook);};
+        ON_SCOPE_EXIT{FAngelscriptCompilationEvents::UnregisterListener(Hook);};
         const auto Previous=Angelscript.GetVerbosity();if(SuppressErrors)UE_SET_LOG_VERBOSITY(Angelscript,Fatal);
         ON_SCOPE_EXIT{if(SuppressErrors)Angelscript.SetVerbosity(Previous);};
         // The legacy SoftReloadOnly request also created its first module.
@@ -177,20 +178,30 @@ TEST_CLASS_WITH_FLAGS(RangeForRewriteCoverage,"Angelscript.UnitTest.Bindings",
 
 		Engine.ResetDiagnostics();
 
-		FAngelscriptPreprocessor Preprocessor;
-		Preprocessor.AddFile(CompilerControlFlowTest::RelativeScriptPath, AbsoluteScriptPath);
-
-		const bool bPreprocessSucceeded = Preprocessor.Preprocess();
-		const TArray<TSharedRef<FAngelscriptModuleDesc>> Modules = Preprocessor.GetModulesToCompile();
+		TArray<TPair<FString, FString>> FilePairs;
+		FilePairs.Emplace(CompilerControlFlowTest::RelativeScriptPath, AbsoluteScriptPath);
+		TArray<TSharedRef<FAngelscriptModuleDesc>> Modules;
+		const bool bPreprocessSucceeded = AngelscriptPreprocessorTestUtils::PreprocessorTestHelpers::RunSinglePassOnFiles(
+			&Engine,
+			FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext(),
+			FilePairs,
+			Modules);
 
 		int32 PreprocessErrorCount = 0;
 		const TArray<FString> PreprocessMessages = CompilerControlFlowTest::CollectDiagnosticMessages(
 			Engine,
 			AbsoluteScriptPath,
 			PreprocessErrorCount);
-		const FString ProcessedCode = (Modules.Num() > 0 && Modules[0]->Code.Num() > 0)
-			? Modules[0]->Code[0].Code
-			: FString();
+		FString ProcessedCode;
+		if (Modules.Num() > 0 && Modules[0]->Code.Num() > 0)
+		{
+			ProcessedCode = Modules[0]->Code[0].Code;
+			if (ProcessedCode.IsEmpty() && Modules[0]->Code[0].PrebuiltUtf8Source.IsValid())
+			{
+				const FUtf8String& Utf8 = Modules[0]->Code[0].PrebuiltUtf8Source->GetSourceText();
+				ProcessedCode = FString(UTF8_TO_TCHAR(reinterpret_cast<const char*>(*Utf8)));
+			}
+		}
 
 		ASSERT_THAT(IsTrue(
 			bPreprocessSucceeded,

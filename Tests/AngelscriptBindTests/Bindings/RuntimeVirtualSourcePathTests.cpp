@@ -81,12 +81,15 @@ int Entry()
 }
 )"));
 
-		FAngelscriptPreprocessor Preprocessor;
-		Preprocessor.AddFile(File.RelativePath, File.AbsolutePath);
+		const FAngelscriptSource Sources[] = {
+			FAngelscriptSource::FromGameFile(File.RelativePath, File.AbsolutePath),
+		};
+		const FSession Session = RunSinglePassLowering(
+			Engine, Sources, FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
 
-		ASSERT_THAT(IsTrue(Preprocessor.Preprocess(), TEXT("AddFile source should preprocess")));
-		TArray<TSharedRef<FAngelscriptModuleDesc>> Modules = Preprocessor.GetModulesToCompile();
-		FAngelscriptPreprocessorSummary Summary = Preprocessor.GetSummary();
+		ASSERT_THAT(IsTrue(Session.Result.bSuccess, TEXT("AddFile source should preprocess")));
+		const TArray<TSharedRef<FAngelscriptModuleDesc>>& Modules = Session.Result.Modules;
+		const FAngelscriptPreprocessorSummary& Summary = Session.Result.Summary;
 
 		ASSERT_THAT(AreEqual(1, Summary.Files.Num(), TEXT("Summary should contain one file")));
 		if (Summary.Files.Num() == 1)
@@ -129,18 +132,21 @@ int Entry()
 		if (!RuntimeOwner.EnsurePreprocessOwner()) return;
 		FAngelscriptEngine& Engine = *RuntimeOwner.PreprocessContext();
 		FAngelscriptEngineScope EngineScope(Engine);
-		FAngelscriptPreprocessor Preprocessor;
-		Preprocessor.AddSource(FAngelscriptSource::FromMemorySource(
-			TEXT("/Angelscript/Memory/Immediate/Snippet_001.as"),
-			TEXT(R"(
+		const FAngelscriptSource Sources[] = {
+			FAngelscriptSource::FromMemorySource(
+				TEXT("/Angelscript/Memory/Immediate/Snippet_001.as"),
+				TEXT(R"(
 int Entry()
 {
 	return 11;
 }
-)")));
+)"))
+		};
+		const PreprocessorTestHelpers::FSession Session = PreprocessorTestHelpers::RunSinglePassLowering(
+			Engine, Sources, FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
 
-		ASSERT_THAT(IsTrue(Preprocessor.Preprocess(), TEXT("Memory source should preprocess")));
-		TArray<TSharedRef<FAngelscriptModuleDesc>> Modules = Preprocessor.GetModulesToCompile();
+		ASSERT_THAT(IsTrue(Session.Result.bSuccess, TEXT("Memory source should preprocess")));
+		const TArray<TSharedRef<FAngelscriptModuleDesc>>& Modules = Session.Result.Modules;
 		ASSERT_THAT(AreEqual(1, Modules.Num(), TEXT("Memory source should emit one module")));
 
 		if (Modules.Num() == 1)
@@ -164,7 +170,7 @@ int Entry()
 			}
 		}
 
-		FAngelscriptPreprocessorSummary Summary = Preprocessor.GetSummary();
+		const FAngelscriptPreprocessorSummary& Summary = Session.Result.Summary;
 		ASSERT_THAT(AreEqual(1, Summary.Files.Num(), TEXT("Memory summary should contain one file")));
 		if (Summary.Files.Num() == 1)
 		{
@@ -191,15 +197,15 @@ int Entry()
 )");
 		InvalidSource.bHasSourceText = true;
 
-		TestRunner->AddExpectedError(TEXT("Invalid Angelscript source descriptor"), EAutomationExpectedErrorFlags::Contains, 1);
+		const PreprocessorTestHelpers::FSession Session = PreprocessorTestHelpers::RunSinglePassLowering(
+			Engine, MakeArrayView(&InvalidSource, 1), FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
 
-		FAngelscriptPreprocessor Preprocessor;
-		Preprocessor.AddSource(InvalidSource);
+		ASSERT_THAT(IsFalse(Session.Result.bSuccess, TEXT("Invalid source descriptor should fail preprocessing before source text is compiled")));
+		ASSERT_THAT(AreEqual(0, Session.Result.Modules.Num(), TEXT("Invalid source descriptor should not emit modules")));
+		ASSERT_THAT(IsTrue(PreprocessorTestHelpers::AssertDiagnosticContains(*TestRunner, Session.Result, TEXT("Invalid Angelscript source descriptor")),
+			TEXT("Invalid source descriptor should report an invalid descriptor diagnostic")));
 
-		ASSERT_THAT(IsFalse(Preprocessor.Preprocess(), TEXT("Invalid source descriptor should fail preprocessing before source text is compiled")));
-		ASSERT_THAT(AreEqual(0, Preprocessor.GetModulesToCompile().Num(), TEXT("Invalid source descriptor should not emit modules")));
-
-		const FAngelscriptPreprocessorSummary Summary = Preprocessor.GetSummary();
+		const FAngelscriptPreprocessorSummary& Summary = Session.Result.Summary;
 		ASSERT_THAT(IsTrue(Summary.bHasError, TEXT("Invalid source descriptor should mark the preprocessor as failed")));
 		ASSERT_THAT(AreEqual(0, Summary.Files.Num(), TEXT("Invalid source descriptor should not appear in the file summary")));
 		TestRunner->AddInfo(TEXT("VirtualPathInvalid Rejected=1 Modules0=1 ErrorSummary=1 Files0=1"));

@@ -141,11 +141,14 @@ TEST_CLASS_WITH_FLAGS(CompilerRangeLiteralGuardCoverage,"Angelscript.UnitTest.Bi
 
 		Engine.ResetDiagnostics();
 
-		FAngelscriptPreprocessor Preprocessor;
-		Preprocessor.AddFile(CompilerRangeForTest::RelativeScriptPath, AbsoluteScriptPath);
-
-		const bool bPreprocessSucceeded = Preprocessor.Preprocess();
-		const TArray<TSharedRef<FAngelscriptModuleDesc>> Modules = Preprocessor.GetModulesToCompile();
+		TArray<TPair<FString, FString>> FilePairs;
+		FilePairs.Emplace(CompilerRangeForTest::RelativeScriptPath, AbsoluteScriptPath);
+		TArray<TSharedRef<FAngelscriptModuleDesc>> Modules;
+		const bool bPreprocessSucceeded = AngelscriptPreprocessorTestUtils::PreprocessorTestHelpers::RunSinglePassOnFiles(
+			&Engine,
+			FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext(),
+			FilePairs,
+			Modules);
 
 		int32 PreprocessErrorCount = 0;
 		const TArray<FString> PreprocessMessages = CompilerRangeForTest::CollectDiagnosticMessages(
@@ -159,9 +162,16 @@ TEST_CLASS_WITH_FLAGS(CompilerRangeLiteralGuardCoverage,"Angelscript.UnitTest.Bi
 				*CompilerRangeForTest::JoinMessages(PreprocessMessages)));
 		}
 
-		const FString ProcessedCode = (Modules.Num() > 0 && Modules[0]->Code.Num() > 0)
-			? Modules[0]->Code[0].Code
-			: FString();
+		FString ProcessedCode;
+		if (Modules.Num() > 0 && Modules[0]->Code.Num() > 0)
+		{
+			ProcessedCode = Modules[0]->Code[0].Code;
+			if (ProcessedCode.IsEmpty() && Modules[0]->Code[0].PrebuiltUtf8Source.IsValid())
+			{
+				const FUtf8String& Utf8 = Modules[0]->Code[0].PrebuiltUtf8Source->GetSourceText();
+				ProcessedCode = FString(UTF8_TO_TCHAR(reinterpret_cast<const char*>(*Utf8)));
+			}
+		}
 
 		ASSERT_THAT(IsTrue(
 			bPreprocessSucceeded,

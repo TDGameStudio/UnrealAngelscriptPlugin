@@ -1,6 +1,6 @@
 #include "BindTestHarness.h"
 #include "Core/AngelscriptEngine.h"
-#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
+#include "RuntimePreprocessorTestUtils.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Guid.h"
@@ -94,10 +94,15 @@ namespace PreprocessorTestHelpers
     struct FSession { FResult Result; };
     FSession RunPreprocessSession(FAngelscriptEngine& Engine, const FFixtureFile& File)
     {
-        Engine.ResetDiagnostics(); 
-        FAngelscriptPreprocessor P(FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext()); P.AddFile(File.RelativePath, File.AbsolutePath);
-        FSession S; S.Result.bSuccess = P.Preprocess(); S.Result.Modules = P.GetModulesToCompile();
-        if (const auto* Diagnostics = Engine.Diagnostics.Find(File.AbsolutePath)) S.Result.AllDiagnostics = Diagnostics->Diagnostics;
+        const FAngelscriptSource Sources[] = {
+            FAngelscriptSource::FromGameFile(File.RelativePath, File.AbsolutePath),
+        };
+        const auto Lowered = AngelscriptPreprocessorTestUtils::PreprocessorTestHelpers::RunSinglePassLowering(
+            Engine, Sources, FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
+        FSession S;
+        S.Result.bSuccess = Lowered.Result.bSuccess;
+        S.Result.Modules = Lowered.Result.Modules;
+        S.Result.AllDiagnostics = Lowered.Result.AllDiagnostics;
         return S;
     }
     bool AssertPreprocessSucceeded(FAutomationTestBase& Test, const FResult& R) { return Test.TestTrue(TEXT("Preprocessing should succeed"), R.bSuccess); }

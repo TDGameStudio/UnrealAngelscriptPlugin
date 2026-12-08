@@ -27,9 +27,9 @@ static bool CompileModuleWithSummary(FAngelscriptEngine* Engine,ECompileType Typ
     Section.AbsoluteFilename=FPaths::Combine(FPaths::ProjectSavedDir(),TEXT("AgentTemp/ue-integration/native-function-defaults"),Filename);
     Section.Code=Source;Section.CodeHash=static_cast<int64>(FCrc::StrCrc32(*Source));Module->CodeHash=Section.CodeHash;
     int32 TargetPreprocessCalls=0;
-    const auto Hook=FAngelscriptPreprocessor::OnPostProcessCode.AddLambda([&](FAngelscriptPreprocessor& Processor)
-    {for(const auto& File:Processor.GetSummary().Files)if(File.ModuleName==ModuleName.ToString())++TargetPreprocessCalls;});
-    ON_SCOPE_EXIT{FAngelscriptPreprocessor::OnPostProcessCode.Remove(Hook);};
+    const auto Hook=FAngelscriptCompilationEvents::RegisterListener([&](const FAngelscriptCompilationEvent& Event)
+    {if(Event.Type!=EAngelscriptCompilationEventType::PreprocessPostProcessCode)return;for(const auto& File:Event.PreprocessorSummary.Files)if(File.ModuleName==ModuleName.ToString())++TargetPreprocessCalls;});
+    ON_SCOPE_EXIT{FAngelscriptCompilationEvents::UnregisterListener(Hook);};
     auto* SDK=Engine->GetScriptEngine();
     const auto Previous=SDK->GetEngineProperty(asEP_AUTOMATIC_IMPORTS);SDK->SetEngineProperty(asEP_AUTOMATIC_IMPORTS,0);
     ON_SCOPE_EXIT{SDK->SetEngineProperty(asEP_AUTOMATIC_IMPORTS,Previous);};
@@ -38,8 +38,9 @@ static bool CompileModuleWithSummary(FAngelscriptEngine* Engine,ECompileType Typ
     if(UsePreprocessor)
     {
         if(!IFileManager::Get().MakeDirectory(*FPaths::GetPath(Section.AbsoluteFilename),true)||!FFileHelper::SaveStringToFile(Source,*Section.AbsoluteFilename))return false;
-        FAngelscriptPreprocessor Processor;Processor.AddFile(Filename,Section.AbsoluteFilename);if(!Processor.Preprocess())return false;
-        Inputs=Processor.GetModulesToCompile();
+        const FAngelscriptSource Src=FAngelscriptSource::FromGameFile(Filename,Section.AbsoluteFilename);
+        const FAngelscriptRawModuleBuildInput RawInputs[]={{&Src,false}};FString BuildError;
+        if(!FAngelscriptSinglePassASTLowering::BuildRawModuleShells(RawInputs,nullptr,Inputs,BuildError))return false;
     }
     else Inputs.Add(Module);
     Summary.ModuleDescCount=Inputs.Num();for(const auto& Input:Inputs)Summary.ModuleNames.Add(Input->ModuleName);

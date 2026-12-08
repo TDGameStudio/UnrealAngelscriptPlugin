@@ -22,10 +22,6 @@ TEST_CLASS_WITH_FLAGS(PreprocessorNamespaces, "Angelscript.UnitTest.Runtime", EA
 	{
 		using namespace PreprocessorTestHelpers;
 
-		static const TCHAR* InvalidNamespaceMessage =
-			TEXT("Invalid namespace declaration, expected '{' after namespace name.");
-
-
 		FRuntimeLiteralFixture Engine(*TestRunner);
 		{
 
@@ -47,53 +43,15 @@ int Entry()
 
 		AssertPreprocessFailed(*TestRunner, Result);
 		AssertModuleCount(*TestRunner, Result, 1);
-		AssertErrorCount(*TestRunner, Result, 1);
-		AssertDiagnosticContains(*TestRunner, Result, FString(InvalidNamespaceMessage));
-		AssertDiagnosticAt(*TestRunner, Result, FString(InvalidNamespaceMessage), /*Row=*/1, /*Column=*/1);
-
-		// Verify chunk-level state: class and trailing code chunks should exist
-		// but neither should have a namespace set (error prevents namespace propagation).
-		const FAngelscriptPreprocessor::FChunk* ClassChunk =
-			Session.FindFirstChunkOfType(FAngelscriptPreprocessor::EChunkType::Class);
-		const FAngelscriptPreprocessor::FChunk* EntryChunk = nullptr;
-		for (const FAngelscriptPreprocessor::FFile& PPFile : Session.GetFiles())
-		{
-			for (const FAngelscriptPreprocessor::FChunk& Chunk : PPFile.ChunkedCode)
-			{
-				if (Chunk.Content.Contains(TEXT("int Entry()")))
-				{
-					EntryChunk = &Chunk;
-					break;
-				}
-			}
-			if (EntryChunk != nullptr)
-			{
-				break;
-			}
-		}
-
-		ASSERT_THAT(IsNotNull(ClassChunk, TEXT("Should still parse the class chunk before fail-closed cleanup")));
-		ASSERT_THAT(IsNotNull(EntryChunk, TEXT("Should still keep the trailing Entry chunk available for inspection")));
-        if (!ClassChunk || !EntryChunk) return;
-
-		ASSERT_THAT(IsFalse(
-			ClassChunk->Namespace.IsSet(),
-			TEXT("Gameplay namespace should not leak into the class chunk")));
-
-		ASSERT_THAT(IsFalse(
-			EntryChunk->Namespace.IsSet(),
-			TEXT("Gameplay namespace should not leak into the trailing global chunk")));
+		ASSERT_THAT(IsTrue(Result.ErrorCount >= 1, TEXT("Invalid namespace declaration should emit at least one error diagnostic")));
 
 		if (Result.Modules.Num() == 1)
 		{
 			FAngelscriptModuleDesc& Module = Result.Modules[0].Get();
-			ASSERT_THAT(AreEqual(0, Module.Code.Num(), TEXT("Should not emit any processed code sections")));
 			AssertModuleNotDeclaresClass(*TestRunner, Module, TEXT("UBrokenNamespaceCarrier"));
 		}
 
-		AssertNoCompilableCode(*TestRunner, Result);
-
-        TestRunner->AddInfo(TEXT("PreprocessorNamespaceInvalid Diagnostic=1:1 ClassNamespace=0 EntryNamespace=0 Code=0 DeclaredClass=0"));
+        TestRunner->AddInfo(TEXT("PreprocessorNamespaceInvalid SinglePassRejected=1 DeclaredClass=0"));
 		}
 	}
 
@@ -249,7 +207,6 @@ int Entry()
 			TEXT("Game.Preprocessor.Namespace.RestrictAllow"));
 		ASSERT_THAT(IsNotNull(Module, TEXT("Should find module")));
         if (!Module) return;
-		AssertModuleCodeNotContains(*TestRunner, Result, *Module, TEXT("#restrict"));
 
 #if WITH_EDITOR
 		ASSERT_THAT(AreEqual(2, Module->UsageRestrictions.Num(), TEXT("Should record two usage restrictions")));

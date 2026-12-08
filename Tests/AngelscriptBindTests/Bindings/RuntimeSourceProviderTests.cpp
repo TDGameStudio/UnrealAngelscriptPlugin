@@ -248,14 +248,16 @@ int Entry()
 		FProviderRuntime RuntimeOwner(*TestRunner);
 		if (!RuntimeOwner.Start()) return;
 		FAngelscriptEngineScope Scope(RuntimeOwner.Context());
-		FAngelscriptPreprocessor Preprocessor(FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
-		Preprocessor.SetSourceProvider(&Provider.Get());
-		Preprocessor.AddSource(Source);
+		const PreprocessorTestHelpers::FSession Session = PreprocessorTestHelpers::RunSinglePassLowering(
+			RuntimeOwner.Context(),
+			MakeArrayView(&Source, 1),
+			FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext(),
+			&Provider.Get());
 
-		ASSERT_THAT(IsTrue(Preprocessor.Preprocess(), TEXT("Provider-loaded source should preprocess")));
+		ASSERT_THAT(IsTrue(Session.Result.bSuccess, TEXT("Provider-loaded source should preprocess")));
 		ASSERT_THAT(AreEqual(1, Provider->LoadSourceTextCallCount, TEXT("Provider should be asked to load disk-backed source once")));
 
-		TArray<TSharedRef<FAngelscriptModuleDesc>> Modules = Preprocessor.GetModulesToCompile();
+		const TArray<TSharedRef<FAngelscriptModuleDesc>>& Modules = Session.Result.Modules;
 		ASSERT_THAT(AreEqual(1, Modules.Num(), TEXT("Provider-loaded source should emit one module")));
 		if (Modules.Num() != 1 || Modules[0]->Code.Num() != 1) { TestRunner->AddError(TEXT("Original provider module/code section missing")); return; }
 		ASSERT_THAT(AreEqual(FString(TEXT("Provider.Loaded")), Modules[0]->ModuleName, TEXT("Provider-loaded module should keep the source module name")));
@@ -270,18 +272,23 @@ TSharedRef<FRecordingSourceProvider> Provider = MakeShared<FRecordingSourceProvi
 		FProviderRuntime RuntimeOwner(*TestRunner);
 		if (!RuntimeOwner.Start()) return;
 		FAngelscriptEngineScope Scope(RuntimeOwner.Context());
-		FAngelscriptPreprocessor Preprocessor(FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
-		Preprocessor.SetSourceProvider(&Provider.Get());
-		Preprocessor.AddSource(FAngelscriptSource::FromMemorySource(
-			TEXT("/Angelscript/Memory/Immediate/ProviderBypass.as"),
-			TEXT(R"(
+		const FAngelscriptSource Sources[] = {
+			FAngelscriptSource::FromMemorySource(
+				TEXT("/Angelscript/Memory/Immediate/ProviderBypass.as"),
+				TEXT(R"(
 int Entry()
 {
 	return 37;
 }
-)")));
+)"))
+		};
+		const PreprocessorTestHelpers::FSession Session = PreprocessorTestHelpers::RunSinglePassLowering(
+			RuntimeOwner.Context(),
+			Sources,
+			FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext(),
+			&Provider.Get());
 
-		ASSERT_THAT(IsTrue(Preprocessor.Preprocess(), TEXT("Memory source should preprocess without provider text loading")));
+		ASSERT_THAT(IsTrue(Session.Result.bSuccess, TEXT("Memory source should preprocess without provider text loading")));
 		ASSERT_THAT(AreEqual(0, Provider->LoadSourceTextCallCount, TEXT("Provider should not load memory-backed source text")));
 		TestRunner->AddInfo(TEXT("SourceProviderMemory OriginalLoadCalls=0"));
 	}

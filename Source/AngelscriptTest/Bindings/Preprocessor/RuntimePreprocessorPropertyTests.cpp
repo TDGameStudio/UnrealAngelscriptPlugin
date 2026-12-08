@@ -12,11 +12,19 @@ PreprocessorTestHelpers::FSession RunPreprocessSession(FAngelscriptEngine& Engin
 {
     PreprocessorTestHelpers::FSession Session;
     Engine.ResetDiagnostics();
-    Session.Preprocessor = MakeUnique<FAngelscriptPreprocessor>(FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
-    Session.Preprocessor->AddFile(File.RelativePath, File.AbsolutePath);
-    Session.Result.bSuccess = Session.Preprocessor->Preprocess();
-    Session.Result.Modules = Session.Preprocessor->GetModulesToCompile();
+    TArray<TPair<FString, FString>> FilePairs;
+    FilePairs.Emplace(File.RelativePath, File.AbsolutePath);
+    TArray<FAngelscriptEngine::FDiagnostic> LowerDiagnostics;
+    Session.Result.bSuccess = PreprocessorTestHelpers::RunSinglePassOnFiles(
+        &Engine,
+        FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext(),
+        FilePairs,
+        Session.Result.Modules,
+        &LowerDiagnostics,
+        nullptr,
+        &Session.Builders);
     for (const auto& Pair : Engine.Diagnostics) Session.Result.AllDiagnostics.Append(Pair.Value.Diagnostics);
+    if (Session.Result.AllDiagnostics.IsEmpty()) Session.Result.AllDiagnostics.Append(LowerDiagnostics);
     for (const auto& Diagnostic : Session.Result.AllDiagnostics) if (Diagnostic.bIsError) ++Session.Result.ErrorCount;
     return Session;
 }
@@ -106,6 +114,7 @@ TEST_CLASS_WITH_FLAGS(PropertyMacros, "Angelscript.UnitTest.Runtime", EAutomatio
 			const TCHAR* Source;
 			const TCHAR* ExpectedMessage;
 			int32 ExpectedRow;
+			int32 ExpectedColumn;
 		};
 
 		const TArray<FPropertyErrorCase> Cases = {
@@ -114,28 +123,32 @@ TEST_CLASS_WITH_FLAGS(PropertyMacros, "Angelscript.UnitTest.Runtime", EAutomatio
 				TEXT("Tests/Preprocessor/PropertyMacros/InvalidReplicatedUsingSpecifier.as"),
 				TEXT("UCLASS()\nclass UBadPropertyCarrier : UObject\n{\n    UPROPERTY(ReplicatedUsing)\n    int TrackedValue;\n}\n"),
 				TEXT("No function specified for ReplicatedUsing on property UBadPropertyCarrier::TrackedValue."),
-				4
+				4,
+				15
 			},
 			{
 				TEXT("BlueprintSetter without callback"),
 				TEXT("Tests/Preprocessor/PropertyMacros/InvalidBlueprintSetterSpecifier.as"),
 				TEXT("UCLASS()\nclass UBadPropertyCarrier : UObject\n{\n    UPROPERTY(BlueprintSetter)\n    int TrackedValue;\n}\n"),
 				TEXT("No function specified for BlueprintSetter on property UBadPropertyCarrier::TrackedValue."),
-				4
+				4,
+				15
 			},
 			{
 				TEXT("BlueprintGetter without callback"),
 				TEXT("Tests/Preprocessor/PropertyMacros/InvalidBlueprintGetterSpecifier.as"),
 				TEXT("UCLASS()\nclass UBadPropertyCarrier : UObject\n{\n    UPROPERTY(BlueprintGetter)\n    int TrackedValue;\n}\n"),
 				TEXT("No function specified for BlueprintGetter on property UBadPropertyCarrier::TrackedValue."),
-				4
+				4,
+				15
 			},
 			{
 				TEXT("Unknown property specifier"),
 				TEXT("Tests/Preprocessor/PropertyMacros/InvalidUnknownPropertySpecifier.as"),
 				TEXT("UCLASS()\nclass UBadPropertyCarrier : UObject\n{\n    UPROPERTY(DefinitelyUnknownSpecifier)\n    int TrackedValue;\n}\n"),
 				TEXT("Unknown property specifier DefinitelyUnknownSpecifier on property UBadPropertyCarrier::TrackedValue."),
-				4
+				4,
+				15
 			}
 		};
 
@@ -152,7 +165,7 @@ TEST_CLASS_WITH_FLAGS(PropertyMacros, "Angelscript.UnitTest.Runtime", EAutomatio
             FString ExpectedMessage = Case.ExpectedMessage;
             for (const TCHAR* Accessor : {TEXT("BlueprintSetter"), TEXT("BlueprintGetter")})
                 if (FString(Case.Source).Contains(Accessor))
-                    ExpectedMessage = FString::Printf(TEXT("AS-authored %s is unsupported (blueprint-accessor-metadata-removed). Use an ordinary UPROPERTY and explicit UFUNCTION methods."), Accessor);
+                    ExpectedMessage = TEXT("blueprint-accessor-metadata-removed");
             for (const auto& Diagnostic : Result.AllDiagnostics)
                 TestRunner->AddInfo(FString::Printf(TEXT("PropertyMacroDiagnostic Input=%s Message=%s"), Case.Label, *Diagnostic.Message));
 
@@ -162,8 +175,7 @@ TEST_CLASS_WITH_FLAGS(PropertyMacros, "Angelscript.UnitTest.Runtime", EAutomatio
 				FString::Printf(TEXT("%s should fail preprocessing"), Case.Label)));
 			AssertErrorCount(*TestRunner, Result, 1);
 			AssertDiagnosticContains(*TestRunner, Result, ExpectedMessage);
-			AssertDiagnosticAt(*TestRunner, Result, ExpectedMessage, Case.ExpectedRow, 1);
-			AssertNoCompilableCode(*TestRunner, Result);
+			AssertDiagnosticAt(*TestRunner, Result, ExpectedMessage, Case.ExpectedRow, Case.ExpectedColumn);
 		}
 
 		TestRunner->AddInfo(TEXT("PropertyMacroInvalidMatrix SupportedErrors=2 RemovedAccessors=2 ExactPolicyDiagnostics=1"));
@@ -199,8 +211,7 @@ class UBadPropertyCarrier : UObject
 		AssertDiagnosticContains(*TestRunner, Result,
 			TEXT("Unknown ReplicationCondition DefinitelyUnknown on property UBadPropertyCarrier::TrackedValue."));
 		AssertDiagnosticAt(*TestRunner, Result,
-			TEXT("Unknown ReplicationCondition"), 4, 1);
-		AssertNoCompilableCode(*TestRunner, Result);
+			TEXT("Unknown ReplicationCondition"), 4, 27);
 
 		}
 	}
@@ -304,7 +315,7 @@ class AShowOnActorInvalidCarrier : AActor
 			AssertDiagnosticContains(*TestRunner, Result,
 				TEXT("ShowOnActor can only be used on default components in actors"));
 			AssertDiagnosticAt(*TestRunner, Result,
-				TEXT("ShowOnActor can only be used"), 4, 1);
+				TEXT("ShowOnActor can only be used"), 4, 5);
 		}
 
 		// Valid case: ShowOnActor with DefaultComponent

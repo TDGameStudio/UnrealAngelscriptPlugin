@@ -8,14 +8,7 @@ using namespace AngelscriptPreprocessorTestUtils;
 using namespace PreprocessorTestHelpers;
 using FPreprocessResult = FResult;
 
-struct FPreprocessSession
-{
-    TUniquePtr<FAngelscriptPreprocessor> Owned;
-    FAngelscriptPreprocessor& Preprocessor;
-    FResult Result;
-    explicit FPreprocessSession(const FAngelscriptPreprocessorContext& Context) : Owned(MakeUnique<FAngelscriptPreprocessor>(Context)), Preprocessor(*Owned) {}
-    FPreprocessSession(FPreprocessSession&& Other) : Owned(MoveTemp(Other.Owned)), Preprocessor(*Owned), Result(MoveTemp(Other.Result)) {}
-};
+using FPreprocessSession = PreprocessorTestHelpers::FSession;
 
 TArray<FFixtureFile> WriteFixtures(TConstArrayView<TPair<FString, FString>> Inputs)
 {
@@ -26,14 +19,7 @@ TArray<FFixtureFile> WriteFixtures(TConstArrayView<TPair<FString, FString>> Inpu
 
 FPreprocessSession RunPreprocessSession(FAngelscriptEngine& Engine, const TArray<FFixtureFile>& Files, const FAngelscriptPreprocessorContext& Context)
 {
-    FPreprocessSession Session(Context);
-    Engine.ResetDiagnostics();
-    for (const auto& File : Files) Session.Preprocessor.AddFile(File.RelativePath, File.AbsolutePath);
-    Session.Result.bSuccess = Session.Preprocessor.Preprocess();
-    Session.Result.Modules = Session.Preprocessor.GetModulesToCompile();
-    for (const auto& Pair : Engine.Diagnostics) Session.Result.AllDiagnostics.Append(Pair.Value.Diagnostics);
-    for (const auto& Diagnostic : Session.Result.AllDiagnostics) if (Diagnostic.bIsError) ++Session.Result.ErrorCount;
-    return Session;
+    return PreprocessorTestHelpers::RunPreprocessSession(Engine, Files, Context);
 }
 
 FResult RunPreprocess(FAngelscriptEngine& Engine, const FFixtureFile& File)
@@ -64,38 +50,27 @@ struct FBindFixture_RuntimePreprocessorSummaryTests_PreprocessorSummaries_0 : ::
 private:
 struct FHookSummaryCapture
 {
-	FDelegateHandle ProcessChunksHandle;
-	FDelegateHandle PostProcessCodeHandle;
-	TArray<FAngelscriptPreprocessorSummary> ProcessChunksSummaries;
+	FDelegateHandle ListenerHandle;
 	TArray<FAngelscriptPreprocessorSummary> PostProcessCodeSummaries;
 
 	FHookSummaryCapture()
 	{
-		ProcessChunksHandle = FAngelscriptPreprocessor::OnProcessChunks.AddRaw(this, &FHookSummaryCapture::HandleProcessChunks);
-		PostProcessCodeHandle = FAngelscriptPreprocessor::OnPostProcessCode.AddRaw(this, &FHookSummaryCapture::HandlePostProcessCode);
+		ListenerHandle = FAngelscriptCompilationEvents::RegisterListener(
+			[this](const FAngelscriptCompilationEvent& Event)
+			{
+				if (Event.Type == EAngelscriptCompilationEventType::PreprocessPostProcessCode)
+				{
+					PostProcessCodeSummaries.Add(Event.PreprocessorSummary);
+				}
+			});
 	}
 
 	~FHookSummaryCapture()
 	{
-		if (ProcessChunksHandle.IsValid())
+		if (ListenerHandle.IsValid())
 		{
-			FAngelscriptPreprocessor::OnProcessChunks.Remove(ProcessChunksHandle);
+			FAngelscriptCompilationEvents::UnregisterListener(ListenerHandle);
 		}
-
-		if (PostProcessCodeHandle.IsValid())
-		{
-			FAngelscriptPreprocessor::OnPostProcessCode.Remove(PostProcessCodeHandle);
-		}
-	}
-
-	void HandleProcessChunks(FAngelscriptPreprocessor& Preprocessor)
-	{
-		ProcessChunksSummaries.Add(Preprocessor.GetSummary());
-	}
-
-	void HandlePostProcessCode(FAngelscriptPreprocessor& Preprocessor)
-	{
-		PostProcessCodeSummaries.Add(Preprocessor.GetSummary());
 	}
 };
 
@@ -152,22 +127,15 @@ class USummaryConsumer : UObject
 		TArray<FFixtureFile> Files = WriteFixtures(MakeArrayView(FixtureData));
 
 		FAngelscriptPreprocessorContext Context = FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext();
-		FPreprocessSession Session = RunPreprocessSession(Engine, Files, Context);
+		FPreprocessSession Session = PreprocessorTestHelpers::RunPreprocessSession(Engine, Files, Context);
 
 		AssertPreprocessSucceeded(*TestRunner, Session.Result);
 		AssertNoDiagnostics(*TestRunner, Session.Result);
 
-		const FAngelscriptPreprocessorSummary Summary = Session.Preprocessor.GetSummary();
+		const FAngelscriptPreprocessorSummary& Summary = Session.Result.Summary;
 		ASSERT_THAT(IsTrue(Summary.bSucceeded, TEXT("Summary should report success")));
 		ASSERT_THAT(AreEqual(2, Summary.FileCount, TEXT("Summary should report two files")));
 		ASSERT_THAT(AreEqual(2, Summary.ModuleCount, TEXT("Summary should report two modules")));
-		ASSERT_THAT(AreEqual(0, Summary.ImportCount, TEXT("Summary should report zero manual imports")));
-		ASSERT_THAT(AreEqual(2, Summary.ClassCount, TEXT("Summary should report two classes")));
-		ASSERT_THAT(AreEqual(1, Summary.FunctionCount, TEXT("Summary should report one function")));
-		ASSERT_THAT(AreEqual(2, Summary.PropertyCount, TEXT("Summary should report two properties")));
-		ASSERT_THAT(AreEqual(1, Summary.EnumCount, TEXT("Summary should report one enum")));
-		ASSERT_THAT(AreEqual(0, Summary.DelegateCount, TEXT("Current preprocessing summary has no removed-keyword delegate descriptors")));
-		ASSERT_THAT(IsTrue(Summary.GeneratedCodeSectionCount > 0, TEXT("Summary should report generated code")));
 		ASSERT_THAT(IsTrue(Summary.ProcessedCodeCharacterCount > 0, TEXT("Summary should report processed code")));
 
 		ASSERT_THAT(IsTrue(
@@ -176,21 +144,30 @@ class USummaryConsumer : UObject
 		ASSERT_THAT(IsTrue(
 			Summary.ModuleNames.Contains(TEXT("Tests.Preprocessor.Summary.Consumer")),
 			TEXT("Summary should contain consumer module name")));
-		ASSERT_THAT(IsTrue(
-			Summary.ClassNames.Contains(TEXT("USummaryShared")) && Summary.ClassNames.Contains(TEXT("USummaryConsumer")),
-			TEXT("Summary should contain class names")));
-		ASSERT_THAT(IsTrue(
-			Summary.FunctionNames.Contains(TEXT("GetAmount")),
-			TEXT("Summary should contain function name")));
-		ASSERT_THAT(IsTrue(
-			Summary.PropertyNames.Contains(TEXT("SharedValue")) && Summary.PropertyNames.Contains(TEXT("ConsumerValue")),
-			TEXT("Summary should contain property names")));
-		ASSERT_THAT(IsTrue(
-			Summary.EnumNames.Contains(TEXT("ESummaryState")),
-			TEXT("Summary should contain enum name")));
-		ASSERT_THAT(IsFalse(
-			Summary.DelegateNames.Contains(TEXT("FSummaryDelegate")),
-			TEXT("Current preprocessing summary omits removed-keyword delegate name")));
+
+		const FAngelscriptModuleDesc* SharedMod = Session.Result.FindModule(TEXT("Tests.Preprocessor.Summary.Shared"));
+		const FAngelscriptModuleDesc* ConsumerMod = Session.Result.FindModule(TEXT("Tests.Preprocessor.Summary.Consumer"));
+		ASSERT_THAT(IsNotNull(SharedMod, TEXT("Shared module should be projected")));
+		ASSERT_THAT(IsNotNull(ConsumerMod, TEXT("Consumer module should be projected")));
+		if (SharedMod != nullptr)
+		{
+			ASSERT_THAT(AreEqual(1, SharedMod->Enums.Num(), TEXT("Shared module should report one enum")));
+			ASSERT_THAT(IsTrue(SharedMod->GetClass(TEXT("USummaryShared")).IsValid(), TEXT("Shared module should project USummaryShared")));
+			if (const auto SharedClass = SharedMod->GetClass(TEXT("USummaryShared")))
+			{
+				ASSERT_THAT(IsTrue(SharedClass->GetMethod(TEXT("GetAmount")).IsValid(), TEXT("USummaryShared should project GetAmount")));
+				ASSERT_THAT(IsTrue(SharedClass->GetProperty(TEXT("SharedValue")).IsValid(), TEXT("USummaryShared should project SharedValue")));
+			}
+			ASSERT_THAT(AreEqual(0, SharedMod->Delegates.Num(), TEXT("Removed-keyword delegate produces no delegate descriptor")));
+		}
+		if (ConsumerMod != nullptr)
+		{
+			ASSERT_THAT(IsTrue(ConsumerMod->GetClass(TEXT("USummaryConsumer")).IsValid(), TEXT("Consumer module should project USummaryConsumer")));
+			if (const auto ConsumerClass = ConsumerMod->GetClass(TEXT("USummaryConsumer")))
+			{
+				ASSERT_THAT(IsTrue(ConsumerClass->GetProperty(TEXT("ConsumerValue")).IsValid(), TEXT("USummaryConsumer should project ConsumerValue")));
+			}
+		}
 
 		const FAngelscriptPreprocessorFileSummary* ConsumerFile = Summary.Files.FindByPredicate(
 			[](const FAngelscriptPreprocessorFileSummary& FileSummary)
@@ -202,10 +179,9 @@ class USummaryConsumer : UObject
 		{
 			ASSERT_THAT(AreEqual(0, ConsumerFile->ImportCount, TEXT("Consumer file should report zero manual imports")));
 			ASSERT_THAT(IsTrue(ConsumerFile->ImportedModuleNames.IsEmpty(), TEXT("Consumer file should report no manual imported modules")));
-			ASSERT_THAT(AreEqual(1, ConsumerFile->ClassCount, TEXT("Consumer file should report one class")));
 		}
 
-		TestRunner->AddInfo(TEXT("PreprocessorSummaryStructure Files=2 Imports=1 Classes=2 Functions=1 Properties=2 Enums=1 LegacyDelegates=0"));
+		TestRunner->AddInfo(TEXT("PreprocessorSummaryStructure Files=2 Classes=2 Functions=1 Properties=2 Enums=1 LegacyDelegates=0"));
 		}
 	}
 
@@ -231,10 +207,11 @@ class USummaryHookCarrier : UObject
 		FHookSummaryCapture Capture;
 		ON_SCOPE_EXIT
 		{
-			FAngelscriptPreprocessor::OnProcessChunks.Remove(Capture.ProcessChunksHandle);
-			Capture.ProcessChunksHandle.Reset();
-			FAngelscriptPreprocessor::OnPostProcessCode.Remove(Capture.PostProcessCodeHandle);
-			Capture.PostProcessCodeHandle.Reset();
+			if (Capture.ListenerHandle.IsValid())
+			{
+				FAngelscriptCompilationEvents::UnregisterListener(Capture.ListenerHandle);
+				Capture.ListenerHandle.Reset();
+			}
 		};
 
 		FPreprocessResult Result = RunPreprocess(Engine, File);
@@ -242,28 +219,17 @@ class USummaryHookCarrier : UObject
 		AssertPreprocessSucceeded(*TestRunner, Result);
 		AssertNoDiagnostics(*TestRunner, Result);
 
-		ASSERT_THAT(AreEqual(1, Capture.ProcessChunksSummaries.Num(), TEXT("ProcessChunks hook should capture one summary")));
 		ASSERT_THAT(AreEqual(1, Capture.PostProcessCodeSummaries.Num(), TEXT("PostProcessCode hook should capture one summary")));
-
-		if (Capture.ProcessChunksSummaries.Num() == 1)
-		{
-			const FAngelscriptPreprocessorSummary& ProcessSummary = Capture.ProcessChunksSummaries[0];
-			ASSERT_THAT(AreEqual(EAngelscriptPreprocessorSummaryStage::ProcessChunks, ProcessSummary.Stage, TEXT("ProcessChunks summary should identify its phase")));
-			ASSERT_THAT(AreEqual(1, ProcessSummary.ClassCount, TEXT("ProcessChunks summary should report class count")));
-			ASSERT_THAT(AreEqual(1, ProcessSummary.PropertyCount, TEXT("ProcessChunks summary should report property count")));
-			ASSERT_THAT(AreEqual(0, ProcessSummary.ProcessedCodeCharacterCount, TEXT("ProcessChunks summary should not report final processed code yet")));
-		}
 
 		if (Capture.PostProcessCodeSummaries.Num() == 1)
 		{
 			const FAngelscriptPreprocessorSummary& PostSummary = Capture.PostProcessCodeSummaries[0];
 			ASSERT_THAT(AreEqual(EAngelscriptPreprocessorSummaryStage::PostProcessCode, PostSummary.Stage, TEXT("PostProcessCode summary should identify its phase")));
-			ASSERT_THAT(AreEqual(1, PostSummary.ClassCount, TEXT("PostProcessCode summary should report class count")));
-			ASSERT_THAT(AreEqual(1, PostSummary.PropertyCount, TEXT("PostProcessCode summary should report property count")));
+			ASSERT_THAT(AreEqual(1, PostSummary.FileCount, TEXT("PostProcessCode summary should report file count")));
 			ASSERT_THAT(IsTrue(PostSummary.ProcessedCodeCharacterCount > 0, TEXT("PostProcessCode summary should report final processed code")));
 		}
 
-		TestRunner->AddInfo(TEXT("PreprocessorSummaryStages ProcessChunks=1 PostProcessCode=1 ExactSnapshots=1"));
+		TestRunner->AddInfo(TEXT("PreprocessorSummaryStages PostProcessCode=1 ExactSnapshots=1"));
 		}
 		VerifyHookSourceRuntime(RuntimeOwner, File);
 		}

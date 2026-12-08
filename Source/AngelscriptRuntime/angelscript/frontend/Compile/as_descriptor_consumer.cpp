@@ -354,9 +354,15 @@ namespace
 			return false;
 		}
 
+		TArray<const asCDeclarationFragment*> SyntheticFragments;
 		for (const asCDeclarationFragment& Fragment : Session.GetFragments())
 		{
 			if (Fragment.HasErrors()) continue;
+			if (Fragment.GetLogicalSourceKey().StartsWith(TEXT("/Angelscript/Generated/")))
+			{
+				SyntheticFragments.Add(&Fragment);
+				continue;
+			}
 			TSharedRef<FAngelscriptModuleDesc> Module = MakeShared<FAngelscriptModuleDesc>();
 			Module->ModuleName = Fragment.GetLogicalSourceKey();
 			Module->Semantic.StableDeclarationKey = Session.GetModuleIdentity(Fragment.GetLogicalSourceKey());
@@ -395,6 +401,32 @@ namespace
 				return false;
 			}
 			InOutResult.Modules.Add(MoveTemp(Module));
+		}
+
+		// Merge synthetic companion fragments (/Angelscript/Generated/<Module>.__generated.as)
+		// into their owning authored module so they do not create phantom asCModules that
+		// conflict on HotReload.
+		if (!SyntheticFragments.IsEmpty() && !InOutResult.Modules.IsEmpty())
+		{
+			for (const asCDeclarationFragment* SynthFragment : SyntheticFragments)
+			{
+				FAngelscriptModuleDesc* TargetModule = &InOutResult.Modules[0].Get();
+				const FString Key = SynthFragment->GetLogicalSourceKey();
+				for (const TSharedRef<FAngelscriptModuleDesc>& Candidate : InOutResult.Modules)
+				{
+					const FString ExpectedKey = TEXT("/Angelscript/Generated/") + Candidate->ModuleName + TEXT(".__generated.as");
+					if (Key.Equals(ExpectedKey, ESearchCase::CaseSensitive))
+					{
+						TargetModule = &Candidate.Get();
+						break;
+					}
+				}
+				if (!ProjectDeclarations(SynthFragment->GetTopLevelDecls(), Session, SourceManager, *TargetModule, {}, bIncludeUnattributedRecords))
+				{
+					InOutResult.RejectPublishableOutput();
+					return false;
+				}
+			}
 		}
 
 		InOutResult.Modules.Sort([](
