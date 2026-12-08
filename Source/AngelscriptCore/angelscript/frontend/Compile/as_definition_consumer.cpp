@@ -52,38 +52,6 @@ namespace
 			}
 			return nullptr;
 		}
-		::asSAccessSpecifier ConvertAccess(const asCAccessSpecifierDecl& Access)
-		{
-			asSAccessSpecifier Result;
-			Result.name = TCHAR_TO_UTF8(*Access.GetName());
-			Result.bIsPrivate = Access.GetBaseAccess() == asEAccessSpecifier::Private;
-			Result.bIsProtected = Access.GetBaseAccess() == asEAccessSpecifier::Protected;
-			for (const asSAuthoredAccessPermission& Permission : Access.GetPermissions())
-			{
-				bool ReadOnly = false;
-				bool EditDefaults = false;
-				bool Inherited = false;
-				for (const asSAccessPermissionModifier& Modifier : Permission.Modifiers)
-				{
-					ReadOnly |= Modifier.Kind == asEAccessPermissionModifier::ReadOnly;
-					EditDefaults |= Modifier.Kind == asEAccessPermissionModifier::EditDefaults;
-					Inherited |= Modifier.Kind == asEAccessPermissionModifier::Inherited;
-				}
-				if (Permission.Subject == asEAccessPermissionSubject::Wildcard)
-				{
-					Result.bAnyReadOnly |= ReadOnly;
-					Result.bAnyEditDefaults |= EditDefaults;
-					continue;
-				}
-				asSAccessPermission Converted;
-				Converted.accessName = TCHAR_TO_UTF8(*Permission.Name);
-				Converted.bReadOnly = ReadOnly;
-				Converted.bEditDefaults = EditDefaults;
-				Converted.bInherited = Inherited;
-				Result.permissions.PushLast(Converted);
-			}
-			return Result;
-		}
 		eTokenType PrimitiveToken(asEPrimitiveType Primitive)
 		{
 			switch (Primitive)
@@ -181,8 +149,7 @@ namespace
 		for (const asCDecl* Decl : Declarations)
 		{
 			const auto* Named = dyn_cast<asCNamedDecl>(Decl);
-			if (!Named || isa<asCNamespaceDecl>(Decl) || isa<asCVarDecl>(Decl) || isa<asCEnumConstantDecl>(Decl)
-				|| isa<asCAccessSpecifierDecl>(Decl)) continue;
+			if (!Named || isa<asCNamespaceDecl>(Decl) || isa<asCVarDecl>(Decl) || isa<asCEnumConstantDecl>(Decl)) continue;
 			const FString Namespace = NamespaceOf(*Decl);
 			asEDefinitionResult Status = asEDefinitionResult::InvalidArgument;
 			if (const auto* Record = dyn_cast<asCRecordDecl>(Decl))
@@ -306,22 +273,6 @@ namespace
 			Out.SetMetadataNullable(Input.IsNullable());
 			return true;
 		};
-		TMap<const asCAccessSpecifierDecl*, ::asSAccessSpecifier*> PublishedAccess;
-		for (const asCDecl* Decl : Declarations)
-		{
-			const auto* Access = dyn_cast<asCAccessSpecifierDecl>(Decl);
-			asCTypeInfo* OwnerType = Access ? Types.FindRef(RecordOwner(*Decl)) : nullptr;
-			asCObjectType* Owner = OwnerType && (OwnerType->flags & (asOBJ_VALUE | asOBJ_REF)) && !(OwnerType->flags & asOBJ_CALLABLE_TYPE)
-				? static_cast<asCObjectType*>(OwnerType) : nullptr;
-			if (!Access) continue;
-			::asSAccessSpecifier* Actual = nullptr;
-			if (!Owner || Set->DefineAccessSpecifier(*Owner, ConvertAccess(*Access), Actual) != asEDefinitionResult::Succeeded)
-			{
-				Fail(asEDefinitionConsumerStatus::InvalidDefinition, Decl, TEXT("A resolved access policy cannot form a valid detached definition."));
-				return Result;
-			}
-			PublishedAccess.Add(Access, Actual);
-		}
 		// Pass two fills semantic relationships. All changes remain private to this
 		// local image, so failure cannot leak a partial result to the caller.
 		for (const asCDecl* Decl : Declarations)
@@ -366,11 +317,6 @@ namespace
 				{
 					Status = Set->AddProperty(*Owner, TCHAR_TO_UTF8(*Variable->GetName()), Type, Property,
 						Decl->GetAccess() == asEAccessSpecifier::Private, Decl->GetAccess() == asEAccessSpecifier::Protected);
-					if (Status == asEDefinitionResult::Succeeded && Variable->GetAuthoredAccessUse())
-					{
-						::asSAccessSpecifier* Policy = PublishedAccess.FindRef(Variable->GetAuthoredAccessUse()->Resolved);
-						Status = Policy ? Set->SetPropertyAccess(*Owner, *Property, *Policy) : asEDefinitionResult::InvalidSignature;
-					}
 				}
 				else
 				{
@@ -474,7 +420,6 @@ namespace
 						Function->SetFinal((uint16(FunctionDecl->GetModifiers()) & uint16(asEFunctionModifiers::Final)) != 0);
 						Function->SetOverride((uint16(FunctionDecl->GetModifiers()) & uint16(asEFunctionModifiers::Override)) != 0);
 						Function->SetExplicit((uint16(FunctionDecl->GetModifiers()) & uint16(asEFunctionModifiers::Explicit)) != 0);
-						Function->SetMixin((uint16(FunctionDecl->GetModifiers()) & uint16(asEFunctionModifiers::Mixin)) != 0);
 						Function->traits.SetTrait(asTRAIT_ACCEPT_TEMPORARY_OBJECT, (uint16(FunctionDecl->GetModifiers()) & uint16(asEFunctionModifiers::AcceptTemporary)) != 0);
 						Function->traits.SetTrait(asTRAIT_EXTERNAL_IMPLICIT_THIS, (uint16(FunctionDecl->GetModifiers()) & uint16(asEFunctionModifiers::ExternalImplicitThis)) != 0);
 						Function->traits.SetTrait(asTRAIT_NODISCARD, (uint16(FunctionDecl->GetModifiers()) & uint16(asEFunctionModifiers::NoDiscard)) != 0);
@@ -483,14 +428,8 @@ namespace
 						Function->traits.SetTrait(asTRAIT_DEPRECATED, (uint16(FunctionDecl->GetModifiers()) & uint16(asEFunctionModifiers::Deprecated)) != 0);
 						Function->traits.SetTrait(asTRAIT_DEFAULTS_ONLY, (uint16(FunctionDecl->GetModifiers()) & uint16(asEFunctionModifiers::Defaults)) != 0);
 						Function->traits.SetTrait(asTRAIT_UNSAFE_DURING_CONSTRUCTION, (uint16(FunctionDecl->GetModifiers()) & uint16(asEFunctionModifiers::UnsafeDuringConstruction)) != 0);
-						Set->SetFunctionLocal(*Function, (uint16(FunctionDecl->GetModifiers()) & uint16(asEFunctionModifiers::Local)) != 0);
 						Function->SetPrivate(Decl->GetAccess() == asEAccessSpecifier::Private);
 						Function->SetProtected(Decl->GetAccess() == asEAccessSpecifier::Protected);
-						if (Status == asEDefinitionResult::Succeeded && FunctionDecl->GetAuthoredAccessUse())
-						{
-							::asSAccessSpecifier* Policy = PublishedAccess.FindRef(FunctionDecl->GetAuthoredAccessUse()->Resolved);
-							Status = Policy ? Set->SetFunctionAccess(*Function, *Policy) : asEDefinitionResult::InvalidSignature;
-						}
 						const auto Kind = FunctionDecl->GetFunctionKind() == asEFunctionKind::Constructor ? asEFunctionIdentityKind::Constructor :
 							FunctionDecl->GetFunctionKind() == asEFunctionKind::Destructor ? asEFunctionIdentityKind::Destructor :
 							FunctionDecl->GetFunctionKind() == asEFunctionKind::Conversion ? asEFunctionIdentityKind::Conversion :

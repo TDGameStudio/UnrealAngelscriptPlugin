@@ -202,29 +202,6 @@ protected:
 	asBYTE metadataPointerByteSize;
 };
 
-struct asSAccessPermission
-{
-	asCString accessName;
-	bool bInherited = false;
-	bool bReadOnly = false;
-	bool bEditDefaults = false;
-};
-
-struct asSAccessSpecifier
-{
-	asCString name;
-
-	bool bIsPrivate = false;
-	bool bIsProtected = false;
-
-	bool bAnyReadOnly = false;
-	bool bAnyEditDefaults = false;
-
-	asCArray<asSAccessPermission> permissions;
-
-	void ANGELSCRIPTCORE_API GetAllowedAccess(bool bAccessedFromDerivedClass, class asCScriptFunction* accessFromFunction, bool& Read, bool& Write, bool& Edit);
-};
-
 END_AS_NAMESPACE
 
 #endif

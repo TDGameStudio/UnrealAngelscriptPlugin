@@ -171,12 +171,9 @@ enum eTokenType
 	ttPrivate,             // private
 	ttProtected,           // protected
 	ttNamespace,           // namespace
-	ttMixin,               // mixin
 	ttAuto,                // auto
 	ttStruct,              // struct
-	ttLocal,               // local
 
-	ttAccess,
 	ttUnresolvedObject,
 };
 
@@ -246,7 +243,6 @@ sTokenWord const tokenWords[] =
 	//asTokenDef("!is"       , ttNotIs),
 	//asTokenDef("@"         , ttHandle),
 	//asTokenDef("and"       , ttAnd),
-	asTokenDef("access"    , ttAccess),
 	asTokenDef("auto"      , ttAuto),
 	asTokenDef("bool"      , ttBool),
 	asTokenDef("break"     , ttBreak),
@@ -274,8 +270,6 @@ sTokenWord const tokenWords[] =
 	asTokenDef("int64"     , ttInt64),
 	asTokenDef("interface" , ttInterface),
 	//asTokenDef("is"        , ttIs),
-	asTokenDef("local"     , ttLocal),
-	asTokenDef("mixin"     , ttMixin),
 	asTokenDef("namespace" , ttNamespace),
 	//asTokenDef("not"       , ttNot),
 	asTokenDef("nullptr"   , ttNull),

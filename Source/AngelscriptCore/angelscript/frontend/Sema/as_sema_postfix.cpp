@@ -250,7 +250,7 @@ namespace asPostfixSema
 					return ActOnInaccessibleProperty(Name, Property->isPrivate ? asEAccessSpecifier::Private : asEAccessSpecifier::Protected,
 						bDerived && !bOwner, MoveTemp(NameRange), MoveTemp(Range));
 				const bool bDefaultsContext = IsEditDefaultsContext();
-				if (Property->accessSpecifier || (!Property->Readable() && !(bDefaultsContext && Property->Editable())))
+				if (!Property->Readable() && !(bDefaultsContext && Property->Editable()))
 					return ActOnRecoveryExpression(Range, TEXT("inaccessible-member"));
 				const asCQualType Type = QualTypeFromHost(Context, Property->type);
 				if (!Type.IsValid()) return ActOnRecoveryExpression(Range, TEXT("unresolved-external-property-type"));
@@ -670,12 +670,9 @@ namespace asPostfixSema
 		TArray<asCDecl*> GlobalCandidates;
 		if (BodyLookup)
 			for (asCDecl* Candidate : BodyLookup(Name))
-				if (auto* FunctionCandidate = dyn_cast<asCFunctionDecl>(Candidate))
-					if ((static_cast<uint16>(FunctionCandidate->GetModifiers()) & static_cast<uint16>(asEFunctionModifiers::Mixin)) == 0) GlobalCandidates.Add(Candidate);
+				if (isa<asCFunctionDecl>(Candidate)) GlobalCandidates.Add(Candidate);
 		asCFunctionDecl* ContextRejected = nullptr;
 		asCFunctionDecl* Function = ResolveCall(GlobalCandidates, Arguments, Converted, Ordinals, Range, false, &ContextRejected);
-		if (!Function && GetCurrentRecord())
-			if (asCExpr* MixinCall = TryActOnMixinCall(nullptr, Name, Arguments, Range)) return MixinCall;
 		if (!Function && ExternalCallableLookup)
 		{
 			TArray<asCExpr*> HostConverted;
@@ -1045,8 +1042,6 @@ namespace asPostfixSema
 		asCFunctionDecl* ContextRejected = nullptr;
 		asCFunctionDecl* Function = ResolveCall(Candidates, Arguments, Converted, Ordinals, Range, Base && !Base->IsReadOnly(), &ContextRejected);
 		if (!Function)
-			if (asCExpr* MixinCall = TryActOnMixinCall(Base, Name, Arguments, Range)) return MixinCall;
-		if (!Function)
 			if (asCExpr* External = TryActOnExternalMemberCall(Base, Name, Arguments, Range, NameRange)) return External;
 		if (!Function)
 		{
@@ -1109,42 +1104,6 @@ namespace asPostfixSema
             return ActOnExternalCall(*Selected, MoveTemp(Converted), MoveTemp(Ordinals), Range, Base, MemberRange);
         }
 		return nullptr;
-	}
-
-	asCExpr* asCSema::TryActOnMixinCall(asCExpr* Base, const FString& Name, TConstArrayView<asSParsedCallArgument> Arguments, asCSourceRange Range)
-	{
-		if (!BodyLookup) return nullptr;
-		TArray<asCDecl*> Candidates;
-		for (asCDecl* Candidate : BodyLookup(Name))
-			if (auto* Function = dyn_cast<asCFunctionDecl>(Candidate))
-				if ((static_cast<uint16>(Function->GetModifiers()) & static_cast<uint16>(asEFunctionModifiers::Mixin)) != 0) Candidates.Add(Candidate);
-		if (Candidates.IsEmpty()) return nullptr;
-		if (!Base) Base = ActOnThis(true, Range);
-		if (!Base || Base->IsInvalid()) return nullptr;
-		asCExpr* Receiver = Base;
-		if (isa<asCThisExpr>(Base))
-		{
-			asCQualType ObjectReference;
-			asETypeQualifiers Qualifiers = asETypeQualifiers::Reference;
-			if (Base->IsReadOnly()) Qualifiers = Qualifiers | asETypeQualifiers::Const;
-			asCQualType::TryCreate(Base->GetExpressionType(), Qualifiers, ObjectReference);
-			auto* Binding = Context.Create<asCImplicitCastExpr>(Base, asEImplicitConversionKind::ReferenceBinding, Base->GetSourceRange());
-			Binding->SetExpressionQualType(ObjectReference, asEValueCategory::LValue); Receiver = Binding;
-		}
-		TArray<asSParsedCallArgument> WithReceiver;
-		WithReceiver.Add({Receiver, {}, {}});
-		WithReceiver.Append(Arguments.GetData(), Arguments.Num());
-		TArray<asCExpr*> Converted; TArray<int32> Ordinals;
-		asCFunctionDecl* Function = ResolveCall(Candidates, WithReceiver, Converted, Ordinals, Range);
-		if (!Function) return nullptr;
-		auto* Callee = Context.Create<asCDeclRefExpr>(Function, Range);
-		Callee->SetExpressionSemantics(Function->GetResolvedSignature(), asEValueCategory::PRValue);
-		auto* Call = Context.Create<asCCallExpr>(Callee, Range);
-		for (asCExpr* Argument : Converted) Call->AddArgument(Argument);
-		Call->SetArgumentSourceOrdinals(MoveTemp(Ordinals));
-		const asCQualType Return = Function->GetResolvedSignature()->GetReturnType();
-		Call->SetExpressionQualType(Return, Return.IsReference() ? asEValueCategory::LValue : asEValueCategory::PRValue);
-		return Call;
 	}
 
 	asCExpr* asCSema::ActOnIndirectCall(asCExpr* Callee, TArray<asSParsedCallArgument> Arguments, asCSourceRange Range)

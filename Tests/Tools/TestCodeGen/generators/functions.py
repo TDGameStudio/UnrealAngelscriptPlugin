@@ -961,7 +961,6 @@ def build_theme() -> ThemeOutput:
             _build_args_arity_defaults_group(),
             _build_direction_and_lifecycle_group(),
             _build_overload_and_recursion_group(),
-            _build_mixin_group(),
         ],
         compile_fail_cases=_build_compile_fail_cases(),
         runtime_fail_cases=_build_runtime_fail_cases(),

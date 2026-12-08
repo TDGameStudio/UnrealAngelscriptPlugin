@@ -213,16 +213,12 @@ public:
 		asUINT GenericArity = 0, asCTypeInfo* Owner = nullptr);
 	asEDefinitionResult SetFunctionDeclarationFacts(asCScriptFunction& Function, asEFunctionIdentityKind Kind,
 		asCTypeInfo* Owner = nullptr, asUINT GenericArity = 0, bool IsStatic = false);
-	asEDefinitionResult SetFunctionLocal(asCScriptFunction& Function, bool IsLocal);
 	asEDefinitionResult SetNativeFunctionFacts(asCScriptFunction& Function, const asSNativeFunctionFacts& Facts);
 	asEDefinitionResult BindNativeFunction(asCScriptFunction& Function, const asSFuncPtr& FunctionPtr,
 		asDWORD CallConv, asFunctionCaller Caller = nullptr, void* Auxiliary = nullptr);
 	asEDefinitionResult SetNativePropertyFacts(asCObjectType& Owner, asCObjectProperty& Property, const asSNativePropertyFacts& Facts);
 	asEDefinitionResult SetNativeGlobalFacts(asCGlobalProperty& Global, const asSNativeGlobalFacts& Facts);
 	asEDefinitionResult SetScriptGlobalConstant(asCGlobalProperty& Global, asQWORD Value);
-	asEDefinitionResult DefineAccessSpecifier(asCObjectType& Owner, const asSAccessSpecifier& Definition, asSAccessSpecifier*& Out);
-	asEDefinitionResult SetPropertyAccess(asCObjectType& Owner, asCObjectProperty& Property, asSAccessSpecifier& Policy);
-	asEDefinitionResult SetFunctionAccess(asCScriptFunction& Function, asSAccessSpecifier& Policy);
 	asEDefinitionResult SetListInitializer(asCObjectType& Type, asCScriptFunction& Factory, const asSMetadataListPattern& Pattern);
 	const asSMetadataListInitializer* GetListInitializer(const asCObjectType& Type) const;
 	asEDefinitionResult AddProperty(asCObjectType& Owner, const char* Name,
@@ -321,23 +317,6 @@ private:
 		const char* Name, const char* Namespace, const asCDataType& Type, asCGlobalProperty*& Out, bool Native, bool Script = false);
 	bool ValidateTypeUse(const asSStableKey& Key, const asCDataType& Actual, int Depth = 0) const;
 	bool ValidateFrozenLayout() const;
-	bool CanUseAccessSpecifier(const asCObjectType& Owner, const asSAccessSpecifier* Policy) const;
-	struct asSAccessPolicySnapshot
-	{
-		const asCObjectType* Owner = nullptr;
-		TArray<uint8> Encoding;
-	};
-	struct asSMemberAccessSnapshot
-	{
-		const asSAccessSpecifier* Policy = nullptr;
-		uint8 StandardAccess = 0;
-		bool operator==(const asSMemberAccessSnapshot& Other) const { return Policy == Other.Policy && StandardAccess == Other.StandardAccess; }
-	};
-	bool CollectAccessSnapshot(TMap<const asSAccessSpecifier*, asSAccessPolicySnapshot>& Policies,
-		TMap<const asCObjectProperty*, asSMemberAccessSnapshot>& Properties,
-		TMap<const asCScriptFunction*, asSMemberAccessSnapshot>& Methods) const;
-	bool CaptureAccessSnapshot();
-	bool ValidateAccessSnapshot() const;
 	void InvalidateLayouts() { bLayoutsFinalized = false; }
 
 	const asSDefinitionOptions Options;
@@ -395,10 +374,6 @@ private:
 	TMap<asCObjectProperty*, int> FrozenPropertyOffsets;
 	TMap<asCObjectProperty*, asCDataType> FrozenPropertyTypes;
 	TMap<asCObjectType*, bool> FrozenTemplateLayoutPolicies;
-	// Exact, private freeze witnesses, not semantic proxies or persistent keys.
-	TMap<const asSAccessSpecifier*, asSAccessPolicySnapshot> FrozenAccessPolicies;
-	TMap<const asCObjectProperty*, asSMemberAccessSnapshot> FrozenPropertyAccess;
-	TMap<const asCScriptFunction*, asSMemberAccessSnapshot> FrozenFunctionAccess;
 	// Guarded by MutationMutex. Neither pointer nor IDs live in semantic fields.
 	asCScriptEngine* BoundEngine = nullptr;
 	TMap<const asCTypeInfo*, int> BoundTypeIds;

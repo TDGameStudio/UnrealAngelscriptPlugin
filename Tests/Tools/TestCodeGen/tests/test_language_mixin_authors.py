@@ -15,31 +15,18 @@ from angelscript_test_codegen.discovery import discover_sources
 from angelscript_test_codegen.model import SourceInput
 
 PRODUCES_FILE_TAGS = (
-    "Language/Mixin/FunctionMixin",
     "Language/Mixin/FunctionMixinCompileFail",
-    "Language/Mixin/ConstReceiver",
     "Language/Mixin/ConstReceiverCompileFail",
     "Language/Mixin/ClassMixinCompileFail",
 )
 
 REQUIRED_BEGINS = {
-    "Language/Mixin/FunctionMixin": (
-        "function-mixin",
-        "zero-delta",
-        "mixin-default-argument",
-        "explicit-delta",
-        "mixin-on-two-hosts",
-    ),
     "Language/Mixin/FunctionMixinCompileFail": (
         "invalid-missing-argument",
         "invalid-too-many-arguments",
         "invalid-mixin-no-self-param",
         "invalid-global-mixin-application",
         "invalid-mixin-without-receiver",
-    ),
-    "Language/Mixin/ConstReceiver": (
-        "mixin-const-receiver",
-        "zero-score",
     ),
     "Language/Mixin/ConstReceiverCompileFail": (
         "invalid-write-through-const-self",

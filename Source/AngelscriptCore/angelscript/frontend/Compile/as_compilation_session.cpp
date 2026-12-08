@@ -78,7 +78,6 @@ namespace
 			case asEDeclKind::Delegate: return TEXT("delegate");
 			case asEDeclKind::Event: return TEXT("event");
 			case asEDeclKind::TypeAlias: return TEXT("type-alias");
-			case asEDeclKind::AccessSpecifier: return TEXT("access-specifier");
 			default: return TEXT("invalid");
 			}
 		}
@@ -734,7 +733,7 @@ namespace
 						}
 					}
 				}
-				if (!isa<asCAccessSpecifierDecl>(Named)) InternCoordinate(Named);
+				InternCoordinate(Named);
 			}
 			if (!isa<asCFunctionDecl>(Named) && !isa<asCRecordDecl>(Named) && !isa<asCCallableTypeDecl>(Named))
 			{
@@ -769,7 +768,6 @@ namespace
 			{
 				return cast<asCNamedDecl>(&Left)->GetSemanticKey() < cast<asCNamedDecl>(&Right)->GetSemanticKey();
 			});
-		if (!bHasErrors && !ResolveAccessPolicies()) bHasErrors = true;
 		if (!bHasErrors && !ValidateRecordDeclarations()) bHasErrors = true;
 		if (!bHasErrors && !ResolveInferredDeclarations()) bHasErrors = true;
 		if (!bHasErrors && !ResolveConstantDeclarations()) bHasErrors = true;

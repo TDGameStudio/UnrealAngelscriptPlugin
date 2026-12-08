@@ -66,7 +66,7 @@ enum class asEASTVisitStatus : uint8
 		ReservedAnonymousEnclosingFunction,
 		ReservedAnonymousCapture,
 		ReservedAnonymousCapturedThis,
-		CustomAccessSpecifier,
+		ReservedLegacyAccessSpecifier,
 		ConversionFunction,
 		NativeDefaultFunction,
 		GlobalVariable,
@@ -151,7 +151,6 @@ enum class asEASTVisitStatus : uint8
 			case asEDeclKind::Var:
 			case asEDeclKind::ParmVar:
 			case asEDeclKind::TypeAlias:
-			case asEDeclKind::AccessSpecifier:
 			case asEDeclKind::Recovery: break;
 			default: return false;
 			}
@@ -391,17 +390,6 @@ enum class asEASTVisitStatus : uint8
 		TArray<asSASTCrossReference>& Out)
 	{
 		Out.Reset();
-		if (Node.GetFamily() == asEASTNodeFamily::Decl)
-		{
-			const asSAuthoredAccessUse* AccessUse = nullptr;
-			if (const auto* Variable = dyn_cast<asCVarDecl>(&Node))
-				AccessUse = Variable->GetAuthoredAccessUse();
-			const asCFunctionDecl* Function = dyn_cast<asCFunctionDecl>(&Node);
-			if (Function) AccessUse = Function->GetAuthoredAccessUse();
-			if (AccessUse && AccessUse->Resolved)
-				Out.Add({asEASTCrossReferenceKind::CustomAccessSpecifier, AccessUse->Resolved});
-			return true;
-		}
 		if (Node.GetFamily() != asEASTNodeFamily::Stmt) return true;
 		switch (static_cast<asEStmtKind>(Node.GetRawKind()))
 		{

@@ -369,7 +369,7 @@ TEST_CASE("AngelscriptCore.FrameworkTests.LanguageFixtureCorpus.CorpusHasSyntaxC
 			FString(TEXT("Language/Inheritance/Override")),
 			FString(TEXT("Language/Destructors/ClassDestructor")),
 			FString(TEXT("Language/Typedef/Alias")),
-			FString(TEXT("Language/Mixin/FunctionMixin")),
+			FString(TEXT("Language/Mixin/ClassMixinCompileFail")),
 			FString(TEXT("Language/Interface/Declare")),
 			FString(TEXT("Language/Delegate/Declare")),
 		};

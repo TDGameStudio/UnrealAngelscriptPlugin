@@ -16,26 +16,20 @@ def _build_access_positive_group() -> PositiveGroup:
 UCLASS()
 class UAccessBase : UObject
 {
-\taccess Internal = private, UAccessFriend;
-\taccess ReadOnly = private, UAccessReader (readonly);
-
-\taccess:Internal
-\tint SecretValue = 10;
-
-\taccess:ReadOnly
-\tint ExposedValue = 25;
-
+\tprivate int SecretValue = 10;
 \tprotected int ProtectedValue = 7;
+\tint access = 1;
+\tint local = 2;
+\tint mixin = 3;
 
 \tint ReadOwn() const
 \t{
-\t\treturn SecretValue + ExposedValue + ProtectedValue;
+\t\treturn SecretValue + ProtectedValue + access + local + mixin;
 \t}
 
 \tvoid MutateOwn(int Delta)
 \t{
 \t\tSecretValue += Delta;
-\t\tExposedValue += Delta;
 \t}
 }
 
@@ -45,25 +39,6 @@ class UAccessDerived : UAccessBase
 \tint ReadProtected() const
 \t{
 \t\treturn ProtectedValue;
-\t}
-}
-
-UCLASS()
-class UAccessFriend : UObject
-{
-\tint BumpSecret(UAccessBase Target, int Delta)
-\t{
-\t\tTarget.SecretValue += Delta;
-\t\treturn Target.SecretValue;
-\t}
-}
-
-UCLASS()
-class UAccessReader : UObject
-{
-\tint Inspect(const UAccessBase Target)
-\t{
-\t\treturn Target.ExposedValue;
 \t}
 }"""
 
@@ -76,7 +51,7 @@ int AccessOwnRead()
 \tUAccessBase Obj = Cast<UAccessBase>(NewObject(nullptr, UAccessBase::StaticClass()));
 \treturn Obj.ReadOwn();
 }""",
-            "42",
+            "23",
         ),
         PositiveCase(
             "AccessOwnMutate",
@@ -87,7 +62,7 @@ int AccessOwnMutate()
 \tObj.MutateOwn(3);
 \treturn Obj.ReadOwn();
 }""",
-            "48",
+            "26",
         ),
         PositiveCase(
             "AccessDerivedProtected",
@@ -99,32 +74,10 @@ int AccessDerivedProtected()
 }""",
             "7",
         ),
-        PositiveCase(
-            "AccessFriendWrite",
-            """\
-int AccessFriendWrite()
-{
-\tUAccessBase Obj = Cast<UAccessBase>(NewObject(nullptr, UAccessBase::StaticClass()));
-\tUAccessFriend Friend = Cast<UAccessFriend>(NewObject(nullptr, UAccessFriend::StaticClass()));
-\treturn Friend.BumpSecret(Obj, 5);
-}""",
-            "15",
-        ),
-        PositiveCase(
-            "AccessReaderReadOnly",
-            """\
-int AccessReaderReadOnly()
-{
-\tUAccessBase Obj = Cast<UAccessBase>(NewObject(nullptr, UAccessBase::StaticClass()));
-\tUAccessReader Reader = Cast<UAccessReader>(NewObject(nullptr, UAccessReader::StaticClass()));
-\treturn Reader.Inspect(Obj);
-}""",
-            "25",
-        ),
     )
     return PositiveGroup(
         version_tag="access-policy-truth-table",
-        summary="Permitted own, derived, friend-write, and readonly access policy combinations.",
+        summary="Permitted own, derived protected, and freed identifier (access/local/mixin) combinations.",
         helpers_code=helpers,
         cases=cases,
         extra_topics=("AccessPolicies",),

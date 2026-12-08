@@ -621,8 +621,6 @@ bool asCDefinitions::ValidateFrozenIdentity() const
 		if (Function->IsFinal()) Descriptor.DefinitionModifiers = Descriptor.DefinitionModifiers | asEFunctionDefinitionModifiers::Final;
 		if (Function->IsOverride()) Descriptor.DefinitionModifiers = Descriptor.DefinitionModifiers | asEFunctionDefinitionModifiers::Override;
 		if (Function->traits.GetTrait(asTRAIT_EXPLICIT)) Descriptor.DefinitionModifiers = Descriptor.DefinitionModifiers | asEFunctionDefinitionModifiers::Explicit;
-		if (Function->IsMixin()) Descriptor.DefinitionModifiers = Descriptor.DefinitionModifiers | asEFunctionDefinitionModifiers::Mixin;
-		if (Function->IsMetadataLocal()) Descriptor.DefinitionModifiers = Descriptor.DefinitionModifiers | asEFunctionDefinitionModifiers::Local;
 		if (Function->traits.GetTrait(asTRAIT_ACCEPT_TEMPORARY_OBJECT)) Descriptor.DefinitionModifiers = Descriptor.DefinitionModifiers | asEFunctionDefinitionModifiers::AcceptTemporary;
 		if (Function->traits.GetTrait(asTRAIT_EXTERNAL_IMPLICIT_THIS)) Descriptor.DefinitionModifiers = Descriptor.DefinitionModifiers | asEFunctionDefinitionModifiers::ExternalImplicitThis;
 		if (Function->traits.GetTrait(asTRAIT_NODISCARD)) Descriptor.DefinitionModifiers = Descriptor.DefinitionModifiers | asEFunctionDefinitionModifiers::NoDiscard;
@@ -654,7 +652,7 @@ bool asCDefinitions::ValidateFrozenIdentity() const
 bool asCDefinitions::ValidateFrozenDefinitions() const
 {
 	std::lock_guard<std::mutex> Lock(MutationMutex);
-	return IsFrozen() && ValidateFrozenLayout() && ValidateFrozenIdentity() && ValidateAccessSnapshot();
+	return IsFrozen() && ValidateFrozenLayout() && ValidateFrozenIdentity();
 }
 
 asEDefinitionResult asCDefinitions::ValidateDataType(const asCDataType& Type, bool AllowVoid, bool AllowWildcard) const
@@ -1068,16 +1066,6 @@ std::lock_guard<std::mutex> Lock(MutationMutex);
 	InvalidateLayouts();
 	return asEDefinitionResult::Succeeded;
 }
-
-asEDefinitionResult asCDefinitions::SetFunctionLocal(asCScriptFunction& Function, bool IsLocal)
-{
-	std::lock_guard<std::mutex> Lock(MutationMutex);
-	if (GetState() != asEDefinitionState::Building) return asEDefinitionResult::InvalidState;
-	if (!Owns(&Function)) return asEDefinitionResult::ForeignOwner;
-	Function.traits.SetTrait(asTRAIT_LOCAL, IsLocal);
-	return asEDefinitionResult::Succeeded;
-}
-
 
 asEDefinitionResult asCDefinitions::AddProperty(asCObjectType& Owner, const char* Name,
 	const asCDataType& Type, asCObjectProperty*& Out, bool IsPrivate, bool IsProtected)
@@ -2003,7 +1991,6 @@ asEDefinitionResult asCDefinitions::Freeze()
 		if (!ValidateGlobalIdentity(*Global)) return asEDefinitionResult::InvalidSignature;
 	if (DefaultArrayType && DefaultArrayType->templateSubTypes.GetLength() != 1)
 		return asEDefinitionResult::IncompleteDefinition;
-	if (!CaptureAccessSnapshot()) return asEDefinitionResult::InvalidSignature;
 	if (Options.Kind == asETypeInfoKind::HostProcess)
 	{
 		const asUINT TypeCount = static_cast<asUINT>(Types.Num());
@@ -2311,7 +2298,7 @@ struct asSMetadataFingerprintEncoder
 			WriteKey(Encoding, TypeUse);
 			Encoding.WriteUInt8(Property->isPrivate ? 1 : 0);
 			Encoding.WriteUInt8(Property->isProtected ? 1 : 0);
-			Encoding.WriteString(Property->accessSpecifier ? AsString(Property->accessSpecifier->name) : FString());
+			Encoding.WriteString(FString());
 		}
 		const asCEnumType* EnumType = CastToEnumType(const_cast<asCTypeInfo*>(&Type));
 		const asUINT EnumCount = EnumType ? EnumType->enumValues.GetLength() : 0;
@@ -2389,39 +2376,7 @@ struct asSMetadataFingerprintEncoder
 			WriteKey(Encoding, List->Factory ? List->Factory->GetStableKey() : asSStableKey{});
 			WriteListPattern(Encoding, List->Pattern);
 		}
-		TArray<const asSAccessSpecifier*> Policies;
-		if (Object)
-		{
-			for (asUINT Index = 0; Index < Object->accessSpecifiers.GetLength(); ++Index)
-			{
-				if (Object->accessSpecifiers[Index])
-				{
-					Policies.Add(Object->accessSpecifiers[Index]);
-				}
-			}
-		}
-		Policies.Sort([](const asSAccessSpecifier& Left, const asSAccessSpecifier& Right)
-		{
-			return AsString(Left.name) < AsString(Right.name);
-		});
-		Encoding.WriteUInt32(static_cast<uint32>(Policies.Num()));
-		for (const asSAccessSpecifier* Policy : Policies)
-		{
-			Encoding.WriteString(AsString(Policy->name));
-			Encoding.WriteUInt8(Policy->bIsPrivate ? 1 : 0);
-			Encoding.WriteUInt8(Policy->bIsProtected ? 1 : 0);
-			Encoding.WriteUInt8(Policy->bAnyReadOnly ? 1 : 0);
-			Encoding.WriteUInt8(Policy->bAnyEditDefaults ? 1 : 0);
-			Encoding.WriteUInt32(Policy->permissions.GetLength());
-			for (asUINT Index = 0; Index < Policy->permissions.GetLength(); ++Index)
-			{
-				const asSAccessPermission& Permission = Policy->permissions[Index];
-				Encoding.WriteString(AsString(Permission.accessName));
-				Encoding.WriteUInt8(Permission.bInherited ? 1 : 0);
-				Encoding.WriteUInt8(Permission.bReadOnly ? 1 : 0);
-				Encoding.WriteUInt8(Permission.bEditDefaults ? 1 : 0);
-			}
-		}
+		Encoding.WriteUInt32(0);
 		Out = TArray<uint8>(Encoding.GetBytes().GetData(), Encoding.GetBytes().Num());
 		return true;
 	}
@@ -2614,7 +2569,7 @@ asEFingerprintStatus asCDefinitions::EnsureFingerprintsLocked(const asCTypeInfo&
 	{
 		return asEFingerprintStatus::UnauthenticatedDefinition;
 	}
-	if (!ValidateFrozenLayout() || !ValidateAccessSnapshot())
+	if (!ValidateFrozenLayout())
 	{
 		return asEFingerprintStatus::InvalidDefinition;
 	}

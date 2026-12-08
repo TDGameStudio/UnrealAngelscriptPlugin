@@ -334,8 +334,7 @@ bool BuildAngelscriptStaticJITEntryPlan(
 		OutPlan.ReceiverKind =
 			EAngelscriptStaticJITEntryReceiverKind::NativeObjectSlot;
 	}
-	else if (ScriptFunction.traits.GetTrait(asTRAIT_EXTERNAL_IMPLICIT_THIS)
-		|| ScriptFunction.IsMixin())
+	else if (ScriptFunction.traits.GetTrait(asTRAIT_EXTERNAL_IMPLICIT_THIS))
 	{
 		OutPlan.ReceiverKind =
 			EAngelscriptStaticJITEntryReceiverKind::DeclaredParameterAlias;

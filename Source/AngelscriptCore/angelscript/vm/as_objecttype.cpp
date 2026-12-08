@@ -102,9 +102,6 @@ void asCObjectType::DestroyInternal()
 		metadataMethods.SetLength(0);
 		metadataFactories.SetLength(0);
 		metadataBehaviours.SetLength(0);
-		for (asUINT i = 0; i < accessSpecifiers.GetLength(); ++i)
-			asDELETE(accessSpecifiers[i], asSAccessSpecifier);
-		accessSpecifiers.SetLength(0);
 		derivedFrom = nullptr;
 		return;
 	}
@@ -156,11 +153,6 @@ void asCObjectType::DestroyInternal()
 	ReleaseAllFunctions();
 
 	CleanUserData();
-
-	for (asUINT n = 0, count = accessSpecifiers.GetLength(); n < count; ++n)
-	{
-		asDELETE(accessSpecifiers[n], asSAccessSpecifier);
-	}
 
 	if( derivedFrom )
 		derivedFrom->ReleaseInternal();
@@ -903,16 +895,6 @@ asCObjectProperty* asCObjectType::GetPropertyByOffset(int ByteOffset, asCObjectT
 			checkType = (asCObjectType*)checkType->shadowType;
 	}
 
-	return nullptr;
-}
-
-asSAccessSpecifier* asCObjectType::GetAccessSpecifier(const char* specName)
-{
-	for (asUINT n = 0, count = accessSpecifiers.GetLength(); n < count; ++n)
-	{
-		if (accessSpecifiers[n]->name == specName)
-			return accessSpecifiers[n];
-	}
 	return nullptr;
 }
 

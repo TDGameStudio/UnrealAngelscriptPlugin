@@ -58,8 +58,6 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 		void BeginFragment(asCDeclarationFragment& Fragment);
 		void EndFragment();
 		asCNamespaceDecl* ActOnNamespace(FString Name, asCSourceRange Range, TConstArrayView<asCAttr*> Attrs);
-		asCAccessSpecifierDecl* ActOnAccessSpecifier(FString Name, asEAccessSpecifier BaseAccess,
-			TArray<asSAuthoredAccessPermission> Permissions, asSAccessSpecifierSourceInfo Source, asCSourceRange Range);
 		asCTypeAliasDecl* ActOnTypeAlias(FString Name, asSTypeSyntax Type, asCSourceRange Range, TConstArrayView<asCAttr*> Attrs);
 		asCRecordDecl* ActOnRecord(FString Name, asCSourceRange Range, asETypeDeclKind DeclaredTypeKind, TConstArrayView<FString> Bases, TConstArrayView<asCAttr*> Attrs);
 		asCEnumConstantDecl* ActOnEnumConstant(FString Name, int64 Value, bool bExplicitValue, asCSourceRange Range, TConstArrayView<asCAttr*> Attrs);
@@ -229,7 +227,6 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 		bool SelectNativeUserConversion(asCExpr* Value, asCQualType Target, bool bExplicit, bool& bAmbiguous,
 			asSExternalCallable* Out = nullptr) const;
 		asCExpr* ConvertUserDefined(asCExpr* Value, asCQualType Target, bool bExplicit);
-		asCExpr* TryActOnMixinCall(asCExpr* Base, const FString& Name, TConstArrayView<asSParsedCallArgument> Arguments, asCSourceRange Range);
 		void LookupMembers(asCRecordDecl* Record, const FString& Name, TArray<asCDecl*>& Out, int32 Depth = 0) const;
 		asSCandidateAssessment AssessScriptCandidate(asCFunctionDecl* Candidate, const asSCallAssessmentRequest& Request) const;
 		asSCandidateAssessment AssessHostCandidate(const asSExternalCallable& Candidate, const asSCallAssessmentRequest& Request) const;

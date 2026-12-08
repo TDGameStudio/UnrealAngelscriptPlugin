@@ -188,8 +188,6 @@ enum class asETypeIdentityStatus : uint8
 		Final = 1 << 1,
 		Override = 1 << 2,
 		Explicit = 1 << 4,
-		Mixin = 1 << 5,
-		Local = 1 << 6,
 		AcceptTemporary = 1 << 7,
 		ExternalImplicitThis = 1 << 8,
 		NoDiscard = 1 << 9,

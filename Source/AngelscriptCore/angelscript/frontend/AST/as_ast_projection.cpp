@@ -99,20 +99,6 @@ namespace
 			return true;
 		}
 
-		bool ProjectAuthoredAccessUse(
-			const asCSourceManager& Snapshot,
-			const asSAuthoredAccessUse* Use,
-			asSASTProjectedAuthoredAccessUse& Out)
-		{
-			Out = {};
-			if (!Use) return true;
-			Out.bPresent = true;
-			Out.Name = Use->Name;
-			return MakeAnchor(Snapshot, Use->KeywordRange, Out.KeywordSource)
-				&& MakeAnchor(Snapshot, Use->ColonRange, Out.ColonSource)
-				&& MakeAnchor(Snapshot, Use->NameRange, Out.NameSource);
-		}
-
 		template <typename T>
 		bool ArrayEquals(TConstArrayView<T> Left, TConstArrayView<T> Right)
 		{
@@ -176,17 +162,6 @@ namespace
 			{
 				const auto& B = *Right.TryGet<asSASTTypeAliasDeclPayload>();
 				return A->Name == B.Name && A->TypeSyntax.Equals(B.TypeSyntax);
-			}
-			if (const auto* A = Left.TryGet<asSASTAccessSpecifierDeclPayload>())
-			{
-				const auto& B = *Right.TryGet<asSASTAccessSpecifierDeclPayload>();
-				return A->Name == B.Name && A->BaseAccess == B.BaseAccess
-					&& AnchorEquals(A->KeywordSource, B.KeywordSource)
-					&& AnchorEquals(A->NameSource, B.NameSource)
-					&& AnchorEquals(A->EqualsSource, B.EqualsSource)
-					&& AnchorEquals(A->BaseAccessSource, B.BaseAccessSource)
-					&& AnchorEquals(A->SemicolonSource, B.SemicolonSource)
-					&& ArrayEquals<asSASTProjectedAccessPermission>(A->Permissions, B.Permissions);
 			}
 			if (const auto* A = Left.TryGet<asSASTIntegerLiteralPayload>())
 				return A->Value == Right.TryGet<asSASTIntegerLiteralPayload>()->Value;
@@ -337,20 +312,6 @@ namespace
 			if (const auto* Value = Payload.TryGet<asSASTFunctionDeclPayload>()) return FString::Printf(TEXT("name=%s return=%s kind=%u modifiers=%u const=%u"), *Value->Name, *Value->ReturnTypeSyntax.Spelling, static_cast<uint8>(Value->FunctionKind), static_cast<uint16>(Value->Modifiers), Value->bConstMethod ? 1 : 0);
 			if (const auto* Value = Payload.TryGet<asSASTCallableTypeDeclPayload>()) return FString::Printf(TEXT("name=%s return=%s multicast=%u"), *Value->Name, *Value->ReturnTypeSyntax.Spelling, Value->bMulticast ? 1 : 0);
 			if (const auto* Value = Payload.TryGet<asSASTTypeAliasDeclPayload>()) return FString::Printf(TEXT("name=%s target=%s"), *Value->Name, *Value->TypeSyntax.Spelling);
-			if (const auto* Value = Payload.TryGet<asSASTAccessSpecifierDeclPayload>())
-			{
-				TArray<FString> Permissions;
-				for (const asSASTProjectedAccessPermission& Permission : Value->Permissions)
-				{
-					TArray<FString> Modifiers;
-					for (const asSASTProjectedAccessPermissionModifier& Modifier : Permission.Modifiers)
-						Modifiers.Add(FString::FromInt(static_cast<uint8>(Modifier.Kind)));
-					Permissions.Add(FString::Printf(TEXT("%u:%s(%s)"), static_cast<uint8>(Permission.Subject),
-						*Permission.Name, *FString::Join(Modifiers, TEXT(","))));
-				}
-				return FString::Printf(TEXT("name=%s base=%u permissions=[%s]"), *Value->Name,
-					static_cast<uint8>(Value->BaseAccess), *FString::Join(Permissions, TEXT(",")));
-			}
 			if (const auto* Value = Payload.TryGet<asSASTIntegerLiteralPayload>()) return FString::Printf(TEXT("value=%lld"), Value->Value);
 			if (const auto* Value = Payload.TryGet<asSASTBooleanLiteralPayload>()) return Value->Value ? TEXT("value=true") : TEXT("value=false");
 			if (const auto* Value = Payload.TryGet<asSASTFloatingLiteralPayload>()) return FString::Printf(TEXT("ieee754=0x%016llx"), Value->IEEE754Bits);
@@ -512,35 +473,6 @@ namespace
 			if (const auto* Value = Payload.TryGet<asSASTTypeAliasDeclPayload>())
 				return FString::Printf(TEXT("{\"type\":\"type-alias-decl\",\"name\":\"%s\",\"typeSyntax\":%s}"),
 					*EscapeJson(Value->Name), *TypeSyntaxJson(Value->TypeSyntax));
-			if (const auto* Value = Payload.TryGet<asSASTAccessSpecifierDeclPayload>())
-			{
-				FString Permissions = TEXT("[");
-				for (int32 PermissionIndex = 0; PermissionIndex < Value->Permissions.Num(); ++PermissionIndex)
-				{
-					if (PermissionIndex) Permissions += TEXT(",");
-					const asSASTProjectedAccessPermission& Permission = Value->Permissions[PermissionIndex];
-					FString Modifiers = TEXT("[");
-					for (int32 ModifierIndex = 0; ModifierIndex < Permission.Modifiers.Num(); ++ModifierIndex)
-					{
-						if (ModifierIndex) Modifiers += TEXT(",");
-						const asSASTProjectedAccessPermissionModifier& Modifier = Permission.Modifiers[ModifierIndex];
-						Modifiers += FString::Printf(TEXT("{\"kind\":%u,\"source\":%s}"),
-							static_cast<uint8>(Modifier.Kind), *AnchorJson(Modifier.Source));
-					}
-					Modifiers += TEXT("]");
-					Permissions += FString::Printf(
-						TEXT("{\"subject\":%u,\"name\":\"%s\",\"subjectSource\":%s,\"source\":%s,\"modifiers\":%s}"),
-						static_cast<uint8>(Permission.Subject), *EscapeJson(Permission.Name),
-						*AnchorJson(Permission.SubjectSource), *AnchorJson(Permission.Source), *Modifiers);
-				}
-				Permissions += TEXT("]");
-				return FString::Printf(
-					TEXT("{\"type\":\"access-specifier-decl\",\"name\":\"%s\",\"baseAccess\":%u,\"keywordSource\":%s,\"nameSource\":%s,\"equalsSource\":%s,\"baseAccessSource\":%s,\"semicolonSource\":%s,\"permissions\":%s}"),
-					*EscapeJson(Value->Name), static_cast<uint8>(Value->BaseAccess),
-					*AnchorJson(Value->KeywordSource), *AnchorJson(Value->NameSource),
-					*AnchorJson(Value->EqualsSource), *AnchorJson(Value->BaseAccessSource),
-					*AnchorJson(Value->SemicolonSource), *Permissions);
-			}
 			if (const auto* Value = Payload.TryGet<asSASTIntegerLiteralPayload>())
 				return FString::Printf(TEXT("{\"type\":\"integer-literal\",\"bits\":\"%016llx\"}"), static_cast<uint64>(Value->Value));
 			if (const auto* Value = Payload.TryGet<asSASTBooleanLiteralPayload>())
@@ -722,36 +654,6 @@ namespace
 					const auto& Alias = static_cast<const asCTypeAliasDecl&>(Decl);
 					asSASTTypeAliasDeclPayload Payload; Payload.Name = Alias.GetName();
 					if (!ProjectTypeSyntax(Snapshot, Alias.GetTypeSyntax(), Payload.TypeSyntax)) return false;
-					return SetPayload(Out, MoveTemp(Payload));
-				}
-				case asEDeclKind::AccessSpecifier:
-				{
-					const auto& Access = static_cast<const asCAccessSpecifierDecl&>(Decl);
-					const asSAccessSpecifierSourceInfo& Source = Access.GetSourceInfo();
-					asSASTAccessSpecifierDeclPayload Payload;
-					Payload.Name = Access.GetName();
-					Payload.BaseAccess = Access.GetBaseAccess();
-					if (!MakeAnchor(Snapshot, Source.KeywordRange, Payload.KeywordSource)
-						|| !MakeAnchor(Snapshot, Source.NameRange, Payload.NameSource)
-						|| !MakeAnchor(Snapshot, Source.EqualsRange, Payload.EqualsSource)
-						|| !MakeAnchor(Snapshot, Source.BaseAccessRange, Payload.BaseAccessSource)
-						|| !MakeAnchor(Snapshot, Source.SemicolonRange, Payload.SemicolonSource)) return false;
-					for (const asSAuthoredAccessPermission& Permission : Access.GetPermissions())
-					{
-						asSASTProjectedAccessPermission Projected;
-						Projected.Subject = Permission.Subject;
-						Projected.Name = Permission.Name;
-						if (!MakeAnchor(Snapshot, Permission.SubjectRange, Projected.SubjectSource)
-							|| !MakeAnchor(Snapshot, Permission.Range, Projected.Source)) return false;
-						for (const asSAccessPermissionModifier& Modifier : Permission.Modifiers)
-						{
-							asSASTProjectedAccessPermissionModifier ProjectedModifier;
-							ProjectedModifier.Kind = Modifier.Kind;
-							if (!MakeAnchor(Snapshot, Modifier.Range, ProjectedModifier.Source)) return false;
-							Projected.Modifiers.Add(MoveTemp(ProjectedModifier));
-						}
-						Payload.Permissions.Add(MoveTemp(Projected));
-					}
 					return SetPayload(Out, MoveTemp(Payload));
 				}
 				default: return false;
@@ -956,30 +858,6 @@ namespace
 			&& AnchorEquals(ValueSource, Other.ValueSource);
 	}
 
-	bool asSASTProjectedAccessPermissionModifier::Equals(
-		const asSASTProjectedAccessPermissionModifier& Other) const
-	{
-		return Kind == Other.Kind && AnchorEquals(Source, Other.Source);
-	}
-
-	bool asSASTProjectedAccessPermission::Equals(
-		const asSASTProjectedAccessPermission& Other) const
-	{
-		return Subject == Other.Subject && Name == Other.Name
-			&& AnchorEquals(SubjectSource, Other.SubjectSource)
-			&& AnchorEquals(Source, Other.Source)
-			&& ArrayEquals<asSASTProjectedAccessPermissionModifier>(Modifiers, Other.Modifiers);
-	}
-
-	bool asSASTProjectedAuthoredAccessUse::Equals(
-		const asSASTProjectedAuthoredAccessUse& Other) const
-	{
-		return bPresent == Other.bPresent && Name == Other.Name
-			&& AnchorEquals(KeywordSource, Other.KeywordSource)
-			&& AnchorEquals(ColonSource, Other.ColonSource)
-			&& AnchorEquals(NameSource, Other.NameSource);
-	}
-
 	bool asSASTProjectedExpressionSemantics::Equals(const asSASTProjectedExpressionSemantics& Other) const
 	{
 		return bPresent == Other.bPresent && TypeIdentity == Other.TypeIdentity
@@ -988,8 +866,7 @@ namespace
 
 	bool asSASTProjectedDeclarationSemantics::Equals(const asSASTProjectedDeclarationSemantics& Other) const
 	{
-		return bPresent == Other.bPresent && Access == Other.Access
-			&& AuthoredAccess.Equals(Other.AuthoredAccess);
+		return bPresent == Other.bPresent && Access == Other.Access;
 	}
 
 	bool asSASTProjectedSemanticReference::Equals(const asSASTProjectedSemanticReference& Other) const
@@ -1294,10 +1171,6 @@ namespace
 						&& (LocalTarget->Family != asEASTNodeFamily::Decl
 							|| LocalTarget->Kind != static_cast<uint16>(asEDeclKind::Record)))
 						return FailIdentity(TEXT("record cross-reference does not target a record"));
-					if (Reference.Kind == asEASTCrossReferenceKind::CustomAccessSpecifier
-						&& (LocalTarget->Family != asEASTNodeFamily::Decl
-							|| LocalTarget->Kind != static_cast<uint16>(asEDeclKind::AccessSpecifier)))
-						return FailIdentity(TEXT("custom access cross-reference does not target an access specifier"));
 					if (Reference.Kind == asEASTCrossReferenceKind::ConversionFunction
 						&& (LocalTarget->Family != asEASTNodeFamily::Decl
 							|| LocalTarget->Kind != static_cast<uint16>(asEDeclKind::Function)))
@@ -1849,9 +1722,7 @@ namespace
 					{
 						const auto* Payload = Record.TryGetPayload<asSASTRecordDeclPayload>();
 						constexpr uint8 ValidModifiers = static_cast<uint8>(asERecordModifiers::Final)
-							| static_cast<uint8>(asERecordModifiers::Abstract)
-							| static_cast<uint8>(asERecordModifiers::Mixin)
-							| static_cast<uint8>(asERecordModifiers::Local);
+							| static_cast<uint8>(asERecordModifiers::Abstract);
 						const bool bRecordKind = Payload
 							&& (Payload->DeclaredTypeKind == asETypeDeclKind::Class
 								|| Payload->DeclaredTypeKind == asETypeDeclKind::Struct
@@ -1887,8 +1758,6 @@ namespace
 					constexpr uint16 ValidModifiers = static_cast<uint16>(asEFunctionModifiers::Final)
 						| static_cast<uint16>(asEFunctionModifiers::Override)
 						| static_cast<uint16>(asEFunctionModifiers::Explicit)
-						| static_cast<uint16>(asEFunctionModifiers::Local)
-						| static_cast<uint16>(asEFunctionModifiers::Mixin)
 						| static_cast<uint16>(asEFunctionModifiers::AcceptTemporary)
 						| static_cast<uint16>(asEFunctionModifiers::ExternalImplicitThis)
 						| static_cast<uint16>(asEFunctionModifiers::NoDiscard)
@@ -2061,16 +1930,6 @@ namespace
 				Record.Declaration.bPresent = true;
 				const asCDecl& Declaration = static_cast<const asCDecl&>(*Node);
 				Record.Declaration.Access = Declaration.GetAccess();
-				const asSAuthoredAccessUse* AccessUse = nullptr;
-				if (const auto* Variable = dyn_cast<asCVarDecl>(&Declaration))
-					AccessUse = Variable->GetAuthoredAccessUse();
-				else if (const auto* Function = dyn_cast<asCFunctionDecl>(&Declaration))
-					AccessUse = Function->GetAuthoredAccessUse();
-				if (!ProjectAuthoredAccessUse(Context.GetSources(), AccessUse,
-					Record.Declaration.AuthoredAccess))
-				{
-					OutError = TEXT("authored custom access source cannot be projected"); return false;
-				}
 			}
 
 			TArray<const asCASTNode*> Children;

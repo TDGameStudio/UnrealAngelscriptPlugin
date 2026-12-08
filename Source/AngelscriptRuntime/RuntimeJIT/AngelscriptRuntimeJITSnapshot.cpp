@@ -743,12 +743,6 @@ FAngelscriptRuntimeJITSnapshotCaptureResult
 		Header.Receiver = EAngelscriptRuntimeJITReceiverKind::DeclaredParameterAlias;
 		Header.ReceiverParameterIndex = 0;
 	}
-	else if (Function->IsMixin())
-	{
-		Header.Invocation = EAngelscriptRuntimeJITInvocationKind::Mixin;
-		Header.Receiver = EAngelscriptRuntimeJITReceiverKind::DeclaredParameterAlias;
-		Header.ReceiverParameterIndex = 0;
-	}
 	else
 	{
 		Header.Invocation = EAngelscriptRuntimeJITInvocationKind::Global;

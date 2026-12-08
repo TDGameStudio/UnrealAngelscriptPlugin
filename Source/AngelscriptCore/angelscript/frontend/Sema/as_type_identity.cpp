@@ -22,8 +22,6 @@ namespace
 			| static_cast<uint16>(asEFunctionDefinitionModifiers::Final)
 			| static_cast<uint16>(asEFunctionDefinitionModifiers::Override)
 			| static_cast<uint16>(asEFunctionDefinitionModifiers::Explicit)
-			| static_cast<uint16>(asEFunctionDefinitionModifiers::Mixin)
-			| static_cast<uint16>(asEFunctionDefinitionModifiers::Local)
 			| static_cast<uint16>(asEFunctionDefinitionModifiers::AcceptTemporary)
 			| static_cast<uint16>(asEFunctionDefinitionModifiers::ExternalImplicitThis)
 			| static_cast<uint16>(asEFunctionDefinitionModifiers::NoDiscard)

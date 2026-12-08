@@ -6,11 +6,11 @@
  * @topic GeneratedPositive
  * @topic GeneratedUE
  *
- * access-policy-truth-table // Permitted own, derived, friend-write, and readonly access policy combinations.
+ * access-policy-truth-table // Permitted own, derived protected, and freed identifier (access/local/mixin) combinations.
  */
 /**
  * @begin access-policy-truth-table
- * @summary Permitted own, derived, friend-write, and readonly access policy combinations.
+ * @summary Permitted own, derived protected, and freed identifier (access/local/mixin) combinations.
  * @topic Generated
  * @topic AccessPolicies
  * @topic GeneratedPositive
@@ -20,26 +20,20 @@
 UCLASS()
 class UAccessBase : UObject
 {
-	access Internal = private, UAccessFriend;
-	access ReadOnly = private, UAccessReader (readonly);
-
-	access:Internal
-	int SecretValue = 10;
-
-	access:ReadOnly
-	int ExposedValue = 25;
-
+	private int SecretValue = 10;
 	protected int ProtectedValue = 7;
+	int access = 1;
+	int local = 2;
+	int mixin = 3;
 
 	int ReadOwn() const
 	{
-		return SecretValue + ExposedValue + ProtectedValue;
+		return SecretValue + ProtectedValue + access + local + mixin;
 	}
 
 	void MutateOwn(int Delta)
 	{
 		SecretValue += Delta;
-		ExposedValue += Delta;
 	}
 }
 
@@ -49,25 +43,6 @@ class UAccessDerived : UAccessBase
 	int ReadProtected() const
 	{
 		return ProtectedValue;
-	}
-}
-
-UCLASS()
-class UAccessFriend : UObject
-{
-	int BumpSecret(UAccessBase Target, int Delta)
-	{
-		Target.SecretValue += Delta;
-		return Target.SecretValue;
-	}
-}
-
-UCLASS()
-class UAccessReader : UObject
-{
-	int Inspect(const UAccessBase Target)
-	{
-		return Target.ExposedValue;
 	}
 }
 
@@ -90,27 +65,11 @@ int AccessDerivedProtected()
 	return Obj.ReadProtected();
 }
 
-int AccessFriendWrite()
-{
-	UAccessBase Obj = Cast<UAccessBase>(NewObject(nullptr, UAccessBase::StaticClass()));
-	UAccessFriend Friend = Cast<UAccessFriend>(NewObject(nullptr, UAccessFriend::StaticClass()));
-	return Friend.BumpSecret(Obj, 5);
-}
-
-int AccessReaderReadOnly()
-{
-	UAccessBase Obj = Cast<UAccessBase>(NewObject(nullptr, UAccessBase::StaticClass()));
-	UAccessReader Reader = Cast<UAccessReader>(NewObject(nullptr, UAccessReader::StaticClass()));
-	return Reader.Inspect(Obj);
-}
-
 int VerifyGroup()
 {
-	if (AccessOwnRead() != (42)) return 1;
-	if (AccessOwnMutate() != (48)) return 2;
+	if (AccessOwnRead() != (23)) return 1;
+	if (AccessOwnMutate() != (26)) return 2;
 	if (AccessDerivedProtected() != (7)) return 3;
-	if (AccessFriendWrite() != (15)) return 4;
-	if (AccessReaderReadOnly() != (25)) return 5;
 	return 0;
 }
 /** @end */

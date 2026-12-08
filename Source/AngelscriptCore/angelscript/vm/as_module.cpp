@@ -2865,11 +2865,11 @@ asCGlobalProperty* asCModule::GetGlobalProperty(asSNameSpace* ns, const char* pr
 void asCModule::FindGlobalFunctions(const char* funcName, asSNameSpace* ns, asCArray<int>& outFuncs, bool lookForMixins)
 {
 	// Get the script declared global functions
+	if (lookForMixins)
+		return;
 	{
 		globalFunctions.FindAll(funcName, ns, [&](asCScriptFunction* f)
 		{
-			if (lookForMixins != f->IsMixin())
-				return;
 			asASSERT(f->objectType == 0);
 			outFuncs.PushLast(f->id);
 		});
@@ -2880,8 +2880,6 @@ void asCModule::FindGlobalFunctions(const char* funcName, asSNameSpace* ns, asCA
 		auto* importModule = importedModules[i];
 		importModule->globalFunctions.FindAll(funcName, ns, [&](asCScriptFunction* f)
 		{
-			if (lookForMixins != f->IsMixin())
-				return;
 			asASSERT( f->objectType == 0 );
 			outFuncs.PushLast(f->id);
 		});
@@ -3286,20 +3284,6 @@ void asCModule::DiffForReferenceUpdate(asCModule* OldModule, asModuleReferenceUp
 			}
 		}
 
-		if (Old->accessSpecifier != nullptr)
-		{
-			if (New->accessSpecifier == nullptr)
-				return false;
-
-			if (Old->accessSpecifier->name != New->accessSpecifier->name)
-				return false;
-		}
-		else
-		{
-			if (New->accessSpecifier != nullptr)
-				return false;
-		}
-
 		return true;
 	};
 
@@ -3463,20 +3447,6 @@ void asCModule::DiffForReferenceUpdate(asCModule* OldModule, asModuleReferenceUp
 					if (!IsSameDataType(OldProperty->type, Property->type))
 						return false;
 
-					if (OldProperty->accessSpecifier != nullptr)
-					{
-						if (Property->accessSpecifier == nullptr)
-							return false;
-
-						if (OldProperty->accessSpecifier->name != Property->accessSpecifier->name)
-							return false;
-					}
-					else
-					{
-						if (Property->accessSpecifier != nullptr)
-							return false;
-					}
-
 					NewProperty = Property;
 					return true;
 				});
@@ -3486,51 +3456,6 @@ void asCModule::DiffForReferenceUpdate(asCModule* OldModule, asModuleReferenceUp
 				OutUpdateMap.ObjectProperties.Add(OldProperty, NewProperty);
 				OutUpdateMap.NewObjectPropertiesByOldTypeIdAndOldOffset.Add(
 					TPair<int, int>(OldClass->GetTypeId(), OldProperty->byteOffset), NewProperty);
-			}
-			else
-			{
-				OutHadStructuralChanges = true;
-			}
-		}
-
-		// Check if any access specifiers have changed
-		for (int AccessSpecifierIndex = 0, AccessSpecifierCount = OldClass->accessSpecifiers.GetLength(); AccessSpecifierIndex < AccessSpecifierCount; ++AccessSpecifierIndex)
-		{
-			asSAccessSpecifier* OldAccessSpecifier = OldClass->accessSpecifiers[AccessSpecifierIndex];
-			asSAccessSpecifier* NewAccessSpecifier = NewClass->GetAccessSpecifier(OldAccessSpecifier->name.AddressOf());
-
-			if (NewAccessSpecifier != nullptr)
-			{
-				if (OldAccessSpecifier->bIsPrivate != NewAccessSpecifier->bIsPrivate)
-					OutHadStructuralChanges = true;
-				if (OldAccessSpecifier->bIsProtected != NewAccessSpecifier->bIsProtected)
-					OutHadStructuralChanges = true;
-				if (OldAccessSpecifier->bAnyReadOnly != NewAccessSpecifier->bAnyReadOnly)
-					OutHadStructuralChanges = true;
-				if (OldAccessSpecifier->bAnyEditDefaults != NewAccessSpecifier->bAnyEditDefaults)
-					OutHadStructuralChanges = true;
-
-				if (OldAccessSpecifier->permissions.GetLength() != NewAccessSpecifier->permissions.GetLength())
-				{
-					OutHadStructuralChanges = true;
-				}
-				else
-				{
-					for (int i = 0, Count = OldAccessSpecifier->permissions.GetLength(); i < Count; ++i)
-					{
-						auto& OldPermission = OldAccessSpecifier->permissions[i];
-						auto& NewPermission = NewAccessSpecifier->permissions[i];
-
-						if (OldPermission.accessName != NewPermission.accessName
-							|| OldPermission.bInherited != NewPermission.bInherited
-							|| OldPermission.bReadOnly != NewPermission.bReadOnly
-							|| OldPermission.bEditDefaults != NewPermission.bEditDefaults)
-						{
-							OutHadStructuralChanges = true;
-							break;
-						}
-					}
-				}
 			}
 			else
 			{

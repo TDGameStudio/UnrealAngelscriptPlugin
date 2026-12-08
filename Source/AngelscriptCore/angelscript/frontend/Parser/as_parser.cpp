@@ -198,12 +198,6 @@ FString asCParser::Text(int32 Index) const
 			return Attrs.IsEmpty();
 		}
 		if (ParseRemovedDeclaration()) return false;
-		if (Tokens[Cursor].Kind == asETokenKind::KwAccess
-			&& (!Tokens.IsValidIndex(Cursor + 1) || Tokens[Cursor + 1].Kind != asETokenKind::Colon))
-		{
-			if (!Attrs.IsEmpty()) { Recover(Before, TEXT("access-policy-does-not-accept-annotations")); return false; }
-			return ParseAccessDeclaration();
-		}
 		if (Tokens[Cursor].Kind == asETokenKind::KwDefault && Sema.GetCurrentRecord())
 		{
 			Sema.ActOnRecovery(Tokens[Cursor].Range, TEXT("default-statement-removed"),
@@ -531,29 +525,13 @@ FString asCParser::Text(int32 Index) const
 	{
 		const int32 Begin = Cursor;
 		asEAccessSpecifier Access = asEAccessSpecifier::Public;
-		FString AccessName;
-		asCSourceRange AccessKeyword, AccessColon, AccessNameRange;
-		asEFunctionModifiers PrefixModifiers = asEFunctionModifiers::None;
 		while (Tokens.IsValidIndex(Cursor))
 		{
 			const asETokenKind Prefix = Tokens[Cursor].Kind;
-			if (Prefix == asETokenKind::KwAccess)
+			if (Prefix == asETokenKind::KwPrivate || Prefix == asETokenKind::KwProtected)
 			{
-				if (!Sema.GetCurrentRecord() || Access != asEAccessSpecifier::Public || !AccessName.IsEmpty()
-					|| !Tokens.IsValidIndex(Cursor + 2) || Tokens[Cursor + 1].Kind != asETokenKind::Colon
-					|| Tokens[Cursor + 2].Kind != asETokenKind::Identifier) return false;
-				AccessKeyword = Tokens[Cursor].Range; AccessColon = Tokens[Cursor + 1].Range;
-				AccessNameRange = Tokens[Cursor + 2].Range; AccessName = Text(Cursor + 2); Cursor += 2;
-			}
-			else if (Prefix == asETokenKind::KwPrivate || Prefix == asETokenKind::KwProtected)
-			{
-				if (!Sema.GetCurrentRecord() || Access != asEAccessSpecifier::Public || !AccessName.IsEmpty()) return false;
+				if (!Sema.GetCurrentRecord() || Access != asEAccessSpecifier::Public) return false;
 				Access = Prefix == asETokenKind::KwPrivate ? asEAccessSpecifier::Private : asEAccessSpecifier::Protected;
-			}
-			else if (Prefix == asETokenKind::KwLocal || Prefix == asETokenKind::KwMixin)
-			{
-				PrefixModifiers = static_cast<asEFunctionModifiers>(static_cast<uint16>(PrefixModifiers)
-					| static_cast<uint16>(Prefix == asETokenKind::KwLocal ? asEFunctionModifiers::Local : asEFunctionModifiers::Mixin));
 			}
 			else break;
 			++Cursor;
@@ -581,7 +559,6 @@ FString asCParser::Text(int32 Index) const
 		if (!Tokens.IsValidIndex(Cursor)) return false;
 		if (Tokens[Cursor].Kind != asETokenKind::LeftParen)
 		{
-			if (PrefixModifiers != asEFunctionModifiers::None) return false;
 			asCSourceRange InitializerRange;
 			if (Tokens[Cursor].Kind == asETokenKind::Equal)
 			{
@@ -592,14 +569,13 @@ FString asCParser::Text(int32 Index) const
 			asCVarDecl* Variable = Sema.ActOnVariable(MoveTemp(Name), Type.GetSpelling(), false, Span(Begin, Cursor++), Attrs);
 			Variable->SetTypeSyntax(MoveTemp(Type));
 			Variable->SetAccess(Access);
-			if (!AccessName.IsEmpty()) Variable->SetAuthoredAccessUse(AccessName, AccessKeyword, AccessColon, AccessNameRange);
 			if (InitializerRange.IsOrdered()) Variable->SetDeferredInitializerRange(InitializerRange);
 			return true;
 		}
 
 		const int32 Close = FindMatching(Cursor, asETokenKind::LeftParen, asETokenKind::RightParen);
 		if (Close == INDEX_NONE) return false;
-		if (FunctionKind == asEFunctionKind::Ordinary && PrefixModifiers == asEFunctionModifiers::None
+		if (FunctionKind == asEFunctionKind::Ordinary
 			&& Tokens.IsValidIndex(Close + 1) && Tokens[Close + 1].Kind == asETokenKind::Semicolon)
 		{
 			// Prefer a valid function parameter list. Otherwise retain the authored
@@ -638,7 +614,6 @@ FString asCParser::Text(int32 Index) const
 				auto* Variable = Sema.ActOnVariable(MoveTemp(Name), Type.GetSpelling(), false, Span(Begin, Cursor - 1), Attrs);
 				Variable->SetTypeSyntax(MoveTemp(Type));
 				Variable->SetAccess(Access);
-				if (!AccessName.IsEmpty()) Variable->SetAuthoredAccessUse(AccessName, AccessKeyword, AccessColon, AccessNameRange);
 				Variable->SetDeferredInitializerRange(Initializer, true);
 				return true;
 			}
@@ -684,13 +659,12 @@ FString asCParser::Text(int32 Index) const
 		Cursor = Close + 1;
 		const bool bConstMethod = Tokens.IsValidIndex(Cursor) && Tokens[Cursor].Kind == asETokenKind::KwConst;
 		if (bConstMethod) ++Cursor;
-		asEFunctionModifiers Modifiers = PrefixModifiers;
-		while (Tokens.IsValidIndex(Cursor) && (Tokens[Cursor].Kind == asETokenKind::Identifier || Tokens[Cursor].Kind == asETokenKind::KwMixin))
+		asEFunctionModifiers Modifiers = asEFunctionModifiers::None;
+		while (Tokens.IsValidIndex(Cursor) && Tokens[Cursor].Kind == asETokenKind::Identifier)
 		{
 			const FString Modifier = Text(Cursor);
 			uint16 Bit = Modifier == TEXT("final") ? static_cast<uint16>(asEFunctionModifiers::Final)
 				: Modifier == TEXT("override") ? static_cast<uint16>(asEFunctionModifiers::Override)
-				: Modifier == TEXT("mixin") ? static_cast<uint16>(asEFunctionModifiers::Mixin)
 				: Modifier == TEXT("accept_temporary_this") ? static_cast<uint16>(asEFunctionModifiers::AcceptTemporary)
 				: Modifier == TEXT("external_implicit_this") ? static_cast<uint16>(asEFunctionModifiers::ExternalImplicitThis)
 				: Modifier == TEXT("no_discard") ? static_cast<uint16>(asEFunctionModifiers::NoDiscard)
@@ -723,7 +697,6 @@ FString asCParser::Text(int32 Index) const
 		Function->SetFunctionKind(FunctionKind);
 		Function->SetModifiers(Modifiers);
 		Function->SetAccess(Access);
-		if (!AccessName.IsEmpty()) Function->SetAuthoredAccessUse(AccessName, AccessKeyword, AccessColon, AccessNameRange);
 		Sema.PushContext(Function);
 		for (asSParsedParameter& Parameter : Parameters)
 		{

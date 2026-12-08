@@ -18,7 +18,7 @@ namespace
 			ThisExpr, ReservedAnonymousFunction, InitListExpr, ValueInitExpr, DeclGroupStmt,
 			ReservedLegacyDefaultStmt, ForStmt, SwitchStmt, CaseStmt, DefaultStmt,
 			ForeachStmt,
-			AccessSpecifierDecl, UserConversion, DefaultArgument,
+			ReservedLegacyAccessSpecifierDecl, UserConversion, DefaultArgument,
 		};
 
 		static constexpr uint32 CodecMaxTypeSyntaxDepth = 32;
@@ -251,7 +251,6 @@ namespace
 				case asEDeclKind::Function: return asEASTCodecPayloadTag::FunctionDecl;
 				case asEDeclKind::Delegate: case asEDeclKind::Event: return asEASTCodecPayloadTag::CallableTypeDecl;
 				case asEDeclKind::TypeAlias: return asEASTCodecPayloadTag::TypeAliasDecl;
-				case asEDeclKind::AccessSpecifier: return asEASTCodecPayloadTag::AccessSpecifierDecl;
 				default: return asEASTCodecPayloadTag::Empty;
 				}
 			case asEASTNodeFamily::Stmt:
@@ -304,94 +303,19 @@ namespace
 		asEASTCodecPayloadTag CodecGetPayloadTag(const asFASTProjectionPayload& P)
 		{
 			// Projection groups the new payloads beside their related AST shapes.
-			// The wire keeps every v6 tag stable, appends both v7 alternatives,
-			// and reserves the removed anonymous-function tag in v9.
-			if (P.TryGet<asSASTAccessSpecifierDeclPayload>())
-				return asEASTCodecPayloadTag::AccessSpecifierDecl;
+			// The wire keeps every v6 tag stable, appends v7 alternatives,
+			// and reserves removed tags.
 			if (P.TryGet<asSASTUserConversionPayload>())
 				return asEASTCodecPayloadTag::UserConversion;
 			if (P.TryGet<asSASTDefaultArgumentPayload>()) return asEASTCodecPayloadTag::DefaultArgument;
 			const int32 VariantIndex = P.GetIndex();
-			if (VariantIndex < 7)
+			if (VariantIndex < 11)
 				return static_cast<asEASTCodecPayloadTag>(VariantIndex);
-			if (VariantIndex < 12)
+			if (VariantIndex < 27)
 				return static_cast<asEASTCodecPayloadTag>(VariantIndex - 1);
-			if (VariantIndex < 28)
-				return static_cast<asEASTCodecPayloadTag>(VariantIndex - 2);
-			if (VariantIndex < 31)
-				return static_cast<asEASTCodecPayloadTag>(VariantIndex - 1);
-			return static_cast<asEASTCodecPayloadTag>(VariantIndex);
-		}
-
-		bool CodecValidateAccessSpecifierPayload(
-			const asSASTAccessSpecifierDeclPayload& Access,
-			const asSASTProjectionRecord& Record)
-		{
-			if (Access.Name.IsEmpty()
-				|| (Access.BaseAccess != asEAccessSpecifier::Private
-					&& Access.BaseAccess != asEAccessSpecifier::Protected)
-				|| !CodecAnchorWithin(Access.KeywordSource, Record.Source)
-				|| !CodecAnchorWithin(Access.NameSource, Record.Source)
-				|| !CodecAnchorWithin(Access.EqualsSource, Record.Source)
-				|| !CodecAnchorWithin(Access.BaseAccessSource, Record.Source)
-				|| !CodecAnchorWithin(Access.SemicolonSource, Record.Source)
-				|| !CodecAnchorOrderedBefore(Access.KeywordSource, Access.NameSource)
-				|| !CodecAnchorOrderedBefore(Access.NameSource, Access.EqualsSource)
-				|| !CodecAnchorOrderedBefore(Access.EqualsSource, Access.BaseAccessSource)
-				|| !CodecAnchorOrderedBefore(Access.BaseAccessSource, Access.SemicolonSource))
-			{
-				return false;
-			}
-
-			const asSStableSourceAnchor* PreviousPermission = &Access.BaseAccessSource;
-			for (const asSASTProjectedAccessPermission& Permission : Access.Permissions)
-			{
-				if (!CodecEnumAtMost(Permission.Subject, asEAccessPermissionSubject::Wildcard)
-					|| ((Permission.Subject == asEAccessPermissionSubject::Named)
-						!= !Permission.Name.IsEmpty())
-					|| !CodecAnchorWithin(Permission.SubjectSource, Permission.Source)
-					|| !CodecAnchorWithin(Permission.Source, Record.Source)
-					|| !CodecAnchorOrderedBefore(*PreviousPermission, Permission.Source)
-					|| !CodecAnchorOrderedBefore(Permission.Source, Access.SemicolonSource))
-				{
-					return false;
-				}
-				const asSStableSourceAnchor* PreviousModifier = &Permission.SubjectSource;
-				for (const asSASTProjectedAccessPermissionModifier& Modifier : Permission.Modifiers)
-				{
-					if (!CodecEnumAtMost(Modifier.Kind, asEAccessPermissionModifier::Inherited)
-						|| !CodecAnchorWithin(Modifier.Source, Permission.Source)
-						|| !CodecAnchorOrderedBefore(*PreviousModifier, Modifier.Source))
-					{
-						return false;
-					}
-					PreviousModifier = &Modifier.Source;
-				}
-				PreviousPermission = &Permission.Source;
-			}
-			return true;
-		}
-
-		bool CodecValidateAuthoredAccess(
-			const asSASTProjectedAuthoredAccessUse& Access,
-			const asSASTProjectionRecord& Record)
-		{
-			if (!Access.bPresent)
-			{
-				return Access.Name.IsEmpty()
-					&& CodecIsEmptyAnchor(Access.KeywordSource)
-					&& CodecIsEmptyAnchor(Access.ColonSource)
-					&& CodecIsEmptyAnchor(Access.NameSource);
-			}
-			const bool bMemberKind = Record.Family == asEASTNodeFamily::Decl
-				&& (Record.Kind == static_cast<uint16>(asEDeclKind::Var)
-					|| Record.Kind == static_cast<uint16>(asEDeclKind::Function));
-			return bMemberKind && !Access.Name.IsEmpty()
-				&& CodecAnchorWithin(Access.KeywordSource, Record.Source)
-				&& CodecAnchorWithin(Access.ColonSource, Record.Source)
-				&& CodecAnchorWithin(Access.NameSource, Record.Source)
-				&& CodecAnchorOrderedBefore(Access.KeywordSource, Access.ColonSource)
-				&& CodecAnchorOrderedBefore(Access.ColonSource, Access.NameSource);
+			if (VariantIndex < 30)
+				return static_cast<asEASTCodecPayloadTag>(VariantIndex);
+			return static_cast<asEASTCodecPayloadTag>(VariantIndex + 1);
 		}
 
 		bool CodecIsConversionFunctionName(const FString& Name)
@@ -410,9 +334,7 @@ namespace
 					|| Record->DeclaredTypeKind < asETypeDeclKind::Class
 					|| Record->DeclaredTypeKind > asETypeDeclKind::Enum) return false;
 				constexpr uint8 ValidModifiers = static_cast<uint8>(asERecordModifiers::Final)
-					| static_cast<uint8>(asERecordModifiers::Abstract)
-					| static_cast<uint8>(asERecordModifiers::Mixin)
-					| static_cast<uint8>(asERecordModifiers::Local);
+					| static_cast<uint8>(asERecordModifiers::Abstract);
 				if ((static_cast<uint8>(Record->Modifiers) & ~ValidModifiers) != 0) return false;
 				for (const FString& Base : Record->UnresolvedBases) if (Base.IsEmpty()) return false;
 				return true;
@@ -432,8 +354,6 @@ namespace
 				constexpr uint16 ValidModifiers = static_cast<uint16>(asEFunctionModifiers::Final)
 					| static_cast<uint16>(asEFunctionModifiers::Override)
 					| static_cast<uint16>(asEFunctionModifiers::Explicit)
-					| static_cast<uint16>(asEFunctionModifiers::Local)
-					| static_cast<uint16>(asEFunctionModifiers::Mixin)
 					| static_cast<uint16>(asEFunctionModifiers::AcceptTemporary)
 					| static_cast<uint16>(asEFunctionModifiers::ExternalImplicitThis)
 					| static_cast<uint16>(asEFunctionModifiers::NoDiscard)
@@ -456,8 +376,6 @@ namespace
 				return true;
 			}
 			if (const auto* Callable = R.Payload.TryGet<asSASTCallableTypeDeclPayload>()) return !Callable->Name.IsEmpty() && Callable->ReturnTypeSyntax.bPresent && CodecIsValidTypeSyntaxForRecord(Callable->ReturnTypeSyntax, R);
-			if (const auto* Access = R.Payload.TryGet<asSASTAccessSpecifierDeclPayload>())
-				return CodecValidateAccessSpecifierPayload(*Access, R);
 			if (const auto* Alias = R.Payload.TryGet<asSASTTypeAliasDeclPayload>())
 				return !Alias->Name.IsEmpty() && Alias->TypeSyntax.bPresent
 					&& CodecIsValidTypeSyntaxForRecord(Alias->TypeSyntax, R)
@@ -552,16 +470,9 @@ namespace
 				if (!CodecEnumAtMost(Ref.Kind, asEASTSemanticTypeReferenceKind::ForeachIteratorType) || !CodecEnumAtMost(Ref.PassingMode, asEParameterPassingMode::InOut) || Ref.TypeIdentity.IsZero()) return false;
 			if (R.Declaration.bPresent != (R.Family == asEASTNodeFamily::Decl)
 				|| (R.Declaration.bPresent && !CodecEnumAtMost(R.Declaration.Access, asEAccessSpecifier::Private))
-				|| (!R.Declaration.bPresent && R.Declaration.Access != asEAccessSpecifier::Public)
-				|| !CodecValidateAuthoredAccess(R.Declaration.AuthoredAccess, R)) return false;
-			int32 CustomAccessReferences = 0;
+				|| (!R.Declaration.bPresent && R.Declaration.Access != asEAccessSpecifier::Public)) return false;
 			for (const asSASTProjectedCrossReference& Reference : R.CrossReferences)
-				if (Reference.Kind == asEASTCrossReferenceKind::CustomAccessSpecifier)
-				{
-					if (Reference.LocalIndex == 0) return false;
-					++CustomAccessReferences;
-				}
-			if (R.Declaration.AuthoredAccess.bPresent != (CustomAccessReferences == 1)) return false;
+				if (Reference.Kind == asEASTCrossReferenceKind::ReservedLegacyAccessSpecifier) return false;
 			const bool bExpr = R.Family == asEASTNodeFamily::Stmt && CodecIsExpressionKind(R.Kind);
 			if (R.Expression.bPresent != bExpr) return false;
 			if (R.Expression.bPresent && (R.Expression.TypeIdentity.IsZero() || R.Expression.ValueCategory <= asEValueCategory::Invalid || R.Expression.ValueCategory > asEValueCategory::PRValue)) return false;
@@ -829,8 +740,6 @@ namespace
 			case asEASTCrossReferenceKind::SwitchParent:
 				return CodecIsStmtKind(Target, asEStmtKind::Switch)
 					&& Parents[static_cast<int32>(NodeIndex)] == TargetIndex;
-			case asEASTCrossReferenceKind::CustomAccessSpecifier:
-				return IsDeclKind(asEDeclKind::AccessSpecifier);
 			case asEASTCrossReferenceKind::ConversionFunction:
 			{
 				const auto* Function = Target.TryGetPayload<asSASTFunctionDeclPayload>();
@@ -857,19 +766,7 @@ namespace
 			};
 			if (Record.Family == asEASTNodeFamily::Decl)
 			{
-				int32 Start = 0;
-				if (Record.Declaration.AuthoredAccess.bPresent)
-				{
-					if ((Record.Kind != static_cast<uint16>(asEDeclKind::Var)
-							&& Record.Kind != static_cast<uint16>(asEDeclKind::Function))
-						|| Record.CrossReferences.IsEmpty()
-						|| Record.CrossReferences[0].Kind != asEASTCrossReferenceKind::CustomAccessSpecifier)
-					{
-						return false;
-					}
-					Start = 1;
-				}
-				return Record.CrossReferences.Num() == Start;
+				return Record.CrossReferences.IsEmpty();
 			}
 			if (Record.Family != asEASTNodeFamily::Stmt) return Record.CrossReferences.IsEmpty();
 
@@ -1056,24 +953,6 @@ namespace
 			else if (const auto* Constant = Payload.TryGet<asSASTEnumConstantDeclPayload>()) { W.String(Constant->Name); W.U64(static_cast<uint64>(Constant->Value)); W.Bool(Constant->bExplicitValue); W.Bool(Constant->bResolvedValue); W.Bool(Constant->bHasDeferredInitializer); if (Constant->bHasDeferredInitializer) CodecWriteAnchor(W, Constant->DeferredInitializerSource); }
 			else if (const auto* Function = Payload.TryGet<asSASTFunctionDeclPayload>()) { W.String(Function->Name); CodecWriteTypeSyntax(W, Function->ReturnTypeSyntax); W.Bool(Function->bConstMethod); W.U8(static_cast<uint8>(Function->FunctionKind)); W.U16(static_cast<uint16>(Function->Modifiers)); W.Bool(Function->bHasDeferredBody); if (Function->bHasDeferredBody) CodecWriteAnchor(W, Function->DeferredBodySource); W.U32(0); }
 			else if (const auto* Callable = Payload.TryGet<asSASTCallableTypeDeclPayload>()) { W.String(Callable->Name); CodecWriteTypeSyntax(W, Callable->ReturnTypeSyntax); W.Bool(Callable->bMulticast); }
-			else if (const auto* Access = Payload.TryGet<asSASTAccessSpecifierDeclPayload>())
-			{
-				W.String(Access->Name); W.U8(static_cast<uint8>(Access->BaseAccess));
-				CodecWriteAnchor(W, Access->KeywordSource); CodecWriteAnchor(W, Access->NameSource);
-				CodecWriteAnchor(W, Access->EqualsSource); CodecWriteAnchor(W, Access->BaseAccessSource);
-				CodecWriteAnchor(W, Access->SemicolonSource);
-				W.U32(static_cast<uint32>(Access->Permissions.Num()));
-				for (const asSASTProjectedAccessPermission& Permission : Access->Permissions)
-				{
-					W.U8(static_cast<uint8>(Permission.Subject)); W.String(Permission.Name);
-					CodecWriteAnchor(W, Permission.SubjectSource); CodecWriteAnchor(W, Permission.Source);
-					W.U32(static_cast<uint32>(Permission.Modifiers.Num()));
-					for (const asSASTProjectedAccessPermissionModifier& Modifier : Permission.Modifiers)
-					{
-						W.U8(static_cast<uint8>(Modifier.Kind)); CodecWriteAnchor(W, Modifier.Source);
-					}
-				}
-			}
 			else if (const auto* Integer = Payload.TryGet<asSASTIntegerLiteralPayload>()) W.U64(static_cast<uint64>(Integer->Value));
 			else if (const auto* Boolean = Payload.TryGet<asSASTBooleanLiteralPayload>()) W.Bool(Boolean->Value);
 			else if (const auto* Floating = Payload.TryGet<asSASTFloatingLiteralPayload>()) W.U64(Floating->IEEE754Bits);
@@ -1197,38 +1076,7 @@ namespace
 				P.FunctionKind = static_cast<asEFunctionKind>(FunctionKind); P.Modifiers = static_cast<asEFunctionModifiers>(Modifiers); CodecSetPayload(Out, MoveTemp(P)); break;
 			}
 			case asEASTCodecPayloadTag::CallableTypeDecl: { asSASTCallableTypeDeclPayload P; if (!R.String(P.Name)) return asEASTCodecStatus::Malformed; auto S = CodecReadTypeSyntax(R, P.ReturnTypeSyntax, Items, B); if (S != asEASTCodecStatus::Succeeded) return S; if (!R.Bool(P.bMulticast)) return asEASTCodecStatus::Malformed; CodecSetPayload(Out, MoveTemp(P)); break; }
-			case asEASTCodecPayloadTag::AccessSpecifierDecl:
-			{
-				asSASTAccessSpecifierDeclPayload P; uint8 Base = 0;
-				if (!R.String(P.Name) || !R.U8(Base)
-					|| !CodecReadAnchor(R, P.KeywordSource) || !CodecReadAnchor(R, P.NameSource)
-					|| !CodecReadAnchor(R, P.EqualsSource) || !CodecReadAnchor(R, P.BaseAccessSource)
-					|| !CodecReadAnchor(R, P.SemicolonSource)) return asEASTCodecStatus::Malformed;
-				P.BaseAccess = static_cast<asEAccessSpecifier>(Base);
-				uint32 PermissionCount = 0; auto PermissionStatus = CodecReadCount(R, PermissionCount, Items, B);
-				if (PermissionStatus != asEASTCodecStatus::Succeeded) return PermissionStatus;
-				P.Permissions.Reserve(PermissionCount);
-				for (uint32 I = 0; I < PermissionCount; ++I)
-				{
-					asSASTProjectedAccessPermission Permission; uint8 Subject = 0;
-					if (!R.U8(Subject) || !R.String(Permission.Name)
-						|| !CodecReadAnchor(R, Permission.SubjectSource)
-						|| !CodecReadAnchor(R, Permission.Source)) return asEASTCodecStatus::Malformed;
-					Permission.Subject = static_cast<asEAccessPermissionSubject>(Subject);
-					uint32 ModifierCount = 0; auto ModifierStatus = CodecReadCount(R, ModifierCount, Items, B);
-					if (ModifierStatus != asEASTCodecStatus::Succeeded) return ModifierStatus;
-					Permission.Modifiers.Reserve(ModifierCount);
-					for (uint32 M = 0; M < ModifierCount; ++M)
-					{
-						asSASTProjectedAccessPermissionModifier Modifier; uint8 Kind = 0;
-						if (!R.U8(Kind) || !CodecReadAnchor(R, Modifier.Source)) return asEASTCodecStatus::Malformed;
-						Modifier.Kind = static_cast<asEAccessPermissionModifier>(Kind);
-						Permission.Modifiers.Add(MoveTemp(Modifier));
-					}
-					P.Permissions.Add(MoveTemp(Permission));
-				}
-				CodecSetPayload(Out, MoveTemp(P)); break;
-			}
+			case asEASTCodecPayloadTag::ReservedLegacyAccessSpecifierDecl: return asEASTCodecStatus::InvalidPayload;
 			case asEASTCodecPayloadTag::IntegerLiteral: { asSASTIntegerLiteralPayload P; uint64 V = 0; if (!R.U64(V)) return asEASTCodecStatus::Malformed; P.Value = static_cast<int64>(V); CodecSetPayload(Out, P); break; }
 			case asEASTCodecPayloadTag::BooleanLiteral: { asSASTBooleanLiteralPayload P; if (!R.Bool(P.Value)) return asEASTCodecStatus::Malformed; CodecSetPayload(Out, P); break; }
 			case asEASTCodecPayloadTag::FloatingLiteral: { asSASTFloatingLiteralPayload P; if (!R.U64(P.IEEE754Bits)) return asEASTCodecStatus::Malformed; CodecSetPayload(Out, P); break; }
@@ -1321,14 +1169,7 @@ namespace
 			if (Record.Declaration.bPresent)
 			{
 				W.U8(static_cast<uint8>(Record.Declaration.Access));
-				W.Bool(Record.Declaration.AuthoredAccess.bPresent);
-				if (Record.Declaration.AuthoredAccess.bPresent)
-				{
-					W.String(Record.Declaration.AuthoredAccess.Name);
-					CodecWriteAnchor(W, Record.Declaration.AuthoredAccess.KeywordSource);
-					CodecWriteAnchor(W, Record.Declaration.AuthoredAccess.ColonSource);
-					CodecWriteAnchor(W, Record.Declaration.AuthoredAccess.NameSource);
-				}
+				W.Bool(false);
 			}
 			W.Bool(Record.Expression.bPresent);
 			if (Record.Expression.bPresent) { W.Key(Record.Expression.TypeIdentity); W.U8(static_cast<uint8>(Record.Expression.ValueCategory)); W.Bool(Record.Expression.bReadOnly); }
@@ -1368,19 +1209,9 @@ namespace
 			if (P.Declaration.bPresent)
 			{
 				uint8 Access = 0;
-				if (!R.U8(Access)) return asEASTCodecStatus::Malformed;
+				bool bLegacyAuthoredAccess = false;
+				if (!R.U8(Access) || !R.Bool(bLegacyAuthoredAccess) || bLegacyAuthoredAccess) return asEASTCodecStatus::Malformed;
 				P.Declaration.Access = static_cast<asEAccessSpecifier>(Access);
-				if (!R.Bool(P.Declaration.AuthoredAccess.bPresent)) return asEASTCodecStatus::Malformed;
-				if (P.Declaration.AuthoredAccess.bPresent)
-				{
-					if (!R.String(P.Declaration.AuthoredAccess.Name)
-						|| !CodecReadAnchor(R, P.Declaration.AuthoredAccess.KeywordSource)
-						|| !CodecReadAnchor(R, P.Declaration.AuthoredAccess.ColonSource)
-						|| !CodecReadAnchor(R, P.Declaration.AuthoredAccess.NameSource))
-					{
-						return asEASTCodecStatus::Malformed;
-					}
-				}
 			}
 			if (!R.Bool(P.Expression.bPresent)) return asEASTCodecStatus::Malformed;
 			if (P.Expression.bPresent) { uint8 C = 0; if (!R.Key(P.Expression.TypeIdentity) || !R.U8(C) || !R.Bool(P.Expression.bReadOnly)) return asEASTCodecStatus::Malformed; P.Expression.ValueCategory = static_cast<asEValueCategory>(C); }

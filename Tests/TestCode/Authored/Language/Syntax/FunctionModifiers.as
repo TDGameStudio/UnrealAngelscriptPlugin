@@ -1,62 +1,31 @@
 /**
  * @version v1
- * @summary Local functions and access policy prefixes.
+ * @summary Standard access specifiers and freed identifiers (access, local, mixin).
  * @topic Language
  * @topic Syntax
  *
- * local-function                   // A file-scope function marked with the local prefix.
- * local-function-returns-int       // A local function that returns an integer.
- * local-function-with-parameter    // A local function that takes one integer parameter.
- * access-policy-declaration        // A class declares a named access policy from private plus subjects.
- * access-member-prefix             // A member uses an access:Policy prefix bound to a declared policy.
+ * freed-identifiers-function       // A function using access, local, and mixin as ordinary parameter names.
+ * standard-access-members          // A class using standard private and protected members.
  */
 /**
- * @begin local-function
- * @summary A file-scope function marked with the local prefix.
+ * @begin freed-identifiers-function
+ * @summary A function using access, local, and mixin as ordinary parameter names.
  * @topic Syntax
  */
-local void Hidden()
+int CombineIdentifiers(int access, int local, int mixin)
 {
+	return access + local + mixin;
 }
 /** @end */
 /**
- * @begin local-function-returns-int
- * @summary A local function that returns an integer.
- * @topic Syntax
- */
-local int Answer()
-{
-	return 1;
-}
-/** @end */
-/**
- * @begin local-function-with-parameter
- * @summary A local function that takes one integer parameter.
- * @topic Syntax
- */
-local int Double(int Value)
-{
-	return Value + Value;
-}
-/** @end */
-/**
- * @begin access-policy-declaration
- * @summary A class declares a named access policy from private plus subjects.
+ * @begin standard-access-members
+ * @summary A class using standard private and protected members.
  * @topic Syntax
  */
 class AItem
 {
-	access Friends = private, Reader(readonly), *(editdefaults);
-}
-/** @end */
-/**
- * @begin access-member-prefix
- * @summary A member uses an access:Policy prefix bound to a declared policy.
- * @topic Syntax
- */
-class AItem
-{
-	access Friends = private, Reader(readonly);
-	access:Friends int Value;
+	private int Secret = 1;
+	protected int Shared = 2;
+	int Read() const { return Secret + Shared; }
 }
 /** @end */

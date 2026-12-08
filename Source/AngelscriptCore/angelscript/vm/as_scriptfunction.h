@@ -183,8 +183,6 @@ enum asEFuncTrait
 	asTRAIT_FINAL       = 0x20,
 	asTRAIT_OVERRIDE    = 0x40,
 	asTRAIT_IMPLICITCONSTRUCTOR = 0x400,
-	asTRAIT_MIXIN = 0x800,
-	asTRAIT_LOCAL = 0x1000,
 	asTRAIT_NODISCARD = 0x2000,
 	asTRAIT_DEPRECATED = 0x4000,
 	asTRAIT_GENERIC_TEMPLATE_FUNCTION = 0x8000,
@@ -270,7 +268,6 @@ public:
 	bool                 IsProtected() const;
 	bool                 IsFinal() const;
 	bool                 IsOverride() const;
-	bool                 IsMixin() const;
 	asUINT               GetParamCount() const;
 	int                  GetParam(asUINT index, int *typeId, asDWORD *flags = 0, const char **name = 0, const char **defaultArg = 0) const;
 	int                  GetReturnTypeId(asDWORD *flags = 0) const;
@@ -312,7 +309,6 @@ public:
 	void SetOverride(bool set) { traits.SetTrait(asTRAIT_OVERRIDE, set); }
 	void SetProtected(bool set) { traits.SetTrait(asTRAIT_PROTECTED, set); }
 	void SetPrivate(bool set) { traits.SetTrait(asTRAIT_PRIVATE, set); }
-	void SetMixin(bool set) { traits.SetTrait(asTRAIT_MIXIN, set); }
 	void SetExplicit(bool set) { traits.SetTrait(asTRAIT_EXPLICIT, set); }
 
 	asCScriptFunction(asCScriptEngine *engine, asCModule *mod, asEFuncType funcType);
@@ -326,7 +322,6 @@ public:
 		return sysFuncIntf != nullptr ? sysFuncIntf : processInterface.get();
 	}
 	bool IsMetadataStatic() const { return metadataStaticDeclaration; }
-	bool IsMetadataLocal() const { return traits.GetTrait(asTRAIT_LOCAL); }
 	bool IsMetadataCallableSignature() const { return metadataCallableSignature; }
 	asCDefinitions* GetDefinitions() const { return definitions; }
 	const asCDataType& GetReturnDataType() const { return returnType; }
@@ -446,7 +441,6 @@ public:
 	asUINT                       exposedType;
 	asDWORD                      accessMask = 0xFFFFFFFF;
 	int                          signatureId = 0;
-	asSAccessSpecifier*          accessSpecifier;
 
 	asCArray<int>				 parameterOffsets;
 	asCString                    hiddenArgumentDefault;

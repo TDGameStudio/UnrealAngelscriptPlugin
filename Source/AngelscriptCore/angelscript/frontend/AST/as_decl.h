@@ -13,44 +13,6 @@
 
 BEGIN_AS_NAMESPACE
 
-struct asSAccessPermissionModifier
-	{
-		asEAccessPermissionModifier Kind = asEAccessPermissionModifier::ReadOnly;
-		asCSourceRange Range;
-	};
-
-	// One authored subject in an access policy. Modifiers remain ordered source
-	// facts; semantic publication deliberately ignores Inherited on Wildcard,
-	// matching the maintained language without erasing the authored token.
-	struct asSAuthoredAccessPermission
-	{
-		asEAccessPermissionSubject Subject = asEAccessPermissionSubject::Named;
-		FString Name;
-		asCSourceRange SubjectRange;
-		asCSourceRange Range;
-		TArray<asSAccessPermissionModifier> Modifiers;
-	};
-
-	struct asSAccessSpecifierSourceInfo
-	{
-		asCSourceRange KeywordRange;
-		asCSourceRange NameRange;
-		asCSourceRange EqualsRange;
-		asCSourceRange BaseAccessRange;
-		asCSourceRange SemicolonRange;
-	};
-
-	// `access:Policy` is source syntax plus a non-owning, record-local semantic
-	// edge. It is intentionally not another durable identity family.
-	struct asSAuthoredAccessUse
-	{
-		FString Name;
-		asCSourceRange KeywordRange;
-		asCSourceRange ColonRange;
-		asCSourceRange NameRange;
-		asCAccessSpecifierDecl* Resolved = nullptr;
-	};
-
 	class ANGELSCRIPTCORE_API asCASTNode
 	{
 	public:
@@ -210,29 +172,6 @@ struct asSAccessPermissionModifier
 		asERecordModifiers Modifiers = asERecordModifiers::None;
 	};
 
-	class ANGELSCRIPTCORE_API asCAccessSpecifierDecl final : public asCNamedDecl
-	{
-	public:
-		asCAccessSpecifierDecl(
-			FString Name,
-			asEAccessSpecifier InBaseAccess,
-			TArray<asSAuthoredAccessPermission> InPermissions,
-			asSAccessSpecifierSourceInfo InSourceInfo,
-			asCSourceRange Range)
-			: asCNamedDecl(asEDeclKind::AccessSpecifier, MoveTemp(Name), MoveTemp(Range))
-			, Permissions(MoveTemp(InPermissions))
-			, SourceInfo(MoveTemp(InSourceInfo))
-			, BaseAccess(InBaseAccess) {}
-		asEAccessSpecifier GetBaseAccess() const { return BaseAccess; }
-		TConstArrayView<asSAuthoredAccessPermission> GetPermissions() const { return MakeArrayView(Permissions); }
-		const asSAccessSpecifierSourceInfo& GetSourceInfo() const { return SourceInfo; }
-		static bool classof(const asCASTNode* Node) { return Node && Node->GetFamily() == asEASTNodeFamily::Decl && Node->GetRawKind() == static_cast<uint16>(asEDeclKind::AccessSpecifier); }
-	private:
-		TArray<asSAuthoredAccessPermission> Permissions;
-		asSAccessSpecifierSourceInfo SourceInfo;
-		asEAccessSpecifier BaseAccess = asEAccessSpecifier::Private;
-	};
-
 	class ANGELSCRIPTCORE_API asCVarDecl final : public asCNamedDecl
 	{
 		struct asSVariableSourceInfo
@@ -240,7 +179,6 @@ struct asSAccessPermissionModifier
 			asSTypeSyntax Type;
 			asCSourceRange DeferredInitializerRange;
 			asCExpr* Initializer = nullptr;
-			TUniquePtr<asSAuthoredAccessUse> AuthoredAccessUse;
 			uint8 SemanticQualifiers = 0;
 			bool bHasSemanticQualifiers = false;
 			bool bDirectInitializer = false;
@@ -281,13 +219,6 @@ struct asSAccessPermissionModifier
 			SourceInfo->Initializer = Expr; return true;
 		}
 		asCExpr* GetInitializer() const { return SourceInfo ? SourceInfo->Initializer : nullptr; }
-		bool SetAuthoredAccessUse(FString Name, asCSourceRange KeywordRange,
-			asCSourceRange ColonRange, asCSourceRange NameRange);
-		bool ResolveAuthoredAccessUse(asCAccessSpecifierDecl* Access);
-		const asSAuthoredAccessUse* GetAuthoredAccessUse() const
-		{
-			return SourceInfo ? SourceInfo->AuthoredAccessUse.Get() : nullptr;
-		}
 		bool SetResolvedType(asCType* Type) { if (!CanMutate() || !Type) return false; ResolvedType = Type; return true; }
 		asCType* GetResolvedType() const { return ResolvedType; }
 		bool SetResolvedQualType(asCQualType Type);
@@ -352,7 +283,6 @@ struct asSAccessPermissionModifier
 		struct asSFunctionSourceInfo
 		{
 			TUniquePtr<asSTypeSyntax> ReturnTypeSyntax;
-			TUniquePtr<asSAuthoredAccessUse> AuthoredAccessUse;
 		};
 	public:
 		asCFunctionDecl(FString Name, asCSourceRange Range)
@@ -373,13 +303,6 @@ struct asSAccessPermissionModifier
 			return true;
 		}
 		const asSTypeSyntax& GetReturnTypeSyntax() const { static const asSTypeSyntax Empty; return SourceInfo && SourceInfo->ReturnTypeSyntax ? *SourceInfo->ReturnTypeSyntax : Empty; }
-		bool SetAuthoredAccessUse(FString Name, asCSourceRange KeywordRange,
-			asCSourceRange ColonRange, asCSourceRange NameRange);
-		bool ResolveAuthoredAccessUse(asCAccessSpecifierDecl* Access);
-		const asSAuthoredAccessUse* GetAuthoredAccessUse() const
-		{
-			return SourceInfo ? SourceInfo->AuthoredAccessUse.Get() : nullptr;
-		}
 		bool SetResolvedSignature(asCFunctionType* Signature) { if (!CanMutate() || !Signature) return false; ResolvedSignature = Signature; return true; }
 		asCFunctionType* GetResolvedSignature() const { return ResolvedSignature; }
 		bool SetConstMethod(bool Value) { if (!CanMutate()) return false; bConstMethod = Value; return true; }

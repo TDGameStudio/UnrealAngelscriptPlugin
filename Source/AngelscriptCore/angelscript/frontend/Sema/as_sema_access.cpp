@@ -10,26 +10,6 @@ namespace asAccessSema
 		{
 			return (static_cast<uint16>(Function.GetModifiers()) & static_cast<uint16>(Modifier)) != 0;
 		}
-		FString NamespaceName(const asCDecl* Decl)
-		{
-			TArray<FString> Parts;
-			for (const asCDeclContext* Scope = Decl ? Decl->GetDeclContext() : nullptr; Scope; )
-			{
-				const asCDecl* Owner = Scope->GetOwnerDecl();
-				if (!Owner) break;
-				if (const auto* Namespace = dyn_cast<asCNamespaceDecl>(Owner)) Parts.Insert(Namespace->GetName(), 0);
-				Scope = Owner->GetDeclContext();
-			}
-			return FString::Join(Parts, TEXT("::"));
-		}
-	}
-
-	asCAccessSpecifierDecl* asCSema::ActOnAccessSpecifier(FString Name, asEAccessSpecifier BaseAccess,
-		TArray<asSAuthoredAccessPermission> Permissions, asSAccessSpecifierSourceInfo Source, asCSourceRange Range)
-	{
-		auto* Decl = Context.Create<asCAccessSpecifierDecl>(MoveTemp(Name), BaseAccess, MoveTemp(Permissions), MoveTemp(Source), MoveTemp(Range));
-		Attach(Decl, {});
-		return Decl;
 	}
 
 	bool asCSema::IsEditDefaultsContext() const
@@ -48,15 +28,11 @@ namespace asAccessSema
 	asCSema::asSMemberAccess asCSema::GetMemberAccess(const asCDecl* Member) const
 	{
 		if (!Member) return {};
-		const asSAuthoredAccessUse* Use = nullptr;
-		if (const auto* Variable = dyn_cast<asCVarDecl>(Member)) Use = Variable->GetAuthoredAccessUse();
-		else if (const auto* Function = dyn_cast<asCFunctionDecl>(Member)) Use = Function->GetAuthoredAccessUse();
 		const asCRecordDecl* Owner = Member->GetDeclContext() ? dyn_cast<asCRecordDecl>(Member->GetDeclContext()->GetOwnerDecl()) : nullptr;
 		asCRecordDecl* Caller = GetCurrentRecord();
 		if (Owner && Caller == Owner) return {true, true, true};
-		if (Use && (!Use->Resolved || !Owner || Use->Resolved->GetDeclContext() != Owner)) return {};
-		const asEAccessSpecifier Base = Use ? Use->Resolved->GetBaseAccess() : Member->GetAccess();
-		if (!Use && Base == asEAccessSpecifier::Public) return {true, true, true};
+		const asEAccessSpecifier Base = Member->GetAccess();
+		if (Base == asEAccessSpecifier::Public) return {true, true, true};
 
 		TArray<asCRecordDecl*> CallerBases;
 		TArray<asCRecordDecl*> Pending;
@@ -70,39 +46,7 @@ namespace asAccessSema
 			for (asCType* Type : Next->GetResolvedBases()) Pending.Add(ResolveRecord(Type));
 		}
 		if (Base == asEAccessSpecifier::Protected && Owner && CallerBases.Contains(Owner)) return {true, true, true};
-		if (!Use) return {};
-
-		const asCFunctionDecl* CallingFunction = GetCurrentFunction();
-		const FString Namespace = asAccessSema::NamespaceName(Caller ? static_cast<const asCDecl*>(Caller) : CallingFunction);
-		asSMemberAccess Access;
-		for (const asSAuthoredAccessPermission& Permission : Use->Resolved->GetPermissions())
-		{
-			bool ReadOnly = false, EditDefaults = false, Inherited = false;
-			for (const asSAccessPermissionModifier& Modifier : Permission.Modifiers)
-			{
-				ReadOnly |= Modifier.Kind == asEAccessPermissionModifier::ReadOnly;
-				EditDefaults |= Modifier.Kind == asEAccessPermissionModifier::EditDefaults;
-				Inherited |= Modifier.Kind == asEAccessPermissionModifier::Inherited;
-			}
-			if (Permission.Subject == asEAccessPermissionSubject::Wildcard)
-			{
-				// A bare wildcard is not public access. Authored inherited on '*'
-				// is preserved in the AST but has no effective language permission.
-				Access.Read |= ReadOnly; Access.Edit |= EditDefaults;
-				continue;
-			}
-			bool Matches = (Caller && Permission.Name == Caller->GetName())
-				|| (!Caller && CallingFunction && Permission.Name == CallingFunction->GetName())
-				|| (!Namespace.IsEmpty() && Permission.Name == Namespace);
-			if (!Matches && Inherited)
-				for (const asCRecordDecl* BaseType : CallerBases)
-					if (Permission.Name == BaseType->GetName()) { Matches = true; break; }
-			if (!Matches) continue;
-			Access.Read |= ReadOnly || !EditDefaults;
-			Access.Write |= !ReadOnly && !EditDefaults;
-			Access.Edit |= EditDefaults || !ReadOnly;
-		}
-		return Access;
+		return {};
 	}
 
 	bool asCSema::CanAccessMember(const asCDecl* Member) const
@@ -133,7 +77,7 @@ namespace asAccessSema
 	asCRecoveryExpr* asCSema::ActOnInaccessibleMember(const asCNamedDecl* Member, asCSourceRange NameRange, asCSourceRange Range)
 	{
 		const auto* Variable = dyn_cast<asCVarDecl>(Member);
-		if (!Variable || Variable->GetAuthoredAccessUse()
+		if (!Variable
 			|| (Variable->GetAccess() != asEAccessSpecifier::Private && Variable->GetAccess() != asEAccessSpecifier::Protected))
 			return ActOnRecoveryExpression(MoveTemp(Range), TEXT("inaccessible-member"));
 		const auto* Owner = Variable->GetDeclContext() ? dyn_cast<asCRecordDecl>(Variable->GetDeclContext()->GetOwnerDecl()) : nullptr;

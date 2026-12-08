@@ -27,21 +27,19 @@ enum class asEASTNodeFamily : uint8
 		Delegate,
 		Event,
 		TypeAlias,
-		AccessSpecifier,
+		ReservedLegacyAccessSpecifier,
 	};
 
 	enum class asECallableFlavor : uint8 { Ordinary, Dynamic };
 	enum class asEAccessSpecifier : uint8 { Public, Protected, Private };
-	enum class asEAccessPermissionSubject : uint8 { Named, Wildcard };
-	enum class asEAccessPermissionModifier : uint8 { ReadOnly, EditDefaults, Inherited };
 	enum class asEFunctionKind : uint8 { Ordinary, Constructor, Destructor, Getter, Setter, ReservedAnonymousFunction, ReservedLegacyDefaults, Conversion };
 	enum class asEFunctionModifiers : uint16
 	{
-		None = 0, Final = 1, Override = 2, Explicit = 8, Local = 16, Mixin = 32,
+		None = 0, Final = 1, Override = 2, Explicit = 8,
 		AcceptTemporary = 64, ExternalImplicitThis = 128, NoDiscard = 256, AllowDiscard = 512,
 		Generated = 1024, Deprecated = 2048, Defaults = 4096, UnsafeDuringConstruction = 8192,
 	};
-	enum class asERecordModifiers : uint8 { None = 0, Final = 1, Abstract = 2, Mixin = 4, Local = 8 };
+	enum class asERecordModifiers : uint8 { None = 0, Final = 1, Abstract = 2 };
 
 	enum class asEStmtKind : uint16
 	{
@@ -150,10 +148,6 @@ enum class asEASTNodeFamily : uint8
 	class asCNamedDecl;
 	class asCDeclContext;
 	class asCCallableTypeDecl;
-	struct asSAccessPermissionModifier;
-	struct asSAuthoredAccessPermission;
-	struct asSAccessSpecifierSourceInfo;
-	struct asSAuthoredAccessUse;
 #define AS_DECL_NODE(Class, Base, Kind) class Class;
 #include "frontend/AST/as_decl_nodes.def"
 #undef AS_DECL_NODE

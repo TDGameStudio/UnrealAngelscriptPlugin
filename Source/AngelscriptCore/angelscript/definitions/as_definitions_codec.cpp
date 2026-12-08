@@ -648,27 +648,7 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Encode(
 			WriteU32(Body, Obj->childCallableTypes[i] ? Tables.InternKey(Obj->childCallableTypes[i]->GetStableKey()) : CodecInvalidIndex);
 		}
 
-		WriteU32(Body, Obj->accessSpecifiers.GetLength());
-		for (asUINT i = 0; i < Obj->accessSpecifiers.GetLength(); ++i)
-		{
-			const asSAccessSpecifier* Spec = Obj->accessSpecifiers[i];
-			WriteU32(Body, Tables.InternString(Spec->name));
-			const uint8 SpecFlags = (Spec->bIsPrivate ? 1u : 0u)
-				| (Spec->bIsProtected ? 2u : 0u)
-				| (Spec->bAnyReadOnly ? 4u : 0u)
-				| (Spec->bAnyEditDefaults ? 8u : 0u);
-			WriteU8(Body, SpecFlags);
-			WriteU32(Body, Spec->permissions.GetLength());
-			for (asUINT p = 0; p < Spec->permissions.GetLength(); ++p)
-			{
-				const asSAccessPermission& Perm = Spec->permissions[p];
-				WriteU32(Body, Tables.InternString(Perm.accessName));
-				const uint8 PermFlags = (Perm.bInherited ? 1u : 0u)
-					| (Perm.bReadOnly ? 2u : 0u)
-					| (Perm.bEditDefaults ? 4u : 0u);
-				WriteU8(Body, PermFlags);
-			}
-		}
+		WriteU32(Body, 0);
 
 		WriteU32(Body, Obj->localProperties.GetLength());
 		for (asUINT i = 0; i < Obj->localProperties.GetLength(); ++i)
@@ -681,7 +661,7 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Encode(
 				| (Prop->isNativeAddress ? 4u : 0u)
 				| (Prop->isCompositeIndirect ? 8u : 0u);
 			WriteU8(Body, PropFlags);
-			WriteU32(Body, Prop->accessSpecifier ? Tables.InternString(Prop->accessSpecifier->name) : CodecInvalidIndex);
+			WriteU32(Body, CodecInvalidIndex);
 			WriteI32(Body, Prop->byteOffset);
 			WriteU8(Body, static_cast<uint8>(Prop->nativeAddressMode));
 			WriteU8(Body, Prop->nativeStorageByteSize);
@@ -727,11 +707,9 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Encode(
 		WriteU32(Body, Fn->genericArity);
 		WriteU32(Body, Fn->declarationOwner ? Tables.InternKey(Fn->declarationOwner->GetStableKey()) : CodecInvalidIndex);
 		WriteU8(Body, Fn->IsMetadataStatic() ? 1 : 0);
-		WriteU8(Body, Fn->IsMetadataLocal() ? 1 : 0);
+		WriteU8(Body, 0);
 		WriteU32(Body, Fn->traits.traits);
-		WriteU32(Body, (Fn->objectType && Fn->accessSpecifier)
-			? Tables.InternString(Fn->accessSpecifier->name)
-			: CodecInvalidIndex);
+		WriteU32(Body, CodecInvalidIndex);
 
 		WriteDataType(Body, EncodeDataType(Fn->returnType, Tables, Definitions, HostTemplates, RecordedHostTemplates));
 		const asUINT ParamCount = Fn->parameterTypes.GetLength();
@@ -1618,8 +1596,7 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 			return FailBuildAt(__LINE__);
 	}
 
-	// Object access specifiers, base/interfaces, child callables, properties
-	TMap<TPair<asCObjectType*, FString>, asSAccessSpecifier*> AccessMap;
+	// Object base/interfaces, child callables, properties
 	for (int32 i = 0; i < ObjectRecs.Num(); ++i)
 	{
 		const FObjectRec& R = ObjectRecs[i];
@@ -1654,32 +1631,8 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 				return FailBuildAt(__LINE__);
 		}
 
-		for (const FAccessSpecRec& AR : R.AccessSpecs)
-		{
-			const char* AName = nullptr;
-			if (!GetStr(AR.NameIdx, AName)) return asEDefinitionsCodecStatus::Overflow;
-			asSAccessSpecifier Spec;
-			Spec.name = AName;
-			Spec.bIsPrivate = (AR.Flags & 1u) != 0;
-			Spec.bIsProtected = (AR.Flags & 2u) != 0;
-			Spec.bAnyReadOnly = (AR.Flags & 4u) != 0;
-			Spec.bAnyEditDefaults = (AR.Flags & 8u) != 0;
-			for (const FAccessPermRec& PR : AR.Perms)
-			{
-				const char* PName = nullptr;
-				if (!GetStr(PR.NameIdx, PName)) return asEDefinitionsCodecStatus::Overflow;
-				asSAccessPermission Perm;
-				Perm.accessName = PName;
-				Perm.bInherited = (PR.Flags & 1u) != 0;
-				Perm.bReadOnly = (PR.Flags & 2u) != 0;
-				Perm.bEditDefaults = (PR.Flags & 4u) != 0;
-				Spec.permissions.PushLast(Perm);
-			}
-			asSAccessSpecifier* Actual = nullptr;
-			if (Set->DefineAccessSpecifier(*Obj, Spec, Actual) != asEDefinitionResult::Succeeded || !Actual)
-				return FailBuildAt(__LINE__);
-			AccessMap.Add({ Obj, FString(UTF8_TO_TCHAR(AName)) }, Actual);
-		}
+		if (!R.AccessSpecs.IsEmpty())
+			return FailBuildAt(__LINE__);
 
 		for (const FPropRec& PR : R.Props)
 		{
@@ -1702,13 +1655,7 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 				Prop->nativeStorageByteSize = PR.NativeStorageByteSize;
 			}
 			if (PR.AccessNameIdx != CodecInvalidIndex)
-			{
-				const char* AName = nullptr;
-				if (!GetStr(PR.AccessNameIdx, AName)) return asEDefinitionsCodecStatus::Overflow;
-				asSAccessSpecifier* Policy = AccessMap.FindRef({ Obj, FString(UTF8_TO_TCHAR(AName)) });
-				if (!Policy || Set->SetPropertyAccess(*Obj, *Prop, *Policy) != asEDefinitionResult::Succeeded)
-					return FailBuildAt(__LINE__);
-			}
+				return FailBuildAt(__LINE__);
 		}
 	}
 
@@ -1757,7 +1704,7 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 		if (!R.IsCallableSig)
 		{
 			Fn->traits.traits = R.Traits;
-			if (Set->SetFunctionLocal(*Fn, R.IsLocal != 0) != asEDefinitionResult::Succeeded)
+			if (R.IsLocal != 0)
 				return FailBuildAt(__LINE__);
 			if (!R.Borrows.IsEmpty())
 			{
@@ -1774,13 +1721,7 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 					return FailBuildAt(__LINE__);
 			}
 			if (OwnerObj && R.AccessNameIdx != CodecInvalidIndex)
-			{
-				const char* AName = nullptr;
-				if (!GetStr(R.AccessNameIdx, AName)) return asEDefinitionsCodecStatus::Overflow;
-				asSAccessSpecifier* Policy = AccessMap.FindRef({ OwnerObj, FString(UTF8_TO_TCHAR(AName)) });
-				if (!Policy || Set->SetFunctionAccess(*Fn, *Policy) != asEDefinitionResult::Succeeded)
-					return FailBuildAt(__LINE__);
-			}
+				return FailBuildAt(__LINE__);
 		}
 	}
 

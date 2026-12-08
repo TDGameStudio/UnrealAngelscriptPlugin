@@ -184,9 +184,6 @@ public:
 	};
 	asCArray<asSMetadataBehaviour> metadataBehaviours;
 
-	asCArray<asSAccessSpecifier*> accessSpecifiers;
-	asSAccessSpecifier* GetAccessSpecifier(const char* name);
-
 	// TODO: These are not used by template types. Should perhaps create a derived class to save memory on ordinary object types
 	asCArray<asCObjectType*>     interfaces;
 	asCArray<asUINT>             interfaceVFTOffsets;

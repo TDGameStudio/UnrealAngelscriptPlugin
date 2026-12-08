@@ -216,7 +216,6 @@ namespace
 		AddBoolRow(Snapshot, TEXT("AsFunctionInternal"), Identity, TEXT("bIsReadOnly"), Function->IsReadOnly(), Source);
 		AddBoolRow(Snapshot, TEXT("AsFunctionInternal"), Identity, TEXT("bIsPrivate"), Function->IsPrivate(), Source);
 		AddBoolRow(Snapshot, TEXT("AsFunctionInternal"), Identity, TEXT("bIsProtected"), Function->IsProtected(), Source);
-		AddBoolRow(Snapshot, TEXT("AsFunctionInternal"), Identity, TEXT("bIsMixin"), Function->IsMixin(), Source);
 		AddBoolRow(Snapshot, TEXT("AsFunctionInternal"), Identity, TEXT("bHasJITFunction"), Function->GetJITBinding().VMEntry != nullptr, Source);
 		AddCountRow(Snapshot, TEXT("AsFunctionInternal"), Identity, TEXT("DefaultArgCount"), AsArrayCount(Function->defaultArgs), Source);
 		AddCountRow(Snapshot, TEXT("AsFunctionInternal"), Identity, TEXT("ParameterTypeCount"), AsArrayCount(Function->parameterTypes), Source);

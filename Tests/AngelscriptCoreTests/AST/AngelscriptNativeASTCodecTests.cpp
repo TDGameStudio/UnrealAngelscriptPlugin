@@ -882,12 +882,11 @@ namespace TypedASTCodecTests
 		CHECK(Decoded.GetRecords().Num() == 0);
 	}
 
-	TEST_CASE("AngelscriptCore.AST.ASTCodec.V7AccessAndUserConversionRoundTripPreservesAuthoredSemantics", "[AST][ASTCodec]")
+	TEST_CASE("AngelscriptCore.AST.ASTCodec.V7UserConversionRoundTripPreservesAuthoredSemantics", "[AST][ASTCodec]")
 	{
-		FSessionRun Run({{TEXT("AccessConversionCodecV7.as"), TEXT(
+		FSessionRun Run({{TEXT("ConversionRoundTripCodecV7.as"), TEXT(
 			"class Source { "
-			"access GateV7Unique = private, Reader(readonly), *(editdefaults, inherited); "
-			"access:GateV7Unique int Value; "
+			"private int Value; "
 			"int opImplConv() const; "
 			"} "
 			"int Convert(Source Input) { return Input; }")}});
@@ -901,43 +900,15 @@ namespace TypedASTCodecTests
 		{ INFO(TCHAR_TO_UTF8(*(Error))); CHECK(AS_NAMESPACE_QUALIFIER asCASTProjection::Build(
 			Run.Session->GetASTContext(), Run.Session->GetTranslationUnit(), Projection, Error)); }
 
-		int32 AccessIndex = INDEX_NONE;
-		int32 MemberIndex = INDEX_NONE;
 		int32 ConversionIndex = INDEX_NONE;
 		for (int32 Index = 0; Index < Projection.GetRecords().Num(); ++Index)
 		{
 			const AS_NAMESPACE_QUALIFIER asSASTProjectionRecord& Record = Projection.GetRecords()[Index];
-			if (Record.Family == AS_NAMESPACE_QUALIFIER asEASTNodeFamily::Decl
-				&& Record.Kind == static_cast<uint16>(AS_NAMESPACE_QUALIFIER asEDeclKind::AccessSpecifier))
-				AccessIndex = Index;
-			if (Record.Declaration.AuthoredAccess.bPresent) MemberIndex = Index;
 			if (Record.Family == AS_NAMESPACE_QUALIFIER asEASTNodeFamily::Stmt
 				&& Record.Kind == static_cast<uint16>(AS_NAMESPACE_QUALIFIER asEStmtKind::UserConversionExpr))
 				ConversionIndex = Index;
 		}
-		CHECK(AccessIndex != INDEX_NONE);
-		CHECK(MemberIndex != INDEX_NONE);
 		CHECK(ConversionIndex != INDEX_NONE);
-
-		const auto& AccessRecord = Projection.GetRecords()[AccessIndex];
-		const auto* Access = AccessRecord.TryGetPayload<AS_NAMESPACE_QUALIFIER asSASTAccessSpecifierDeclPayload>();
-		REQUIRE(Access != nullptr);
-		CHECK(Access->Name == FString(TEXT("GateV7Unique")));
-		CHECK(Access->BaseAccess == (AS_NAMESPACE_QUALIFIER asEAccessSpecifier::Private));
-		CHECK(Access->Permissions.Num() == 2);
-		CHECK(Access->Permissions[0].Subject == (AS_NAMESPACE_QUALIFIER asEAccessPermissionSubject::Named));
-		CHECK(Access->Permissions[0].Name == FString(TEXT("Reader")));
-		CHECK(Access->Permissions[0].Modifiers[0].Kind == (AS_NAMESPACE_QUALIFIER asEAccessPermissionModifier::ReadOnly));
-		CHECK(Access->Permissions[1].Subject == (AS_NAMESPACE_QUALIFIER asEAccessPermissionSubject::Wildcard));
-		CHECK(Access->Permissions[1].Name.IsEmpty());
-		CHECK(Access->Permissions[1].Modifiers.Num() == 2);
-		CHECK(Access->Permissions[1].Modifiers[1].Kind == (AS_NAMESPACE_QUALIFIER asEAccessPermissionModifier::Inherited));
-
-		const auto& Member = Projection.GetRecords()[MemberIndex];
-		CHECK(Member.Declaration.AuthoredAccess.Name == FString(TEXT("GateV7Unique")));
-		CHECK(Member.CrossReferences.Num() == 1);
-		CHECK(Member.CrossReferences[0].Kind == (AS_NAMESPACE_QUALIFIER asEASTCrossReferenceKind::CustomAccessSpecifier));
-		CHECK(Member.CrossReferences[0].LocalIndex == static_cast<uint32>(AccessIndex + 1));
 
 		const auto& ConversionRecord = Projection.GetRecords()[ConversionIndex];
 		const auto* Conversion =
@@ -958,62 +929,6 @@ namespace TypedASTCodecTests
 		AS_NAMESPACE_QUALIFIER asCASTProjection Decoded;
 		CHECK((AS_NAMESPACE_QUALIFIER asCASTCodec::Decode(First, Decoded)) == (AS_NAMESPACE_QUALIFIER asEASTCodecStatus::Succeeded));
 		CHECK(Projection.Equals(Decoded));
-	}
-
-	TEST_CASE("AngelscriptCore.AST.ASTCodec.V7AccessPayloadRejectsTagEnumRangeAndNestedBudgetCorruption", "[AST][ASTCodec]")
-	{
-		FSessionRun Run({{TEXT("AccessCodecV7.as"), TEXT(
-			"class Source { "
-			"access GateV7Unique = protected, Reader(readonly), *(editdefaults, inherited); "
-			"}")}});
-		CHECK(Run.ResolveDeclarations());
-		CHECK(Run.Session->AnalyzeBodies(1));
-		const bool bVerified = Run.Session->VerifyAST();
-		{ INFO(TCHAR_TO_UTF8(*(Run.Session->GetVerificationError()))); CHECK(bVerified); }
-		auto* Record = Run.Record(TEXT("Source"));
-		const TConstArrayView<AS_NAMESPACE_QUALIFIER asCDecl*> Found = Record->Lookup(TEXT("GateV7Unique"));
-		CHECK(Found.Num() == 1);
-		auto* Access = AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCAccessSpecifierDecl>(Found[0]);
-		AS_NAMESPACE_QUALIFIER asCASTProjection Projection;
-		FString Error;
-		{ INFO(TCHAR_TO_UTF8(*(Error))); CHECK(AS_NAMESPACE_QUALIFIER asCASTProjection::Build(
-			Run.Session->GetASTContext(), Access, Projection, Error)); }
-		TArray<uint8> Bytes;
-		CHECK((AS_NAMESPACE_QUALIFIER asCASTCodec::Encode(Projection, Bytes)) == (AS_NAMESPACE_QUALIFIER asEASTCodecStatus::Succeeded));
-		FRootWireOffsets Offsets;
-		CHECK(LocateRootWireOffsets(Bytes, Offsets));
-		// Tags 0..36 are the frozen v6 payload tags. Access is appended as 37.
-		CHECK(Bytes[Offsets.PayloadTag] == static_cast<uint8>(37));
-
-		AS_NAMESPACE_QUALIFIER asCASTProjection Decoded = Projection;
-		TArray<uint8> WrongTag = Bytes;
-		WrongTag[Offsets.PayloadTag] = 0;
-		CHECK((AS_NAMESPACE_QUALIFIER asCASTCodec::Decode(WrongTag, Decoded)) == (AS_NAMESPACE_QUALIFIER asEASTCodecStatus::InvalidPayload));
-		CHECK(Decoded.GetRecords().Num() == 0);
-
-		int32 NameLengthOffset = Offsets.PayloadTag + 1;
-		uint32 NameLength = 0;
-		CHECK(ReadWireU32(Bytes, NameLengthOffset, NameLength));
-		const int32 BaseAccessOffset = NameLengthOffset + static_cast<int32>(NameLength);
-		TArray<uint8> PublicBase = Bytes;
-		PublicBase[BaseAccessOffset] = static_cast<uint8>(AS_NAMESPACE_QUALIFIER asEAccessSpecifier::Public);
-		CHECK((AS_NAMESPACE_QUALIFIER asCASTCodec::Decode(PublicBase, Decoded)) == (AS_NAMESPACE_QUALIFIER asEASTCodecStatus::InvalidPayload));
-		CHECK(Decoded.GetRecords().Num() == 0);
-
-		int32 KeywordAnchor = BaseAccessOffset + 1;
-		uint32 LogicalNameLength = 0;
-		CHECK(ReadWireU32(Bytes, KeywordAnchor, LogicalNameLength));
-		const int32 KeywordBegin = KeywordAnchor
-			+ static_cast<int32>(LogicalNameLength) + 8;
-		TArray<uint8> InvalidRange = Bytes;
-		WriteWireU32(InvalidRange, KeywordBegin, MAX_uint32);
-		CHECK((AS_NAMESPACE_QUALIFIER asCASTCodec::Decode(InvalidRange, Decoded)) == (AS_NAMESPACE_QUALIFIER asEASTCodecStatus::InvalidPayload));
-		CHECK(Decoded.GetRecords().Num() == 0);
-
-		AS_NAMESPACE_QUALIFIER asSASTCodecBudgets Budget;
-		Budget.MaxEdges = 4;
-		CHECK((AS_NAMESPACE_QUALIFIER asCASTCodec::Decode(Bytes, Decoded, Budget)) == (AS_NAMESPACE_QUALIFIER asEASTCodecStatus::BudgetExceeded));
-		CHECK(Decoded.GetRecords().Num() == 0);
 	}
 
 	TEST_CASE("AngelscriptCore.AST.ASTCodec.V7UserConversionRejectsModeCrossRoleAndIndexCorruption", "[AST][ASTCodec]")
@@ -1053,7 +968,7 @@ namespace TypedASTCodecTests
 
 		TArray<uint8> WrongRole = Bytes;
 		WrongRole[Offsets.FirstCrossKind] =
-			static_cast<uint8>(AS_NAMESPACE_QUALIFIER asEASTCrossReferenceKind::CustomAccessSpecifier);
+			static_cast<uint8>(AS_NAMESPACE_QUALIFIER asEASTCrossReferenceKind::ReservedLegacyAccessSpecifier);
 		CHECK((AS_NAMESPACE_QUALIFIER asCASTCodec::Decode(WrongRole, Decoded)) == (AS_NAMESPACE_QUALIFIER asEASTCodecStatus::InvalidPayload));
 		CHECK(Decoded.GetRecords().Num() == 0);
 

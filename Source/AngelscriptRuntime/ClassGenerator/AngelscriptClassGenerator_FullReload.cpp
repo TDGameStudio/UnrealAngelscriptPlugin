@@ -529,15 +529,6 @@ void FAngelscriptClassGenerator::DoFullReloadClass(FModuleData& ModuleData, FCla
 		for (auto& Elem : FunctionDesc->Meta)
 			NewFunction->SetMetaData(Elem.Key, *Elem.Value);
 
-		// Record which argument was the mixin argument
-		if (ScriptFunction->traits.GetTrait(asTRAIT_MIXIN)
-			&& ScriptFunction->parameterNames.GetLength() >= 1)
-		{
-			FString MixinArgumentName =  ANSI_TO_TCHAR(ScriptFunction->parameterNames[0].AddressOf());
-			NewFunction->SetMetaData(NAME_Function_MixinArgument, *MixinArgumentName);
-			NewFunction->SetMetaData(NAME_Function_DefaultToSelf, *MixinArgumentName);
-		}
-
 		if (NewFunction->bIsNoOp)
 			NewFunction->SetMetaData(FUNCMETA_ScriptNoOp, TEXT("true"));
 #endif

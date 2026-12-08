@@ -94,95 +94,6 @@ BEGIN_AS_NAMESPACE
 				&& Left.End.ByteOffset <= Right.Begin.ByteOffset;
 		}
 
-		const asSAuthoredAccessUse* GetAuthoredAccessUse(const asCDecl& Decl)
-		{
-			if (const auto* Variable = dyn_cast<asCVarDecl>(&Decl))
-				return Variable->GetAuthoredAccessUse();
-			if (const auto* Function = dyn_cast<asCFunctionDecl>(&Decl))
-				return Function->GetAuthoredAccessUse();
-			return nullptr;
-		}
-
-		bool ValidateAuthoredAccessUse(
-			const asCASTContext& Context,
-			const asCDecl& Member,
-			const asSAuthoredAccessUse& Use)
-		{
-			const asCDeclContext* Parent = Member.GetDeclContext();
-			const auto* Record = Parent ? dyn_cast<asCRecordDecl>(Parent->GetOwnerDecl()) : nullptr;
-			return Record && Member.GetAccess() == asEAccessSpecifier::Public
-				&& !Use.Name.IsEmpty() && Use.Resolved && Context.Owns(Use.Resolved)
-				&& Use.Resolved->GetDeclContext() == Parent
-				&& Use.Resolved->GetName() == Use.Name
-				&& Use.Resolved->GetStableIdentity().IsZero()
-				&& IsValidRange(Context, Use.KeywordRange)
-				&& IsValidRange(Context, Use.ColonRange)
-				&& IsValidRange(Context, Use.NameRange)
-				&& IsContainedRange(Member.GetSourceRange(), Use.KeywordRange)
-				&& IsContainedRange(Member.GetSourceRange(), Use.ColonRange)
-				&& IsContainedRange(Member.GetSourceRange(), Use.NameRange)
-				&& IsRangeBefore(Use.KeywordRange, Use.ColonRange)
-				&& IsRangeBefore(Use.ColonRange, Use.NameRange);
-		}
-
-		bool ValidateAccessSpecifier(
-			const asCASTContext& Context,
-			const asCAccessSpecifierDecl& Access)
-		{
-			const asCDeclContext* Parent = Access.GetDeclContext();
-			const auto* Record = Parent ? dyn_cast<asCRecordDecl>(Parent->GetOwnerDecl()) : nullptr;
-			const asSAccessSpecifierSourceInfo& Source = Access.GetSourceInfo();
-			if (!Record || Access.GetName().IsEmpty() || !Access.GetStableIdentity().IsZero()
-				|| Access.GetAccess() != asEAccessSpecifier::Public
-				|| (Access.GetBaseAccess() != asEAccessSpecifier::Private
-					&& Access.GetBaseAccess() != asEAccessSpecifier::Protected)
-				|| !IsValidRange(Context, Source.KeywordRange)
-				|| !IsValidRange(Context, Source.NameRange)
-				|| !IsValidRange(Context, Source.EqualsRange)
-				|| !IsValidRange(Context, Source.BaseAccessRange)
-				|| !IsValidRange(Context, Source.SemicolonRange)
-				|| !IsContainedRange(Access.GetSourceRange(), Source.KeywordRange)
-				|| !IsContainedRange(Access.GetSourceRange(), Source.NameRange)
-				|| !IsContainedRange(Access.GetSourceRange(), Source.EqualsRange)
-				|| !IsContainedRange(Access.GetSourceRange(), Source.BaseAccessRange)
-				|| !IsContainedRange(Access.GetSourceRange(), Source.SemicolonRange)
-				|| !IsRangeBefore(Source.KeywordRange, Source.NameRange)
-				|| !IsRangeBefore(Source.NameRange, Source.EqualsRange)
-				|| !IsRangeBefore(Source.EqualsRange, Source.BaseAccessRange)
-				|| Access.GetPermissions().Num() > static_cast<int32>(asCStableIdentityRegistry::MaxDescriptorEdges))
-			{
-				return false;
-			}
-
-			asCSourceRange Previous = Source.BaseAccessRange;
-			uint32 EdgeCount = 0;
-			for (const asSAuthoredAccessPermission& Permission : Access.GetPermissions())
-			{
-				if (++EdgeCount > asCStableIdentityRegistry::MaxDescriptorEdges
-					|| Permission.Subject > asEAccessPermissionSubject::Wildcard
-					|| ((Permission.Subject == asEAccessPermissionSubject::Named) != !Permission.Name.IsEmpty())
-					|| !IsValidRange(Context, Permission.SubjectRange)
-					|| !IsValidRange(Context, Permission.Range)
-					|| !IsContainedRange(Access.GetSourceRange(), Permission.Range)
-					|| !IsContainedRange(Permission.Range, Permission.SubjectRange)
-					|| !IsRangeBefore(Previous, Permission.Range)
-					|| !IsRangeBefore(Permission.Range, Source.SemicolonRange)) return false;
-
-				asCSourceRange PreviousModifier = Permission.SubjectRange;
-				for (const asSAccessPermissionModifier& Modifier : Permission.Modifiers)
-				{
-					if (++EdgeCount > asCStableIdentityRegistry::MaxDescriptorEdges
-						|| Modifier.Kind > asEAccessPermissionModifier::Inherited
-						|| !IsValidRange(Context, Modifier.Range)
-						|| !IsContainedRange(Permission.Range, Modifier.Range)
-						|| !IsRangeBefore(PreviousModifier, Modifier.Range)) return false;
-					PreviousModifier = Modifier.Range;
-				}
-				Previous = Permission.Range;
-			}
-			return IsRangeBefore(Previous, Source.SemicolonRange);
-		}
-
 		bool IsConversionFunctionName(const FString& Name)
 		{
 			return Name == TEXT("opConv") || Name == TEXT("opImplConv")
@@ -557,13 +468,6 @@ BEGIN_AS_NAMESPACE
 						TEXT("declaration context owner is absent or foreign"));
 			}
 
-			if (const asSAuthoredAccessUse* Access = GetAuthoredAccessUse(Decl);
-				Access && !ValidateAuthoredAccessUse(Context, Decl, *Access))
-			{
-				return Fail(Out, asEASTVerificationStatus::InvalidCrossReference, &Decl,
-					TEXT("custom member access does not resolve to its authored record-local policy"));
-			}
-
 			for (asCAttr* Attr : Decl.GetAttrs())
 			{
 				if (!Attr || !Attr->AllowsTarget(Decl.GetKind()))
@@ -581,9 +485,7 @@ BEGIN_AS_NAMESPACE
 				const auto& Record = static_cast<const asCRecordDecl&>(Decl);
 				constexpr uint8 ValidRecordModifiers =
 					static_cast<uint8>(asERecordModifiers::Final)
-					| static_cast<uint8>(asERecordModifiers::Abstract)
-					| static_cast<uint8>(asERecordModifiers::Mixin)
-					| static_cast<uint8>(asERecordModifiers::Local);
+					| static_cast<uint8>(asERecordModifiers::Abstract);
 				if (Record.GetDeclaredTypeKind() != asETypeDeclKind::Class
 					&& Record.GetDeclaredTypeKind() != asETypeDeclKind::Struct
 					&& Record.GetDeclaredTypeKind() != asETypeDeclKind::Interface
@@ -605,8 +507,6 @@ BEGIN_AS_NAMESPACE
 					static_cast<uint16>(asEFunctionModifiers::Final)
 					| static_cast<uint16>(asEFunctionModifiers::Override)
 					| static_cast<uint16>(asEFunctionModifiers::Explicit)
-					| static_cast<uint16>(asEFunctionModifiers::Local)
-					| static_cast<uint16>(asEFunctionModifiers::Mixin)
 					| static_cast<uint16>(asEFunctionModifiers::AcceptTemporary)
 					| static_cast<uint16>(asEFunctionModifiers::ExternalImplicitThis)
 					| static_cast<uint16>(asEFunctionModifiers::NoDiscard)
@@ -714,11 +614,6 @@ BEGIN_AS_NAMESPACE
 				}
 				break;
 			}
-			case asEDeclKind::AccessSpecifier:
-				if (!ValidateAccessSpecifier(Context, static_cast<const asCAccessSpecifierDecl&>(Decl)))
-					return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Decl,
-						TEXT("custom access policy has an invalid owner, payload, or authored range"));
-				break;
 			case asEDeclKind::Var:
 			case asEDeclKind::ParmVar:
 			{
@@ -1535,8 +1430,6 @@ BEGIN_AS_NAMESPACE
 			case asEASTCrossReferenceKind::ForeachValueFunction:
 			case asEASTCrossReferenceKind::ForeachKeyFunction:
 				return isa<asCFunctionDecl>(Reference.Target);
-			case asEASTCrossReferenceKind::CustomAccessSpecifier:
-				return isa<asCAccessSpecifierDecl>(Reference.Target);
 			case asEASTCrossReferenceKind::ConversionFunction:
 			{
 				const auto* Function = dyn_cast<asCFunctionDecl>(Reference.Target);

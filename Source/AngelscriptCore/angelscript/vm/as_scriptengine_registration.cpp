@@ -639,7 +639,6 @@ asERegistrationResult asCScriptEngine::InjectDefinitions(const asCDefinitions& G
 		{
 			return asERegistrationResult::InvalidLayout;
 		}
-		if (!Item->ValidateAccessSnapshot()) return asERegistrationResult::InvalidState;
 	}
 	int32 AdditionalTypes = 0;
 	int32 AdditionalFunctions = 0;
@@ -843,7 +842,6 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 			Item->Options.FloatIsFloat64 != ep.floatIsFloat64 || !Item->ValidateFrozenLayout())
 			return asERegistrationResult::InvalidLayout;
 		if (!Item->ValidateFrozenIdentity()) return asERegistrationResult::InvalidIdentity;
-		if (!Item->ValidateAccessSnapshot()) return asERegistrationResult::InvalidState;
 	}
 
 	// Stage only delta entries without touching any visible Engine or Set state.

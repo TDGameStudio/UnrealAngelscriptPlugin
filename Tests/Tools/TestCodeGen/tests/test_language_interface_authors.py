@@ -61,11 +61,8 @@ REQUIRED_BEGINS = {
         "invalid-unrelated-class-to-interface",
     ),
     "Language/Syntax/FunctionModifiers": (
-        "local-function",
-        "local-function-returns-int",
-        "local-function-with-parameter",
-        "access-policy-declaration",
-        "access-member-prefix",
+        "freed-identifiers-function",
+        "standard-access-members",
     ),
     "Language/Syntax/FunctionModifiersCompileFail": (
         "invalid-local-on-class-method",

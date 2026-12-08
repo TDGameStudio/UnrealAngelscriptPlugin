@@ -11,8 +11,6 @@ inline asEFunctionDefinitionModifiers asGetFunctionDefinitionModifiers(asEFuncti
 			{asEFunctionModifiers::Final, asEFunctionDefinitionModifiers::Final},
 			{asEFunctionModifiers::Override, asEFunctionDefinitionModifiers::Override},
 			{asEFunctionModifiers::Explicit, asEFunctionDefinitionModifiers::Explicit},
-			{asEFunctionModifiers::Mixin, asEFunctionDefinitionModifiers::Mixin},
-			{asEFunctionModifiers::Local, asEFunctionDefinitionModifiers::Local},
 			{asEFunctionModifiers::AcceptTemporary, asEFunctionDefinitionModifiers::AcceptTemporary},
 			{asEFunctionModifiers::ExternalImplicitThis, asEFunctionDefinitionModifiers::ExternalImplicitThis},
 			{asEFunctionModifiers::NoDiscard, asEFunctionDefinitionModifiers::NoDiscard},

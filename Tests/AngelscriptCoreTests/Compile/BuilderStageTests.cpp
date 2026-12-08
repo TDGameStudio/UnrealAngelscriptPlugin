@@ -189,21 +189,19 @@ namespace AngelscriptBuilderStageTests
 
 	TEST_CASE("AngelscriptCore.Compile.BuilderStages.FunctionDefinitionModifiersReachActualTraitsAndFrozenAuthentication", "[Compile][BuilderStages]")
 {
-		FInput Input(TEXT("local int Hidden() { return 1; } mixin int Twice(int Value) { return Value * 2; } class C { int Read() final { return 1; } C(int Value) {} }"));
+		FInput Input(TEXT("class C { int Read() final { return 1; } C(int Value) {} }"));
 		asCBuilder Builder(Input.Sources, Input.Options);
 		CHECK(Builder.RunThrough());
-		asCScriptFunction* Hidden = nullptr; asCScriptFunction* Twice = nullptr; asCScriptFunction* Read = nullptr; asCScriptFunction* Constructor = nullptr;
+		asCScriptFunction* Read = nullptr; asCScriptFunction* Constructor = nullptr;
 		for (auto* Function : Builder.GetDefinitions()->GetFunctions())
 		{
-			if (Function->name == "Hidden") Hidden = Function;
-			if (Function->name == "Twice") Twice = Function;
 			if (Function->name == "Read") Read = Function;
 			if (Function->name == "C") Constructor = Function;
 		}
-		REQUIRE((Hidden) != nullptr); REQUIRE((Twice) != nullptr); REQUIRE((Read) != nullptr); REQUIRE((Constructor) != nullptr);
-		CHECK((Hidden->IsMetadataLocal() && Twice->IsMixin() && Read->IsFinal()));
+		REQUIRE((Read) != nullptr); REQUIRE((Constructor) != nullptr);
+		CHECK(Read->IsFinal());
 		CHECK(Builder.GetDefinitions()->ValidateFrozenDefinitions());
-		Twice->SetMixin(false);
+		Read->SetFinal(false);
 		CHECK_FALSE(Builder.GetDefinitions()->ValidateFrozenDefinitions());
 	}
 
@@ -277,49 +275,6 @@ namespace AngelscriptBuilderStageTests
 		CHECK_FALSE(Builder.RunStage(AS_NAMESPACE_QUALIFIER asEBuilderStage::DeclarationsResolved));
 		CHECK(Builder.GetStageResult(AS_NAMESPACE_QUALIFIER asEBuilderStage::DeclarationsResolved)->Error.Contains(TEXT("cyclic-type-alias")));
 		CHECK_FALSE(bool(Builder.GetDefinitions()));
-	}
-
-	TEST_CASE("AngelscriptCore.Compile.BuilderStages.AuthoredAccessPoliciesReachFrozenDefinitionsAndOutliveTheBuilder", "[Compile][BuilderStages]")
-{
-		TUniquePtr<asCDefinitions> Definitions;
-		asCObjectType* Type = nullptr;
-		asCObjectProperty* Property = nullptr;
-		asCScriptFunction* Method = nullptr;
-		{
-			FInput Input(TEXT("class Item { access Friends = private, Reader(readonly), *(editdefaults); access:Friends int Value; access:Friends int Read() const; }"));
-			asCBuilder Builder(Input.Sources, Input.Options);
-			const bool Built = Builder.RunThrough();
-			{
-				INFO(TCHAR_TO_UTF8(*FString(Input.DescribeFailure(Builder))));
-				CHECK(Built);
-			}
-			Definitions = Builder.TakeDefinitions();
-			CHECK(bool(Definitions));
-			asCDefinitions* Set = Definitions.Get();
-			for (auto* Candidate : Set->GetTypes())
-				if (Candidate->name == "Item") Type = static_cast<asCObjectType*>(Candidate);
-			REQUIRE((Type) != nullptr);
-			asSAccessSpecifier* Policy = Type->GetAccessSpecifier("Friends");
-			REQUIRE((Policy) != nullptr);
-			CHECK(Policy->bIsPrivate);
-			CHECK(Policy->bAnyEditDefaults);
-			CHECK((Policy->permissions.GetLength()) == (asUINT(1)));
-			CHECK(Policy->permissions[0].accessName == "Reader");
-			CHECK(Policy->permissions[0].bReadOnly);
-			for (asUINT Index = 0; Index < Type->GetPropertyCount(); ++Index)
-				if (Type->properties[Index]->name == "Value") Property = Type->properties[Index];
-			for (const auto* Function : Set->GetFunctions())
-				if (Function->name == "Read") Method = const_cast<asCScriptFunction*>(Function);
-			REQUIRE((Property) != nullptr);
-			CHECK(Property->accessSpecifier == Policy);
-			REQUIRE((Method) != nullptr);
-			CHECK(Method->accessSpecifier == Policy);
-			Type->AddRef();
-		}
-		CHECK(bool(Definitions));
-		REQUIRE((Type->GetAccessSpecifier("Friends")) != nullptr);
-		CHECK(Property->accessSpecifier == Type->GetAccessSpecifier("Friends"));
-		Type->Release();
 	}
 
 	TEST_CASE("AngelscriptCore.Compile.BuilderStages.InvalidAccessPolicyDoesNotPublishDefinitions", "[Compile][BuilderStages]")

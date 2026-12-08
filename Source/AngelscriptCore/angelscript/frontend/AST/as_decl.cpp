@@ -34,83 +34,8 @@ asCQualType asCTypeAliasDecl::GetResolvedQualType() const
 	{
 		if (!asCDecl::classof(Node)) return false;
 		const asEDeclKind Kind = static_cast<asEDeclKind>(Node->GetRawKind());
-		if (Kind == asEDeclKind::TypeAlias || Kind == asEDeclKind::AccessSpecifier) return true;
+		if (Kind == asEDeclKind::TypeAlias) return true;
 		return Kind == asEDeclKind::Namespace || Kind == asEDeclKind::Record || Kind == asEDeclKind::EnumConstant || Kind == asEDeclKind::Function || Kind == asEDeclKind::Var || Kind == asEDeclKind::ParmVar || Kind == asEDeclKind::Delegate || Kind == asEDeclKind::Event;
-	}
-
-	namespace
-	{
-		bool IsOrderedAccessUse(
-			const FString& Name,
-			const asCSourceRange& KeywordRange,
-			const asCSourceRange& ColonRange,
-			const asCSourceRange& NameRange)
-		{
-			return !Name.IsEmpty() && KeywordRange.IsOrdered() && ColonRange.IsOrdered()
-				&& NameRange.IsOrdered()
-				&& KeywordRange.Begin.SnapshotID == ColonRange.Begin.SnapshotID
-				&& KeywordRange.Begin.FileID == ColonRange.Begin.FileID
-				&& ColonRange.Begin.SnapshotID == NameRange.Begin.SnapshotID
-				&& ColonRange.Begin.FileID == NameRange.Begin.FileID
-				&& KeywordRange.End.ByteOffset <= ColonRange.Begin.ByteOffset
-				&& ColonRange.End.ByteOffset <= NameRange.Begin.ByteOffset;
-		}
-
-		bool ResolveAccessUse(
-			asCDecl& Member,
-			asSAuthoredAccessUse* Use,
-			asCAccessSpecifierDecl* Access)
-		{
-			if (!Member.CanMutate() || !Use || Use->Resolved || !Access
-				|| !Member.GetDeclContext() || Member.GetDeclContext() != Access->GetDeclContext()
-				|| Use->Name != Access->GetName()) return false;
-			Use->Resolved = Access;
-			return true;
-		}
-	}
-
-	bool asCVarDecl::SetAuthoredAccessUse(
-		FString InName,
-		asCSourceRange KeywordRange,
-		asCSourceRange ColonRange,
-		asCSourceRange NameRange)
-	{
-		if (!CanMutate() || GetKind() != asEDeclKind::Var || GetAuthoredAccessUse()
-			|| !IsOrderedAccessUse(InName, KeywordRange, ColonRange, NameRange)) return false;
-		if (!SourceInfo) SourceInfo = MakeUnique<asSVariableSourceInfo>();
-		SourceInfo->AuthoredAccessUse = MakeUnique<asSAuthoredAccessUse>();
-		SourceInfo->AuthoredAccessUse->Name = MoveTemp(InName);
-		SourceInfo->AuthoredAccessUse->KeywordRange = MoveTemp(KeywordRange);
-		SourceInfo->AuthoredAccessUse->ColonRange = MoveTemp(ColonRange);
-		SourceInfo->AuthoredAccessUse->NameRange = MoveTemp(NameRange);
-		return true;
-	}
-
-	bool asCVarDecl::ResolveAuthoredAccessUse(asCAccessSpecifierDecl* Access)
-	{
-		return ResolveAccessUse(*this, SourceInfo ? SourceInfo->AuthoredAccessUse.Get() : nullptr, Access);
-	}
-
-	bool asCFunctionDecl::SetAuthoredAccessUse(
-		FString InName,
-		asCSourceRange KeywordRange,
-		asCSourceRange ColonRange,
-		asCSourceRange NameRange)
-	{
-		if (!CanMutate() || GetAuthoredAccessUse()
-			|| !IsOrderedAccessUse(InName, KeywordRange, ColonRange, NameRange)) return false;
-		if (!SourceInfo) SourceInfo = MakeUnique<asSFunctionSourceInfo>();
-		SourceInfo->AuthoredAccessUse = MakeUnique<asSAuthoredAccessUse>();
-		SourceInfo->AuthoredAccessUse->Name = MoveTemp(InName);
-		SourceInfo->AuthoredAccessUse->KeywordRange = MoveTemp(KeywordRange);
-		SourceInfo->AuthoredAccessUse->ColonRange = MoveTemp(ColonRange);
-		SourceInfo->AuthoredAccessUse->NameRange = MoveTemp(NameRange);
-		return true;
-	}
-
-	bool asCFunctionDecl::ResolveAuthoredAccessUse(asCAccessSpecifierDecl* Access)
-	{
-		return ResolveAccessUse(*this, SourceInfo ? SourceInfo->AuthoredAccessUse.Get() : nullptr, Access);
 	}
 
 	bool asCDeclContext::AddDecl(asCDecl* Decl)

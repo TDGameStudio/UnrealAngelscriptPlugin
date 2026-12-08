@@ -84,32 +84,6 @@ struct asSASTProjectedTypeSyntax
 		FString Name;
 		asSASTProjectedTypeSyntax TypeSyntax;
 	};
-	struct asSASTProjectedAccessPermissionModifier
-	{
-		asEAccessPermissionModifier Kind = asEAccessPermissionModifier::ReadOnly;
-		asSStableSourceAnchor Source;
-		bool Equals(const asSASTProjectedAccessPermissionModifier& Other) const;
-	};
-	struct asSASTProjectedAccessPermission
-	{
-		asEAccessPermissionSubject Subject = asEAccessPermissionSubject::Named;
-		FString Name;
-		asSStableSourceAnchor SubjectSource;
-		asSStableSourceAnchor Source;
-		TArray<asSASTProjectedAccessPermissionModifier> Modifiers;
-		bool Equals(const asSASTProjectedAccessPermission& Other) const;
-	};
-	struct asSASTAccessSpecifierDeclPayload
-	{
-		FString Name;
-		asEAccessSpecifier BaseAccess = asEAccessSpecifier::Private;
-		asSStableSourceAnchor KeywordSource;
-		asSStableSourceAnchor NameSource;
-		asSStableSourceAnchor EqualsSource;
-		asSStableSourceAnchor BaseAccessSource;
-		asSStableSourceAnchor SemicolonSource;
-		TArray<asSASTProjectedAccessPermission> Permissions;
-	};
 	struct asSASTIntegerLiteralPayload { int64 Value = 0; };
 	struct asSASTBooleanLiteralPayload { bool Value = false; };
 	struct asSASTFloatingLiteralPayload { uint64 IEEE754Bits = 0; };
@@ -200,7 +174,6 @@ struct asSASTProjectedTypeSyntax
 		asSASTEnumConstantDeclPayload,
 		asSASTFunctionDeclPayload,
 		asSASTCallableTypeDeclPayload,
-		asSASTAccessSpecifierDeclPayload,
 		asSASTIntegerLiteralPayload,
 		asSASTBooleanLiteralPayload,
 		asSASTFloatingLiteralPayload,
@@ -231,22 +204,10 @@ struct asSASTProjectedTypeSyntax
 		asSASTForeachStmtPayload,
 		asSASTDefaultArgumentPayload>;
 
-	struct asSASTProjectedAuthoredAccessUse
-	{
-		bool bPresent = false;
-		FString Name;
-		asSStableSourceAnchor KeywordSource;
-		asSStableSourceAnchor ColonSource;
-		asSStableSourceAnchor NameSource;
-
-		bool Equals(const asSASTProjectedAuthoredAccessUse& Other) const;
-	};
-
 	struct asSASTProjectedDeclarationSemantics
 	{
 		bool bPresent = false;
 		asEAccessSpecifier Access = asEAccessSpecifier::Public;
-		asSASTProjectedAuthoredAccessUse AuthoredAccess;
 
 		bool Equals(const asSASTProjectedDeclarationSemantics& Other) const;
 	};

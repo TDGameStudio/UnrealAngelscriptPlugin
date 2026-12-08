@@ -95,7 +95,6 @@ enum class asECompilationPhase : uint8 { Collecting, DeclarationsCollected, Decl
 		bool EnsureNativeTemplateInstance(const asCGenericType& Generic);
 		bool ResolveConstantDeclarations();
 		bool ResolveInferredDeclarations();
-		bool ResolveAccessPolicies();
 		bool ValidateRecordDeclarations();
 		asSDirectiveProcessResult GetRetainedBodyInput(const asCSourceRange& Range) const;
 		TConstArrayView<asCDecl*> LookupInBodyScope(const FString& Name, const asCDecl& Declaration) const;

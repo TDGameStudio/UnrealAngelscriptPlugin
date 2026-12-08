@@ -71,30 +71,25 @@ namespace AngelscriptCoreTests_SourceExecution_VMSourceLanguageFeaturesTests
 		CHECK(CompileAndExecuteInt(Source, "Run") == 71);
 	}
 
-	TEST_CASE("AngelscriptCore.SourceExecution.LanguageFeatures.MixinCompositionAndChaining", "[SourceExecution][LanguageFeatures]")
+	TEST_CASE("AngelscriptCore.SourceExecution.LanguageFeatures.FreedAccessLocalMixinIdentifiersExecuteCleanly", "[SourceExecution][LanguageFeatures]")
 	{
 		const FString Source = TEXT(
 			"struct FAcc {\n"
-			"    int Total;\n"
+			"    int access;\n"
+			"    int local;\n"
+			"    int mixin;\n"
 			"}\n"
-			"mixin void AddValue(FAcc& Acc, int Delta) {\n"
-			"    Acc.Total += Delta;\n"
-			"}\n"
-			"mixin int DoubledTotal(const FAcc& Acc) {\n"
-			"    return Acc.Total * 2;\n"
-			"}\n"
-			"mixin int AddAndDouble(FAcc& Acc, int Delta) {\n"
-			"    Acc.AddValue(Delta);\n"
-			"    return Acc.DoubledTotal();\n"
+			"int AddAll(int access, int local, int mixin) {\n"
+			"    return access + local + mixin;\n"
 			"}\n"
 			"int Run() {\n"
 			"    FAcc A;\n"
-			"    A.Total = 5;\n"
-			"    A.AddValue(7);\n"
-			"    return A.AddAndDouble(3);\n"
+			"    A.access = 5;\n"
+			"    A.local = 7;\n"
+			"    A.mixin = 18;\n"
+			"    return AddAll(A.access, A.local, A.mixin);\n"
 			"}\n");
 
-		// (5 + 7 + 3) * 2 = 30
 		CHECK(CompileAndExecuteInt(Source, "Run") == 30);
 	}
 

@@ -386,7 +386,6 @@ asCScriptFunction::asCScriptFunction(asCScriptEngine *engine, asCModule *mod, as
 	funcForDelegate        = 0;
 	listPattern            = 0;
 	if (engine) callableType = 0; // Detached construction must not mutate dormant process-global funcdef state.
-	accessSpecifier = nullptr;
 
 	if( funcType == asFUNC_SCRIPT && engine )
 		AllocateScriptFunctionData();
@@ -869,11 +868,6 @@ asCString asCScriptFunction::GetDeclarationStr(bool includeObjectName, bool incl
 				{
 					continue;
 				}
-
-				if (n == 0 && IsMixin())
-				{
-					continue;
-				}
 			}
 
 			bool defaultDisplay = true;
@@ -938,8 +932,6 @@ asCString asCScriptFunction::GetDeclarationStr(bool includeObjectName, bool incl
 
 	if( IsReadOnly() )
 		str += " const";
-	if ( forDisplay && IsMixin() )
-		str += " mixin";
 
 	// Add the declaration of the list pattern
 	if( listPattern )
@@ -2139,12 +2131,6 @@ void asCScriptFunction::ReleaseAllHandles(asIScriptEngine *)
 	if( objForDelegate && engine && funcForDelegate )
 		engine->ReleaseScriptObject(objForDelegate, funcForDelegate->GetObjectType());
 	objForDelegate = 0;
-}
-
-// internal
-bool asCScriptFunction::IsMixin() const
-{
-	return traits.GetTrait(asTRAIT_MIXIN);
 }
 
 // internal

@@ -101,7 +101,6 @@ public:
 	bool        isInherited;
 	bool        isAppBindProperty;
 	asUINT		exposedType;
-	asSAccessSpecifier* accessSpecifier = nullptr;
 	bool isNativeAddress = false;
 	asENativeAddressMode nativeAddressMode = asENativeAddressMode::Direct;
 	asBYTE nativeStorageByteSize = 0;

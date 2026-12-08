@@ -30,7 +30,6 @@ enum class asEDeclarationDiagnostic : asUINT
 
 	private:
 		bool ParseDeclaration();
-		bool ParseAccessDeclaration();
 		bool ParseNamespace(TArray<asCAttr*> Attrs);
 		bool ParseRecord(TArray<asCAttr*> Attrs, asETypeDeclKind DeclaredTypeKind);
 		bool ParseEnumBody(asCRecordDecl& EnumDecl, int32 CloseBrace);
