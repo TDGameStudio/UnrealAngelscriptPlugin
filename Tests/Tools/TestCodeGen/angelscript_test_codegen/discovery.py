@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 from dataclasses import replace
 from pathlib import Path, PurePosixPath
 
@@ -48,27 +49,33 @@ def discover_sources(author_root: Path) -> tuple[SourceInput, ...]:
     if not author_root.is_dir():
         raise CodegenError(f"Author root does not exist or is not a directory: {author_root}")
 
+    author_root_str = str(author_root)
     candidates: list[tuple[str, Path]] = []
-    for candidate in author_root.rglob("*"):
-        try:
-            relative_path = candidate.relative_to(author_root).as_posix()
-        except ValueError as error:
-            raise CodegenError(f"Discovered source escapes author root: {candidate}") from error
+    for dirpath, dirnames, filenames in os.walk(author_root_str):
+        if dirpath == author_root_str:
+            dirnames[:] = [
+                d for d in dirnames if d.casefold() not in {"codegentool", "pending"}
+            ]
+            rel_dir = ""
+        else:
+            rel_dir = os.path.relpath(dirpath, author_root_str).replace("\\", "/")
 
-        segments = relative_path.split("/")
-        if segments and segments[0].casefold() in {"codegentool", "pending"}:
-            continue
-        if candidate.suffix != ".as" or not candidate.is_file():
-            continue
-
-        resolved_candidate = candidate.resolve()
-        try:
-            resolved_candidate.relative_to(author_root)
-        except ValueError as error:
-            raise CodegenError(
-                f"Authored source resolves outside the author root: {relative_path!r}"
-            ) from error
-        candidates.append((relative_path, resolved_candidate))
+        for filename in filenames:
+            if not filename.endswith(".as"):
+                continue
+            relative_path = f"{rel_dir}/{filename}" if rel_dir else filename
+            full_str = os.path.join(dirpath, filename)
+            candidate = Path(full_str)
+            if os.path.islink(full_str):
+                resolved_candidate = candidate.resolve()
+                try:
+                    resolved_candidate.relative_to(author_root)
+                except ValueError as error:
+                    raise CodegenError(
+                        f"Authored source resolves outside the author root: {relative_path!r}"
+                    ) from error
+                candidate = resolved_candidate
+            candidates.append((relative_path, candidate))
 
     candidates.sort(key=lambda item: item[0])
     relative_paths = [relative_path for relative_path, _ in candidates]

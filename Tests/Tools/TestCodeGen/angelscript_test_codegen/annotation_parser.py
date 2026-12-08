@@ -28,13 +28,8 @@ def _matches(data: bytes, offset: int, text: bytes) -> bool:
 
 
 def _find_marker_end(data: bytes, begin: int) -> int | None:
-    end_token = b" */"
-    index = begin
-    while index + len(end_token) <= len(data):
-        if data[index : index + len(end_token)] == end_token:
-            return index
-        index += 1
-    return None
+    index = data.find(b" */", begin)
+    return None if index == -1 else index
 
 
 def _parse_marker_words(data: bytes, begin: int, end: int) -> tuple[str, str] | None:
@@ -99,11 +94,80 @@ def _compress_spans(pairs: list[tuple[int, int]]) -> tuple[OriginSpan, ...]:
     return tuple(spans)
 
 
+def _append_span_range(
+    spans: list[OriginSpan],
+    clean_start: int,
+    offsets: tuple[int, ...],
+    body_start: int,
+    body_end: int,
+) -> None:
+    count = body_end - body_start
+    if count <= 0:
+        return
+    first_authored = offsets[body_start]
+    if offsets[body_end - 1] - first_authored == count - 1:
+        if spans:
+            prev = spans[-1]
+            if (
+                prev.clean_begin + prev.length == clean_start
+                and prev.authored_begin + prev.length == first_authored
+            ):
+                spans[-1] = OriginSpan(prev.clean_begin, prev.authored_begin, prev.length + count)
+                return
+        spans.append(OriginSpan(clean_start, first_authored, count))
+        return
+
+    run_clean = clean_start
+    run_authored = first_authored
+    run_len = 1
+    for step in range(1, count):
+        next_authored = offsets[body_start + step]
+        if next_authored == run_authored + run_len:
+            run_len += 1
+        else:
+            if spans:
+                prev = spans[-1]
+                if (
+                    prev.clean_begin + prev.length == run_clean
+                    and prev.authored_begin + prev.length == run_authored
+                ):
+                    spans[-1] = OriginSpan(prev.clean_begin, prev.authored_begin, prev.length + run_len)
+                else:
+                    spans.append(OriginSpan(run_clean, run_authored, run_len))
+            else:
+                spans.append(OriginSpan(run_clean, run_authored, run_len))
+            run_clean = clean_start + step
+            run_authored = next_authored
+            run_len = 1
+    if spans:
+        prev = spans[-1]
+        if (
+            prev.clean_begin + prev.length == run_clean
+            and prev.authored_begin + prev.length == run_authored
+        ):
+            spans[-1] = OriginSpan(prev.clean_begin, prev.authored_begin, prev.length + run_len)
+            return
+    spans.append(OriginSpan(run_clean, run_authored, run_len))
+
+
 def parse_annotations(version: ParsedVersion) -> ParsedVersion:
     data = version.body
     offsets = _body_offsets(version)
+    first_marker = data.find(b"/** @")
+    if first_marker == -1:
+        spans: list[OriginSpan] = []
+        _append_span_range(spans, 0, offsets, 0, len(data))
+        return replace(
+            version,
+            authored_offsets=offsets,
+            clean_source=data,
+            annotations=ParsedAnnotations(points=(), breakpoints=(), ranges=()),
+            origin_spans=tuple(spans),
+            authored_end=offsets[-1],
+        )
+
     clean = bytearray()
-    kept_pairs: list[tuple[int, int]] = []
+    spans = []
     points: list[ParsedPoint] = []
     breakpoints: list[ParsedBreakpoint] = []
     ranges: list[ParsedRange] = []
@@ -113,14 +177,20 @@ def parse_annotations(version: ParsedVersion) -> ParsedVersion:
     range_names: set[str] = set()
     errors: list[CodegenDiagnostic] = []
     index = 0
+    total = len(data)
+    marker = first_marker
 
-    def keep(body_index: int) -> None:
-        clean_offset = len(clean)
-        clean.append(data[body_index])
-        kept_pairs.append((clean_offset, offsets[body_index]))
+    while index < total:
+        if marker == -1:
+            _append_span_range(spans, len(clean), offsets, index, total)
+            clean.extend(data[index:total])
+            break
+        if marker > index:
+            _append_span_range(spans, len(clean), offsets, index, marker)
+            clean.extend(data[index:marker])
+            index = marker
 
-    while index < len(data):
-        if _matches(data, index, b"/** @@"):
+        if index + 6 <= total and data[index + 5] == 0x40:  # b"/** @@"
             marker_end = _find_marker_end(data, index + 6)
             if marker_end is None:
                 errors.append(
@@ -133,15 +203,12 @@ def parse_annotations(version: ParsedVersion) -> ParsedVersion:
                 )
                 break
             after_marker = marker_end + 3
-            for copy_index in range(index, after_marker):
-                if copy_index != index + 5:
-                    keep(copy_index)
+            _append_span_range(spans, len(clean), offsets, index, index + 5)
+            clean.extend(data[index : index + 5])
+            _append_span_range(spans, len(clean), offsets, index + 6, after_marker)
+            clean.extend(data[index + 6 : after_marker])
             index = after_marker
-            continue
-
-        if not _matches(data, index, b"/** @"):
-            keep(index)
-            index += 1
+            marker = data.find(b"/** @", index)
             continue
 
         marker_end = _find_marker_end(data, index + 5)
@@ -167,6 +234,7 @@ def parse_annotations(version: ParsedVersion) -> ParsedVersion:
                 )
             )
             index = marker_end + 3
+            marker = data.find(b"/** @", index)
             continue
 
         directive, name = words
@@ -247,6 +315,7 @@ def parse_annotations(version: ParsedVersion) -> ParsedVersion:
                 )
             )
         index = marker_end + 3
+        marker = data.find(b"/** @", index)
 
     for opened in open_ranges:
         errors.append(
@@ -271,6 +340,6 @@ def parse_annotations(version: ParsedVersion) -> ParsedVersion:
             breakpoints=tuple(breakpoints),
             ranges=tuple(ranges),
         ),
-        origin_spans=_compress_spans(kept_pairs),
+        origin_spans=tuple(spans),
         authored_end=authored_end,
     )

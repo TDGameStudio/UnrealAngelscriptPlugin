@@ -35,16 +35,16 @@ def _split_lines(data: bytes) -> list[_Line]:
     lines: list[_Line] = []
     start = 0
     number = 1
-    while start <= len(data):
-        if start == len(data) and lines:
+    total = len(data)
+    while start <= total:
+        if start == total and lines:
             break
-        end = start
-        while end < len(data) and data[end] != 0x0A:
-            end += 1
-        nxt = end + 1 if end < len(data) else end
-        lines.append(_Line(start, end, nxt, number))
-        if end == len(data):
+        nl = data.find(0x0A, start)
+        if nl == -1:
+            lines.append(_Line(start, total, total, number))
             break
+        nxt = nl + 1
+        lines.append(_Line(start, nl, nxt, number))
         start = nxt
         number += 1
     return lines
@@ -459,10 +459,14 @@ def parse_source_file(source: SourceInput) -> ParsedFile:
             break
 
         body_end = lines[end_index].start
-        authored_offsets = tuple(
-            raw_offsets[min(index, len(raw_offsets) - 1)]
-            for index in range(body_begin, body_end + 1)
-        )
+        max_offset_index = len(raw_offsets) - 1
+        if body_end <= max_offset_index:
+            authored_offsets = raw_offsets[body_begin : body_end + 1]
+        else:
+            authored_offsets = tuple(
+                raw_offsets[min(index, max_offset_index)]
+                for index in range(body_begin, body_end + 1)
+            )
         version = ParsedVersion(
             tag=version_header.version,
             parent=version_header.parent,

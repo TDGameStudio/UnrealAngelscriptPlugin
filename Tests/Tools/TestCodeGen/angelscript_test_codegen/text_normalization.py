@@ -8,6 +8,11 @@ def utf8_bom_length(raw: bytes) -> int:
 
 
 def first_invalid_utf8_offset(raw: bytes, begin: int) -> int | None:
+    try:
+        raw[begin:].decode("utf-8")
+        return None
+    except UnicodeDecodeError:
+        pass
     index = begin
     while index < len(raw):
         first = raw[index]
@@ -41,17 +46,24 @@ def first_invalid_utf8_offset(raw: bytes, begin: int) -> int | None:
 
 def normalize_container(raw: bytes) -> tuple[bytes, tuple[int, ...]]:
     begin = utf8_bom_length(raw)
+    total = len(raw)
+    cr = raw.find(0x0D, begin)
+    if cr == -1:
+        return raw[begin:], tuple(range(begin, total + 1))
+
     normalized = bytearray()
     raw_offsets: list[int] = []
     index = begin
-    while index < len(raw):
-        if raw[index] == 0x0D:
-            normalized.append(0x0A)
-            raw_offsets.append(index)
-            index += 2 if index + 1 < len(raw) and raw[index + 1] == 0x0A else 1
-        else:
-            normalized.append(raw[index])
-            raw_offsets.append(index)
-            index += 1
-    raw_offsets.append(len(raw))
+    while cr != -1:
+        if cr > index:
+            normalized.extend(raw[index:cr])
+            raw_offsets.extend(range(index, cr))
+        normalized.append(0x0A)
+        raw_offsets.append(cr)
+        index = cr + 2 if cr + 1 < total and raw[cr + 1] == 0x0A else cr + 1
+        cr = raw.find(0x0D, index)
+    if index < total:
+        normalized.extend(raw[index:total])
+        raw_offsets.extend(range(index, total))
+    raw_offsets.append(total)
     return bytes(normalized), tuple(raw_offsets)
