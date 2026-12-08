@@ -1,7 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "JIT/AngelscriptRuntimeJITBackend.h"
+#include "RuntimeJIT/AngelscriptRuntimeJITBackend.h"
 
 #include <atomic>
 

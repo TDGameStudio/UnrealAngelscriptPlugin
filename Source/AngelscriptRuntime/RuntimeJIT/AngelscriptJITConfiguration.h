@@ -2,7 +2,7 @@
 
 #include "CoreMinimal.h"
 
-#include "JIT/AngelscriptRuntimeJITBackend.h"
+#include "RuntimeJIT/AngelscriptRuntimeJITBackend.h"
 #include "RuntimeJIT/AngelscriptRuntimeJITState.h"
 
 struct FAngelscriptEngineConfig;

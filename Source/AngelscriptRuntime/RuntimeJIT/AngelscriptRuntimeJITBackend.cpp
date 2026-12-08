@@ -1,4 +1,4 @@
-#include "JIT/AngelscriptRuntimeJITBackend.h"
+#include "RuntimeJIT/AngelscriptRuntimeJITBackend.h"
 #include "RuntimeJIT/AngelscriptRuntimeJITSnapshot.h"
 
 namespace AngelscriptRuntimeJITBackend_Private

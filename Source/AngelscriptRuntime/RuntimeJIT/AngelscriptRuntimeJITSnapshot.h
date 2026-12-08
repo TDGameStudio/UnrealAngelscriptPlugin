@@ -3,7 +3,7 @@
 #include "CoreMinimal.h"
 
 #include "Core/Artifacts/AngelscriptFunctionRoute.h"
-#include "JIT/AngelscriptRuntimeJITBackend.h"
+#include "RuntimeJIT/AngelscriptRuntimeJITBackend.h"
 
 enum class EAngelscriptRuntimeJITSnapshotCaptureCode : uint8
 {
