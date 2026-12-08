@@ -491,7 +491,14 @@ namespace
 			FinishExpressionStatement(Advance); Out.IterationStatements.Add(Advance);
 		}
 		asCExpr* Element = ActOnMemberCall(Ref(Iterator), bMap ? TEXT("GetPair") : TEXT("Proceed"), {}, HeaderRange, HeaderRange);
-		Out.IterationStatements.Add(ActOnLocalVariable(Value.Type, Value.Name, Element, HeaderRange));
+		asSTypeSyntax ElementType = Value.Type;
+		if (Element && ElementType.bConst && ElementType.Reference != asETypeReferenceDirection::None
+			&& (Element->GetValueCategory() != asEValueCategory::LValue
+				|| (Element->GetExpressionType() && isa<asCBuiltinType>(Element->GetExpressionType()))))
+		{
+			ElementType.Reference = asETypeReferenceDirection::None;
+		}
+		Out.IterationStatements.Add(ActOnLocalVariable(MoveTemp(ElementType), Value.Name, Element, HeaderRange));
 		Out.Loop = ActOnForStart({}, Condition, MoveTemp(Increments), HeaderRange);
 		return true;
 	}

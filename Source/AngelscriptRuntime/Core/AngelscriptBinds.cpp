@@ -2976,7 +2976,7 @@ FAngelscriptBoundFunction FAngelscriptBinds::GenericMethod(FBindString Signature
 	return OnBindForTarget(FunctionId, UserData, nullptr, TEXT("generic method"), Signature);
 }
 
-void FAngelscriptBinds::BuildExistingHostMethodNameSet(TSet<FString>& OutOwnerColonMethod) const
+void FAngelscriptBinds::BuildExistingHostMethodNameSet(TSet<FString>& OutOwnerColonMethod, TSet<FString>* OutNamespaceColonGlobal) const
 {
 	if (!HostDefinitions)
 	{
@@ -2984,12 +2984,27 @@ void FAngelscriptBinds::BuildExistingHostMethodNameSet(TSet<FString>& OutOwnerCo
 	}
 	const TConstArrayView<asCScriptFunction*> AllFuncs = HostDefinitions->GetFunctions();
 	OutOwnerColonMethod.Reserve(AllFuncs.Num());
+	if (OutNamespaceColonGlobal)
+	{
+		OutNamespaceColonGlobal->Reserve(AllFuncs.Num() / 4);
+	}
 	for (const asCScriptFunction* Fn : AllFuncs)
 	{
-		if (Fn != nullptr && Fn->objectType != nullptr && Fn->name.GetLength() > 0)
+		if (Fn == nullptr || Fn->name.GetLength() == 0)
+		{
+			continue;
+		}
+		if (Fn->objectType != nullptr)
 		{
 			OutOwnerColonMethod.Add(FString::Printf(TEXT("%s::%s"),
 				UTF8_TO_TCHAR(Fn->objectType->name.AddressOf()),
+				UTF8_TO_TCHAR(Fn->name.AddressOf())));
+		}
+		else if (OutNamespaceColonGlobal != nullptr)
+		{
+			const ANSICHAR* Ns = Fn->GetNamespace();
+			OutNamespaceColonGlobal->Add(FString::Printf(TEXT("%s::%s"),
+				Ns != nullptr ? UTF8_TO_TCHAR(Ns) : TEXT(""),
 				UTF8_TO_TCHAR(Fn->name.AddressOf())));
 		}
 	}

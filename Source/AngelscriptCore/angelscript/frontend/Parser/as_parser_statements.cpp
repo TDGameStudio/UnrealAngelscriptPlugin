@@ -290,7 +290,11 @@ bool asCParser::ParseBody(const asSDirectiveProcessResult& Input, asCBodyFragmen
 			}
 			OutType.Range = Span(Begin, TypeEnd - 1);
 		}
-		else if (!ParseTypeSyntax(TypeEnd, Tokens.Num(), OutType)) return false;
+		else
+		{
+			TypeEnd = Begin;
+			if (!ParseTypeSyntax(TypeEnd, Tokens.Num(), OutType)) return false;
+		}
 		if (!Tokens.IsValidIndex(TypeEnd) || Tokens[TypeEnd].Kind != asETokenKind::Identifier) return false;
 		OutName = Text(TypeEnd++);
 		OutRange = Span(Begin, TypeEnd - 1);

@@ -201,7 +201,8 @@ namespace AngelscriptNativeBindingTable_Private
 		}
 
 		TSet<FString> ExistingMethodNames;
-		Binds.BuildExistingHostMethodNameSet(ExistingMethodNames);
+		TSet<FString> ExistingGlobalNames;
+		Binds.BuildExistingHostMethodNameSet(ExistingMethodNames, &ExistingGlobalNames);
 
 		int32 RegisteredStructs = 0;
 		int32 RegisteredFuncs = 0;
@@ -252,6 +253,38 @@ namespace AngelscriptNativeBindingTable_Private
 				++RegisteredStructs;
 			}
 
+			auto SanitizeEngineDllSig = [](const char* Raw) -> FAnsiString
+			{
+				FAnsiString Out;
+				for (const char* P = Raw; *P != '\0'; )
+				{
+					if (*P == '&')
+					{
+						Out.AppendChar('&');
+						++P;
+						const char* Q = P;
+						while (*Q == ' ' || *Q == '\t') ++Q;
+						if (FCStringAnsi::Strncmp(Q, "inout", 5) == 0 && (Q[5] == ' ' || Q[5] == '\t' || Q[5] == ',' || Q[5] == ')')) { P = Q + 5; continue; }
+						if (FCStringAnsi::Strncmp(Q, "out", 3) == 0 && (Q[3] == ' ' || Q[3] == '\t' || Q[3] == ',' || Q[3] == ')')) { P = Q + 3; continue; }
+						if (FCStringAnsi::Strncmp(Q, "in", 2) == 0 && (Q[2] == ' ' || Q[2] == '\t' || Q[2] == ',' || Q[2] == ')')) { P = Q + 2; continue; }
+						continue;
+					}
+					Out.AppendChar(*P++);
+				}
+				return Out;
+			};
+
+			auto ExtractFuncName = [](const char* Sig) -> FString
+			{
+				const char* Open = FCStringAnsi::Strchr(Sig, '(');
+				if (!Open) return FString();
+				const char* End = Open;
+				while (End > Sig && (End[-1] == ' ' || End[-1] == '\t')) --End;
+				const char* Start = End;
+				while (Start > Sig && (FCharAnsi::IsAlnum(Start[-1]) || Start[-1] == '_')) --Start;
+				return FString(static_cast<int32>(End - Start), UTF8_TO_TCHAR(Start));
+			};
+
 			for (uint32_t i = 0; i < Table->FuncCount; ++i)
 			{
 				const FAngelscriptNativeFuncDesc& Fn = Table->Funcs[i];
@@ -259,14 +292,21 @@ namespace AngelscriptNativeBindingTable_Private
 				{
 					continue;
 				}
+				const FAnsiString CleanSig = SanitizeEngineDllSig(Fn.AsSignature);
 
 				const bool bIsStatic = (Fn.Flags & FAngelscriptNativeBindingTableFlags::FuncStatic) != 0;
 				const bool bHasOwner = (Fn.OwnerType != nullptr && Fn.OwnerType[0] != '\0');
 
 				if (!bHasOwner)
 				{
+					const FString GlobalKey = FString::Printf(TEXT("::%s"), *ExtractFuncName(*CleanSig));
+					if (ExistingGlobalNames.Contains(GlobalKey))
+					{
+						++SkippedDuplicate;
+						continue;
+					}
 					FAngelscriptBoundFunction Bound = Binds.BindGlobalFunctionDirectForTarget(
-						Fn.AsSignature,
+						*CleanSig,
 						asFUNCTION(GAngelscriptNativeBindingTableGenericThunk),
 						asCALL_GENERIC,
 						ASAutoCaller::FunctionCaller::Make(),
@@ -276,9 +316,15 @@ namespace AngelscriptNativeBindingTable_Private
 				}
 				else if (bIsStatic)
 				{
+					const FString GlobalKey = FString::Printf(TEXT("%s::%s"), UTF8_TO_TCHAR(Fn.OwnerType), *ExtractFuncName(*CleanSig));
+					if (ExistingGlobalNames.Contains(GlobalKey))
+					{
+						++SkippedDuplicate;
+						continue;
+					}
 					FAngelscriptBinds::FNamespace Ns(Binds, Fn.OwnerType);
 					FAngelscriptBoundFunction Bound = Binds.BindGlobalFunctionDirectForTarget(
-						Fn.AsSignature,
+						*CleanSig,
 						asFUNCTION(GAngelscriptNativeBindingTableGenericThunk),
 						asCALL_GENERIC,
 						ASAutoCaller::FunctionCaller::Make(),
@@ -291,7 +337,7 @@ namespace AngelscriptNativeBindingTable_Private
 					int32 Status = 0;
 					FAngelscriptBoundFunction Bound = Binds.TryGenericMethodForOwner(
 						Fn.OwnerType,
-						Fn.AsSignature,
+						*CleanSig,
 						&GAngelscriptNativeBindingTableGenericThunk,
 						const_cast<FAngelscriptNativeFuncDesc*>(&Fn),
 						Status,

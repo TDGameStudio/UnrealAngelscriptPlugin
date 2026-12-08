@@ -848,7 +848,7 @@ void FAngelscriptClassGenerator::Analyze(FModuleData& ModuleData, FClassData& Cl
 			// A script const input reference can consume a native value input
 			// (for example UHT's const FString& representation). Keep the script
 			// parameter reference while publishing the interface's value pin ABI.
-			if (Type.bIsReference && Type.bIsConst && (RefFlags & asTM_OUTREF) == 0)
+			if (Type.bIsReference)
 			{
 				for (const FString& InterfaceName : ClassData.NewClass->ImplementedInterfaces)
 				{
@@ -863,11 +863,18 @@ void FAngelscriptClassGenerator::Analyze(FModuleData& ModuleData, FClassData& Cl
 						FProperty* Parameter = *It;
 						if (Parameter->HasAnyPropertyFlags(CPF_ReturnParm)) continue;
 						if (ParameterIndex++ != i) continue;
-						if (!Parameter->HasAnyPropertyFlags(CPF_OutParm | CPF_ReferenceParm)
+						if (Type.bIsConst && (RefFlags & asTM_OUTREF) == 0
+							&& !Parameter->HasAnyPropertyFlags(CPF_OutParm | CPF_ReferenceParm)
 							&& Type.MatchesProperty(Parameter, FAngelscriptType::EPropertyMatchType::OverrideArgument))
 						{
 							ArgDesc.bBlueprintByValue = true;
 							ArgDesc.bBlueprintInRef = ArgDesc.bBlueprintOutRef = ArgDesc.bInRefForceCopyOut = false;
+						}
+						else if (!Type.bIsConst && Parameter->HasAllPropertyFlags(CPF_OutParm | CPF_ReferenceParm)
+							&& Type.MatchesProperty(Parameter, FAngelscriptType::EPropertyMatchType::OverrideArgument))
+						{
+							ArgDesc.bBlueprintInRef = true;
+							ArgDesc.bBlueprintOutRef = false;
 						}
 						break;
 					}

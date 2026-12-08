@@ -1009,7 +1009,7 @@ namespace AngelscriptSnippet_Private
 		FString Header;
 		for (const FString& ModName : LibModuleNames)
 		{
-			Header += FString::Printf(TEXT("import %s;\n"), *ModName);
+			// Auto-discovery across script modules replaces retired import directives.
 			++OutPrependedLines;
 		}
 		return Header;

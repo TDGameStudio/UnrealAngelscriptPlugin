@@ -64,6 +64,37 @@ namespace
 			}
 			if (Character == TEXT('(')) { ++ParenDepth; Canonical.AppendChar(Character); ++Index; continue; }
 			if (Character == TEXT(')')) { --ParenDepth; Canonical.AppendChar(Character); ++Index; continue; }
+			if (Character == TEXT('=') && ParenDepth == 1)
+			{
+				// Skip default-argument expressions inside parameter list so
+				// overload collision detection matches regardless of default values.
+				int32 DefaultNestedDepth = 0;
+				bool bInString = false;
+				++Index;
+				while (Index < Source.Len())
+				{
+					const TCHAR C = Source[Index];
+					if (bInString)
+					{
+						if (C == TEXT('\\') && Index + 1 < Source.Len()) { Index += 2; continue; }
+						if (C == TEXT('"')) bInString = false;
+						++Index;
+						continue;
+					}
+					if (C == TEXT('"')) { bInString = true; ++Index; continue; }
+					if (C == TEXT('(') || C == TEXT('<') || C == TEXT('[')) { ++DefaultNestedDepth; ++Index; continue; }
+					if (C == TEXT(')') || C == TEXT('>') || C == TEXT(']'))
+					{
+						if (DefaultNestedDepth == 0 && C == TEXT(')')) break;
+						if (DefaultNestedDepth > 0) --DefaultNestedDepth;
+						++Index;
+						continue;
+					}
+					if (C == TEXT(',') && DefaultNestedDepth == 0) break;
+					++Index;
+				}
+				continue;
+			}
 			if (Character == TEXT('&') && ParenDepth > 0)
 			{
 				// Skip '&' modifiers inside parameter list for collision matching.
@@ -656,6 +687,24 @@ AS_FORCE_LINK const FAngelscriptBind Bind_RuntimeFunctionLibraries_Host(
 							if (Val.Equals(TEXT("true"), ESearchCase::IgnoreCase) || Val == TEXT("1")) DefaultSuffix = TEXT(" = true");
 							else if (Val.Equals(TEXT("false"), ESearchCase::IgnoreCase) || Val == TEXT("0")) DefaultSuffix = TEXT(" = false");
 						}
+						else if (const FEnumProperty* EnumProp = CastField<FEnumProperty>(P))
+						{
+							if (UEnum* Enum = EnumProp->GetEnum(); Enum && !Val.IsEmpty())
+							{
+								DefaultSuffix = Val.Contains(TEXT("::"))
+									? FString::Printf(TEXT(" = %s"), *Val)
+									: FString::Printf(TEXT(" = %s::%s"), *Enum->GetName(), *Val);
+							}
+						}
+						else if (const FByteProperty* ByteEnumProp = CastField<FByteProperty>(P); ByteEnumProp && ByteEnumProp->GetIntPropertyEnum())
+						{
+							if (!Val.IsEmpty())
+							{
+								DefaultSuffix = Val.Contains(TEXT("::"))
+									? FString::Printf(TEXT(" = %s"), *Val)
+									: FString::Printf(TEXT(" = %s::%s"), *ByteEnumProp->GetIntPropertyEnum()->GetName(), *Val);
+							}
+						}
 						else if (CastField<FIntProperty>(P) || CastField<FUInt32Property>(P) || CastField<FInt64Property>(P) || CastField<FByteProperty>(P) || CastField<FFloatProperty>(P) || CastField<FDoubleProperty>(P))
 						{
 							if (!Val.IsEmpty() && (FChar::IsDigit(Val[0]) || Val[0] == TEXT('-') || Val[0] == TEXT('.')))
@@ -672,7 +721,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_RuntimeFunctionLibraries_Host(
 						{
 							DefaultSuffix = TEXT(" = NAME_None");
 						}
-						else if (CastField<FObjectProperty>(P) && (Val.IsEmpty() || Val == TEXT("nullptr") || Val == TEXT("NULL") || Val == TEXT("0")))
+						else if (CastField<FObjectProperty>(P) && (Val.IsEmpty() || Val == TEXT("None") || Val == TEXT("nullptr") || Val == TEXT("NULL") || Val == TEXT("0")))
 						{
 							DefaultSuffix = TEXT(" = nullptr");
 						}
