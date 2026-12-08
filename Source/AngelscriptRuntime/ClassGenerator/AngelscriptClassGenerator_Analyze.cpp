@@ -813,7 +813,22 @@ void FAngelscriptClassGenerator::Analyze(FModuleData& ModuleData, FClassData& Cl
 					}
 					else
 					{
-						ArgDesc.bBlueprintInRef = true;
+						bool bHasUParamRef = false;
+						if (const FString* RefParams = FunctionDesc->Meta.Find(TEXT("__AS_UPARAM_RefParams")))
+						{
+							TArray<FString> Parts;
+							RefParams->ParseIntoArray(Parts, TEXT(","), true);
+							const FString IndexStr = FString::FromInt(i);
+							bHasUParamRef = Parts.Contains(IndexStr);
+						}
+						if (bHasUParamRef)
+						{
+							ArgDesc.bBlueprintInRef = true;
+						}
+						else
+						{
+							ArgDesc.bBlueprintOutRef = true;
+						}
 					}
 				}
 				else if ((RefFlags & asTM_OUTREF) != 0)

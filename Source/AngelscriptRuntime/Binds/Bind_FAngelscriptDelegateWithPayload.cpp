@@ -40,7 +40,7 @@ struct FAngelscriptDelegateWithPayloadBinds
  * |     UObject Object, const FName& FunctionName);                                            | @param FunctionName Reflected function name; incompatible signatures raise a script exception.                       |
  * +--------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------+
  * | void FAngelscriptDelegateWithPayload.BindWithPayload(                                      | Binds a one-parameter void UFUNCTION and copies the supplied payload.                                                |
- * |     UObject Object, const FName& FunctionName, const ?&in Payload);                        | @param FunctionName Reflected function name whose parameter must match Payload.                                      |
+ * |     UObject Object, const FName& FunctionName, const ?& Payload);                        | @param FunctionName Reflected function name whose parameter must match Payload.                                      |
  * |                                                                                            | @param Payload Struct, primitive, or byte-sized enum value retained by the delegate.                                 |
  * +--------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------+
  */
@@ -59,7 +59,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AngelscriptDelegateWithPayload(
 			"void BindUFunction(UObject Object, const FName& FunctionName)",
 			&FAngelscriptDelegateWithPayloadBinds::BindUFunction);
 		DelegateType.Method(
-			"void BindWithPayload(UObject Object, const FName& FunctionName, const ?&in Payload)",
+			"void BindWithPayload(UObject Object, const FName& FunctionName, const ?& Payload)",
 			&FAngelscriptDelegateWithPayloadBinds::BindWithPayload);
 	});
 

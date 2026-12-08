@@ -23,7 +23,6 @@ static const FName NAME_Signature_ToolTip("ToolTip");
 static const FName NAME_Signature_Category("Category");
 static const FName NAME_Signature_ScriptMixin("ScriptMixin");
 static const FName NAME_Signature_ScriptTrivial("ScriptTrivial");
-static const FName NAME_Signature_NotAngelscriptProperty("NotAngelscriptProperty");
 static const FName NAME_AS_Tooltip("ScriptTooltip");
 static const FName NAME_AS_BlueprintProtected("BlueprintProtected");
 static const FName NAME_Function_DeprecatedFunction("DeprecatedFunction");
@@ -60,7 +59,6 @@ struct FAngelscriptFunctionSignature
 	FString ValidationError;
 
 	bool bGlobalScope = false;
-	bool bNotAngelscriptProperty = false;
 	bool bTrivial = false;
 	bool bBlueprintProtected = false;
 	FString ScriptName;
@@ -299,7 +297,6 @@ struct FAngelscriptFunctionSignature
 		if (ScriptName == TEXT("-"))
 			return;
 
-		bNotAngelscriptProperty = HasFuncMeta(NAME_Signature_NotAngelscriptProperty);
 		bTrivial = HasFuncMeta(NAME_Signature_ScriptTrivial);
 		// GetBoolMetaData has non-trivial semantics (treats "true" specifically); keep the direct call.
 		bBlueprintProtected = Function->GetBoolMetaData(NAME_AS_BlueprintProtected);
@@ -469,7 +466,6 @@ struct FAngelscriptFunctionSignature
 		bStaticInUnreal = DBBind.bStaticInUnreal;
 		bStaticInScript = DBBind.bStaticInScript;
 		bGlobalScope = DBBind.bGlobalScope;
-		bNotAngelscriptProperty = DBBind.bNotAngelscriptProperty;
 		bTrivial = DBBind.bTrivial;
 		ClassName = DBBind.ClassName.Len() != 0 ? DBBind.ClassName : InType->GetAngelscriptTypeName();
 		bAllTypesValid = bInitTypes;
@@ -526,7 +522,6 @@ struct FAngelscriptFunctionSignature
 		DBBind.bStaticInUnreal = bStaticInUnreal;
 		DBBind.bStaticInScript = bStaticInScript;
 		DBBind.bGlobalScope = bGlobalScope;
-		DBBind.bNotAngelscriptProperty = bNotAngelscriptProperty;
 		DBBind.bTrivial = bTrivial;
 		if (Function->HasAnyFunctionFlags(FUNC_BlueprintEvent))
 			DBBind.ScriptName = ScriptName;
@@ -562,7 +557,7 @@ struct FAngelscriptFunctionSignature
 		FAngelscriptEngine& TargetEngine = BoundFunction.GetTargetEngine();
 		const int32 FunctionId = BoundFunction.GetFunctionId();
 #if !WITH_EDITOR
-		if (WorldContextArgument != -1 || bNotAngelscriptProperty || bBlueprintProtected || DeterminesOutputTypeArgument != -1)
+		if (WorldContextArgument != -1 || bBlueprintProtected || DeterminesOutputTypeArgument != -1)
 #endif
 		{
 			auto* ScriptFunction = static_cast<asCScriptFunction*>(BoundFunction.GetFunction());
@@ -581,11 +576,6 @@ struct FAngelscriptFunctionSignature
 				if (DeterminesOutputTypeArgument != -1)
 				{
 					ScriptFunction->determinesOutputTypeArgumentIndex = DeterminesOutputTypeArgument;
-				}
-
-				if (bNotAngelscriptProperty)
-				{
-					ScriptFunction->SetProperty(false);
 				}
 
 				if (bBlueprintProtected)

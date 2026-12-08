@@ -334,7 +334,7 @@ FString GetSignatureStringForFunction(UFunction* Function)
 
 			Arguments += Type.GetAngelscriptDeclaration();
 
-			// Hint that we should make this &in to match the signature
+			// Hint that we should make this & to match the signature
 			if ((Property->PropertyFlags & CPF_ReferenceParm) != 0 && (Property->PropertyFlags & CPF_ConstParm) != 0)
 				Arguments += TEXT("in");
 

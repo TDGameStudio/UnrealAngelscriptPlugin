@@ -341,7 +341,6 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptBoundFunction
 
 	FAngelscriptBoundFunction& EditorOnly(bool bEditorOnly = true);
 	FAngelscriptBoundFunction& Deprecated(const ANSICHAR* DeprecationMessage);
-	FAngelscriptBoundFunction& PropertyAccessor(bool bPropertyAccessor = true);
 	FAngelscriptBoundFunction& GeneratedAccessor(bool bGeneratedAccessor = true);
 	FAngelscriptBoundFunction& NoDiscard(bool bNoDiscard = true);
 	FAngelscriptBoundFunction& WorldContext(bool bRequiresWorldContext = true);

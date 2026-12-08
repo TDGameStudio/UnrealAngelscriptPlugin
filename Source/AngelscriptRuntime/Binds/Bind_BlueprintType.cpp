@@ -2900,7 +2900,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TObjectPtr_MethodSurface(
 			"TObjectPtr<T>& opAssign(const TObjectPtr<T>& Other)",
 			&FAngelscriptBlueprintTypeBinds::AssignObjectPtr);
 		TObjectPtr_.TemplateCallback(
-			"bool f(int&in Type, int&out ErrorMessage)",
+			"bool f(const int& Type, int& ErrorMessage)",
 			&FAngelscriptBlueprintTypeBinds::ValidateObjectPtrTemplate);
 
 		TObjectPtr_.ImplicitConstructor(
@@ -2949,7 +2949,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TSubclassOf_MethodSurface(
 			"TSubclassOf<T>& opAssign(const TSubclassOf<T>& Other)",
 			FUNC_TRIVIAL(FAngelscriptSubclassOfHelpers::Assign));
 		TSubclassOf_.TemplateCallback(
-			"bool f(int&in Type, int&out ErrorMessage)",
+			"bool f(const int& Type, int& ErrorMessage)",
 			&FAngelscriptBlueprintTypeBinds::ValidateSubclassOfTemplate);
 
 		TSubclassOf_.ImplicitConstructor(
@@ -3015,7 +3015,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TWeakObjectPtr_MethodSurface(
 			"TWeakObjectPtr<T>& opAssign(const TWeakObjectPtr<T>& Other)",
 			&FAngelscriptBlueprintTypeBinds::AssignWeakObjectPtr);
 		TWeakObjectPtr_.TemplateCallback(
-			"bool f(int&in Type, int&out ErrorMessage)",
+			"bool f(const int& Type, int& ErrorMessage)",
 			&FAngelscriptBlueprintTypeBinds::ValidateWeakObjectPtrTemplate);
 
 		TWeakObjectPtr_.ImplicitConstructor(

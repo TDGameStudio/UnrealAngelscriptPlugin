@@ -4,9 +4,9 @@
 
 namespace AngelscriptOfflineContract
 {
-	inline constexpr int32 SchemaMajorVersion = 1;
+	inline constexpr int32 SchemaMajorVersion = 2;
 	inline constexpr int32 SchemaMinorVersion = 0;
-	inline constexpr TCHAR SchemaVersion[] = TEXT("1.0");
+	inline constexpr TCHAR SchemaVersion[] = TEXT("2.0");
 	inline constexpr TCHAR SymbolIdentityVersion[] = TEXT("symbol-id-v1");
 	inline constexpr TCHAR ModuleIdentityVersion[] = TEXT("module-id-v1");
 	inline constexpr TCHAR AdapterIdentityVersion[] = TEXT("adapter-id-v1");
@@ -160,7 +160,6 @@ namespace AngelscriptOfflineContract
 		FOriginRecord Origin;
 		bool bConst = false;
 		bool bStatic = false;
-		bool bPropertyAccessor = false;
 		bool bFinal = false;
 		bool bOverride = false;
 	};

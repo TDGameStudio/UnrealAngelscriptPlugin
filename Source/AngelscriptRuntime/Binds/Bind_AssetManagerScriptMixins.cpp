@@ -11,7 +11,7 @@
  * | void AssetManager.CallOrRegister_OnCompletedInitialScan(UObject Object, FName Function); | Invokes Object.Function after the initial scan, or immediately if scanning has already completed.                  |
  * |                                                                                          | @param Object Callback receiver. @param Function Reflected no-argument callback name.                              |
  * +------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------+
- * | bool AssetManager.GetPrimaryAssetData(const FPrimaryAssetId& Id, FAssetData&out Data);   | Looks up already-scanned metadata. @param Id Primary asset identifier. @param Data Receives metadata.              |
+ * | bool AssetManager.GetPrimaryAssetData(const FPrimaryAssetId& Id, FAssetData& Data);   | Looks up already-scanned metadata. @param Id Primary asset identifier. @param Data Receives metadata.              |
  * +------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------+
  * | UObject AssetManager.GetPrimaryAssetObject(const FPrimaryAssetId& Id);                   | Returns the loaded primary asset object, or null when it is not resident.                                          |
  * |                                                                                          | @param Id Primary asset identifier.                                                                                |
@@ -55,15 +55,15 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AssetManagerScriptMixins_Host(
 		if (!Binds.IsSharedDefinitions()) return;
 
 		auto AssetManager = Binds.ExistingClassForTarget("UAssetManager");
-		AssetManager.Method("bool GetPrimaryAssetData(const FPrimaryAssetId& PrimaryAssetId, FAssetData&out AssetData)",
+		AssetManager.Method("bool GetPrimaryAssetData(const FPrimaryAssetId& PrimaryAssetId, FAssetData& AssetData)",
 			&UAssetManagerMixinLibrary::GetPrimaryAssetData);
-		AssetManager.Method("bool GetPrimaryAssetDataList(FPrimaryAssetType PrimaryAssetType, TArray<FAssetData>&out AssetDataList)",
+		AssetManager.Method("bool GetPrimaryAssetDataList(FPrimaryAssetType PrimaryAssetType, TArray<FAssetData>& AssetDataList)",
 			&UAssetManagerMixinLibrary::GetPrimaryAssetDataList);
 		AssetManager.Method("UObject GetPrimaryAssetObject(const FPrimaryAssetId& PrimaryAssetId)",
 			&UAssetManagerMixinLibrary::GetPrimaryAssetObject);
 		AssetManager.Method("FPrimaryAssetId GetPrimaryAssetIdForObject(UObject Object)",
 			&UAssetManagerMixinLibrary::GetPrimaryAssetIdForObject);
-		AssetManager.Method("bool GetPrimaryAssetIdList(FPrimaryAssetType PrimaryAssetType, TArray<FPrimaryAssetId>&out PrimaryAssetIdList)",
+		AssetManager.Method("bool GetPrimaryAssetIdList(FPrimaryAssetType PrimaryAssetType, TArray<FPrimaryAssetId>& PrimaryAssetIdList)",
 			&UAssetManagerMixinLibrary::GetPrimaryAssetIdList);
 		AssetManager.Method("void CallOrRegister_OnCompletedInitialScan(UObject Object, const FName& FunctionName)",
 			&UAssetManagerMixinLibrary::CallOrRegister_OnCompletedInitialScan);

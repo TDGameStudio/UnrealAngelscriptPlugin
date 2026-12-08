@@ -378,10 +378,10 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TSet_MethodSurface(
 			.NativeTemplateInstantiatedCall("FAngelscriptSetBinds::Destruct", false, false, false);
 
 		TSet_.TemplateCallback(
-			"bool f(int&in Type, int&out ErrorMessage)",
+			"bool f(const int& Type, int& ErrorMessage)",
 			&ValidateSetOperations);
 
-		TSet_.Method("void Add(const T&in if_handle_then_const Value)", &FAngelscriptSetBinds::Add)
+		TSet_.Method("void Add(const T& if_handle_then_const Value)", &FAngelscriptSetBinds::Add)
 			.PassScriptObjectTypeAsFirstParam()
 			.NativeTemplateInstantiatedCall("FAngelscriptSetBinds::Add", false, true, true);
 
@@ -393,11 +393,11 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TSet_MethodSurface(
 			.PassScriptObjectTypeAsFirstParam()
 			.NativeTemplateInstantiatedCall("FAngelscriptSetBinds::AppendSet", false, true, true);
 
-		TSet_.Method("bool Contains(const T&in if_handle_then_const Value) const", &FAngelscriptSetBinds::Contains)
+		TSet_.Method("bool Contains(const T& if_handle_then_const Value) const", &FAngelscriptSetBinds::Contains)
 			.PassScriptObjectTypeAsFirstParam()
 			.NativeTemplateInstantiatedCall("FAngelscriptSetBinds::Contains", true, true, false);
 
-		TSet_.Method("bool Remove(const T&in if_handle_then_const Value)", &FAngelscriptSetBinds::Remove)
+		TSet_.Method("bool Remove(const T& if_handle_then_const Value)", &FAngelscriptSetBinds::Remove)
 			.PassScriptObjectTypeAsFirstParam()
 			.NativeTemplateInstantiatedCall("FAngelscriptSetBinds::Remove", false, true, true);
 
@@ -445,9 +445,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TSet_MethodSurface(
 		TSet_.Method("int opForBegin()", &FAngelscriptSetIterationBinds::OpForBegin).PassScriptObjectTypeAsFirstParam();
 		TSet_.Method("int opForBegin() const", &FAngelscriptSetIterationBinds::OpForBegin).PassScriptObjectTypeAsFirstParam();
 		TSet_.Method("bool opForEnd(const int Iterator) const", &FAngelscriptSetIterationBinds::OpForEnd);
-		TSet_.Method("void opForNext(int&inout Iterator)", &FAngelscriptSetIterationBinds::OpForNext)
+		TSet_.Method("void opForNext(int& Iterator)", &FAngelscriptSetIterationBinds::OpForNext)
 			.PassScriptObjectTypeAsFirstParam();
-		TSet_.Method("void opForNext(int&inout Iterator) const", &FAngelscriptSetIterationBinds::OpForNext)
+		TSet_.Method("void opForNext(int& Iterator) const", &FAngelscriptSetIterationBinds::OpForNext)
 			.PassScriptObjectTypeAsFirstParam();
 		TSet_.Method("T& opForValue(const int Iterator)", &FAngelscriptSetIterationBinds::OpForValue)
 			.PassScriptObjectTypeAsFirstParam();

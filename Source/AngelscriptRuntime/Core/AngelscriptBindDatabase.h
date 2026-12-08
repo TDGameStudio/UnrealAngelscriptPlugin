@@ -54,7 +54,6 @@ struct FAngelscriptMethodBind
 	bool bStaticInUnreal = false;
 	bool bStaticInScript = false;
 	bool bGlobalScope = false;
-	bool bNotAngelscriptProperty = false;
 	bool bTrivial = false;
 
 	// * Temporary state
@@ -67,7 +66,6 @@ struct FAngelscriptMethodBind
 		Archive << Data.bStaticInUnreal;
 		Archive << Data.bStaticInScript;
 		Archive << Data.bGlobalScope;
-		Archive << Data.bNotAngelscriptProperty;
 		Archive << Data.bTrivial;
 		Archive << Data.WorldContextArgument;
 		Archive << Data.DeterminesOutputTypeArgument;
@@ -114,7 +112,7 @@ class ANGELSCRIPTRUNTIME_API FAngelscriptBindDatabase
 {
 public:
 	static constexpr uint32 CacheMagic = 0x41534244U;
-	static constexpr int32 CacheVersion = 1;
+	static constexpr int32 CacheVersion = 2;
 
 	static FAngelscriptBindDatabase& Get();
 	

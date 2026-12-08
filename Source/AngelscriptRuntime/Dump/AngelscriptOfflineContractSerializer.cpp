@@ -244,9 +244,6 @@ namespace AngelscriptOfflineContract
 				Parameters.Add(ParameterJson(Parameter));
 			}
 			Result.Set(TEXT("parameters"), MoveTemp(Parameters));
-			Result.Set(TEXT("propertyAccessor"),
-				FCanonicalJsonValue::Boolean(
-					Callable.bPropertyAccessor));
 			Result.Set(TEXT("returnType"),
 				FCanonicalJsonValue::String(Callable.ReturnType));
 			Result.Set(TEXT("stableId"),

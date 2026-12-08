@@ -1065,8 +1065,6 @@ void FAngelscriptPreprocessor::ParseIntoChunks(FFile& File)
 	int32 MacroExitScope = -1;
 	int32 PrevCommentStart = -1;
 	int32 PrevCommentEnd = -1;
-	int32 NameLiteralStart = -1;
-	int32 FormatStringStart = -1;
 	int32 LineNumber = 1;
 	int32 EnumValueIndex = 0;
 
@@ -1491,16 +1489,7 @@ void FAngelscriptPreprocessor::ParseIntoChunks(FFile& File)
 			}
 		break;
 		case 'n':
-			// Name literals
-			if ((RawSize - ChunkEnd) >= 3
-				&& !bInComment
-				&& !bInString
-				&& IsStartOfIdentifier()
-				&& File.RawCode[ChunkEnd+1] == '"')
-			{
-				NameLiteralStart = ChunkEnd;
-			}
-			else if ((RawSize - ChunkEnd) >= 10
+			if ((RawSize - ChunkEnd) >= 10
 				&& FCString::Strncmp(&File.RawCode[ChunkEnd], TEXT("namespace"), 9) == 0
 				&& IsWhitespace(File.RawCode[ChunkEnd+9])
 				&& IsTopLevelScope()
@@ -1535,17 +1524,6 @@ void FAngelscriptPreprocessor::ParseIntoChunks(FFile& File)
 				{
 					NamespaceStack.Add(NamespaceName);
 				}
-			}
-		break;
-		case 'f':
-			// F-Strings
-			if ((RawSize - ChunkEnd) >= 3
-				&& !bInComment
-				&& !bInString
-				&& IsStartOfIdentifier()
-				&& File.RawCode[ChunkEnd+1] == '"')
-			{
-				FormatStringStart = ChunkEnd;
 			}
 		break;
 		case '(':
@@ -1668,20 +1646,6 @@ void FAngelscriptPreprocessor::ParseIntoChunks(FFile& File)
 				if (!bInEscapeSequence)
 				{
 					bInString = !bInString;
-
-					if (!bInString && NameLiteralStart != -1 && NameLiteralStart >= ChunkStart)
-					{
-						PendingReplaces.Add({NameLiteralStart-ChunkStart, ChunkEnd-ChunkStart+1,
-							GenerateStaticName(File, File.RawCode.Mid(NameLiteralStart+2, ChunkEnd - NameLiteralStart - 2))});
-						NameLiteralStart = -1;
-					}
-					else if (!bInString && FormatStringStart != -1 && FormatStringStart >= ChunkStart)
-					{
-						FString FormatStr = File.RawCode.Mid(FormatStringStart + 2, ChunkEnd - FormatStringStart - 2);
-						FString GeneratedCode = GenerateFormatString(File, FormatStr);
-						PendingReplaces.Add({FormatStringStart-ChunkStart, ChunkEnd-ChunkStart+1, GeneratedCode});
-						FormatStringStart = -1;
-					}
 				}
 			}
 		break;
@@ -1693,8 +1657,6 @@ void FAngelscriptPreprocessor::ParseIntoChunks(FFile& File)
 				PrevCommentEnd = ChunkEnd;
 			}
 
-			NameLiteralStart = -1;
-			FormatStringStart = -1;
 			++LineNumber;
 		break;
 		}
@@ -1796,9 +1758,10 @@ void FAngelscriptPreprocessor::CondenseFromChunks(FFile& File)
 
 void FAngelscriptPreprocessor::PostProcessRangeBasedFor(FFile& File)
 {
-	UE::Angelscript::Frontend::LowerRangeBasedForTokens(
-		File.ProcessedCode,
-		File.ProcessedSourceProvenance);
+	// Range-based `for (decl : range)` is now natively parsed and lowered by the
+	// compiler frontend (ParseForStatement -> TryActOnNativeContainerForeach),
+	// preserving exact source locations and supporting TMap TPair<K, V> iteration.
+	(void)File;
 }
 
 void FAngelscriptPreprocessor::RejectRetiredLiteralAssets(FFile& File)

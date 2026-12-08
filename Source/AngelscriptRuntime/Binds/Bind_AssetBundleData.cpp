@@ -52,7 +52,7 @@ struct FAngelscriptAssetBundleDataBinds
  * +--------------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------+
  * | void FAssetBundleData.SetBundleAssets(FName BundleName, const TArray<FTopLevelAssetPath>& Paths);| Replaces BundleName paths. @param Paths Paths copied into bundle data.          |
  * +--------------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------+
- * | bool FAssetBundleData.FindEntry(FName BundleName, FAssetBundleEntry&out OutEntry) const;         | Copies a matching entry. @param OutEntry Receives an independent safe copy.     |
+ * | bool FAssetBundleData.FindEntry(FName BundleName, FAssetBundleEntry& OutEntry) const;         | Copies a matching entry. @param OutEntry Receives an independent safe copy.     |
  * +--------------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------+
  */
 AS_FORCE_LINK const FAngelscriptBind Bind_AssetBundleData_Type(
@@ -101,7 +101,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AssetBundleData(
 		Data.Method("void AddBundleAsset(FName BundleName, const FTopLevelAssetPath& AssetPath)", METHOD_TRIVIAL(FAssetBundleData, AddBundleAsset));
 		Data.Method("void AddBundleAssets(FName BundleName, const TArray<FTopLevelAssetPath>& AssetPaths)", METHOD_TRIVIAL(FAssetBundleData, AddBundleAssets));
 		Data.Method("void SetBundleAssets(FName BundleName, const TArray<FTopLevelAssetPath>& AssetPaths)", &FAngelscriptAssetBundleDataBinds::SetBundleAssets);
-		Data.Method("bool FindEntry(FName BundleName, FAssetBundleEntry&out OutEntry) const", &FAngelscriptAssetBundleDataBinds::FindEntry);
+		Data.Method("bool FindEntry(FName BundleName, FAssetBundleEntry& OutEntry) const", &FAngelscriptAssetBundleDataBinds::FindEntry);
 		Data.Method("void Reset()", METHOD_TRIVIAL(FAssetBundleData, Reset));
 		Data.Method("FString ToDebugString() const", METHOD_TRIVIAL(FAssetBundleData, ToDebugString));
 	});

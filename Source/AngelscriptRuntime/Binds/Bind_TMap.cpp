@@ -512,11 +512,13 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TMap_TypeDeclarations(
             static_assert(alignof(FNativeMapIterator)==alignof(FMapIterator));
             Binds.ValueClassForTarget<FNativeMapIterator>("TMapIterator<class K, class V>",IteratorFlags);
             Binds.ValueClassForTarget<FNativeMapIterator>("TMapConstIterator<class K, class V>",IteratorFlags);
+            Binds.ValueClassForTarget<FNativeMapIterator>("TPair<class K, class V>",IteratorFlags);
         }
         else
         {
             Binds.ValueClassForTarget<FMapIterator>("TMapIterator<class K, class V>",IteratorFlags);
             Binds.ValueClassForTarget<FMapIterator>("TMapConstIterator<class K, class V>",IteratorFlags);
+            Binds.ValueClassForTarget<FMapIterator>("TPair<class K, class V>",IteratorFlags);
         }
 	});
 
@@ -529,6 +531,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TMap_MethodSurface(
         {
             Binds.ExistingClassForTarget("TMap<K,V>").SetNativeTemplateFactoryForTarget(
                 &UE::Angelscript::Private::BindNativeMapInstance, &UE::Angelscript::Private::DescribeNativeMapInstance);
+            Binds.ExistingClassForTarget("TPair<K,V>").SetNativeTemplateFactoryForTarget(
+                &UE::Angelscript::Private::BindNativePairInstance, &UE::Angelscript::Private::DescribeNativePairInstance);
             for(const char* Name:{"TMapIterator<K,V>","TMapConstIterator<K,V>"})
             {
                 auto Iterator=Binds.ExistingClassForTarget(Name);
@@ -545,30 +549,30 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TMap_MethodSurface(
 			.PassScriptObjectTypeAsFirstParam()
 			.NativeTemplateInstantiatedCall("FAngelscriptMapBinds::Destruct", false, false, false);
 
-		TMap_.TemplateCallback("bool f(int&in Type, int&out ErrorMessage)", &ValidateMapOperations);
+		TMap_.TemplateCallback("bool f(const int& Type, int& ErrorMessage)", &ValidateMapOperations);
 
-		TMap_.Method("V& opIndex(const K&in if_handle_then_const Key)", &FAngelscriptMapBinds::OpIndex)
+		TMap_.Method("V& opIndex(const K& if_handle_then_const Key)", &FAngelscriptMapBinds::OpIndex)
 			.PassScriptObjectTypeAsFirstParam()
 			.NativeTemplateInstantiatedCall("FAngelscriptMapBinds::OpIndex", false, true, false);
 
 		TMap_.Method(
-			"const V& opIndex(const K&in if_handle_then_const Key) const",
+			"const V& opIndex(const K& if_handle_then_const Key) const",
 			&FAngelscriptMapBinds::OpIndex)
 			.PassScriptObjectTypeAsFirstParam()
 			.NativeTemplateInstantiatedCall("FAngelscriptMapBinds::OpIndex", false, true, false);
 
 		TMap_.Method(
-			"void Add(const K&in if_handle_then_const Key, const V&in if_handle_then_const Value)",
+			"void Add(const K& if_handle_then_const Key, const V& if_handle_then_const Value)",
 			&FAngelscriptMapBinds::Add)
 			.PassScriptObjectTypeAsFirstParam()
 			.NativeTemplateInstantiatedCall("FAngelscriptMapBinds::Add", false, true, true);
 
-		TMap_.Method("bool Contains(const K&in if_handle_then_const Key) const", &FAngelscriptMapBinds::Contains)
+		TMap_.Method("bool Contains(const K& if_handle_then_const Key) const", &FAngelscriptMapBinds::Contains)
 			.PassScriptObjectTypeAsFirstParam()
 			.NativeTemplateInstantiatedCall("FAngelscriptMapBinds::Contains", true, true, false);
 
 		TMap_.Method(
-			"bool RemoveAndCopyValue(const K&in if_handle_then_const Key, V&out OutValue)",
+			"bool RemoveAndCopyValue(const K& if_handle_then_const Key, V& OutValue)",
 			&FAngelscriptMapBinds::RemoveAndCopyValue)
 			.PassScriptObjectTypeAsFirstParam()
 			.NativeTemplateInstantiatedCall(
@@ -577,26 +581,26 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TMap_MethodSurface(
 				true,
 				true);
 
-		TMap_.Method("bool Remove(const K&in if_handle_then_const Key)", &FAngelscriptMapBinds::Remove)
+		TMap_.Method("bool Remove(const K& if_handle_then_const Key)", &FAngelscriptMapBinds::Remove)
 			.PassScriptObjectTypeAsFirstParam()
 			.NativeTemplateInstantiatedCall("FAngelscriptMapBinds::Remove", true, true, true);
 
 		TMap_.Method("int32 Num() const", FUNC_TRIVIAL(FAngelscriptMapBinds::Num));
 		TMap_.Method("bool IsEmpty() const", FUNC_TRIVIAL(FAngelscriptMapBinds::IsEmpty));
 
-		TMap_.Method("V& FindOrAdd(const K&in if_handle_then_const Key)", FUNC(FAngelscriptMapBinds::FindOrAdd_Defaulted))
+		TMap_.Method("V& FindOrAdd(const K& if_handle_then_const Key)", FUNC(FAngelscriptMapBinds::FindOrAdd_Defaulted))
 			.PassScriptObjectTypeAsFirstParam()
 			.Documentation(TEXT("Find the value associated with the key. If none exists, add and return a new value using the default constructor."));
 
 		TMap_.Method(
-			"V& FindOrAdd(const K&in if_handle_then_const Key, const V&in if_handle_then_const DefaultValue)",
+			"V& FindOrAdd(const K& if_handle_then_const Key, const V& if_handle_then_const DefaultValue)",
 			&FAngelscriptMapBinds::FindOrAdd)
 			.PassScriptObjectTypeAsFirstParam()
 			.NativeTemplateInstantiatedCall("FAngelscriptMapBinds::FindOrAdd", false, false, false)
 			.Documentation(TEXT("Find the value associated with the key. If none exists, add and return new value set to DefaultValue."));
 
 		TMap_.Method(
-			"bool Find(const K&in if_handle_then_const Key, V&out OutValue) const",
+			"bool Find(const K& if_handle_then_const Key, V& OutValue) const",
 			&FAngelscriptMapBinds::Find)
 			.PassScriptObjectTypeAsFirstParam()
 			.NativeTemplateInstantiatedCall("FAngelscriptMapBinds::Find", false, true, true)
@@ -661,9 +665,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TMap_MethodSurface(
 
 		TMap_.Method("bool opForEnd(const int Iterator) const", &FAngelscriptMapForeachBinds::End);
 
-		TMap_.Method("void opForNext(int&inout Iterator)", &FAngelscriptMapForeachBinds::Next)
+		TMap_.Method("void opForNext(int& Iterator)", &FAngelscriptMapForeachBinds::Next)
 			.PassScriptObjectTypeAsFirstParam();
-		TMap_.Method("void opForNext(int&inout Iterator) const", &FAngelscriptMapForeachBinds::Next)
+		TMap_.Method("void opForNext(int& Iterator) const", &FAngelscriptMapForeachBinds::Next)
 			.PassScriptObjectTypeAsFirstParam();
 
 		TMap_.Method("V& opForValue(const int Iterator)", &FAngelscriptMapForeachBinds::Value)

@@ -19,7 +19,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UAnimInstance(
         Animation.Method("bool Montage_GetIsStopped(const UAnimMontage Montage) const", METHOD_TRIVIAL(UAnimInstance, Montage_GetIsStopped));
         Animation.Method("float32 Montage_GetPosition(const UAnimMontage Montage) const", METHOD_TRIVIAL(UAnimInstance, Montage_GetPosition));
         Animation.Method("FName Montage_GetCurrentSection(const UAnimMontage Montage = nullptr) const", METHOD_TRIVIAL(UAnimInstance, Montage_GetCurrentSection));
-        Animation.Method("bool GetCurveValueWithDefault(FName CurveName, float32 DefaultValue, float32&out OutValue) const", METHOD_TRIVIAL(UAnimInstance, GetCurveValueWithDefault));
+        Animation.Method("bool GetCurveValueWithDefault(FName CurveName, float32 DefaultValue, float32& OutValue) const", METHOD_TRIVIAL(UAnimInstance, GetCurveValueWithDefault));
     });
 
 namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UAnimInstance() { return 1; } }

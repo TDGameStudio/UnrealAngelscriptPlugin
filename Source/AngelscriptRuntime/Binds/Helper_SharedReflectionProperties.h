@@ -47,7 +47,7 @@ namespace UE::Angelscript::SharedReflection
 		}
 
 		static const TSet<FString> ReservedKeywords = {
-			TEXT("in"), TEXT("out"), TEXT("inout"), TEXT("ref"), TEXT("const"), TEXT("cast"),
+			TEXT("ref"), TEXT("const"), TEXT("cast"),
 			TEXT("class"), TEXT("struct"), TEXT("enum"), TEXT("namespace"), TEXT("default"),
 			TEXT("null"), TEXT("nullptr"), TEXT("true"), TEXT("false"), TEXT("return"),
 			TEXT("if"), TEXT("else"), TEXT("for"), TEXT("while"), TEXT("do"), TEXT("switch"),

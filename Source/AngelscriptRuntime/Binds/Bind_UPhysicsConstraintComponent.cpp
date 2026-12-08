@@ -8,7 +8,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UPhysicsConstraintComponent_NativeMeth
         if (!Binds.IsSharedDefinitions()) return;
         auto Constraint=Binds.ExistingClassForTarget("UPhysicsConstraintComponent");
         Constraint.Method("void SetConstrainedComponents(UPrimitiveComponent Component1, FName BoneName1, UPrimitiveComponent Component2, FName BoneName2)",METHOD_TRIVIAL(UPhysicsConstraintComponent,SetConstrainedComponents));
-        Constraint.Method("void GetConstrainedComponents(UPrimitiveComponent&out OutComponent1, FName&out OutBoneName1, UPrimitiveComponent&out OutComponent2, FName&out OutBoneName2)",METHOD_TRIVIAL(UPhysicsConstraintComponent,GetConstrainedComponents));
+        Constraint.Method("void GetConstrainedComponents(UPrimitiveComponent& OutComponent1, FName& OutBoneName1, UPrimitiveComponent& OutComponent2, FName& OutBoneName2)",METHOD_TRIVIAL(UPhysicsConstraintComponent,GetConstrainedComponents));
         Constraint.Method("void SetLinearXLimit(ELinearConstraintMotion ConstraintType, float32 LimitSize)",METHOD_TRIVIAL(UPhysicsConstraintComponent,SetLinearXLimit));
         Constraint.Method("void SetLinearYLimit(ELinearConstraintMotion ConstraintType, float32 LimitSize)",METHOD_TRIVIAL(UPhysicsConstraintComponent,SetLinearYLimit));
         Constraint.Method("void SetLinearZLimit(ELinearConstraintMotion ConstraintType, float32 LimitSize)",METHOD_TRIVIAL(UPhysicsConstraintComponent,SetLinearZLimit));

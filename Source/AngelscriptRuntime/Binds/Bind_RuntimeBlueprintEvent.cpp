@@ -134,12 +134,12 @@ AS_FORCE_LINK const FAngelscriptBind Bind_RuntimeBlueprintEvents(
         for (int32 Count = 0; Count <= 16; ++Count)
         {
             const FString VoidSignature = TEXT("void __AS_InvokeBlueprintEvent(const UObject Object, const FName& Name") + Arguments + TEXT(")");
-            const FString ReturnSignature = TEXT("void __AS_InvokeBlueprintEventReturn(const UObject Object, const FName& Name") + Arguments + TEXT(", ?&inout Result)");
+            const FString ReturnSignature = TEXT("void __AS_InvokeBlueprintEventReturn(const UObject Object, const FName& Name") + Arguments + TEXT(", ?& Result)");
             Binds.BindGlobalFunctionDirectForTarget(TCHAR_TO_UTF8(*VoidSignature), asFUNCTION(InvokeBlueprintEvent<false>),
                 asCALL_GENERIC, ASAutoCaller::FunctionCaller::Make(), nullptr);
             Binds.BindGlobalFunctionDirectForTarget(TCHAR_TO_UTF8(*ReturnSignature), asFUNCTION(InvokeBlueprintEvent<true>),
                 asCALL_GENERIC, ASAutoCaller::FunctionCaller::Make(), nullptr);
-            Arguments += FString::Printf(TEXT(", ?&inout Arg%d"), Count);
+            Arguments += FString::Printf(TEXT(", ?& Arg%d"), Count);
         }
     });
 

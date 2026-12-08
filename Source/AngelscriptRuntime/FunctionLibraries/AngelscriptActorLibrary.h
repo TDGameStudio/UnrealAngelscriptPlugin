@@ -24,10 +24,10 @@ public:
 #endif
 
 	/** Find all Actors which are attached directly to a component in this actor */
-	UFUNCTION(BlueprintCallable, Meta = (ScriptTrivial, NotAngelscriptProperty))
+	UFUNCTION(BlueprintCallable, Meta = (ScriptTrivial))
 	static TArray<AActor*> GetAttachedActors(const AActor* Actor, bool bRecursivelyIncludeAttachedActors = false);
 
 	/** Find all Actors of a particular class which are attached directly to a component in this actor */
-	UFUNCTION(BlueprintCallable, Meta = (ScriptTrivial, DeterminesOutputType = "ActorClass", NotAngelscriptProperty))
+	UFUNCTION(BlueprintCallable, Meta = (ScriptTrivial, DeterminesOutputType = "ActorClass"))
 	static TArray<AActor*> GetAttachedActorsOfClass(const AActor* Actor, const TSubclassOf<AActor> ActorClass, bool bRecursivelyIncludeAttachedActors = false);
 };

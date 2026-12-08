@@ -1,6 +1,8 @@
 #include "Bind_Logging.h"
 
 #include "AngelscriptBinds.h"
+#include "AngelscriptEngine.h"
+DEFINE_LOG_CATEGORY_STATIC(LogAngelscript, Log, All);
 #include "StaticJIT/NativeCalls/AngelscriptStaticJITNativeCallables.h"
 #include "StaticJIT/NativeCalls/AngelscriptStaticJITNativeCallDescriptor.h"
 
@@ -77,98 +79,33 @@
  * +--------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------+
  */
 
+static bool AngelscriptLogIsActive(const FName& Category, int32 Verbosity)
+{
+#if NO_LOGGING
+	return false;
+#else
+	const ELogVerbosity::Type Verb = static_cast<ELogVerbosity::Type>(Verbosity);
+	if (Verb <= ELogVerbosity::Error) return true;
+	if (Category == LogTemp.GetCategoryName()) return !LogTemp.IsSuppressed(Verb);
+	if (Category == LogAngelscript.GetCategoryName()) return !LogAngelscript.IsSuppressed(Verb);
+	return Verb <= ELogVerbosity::Log;
+#endif
+}
+
 AS_FORCE_LINK const FAngelscriptBind Bind_Logging(
 	TEXT("Logging.Functions"),
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
 		Binds.BindGlobalFunctionForTarget(
-			"void Log(const FString& Text)",
-			&FAngelscriptLoggingBinds::Log)
-			.CompileOutIfNoLog();
+			"bool __LogIsActive(const FName& Category, int32 Verbosity) no_discard",
+			&AngelscriptLogIsActive);
 		FAngelscriptBoundFunction PrintFunction =
 			Binds.BindGlobalFunctionForTarget(
 			"void Print(const FString& Text, float32 Duration = 5.f, FLinearColor Color = FLinearColor::LucBlue)",
 			&AngelscriptStaticJITNativeCallables::Print)
 			.CompileOutIfNoLog()
 			.WorldContext();
-		Binds.BindGlobalFunctionForTarget(
-			"void LogInfo(const FString& Text)",
-			&FAngelscriptLoggingBinds::LogInfo)
-			.CompileOutIfNoLog();
-		Binds.BindGlobalFunctionForTarget(
-			"void LogDisplay(const FString& Text)",
-			&FAngelscriptLoggingBinds::LogDisplay)
-			.CompileOutIfNoLog();
-		Binds.BindGlobalFunctionForTarget(
-			"void Error(const FString& Text)",
-			&FAngelscriptLoggingBinds::Error)
-			.CompileOutIfNoLog();
-		Binds.BindGlobalFunctionForTarget(
-			"void Warning(const FString& Text)",
-			&FAngelscriptLoggingBinds::Warning)
-			.CompileOutIfNoLog();
-		Binds.BindGlobalFunctionForTarget(
-			"void LogIf(bool Condition, const FString& Text)",
-			&FAngelscriptLoggingBinds::LogIf)
-			.CompileOutIfNoLog();
-		Binds.BindGlobalFunctionForTarget(
-			"void LogInfoIf(bool Condition, const FString& Text)",
-			&FAngelscriptLoggingBinds::LogInfoIf)
-			.CompileOutIfNoLog();
-		Binds.BindGlobalFunctionForTarget(
-			"void LogDisplayIf(bool Condition, const FString& Text)",
-			&FAngelscriptLoggingBinds::LogDisplayIf)
-			.CompileOutIfNoLog();
-		Binds.BindGlobalFunctionForTarget(
-			"void ErrorIf(bool Condition, const FString& Text)",
-			&FAngelscriptLoggingBinds::ErrorIf)
-			.CompileOutIfNoLog();
-		Binds.BindGlobalFunctionForTarget(
-			"void WarningIf(bool Condition, const FString& Text)",
-			&FAngelscriptLoggingBinds::WarningIf)
-			.CompileOutIfNoLog();
-
-		Binds.BindGlobalFunctionForTarget(
-			"void Log(const FName& CategoryName, const FString& Text)",
-			&FAngelscriptLoggingBinds::LogCategory)
-			.CompileOutIfNoLog();
-		Binds.BindGlobalFunctionForTarget(
-			"void LogInfo(const FName& CategoryName, const FString& Text)",
-			&FAngelscriptLoggingBinds::LogInfoCategory)
-			.CompileOutIfNoLog();
-		Binds.BindGlobalFunctionForTarget(
-			"void LogDisplay(const FName& CategoryName, const FString& Text)",
-			&FAngelscriptLoggingBinds::LogDisplayCategory)
-			.CompileOutIfNoLog();
-		Binds.BindGlobalFunctionForTarget(
-			"void Error(const FName& CategoryName, const FString& Text)",
-			&FAngelscriptLoggingBinds::ErrorCategory)
-			.CompileOutIfNoLog();
-		Binds.BindGlobalFunctionForTarget(
-			"void Warning(const FName& CategoryName, const FString& Text)",
-			&FAngelscriptLoggingBinds::WarningCategory)
-			.CompileOutIfNoLog();
-		Binds.BindGlobalFunctionForTarget(
-			"void LogIf(bool Condition, const FName& CategoryName, const FString& Text)",
-			&FAngelscriptLoggingBinds::LogCategoryIf)
-			.CompileOutIfNoLog();
-		Binds.BindGlobalFunctionForTarget(
-			"void LogInfoIf(bool Condition, const FName& CategoryName, const FString& Text)",
-			&FAngelscriptLoggingBinds::LogInfoCategoryIf)
-			.CompileOutIfNoLog();
-		Binds.BindGlobalFunctionForTarget(
-			"void LogDisplayIf(bool Condition, const FName& CategoryName, const FString& Text)",
-			&FAngelscriptLoggingBinds::LogDisplayCategoryIf)
-			.CompileOutIfNoLog();
-		Binds.BindGlobalFunctionForTarget(
-			"void ErrorIf(bool Condition, const FName& CategoryName, const FString& Text)",
-			&FAngelscriptLoggingBinds::ErrorCategoryIf)
-			.CompileOutIfNoLog();
-		Binds.BindGlobalFunctionForTarget(
-			"void WarningIf(bool Condition, const FName& CategoryName, const FString& Text)",
-			&FAngelscriptLoggingBinds::WarningCategoryIf)
-			.CompileOutIfNoLog();
 
 		Binds.BindGlobalFunctionForTarget("void Throw(const FString& Text)", &FAngelscriptLoggingBinds::Throw);
 		Binds.BindGlobalFunctionForTarget("void ThrowIf(bool Condition, const FString& Text)", &FAngelscriptLoggingBinds::ThrowIf);

@@ -343,8 +343,6 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptPreprocessor
 	void ProcessDefaults(FFile& File, FChunk& Chunk);
 
 	FString GenerateStaticName(FFile& File, const FString& Name);
-	FString GenerateFormatString(FFile& File, const FString& FormatStr);
-	FString ParseFormatExpression(FFile& File, const FString& FormatExpr);
 	FString MakeIdentifier(const FString& Str);
 
 	FORCEINLINE bool IsWhitespace(TCHAR Char)
@@ -352,7 +350,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptPreprocessor
 		return Char == '\n' || Char == '\t' || Char == ' ' || Char == '\r';
 	}
 
-	FString ExtractArgumentList(FChunk& Chunk, FMacro& Macro, TArray<FString>& OutArgNames, TArray<FString>& OutArgTypes, bool& OutConst, bool &OutProperty);
+	FString ExtractArgumentList(FChunk& Chunk, FMacro& Macro, TArray<FString>& OutArgNames, TArray<FString>& OutArgTypes, bool& OutConst);
 	FString ExtractReturnType(FChunk& Chunk, FMacro& Macro, bool& OutIsConst, FString& OutAccessSpecifier);
 	void GenerateBlueprintEventWrapper(FFile& File, FChunk& Chunk, FMacro& Macro, TSharedPtr<FAngelscriptFunctionDesc> FunctionDesc);
 

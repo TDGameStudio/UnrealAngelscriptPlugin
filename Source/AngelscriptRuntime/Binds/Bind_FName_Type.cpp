@@ -86,6 +86,10 @@ bool FNameType::DefaultValue_AngelscriptToUnreal(const FAngelscriptTypeUsage& Us
 
 	OutValue.TrimStartAndEndInline();
 	OutValue = OutValue.TrimQuotes();
+	if (OutValue.IsEmpty())
+	{
+		OutValue = TEXT("None");
+	}
 	return true;
 }
 

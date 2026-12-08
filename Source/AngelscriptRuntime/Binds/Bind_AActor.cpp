@@ -221,15 +221,12 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AActor(
 		AActorType.Method("bool IsHidden() const", METHOD_TRIVIAL(AActor, IsHidden));
 		AActorType.Method("FVector GetActorLocation() const", METHOD_TRIVIAL(AActor, GetActorLocation));
 		AActorType.Method("FRotator GetActorRotation() const", METHOD_TRIVIAL(AActor, GetActorRotation));
-		AActorType.Method("void SetActorRelativeRotation(const FQuat& NewRelativeRotation)", &FAngelscriptActorBinds::SetActorRelativeRotationQuat)
-			.PropertyAccessor(false);
-		AActorType.Method("void SetActorRotation(const FQuat& NewRotation)", &FAngelscriptActorBinds::SetActorRotationQuat)
-			.PropertyAccessor(false);
+		AActorType.Method("void SetActorRelativeRotation(const FQuat& NewRelativeRotation)", &FAngelscriptActorBinds::SetActorRelativeRotationQuat);
+		AActorType.Method("void SetActorRotation(const FQuat& NewRotation)", &FAngelscriptActorBinds::SetActorRotationQuat);
 		AActorType.Method(
 			"void SetActorLocationAndRotation(const FVector& NewLocation, const FQuat& NewRotation, bool bTeleport = false)",
 			&FAngelscriptActorBinds::SetActorLocationAndRotationQuat);
-		AActorType.Method("void AddActorLocalRotation(const FQuat& DeltaRotation)", &FAngelscriptActorBinds::AddActorLocalRotationQuat)
-			.PropertyAccessor(false);
+		AActorType.Method("void AddActorLocalRotation(const FQuat& DeltaRotation)", &FAngelscriptActorBinds::AddActorLocalRotationQuat);
 		AActorType.Method("void AddActorWorldRotation(const FQuat& DeltaRotation)", &FAngelscriptActorBinds::AddActorWorldRotationQuat);
 		AActorType.Method("void SetActorScale3D(FVector NewScale3D)", METHOD_TRIVIAL(AActor, SetActorScale3D));
 		AActorType.Method("void SetActorTickInterval(float32 TickInterval)", METHOD_TRIVIAL(AActor, SetActorTickInterval));

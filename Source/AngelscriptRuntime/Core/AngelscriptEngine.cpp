@@ -4898,8 +4898,11 @@ bool FAngelscriptEngine::TryGetStaticName(int32 Index, FName& OutName)
 	return true;
 }
 
+static FCriticalSection GAngelscriptStaticNamesMutex;
+
 int32 FAngelscriptEngine::GetOrAddStaticName(FName Name)
 {
+	FScopeLock Lock(&GAngelscriptStaticNamesMutex);
 	TArray<FName>* Names = &GLegacyStaticNames;
 	TMap<FName, int32>* NamesByIndex = &GLegacyStaticNamesByIndex;
 	if (FAngelscriptEngine* CurrentEngine = TryGetCurrentEngine())
@@ -4925,6 +4928,7 @@ int32 FAngelscriptEngine::GetStaticNameCount()
 
 void FAngelscriptEngine::ReserveStaticNames(int32 Count)
 {
+	FScopeLock Lock(&GAngelscriptStaticNamesMutex);
 	if (FAngelscriptEngine* CurrentEngine = TryGetCurrentEngine())
 	{
 		CurrentEngine->StaticNames.Reserve(Count);
@@ -4938,6 +4942,7 @@ void FAngelscriptEngine::ReserveStaticNames(int32 Count)
 
 void FAngelscriptEngine::ResetStaticNames()
 {
+	FScopeLock Lock(&GAngelscriptStaticNamesMutex);
 	if (FAngelscriptEngine* CurrentEngine = TryGetCurrentEngine())
 	{
 		CurrentEngine->StaticNames.Reset();

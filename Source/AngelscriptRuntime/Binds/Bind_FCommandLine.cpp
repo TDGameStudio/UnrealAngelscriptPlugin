@@ -15,8 +15,8 @@ struct FAngelscriptFCommandLineBinds
  * +------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------+
  * | FString FCommandLine::Get();                                                             | Returns the process command line.                                                                                  |
  * +------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------+
- * | void FCommandLine::Parse(const FString& CommandLine, TArray<FString>&out Tokens,         | Splits a command line into positional tokens and switches.                                                         |
- * | TArray<FString>&out Switches);                                                           | @param CommandLine Text to parse. @param Tokens Positional results. @param Switches Switch results.                |
+ * | void FCommandLine::Parse(const FString& CommandLine, TArray<FString>& Tokens,         | Splits a command line into positional tokens and switches.                                                         |
+ * | TArray<FString>& Switches);                                                           | @param CommandLine Text to parse. @param Tokens Positional results. @param Switches Switch results.                |
  * +------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------+
  */
 

@@ -86,6 +86,8 @@ namespace UE::Angelscript::Private
 	int32 LinkRuntimeBind_Binds_Bind_FSphere();
 	int32 LinkRuntimeBind_Binds_Bind_FSphere3f();
 	int32 LinkRuntimeBind_Binds_Bind_FString();
+	int32 LinkRuntimeBind_Binds_Bind_FStringView();
+	int32 LinkRuntimeBind_Binds_Bind_FStringBuilder();
 	int32 LinkRuntimeBind_Binds_Bind_FStringTableRegistry();
 	int32 LinkRuntimeBind_Binds_Bind_FText();
 	int32 LinkRuntimeBind_Binds_Bind_FTimespan();
@@ -271,6 +273,8 @@ void RegisterAngelscriptRuntimeBinds()
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_FSphere();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_FSphere3f();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_FString();
+	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_FStringView();
+	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_FStringBuilder();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_FStringTableRegistry();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_FText();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_FTimespan();

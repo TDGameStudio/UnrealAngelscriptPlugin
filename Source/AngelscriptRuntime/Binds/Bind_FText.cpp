@@ -108,7 +108,7 @@
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
  * | FText FText::Format(const FText& Format, const TArray<FFormatArgumentValue>& Arguments);             | Formats an ordered argument array.                                                                               |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | void FText::GetFormatPatternParameters(const FText& Fmt, TArray<FString>&out ParameterNames);        | Extracts named placeholders.                                                                                     |
+ * | void FText::GetFormatPatternParameters(const FText& Fmt, TArray<FString>& ParameterNames);        | Extracts named placeholders.                                                                                     |
  * |                                                                                                      | @param ParameterNames Receives parameter names in the pattern.                                                   |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
  * | FText NSLOCTEXT(const FString& Namespace, const FString& Key, const FString& Text);                  | Creates gatherable localizable text; all three arguments must be string literals.                                |
@@ -161,7 +161,7 @@ static void BindFTextFormatFunctions(FAngelscriptBinds& Binds)
 {
 	FAngelscriptBinds::FNamespace Namespace(Binds, "FText");
 	Binds.BindGlobalFunctionForTarget("FText Join(const FText& Delimiter, const TArray<FText>& Args) no_discard", FUNCPR_TRIVIAL(FText, FText::Join, (const FText&, const TArray<FText>&)));
-	Binds.BindGlobalFunctionForTarget("void GetFormatPatternParameters(const FText& Fmt, TArray<FString>&out ParameterNames)", &FAngelscriptFTextBinds::GetFormatPatternParameters);
+	Binds.BindGlobalFunctionForTarget("void GetFormatPatternParameters(const FText& Fmt, TArray<FString>& ParameterNames)", &FAngelscriptFTextBinds::GetFormatPatternParameters);
 	Binds.BindGlobalGenericFunctionForTarget("FText Format(const FText& Format, const ?& Arg0) no_discard", &FAngelscriptFTextBinds::GenericTextFormat);
 	Binds.BindGlobalGenericFunctionForTarget("FText Format(const FText& Format, const ?& Arg0, const ?& Arg1) no_discard", &FAngelscriptFTextBinds::GenericTextFormat);
 	Binds.BindGlobalGenericFunctionForTarget("FText Format(const FText& Format, const ?& Arg0, const ?& Arg1, const ?& Arg2) no_discard", &FAngelscriptFTextBinds::GenericTextFormat);

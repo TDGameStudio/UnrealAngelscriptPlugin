@@ -226,7 +226,7 @@ namespace AngelscriptNativeBindingTable_Private
 				}
 				if (S.CopyConstruct != nullptr)
 				{
-					const FAnsiString CopySig = FAnsiString::Printf("void f(const %s&in Other)", S.Name);
+					const FAnsiString CopySig = FAnsiString::Printf("void f(const %s& Other)", S.Name);
 					Type.Constructor(*CopySig, S.CopyConstruct);
 				}
 				if (S.Destruct != nullptr && (S.Flags & FAngelscriptNativeBindingTableFlags::StructPOD) == 0)
@@ -235,7 +235,7 @@ namespace AngelscriptNativeBindingTable_Private
 				}
 				if (S.Assign != nullptr)
 				{
-					const FAnsiString AssignSig = FAnsiString::Printf("%s& opAssign(const %s&in Other)", S.Name, S.Name);
+					const FAnsiString AssignSig = FAnsiString::Printf("%s& opAssign(const %s& Other)", S.Name, S.Name);
 					Type.Method(*AssignSig, S.Assign);
 				}
 

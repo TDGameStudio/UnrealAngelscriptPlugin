@@ -982,16 +982,6 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::Deprecated(const ANSICHAR*
 	return *this;
 }
 
-FAngelscriptBoundFunction& FAngelscriptBoundFunction::PropertyAccessor(const bool bPropertyAccessor)
-{
-	if (RecordingStore) return RecordTrait(EAngelscriptBindFunctionTrait::PropertyAccessor, bPropertyAccessor);
-	if (asCScriptFunction* Function = static_cast<asCScriptFunction*>(GetFunction()))
-	{
-		Function->SetProperty(bPropertyAccessor);
-	}
-	return *this;
-}
-
 FAngelscriptBoundFunction& FAngelscriptBoundFunction::GeneratedAccessor(const bool bGeneratedAccessor)
 {
 	if (RecordingStore) return RecordTrait(EAngelscriptBindFunctionTrait::GeneratedAccessor, bGeneratedAccessor);
@@ -2144,9 +2134,6 @@ namespace
 			Out.MakeReference(true);
 			SkipHostSpaces(Cursor);
 			asDWORD Flags = bReadOnly ? asTM_INREF : asTM_INOUTREF;
-			if (FCStringAnsi::Strncmp(Cursor, "inout", 5) == 0 && (Cursor[5] == ' ' || Cursor[5] == '\t')) { Cursor += 5; Flags = asTM_INOUTREF; }
-			else if (FCStringAnsi::Strncmp(Cursor, "out", 3) == 0 && (Cursor[3] == ' ' || Cursor[3] == '\t')) { Cursor += 3; Flags = asTM_OUTREF; }
-			else if (FCStringAnsi::Strncmp(Cursor, "in", 2) == 0 && (Cursor[2] == ' ' || Cursor[2] == '\t')) { Cursor += 2; Flags = asTM_INREF; }
 			if (OutFlags) *OutFlags = Flags;
 		}
 		return true;

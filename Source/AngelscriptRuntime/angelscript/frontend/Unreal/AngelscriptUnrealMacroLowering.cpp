@@ -924,6 +924,68 @@ void FAngelscriptPreprocessor::ProcessFunctionMacro(FFile& File, FChunk& Chunk, 
 	FunctionDesc->FunctionName = Macro.Name;
 	FunctionDesc->ScriptFunctionName = Macro.Name;
 
+	// Parse and blank out UE-style UPARAM(ref) specifiers in UFUNCTION parameter lists.
+	if (Macro.NameEndPos >= 0 && Macro.NameEndPos < Chunk.Content.Len())
+	{
+		int32 OpenParen = Macro.NameEndPos;
+		while (OpenParen < Chunk.Content.Len() && FChar::IsWhitespace(Chunk.Content[OpenParen]))
+			++OpenParen;
+		if (OpenParen < Chunk.Content.Len() && Chunk.Content[OpenParen] == '(')
+		{
+			int32 CloseParen = FindScopeCloseBracket(Chunk.Content, OpenParen);
+			if (CloseParen > OpenParen)
+			{
+				TArray<int32> UParamRefIndices;
+				int32 ParamIndex = 0;
+				int32 AngleDepth = 0;
+				int32 ParenDepth = 0;
+				bool bInStr = false;
+				TCHAR StrDelim = 0;
+				for (int32 Pos = OpenParen + 1; Pos < CloseParen; ++Pos)
+				{
+					const TCHAR Ch = Chunk.Content[Pos];
+					if (bInStr)
+					{
+						if (Ch == '\\' && Pos + 1 < CloseParen) { ++Pos; continue; }
+						if (Ch == StrDelim) bInStr = false;
+						continue;
+					}
+					if (Ch == '"' || Ch == '\'') { bInStr = true; StrDelim = Ch; continue; }
+					if (Ch == '(') { ++ParenDepth; continue; }
+					if (Ch == ')') { if (ParenDepth > 0) --ParenDepth; continue; }
+					if (Ch == '<') { ++AngleDepth; continue; }
+					if (Ch == '>') { if (AngleDepth > 0) --AngleDepth; continue; }
+					if (Ch == ',' && ParenDepth == 0 && AngleDepth == 0) { ++ParamIndex; continue; }
+					if (ParenDepth == 0 && AngleDepth == 0 && Pos + 7 <= CloseParen
+						&& FCString::Strncmp(&Chunk.Content[Pos], TEXT("UPARAM("), 7) == 0
+						&& (Pos == OpenParen + 1 || (!FChar::IsAlnum(Chunk.Content[Pos - 1]) && Chunk.Content[Pos - 1] != '_')))
+					{
+						int32 UParamClose = FindScopeCloseBracket(Chunk.Content, Pos + 6);
+						if (UParamClose > Pos + 6 && UParamClose < CloseParen)
+						{
+							FString UParamArgs = Chunk.Content.Mid(Pos + 7, UParamClose - (Pos + 7));
+							TArray<FSpecifier> UParamSpecs = ParseSpecifiers(UParamArgs);
+							for (const FSpecifier& USpec : UParamSpecs)
+							{
+								if (USpec.Name == TEXT("ref"))
+								{
+									UParamRefIndices.AddUnique(ParamIndex);
+								}
+							}
+							ReplaceWithBlank(Chunk, Pos, UParamClose + 1);
+							Pos = UParamClose;
+						}
+					}
+				}
+				if (UParamRefIndices.Num() > 0)
+				{
+					FString RefList = FString::JoinBy(UParamRefIndices, TEXT(","), [](int32 Idx) { return FString::FromInt(Idx); });
+					FunctionDesc->Meta.Add(TEXT("__AS_UPARAM_RefParams"), RefList);
+				}
+			}
+		}
+	}
+
 	if (Macro.bEditorOnly)
 		FunctionDesc->Meta.Add(PP_NAME_EditorOnly, TEXT(""));
 
@@ -1154,7 +1216,7 @@ void FAngelscriptPreprocessor::ProcessFunctionMacro(FFile& File, FChunk& Chunk, 
 }
 
 
-FString FAngelscriptPreprocessor::ExtractArgumentList(FChunk& Chunk, FMacro& Macro, TArray<FString>& OutArgNames, TArray<FString>& OutArgTypes, bool& OutConst, bool& OutProperty)
+FString FAngelscriptPreprocessor::ExtractArgumentList(FChunk& Chunk, FMacro& Macro, TArray<FString>& OutArgNames, TArray<FString>& OutArgTypes, bool& OutConst)
 {
 	int32 Pos = Macro.NameEndPos;
 	int32 Len = Chunk.Content.Len();
@@ -1289,14 +1351,6 @@ FString FAngelscriptPreprocessor::ExtractArgumentList(FChunk& Chunk, FMacro& Mac
 							Pos += 5 - 1;
 						}
 					}
-					else if (SuffixChar == 'p')
-					{
-						if ((Len - Pos) >= 8 && FCString::Strncmp(&Chunk.Content[Pos], TEXT("property"), 8) == 0)
-						{
-							OutProperty = true;
-							Pos += 8 - 1;
-						}
-					}
 					else
 					{
 						break;
@@ -1403,8 +1457,7 @@ void FAngelscriptPreprocessor::GenerateBlueprintEventWrapper(FFile& File, FChunk
     TArray<FString> ArgumentNames;
     TArray<FString> ArgumentTypes;
     bool bConstMethod = false;
-    bool bPropertyMethod = false;
-    const FString Arguments = ExtractArgumentList(Chunk, Macro, ArgumentNames, ArgumentTypes, bConstMethod, bPropertyMethod);
+    const FString Arguments = ExtractArgumentList(Chunk, Macro, ArgumentNames, ArgumentTypes, bConstMethod);
     FString AccessSpecifier;
     bool bReturnIsConst = false;
     const FString ReturnType = ExtractReturnType(Chunk, Macro, bReturnIsConst, AccessSpecifier);
@@ -1413,9 +1466,8 @@ void FAngelscriptPreprocessor::GenerateBlueprintEventWrapper(FFile& File, FChunk
     const bool bHaveReturn = ReturnType != TEXT("void");
     check(!FunctionDesc->bIsStatic);
 
-    FString Code = FString::Printf(TEXT("%s %s(%s) %sfinal%s {"), *ReturnTypeWithVisibility,
-        *FunctionDesc->FunctionName, *Arguments, bConstMethod ? TEXT("const ") : TEXT(""),
-        bPropertyMethod ? TEXT(" property") : TEXT(""));
+    FString Code = FString::Printf(TEXT("%s %s(%s) %sfinal {"), *ReturnTypeWithVisibility,
+        *FunctionDesc->FunctionName, *Arguments, bConstMethod ? TEXT("const ") : TEXT(""));
     if (bHaveReturn)
         Code += FString::Printf(TEXT(" %s __ReturnValue%s;"), *ReturnType, *GetReturnInit(ReturnType, bScriptFloatIsFloat64));
     TArray<FString> CallArguments = ArgumentNames;
@@ -1481,198 +1533,6 @@ FString FAngelscriptPreprocessor::GenerateStaticName(FFile& File, const FString&
 		*EscapedCanonicalName);
 }
 
-FString FAngelscriptPreprocessor::GenerateFormatString(FFile& File, const FString& FormatStr)
-{
-	FString Result;
-	Result.Reserve(FormatStr.Len() + 128);
-	Result.Append(TEXT("(FString()"));
-
-	int32 StartPosition = 0;
-	int32 Parts = 0;
-	int32 Length = FormatStr.Len();
-	bool bInExpression = false;
-
-	for (int32 CurPosition = 0; CurPosition < Length; ++CurPosition)
-	{
-		int16 Char = FormatStr[CurPosition];
-		switch (Char)
-		{
-		case '{':
-		{
-			if (!bInExpression)
-			{
-				if (CurPosition > StartPosition)
-				{
-					Result.Append(TEXT(".Append(\""));
-					Result.Append(FormatStr.Mid(StartPosition, CurPosition - StartPosition));
-					Result.Append(TEXT("\")"));
-					Parts += 1;
-				}
-
-				if (CurPosition + 1 < Length && FormatStr[CurPosition + 1] == '{')
-				{
-					// Escaped brace
-					Result.Append(TEXT(".AppendChar('{')"));
-					CurPosition += 1;
-					StartPosition = CurPosition + 1;
-				}
-				else
-				{
-
-					StartPosition = CurPosition + 1;
-					bInExpression = true;
-				}
-			}
-		}
-		break;
-		case '}':
-			if (bInExpression)
-			{
-				if (CurPosition > StartPosition)
-				{
-					Result.Append(TEXT(".Append("));
-					FString Expression = FormatStr.Mid(StartPosition, CurPosition - StartPosition);
-					Result.Append(ParseFormatExpression(File, Expression));
-					Result.AppendChar(')');
-					Parts += 1;
-				}
-
-				StartPosition = CurPosition + 1;
-				bInExpression = false;
-			}
-			else
-			{
-				if (CurPosition + 1 < Length && FormatStr[CurPosition + 1] == '}')
-				{
-					if (CurPosition > StartPosition)
-					{
-						Result.Append(TEXT(".Append(\""));
-						Result.Append(FormatStr.Mid(StartPosition, CurPosition - StartPosition));
-						Result.Append(TEXT("\")"));
-						Parts += 1;
-					}
-
-					// Escaped brace
-					Result.Append(TEXT(".AppendChar('}')"));
-
-					CurPosition += 1;
-					StartPosition = CurPosition + 1;
-				}
-			}
-		break;
-		}
-	}
-
-	if (!bInExpression)
-	{
-		if (Length > StartPosition)
-		{
-			Result.Append(TEXT(".Append(\""));
-			Result.Append(FormatStr.Mid(StartPosition, Length - StartPosition));
-			Result.Append(TEXT("\")"));
-			Parts += 1;
-		}
-	}
-
-	Result.AppendChar(')');
-	return Result;
-}
-
-FString FAngelscriptPreprocessor::ParseFormatExpression(FFile& File, const FString& FormatExpr)
-{
-	int32 EqualsPos = -1;
-	bool bFoundFormat = false;
-
-	int32 Pos = FormatExpr.Len() - 1;
-	for (; Pos >= 0; --Pos)
-	{
-		int16 Char = FormatExpr[Pos];
-		if (Char == ' ' || Char == '\t')
-			continue;
-
-		if (Char == '=' && !bFoundFormat)
-		{
-			EqualsPos = Pos;
-			continue;
-		}
-
-		bFoundFormat = true;
-		if (Char == ':')
-		{
-			FString Specifier = FormatExpr.Mid(Pos+1);
-			if (Pos > 0 && FormatExpr[Pos - 1] == '=')
-			{
-				FString Expr = FormatExpr.Mid(0, Pos - 1);
-				Expr.TrimStartAndEndInline();
-				return FString::Printf(TEXT("\"%s = \"+FString::ApplyFormat((%s), \"%s\")"), *Expr, *Expr, *Specifier);
-			}
-			else
-			{
-				FString Expr = FormatExpr.Mid(0, Pos);
-				return FString::Printf(TEXT("FString::ApplyFormat((%s), \"%s\")"), *Expr, *Specifier);
-			}
-		}
-
-		bool bValidFormatSpec = false;
-		switch (Char)
-		{
-		case '0':
-		case '1':
-		case '2':
-		case '3':
-		case '4':
-		case '5':
-		case '6':
-		case '7':
-		case '8':
-		case '9':
-		case 'd':
-		case 'x':
-		case 'X':
-		case 'b':
-		case 'c':
-		case 'o':
-		case 'n':
-		case 'e':
-		case 'E':
-		case 'f':
-		case 'F':
-		case 'g':
-		case 'G':
-		case '%':
-		case ',':
-		case '.':
-		case '-':
-		case '+':
-		case '(':
-		case '#':
-			bValidFormatSpec = true;
-		break;
-		case '<':
-		case '>':
-		case '^':
-		case '=':
-			if (Pos > 0 && FormatExpr[Pos-1] != ':')
-				--Pos;
-			bValidFormatSpec = true;
-		break;
-		}
-
-		if (!bValidFormatSpec)
-			break;
-	}
-
-	if (EqualsPos != -1)
-	{
-		FString Expr = FormatExpr.Mid(0, EqualsPos);
-		Expr.TrimStartAndEndInline();
-		return FString::Printf(TEXT("\"%s = \"+(%s)"), *Expr, *Expr);
-	}
-	else
-	{
-		return FormatExpr;
-	}
-}
 
 static FName PP_NAME_HideCategories("HideCategories");
 static FName PP_NAME_ComponentWrapperClass("ComponentWrapperClass");

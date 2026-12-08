@@ -1911,10 +1911,6 @@ namespace AngelscriptTypedASTJIT_Private
 				Out += Ind + TEXT("continue;\n");
 				return true;
 
-			case asEStmtKind::Fallthrough:
-				Out += Ind + TEXT("/* fallthrough */\n");
-				return true;
-
 			case asEStmtKind::Return:
 			{
 				const asCReturnStmt* RetStmt = static_cast<const asCReturnStmt*>(Stmt);
@@ -2705,7 +2701,7 @@ namespace AngelscriptTypedASTJIT_Private
 					Out = FString::Printf(TEXT("%s(%s)"), *DirectSig->SymbolBase, *ArgsCpp);
 					return true;
 				}
-				// Materialize rvalue arguments for const&in scalar reference parameters.
+				// Materialize rvalue arguments for const& scalar reference parameters.
 				FString Lambda = TEXT("([&]() { ");
 				FString ArgsCpp = TEXT("Execution");
 				for (int32 i = 0; i < EmittedArgs.Num(); ++i)

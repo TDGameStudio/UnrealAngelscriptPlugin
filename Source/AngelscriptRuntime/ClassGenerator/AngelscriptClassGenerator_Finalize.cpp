@@ -820,16 +820,8 @@ void FAngelscriptClassGenerator::CallPostInitFunctions()
 				if (ScriptFunction->name != AnsiFunctionName.Get())
 					continue;
 
-				// Literal-asset post-init entries point at generated property getters.
-				// Prefer the property candidate when a namespaced helper shares the same short name.
-				if (ScriptFunction->IsProperty())
-				{
-					MatchedFunction = ScriptFunction;
-					break;
-				}
-
-				if (MatchedFunction == nullptr)
-					MatchedFunction = ScriptFunction;
+				MatchedFunction = ScriptFunction;
+				break;
 			}
 
 			if (MatchedFunction == nullptr)

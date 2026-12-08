@@ -18,11 +18,11 @@
  * | DataTable.RemoveRow(FName RowName);                                                                  | Removes a named row.                                                                                             |
  * |                                                                                                      | @param RowName Key of the row to remove.                                                                         |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | DataTable.AddRow(FName RowName, const ?&in InRow);                                                   | Copies a wildcard struct value into a named row.                                                                 |
+ * | DataTable.AddRow(FName RowName, const ?& InRow);                                                   | Copies a wildcard struct value into a named row.                                                                 |
  * |                                                                                                      | @param RowName Key to add or replace.                                                                            |
  * |                                                                                                      | @param InRow Struct value whose exact type must match the table's RowStruct.                                     |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | bool bFound = DataTable.FindRow(FName RowName, ?&out OutRow) const;                                  | Copies a named row into a wildcard output and reports success.                                                   |
+ * | bool bFound = DataTable.FindRow(FName RowName, ?& OutRow) const;                                  | Copies a named row into a wildcard output and reports success.                                                   |
  * |                                                                                                      | @param RowName Key to find.                                                                                      |
  * |                                                                                                      | @param OutRow Struct output whose exact type must match RowStruct.                                               |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
@@ -36,7 +36,7 @@
  * | FString Text = RowHandle.ToDebugString(bool bUseFullPath = false) const;                             | Returns a diagnostic table/row description.                                                                      |
  * |                                                                                                      | @param bUseFullPath Includes the table's full object path when true.                                             |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | bool bFound = RowHandle.GetRow(?&out OutRow) const;                                                  | Resolves the handle and copies its row into a wildcard output.                                                   |
+ * | bool bFound = RowHandle.GetRow(?& OutRow) const;                                                  | Resolves the handle and copies its row into a wildcard output.                                                   |
  * |                                                                                                      | @param OutRow Struct output whose exact type must match the table schema.                                        |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
  * | bool bNull = CategoryHandle.IsNull() const;                                                          | Reports whether the category handle lacks a table or column selection.                                           |
@@ -45,7 +45,7 @@
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
  * | TArray<FName> Names = CategoryHandle.GetRowNames() const;                                            | Returns row names selected by the category.                                                                      |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | bool bFound = CategoryHandle.GetRow(FName RowName, ?&out OutRow) const;                              | Resolves a selected named row into a wildcard output.                                                            |
+ * | bool bFound = CategoryHandle.GetRow(FName RowName, ?& OutRow) const;                              | Resolves a selected named row into a wildcard output.                                                            |
  * |                                                                                                      | @param RowName Selected row key.                                                                                 |
  * |                                                                                                      | @param OutRow Struct output whose exact type must match the table schema.                                        |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
@@ -63,8 +63,8 @@ namespace
 		UDataTable_.Method("void EmptyTable()", METHOD_TRIVIAL(UDataTable, EmptyTable));
 		UDataTable_.Method("TArray<FName> GetRowNames() const", METHOD_TRIVIAL(UDataTable, GetRowNames));
 		UDataTable_.Method("void RemoveRow(FName RowName)", METHODPR_TRIVIAL(void, UDataTable, RemoveRow, (FName)));
-		UDataTable_.Method("void AddRow(FName RowName, const ?&in InRow)", &FAngelscriptUDataTableBinds::AddRow);
-		UDataTable_.Method("bool FindRow(FName RowName, ?&out OutRow) const", &FAngelscriptUDataTableBinds::FindRow);
+		UDataTable_.Method("void AddRow(FName RowName, const ?& InRow)", &FAngelscriptUDataTableBinds::AddRow);
+		UDataTable_.Method("bool FindRow(FName RowName, ?& OutRow) const", &FAngelscriptUDataTableBinds::FindRow);
 		UDataTable_.Method("void GetAllRows(?& OutArray) const", &FAngelscriptUDataTableBinds::GetAllRows);
 
 		auto FDataTableRowHandle_ = Binds.ExistingClassForTarget("FDataTableRowHandle");
@@ -74,7 +74,7 @@ namespace
 			METHODPR_TRIVIAL(bool, FDataTableRowHandle, operator==, (const FDataTableRowHandle&) const));
 		FDataTableRowHandle_.Method("FString ToDebugString(bool bUseFullPath = false) const",
 			METHODPR_TRIVIAL(FString, FDataTableRowHandle, ToDebugString, (bool) const));
-		FDataTableRowHandle_.Method("bool GetRow(?&out OutRow) const", &FAngelscriptUDataTableBinds::GetRowFromHandle);
+		FDataTableRowHandle_.Method("bool GetRow(?& OutRow) const", &FAngelscriptUDataTableBinds::GetRowFromHandle);
 
 		auto FDataTableCategoryHandle_ = Binds.ExistingClassForTarget("FDataTableCategoryHandle");
 
@@ -82,7 +82,7 @@ namespace
 		FDataTableCategoryHandle_.Method("bool opEquals(const FDataTableCategoryHandle& Other) const",
 			METHODPR_TRIVIAL(bool, FDataTableCategoryHandle, operator==, (const FDataTableCategoryHandle&) const));
 		FDataTableCategoryHandle_.Method("TArray<FName> GetRowNames() const", &FAngelscriptUDataTableBinds::GetCategoryRowNames);
-		FDataTableCategoryHandle_.Method("bool GetRow(FName RowName, ?&out OutRow) const", &FAngelscriptUDataTableBinds::GetCategoryRow);
+		FDataTableCategoryHandle_.Method("bool GetRow(FName RowName, ?& OutRow) const", &FAngelscriptUDataTableBinds::GetCategoryRow);
 		FDataTableCategoryHandle_.Method("void GetRows(?& OutArray) const", &FAngelscriptUDataTableBinds::GetCategoryRows);
 	}
 

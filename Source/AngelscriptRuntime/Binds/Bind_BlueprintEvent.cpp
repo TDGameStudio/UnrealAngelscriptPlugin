@@ -925,7 +925,7 @@ void BindDelegateEvent(FAngelscriptBinds& Binds, UFunction* Function, bool bIsMu
 				ArgumentNames));
 
 			// This is a hack!
-			//  We want to add the &in to the parameter if it is a const reference,
+			//  We want to add the & to the parameter if it is a const reference,
 			//  that way we know that this requires an inref.
 			if ((Property->PropertyFlags & CPF_OutParm) && (Property->PropertyFlags & CPF_ConstParm))
 				ArgumentNames.Last() = TEXT("in ") + ArgumentNames.Last();

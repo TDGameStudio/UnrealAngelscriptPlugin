@@ -41,7 +41,7 @@
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
  * | bool bEqual = Left == Right;                                                                         | Compares array lengths and corresponding elements.                                                               |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | Array.Add(const T&in Value);                                                                         | Appends one element.                                                                                             |
+ * | Array.Add(const T& Value);                                                                         | Appends one element.                                                                                             |
  * |                                                                                                      | @param Value Element copied or referenced according to T.                                                        |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
  * | Array.Append(const TArray<T>& Other);                                                                | Appends all elements from another array.                                                                         |
@@ -63,11 +63,11 @@
  * | T& Value = Array.Last(int32 IndexFromEnd = 0);                                                       | Returns a mutable element counted backward from the last element.                                                |
  * |                                                                                                      | @param IndexFromEnd Zero selects the last element.                                                               |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | Array.Insert(const T&in Value, int32 Index = 0);                                                     | Inserts an element and shifts following elements.                                                                |
+ * | Array.Insert(const T& Value, int32 Index = 0);                                                     | Inserts an element and shifts following elements.                                                                |
  * |                                                                                                      | @param Value Element to insert.                                                                                  |
  * |                                                                                                      | @param Index Zero-based insertion position.                                                                      |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | bool bAdded = Array.AddUnique(const T&in Value);                                                     | Adds the value only when no equal element exists; returns whether insertion occurred.                            |
+ * | bool bAdded = Array.AddUnique(const T& Value);                                                     | Adds the value only when no equal element exists; returns whether insertion occurred.                            |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
  * | Array.Empty(int32 ReservedSize = 0);                                                                 | Removes all elements and sets the requested slack.                                                               |
  * |                                                                                                      | @param ReservedSize Capacity to retain after clearing.                                                           |
@@ -87,17 +87,17 @@
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
  * | Array.SetNumZeroed(int32 NewNum = 0);                                                                | Resizes the array and zero-initializes newly added storage.                                                      |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | int32 Index = Array.FindIndex(const T&in Value) const;                                               | Returns the first matching index, or -1 when absent.                                                             |
+ * | int32 Index = Array.FindIndex(const T& Value) const;                                               | Returns the first matching index, or -1 when absent.                                                             |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | bool bContains = Array.Contains(const T&in Value) const;                                             | Reports whether an equal element exists.                                                                         |
+ * | bool bContains = Array.Contains(const T& Value) const;                                             | Reports whether an equal element exists.                                                                         |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | int Removed = Array.RemoveSingle(const T&in Value);                                                  | Removes the first matching element while preserving order.                                                       |
+ * | int Removed = Array.RemoveSingle(const T& Value);                                                  | Removes the first matching element while preserving order.                                                       |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | int Removed = Array.Remove(const T&in Value);                                                        | Removes every matching element while preserving order.                                                           |
+ * | int Removed = Array.Remove(const T& Value);                                                        | Removes every matching element while preserving order.                                                           |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | int Removed = Array.RemoveSingleSwap(const T&in Value);                                              | Removes the first match by swapping from the end; order may change.                                              |
+ * | int Removed = Array.RemoveSingleSwap(const T& Value);                                              | Removes the first match by swapping from the end; order may change.                                              |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | int Removed = Array.RemoveSwap(const T&in Value);                                                    | Removes every match using swap removal; order may change.                                                        |
+ * | int Removed = Array.RemoveSwap(const T& Value);                                                    | Removes every match using swap removal; order may change.                                                        |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
  * | Array.RemoveAt(int32 Index);                                                                         | Removes one indexed element while preserving order.                                                              |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
@@ -1166,7 +1166,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TArray_MethodSurface(
 			.NativeTemplateInstantiatedCall("FArrayOperations::Destruct", false, false, false);
 
 		TArray_.TemplateCallback(
-			"bool f(int&in Type, int&out ErrorMessage)",
+			"bool f(const int& Type, int& ErrorMessage)",
 			&ValidateArrayTemplate);
 
 		TArray_.Method("T& opIndex(int __any_implicit_integer Index)", &FArrayOperations::OpIndex)
@@ -1185,7 +1185,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TArray_MethodSurface(
 			.PassScriptObjectTypeAsFirstParam()
 			.NativeTemplateInstantiatedCall("FArrayOperations::OpEquals", false, true, false);
 
-		TArray_.Method("void Add(const T&in if_handle_then_const Value)", &FArrayOperations::Add)
+		TArray_.Method("void Add(const T& if_handle_then_const Value)", &FArrayOperations::Add)
 			.PassScriptObjectTypeAsFirstParam()
 			.NativeTemplateInstantiatedCall("FArrayOperations::Add", false, false, true);
 
@@ -1219,11 +1219,11 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TArray_MethodSurface(
 			.PassScriptObjectTypeAsFirstParam()
 			.NativeTemplateInstantiatedCall("FArrayOperations::Last", false, false, false);
 
-		TArray_.Method("void Insert(const T&in if_handle_then_const Value, int32 __any_implicit_integer Index = 0)", &FArrayOperations::Insert)
+		TArray_.Method("void Insert(const T& if_handle_then_const Value, int32 __any_implicit_integer Index = 0)", &FArrayOperations::Insert)
 			.PassScriptObjectTypeAsFirstParam()
 			.NativeTemplateInstantiatedCall("FArrayOperations::Insert", false, false, true);
 
-		TArray_.Method("bool AddUnique(const T&in if_handle_then_const Value)", &FArrayOperations::AddUnique)
+		TArray_.Method("bool AddUnique(const T& if_handle_then_const Value)", &FArrayOperations::AddUnique)
 			.PassScriptObjectTypeAsFirstParam()
 			.NativeTemplateInstantiatedCall("FArrayOperations::AddUnique", false, true, true)
 			.Documentation(TEXT(
@@ -1253,30 +1253,30 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TArray_MethodSurface(
 		TArray_.Method("void SetNumZeroed(int32 __any_implicit_integer NewNum = 0)", FUNC(FArrayOperations::SetNumZeroed))
 			.PassScriptObjectTypeAsFirstParam();
 
-		TArray_.Method("int32 FindIndex(const T&in if_handle_then_const Value) const", &FArrayOperations::FindIndex)
+		TArray_.Method("int32 FindIndex(const T& if_handle_then_const Value) const", &FArrayOperations::FindIndex)
 			.PassScriptObjectTypeAsFirstParam()
 			.NativeTemplateInstantiatedCall("FArrayOperations::FindIndex", false, true, false)
 			.Documentation(TEXT(
 				"Find the first index that contains an element with the given value.\n"
 				"If no element matches the value, it will return -1."));
 
-		TArray_.Method("bool Contains(const T&in if_handle_then_const Value) const", &FArrayOperations::Contains)
+		TArray_.Method("bool Contains(const T& if_handle_then_const Value) const", &FArrayOperations::Contains)
 			.PassScriptObjectTypeAsFirstParam()
 			.NativeTemplateInstantiatedCall("FArrayOperations::Contains", false, true, false);
 
-		TArray_.Method("int RemoveSingle(const T&in if_handle_then_const Value)", &FArrayOperations::RemoveSingle)
+		TArray_.Method("int RemoveSingle(const T& if_handle_then_const Value)", &FArrayOperations::RemoveSingle)
 			.PassScriptObjectTypeAsFirstParam()
 			.NativeTemplateInstantiatedCall("FArrayOperations::RemoveSingle", false, true, false);
 
-		TArray_.Method("int Remove(const T&in if_handle_then_const Value)", &FArrayOperations::Remove)
+		TArray_.Method("int Remove(const T& if_handle_then_const Value)", &FArrayOperations::Remove)
 			.PassScriptObjectTypeAsFirstParam()
 			.NativeTemplateInstantiatedCall("FArrayOperations::Remove", false, true, false);
 
-		TArray_.Method("int RemoveSingleSwap(const T&in if_handle_then_const Value)", &FArrayOperations::RemoveSingleSwap)
+		TArray_.Method("int RemoveSingleSwap(const T& if_handle_then_const Value)", &FArrayOperations::RemoveSingleSwap)
 			.PassScriptObjectTypeAsFirstParam()
 			.NativeTemplateInstantiatedCall("FArrayOperations::RemoveSingleSwap", false, true, false);
 
-		TArray_.Method("int RemoveSwap(const T&in if_handle_then_const Value)", &FArrayOperations::RemoveSwap)
+		TArray_.Method("int RemoveSwap(const T& if_handle_then_const Value)", &FArrayOperations::RemoveSwap)
 			.PassScriptObjectTypeAsFirstParam()
 			.NativeTemplateInstantiatedCall("FArrayOperations::RemoveSwap", false, true, false);
 
@@ -1304,8 +1304,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TArray_MethodSurface(
 		TArray_.Method("int opForBegin()", &FAngelscriptArrayIterationBinds::ForBegin);
 		TArray_.Method("int opForBegin() const", &FAngelscriptArrayIterationBinds::ForBegin);
 		TArray_.Method("bool opForEnd(const int Iterator) const", &FAngelscriptArrayIterationBinds::ForEnd);
-		TArray_.Method("void opForNext(int&inout Iterator)", &FAngelscriptArrayIterationBinds::ForNext);
-		TArray_.Method("void opForNext(int&inout Iterator) const", &FAngelscriptArrayIterationBinds::ForNext);
+		TArray_.Method("void opForNext(int& Iterator)", &FAngelscriptArrayIterationBinds::ForNext);
+		TArray_.Method("void opForNext(int& Iterator) const", &FAngelscriptArrayIterationBinds::ForNext);
 		TArray_.Method("T& opForValue(const int Iterator)", &FAngelscriptArrayIterationBinds::ForValue)
 			.PassScriptObjectTypeAsFirstParam();
 		TArray_.Method("const T& opForValue(const int Iterator) const", &FAngelscriptArrayIterationBinds::ForValue)

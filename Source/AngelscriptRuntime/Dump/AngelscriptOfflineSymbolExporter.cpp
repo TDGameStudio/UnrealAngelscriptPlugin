@@ -241,13 +241,13 @@ namespace AngelscriptOfflineContract
 				switch (GetDirection(Flags))
 				{
 				case EParameterDirection::In:
-					Declaration.Append(TEXT("&in"));
+					Declaration.Append(TEXT("&"));
 					break;
 				case EParameterDirection::Out:
-					Declaration.Append(TEXT("&out"));
+					Declaration.Append(TEXT("&"));
 					break;
 				case EParameterDirection::InOut:
-					Declaration.Append(TEXT("&inout"));
+					Declaration.Append(TEXT("&"));
 					break;
 				default:
 					break;
@@ -269,10 +269,6 @@ namespace AngelscriptOfflineContract
 			if (Function.IsReadOnly())
 			{
 				Declaration.Append(TEXT(" const"));
-			}
-			if (Function.IsProperty())
-			{
-				Declaration.Append(TEXT(" property"));
 			}
 			if (Function.IsFinal())
 			{
@@ -447,7 +443,6 @@ namespace AngelscriptOfflineContract
 			Symbol.Callable.Origin = Origin;
 			Symbol.Callable.bConst = Function.IsReadOnly();
 			Symbol.Callable.bStatic = Function.GetObjectType() == nullptr;
-			Symbol.Callable.bPropertyAccessor = Function.IsProperty();
 			Symbol.Callable.bFinal = Function.IsFinal();
 			Symbol.Callable.bOverride = Function.IsOverride();
 

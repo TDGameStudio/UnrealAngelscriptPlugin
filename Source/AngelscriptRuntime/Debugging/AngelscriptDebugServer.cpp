@@ -2044,9 +2044,9 @@ void FAngelscriptDebugServer::SendDebugDatabase(FSocket* Client)
 				if((*Flags & asTM_INOUTREF) == asTM_INOUTREF)
 					Decl += TEXT("&");
 				else if((*Flags & asTM_INOUTREF) == asTM_OUTREF)
-					Decl += TEXT("&out");
+					Decl += TEXT("&");
 				else if((*Flags & asTM_INOUTREF) == asTM_INREF)
-					Decl += TEXT("&in");
+					Decl += TEXT("&");
 			}
 		}
 		return Decl;
@@ -2181,9 +2181,9 @@ void FAngelscriptDebugServer::SendDebugDatabase(FSocket* Client)
 
 			FString Decl = GetDecl(ParamType, &ParamFlags);
 
-			// Check if we should add an &in to the type
+			// Check if we should add an & to the type
 			if ((ParamFlags & (asTM_INOUTREF | asTM_CONST)) == (asTM_INREF | asTM_CONST) && ObjType != nullptr && ObjType->templateSubTypes.GetLength() == 0)
-				Decl = TEXT("const ") + Decl + TEXT("&in");
+				Decl = TEXT("const ") + Decl + TEXT("&");
 
 			if (bIsBlueprintEvent)
 			{
@@ -2207,9 +2207,6 @@ void FAngelscriptDebugServer::SendDebugDatabase(FSocket* Client)
 			else
 				FuncDesc->SetNumberField(TEXT("outputTypeIndex"), ScriptFunction->determinesOutputTypeArgumentIndex);
 		}
-
-		if (!ScriptFunction->IsProperty())
-			FuncDesc->SetBoolField(TEXT("isProperty"), false);
 
 		if (!bParamsValid)
 			return nullptr;

@@ -9,13 +9,13 @@
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
  * | AngelScript usage signature                                                                          | Purpose / parameter notes                                                                                        |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | FAngelscriptAnyStructParameter Parameter(const ?&in Struct);                                         | Implicitly wraps any struct argument.                                                                            |
+ * | FAngelscriptAnyStructParameter Parameter(const ?& Struct);                                         | Implicitly wraps any struct argument.                                                                            |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
  * | FAngelscriptAnyStructParameter Parameter(const FInstancedStruct& Struct);                            | Implicitly wraps an existing instanced struct.                                                                   |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
  * | bool bEqual = Left == Right;                                                                         | Deep-compares the contained struct type and value.                                                               |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | void InstancedStruct.InitializeAs(const ?&in Struct);                                                | Initializes from a concrete struct value.                                                                        |
+ * | void InstancedStruct.InitializeAs(const ?& Struct);                                                | Initializes from a concrete struct value.                                                                        |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
  * | void InstancedStruct.InitializeAs(const UScriptStruct StructType);                                   | Default-initializes storage for the requested struct type.                                                       |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
@@ -25,7 +25,7 @@
  * | FScriptStructWildcard& InstancedStruct.GetMutable(const UScriptStruct StructType);                   | Returns a typed mutable reference and throws on a type mismatch.                                                 |
  * |                                                                                                      | @param StructType Determines the returned wildcard reference type.                                               |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | void InstancedStruct.Get(?&out Struct) const;                                                        | Deprecated copying getter; use Get or GetMutable.                                                                |
+ * | void InstancedStruct.Get(?& Struct) const;                                                        | Deprecated copying getter; use Get or GetMutable.                                                                |
  * |                                                                                                      | @param Struct Receives a copy of the contained value.                                                            |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
  * | void InstancedStruct.Reset();                                                                        | Clears the contained struct.                                                                                     |
@@ -36,7 +36,7 @@
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
  * | UScriptStruct InstancedStruct.GetScriptStruct() const;                                               | Returns the contained script-struct type.                                                                        |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | FInstancedStruct FInstancedStruct::Make(const ?&in Struct);                                          | Creates an instanced struct from a concrete struct value.                                                        |
+ * | FInstancedStruct FInstancedStruct::Make(const ?& Struct);                                          | Creates an instanced struct from a concrete struct value.                                                        |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
  */
 
@@ -54,7 +54,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FInstancedStruct(
 		auto FAngelscriptAnyStructParameter_ = Binds.ExistingClassForTarget("FAngelscriptAnyStructParameter");
 		FAngelscriptAnyStructParameter_
 			.ImplicitConstructor(
-				"void f(const ?&in Struct)",
+				"void f(const ?& Struct)",
 				FUNC(FAngelscriptFInstancedStructBinds::ImplicitConstructAnyStruct))
 			.NoDiscard();
 		FAngelscriptAnyStructParameter_
@@ -71,7 +71,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FInstancedStruct(
 
 		FInstancedStruct_
 			.Method(
-				"void InitializeAs(const ?&in Struct)",
+				"void InitializeAs(const ?& Struct)",
 				FUNC(FAngelscriptFInstancedStructBinds::InitializeAsStruct))
 			.Documentation(TEXT("Initializes from struct type and emplace construct."));
 
@@ -96,7 +96,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FInstancedStruct(
 			.DeterminesOutputType(0);
 
 		FInstancedStruct_
-			.Method("void Get(?&out Struct) const", &FAngelscriptFInstancedStructBinds::CopyTo)
+			.Method("void Get(?& Struct) const", &FAngelscriptFInstancedStructBinds::CopyTo)
 			.Documentation(TEXT("Returns a copy of the struct. This getter assumes that all data is valid."))
 			.Deprecated("Use Get() or GetMutable() that returns a reference instead of copying");
 
@@ -112,7 +112,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FInstancedStruct(
 
 		FAngelscriptBinds::FNamespace Namespace(Binds, "FInstancedStruct");
 		Binds.BindGlobalFunctionForTarget(
-			"FInstancedStruct Make(const ?&in Struct) no_discard",
+			"FInstancedStruct Make(const ?& Struct) no_discard",
 			FUNC(FAngelscriptFInstancedStructBinds::Make))
 			.Documentation(TEXT("Creates a new FInstancedStruct from struct."));
 	});

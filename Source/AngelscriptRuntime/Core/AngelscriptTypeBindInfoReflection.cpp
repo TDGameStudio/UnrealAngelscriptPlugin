@@ -443,12 +443,19 @@ bool FAngelscriptTypeBindInfoReflection::MakeFunctionDeclaration(const FAngelscr
 			ReturnType = MoveTemp(DeclaredType);
 			continue;
 		}
-        // A const native interface wrapper still points to a mutable UObject.
-        // Use an input reference without making the pointee const in script.
         if (Parameter.NativeProperty && Parameter.NativeProperty->HasAllPropertyFlags(CPF_ConstParm | CPF_ReferenceParm))
-            DeclaredType += TEXT("&in");
-        else if (Parameter.Direction == EAngelscriptReflectedParameterDirection::Out) DeclaredType += TEXT("&out");
-		else if (Parameter.Direction == EAngelscriptReflectedParameterDirection::InOut) DeclaredType += TEXT("&inout");
+        {
+            // A const native interface wrapper still points to a mutable UObject;
+            // non-interface const-ref parameters use C++ `const T&`.
+            if (Parameter.Type.Kind != TEXT("InterfaceProperty"))
+            {
+                if (!DeclaredType.StartsWith(TEXT("const ")))
+                    DeclaredType = TEXT("const ") + DeclaredType;
+                DeclaredType += TEXT("&");
+            }
+        }
+        else if (Parameter.Direction == EAngelscriptReflectedParameterDirection::Out) DeclaredType += TEXT("&");
+		else if (Parameter.Direction == EAngelscriptReflectedParameterDirection::InOut) DeclaredType += TEXT("&");
 		FString Argument = FString::Printf(TEXT("%s %s"), *DeclaredType, *Parameter.Name);
 		FString ScriptDefault;
 		if (!Parameter.DefaultValue.IsEmpty())

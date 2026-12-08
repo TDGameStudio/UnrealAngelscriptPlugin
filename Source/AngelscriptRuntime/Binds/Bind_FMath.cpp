@@ -1246,13 +1246,13 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FMath(
 
 		AngelscriptIntegerDivisionBindings_Private::Bind(Binds);
 
-		Binds.BindGlobalFunctionForTarget("void SinCos(float32&out ScalarSin, float32&out ScalarCos, float32 Value)",
+		Binds.BindGlobalFunctionForTarget("void SinCos(float32& ScalarSin, float32& ScalarCos, float32 Value)",
 			FUNC_TRIVIAL(FAngelscriptFMathBinds::SinCosFloat));
-		Binds.BindGlobalFunctionForTarget("void SinCos(float64&out ScalarSin, float64&out ScalarCos, float64 Value)",
+		Binds.BindGlobalFunctionForTarget("void SinCos(float64& ScalarSin, float64& ScalarCos, float64 Value)",
 			FUNC_TRIVIAL(FAngelscriptFMathBinds::SinCosDouble));
-		Binds.BindGlobalFunctionForTarget("float32 Modf(float32 InValue, float32&out OutIntPart) no_discard",
+		Binds.BindGlobalFunctionForTarget("float32 Modf(float32 InValue, float32& OutIntPart) no_discard",
 			FUNC_TRIVIAL(FAngelscriptFMathBinds::ModfFloat));
-		Binds.BindGlobalFunctionForTarget("float64 Modf(float64 InValue, float64&out OutIntPart) no_discard",
+		Binds.BindGlobalFunctionForTarget("float64 Modf(float64 InValue, float64& OutIntPart) no_discard",
 			FUNC_TRIVIAL(FAngelscriptFMathBinds::ModfDouble));
 		Binds.BindGlobalFunctionForTarget("float64 Wrap(float64 X, float64 Min, float64 Max) no_discard",
 			FUNC_TRIVIAL(FAngelscriptFMathBinds::WrapDouble));

@@ -1390,24 +1390,7 @@ static void BindFStringStaticFunctions(FAngelscriptBinds& Binds)
 		"FString ChrN(int32 NumCharacters, int16 Char) no_discard",
 		&FAngelscriptFStringBinds::ChrN);
 
-	if (!Binds.IsRecording())
-	{
-		Binds.BindGlobalGenericFunctionForTarget(
-			"FString Format(const FString& Format, const ?& Arg0) no_discard",
-			&FAngelscriptFStringBinds::Format);
-		Binds.BindGlobalGenericFunctionForTarget(
-			"FString Format(const FString& Format, const ?& Arg0, const ?& Arg1) no_discard",
-			&FAngelscriptFStringBinds::Format);
-		Binds.BindGlobalGenericFunctionForTarget(
-			"FString Format(const FString& Format, const ?& Arg0, const ?& Arg1, const ?& Arg2) no_discard",
-			&FAngelscriptFStringBinds::Format);
-		Binds.BindGlobalGenericFunctionForTarget(
-			"FString Format(const FString& Format, const ?& Arg0, const ?& Arg1, const ?& Arg2, const ?& Arg3) no_discard",
-			&FAngelscriptFStringBinds::Format);
-		Binds.BindGlobalGenericFunctionForTarget(
-			"FString Format(const FString& Format, const ?& Arg0, const ?& Arg1, const ?& Arg2, const ?& Arg3, const ?& Arg4) no_discard",
-			&FAngelscriptFStringBinds::Format);
-	}
+	// Generic FString::Format(Fmt, const ?&...) retired; handled by compile-time Sema builtin lowering.
 
 	// Format specifiers
 	Binds.BindGlobalFunctionForTarget("FString ApplyFormat(int32 Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatInt32);
@@ -1422,8 +1405,7 @@ static void BindFStringStaticFunctions(FAngelscriptBinds& Binds)
 	Binds.BindGlobalFunctionForTarget("FString ApplyFormat(float32 Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatFloat);
 	Binds.BindGlobalFunctionForTarget("FString ApplyFormat(float64 Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatDouble);
 	Binds.BindGlobalFunctionForTarget("FString ApplyFormat(const FString& Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatString);
-	if (!Binds.IsRecording())
-		Binds.BindGlobalFunctionForTarget("FString ApplyFormat(const ?& Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatValue);
+	// Generic ApplyFormat(const ?&, Specifier) retired.
 }
 
 static void BindFStringArrayParsing(FAngelscriptBinds& Binds)
@@ -1552,14 +1534,7 @@ static void BindFStringConversion(FAngelscriptBinds& Binds)
 
 	BindFStringStaticFunctions(Binds);
 
-	if (!Binds.IsRecording())
-	{
-		FString_.Method("FString opAdd(const ?& Value) const", &FAngelscriptFStringBinds::AddValue);
-		FString_.Method("FString& opAddAssign(const ?& Value)", &FAngelscriptFStringBinds::AddAssignValue);
-		FString_.Method(
-			"FString& Append(const ?& Value) accept_temporary_this",
-			&FAngelscriptFStringBinds::AppendValue);
-	}
+	// Generic opAdd/opAddAssign/Append(const ?&) retired; FStringView helpers are bound in Bind_FStringView.cpp.
 
 	BindFStringArrayParsing(Binds);
 }

@@ -777,6 +777,10 @@ namespace
 			Hooks.RemoveNativeCallableListener = &HookRemoveNativeCallableListener;
 			Hooks.ClearNativeCallable = &HookClearNativeCallable;
 			Hooks.CloneNativeCallable = &HookCloneNativeCallable;
+			Hooks.InternStaticName = [](const FString& Text) -> int32
+			{
+				return FAngelscriptEngine::GetOrAddStaticName(Text.IsEmpty() ? NAME_None : FName(*Text));
+			};
 			Hooks.ProjectBuilderCompileOutput = [](const asCCompilationSession& Session, const asCSourceManager& Sources, asCCompileOutput& OutCompileOutput)
 			{
 				FAngelscriptPreprocessResult Projected;

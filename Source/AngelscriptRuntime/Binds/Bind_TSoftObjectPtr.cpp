@@ -234,12 +234,12 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TSoftObjectPtr_TypeInfrastructure(
 		}
 		auto TSoftObjectPtr_ = Binds.ExistingClassForTarget("TSoftObjectPtr<T>");
 		TSoftObjectPtr_.TemplateCallback(
-			"bool f(int&in Type, int&out ErrorMessage)",
+			"bool f(const int& Type, int& ErrorMessage)",
 			&FAngelscriptTSoftObjectPtrBinds::ValidateTemplate);
 
 		auto TSoftClassPtr_ = Binds.ExistingClassForTarget("TSoftClassPtr<T>");
 		TSoftClassPtr_.TemplateCallback(
-			"bool f(int&in Type, int&out ErrorMessage)",
+			"bool f(const int& Type, int& ErrorMessage)",
 			&FAngelscriptTSoftObjectPtrBinds::ValidateTemplate);
 
 		if (Binds.IsRecording()) return;

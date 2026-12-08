@@ -193,13 +193,12 @@ enum class EAngelscriptBindFunctionTrait : uint32
 	None = 0,
 	EditorOnly = 1 << 0,
 	Deprecated = 1 << 1,
-	PropertyAccessor = 1 << 2,
-	GeneratedAccessor = 1 << 3,
-	NoDiscard = 1 << 4,
-	WorldContext = 1 << 5,
-	NotCallable = 1 << 6,
-	ImplicitConstructor = 1 << 7,
-	ForceConstArguments = 1 << 8,
+	GeneratedAccessor = 1 << 2,
+	NoDiscard = 1 << 3,
+	WorldContext = 1 << 4,
+	NotCallable = 1 << 5,
+	ImplicitConstructor = 1 << 6,
+	ForceConstArguments = 1 << 7,
 };
 ENUM_CLASS_FLAGS(EAngelscriptBindFunctionTrait);
 

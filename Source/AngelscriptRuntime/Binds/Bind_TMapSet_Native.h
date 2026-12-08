@@ -23,6 +23,8 @@ namespace UE::Angelscript::Private
     };
     bool DescribeNativeSetIteratorInstance(asCASTContext&, const asCDefinitions&,const asCGenericType&,TArray<asSExternalCallable>&);
     bool BindNativeSetIteratorInstance(asCDefinitions&,asCObjectType&);
+    bool DescribeNativePairInstance(asCASTContext&, const asCDefinitions&, const asCGenericType&, TArray<asSExternalCallable>&);
+    bool BindNativePairInstance(asCDefinitions&, asCObjectType&);
     bool DescribeNativeMapIteratorInstance(asCASTContext&, const asCDefinitions&, const asCGenericType&, TArray<asSExternalCallable>&);
     bool BindNativeMapIteratorInstance(asCDefinitions&, asCObjectType&);
     bool DescribeNativeMapInstance(asCASTContext&, const asCDefinitions&, const asCGenericType&, TArray<asSExternalCallable>&);

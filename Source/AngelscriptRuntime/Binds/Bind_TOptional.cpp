@@ -23,7 +23,7 @@
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
  * | TOptional<T> Optional();                                                                             | Constructs an unset optional.                                                                                    |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | TOptional<T> Optional(const T&in if_handle_then_const Other);                                        | Implicitly constructs a set optional from a value.                                                               |
+ * | TOptional<T> Optional(const T& if_handle_then_const Other);                                        | Implicitly constructs a set optional from a value.                                                               |
  * |                                                                                                      | @param Other Initial contained value.                                                                            |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
  * | TOptional<T> Optional(const TOptional<T>& Other);                                                    | Copy-constructs an optional, preserving its set state.                                                           |
@@ -37,14 +37,14 @@
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
  * | bool bIsSet = Optional.IsSet() const;                                                                | Reports whether a contained value is present.                                                                    |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | Optional.Set(const T&in if_handle_then_const Value) const;                                           | Stores a value and marks the optional as set.                                                                    |
+ * | Optional.Set(const T& if_handle_then_const Value) const;                                           | Stores a value and marks the optional as set.                                                                    |
  * |                                                                                                      | @param Value Value to copy into the optional.                                                                    |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
  * | const T& Value = Optional.GetValue() const;                                                          | Returns a const reference to the contained value; throws when unset.                                             |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
  * | T& Value = Optional.GetValue();                                                                      | Returns a mutable reference to the contained value; throws when unset.                                           |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | const T& Value = Optional.Get(const T&in if_handle_then_const DefaultValue) const;                   | Returns the contained value when set, otherwise the supplied reference.                                          |
+ * | const T& Value = Optional.Get(const T& if_handle_then_const DefaultValue) const;                   | Returns the contained value when set, otherwise the supplied reference.                                          |
  * |                                                                                                      | @param DefaultValue Fallback reference returned while the optional is unset.                                     |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
  * | Optional.Reset();                                                                                    | Destroys the contained value and marks the optional as unset.                                                    |
@@ -276,7 +276,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TOptional_MethodSurface(
 			.PassScriptObjectTypeAsFirstParam()
 			.NativeTemplateInstantiatedCall("FAngelscriptOptionalBinds::Construct", false, false, false);
 
-		TOptional_.ImplicitConstructor("void f(const T&in if_handle_then_const Other)", &FAngelscriptOptionalBinds::InitConstruct)
+		TOptional_.ImplicitConstructor("void f(const T& if_handle_then_const Other)", &FAngelscriptOptionalBinds::InitConstruct)
 			.PassScriptObjectTypeAsFirstParam()
 			.NativeTemplateInstantiatedCall("FAngelscriptOptionalBinds::InitConstruct", false, false, true)
 			.Documentation(TEXT("Initialize the optional with a valid value.\n"));
@@ -290,14 +290,14 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TOptional_MethodSurface(
 			.NativeTemplateInstantiatedCall("FAngelscriptOptionalBinds::Destruct", false, false, false);
 
 		TOptional_.TemplateCallback(
-			"bool f(int&in Type, int&out ErrorMessage)",
+			"bool f(const int& Type, int& ErrorMessage)",
 			&FAngelscriptOptionalBinds::ValidateTemplate);
 
 		TOptional_.Method("TOptional<T>& opAssign(const TOptional<T>& Other)", &FAngelscriptOptionalBinds::OpAssign)
 			.PassScriptObjectTypeAsFirstParam()
 			.NativeTemplateInstantiatedCall("FAngelscriptOptionalBinds::OpAssign", false, false, true);
 
-		TOptional_.Method("TOptional<T>& opAssign(const T&in if_handle_then_const Value)", &FAngelscriptOptionalBinds::OpAssignValue)
+		TOptional_.Method("TOptional<T>& opAssign(const T& if_handle_then_const Value)", &FAngelscriptOptionalBinds::OpAssignValue)
 			.PassScriptObjectTypeAsFirstParam()
 			.NativeTemplateInstantiatedCall("FAngelscriptOptionalBinds::OpAssignValue", false, false, true);
 
@@ -310,7 +310,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TOptional_MethodSurface(
 			.NativeTemplateInstantiatedCall("FAngelscriptOptionalBinds::IsSet", false, false, false)
 			.Documentation(TEXT("Returns if the optional has a valid value. This must be true in order for Get() or GetValue() to be called.\n"));
 
-		TOptional_.Method("void Set(const T&in if_handle_then_const Value) const", &FAngelscriptOptionalBinds::Set)
+		TOptional_.Method("void Set(const T& if_handle_then_const Value) const", &FAngelscriptOptionalBinds::Set)
 			.PassScriptObjectTypeAsFirstParam()
 			.NativeTemplateInstantiatedCall("FAngelscriptOptionalBinds::Set", false, false, true);
 
@@ -324,7 +324,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TOptional_MethodSurface(
 			.NativeTemplateInstantiatedCall("FAngelscriptOptionalBinds::GetValue", false, false, false)
 			.Documentation(TEXT("Gets a non-const reference to the optional's set value. IsSet() must return true for this function to be called.\n"));
 
-		TOptional_.Method("const T& Get(const T&in if_handle_then_const DefaultValue) const", &FAngelscriptOptionalBinds::Get)
+		TOptional_.Method("const T& Get(const T& if_handle_then_const DefaultValue) const", &FAngelscriptOptionalBinds::Get)
 			.PassScriptObjectTypeAsFirstParam()
 			.NativeTemplateInstantiatedCall("FAngelscriptOptionalBinds::Get", false, false, true)
 			.Documentation(TEXT("If set returns the optional's set value, otherwise returns DefaultValue"));

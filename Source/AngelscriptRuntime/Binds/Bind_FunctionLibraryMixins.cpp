@@ -66,7 +66,7 @@ namespace
 			if (Character == TEXT(')')) { --ParenDepth; Canonical.AppendChar(Character); ++Index; continue; }
 			if (Character == TEXT('&') && ParenDepth > 0)
 			{
-				// Skip '&', '&in', '&inout', '&out' modifiers inside parameter list for collision matching.
+				// Skip '&' modifiers inside parameter list for collision matching.
 				++Index;
 				while (Index < Source.Len() && FChar::IsWhitespace(Source[Index])) ++Index;
 				const int32 ModStart = Index;
@@ -339,7 +339,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_RuntimeFunctionLibraries_Host(
 	static const FName NAME_AngelscriptStaticNamespace(TEXT("AngelscriptStaticNamespace"));
 	static const FName NAME_WorldContext(TEXT("WorldContext"));
 	static const FName NAME_DeterminesOutputType(TEXT("DeterminesOutputType"));
-	static const FName NAME_NotAngelscriptProperty(TEXT("NotAngelscriptProperty"));
 	static const FName NAME_CustomThunk(TEXT("CustomThunk"));
 #endif
 
@@ -631,7 +630,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_RuntimeFunctionLibraries_Host(
 				}
 				else if (bIsOut)
 				{
-					TypeWithMod = FString::Printf(TEXT("%s&out"), *TypeDecl);
+					TypeWithMod = FString::Printf(TEXT("%s&"), *TypeDecl);
 				}
 				else if (bIsConst && IsValueByRefInScript(P))
 				{
@@ -840,19 +839,19 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FunctionLibraryMixins(
 				return URuntimeFloatCurveMixinLibrary::GetNumKeys(*Target);
 			});
 	}
-	if (!HasMethodAlready("FRuntimeFloatCurve", RuntimeFloatCurveType, "void GetTimeRange(float32&out MinTime, float32&out MaxTime) const"))
+	if (!HasMethodAlready("FRuntimeFloatCurve", RuntimeFloatCurveType, "void GetTimeRange(float32& MinTime, float32& MaxTime) const"))
 	{
 		RuntimeFloatCurve_.Method(
-			"void GetTimeRange(float32&out MinTime, float32&out MaxTime) const",
+			"void GetTimeRange(float32& MinTime, float32& MaxTime) const",
 			[](const FRuntimeFloatCurve* Target, float& MinTime, float& MaxTime)
 			{
 				URuntimeFloatCurveMixinLibrary::GetTimeRange(*Target, MinTime, MaxTime);
 			});
 	}
-	if (!HasMethodAlready("FRuntimeFloatCurve", RuntimeFloatCurveType, "void GetTimeRange(float64&out MinTime, float64&out MaxTime) const"))
+	if (!HasMethodAlready("FRuntimeFloatCurve", RuntimeFloatCurveType, "void GetTimeRange(float64& MinTime, float64& MaxTime) const"))
 	{
 		RuntimeFloatCurve_.Method(
-			"void GetTimeRange(float64&out MinTime, float64&out MaxTime) const",
+			"void GetTimeRange(float64& MinTime, float64& MaxTime) const",
 			[](const FRuntimeFloatCurve* Target, double& MinTime, double& MaxTime)
 			{
 				float MinTimeFlt = 0.0f;
@@ -862,10 +861,10 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FunctionLibraryMixins(
 				MaxTime = MaxTimeFlt;
 			});
 	}
-	if (!HasMethodAlready("FRuntimeFloatCurve", RuntimeFloatCurveType, "void GetValueRange(float64&out MinValue, float64&out MaxValue) const"))
+	if (!HasMethodAlready("FRuntimeFloatCurve", RuntimeFloatCurveType, "void GetValueRange(float64& MinValue, float64& MaxValue) const"))
 	{
 		RuntimeFloatCurve_.Method(
-			"void GetValueRange(float64&out MinValue, float64&out MaxValue) const",
+			"void GetValueRange(float64& MinValue, float64& MaxValue) const",
 			[](const FRuntimeFloatCurve* Target, double& MinValue, double& MaxValue)
 			{
 				float MinValueFlt = 0.0f;
@@ -944,10 +943,10 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FunctionLibraryMixins(
 
 	{
 		FAngelscriptBinds::FNamespace RuntimeFloatCurveHelperNs(Binds, "URuntimeFloatCurveMixinLibrary");
-		if (!Binds.HasHostGlobalFunctionSignature("void GetTimeRange(const FRuntimeFloatCurve& Target, float32&out MinTime, float32&out MaxTime)"))
+		if (!Binds.HasHostGlobalFunctionSignature("void GetTimeRange(const FRuntimeFloatCurve& Target, float32& MinTime, float32& MaxTime)"))
 		{
 			Binds.BindGlobalFunctionForTarget(
-				"void GetTimeRange(const FRuntimeFloatCurve& Target, float32&out MinTime, float32&out MaxTime)",
+				"void GetTimeRange(const FRuntimeFloatCurve& Target, float32& MinTime, float32& MaxTime)",
 				[](const FRuntimeFloatCurve& Target, float& MinTime, float& MaxTime)
 				{
 					URuntimeFloatCurveMixinLibrary::GetTimeRange(Target, MinTime, MaxTime);
