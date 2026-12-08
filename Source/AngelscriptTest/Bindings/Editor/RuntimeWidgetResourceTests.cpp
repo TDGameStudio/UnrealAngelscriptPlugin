@@ -21,7 +21,7 @@ TEST_CLASS_WITH_FLAGS(WidgetResources, "Angelscript.UnitTest.Runtime",
 		const FString ScriptBody = TEXT(R"AS(
 			int ImageResourceBrushRoundTrip(UTexture2D Texture)
 			{
-				UImage Image = Cast<UImage>(MakeWidget(UImage::StaticClass(), n"ImageResourceProbe"));
+				UImage Image = Cast<UImage>(MakeWidget(UImage::StaticClass(), FName("ImageResourceProbe")));
 				if (Image == nullptr || Texture == nullptr)
 				{
 					return 0;
@@ -103,7 +103,7 @@ TEST_CLASS_WITH_FLAGS(WidgetResources, "Angelscript.UnitTest.Runtime",
 		const FString ScriptBody = TEXT(R"AS(
 			int ButtonStyleRoundTrip()
 			{
-				UButton Button = Cast<UButton>(MakeWidget(UButton::StaticClass(), n"ButtonStyleProbe"));
+				UButton Button = Cast<UButton>(MakeWidget(UButton::StaticClass(), FName("ButtonStyleProbe")));
 				if (Button == nullptr)
 				{
 					return 0;

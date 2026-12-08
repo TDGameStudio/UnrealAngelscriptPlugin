@@ -147,7 +147,7 @@ TEST_CASE("AngelscriptCore.Sema.Syntax.UserTemplatesReportFeatureAndRecoverPastB
 	}
 }
 
-TEST_CASE("AngelscriptCore.Sema.Syntax.VirtualPropertiesReportFeatureWithoutSynthesizingMembers", "[Sema][Syntax]")
+TEST_CASE("AngelscriptCore.Sema.Syntax.VirtualPropertiesFailCompilationWithoutSynthesizingMembers", "[Sema][Syntax]")
 {
 	for (const TPair<FString, FString>& Case : TArray<TPair<FString, FString>>{
 		{TEXT("int Value { get { return 1; } set {} }"), TEXT("{")},
@@ -160,7 +160,25 @@ TEST_CASE("AngelscriptCore.Sema.Syntax.VirtualPropertiesReportFeatureWithoutSynt
 		REQUIRE((Run.Function(TEXT("Good"))) != nullptr);
 		{
 			INFO(TCHAR_TO_UTF8(*FString(Case.Key)));
-			CHECK(HasFeatureDiagnostic(Run, TEXT("VirtualProperty"), *Case.Value));
+			asCCollectingDiagnosticConsumer Consumer;
+			Run.Diagnostics.EmitTo(Consumer);
+			bool bHasError = false;
+			bool bHasVirtualPropertyFeature = false;
+			for (const asSDiagnosticRecord& Record : Consumer.GetRecords())
+			{
+				if (Record.Severity == asEDiagnosticSeverity::Error)
+				{
+					bHasError = true;
+				}
+				if (Record.DiagnosticID == 3008
+					&& Record.Arguments.Num() == 1
+					&& Record.Arguments[0].TextValue == TEXT("VirtualProperty"))
+				{
+					bHasVirtualPropertyFeature = true;
+				}
+			}
+			CHECK(bHasError);
+			CHECK_FALSE(bHasVirtualPropertyFeature);
 		}
 		auto* Item = cast<asCRecordDecl>(Run.Session->GetTranslationUnit()->GetDecls()[0]);
 		REQUIRE((Item->Lookup(TEXT("Value")).Num()) == (0));

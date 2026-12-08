@@ -498,7 +498,7 @@ public:
 			int HasAssetsParity()
 			{
 				const bool bExpectedHasAssets = __EXPECTED_HAS_ASSETS__;
-				const bool bActualHasAssets = IAssetRegistry::HasAssets(n"__ENGINE_MATERIALS_PATH__", false);
+				const bool bActualHasAssets = IAssetRegistry::HasAssets(FName("__ENGINE_MATERIALS_PATH__"), false);
 				return bActualHasAssets == bExpectedHasAssets ? 1 : 0;
 			}
 
@@ -510,7 +510,7 @@ public:
 				const FString ExpectedSoftObjectPathString = "__EXPECTED_SOFT_OBJECT_PATH_STRING__";
 
 				TArray<FAssetData> AssetsByPath;
-				const bool bActualGetAssetsByPath = IAssetRegistry::GetAssetsByPath(n"__ENGINE_MATERIALS_PATH__", AssetsByPath, false, false);
+				const bool bActualGetAssetsByPath = IAssetRegistry::GetAssetsByPath(FName("__ENGINE_MATERIALS_PATH__"), AssetsByPath, false, false);
 				if (bActualGetAssetsByPath != bExpectedGetAssetsByPath)
 				{
 					return 0;
@@ -751,12 +751,12 @@ public:
 			int AsyncObjectLoadedPathInvokesCallback()
 			{
 				UCoverageSoftReferenceAsyncReceiver Receiver = Cast<UCoverageSoftReferenceAsyncReceiver>(
-					NewObject(GetTransientPackage(), UCoverageSoftReferenceAsyncReceiver::StaticClass(), n"CoverageSoftReferenceObjectReceiver", true));
+					NewObject(GetTransientPackage(), UCoverageSoftReferenceAsyncReceiver::StaticClass(), FName("CoverageSoftReferenceObjectReceiver"), true));
 				if (Receiver == nullptr)
 					return 0;
 
 				FOnSoftObjectLoaded Delegate;
-				Delegate.BindUFunction(Receiver, n"HandleObjectLoaded");
+				Delegate.BindUFunction(Receiver, FName("HandleObjectLoaded"));
 
 				FSoftObjectPath TexturePath("__DEFAULT_TEXTURE_PATH__");
 				UObject LoadedTexture = TexturePath.TryLoad();
@@ -772,12 +772,12 @@ public:
 			int AsyncObjectMissingPathReportsNull()
 			{
 				UCoverageSoftReferenceAsyncReceiver Receiver = Cast<UCoverageSoftReferenceAsyncReceiver>(
-					NewObject(GetTransientPackage(), UCoverageSoftReferenceAsyncReceiver::StaticClass(), n"CoverageSoftReferenceMissingReceiver", true));
+					NewObject(GetTransientPackage(), UCoverageSoftReferenceAsyncReceiver::StaticClass(), FName("CoverageSoftReferenceMissingReceiver"), true));
 				if (Receiver == nullptr)
 					return 0;
 
 				FOnSoftObjectLoaded Delegate;
-				Delegate.BindUFunction(Receiver, n"HandleMissingObject");
+				Delegate.BindUFunction(Receiver, FName("HandleMissingObject"));
 
 				TSoftObjectPtr<UTexture2D> MissingRef(FSoftObjectPath("__MISSING_TEXTURE_PATH__"));
 				MissingRef.LoadAsync(Delegate);
@@ -787,12 +787,12 @@ public:
 			int AsyncClassLoadedPathInvokesCallback()
 			{
 				UCoverageSoftReferenceAsyncReceiver Receiver = Cast<UCoverageSoftReferenceAsyncReceiver>(
-					NewObject(GetTransientPackage(), UCoverageSoftReferenceAsyncReceiver::StaticClass(), n"CoverageSoftReferenceClassReceiver", true));
+					NewObject(GetTransientPackage(), UCoverageSoftReferenceAsyncReceiver::StaticClass(), FName("CoverageSoftReferenceClassReceiver"), true));
 				if (Receiver == nullptr)
 					return 0;
 
 				FOnSoftClassLoaded Delegate;
-				Delegate.BindUFunction(Receiver, n"HandleClassLoaded");
+				Delegate.BindUFunction(Receiver, FName("HandleClassLoaded"));
 
 				FSoftClassPath ClassPath("__ACTOR_CLASS_PATH__");
 				UClass LoadedClass = ClassPath.TryLoadClass();

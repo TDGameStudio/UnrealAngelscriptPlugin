@@ -95,7 +95,7 @@ namespace RuntimeCanonicalNamespaceContractTestsPrivate
 					}
 
 					const FName ProfileName = UCollisionProfile::BlockAllDynamic;
-					if (ProfileName != n"BlockAllDynamic")
+					if (ProfileName != FName("BlockAllDynamic"))
 					{
 						return -9;
 					}

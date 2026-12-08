@@ -67,7 +67,7 @@ namespace NativePropertyEditContextTests
 {
             for(const TCHAR* Field:{TEXT("DefaultOnly"),TEXT("EditOnly")})
             {
-                FString Error;const bool Built=Compile(FString::Printf(TEXT("int Run(NativeEditCarrier&inout Value) defaults { Value.%s=17; return Value.%s; }"),Field,Field),Error);
+                FString Error;const bool Built=Compile(FString::Printf(TEXT("int Run(NativeEditCarrier& Value) defaults { Value.%s=17; return Value.%s; }"),Field,Field),Error);
                 {
                 	INFO(TCHAR_TO_UTF8(*FString::Printf(TEXT("Editable native %s must support real defaults assignment/read: %s"),Field,*Error)));
                 	CHECK(Built);
@@ -77,7 +77,7 @@ namespace NativePropertyEditContextTests
 
     TEST_CASE("AngelscriptCore.Sema.NativePropertyEditContexts.RuntimeWritableNoneditableMemberRejectsDefaultsWrite", "[Sema][NativePropertyEditContexts]")
 {
-            FString Error;const bool Built=Compile(TEXT("int Run(NativeEditCarrier&inout Value) defaults { Value.RuntimeOnly=17; return Value.RuntimeOnly; }"),Error);
+            FString Error;const bool Built=Compile(TEXT("int Run(NativeEditCarrier& Value) defaults { Value.RuntimeOnly=17; return Value.RuntimeOnly; }"),Error);
             {
             	INFO(TCHAR_TO_UTF8(TEXT("Native runtime write permission does not grant defaults edit permission")));
             	CHECK_FALSE(Built);
@@ -89,11 +89,11 @@ namespace NativePropertyEditContextTests
             FString Error;
             {
             	INFO(TCHAR_TO_UTF8(TEXT("Native read-only member rejects ordinary assignment")));
-            	CHECK_FALSE(Compile(TEXT("int Run(NativeEditCarrier&inout Value){ Value.DefaultOnly=17; return Value.DefaultOnly; }"),Error));
+            	CHECK_FALSE(Compile(TEXT("int Run(NativeEditCarrier& Value){ Value.DefaultOnly=17; return Value.DefaultOnly; }"),Error));
             }
             {
             	INFO(TCHAR_TO_UTF8(TEXT("Native edit-only member rejects ordinary read")));
-            	CHECK_FALSE(Compile(TEXT("int Run(NativeEditCarrier&inout Value){ return Value.EditOnly; }"),Error));
+            	CHECK_FALSE(Compile(TEXT("int Run(NativeEditCarrier& Value){ return Value.EditOnly; }"),Error));
             }
         }
 
@@ -102,7 +102,7 @@ namespace NativePropertyEditContextTests
             FString Error;
             {
             	INFO(TCHAR_TO_UTF8(TEXT("Editable metadata does not remove const from a native property type")));
-            	CHECK_FALSE(Compile(TEXT("int Run(NativeEditCarrier&inout Value) defaults { Value.ConstField=17; return Value.ConstField; }"),Error));
+            	CHECK_FALSE(Compile(TEXT("int Run(NativeEditCarrier& Value) defaults { Value.ConstField=17; return Value.ConstField; }"),Error));
             }
         }
 
@@ -111,11 +111,11 @@ namespace NativePropertyEditContextTests
             FString Error;
             {
             	INFO(TCHAR_TO_UTF8(TEXT("Ordinary writable member retains runtime writes")));
-            	CHECK(Compile(TEXT("int Run(NativeEditCarrier&inout Value){ Value.RuntimeOnly=17; return Value.RuntimeOnly; }"),Error));
+            	CHECK(Compile(TEXT("int Run(NativeEditCarrier& Value){ Value.RuntimeOnly=17; return Value.RuntimeOnly; }"),Error));
             }
             {
             	INFO(TCHAR_TO_UTF8(TEXT("Defaults permission cannot mutate a const receiver")));
-            	CHECK_FALSE(Compile(TEXT("int Run(const NativeEditCarrier&in Value) defaults { Value.DefaultOnly=17; return Value.DefaultOnly; }"),Error));
+            	CHECK_FALSE(Compile(TEXT("int Run(const NativeEditCarrier& Value) defaults { Value.DefaultOnly=17; return Value.DefaultOnly; }"),Error));
             }
         }
 

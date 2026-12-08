@@ -514,7 +514,7 @@ class __CLASS__ : UUserWidget
 	UFUNCTION()
 	void BindSelf()
 	{
-		OnAction.AddDynamic(this, n"HandleAction");
+		OnAction.AddDynamic(this, FName("HandleAction"));
 	}
 
 	UFUNCTION()

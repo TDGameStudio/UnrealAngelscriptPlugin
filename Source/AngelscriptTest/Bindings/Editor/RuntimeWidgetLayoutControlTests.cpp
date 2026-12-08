@@ -28,8 +28,8 @@ namespace AngelscriptWidgetLayoutTests
     static const TCHAR* OriginalContainerSource = TEXT(R"AS(
 			int CanvasSlotOperations()
 			{
-				UCanvasPanel Canvas = Cast<UCanvasPanel>(MakeWidget(UCanvasPanel::StaticClass(), n"CanvasProbe"));
-				UTextBlock Child = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), n"CanvasChild"));
+				UCanvasPanel Canvas = Cast<UCanvasPanel>(MakeWidget(UCanvasPanel::StaticClass(), FName("CanvasProbe")));
+				UTextBlock Child = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), FName("CanvasChild")));
 				if (Canvas == nullptr || Child == nullptr)
 				{
 					return 0;
@@ -49,9 +49,9 @@ namespace AngelscriptWidgetLayoutTests
 
 			int BoxChildOperations()
 			{
-				UVerticalBox Vertical = Cast<UVerticalBox>(MakeWidget(UVerticalBox::StaticClass(), n"VerticalProbe"));
-				UTextBlock First = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), n"VerticalFirst"));
-				UTextBlock Second = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), n"VerticalSecond"));
+				UVerticalBox Vertical = Cast<UVerticalBox>(MakeWidget(UVerticalBox::StaticClass(), FName("VerticalProbe")));
+				UTextBlock First = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), FName("VerticalFirst")));
+				UTextBlock Second = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), FName("VerticalSecond")));
 				if (Vertical == nullptr || First == nullptr || Second == nullptr)
 				{
 					return 0;
@@ -84,12 +84,12 @@ namespace AngelscriptWidgetLayoutTests
 
 			int HorizontalOverlayAndScrollOperations()
 			{
-				UHorizontalBox Horizontal = Cast<UHorizontalBox>(MakeWidget(UHorizontalBox::StaticClass(), n"HorizontalProbe"));
-				UOverlay Overlay = Cast<UOverlay>(MakeWidget(UOverlay::StaticClass(), n"OverlayProbe"));
-				UScrollBox Scroll = Cast<UScrollBox>(MakeWidget(UScrollBox::StaticClass(), n"ScrollProbe"));
-				USizeBox SizeBox = Cast<USizeBox>(MakeWidget(USizeBox::StaticClass(), n"SizeBoxProbe"));
-				UTextBlock HorizontalChild = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), n"HorizontalChild"));
-				UTextBlock OverlayChild = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), n"OverlayChild"));
+				UHorizontalBox Horizontal = Cast<UHorizontalBox>(MakeWidget(UHorizontalBox::StaticClass(), FName("HorizontalProbe")));
+				UOverlay Overlay = Cast<UOverlay>(MakeWidget(UOverlay::StaticClass(), FName("OverlayProbe")));
+				UScrollBox Scroll = Cast<UScrollBox>(MakeWidget(UScrollBox::StaticClass(), FName("ScrollProbe")));
+				USizeBox SizeBox = Cast<USizeBox>(MakeWidget(USizeBox::StaticClass(), FName("SizeBoxProbe")));
+				UTextBlock HorizontalChild = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), FName("HorizontalChild")));
+				UTextBlock OverlayChild = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), FName("OverlayChild")));
 				if (Horizontal == nullptr || Overlay == nullptr || Scroll == nullptr || SizeBox == nullptr || HorizontalChild == nullptr || OverlayChild == nullptr)
 				{
 					return 0;
@@ -120,10 +120,10 @@ namespace AngelscriptWidgetLayoutTests
     static const TCHAR* OriginalOverlaySource = TEXT(R"AS(
 			int OverlayLayerOrderOperations()
 			{
-				UOverlay Overlay = Cast<UOverlay>(MakeWidget(UOverlay::StaticClass(), n"LayeredOverlayProbe"));
-				UTextBlock Back = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), n"OverlayBackLayer"));
-				UTextBlock Middle = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), n"OverlayMiddleLayer"));
-				UTextBlock Front = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), n"OverlayFrontLayer"));
+				UOverlay Overlay = Cast<UOverlay>(MakeWidget(UOverlay::StaticClass(), FName("LayeredOverlayProbe")));
+				UTextBlock Back = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), FName("OverlayBackLayer")));
+				UTextBlock Middle = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), FName("OverlayMiddleLayer")));
+				UTextBlock Front = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), FName("OverlayFrontLayer")));
 				if (Overlay == nullptr || Back == nullptr || Middle == nullptr || Front == nullptr)
 				{
 					return 0;

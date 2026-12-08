@@ -52,7 +52,7 @@ int VerifyInDllNonApiEngineCalls()
 	// 3. Newly scanned UMG UUserWidget native C++ method (UnrealEditor-UMG.dll)
 	UUserWidget Widget = Cast<UUserWidget>(NewObject(nullptr, UInDllTestUserWidget::StaticClass()));
 	if (Widget == nullptr) return 12;
-	UWidget MissingChild = Widget.GetWidgetFromName(n"NonExistentChild");
+	UWidget MissingChild = Widget.GetWidgetFromName(FName("NonExistentChild"));
 	if (MissingChild != nullptr) return 13;
 
 	// 4. AngelscriptRuntime value-struct + field-offset pilot table

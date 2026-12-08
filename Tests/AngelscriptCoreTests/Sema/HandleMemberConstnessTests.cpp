@@ -41,7 +41,7 @@ namespace HandleMemberConstnessContractsPrivate
             for(const TCHAR* Source:{
                 TEXT("class Target {} class Holder { Target@ Value; void Replace(Target@ Other) const { Value=Other; } }"),
                 TEXT("class Target {} class Holder { Target@ Value; void Replace(Target@ Other) const { (this.Value)=Other; } }"),
-                TEXT("class Target {} void Replace(Target@&out Slot); class Holder { Target@ Value; void F() const { Replace(Value); } }"),
+                TEXT("class Target {} void Replace(Target@& Slot); class Holder { Target@ Value; void F() const { Replace(Value); } }"),
                 TEXT("class Target {} class Holder { const Target@ Value; Target@ Get() const { return Value; } }"),
                 TEXT("class Target { void Mutate(); } class Holder { const Target@ Value; void F() const { Value.Mutate(); } }")})
             {

@@ -603,8 +603,8 @@ class __CLASS__ : AActor
 		{
 			return -1.0f;
 		}
-		DynamicMaterial.SetScalarParameterValue(n"Intensity", 0.25f);
-		return DynamicMaterial.GetScalarParameterValue(n"Intensity");
+		DynamicMaterial.SetScalarParameterValue(FName("Intensity"), 0.25f);
+		return DynamicMaterial.GetScalarParameterValue(FName("Intensity"));
 	}
 }
 )AS");
@@ -694,7 +694,7 @@ class __CLASS__ : AActor
 	UFUNCTION()
 	void BindPulse()
 	{
-		OnPulse.AddDynamic(this, n"HandlePulse");
+		OnPulse.AddDynamic(this, FName("HandlePulse"));
 	}
 
 	UFUNCTION()

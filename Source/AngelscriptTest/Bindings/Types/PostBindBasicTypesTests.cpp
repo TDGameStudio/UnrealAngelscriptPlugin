@@ -140,10 +140,7 @@ private:
 		}
 		const char* Decls[] = {
 			"void Print(const FString& Text, float Duration, FLinearColor Color)",
-			"void Print(const FString&in Text, float Duration, FLinearColor Color)",
 			"void Print(const FString& Text, float32 Duration, FLinearColor Color)",
-			"void Log(const FString& Text)",
-			"void Log(const FString&in Text)",
 		};
 		for (const char* Decl : Decls)
 		{
@@ -159,8 +156,7 @@ private:
 			{
 				continue;
 			}
-			if (FCStringAnsi::Strcmp(Function->GetName(), "Print") == 0
-				|| FCStringAnsi::Strcmp(Function->GetName(), "Log") == 0)
+			if (FCStringAnsi::Strcmp(Function->GetName(), "Print") == 0)
 			{
 				return static_cast<asCScriptFunction*>(Function);
 			}

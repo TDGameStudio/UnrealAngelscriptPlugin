@@ -102,9 +102,9 @@ static FString FormatIntegerType(asIScriptEngine& Engine,int32 Id)
 				if (Reference && (Flags & asTM_CONST)) Param = TEXT("const") + Param;
 				switch (Reference)
 				{
-				case asTM_INREF: Param += TEXT("&in"); break;
-				case asTM_OUTREF: Param += TEXT("&out"); break;
-				case asTM_INOUTREF: Param += TEXT("&inout"); break;
+				case asTM_INREF:
+				case asTM_OUTREF:
+				case asTM_INOUTREF: Param += TEXT("&"); break;
 				default: break;
 				}
 				if (Param != Params[ParamIndex]) { bMatches = false; break; }
@@ -247,7 +247,7 @@ struct FAngelscriptTestExecutor
 	FAngelscriptTestExecutor& AddArgAddress(void* Ptr) { return SetArg([&]{ return Context->SetArgAddress(NextArgIndex, Ptr); }); }
 
 	/**
-	 * Bind a reference-style argument (AS `&in` / `&out` / `&inout`) to the
+	 * Bind a reference-style argument (AS `const T&` / `T&`) to the
 	 * supplied live storage. The caller owns the lifetime and can read out
 	 * any modifications after `Execute()` returns.
 	 */
@@ -1131,11 +1131,11 @@ class ATestActorComponentManagementCreateScene : AActor
 	UFUNCTION()
 	int CreateRuntimeComponents()
 	{
-		FirstCreated = Cast<USceneComponent>(CreateComponent(USceneComponent::StaticClass(), n"RuntimeRoot"));
+		FirstCreated = Cast<USceneComponent>(CreateComponent(USceneComponent::StaticClass(), FName("RuntimeRoot")));
 		if (FirstCreated == nullptr)
 			return 10;
 
-		SecondCreated = Cast<USceneComponent>(CreateComponent(USceneComponent::StaticClass(), n"RuntimeChild"));
+		SecondCreated = Cast<USceneComponent>(CreateComponent(USceneComponent::StaticClass(), FName("RuntimeChild")));
 		if (SecondCreated == nullptr)
 			return 20;
 
@@ -1211,15 +1211,15 @@ class ATestActorComponentManagementTypedAccessors : AActor
 	UFUNCTION()
 	int RunTypedAccessorTest()
 	{
-		Created = UTestActorComponentManagementTypedScene::Create(this, n"TypedScene");
+		Created = UTestActorComponentManagementTypedScene::Create(this, FName("TypedScene"));
 		if (Created == nullptr)
 			return 10;
 
-		Found = UTestActorComponentManagementTypedScene::Get(this, n"TypedScene");
+		Found = UTestActorComponentManagementTypedScene::Get(this, FName("TypedScene"));
 		if (Found == nullptr || Found != Created)
 			return 20;
 
-		Reused = UTestActorComponentManagementTypedScene::GetOrCreate(this, n"TypedScene");
+		Reused = UTestActorComponentManagementTypedScene::GetOrCreate(this, FName("TypedScene"));
 		if (Reused == nullptr || Reused != Created)
 			return 30;
 
@@ -1282,17 +1282,17 @@ class ATestActorComponentManagementNameClassFilter : AActor
 	UFUNCTION()
 	int RunNameClassFilterTest()
 	{
-		if (GetComponent(UStaticMeshComponent::StaticClass(), n"RootScene") != nullptr)
+		if (GetComponent(UStaticMeshComponent::StaticClass(), FName("RootScene")) != nullptr)
 			return 10;
 
-		if (GetComponent(USceneComponent::StaticClass(), n"MissingScene") != nullptr)
+		if (GetComponent(USceneComponent::StaticClass(), FName("MissingScene")) != nullptr)
 			return 20;
 
-		UActorComponent RootByExactName = GetComponent(USceneComponent::StaticClass(), n"RootScene");
+		UActorComponent RootByExactName = GetComponent(USceneComponent::StaticClass(), FName("RootScene"));
 		if (RootByExactName == nullptr || RootByExactName != RootScene)
 			return 30;
 
-		UActorComponent MeshByExactName = GetComponent(UStaticMeshComponent::StaticClass(), n"MeshScene");
+		UActorComponent MeshByExactName = GetComponent(UStaticMeshComponent::StaticClass(), FName("MeshScene"));
 		if (MeshByExactName == nullptr || MeshByExactName != MeshScene)
 			return 40;
 

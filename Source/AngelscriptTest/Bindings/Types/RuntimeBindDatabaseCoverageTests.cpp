@@ -82,7 +82,7 @@ static FAngelscriptMethodBind MakeSampleMethodBind()
 	Bind.ClassName = TEXT("AActor"); Bind.ScriptName = TEXT("DestroyActor");
 	Bind.WorldContextArgument = 1; Bind.DeterminesOutputTypeArgument = -1;
 	Bind.bStaticInUnreal = false; Bind.bStaticInScript = true; Bind.bGlobalScope = false;
-	Bind.bNotAngelscriptProperty = true; Bind.bTrivial = true;
+	Bind.bTrivial = true;
 	return Bind;
 }
 
@@ -147,7 +147,6 @@ static bool ExpectMethodBindEquals(FAutomationTestBase& Test, const FAngelscript
 	bOk &= LocalAssert.AreEqual(Expected.bStaticInUnreal, Actual.bStaticInUnreal, TEXT("BindDatabase round-trip should preserve method bStaticInUnreal"));
 	bOk &= LocalAssert.AreEqual(Expected.bStaticInScript, Actual.bStaticInScript, TEXT("BindDatabase round-trip should preserve method bStaticInScript"));
 	bOk &= LocalAssert.AreEqual(Expected.bGlobalScope, Actual.bGlobalScope, TEXT("BindDatabase round-trip should preserve method bGlobalScope"));
-	bOk &= LocalAssert.AreEqual(Expected.bNotAngelscriptProperty, Actual.bNotAngelscriptProperty, TEXT("BindDatabase round-trip should preserve method bNotAngelscriptProperty"));
 	bOk &= LocalAssert.AreEqual(Expected.bTrivial, Actual.bTrivial, TEXT("BindDatabase round-trip should preserve method bTrivial"));
 	return bOk;
 }

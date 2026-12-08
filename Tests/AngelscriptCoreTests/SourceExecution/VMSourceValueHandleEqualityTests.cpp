@@ -58,7 +58,7 @@ TEST_CASE("AngelscriptCore.SourceExecution.VMSourceValueHandleEquality.ValueIneq
 
 TEST_CASE("AngelscriptCore.SourceExecution.VMSourceValueHandleEquality.ConstValueEqualityAcceptsNullArguments", "[SourceExecution][VMSourceValueHandleEquality]")
 {
-    VerifyRun(TEXT("class Probe{bool opEquals(Native::Root Other) const{return Other==nullptr;}} bool Compare(const Probe&in Value){return Value==nullptr;} int Run(Native::Root Input){Probe Value;return Compare(Value)?42:0;}"),true);
+    VerifyRun(TEXT("class Probe{bool opEquals(Native::Root Other) const{return Other==nullptr;}} bool Compare(const Probe& Value){return Value==nullptr;} int Run(Native::Root Input){Probe Value;return Compare(Value)?42:0;}"),true);
 }
 
 TEST_CASE("AngelscriptCore.SourceExecution.VMSourceValueHandleEquality.HandleEqualityRetainsIdentityWithoutCallingOverloads", "[SourceExecution][VMSourceValueHandleEquality]")

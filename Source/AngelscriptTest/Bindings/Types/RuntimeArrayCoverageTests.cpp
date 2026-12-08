@@ -1023,18 +1023,18 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 					Print("=== TArray<FName> Test ===");
 
 					// Add FNames
-					Names.Add(n"Player");
-					Names.Add(n"Enemy");
-					Names.Add(n"Weapon");
-					Names.Add(n"Item");
-					Names.Add(n"Enemy");  // Duplicate
+					Names.Add(FName("Player"));
+					Names.Add(FName("Enemy"));
+					Names.Add(FName("Weapon"));
+					Names.Add(FName("Item"));
+					Names.Add(FName("Enemy"));  // Duplicate
 
 					Print("FName array contents:");
 					for (int i = 0; i < Names.Num(); i++)
 						Print("  Names[" + i + "] = " + Names[i]);
 
 					// Test FindIndex
-					int EnemyIndex = Names.FindIndex(n"Enemy");
+					int EnemyIndex = Names.FindIndex(FName("Enemy"));
 					Print("FindIndex(n\"Enemy\") returned: " + EnemyIndex);
 					FindIndex = EnemyIndex;
 

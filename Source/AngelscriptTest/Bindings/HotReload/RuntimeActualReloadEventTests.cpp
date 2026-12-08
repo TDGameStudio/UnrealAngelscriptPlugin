@@ -313,7 +313,7 @@ public:
 					int GetValue()
 					{
 						int Result = 1;
-						Log(n"HotReloadEventTests", "PostReloadMode V1 GetValue Result=" + Result);
+						UE_LOGFMT(HotReloadEventTests, Log, "PostReloadMode V1 GetValue Result={}", Result);
 						return Result;
 					}
 				}
@@ -327,7 +327,7 @@ public:
 					int GetValue()
 					{
 						int Result = 2;
-						Log(n"HotReloadEventTests", "PostReloadMode V2 GetValue Result=" + Result);
+						UE_LOGFMT(HotReloadEventTests, Log, "PostReloadMode V2 GetValue Result={}", Result);
 						return Result;
 					}
 				}
@@ -343,7 +343,7 @@ public:
 					UFUNCTION()
 					int GetValue()
 					{
-						Log(n"HotReloadEventTests", "PostReloadMode V3 GetValue Epoch=" + Epoch);
+						UE_LOGFMT(HotReloadEventTests, Log, "PostReloadMode V3 GetValue Epoch={}", Epoch);
 						return Epoch;
 					}
 				}
@@ -448,7 +448,7 @@ public:
 					int GetValue()
 					{
 						int Result = 5;
-						Log(n"HotReloadEventTests", "FailedReload V1 GetValue Result=" + Result);
+						UE_LOGFMT(HotReloadEventTests, Log, "FailedReload V1 GetValue Result={}", Result);
 						return Result;
 					}
 				}

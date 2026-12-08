@@ -385,7 +385,7 @@ TEST_CLASS_WITH_FLAGS(UClassLifecycleSurfaceCoverage, "Angelscript.UnitTest.Runt
 				}
 
 				UFUNCTION(BlueprintOverride)
-				void OnChangeName(AController Other, const FString&in NewName, bool bNameChange)
+				void OnChangeName(AController Other, const FString& NewName, bool bNameChange)
 				{
 				}
 

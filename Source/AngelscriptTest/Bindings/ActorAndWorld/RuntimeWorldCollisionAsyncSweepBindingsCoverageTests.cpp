@@ -193,7 +193,7 @@ public:
 
 						UWorld World = GetWorld();
 						FScriptTraceDelegate ChannelDelegate;
-						ChannelDelegate.BindUFunction(this, n"HandleChannelSweep");
+						ChannelDelegate.BindUFunction(this, FName("HandleChannelSweep"));
 						ChannelHandle = World.AsyncSweepByChannel(
 							EAsyncTraceType::Single,
 							FVector(-200.0f, 0.0f, 0.0f),
@@ -210,7 +210,7 @@ public:
 						FCollisionObjectQueryParams ObjectQueryParams;
 						ObjectQueryParams.AddObjectTypesToQuery(ECollisionChannel::ECC_WorldDynamic);
 						FScriptTraceDelegate ObjectDelegate;
-						ObjectDelegate.BindUFunction(this, n"HandleObjectSweep");
+						ObjectDelegate.BindUFunction(this, FName("HandleObjectSweep"));
 						ObjectHandle = World.AsyncSweepByObjectType(
 							EAsyncTraceType::Single,
 							FVector(-200.0f, 0.0f, 0.0f),
@@ -224,7 +224,7 @@ public:
 						ObjectHandleValidInitially = World.IsTraceHandleValid(ObjectHandle, false) ? 1 : 0;
 
 						FScriptTraceDelegate ProfileDelegate;
-						ProfileDelegate.BindUFunction(this, n"HandleProfileSweep");
+						ProfileDelegate.BindUFunction(this, FName("HandleProfileSweep"));
 						ProfileHandle = World.AsyncSweepByProfile(
 							EAsyncTraceType::Single,
 							FVector(-200.0f, 0.0f, 0.0f),

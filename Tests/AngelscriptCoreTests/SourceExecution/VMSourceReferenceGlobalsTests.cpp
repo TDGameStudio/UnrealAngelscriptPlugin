@@ -235,7 +235,7 @@ TEST_CASE("AngelscriptCore.SourceExecution.VMSourceReferenceGlobals.CountedHandl
 
     FReferenceGlobalFixture Fixture(FString(TEXT(
         "int Destroyed; class Node { int Value = 73; ~Node() { Destroyed += 1; } } Node@ Root; "
-        "void Fill(Node@&out Result) { Result = Node(); } void Set() { Node@ Local; Fill(Local); Root = Local; } "
+        "void Fill(Node@& Result) { Result = Node(); } void Set() { Node@ Local; Fill(Local); Root = Local; } "
         "void Clear() { Root = nullptr; } int Read() { return Root.Value; }")));
     const bool Started = Fixture.Start(); { INFO(TCHAR_TO_UTF8(*Fixture.Error)); CHECK(Started); }
     CHECK(Fixture.Call("Set") == FString()); Fixture.Collect();

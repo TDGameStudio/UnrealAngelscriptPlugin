@@ -32,8 +32,8 @@ class UWidgetPlaybackProbe : UUserWidget
     UPROPERTY() FName LastTag;
     UFUNCTION() void BindListeners(UWidgetAnimation Animation, UObject Listener)
     {
-        StartedBinding.BindUFunction(Listener, n"OnStarted");
-        FinishedBinding.BindUFunction(Listener, n"OnFinished");
+        StartedBinding.BindUFunction(Listener, FName("OnStarted"));
+        FinishedBinding.BindUFunction(Listener, FName("OnFinished"));
         BindToAnimationStarted(Animation, StartedBinding);
         BindToAnimationFinished(Animation, FinishedBinding);
     }
@@ -64,7 +64,7 @@ TEXT(R"AS(        LastHandle = PlayAnimation(Animation, 0.75f, 2, EUMGSequencePl
     }
     UFUNCTION() void TagThroughCopy()
     {
-        CopiedHandle.SetUserTag(n"SharedAnimationTag");
+        CopiedHandle.SetUserTag(FName("SharedAnimationTag"));
         LastTag = LastHandle.GetUserTag();
     }
     UFUNCTION() void Tune(UWidgetAnimation Animation)
@@ -86,8 +86,8 @@ TEXT(R"AS(        LastHandle = PlayAnimation(Animation, 0.75f, 2, EUMGSequencePl
     UFUNCTION() void Stop(UWidgetAnimation Animation) { StopAnimation(Animation); }
     UFUNCTION() void UnbindListeners(UWidgetAnimation Animation, UObject Listener)
     {
-        FWidgetAnimationDynamicEvent Started(Listener, n"OnStarted");
-        FWidgetAnimationDynamicEvent Finished(Listener, n"OnFinished");
+        FWidgetAnimationDynamicEvent Started(Listener, FName("OnStarted"));
+        FWidgetAnimationDynamicEvent Finished(Listener, FName("OnFinished"));
         UnbindFromAnimationStarted(Animation, Started);
         UnbindFromAnimationFinished(Animation, Finished);
     }

@@ -79,11 +79,11 @@ TEST_CLASS_WITH_FLAGS(ParameterDefaultVectorControls,"Angelscript.UnitTest.Runti
         if(!TestRunner->TestTrue(TEXT("Vector control must start"),Fixture.Start(Source,TEXT("VectorControl.as"),TEXT("AParameterControlActor")))){TestRunner->AddError(Fixture.Error);return;}
         TestRunner->TestEqual(TEXT("Native vector mutation and result"),CallInt(*TestRunner,Fixture.Actor,TEXT("Run")),42);
     }
-    TEST_METHOD(NameLiteralDefaultMetadataPreservesText) { VerifyMetadata(TEXT("n\"LiteralName\""),TEXT("LiteralName")); }
-    TEST_METHOD(EmptyNameLiteralDefaultUsesNativeNoneSpelling) { VerifyMetadata(TEXT("n\"\""),TEXT("None")); }
+    TEST_METHOD(NameLiteralDefaultMetadataPreservesText) { VerifyMetadata(TEXT("FName(\"LiteralName\")"),TEXT("LiteralName")); }
+    TEST_METHOD(EmptyNameLiteralDefaultUsesNativeNoneSpelling) { VerifyMetadata(TEXT("FName(\"\")"),TEXT("None")); }
     TEST_METHOD(ConstructorNameDefaultMetadataRemainsSupported) { VerifyMetadata(TEXT("FName(\"ConstructorName\")"),TEXT("ConstructorName")); }
     TEST_METHOD(NoneConstantDefaultMetadataRemainsSupported) { VerifyMetadata(TEXT("NAME_None"),TEXT("None")); }
-    TEST_METHOD(CompoundAssignmentMutatesReferencedArgument) { VerifyVectorSource(TEXT("void Mutate(FVector&inout Value){Value+=FVector(2.0,3.0,4.0);} UFUNCTION() int Run(){FVector Value(1.0,2.0,3.0);Mutate(Value);return Value.X==3.0 && Value.Y==5.0 && Value.Z==7.0?42:1;}")); }
+    TEST_METHOD(CompoundAssignmentMutatesReferencedArgument) { VerifyVectorSource(TEXT("void Mutate(FVector& Value){Value+=FVector(2.0,3.0,4.0);} UFUNCTION() int Run(){FVector Value(1.0,2.0,3.0);Mutate(Value);return Value.X==3.0 && Value.Y==5.0 && Value.Z==7.0?42:1;}")); }
     TEST_METHOD(NativeAddAssignReturnsAnIndependentValueCopy) { VerifyVectorSource(TEXT("UFUNCTION() int Run(){FVector Value(1.0,2.0,3.0);FVector Copy=Value.opAddAssign(FVector(2.0,3.0,4.0));Copy.X=99.0;if(Value.X!=3.0 || Value.Y!=5.0 || Value.Z!=7.0)return 1;return Copy.X==99.0 && Copy.Y==5.0 && Copy.Z==7.0?42:2;}")); }
     TEST_METHOD(ArrayElementCompoundAssignmentMutatesElement) { VerifyVectorSource(TEXT("UFUNCTION() int Run(){TArray<FVector> Values;Values.Add(FVector(1.0,2.0,3.0));Values[0]+=FVector(2.0,3.0,4.0);return Values[0].X==3.0 && Values[0].Y==5.0 && Values[0].Z==7.0?42:1;}")); }
     TEST_METHOD(ConstVectorStillRejectsCompoundAssignment)

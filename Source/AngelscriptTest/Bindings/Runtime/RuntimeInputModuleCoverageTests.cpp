@@ -69,8 +69,8 @@ TEST_CLASS_WITH_FLAGS(InputModuleCoverage, "Angelscript.UnitTest.Runtime",
 		const FString ScriptSource = TEXT(R"AS(
 			int MappingContextMapUnmapAndClear()
 			{
-				UInputAction MoveAction = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"CoverageMoveAction", true));
-				UInputMappingContext MappingContext = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), n"CoverageMoveContext", true));
+				UInputAction MoveAction = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("CoverageMoveAction"), true));
+				UInputMappingContext MappingContext = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), FName("CoverageMoveContext"), true));
 				if (MoveAction == nullptr || MappingContext == nullptr)
 					return 0;
 
@@ -140,8 +140,8 @@ TEST_CLASS_WITH_FLAGS(InputModuleCoverage, "Angelscript.UnitTest.Runtime",
 		const FString ScriptSource = TEXT(R"AS(
 			int ModifierAndTriggerLists()
 			{
-				UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"CoverageTriggerAction", true));
-				UInputMappingContext MappingContext = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), n"CoverageTriggerContext", true));
+				UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("CoverageTriggerAction"), true));
+				UInputMappingContext MappingContext = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), FName("CoverageTriggerContext"), true));
 				if (Action == nullptr || MappingContext == nullptr)
 				{
 					return 0;
@@ -149,11 +149,11 @@ TEST_CLASS_WITH_FLAGS(InputModuleCoverage, "Angelscript.UnitTest.Runtime",
 
 				FEnhancedActionKeyMapping& Mapping = MappingContext.MapKey(Action, EKeys::SpaceBar);
 
-				UInputModifierDeadZone DeadZone = Cast<UInputModifierDeadZone>(NewObject(MappingContext, UInputModifierDeadZone::StaticClass(), n"CoverageDeadZone", true));
-				UInputModifierNegate Negate = Cast<UInputModifierNegate>(NewObject(MappingContext, UInputModifierNegate::StaticClass(), n"CoverageNegate", true));
-				UInputModifierScalar Scalar = Cast<UInputModifierScalar>(NewObject(MappingContext, UInputModifierScalar::StaticClass(), n"CoverageScalar", true));
-				UInputModifierSmooth Smooth = Cast<UInputModifierSmooth>(NewObject(MappingContext, UInputModifierSmooth::StaticClass(), n"CoverageSmooth", true));
-				UInputModifierResponseCurveExponential ResponseCurve = Cast<UInputModifierResponseCurveExponential>(NewObject(MappingContext, UInputModifierResponseCurveExponential::StaticClass(), n"CoverageResponseCurve", true));
+				UInputModifierDeadZone DeadZone = Cast<UInputModifierDeadZone>(NewObject(MappingContext, UInputModifierDeadZone::StaticClass(), FName("CoverageDeadZone"), true));
+				UInputModifierNegate Negate = Cast<UInputModifierNegate>(NewObject(MappingContext, UInputModifierNegate::StaticClass(), FName("CoverageNegate"), true));
+				UInputModifierScalar Scalar = Cast<UInputModifierScalar>(NewObject(MappingContext, UInputModifierScalar::StaticClass(), FName("CoverageScalar"), true));
+				UInputModifierSmooth Smooth = Cast<UInputModifierSmooth>(NewObject(MappingContext, UInputModifierSmooth::StaticClass(), FName("CoverageSmooth"), true));
+				UInputModifierResponseCurveExponential ResponseCurve = Cast<UInputModifierResponseCurveExponential>(NewObject(MappingContext, UInputModifierResponseCurveExponential::StaticClass(), FName("CoverageResponseCurve"), true));
 				if (DeadZone == nullptr || Negate == nullptr || Scalar == nullptr || Smooth == nullptr || ResponseCurve == nullptr)
 				{
 					return 0;
@@ -169,12 +169,12 @@ TEST_CLASS_WITH_FLAGS(InputModuleCoverage, "Angelscript.UnitTest.Runtime",
 					return 0;
 				}
 
-				UInputTriggerDown Down = Cast<UInputTriggerDown>(NewObject(MappingContext, UInputTriggerDown::StaticClass(), n"CoverageDown", true));
-				UInputTriggerPressed Pressed = Cast<UInputTriggerPressed>(NewObject(MappingContext, UInputTriggerPressed::StaticClass(), n"CoveragePressed", true));
-				UInputTriggerReleased Released = Cast<UInputTriggerReleased>(NewObject(MappingContext, UInputTriggerReleased::StaticClass(), n"CoverageReleased", true));
-				UInputTriggerHold Hold = Cast<UInputTriggerHold>(NewObject(MappingContext, UInputTriggerHold::StaticClass(), n"CoverageHold", true));
-				UInputTriggerTap Tap = Cast<UInputTriggerTap>(NewObject(MappingContext, UInputTriggerTap::StaticClass(), n"CoverageTap", true));
-				UInputTriggerPulse Pulse = Cast<UInputTriggerPulse>(NewObject(MappingContext, UInputTriggerPulse::StaticClass(), n"CoveragePulse", true));
+				UInputTriggerDown Down = Cast<UInputTriggerDown>(NewObject(MappingContext, UInputTriggerDown::StaticClass(), FName("CoverageDown"), true));
+				UInputTriggerPressed Pressed = Cast<UInputTriggerPressed>(NewObject(MappingContext, UInputTriggerPressed::StaticClass(), FName("CoveragePressed"), true));
+				UInputTriggerReleased Released = Cast<UInputTriggerReleased>(NewObject(MappingContext, UInputTriggerReleased::StaticClass(), FName("CoverageReleased"), true));
+				UInputTriggerHold Hold = Cast<UInputTriggerHold>(NewObject(MappingContext, UInputTriggerHold::StaticClass(), FName("CoverageHold"), true));
+				UInputTriggerTap Tap = Cast<UInputTriggerTap>(NewObject(MappingContext, UInputTriggerTap::StaticClass(), FName("CoverageTap"), true));
+				UInputTriggerPulse Pulse = Cast<UInputTriggerPulse>(NewObject(MappingContext, UInputTriggerPulse::StaticClass(), FName("CoveragePulse"), true));
 				if (Down == nullptr || Pressed == nullptr || Released == nullptr || Hold == nullptr || Tap == nullptr || Pulse == nullptr)
 				{
 					return 0;
@@ -208,8 +208,8 @@ TEST_CLASS_WITH_FLAGS(InputModuleCoverage, "Angelscript.UnitTest.Runtime",
 		const FString ScriptSource = TEXT(R"AS(
 			int RuntimeMovementMappingMatrix()
 			{
-				UInputAction MoveAction = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"CoverageRuntimeMoveAction", true));
-				UInputMappingContext MappingContext = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), n"CoverageRuntimeMoveContext", true));
+				UInputAction MoveAction = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("CoverageRuntimeMoveAction"), true));
+				UInputMappingContext MappingContext = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), FName("CoverageRuntimeMoveContext"), true));
 				if (MoveAction == nullptr || MappingContext == nullptr)
 				{
 					return 0;
@@ -219,14 +219,14 @@ TEST_CLASS_WITH_FLAGS(InputModuleCoverage, "Angelscript.UnitTest.Runtime",
 				MoveAction.SetAccumulationBehavior(EInputActionAccumulationBehavior::Cumulative);
 				MappingContext.UnmapAll();
 
-				UInputModifierSwizzleAxis WSwizzle = Cast<UInputModifierSwizzleAxis>(NewObject(MappingContext, UInputModifierSwizzleAxis::StaticClass(), n"CoverageRuntimeWSwizzle", true));
-				UInputModifierSwizzleAxis SSwizzle = Cast<UInputModifierSwizzleAxis>(NewObject(MappingContext, UInputModifierSwizzleAxis::StaticClass(), n"CoverageRuntimeSSwizzle", true));
-				UInputModifierNegate SNegate = Cast<UInputModifierNegate>(NewObject(MappingContext, UInputModifierNegate::StaticClass(), n"CoverageRuntimeSNegate", true));
-				UInputModifierNegate ANegate = Cast<UInputModifierNegate>(NewObject(MappingContext, UInputModifierNegate::StaticClass(), n"CoverageRuntimeANegate", true));
-				UInputModifierSwizzleAxis UpSwizzle = Cast<UInputModifierSwizzleAxis>(NewObject(MappingContext, UInputModifierSwizzleAxis::StaticClass(), n"CoverageRuntimeUpSwizzle", true));
-				UInputModifierSwizzleAxis DownSwizzle = Cast<UInputModifierSwizzleAxis>(NewObject(MappingContext, UInputModifierSwizzleAxis::StaticClass(), n"CoverageRuntimeDownSwizzle", true));
-				UInputModifierNegate DownNegate = Cast<UInputModifierNegate>(NewObject(MappingContext, UInputModifierNegate::StaticClass(), n"CoverageRuntimeDownNegate", true));
-				UInputModifierNegate LeftNegate = Cast<UInputModifierNegate>(NewObject(MappingContext, UInputModifierNegate::StaticClass(), n"CoverageRuntimeLeftNegate", true));
+				UInputModifierSwizzleAxis WSwizzle = Cast<UInputModifierSwizzleAxis>(NewObject(MappingContext, UInputModifierSwizzleAxis::StaticClass(), FName("CoverageRuntimeWSwizzle"), true));
+				UInputModifierSwizzleAxis SSwizzle = Cast<UInputModifierSwizzleAxis>(NewObject(MappingContext, UInputModifierSwizzleAxis::StaticClass(), FName("CoverageRuntimeSSwizzle"), true));
+				UInputModifierNegate SNegate = Cast<UInputModifierNegate>(NewObject(MappingContext, UInputModifierNegate::StaticClass(), FName("CoverageRuntimeSNegate"), true));
+				UInputModifierNegate ANegate = Cast<UInputModifierNegate>(NewObject(MappingContext, UInputModifierNegate::StaticClass(), FName("CoverageRuntimeANegate"), true));
+				UInputModifierSwizzleAxis UpSwizzle = Cast<UInputModifierSwizzleAxis>(NewObject(MappingContext, UInputModifierSwizzleAxis::StaticClass(), FName("CoverageRuntimeUpSwizzle"), true));
+				UInputModifierSwizzleAxis DownSwizzle = Cast<UInputModifierSwizzleAxis>(NewObject(MappingContext, UInputModifierSwizzleAxis::StaticClass(), FName("CoverageRuntimeDownSwizzle"), true));
+				UInputModifierNegate DownNegate = Cast<UInputModifierNegate>(NewObject(MappingContext, UInputModifierNegate::StaticClass(), FName("CoverageRuntimeDownNegate"), true));
+				UInputModifierNegate LeftNegate = Cast<UInputModifierNegate>(NewObject(MappingContext, UInputModifierNegate::StaticClass(), FName("CoverageRuntimeLeftNegate"), true));
 				if (WSwizzle == nullptr || SSwizzle == nullptr || SNegate == nullptr || ANegate == nullptr
 					|| UpSwizzle == nullptr || DownSwizzle == nullptr || DownNegate == nullptr || LeftNegate == nullptr)
 				{
@@ -304,9 +304,9 @@ TEST_CLASS_WITH_FLAGS(InputModuleCoverage, "Angelscript.UnitTest.Runtime",
 		const FString ScriptSource = TEXT(R"AS(
 			int ActionAndMappingMetadata()
 			{
-				UInputAction MoveAction = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"CoverageMetadataMoveAction", true));
-				UInputAction ConfirmAction = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"CoverageMetadataConfirmAction", true));
-				UInputMappingContext MappingContext = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), n"CoverageMetadataContext", true));
+				UInputAction MoveAction = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("CoverageMetadataMoveAction"), true));
+				UInputAction ConfirmAction = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("CoverageMetadataConfirmAction"), true));
+				UInputMappingContext MappingContext = Cast<UInputMappingContext>(NewObject(GetTransientPackage(), UInputMappingContext::StaticClass(), FName("CoverageMetadataContext"), true));
 				if (MoveAction == nullptr || ConfirmAction == nullptr || MappingContext == nullptr)
 					return 0;
 
@@ -326,10 +326,10 @@ TEST_CLASS_WITH_FLAGS(InputModuleCoverage, "Angelscript.UnitTest.Runtime",
 				if (MappingContext.GetMappingCount() != 2)
 					return 0;
 
-				UInputModifierNegate Negate = Cast<UInputModifierNegate>(NewObject(MappingContext, UInputModifierNegate::StaticClass(), n"CoverageMetadataNegate", true));
-				UInputModifierScalar Scalar = Cast<UInputModifierScalar>(NewObject(MappingContext, UInputModifierScalar::StaticClass(), n"CoverageMetadataScalar", true));
-				UInputTriggerCombo Combo = Cast<UInputTriggerCombo>(NewObject(MappingContext, UInputTriggerCombo::StaticClass(), n"CoverageMetadataCombo", true));
-				UInputTriggerDown Down = Cast<UInputTriggerDown>(NewObject(MappingContext, UInputTriggerDown::StaticClass(), n"CoverageMetadataDown", true));
+				UInputModifierNegate Negate = Cast<UInputModifierNegate>(NewObject(MappingContext, UInputModifierNegate::StaticClass(), FName("CoverageMetadataNegate"), true));
+				UInputModifierScalar Scalar = Cast<UInputModifierScalar>(NewObject(MappingContext, UInputModifierScalar::StaticClass(), FName("CoverageMetadataScalar"), true));
+				UInputTriggerCombo Combo = Cast<UInputTriggerCombo>(NewObject(MappingContext, UInputTriggerCombo::StaticClass(), FName("CoverageMetadataCombo"), true));
+				UInputTriggerDown Down = Cast<UInputTriggerDown>(NewObject(MappingContext, UInputTriggerDown::StaticClass(), FName("CoverageMetadataDown"), true));
 				if (Negate == nullptr || Scalar == nullptr || Combo == nullptr || Down == nullptr)
 					return 0;
 
@@ -373,12 +373,12 @@ TEST_CLASS_WITH_FLAGS(InputModuleCoverage, "Angelscript.UnitTest.Runtime",
 				if (Settings == nullptr)
 					return 0;
 
-				FName UniqueAction = Settings.GetUniqueActionName(n"CoverageAction");
-				FName UniqueAxis = Settings.GetUniqueAxisName(n"CoverageAxis");
+				FName UniqueAction = Settings.GetUniqueActionName(FName("CoverageAction"));
+				FName UniqueAxis = Settings.GetUniqueAxisName(FName("CoverageAxis"));
 				int ActionCount = Settings.GetActionMappings().Num();
 				int AxisCount = Settings.GetAxisMappings().Num();
-				bool bMissingAction = Settings.DoesActionExist(n"DefinitelyMissingCoverageAction") == false;
-				bool bMissingAxis = Settings.DoesAxisExist(n"DefinitelyMissingCoverageAxis") == false;
+				bool bMissingAction = Settings.DoesActionExist(FName("DefinitelyMissingCoverageAction")) == false;
+				bool bMissingAxis = Settings.DoesAxisExist(FName("DefinitelyMissingCoverageAxis")) == false;
 				return UniqueAction != NAME_None && UniqueAxis != NAME_None && ActionCount >= 0 && AxisCount >= 0 && bMissingAction && bMissingAxis ? 1 : 0;
 			}
 
@@ -389,8 +389,8 @@ TEST_CLASS_WITH_FLAGS(InputModuleCoverage, "Angelscript.UnitTest.Runtime",
 				PlayerInput.AddAxisMapping(AxisMapping);
 				PlayerInput.RemoveAxisMapping(AxisMapping);
 				PlayerInput.ForceRebuildingKeyMaps();
-				int ActionKeyCount = PlayerInput.GetKeysForAction(n"CoverageAction").Num();
-				int AxisKeyCount = PlayerInput.GetKeysForAxis(n"CoverageAxis").Num();
+				int ActionKeyCount = PlayerInput.GetKeysForAction(FName("CoverageAction")).Num();
+				int AxisKeyCount = PlayerInput.GetKeysForAxis(FName("CoverageAxis")).Num();
 				if (ActionKeyCount < 0 || AxisKeyCount < 0)
 					return;
 			}
@@ -474,8 +474,8 @@ TEST_CLASS_WITH_FLAGS(InputModuleCoverage, "Angelscript.UnitTest.Runtime",
 		const FString ChordActionSource = TEXT(R"AS(
 			int ChordActionTriggerIsExposed()
 			{
-				UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), n"CoverageChordAction", true));
-				UInputTriggerChordAction Trigger = Cast<UInputTriggerChordAction>(NewObject(GetTransientPackage(), UInputTriggerChordAction::StaticClass(), n"CoverageChordTrigger", true));
+				UInputAction Action = Cast<UInputAction>(NewObject(GetTransientPackage(), UInputAction::StaticClass(), FName("CoverageChordAction"), true));
+				UInputTriggerChordAction Trigger = Cast<UInputTriggerChordAction>(NewObject(GetTransientPackage(), UInputTriggerChordAction::StaticClass(), FName("CoverageChordTrigger"), true));
 				if (Action == nullptr || Trigger == nullptr)
 					return 0;
 

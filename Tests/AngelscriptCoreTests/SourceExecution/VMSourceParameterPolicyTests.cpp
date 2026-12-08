@@ -64,7 +64,7 @@ TEST_CASE("AngelscriptCore.SourceExecution.VMSourceParameterPolicy.ReadOnlyPolic
 
 TEST_CASE("AngelscriptCore.SourceExecution.VMSourceParameterPolicy.ReadOnlyPolicyNormalizesSourceValuesBeforeIdentityAndEmission", "[SourceExecution][VMSourceParameterPolicy]")
 {
-    auto Builder=Build(TEXT("struct Payload { int Number; } int Read(Payload Value) { return Value.Number; } int ReadExplicit(const Payload&in Value) { return Value.Number; } int Run() { Payload Item; Item.Number=19; return Read(Item); }"),true);
+    auto Builder=Build(TEXT("struct Payload { int Number; } int Read(Payload Value) { return Value.Number; } int ReadExplicit(const Payload& Value) { return Value.Number; } int Run() { Payload Item; Item.Number=19; return Read(Item); }"),true);
     const bool Built=Builder->RunThrough(); { INFO(TCHAR_TO_UTF8(*(DescribeBuilderFailure(*Builder)))); CHECK(Built); }
     auto* Read=FindSourceFunction(*Builder,"Read"); REQUIRE(Read != nullptr); CHECK(static_cast<int32>(Read->parameterTypes.GetLength()) == 1);
     CHECK(Read->parameterTypes[0].IsReference()); CHECK(Read->parameterTypes[0].IsReadOnly());
@@ -85,8 +85,8 @@ TEST_CASE("AngelscriptCore.SourceExecution.VMSourceParameterPolicy.ReadOnlyPolic
     auto Builder=Build(TEXT(R"AS(
 class Node { int Number; }
 void Touch(Node@ Item) { Item.Number+=2; }
-void Fill(int&out Value) { Value=17; }
-void Change(int&inout Value) { Value+=3; }
+void Fill(int& Value) { Value=17; }
+void Change(int& Value) { Value+=3; }
 int Run() { Node@ Item=Node(); Item.Number=5; int Output=0; int Value=5; Touch(Item); Fill(Output); Change(Value); return Item.Number*100+Output*10+Value; }
 )AS"),true);
     const bool Built=Builder->RunThrough(); { INFO(TCHAR_TO_UTF8(*(DescribeBuilderFailure(*Builder)))); CHECK(Built); }
@@ -136,7 +136,7 @@ TEST_CASE("AngelscriptCore.SourceExecution.VMSourceParameterPolicy.ImplicitBorro
 
 TEST_CASE("AngelscriptCore.SourceExecution.VMSourceParameterPolicy.AstVerifierRejectsBorrowMarkersOnMutableValuesAndAuthoredReferences", "[SourceExecution][VMSourceParameterPolicy]")
 {
-    for(const FString Source:{FString(TEXT("struct Payload { int Number; } void Read(Payload Value) {}")),FString(TEXT("void Read(const int&in Value) {}"))})
+    for(const FString Source:{FString(TEXT("struct Payload { int Number; } void Read(Payload Value) {}")),FString(TEXT("void Read(const int& Value) {}"))})
     {
         auto Builder=Build(Source,false); { INFO(TCHAR_TO_UTF8(*(DescribeBuilderFailure(*Builder)))); CHECK(Builder->RunThrough(asEBuilderStage::BodiesAnalyzed)); }
         auto* Session=Builder->GetCompilationSession(); REQUIRE(Session != nullptr); auto& Context=Session->GetASTContext();

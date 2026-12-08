@@ -190,15 +190,12 @@ public:
 		Signature.Function = UnrealFunction;
 		Signature.WorldContextArgument = 0;
 		Signature.DeterminesOutputTypeArgument = 0;
-		Signature.bNotAngelscriptProperty = true;
 		Signature.bBlueprintProtected = true;
 		Signature.bDeprecated = true;
 		Signature.DeprecationMessage = TEXT("Use ExactReplacement");
 		Signature.bStaticInScript = true;
 		Signature.ClassName = TEXT("ExactSignatureNamespace");
 		Signature.ScriptName = FunctionName;
-		static_cast<asCScriptFunction*>(FunctionA.GetFunction())->SetProperty(true);
-		static_cast<asCScriptFunction*>(FunctionB.GetFunction())->SetProperty(true);
 
 		{
 			FAngelscriptEngineScope ScopeB(*EngineB);
@@ -210,7 +207,6 @@ public:
 		bool bPassed = true;
 		bPassed &= TestRunner->TestEqual(TEXT("World context should target the exact function"), int32(ScriptFunctionA->hiddenArgumentIndex), 0);
 		bPassed &= TestRunner->TestEqual(TEXT("Output inference should target the exact function"), int32(ScriptFunctionA->determinesOutputTypeArgumentIndex), 0);
-		bPassed &= TestRunner->TestFalse(TEXT("Property suppression should target the exact function"), ScriptFunctionA->IsProperty());
 		bPassed &= TestRunner->TestTrue(TEXT("Blueprint protection should target the exact function"), ScriptFunctionA->IsProtected());
 		bPassed &= TestRunner->TestTrue(TEXT("World-context trait should target the exact function"), ScriptFunctionA->traits.GetTrait(asTRAIT_USES_WORLDCONTEXT));
 		bPassed &= TestRunner->TestTrue(TEXT("Editor-only should target the exact function"), ScriptFunctionA->traits.GetTrait(asTRAIT_EDITOR_ONLY));
@@ -226,7 +222,6 @@ public:
 			FString(TEXT("Exact signature documentation")));
 		bPassed &= TestRunner->TestEqual(TEXT("Ambient engine function should keep its visible argument"), int32(ScriptFunctionB->hiddenArgumentIndex), -1);
 		bPassed &= TestRunner->TestFalse(TEXT("Ambient engine function should not receive output inference"), ScriptFunctionB->determinesOutputTypeArgumentIndex == 0);
-		bPassed &= TestRunner->TestTrue(TEXT("Ambient engine function should remain a property accessor"), ScriptFunctionB->IsProperty());
 		bPassed &= TestRunner->TestFalse(TEXT("Ambient engine function should not receive Blueprint protection"), ScriptFunctionB->IsProtected());
 		bPassed &= TestRunner->TestTrue(
 			TEXT("Ambient engine function should not receive exact-engine documentation"),
@@ -355,7 +350,6 @@ public:
 		FunctionA
 			.EditorOnly()
 			.Deprecated("Use Replacement")
-			.PropertyAccessor()
 			.GeneratedAccessor()
 			.NoDiscard()
 			.WorldContext()
@@ -375,7 +369,6 @@ public:
 #if WITH_EDITOR
 		bPassed &= TestRunner->TestTrue(TEXT("Deprecated should retain its message"), FCStringAnsi::Strcmp(ScriptFunctionA->deprecationMessage.AddressOf(), "Use Replacement") == 0);
 #endif
-		bPassed &= TestRunner->TestTrue(TEXT("PropertyAccessor should target the stored function"), ScriptFunctionA->traits.GetTrait(asTRAIT_PROPERTY));
 		bPassed &= TestRunner->TestTrue(TEXT("GeneratedAccessor should target the stored function"), ScriptFunctionA->traits.GetTrait(asTRAIT_GENERATED_FUNCTION));
 		bPassed &= TestRunner->TestTrue(TEXT("NoDiscard should target the stored function"), ScriptFunctionA->traits.GetTrait(asTRAIT_NODISCARD));
 		bPassed &= TestRunner->TestTrue(TEXT("WorldContext should target the stored function"), ScriptFunctionA->traits.GetTrait(asTRAIT_USES_WORLDCONTEXT));
@@ -391,7 +384,7 @@ public:
 		bPassed &= TestRunner->TestTrue(TEXT("Native metadata should be attached to the exact engine-A function"), NativeFormA != nullptr && NativeFormA->IsTrivialFunction(EScriptFunctionCallMethod::NativeCall));
 		bPassed &= TestRunner->TestTrue(TEXT("Equivalent functions in another engine must not receive native metadata"), FScriptFunctionNativeForm::GetNativeForm(FunctionB.GetFunction()) == nullptr);
 #endif
-		bPassed &= TestRunner->TestFalse(TEXT("The interleaved engine-B function must retain its default traits"), ScriptFunctionB->traits.GetTrait(asTRAIT_EDITOR_ONLY) || ScriptFunctionB->traits.GetTrait(asTRAIT_DEPRECATED) || ScriptFunctionB->traits.GetTrait(asTRAIT_PROPERTY) || ScriptFunctionB->traits.GetTrait(asTRAIT_GENERATED_FUNCTION) || ScriptFunctionB->traits.GetTrait(asTRAIT_NODISCARD) || ScriptFunctionB->traits.GetTrait(asTRAIT_USES_WORLDCONTEXT) || ScriptFunctionB->traits.GetTrait(asTRAIT_NOT_CALLABLE) || ScriptFunctionB->traits.GetTrait(asTRAIT_FORCE_CONST_ARGUMENT_EXPRESSIONS));
+		bPassed &= TestRunner->TestFalse(TEXT("The interleaved engine-B function must retain its default traits"), ScriptFunctionB->traits.GetTrait(asTRAIT_EDITOR_ONLY) || ScriptFunctionB->traits.GetTrait(asTRAIT_DEPRECATED) || ScriptFunctionB->traits.GetTrait(asTRAIT_GENERATED_FUNCTION) || ScriptFunctionB->traits.GetTrait(asTRAIT_NODISCARD) || ScriptFunctionB->traits.GetTrait(asTRAIT_USES_WORLDCONTEXT) || ScriptFunctionB->traits.GetTrait(asTRAIT_NOT_CALLABLE) || ScriptFunctionB->traits.GetTrait(asTRAIT_FORCE_CONST_ARGUMENT_EXPRESSIONS));
 		bPassed &= TestRunner->TestEqual(TEXT("The interleaved engine-B function should still compile normally"), ScriptFunctionB->compileOutType, asECompileOutType::CompileCalls);
 
 		FAngelscriptBoundFunction ObjectMetadata = TypeB.Method("int32 GetObjectMetadata() const", &FDirectFluentValue::GetValue);

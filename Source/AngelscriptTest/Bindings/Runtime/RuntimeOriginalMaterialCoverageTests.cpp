@@ -104,9 +104,9 @@ static FString FormatIntegerType(asIScriptEngine& Engine,int32 Id)
 				if (Reference && (Flags & asTM_CONST)) Param = TEXT("const") + Param;
 				switch (Reference)
 				{
-				case asTM_INREF: Param += TEXT("&in"); break;
-				case asTM_OUTREF: Param += TEXT("&out"); break;
-				case asTM_INOUTREF: Param += TEXT("&inout"); break;
+				case asTM_INREF:
+				case asTM_OUTREF:
+				case asTM_INOUTREF: Param += TEXT("&"); break;
 				default: break;
 				}
 				if (Param != Params[ParamIndex]) { bMatches = false; break; }
@@ -249,7 +249,7 @@ struct FAngelscriptTestExecutor
 	FAngelscriptTestExecutor& AddArgAddress(void* Ptr) { return SetArg([&]{ return Context->SetArgAddress(NextArgIndex, Ptr); }); }
 
 	/**
-	 * Bind a reference-style argument (AS `&in` / `&out` / `&inout`) to the
+	 * Bind a reference-style argument (AS `const T&` / `T&`) to the
 	 * supplied live storage. The caller owns the lifetime and can read out
 	 * any modifications after `Execute()` returns.
 	 */
@@ -1021,12 +1021,12 @@ class ACoverageMaterialActor : AActor
 
 		if (DynamicMaterial != nullptr)
 		{
-			DynamicMaterial.SetScalarParameterValue(n"CoverageScalar", 0.5f);
-			DynamicMaterial.SetVectorParameterValue(n"CoverageColor", FLinearColor(0.25f, 0.50f, 0.75f, 1.0f));
+			DynamicMaterial.SetScalarParameterValue(FName("CoverageScalar"), 0.5f);
+			DynamicMaterial.SetVectorParameterValue(FName("CoverageColor"), FLinearColor(0.25f, 0.50f, 0.75f, 1.0f));
 			bParameterControlsCallable = true;
 
-			ScalarParameterReadback = DynamicMaterial.GetScalarParameterValue(n"CoverageScalar");
-			VectorParameterReadback = DynamicMaterial.GetVectorParameterValue(n"CoverageColor");
+			ScalarParameterReadback = DynamicMaterial.GetScalarParameterValue(FName("CoverageScalar"));
+			VectorParameterReadback = DynamicMaterial.GetVectorParameterValue(FName("CoverageColor"));
 			bParameterReadbackCallable =
 				FMath::IsNearlyEqual(ScalarParameterReadback, 0.5f, 0.001f)
 				&& FMath::IsNearlyEqual(VectorParameterReadback.R, 0.25f, 0.001f)
@@ -1273,13 +1273,13 @@ class ACurrentMaterialProbe : AActor
     {
         Mesh.SetMaterial(0,SourceMaterial);
         First=Mesh.CreateDynamicMaterialInstance(0);
-        First.SetScalarParameterValue(n"ASCurrentScalar",-0.375f);
-        First.SetVectorParameterValue(n"ASCurrentColor",FLinearColor(0.125f,0.25f,0.5f,0.75f));
+        First.SetScalarParameterValue(FName("ASCurrentScalar"),-0.375f);
+        First.SetVectorParameterValue(FName("ASCurrentColor"),FLinearColor(0.125f,0.25f,0.5f,0.75f));
         Reused=Mesh.CreateDynamicMaterialInstance(0);
-        Second=Mesh.CreateDynamicMaterialInstance(0,SourceMaterial,n"ASCurrentNamedMID");
-        Second.SetScalarParameterValue(n"ASCurrentScalar",0.875f);
-        ScalarResult=First.GetScalarParameterValue(n"ASCurrentScalar");
-        ColorResult=First.GetVectorParameterValue(n"ASCurrentColor");
+        Second=Mesh.CreateDynamicMaterialInstance(0,SourceMaterial,FName("ASCurrentNamedMID"));
+        Second.SetScalarParameterValue(FName("ASCurrentScalar"),0.875f);
+        ScalarResult=First.GetScalarParameterValue(FName("ASCurrentScalar"));
+        ColorResult=First.GetVectorParameterValue(FName("ASCurrentColor"));
     }
 }
 )AS"));

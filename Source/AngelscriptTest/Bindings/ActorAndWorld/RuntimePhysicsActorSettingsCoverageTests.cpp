@@ -191,18 +191,18 @@ TEST_CLASS_WITH_FLAGS(PhysicsActorSettingsCoverage,"Angelscript.UnitTest.Binding
 					bool bQueryAndPhysics = Sphere.GetCollisionEnabled() == ECollisionEnabled::QueryAndPhysics;
 					CollisionEnabledModesRoundTripped = bNoCollision && bQueryOnly && bPhysicsOnly && bQueryAndPhysics;
 
-					Sphere.SetCollisionProfileName(n"NoCollision");
-					bool bNoCollisionProfile = Sphere.GetCollisionProfileName() == n"NoCollision";
-					Sphere.SetCollisionProfileName(n"BlockAll");
-					bool bBlockAllProfile = Sphere.GetCollisionProfileName() == n"BlockAll";
-					Sphere.SetCollisionProfileName(n"OverlapAll");
-					bool bOverlapAllProfile = Sphere.GetCollisionProfileName() == n"OverlapAll";
-					Sphere.SetCollisionProfileName(n"BlockAllDynamic");
-					bool bBlockAllDynamicProfile = Sphere.GetCollisionProfileName() == n"BlockAllDynamic";
-					Sphere.SetCollisionProfileName(n"OverlapAllDynamic");
-					bool bOverlapAllDynamicProfile = Sphere.GetCollisionProfileName() == n"OverlapAllDynamic";
-					Sphere.SetCollisionProfileName(n"PhysicsActor");
-					bool bPhysicsActorProfile = Sphere.GetCollisionProfileName() == n"PhysicsActor";
+					Sphere.SetCollisionProfileName(FName("NoCollision"));
+					bool bNoCollisionProfile = Sphere.GetCollisionProfileName() == FName("NoCollision");
+					Sphere.SetCollisionProfileName(FName("BlockAll"));
+					bool bBlockAllProfile = Sphere.GetCollisionProfileName() == FName("BlockAll");
+					Sphere.SetCollisionProfileName(FName("OverlapAll"));
+					bool bOverlapAllProfile = Sphere.GetCollisionProfileName() == FName("OverlapAll");
+					Sphere.SetCollisionProfileName(FName("BlockAllDynamic"));
+					bool bBlockAllDynamicProfile = Sphere.GetCollisionProfileName() == FName("BlockAllDynamic");
+					Sphere.SetCollisionProfileName(FName("OverlapAllDynamic"));
+					bool bOverlapAllDynamicProfile = Sphere.GetCollisionProfileName() == FName("OverlapAllDynamic");
+					Sphere.SetCollisionProfileName(FName("PhysicsActor"));
+					bool bPhysicsActorProfile = Sphere.GetCollisionProfileName() == FName("PhysicsActor");
 					CoreProfilesRoundTripped =
 						bNoCollisionProfile
 						&& bBlockAllProfile
@@ -211,12 +211,12 @@ TEST_CLASS_WITH_FLAGS(PhysicsActorSettingsCoverage,"Angelscript.UnitTest.Binding
 						&& bOverlapAllDynamicProfile
 						&& bPhysicsActorProfile;
 
-					Sphere.SetCollisionProfileName(n"IgnoreOnlyPawn");
-					bool bIgnoreOnlyPawnProfile = Sphere.GetCollisionProfileName() == n"IgnoreOnlyPawn";
-					Sphere.SetCollisionProfileName(n"OverlapOnlyPawn");
-					bool bOverlapOnlyPawnProfile = Sphere.GetCollisionProfileName() == n"OverlapOnlyPawn";
-					Sphere.SetCollisionProfileName(n"Pawn");
-					bool bPawnProfile = Sphere.GetCollisionProfileName() == n"Pawn";
+					Sphere.SetCollisionProfileName(FName("IgnoreOnlyPawn"));
+					bool bIgnoreOnlyPawnProfile = Sphere.GetCollisionProfileName() == FName("IgnoreOnlyPawn");
+					Sphere.SetCollisionProfileName(FName("OverlapOnlyPawn"));
+					bool bOverlapOnlyPawnProfile = Sphere.GetCollisionProfileName() == FName("OverlapOnlyPawn");
+					Sphere.SetCollisionProfileName(FName("Pawn"));
+					bool bPawnProfile = Sphere.GetCollisionProfileName() == FName("Pawn");
 					PawnProfilesRoundTripped = bIgnoreOnlyPawnProfile && bOverlapOnlyPawnProfile && bPawnProfile;
 
 					Sphere.SetCollisionObjectType(ECollisionChannel::ECC_WorldDynamic);

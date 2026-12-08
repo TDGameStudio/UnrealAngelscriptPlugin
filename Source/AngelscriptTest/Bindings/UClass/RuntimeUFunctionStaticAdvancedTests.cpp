@@ -134,7 +134,7 @@ TEST_METHOD(StaticGlobalAdvancedMetadataAndNamespaceMatrix)
 			}
 
 			UFUNCTION(BlueprintCallable, Category="Coverage|StaticMeta")
-			void StaticOutAction(int Input, int&out Output)
+			void StaticOutAction(int Input, int& Output)
 			{
 				Output = CoverageUFunctionStaticHelpers::Scale(Input) + 10;
 			}

@@ -445,14 +445,14 @@ public:
 				}
 
 				UFUNCTION(BlueprintCallable, meta=(AutoCreateRefTerm="Label", AdvancedDisplay="Label"))
-				int DefaultsAndReturn(int Value = 13, const FString&in Label = "ArgDefault")
+				int DefaultsAndReturn(int Value = 13, const FString& Label = "ArgDefault")
 				{
 					LastLabel = Label;
 					return Value + Label.Len();
 				}
 
 				UFUNCTION(BlueprintCallable)
-				void OutAndInout(int Input, int&out Output, int&inout Mutable)
+				void OutAndInout(int Input, int& Output, UPARAM(ref) int& Mutable)
 				{
 					Output = Input * 2;
 					Mutable += 3;
@@ -599,7 +599,7 @@ public:
 		ASSERT_THAT(AreEqual(FString(TEXT("ArgDefault")), DefaultsAndReturn->GetMetaData(TEXT("CPP_Default_Label")), TEXT("FString default argument should emit CPP_Default metadata")));
 		ASSERT_THAT(AreEqual(FString(TEXT("Label")), DefaultsAndReturn->GetMetaData(TEXT("AutoCreateRefTerm")), TEXT("AutoCreateRefTerm metadata should round-trip")));
 		ASSERT_THAT(AreEqual(FString(TEXT("Label")), DefaultsAndReturn->GetMetaData(TEXT("AdvancedDisplay")), TEXT("AdvancedDisplay metadata should round-trip")));
-		ASSERT_THAT(IsTrue(DefaultLabel->HasAllPropertyFlags(CPF_ConstParm | CPF_OutParm | CPF_ReferenceParm), TEXT("const FString&in should carry const/out/reference flags")));
+		ASSERT_THAT(IsTrue(DefaultLabel->HasAllPropertyFlags(CPF_ConstParm | CPF_OutParm | CPF_ReferenceParm), TEXT("const FString& should carry const/out/reference flags")));
 		ASSERT_THAT(IsTrue(DefaultReturn->HasAnyPropertyFlags(CPF_Parm | CPF_OutParm | CPF_ReturnParm), TEXT("return parameter should carry UFunction return flags")));
 
 		FIntProperty* Input = FindFProperty<FIntProperty>(OutAndInout, TEXT("Input"));
@@ -614,10 +614,10 @@ public:
 		}
 
 		ASSERT_THAT(IsFalse(Input->HasAnyPropertyFlags(CPF_OutParm | CPF_ReferenceParm), TEXT("plain int parameter should not become a ref/out parameter")));
-		ASSERT_THAT(IsTrue(Output->HasAnyPropertyFlags(CPF_OutParm), TEXT("int&out parameter should carry CPF_OutParm")));
-		ASSERT_THAT(IsFalse(Output->HasAnyPropertyFlags(CPF_ReferenceParm), TEXT("int&out parameter should remain out-only")));
-		ASSERT_THAT(IsTrue(Mutable->HasAllPropertyFlags(CPF_OutParm | CPF_ReferenceParm), TEXT("int&inout parameter should carry out/reference flags")));
-		ASSERT_THAT(IsFalse(Mutable->HasAnyPropertyFlags(CPF_ConstParm), TEXT("int&inout parameter should not carry const flags")));
+		ASSERT_THAT(IsTrue(Output->HasAnyPropertyFlags(CPF_OutParm), TEXT("int& parameter should carry CPF_OutParm")));
+		ASSERT_THAT(IsFalse(Output->HasAnyPropertyFlags(CPF_ReferenceParm), TEXT("int& parameter should remain out-only")));
+		ASSERT_THAT(IsTrue(Mutable->HasAllPropertyFlags(CPF_OutParm | CPF_ReferenceParm), TEXT("int& parameter should carry out/reference flags")));
+		ASSERT_THAT(IsFalse(Mutable->HasAnyPropertyFlags(CPF_ConstParm), TEXT("int& parameter should not carry const flags")));
 
 		FObjectProperty* PayloadParameter = FindFProperty<FObjectProperty>(EchoPayload, TEXT("Payload"));
 		FObjectProperty* PayloadReturn = CastField<FObjectProperty>(EchoPayload->GetReturnProperty());
@@ -709,8 +709,8 @@ public:
 		{
 			return;
 		}
-		ASSERT_THAT(AreEqual(24, Output->GetPropertyValue_InContainer(RefParamsMemory), TEXT("int&out parameter should write back through the reflected buffer")));
-		ASSERT_THAT(AreEqual(8, Mutable->GetPropertyValue_InContainer(RefParamsMemory), TEXT("int&inout parameter should mutate the reflected caller slot")));
+		ASSERT_THAT(AreEqual(24, Output->GetPropertyValue_InContainer(RefParamsMemory), TEXT("int& parameter should write back through the reflected buffer")));
+		ASSERT_THAT(AreEqual(8, Mutable->GetPropertyValue_InContainer(RefParamsMemory), TEXT("int& parameter should mutate the reflected caller slot")));
 
 		FStructOnScope PayloadParams(EchoPayload);
 		void* PayloadParamsMemory = PayloadParams.GetStructMemory();

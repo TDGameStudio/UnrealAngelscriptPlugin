@@ -25,7 +25,7 @@ namespace AngelscriptWidgetCommonTests
     static const TCHAR* OriginalCommonSource = TEXT(R"AS(
 			int TextBlockControl()
 			{
-				UTextBlock Text = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), n"TextProbe"));
+				UTextBlock Text = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), FName("TextProbe")));
 				if (Text == nullptr)
 				{
 					return 0;
@@ -44,7 +44,7 @@ namespace AngelscriptWidgetCommonTests
 
 			int EditableTextControl()
 			{
-				UEditableText Editable = Cast<UEditableText>(MakeWidget(UEditableText::StaticClass(), n"EditableProbe"));
+				UEditableText Editable = Cast<UEditableText>(MakeWidget(UEditableText::StaticClass(), FName("EditableProbe")));
 				if (Editable == nullptr)
 				{
 					return 0;
@@ -60,7 +60,7 @@ namespace AngelscriptWidgetCommonTests
 
 			int ProgressBarControl()
 			{
-				UProgressBar Bar = Cast<UProgressBar>(MakeWidget(UProgressBar::StaticClass(), n"ProgressProbe"));
+				UProgressBar Bar = Cast<UProgressBar>(MakeWidget(UProgressBar::StaticClass(), FName("ProgressProbe")));
 				if (Bar == nullptr)
 				{
 					return 0;
@@ -73,7 +73,7 @@ namespace AngelscriptWidgetCommonTests
 
 			int SliderControl()
 			{
-				USlider Slider = Cast<USlider>(MakeWidget(USlider::StaticClass(), n"SliderProbe"));
+				USlider Slider = Cast<USlider>(MakeWidget(USlider::StaticClass(), FName("SliderProbe")));
 				if (Slider == nullptr)
 				{
 					return 0;
@@ -88,7 +88,7 @@ namespace AngelscriptWidgetCommonTests
 
 			int CheckBoxControl()
 			{
-				UCheckBox CheckBox = Cast<UCheckBox>(MakeWidget(UCheckBox::StaticClass(), n"CheckBoxProbe"));
+				UCheckBox CheckBox = Cast<UCheckBox>(MakeWidget(UCheckBox::StaticClass(), FName("CheckBoxProbe")));
 				if (CheckBox == nullptr)
 				{
 					return 0;
@@ -112,7 +112,7 @@ namespace AngelscriptWidgetCommonTests
 
 			int ImageControl()
 			{
-				UImage Image = Cast<UImage>(MakeWidget(UImage::StaticClass(), n"ImageProbe"));
+				UImage Image = Cast<UImage>(MakeWidget(UImage::StaticClass(), FName("ImageProbe")));
 				if (Image == nullptr)
 				{
 					return 0;
@@ -130,7 +130,7 @@ namespace AngelscriptWidgetCommonTests
 
 			int ButtonControl()
 			{
-				UButton Button = Cast<UButton>(MakeWidget(UButton::StaticClass(), n"ButtonProbe"));
+				UButton Button = Cast<UButton>(MakeWidget(UButton::StaticClass(), FName("ButtonProbe")));
 				if (Button == nullptr)
 				{
 					return 0;

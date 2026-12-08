@@ -89,7 +89,7 @@ namespace DefaultMatrixTest
 		UPROPERTY()
 		FName MyName;
 
-		default MyName = n"TestName";
+		default MyName = FName("TestName");
 	}
 	)AS"),
 			CompileResult);
@@ -377,15 +377,15 @@ namespace DefaultMatrixTest
 	UCLASS()
 	class ADefaultTagsActor : AActor
 	{
-		default Tags.Add(n"Alpha");
-		default Tags.Add(n"Beta");
+		default Tags.Add(FName("Alpha"));
+		default Tags.Add(FName("Beta"));
 
 		UFUNCTION()
 		int VerifyTags()
 		{
-			if (!Tags.Contains(n"Alpha"))
+			if (!Tags.Contains(FName("Alpha")))
 				return 1;
-			if (!Tags.Contains(n"Beta"))
+			if (!Tags.Contains(FName("Beta")))
 				return 2;
 			if (Tags.Num() < 2)
 				return 3;

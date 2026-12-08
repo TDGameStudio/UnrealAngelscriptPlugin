@@ -105,7 +105,7 @@ TEST_CASE("AngelscriptCore.FrameworkTests.HostApiFixtureCorpus.CorpusHasTArrayTy
 		{
 			const AngelscriptTest::FAngelscriptTestSource Source = FillByAdd.GetCase()->GetSource();
 			const TConstArrayView<uint8> Bytes = Source.GetBytes();
-			CHECK((ContainsAscii(Bytes, "TArray<int32>&out")));
+			CHECK((ContainsAscii(Bytes, "TArray<int32>&")));
 		}
 
 		const auto AddAndOrder = Code.Get(TEXT("Containers/TArray/AddAndOrder"), TEXT("AddAndOrder"));
@@ -139,7 +139,7 @@ TEST_CASE("AngelscriptCore.FrameworkTests.HostApiFixtureCorpus.CorpusHasTMapTSet
 		{
 			const AngelscriptTest::FAngelscriptTestSource Source = FillByAddPair.GetCase()->GetSource();
 			const TConstArrayView<uint8> Bytes = Source.GetBytes();
-			CHECK((ContainsAscii(Bytes, "TMap<int, int>&out")));
+			CHECK((ContainsAscii(Bytes, "TMap<int, int>&")));
 		}
 
 		const auto AddElementFString = Code.Get(
@@ -162,7 +162,7 @@ TEST_CASE("AngelscriptCore.FrameworkTests.HostApiFixtureCorpus.CorpusHasTMapTSet
 		{
 			const AngelscriptTest::FAngelscriptTestSource Source = FillByAddElement.GetCase()->GetSource();
 			const TConstArrayView<uint8> Bytes = Source.GetBytes();
-			CHECK((ContainsAscii(Bytes, "TSet<int32>&out")));
+			CHECK((ContainsAscii(Bytes, "TSet<int32>&")));
 		}
 
 		const auto SetValueFString = Code.Get(
@@ -185,7 +185,7 @@ TEST_CASE("AngelscriptCore.FrameworkTests.HostApiFixtureCorpus.CorpusHasTMapTSet
 		{
 			const AngelscriptTest::FAngelscriptTestSource Source = FillBySetValue.GetCase()->GetSource();
 			const TConstArrayView<uint8> Bytes = Source.GetBytes();
-			CHECK((ContainsAscii(Bytes, "TOptional<int32>&out")));
+			CHECK((ContainsAscii(Bytes, "TOptional<int32>&")));
 		}
 
 		CHECK((Code.Get(TEXT("Containers/TMap/AddPairInsertsKeyValue"), TEXT("AddPairInsertsKeyValue")).IsSuccess()));

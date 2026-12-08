@@ -227,36 +227,36 @@ TEST_CLASS_WITH_FLAGS(AssetManagerMixins, "Angelscript.UnitTest.Runtime",
 				UFUNCTION()
 				int RunGetPrimaryAssetDataProbe(UAssetManager AssetManager)
 				{
-					Log(n"AssetManagerBindings", "ASAssetManagerScriptMixinCalls.GetPrimaryAssetData: begin");
+					UE_LOGFMT(AssetManagerBindings, Log, "ASAssetManagerScriptMixinCalls.GetPrimaryAssetData: begin");
 
 					if (AssetManager == null)
 					{
-						Log(n"AssetManagerBindings", "ASAssetManagerScriptMixinCalls.GetPrimaryAssetData: AssetManager is null, result=10");
+						UE_LOGFMT(AssetManagerBindings, Log, "ASAssetManagerScriptMixinCalls.GetPrimaryAssetData: AssetManager is null, result=10");
 						return 10;
 					}
 
 					FPrimaryAssetId MissingAssetId("ASAssetManagerMissingType:ASAssetManagerMissingName");
 					FAssetData AssetData;
 					bool bFoundAssetData = AssetManager.GetPrimaryAssetData(MissingAssetId, AssetData);
-					Log(n"AssetManagerBindings", "ASAssetManagerScriptMixinCalls.GetPrimaryAssetData: found=" + bFoundAssetData);
+					UE_LOGFMT(AssetManagerBindings, Log, "ASAssetManagerScriptMixinCalls.GetPrimaryAssetData: found={}", bFoundAssetData);
 					return bFoundAssetData ? 30 : 1;
 				}
 
 				UFUNCTION()
 				int RunGetPrimaryAssetDataListProbe(UAssetManager AssetManager)
 				{
-					Log(n"AssetManagerBindings", "ASAssetManagerScriptMixinCalls.GetPrimaryAssetDataList: begin");
+					UE_LOGFMT(AssetManagerBindings, Log, "ASAssetManagerScriptMixinCalls.GetPrimaryAssetDataList: begin");
 
 					if (AssetManager == null)
 					{
-						Log(n"AssetManagerBindings", "ASAssetManagerScriptMixinCalls.GetPrimaryAssetDataList: AssetManager is null, result=10");
+						UE_LOGFMT(AssetManagerBindings, Log, "ASAssetManagerScriptMixinCalls.GetPrimaryAssetDataList: AssetManager is null, result=10");
 						return 10;
 					}
 
-					FPrimaryAssetType MissingAssetType(n"ASAssetManagerMissingType");
+					FPrimaryAssetType MissingAssetType(FName("ASAssetManagerMissingType"));
 					TArray<FAssetData> AssetDataList;
 					bool bFoundAssetDataList = AssetManager.GetPrimaryAssetDataList(MissingAssetType, AssetDataList);
-					Log(n"AssetManagerBindings", "ASAssetManagerScriptMixinCalls.GetPrimaryAssetDataList: found=" + bFoundAssetDataList + " count=" + AssetDataList.Num());
+					UE_LOGFMT(AssetManagerBindings, Log, "ASAssetManagerScriptMixinCalls.GetPrimaryAssetDataList: found={} count={}", bFoundAssetDataList, AssetDataList.Num());
 					if (bFoundAssetDataList)
 					{
 						return 40;
@@ -271,58 +271,58 @@ TEST_CLASS_WITH_FLAGS(AssetManagerMixins, "Angelscript.UnitTest.Runtime",
 				UFUNCTION()
 				int RunGetPrimaryAssetObjectProbe(UAssetManager AssetManager)
 				{
-					Log(n"AssetManagerBindings", "ASAssetManagerScriptMixinCalls.GetPrimaryAssetObject: begin");
+					UE_LOGFMT(AssetManagerBindings, Log, "ASAssetManagerScriptMixinCalls.GetPrimaryAssetObject: begin");
 
 					if (AssetManager == null)
 					{
-						Log(n"AssetManagerBindings", "ASAssetManagerScriptMixinCalls.GetPrimaryAssetObject: AssetManager is null, result=10");
+						UE_LOGFMT(AssetManagerBindings, Log, "ASAssetManagerScriptMixinCalls.GetPrimaryAssetObject: AssetManager is null, result=10");
 						return 10;
 					}
 
 					FPrimaryAssetId MissingAssetId("ASAssetManagerMissingType:ASAssetManagerMissingName");
 					UObject FoundObject = AssetManager.GetPrimaryAssetObject(MissingAssetId);
-					Log(n"AssetManagerBindings", "ASAssetManagerScriptMixinCalls.GetPrimaryAssetObject: isValid=" + (FoundObject != null));
+					UE_LOGFMT(AssetManagerBindings, Log, "ASAssetManagerScriptMixinCalls.GetPrimaryAssetObject: isValid={}", FoundObject != null);
 					return FoundObject != null ? 50 : 1;
 				}
 
 				UFUNCTION()
 				int RunGetPrimaryAssetIdForObjectProbe(UAssetManager AssetManager, UObject ProbeObject)
 				{
-					Log(n"AssetManagerBindings", "ASAssetManagerScriptMixinCalls.GetPrimaryAssetIdForObject: begin");
+					UE_LOGFMT(AssetManagerBindings, Log, "ASAssetManagerScriptMixinCalls.GetPrimaryAssetIdForObject: begin");
 
 					if (AssetManager == null)
 					{
-						Log(n"AssetManagerBindings", "ASAssetManagerScriptMixinCalls.GetPrimaryAssetIdForObject: AssetManager is null, result=10");
+						UE_LOGFMT(AssetManagerBindings, Log, "ASAssetManagerScriptMixinCalls.GetPrimaryAssetIdForObject: AssetManager is null, result=10");
 						return 10;
 					}
 
 					if (ProbeObject == null)
 					{
-						Log(n"AssetManagerBindings", "ASAssetManagerScriptMixinCalls.GetPrimaryAssetIdForObject: ProbeObject is null, result=20");
+						UE_LOGFMT(AssetManagerBindings, Log, "ASAssetManagerScriptMixinCalls.GetPrimaryAssetIdForObject: ProbeObject is null, result=20");
 						return 20;
 					}
 
 					FPrimaryAssetId ObjectAssetId = AssetManager.GetPrimaryAssetIdForObject(ProbeObject);
 					bool bObjectAssetIdValid = ObjectAssetId.IsValid();
-					Log(n"AssetManagerBindings", "ASAssetManagerScriptMixinCalls.GetPrimaryAssetIdForObject: isValid=" + bObjectAssetIdValid);
+					UE_LOGFMT(AssetManagerBindings, Log, "ASAssetManagerScriptMixinCalls.GetPrimaryAssetIdForObject: isValid={}", bObjectAssetIdValid);
 					return bObjectAssetIdValid ? 60 : 1;
 				}
 
 				UFUNCTION()
 				int RunGetPrimaryAssetIdListProbe(UAssetManager AssetManager)
 				{
-					Log(n"AssetManagerBindings", "ASAssetManagerScriptMixinCalls.GetPrimaryAssetIdList: begin");
+					UE_LOGFMT(AssetManagerBindings, Log, "ASAssetManagerScriptMixinCalls.GetPrimaryAssetIdList: begin");
 
 					if (AssetManager == null)
 					{
-						Log(n"AssetManagerBindings", "ASAssetManagerScriptMixinCalls.GetPrimaryAssetIdList: AssetManager is null, result=10");
+						UE_LOGFMT(AssetManagerBindings, Log, "ASAssetManagerScriptMixinCalls.GetPrimaryAssetIdList: AssetManager is null, result=10");
 						return 10;
 					}
 
-					FPrimaryAssetType MissingAssetType(n"ASAssetManagerMissingType");
+					FPrimaryAssetType MissingAssetType(FName("ASAssetManagerMissingType"));
 					TArray<FPrimaryAssetId> PrimaryAssetIds;
 					bool bFoundPrimaryAssetIds = AssetManager.GetPrimaryAssetIdList(MissingAssetType, PrimaryAssetIds);
-					Log(n"AssetManagerBindings", "ASAssetManagerScriptMixinCalls.GetPrimaryAssetIdList: found=" + bFoundPrimaryAssetIds + " count=" + PrimaryAssetIds.Num());
+					UE_LOGFMT(AssetManagerBindings, Log, "ASAssetManagerScriptMixinCalls.GetPrimaryAssetIdList: found={} count={}", bFoundPrimaryAssetIds, PrimaryAssetIds.Num());
 					if (bFoundPrimaryAssetIds)
 					{
 						return 70;
@@ -337,18 +337,18 @@ TEST_CLASS_WITH_FLAGS(AssetManagerMixins, "Angelscript.UnitTest.Runtime",
 				UFUNCTION()
 				int RunInitialScanCallbackProbe(UAssetManager AssetManager)
 				{
-					Log(n"AssetManagerBindings", "ASAssetManagerScriptMixinCalls.InitialScanCallback: begin");
+					UE_LOGFMT(AssetManagerBindings, Log, "ASAssetManagerScriptMixinCalls.InitialScanCallback: begin");
 
 					if (AssetManager == null)
 					{
-						Log(n"AssetManagerBindings", "ASAssetManagerScriptMixinCalls.InitialScanCallback: AssetManager is null, result=10");
+						UE_LOGFMT(AssetManagerBindings, Log, "ASAssetManagerScriptMixinCalls.InitialScanCallback: AssetManager is null, result=10");
 						return 10;
 					}
 
-					Log(n"AssetManagerBindings", "ASAssetManagerScriptMixinCalls.InitialScanCallback: callback count before=" + CallbackCount);
-					AssetManager.CallOrRegister_OnCompletedInitialScan(this, n"OnInitialScanComplete");
+					UE_LOGFMT(AssetManagerBindings, Log, "ASAssetManagerScriptMixinCalls.InitialScanCallback: callback count before={}", CallbackCount);
+					AssetManager.CallOrRegister_OnCompletedInitialScan(this, FName("OnInitialScanComplete"));
 					int Result = CallbackCount == 1 ? 1 : 80;
-					Log(n"AssetManagerBindings", "ASAssetManagerScriptMixinCalls.InitialScanCallback: callback count after=" + CallbackCount + " result=" + Result);
+					UE_LOGFMT(AssetManagerBindings, Log, "ASAssetManagerScriptMixinCalls.InitialScanCallback: callback count after={} result={}", CallbackCount, Result);
 					return Result;
 				}
 			}

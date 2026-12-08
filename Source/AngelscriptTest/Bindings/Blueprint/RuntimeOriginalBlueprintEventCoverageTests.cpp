@@ -249,7 +249,7 @@ public:
 
 				// BlueprintEvent with string processing
 				UFUNCTION(BlueprintEvent, Category="Events")
-				FString FormatNativeEvent(const FString&in Input, int Count)
+				FString FormatNativeEvent(const FString& Input, int Count)
 				{
 					FString Result = Input;
 					for (int i = 1; i < Count; i++)

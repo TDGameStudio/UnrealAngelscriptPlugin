@@ -206,7 +206,7 @@ namespace AngelscriptWidgetTreeTextTests
 
 			UWidget MakeTextRoot(UUserWidget Widget)
 			{
-				return Widget.ConstructWidget(UTextBlock::StaticClass(), n"__ROOT_NAME__");
+				return Widget.ConstructWidget(UTextBlock::StaticClass(), FName("__ROOT_NAME__"));
 			}
 
 			int FixtureResolves()

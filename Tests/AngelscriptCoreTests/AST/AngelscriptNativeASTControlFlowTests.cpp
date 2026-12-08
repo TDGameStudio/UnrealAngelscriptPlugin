@@ -12,7 +12,7 @@ namespace TypedASTControlFlowTests
 	{
 		const uint8 Bytes[] =
 		{
-			's','w','i','t','c','h','(','x',')','{','c','a','s','e',' ','1',':','f','a','l','l','t','h','r','o','u','g','h',';','d','e','f','a','u','l','t',':','b','r','e','a','k',';','}'
+			's','w','i','t','c','h','(','x',')','{','c','a','s','e',' ','1',':','b','r','e','a','k',';',' ',' ',' ',' ',' ',' ','d','e','f','a','u','l','t',':','b','r','e','a','k',';','}'
 		};
 		return AngelscriptNativeEngineTest::MakeSourceManagerFromBytes(TEXT("Control.as"), MakeArrayView(Bytes));
 	}
@@ -55,10 +55,9 @@ namespace TypedASTControlFlowTests
 		auto* Default = Context.Create<AS_NAMESPACE_QUALIFIER asCDefaultStmt>(
 			Switch, ControlRange(Source, 29, 36), ControlRange(Source, 36, 37),
 			ControlRange(Source, 29, 43));
-		auto* Fallthrough = Context.Create<AS_NAMESPACE_QUALIFIER asCFallthroughStmt>(
-			nullptr, ControlRange(Source, 17, 29));
-		CHECK(Fallthrough->SetTarget(Default));
-		CHECK(Case->AddStatement(Fallthrough));
+		auto* CaseBreak = Context.Create<AS_NAMESPACE_QUALIFIER asCBreakStmt>(
+			Switch, ControlRange(Source, 17, 29));
+		CHECK(Case->AddStatement(CaseBreak));
 		CHECK(Default->AddStatement(
 			Context.Create<AS_NAMESPACE_QUALIFIER asCBreakStmt>(Switch, ControlRange(Source, 37, 43))));
 		CHECK(Switch->AddClause(Case));
@@ -76,9 +75,9 @@ namespace TypedASTControlFlowTests
 		CHECK(References.Num() == 1);
 		CHECK(References[0].Kind == (AS_NAMESPACE_QUALIFIER asEASTCrossReferenceKind::SwitchParent));
 		CHECK(References[0].Target == Switch);
-		CHECK(AS_NAMESPACE_QUALIFIER asCASTVisitor::CollectCrossReferences(*Fallthrough, References));
-		CHECK(References[0].Kind == (AS_NAMESPACE_QUALIFIER asEASTCrossReferenceKind::FallthroughTarget));
-		CHECK(References[0].Target == Default);
+		CHECK(AS_NAMESPACE_QUALIFIER asCASTVisitor::CollectCrossReferences(*CaseBreak, References));
+		CHECK(References[0].Kind == (AS_NAMESPACE_QUALIFIER asEASTCrossReferenceKind::BreakTarget));
+		CHECK(References[0].Target == Switch);
 
 		AS_NAMESPACE_QUALIFIER asSASTVerificationResult Result;
 		CHECK(Context.VerifyAndSeal(Switch, Result));
@@ -130,35 +129,6 @@ namespace TypedASTControlFlowTests
 		CHECK(Children[3] == IncrementA);
 		CHECK(Children[4] == IncrementB);
 		CHECK(Children[5] == Body);
-	}
-
-	TEST_CASE("AngelscriptCore.AST.ASTControlFlow.FallthroughMustTargetTheImmediateNextClause", "[AST][ASTControlFlow]")
-	{
-		auto Source = ControlSnapshot();
-		AS_NAMESPACE_QUALIFIER asCASTContext Context(Source);
-		auto* Switch = Context.Create<AS_NAMESPACE_QUALIFIER asCSwitchStmt>(
-			TypedInteger(Context, Source, 0, 7, 8), ControlRange(Source, 0, 9),
-			ControlRange(Source, 0, 44));
-		auto* First = Context.Create<AS_NAMESPACE_QUALIFIER asCCaseStmt>(
-			Switch, TypedInteger(Context, Source, 1, 15, 16), ControlRange(Source, 10, 14),
-			ControlRange(Source, 16, 17), ControlRange(Source, 10, 20));
-		auto* Second = Context.Create<AS_NAMESPACE_QUALIFIER asCCaseStmt>(
-			Switch, TypedInteger(Context, Source, 2, 15, 16), ControlRange(Source, 10, 14),
-			ControlRange(Source, 16, 17), ControlRange(Source, 20, 30));
-		auto* Third = Context.Create<AS_NAMESPACE_QUALIFIER asCDefaultStmt>(
-			Switch, ControlRange(Source, 29, 36), ControlRange(Source, 36, 37),
-			ControlRange(Source, 30, 43));
-		First->SetResolvedValueBits(1);
-		Second->SetResolvedValueBits(2);
-		First->AddStatement(Context.Create<AS_NAMESPACE_QUALIFIER asCFallthroughStmt>(
-			Third, ControlRange(Source, 17, 29)));
-		Switch->AddClause(First);
-		Switch->AddClause(Second);
-		Switch->AddClause(Third);
-
-		AS_NAMESPACE_QUALIFIER asSASTVerificationResult Result;
-		CHECK_FALSE(Context.VerifyAndSeal(Switch, Result));
-		CHECK(Result.Status == (AS_NAMESPACE_QUALIFIER asEASTVerificationStatus::InvalidCrossReference));
 	}
 
 }

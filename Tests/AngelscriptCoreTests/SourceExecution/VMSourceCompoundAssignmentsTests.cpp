@@ -37,7 +37,7 @@ TEST_CASE("AngelscriptCore.SourceExecution.VMSourceCompoundAssignments.Arithmeti
 
 TEST_CASE("AngelscriptCore.SourceExecution.VMSourceCompoundAssignments.ReferenceParameterWritesCallerStorage", "[SourceExecution][VMSourceCompoundAssignments]")
 {
-	CheckInt(TEXT("void Change(int&inout Value) { Value += 5; } int Run() { int Value = 7; Change(Value); return Value; }"), 12);
+	CheckInt(TEXT("void Change(int& Value) { Value += 5; } int Run() { int Value = 7; Change(Value); return Value; }"), 12);
 }
 
 TEST_CASE("AngelscriptCore.SourceExecution.VMSourceCompoundAssignments.GlobalAndAssignmentExpressionKeepTheResult", "[SourceExecution][VMSourceCompoundAssignments]")
@@ -160,7 +160,7 @@ TEST_CASE("AngelscriptCore.SourceExecution.VMSourceCompoundAssignments.MemberUpd
 
 TEST_CASE("AngelscriptCore.SourceExecution.VMSourceCompoundAssignments.PrefixUpdateRemainsAnLValueForReferenceArguments", "[SourceExecution][VMSourceCompoundAssignments]")
 {
-	CheckInt(TEXT("void Set(int&inout Value) { Value = 40; } int Run() { int Value = 7; Set(++Value); return Value; }"), 40);
+	CheckInt(TEXT("void Set(int& Value) { Value = 40; } int Run() { int Value = 7; Set(++Value); return Value; }"), 40);
 }
 
 TEST_CASE("AngelscriptCore.SourceExecution.VMSourceCompoundAssignments.SourceIndexReferencesPreserveWritesAndEvaluateTheReceiverOnce", "[SourceExecution][VMSourceCompoundAssignments]")
@@ -172,7 +172,7 @@ TEST_CASE("AngelscriptCore.SourceExecution.VMSourceCompoundAssignments.SourceInd
 			int Calls;
 			int& opIndex(int Index) { Calls += 1; return Value; }
 		}
-		void Bump(int&inout Value) { Value += 3; }
+		void Bump(int& Value) { Value += 3; }
 		int Run()
 		{
 			Item Value;

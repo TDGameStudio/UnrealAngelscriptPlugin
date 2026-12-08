@@ -100,9 +100,9 @@ static FString FormatIntegerType(asIScriptEngine& Engine,int32 Id)
 				if (Reference && (Flags & asTM_CONST)) Param = TEXT("const") + Param;
 				switch (Reference)
 				{
-				case asTM_INREF: Param += TEXT("&in"); break;
-				case asTM_OUTREF: Param += TEXT("&out"); break;
-				case asTM_INOUTREF: Param += TEXT("&inout"); break;
+				case asTM_INREF:
+				case asTM_OUTREF:
+				case asTM_INOUTREF: Param += TEXT("&"); break;
 				default: break;
 				}
 				if (Param != Params[ParamIndex]) { bMatches = false; break; }
@@ -245,7 +245,7 @@ struct FAngelscriptTestExecutor
 	FAngelscriptTestExecutor& AddArgAddress(void* Ptr) { return SetArg([&]{ return Context->SetArgAddress(NextArgIndex, Ptr); }); }
 
 	/**
-	 * Bind a reference-style argument (AS `&in` / `&out` / `&inout`) to the
+	 * Bind a reference-style argument (AS `const T&` / `T&`) to the
 	 * supplied live storage. The caller owns the lifetime and can read out
 	 * any modifications after `Execute()` returns.
 	 */
@@ -1668,7 +1668,7 @@ TEST_CLASS_WITH_FLAGS(OriginalHandlesCoverage,"Angelscript.UnitTest.Bindings",
 					if (InterfaceRef != nullptr)
 					{
 						InterfaceDispatchWorked = InterfaceRef.GetNativeValue() == 37;
-						InterfaceRef.SetNativeMarker(n"FromNativeInterfaceHandle");
+						InterfaceRef.SetNativeMarker(FName("FromNativeInterfaceHandle"));
 						AcceptInterface(InterfaceRef);
 					}
 
@@ -1780,7 +1780,7 @@ TEST_CLASS_WITH_FLAGS(OriginalHandlesCoverage,"Angelscript.UnitTest.Bindings",
 					UObject EmptyObject = nullptr;
 					UObjectNullAssignmentEqualityWorked = EmptyObject == nullptr;
 
-					GenericObject = NewObject(this, UTexture2D::StaticClass(), n"CoverageHandlesAdvancedRefsTexture");
+					GenericObject = NewObject(this, UTexture2D::StaticClass(), FName("CoverageHandlesAdvancedRefsTexture"));
 					NewObjectOuterWorked = GenericObject != nullptr &&
 						GenericObject.GetOuter() == this &&
 						GenericObject.IsA(UTexture2D::StaticClass());
@@ -1791,7 +1791,7 @@ TEST_CLASS_WITH_FLAGS(OriginalHandlesCoverage,"Angelscript.UnitTest.Bindings",
 						SmartObject.Get() == GenericObject;
 
 					AcceptObjectClass(UTexture2D::StaticClass());
-					UObject CreatedFromSubclass = NewObject(this, ObjectClass, n"CoverageHandlesAdvancedRefsSubclassTexture");
+					UObject CreatedFromSubclass = NewObject(this, ObjectClass, FName("CoverageHandlesAdvancedRefsSubclassTexture"));
 					SubclassCreatedInstance = CreatedFromSubclass != nullptr &&
 						CreatedFromSubclass.GetOuter() == this &&
 						CreatedFromSubclass.IsA(UTexture2D::StaticClass());
@@ -2139,8 +2139,8 @@ TEST_CLASS_WITH_FLAGS(OriginalHandlesCoverage,"Angelscript.UnitTest.Bindings",
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					StrongObject = NewObject(this, UTexture2D::StaticClass(), n"CoverageHandlesGCStrongTexture");
-					UObject ContainerObject = NewObject(this, UTexture2D::StaticClass(), n"CoverageHandlesGCContainerTexture");
+					StrongObject = NewObject(this, UTexture2D::StaticClass(), FName("CoverageHandlesGCStrongTexture"));
+					UObject ContainerObject = NewObject(this, UTexture2D::StaticClass(), FName("CoverageHandlesGCContainerTexture"));
 					StrongObjects.Add(ContainerObject);
 
 					WeakStrongObject = StrongObject;

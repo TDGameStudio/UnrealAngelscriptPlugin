@@ -1056,12 +1056,12 @@ public:
 				UPROPERTY(DefaultComponent, Attach=Root)
 				UStaticMeshComponent Mesh;
 
-				default Tags.Add(n"Base");
-				default Tags.Add(n"Shared");
-				default Tags.Add(n"Leaf");
-				default DefaultNames.Add(n"Base");
-				default DefaultNames.Add(n"Shared");
-				default DefaultNames.Add(n"Leaf");
+				default Tags.Add(FName("Base"));
+				default Tags.Add(FName("Shared"));
+				default Tags.Add(FName("Leaf"));
+				default DefaultNames.Add(FName("Base"));
+				default DefaultNames.Add(FName("Shared"));
+				default DefaultNames.Add(FName("Leaf"));
 				default Mesh.SetCastShadow(false);
 				default Mesh.SetRelativeLocation(FVector(12.0f, 34.0f, 56.0f));
 				default Mesh.SetVisibility(false);
@@ -1088,8 +1088,8 @@ public:
 				void BeginPlay()
 				{
 					NameCount = Tags.Num();
-					HasBaseName = Tags.Contains(n"Base");
-					HasDerivedName = Tags.Contains(n"Leaf");
+					HasBaseName = Tags.Contains(FName("Base"));
+					HasDerivedName = Tags.Contains(FName("Leaf"));
 					MeshVisible = Mesh.IsVisible();
 					MeshRelativeLocation = Mesh.RelativeLocation;
 				}
@@ -1681,12 +1681,12 @@ public:
 				UPROPERTY(DefaultComponent, Attach=Root)
 				UStaticMeshComponent Mesh;
 
-				default Tags.Add(n"Base");
-				default Tags.Add(n"Shared");
-				default Tags.Add(n"Leaf");
-				default DefaultNames.Add(n"Base");
-				default DefaultNames.Add(n"Shared");
-				default DefaultNames.Add(n"Leaf");
+				default Tags.Add(FName("Base"));
+				default Tags.Add(FName("Shared"));
+				default Tags.Add(FName("Leaf"));
+				default DefaultNames.Add(FName("Base"));
+				default DefaultNames.Add(FName("Shared"));
+				default DefaultNames.Add(FName("Leaf"));
 				default Mesh.SetCastShadow(false);
 				default Mesh.SetRelativeLocation(FVector(12.0f, 34.0f, 56.0f));
 				default Mesh.SetVisibility(false);
@@ -1713,8 +1713,8 @@ public:
 				void BeginPlay()
 				{
 					NameCount = Tags.Num();
-					HasBaseName = Tags.Contains(n"Base");
-					HasDerivedName = Tags.Contains(n"Leaf");
+					HasBaseName = Tags.Contains(FName("Base"));
+					HasDerivedName = Tags.Contains(FName("Leaf"));
 					MeshVisible = Mesh.IsVisible();
 					MeshRelativeLocation = Mesh.RelativeLocation;
 				}
@@ -2269,7 +2269,7 @@ public:
 					{
 						InterfaceCastWorked = true;
 						NativeValue = InterfaceRef.GetNativeValue();
-						InterfaceRef.SetNativeMarker(n"FromClassFeatures");
+						InterfaceRef.SetNativeMarker(FName("FromClassFeatures"));
 
 						int Value = 5;
 						InterfaceRef.AdjustNativeValue(7, Value);
@@ -2579,7 +2579,7 @@ public:
 					{
 						InterfaceCastWorked = true;
 						NativeValue = InterfaceRef.GetNativeValue();
-						InterfaceRef.SetNativeMarker(n"FromClassFeatures");
+						InterfaceRef.SetNativeMarker(FName("FromClassFeatures"));
 
 						int Value = 5;
 						InterfaceRef.AdjustNativeValue(7, Value);

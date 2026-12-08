@@ -104,9 +104,9 @@ static FString FormatIntegerType(asIScriptEngine& Engine,int32 Id)
 				if (Reference && (Flags & asTM_CONST)) Param = TEXT("const") + Param;
 				switch (Reference)
 				{
-				case asTM_INREF: Param += TEXT("&in"); break;
-				case asTM_OUTREF: Param += TEXT("&out"); break;
-				case asTM_INOUTREF: Param += TEXT("&inout"); break;
+				case asTM_INREF:
+				case asTM_OUTREF:
+				case asTM_INOUTREF: Param += TEXT("&"); break;
 				default: break;
 				}
 				if (Param != Params[ParamIndex]) { bMatches = false; break; }
@@ -249,7 +249,7 @@ struct FAngelscriptTestExecutor
 	FAngelscriptTestExecutor& AddArgAddress(void* Ptr) { return SetArg([&]{ return Context->SetArgAddress(NextArgIndex, Ptr); }); }
 
 	/**
-	 * Bind a reference-style argument (AS `&in` / `&out` / `&inout`) to the
+	 * Bind a reference-style argument (AS `const T&` / `T&`) to the
 	 * supplied live storage. The caller owns the lifetime and can read out
 	 * any modifications after `Execute()` returns.
 	 */
@@ -987,7 +987,7 @@ class UCoverageAnimInstance : UAnimInstance
 	void ProbeCurveQueries()
 	{
 		float32 Value = 0.0f;
-		bool bFoundCurve = GetCurveValueWithDefault(n"CoverageCurve", 7.5f, Value);
+		bool bFoundCurve = GetCurveValueWithDefault(FName("CoverageCurve"), 7.5f, Value);
 		bCurveQueriesCallable = !bFoundCurve && Value == 7.5f;
 	}
 }
@@ -1150,7 +1150,7 @@ class UCurrentAnimOwner : UAnimInstance
         FoundMontage=GetCurrentActiveMontage();AnyPlaying=IsAnyMontagePlaying();
         Playing=Montage_IsPlaying(nullptr);Stopped=Montage_GetIsStopped(nullptr);
         Position=Montage_GetPosition(nullptr);Section=Montage_GetCurrentSection();
-        FoundCurve=GetCurveValueWithDefault(n"ASCurrentMissingCurve",3.25f,CurveValue);
+        FoundCurve=GetCurveValueWithDefault(FName("ASCurrentMissingCurve"),3.25f,CurveValue);
     }
 }
 )AS"));

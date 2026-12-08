@@ -291,7 +291,7 @@ TEST_CASE("AngelscriptCore.VM.ByteCodeOptimizer.DifferentialExecutionControlFlow
 		CHECK(Diff.OptimizedInstructions <= Diff.UnoptimizedInstructions);
 	}
 
-	// 3. Switch with JMPP jump table + fallthrough + default
+	// 3. Switch with JMPP jump table + implicit fallthrough + default
 	{
 		const FString Source = TEXT(
 			"int Dispatch(int Key)\n"
@@ -299,7 +299,7 @@ TEST_CASE("AngelscriptCore.VM.ByteCodeOptimizer.DifferentialExecutionControlFlow
 			"    int Out = 0;\n"
 			"    switch (Key)\n"
 			"    {\n"
-			"    case 0: Out += 10; fallthrough;\n"
+			"    case 0: Out += 10;\n"
 			"    case 1: Out += 20; break;\n"
 			"    case 2: Out = 55; break;\n"
 			"    case 3: Out = 77; break;\n"

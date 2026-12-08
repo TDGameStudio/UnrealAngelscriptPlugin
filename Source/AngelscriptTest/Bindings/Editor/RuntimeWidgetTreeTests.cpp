@@ -273,7 +273,7 @@ TEST_CLASS_WITH_FLAGS(WidgetTree, "Angelscript.UnitTest.Runtime",
 
 			UWidget MakeRoot(UUserWidget Widget)
 			{
-				return Widget.ConstructWidget(UTextBlock::StaticClass(), n"__ROOT_NAME__");
+				return Widget.ConstructWidget(UTextBlock::StaticClass(), FName("__ROOT_NAME__"));
 			}
 
 			int FixtureResolves()
@@ -315,7 +315,7 @@ TEST_CLASS_WITH_FLAGS(WidgetTree, "Angelscript.UnitTest.Runtime",
 			{
 				UUserWidget Widget = GetFixture();
 				UWidget Root = MakeRoot(Widget);
-				bool bOk = Root != nullptr && Root.GetName() == n"__ROOT_NAME__";
+				bool bOk = Root != nullptr && Root.GetName() == FName("__ROOT_NAME__");
 				Widget.SetRootWidget(Root);
 				Widget.RemoveWidget(Root);
 				return bOk ? 1 : 0;
@@ -421,7 +421,7 @@ TEST_CLASS_WITH_FLAGS(WidgetTree, "Angelscript.UnitTest.Runtime",
 			{
 				UUserWidget Widget = WithTreeWidget();
 				UClass InvalidWidgetClass = AActor::StaticClass();
-				UWidget InvalidWidget = Widget.ConstructWidget(InvalidWidgetClass, n"BadWidget");
+				UWidget InvalidWidget = Widget.ConstructWidget(InvalidWidgetClass, FName("BadWidget"));
 				return InvalidWidget == nullptr && Widget.GetRootWidget() == nullptr ? 1 : 0;
 			}
 

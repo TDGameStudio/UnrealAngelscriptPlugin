@@ -107,7 +107,6 @@ namespace AngelscriptCoreTests_SourceExecution_VMSourceLanguageFeaturesTests
 			"    switch (Step) {\n"
 			"        case EStep::StepA:\n"
 			"            Score += 10;\n"
-			"            fallthrough;\n"
 			"        case EStep::StepB:\n"
 			"            Score += 20;\n"
 			"            break;\n"

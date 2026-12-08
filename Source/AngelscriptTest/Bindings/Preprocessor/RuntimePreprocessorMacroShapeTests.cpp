@@ -722,8 +722,8 @@ class UMacroShapeDelegateReceiver : UObject
     {
         FOnHealthChanged Event;
         FOnDamageReceived Callback;
-        Event.AddDynamic(this, n"OnHealth");
-        Callback.BindUFunction(this, n"OnDamage");
+        Event.AddDynamic(this, FName("OnHealth"));
+        Callback.BindUFunction(this, FName("OnDamage"));
         Event.Broadcast(42.0);
         Callback.Execute(12.0, nullptr);
         return Health == 42.0 && Damage == 12.0 && NullInstigator ? 7 : -1;

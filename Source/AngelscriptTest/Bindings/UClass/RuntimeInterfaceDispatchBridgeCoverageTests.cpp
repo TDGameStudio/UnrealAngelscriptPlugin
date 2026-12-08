@@ -288,7 +288,7 @@ public:
 					ParentRef.AdjustNativeValue(5, Value);
 					ScriptAdjustedValue = Value;
 
-					ParentRef.SetNativeMarker(n"BridgeHit");
+					ParentRef.SetNativeMarker(FName("BridgeHit"));
 				}
 			}
 			)AS"));

@@ -446,7 +446,7 @@ TEST_CLASS_WITH_FLAGS(ComponentDeclarations,"Angelscript.UnitTest.Runtime",EAuto
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					DynamicReusable = UCoverageReusableDerivedComponent::Create(this, n"DynamicReusable");
+					DynamicReusable = UCoverageReusableDerivedComponent::Create(this, FName("DynamicReusable"));
 
 					DefaultComponentValid = DefaultReusable != nullptr;
 					DynamicComponentValid = DynamicReusable != nullptr && DynamicReusable != DefaultReusable;

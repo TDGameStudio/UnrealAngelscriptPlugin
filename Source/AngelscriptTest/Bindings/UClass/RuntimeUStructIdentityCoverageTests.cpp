@@ -312,14 +312,14 @@ TEST_CLASS_WITH_FLAGS(UStructIdentityCoverage, "Angelscript.UnitTest.Runtime",
 				void AcceptValue(FIdentityStruct Item)
 				{
 					Direct = Item;
-					LastAcceptValueScore = Item.Value + (Item.Tag == n"ValueCall" ? 1000 : 0);
+					LastAcceptValueScore = Item.Value + (Item.Tag == FName("ValueCall") ? 1000 : 0);
 				}
 
 				UFUNCTION(BlueprintCallable)
-				void AcceptConstRef(const FIdentityStruct&in Item)
+				void AcceptConstRef(const FIdentityStruct& Item)
 				{
 					Direct = Item;
-					LastAcceptConstRefScore = Item.Value + (Item.Tag == n"ConstRefCall" ? 2000 : 0);
+					LastAcceptConstRefScore = Item.Value + (Item.Tag == FName("ConstRefCall") ? 2000 : 0);
 				}
 
 				UFUNCTION(BlueprintCallable)

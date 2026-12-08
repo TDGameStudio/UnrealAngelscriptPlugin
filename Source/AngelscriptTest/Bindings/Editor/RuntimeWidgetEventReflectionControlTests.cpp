@@ -96,7 +96,7 @@ class UWidgetDynamicControl : UObject
 				}
 
 				UFUNCTION()
-				void HandleTextChanged(const FText&in Text)
+				void HandleTextChanged(const FText& Text)
 				{
 					TextChangedCount += 1;
 					LastText = Text.ToString();
@@ -128,7 +128,7 @@ class UWidgetDynamicControl : UObject
 				int LastSelectionType = -1;
 
 				UFUNCTION()
-				void HandleTextCommitted(const FText&in Text, ETextCommit CommitMethod)
+				void HandleTextCommitted(const FText& Text, ETextCommit CommitMethod)
 				{
 					TextCommittedCount += 1;
 					LastCommittedText = Text.ToString();
@@ -156,21 +156,21 @@ class UWidgetDynamicControl : UObject
 
 int BindAllWidgetEvents(UWidgetDynamicControl Harness, UButton Button, UCheckBox CheckBox, UEditableText Editable, USlider Slider, UComboBoxString Combo)
 {
-    Button.OnClicked.AddUFunction(Harness,n"HandleClicked");
-    Button.OnPressed.AddUFunction(Harness,n"HandlePressed");
-    Button.OnReleased.AddUFunction(Harness,n"HandleReleased");
-    Button.OnHovered.AddUFunction(Harness,n"HandleHovered");
-    Button.OnUnhovered.AddUFunction(Harness,n"HandleUnhovered");
-    CheckBox.OnCheckStateChanged.AddUFunction(Harness,n"HandleCheckStateChanged");
-    Editable.OnTextChanged.AddUFunction(Harness,n"HandleTextChanged");
-    Editable.OnTextCommitted.AddUFunction(Harness,n"HandleTextCommitted");
-    Slider.OnValueChanged.AddUFunction(Harness,n"HandleSliderValueChanged");
-    Combo.OnSelectionChanged.AddUFunction(Harness,n"HandleSelectionChanged");
+    Button.OnClicked.AddUFunction(Harness,FName("HandleClicked"));
+    Button.OnPressed.AddUFunction(Harness,FName("HandlePressed"));
+    Button.OnReleased.AddUFunction(Harness,FName("HandleReleased"));
+    Button.OnHovered.AddUFunction(Harness,FName("HandleHovered"));
+    Button.OnUnhovered.AddUFunction(Harness,FName("HandleUnhovered"));
+    CheckBox.OnCheckStateChanged.AddUFunction(Harness,FName("HandleCheckStateChanged"));
+    Editable.OnTextChanged.AddUFunction(Harness,FName("HandleTextChanged"));
+    Editable.OnTextCommitted.AddUFunction(Harness,FName("HandleTextCommitted"));
+    Slider.OnValueChanged.AddUFunction(Harness,FName("HandleSliderValueChanged"));
+    Combo.OnSelectionChanged.AddUFunction(Harness,FName("HandleSelectionChanged"));
     return (Button.OnClicked.IsBound() && Button.OnPressed.IsBound() && Button.OnReleased.IsBound() && Button.OnHovered.IsBound() && Button.OnUnhovered.IsBound() && CheckBox.OnCheckStateChanged.IsBound() && Editable.OnTextChanged.IsBound() && Editable.OnTextCommitted.IsBound() && Slider.OnValueChanged.IsBound() && Combo.OnSelectionChanged.IsBound()) ? 1 : 0;
 }
 int UnbindClicked(UWidgetDynamicControl Harness,UButton Button)
 {
-    Button.OnClicked.Unbind(Harness,n"HandleClicked");
+    Button.OnClicked.Unbind(Harness,FName("HandleClicked"));
     return 1;
 }
 int UnbindAllWidgetEvents(UWidgetDynamicControl Harness, UButton Button, UCheckBox CheckBox, UEditableText Editable, USlider Slider, UComboBoxString Combo)

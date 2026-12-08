@@ -1429,9 +1429,9 @@ static FString FormatIntegerType(asIScriptEngine& Engine,int32 Id)
 				if (Reference && (Flags & asTM_CONST)) Param = TEXT("const") + Param;
 				switch (Reference)
 				{
-				case asTM_INREF: Param += TEXT("&in"); break;
-				case asTM_OUTREF: Param += TEXT("&out"); break;
-				case asTM_INOUTREF: Param += TEXT("&inout"); break;
+				case asTM_INREF:
+				case asTM_OUTREF:
+				case asTM_INOUTREF: Param += TEXT("&"); break;
 				default: break;
 				}
 				if (Param != Params[ParamIndex]) { bMatches = false; break; }
@@ -1574,7 +1574,7 @@ struct FAngelscriptTestExecutor
 	FAngelscriptTestExecutor& AddArgAddress(void* Ptr) { return SetArg([&]{ return Context->SetArgAddress(NextArgIndex, Ptr); }); }
 
 	/**
-	 * Bind a reference-style argument (AS `&in` / `&out` / `&inout`) to the
+	 * Bind a reference-style argument (AS `const T&` / `T&`) to the
 	 * supplied live storage. The caller owns the lifetime and can read out
 	 * any modifications after `Execute()` returns.
 	 */
@@ -1884,12 +1884,12 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatFunctionCoverage,"Angelscript.UnitTest.Bindin
 		FAngelscriptEngineScope Scope(Engine);
 
 		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovFloatFunc_ParamIn", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
-			float AcceptFloatIn(const float&in X)
+			float AcceptFloatIn(const float& X)
 			{
 				return X * 2.0f;
 			}
 
-			double AcceptDoubleIn(const double&in X)
+			double AcceptDoubleIn(const double& X)
 			{
 				return X * 3.0;
 			}
@@ -1902,14 +1902,14 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatFunctionCoverage,"Angelscript.UnitTest.Bindin
 			}
 		};
 
-		ASSERT_THAT(IsNotNull(Module, TEXT("Float const&in parameter module should compile")));
+		ASSERT_THAT(IsNotNull(Module, TEXT("Float const& parameter module should compile")));
 		if (Module == nullptr)
 		{
 			return;
 		}
 
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("float AcceptFloatIn(const float&in)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("float AcceptFloatIn(const float&)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("AcceptFloatIn should be invokable")));
 			if (!Invoker.IsValid())
 			{
@@ -1917,10 +1917,10 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatFunctionCoverage,"Angelscript.UnitTest.Bindin
 			}
 			const double Input = 5.5;
 			Invoker.AddArgRef(Input);
-			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(11.0, Invoker.CallAndReturn<double>(0.0), 0.001), TEXT("float const&in parameter should read input value")));
+			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(11.0, Invoker.CallAndReturn<double>(0.0), 0.001), TEXT("float const& parameter should read input value")));
 		}
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("double AcceptDoubleIn(const double&in)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("double AcceptDoubleIn(const double&)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("AcceptDoubleIn should be invokable")));
 			if (!Invoker.IsValid())
 			{
@@ -1928,7 +1928,7 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatFunctionCoverage,"Angelscript.UnitTest.Bindin
 			}
 			const double Input = 10.5;
 			Invoker.AddArgRef(Input);
-			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(31.5, Invoker.CallAndReturn<double>(0.0), 0.001), TEXT("double const&in parameter should read input value")));
+			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(31.5, Invoker.CallAndReturn<double>(0.0), 0.001), TEXT("double const& parameter should read input value")));
 		}
 	}
 
@@ -1940,23 +1940,23 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatFunctionCoverage,"Angelscript.UnitTest.Bindin
 		FAngelscriptEngineScope Scope(Engine);
 
 		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovFloatFunc_ParamOut", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
-			void WriteFloat(float&out X)
+			void WriteFloat(float& X)
 			{
 				X = 3.14159f;
 			}
 
-			void WriteDouble(double&out X)
+			void WriteDouble(double& X)
 			{
 				X = 2.71828;
 			}
 
-			void WriteFloatPair(float Seed, float&out A, float&out B)
+			void WriteFloatPair(float Seed, float& A, float& B)
 			{
 				A = Seed + 1.0f;
 				B = Seed + 2.0f;
 			}
 
-			void WriteDoublePair(double Seed, double&out A, double&out B)
+			void WriteDoublePair(double Seed, double& A, double& B)
 			{
 				A = Seed + 1.0;
 				B = Seed + 2.0;
@@ -1977,7 +1977,7 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatFunctionCoverage,"Angelscript.UnitTest.Bindin
 		}
 
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void WriteFloat(float&out)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void WriteFloat(float&)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("WriteFloat should be invokable")));
 			if (!Invoker.IsValid())
 			{
@@ -1985,11 +1985,11 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatFunctionCoverage,"Angelscript.UnitTest.Bindin
 			}
 			double OutValue = 0.0;
 			Invoker.AddArgRef(OutValue);
-			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("float &out function should execute")));
-			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(3.14159, OutValue, 0.00001), TEXT("float &out parameter should copy double-backed output value")));
+			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("float & function should execute")));
+			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(3.14159, OutValue, 0.00001), TEXT("float & parameter should copy double-backed output value")));
 		}
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void WriteDouble(double&out)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void WriteDouble(double&)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("WriteDouble should be invokable")));
 			if (!Invoker.IsValid())
 			{
@@ -1997,11 +1997,11 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatFunctionCoverage,"Angelscript.UnitTest.Bindin
 			}
 			double OutValue = 0.0;
 			Invoker.AddArgRef(OutValue);
-			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("double &out function should execute")));
-			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(2.71828, OutValue, 0.00001), TEXT("double &out parameter should copy output value")));
+			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("double & function should execute")));
+			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(2.71828, OutValue, 0.00001), TEXT("double & parameter should copy output value")));
 		}
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void WriteFloatPair(float, float&out, float&out)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void WriteFloatPair(float, float&, float&)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("WriteFloatPair should be invokable")));
 			if (!Invoker.IsValid())
 			{
@@ -2010,12 +2010,12 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatFunctionCoverage,"Angelscript.UnitTest.Bindin
 			double A = 0.0;
 			double B = 0.0;
 			Invoker.AddArg(10.0).AddArgRef(A).AddArgRef(B);
-			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("float multi-&out function should execute")));
-			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(11.0, A, 0.001), TEXT("first float &out parameter should preserve order in double-backed storage")));
-			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(12.0, B, 0.001), TEXT("second float &out parameter should preserve order in double-backed storage")));
+			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("float multi-& function should execute")));
+			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(11.0, A, 0.001), TEXT("first float & parameter should preserve order in double-backed storage")));
+			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(12.0, B, 0.001), TEXT("second float & parameter should preserve order in double-backed storage")));
 		}
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void WriteDoublePair(double, double&out, double&out)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void WriteDoublePair(double, double&, double&)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("WriteDoublePair should be invokable")));
 			if (!Invoker.IsValid())
 			{
@@ -2024,9 +2024,9 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatFunctionCoverage,"Angelscript.UnitTest.Bindin
 			double A = 0.0;
 			double B = 0.0;
 			Invoker.AddArg(20.0).AddArgRef(A).AddArgRef(B);
-			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("double multi-&out function should execute")));
-			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(21.0, A, 0.001), TEXT("first double &out parameter should preserve order")));
-			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(22.0, B, 0.001), TEXT("second double &out parameter should preserve order")));
+			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("double multi-& function should execute")));
+			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(21.0, A, 0.001), TEXT("first double & parameter should preserve order")));
+			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(22.0, B, 0.001), TEXT("second double & parameter should preserve order")));
 		}
 	}
 
@@ -2038,12 +2038,12 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatFunctionCoverage,"Angelscript.UnitTest.Bindin
 		FAngelscriptEngineScope Scope(Engine);
 
 		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovFloatFunc_ParamInOut", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
-			void SquareFloat(float&inout X)
+			void SquareFloat(float& X)
 			{
 				X = X * X;
 			}
 
-			void SquareDouble(double&inout X)
+			void SquareDouble(double& X)
 			{
 				X = X * X;
 			}
@@ -2063,7 +2063,7 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatFunctionCoverage,"Angelscript.UnitTest.Bindin
 		}
 
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void SquareFloat(float&inout)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void SquareFloat(float&)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("SquareFloat should be invokable")));
 			if (!Invoker.IsValid())
 			{
@@ -2071,11 +2071,11 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatFunctionCoverage,"Angelscript.UnitTest.Bindin
 			}
 			double Value = 5.0;
 			Invoker.AddArgRef(Value);
-			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("float &inout function should execute")));
-			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(25.0, Value, 0.001), TEXT("float &inout parameter should mutate double-backed storage")));
+			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("float & function should execute")));
+			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(25.0, Value, 0.001), TEXT("float & parameter should mutate double-backed storage")));
 		}
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void SquareDouble(double&inout)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void SquareDouble(double&)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("SquareDouble should be invokable")));
 			if (!Invoker.IsValid())
 			{
@@ -2083,8 +2083,8 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatFunctionCoverage,"Angelscript.UnitTest.Bindin
 			}
 			double Value = 10.0;
 			Invoker.AddArgRef(Value);
-			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("double &inout function should execute")));
-			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(100.0, Value, 0.001), TEXT("double &inout parameter should mutate original value")));
+			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("double & function should execute")));
+			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(100.0, Value, 0.001), TEXT("double & parameter should mutate original value")));
 		}
 	}
 
@@ -2338,26 +2338,26 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatFunctionCoverage,"Angelscript.UnitTest.Bindin
 				}
 
 				UFUNCTION()
-				void WriteFloatOut(float Seed, float&out Result)
+				void WriteFloatOut(float Seed, float& Result)
 				{
 					Result = Seed + 0.75f;
 				}
 
 				UFUNCTION()
-				void WriteDoubleOut(double Seed, double&out Result)
+				void WriteDoubleOut(double Seed, double& Result)
 				{
 					Result = Seed + 1.25;
 				}
 
 				UFUNCTION()
-				float MutateFloat(float&inout Value)
+				float MutateFloat(float& Value)
 				{
 					Value = Value * 2.0f;
 					return Value + 1.0f;
 				}
 
 				UFUNCTION()
-				double MutateDouble(double&inout Value)
+				double MutateDouble(double& Value)
 				{
 					Value = Value * 3.0;
 					return Value + 1.0;
@@ -2418,11 +2418,11 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatFunctionCoverage,"Angelscript.UnitTest.Bindin
 				return;
 			}
 			Invoker.AddParam<double>(20.0).AddParam<double>(0.0);
-			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("UFUNCTION float &out should execute through FFunctionInvoker")));
+			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("UFUNCTION float & should execute through FFunctionInvoker")));
 
 			double OutValue = 0.0;
 			ASSERT_THAT(IsTrue(Invoker.ReadParamAfterCall(1, OutValue), TEXT("WriteFloatOut should expose float out value after call")));
-			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(20.75, OutValue, 0.001), TEXT("UFUNCTION AS float &out should copy result by parameter index through FDoubleProperty storage")));
+			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(20.75, OutValue, 0.001), TEXT("UFUNCTION AS float & should copy result by parameter index through FDoubleProperty storage")));
 		}
 		{
 			FFunctionInvoker Invoker(*TestRunner, Actor, TEXT("WriteDoubleOut"));
@@ -2432,11 +2432,11 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatFunctionCoverage,"Angelscript.UnitTest.Bindin
 				return;
 			}
 			Invoker.AddParam<double>(30.0).AddParam<double>(0.0);
-			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("UFUNCTION double &out should execute through FFunctionInvoker")));
+			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("UFUNCTION double & should execute through FFunctionInvoker")));
 
 			double OutValue = 0.0;
 			ASSERT_THAT(IsTrue(Invoker.ReadParamAfterCall(1, OutValue), TEXT("WriteDoubleOut should expose double out value after call")));
-			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(31.25, OutValue, 0.001), TEXT("UFUNCTION double &out should copy result by parameter index")));
+			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(31.25, OutValue, 0.001), TEXT("UFUNCTION double & should copy result by parameter index")));
 		}
 		{
 			FFunctionInvoker Invoker(*TestRunner, Actor, TEXT("MutateFloat"));
@@ -2446,11 +2446,11 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatFunctionCoverage,"Angelscript.UnitTest.Bindin
 				return;
 			}
 			Invoker.AddParam<double>(7.0);
-			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(15.0, Invoker.CallAndReturn<double>(0.0), 0.001), TEXT("UFUNCTION AS float &inout return should execute through FDoubleProperty storage")));
+			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(15.0, Invoker.CallAndReturn<double>(0.0), 0.001), TEXT("UFUNCTION AS float & return should execute through FDoubleProperty storage")));
 
 			double Value = 0.0;
 			ASSERT_THAT(IsTrue(Invoker.ReadParamAfterCall(0, Value), TEXT("MutateFloat should expose float inout value after call")));
-			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(14.0, Value, 0.001), TEXT("UFUNCTION AS float &inout should mutate reflected FDoubleProperty parameter buffer")));
+			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(14.0, Value, 0.001), TEXT("UFUNCTION AS float & should mutate reflected FDoubleProperty parameter buffer")));
 		}
 		{
 			FFunctionInvoker Invoker(*TestRunner, Actor, TEXT("MutateDouble"));
@@ -2460,11 +2460,11 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatFunctionCoverage,"Angelscript.UnitTest.Bindin
 				return;
 			}
 			Invoker.AddParam<double>(8.0);
-			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(25.0, Invoker.CallAndReturn<double>(0.0), 0.001), TEXT("UFUNCTION double &inout return should execute")));
+			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(25.0, Invoker.CallAndReturn<double>(0.0), 0.001), TEXT("UFUNCTION double & return should execute")));
 
 			double Value = 0.0;
 			ASSERT_THAT(IsTrue(Invoker.ReadParamAfterCall(0, Value), TEXT("MutateDouble should expose double inout value after call")));
-			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(24.0, Value, 0.001), TEXT("UFUNCTION double &inout should mutate reflected parameter buffer")));
+			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(24.0, Value, 0.001), TEXT("UFUNCTION double & should mutate reflected parameter buffer")));
 		}
 	}
 };
@@ -2560,9 +2560,9 @@ static FString FormatIntegerType(asIScriptEngine& Engine,int32 Id)
 				if (Reference && (Flags & asTM_CONST)) Param = TEXT("const") + Param;
 				switch (Reference)
 				{
-				case asTM_INREF: Param += TEXT("&in"); break;
-				case asTM_OUTREF: Param += TEXT("&out"); break;
-				case asTM_INOUTREF: Param += TEXT("&inout"); break;
+				case asTM_INREF:
+				case asTM_OUTREF:
+				case asTM_INOUTREF: Param += TEXT("&"); break;
 				default: break;
 				}
 				if (Param != Params[ParamIndex]) { bMatches = false; break; }
@@ -2705,7 +2705,7 @@ struct FAngelscriptTestExecutor
 	FAngelscriptTestExecutor& AddArgAddress(void* Ptr) { return SetArg([&]{ return Context->SetArgAddress(NextArgIndex, Ptr); }); }
 
 	/**
-	 * Bind a reference-style argument (AS `&in` / `&out` / `&inout`) to the
+	 * Bind a reference-style argument (AS `const T&` / `T&`) to the
 	 * supplied live storage. The caller owns the lifetime and can read out
 	 * any modifications after `Execute()` returns.
 	 */
@@ -4432,7 +4432,7 @@ double ReadD(){return CurrentD;}
 float32 ReadNegativeZero(){return CurrentNegativeZero;}
 float32 ReadRounded(){return CurrentRounded;}
 double ReadDerived(){return CurrentDerived;}
-double ForwardReadonly(const double&in Value){return Value;}
+double ForwardReadonly(const double& Value){return Value;}
 double ReadViaReadonlyReference(){return ForwardReadonly(CurrentD);}
 )AS"));
         ASSERT_THAT(IsNotNull(Module));if(!Module)return;
@@ -4794,9 +4794,9 @@ static FString FormatIntegerType(asIScriptEngine& Engine,int32 Id)
 				if (Reference && (Flags & asTM_CONST)) Param = TEXT("const") + Param;
 				switch (Reference)
 				{
-				case asTM_INREF: Param += TEXT("&in"); break;
-				case asTM_OUTREF: Param += TEXT("&out"); break;
-				case asTM_INOUTREF: Param += TEXT("&inout"); break;
+				case asTM_INREF:
+				case asTM_OUTREF:
+				case asTM_INOUTREF: Param += TEXT("&"); break;
 				default: break;
 				}
 				if (Param != Params[ParamIndex]) { bMatches = false; break; }
@@ -4939,7 +4939,7 @@ struct FAngelscriptTestExecutor
 	FAngelscriptTestExecutor& AddArgAddress(void* Ptr) { return SetArg([&]{ return Context->SetArgAddress(NextArgIndex, Ptr); }); }
 
 	/**
-	 * Bind a reference-style argument (AS `&in` / `&out` / `&inout`) to the
+	 * Bind a reference-style argument (AS `const T&` / `T&`) to the
 	 * supplied live storage. The caller owns the lifetime and can read out
 	 * any modifications after `Execute()` returns.
 	 */
@@ -6009,7 +6009,7 @@ TEST_CLASS_WITH_FLAGS(OriginalBoolExpressionCoverage,"Angelscript.UnitTest.Bindi
 		FAngelscriptEngineScope Scope(Engine);
 
 		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovBoolExpr_ShortCircuit", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
-		bool SideEffect(int&inout Counter)
+		bool SideEffect(int& Counter)
 		{
 			Counter++;
 			return true;
@@ -6929,9 +6929,9 @@ static FString FormatIntegerType(asIScriptEngine& Engine,int32 Id)
 				if (Reference && (Flags & asTM_CONST)) Param = TEXT("const") + Param;
 				switch (Reference)
 				{
-				case asTM_INREF: Param += TEXT("&in"); break;
-				case asTM_OUTREF: Param += TEXT("&out"); break;
-				case asTM_INOUTREF: Param += TEXT("&inout"); break;
+				case asTM_INREF:
+				case asTM_OUTREF:
+				case asTM_INOUTREF: Param += TEXT("&"); break;
 				default: break;
 				}
 				if (Param != Params[ParamIndex]) { bMatches = false; break; }
@@ -7074,7 +7074,7 @@ struct FAngelscriptTestExecutor
 	FAngelscriptTestExecutor& AddArgAddress(void* Ptr) { return SetArg([&]{ return Context->SetArgAddress(NextArgIndex, Ptr); }); }
 
 	/**
-	 * Bind a reference-style argument (AS `&in` / `&out` / `&inout`) to the
+	 * Bind a reference-style argument (AS `const T&` / `T&`) to the
 	 * supplied live storage. The caller owns the lifetime and can read out
 	 * any modifications after `Execute()` returns.
 	 */
@@ -8126,7 +8126,7 @@ TEST_CLASS_WITH_FLAGS(OriginalConditionalCoverage,"Angelscript.UnitTest.Bindings
 				{
 					switch (Name)
 					{
-						case n"Alpha":
+						case FName("Alpha"):
 							return 1;
 						default:
 							return 0;
@@ -8228,15 +8228,18 @@ int MiddleDefault(int Value){int Sum=0;switch(Value){case 1:Sum=10;break;default
         FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
         ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;auto& Engine=*EnginePtr;FAngelscriptEngineScope Scope(Engine);
         auto* Module=BuildModule(*TestRunner,Fixture,"CurrentSwitchExitControl",TEXT(R"AS(
-int Explicit(int Value){int Sum=0;switch(Value){case 1:Sum+=1;fallthrough;case 2:Sum+=2;break;default:Sum=4;}return Sum;}
+int Implicit(int Value){int Sum=0;switch(Value){case 1:Sum+=1;case 2:Sum+=2;break;default:Sum=4;}return Sum;}
 int Nested(){int Sum=0;switch(1){case 1:Sum+=10;switch(2){case 2:Sum+=2;break;default:Sum+=100;}Sum+=1;break;default:Sum=1000;}return Sum;}
 int LoopContinue(){int Sum=0;for(int I=0;I<3;I++){switch(I){case 0:Sum+=1;continue;case 1:Sum+=2;break;default:Sum+=3;}Sum+=10;}return Sum;}
+int FallthroughAsIdentifier(int fallthrough){int Sum=fallthrough;return Sum+10;}
 )AS"));
         ASSERT_THAT(IsNotNull(Module));if(!Module)return;
-        FASGlobalFunctionInvoker Explicit(*TestRunner,Engine,*Module,TEXT("int Explicit(int)"));Explicit.AddArg(int32(1));
-        ASSERT_THAT(AreEqual(3,Explicit.CallAndReturn<int32>(-1)));
+        FASGlobalFunctionInvoker Implicit(*TestRunner,Engine,*Module,TEXT("int Implicit(int)"));Implicit.AddArg(int32(1));
+        ASSERT_THAT(AreEqual(3,Implicit.CallAndReturn<int32>(-1)));
         ASSERT_THAT(AreEqual(13,FASGlobalFunctionInvoker(*TestRunner,Engine,*Module,TEXT("int Nested()")).CallAndReturn<int32>(-1)));
         ASSERT_THAT(AreEqual(26,FASGlobalFunctionInvoker(*TestRunner,Engine,*Module,TEXT("int LoopContinue()")).CallAndReturn<int32>(-1)));
+        FASGlobalFunctionInvoker Ident(*TestRunner,Engine,*Module,TEXT("int FallthroughAsIdentifier(int)"));Ident.AddArg(int32(7));
+        ASSERT_THAT(AreEqual(17,Ident.CallAndReturn<int32>(-1)));
     }
 };
 
@@ -8461,7 +8464,7 @@ TEST_CLASS_WITH_FLAGS(ControlFlowBoundaryCurrentContracts,"Angelscript.UnitTest.
 				{
 					switch (Name)
 					{
-						case n"Alpha":
+						case FName("Alpha"):
 							return 1;
 						default:
 							return 0;
@@ -8709,9 +8712,9 @@ static FString FormatIntegerType(asIScriptEngine& Engine,int32 Id)
 				if (Reference && (Flags & asTM_CONST)) Param = TEXT("const") + Param;
 				switch (Reference)
 				{
-				case asTM_INREF: Param += TEXT("&in"); break;
-				case asTM_OUTREF: Param += TEXT("&out"); break;
-				case asTM_INOUTREF: Param += TEXT("&inout"); break;
+				case asTM_INREF:
+				case asTM_OUTREF:
+				case asTM_INOUTREF: Param += TEXT("&"); break;
 				default: break;
 				}
 				if (Param != Params[ParamIndex]) { bMatches = false; break; }
@@ -8854,7 +8857,7 @@ struct FAngelscriptTestExecutor
 	FAngelscriptTestExecutor& AddArgAddress(void* Ptr) { return SetArg([&]{ return Context->SetArgAddress(NextArgIndex, Ptr); }); }
 
 	/**
-	 * Bind a reference-style argument (AS `&in` / `&out` / `&inout`) to the
+	 * Bind a reference-style argument (AS `const T&` / `T&`) to the
 	 * supplied live storage. The caller owns the lifetime and can read out
 	 * any modifications after `Execute()` returns.
 	 */
@@ -10011,9 +10014,9 @@ static FString FormatIntegerType(asIScriptEngine& Engine,int32 Id)
 				if (Reference && (Flags & asTM_CONST)) Param = TEXT("const") + Param;
 				switch (Reference)
 				{
-				case asTM_INREF: Param += TEXT("&in"); break;
-				case asTM_OUTREF: Param += TEXT("&out"); break;
-				case asTM_INOUTREF: Param += TEXT("&inout"); break;
+				case asTM_INREF:
+				case asTM_OUTREF:
+				case asTM_INOUTREF: Param += TEXT("&"); break;
 				default: break;
 				}
 				if (Param != Params[ParamIndex]) { bMatches = false; break; }
@@ -10156,7 +10159,7 @@ struct FAngelscriptTestExecutor
 	FAngelscriptTestExecutor& AddArgAddress(void* Ptr) { return SetArg([&]{ return Context->SetArgAddress(NextArgIndex, Ptr); }); }
 
 	/**
-	 * Bind a reference-style argument (AS `&in` / `&out` / `&inout`) to the
+	 * Bind a reference-style argument (AS `const T&` / `T&`) to the
 	 * supplied live storage. The caller owns the lifetime and can read out
 	 * any modifications after `Execute()` returns.
 	 */
@@ -11268,9 +11271,9 @@ static FString FormatIntegerType(asIScriptEngine& Engine,int32 Id)
 				if (Reference && (Flags & asTM_CONST)) Param = TEXT("const") + Param;
 				switch (Reference)
 				{
-				case asTM_INREF: Param += TEXT("&in"); break;
-				case asTM_OUTREF: Param += TEXT("&out"); break;
-				case asTM_INOUTREF: Param += TEXT("&inout"); break;
+				case asTM_INREF:
+				case asTM_OUTREF:
+				case asTM_INOUTREF: Param += TEXT("&"); break;
 				default: break;
 				}
 				if (Param != Params[ParamIndex]) { bMatches = false; break; }
@@ -11413,7 +11416,7 @@ struct FAngelscriptTestExecutor
 	FAngelscriptTestExecutor& AddArgAddress(void* Ptr) { return SetArg([&]{ return Context->SetArgAddress(NextArgIndex, Ptr); }); }
 
 	/**
-	 * Bind a reference-style argument (AS `&in` / `&out` / `&inout`) to the
+	 * Bind a reference-style argument (AS `const T&` / `T&`) to the
 	 * supplied live storage. The caller owns the lifetime and can read out
 	 * any modifications after `Execute()` returns.
 	 */
@@ -12035,7 +12038,7 @@ TEST_CLASS_WITH_FLAGS(OriginalConstCoverage,"Angelscript.UnitTest.Bindings",
 				return LocalLimit + GlobalLimit;
 			}
 
-			int AddReadonly(const int&in Amount)
+			int AddReadonly(const int& Amount)
 			{
 				return 30 + Amount;
 			}
@@ -12046,7 +12049,7 @@ TEST_CLASS_WITH_FLAGS(OriginalConstCoverage,"Angelscript.UnitTest.Bindings",
 				return AddReadonly(Bonus);
 			}
 
-			int SumConstArray(const TArray<int>&in Values)
+			int SumConstArray(const TArray<int>& Values)
 			{
 				int Sum = 0;
 				for (const int& Value : Values)
@@ -12074,7 +12077,7 @@ TEST_CLASS_WITH_FLAGS(OriginalConstCoverage,"Angelscript.UnitTest.Bindings",
 		};
 
 		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int LocalConstValue()"), 17, TEXT("local and global const values should read"));
-		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int ConstInRefRead()"), 64, TEXT("const &in should read caller state"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int ConstInRefRead()"), 64, TEXT("const & should read caller state"));
 		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int ConstContainerRead()"), 12, TEXT("const array reference and const foreach should read elements"));
 	}
 
@@ -12094,7 +12097,7 @@ TEST_CLASS_WITH_FLAGS(OriginalConstCoverage,"Angelscript.UnitTest.Bindings",
 					return Value;
 				}
 
-				int AddReadonly(const int&in Amount) const
+				int AddReadonly(const int& Amount) const
 				{
 					return Value + Amount;
 				}
@@ -12169,7 +12172,7 @@ TEST_CLASS_WITH_FLAGS(OriginalConstCoverage,"Angelscript.UnitTest.Bindings",
 					}
 
 					UFUNCTION()
-					int AddConstParam(const int&in Amount) const
+					int AddConstParam(const int& Amount) const
 					{
 						return Value + Amount;
 					}
@@ -12339,9 +12342,9 @@ static FString FormatIntegerType(asIScriptEngine& Engine,int32 Id)
 				if (Reference && (Flags & asTM_CONST)) Param = TEXT("const") + Param;
 				switch (Reference)
 				{
-				case asTM_INREF: Param += TEXT("&in"); break;
-				case asTM_OUTREF: Param += TEXT("&out"); break;
-				case asTM_INOUTREF: Param += TEXT("&inout"); break;
+				case asTM_INREF:
+				case asTM_OUTREF:
+				case asTM_INOUTREF: Param += TEXT("&"); break;
 				default: break;
 				}
 				if (Param != Params[ParamIndex]) { bMatches = false; break; }
@@ -12484,7 +12487,7 @@ struct FAngelscriptTestExecutor
 	FAngelscriptTestExecutor& AddArgAddress(void* Ptr) { return SetArg([&]{ return Context->SetArgAddress(NextArgIndex, Ptr); }); }
 
 	/**
-	 * Bind a reference-style argument (AS `&in` / `&out` / `&inout`) to the
+	 * Bind a reference-style argument (AS `const T&` / `T&`) to the
 	 * supplied live storage. The caller owns the lifetime and can read out
 	 * any modifications after `Execute()` returns.
 	 */
@@ -14235,9 +14238,9 @@ static FString FormatIntegerType(asIScriptEngine& Engine,int32 Id)
 				if (Reference && (Flags & asTM_CONST)) Param = TEXT("const") + Param;
 				switch (Reference)
 				{
-				case asTM_INREF: Param += TEXT("&in"); break;
-				case asTM_OUTREF: Param += TEXT("&out"); break;
-				case asTM_INOUTREF: Param += TEXT("&inout"); break;
+				case asTM_INREF:
+				case asTM_OUTREF:
+				case asTM_INOUTREF: Param += TEXT("&"); break;
 				default: break;
 				}
 				if (Param != Params[ParamIndex]) { bMatches = false; break; }
@@ -14380,7 +14383,7 @@ struct FAngelscriptTestExecutor
 	FAngelscriptTestExecutor& AddArgAddress(void* Ptr) { return SetArg([&]{ return Context->SetArgAddress(NextArgIndex, Ptr); }); }
 
 	/**
-	 * Bind a reference-style argument (AS `&in` / `&out` / `&inout`) to the
+	 * Bind a reference-style argument (AS `const T&` / `T&`) to the
 	 * supplied live storage. The caller owns the lifetime and can read out
 	 * any modifications after `Execute()` returns.
 	 */
@@ -14880,7 +14883,7 @@ TEST_CLASS_WITH_FLAGS(OriginalErrorHandlingCoverage,"Angelscript.UnitTest.Bindin
 				InvalidParam = 2
 			}
 
-			bool TryDivide(int Numerator, int Denominator, int&out OutResult)
+			bool TryDivide(int Numerator, int Denominator, int& OutResult)
 			{
 				if (Denominator == 0)
 				{
@@ -14892,7 +14895,7 @@ TEST_CLASS_WITH_FLAGS(OriginalErrorHandlingCoverage,"Angelscript.UnitTest.Bindin
 				return true;
 			}
 
-			ECoverageErrorCode ValidateIndex(const TArray<int>&in Values, int Index)
+			ECoverageErrorCode ValidateIndex(const TArray<int>& Values, int Index)
 			{
 				if (Index < 0)
 				{
@@ -14966,7 +14969,7 @@ TEST_CLASS_WITH_FLAGS(OriginalErrorHandlingCoverage,"Angelscript.UnitTest.Bindin
 				return SafeActorNameLength(nullptr);
 			}
 
-			int SafeArrayRead(const TArray<int>&in Values, int Index, int DefaultValue)
+			int SafeArrayRead(const TArray<int>& Values, int Index, int DefaultValue)
 			{
 				if (!Values.IsValidIndex(Index))
 				{
@@ -15506,9 +15509,9 @@ static FString FormatIntegerType(asIScriptEngine& Engine,int32 Id)
 				if (Reference && (Flags & asTM_CONST)) Param = TEXT("const") + Param;
 				switch (Reference)
 				{
-				case asTM_INREF: Param += TEXT("&in"); break;
-				case asTM_OUTREF: Param += TEXT("&out"); break;
-				case asTM_INOUTREF: Param += TEXT("&inout"); break;
+				case asTM_INREF:
+				case asTM_OUTREF:
+				case asTM_INOUTREF: Param += TEXT("&"); break;
 				default: break;
 				}
 				if (Param != Params[ParamIndex]) { bMatches = false; break; }
@@ -15651,7 +15654,7 @@ struct FAngelscriptTestExecutor
 	FAngelscriptTestExecutor& AddArgAddress(void* Ptr) { return SetArg([&]{ return Context->SetArgAddress(NextArgIndex, Ptr); }); }
 
 	/**
-	 * Bind a reference-style argument (AS `&in` / `&out` / `&inout`) to the
+	 * Bind a reference-style argument (AS `const T&` / `T&`) to the
 	 * supplied live storage. The caller owns the lifetime and can read out
 	 * any modifications after `Execute()` returns.
 	 */
@@ -16018,13 +16021,13 @@ TEST_CLASS_WITH_FLAGS(OriginalSpecialControlFlowCoverage,"Angelscript.UnitTest.B
 		FAngelscriptEngineScope Scope(Engine);
 
 		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovSpecialControlFlow_ShortCircuit", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
-			bool RecordTrue(int&inout Calls)
+			bool RecordTrue(int& Calls)
 			{
 				Calls += 1;
 				return true;
 			}
 
-			bool RecordFalse(int&inout Calls)
+			bool RecordFalse(int& Calls)
 			{
 				Calls += 1;
 				return false;
@@ -16223,9 +16226,9 @@ static FString FormatIntegerType(asIScriptEngine& Engine,int32 Id)
 				if (Reference && (Flags & asTM_CONST)) Param = TEXT("const") + Param;
 				switch (Reference)
 				{
-				case asTM_INREF: Param += TEXT("&in"); break;
-				case asTM_OUTREF: Param += TEXT("&out"); break;
-				case asTM_INOUTREF: Param += TEXT("&inout"); break;
+				case asTM_INREF:
+				case asTM_OUTREF:
+				case asTM_INOUTREF: Param += TEXT("&"); break;
 				default: break;
 				}
 				if (Param != Params[ParamIndex]) { bMatches = false; break; }
@@ -16368,7 +16371,7 @@ struct FAngelscriptTestExecutor
 	FAngelscriptTestExecutor& AddArgAddress(void* Ptr) { return SetArg([&]{ return Context->SetArgAddress(NextArgIndex, Ptr); }); }
 
 	/**
-	 * Bind a reference-style argument (AS `&in` / `&out` / `&inout`) to the
+	 * Bind a reference-style argument (AS `const T&` / `T&`) to the
 	 * supplied live storage. The caller owns the lifetime and can read out
 	 * any modifications after `Execute()` returns.
 	 */
@@ -17749,7 +17752,7 @@ public:
 
 				void LogRpcDebugValue(int InValue)
 				{
-					Error("CoverageNetworkDebug_RPC Value=" + InValue);
+					UE_LOGFMT(LogAngelscript, Error, "CoverageNetworkDebug_RPC Value={}", InValue);
 					bLoggedRpc = true;
 				}
 

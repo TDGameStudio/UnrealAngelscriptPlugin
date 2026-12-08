@@ -282,8 +282,8 @@ TEST_CLASS_WITH_FLAGS(PhysicsValueHarnessCoverage,"Angelscript.UnitTest.Bindings
 					Hit.ElementIndex = 2;
 					Hit.Item = 3;
 					Hit.MyItem = 4;
-					Hit.BoneName = n"CoverageBone";
-					Hit.MyBoneName = n"CoverageMyBone";
+					Hit.BoneName = FName("CoverageBone");
+					Hit.MyBoneName = FName("CoverageMyBone");
 					Hit.TraceStart = FVector(-20.0f, 1.0f, 2.0f);
 					Hit.TraceEnd = FVector(30.0f, 3.0f, 4.0f);
 
@@ -292,8 +292,8 @@ TEST_CLASS_WITH_FLAGS(PhysicsValueHarnessCoverage,"Angelscript.UnitTest.Bindings
 						&& Hit.ElementIndex == 2
 						&& Hit.Item == 3
 						&& Hit.MyItem == 4
-						&& Hit.BoneName == n"CoverageBone"
-						&& Hit.MyBoneName == n"CoverageMyBone";
+						&& Hit.BoneName == FName("CoverageBone")
+						&& Hit.MyBoneName == FName("CoverageMyBone");
 
 					HitResultTraceRangeRoundTripped =
 						Hit.TraceStart.Equals(FVector(-20.0f, 1.0f, 2.0f), 0.01f)

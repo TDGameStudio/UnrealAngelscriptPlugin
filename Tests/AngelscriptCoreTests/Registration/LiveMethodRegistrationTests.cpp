@@ -51,8 +51,8 @@ namespace LiveMethodRegistrationPrivate
         FEngineOwner Owner;REQUIRE(Owner.Engine != nullptr);CHECK(Owner.Engine->RegisterObjectType("MethodValue",sizeof(FValue),asOBJ_VALUE|asOBJ_POD|asOBJ_APP_CLASS)>=0);
         const char* Overloads[]={"int Read()","int Read() const","int Read(int Value)","int Read(float Value)"};
         int Ids[4]={};for(int32 Index=0;Index<4;++Index){Ids[Index]=Owner.Engine->RegisterObjectMethod("MethodValue",Overloads[Index],asFUNCTION(ReadValue),asCALL_GENERIC);CHECK(Ids[Index]>=0);}
-        CHECK(Owner.Engine->RegisterObjectMethod("MethodValue","void Touch(int&in Value)",asFUNCTION(NoOp),asCALL_GENERIC)>=0);
-        CHECK(Owner.Engine->RegisterObjectMethod("MethodValue","void Touch(int&out Value)",asFUNCTION(NoOp),asCALL_GENERIC)>=0);
+        CHECK(Owner.Engine->RegisterObjectMethod("MethodValue","void Touch(const int& Value)",asFUNCTION(NoOp),asCALL_GENERIC)>=0);
+        CHECK(Owner.Engine->RegisterObjectMethod("MethodValue","void Touch(int& Value)",asFUNCTION(NoOp),asCALL_GENERIC)>=0);
         auto* Type=Owner.Engine->GetTypeInfoByName("MethodValue");REQUIRE(Type != nullptr);CHECK(Type->GetMethodCount() == asUINT(6));
         CHECK(Owner.Engine->GetFunctionById(Ids[1])->IsReadOnly());CHECK_FALSE(Owner.Engine->GetFunctionById(Ids[0])->IsReadOnly());
         CHECK(Owner.Engine->RegisterObjectMethod("MethodValue","int Read() const",asFUNCTION(ReadValue),asCALL_GENERIC) == int(asALREADY_REGISTERED));

@@ -143,12 +143,12 @@ public:
 				}
 
 				// Operator overloads
-				bool opEquals(const FAdvancedStruct&in Other) const
+				bool opEquals(const FAdvancedStruct& Other) const
 				{
 					return Value == Other.Value && Name == Other.Name;
 				}
 
-				int opCmp(const FAdvancedStruct&in Other) const
+				int opCmp(const FAdvancedStruct& Other) const
 				{
 					if (Value < Other.Value)
 					{
@@ -163,7 +163,7 @@ public:
 					return 0;
 				}
 
-				FAdvancedStruct opAdd(const FAdvancedStruct&in Other) const
+				FAdvancedStruct opAdd(const FAdvancedStruct& Other) const
 				{
 					FAdvancedStruct Result;
 					Result.Value = Value + Other.Value;

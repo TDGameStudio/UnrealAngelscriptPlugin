@@ -73,7 +73,7 @@ TEST_CLASS_WITH_FLAGS(CurrentMacroRejectionControls,"Angelscript.UnitTest.Bindin
 				UFUNCTION(BlueprintCallable, Category="Testing")
 				void ProcessValue(
 					UPARAM(DisplayName="Input Number") int InValue,
-					UPARAM(DisplayName="Result", ref) int&out OutResult)
+					UPARAM(DisplayName="Result", ref) int& OutResult)
 				{
 				}
 			}

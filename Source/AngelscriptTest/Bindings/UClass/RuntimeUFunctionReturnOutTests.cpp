@@ -205,14 +205,14 @@ TEST_CLASS_WITH_FLAGS(UFunctionReturnOut,"Angelscript.UnitTest.Runtime",EAutomat
 				FString StoredLabel = "Base";
 
 				UFUNCTION(BlueprintPure, Category="Coverage|PureOut", meta=(DisplayName="Fill Pure Out"))
-				void FillPureOut(int Seed, int&out OutValue, FString&out OutLabel) const
+				void FillPureOut(int Seed, int& OutValue, FString& OutLabel) const
 				{
 					OutValue = StoredValue + Seed;
 					OutLabel = StoredLabel + ":" + Seed;
 				}
 
 				UFUNCTION(BlueprintPure, Category="Coverage|PureOut")
-				void MutatePureInout(int&inout Value, FString&inout Label) const
+				void MutatePureInout(UPARAM(ref) int& Value, UPARAM(ref) FString& Label) const
 				{
 					Value += StoredValue;
 					Label = Label + ":" + StoredLabel;
@@ -291,13 +291,13 @@ TEST_CLASS_WITH_FLAGS(UFunctionReturnOut,"Angelscript.UnitTest.Runtime",EAutomat
 		ASSERT_THAT(IsFalse(OutLabelParam->HasAnyPropertyFlags(CPF_ReferenceParm | CPF_ConstParm),
 			TEXT("pure out-only string output should not carry reference or const flags")));
 		ASSERT_THAT(IsTrue(InoutValueParam->HasAllPropertyFlags(CPF_OutParm | CPF_ReferenceParm),
-			TEXT("pure int &inout parameter should carry out/reference flags")));
+			TEXT("pure int & parameter should carry out/reference flags")));
 		ASSERT_THAT(IsTrue(InoutLabelParam->HasAllPropertyFlags(CPF_OutParm | CPF_ReferenceParm),
-			TEXT("pure FString &inout parameter should carry out/reference flags")));
+			TEXT("pure FString & parameter should carry out/reference flags")));
 		ASSERT_THAT(IsFalse(InoutValueParam->HasAnyPropertyFlags(CPF_ConstParm),
-			TEXT("pure int &inout parameter should not carry const flags")));
+			TEXT("pure int & parameter should not carry const flags")));
 		ASSERT_THAT(IsFalse(InoutLabelParam->HasAnyPropertyFlags(CPF_ConstParm),
-			TEXT("pure FString &inout parameter should not carry const flags")));
+			TEXT("pure FString & parameter should not carry const flags")));
 
 		AActor* Actor=Fixture.Actor;
 		ASSERT_THAT(IsNotNull(Actor, TEXT("BlueprintPure out-only actor should spawn")));
@@ -400,7 +400,7 @@ TEST_CLASS_WITH_FLAGS(UFunctionReturnOut,"Angelscript.UnitTest.Runtime",EAutomat
 				FString LastLabel;
 
 				UFUNCTION(BlueprintCallable, Category="Coverage|ReturnOut")
-				int ReturnAndWritePrimitiveOuts(int BaseValue, int&out OutInt, bool&out bOutBool, FString&out OutLabel)
+				int ReturnAndWritePrimitiveOuts(int BaseValue, int& OutInt, bool& bOutBool, FString& OutLabel)
 				{
 					OutInt = BaseValue + 10;
 					bOutBool = BaseValue > 0;
@@ -411,7 +411,7 @@ TEST_CLASS_WITH_FLAGS(UFunctionReturnOut,"Angelscript.UnitTest.Runtime",EAutomat
 				}
 
 				UFUNCTION(BlueprintCallable, Category="Coverage|ReturnOut")
-				FUFunctionReturnOutPayload ReturnStructAndWriteMixedOuts(int BaseValue, FUFunctionReturnOutPayload&out OutPayload, FVector&out OutLocation, int&inout InOutScore)
+				FUFunctionReturnOutPayload ReturnStructAndWriteMixedOuts(int BaseValue, FUFunctionReturnOutPayload& OutPayload, FVector& OutLocation, int& InOutScore)
 				{
 					OutPayload.Count = BaseValue + 20;
 					OutPayload.Label = "OutPayload";
@@ -471,7 +471,7 @@ TEST_CLASS_WITH_FLAGS(UFunctionReturnOut,"Angelscript.UnitTest.Runtime",EAutomat
 		ASSERT_THAT(IsTrue(PrimitiveOutLabelParam->HasAnyPropertyFlags(CPF_OutParm),
 			TEXT("primitive FString out should carry CPF_OutParm")));
 		ASSERT_THAT(IsFalse(PrimitiveOutLabelParam->HasAnyPropertyFlags(CPF_ConstParm),
-			TEXT("FString &out should not carry CPF_ConstParm")));
+			TEXT("FString & should not carry CPF_ConstParm")));
 		ASSERT_THAT(IsTrue(PrimitiveReturnParam->HasAnyPropertyFlags(CPF_ReturnParm),
 			TEXT("primitive return should carry CPF_ReturnParm")));
 		ASSERT_THAT(IsTrue(ReturnAndWritePrimitiveOuts->HasAnyFunctionFlags(FUNC_HasOutParms),
@@ -498,15 +498,15 @@ TEST_CLASS_WITH_FLAGS(UFunctionReturnOut,"Angelscript.UnitTest.Runtime",EAutomat
 		ASSERT_THAT(AreEqual(TBaseStructure<FVector>::Get(), StructOutLocationParam->Struct.Get(),
 			TEXT("FVector out parameter should preserve native FVector struct type")));
 		ASSERT_THAT(IsTrue(StructOutPayloadParam->HasAnyPropertyFlags(CPF_OutParm),
-			TEXT("AS USTRUCT &out should carry CPF_OutParm")));
+			TEXT("AS USTRUCT & should carry CPF_OutParm")));
 		ASSERT_THAT(IsFalse(StructOutPayloadParam->HasAnyPropertyFlags(CPF_ConstParm),
-			TEXT("AS USTRUCT &out should not carry CPF_ConstParm")));
+			TEXT("AS USTRUCT & should not carry CPF_ConstParm")));
 		ASSERT_THAT(IsTrue(StructOutLocationParam->HasAnyPropertyFlags(CPF_OutParm),
-			TEXT("FVector &out should carry CPF_OutParm")));
+			TEXT("FVector & should carry CPF_OutParm")));
 		ASSERT_THAT(IsTrue(StructInOutScoreParam->HasAnyPropertyFlags(CPF_OutParm),
-			TEXT("int &inout should carry CPF_OutParm")));
+			TEXT("int & should carry CPF_OutParm")));
 		ASSERT_THAT(IsFalse(StructInOutScoreParam->HasAnyPropertyFlags(CPF_ConstParm),
-			TEXT("int &inout should not carry CPF_ConstParm")));
+			TEXT("int & should not carry CPF_ConstParm")));
 		ASSERT_THAT(IsTrue(StructReturnParam->HasAnyPropertyFlags(CPF_ReturnParm),
 			TEXT("AS USTRUCT return should carry CPF_ReturnParm")));
 		ASSERT_THAT(IsTrue(ReturnStructAndWriteMixedOuts->HasAnyFunctionFlags(FUNC_HasOutParms),

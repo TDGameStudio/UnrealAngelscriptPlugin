@@ -1021,7 +1021,7 @@ public:
 
 		const FString ScriptSource = MakeScriptSource(
 			TEXT(R"AS(
-				const FConsoleCommand Command("$ARG0$", n"OnCoverageCommand");
+				const FConsoleCommand Command("$ARG0$", FName("OnCoverageCommand"));
 
 				void OnCoverageCommand(const TArray<FString>& Args)
 				{
@@ -1079,7 +1079,7 @@ public:
 
 		const FString ScriptSource = MakeScriptSource(
 			TEXT(R"AS(
-				const FConsoleCommand Command("$ARG0$", n"OnCoverageCommandMatrix");
+				const FConsoleCommand Command("$ARG0$", FName("OnCoverageCommandMatrix"));
 
 				void OnCoverageCommandMatrix(const TArray<FString>& Args)
 				{
@@ -1317,7 +1317,7 @@ public:
 	{
 		const FString Value = FString::FromInt(BaseValue);
 		return MakeScriptSource(TEXT(R"AS(
-			const FConsoleCommand Command("$ARG0$", n"SharedCallback");
+			const FConsoleCommand Command("$ARG0$", FName("SharedCallback"));
 			void SharedCallback(const TArray<FString>& Args)
 			{
 				FConsoleVariable Output("$ARG1$", 0, "Ownership control output");
@@ -1391,7 +1391,7 @@ public:
 		for (int32 Index = 0; Index < Callbacks.Num(); ++Index)
 		{
 			const FString Source = FString::Printf(
-				TEXT("const FConsoleCommand Command(\"%s\", n\"Rejected\"); %s"), *CommandName, *Callbacks[Index]);
+				TEXT("const FConsoleCommand Command(\"%s\", FName(\"Rejected\")); %s"), *CommandName, *Callbacks[Index]);
 			const FString ModuleName = FString::Printf(TEXT("CVarRejectedCallback%d"), Index);
 			const TArray<FString> Expected = {Index == Callbacks.Num() - 1
 				? TEXT("Could not find global function") : TEXT("must have signature")};

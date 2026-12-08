@@ -138,7 +138,7 @@ TEST_CLASS_WITH_FLAGS(UStructDeclarationCoverage, "Angelscript.UnitTest.Runtime"
 				}
 
 				UFUNCTION(BlueprintCallable)
-				CoverageStructNS::FNamespacedStruct MakePayload(int InCount, const FString&in InLabel)
+				CoverageStructNS::FNamespacedStruct MakePayload(int InCount, const FString& InLabel)
 				{
 					CoverageStructNS::FNamespacedStruct Result;
 					Result.Count = InCount;

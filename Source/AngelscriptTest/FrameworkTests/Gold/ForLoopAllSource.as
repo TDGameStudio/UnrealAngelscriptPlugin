@@ -1,16 +1,16 @@
-int InitializeIndex(int&inout InitCount)
+int InitializeIndex(int& InitCount)
 {
 	++InitCount;
 	return 0;
 }
 
-bool CountCondition(int Index, int Limit, int&inout ConditionCount)
+bool CountCondition(int Index, int Limit, int& ConditionCount)
 {
 	++ConditionCount;
 	return Index < Limit;
 }
 
-int CountIncrement(int&inout Index, int&inout IncrementCount)
+int CountIncrement(int& Index, int& IncrementCount)
 {
 	++IncrementCount;
 	++Index;

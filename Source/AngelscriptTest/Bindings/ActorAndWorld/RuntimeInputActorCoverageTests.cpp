@@ -186,20 +186,20 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				void SetupInput(UInputComponent PlayerInputComponent)
 				{
 					FInputActionHandlerDynamicSignature JumpPressedDelegate;
-					JumpPressedDelegate.BindUFunction(this, n"OnJumpPressed");
-					PlayerInputComponent.BindAction(n"Jump", EInputEvent::IE_Pressed, JumpPressedDelegate);
+					JumpPressedDelegate.BindUFunction(this, FName("OnJumpPressed"));
+					PlayerInputComponent.BindAction(FName("Jump"), EInputEvent::IE_Pressed, JumpPressedDelegate);
 
 					FInputActionHandlerDynamicSignature JumpReleasedDelegate;
-					JumpReleasedDelegate.BindUFunction(this, n"OnJumpReleased");
-					PlayerInputComponent.BindAction(n"Jump", EInputEvent::IE_Released, JumpReleasedDelegate);
+					JumpReleasedDelegate.BindUFunction(this, FName("OnJumpReleased"));
+					PlayerInputComponent.BindAction(FName("Jump"), EInputEvent::IE_Released, JumpReleasedDelegate);
 
 					FInputActionHandlerDynamicSignature FireRepeatDelegate;
-					FireRepeatDelegate.BindUFunction(this, n"OnFireRepeat");
-					PlayerInputComponent.BindAction(n"Fire", EInputEvent::IE_Repeat, FireRepeatDelegate);
+					FireRepeatDelegate.BindUFunction(this, FName("OnFireRepeat"));
+					PlayerInputComponent.BindAction(FName("Fire"), EInputEvent::IE_Repeat, FireRepeatDelegate);
 
 					FInputActionHandlerDynamicSignature SelectDoubleClickDelegate;
-					SelectDoubleClickDelegate.BindUFunction(this, n"OnSelectDoubleClick");
-					PlayerInputComponent.BindAction(n"Select", EInputEvent::IE_DoubleClick, SelectDoubleClickDelegate);
+					SelectDoubleClickDelegate.BindUFunction(this, FName("OnSelectDoubleClick"));
+					PlayerInputComponent.BindAction(FName("Select"), EInputEvent::IE_DoubleClick, SelectDoubleClickDelegate);
 				}
 
 				UFUNCTION()
@@ -269,20 +269,20 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				void SetupInput(UInputComponent PlayerInputComponent)
 				{
 					FInputAxisHandlerDynamicSignature MoveForwardDelegate;
-					MoveForwardDelegate.BindUFunction(this, n"OnMoveForward");
-					PlayerInputComponent.BindAxis(n"MoveForward", MoveForwardDelegate);
+					MoveForwardDelegate.BindUFunction(this, FName("OnMoveForward"));
+					PlayerInputComponent.BindAxis(FName("MoveForward"), MoveForwardDelegate);
 
 					FInputAxisHandlerDynamicSignature MoveRightDelegate;
-					MoveRightDelegate.BindUFunction(this, n"OnMoveRight");
-					PlayerInputComponent.BindAxis(n"MoveRight", MoveRightDelegate);
+					MoveRightDelegate.BindUFunction(this, FName("OnMoveRight"));
+					PlayerInputComponent.BindAxis(FName("MoveRight"), MoveRightDelegate);
 
 					FInputAxisHandlerDynamicSignature LookUpDelegate;
-					LookUpDelegate.BindUFunction(this, n"OnLookUp");
-					PlayerInputComponent.BindAxis(n"LookUp", LookUpDelegate);
+					LookUpDelegate.BindUFunction(this, FName("OnLookUp"));
+					PlayerInputComponent.BindAxis(FName("LookUp"), LookUpDelegate);
 
 					FInputAxisHandlerDynamicSignature TurnDelegate;
-					TurnDelegate.BindUFunction(this, n"OnTurn");
-					PlayerInputComponent.BindAxis(n"Turn", TurnDelegate);
+					TurnDelegate.BindUFunction(this, FName("OnTurn"));
+					PlayerInputComponent.BindAxis(FName("Turn"), TurnDelegate);
 				}
 
 				UFUNCTION()
@@ -353,19 +353,19 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				void SetupInput(UInputComponent PlayerInputComponent)
 				{
 					FInputActionHandlerDynamicSignature SpacePressedDelegate;
-					SpacePressedDelegate.BindUFunction(this, n"OnSpacePressed");
+					SpacePressedDelegate.BindUFunction(this, FName("OnSpacePressed"));
 					PlayerInputComponent.BindKey(EKeys::SpaceBar, EInputEvent::IE_Pressed, SpacePressedDelegate);
 
 					FInputActionHandlerDynamicSignature WPressedDelegate;
-					WPressedDelegate.BindUFunction(this, n"OnWPressed");
+					WPressedDelegate.BindUFunction(this, FName("OnWPressed"));
 					PlayerInputComponent.BindKey(EKeys::W, EInputEvent::IE_Pressed, WPressedDelegate);
 
 					FInputActionHandlerDynamicSignature LeftMousePressedDelegate;
-					LeftMousePressedDelegate.BindUFunction(this, n"OnLeftMousePressed");
+					LeftMousePressedDelegate.BindUFunction(this, FName("OnLeftMousePressed"));
 					PlayerInputComponent.BindKey(EKeys::LeftMouseButton, EInputEvent::IE_Pressed, LeftMousePressedDelegate);
 
 					FInputActionHandlerDynamicSignature RightMouseReleasedDelegate;
-					RightMouseReleasedDelegate.BindUFunction(this, n"OnRightMouseReleased");
+					RightMouseReleasedDelegate.BindUFunction(this, FName("OnRightMouseReleased"));
 					PlayerInputComponent.BindKey(EKeys::RightMouseButton, EInputEvent::IE_Released, RightMouseReleasedDelegate);
 				}
 
@@ -426,16 +426,16 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 					SetupCallCount++;
 
 					FInputActionHandlerDynamicSignature JumpPressedDelegate;
-					PlayerInputComponent.BindAction(n"Jump", EInputEvent::IE_Pressed, JumpPressedDelegate);
+					PlayerInputComponent.BindAction(FName("Jump"), EInputEvent::IE_Pressed, JumpPressedDelegate);
 
 					FInputActionHandlerDynamicSignature JumpReleasedDelegate;
-					PlayerInputComponent.BindAction(n"Jump", EInputEvent::IE_Released, JumpReleasedDelegate);
+					PlayerInputComponent.BindAction(FName("Jump"), EInputEvent::IE_Released, JumpReleasedDelegate);
 
 					FInputAxisHandlerDynamicSignature MoveForwardDelegate;
-					PlayerInputComponent.BindAxis(n"MoveForward", MoveForwardDelegate);
+					PlayerInputComponent.BindAxis(FName("MoveForward"), MoveForwardDelegate);
 
 					FInputAxisHandlerDynamicSignature TurnDelegate;
-					PlayerInputComponent.BindAxis(n"Turn", TurnDelegate);
+					PlayerInputComponent.BindAxis(FName("Turn"), TurnDelegate);
 
 					FInputActionHandlerDynamicSignature SpacePressedDelegate;
 					PlayerInputComponent.BindKey(EKeys::SpaceBar, EInputEvent::IE_Pressed, SpacePressedDelegate);
@@ -519,26 +519,26 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				UFUNCTION()
 				void SetupInput(UInputComponent PlayerInputComponent)
 				{
-					BindPressedKey(PlayerInputComponent, EKeys::W, n"OnW");
-					BindPressedKey(PlayerInputComponent, EKeys::A, n"OnA");
-					BindPressedKey(PlayerInputComponent, EKeys::S, n"OnS");
-					BindPressedKey(PlayerInputComponent, EKeys::D, n"OnD");
+					BindPressedKey(PlayerInputComponent, EKeys::W, FName("OnW"));
+					BindPressedKey(PlayerInputComponent, EKeys::A, FName("OnA"));
+					BindPressedKey(PlayerInputComponent, EKeys::S, FName("OnS"));
+					BindPressedKey(PlayerInputComponent, EKeys::D, FName("OnD"));
 
-					BindPressedKey(PlayerInputComponent, EKeys::SpaceBar, n"OnSpace");
-					BindPressedKey(PlayerInputComponent, EKeys::LeftShift, n"OnShift");
-					BindPressedKey(PlayerInputComponent, EKeys::LeftControl, n"OnCtrl");
-					BindPressedKey(PlayerInputComponent, EKeys::LeftAlt, n"OnAlt");
+					BindPressedKey(PlayerInputComponent, EKeys::SpaceBar, FName("OnSpace"));
+					BindPressedKey(PlayerInputComponent, EKeys::LeftShift, FName("OnShift"));
+					BindPressedKey(PlayerInputComponent, EKeys::LeftControl, FName("OnCtrl"));
+					BindPressedKey(PlayerInputComponent, EKeys::LeftAlt, FName("OnAlt"));
 
-					BindPressedKey(PlayerInputComponent, EKeys::Tab, n"OnTab");
-					BindPressedKey(PlayerInputComponent, EKeys::Escape, n"OnEscape");
-					BindPressedKey(PlayerInputComponent, EKeys::Enter, n"OnEnter");
+					BindPressedKey(PlayerInputComponent, EKeys::Tab, FName("OnTab"));
+					BindPressedKey(PlayerInputComponent, EKeys::Escape, FName("OnEscape"));
+					BindPressedKey(PlayerInputComponent, EKeys::Enter, FName("OnEnter"));
 
-					BindPressedKey(PlayerInputComponent, EKeys::One, n"OnOne");
-					BindPressedKey(PlayerInputComponent, EKeys::Two, n"OnTwo");
-					BindPressedKey(PlayerInputComponent, EKeys::Nine, n"OnNine");
+					BindPressedKey(PlayerInputComponent, EKeys::One, FName("OnOne"));
+					BindPressedKey(PlayerInputComponent, EKeys::Two, FName("OnTwo"));
+					BindPressedKey(PlayerInputComponent, EKeys::Nine, FName("OnNine"));
 
-					BindPressedKey(PlayerInputComponent, EKeys::F1, n"OnF1");
-					BindPressedKey(PlayerInputComponent, EKeys::F12, n"OnF12");
+					BindPressedKey(PlayerInputComponent, EKeys::F1, FName("OnF1"));
+					BindPressedKey(PlayerInputComponent, EKeys::F12, FName("OnF12"));
 				}
 
 				UFUNCTION()
@@ -662,15 +662,15 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				UFUNCTION()
 				void SetupInput(UInputComponent PlayerInputComponent)
 				{
-					BindPressedKey(PlayerInputComponent, EKeys::LeftMouseButton, n"OnLeftMouse");
-					BindPressedKey(PlayerInputComponent, EKeys::RightMouseButton, n"OnRightMouse");
-					BindPressedKey(PlayerInputComponent, EKeys::MiddleMouseButton, n"OnMiddleMouse");
-					BindPressedKey(PlayerInputComponent, EKeys::ThumbMouseButton, n"OnThumbMouse");
-					BindPressedKey(PlayerInputComponent, EKeys::ThumbMouseButton2, n"OnThumbMouse2");
-					BindPressedKey(PlayerInputComponent, EKeys::MouseScrollUp, n"OnScrollUp");
-					BindPressedKey(PlayerInputComponent, EKeys::MouseScrollDown, n"OnScrollDown");
-					BindAxisName(PlayerInputComponent, n"MouseX", n"OnMouseX");
-					BindAxisName(PlayerInputComponent, n"MouseY", n"OnMouseY");
+					BindPressedKey(PlayerInputComponent, EKeys::LeftMouseButton, FName("OnLeftMouse"));
+					BindPressedKey(PlayerInputComponent, EKeys::RightMouseButton, FName("OnRightMouse"));
+					BindPressedKey(PlayerInputComponent, EKeys::MiddleMouseButton, FName("OnMiddleMouse"));
+					BindPressedKey(PlayerInputComponent, EKeys::ThumbMouseButton, FName("OnThumbMouse"));
+					BindPressedKey(PlayerInputComponent, EKeys::ThumbMouseButton2, FName("OnThumbMouse2"));
+					BindPressedKey(PlayerInputComponent, EKeys::MouseScrollUp, FName("OnScrollUp"));
+					BindPressedKey(PlayerInputComponent, EKeys::MouseScrollDown, FName("OnScrollDown"));
+					BindAxisName(PlayerInputComponent, FName("MouseX"), FName("OnMouseX"));
+					BindAxisName(PlayerInputComponent, FName("MouseY"), FName("OnMouseY"));
 				}
 
 				UFUNCTION()
@@ -775,24 +775,24 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				UFUNCTION()
 				void SetupInput(UInputComponent PlayerInputComponent)
 				{
-					BindPressedKey(PlayerInputComponent, EKeys::Gamepad_FaceButton_Bottom, n"OnFaceBottom");
-					BindPressedKey(PlayerInputComponent, EKeys::Gamepad_FaceButton_Right, n"OnFaceRight");
-					BindPressedKey(PlayerInputComponent, EKeys::Gamepad_FaceButton_Left, n"OnFaceLeft");
-					BindPressedKey(PlayerInputComponent, EKeys::Gamepad_FaceButton_Top, n"OnFaceTop");
-					BindPressedKey(PlayerInputComponent, EKeys::Gamepad_LeftShoulder, n"OnLeftShoulder");
-					BindPressedKey(PlayerInputComponent, EKeys::Gamepad_RightShoulder, n"OnRightShoulder");
-					BindPressedKey(PlayerInputComponent, EKeys::Gamepad_LeftTrigger, n"OnLeftTrigger");
-					BindPressedKey(PlayerInputComponent, EKeys::Gamepad_RightTrigger, n"OnRightTrigger");
-					BindPressedKey(PlayerInputComponent, EKeys::Gamepad_DPad_Up, n"OnDPadUp");
-					BindPressedKey(PlayerInputComponent, EKeys::Gamepad_DPad_Down, n"OnDPadDown");
-					BindPressedKey(PlayerInputComponent, EKeys::Gamepad_DPad_Left, n"OnDPadLeft");
-					BindPressedKey(PlayerInputComponent, EKeys::Gamepad_DPad_Right, n"OnDPadRight");
-					BindPressedKey(PlayerInputComponent, EKeys::Gamepad_Special_Left, n"OnSpecialLeft");
-					BindPressedKey(PlayerInputComponent, EKeys::Gamepad_Special_Right, n"OnSpecialRight");
-					BindAxisName(PlayerInputComponent, n"Gamepad_LeftX", n"OnLeftStickX");
-					BindAxisName(PlayerInputComponent, n"Gamepad_LeftY", n"OnLeftStickY");
-					BindAxisName(PlayerInputComponent, n"Gamepad_RightX", n"OnRightStickX");
-					BindAxisName(PlayerInputComponent, n"Gamepad_RightY", n"OnRightStickY");
+					BindPressedKey(PlayerInputComponent, EKeys::Gamepad_FaceButton_Bottom, FName("OnFaceBottom"));
+					BindPressedKey(PlayerInputComponent, EKeys::Gamepad_FaceButton_Right, FName("OnFaceRight"));
+					BindPressedKey(PlayerInputComponent, EKeys::Gamepad_FaceButton_Left, FName("OnFaceLeft"));
+					BindPressedKey(PlayerInputComponent, EKeys::Gamepad_FaceButton_Top, FName("OnFaceTop"));
+					BindPressedKey(PlayerInputComponent, EKeys::Gamepad_LeftShoulder, FName("OnLeftShoulder"));
+					BindPressedKey(PlayerInputComponent, EKeys::Gamepad_RightShoulder, FName("OnRightShoulder"));
+					BindPressedKey(PlayerInputComponent, EKeys::Gamepad_LeftTrigger, FName("OnLeftTrigger"));
+					BindPressedKey(PlayerInputComponent, EKeys::Gamepad_RightTrigger, FName("OnRightTrigger"));
+					BindPressedKey(PlayerInputComponent, EKeys::Gamepad_DPad_Up, FName("OnDPadUp"));
+					BindPressedKey(PlayerInputComponent, EKeys::Gamepad_DPad_Down, FName("OnDPadDown"));
+					BindPressedKey(PlayerInputComponent, EKeys::Gamepad_DPad_Left, FName("OnDPadLeft"));
+					BindPressedKey(PlayerInputComponent, EKeys::Gamepad_DPad_Right, FName("OnDPadRight"));
+					BindPressedKey(PlayerInputComponent, EKeys::Gamepad_Special_Left, FName("OnSpecialLeft"));
+					BindPressedKey(PlayerInputComponent, EKeys::Gamepad_Special_Right, FName("OnSpecialRight"));
+					BindAxisName(PlayerInputComponent, FName("Gamepad_LeftX"), FName("OnLeftStickX"));
+					BindAxisName(PlayerInputComponent, FName("Gamepad_LeftY"), FName("OnLeftStickY"));
+					BindAxisName(PlayerInputComponent, FName("Gamepad_RightX"), FName("OnRightStickX"));
+					BindAxisName(PlayerInputComponent, FName("Gamepad_RightY"), FName("OnRightStickY"));
 				}
 
 				UFUNCTION()
@@ -956,13 +956,13 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Action = Cast<UInputAction>(NewObject(this, UInputAction::StaticClass(), n"CoverageAction", true));
-					UEnhancedInputComponent EnhancedComponent = Cast<UEnhancedInputComponent>(NewObject(this, UEnhancedInputComponent::StaticClass(), n"CoverageEnhancedInputComponent", true));
+					Action = Cast<UInputAction>(NewObject(this, UInputAction::StaticClass(), FName("CoverageAction"), true));
+					UEnhancedInputComponent EnhancedComponent = Cast<UEnhancedInputComponent>(NewObject(this, UEnhancedInputComponent::StaticClass(), FName("CoverageEnhancedInputComponent"), true));
 					if (Action == nullptr || EnhancedComponent == nullptr)
 						return;
 
 					FEnhancedInputActionHandlerDynamicSignature StartedDelegate;
-					StartedDelegate.BindUFunction(this, n"OnAction");
+					StartedDelegate.BindUFunction(this, FName("OnAction"));
 					EnhancedComponent.BindAction(Action, ETriggerEvent::Started, StartedDelegate);
 					EnhancedComponent.BindAction(Action, ETriggerEvent::Ongoing, StartedDelegate);
 					EnhancedComponent.BindAction(Action, ETriggerEvent::Triggered, StartedDelegate);
@@ -974,7 +974,7 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 					bActionValueBindingAdded = EnhancedComponent.HasBindings();
 
 					FInputDebugKeyHandlerDynamicSignature DebugDelegate;
-					DebugDelegate.BindUFunction(this, n"OnDebug");
+					DebugDelegate.BindUFunction(this, FName("OnDebug"));
 					EnhancedComponent.BindDebugKey(FInputChord(EKeys::SpaceBar), EInputEvent::IE_Pressed, DebugDelegate, true);
 					bDebugBindingAdded = EnhancedComponent.HasBindings();
 
@@ -1050,7 +1050,7 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 					PlayerInputComponent.BindChord(FInputChord(EKeys::LeftMouseButton, true, false, false, false), EInputEvent::IE_Pressed, ChordDelegate);
 
 					FInputAxisHandlerDynamicSignature AxisKeyDelegate;
-					PlayerInputComponent.BindAxisKey(n"MouseX", AxisKeyDelegate);
+					PlayerInputComponent.BindAxisKey(FName("MouseX"), AxisKeyDelegate);
 
 					FInputVectorAxisHandlerDynamicSignature VectorAxisDelegate;
 					PlayerInputComponent.BindVectorAxis(EKeys::Tilt, VectorAxisDelegate);
@@ -1151,13 +1151,13 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 						return;
 
 					FEnhancedInputActionHandlerDynamicSignature ActionDelegate;
-					ActionDelegate.BindUFunction(this, n"OnAction");
+					ActionDelegate.BindUFunction(this, FName("OnAction"));
 					EnhancedComponent.BindAction(Action, ETriggerEvent::Started, ActionDelegate);
 					EnhancedComponent.BindAction(Action, ETriggerEvent::Triggered, ActionDelegate);
 					EnhancedComponent.BindActionValue(Action);
 
 					FInputDebugKeyHandlerDynamicSignature DebugDelegate;
-					DebugDelegate.BindUFunction(this, n"OnDebug");
+					DebugDelegate.BindUFunction(this, FName("OnDebug"));
 					EnhancedComponent.BindDebugKey(FInputChord(EKeys::F), EInputEvent::IE_Pressed, DebugDelegate, true);
 					bSetupRan = EnhancedComponent.HasBindings();
 				}
@@ -1369,7 +1369,7 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				void Configure(UEnhancedInputComponent EnhancedComponent, UInputAction Action)
 				{
 					FEnhancedInputActionHandlerDynamicSignature Delegate;
-					Delegate.BindUFunction(this, n"OnAction");
+					Delegate.BindUFunction(this, FName("OnAction"));
 					EnhancedComponent.BindAction(Action, ETriggerEvent::Started, Delegate);
 					EnhancedComponent.BindAction(Action, ETriggerEvent::Ongoing, Delegate);
 					EnhancedComponent.BindAction(Action, ETriggerEvent::Triggered, Delegate);
@@ -1466,7 +1466,7 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				void ConfigureDebug(UEnhancedInputComponent InputComponent)
 				{
 					FInputDebugKeyHandlerDynamicSignature Delegate;
-					Delegate.BindUFunction(this, n"OnDebug");
+					Delegate.BindUFunction(this, FName("OnDebug"));
 					InputComponent.BindDebugKey(FInputChord(EKeys::Three), EInputEvent::IE_Pressed, Delegate, false);
 				}
 			}
@@ -1589,11 +1589,11 @@ TEST_CLASS_WITH_FLAGS(InputNativeDispatch, "Angelscript.UnitTest.Runtime",
                 UFUNCTION() void Setup(UInputComponent Input)
                 {
                     FInputActionHandlerDynamicSignature Action;
-                    Action.BindUFunction(this, n"OnAction");
-                    Input.BindAction(n"Jump", EInputEvent::IE_Pressed, Action);
+                    Action.BindUFunction(this, FName("OnAction"));
+                    Input.BindAction(FName("Jump"), EInputEvent::IE_Pressed, Action);
                     FInputAxisHandlerDynamicSignature Axis;
-                    Axis.BindUFunction(this, n"OnAxis");
-                    Input.BindAxis(n"Move", Axis);
+                    Axis.BindUFunction(this, FName("OnAxis"));
+                    Input.BindAxis(FName("Move"), Axis);
                 }
                 UFUNCTION() void OnAction(FKey Key) { ActionCalls++; LastKey = Key.GetKeyName(); LastWorld = GetCurrentWorld(); }
                 UFUNCTION() void OnAxis(float32 Value) { AxisCalls++; AxisValue = Value; LastWorld = GetCurrentWorld(); }
@@ -1645,7 +1645,7 @@ TEST_CLASS_WITH_FLAGS(InputNativeDispatch, "Angelscript.UnitTest.Runtime",
                 {
                     ExpectedAction = Action;
                     FEnhancedInputActionHandlerDynamicSignature Handler;
-                    Handler.BindUFunction(this, n"OnAction");
+                    Handler.BindUFunction(this, FName("OnAction"));
                     Input.BindAction(Action, ETriggerEvent::Triggered, Handler);
                 }
                 UFUNCTION() void OnAction(FInputActionValue Input, float32 InElapsed, float32 InTriggered, const UInputAction SourceAction)

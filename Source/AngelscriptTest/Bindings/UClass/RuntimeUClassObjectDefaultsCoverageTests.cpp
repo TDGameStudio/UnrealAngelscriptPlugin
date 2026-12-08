@@ -51,7 +51,7 @@ TEST_CLASS_WITH_FLAGS(UClassObjectDefaultsCoverage, "Angelscript.UnitTest.Runtim
 				}
 
 				UFUNCTION()
-				FString BuildLabel(const FString&in Suffix)
+				FString BuildLabel(const FString& Suffix)
 				{
 					return Label + "_" + Suffix;
 				}

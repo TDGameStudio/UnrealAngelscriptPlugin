@@ -175,7 +175,7 @@ TEST_CLASS_WITH_FLAGS(UClassComponentCoverage, "Angelscript.UnitTest.Runtime",
 				void BeginPlay()
 				{
 					MemberObject = Cast<UCoverageUClassReferenceObject>(
-						NewObject(this, UCoverageUClassReferenceObject::StaticClass(), n"CoverageUClassReferenceObject"));
+						NewObject(this, UCoverageUClassReferenceObject::StaticClass(), FName("CoverageUClassReferenceObject")));
 					ActorRef = this;
 					ComponentRef = Logic;
 					ActorClass = ACoverageUClassReferenceActor::StaticClass();
@@ -183,7 +183,7 @@ TEST_CLASS_WITH_FLAGS(UClassComponentCoverage, "Angelscript.UnitTest.Runtime",
 					RootValid = Root != nullptr && Root.GetOwner() == this;
 					ChildAttached = Child != nullptr && Root != nullptr &&
 						Child.GetAttachParent() == Root &&
-						Child.GetAttachSocketName() == n"CoverageSocket";
+						Child.GetAttachSocketName() == FName("CoverageSocket");
 					GrandchildAttached = VisibleGrandchild != nullptr && Child != nullptr &&
 						VisibleGrandchild.GetAttachParent() == Child;
 					GrandchildReadable = VisibleGrandchild != nullptr &&
@@ -411,9 +411,9 @@ TEST_CLASS_WITH_FLAGS(UClassComponentCoverage, "Angelscript.UnitTest.Runtime",
 						GetComponentByClass(UCoverageUClassRuntimeLogicComponent::StaticClass())) == DefaultLogic;
 
 					RuntimeScene = Cast<UCoverageUClassRuntimeSceneComponent>(
-						NewObject(this, UCoverageUClassRuntimeSceneComponent::StaticClass(), n"CoverageRuntimeScene", true));
+						NewObject(this, UCoverageUClassRuntimeSceneComponent::StaticClass(), FName("CoverageRuntimeScene"), true));
 					RuntimeLogic = Cast<UCoverageUClassRuntimeLogicComponent>(
-						NewObject(this, UCoverageUClassRuntimeLogicComponent::StaticClass(), n"CoverageRuntimeLogic", true));
+						NewObject(this, UCoverageUClassRuntimeLogicComponent::StaticClass(), FName("CoverageRuntimeLogic"), true));
 					RuntimeSceneCreated = RuntimeScene != nullptr && RuntimeScene.GetOwner() == this && RuntimeScene.GetWorld() == GetWorld();
 					RuntimeLogicCreated = RuntimeLogic != nullptr && RuntimeLogic.GetOwner() == this && RuntimeLogic.GetWorld() == GetWorld();
 					if (RuntimeScene == nullptr || RuntimeLogic == nullptr)
@@ -422,10 +422,10 @@ TEST_CLASS_WITH_FLAGS(UClassComponentCoverage, "Angelscript.UnitTest.Runtime",
 					}
 
 					RuntimeSceneInitiallyDetached = !RuntimeScene.IsAttachedTo(Root);
-					RuntimeScene.AttachToComponent(Root, n"RuntimeSocket",
+					RuntimeScene.AttachToComponent(Root, FName("RuntimeSocket"),
 						EAttachmentRule::KeepRelative, EAttachmentRule::KeepRelative, EAttachmentRule::KeepRelative, false);
 					RuntimeSceneAttached = RuntimeScene.IsAttachedTo(Root) &&
-						RuntimeScene.GetAttachSocketName() == n"RuntimeSocket";
+						RuntimeScene.GetAttachSocketName() == FName("RuntimeSocket");
 
 					RuntimeScene.DetachFromComponent(EDetachmentRule::KeepWorld, EDetachmentRule::KeepWorld, EDetachmentRule::KeepWorld, false);
 					RuntimeSceneDetached = !RuntimeScene.IsAttachedTo(Root);

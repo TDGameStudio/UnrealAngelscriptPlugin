@@ -26,7 +26,7 @@ TEST_CASE("AngelscriptCore.Sema.NoDiscardConstruction.AssignedAndReturnedConstru
 {Check(TEXT("struct Token{Token(int Value) no_discard{}} Token Make(){return Token(2);} void F(){Token Used=Token(1);}"),0);}
 
 TEST_CASE("AngelscriptCore.Sema.NoDiscardConstruction.ConstructorArgumentsConsumedByAnotherCallStayWarningFree", "[Sema][NoDiscardConstruction]")
-{Check(TEXT("struct Token{Token(int Value) no_discard{}} void Take(const Token&in Value){} void F(){Take(Token(1));}"),0);}
+{Check(TEXT("struct Token{Token(int Value) no_discard{}} void Take(const Token& Value){} void F(){Take(Token(1));}"),0);}
 
 TEST_CASE("AngelscriptCore.Sema.NoDiscardConstruction.OrdinaryConstructorsPrimitiveCastsAndVoidCallsStayWarningFree", "[Sema][NoDiscardConstruction]")
 {Check(TEXT("struct Token{Token(int Value){}} void Take(int Value){} void F(){Token(1);int(2);Take(3);}"),0);}

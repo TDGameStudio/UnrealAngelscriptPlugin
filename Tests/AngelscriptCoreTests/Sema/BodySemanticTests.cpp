@@ -468,12 +468,12 @@ namespace BodySemanticTests
 
 	TEST_CASE("AngelscriptCore.Sema.BodiesExpressions.OutArgumentsRequireExactModifiableStorage", "[Sema][BodiesExpressions]")
 {
-		FSessionRun Valid({{TEXT("Out.as"), TEXT("void Fill(int&out X); void F() { int A; Fill(A); }")}});
+		FSessionRun Valid({{TEXT("Out.as"), TEXT("void Fill(int& X); void F() { int A; Fill(A); }")}});
 		CHECK(Valid.ResolveDeclarations());
 		CHECK(Valid.Session->AnalyzeBodies(1));
 		for (const TCHAR* Argument : {TEXT("1"), TEXT("1.5")})
 		{
-			FSessionRun Invalid({{TEXT("OutInvalid.as"), FString::Printf(TEXT("void Fill(int&out X); void F() { Fill(%s); }"), Argument)}});
+			FSessionRun Invalid({{TEXT("OutInvalid.as"), FString::Printf(TEXT("void Fill(int& X); void F() { Fill(%s); }"), Argument)}});
 			CHECK(Invalid.ResolveDeclarations());
 			CHECK_FALSE(Invalid.Session->AnalyzeBodies(1));
 			CHECK(Invalid.Session->SerializeStableBodyDiagnostics().Contains(TEXT("unresolved-call:Fill")));

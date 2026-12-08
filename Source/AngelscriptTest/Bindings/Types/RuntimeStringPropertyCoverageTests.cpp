@@ -188,7 +188,7 @@ public:
 
 		const FString Source = TEXT(R"AS(
 		const FString GlobalString = "Global FString";
-		const FName GlobalName = n"GlobalName";
+		const FName GlobalName = FName("GlobalName");
 		const FText GlobalText;
 
 		int ValidateStringDeclarations()
@@ -221,15 +221,15 @@ public:
 			if (DeferredName != NAME_None)
 				return 10;
 
-			FName DefaultName = n"LocalName";
-			if (DefaultName != n"LocalName")
+			FName DefaultName = FName("LocalName");
+			if (DefaultName != FName("LocalName"))
 				return 20;
 
-			const FName ConstName = n"ConstName";
-			if (ConstName != n"ConstName")
+			const FName ConstName = FName("ConstName");
+			if (ConstName != FName("ConstName"))
 				return 30;
 
-			if (GlobalName != n"GlobalName")
+			if (GlobalName != FName("GlobalName"))
 				return 40;
 
 			return 0;
@@ -311,10 +311,10 @@ public:
 				FString NoDefaultString;
 
 				UPROPERTY()
-				FName NameValue = n"MyName";
+				FName NameValue = FName("MyName");
 
 				UPROPERTY()
-				FName EmptyName = n"";
+				FName EmptyName = FName("");
 
 				UPROPERTY()
 				FText TextValue;  // Default constructed
@@ -460,7 +460,7 @@ public:
 				FString StoredString = "Initial";
 
 				UPROPERTY()
-				FName StoredName = n"InitialName";
+				FName StoredName = FName("InitialName");
 
 				UPROPERTY()
 				FText StoredText;
@@ -494,7 +494,7 @@ public:
 				}
 
 				UFUNCTION()
-				FName UseDefaultName(FName Input = n"DefaultName")
+				FName UseDefaultName(FName Input = FName("DefaultName"))
 				{
 					StoredName = Input;
 					return StoredName;
@@ -633,7 +633,7 @@ public:
 				FString StoredString = "InitialString";
 
 				UPROPERTY()
-				FName StoredName = n"InitialName";
+				FName StoredName = FName("InitialName");
 
 				UPROPERTY()
 				FText StoredText;
@@ -644,7 +644,7 @@ public:
 					int Mask = 0;
 					if (StoredString == "InitialString")
 						Mask |= 1;
-					if (StoredName == n"InitialName")
+					if (StoredName == FName("InitialName"))
 						Mask |= 2;
 					if (StoredText.IsEmpty())
 						Mask |= 4;
@@ -655,13 +655,13 @@ public:
 				int RewriteAndReadState()
 				{
 					StoredString = "ScriptString";
-					StoredName = n"ScriptName";
+					StoredName = FName("ScriptName");
 					StoredText = FText::FromString("Script Text");
 
 					int Mask = 0;
 					if (StoredString == "ScriptString")
 						Mask |= 1;
-					if (StoredName == n"ScriptName")
+					if (StoredName == FName("ScriptName"))
 						Mask |= 2;
 					if (StoredText.ToString() == "Script Text")
 						Mask |= 4;
@@ -827,7 +827,7 @@ public:
 				FString ReplicatedString = "Initial";
 
 				UPROPERTY(Replicated)
-				FName ReplicatedName = n"InitialName";
+				FName ReplicatedName = FName("InitialName");
 
 				UPROPERTY(ReplicatedUsing=OnRep_DisplayText)
 				FText DisplayText;
@@ -1088,8 +1088,8 @@ public:
 					StringArray.Add("Second");
 					StringArray.Add("Third");
 
-					NameArray.Add(n"Alpha");
-					NameArray.Add(n"Beta");
+					NameArray.Add(FName("Alpha"));
+					NameArray.Add(FName("Beta"));
 					NameArray.Add(NAME_None);
 
 					TextArray.Add(FText::FromString("Text1"));
@@ -1102,22 +1102,22 @@ public:
 					IntToStringMap.Add(10, "Ten");
 					IntToStringMap.Add(20, "Twenty");
 
-					IntToNameMap.Add(10, n"TenName");
-					IntToNameMap.Add(20, n"TwentyName");
+					IntToNameMap.Add(10, FName("TenName"));
+					IntToNameMap.Add(20, FName("TwentyName"));
 
 					IntToTextMap.Add(10, FText::FromString("TenText"));
 					IntToTextMap.Add(20, FText::FromString("TwentyText"));
 
-					NameToIntMap.Add(n"First", 100);
-					NameToIntMap.Add(n"Second", 200);
+					NameToIntMap.Add(FName("First"), 100);
+					NameToIntMap.Add(FName("Second"), 200);
 					NameToIntMap.Add(NAME_None, 300);
 
 					StringSet.Add("Apple");
 					StringSet.Add("Banana");
 					StringSet.Add("Apple");  // Duplicate
 
-					NameSet.Add(n"Tag1");
-					NameSet.Add(n"Tag2");
+					NameSet.Add(FName("Tag1"));
+					NameSet.Add(FName("Tag2"));
 				}
 			}
 			)AS");
@@ -1254,11 +1254,11 @@ public:
 		{
 			FName Value;
 			ASSERT_THAT(IsTrue(GetMapValueByPath<int32, FNameProperty, FName>(*TestRunner, Actor, TEXT("IntToNameMap"), 20, Value)));
-			ASSERT_THAT(AreEqual(FName(TEXT("TwentyName")), Value, TEXT("TMap<int,FName>[20] should be n\"TwentyName\"")));
+			ASSERT_THAT(AreEqual(FName(TEXT("TwentyName")), Value, TEXT("TMap<int,FName>[20] should be FName(\"TwentyName\")")));
 
 			FName FirstValue;
 			ASSERT_THAT(IsTrue(GetMapValueByPath<int32, FNameProperty, FName>(*TestRunner, Actor, TEXT("IntToNameMap"), 10, FirstValue)));
-			ASSERT_THAT(AreEqual(FName(TEXT("TenName")), FirstValue, TEXT("TMap<int,FName>[10] should be n\"TenName\"")));
+			ASSERT_THAT(AreEqual(FName(TEXT("TenName")), FirstValue, TEXT("TMap<int,FName>[10] should be FName(\"TenName\")")));
 		}
 
 		// TMap<int, FText>
@@ -1280,11 +1280,11 @@ public:
 
 			int32 Value = 0;
 			ASSERT_THAT(IsTrue(GetMapValueByPath<FName, FIntProperty, int32>(*TestRunner, Actor, TEXT("NameToIntMap"), FName(TEXT("Second")), Value)));
-			ASSERT_THAT(AreEqual(200, Value, TEXT("TMap<FName,int>[n\"Second\"] should be 200")));
+			ASSERT_THAT(AreEqual(200, Value, TEXT("TMap<FName,int>[FName(\"Second\")] should be 200")));
 
 			int32 FirstValue = 0;
 			ASSERT_THAT(IsTrue(GetMapValueByPath<FName, FIntProperty, int32>(*TestRunner, Actor, TEXT("NameToIntMap"), FName(TEXT("First")), FirstValue)));
-			ASSERT_THAT(AreEqual(100, FirstValue, TEXT("TMap<FName,int>[n\"First\"] should be 100")));
+			ASSERT_THAT(AreEqual(100, FirstValue, TEXT("TMap<FName,int>[FName(\"First\")] should be 100")));
 
 			int32 NoneValue = 0;
 			ASSERT_THAT(IsTrue(GetMapValueByPath<FName, FIntProperty, int32>(*TestRunner, Actor, TEXT("NameToIntMap"), NAME_None, NoneValue)));
@@ -1311,10 +1311,10 @@ public:
 			ASSERT_THAT(AreEqual(2, Count, TEXT("TSet<FName> should have 2 elements")));
 
 			bool bContains = SetContainsByPath<FName>(*TestRunner, Actor, TEXT("NameSet"), FName(TEXT("Tag1")));
-			ASSERT_THAT(IsTrue(bContains, TEXT("TSet<FName> should contain n\"Tag1\"")));
+			ASSERT_THAT(IsTrue(bContains, TEXT("TSet<FName> should contain FName(\"Tag1\")")));
 
 			bool bContainsSecond = SetContainsByPath<FName>(*TestRunner, Actor, TEXT("NameSet"), FName(TEXT("Tag2")));
-			ASSERT_THAT(IsTrue(bContainsSecond, TEXT("TSet<FName> should contain n\"Tag2\"")));
+			ASSERT_THAT(IsTrue(bContainsSecond, TEXT("TSet<FName> should contain FName(\"Tag2\")")));
 		}
 	}
 
@@ -1345,12 +1345,12 @@ public:
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					StringToNameMap.Add("StringKey", n"StringName");
+					StringToNameMap.Add("StringKey", FName("StringName"));
 					StringToTextMap.Add("TextKey", FText::FromString("String Text Value"));
 
-					NameToStringMap.Add(n"NameKey", "Name String Value");
-					NameToTextMap.Add(n"NameTextKey", FText::FromString("Name Text Value"));
-					NameToNameMap.Add(n"OuterName", n"InnerName");
+					NameToStringMap.Add(FName("NameKey"), "Name String Value");
+					NameToTextMap.Add(FName("NameTextKey"), FText::FromString("Name Text Value"));
+					NameToNameMap.Add(FName("OuterName"), FName("InnerName"));
 				}
 			}
 			)AS");

@@ -942,7 +942,7 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				void BeginPlay()
 				{
 					FOnSoftObjectLoaded Delegate;
-					Delegate.BindUFunction(this, n"HandleTextureLoaded");
+					Delegate.BindUFunction(this, FName("HandleTextureLoaded"));
 
 					FSoftObjectPath TexturePath("/Engine/EngineResources/DefaultTexture.DefaultTexture");
 					TexturePath.TryLoad();

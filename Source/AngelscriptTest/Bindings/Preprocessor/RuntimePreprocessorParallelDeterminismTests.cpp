@@ -75,7 +75,7 @@ namespace AngelscriptParallelPreprocessTest_Private
 			"\tUPROPERTY()\n"
 			"\tint Value = 10;\n"
 			"\tUPROPERTY()\n"
-			"\tFName Tag = n\"BaseTag\";\n"
+			"\tFName Tag = FName(\"BaseTag\");\n"
 			"}\n\n"
 			"UCLASS()\n"
 			"class UParBase : UObject\n"
@@ -94,8 +94,8 @@ namespace AngelscriptParallelPreprocessTest_Private
 				"UFUNCTION()\n"
 				"int ParGlobalFn_%02d(int X)\n"
 				"{\n"
-				"\tFName LocalTag = n\"GlobalName_%02d\";\n"
-				"\tFString Msg = f\"Val={X}\";\n"
+				"\tFName LocalTag = FName(\"GlobalName_%02d\");\n"
+				"\tFString Msg = FString::Format(\"Val={}\", X);\n"
 				"\treturn X + %d;\n"
 				"}\n\n"
 				"UCLASS()\n"
@@ -111,7 +111,7 @@ namespace AngelscriptParallelPreprocessTest_Private
 				"\t{\n"
 				"\t\tint Acc = 0;\n"
 				"\t\tfor (int Item : Items) { Acc += Item; }\n"
-				"\t\tFName Tag = n\"ChildTag_%02d\";\n"
+				"\t\tFName Tag = FName(\"ChildTag_%02d\");\n"
 				"\t\treturn Acc + ChildVal_%02d;\n"
 				"\t}\n"
 				"}\n"),
@@ -236,7 +236,7 @@ bool FAngelscriptPreprocessorParallelErrorIsolationTest::RunTest(const FString& 
 		ErrBatch.Emplace(TEXT("Err03_BadGlobalFn.as"), TEXT(
 			"UFUNCTION(BlueprintEvent)\nvoid BadGlobalEvent() {}\n"));
 		ErrBatch.Emplace(TEXT("Err04_ValidTail.as"), TEXT(
-			"UCLASS()\nclass UErrValid4 : UObject\n{\n\tUPROPERTY()\n\tFName Tag = n\"TailTag\";\n}\n"));
+			"UCLASS()\nclass UErrValid4 : UObject\n{\n\tUPROPERTY()\n\tFName Tag = FName(\"TailTag\");\n}\n"));
 
 		const FPreprocessCapture Serial = RunBatch(ErrBatch, FAngelscriptThreadingOptions::ForceSingleThreaded());
 		const FPreprocessCapture Parallel = RunBatch(ErrBatch, ParallelOpt);

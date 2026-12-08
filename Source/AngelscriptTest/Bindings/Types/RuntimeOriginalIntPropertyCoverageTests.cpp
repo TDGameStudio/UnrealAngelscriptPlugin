@@ -2342,9 +2342,9 @@ static FString FormatIntegerType(asIScriptEngine& Engine,int32 Id)
 				if (Reference && (Flags & asTM_CONST)) Param = TEXT("const") + Param;
 				switch (Reference)
 				{
-				case asTM_INREF: Param += TEXT("&in"); break;
-				case asTM_OUTREF: Param += TEXT("&out"); break;
-				case asTM_INOUTREF: Param += TEXT("&inout"); break;
+				case asTM_INREF:
+				case asTM_OUTREF:
+				case asTM_INOUTREF: Param += TEXT("&"); break;
 				default: break;
 				}
 				if (Param != Params[ParamIndex]) { bMatches = false; break; }
@@ -2487,7 +2487,7 @@ struct FAngelscriptTestExecutor
 	FAngelscriptTestExecutor& AddArgAddress(void* Ptr) { return SetArg([&]{ return Context->SetArgAddress(NextArgIndex, Ptr); }); }
 
 	/**
-	 * Bind a reference-style argument (AS `&in` / `&out` / `&inout`) to the
+	 * Bind a reference-style argument (AS `const T&` / `T&`) to the
 	 * supplied live storage. The caller owns the lifetime and can read out
 	 * any modifications after `Execute()` returns.
 	 */
@@ -2842,42 +2842,42 @@ TEST_CLASS_WITH_FLAGS(OriginalIntFunctionCoverage,"Angelscript.UnitTest.Bindings
 		FAngelscriptEngineScope Scope(Engine);
 
 		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovIntFunc_ParamIn", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
-		int8 AcceptInt8In(int8&in x)
+		int8 AcceptInt8In(const int8& x)
 		{
 			return x + 10;
 		}
 
-		int16 AcceptInt16In(int16&in x)
+		int16 AcceptInt16In(const int16& x)
 		{
 			return x + 100;
 		}
 
-		int AcceptIntIn(int&in x)
+		int AcceptIntIn(const int& x)
 		{
 			return x * 3;
 		}
 
-		int64 AcceptInt64In(int64&in x)
+		int64 AcceptInt64In(const int64& x)
 		{
 			return x + 1;
 		}
 
-		uint8 AcceptUInt8In(uint8&in x)
+		uint8 AcceptUInt8In(const uint8& x)
 		{
 			return x + 5;
 		}
 
-		uint16 AcceptUInt16In(uint16&in x)
+		uint16 AcceptUInt16In(const uint16& x)
 		{
 			return x + 50;
 		}
 
-		uint AcceptUIntIn(uint&in x)
+		uint AcceptUIntIn(const uint& x)
 		{
 			return x - 100;
 		}
 
-		uint64 AcceptUInt64In(uint64&in x)
+		uint64 AcceptUInt64In(const uint64& x)
 		{
 			return x + 1000;
 		}
@@ -2889,67 +2889,67 @@ TEST_CLASS_WITH_FLAGS(OriginalIntFunctionCoverage,"Angelscript.UnitTest.Bindings
 				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
 			}
 		};
-		ASSERT_THAT(IsNotNull(Module, TEXT("Int &in parameter module should compile")));
+		ASSERT_THAT(IsNotNull(Module, TEXT("const Int& parameter module should compile")));
 		if (Module == nullptr)
 		{
 			return;
 		}
 
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("int8 AcceptInt8In(int8&in)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("int8 AcceptInt8In(const int8&)"));
 			int8 Value = 5;
 			Invoker.AddArgRef(Value);
 			const int8 Result = Invoker.CallAndReturn<int8>(0);
-			TestRunner->TestEqual(TEXT("int8 &in parameter"), Result, static_cast<int8>(15));
+			TestRunner->TestEqual(TEXT("const int8& parameter"), Result, static_cast<int8>(15));
 		}
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("int16 AcceptInt16In(int16&in)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("int16 AcceptInt16In(const int16&)"));
 			int16 Value = 200;
 			Invoker.AddArgRef(Value);
 			const int16 Result = Invoker.CallAndReturn<int16>(0);
-			TestRunner->TestEqual(TEXT("int16 &in parameter"), Result, static_cast<int16>(300));
+			TestRunner->TestEqual(TEXT("const int16& parameter"), Result, static_cast<int16>(300));
 		}
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("int AcceptIntIn(int&in)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("int AcceptIntIn(const int&)"));
 			int32 Value = 14;
 			Invoker.AddArgRef(Value);
 			const int32 Result = Invoker.CallAndReturn<int32>(0);
-			TestRunner->TestEqual(TEXT("int &in parameter"), Result, 42);
+			TestRunner->TestEqual(TEXT("const int& parameter"), Result, 42);
 		}
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("int64 AcceptInt64In(int64&in)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("int64 AcceptInt64In(const int64&)"));
 			int64 Value = 9999999999LL;
 			Invoker.AddArgRef(Value);
 			const int64 Result = Invoker.CallAndReturn<int64>(static_cast<int64>(0));
-			TestRunner->TestEqual(TEXT("int64 &in parameter"), Result, static_cast<int64>(10000000000LL));
+			TestRunner->TestEqual(TEXT("const int64& parameter"), Result, static_cast<int64>(10000000000LL));
 		}
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("uint8 AcceptUInt8In(uint8&in)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("uint8 AcceptUInt8In(const uint8&)"));
 			uint8 Value = 10;
 			Invoker.AddArgRef(Value);
 			const uint8 Result = Invoker.CallAndReturn<uint8>(0);
-			TestRunner->TestEqual(TEXT("uint8 &in parameter"), Result, static_cast<uint8>(15));
+			TestRunner->TestEqual(TEXT("const uint8& parameter"), Result, static_cast<uint8>(15));
 		}
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("uint16 AcceptUInt16In(uint16&in)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("uint16 AcceptUInt16In(const uint16&)"));
 			uint16 Value = 1000;
 			Invoker.AddArgRef(Value);
 			const uint16 Result = Invoker.CallAndReturn<uint16>(0);
-			TestRunner->TestEqual(TEXT("uint16 &in parameter"), Result, static_cast<uint16>(1050));
+			TestRunner->TestEqual(TEXT("const uint16& parameter"), Result, static_cast<uint16>(1050));
 		}
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("uint AcceptUIntIn(uint&in)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("uint AcceptUIntIn(const uint&)"));
 			uint32 Value = 3000000042u;
 			Invoker.AddArgRef(Value);
 			const uint32 Result = Invoker.CallAndReturn<uint32>(static_cast<uint32>(0));
-			TestRunner->TestEqual(TEXT("uint &in parameter"), Result, static_cast<uint32>(2999999942u));
+			TestRunner->TestEqual(TEXT("const uint& parameter"), Result, static_cast<uint32>(2999999942u));
 		}
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("uint64 AcceptUInt64In(uint64&in)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("uint64 AcceptUInt64In(const uint64&)"));
 			uint64 Value = 99999ull;
 			Invoker.AddArgRef(Value);
 			const uint64 Result = Invoker.CallAndReturn<uint64>(static_cast<uint64>(0));
-			TestRunner->TestEqual(TEXT("uint64 &in parameter"), Result, static_cast<uint64>(100999ull));
+			TestRunner->TestEqual(TEXT("const uint64& parameter"), Result, static_cast<uint64>(100999ull));
 		}
 	}
 
@@ -2961,47 +2961,47 @@ TEST_CLASS_WITH_FLAGS(OriginalIntFunctionCoverage,"Angelscript.UnitTest.Bindings
 		FAngelscriptEngineScope Scope(Engine);
 
 		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovIntFunc_ParamOut", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
-		void WriteInt8(int8&out x)
+		void WriteInt8(int8& x)
 		{
 			x = 127;
 		}
 
-		void WriteInt16(int16&out x)
+		void WriteInt16(int16& x)
 		{
 			x = 30000;
 		}
 
-		void WriteInt(int&out x)
+		void WriteInt(int& x)
 		{
 			x = 42;
 		}
 
-		void WriteInt64(int64&out x)
+		void WriteInt64(int64& x)
 		{
 			x = 10000000000;
 		}
 
-		void WriteUInt8(uint8&out x)
+		void WriteUInt8(uint8& x)
 		{
 			x = 255;
 		}
 
-		void WriteUInt16(uint16&out x)
+		void WriteUInt16(uint16& x)
 		{
 			x = 60000;
 		}
 
-		void WriteUInt(uint&out x)
+		void WriteUInt(uint& x)
 		{
 			x = 3000000000;
 		}
 
-		void WriteUInt64(uint64&out x)
+		void WriteUInt64(uint64& x)
 		{
 			x = 18000000000000000000;
 		}
 
-		void MultipleOut(int&out a, int&out b)
+		void MultipleOut(int& a, int& b)
 		{
 			a = 10;
 			b = 20;
@@ -3016,69 +3016,69 @@ TEST_CLASS_WITH_FLAGS(OriginalIntFunctionCoverage,"Angelscript.UnitTest.Bindings
 		};
 
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void WriteInt8(int8&out)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void WriteInt8(int8&)"));
 			int8 OutValue = 0;
 			Invoker.AddArgRef(OutValue);
 			Invoker.Call();
-			TestRunner->TestEqual(TEXT("int8 &out parameter writes value"), OutValue, static_cast<int8>(127));
+			TestRunner->TestEqual(TEXT("int8 & parameter writes value"), OutValue, static_cast<int8>(127));
 		}
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void WriteInt16(int16&out)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void WriteInt16(int16&)"));
 			int16 OutValue = 0;
 			Invoker.AddArgRef(OutValue);
 			Invoker.Call();
-			TestRunner->TestEqual(TEXT("int16 &out parameter writes value"), OutValue, static_cast<int16>(30000));
+			TestRunner->TestEqual(TEXT("int16 & parameter writes value"), OutValue, static_cast<int16>(30000));
 		}
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void WriteInt(int&out)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void WriteInt(int&)"));
 			int32 OutValue = 0;
 			Invoker.AddArgRef(OutValue);
 			Invoker.Call();
-			TestRunner->TestEqual(TEXT("int &out parameter writes value"), OutValue, 42);
+			TestRunner->TestEqual(TEXT("int & parameter writes value"), OutValue, 42);
 		}
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void WriteInt64(int64&out)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void WriteInt64(int64&)"));
 			int64 OutValue = 0;
 			Invoker.AddArgRef(OutValue);
 			Invoker.Call();
-			TestRunner->TestEqual(TEXT("int64 &out parameter writes value"), OutValue, static_cast<int64>(10000000000LL));
+			TestRunner->TestEqual(TEXT("int64 & parameter writes value"), OutValue, static_cast<int64>(10000000000LL));
 		}
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void WriteUInt(uint&out)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void WriteUInt(uint&)"));
 			uint32 OutValue = 0;
 			Invoker.AddArgRef(OutValue);
 			Invoker.Call();
-			TestRunner->TestEqual(TEXT("uint &out parameter writes value"), OutValue, static_cast<uint32>(3000000000u));
+			TestRunner->TestEqual(TEXT("uint & parameter writes value"), OutValue, static_cast<uint32>(3000000000u));
 		}
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void WriteUInt8(uint8&out)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void WriteUInt8(uint8&)"));
 			uint8 OutValue = 0;
 			Invoker.AddArgRef(OutValue);
 			Invoker.Call();
-			TestRunner->TestEqual(TEXT("uint8 &out parameter writes value"), OutValue, static_cast<uint8>(255));
+			TestRunner->TestEqual(TEXT("uint8 & parameter writes value"), OutValue, static_cast<uint8>(255));
 		}
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void WriteUInt16(uint16&out)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void WriteUInt16(uint16&)"));
 			uint16 OutValue = 0;
 			Invoker.AddArgRef(OutValue);
 			Invoker.Call();
-			TestRunner->TestEqual(TEXT("uint16 &out parameter writes value"), OutValue, static_cast<uint16>(60000));
+			TestRunner->TestEqual(TEXT("uint16 & parameter writes value"), OutValue, static_cast<uint16>(60000));
 		}
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void WriteUInt64(uint64&out)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void WriteUInt64(uint64&)"));
 			uint64 OutValue = 0;
 			Invoker.AddArgRef(OutValue);
 			Invoker.Call();
-			TestRunner->TestEqual(TEXT("uint64 &out parameter writes value"), OutValue, static_cast<uint64>(18000000000000000000ull));
+			TestRunner->TestEqual(TEXT("uint64 & parameter writes value"), OutValue, static_cast<uint64>(18000000000000000000ull));
 		}
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void MultipleOut(int&out, int&out)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void MultipleOut(int&, int&)"));
 			int32 OutA = 0;
 			int32 OutB = 0;
 			Invoker.AddArgRef(OutA).AddArgRef(OutB);
 			Invoker.Call();
-			TestRunner->TestEqual(TEXT("multiple &out parameter A"), OutA, 10);
-			TestRunner->TestEqual(TEXT("multiple &out parameter B"), OutB, 20);
+			TestRunner->TestEqual(TEXT("multiple & parameter A"), OutA, 10);
+			TestRunner->TestEqual(TEXT("multiple & parameter B"), OutB, 20);
 		}
 	}
 
@@ -3090,42 +3090,42 @@ TEST_CLASS_WITH_FLAGS(OriginalIntFunctionCoverage,"Angelscript.UnitTest.Bindings
 		FAngelscriptEngineScope Scope(Engine);
 
 		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovIntFunc_ParamInOut", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
-		void DoubleInt8(int8&inout x)
+		void DoubleInt8(int8& x)
 		{
 			x *= 2;
 		}
 
-		void DoubleInt16(int16&inout x)
+		void DoubleInt16(int16& x)
 		{
 			x *= 2;
 		}
 
-		void DoubleInt(int&inout x)
+		void DoubleInt(int& x)
 		{
 			x *= 2;
 		}
 
-		void IncrementInt64(int64&inout x)
+		void IncrementInt64(int64& x)
 		{
 			x += 1000;
 		}
 
-		void DoubleUInt8(uint8&inout x)
+		void DoubleUInt8(uint8& x)
 		{
 			x *= 2;
 		}
 
-		void DoubleUInt16(uint16&inout x)
+		void DoubleUInt16(uint16& x)
 		{
 			x *= 2;
 		}
 
-		void DecrementUInt(uint&inout x)
+		void DecrementUInt(uint& x)
 		{
 			x -= 50;
 		}
 
-		void IncrementUInt64(uint64&inout x)
+		void IncrementUInt64(uint64& x)
 		{
 			x += 1000;
 		}
@@ -3139,25 +3139,25 @@ TEST_CLASS_WITH_FLAGS(OriginalIntFunctionCoverage,"Angelscript.UnitTest.Bindings
 		};
 
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void DoubleInt(int&inout)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void DoubleInt(int&)"));
 			int32 Value = 21;
 			Invoker.AddArgRef(Value);
 			Invoker.Call();
-			TestRunner->TestEqual(TEXT("int &inout parameter modifies in place"), Value, 42);
+			TestRunner->TestEqual(TEXT("int & parameter modifies in place"), Value, 42);
 		}
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void IncrementInt64(int64&inout)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void IncrementInt64(int64&)"));
 			int64 Value = 9999999000LL;
 			Invoker.AddArgRef(Value);
 			Invoker.Call();
-			TestRunner->TestEqual(TEXT("int64 &inout parameter modifies in place"), Value, static_cast<int64>(10000000000LL));
+			TestRunner->TestEqual(TEXT("int64 & parameter modifies in place"), Value, static_cast<int64>(10000000000LL));
 		}
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void DecrementUInt(uint&inout)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void DecrementUInt(uint&)"));
 			uint32 Value = 3000000050u;
 			Invoker.AddArgRef(Value);
 			Invoker.Call();
-			TestRunner->TestEqual(TEXT("uint &inout parameter modifies in place"), Value, static_cast<uint32>(3000000000u));
+			TestRunner->TestEqual(TEXT("uint & parameter modifies in place"), Value, static_cast<uint32>(3000000000u));
 		}
 	}
 
@@ -3402,7 +3402,7 @@ TEST_CLASS_WITH_FLAGS(OriginalIntFunctionCoverage,"Angelscript.UnitTest.Bindings
 				}
 
 				UFUNCTION()
-				void WriteOut(int&out result)
+				void WriteOut(int& result)
 				{
 					result = 999;
 				}
@@ -3444,14 +3444,14 @@ TEST_CLASS_WITH_FLAGS(OriginalIntFunctionCoverage,"Angelscript.UnitTest.Bindings
 			TestRunner->TestEqual(TEXT("UFUNCTION uint parameters and return"), Result, static_cast<uint32>(3000000000u));
 		}
 
-		// UFUNCTION with &out parameter
+		// UFUNCTION with & parameter
 		{
 			FFunctionInvoker Invoker(*TestRunner, Actor, TEXT("WriteOut"));
 			int32 OutValue = 0;
 			Invoker.AddParam(0);
 			Invoker.Call();
 			Invoker.ReadParamAfterCall(0, OutValue);
-			TestRunner->TestEqual(TEXT("UFUNCTION int &out parameter"), OutValue, 999);
+			TestRunner->TestEqual(TEXT("UFUNCTION int & parameter"), OutValue, 999);
 		}
 	}
 
@@ -3463,30 +3463,30 @@ TEST_CLASS_WITH_FLAGS(OriginalIntFunctionCoverage,"Angelscript.UnitTest.Bindings
 		FAngelscriptEngineScope Scope(Engine);
 
 		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovIntFunc_ReferenceCombos", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
-		void DefaultAndOut(int&out Result, int Value = 10)
+		void DefaultAndOut(int& Result, int Value = 10)
 		{
 			Result = Value * 2;
 		}
 
-		void DefaultAndOutUsingDefault(int&out Result)
+		void DefaultAndOutUsingDefault(int& Result)
 		{
 			DefaultAndOut(Result);
 		}
 
-		void MultipleOutOrder(int Seed, int&out A, int&out B, int&out C)
+		void MultipleOutOrder(int Seed, int& A, int& B, int& C)
 		{
 			A = Seed + 1;
 			B = Seed + 2;
 			C = Seed + 3;
 		}
 
-		void PreserveInOut(int&inout Value)
+		void PreserveInOut(int& Value)
 		{
 			int Original = Value;
 			Value = Original * 2 + 1;
 		}
 
-		int ConstInValue(const int&in Value)
+		int ConstInValue(const int& Value)
 		{
 			return Value + 1;
 		}
@@ -3506,42 +3506,42 @@ TEST_CLASS_WITH_FLAGS(OriginalIntFunctionCoverage,"Angelscript.UnitTest.Bindings
 		}
 
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void DefaultAndOutUsingDefault(int&out)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void DefaultAndOutUsingDefault(int&)"));
 			int32 Result = 0;
 			Invoker.AddArgRef(Result);
-			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("default argument should combine with an int &out parameter")));
+			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("default argument should combine with an int & parameter")));
 			ASSERT_THAT(AreEqual(20, Result, TEXT("default argument should be applied when trailing int is omitted")));
 		}
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void DefaultAndOut(int&out, int)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void DefaultAndOut(int&, int)"));
 			int32 Result = 0;
 			Invoker.AddArgRef(Result).AddArg(7);
-			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("explicit argument should combine with an int &out parameter")));
+			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("explicit argument should combine with an int & parameter")));
 			ASSERT_THAT(AreEqual(14, Result, TEXT("explicit argument should override default before writing out")));
 		}
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void MultipleOutOrder(int, int&out, int&out, int&out)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void MultipleOutOrder(int, int&, int&, int&)"));
 			int32 A = 0;
 			int32 B = 0;
 			int32 C = 0;
 			Invoker.AddArg(40).AddArgRef(A).AddArgRef(B).AddArgRef(C);
-			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("multiple int &out parameters should execute")));
-			ASSERT_THAT(AreEqual(41, A, TEXT("first &out parameter should receive first assigned value")));
-			ASSERT_THAT(AreEqual(42, B, TEXT("second &out parameter should receive second assigned value")));
-			ASSERT_THAT(AreEqual(43, C, TEXT("third &out parameter should receive third assigned value")));
+			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("multiple int & parameters should execute")));
+			ASSERT_THAT(AreEqual(41, A, TEXT("first & parameter should receive first assigned value")));
+			ASSERT_THAT(AreEqual(42, B, TEXT("second & parameter should receive second assigned value")));
+			ASSERT_THAT(AreEqual(43, C, TEXT("third & parameter should receive third assigned value")));
 		}
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void PreserveInOut(int&inout)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void PreserveInOut(int&)"));
 			int32 Value = 20;
 			Invoker.AddArgRef(Value);
-			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("int &inout parameter should execute")));
-			ASSERT_THAT(AreEqual(41, Value, TEXT("int &inout parameter should see and update the initial caller value")));
+			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("int & parameter should execute")));
+			ASSERT_THAT(AreEqual(41, Value, TEXT("int & parameter should see and update the initial caller value")));
 		}
 		{
-			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("int ConstInValue(const int&in)"));
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("int ConstInValue(const int&)"));
 			const int32 Value = 41;
 			Invoker.AddArgRef(Value);
-			ASSERT_THAT(AreEqual(42, Invoker.CallAndReturn<int32>(INDEX_NONE), TEXT("const int &in parameter should read caller value")));
+			ASSERT_THAT(AreEqual(42, Invoker.CallAndReturn<int32>(INDEX_NONE), TEXT("const int & parameter should read caller value")));
 		}
 	}
 
@@ -3818,7 +3818,7 @@ TEST_CLASS_WITH_FLAGS(OriginalIntFunctionCoverage,"Angelscript.UnitTest.Bindings
 				}
 
 				UFUNCTION()
-				void SplitOut(int Input, int&out A, int&out B)
+				void SplitOut(int Input, int& A, int& B)
 				{
 					A = Input + 1;
 					B = Input + 2;
@@ -3907,14 +3907,14 @@ TEST_CLASS_WITH_FLAGS(OriginalIntFunctionCoverage,"Angelscript.UnitTest.Bindings
 			FFunctionInvoker Invoker(*TestRunner, Actor, TEXT("SplitOut"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("SplitOut should be invokable")));
 			Invoker.AddParam<int32>(40).AddParam<int32>(0).AddParam<int32>(0);
-			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("UFUNCTION int &out combination should execute through FFunctionInvoker")));
+			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("UFUNCTION int & combination should execute through FFunctionInvoker")));
 
 			int32 A = 0;
 			int32 B = 0;
 			ASSERT_THAT(IsTrue(Invoker.ReadParamAfterCall(1, A), TEXT("SplitOut should expose first out value after call")));
 			ASSERT_THAT(IsTrue(Invoker.ReadParamAfterCall(2, B), TEXT("SplitOut should expose second out value after call")));
-			ASSERT_THAT(AreEqual(41, A, TEXT("first UFUNCTION int &out parameter should preserve order")));
-			ASSERT_THAT(AreEqual(42, B, TEXT("second UFUNCTION int &out parameter should preserve order")));
+			ASSERT_THAT(AreEqual(41, A, TEXT("first UFUNCTION int & parameter should preserve order")));
+			ASSERT_THAT(AreEqual(42, B, TEXT("second UFUNCTION int & parameter should preserve order")));
 		}
 	}
 
@@ -4241,9 +4241,9 @@ static FString FormatIntegerType(asIScriptEngine& Engine,int32 Id)
 				if (Reference && (Flags & asTM_CONST)) Param = TEXT("const") + Param;
 				switch (Reference)
 				{
-				case asTM_INREF: Param += TEXT("&in"); break;
-				case asTM_OUTREF: Param += TEXT("&out"); break;
-				case asTM_INOUTREF: Param += TEXT("&inout"); break;
+				case asTM_INREF:
+				case asTM_OUTREF:
+				case asTM_INOUTREF: Param += TEXT("&"); break;
 				default: break;
 				}
 				if (Param != Params[ParamIndex]) { bMatches = false; break; }
@@ -4423,7 +4423,7 @@ struct FAngelscriptTestExecutor
 	FAngelscriptTestExecutor& AddArgAddress(void* Ptr) { return SetArg([&]{ return Context->SetArgAddress(NextArgIndex, Ptr); }); }
 
 	/**
-	 * Bind a reference-style argument (AS `&in` / `&out` / `&inout`) to the
+	 * Bind a reference-style argument (AS `const T&` / `T&`) to the
 	 * supplied live storage. The caller owns the lifetime and can read out
 	 * any modifications after `Execute()` returns.
 	 */

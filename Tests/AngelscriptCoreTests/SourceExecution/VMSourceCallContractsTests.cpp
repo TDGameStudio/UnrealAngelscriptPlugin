@@ -346,7 +346,7 @@ TEST_CASE("AngelscriptCore.SourceExecution.VMSourceCallContracts.NativeFillBumpP
 	FContractHost Host;
 	CHECK(Host.Initialize());
 	FSourceExecutionInput Input(
-		TEXT("void ForwardFill(int&out X) { Host::Fill(X); } void ForwardBump(int&inout X) { Host::Bump(X); } int ForwardPeek(const int&in X) { return Host::Peek(X); } int Run() { int A = 0; ForwardFill(A); ForwardBump(A); return ForwardPeek(A); }"),
+		TEXT("void ForwardFill(int& X) { Host::Fill(X); } void ForwardBump(int& X) { Host::Bump(X); } int ForwardPeek(const int& X) { return Host::Peek(X); } int Run() { int A = 0; ForwardFill(A); ForwardBump(A); return ForwardPeek(A); }"),
 		Host.Fixture.Context, Host.Fixture.Set.Get());
 	asCBuilder Builder(Input.Sources, Input.Options);
 	{ INFO(TCHAR_TO_UTF8(*(DescribeBuilderFailure(Builder)))); CHECK(Builder.RunThrough()); }
@@ -362,14 +362,14 @@ TEST_CASE("AngelscriptCore.SourceExecution.VMSourceCallContracts.NativeFillBumpP
 TEST_CASE("AngelscriptCore.SourceExecution.VMSourceCallContracts.ScriptFillRunsThenLiteralOutRejects", "[SourceExecution][VMSourceCallContracts]")
 {
 	using namespace VMSourceCallContractsPrivate;
-	FSourceExecutionInput Valid(TEXT("void Fill(int&out X) { int T = 41; X = T; } int Ok() { int A = 0; Fill(A); return A; }"));
+	FSourceExecutionInput Valid(TEXT("void Fill(int& X) { int T = 41; X = T; } int Ok() { int A = 0; Fill(A); return A; }"));
 	asCBuilder ValidBuilder(Valid.Sources, Valid.Options);
 	{ INFO(TCHAR_TO_UTF8(*(DescribeBuilderFailure(ValidBuilder)))); CHECK(ValidBuilder.RunThrough()); }
 	int32 Value = 0;
 	CHECK(ExecuteNamed(ValidBuilder, "Ok", Value));
 	CHECK(Value == 41);
 
-	FSourceExecutionInput Invalid(TEXT("void Fill(int&out X) { X = 41; } int Run() { Fill(1); return 0; }"));
+	FSourceExecutionInput Invalid(TEXT("void Fill(int& X) { X = 41; } int Run() { Fill(1); return 0; }"));
 	asCBuilder InvalidBuilder(Invalid.Sources, Invalid.Options);
 	CHECK_FALSE(InvalidBuilder.RunThrough());
 	FSessionEmission Emitted = EmitFromSession(InvalidBuilder);
@@ -398,7 +398,7 @@ TEST_CASE("AngelscriptCore.SourceExecution.VMSourceCallContracts.ConstOutRvalueM
 	CHECK(GNativeRefCalls == 0);
 
 	FSourceExecutionInput OutRvalue(
-		TEXT("void Fill(int&out X) { X = 41; } int Run() { Fill(1); return 0; }"));
+		TEXT("void Fill(int& X) { X = 41; } int Run() { Fill(1); return 0; }"));
 	asCBuilder OutBuilder(OutRvalue.Sources, OutRvalue.Options);
 	CHECK_FALSE(OutBuilder.RunThrough());
 }

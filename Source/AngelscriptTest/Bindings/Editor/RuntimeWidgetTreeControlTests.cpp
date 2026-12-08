@@ -230,7 +230,7 @@ int VerifyMissing()
     Missing.SetRootWidget(Root);
     if (Missing.GetRootWidget() != nullptr) return 2;
     if (Missing.RemoveWidget(Root)) return 3;
-    UWidget Absent = Missing.ConstructWidget(UTextBlock::StaticClass(), n"Absent");
+    UWidget Absent = Missing.ConstructWidget(UTextBlock::StaticClass(), FName("Absent"));
     if (Absent != nullptr) return 4;
     return WithTree.GetRootWidget() == Root ? 0 : 5;
 }
@@ -238,7 +238,7 @@ int InvalidClass()
 {
     UUserWidget Widget = Cast<UUserWidget>(FindObject("__WITH__"));
     UClass InvalidWidgetClass = AActor::StaticClass();
-    Widget.ConstructWidget(InvalidWidgetClass, n"Invalid");
+    Widget.ConstructWidget(InvalidWidgetClass, FName("Invalid"));
     return 1;
 }
 int RootStillPresent()
@@ -277,7 +277,7 @@ int VerifyLookup()
     if (Widget == nullptr) return 1;
     if (FindObject(Widget, "WidgetTree") == nullptr) return 2;
     if (FindObject(Widget, "DoesNotExist") != nullptr) return 3;
-    if (Widget.GetRootWidget().GetName() != n"LookupRoot") return 4;
+    if (Widget.GetRootWidget().GetName() != FName("LookupRoot")) return 4;
     return 0;
 }
 int RemoveRoot()

@@ -66,28 +66,28 @@ TEST_CLASS_WITH_FLAGS(SoftReferenceFunctionLibrary, "Angelscript.UnitTest.Bindin
 				UFUNCTION() int StartObjectSuccessLoad()
 				{
 					FOnSoftObjectLoaded Delegate;
-					Delegate.BindUFunction(this, n"HandleObjectSuccess");
+					Delegate.BindUFunction(this, FName("HandleObjectSuccess"));
 					TSoftObjectPtr<UTexture2D>(FSoftObjectPath("$SUCCESS_TEXTURE_PATH$")).LoadAsync(Delegate);
 					return 1;
 				}
 				UFUNCTION() int StartObjectFailureLoad()
 				{
 					FOnSoftObjectLoaded Delegate;
-					Delegate.BindUFunction(this, n"HandleObjectFailure");
+					Delegate.BindUFunction(this, FName("HandleObjectFailure"));
 					TSoftObjectPtr<UTexture2D>(FSoftObjectPath("$MISSING_OBJECT_PATH$")).LoadAsync(Delegate);
 					return 1;
 				}
 				UFUNCTION() int StartClassSuccessLoad()
 				{
 					FOnSoftClassLoaded Delegate;
-					Delegate.BindUFunction(this, n"HandleClassSuccess");
+					Delegate.BindUFunction(this, FName("HandleClassSuccess"));
 					TSoftClassPtr<AActor>(FSoftObjectPath("$SUCCESS_CLASS_PATH$")).LoadAsync(Delegate);
 					return 1;
 				}
 				UFUNCTION() int StartClassFailureLoad()
 				{
 					FOnSoftClassLoaded Delegate;
-					Delegate.BindUFunction(this, n"HandleClassFailure");
+					Delegate.BindUFunction(this, FName("HandleClassFailure"));
 					TSoftClassPtr<AActor>(FSoftObjectPath("$MISSING_CLASS_PATH$")).LoadAsync(Delegate);
 					return 1;
 				}

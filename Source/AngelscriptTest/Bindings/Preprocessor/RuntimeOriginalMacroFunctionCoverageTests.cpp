@@ -143,7 +143,7 @@ public:
 					DefaultToSelf="Target",
 					HidePin="Target",
 					AutoCreateRefTerm="OptionalLabel"))
-				void VisibleAction(UObject Target, int RequiredValue, int OptionalValue, const FString&in OptionalLabel)
+				void VisibleAction(UObject Target, int RequiredValue, int OptionalValue, const FString& OptionalLabel)
 				{
 					StoredValue = RequiredValue + OptionalValue + OptionalLabel.Len();
 					if (Target != nullptr)

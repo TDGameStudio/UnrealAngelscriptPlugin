@@ -119,7 +119,7 @@ TEST_CLASS_WITH_FLAGS(InputBoundariesCoverage, "Angelscript.UnitTest.Runtime",
 					SpaceJustReleased = WasInputKeyJustReleased(EKeys::SpaceBar);
 
 					// Query axis value
-					MoveForwardAxisValue = GetInputAxisValue(n"MoveForward");
+					MoveForwardAxisValue = GetInputAxisValue(FName("MoveForward"));
 
 					// Query key hold time
 					KeyDownTime = GetInputKeyTimeDown(EKeys::W);

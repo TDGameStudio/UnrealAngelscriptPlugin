@@ -150,7 +150,7 @@ TEST_CLASS_WITH_FLAGS(UClassComponentOverrideCoverage, "Angelscript.UnitTest.Run
 						Logic.GetOwner() == this;
 					DelayedAttachResolved =
 						DelayedChild.GetAttachParent() == SecondScene &&
-						DelayedChild.GetAttachSocketName() == n"DelayedSocket";
+						DelayedChild.GetAttachSocketName() == FName("DelayedSocket");
 				}
 			}
 			)AS");
@@ -385,7 +385,7 @@ TEST_CLASS_WITH_FLAGS(UClassComponentOverrideCoverage, "Angelscript.UnitTest.Run
 					ReplacementPropertiesAssigned = true;
 					ReplacementAttachmentPreserved =
 						ReplacementScene.GetAttachParent() == Root &&
-						ReplacementScene.GetAttachSocketName() == n"BaseSocket";
+						ReplacementScene.GetAttachSocketName() == FName("BaseSocket");
 					ReplacementLogicAssigned =
 						ReplacementLogic.GetOwner() == this;
 					ChildDefaultAttachedToInheritedRoot =

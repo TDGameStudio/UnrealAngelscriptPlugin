@@ -103,9 +103,9 @@ static FString FormatIntegerType(asIScriptEngine& Engine,int32 Id)
 				if (Reference && (Flags & asTM_CONST)) Param = TEXT("const") + Param;
 				switch (Reference)
 				{
-				case asTM_INREF: Param += TEXT("&in"); break;
-				case asTM_OUTREF: Param += TEXT("&out"); break;
-				case asTM_INOUTREF: Param += TEXT("&inout"); break;
+				case asTM_INREF:
+				case asTM_OUTREF:
+				case asTM_INOUTREF: Param += TEXT("&"); break;
 				default: break;
 				}
 				if (Param != Params[ParamIndex]) { bMatches = false; break; }
@@ -248,7 +248,7 @@ struct FAngelscriptTestExecutor
 	FAngelscriptTestExecutor& AddArgAddress(void* Ptr) { return SetArg([&]{ return Context->SetArgAddress(NextArgIndex, Ptr); }); }
 
 	/**
-	 * Bind a reference-style argument (AS `&in` / `&out` / `&inout`) to the
+	 * Bind a reference-style argument (AS `const T&` / `T&`) to the
 	 * supplied live storage. The caller owns the lifetime and can read out
 	 * any modifications after `Execute()` returns.
 	 */
@@ -1276,43 +1276,43 @@ class ATestActorCreateComponent : AActor
 	UFUNCTION()
 	USceneComponent CreateDynamicRootForCpp()
 	{
-		return Cast<USceneComponent>(CreateComponent(USceneComponent::StaticClass(), n"DynamicRoot"));
+		return Cast<USceneComponent>(CreateComponent(USceneComponent::StaticClass(), FName("DynamicRoot")));
 	}
 
 	UFUNCTION()
 	USceneComponent CreateDynamicChildForCpp()
 	{
-		return Cast<USceneComponent>(CreateComponent(USceneComponent::StaticClass(), n"DynamicChild"));
+		return Cast<USceneComponent>(CreateComponent(USceneComponent::StaticClass(), FName("DynamicChild")));
 	}
 
 	UFUNCTION()
 	UBillboardComponent CreateDynamicBillboardForCpp()
 	{
-		return Cast<UBillboardComponent>(CreateComponent(UBillboardComponent::StaticClass(), n"DynamicBillboard"));
+		return Cast<UBillboardComponent>(CreateComponent(UBillboardComponent::StaticClass(), FName("DynamicBillboard")));
 	}
 
 	UFUNCTION()
 	USceneComponent CreateNamedSceneForCpp()
 	{
-		return Cast<USceneComponent>(CreateComponent(USceneComponent::StaticClass(), n"CppReturnedNamedScene"));
+		return Cast<USceneComponent>(CreateComponent(USceneComponent::StaticClass(), FName("CppReturnedNamedScene")));
 	}
 
 	UFUNCTION()
 	UActorComponent FindDynamicRootForCpp()
 	{
-		return GetComponent(USceneComponent::StaticClass(), n"DynamicRoot");
+		return GetComponent(USceneComponent::StaticClass(), FName("DynamicRoot"));
 	}
 
 	UFUNCTION()
 	UActorComponent FindDynamicBillboardForCpp()
 	{
-		return GetComponent(UBillboardComponent::StaticClass(), n"DynamicBillboard");
+		return GetComponent(UBillboardComponent::StaticClass(), FName("DynamicBillboard"));
 	}
 
 	UFUNCTION()
 	UActorComponent FindDynamicBillboardAsWrongTypeForCpp()
 	{
-		return GetComponent(UStaticMeshComponent::StaticClass(), n"DynamicBillboard");
+		return GetComponent(UStaticMeshComponent::StaticClass(), FName("DynamicBillboard"));
 	}
 }
 )AS"),
@@ -1418,25 +1418,25 @@ class ATestActorGetComponent : AActor
 	UFUNCTION()
 	UActorComponent FindRootByClassAndNameForCpp()
 	{
-		return GetComponent(USceneComponent::StaticClass(), n"RootScene");
+		return GetComponent(USceneComponent::StaticClass(), FName("RootScene"));
 	}
 
 	UFUNCTION()
 	UActorComponent FindMeshByParentClassAndNameForCpp()
 	{
-		return GetComponent(USceneComponent::StaticClass(), n"Mesh");
+		return GetComponent(USceneComponent::StaticClass(), FName("Mesh"));
 	}
 
 	UFUNCTION()
 	UActorComponent FindBillboardWithWrongClassForCpp()
 	{
-		return GetComponent(UStaticMeshComponent::StaticClass(), n"Billboard");
+		return GetComponent(UStaticMeshComponent::StaticClass(), FName("Billboard"));
 	}
 
 	UFUNCTION()
 	UActorComponent FindMissingSceneByNameForCpp()
 	{
-		return GetComponent(USceneComponent::StaticClass(), n"MissingScene");
+		return GetComponent(USceneComponent::StaticClass(), FName("MissingScene"));
 	}
 
 	UFUNCTION()
@@ -1520,7 +1520,7 @@ class ATestActorGetOrCreateComponent : AActor
 	UFUNCTION()
 	UActorComponent GetExistingRootByNameForCpp()
 	{
-		return GetOrCreateComponent(USceneComponent::StaticClass(), n"RootScene");
+		return GetOrCreateComponent(USceneComponent::StaticClass(), FName("RootScene"));
 	}
 
 	UFUNCTION()
@@ -1532,25 +1532,25 @@ class ATestActorGetOrCreateComponent : AActor
 	UFUNCTION()
 	USceneComponent CreateLazySceneForCpp()
 	{
-		return Cast<USceneComponent>(GetOrCreateComponent(USceneComponent::StaticClass(), n"LazyScene"));
+		return Cast<USceneComponent>(GetOrCreateComponent(USceneComponent::StaticClass(), FName("LazyScene")));
 	}
 
 	UFUNCTION()
 	UActorComponent GetLazySceneAgainForCpp()
 	{
-		return GetOrCreateComponent(USceneComponent::StaticClass(), n"LazyScene");
+		return GetOrCreateComponent(USceneComponent::StaticClass(), FName("LazyScene"));
 	}
 
 	UFUNCTION()
 	UBillboardComponent CreateLazyBillboardForCpp()
 	{
-		return Cast<UBillboardComponent>(GetOrCreateComponent(UBillboardComponent::StaticClass(), n"LazyBillboard"));
+		return Cast<UBillboardComponent>(GetOrCreateComponent(UBillboardComponent::StaticClass(), FName("LazyBillboard")));
 	}
 
 	UFUNCTION()
 	UActorComponent GetLazyBillboardBySceneClassForCpp()
 	{
-		return GetOrCreateComponent(USceneComponent::StaticClass(), n"LazyBillboard");
+		return GetOrCreateComponent(USceneComponent::StaticClass(), FName("LazyBillboard"));
 	}
 }
 )AS"),
@@ -1941,7 +1941,7 @@ class ATestActorReturnComponentsToCpp : AActor
 	UFUNCTION()
 	USceneComponent ReturnCreatedNamedSceneForCpp()
 	{
-		return Cast<USceneComponent>(CreateComponent(USceneComponent::StaticClass(), n"CppExplicitNamedScene"));
+		return Cast<USceneComponent>(CreateComponent(USceneComponent::StaticClass(), FName("CppExplicitNamedScene")));
 	}
 
 	UFUNCTION()

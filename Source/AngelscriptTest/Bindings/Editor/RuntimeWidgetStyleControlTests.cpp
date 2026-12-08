@@ -27,10 +27,10 @@ namespace AngelscriptWidgetStyleTests
 				FSlateColor LinearColor = FSlateColor(FLinearColor(0.2f, 0.4f, 0.6f, 1.0f));
 				FSlateColor TableColor = FSlateColor(EStyleColor::Foreground);
 				FSlateBrush ColorBrush = FSlateBrush(FLinearColor(0.9f, 0.1f, 0.2f, 1.0f));
-				FSlateBrush StyleBrush = FSlateBrush(n"WhiteBrush");
+				FSlateBrush StyleBrush = FSlateBrush(FName("WhiteBrush"));
 
-				UImage Image = Cast<UImage>(MakeWidget(UImage::StaticClass(), n"SlateStyleImageProbe"));
-				UTextBlock Text = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), n"SlateStyleTextProbe"));
+				UImage Image = Cast<UImage>(MakeWidget(UImage::StaticClass(), FName("SlateStyleImageProbe")));
+				UTextBlock Text = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), FName("SlateStyleTextProbe")));
 				if (Image == nullptr || Text == nullptr)
 				{
 					return 0;
@@ -46,7 +46,7 @@ namespace AngelscriptWidgetStyleTests
     static const TCHAR* OriginalComboSource = TEXT(R"AS(
 			int ComboBoxStringOptions()
 			{
-				UComboBoxString Combo = Cast<UComboBoxString>(MakeWidget(UComboBoxString::StaticClass(), n"ComboProbe"));
+				UComboBoxString Combo = Cast<UComboBoxString>(MakeWidget(UComboBoxString::StaticClass(), FName("ComboProbe")));
 				if (Combo == nullptr)
 				{
 					return 0;
@@ -80,9 +80,9 @@ namespace AngelscriptWidgetStyleTests
 
 			int PanelWidgetBaseOperations()
 			{
-				UPanelWidget Panel = Cast<UPanelWidget>(MakeWidget(UVerticalBox::StaticClass(), n"PanelBaseProbe"));
-				UTextBlock First = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), n"PanelBaseFirst"));
-				UTextBlock Second = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), n"PanelBaseSecond"));
+				UPanelWidget Panel = Cast<UPanelWidget>(MakeWidget(UVerticalBox::StaticClass(), FName("PanelBaseProbe")));
+				UTextBlock First = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), FName("PanelBaseFirst")));
+				UTextBlock Second = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), FName("PanelBaseSecond")));
 				if (Panel == nullptr || First == nullptr || Second == nullptr)
 				{
 					return 0;
@@ -111,7 +111,7 @@ namespace AngelscriptWidgetStyleTests
 
 			int SizeBoxOverrideAccessors()
 			{
-				USizeBox SizeBox = Cast<USizeBox>(MakeWidget(USizeBox::StaticClass(), n"SizeBoxRoundTripProbe"));
+				USizeBox SizeBox = Cast<USizeBox>(MakeWidget(USizeBox::StaticClass(), FName("SizeBoxRoundTripProbe")));
 				if (SizeBox == nullptr)
 				{
 					return 0;
@@ -125,7 +125,7 @@ namespace AngelscriptWidgetStyleTests
 
 			int SlateBrushFieldRoundTrip()
 			{
-				UImage Image = Cast<UImage>(MakeWidget(UImage::StaticClass(), n"BrushFieldProbe"));
+				UImage Image = Cast<UImage>(MakeWidget(UImage::StaticClass(), FName("BrushFieldProbe")));
 				if (Image == nullptr)
 				{
 					return 0;
@@ -141,7 +141,7 @@ namespace AngelscriptWidgetStyleTests
 			)AS");
     static const TCHAR* AdditionalStyleSource = TEXT(R"AS(            int UpdateStyleValues(UImage Image, UTextBlock Text, bool Alternate)
             {
-                FSlateBrush Named = FSlateBrush(n"WhiteBrush");
+                FSlateBrush Named = FSlateBrush(FName("WhiteBrush"));
                 FSlateBrush Copy = Named;
                 Copy.ImageSize = FVector2f(Alternate ? 96.0f : 48.0f, Alternate ? 40.0f : 24.0f);
                 Copy.DrawAs = ESlateBrushDrawType::Box;

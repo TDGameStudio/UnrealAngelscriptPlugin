@@ -851,7 +851,7 @@ public:
 					int Input,
 					int Scale,
 					int Offset,
-					const FString&in Label)
+					const FString& Label)
 				{
 					return Input * Scale + Offset + Label.Len();
 				}

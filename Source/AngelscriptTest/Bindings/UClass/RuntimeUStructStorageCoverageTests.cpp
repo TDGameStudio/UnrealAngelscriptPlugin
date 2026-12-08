@@ -567,9 +567,9 @@ inline bool GetOptionalIsSetByPath(FAutomationTestBase& Test, UObject* Object, F
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					FHashableStructKey Alpha = MakeKey(1, n"Alpha");
-					FHashableStructKey AlphaDuplicate = MakeKey(1, n"Alpha");
-					FHashableStructKey Beta = MakeKey(2, n"Beta");
+					FHashableStructKey Alpha = MakeKey(1, FName("Alpha"));
+					FHashableStructKey AlphaDuplicate = MakeKey(1, FName("Alpha"));
+					FHashableStructKey Beta = MakeKey(2, FName("Beta"));
 
 					StructToIntMap.Add(Alpha, 10);
 					StructToIntMap.Add(Beta, 20);

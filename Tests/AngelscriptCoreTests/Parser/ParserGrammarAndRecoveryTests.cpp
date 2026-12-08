@@ -48,7 +48,7 @@ namespace AngelscriptCoreTests_Parser_ParserGrammarAndRecoveryTests
 		REQUIRE(Found.Num() == 1);
 	}
 
-	TEST_CASE("AngelscriptCore.Parser.Grammar.ControlFlowSwitchFallthroughAndLoops", "[Parser][Grammar]")
+	TEST_CASE("AngelscriptCore.Parser.Grammar.ControlFlowSwitchAndLoops", "[Parser][Grammar]")
 	{
 		const FString Source = TEXT(
 			"int Evaluate(int x) {\n"
@@ -56,7 +56,6 @@ namespace AngelscriptCoreTests_Parser_ParserGrammarAndRecoveryTests
 			"    switch (x) {\n"
 			"        case 0:\n"
 			"            acc += 1;\n"
-			"            fallthrough;\n"
 			"        case 1:\n"
 			"            acc += 2;\n"
 			"            break;\n"
@@ -70,6 +69,10 @@ namespace AngelscriptCoreTests_Parser_ParserGrammarAndRecoveryTests
 			"        ++i;\n"
 			"    } while (i < 3);\n"
 			"    return acc;\n"
+			"}\n"
+			"int UseFallthroughAsIdentifier(int fallthrough) {\n"
+			"    int result = fallthrough + 1;\n"
+			"    return result;\n"
 			"}\n");
 
 		FSessionRun Run({{TEXT("ControlFlowGrammar.as"), Source}});
@@ -79,6 +82,9 @@ namespace AngelscriptCoreTests_Parser_ParserGrammarAndRecoveryTests
 		auto* Fn = Run.Function(TEXT("Evaluate"));
 		REQUIRE(Fn != nullptr);
 		CHECK(Fn->GetBody() != nullptr);
+		auto* IdentFn = Run.Function(TEXT("UseFallthroughAsIdentifier"));
+		REQUIRE(IdentFn != nullptr);
+		CHECK(IdentFn->GetBody() != nullptr);
 	}
 
 	TEST_CASE("AngelscriptCore.Parser.Recovery.MalformedDeclarationsAndStatementsStillCollectSurvivors", "[Parser][Recovery]")

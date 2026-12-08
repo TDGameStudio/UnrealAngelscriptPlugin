@@ -179,7 +179,7 @@ TEST_CASE("AngelscriptCore.SourceExecution.VMSourceAdmission.UnsupportedBodyPubl
 		"int Good() { return 1; } "
 		"class Range { int opForBegin() const; bool opForEnd(int Iterator) const; "
 		"void opForNext(int Iterator) const; int opForValue(int Iterator) const; } "
-		"int Bad(Range Values) { int Sum = 0; foreach (auto Value : Values) { Sum += Value; } return Sum; }"));
+		"int Bad(Range Values) { int Sum = 0; for (auto Value : Values) { Sum += Value; } return Sum; }"));
 	asCBuilder Builder(Input.Sources, Input.Options);
 	{ INFO(TCHAR_TO_UTF8(*(DescribeBuilderFailure(Builder)))); CHECK(Builder.RunThrough(asEBuilderStage::DefinitionsFrozen)); }
 	FSessionEmission Emitted = EmitFromSession(Builder);

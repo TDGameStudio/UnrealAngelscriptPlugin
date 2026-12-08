@@ -435,7 +435,7 @@ public:
 				{
 					EHotReloadCreatedState State = EHotReloadCreatedState::Beta;
 					int Result = State == EHotReloadCreatedState::Beta ? 2 : 0;
-					Log(n"HotReloadEnumDelegateTests", "Created V1 RunCreatedEnumProbe State=Beta Result=" + Result);
+					UE_LOGFMT(HotReloadEnumDelegateTests, Log, "Created V1 RunCreatedEnumProbe State=Beta Result={}", Result);
 					return Result;
 				}
 				)AS");
@@ -527,7 +527,7 @@ public:
 				{
 					EHotReloadChangedState State = EHotReloadChangedState::Beta;
 					int Result = State == EHotReloadChangedState::Beta ? 4 : 0;
-					Log(n"HotReloadEnumDelegateTests", "Changed V1 RunChangedEnumProbe State=Beta Result=" + Result);
+					UE_LOGFMT(HotReloadEnumDelegateTests, Log, "Changed V1 RunChangedEnumProbe State=Beta Result={}", Result);
 					return Result;
 				}
 				)AS");
@@ -603,7 +603,7 @@ public:
 				{
 					EHotReloadChangedState State = EHotReloadChangedState::Gamma;
 					int Result = State == EHotReloadChangedState::Gamma ? 9 : 0;
-					Log(n"HotReloadEnumDelegateTests", "Changed V2 RunChangedEnumProbe State=Gamma Result=" + Result);
+					UE_LOGFMT(HotReloadEnumDelegateTests, Log, "Changed V2 RunChangedEnumProbe State=Gamma Result={}", Result);
 					return Result;
 				}
 				)AS");

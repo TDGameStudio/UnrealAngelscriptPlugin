@@ -371,7 +371,7 @@ public:
 					void SetupInput(UEnhancedInputComponent InputComp)
 					{
 						FEnhancedInputActionHandlerDynamicSignature Delegate;
-						Delegate.BindUFunction(this, n"OnJumpTriggered");
+						Delegate.BindUFunction(this, FName("OnJumpTriggered"));
 						InputComp.BindAction(InputJump, ETriggerEvent::Triggered, Delegate);
 					}
 				}

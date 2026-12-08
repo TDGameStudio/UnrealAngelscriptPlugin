@@ -101,7 +101,7 @@ TEST_CLASS_WITH_FLAGS(CompilerEndToEndShapeCoverage,"Angelscript.UnitTest.Bindin
 		TArray<FName> Tags;
 
 		default Score = 21;
-		default Tags.Add(n"Alpha");
+		default Tags.Add(FName("Alpha"));
 	}
 	)"));
 

@@ -49,13 +49,13 @@ TEST_CLASS_WITH_FLAGS(WidgetEvents,"Angelscript.UnitTest.Runtime",EAutomationTes
 				UFUNCTION()
 				void Bind(UButton Button, UCheckBox CheckBox, UEditableText Editable)
 				{
-					Button.OnClicked.AddUFunction(this, n"HandleClicked");
-					Button.OnPressed.AddUFunction(this, n"HandlePressed");
-					Button.OnReleased.AddUFunction(this, n"HandleReleased");
-					Button.OnHovered.AddUFunction(this, n"HandleHovered");
-					Button.OnUnhovered.AddUFunction(this, n"HandleUnhovered");
-					CheckBox.OnCheckStateChanged.AddUFunction(this, n"HandleCheckStateChanged");
-					Editable.OnTextChanged.AddUFunction(this, n"HandleTextChanged");
+					Button.OnClicked.AddUFunction(this, FName("HandleClicked"));
+					Button.OnPressed.AddUFunction(this, FName("HandlePressed"));
+					Button.OnReleased.AddUFunction(this, FName("HandleReleased"));
+					Button.OnHovered.AddUFunction(this, FName("HandleHovered"));
+					Button.OnUnhovered.AddUFunction(this, FName("HandleUnhovered"));
+					CheckBox.OnCheckStateChanged.AddUFunction(this, FName("HandleCheckStateChanged"));
+					Editable.OnTextChanged.AddUFunction(this, FName("HandleTextChanged"));
 				}
 
 				UFUNCTION()
@@ -96,7 +96,7 @@ TEST_CLASS_WITH_FLAGS(WidgetEvents,"Angelscript.UnitTest.Runtime",EAutomationTes
 				}
 
 				UFUNCTION()
-				void HandleTextChanged(const FText&in Text)
+				void HandleTextChanged(const FText& Text)
 				{
 					TextChangedCount += 1;
 					LastText = Text.ToString();
@@ -194,13 +194,13 @@ TEST_CLASS_WITH_FLAGS(WidgetEvents,"Angelscript.UnitTest.Runtime",EAutomationTes
 				UFUNCTION()
 				void Bind(UEditableText Editable, USlider Slider, UComboBoxString Combo)
 				{
-					Editable.OnTextCommitted.AddUFunction(this, n"HandleTextCommitted");
-					Slider.OnValueChanged.AddUFunction(this, n"HandleSliderValueChanged");
-					Combo.OnSelectionChanged.AddUFunction(this, n"HandleSelectionChanged");
+					Editable.OnTextCommitted.AddUFunction(this, FName("HandleTextCommitted"));
+					Slider.OnValueChanged.AddUFunction(this, FName("HandleSliderValueChanged"));
+					Combo.OnSelectionChanged.AddUFunction(this, FName("HandleSelectionChanged"));
 				}
 
 				UFUNCTION()
-				void HandleTextCommitted(const FText&in Text, ETextCommit CommitMethod)
+				void HandleTextCommitted(const FText& Text, ETextCommit CommitMethod)
 				{
 					TextCommittedCount += 1;
 					LastCommittedText = Text.ToString();

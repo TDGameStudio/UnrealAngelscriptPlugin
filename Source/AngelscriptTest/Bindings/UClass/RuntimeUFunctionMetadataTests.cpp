@@ -249,7 +249,7 @@ TEST_CLASS_WITH_FLAGS(UFunctionMetadata,"Angelscript.UnitTest.Runtime",EAutomati
 					DefaultToSelf="Target",
 					HidePin="Target",
 					AutoCreateRefTerm="OptionalLabel"))
-				void ConfigureAdvanced(UObject Target, int RequiredValue, int OptionalValue, const FString&in OptionalLabel)
+				void ConfigureAdvanced(UObject Target, int RequiredValue, int OptionalValue, const FString& OptionalLabel)
 				{
 				}
 			}

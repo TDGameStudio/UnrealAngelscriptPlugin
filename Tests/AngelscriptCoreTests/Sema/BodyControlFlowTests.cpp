@@ -83,7 +83,7 @@ namespace BodyControlFlowTests
 	TEST_CASE("AngelscriptCore.Sema.BodiesControlFlow.SwitchRetainsNormalizedCasesAndExactControlTargets", "[Sema][BodiesControlFlow]")
 {
 		FSessionRun Run({{TEXT("Switch.as"),
-			TEXT("int F(int Value) { switch (Value) { case 1: Value += 1; fallthrough; case 2: break; default: return Value; } return Value; }")}});
+			TEXT("int F(int Value) { switch (Value) { case 1: Value += 1; break; case 2: break; default: return Value; } return Value; }")}});
 		CHECK(Run.ResolveDeclarations());
 		CHECK(Run.Session->AnalyzeBodies(1));
 		auto* Switch = AS_NAMESPACE_QUALIFIER dyn_cast<AS_NAMESPACE_QUALIFIER asCSwitchStmt>(BodyOf(Run, TEXT("F"))->GetStatements()[0]);
@@ -94,8 +94,7 @@ namespace BodyControlFlowTests
 		CHECK(First->HasResolvedValue());
 		CHECK((First->GetResolvedValueBits()) == (static_cast<uint64>(1)));
 		CHECK((Second->GetResolvedValueBits()) == (static_cast<uint64>(2)));
-		auto* Fallthrough = AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCFallthroughStmt>(First->GetStatements().Last());
-		CHECK(Fallthrough->GetTarget() == Second);
+		CHECK(AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCBreakStmt>(First->GetStatements().Last())->GetTarget() == Switch);
 		CHECK(AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCBreakStmt>(Second->GetStatements().Last())->GetTarget() == Switch);
 		CHECK(Run.Session->VerifyAST());
 	}
@@ -104,7 +103,7 @@ namespace BodyControlFlowTests
 {
 		FSessionRun Run({{TEXT("DefaultOrder.as"),
 			TEXT("int Only(int Value) { switch (Value) { default: break; } return Value; } "
-				"int Ordered(int Value) { switch (Value) { default: fallthrough; case 7: break; } return Value; }")}});
+				"int Ordered(int Value) { switch (Value) { default: break; case 7: break; } return Value; }")}});
 		CHECK(Run.ResolveDeclarations());
 		CHECK(Run.Session->AnalyzeBodies(1));
 		auto* Only = AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCSwitchStmt>(BodyOf(Run, TEXT("Only"))->GetStatements()[0]);
@@ -112,12 +111,11 @@ namespace BodyControlFlowTests
 		REQUIRE((Only->GetClauses().Num()) == (1));
 		REQUIRE((AS_NAMESPACE_QUALIFIER dyn_cast<AS_NAMESPACE_QUALIFIER asCDefaultStmt>(Only->GetClauses()[0])) != nullptr);
 		REQUIRE((AS_NAMESPACE_QUALIFIER dyn_cast<AS_NAMESPACE_QUALIFIER asCDefaultStmt>(Ordered->GetClauses()[0])) != nullptr);
-		auto* Fallthrough = AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCFallthroughStmt>(Ordered->GetClauses()[0]->GetStatements()[0]);
-		CHECK(Fallthrough->GetTarget() == Ordered->GetClauses()[1]);
+		CHECK(AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCBreakStmt>(Ordered->GetClauses()[0]->GetStatements()[0])->GetTarget() == Ordered);
 		CHECK(Run.Session->VerifyAST());
 	}
 
-	TEST_CASE("AngelscriptCore.Sema.BodiesControlFlow.SwitchRejectsDuplicateLabelsInvalidFallthroughAndUnscopedDeclarations", "[Sema][BodiesControlFlow]")
+	TEST_CASE("AngelscriptCore.Sema.BodiesControlFlow.SwitchRejectsDuplicateLabelsBareFallthroughAndUnscopedDeclarations", "[Sema][BodiesControlFlow]")
 {
 		for (const TCHAR* Clauses :
 			{TEXT("case 1: break; case 1: break;"),
@@ -155,21 +153,18 @@ namespace BodyControlFlowTests
 {
 		FSessionRun Run({{TEXT("Foreach.as"), TEXT(
 			"class Range { int opForBegin() const; bool opForEnd(int Iterator) const; "
-			"void opForNext(int Iterator) const; int opForValue(int Iterator) const; int opForKey(int Iterator) const; } "
-			"int F(Range Values) { int Sum = 0; foreach (auto Value, auto Key : Values) { Sum += Value + Key; } return Sum; }")}});
+			"void opForNext(int Iterator) const; int opForValue(int Iterator) const; } "
+			"int F(Range Values) { int Sum = 0; for (auto Value : Values) { Sum += Value; } return Sum; }")}});
 		CHECK(Run.ResolveDeclarations());
 		CHECK(Run.Session->AnalyzeBodies(1));
 		auto* Foreach = AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCForeachStmt>(BodyOf(Run, TEXT("F"))->GetStatements()[1]);
 		REQUIRE((Foreach->GetValueStatement()) != nullptr);
-		REQUIRE((Foreach->GetKeyStatement()) != nullptr);
 		CHECK(Foreach->GetValueStatement()->GetDeclaration()->GetResolvedQualType().IsValid());
-		CHECK(Foreach->GetKeyStatement()->GetDeclaration()->GetResolvedQualType().IsValid());
 		const AS_NAMESPACE_QUALIFIER asSForeachProtocol& Protocol = Foreach->GetProtocol();
 		CHECK((Protocol.BeginFunction->GetName()) == (FString(TEXT("opForBegin"))));
 		CHECK((Protocol.EndFunction->GetName()) == (FString(TEXT("opForEnd"))));
 		CHECK((Protocol.NextFunction->GetName()) == (FString(TEXT("opForNext"))));
 		CHECK((Protocol.ValueFunction->GetName()) == (FString(TEXT("opForValue"))));
-		CHECK((Protocol.KeyFunction->GetName()) == (FString(TEXT("opForKey"))));
 		CHECK(Run.Session->VerifyAST());
 	}
 
@@ -177,8 +172,8 @@ namespace BodyControlFlowTests
 {
 		FSessionRun Run({{TEXT("ForeachConstHandle.as"), TEXT(
 			"class Item {} class Range { int opForBegin() const; bool opForEnd(int I) const; "
-			"void opForNext(int I) const; Item@ opForValue(int I) const; Item@ opForKey(int I) const; } "
-			"void F(Range Items) { foreach (const Item@ Value, const Item@ Key : Items) {} }")}});
+			"void opForNext(int I) const; Item@ opForValue(int I) const; } "
+			"void F(Range Items) { for (const Item@ Value : Items) {} }")}});
 		CHECK(Run.ResolveDeclarations());
 		CHECK(Run.Session->AnalyzeBodies(1));
 		{
@@ -191,8 +186,8 @@ namespace BodyControlFlowTests
 {
 		FSessionRun Run({{TEXT("ForeachConstRemoval.as"), TEXT(
 			"class Item {} class Range { int opForBegin() const; bool opForEnd(int I) const; "
-			"void opForNext(int I) const; const Item@ opForValue(int I) const; const Item@ opForKey(int I) const; } "
-			"void F(Range Items) { foreach (Item@ Value, Item@ Key : Items) {} }")}});
+			"void opForNext(int I) const; const Item@ opForValue(int I) const; } "
+			"void F(Range Items) { for (Item@ Value : Items) {} }")}});
 		CHECK(Run.ResolveDeclarations());
 		CHECK_FALSE(Run.Session->AnalyzeBodies(1));
 		CHECK(Run.BodyFragment(TEXT("F"))->HasErrors());
@@ -201,11 +196,11 @@ namespace BodyControlFlowTests
 	TEST_CASE("AngelscriptCore.Sema.BodiesControlFlow.ForeachRejectsIncompleteOrMismatchedProtocols", "[Sema][BodiesControlFlow]")
 {
 		for (const TCHAR* Members :
-			{TEXT("int opForBegin() const; bool opForEnd(int I) const; void opForNext(int I) const; int opForValue(int I) const;"),
-			 TEXT("int opForBegin() const; int opForEnd(int I) const; void opForNext(int I) const; int opForValue(int I) const; int opForKey(int I) const;")})
+			{TEXT("int opForBegin() const; bool opForEnd(int I) const; void opForNext(int I) const;"),
+			 TEXT("int opForBegin() const; int opForEnd(int I) const; void opForNext(int I) const; int opForValue(int I) const;")})
 		{
 			FSessionRun Run({{TEXT("InvalidForeach.as"), FString::Printf(TEXT(
-				"class Range { %s } int F(Range Values) { foreach (auto Value, auto Key : Values) { break; } return 0; }"), Members)}});
+				"class Range { %s } int F(Range Values) { for (auto Value : Values) { break; } return 0; }"), Members)}});
 			CHECK(Run.ResolveDeclarations());
 			CHECK_FALSE(Run.Session->AnalyzeBodies(1));
 			CHECK(Run.BodyFragment(TEXT("F"))->HasErrors());
@@ -217,7 +212,7 @@ namespace BodyControlFlowTests
 		FSessionRun Run({{TEXT("ForeachLifetime.as"), TEXT(
 			"class Item {} class Range { int opForBegin() const; bool opForEnd(int Iterator) const; "
 			"void opForNext(int Iterator) const; Item opForValue(int Iterator) const; } "
-			"int F(Range Values) { foreach (auto Value : Values) { if (true) continue; break; } return 0; }")}});
+			"int F(Range Values) { for (auto Value : Values) { if (true) continue; break; } return 0; }")}});
 		CHECK(Run.ResolveDeclarations());
 		CHECK(Run.Session->AnalyzeBodies(1));
 		const AS_NAMESPACE_QUALIFIER asCBodyFragment* Fragment = Run.BodyFragment(TEXT("F"));
@@ -231,6 +226,36 @@ namespace BodyControlFlowTests
 		REQUIRE((Exits[1].Obligations.Num()) == (1));
 		CHECK((Exits[1].Obligations[0].StableLocalKey) == (Constructed[0].StableLocalKey));
 		CHECK(Run.Session->VerifyAST());
+	}
+
+	TEST_CASE("AngelscriptCore.Sema.BodiesControlFlow.ForeachIsIdentifierAndLegacyFormsFail", "[Sema][BodiesControlFlow]")
+{
+		{
+			FSessionRun Run({{TEXT("ForeachIdentifier.as"), TEXT(
+				"int F() { int foreach = 1; foreach += 2; return foreach; }")}});
+			CHECK(Run.ResolveDeclarations());
+			CHECK(Run.Session->AnalyzeBodies(1));
+			CHECK_FALSE(Run.BodyFragment(TEXT("F"))->HasErrors());
+			CHECK(Run.Session->VerifyAST());
+		}
+		{
+			FSessionRun Run({{TEXT("ForeachKeywordRejected.as"), TEXT(
+				"class Range { int opForBegin() const; bool opForEnd(int I) const; "
+				"void opForNext(int I) const; int opForValue(int I) const; } "
+				"int F(Range Values) { foreach (auto Value : Values) {} return 0; }")}});
+			CHECK(Run.ResolveDeclarations());
+			CHECK_FALSE(Run.Session->AnalyzeBodies(1));
+			CHECK(Run.BodyFragment(TEXT("F"))->HasErrors());
+		}
+		{
+			FSessionRun Run({{TEXT("DualVarRangeForRejected.as"), TEXT(
+				"class Range { int opForBegin() const; bool opForEnd(int I) const; "
+				"void opForNext(int I) const; int opForValue(int I) const; } "
+				"int F(Range Values) { for (auto Key, auto Value : Values) {} return 0; }")}});
+			CHECK(Run.ResolveDeclarations());
+			CHECK_FALSE(Run.Session->AnalyzeBodies(1));
+			CHECK(Run.BodyFragment(TEXT("F"))->HasErrors());
+		}
 	}
 
 	TEST_CASE("AngelscriptCore.Sema.BodiesControlFlow.BreakOutsideLoopOrSwitchRejects", "[Sema][BodiesControlFlow]")

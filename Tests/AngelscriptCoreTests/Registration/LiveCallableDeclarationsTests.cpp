@@ -29,7 +29,7 @@ namespace LiveCallableDeclarationsPrivate
     {
         FEngineOwner Owner;REQUIRE(Owner.Engine != nullptr);
         CHECK(Owner.Engine->RegisterObjectType("DeclValue",sizeof(FValue),asOBJ_VALUE|asOBJ_POD|asOBJ_APP_CLASS)>=0);
-        const int Id=Owner.Engine->RegisterGlobalFunction("int Read(const DeclValue&in Input)",asFUNCTION(ReadValue),asCALL_GENERIC);
+        const int Id=Owner.Engine->RegisterGlobalFunction("int Read(const DeclValue& Input)",asFUNCTION(ReadValue),asCALL_GENERIC);
         CHECK(Id>=0);
         auto* Function=static_cast<asCScriptFunction*>(Owner.Engine->GetFunctionById(Id));REQUIRE(Function != nullptr);
         CHECK(Function->GetParamCount() == asUINT(1));
@@ -70,9 +70,9 @@ namespace LiveCallableDeclarationsPrivate
         FEngineOwner A,B;CHECK((A.Engine!=nullptr&&B.Engine!=nullptr));
         CHECK(A.Engine->RegisterObjectType("DeclValue",sizeof(FValue),asOBJ_VALUE|asOBJ_POD|asOBJ_APP_CLASS)>=0);
         CHECK(B.Engine->RegisterObjectType("DeclValue",sizeof(FValue),asOBJ_VALUE|asOBJ_POD|asOBJ_APP_CLASS)>=0);
-        const int IdA=A.Engine->RegisterGlobalFunction("int Read(const DeclValue&in Input)",asFUNCTION(ReadValue),asCALL_GENERIC);
+        const int IdA=A.Engine->RegisterGlobalFunction("int Read(const DeclValue& Input)",asFUNCTION(ReadValue),asCALL_GENERIC);
         CHECK(IdA>=0);CHECK(B.Engine->GetFunctionById(IdA) == nullptr);
-        const int IdB=B.Engine->RegisterGlobalFunction("int Read(const DeclValue&in Input)",asFUNCTION(ReadValue),asCALL_GENERIC);CHECK((IdB>=0&&IdA!=IdB));
+        const int IdB=B.Engine->RegisterGlobalFunction("int Read(const DeclValue& Input)",asFUNCTION(ReadValue),asCALL_GENERIC);CHECK((IdB>=0&&IdA!=IdB));
         auto* FunctionA=static_cast<asCScriptFunction*>(A.Engine->GetFunctionById(IdA));auto* FunctionB=static_cast<asCScriptFunction*>(B.Engine->GetFunctionById(IdB));
         CHECK((FunctionA!=nullptr&&FunctionB!=nullptr&&FunctionA!=FunctionB));
         CHECK(FunctionA->parameterTypes[0].GetTypeInfo()==A.Engine->GetTypeInfoByName("DeclValue"));

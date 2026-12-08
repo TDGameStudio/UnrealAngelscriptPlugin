@@ -284,7 +284,7 @@ TEST_CLASS_WITH_FLAGS(UFunctionBlueprintEvent,"Angelscript.UnitTest.Runtime",EAu
 				}
 
 				UFUNCTION(BlueprintEvent, BlueprintCallable, Category="Coverage|EventCombos", meta=(AdvancedDisplay="Label"))
-				int OutEvent(int Value, FString Label, int&out OutValue)
+				int OutEvent(int Value, FString Label, int& OutValue)
 				{
 					OutEventCalls += 1;
 					OutValue = Value + Label.Len();
@@ -349,7 +349,7 @@ TEST_CLASS_WITH_FLAGS(UFunctionBlueprintEvent,"Angelscript.UnitTest.Runtime",EAu
 			TEXT("pure event CompactNodeTitle metadata should round-trip")));
 
 		ASSERT_THAT(IsTrue(HasAllFunctionFlags(OutEvent, FUNC_BlueprintEvent | FUNC_BlueprintCallable | FUNC_HasOutParms),
-			TEXT("BlueprintEvent with &out should carry event/callable/out flags")));
+			TEXT("BlueprintEvent with & should carry event/callable/out flags")));
 		ASSERT_THAT(AreEqual(FString(TEXT("Label")), OutEvent->GetMetaData(TEXT("AdvancedDisplay")),
 			TEXT("out-param event AdvancedDisplay metadata should round-trip")));
 
@@ -380,9 +380,9 @@ TEST_CLASS_WITH_FLAGS(UFunctionBlueprintEvent,"Angelscript.UnitTest.Runtime",EAu
 		ASSERT_THAT(IsTrue(PureReturn->HasAnyPropertyFlags(CPF_ReturnParm),
 			TEXT("pure event return should carry CPF_ReturnParm")));
 		ASSERT_THAT(IsTrue(OutParam->HasAnyPropertyFlags(CPF_OutParm),
-			TEXT("event &out parameter should carry CPF_OutParm")));
+			TEXT("event & parameter should carry CPF_OutParm")));
 		ASSERT_THAT(IsFalse(OutParam->HasAnyPropertyFlags(CPF_ReferenceParm),
-			TEXT("event &out parameter should remain out-only")));
+			TEXT("event & parameter should remain out-only")));
 		ASSERT_THAT(IsTrue(OutReturn->HasAnyPropertyFlags(CPF_ReturnParm),
 			TEXT("out-param event return should carry CPF_ReturnParm")));
 		ASSERT_THAT(IsFalse(OutValue->HasAnyPropertyFlags(CPF_AdvancedDisplay),
@@ -452,7 +452,7 @@ TEST_CLASS_WITH_FLAGS(UFunctionBlueprintEvent,"Angelscript.UnitTest.Runtime",EAu
 				int EventCallCount = 0;
 
 				UFUNCTION(BlueprintEvent, BlueprintCallable, Category="Coverage|EventDefaults", meta=(AutoCreateRefTerm="Label"))
-				int EventWithDefaults(int Value = 11, const FString&in Label = "DefaultLabel")
+				int EventWithDefaults(int Value = 11, const FString& Label = "DefaultLabel")
 				{
 					EventCallCount += 1;
 					LastLabel = Label;
@@ -460,7 +460,7 @@ TEST_CLASS_WITH_FLAGS(UFunctionBlueprintEvent,"Angelscript.UnitTest.Runtime",EAu
 				}
 
 				UFUNCTION(BlueprintEvent, BlueprintCallable, Category="Coverage|EventDefaults", meta=(DisplayName="Mutable Ref Event"))
-				int EventWithMutableRef(int&inout MutableValue, int Bonus = 5)
+				int EventWithMutableRef(UPARAM(ref) int& MutableValue, int Bonus = 5)
 				{
 					EventCallCount += 1;
 					MutableValue += Bonus;
@@ -532,11 +532,11 @@ TEST_CLASS_WITH_FLAGS(UFunctionBlueprintEvent,"Angelscript.UnitTest.Runtime",EAu
 			return;
 		}
 		ASSERT_THAT(IsTrue(DefaultLabel->HasAnyPropertyFlags(CPF_ConstParm | CPF_OutParm),
-			TEXT("const FString&in event parameter should carry const/out reference flags")));
+			TEXT("const FString& event parameter should carry const/out reference flags")));
 		ASSERT_THAT(IsTrue(MutableValue->HasAllPropertyFlags(CPF_OutParm | CPF_ReferenceParm),
-			TEXT("int&inout event parameter should carry out/reference flags")));
+			TEXT("int& event parameter should carry out/reference flags")));
 		ASSERT_THAT(IsFalse(MutableValue->HasAnyPropertyFlags(CPF_ConstParm),
-			TEXT("int&inout event parameter should not carry const flags")));
+			TEXT("int& event parameter should not carry const flags")));
 		ASSERT_THAT(IsTrue(DefaultReturn->HasAnyPropertyFlags(CPF_ReturnParm),
 			TEXT("default event return should carry CPF_ReturnParm")));
 		ASSERT_THAT(IsTrue(MutableReturn->HasAnyPropertyFlags(CPF_ReturnParm),

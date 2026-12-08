@@ -345,7 +345,7 @@ TEST_CLASS_WITH_FLAGS(UClassComponentMatrixCoverage, "Angelscript.UnitTest.Runti
 
 					AttachmentPermutationValid =
 						Mesh.GetAttachParent() == Root &&
-						Mesh.GetAttachSocketName() == n"MeshSocket" &&
+						Mesh.GetAttachSocketName() == FName("MeshSocket") &&
 						Skeletal.GetAttachParent() == Mesh &&
 						Capsule.GetAttachParent() == Root &&
 						Box.GetAttachParent() == Capsule &&

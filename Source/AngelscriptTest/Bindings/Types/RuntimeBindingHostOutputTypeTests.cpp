@@ -61,8 +61,8 @@ TEST_CLASS_WITH_FLAGS(HostOutputType, "Angelscript.UnitTest.Bindings",
 			int Probe()
 			{
 				TSubclassOf<UTexture2D> TextureClass = UTexture2D::StaticClass();
-				UTexture2D Parent = NewObject(GetTransientPackage(), TextureClass, n"TypedFactoryParent");
-				UTexture2D Child = NewObject(Parent, TextureClass, n"TypedFactoryChild");
+				UTexture2D Parent = NewObject(GetTransientPackage(), TextureClass, FName("TypedFactoryParent"));
+				UTexture2D Child = NewObject(Parent, TextureClass, FName("TypedFactoryChild"));
 				UTexture2D TypedOuter = Child.GetTypedOuter(TextureClass);
 				TSubclassOf<UTexture> BaseClass = UTexture2D::StaticClass();
 				UTexture BaseOuter = Child.GetTypedOuter(BaseClass);

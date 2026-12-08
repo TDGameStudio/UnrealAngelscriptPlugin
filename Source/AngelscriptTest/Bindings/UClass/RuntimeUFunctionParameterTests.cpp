@@ -162,7 +162,7 @@ TEST_CLASS_WITH_FLAGS(UFunctionParameters,"Angelscript.UnitTest.Runtime",EAutoma
 				FString LastOutput;
 
 				UFUNCTION(BlueprintCallable, Category="Coverage|ParamRef")
-				int ProcessWithOutParam(int Input, int Scale, int&out Adjusted)
+				int ProcessWithOutParam(int Input, int Scale, int& Adjusted)
 				{
 					Adjusted = Input * Scale;
 					LastResult = Adjusted + 2;
@@ -170,14 +170,14 @@ TEST_CLASS_WITH_FLAGS(UFunctionParameters,"Angelscript.UnitTest.Runtime",EAutoma
 				}
 
 				UFUNCTION(BlueprintCallable, Category="Coverage|ParamRef")
-				void SplitWithRefs(int Source, int&out Left, int&out Right)
+				void SplitWithRefs(int Source, int& Left, int& Right)
 				{
 					Left = FMath::IntegerDivisionTrunc(Source, 2);
 					Right = Source - Left;
 				}
 
 				UFUNCTION(BlueprintCallable, Category="Coverage|ParamRef")
-				void TransformString(const FString&in Input, FString&out Output)
+				void TransformString(const FString& Input, FString& Output)
 				{
 					Output = Input + ":processed";
 					LastOutput = Output;
@@ -211,9 +211,9 @@ TEST_CLASS_WITH_FLAGS(UFunctionParameters,"Angelscript.UnitTest.Runtime",EAutoma
 		ASSERT_THAT(AreEqual(FString(), GetParameterDisplayName(ProcessParams.IsValidIndex(0) ? ProcessParams[0] : nullptr),
 			TEXT("plain parameter should not synthesize DisplayName metadata")));
 		ASSERT_THAT(IsTrue(ProcessParams.IsValidIndex(2) && ProcessParams[2]->HasAnyPropertyFlags(CPF_OutParm),
-			TEXT("int &out parameter should carry CPF_OutParm")));
+			TEXT("int & parameter should carry CPF_OutParm")));
 		ASSERT_THAT(IsFalse(ProcessParams.IsValidIndex(2) && ProcessParams[2]->HasAnyPropertyFlags(CPF_ReferenceParm),
-			TEXT("int &out parameter should remain an out-only parameter")));
+			TEXT("int & parameter should remain an out-only parameter")));
 
 		FIntProperty* ProcessReturn = CastField<FIntProperty>(ProcessWithOutParam->GetReturnProperty());
 		ASSERT_THAT(IsNotNull(ProcessReturn, TEXT("ProcessWithOutParam should reflect int return")));
@@ -230,9 +230,9 @@ TEST_CLASS_WITH_FLAGS(UFunctionParameters,"Angelscript.UnitTest.Runtime",EAutoma
 		const TArray<FProperty*> StringParams = GetOrderedParameters(TransformString);
 		ASSERT_THAT(AreEqual(2, StringParams.Num(), TEXT("TransformString should expose two parameters in declaration order")));
 		ASSERT_THAT(IsTrue(StringParams.IsValidIndex(0) && StringParams[0]->HasAllPropertyFlags(CPF_ConstParm | CPF_OutParm | CPF_ReferenceParm),
-			TEXT("const FString&in parameter should carry const/out/reference flags")));
+			TEXT("const FString& parameter should carry const/out/reference flags")));
 		ASSERT_THAT(IsTrue(StringParams.IsValidIndex(1) && StringParams[1]->HasAnyPropertyFlags(CPF_OutParm),
-			TEXT("FString &out parameter should carry CPF_OutParm")));
+			TEXT("FString & parameter should carry CPF_OutParm")));
 
 		AActor* Actor = Fixture.Actor;
 		ASSERT_THAT(IsNotNull(Actor, TEXT("parameter/ref UFUNCTION actor should spawn")));
@@ -312,24 +312,33 @@ TEST_CLASS_WITH_FLAGS(UFunctionParameters,"Angelscript.UnitTest.Runtime",EAutoma
 		ASSERT_THAT(IsTrue(VerifyByPath<FStrProperty, FString>(*TestRunner, Actor, TEXT("LastOutput"), FString(TEXT("Input:processed")),
 			TEXT("TransformString should update reflected state"))));
 
-        const FString InvalidUParamSource=TEXT(R"AS(
+        const FString UParamRefSource=TEXT(R"AS(
 			UCLASS()
-			class ACoverageUFunctionInvalidUParamActor : AActor
+			class ACoverageUFunctionUParamRefActor : AActor
 			{
 				UFUNCTION(BlueprintCallable)
-				void InvalidUPARAM(UPARAM(DisplayName="Input Value") int Value)
+				void MutateWithUParamRef(UPARAM(ref) int& Value)
 				{
+					Value += 1;
 				}
 			}
 			)AS");
-        FUFunctionParameterFixture InvalidFixture;
-        const bool bInvalidUParamCompiled=InvalidFixture.Start(InvalidUParamSource,TEXT("ASCoverageUFunctionInvalidUParamSyntax.as"),TEXT("ACoverageUFunctionInvalidUParamActor"));
-        const FRuntimeCompileFailureSummary InvalidUParamSummary{InvalidFixture.Runtime.GetState()==EAngelscriptEngineState::Failed,InvalidFixture.Error};
-        TestRunner->AddInfo(TEXT("UPARAM rejection diagnostic: ")+InvalidUParamSummary.Diagnostic);
-		ASSERT_THAT(IsFalse(bInvalidUParamCompiled,
-			TEXT("UPARAM(...) parameter macro syntax is not parsed by the current fork and should remain an explicit boundary")));
-		ASSERT_THAT(IsTrue(CompileSummaryHasErrorContaining(InvalidUParamSummary, TEXT("Instead found '('")),
-			TEXT("UPARAM(...) boundary should report the parser rejecting macro-style parameter syntax")));
+        FUFunctionParameterFixture UParamRefFixture;
+        const bool bUParamRefCompiled=UParamRefFixture.Start(UParamRefSource,TEXT("ASCoverageUFunctionUParamRefSyntax.as"),TEXT("ACoverageUFunctionUParamRefActor"));
+        if(!bUParamRefCompiled)TestRunner->AddError(UParamRefFixture.Error);
+        UClass* UParamRefClass=bUParamRefCompiled?UParamRefFixture.Runtime.FindScriptClass(TEXT("ACoverageUFunctionUParamRefActor")):nullptr;
+        ASSERT_THAT(IsNotNull(UParamRefClass, TEXT("UPARAM(ref) parameter syntax should compile on UFUNCTION")));
+        if (UParamRefClass != nullptr)
+        {
+            UFunction* MutateWithUParamRef = FindFunctionForTest(UParamRefClass, TEXT("MutateWithUParamRef"));
+            ASSERT_THAT(IsNotNull(MutateWithUParamRef, TEXT("MutateWithUParamRef UFUNCTION should be generated")));
+            if (MutateWithUParamRef != nullptr)
+            {
+                FProperty* RefValueParam = FindFProperty<FProperty>(MutateWithUParamRef, TEXT("Value"));
+                ASSERT_THAT(IsTrue(RefValueParam != nullptr && RefValueParam->HasAllPropertyFlags(CPF_OutParm | CPF_ReferenceParm),
+                    TEXT("UPARAM(ref) int& parameter should carry CPF_OutParm | CPF_ReferenceParm")));
+            }
+        }
 	}
 };
 }

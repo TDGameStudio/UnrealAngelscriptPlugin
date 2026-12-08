@@ -90,8 +90,8 @@ TEST_CLASS_WITH_FLAGS(InputFunctionLibrary, "Angelscript.UnitTest.Bindings",
 		const bool bOk = StartModule(Runtime, TEXT("ASInput_LegacyMappingArguments"), TEXT(R"AS(
 			void UseLegacyMappingArguments(UPlayerInput PlayerInput)
 			{
-				PlayerInput.GetEngineDefinedActionMappings(n"LegacyAction");
-				PlayerInput.GetEngineDefinedAxisMappings(n"LegacyAxis");
+				PlayerInput.GetEngineDefinedActionMappings(FName("LegacyAction"));
+				PlayerInput.GetEngineDefinedAxisMappings(FName("LegacyAxis"));
 			}
 		)AS"), Diag);
 		ASSERT_THAT(IsFalse(bOk, TEXT("Legacy UPlayerInput mapping getter arguments should be rejected")));

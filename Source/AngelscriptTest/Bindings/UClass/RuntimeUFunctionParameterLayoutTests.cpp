@@ -200,7 +200,7 @@ TEST_CLASS_WITH_FLAGS(UFunctionParameterLayout,"Angelscript.UnitTest.Runtime",EA
 				int LastOutScore = 0;
 
 				UFUNCTION(BlueprintCallable, Category="Coverage|Layout", meta=(DisplayName="Ordered Parameter Matrix", AdvancedDisplay="Ratio,ObjectValue"))
-				int ConsumeOrdered(bool bEnabled, uint8 ByteValue, ECoverageUFunctionOrderState State, double Ratio, UObject ObjectValue, int&out OutScore)
+				int ConsumeOrdered(bool bEnabled, uint8 ByteValue, ECoverageUFunctionOrderState State, double Ratio, UObject ObjectValue, int& OutScore)
 				{
 					OutScore = (bEnabled ? 1 : 0) + int(ByteValue) + int(State) + int(Ratio) + (ObjectValue != nullptr ? 10 : 0);
 					LastOutScore = OutScore;
@@ -272,7 +272,7 @@ TEST_CLASS_WITH_FLAGS(UFunctionParameterLayout,"Angelscript.UnitTest.Runtime",EA
 		ASSERT_THAT(IsNotNull(StateParam, TEXT("UENUM parameter should reflect as FEnumProperty")));
 		ASSERT_THAT(IsNotNull(RatioParam, TEXT("double parameter should reflect as FDoubleProperty")));
 		ASSERT_THAT(IsNotNull(ObjectParam, TEXT("UObject parameter should reflect as FObjectProperty")));
-		ASSERT_THAT(IsNotNull(OutScoreParam, TEXT("int &out parameter should reflect as FIntProperty")));
+		ASSERT_THAT(IsNotNull(OutScoreParam, TEXT("int & parameter should reflect as FIntProperty")));
 		ASSERT_THAT(IsNotNull(ReturnValue, TEXT("ordered UFUNCTION return should reflect as FIntProperty")));
 		if (EnabledParam == nullptr || ByteParam == nullptr || StateParam == nullptr || RatioParam == nullptr
 			|| ObjectParam == nullptr || OutScoreParam == nullptr || ReturnValue == nullptr)
@@ -283,9 +283,9 @@ TEST_CLASS_WITH_FLAGS(UFunctionParameterLayout,"Angelscript.UnitTest.Runtime",EA
 		ASSERT_THAT(AreEqual(UObject::StaticClass(), ObjectParam->PropertyClass.Get(),
 			TEXT("UObject parameter should preserve UObject class")));
 		ASSERT_THAT(IsTrue(OutScoreParam->HasAnyPropertyFlags(CPF_OutParm),
-			TEXT("ordered int &out parameter should carry CPF_OutParm")));
+			TEXT("ordered int & parameter should carry CPF_OutParm")));
 		ASSERT_THAT(IsFalse(OutScoreParam->HasAnyPropertyFlags(CPF_ConstParm | CPF_ReturnParm),
-			TEXT("ordered int &out parameter should not carry const or return flags")));
+			TEXT("ordered int & parameter should not carry const or return flags")));
 		ASSERT_THAT(IsTrue(ReturnValue->HasAnyPropertyFlags(CPF_ReturnParm),
 			TEXT("ordered UFUNCTION return should carry CPF_ReturnParm")));
 		ASSERT_THAT(IsTrue(ConsumeOrdered->HasAnyFunctionFlags(FUNC_HasOutParms),
@@ -333,7 +333,7 @@ TEST_CLASS_WITH_FLAGS(UFunctionParameterLayout,"Angelscript.UnitTest.Runtime",EA
 		ASSERT_THAT(AreEqual(42, Invoker.CallAndReturn<int32>(INDEX_NONE),
 			TEXT("ordered primitive UFUNCTION should execute through reflection")));
 		ASSERT_THAT(AreEqual(42, RuntimeOutParam->GetPropertyValue(OutSlot),
-			TEXT("ordered int &out parameter should write caller buffer")));
+			TEXT("ordered int & parameter should write caller buffer")));
 		ASSERT_THAT(IsTrue(VerifyByPath<FIntProperty, int32>(*TestRunner, Actor, TEXT("LastOutScore"), 42,
 			TEXT("ordered UFUNCTION should update script state"))));
 	}
@@ -360,7 +360,7 @@ TEST_CLASS_WITH_FLAGS(UFunctionParameterLayout,"Angelscript.UnitTest.Runtime",EA
 				}
 
 				UFUNCTION(BlueprintCallable, Category="Coverage|Out")
-				void WriteOutput(int Input, int&out Output)
+				void WriteOutput(int Input, int& Output)
 				{
 					Output = Input + 5;
 					LastOutput = Output;
@@ -421,9 +421,9 @@ TEST_CLASS_WITH_FLAGS(UFunctionParameterLayout,"Angelscript.UnitTest.Runtime",EA
 		ASSERT_THAT(IsFalse(InputParam->HasAnyPropertyFlags(CPF_OutParm | CPF_ReturnParm),
 			TEXT("WriteOutput input should remain a plain input parameter")));
 		ASSERT_THAT(IsTrue(OutputParam->HasAnyPropertyFlags(CPF_OutParm),
-			TEXT("int &out parameter should carry CPF_OutParm")));
+			TEXT("int & parameter should carry CPF_OutParm")));
 		ASSERT_THAT(IsFalse(OutputParam->HasAnyPropertyFlags(CPF_ConstParm | CPF_ReturnParm),
-			TEXT("int &out parameter should not carry const or return flags")));
+			TEXT("int & parameter should not carry const or return flags")));
 		ASSERT_THAT(IsTrue(WriteOutput->HasAnyFunctionFlags(FUNC_HasOutParms),
 			TEXT("out parameter UFUNCTION should set FUNC_HasOutParms")));
 
@@ -458,7 +458,7 @@ TEST_CLASS_WITH_FLAGS(UFunctionParameterLayout,"Angelscript.UnitTest.Runtime",EA
 		FProperty* OutputSlotProperty = nullptr;
 		void* OutputSlot = nullptr;
 		ASSERT_THAT(IsTrue(OutInvoker.AddParamSlot(OutputSlotProperty, OutputSlot),
-			TEXT("WriteOutput should expose the int &out parameter slot")));
+			TEXT("WriteOutput should expose the int & parameter slot")));
 		FIntProperty* OutputSlotIntProperty = CastField<FIntProperty>(OutputSlotProperty);
 		ASSERT_THAT(IsNotNull(OutputSlotIntProperty, TEXT("WriteOutput out slot should be an FIntProperty")));
 		if (OutputSlot == nullptr || OutputSlotIntProperty == nullptr)
@@ -468,7 +468,7 @@ TEST_CLASS_WITH_FLAGS(UFunctionParameterLayout,"Angelscript.UnitTest.Runtime",EA
 		OutputSlotIntProperty->SetPropertyValue(OutputSlot, 0);
 		ASSERT_THAT(IsTrue(OutInvoker.Call(), TEXT("WriteOutput should write the reflected out parameter")));
 		ASSERT_THAT(AreEqual(42, OutputSlotIntProperty->GetPropertyValue(OutputSlot),
-			TEXT("int &out value should be written into caller buffer")));
+			TEXT("int & value should be written into caller buffer")));
 		ASSERT_THAT(IsTrue(VerifyByPath<FIntProperty, int32>(*TestRunner, Actor, TEXT("LastOutput"), 42,
 			TEXT("out parameter UFUNCTION should update reflected state"))));
 	}
@@ -496,7 +496,7 @@ TEST_CLASS_WITH_FLAGS(UFunctionParameterLayout,"Angelscript.UnitTest.Runtime",EA
 				int LastScore = 0;
 
 				UFUNCTION(BlueprintCallable, Category="Coverage|Defaults")
-				int ApplyDefaultTypeMatrix(bool bEnabled = true, FName NameValue = n"DefaultName", FString Label = "DefaultLabel", EUFunctionDefaultChoice Choice = EUFunctionDefaultChoice::Second, UObject ObjectValue = nullptr, TSubclassOf<AActor> ActorClass = nullptr)
+				int ApplyDefaultTypeMatrix(bool bEnabled = true, FName NameValue = FName("DefaultName"), FString Label = "DefaultLabel", EUFunctionDefaultChoice Choice = EUFunctionDefaultChoice::Second, UObject ObjectValue = nullptr, TSubclassOf<AActor> ActorClass = nullptr)
 				{
 					LastScore = (bEnabled ? 1 : 0)
 						+ NameValue.ToString().Len()
@@ -660,7 +660,7 @@ TEST_CLASS_WITH_FLAGS(UFunctionParameterLayout,"Angelscript.UnitTest.Runtime",EA
 				FVector LastVector = FVector::ZeroVector;
 
 				UFUNCTION(BlueprintCallable, Category="Coverage|References")
-				int ReadConstRefs(const int&in Count, const FString&in Label, const FVector&in Location)
+				int ReadConstRefs(const int& Count, const FString& Label, const FVector& Location)
 				{
 					LastReadScore = Count + Label.Len() + int(Location.X);
 					LastLabel = Label;
@@ -669,7 +669,7 @@ TEST_CLASS_WITH_FLAGS(UFunctionParameterLayout,"Angelscript.UnitTest.Runtime",EA
 				}
 
 				UFUNCTION(BlueprintCallable, Category="Coverage|References")
-				void FillOutRefs(int&out Count, FString&out Label, FVector&out Location)
+				void FillOutRefs(int& Count, FString& Label, FVector& Location)
 				{
 					Count = 42;
 					Label = "OutLabel";
@@ -677,7 +677,7 @@ TEST_CLASS_WITH_FLAGS(UFunctionParameterLayout,"Angelscript.UnitTest.Runtime",EA
 				}
 
 				UFUNCTION(BlueprintCallable, Category="Coverage|References")
-				int MutateInoutRefs(int&inout Count, FString&inout Label, FVector&inout Location)
+				int MutateInoutRefs(UPARAM(ref) int& Count, UPARAM(ref) FString& Label, UPARAM(ref) FVector& Location)
 				{
 					bInoutSawOriginal = Count == 10 && Label == "InLabel" && Location.X == 1.0;
 					Count += 5;
@@ -712,47 +712,47 @@ TEST_CLASS_WITH_FLAGS(UFunctionParameterLayout,"Angelscript.UnitTest.Runtime",EA
 		FStrProperty* ConstLabelParam = CastField<FStrProperty>(FindParameterForTest(ReadConstRefs, TEXT("Label")));
 		FStructProperty* ConstLocationParam = CastField<FStructProperty>(FindParameterForTest(ReadConstRefs, TEXT("Location")));
 		FIntProperty* ConstReturnParam = CastField<FIntProperty>(FindParameterForTest(ReadConstRefs, TEXT("ReturnValue")));
-		ASSERT_THAT(IsNotNull(ConstCountParam, TEXT("const int &in should reflect as FIntProperty")));
-		ASSERT_THAT(IsNotNull(ConstLabelParam, TEXT("const FString &in should reflect as FStrProperty")));
-		ASSERT_THAT(IsNotNull(ConstLocationParam, TEXT("const FVector &in should reflect as FStructProperty")));
+		ASSERT_THAT(IsNotNull(ConstCountParam, TEXT("const int & should reflect as FIntProperty")));
+		ASSERT_THAT(IsNotNull(ConstLabelParam, TEXT("const FString & should reflect as FStrProperty")));
+		ASSERT_THAT(IsNotNull(ConstLocationParam, TEXT("const FVector & should reflect as FStructProperty")));
 		ASSERT_THAT(IsNotNull(ConstReturnParam, TEXT("ReadConstRefs return should reflect as FIntProperty")));
 		if (ConstCountParam == nullptr || ConstLabelParam == nullptr || ConstLocationParam == nullptr || ConstReturnParam == nullptr)
 		{
 			return;
 		}
 		ASSERT_THAT(IsTrue(ConstCountParam->HasAllPropertyFlags(CPF_ConstParm | CPF_OutParm | CPF_ReferenceParm),
-			TEXT("const int &in should carry const/out/reference flags")));
+			TEXT("const int & should carry const/out/reference flags")));
 		ASSERT_THAT(IsTrue(ConstLabelParam->HasAllPropertyFlags(CPF_ConstParm | CPF_OutParm | CPF_ReferenceParm),
-			TEXT("const FString &in should carry const/out/reference flags")));
+			TEXT("const FString & should carry const/out/reference flags")));
 		ASSERT_THAT(IsTrue(ConstLocationParam->HasAllPropertyFlags(CPF_ConstParm | CPF_OutParm | CPF_ReferenceParm),
-			TEXT("const FVector &in should carry const/out/reference flags")));
+			TEXT("const FVector & should carry const/out/reference flags")));
 		ASSERT_THAT(AreEqual(TBaseStructure<FVector>::Get(), ConstLocationParam->Struct.Get(),
-			TEXT("const FVector &in should preserve the FVector struct type")));
+			TEXT("const FVector & should preserve the FVector struct type")));
 		ASSERT_THAT(IsTrue(ReadConstRefs->HasAnyFunctionFlags(FUNC_HasOutParms),
 			TEXT("reference input plus return should set FUNC_HasOutParms")));
 
 		FIntProperty* OutCountParam = CastField<FIntProperty>(FindParameterForTest(FillOutRefs, TEXT("Count")));
 		FStrProperty* OutLabelParam = CastField<FStrProperty>(FindParameterForTest(FillOutRefs, TEXT("Label")));
 		FStructProperty* OutLocationParam = CastField<FStructProperty>(FindParameterForTest(FillOutRefs, TEXT("Location")));
-		ASSERT_THAT(IsNotNull(OutCountParam, TEXT("int &out should reflect as FIntProperty")));
-		ASSERT_THAT(IsNotNull(OutLabelParam, TEXT("FString &out should reflect as FStrProperty")));
-		ASSERT_THAT(IsNotNull(OutLocationParam, TEXT("FVector &out should reflect as FStructProperty")));
+		ASSERT_THAT(IsNotNull(OutCountParam, TEXT("int & should reflect as FIntProperty")));
+		ASSERT_THAT(IsNotNull(OutLabelParam, TEXT("FString & should reflect as FStrProperty")));
+		ASSERT_THAT(IsNotNull(OutLocationParam, TEXT("FVector & should reflect as FStructProperty")));
 		if (OutCountParam == nullptr || OutLabelParam == nullptr || OutLocationParam == nullptr)
 		{
 			return;
 		}
 		ASSERT_THAT(IsTrue(OutCountParam->HasAnyPropertyFlags(CPF_OutParm),
-			TEXT("int &out should carry CPF_OutParm")));
+			TEXT("int & should carry CPF_OutParm")));
 		ASSERT_THAT(IsFalse(OutCountParam->HasAnyPropertyFlags(CPF_ConstParm | CPF_ReturnParm),
-			TEXT("int &out should not carry const or return flags")));
+			TEXT("int & should not carry const or return flags")));
 		ASSERT_THAT(IsTrue(OutLabelParam->HasAnyPropertyFlags(CPF_OutParm),
-			TEXT("FString &out should carry CPF_OutParm")));
+			TEXT("FString & should carry CPF_OutParm")));
 		ASSERT_THAT(IsFalse(OutLabelParam->HasAnyPropertyFlags(CPF_ConstParm | CPF_ReturnParm),
-			TEXT("FString &out should not carry const or return flags")));
+			TEXT("FString & should not carry const or return flags")));
 		ASSERT_THAT(IsTrue(OutLocationParam->HasAnyPropertyFlags(CPF_OutParm),
-			TEXT("FVector &out should carry CPF_OutParm")));
+			TEXT("FVector & should carry CPF_OutParm")));
 		ASSERT_THAT(IsFalse(OutLocationParam->HasAnyPropertyFlags(CPF_ConstParm | CPF_ReturnParm),
-			TEXT("FVector &out should not carry const or return flags")));
+			TEXT("FVector & should not carry const or return flags")));
 		ASSERT_THAT(IsTrue(FillOutRefs->HasAnyFunctionFlags(FUNC_HasOutParms),
 			TEXT("out-parameter UFUNCTION should set FUNC_HasOutParms")));
 
@@ -760,22 +760,22 @@ TEST_CLASS_WITH_FLAGS(UFunctionParameterLayout,"Angelscript.UnitTest.Runtime",EA
 		FStrProperty* InoutLabelParam = CastField<FStrProperty>(FindParameterForTest(MutateInoutRefs, TEXT("Label")));
 		FStructProperty* InoutLocationParam = CastField<FStructProperty>(FindParameterForTest(MutateInoutRefs, TEXT("Location")));
 		FIntProperty* InoutReturnParam = CastField<FIntProperty>(FindParameterForTest(MutateInoutRefs, TEXT("ReturnValue")));
-		ASSERT_THAT(IsNotNull(InoutCountParam, TEXT("int &inout should reflect as FIntProperty")));
-		ASSERT_THAT(IsNotNull(InoutLabelParam, TEXT("FString &inout should reflect as FStrProperty")));
-		ASSERT_THAT(IsNotNull(InoutLocationParam, TEXT("FVector &inout should reflect as FStructProperty")));
+		ASSERT_THAT(IsNotNull(InoutCountParam, TEXT("int & should reflect as FIntProperty")));
+		ASSERT_THAT(IsNotNull(InoutLabelParam, TEXT("FString & should reflect as FStrProperty")));
+		ASSERT_THAT(IsNotNull(InoutLocationParam, TEXT("FVector & should reflect as FStructProperty")));
 		ASSERT_THAT(IsNotNull(InoutReturnParam, TEXT("MutateInoutRefs return should reflect as FIntProperty")));
 		if (InoutCountParam == nullptr || InoutLabelParam == nullptr || InoutLocationParam == nullptr || InoutReturnParam == nullptr)
 		{
 			return;
 		}
 		ASSERT_THAT(IsTrue(InoutCountParam->HasAllPropertyFlags(CPF_OutParm | CPF_ReferenceParm),
-			TEXT("int &inout should carry out/reference flags")));
+			TEXT("int & should carry out/reference flags")));
 		ASSERT_THAT(IsFalse(InoutCountParam->HasAnyPropertyFlags(CPF_ConstParm | CPF_ReturnParm),
-			TEXT("int &inout should not carry const or return flags")));
+			TEXT("int & should not carry const or return flags")));
 		ASSERT_THAT(IsTrue(InoutLabelParam->HasAllPropertyFlags(CPF_OutParm | CPF_ReferenceParm),
-			TEXT("FString &inout should carry out/reference flags")));
+			TEXT("FString & should carry out/reference flags")));
 		ASSERT_THAT(IsTrue(InoutLocationParam->HasAllPropertyFlags(CPF_OutParm | CPF_ReferenceParm),
-			TEXT("FVector &inout should carry out/reference flags")));
+			TEXT("FVector & should carry out/reference flags")));
 		ASSERT_THAT(IsTrue(InoutReturnParam->HasAnyPropertyFlags(CPF_ReturnParm),
 			TEXT("MutateInoutRefs return should carry CPF_ReturnParm")));
 
@@ -800,12 +800,12 @@ TEST_CLASS_WITH_FLAGS(UFunctionParameterLayout,"Angelscript.UnitTest.Runtime",EA
 		ASSERT_THAT(IsTrue(VerifyByPath<FIntProperty, int32>(*TestRunner, Actor, TEXT("LastReadScore"), 42,
 			TEXT("const reference call should update int state"))));
 		ASSERT_THAT(IsTrue(VerifyByPath<FStrProperty, FString>(*TestRunner, Actor, TEXT("LastLabel"), FString(TEXT("Input")),
-			TEXT("const FString &in should round-trip into script state"))));
+			TEXT("const FString & should round-trip into script state"))));
 		FVector LastVector = FVector::ZeroVector;
 		ASSERT_THAT(IsTrue(GetStructByPath<FVector>(*TestRunner, Actor, TEXT("LastVector"), LastVector),
 			TEXT("LastVector should be readable after const reference call")));
 		ASSERT_THAT(IsTrue(LastVector.Equals(FVector(7.0, 8.0, 9.0), 0.001),
-			TEXT("const FVector &in should round-trip into script state")));
+			TEXT("const FVector & should round-trip into script state")));
 
 		FReflectedParameterLayoutCall OutInvoker(*TestRunner, Actor, TEXT("FillOutRefs"));
 		ASSERT_THAT(IsTrue(OutInvoker.IsValid(), TEXT("FillOutRefs should be invokable through reflection")));
@@ -819,15 +819,15 @@ TEST_CLASS_WITH_FLAGS(UFunctionParameterLayout,"Angelscript.UnitTest.Runtime",EA
 		void* OutLabelSlot = nullptr;
 		FProperty* OutLocationProperty = nullptr;
 		void* OutLocationSlot = nullptr;
-		ASSERT_THAT(IsTrue(OutInvoker.AddParamSlot(OutCountProperty, OutCountSlot), TEXT("FillOutRefs should expose int &out slot")));
-		ASSERT_THAT(IsTrue(OutInvoker.AddParamSlot(OutLabelProperty, OutLabelSlot), TEXT("FillOutRefs should expose FString &out slot")));
-		ASSERT_THAT(IsTrue(OutInvoker.AddParamSlot(OutLocationProperty, OutLocationSlot), TEXT("FillOutRefs should expose FVector &out slot")));
+		ASSERT_THAT(IsTrue(OutInvoker.AddParamSlot(OutCountProperty, OutCountSlot), TEXT("FillOutRefs should expose int & slot")));
+		ASSERT_THAT(IsTrue(OutInvoker.AddParamSlot(OutLabelProperty, OutLabelSlot), TEXT("FillOutRefs should expose FString & slot")));
+		ASSERT_THAT(IsTrue(OutInvoker.AddParamSlot(OutLocationProperty, OutLocationSlot), TEXT("FillOutRefs should expose FVector & slot")));
 		FIntProperty* OutCountSlotProperty = CastField<FIntProperty>(OutCountProperty);
 		FStrProperty* OutLabelSlotProperty = CastField<FStrProperty>(OutLabelProperty);
 		FStructProperty* OutLocationSlotProperty = CastField<FStructProperty>(OutLocationProperty);
-		ASSERT_THAT(IsNotNull(OutCountSlotProperty, TEXT("FillOutRefs int &out slot should be FIntProperty")));
-		ASSERT_THAT(IsNotNull(OutLabelSlotProperty, TEXT("FillOutRefs FString &out slot should be FStrProperty")));
-		ASSERT_THAT(IsNotNull(OutLocationSlotProperty, TEXT("FillOutRefs FVector &out slot should be FStructProperty")));
+		ASSERT_THAT(IsNotNull(OutCountSlotProperty, TEXT("FillOutRefs int & slot should be FIntProperty")));
+		ASSERT_THAT(IsNotNull(OutLabelSlotProperty, TEXT("FillOutRefs FString & slot should be FStrProperty")));
+		ASSERT_THAT(IsNotNull(OutLocationSlotProperty, TEXT("FillOutRefs FVector & slot should be FStructProperty")));
 		if (OutCountSlot == nullptr || OutLabelSlot == nullptr || OutLocationSlot == nullptr
 			|| OutCountSlotProperty == nullptr || OutLabelSlotProperty == nullptr || OutLocationSlotProperty == nullptr)
 		{
@@ -835,12 +835,12 @@ TEST_CLASS_WITH_FLAGS(UFunctionParameterLayout,"Angelscript.UnitTest.Runtime",EA
 		}
 		ASSERT_THAT(IsTrue(OutInvoker.Call(), TEXT("FillOutRefs should write all reflected out parameters")));
 		ASSERT_THAT(AreEqual(42, OutCountSlotProperty->GetPropertyValue(OutCountSlot),
-			TEXT("int &out should write the caller buffer")));
+			TEXT("int & should write the caller buffer")));
 		ASSERT_THAT(AreEqual(FString(TEXT("OutLabel")), OutLabelSlotProperty->GetPropertyValue(OutLabelSlot),
-			TEXT("FString &out should write the caller buffer")));
+			TEXT("FString & should write the caller buffer")));
 		const FVector& OutLocationValue = *static_cast<const FVector*>(OutLocationSlot);
 		ASSERT_THAT(IsTrue(OutLocationValue.Equals(FVector(4.0, 5.0, 6.0), 0.001),
-			TEXT("FVector &out should write the caller buffer")));
+			TEXT("FVector & should write the caller buffer")));
 
 		FReflectedParameterLayoutCall InoutInvoker(*TestRunner, Actor, TEXT("MutateInoutRefs"));
 		ASSERT_THAT(IsTrue(InoutInvoker.IsValid(), TEXT("MutateInoutRefs should be invokable through reflection")));
@@ -854,15 +854,15 @@ TEST_CLASS_WITH_FLAGS(UFunctionParameterLayout,"Angelscript.UnitTest.Runtime",EA
 		void* InoutLabelSlot = nullptr;
 		FProperty* InoutLocationProperty = nullptr;
 		void* InoutLocationSlot = nullptr;
-		ASSERT_THAT(IsTrue(InoutInvoker.AddParamSlot(InoutCountProperty, InoutCountSlot), TEXT("MutateInoutRefs should expose int &inout slot")));
-		ASSERT_THAT(IsTrue(InoutInvoker.AddParamSlot(InoutLabelProperty, InoutLabelSlot), TEXT("MutateInoutRefs should expose FString &inout slot")));
-		ASSERT_THAT(IsTrue(InoutInvoker.AddParamSlot(InoutLocationProperty, InoutLocationSlot), TEXT("MutateInoutRefs should expose FVector &inout slot")));
+		ASSERT_THAT(IsTrue(InoutInvoker.AddParamSlot(InoutCountProperty, InoutCountSlot), TEXT("MutateInoutRefs should expose int & slot")));
+		ASSERT_THAT(IsTrue(InoutInvoker.AddParamSlot(InoutLabelProperty, InoutLabelSlot), TEXT("MutateInoutRefs should expose FString & slot")));
+		ASSERT_THAT(IsTrue(InoutInvoker.AddParamSlot(InoutLocationProperty, InoutLocationSlot), TEXT("MutateInoutRefs should expose FVector & slot")));
 		FIntProperty* InoutCountSlotProperty = CastField<FIntProperty>(InoutCountProperty);
 		FStrProperty* InoutLabelSlotProperty = CastField<FStrProperty>(InoutLabelProperty);
 		FStructProperty* InoutLocationSlotProperty = CastField<FStructProperty>(InoutLocationProperty);
-		ASSERT_THAT(IsNotNull(InoutCountSlotProperty, TEXT("MutateInoutRefs int &inout slot should be FIntProperty")));
-		ASSERT_THAT(IsNotNull(InoutLabelSlotProperty, TEXT("MutateInoutRefs FString &inout slot should be FStrProperty")));
-		ASSERT_THAT(IsNotNull(InoutLocationSlotProperty, TEXT("MutateInoutRefs FVector &inout slot should be FStructProperty")));
+		ASSERT_THAT(IsNotNull(InoutCountSlotProperty, TEXT("MutateInoutRefs int & slot should be FIntProperty")));
+		ASSERT_THAT(IsNotNull(InoutLabelSlotProperty, TEXT("MutateInoutRefs FString & slot should be FStrProperty")));
+		ASSERT_THAT(IsNotNull(InoutLocationSlotProperty, TEXT("MutateInoutRefs FVector & slot should be FStructProperty")));
 		if (InoutCountSlot == nullptr || InoutLabelSlot == nullptr || InoutLocationSlot == nullptr
 			|| InoutCountSlotProperty == nullptr || InoutLabelSlotProperty == nullptr || InoutLocationSlotProperty == nullptr)
 		{
@@ -874,12 +874,12 @@ TEST_CLASS_WITH_FLAGS(UFunctionParameterLayout,"Angelscript.UnitTest.Runtime",EA
 		ASSERT_THAT(AreEqual(37, InoutInvoker.CallAndReturn<int32>(INDEX_NONE),
 			TEXT("inout reference UFUNCTION should return from mutated state")));
 		ASSERT_THAT(AreEqual(15, InoutCountSlotProperty->GetPropertyValue(InoutCountSlot),
-			TEXT("int &inout should mutate the caller buffer")));
+			TEXT("int & should mutate the caller buffer")));
 		ASSERT_THAT(AreEqual(FString(TEXT("InLabel|Mutated")), InoutLabelSlotProperty->GetPropertyValue(InoutLabelSlot),
-			TEXT("FString &inout should mutate the caller buffer")));
+			TEXT("FString & should mutate the caller buffer")));
 		const FVector& InoutLocationValue = *static_cast<const FVector*>(InoutLocationSlot);
 		ASSERT_THAT(IsTrue(InoutLocationValue.Equals(FVector(3.0, 5.0, 7.0), 0.001),
-			TEXT("FVector &inout should mutate the caller buffer")));
+			TEXT("FVector & should mutate the caller buffer")));
 		ASSERT_THAT(IsTrue(VerifyByPath<FBoolProperty, bool>(*TestRunner, Actor, TEXT("bInoutSawOriginal"), true,
 			TEXT("inout UFUNCTION should read caller-provided values before mutation"))));
 	}

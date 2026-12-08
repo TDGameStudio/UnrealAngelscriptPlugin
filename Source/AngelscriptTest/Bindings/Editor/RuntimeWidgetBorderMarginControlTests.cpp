@@ -19,8 +19,8 @@ namespace AngelscriptWidgetBorderMarginTests
     static const TCHAR* RetainedBorderBody = TEXT(R"AS(
 			int BorderAndMarginOperations()
 			{
-				UBorder Border = Cast<UBorder>(MakeWidget(UBorder::StaticClass(), n"BorderProbe"));
-				UTextBlock Content = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), n"BorderContentProbe"));
+				UBorder Border = Cast<UBorder>(MakeWidget(UBorder::StaticClass(), FName("BorderProbe")));
+				UTextBlock Content = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), FName("BorderContentProbe")));
 				if (Border == nullptr || Content == nullptr)
 				{
 					return 0;

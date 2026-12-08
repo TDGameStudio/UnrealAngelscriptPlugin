@@ -179,7 +179,7 @@ TEST_CASE("AngelscriptCore.SourceExecution.VMSourceNativeGlobals.ExplicitGlobalQ
 
 TEST_CASE("AngelscriptCore.SourceExecution.VMSourceNativeGlobals.MutableNativeGlobalBindsToSourceReference", "[SourceExecution][VMSourceNativeGlobals]")
 {
- VerifyExecution(TEXT("void Change(int&inout Value) { Value += 7; } int Run() { Change(Native::Counter); return Native::Counter; }"), 12, true, 12);
+ VerifyExecution(TEXT("void Change(int& Value) { Value += 7; } int Run() { Change(Native::Counter); return Native::Counter; }"), 12, true, 12);
 }
 
 TEST_CASE("AngelscriptCore.SourceExecution.VMSourceNativeGlobals.MissingStorageRejectsLinking", "[SourceExecution][VMSourceNativeGlobals]")

@@ -231,7 +231,7 @@ TEST_CLASS_WITH_FLAGS(UClassBaseTypesCoverage, "Angelscript.UnitTest.Runtime",
 				FString PublicName = "CoveragePlayer";
 
 				UFUNCTION()
-				FString BuildPlayerLabel(const FString&in Suffix)
+				FString BuildPlayerLabel(const FString& Suffix)
 				{
 					return PublicName + "_" + Suffix;
 				}

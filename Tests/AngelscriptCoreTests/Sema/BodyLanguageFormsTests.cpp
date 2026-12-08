@@ -108,7 +108,7 @@ namespace BodyLanguageFormsTests
 
 	TEST_CASE("AngelscriptCore.Sema.BodiesLanguageForms.MixinMemberSyntaxCallsTheActualGlobalFunctionWithReceiver", "[Sema][BodiesLanguageForms]")
 {
-		FSessionRun Run({{TEXT("Mixin.as"), TEXT("class Item { int Value; } mixin int Plus(const Item&in Self, int Amount) { return Self.Value + Amount; } int F(Item Obj) { return Obj.Plus(2); }")}});
+		FSessionRun Run({{TEXT("Mixin.as"), TEXT("class Item { int Value; } mixin int Plus(const Item& Self, int Amount) { return Self.Value + Amount; } int F(Item Obj) { return Obj.Plus(2); }")}});
 		CHECK(Run.ResolveDeclarations());
 		CHECK(Run.Session->AnalyzeBodies(1));
 		auto* Body = AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCCompoundStmt>(Run.Function(TEXT("F"))->GetBody());
@@ -122,7 +122,7 @@ namespace BodyLanguageFormsTests
 
 	TEST_CASE("AngelscriptCore.Sema.BodiesLanguageForms.ImplicitMixinReceiverPreservesConstObjectBinding", "[Sema][BodiesLanguageForms]")
 {
-		FSessionRun Run({{TEXT("ImplicitMixin.as"), TEXT("class Item { int Value; int Read() const { return Plus(2); } } mixin int Plus(const Item&in Self, int Amount) { return Self.Value + Amount; }")}});
+		FSessionRun Run({{TEXT("ImplicitMixin.as"), TEXT("class Item { int Value; int Read() const { return Plus(2); } } mixin int Plus(const Item& Self, int Amount) { return Self.Value + Amount; }")}});
 		CHECK(Run.ResolveDeclarations());
 		CHECK(Run.Session->AnalyzeBodies(1));
 		const bool Verified = Run.Session->VerifyAST();
@@ -130,14 +130,14 @@ namespace BodyLanguageFormsTests
 			INFO(TCHAR_TO_UTF8(*FString(Run.Session->GetVerificationError())));
 			CHECK(Verified);
 		}
-		FSessionRun Invalid({{TEXT("ConstMixin.as"), TEXT("class Item { int Value; int Read() const { return Plus(2); } } mixin int Plus(Item&inout Self, int Amount) { Self.Value += Amount; return Self.Value; }")}});
+		FSessionRun Invalid({{TEXT("ConstMixin.as"), TEXT("class Item { int Value; int Read() const { return Plus(2); } } mixin int Plus(Item& Self, int Amount) { Self.Value += Amount; return Self.Value; }")}});
 		CHECK(Invalid.ResolveDeclarations());
 		CHECK_FALSE(Invalid.Session->AnalyzeBodies(1));
 	}
 
 	TEST_CASE("AngelscriptCore.Sema.BodiesLanguageForms.MixinIsNotAnOrdinaryGlobalOverload", "[Sema][BodiesLanguageForms]")
 {
-		FSessionRun Run({{TEXT("MixinGlobal.as"), TEXT("class Item {} mixin int Plus(const Item&in Self) { return 1; } int F(Item Obj) { return Plus(Obj); }")}});
+		FSessionRun Run({{TEXT("MixinGlobal.as"), TEXT("class Item {} mixin int Plus(const Item& Self) { return 1; } int F(Item Obj) { return Plus(Obj); }")}});
 		CHECK(Run.ResolveDeclarations());
 		CHECK_FALSE(Run.Session->AnalyzeBodies(1));
 	}

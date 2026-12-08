@@ -41,7 +41,7 @@ TEST_CASE("AngelscriptCore.SourceExecution.VMSourceModuloOverloads.WideArguments
 
 TEST_CASE("AngelscriptCore.SourceExecution.VMSourceModuloOverloads.CompoundRemainderResultIsTheMutableReceiver", "[SourceExecution][VMSourceModuloOverloads]")
 {
- CheckInt(TEXT("struct Item { int Key; int Calls; Item& opModAssign(int Divisor) { Key%=Divisor; Calls+=1; return this; } } void Add(Item&inout Value) { Value.Key+=10; } int Run() { Item Value; Value.Key=17; Value.Calls=0; Add(Value%=5); return Value.Key*10+Value.Calls; }"),121);
+ CheckInt(TEXT("struct Item { int Key; int Calls; Item& opModAssign(int Divisor) { Key%=Divisor; Calls+=1; return this; } } void Add(Item& Value) { Value.Key+=10; } int Run() { Item Value; Value.Key=17; Value.Calls=0; Add(Value%=5); return Value.Key*10+Value.Calls; }"),121);
 }
 
 TEST_CASE("AngelscriptCore.SourceExecution.VMSourceModuloOverloads.CompoundReceiverIsEvaluatedExactlyOnce", "[SourceExecution][VMSourceModuloOverloads]")

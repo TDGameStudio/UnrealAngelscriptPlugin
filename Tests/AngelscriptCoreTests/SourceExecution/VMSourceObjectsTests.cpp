@@ -265,7 +265,7 @@ TEST_CASE("AngelscriptCore.SourceExecution.VMSourceObjects.ReferenceWriteBackCha
 {
 	using namespace VMSourceObjectsFileHelpers;
 
-	FSourceExecutionInput Input(TEXT("void Write(int&inout X){ int T = 9; X = T; } int Run(){ int A = 7; Write(A); return A; }"));
+	FSourceExecutionInput Input(TEXT("void Write(int& X){ int T = 9; X = T; } int Run(){ int A = 7; Write(A); return A; }"));
 	asCBuilder Builder(Input.Sources, Input.Options);
 	{ INFO(TCHAR_TO_UTF8(*(DescribeBuilderFailure(Builder)))); CHECK(Builder.RunThrough()); }
 	int32 Value = 0;

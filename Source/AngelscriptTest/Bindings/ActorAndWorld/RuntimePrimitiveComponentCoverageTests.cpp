@@ -147,7 +147,7 @@ class APrimitiveSparseControl : AActor
     UPROPERTY() UPrimitiveComponent LastSelf;
     UPROPERTY() UPrimitiveComponent LastOtherComponent;
     UFUNCTION(BlueprintOverride) void BeginPlay(){Root.SetCollisionEnabled(ECollisionEnabled::NoCollision);}
-    UFUNCTION() void HandleHit(UPrimitiveComponent SelfComponent,AActor OtherActor,UPrimitiveComponent OtherComponent,FVector Impulse,const FHitResult&in Hit)
+    UFUNCTION() void HandleHit(UPrimitiveComponent SelfComponent,AActor OtherActor,UPrimitiveComponent OtherComponent,FVector Impulse,const FHitResult& Hit)
     {
         HitCount+=1;LastNormal=Hit.Normal;LastImpulse=Impulse;
         LastActor=OtherActor;LastSelf=SelfComponent;LastOtherComponent=OtherComponent;
@@ -156,13 +156,13 @@ class APrimitiveSparseControl : AActor
 }
 int BindPrimitiveHitGood(APrimitiveSparseControl Host,UPrimitiveComponent Component)
 {
-    Component.OnComponentHit.AddUFunction(Host,n"HandleHit");
-    Component.OnComponentHit.AddUFunction(Host,n"HandleHit");
+    Component.OnComponentHit.AddUFunction(Host,FName("HandleHit"));
+    Component.OnComponentHit.AddUFunction(Host,FName("HandleHit"));
     return Component.OnComponentHit.IsBound()?1:0;
 }
 int UnbindPrimitiveHit(APrimitiveSparseControl Host,UPrimitiveComponent Component)
 {
-    Component.OnComponentHit.Unbind(Host,n"HandleHit");
+    Component.OnComponentHit.Unbind(Host,FName("HandleHit"));
     return Component.OnComponentHit.IsBound()?1:0;
 }
 int UnbindPrimitiveHitObject(APrimitiveSparseControl Host,UPrimitiveComponent Component)
@@ -176,15 +176,15 @@ int ClearPrimitiveHit(APrimitiveSparseControl Host,UPrimitiveComponent Component
 }
 int BindPrimitiveHitNull(APrimitiveSparseControl Host,UPrimitiveComponent Component)
 {
-    UObject Missing=nullptr;Component.OnComponentHit.AddUFunction(Missing,n"HandleHit");return 7;
+    UObject Missing=nullptr;Component.OnComponentHit.AddUFunction(Missing,FName("HandleHit"));return 7;
 }
 int BindPrimitiveHitMissing(APrimitiveSparseControl Host,UPrimitiveComponent Component)
 {
-    Component.OnComponentHit.AddUFunction(Host,n"MissingHitHandler");return 8;
+    Component.OnComponentHit.AddUFunction(Host,FName("MissingHitHandler"));return 8;
 }
 int BindPrimitiveHitWrong(APrimitiveSparseControl Host,UPrimitiveComponent Component)
 {
-    Component.OnComponentHit.AddUFunction(Host,n"WrongSignature");return 9;
+    Component.OnComponentHit.AddUFunction(Host,FName("WrongSignature"));return 9;
 }
 )AS");
     asCScriptFunction* FindPrimitiveGlobal(asCScriptEngine& Engine,const char* Name)
@@ -357,8 +357,8 @@ TEST_METHOD(PrimitiveCollisionSetup)
 					CollisionEnabledSet = (MeshComp.GetCollisionEnabled() == ECollisionEnabled::QueryAndPhysics);
 
 					// Set collision profile
-					MeshComp.SetCollisionProfileName(n"BlockAll");
-					ProfileSet = (MeshComp.GetCollisionProfileName() == n"BlockAll");
+					MeshComp.SetCollisionProfileName(FName("BlockAll"));
+					ProfileSet = (MeshComp.GetCollisionProfileName() == FName("BlockAll"));
 
 					// Enable overlap events
 					MeshComp.SetGenerateOverlapEvents(true);
@@ -376,24 +376,24 @@ TEST_METHOD(PrimitiveCollisionSetup)
 					CollisionModesCovered = bNoCollision && bQueryOnly && bPhysicsOnly && bQueryAndPhysics;
 
 					// Exercise common built-in profiles with readback.
-					MeshComp.SetCollisionProfileName(n"NoCollision");
-					bool bNoCollisionProfile = MeshComp.GetCollisionProfileName() == n"NoCollision";
-					MeshComp.SetCollisionProfileName(n"BlockAll");
-					bool bBlockAllProfile = MeshComp.GetCollisionProfileName() == n"BlockAll";
-					MeshComp.SetCollisionProfileName(n"OverlapAll");
-					bool bOverlapAllProfile = MeshComp.GetCollisionProfileName() == n"OverlapAll";
-					MeshComp.SetCollisionProfileName(n"BlockAllDynamic");
-					bool bBlockAllDynamicProfile = MeshComp.GetCollisionProfileName() == n"BlockAllDynamic";
-					MeshComp.SetCollisionProfileName(n"OverlapAllDynamic");
-					bool bOverlapAllDynamicProfile = MeshComp.GetCollisionProfileName() == n"OverlapAllDynamic";
-					MeshComp.SetCollisionProfileName(n"IgnoreOnlyPawn");
-					bool bIgnoreOnlyPawnProfile = MeshComp.GetCollisionProfileName() == n"IgnoreOnlyPawn";
-					MeshComp.SetCollisionProfileName(n"OverlapOnlyPawn");
-					bool bOverlapOnlyPawnProfile = MeshComp.GetCollisionProfileName() == n"OverlapOnlyPawn";
-					MeshComp.SetCollisionProfileName(n"Pawn");
-					bool bPawnProfile = MeshComp.GetCollisionProfileName() == n"Pawn";
-					MeshComp.SetCollisionProfileName(n"PhysicsActor");
-					bool bPhysicsActorProfile = MeshComp.GetCollisionProfileName() == n"PhysicsActor";
+					MeshComp.SetCollisionProfileName(FName("NoCollision"));
+					bool bNoCollisionProfile = MeshComp.GetCollisionProfileName() == FName("NoCollision");
+					MeshComp.SetCollisionProfileName(FName("BlockAll"));
+					bool bBlockAllProfile = MeshComp.GetCollisionProfileName() == FName("BlockAll");
+					MeshComp.SetCollisionProfileName(FName("OverlapAll"));
+					bool bOverlapAllProfile = MeshComp.GetCollisionProfileName() == FName("OverlapAll");
+					MeshComp.SetCollisionProfileName(FName("BlockAllDynamic"));
+					bool bBlockAllDynamicProfile = MeshComp.GetCollisionProfileName() == FName("BlockAllDynamic");
+					MeshComp.SetCollisionProfileName(FName("OverlapAllDynamic"));
+					bool bOverlapAllDynamicProfile = MeshComp.GetCollisionProfileName() == FName("OverlapAllDynamic");
+					MeshComp.SetCollisionProfileName(FName("IgnoreOnlyPawn"));
+					bool bIgnoreOnlyPawnProfile = MeshComp.GetCollisionProfileName() == FName("IgnoreOnlyPawn");
+					MeshComp.SetCollisionProfileName(FName("OverlapOnlyPawn"));
+					bool bOverlapOnlyPawnProfile = MeshComp.GetCollisionProfileName() == FName("OverlapOnlyPawn");
+					MeshComp.SetCollisionProfileName(FName("Pawn"));
+					bool bPawnProfile = MeshComp.GetCollisionProfileName() == FName("Pawn");
+					MeshComp.SetCollisionProfileName(FName("PhysicsActor"));
+					bool bPhysicsActorProfile = MeshComp.GetCollisionProfileName() == FName("PhysicsActor");
 					CommonProfilesCovered =
 						bNoCollisionProfile
 						&& bBlockAllProfile
@@ -554,17 +554,17 @@ TEST_METHOD(PrimitiveCollisionEvents)
 				void BeginPlay()
 				{
 					SphereComp.SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-					SphereComp.SetCollisionProfileName(n"OverlapAll");
+					SphereComp.SetCollisionProfileName(FName("OverlapAll"));
 					SphereComp.SetGenerateOverlapEvents(true);
 					SphereComp.SetSphereRadius(100.0f);
 
-					SphereComp.OnComponentBeginOverlap.AddUFunction(this, n"HandleBeginOverlap");
-					SphereComp.OnComponentEndOverlap.AddUFunction(this, n"HandleEndOverlap");
+					SphereComp.OnComponentBeginOverlap.AddUFunction(this, FName("HandleBeginOverlap"));
+					SphereComp.OnComponentEndOverlap.AddUFunction(this, FName("HandleEndOverlap"));
 				}
 
 				UFUNCTION()
 				void HandleBeginOverlap(UPrimitiveComponent OverlappedComponent, AActor OtherActor,
-					UPrimitiveComponent OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult&in SweepResult)
+					UPrimitiveComponent OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 				{
 					BeginOverlapCount++;
 					if (OtherActor != nullptr)
@@ -1147,12 +1147,12 @@ TEST_METHOD(PrimitiveHitEvents)
 					MeshComp.SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
 					MeshComp.SetNotifyRigidBodyCollision(true);
 
-					MeshComp.OnComponentHit.AddUFunction(this, n"HandleHit");
+					MeshComp.OnComponentHit.AddUFunction(this, FName("HandleHit"));
 				}
 
 				UFUNCTION()
 				void HandleHit(UPrimitiveComponent HitComponent, AActor OtherActor, UPrimitiveComponent OtherComp,
-					FVector NormalImpulse, const FHitResult&in Hit)
+					FVector NormalImpulse, const FHitResult& Hit)
 				{
 					HitCount++;
 					HitNormal = Hit.Normal;

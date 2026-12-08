@@ -119,7 +119,7 @@ TEST_CASE("AngelscriptCore.SourceExecution.VMSourceControlFlow.SourceWhileZeroVe
 TEST_CASE("AngelscriptCore.SourceExecution.VMSourceControlFlow.SourceSwitchFallthroughAndDefault", "[SourceExecution][VMSourceControlFlow]")
 {
 	FSourceExecutionInput Input(TEXT(
-		"int Run(int x) { int s = 0; switch (x) { case 1: s = s + 1; fallthrough; case 2: s = s + 2; break; default: s = s + 4; } return s; }"));
+		"int Run(int x) { int s = 0; switch (x) { case 1: s = s + 1; case 2: s = s + 2; break; default: s = s + 4; } return s; }"));
 	asCBuilder Builder(Input.Sources, Input.Options);
 	CHECK(Builder.RunThrough());
 	asCScriptFunction* Function = FindRun(Builder);

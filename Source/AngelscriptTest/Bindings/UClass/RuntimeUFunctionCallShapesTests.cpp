@@ -251,7 +251,7 @@ TEST_CLASS_WITH_FLAGS(UFunctionCallShapes,"Angelscript.UnitTest.Runtime",EAutoma
 				int ExerciseDelegateParameter()
 				{
 					FCoverageUFunctionComputeDelegate Callback;
-					Callback.BindUFunction(this, n"ComputeFromDelegate");
+					Callback.BindUFunction(this, FName("ComputeFromDelegate"));
 					return AcceptDelegate(Callback);
 				}
 			}
@@ -496,21 +496,21 @@ TEST_CLASS_WITH_FLAGS(UFunctionCallShapes,"Angelscript.UnitTest.Runtime",EAutoma
 				}
 
 				UFUNCTION(BlueprintCallable, Category="Coverage|StructDirections")
-				int AcceptConstRef(const FUFunctionDirectionPayload&in Payload)
+				int AcceptConstRef(const FUFunctionDirectionPayload& Payload)
 				{
 					LastConstRef = Payload;
 					return Payload.Count + Payload.Label.Len();
 				}
 
 				UFUNCTION(BlueprintCallable, Category="Coverage|StructDirections")
-				void FillOut(FUFunctionDirectionPayload&out Payload)
+				void FillOut(FUFunctionDirectionPayload& Payload)
 				{
 					Payload.Count = 42;
 					Payload.Label = "OutPayload";
 				}
 
 				UFUNCTION(BlueprintCallable, Category="Coverage|StructDirections")
-				int MutateInout(FUFunctionDirectionPayload&inout Payload)
+				int MutateInout(UPARAM(ref) FUFunctionDirectionPayload& Payload)
 				{
 					bInoutSawOriginal = Payload.Count == 10 && Payload.Label == "Input";
 					Payload.Count += 19;
@@ -924,7 +924,7 @@ TEST_CLASS_WITH_FLAGS(UFunctionCallShapes,"Angelscript.UnitTest.Runtime",EAutoma
 				FUFunctionPayload LastPayload;
 
 				UFUNCTION(BlueprintCallable, Category="Coverage|MixedParameters")
-				int AcceptMixedParameters(UObject ObjectValue, FName NameValue, const FText&in TextValue, FVector VectorValue, const FUFunctionPayload&in Payload, int Score = 5)
+				int AcceptMixedParameters(UObject ObjectValue, FName NameValue, const FText& TextValue, FVector VectorValue, const FUFunctionPayload& Payload, int Score = 5)
 				{
 					LastObject = ObjectValue;
 					LastName = NameValue;
@@ -937,9 +937,9 @@ TEST_CLASS_WITH_FLAGS(UFunctionCallShapes,"Angelscript.UnitTest.Runtime",EAutoma
 				}
 
 				UFUNCTION(BlueprintCallable, Category="Coverage|MixedParameters")
-				void FillMixedOut(FName&out OutName, FText&out OutText, FVector&out OutVector, FUFunctionPayload&out OutPayload)
+				void FillMixedOut(FName& OutName, FText& OutText, FVector& OutVector, FUFunctionPayload& OutPayload)
 				{
-					OutName = n"GeneratedName";
+					OutName = FName("GeneratedName");
 					OutText = FText::FromString("GeneratedText");
 					OutVector = FVector(9.0, 8.0, 7.0);
 					OutPayload.Count = 44;
@@ -991,13 +991,13 @@ TEST_CLASS_WITH_FLAGS(UFunctionCallShapes,"Angelscript.UnitTest.Runtime",EAutoma
 		ASSERT_THAT(AreEqual(TBaseStructure<FVector>::Get(), VectorParam->Struct.Get(),
 			TEXT("FVector parameter should preserve the native struct type")));
 		ASSERT_THAT(IsTrue(TextParam->HasAnyPropertyFlags(CPF_ConstParm),
-			TEXT("const FText&in should carry CPF_ConstParm")));
+			TEXT("const FText& should carry CPF_ConstParm")));
 		ASSERT_THAT(IsTrue(TextParam->HasAnyPropertyFlags(CPF_OutParm),
-			TEXT("const FText&in should carry CPF_OutParm reference metadata")));
+			TEXT("const FText& should carry CPF_OutParm reference metadata")));
 		ASSERT_THAT(IsTrue(PayloadParam->HasAnyPropertyFlags(CPF_ConstParm),
-			TEXT("const AS USTRUCT&in should carry CPF_ConstParm")));
+			TEXT("const AS USTRUCT& should carry CPF_ConstParm")));
 		ASSERT_THAT(IsTrue(PayloadParam->HasAnyPropertyFlags(CPF_OutParm),
-			TEXT("const AS USTRUCT&in should carry CPF_OutParm reference metadata")));
+			TEXT("const AS USTRUCT& should carry CPF_OutParm reference metadata")));
 		ASSERT_THAT(IsTrue(ReturnValue->HasAnyPropertyFlags(CPF_ReturnParm),
 			TEXT("mixed parameter function return should carry CPF_ReturnParm")));
 
@@ -1100,13 +1100,13 @@ TEST_CLASS_WITH_FLAGS(UFunctionCallShapes,"Angelscript.UnitTest.Runtime",EAutoma
 			return;
 		}
 		ASSERT_THAT(IsTrue(OutNameParam->HasAnyPropertyFlags(CPF_OutParm),
-			TEXT("FName &out parameter should carry CPF_OutParm")));
+			TEXT("FName & parameter should carry CPF_OutParm")));
 		ASSERT_THAT(IsTrue(OutTextParam->HasAnyPropertyFlags(CPF_OutParm),
-			TEXT("FText &out parameter should carry CPF_OutParm")));
+			TEXT("FText & parameter should carry CPF_OutParm")));
 		ASSERT_THAT(IsTrue(OutVectorParam->HasAnyPropertyFlags(CPF_OutParm),
-			TEXT("FVector &out parameter should carry CPF_OutParm")));
+			TEXT("FVector & parameter should carry CPF_OutParm")));
 		ASSERT_THAT(IsTrue(OutPayloadParam->HasAnyPropertyFlags(CPF_OutParm),
-			TEXT("AS USTRUCT &out parameter should carry CPF_OutParm")));
+			TEXT("AS USTRUCT & parameter should carry CPF_OutParm")));
 		ASSERT_THAT(AreEqual(PayloadParam->Struct.Get(), OutPayloadParam->Struct.Get(),
 			TEXT("AS USTRUCT out parameter should use the same generated struct type")));
 		if (OutPayloadParam->Struct.Get() != PayloadParam->Struct.Get())
@@ -1116,16 +1116,16 @@ TEST_CLASS_WITH_FLAGS(UFunctionCallShapes,"Angelscript.UnitTest.Runtime",EAutoma
 		ASSERT_THAT(IsTrue(OutInvoker.Call(), TEXT("FillMixedOut should write all reflected out parameters")));
 
 		ASSERT_THAT(AreEqual(FName(TEXT("GeneratedName")), OutNameParam->GetPropertyValue(OutNameSlot),
-			TEXT("FName &out value should be written into caller buffer")));
+			TEXT("FName & value should be written into caller buffer")));
 		ASSERT_THAT(AreEqual(FString(TEXT("GeneratedText")), OutTextParam->GetPropertyValue(OutTextSlot).ToString(),
-			TEXT("FText &out value should be written into caller buffer")));
+			TEXT("FText & value should be written into caller buffer")));
 		const FVector& OutVectorValue = *static_cast<const FVector*>(OutVectorSlot);
 		ASSERT_THAT(IsTrue(OutVectorValue.Equals(FVector(9.0, 8.0, 7.0), 0.001),
-			TEXT("FVector &out value should be written into caller buffer")));
+			TEXT("FVector & value should be written into caller buffer")));
 		ASSERT_THAT(AreEqual(44, PayloadCountProperty->GetPropertyValue_InContainer(OutPayloadSlot),
-			TEXT("AS USTRUCT &out int field should be written into caller buffer")));
+			TEXT("AS USTRUCT & int field should be written into caller buffer")));
 		ASSERT_THAT(AreEqual(FString(TEXT("GeneratedPayload")), PayloadLabelProperty->GetPropertyValue_InContainer(OutPayloadSlot),
-			TEXT("AS USTRUCT &out string field should be written into caller buffer")));
+			TEXT("AS USTRUCT & string field should be written into caller buffer")));
 	}
 };
 }

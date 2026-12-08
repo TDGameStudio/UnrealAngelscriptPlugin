@@ -175,7 +175,6 @@ static bool DoesFunctionMatchFinalShape(asIScriptFunction* Function, const FAnge
 		|| InternalFunction->traits.GetTrait(asTRAIT_NODISCARD) != bExpectNoDiscard
 		|| InternalFunction->traits.GetTrait(asTRAIT_ALLOWDISCARD) != bExpectAllowDiscard
 		|| InternalFunction->traits.GetTrait(asTRAIT_ACCEPT_TEMPORARY_OBJECT) != bExpectTemporaryThis
-		|| (Signature.bNotAngelscriptProperty && Function->IsProperty())
 		|| (Signature.bBlueprintProtected && !Function->IsProtected()))
 	{
 		return false;

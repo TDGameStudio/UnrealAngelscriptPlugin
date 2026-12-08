@@ -379,7 +379,7 @@ TEST_CLASS_WITH_FLAGS(UFunctionDispatch,"Angelscript.UnitTest.Runtime",EAutomati
 				}
 
 				UFUNCTION()
-				void AcceptRef(int&out Value)
+				void AcceptRef(int& Value)
 				{
 					Value = 42;
 					StoredValue = Value;

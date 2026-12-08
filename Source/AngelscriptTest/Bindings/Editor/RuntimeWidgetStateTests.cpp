@@ -19,7 +19,7 @@ TEST_CLASS_WITH_FLAGS(WidgetState, "Angelscript.UnitTest.Runtime",
 		const FString ScriptBody = TEXT(R"AS(
 			UWidget LookupNamedWidget(UUserWidget Widget)
 			{
-				return Widget.GetWidgetFromName(n"CoverageLookupText");
+				return Widget.GetWidgetFromName(FName("CoverageLookupText"));
 			}
 			)AS");
 		// UUserWidget::GetWidgetFromName is now bound natively via UMG In-DLL NativeBindingTable.
@@ -44,7 +44,7 @@ TEST_CLASS_WITH_FLAGS(WidgetState, "Angelscript.UnitTest.Runtime",
 
 			int VisibilityEnumRoundTrip()
 			{
-				UWidget Widget = MakeWidget(UButton::StaticClass(), n"VisibilityProbe");
+				UWidget Widget = MakeWidget(UButton::StaticClass(), FName("VisibilityProbe"));
 				if (Widget == nullptr)
 				{
 					return 0;
@@ -76,7 +76,7 @@ TEST_CLASS_WITH_FLAGS(WidgetState, "Angelscript.UnitTest.Runtime",
 
 			int EnabledRoundTrip()
 			{
-				UWidget Widget = MakeWidget(UButton::StaticClass(), n"EnabledProbe");
+				UWidget Widget = MakeWidget(UButton::StaticClass(), FName("EnabledProbe"));
 				if (Widget == nullptr)
 				{
 					return 0;
@@ -94,7 +94,7 @@ TEST_CLASS_WITH_FLAGS(WidgetState, "Angelscript.UnitTest.Runtime",
 
 			int KeyboardFocusQueryIsCallable()
 			{
-				UWidget Widget = MakeWidget(UButton::StaticClass(), n"FocusProbe");
+				UWidget Widget = MakeWidget(UButton::StaticClass(), FName("FocusProbe"));
 				if (Widget == nullptr)
 				{
 					return 0;

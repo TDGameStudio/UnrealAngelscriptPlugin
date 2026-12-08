@@ -1155,9 +1155,9 @@ static FString FormatIntegerType(asIScriptEngine& Engine,int32 Id)
 				if (Reference && (Flags & asTM_CONST)) Param = TEXT("const") + Param;
 				switch (Reference)
 				{
-				case asTM_INREF: Param += TEXT("&in"); break;
-				case asTM_OUTREF: Param += TEXT("&out"); break;
-				case asTM_INOUTREF: Param += TEXT("&inout"); break;
+				case asTM_INREF:
+				case asTM_OUTREF:
+				case asTM_INOUTREF: Param += TEXT("&"); break;
 				default: break;
 				}
 				if (Param != Params[ParamIndex]) { bMatches = false; break; }
@@ -1300,7 +1300,7 @@ struct FAngelscriptTestExecutor
 	FAngelscriptTestExecutor& AddArgAddress(void* Ptr) { return SetArg([&]{ return Context->SetArgAddress(NextArgIndex, Ptr); }); }
 
 	/**
-	 * Bind a reference-style argument (AS `&in` / `&out` / `&inout`) to the
+	 * Bind a reference-style argument (AS `const T&` / `T&`) to the
 	 * supplied live storage. The caller owns the lifetime and can read out
 	 * any modifications after `Execute()` returns.
 	 */
@@ -1597,26 +1597,26 @@ TEST_CLASS_WITH_FLAGS(OriginalBoolFunctionCoverage,"Angelscript.UnitTest.Binding
 		FAngelscriptEngineScope Scope(Engine);
 
 		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovBoolFunc_ParamIn", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
-		bool PassThrough(bool&in b)
+		bool PassThrough(const bool& b)
 		{
 			return b;
 		}
 		)AS")));
 		ON_SCOPE_EXIT { if (Module) Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName())); };
-		if (!EnsureModuleBuilt(*TestRunner, Module, TEXT("bool &in parameter module should compile")))
+		if (!EnsureModuleBuilt(*TestRunner, Module, TEXT("const bool& parameter module should compile")))
 		{
 			return;
 		}
 
-		FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("bool PassThrough(bool&in)"));
-		if (!EnsureInvokerValid(*TestRunner, Invoker, TEXT("PassThrough(bool&in) should resolve and prepare")))
+		FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("bool PassThrough(const bool&)"));
+		if (!EnsureInvokerValid(*TestRunner, Invoker, TEXT("PassThrough(const bool&) should resolve and prepare")))
 		{
 			return;
 		}
 		bool Value = true;
 		Invoker.AddArgRef(Value);
 		const bool Result = Invoker.CallAndReturn<bool>(false);
-		ASSERT_THAT(IsTrue(Result, TEXT("bool &in parameter")));
+		ASSERT_THAT(IsTrue(Result, TEXT("const bool& parameter")));
 	}
 
 	TEST_METHOD(FunctionParametersOut)
@@ -1627,26 +1627,26 @@ TEST_CLASS_WITH_FLAGS(OriginalBoolFunctionCoverage,"Angelscript.UnitTest.Binding
 		FAngelscriptEngineScope Scope(Engine);
 
 		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovBoolFunc_ParamOut", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
-		void SetTrue(bool&out b)
+		void SetTrue(bool& b)
 		{
 			b = true;
 		}
 		)AS")));
 		ON_SCOPE_EXIT { if (Module) Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName())); };
-		if (!EnsureModuleBuilt(*TestRunner, Module, TEXT("bool &out parameter module should compile")))
+		if (!EnsureModuleBuilt(*TestRunner, Module, TEXT("bool & parameter module should compile")))
 		{
 			return;
 		}
 
-		FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void SetTrue(bool&out)"));
-		if (!EnsureInvokerValid(*TestRunner, Invoker, TEXT("SetTrue(bool&out) should resolve and prepare")))
+		FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void SetTrue(bool&)"));
+		if (!EnsureInvokerValid(*TestRunner, Invoker, TEXT("SetTrue(bool&) should resolve and prepare")))
 		{
 			return;
 		}
 		bool OutValue = false;
 		Invoker.AddArgRef(OutValue);
 		Invoker.Call();
-		ASSERT_THAT(IsTrue(OutValue, TEXT("bool &out parameter")));
+		ASSERT_THAT(IsTrue(OutValue, TEXT("bool & parameter")));
 	}
 
 	TEST_METHOD(FunctionParametersMultipleOut)
@@ -1657,20 +1657,20 @@ TEST_CLASS_WITH_FLAGS(OriginalBoolFunctionCoverage,"Angelscript.UnitTest.Binding
 		FAngelscriptEngineScope Scope(Engine);
 
 		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovBoolFunc_ParamMultipleOut", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
-		void SetPair(bool&out First, bool&out Second)
+		void SetPair(bool& First, bool& Second)
 		{
 			First = true;
 			Second = false;
 		}
 		)AS")));
 		ON_SCOPE_EXIT { if (Module) Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName())); };
-		if (!EnsureModuleBuilt(*TestRunner, Module, TEXT("bool multiple &out parameter module should compile")))
+		if (!EnsureModuleBuilt(*TestRunner, Module, TEXT("bool multiple & parameter module should compile")))
 		{
 			return;
 		}
 
-		FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void SetPair(bool&out, bool&out)"));
-		if (!EnsureInvokerValid(*TestRunner, Invoker, TEXT("SetPair(bool&out, bool&out) should resolve and prepare")))
+		FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void SetPair(bool&, bool&)"));
+		if (!EnsureInvokerValid(*TestRunner, Invoker, TEXT("SetPair(bool&, bool&) should resolve and prepare")))
 		{
 			return;
 		}
@@ -1679,8 +1679,8 @@ TEST_CLASS_WITH_FLAGS(OriginalBoolFunctionCoverage,"Angelscript.UnitTest.Binding
 		Invoker.AddArgRef(First);
 		Invoker.AddArgRef(Second);
 		Invoker.Call();
-		ASSERT_THAT(IsTrue(First, TEXT("first bool &out parameter")));
-		ASSERT_THAT(IsFalse(Second, TEXT("second bool &out parameter")));
+		ASSERT_THAT(IsTrue(First, TEXT("first bool & parameter")));
+		ASSERT_THAT(IsFalse(Second, TEXT("second bool & parameter")));
 	}
 
 	TEST_METHOD(FunctionParametersInOut)
@@ -1691,26 +1691,26 @@ TEST_CLASS_WITH_FLAGS(OriginalBoolFunctionCoverage,"Angelscript.UnitTest.Binding
 		FAngelscriptEngineScope Scope(Engine);
 
 		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovBoolFunc_ParamInOut", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
-		void Toggle(bool&inout b)
+		void Toggle(bool& b)
 		{
 			b = !b;
 		}
 		)AS")));
 		ON_SCOPE_EXIT { if (Module) Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName())); };
-		if (!EnsureModuleBuilt(*TestRunner, Module, TEXT("bool &inout parameter module should compile")))
+		if (!EnsureModuleBuilt(*TestRunner, Module, TEXT("bool & parameter module should compile")))
 		{
 			return;
 		}
 
-		FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void Toggle(bool&inout)"));
-		if (!EnsureInvokerValid(*TestRunner, Invoker, TEXT("Toggle(bool&inout) should resolve and prepare")))
+		FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("void Toggle(bool&)"));
+		if (!EnsureInvokerValid(*TestRunner, Invoker, TEXT("Toggle(bool&) should resolve and prepare")))
 		{
 			return;
 		}
 		bool Value = true;
 		Invoker.AddArgRef(Value);
 		Invoker.Call();
-		ASSERT_THAT(IsFalse(Value, TEXT("bool &inout parameter")));
+		ASSERT_THAT(IsFalse(Value, TEXT("bool & parameter")));
 	}
 
 	TEST_METHOD(FunctionReturnValues)

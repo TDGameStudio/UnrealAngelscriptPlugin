@@ -68,10 +68,10 @@ namespace
 		FString LocTableSource = TEXT(R"AS(
 			int LocTable_ReadBack()
 			{
-				const FName TableId = n"__TABLE_ID__";
+				const FName TableId = FName("__TABLE_ID__");
 				LOCTABLE_NEW(TableId, "__TABLE_NAMESPACE__");
 				LOCTABLE_SETSTRING(TableId, "__GREETING_KEY__", "__GREETING_VALUE__");
-				LOCTABLE_SETMETA(TableId, "__GREETING_KEY__", n"__COMMENT_META_ID__", "__COMMENT_VALUE__");
+				LOCTABLE_SETMETA(TableId, "__GREETING_KEY__", FName("__COMMENT_META_ID__"), "__COMMENT_VALUE__");
 
 				FText Greeting = LOCTABLE(TableId, "__GREETING_KEY__");
 				if (Greeting.IsEmpty())
@@ -92,30 +92,6 @@ namespace
 		LocTableSource.ReplaceInline(TEXT("__COMMENT_META_ID__"), *CommentMetaDataId.ToString(), ESearchCase::CaseSensitive);
 		LocTableSource.ReplaceInline(TEXT("__COMMENT_VALUE__"), *ExpectedComment, ESearchCase::CaseSensitive);
 		return LocTableSource;
-	}
-
-	int32 CountFormatRewriteOccurrences(const FString& Haystack, const FString& Needle)
-	{
-		if (Needle.IsEmpty())
-		{
-			return 0;
-		}
-
-		int32 Count = 0;
-		int32 SearchFrom = 0;
-		while (true)
-		{
-			const int32 FoundAt = Haystack.Find(Needle, ESearchCase::CaseSensitive, ESearchDir::FromStart, SearchFrom);
-			if (FoundAt == INDEX_NONE)
-			{
-				break;
-			}
-
-			++Count;
-			SearchFrom = FoundAt + Needle.Len();
-		}
-
-		return Count;
 	}
 
 	class FNativeStringProbe
@@ -351,7 +327,7 @@ TEST_CLASS_WITH_FLAGS(NativeStringBindings, "Angelscript.UnitTest.Runtime",
 	TEST_METHOD(PassFString)
 	{
 		const FString Source = TEXT(R"AS(
-			FString EchoWithSuffix(const FString& in Value)
+			FString EchoWithSuffix(const FString& Value)
 			{
 				return Value + "_AS";
 			}
@@ -368,7 +344,7 @@ TEST_CLASS_WITH_FLAGS(NativeStringBindings, "Angelscript.UnitTest.Runtime",
 		const FString Source = TEXT(R"AS(
 			int FName_ConstructAndIsNone()
 			{
-				FName N = n"TestName";
+				FName N = FName("TestName");
 				return N.IsNone() ? 0 : 1;
 			}
 			)AS");
@@ -398,8 +374,8 @@ TEST_CLASS_WITH_FLAGS(NativeStringBindings, "Angelscript.UnitTest.Runtime",
 		const FString Source = TEXT(R"AS(
 			int FName_EqualityCheck()
 			{
-				FName A = n"Hello";
-				FName B = n"Hello";
+				FName A = FName("Hello");
+				FName B = FName("Hello");
 				return (A == B) ? 1 : 0;
 			}
 			)AS");
@@ -414,7 +390,7 @@ TEST_CLASS_WITH_FLAGS(NativeStringBindings, "Angelscript.UnitTest.Runtime",
 		const FString Source = TEXT(R"AS(
 			int FName_ToStringLen()
 			{
-				FName N = n"TestName";
+				FName N = FName("TestName");
 				FString S = N.ToString();
 				return S.Len();
 			}
@@ -610,32 +586,32 @@ TEST_CLASS_WITH_FLAGS(NativeStringBindings, "Angelscript.UnitTest.Runtime",
 		float Value = 12.34f;
 		int Score = 0;
 
-		if (f"{{Alpha}}" == "{Alpha}")
+		if (FString::Format("{{Alpha}}") == "{Alpha}")
 		{
 			Score += 1000;
 		}
 
-		if (f"{20 + 1}" == "21")
+		if (FString::Format("{}", 20 + 1) == "21")
 		{
 			Score += 100;
 		}
 
-		if (f"{21 =}" == "21 = 21")
+		if (FString::Format("21 = {}", 21) == "21 = 21")
 		{
 			Score += 10;
 		}
 
-		if (f"{255 :#06x}" == "0x00ff")
+		if (FString::Format("{:#06x}", 255) == "0x00ff")
 		{
 			Score += 4;
 		}
 
-		if (f"{Value :.1f}" == "12.3")
+		if (FString::Format("{:.1f}", Value) == "12.3")
 		{
 			Score += 2;
 		}
 
-		if (f"{Value =:.1f}" == "Value = 12.3")
+		if (FString::Format("Value = {:.1f}", Value) == "Value = 12.3")
 		{
 			Score += 1;
 		}
@@ -644,44 +620,13 @@ TEST_CLASS_WITH_FLAGS(NativeStringBindings, "Angelscript.UnitTest.Runtime",
 	}
 	)AS");
 		FRuntimeLiteralFixture Runtime(*TestRunner);
-		const FFixtureFile File(RelativePath, Source);
-		const FResult Preprocessed = RunPreprocess(Runtime, File);
-		ASSERT_THAT(IsTrue(Preprocessed.bSuccess, TEXT("Format rewrite should preprocess successfully")));
-		ASSERT_THAT(AreEqual(0, Preprocessed.ErrorCount, TEXT("Format rewrite should emit no preprocessing errors")));
-		ASSERT_THAT(AreEqual(0, Preprocessed.AllDiagnostics.Num(), TEXT("Format rewrite should emit no preprocessing diagnostics")));
-		ASSERT_THAT(AreEqual(1, Preprocessed.Modules.Num(), TEXT("Format rewrite should produce one module")));
-		const auto* Module = Preprocessed.FindModule(ModuleName.ToString());
-		ASSERT_THAT(IsNotNull(Module, TEXT("Format rewrite should preserve the expected module name")));
-		const FString ProcessedCode = Preprocessed.JoinedCode(*Module);
-		ASSERT_THAT(IsTrue(
-			ProcessedCode.Contains(TEXT(".AppendChar('{')")),
-			TEXT("Format string rewrite test case should materialize escaped opening braces in processed code")));
-		ASSERT_THAT(IsTrue(
-			ProcessedCode.Contains(TEXT(".AppendChar('}')")),
-			TEXT("Format string rewrite test case should materialize escaped closing braces in processed code")));
-		ASSERT_THAT(IsTrue(
-			ProcessedCode.Contains(TEXT("\"21 = \"+(21)")),
-			TEXT("Format string rewrite test case should rewrite equals expansion into an explicit label prefix")));
-		ASSERT_THAT(AreEqual(
-			3,
-			CountFormatRewriteOccurrences(ProcessedCode, TEXT("FString::ApplyFormat((")),
-			TEXT("Format string rewrite test case should produce three ApplyFormat calls for both specifier paths")));
-		ASSERT_THAT(IsTrue(
-			ProcessedCode.Contains(TEXT("\"#06x\"")),
-			TEXT("Format string rewrite test case should preserve the hex format specifier in processed code")));
-		ASSERT_THAT(IsTrue(
-			ProcessedCode.Contains(TEXT("\".1f\"")),
-			TEXT("Format string rewrite test case should preserve the decimal precision format specifier in processed code")));
-
-
 		FCompileObservation Observation;
 		ASSERT_THAT(IsTrue(Runtime.Compile(ModuleName, RelativePath, Source, Observation),
-			TEXT("Format string rewrite test case should compile through the normal preprocessor pipeline")));
-		ASSERT_THAT(IsTrue(Observation.bUsedPreprocessor, TEXT("Format rewrite compile should use preprocessing")));
-		ASSERT_THAT(AreEqual(0, Observation.Diagnostics.Num(), TEXT("Format rewrite compile should emit no diagnostics")));
+			TEXT("Compile-time FString::Format test case should compile through the normal pipeline")));
+		ASSERT_THAT(AreEqual(0, Observation.Diagnostics.Num(), TEXT("FString::Format compile should emit no diagnostics")));
 		int32 EntryResult = 0;
 		ASSERT_THAT(IsTrue(ExecuteIntFunction(&Runtime, RelativePath, ModuleName, TEXT("int Entry()"), EntryResult),
-			TEXT("Format string rewrite test case should execute the compiled Entry function")));
+			TEXT("FString::Format test case should execute the compiled Entry function")));
 		ASSERT_THAT(AreEqual(1117, EntryResult, TEXT("Escaped braces, interpolation, labels and specifiers should execute")));
 	}
 

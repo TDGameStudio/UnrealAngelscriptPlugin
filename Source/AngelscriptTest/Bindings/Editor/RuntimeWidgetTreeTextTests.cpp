@@ -77,7 +77,7 @@ TEST_CLASS_WITH_FLAGS(WidgetTreeText, "Angelscript.UnitTest.Runtime",
 		const FString ScriptBody = TEXT(R"AS(
 			int TextBlockTextAndColor()
 			{
-				UTextBlock Text = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), n"FocusedTextProbe"));
+				UTextBlock Text = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), FName("FocusedTextProbe")));
 				if (Text == nullptr)
 				{
 					return 0;

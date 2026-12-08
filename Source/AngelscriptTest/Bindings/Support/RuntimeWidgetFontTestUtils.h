@@ -248,7 +248,7 @@ namespace AngelscriptWidgetFontTests
 		FString ScriptBody = TEXT(R"AS(
 			int SetFontFromStruct()
 			{
-				UTextBlock Text = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), n"FontInfoProbe"));
+				UTextBlock Text = Cast<UTextBlock>(MakeWidget(UTextBlock::StaticClass(), FName("FontInfoProbe")));
 				if (Text == nullptr)
 				{
 					return 0;
@@ -256,7 +256,7 @@ namespace AngelscriptWidgetFontTests
 
 				FSlateFontInfo Font;
 				Font.Size = 31.0f;
-				Font.TypefaceFontName = n"Bold";
+				Font.TypefaceFontName = FName("Bold");
 				__SET_OPTIONAL_FONT_FIELDS__
 				Font.OutlineSettings.OutlineSize = 2;
 				Font.OutlineSettings.OutlineColor = FLinearColor(0.2f, 0.4f, 0.6f, 0.8f);
@@ -270,7 +270,7 @@ namespace AngelscriptWidgetFontTests
 				{
 					return 10;
 				}
-				if (Font.TypefaceFontName != n"Bold")
+				if (Font.TypefaceFontName != FName("Bold"))
 				{
 					return 20;
 				}

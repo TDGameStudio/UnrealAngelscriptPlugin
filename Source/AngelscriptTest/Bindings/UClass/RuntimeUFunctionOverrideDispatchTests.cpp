@@ -308,7 +308,7 @@ TEST_CLASS_WITH_FLAGS(UFunctionOverrideDispatch,"Angelscript.UnitTest.Runtime",E
 				int LastOutValue = 0;
 
 				UFUNCTION(BlueprintEvent, BlueprintCallable, Category="Coverage|OutOverride", meta=(AdvancedDisplay="Label", DisplayName="Compute Out Value"))
-				int ComputeOutValue(int Input, FString Label, int&out OutValue)
+				int ComputeOutValue(int Input, FString Label, int& OutValue)
 				{
 					BaseCallCount += 1;
 					OutValue = Input + Label.Len();
@@ -317,7 +317,7 @@ TEST_CLASS_WITH_FLAGS(UFunctionOverrideDispatch,"Angelscript.UnitTest.Runtime",E
 				}
 
 				UFUNCTION(BlueprintCallable, Category="Coverage|OutOverride")
-				int DispatchOutValue(int Input, FString Label, int&out OutValue)
+				int DispatchOutValue(int Input, FString Label, int& OutValue)
 				{
 					return ComputeOutValue(Input, Label, OutValue);
 				}
@@ -327,7 +327,7 @@ TEST_CLASS_WITH_FLAGS(UFunctionOverrideDispatch,"Angelscript.UnitTest.Runtime",E
 			class ACoverageUFunctionOutOverrideChild : ACoverageUFunctionOutOverrideBase
 			{
 				UFUNCTION(BlueprintOverride)
-				int ComputeOutValue(int Input, FString Label, int&out OutValue)
+				int ComputeOutValue(int Input, FString Label, int& OutValue)
 				{
 					ChildCallCount += 1;
 

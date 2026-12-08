@@ -594,8 +594,8 @@ bool FAngelscriptPreprocessorParallelThroughputPerformanceTest::RunTest(const FS
 				"\t{\n"
 				"\t\tint Acc = 0;\n"
 				"\t\tfor (int N : Nums) { Acc += N; }\n"
-				"\t\tFName Tag = n\"PerfTag_%04d\";\n"
-				"\t\tFString Msg = f\"Acc={Acc}\";\n"
+				"\t\tFName Tag = FName(\"PerfTag_%04d\");\n"
+				"\t\tFString Msg = FString::Format(\"Acc={}\", Acc);\n"
 				"\t\treturn Acc + Value_%04d;\n"
 				"\t}\n"
 				"}\n"),

@@ -102,7 +102,7 @@ TEST_CLASS_WITH_FLAGS(GameplayFunctionLibrary, "Angelscript.UnitTest.Bindings",
 				void StartAsyncSave(USaveGame SaveGameObject, UObject Receiver, const FString& SlotName, int32 UserIndex)
 				{
 					FAsyncSaveGameToSlotDynamicDelegate SaveDelegate;
-					SaveDelegate.BindUFunction(Receiver, n"OnSaveComplete");
+					SaveDelegate.BindUFunction(Receiver, FName("OnSaveComplete"));
 					UGameplayLibrary::AsyncSaveGameToSlot(SaveGameObject, SlotName, UserIndex, SaveDelegate);
 				}
 
@@ -110,7 +110,7 @@ TEST_CLASS_WITH_FLAGS(GameplayFunctionLibrary, "Angelscript.UnitTest.Bindings",
 				void StartAsyncLoad(UObject Receiver, const FString& SlotName, int32 UserIndex)
 				{
 					FAsyncLoadGameFromSlotDynamicDelegate LoadDelegate;
-					LoadDelegate.BindUFunction(Receiver, n"OnLoadComplete");
+					LoadDelegate.BindUFunction(Receiver, FName("OnLoadComplete"));
 					UGameplayLibrary::AsyncLoadGameFromSlot(SlotName, UserIndex, LoadDelegate);
 				}
 			}
@@ -202,7 +202,7 @@ TEST_CLASS_WITH_FLAGS(GameplayFunctionLibrary, "Angelscript.UnitTest.Bindings",
 				void StartAsyncSave(USaveGame SaveGameObject, UObject Receiver, const FString& SlotName, int32 UserIndex)
 				{
 					FAsyncSaveGameToSlotDynamicDelegate SaveDelegate;
-					SaveDelegate.BindUFunction(Receiver, n"OnSaveComplete");
+					SaveDelegate.BindUFunction(Receiver, FName("OnSaveComplete"));
 					UGameplayLibrary::AsyncSaveGameToSlot(SaveGameObject, SlotName, UserIndex, SaveDelegate);
 				}
 
@@ -210,7 +210,7 @@ TEST_CLASS_WITH_FLAGS(GameplayFunctionLibrary, "Angelscript.UnitTest.Bindings",
 				void StartAsyncLoad(UObject Receiver, const FString& SlotName, int32 UserIndex)
 				{
 					FAsyncLoadGameFromSlotDynamicDelegate LoadDelegate;
-					LoadDelegate.BindUFunction(Receiver, n"OnLoadComplete");
+					LoadDelegate.BindUFunction(Receiver, FName("OnLoadComplete"));
 					UGameplayLibrary::AsyncLoadGameFromSlot(SlotName, UserIndex, LoadDelegate);
 				}
 			}

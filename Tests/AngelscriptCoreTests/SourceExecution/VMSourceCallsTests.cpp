@@ -284,7 +284,7 @@ TEST_CASE("AngelscriptCore.SourceExecution.VMSourceCalls.SourceFillAndBumpYieldF
 {
 	using namespace VMSourceCallsFileHelpers;
 
-	FSourceExecutionInput Input(TEXT("void Fill(int&out X) { int T = 41; X = T; } void Bump(int&inout X) { int T = X + 1; X = T; } int Run() { int A = 0; Fill(A); Bump(A); return A; }"));
+	FSourceExecutionInput Input(TEXT("void Fill(int& X) { int T = 41; X = T; } void Bump(int& X) { int T = X + 1; X = T; } int Run() { int A = 0; Fill(A); Bump(A); return A; }"));
 	asCBuilder Builder(Input.Sources, Input.Options);
 	{ INFO(TCHAR_TO_UTF8(*(DescribeBuilderFailure(Builder)))); CHECK(Builder.RunThrough()); }
 	asCScriptFunction* Function = FindSourceFunction(Builder, "Run");
@@ -298,7 +298,7 @@ TEST_CASE("AngelscriptCore.SourceExecution.VMSourceCalls.SourceInRefPreservesCal
 {
 	using namespace VMSourceCallsFileHelpers;
 
-	FSourceExecutionInput Input(TEXT("int Peek(const int&in X) { return X; } int Run() { int A = 7; int B = Peek(A); return A * 10 + B; }"));
+	FSourceExecutionInput Input(TEXT("int Peek(const int& X) { return X; } int Run() { int A = 7; int B = Peek(A); return A * 10 + B; }"));
 	asCBuilder Builder(Input.Sources, Input.Options);
 	CHECK(Builder.RunThrough());
 	asCScriptFunction* Function = FindSourceFunction(Builder, "Run");
@@ -444,7 +444,7 @@ TEST_CASE("AngelscriptCore.SourceExecution.VMSourceCalls.OutTemporaryPublishesNo
 {
 	using namespace VMSourceCallsFileHelpers;
 
-	FSourceExecutionInput Input(TEXT("void Fill(int&out X) { X = 41; } int Run() { Fill(1); return 0; }"));
+	FSourceExecutionInput Input(TEXT("void Fill(int& X) { X = 41; } int Run() { Fill(1); return 0; }"));
 	asCBuilder Builder(Input.Sources, Input.Options);
 	CHECK_FALSE(Builder.RunThrough());
 }

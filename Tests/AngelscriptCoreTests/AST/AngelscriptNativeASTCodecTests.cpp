@@ -137,7 +137,7 @@ namespace TypedASTCodecTests
 		const uint8 Bytes[] =
 		{
 			's','w','i','t','c','h','(','x',')','{','c','a','s','e',' ','1',':',
-			'f','a','l','l','t','h','r','o','u','g','h',';','d','e','f','a','u','l','t',
+			'b','r','e','a','k',';',' ',' ',' ',' ',' ',' ','d','e','f','a','u','l','t',
 			':','b','r','e','a','k',';','}'
 		};
 		return AngelscriptNativeEngineTest::MakeSourceManagerFromBytes(TEXT("CodecControl.as"), MakeArrayView(Bytes));
@@ -474,9 +474,9 @@ namespace TypedASTCodecTests
 		auto* Default = Context.Create<AS_NAMESPACE_QUALIFIER asCDefaultStmt>(
 			Switch, Range(Source, 29, 36), Range(Source, 36, 37),
 			Range(Source, 29, 43));
-		auto* Fallthrough = Context.Create<AS_NAMESPACE_QUALIFIER asCFallthroughStmt>(
-			Default, Range(Source, 17, 29));
-		CHECK(Case->AddStatement(Fallthrough));
+		auto* CaseBreak = Context.Create<AS_NAMESPACE_QUALIFIER asCBreakStmt>(
+			Switch, Range(Source, 17, 29));
+		CHECK(Case->AddStatement(CaseBreak));
 		CHECK(Default->AddStatement(Context.Create<AS_NAMESPACE_QUALIFIER asCBreakStmt>(
 			Switch, Range(Source, 37, 43))));
 		CHECK(Switch->AddClause(Case));
@@ -508,8 +508,8 @@ namespace TypedASTCodecTests
 		CHECK(Decoded.GetRecords()[0].Children[2] == static_cast<uint32>(5));
 		CHECK(Decoded.GetRecords()[2].CrossReferences[0].Kind == (AS_NAMESPACE_QUALIFIER asEASTCrossReferenceKind::SwitchParent));
 		CHECK(Decoded.GetRecords()[2].CrossReferences[0].LocalIndex == static_cast<uint32>(1));
-		CHECK(Decoded.GetRecords()[4].CrossReferences[0].Kind == (AS_NAMESPACE_QUALIFIER asEASTCrossReferenceKind::FallthroughTarget));
-		CHECK(Decoded.GetRecords()[4].CrossReferences[0].LocalIndex == static_cast<uint32>(6));
+		CHECK(Decoded.GetRecords()[4].CrossReferences[0].Kind == (AS_NAMESPACE_QUALIFIER asEASTCrossReferenceKind::BreakTarget));
+		CHECK(Decoded.GetRecords()[4].CrossReferences[0].LocalIndex == static_cast<uint32>(1));
 		CHECK(Decoded.GetRecords()[6].CrossReferences[0].Kind == (AS_NAMESPACE_QUALIFIER asEASTCrossReferenceKind::BreakTarget));
 		CHECK(Decoded.GetRecords()[6].CrossReferences[0].LocalIndex == static_cast<uint32>(1));
 

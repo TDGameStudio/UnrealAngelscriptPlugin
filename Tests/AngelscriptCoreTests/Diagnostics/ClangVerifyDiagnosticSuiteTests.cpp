@@ -265,7 +265,7 @@ TEST_CASE("AngelscriptCore.Diagnostics.ClangVerify.SemaInheritanceOverrideAndSwi
 		CHECK(Result.bVerifyPassed);
 	}
 
-	// AS4436 / AS4437 / AS4438 DuplicateDefault & Fallthrough errors
+	// AS4436 DuplicateDefault & bare fallthrough as unresolved identifier (AS4003)
 	{
 		const FString Source = TEXT(
 			"int BadSwitch(int X)\n"
@@ -273,13 +273,13 @@ TEST_CASE("AngelscriptCore.Diagnostics.ClangVerify.SemaInheritanceOverrideAndSwi
 			"    switch (X)\n"
 			"    {\n"
 			"    case 1:\n"
-			"        fallthrough; // expected-error[AS4437] {{fallthrough must terminate the case}}\n"
+			"        fallthrough; // expected-error[AS4003] {{unresolved reference 'fallthrough'}}\n"
 			"        X = 2;\n"
 			"        break;\n"
 			"    default:\n"
 			"        break;\n"
 			"    default: // expected-error[AS4436] {{duplicate default clause}}\n"
-			"        fallthrough; // expected-error[AS4438] {{fallthrough from the last case}}\n"
+			"        break;\n"
 			"    }\n"
 			"    return X;\n"
 			"}\n");
@@ -295,7 +295,7 @@ TEST_CASE("AngelscriptCore.Diagnostics.ClangVerify.SemaInheritanceOverrideAndSwi
 			"void BadLoop()\n"
 			"{\n"
 			"    int NotArray = 42;\n"
-			"    foreach (int V : NotArray) {} // expected-error[AS4440] {{foreach range is not iterable}}\n"
+			"    for (int V : NotArray) {} // expected-error[AS4440] {{foreach range is not iterable}}\n"
 			"}\n");
 		const ClangVerifySuitePrivate::FVerifyRunResult Result =
 			ClangVerifySuitePrivate::CompileAndVerify(TEXT("ForeachBad.as"), Source);

@@ -329,13 +329,8 @@ TEST_CASE("AngelscriptCore.Diagnostics.DiagnosticsSyntax.AcceptedSyntaxBoundarie
 		{TEXT("int F(){ switch (1) { 1; } }"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::SwitchStatementRequiresClause), false},
 		{TEXT("int F(){ switch (1) { case } }"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::MalformedCaseLabel), false},
 		{TEXT("int F(){ switch (1) { default } }"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::DefaultMissingColon), false},
-		{TEXT("int F(){ switch (1) { case 1: fallthrough case 2: break; } }"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::FallthroughMissingSemicolon), false},
 		{TEXT("int F(){ switch (1) { case 1: int X = 1; } }"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::SwitchClauseDeclarationRequiresScope), false},
-		{TEXT("int F(){ foreach X; }"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::ForeachMissingOpeningParenthesis), false},
-		{TEXT("int F(){ foreach (); }"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::ForeachInvalidValueVariable), false},
-		{TEXT("int F(){ foreach (int X, : Y) {} }"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::ForeachInvalidKeyVariable), false},
-		{TEXT("int F(){ foreach (int X Y) {} }"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::ForeachMissingColon), false},
-		{TEXT("int F(){ foreach (int X :) {} }"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::ForeachInvalidRange), false},
+		{TEXT("int F(){ for (int X :) {} }"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::ForeachInvalidRange), false},
 		{TEXT("int F(){ if () {} }"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::MalformedIfCondition), false},
 		{TEXT("int F(){ while () {} }"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::MalformedWhileCondition), false},
 		{TEXT("int F(){ do {} }"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::DoMissingWhile), false},
@@ -344,7 +339,6 @@ TEST_CASE("AngelscriptCore.Diagnostics.DiagnosticsSyntax.AcceptedSyntaxBoundarie
 		{TEXT("int F(){ for (;;) { continue } }"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::ContinueMissingSemicolon), false},
 		{TEXT("int F(){ return }"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::MalformedReturnExpression), false},
 		{TEXT("int F(){ case 1: }"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::SwitchLabelOutsideSwitch), false},
-		{TEXT("int F(){ fallthrough; }"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::FallthroughOutsideSwitch), false},
 		{TEXT("int F(){ ) ; }"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::MalformedStatement), false},
 		{TEXT("int F(){ for (=; ;) {} }"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::InvalidForInitializer), false},
 		{TEXT("int F(){ for (;; =) {} }"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::InvalidForIncrement), false},
@@ -357,7 +351,7 @@ TEST_CASE("AngelscriptCore.Diagnostics.DiagnosticsSyntax.AcceptedSyntaxBoundarie
 	ExpectBodySource(TEXT("{ return {"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::ListInitializerUnclosed));
 	ExpectBodySource(TEXT("{ for (;;)"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::MissingForBody));
 	ExpectBodySource(TEXT("{ switch (1) {"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::UnterminatedSwitch));
-	ExpectBodySource(TEXT("{ foreach (int X : Y)"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::MissingForeachBody));
+	ExpectBodySource(TEXT("{ for (int X : Y)"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::MissingForeachBody));
 	ExpectBodySource(TEXT("{ if (true)"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::MissingIfStatement));
 	ExpectBodySource(TEXT("{ if (true) {} else"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::MissingElseStatement));
 	ExpectBodySource(TEXT("{ while (true)"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::MissingWhileBody));

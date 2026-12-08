@@ -22,11 +22,11 @@ namespace AngelscriptWidgetFontTests
                 Source.Size = Alternate ? 44.0f : 20.0f;
                 if (Alternate)
                 {
-                    Source.TypefaceFontName = n"Bold";
+                    Source.TypefaceFontName = FName("Bold");
                 }
                 else
                 {
-                    Source.TypefaceFontName = n"Regular";
+                    Source.TypefaceFontName = FName("Regular");
                 }
                 Source.LetterSpacing = Alternate ? 7 : 2;
                 Source.SkewAmount = Alternate ? 0.25f : 0.125f;
