@@ -63,8 +63,8 @@ namespace AngelscriptSharedSymbolIndexScalePerf_Private
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 	FAngelscriptSharedSymbolIndexScalePerformanceTest,
-	"Angelscript.UnitTest.Performance.SharedSymbolIndexScale100_250_500",
-	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+	"Angelscript.Perf.SharedSymbolIndexScale100_250_500",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::PerfFilter)
 
 bool FAngelscriptSharedSymbolIndexScalePerformanceTest::RunTest(const FString& Parameters)
 {

@@ -411,8 +411,8 @@ bool FAngelscriptZeroCopyDiagnosticsAndMultiSectionTest::RunTest(const FString& 
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 	FAngelscriptZeroCopySourcePipelineBenchmarkTest,
-	"Angelscript.UnitTest.Performance.ZeroCopySourcePipelineBenchmark",
-	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+	"Angelscript.Perf.ZeroCopySourcePipelineBenchmark",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::PerfFilter)
 
 bool FAngelscriptZeroCopySourcePipelineBenchmarkTest::RunTest(const FString& Parameters)
 {

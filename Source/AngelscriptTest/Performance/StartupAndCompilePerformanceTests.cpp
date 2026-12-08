@@ -61,8 +61,8 @@ namespace AngelscriptPerfBenchmark_Private
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 	FAngelscriptHostBindPerformanceTest,
-	"Angelscript.UnitTest.Performance.HostBindSingleVsMultiWorker",
-	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+	"Angelscript.Perf.HostBindSingleVsMultiWorker",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::PerfFilter)
 
 bool FAngelscriptHostBindPerformanceTest::RunTest(const FString& Parameters)
 {
@@ -123,8 +123,8 @@ bool FAngelscriptHostBindPerformanceTest::RunTest(const FString& Parameters)
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 	FAngelscriptColdCompilePerformanceTest,
-	"Angelscript.UnitTest.Performance.ColdCompileSingleVsMultiWorker",
-	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+	"Angelscript.Perf.ColdCompileSingleVsMultiWorker",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::PerfFilter)
 
 bool FAngelscriptColdCompilePerformanceTest::RunTest(const FString& Parameters)
 {
@@ -205,8 +205,8 @@ bool FAngelscriptColdCompilePerformanceTest::RunTest(const FString& Parameters)
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 	FAngelscriptHotReloadPerformanceTest,
-	"Angelscript.UnitTest.Performance.HotReloadSyncVsAsync",
-	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+	"Angelscript.Perf.HotReloadSyncVsAsync",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::PerfFilter)
 
 bool FAngelscriptHotReloadPerformanceTest::RunTest(const FString& Parameters)
 {
@@ -329,8 +329,8 @@ bool FAngelscriptHotReloadPerformanceTest::RunTest(const FString& Parameters)
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 	FAngelscriptMTExecutionPerformanceTest,
-	"Angelscript.UnitTest.Performance.MultithreadedScriptExecution",
-	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+	"Angelscript.Perf.MultithreadedScriptExecution",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::PerfFilter)
 
 bool FAngelscriptMTExecutionPerformanceTest::RunTest(const FString& Parameters)
 {
@@ -428,8 +428,8 @@ bool FAngelscriptMTExecutionPerformanceTest::RunTest(const FString& Parameters)
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 	FAngelscriptModuleCacheStatFastPathWarm500BenchmarkTest,
-	"Angelscript.UnitTest.Performance.ModuleCacheStatFastPathWarm500",
-	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+	"Angelscript.Perf.ModuleCacheStatFastPathWarm500",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::PerfFilter)
 
 bool FAngelscriptModuleCacheStatFastPathWarm500BenchmarkTest::RunTest(const FString& Parameters)
 {

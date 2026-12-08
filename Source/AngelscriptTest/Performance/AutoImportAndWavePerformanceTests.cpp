@@ -128,8 +128,8 @@ namespace AngelscriptAutoImportPerf_Private
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 	FAngelscriptAutoImportScalabilityPerformanceTest,
-	"Angelscript.UnitTest.Performance.AutoImportDependencyScalability",
-	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+	"Angelscript.Perf.AutoImportDependencyScalability",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::PerfFilter)
 
 bool FAngelscriptAutoImportScalabilityPerformanceTest::RunTest(const FString& Parameters)
 {
@@ -201,8 +201,8 @@ bool FAngelscriptAutoImportScalabilityPerformanceTest::RunTest(const FString& Pa
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 	FAngelscriptUnifiedGraph500ModuleHotReloadPerformanceTest,
-	"Angelscript.UnitTest.Performance.UnifiedGraph500ModuleSingleFileHotReload",
-	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+	"Angelscript.Perf.UnifiedGraph500ModuleSingleFileHotReload",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::PerfFilter)
 
 bool FAngelscriptUnifiedGraph500ModuleHotReloadPerformanceTest::RunTest(const FString& Parameters)
 {
@@ -285,8 +285,8 @@ bool FAngelscriptUnifiedGraph500ModuleHotReloadPerformanceTest::RunTest(const FS
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 	FAngelscriptAutoImportDenseDagPerformanceTest,
-	"Angelscript.UnitTest.Performance.AutoImportDenseDagSingleVsMultiWorker",
-	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+	"Angelscript.Perf.AutoImportDenseDagSingleVsMultiWorker",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::PerfFilter)
 
 bool FAngelscriptAutoImportDenseDagPerformanceTest::RunTest(const FString& Parameters)
 {
@@ -368,8 +368,8 @@ bool FAngelscriptAutoImportDenseDagPerformanceTest::RunTest(const FString& Param
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 	FAngelscriptModuleCacheShadowingPerformanceTest,
-	"Angelscript.UnitTest.Performance.ModuleCacheShadowingInvalidation",
-	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+	"Angelscript.Perf.ModuleCacheShadowingInvalidation",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::PerfFilter)
 
 bool FAngelscriptModuleCacheShadowingPerformanceTest::RunTest(const FString& Parameters)
 {
@@ -476,8 +476,8 @@ bool FAngelscriptModuleCacheShadowingPerformanceTest::RunTest(const FString& Par
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 	FAngelscriptPreprocessorThroughputPerformanceTest,
-	"Angelscript.UnitTest.Performance.PreprocessorThroughputNoProcessImports",
-	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+	"Angelscript.Perf.PreprocessorThroughputNoProcessImports",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::PerfFilter)
 
 bool FAngelscriptPreprocessorThroughputPerformanceTest::RunTest(const FString& Parameters)
 {
@@ -559,8 +559,8 @@ bool FAngelscriptPreprocessorThroughputPerformanceTest::RunTest(const FString& P
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 	FAngelscriptPreprocessorParallelThroughputPerformanceTest,
-	"Angelscript.UnitTest.Performance.PreprocessorThroughputParallelComparison",
-	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+	"Angelscript.Perf.PreprocessorThroughputParallelComparison",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::PerfFilter)
 
 bool FAngelscriptPreprocessorParallelThroughputPerformanceTest::RunTest(const FString& Parameters)
 {
@@ -691,8 +691,8 @@ bool FAngelscriptPreprocessorParallelThroughputPerformanceTest::RunTest(const FS
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 	FAngelscriptAsyncModuleCachePersistencePerformanceTest,
-	"Angelscript.UnitTest.Performance.AsyncModuleCachePersistenceLatency",
-	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+	"Angelscript.Perf.AsyncModuleCachePersistenceLatency",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::PerfFilter)
 
 bool FAngelscriptAsyncModuleCachePersistencePerformanceTest::RunTest(const FString& Parameters)
 {
