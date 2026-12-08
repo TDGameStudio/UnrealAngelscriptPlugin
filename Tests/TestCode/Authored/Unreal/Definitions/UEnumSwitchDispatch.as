@@ -39,7 +39,10 @@ class AUD_46_UEnumSwitchDispa_Actor : AActor
 	int32 InitialValue = 256;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_46_UEnumSwitchDispa_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_46_UEnumSwitchDispa_CDO()
 {

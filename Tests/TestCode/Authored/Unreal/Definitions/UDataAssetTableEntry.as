@@ -39,7 +39,10 @@ class AUD_75_UDataAssetTableE_Actor : AActor
 	int32 InitialValue = 285;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_75_UDataAssetTableE_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_75_UDataAssetTableE_CDO()
 {

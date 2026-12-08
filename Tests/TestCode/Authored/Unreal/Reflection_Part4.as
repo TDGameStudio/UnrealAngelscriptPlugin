@@ -264,10 +264,10 @@ class ACoverageContainerParamMixedActor : AActor
 		const TMap<int, FString>& Map,
 		const TSet<int>& Set)
 	{
-		Print("=== ProcessMultipleContainers ===");
-		Print("Array size: " + Arr.Num());
-		Print("Map size: " + Map.Num());
-		Print("Set size: " + Set.Num());
+		UKismetSystemLibrary::PrintString("=== ProcessMultipleContainers ===", true, true, FLinearColor::LucBlue, 2.0f);
+		UKismetSystemLibrary::PrintString("Array size: " + Arr.Num(), true, true, FLinearColor::LucBlue, 2.0f);
+		UKismetSystemLibrary::PrintString("Map size: " + Map.Num(), true, true, FLinearColor::LucBlue, 2.0f);
+		UKismetSystemLibrary::PrintString("Set size: " + Set.Num(), true, true, FLinearColor::LucBlue, 2.0f);
 		return Arr.Num() + Map.Num() + Set.Num();
 	}
 
@@ -281,13 +281,13 @@ class ACoverageContainerParamMixedActor : AActor
 	 */
 	TArray<int> SetToArray(const TSet<int>& InputSet)
 	{
-		Print("=== SetToArray ===");
+		UKismetSystemLibrary::PrintString("=== SetToArray ===", true, true, FLinearColor::LucBlue, 2.0f);
 		TArray<int> Result;
 		for (int Val : InputSet)
 		{
 			Result.Add(Val);
 		}
-		Print("Converted " + InputSet.Num() + " elements to array");
+		UKismetSystemLibrary::PrintString("Converted " + InputSet.Num() + " elements to array", true, true, FLinearColor::LucBlue, 2.0f);
 		return Result;
 	}
 
@@ -301,7 +301,7 @@ class ACoverageContainerParamMixedActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		Print("=== Mixed Container Parameters Test ===");
+		UKismetSystemLibrary::PrintString("=== Mixed Container Parameters Test ===", true, true, FLinearColor::LucBlue, 2.0f);
 
 		TArray<int> MyArray;
 		MyArray.Add(1);
@@ -323,7 +323,7 @@ class ACoverageContainerParamMixedActor : AActor
 		ConvertSet.Add(100);
 		ConvertSet.Add(200);
 		TArray<int> ConvertedArray = SetToArray(ConvertSet);
-		Print("Converted array size: " + ConvertedArray.Num());
+		UKismetSystemLibrary::PrintString("Converted array size: " + ConvertedArray.Num(), true, true, FLinearColor::LucBlue, 2.0f);
 	}
 
 	/**
@@ -397,22 +397,17 @@ class UCompilerDefaultsCarrier : UObject
 	TArray<FName> Tags;
 
 	/**
-	 * Overrides the inline initializer with 21.
+	 * Overrides the inline initializer with 21 and fills the CDO Tags array with one entry.
 	 *
 	 * @Covers Syntax.EdgeCases
 	 * @Inputs none
-	 * @Return nothing; the CDO Score becomes 21
+	 * @Return nothing; the CDO Score becomes 21 and CDO Tags gain n"Alpha"
 	 */
-	default Score = 21;
-
-	/**
-	 * Fills the CDO Tags array with one entry.
-	 *
-	 * @Covers Syntax.EdgeCases
-	 * @Inputs none
-	 * @Return nothing; the CDO Tags gain n"Alpha"
-	 */
-	default Tags.Add(FName("Alpha"));
+	UCompilerDefaultsCarrier()
+	{
+		Score = 21;
+		Tags.Add(FName("Alpha"));
+	}
 
 	/**
 	 * Observe the CDO default overrides.

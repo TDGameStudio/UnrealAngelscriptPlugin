@@ -39,7 +39,10 @@ class AUD_2_UStructNestedStr_Actor : AActor
 	int32 InitialValue = 212;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_2_UStructNestedStr_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_2_UStructNestedStr_CDO()
 {

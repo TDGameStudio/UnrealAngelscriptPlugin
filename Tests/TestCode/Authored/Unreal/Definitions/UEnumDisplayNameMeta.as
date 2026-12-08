@@ -39,7 +39,10 @@ class AUD_39_UEnumDisplayName_Actor : AActor
 	int32 InitialValue = 249;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_39_UEnumDisplayName_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_39_UEnumDisplayName_CDO()
 {

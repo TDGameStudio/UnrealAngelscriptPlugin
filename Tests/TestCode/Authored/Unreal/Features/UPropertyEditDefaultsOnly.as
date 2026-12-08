@@ -39,7 +39,10 @@ class AUF_19_UPropertyEditDef_Actor : AActor
 	int32 InitialValue = 29;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_19_UPropertyEditDef_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_19_UPropertyEditDef_CDO()
 {

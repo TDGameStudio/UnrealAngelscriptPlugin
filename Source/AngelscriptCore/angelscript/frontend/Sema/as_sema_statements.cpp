@@ -977,11 +977,6 @@ namespace
 				if (bHasDefault) Uninitialized = MoveTemp(Merged);
 				return;
 			}
-			if (const auto* ClassDef = dyn_cast<asCClassDefaultStmt>(Stmt))
-			{
-				WalkStmt(ClassDef->GetStatement(), Uninitialized);
-				return;
-			}
 		};
 
 		TSet<const asCVarDecl*> Uninitialized;

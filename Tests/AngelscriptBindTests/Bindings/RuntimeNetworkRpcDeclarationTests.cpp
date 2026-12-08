@@ -34,7 +34,10 @@ struct FBindFixture_RuntimeNetworkRpcDeclarationTests_NetworkRpcDeclarations_0 :
 UCLASS()
 class AServerRPCTestActor : AActor
 {
-	default SetReplicates(true);
+	AServerRPCTestActor()
+	{
+		SetReplicates(true);
+	}
 
 	UFUNCTION(Server)
 	void ServerDoAction()
@@ -74,7 +77,10 @@ class AServerRPCTestActor : AActor
 UCLASS()
 class AClientRPCTestActor : AActor
 {
-	default SetReplicates(true);
+	AClientRPCTestActor()
+	{
+		SetReplicates(true);
+	}
 
 	UFUNCTION(Client)
 	void ClientReceiveUpdate()
@@ -111,7 +117,10 @@ class AClientRPCTestActor : AActor
 UCLASS()
 class AMulticastRPCTestActor : AActor
 {
-	default SetReplicates(true);
+	AMulticastRPCTestActor()
+	{
+		SetReplicates(true);
+	}
 
 	UFUNCTION(NetMulticast)
 	void MulticastBroadcastEvent()
@@ -148,7 +157,10 @@ class AMulticastRPCTestActor : AActor
 UCLASS()
 class AValidationRPCTestActor : AActor
 {
-	default SetReplicates(true);
+	AValidationRPCTestActor()
+	{
+		SetReplicates(true);
+	}
 
 	UFUNCTION(Server, WithValidation)
 	void ServerValidatedAction()
@@ -191,7 +203,10 @@ class AValidationRPCTestActor : AActor
 UCLASS()
 class AUnreliableRPCTestActor : AActor
 {
-	default SetReplicates(true);
+	AUnreliableRPCTestActor()
+	{
+		SetReplicates(true);
+	}
 
 	UFUNCTION(Client, Unreliable)
 	void ClientUnreliableUpdate()
@@ -228,7 +243,10 @@ class AUnreliableRPCTestActor : AActor
 UCLASS()
 class AMixedRPCTestActor : AActor
 {
-	default SetReplicates(true);
+	AMixedRPCTestActor()
+	{
+		SetReplicates(true);
+	}
 
 	UPROPERTY(Replicated)
 	int ReplicatedScore = 0;

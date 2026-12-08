@@ -39,7 +39,10 @@ class AUD_79_UEngineSubsystem_Actor : AActor
 	int32 InitialValue = 289;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_79_UEngineSubsystem_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_79_UEngineSubsystem_CDO()
 {

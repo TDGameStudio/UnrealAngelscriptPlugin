@@ -283,7 +283,7 @@ TEST_CASE("AngelscriptCore.Diagnostics.DiagnosticsSyntax.AcceptedSyntaxBoundarie
 		{TEXT("UCLASS("), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::UnterminatedAnnotation), true},
 		{TEXT("UCLASS(,Bad) class S {};"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::MalformedAnnotationPayload), true},
 		{TEXT("class C { UCLASS() access Default = private; }"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::AccessPolicyDoesNotAcceptAnnotations), true},
-		{TEXT("class C { default }"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::MalformedClassDefaultStatement), true},
+		{TEXT("class C { default Value = 1; }"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDeclarationDiagnostic::RemovedDefaultStatement), true},
 		{TEXT("typedef"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::MalformedTypeAlias), true},
 		{TEXT("typedef int X"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::TypeAliasMissingSemicolon), true},
 		{TEXT("delegate void"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDeclarationDiagnostic::RemovedDelegateEventKeyword), true},

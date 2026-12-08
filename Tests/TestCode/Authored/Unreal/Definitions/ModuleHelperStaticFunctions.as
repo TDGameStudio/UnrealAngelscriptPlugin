@@ -39,7 +39,10 @@ class AUD_109_ModuleHelperStat_Actor : AActor
 	int32 InitialValue = 319;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_109_ModuleHelperStat_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_109_ModuleHelperStat_CDO()
 {

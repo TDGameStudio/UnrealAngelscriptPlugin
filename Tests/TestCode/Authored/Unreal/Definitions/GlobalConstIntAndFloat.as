@@ -39,7 +39,10 @@ class AUD_104_GlobalConstIntAn_Actor : AActor
 	int32 InitialValue = 314;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_104_GlobalConstIntAn_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_104_GlobalConstIntAn_CDO()
 {

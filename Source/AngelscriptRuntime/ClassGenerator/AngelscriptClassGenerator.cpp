@@ -504,7 +504,6 @@ void FAngelscriptClassGenerator::PerformReload(bool bFullReload, TFunction<void(
 						ClassData.ReplacedClass->ScriptTypePtr = nullptr;
 						ClassData.ReplacedClass->OwnerScriptEngine = nullptr;
 						ClassData.ReplacedClass->ConstructFunction = nullptr;
-						ClassData.ReplacedClass->DefaultsFunction = nullptr;
 					}
 					else if (ClassData.ReplacedStruct != nullptr)
 					{
@@ -532,7 +531,6 @@ void FAngelscriptClassGenerator::PerformReload(bool bFullReload, TFunction<void(
 				asClass->ScriptTypePtr = nullptr;
 				asClass->OwnerScriptEngine = nullptr;
 				asClass->ConstructFunction = nullptr;
-				asClass->DefaultsFunction = nullptr;
 			}
 			}
 		}

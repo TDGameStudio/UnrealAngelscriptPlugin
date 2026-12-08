@@ -242,7 +242,10 @@ public:
 					return 7;
 				}
 
-				default Value = UnsafeValue();
+				UUnsafeDefaultTarget()
+				{
+					Value = UnsafeValue();
+				}
 			}
 			)AS"));
 
@@ -330,7 +333,10 @@ public:
 					return Value;
 				}
 
-				default Value = BuildDefaultValue();
+				UDefaultsOnlyOkTarget()
+				{
+					Value = BuildDefaultValue();
+				}
 			}
 			)AS"));
 

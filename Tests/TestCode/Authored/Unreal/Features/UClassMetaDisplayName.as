@@ -39,7 +39,10 @@ class AUF_14_UClassMetaDispla_Actor : AActor
 	int32 InitialValue = 24;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_14_UClassMetaDispla_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_14_UClassMetaDispla_CDO()
 {

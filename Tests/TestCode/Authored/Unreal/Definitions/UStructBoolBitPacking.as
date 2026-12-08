@@ -39,7 +39,10 @@ class AUD_29_UStructBoolBitPa_Actor : AActor
 	int32 InitialValue = 239;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_29_UStructBoolBitPa_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_29_UStructBoolBitPa_CDO()
 {

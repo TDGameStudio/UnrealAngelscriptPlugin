@@ -467,7 +467,10 @@ struct FBindFixture_RuntimeNetworkRoleModeTests_NetworkRoleModes_0 : ::Angelscri
 			UCLASS()
 			class ACoverageNetworkingRoleQueryActor : AActor
 			{
-				default SetReplicates(true);
+				ACoverageNetworkingRoleQueryActor()
+				{
+					SetReplicates(true);
+				}
 
 				UFUNCTION()
 				int QueryRemoteRoleAfterCheckingLocalAuthority()
@@ -555,7 +558,10 @@ struct FBindFixture_RuntimeNetworkRoleModeTests_NetworkRoleModes_0 : ::Angelscri
 			UCLASS()
 			class ACoverageNetworkingAuthorityBranchActor : AActor
 			{
-				default SetReplicates(true);
+				ACoverageNetworkingAuthorityBranchActor()
+				{
+					SetReplicates(true);
+				}
 
 				UPROPERTY()
 				int LastRoleMask = 0;
@@ -683,7 +689,10 @@ struct FBindFixture_RuntimeNetworkRoleModeTests_NetworkRoleModes_0 : ::Angelscri
 			UCLASS()
 			class ACoverageNetworkingRPCSpecifierActor : AActor
 			{
-				default SetReplicates(true);
+				ACoverageNetworkingRPCSpecifierActor()
+				{
+					SetReplicates(true);
+				}
 
 				UFUNCTION(Server, WithValidation)
 				void ServerValidatedReliable(int Payload)

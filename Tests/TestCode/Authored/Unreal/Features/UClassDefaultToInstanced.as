@@ -39,7 +39,10 @@ class AUF_13_UClassDefaultToI_Actor : AActor
 	int32 InitialValue = 23;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_13_UClassDefaultToI_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_13_UClassDefaultToI_CDO()
 {

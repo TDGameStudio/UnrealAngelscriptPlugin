@@ -271,7 +271,7 @@ void FAngelscriptClassGenerator::DoSoftReload(FModuleData& ModuleData, FClassDat
 	ClassDesc->ScriptType = ScriptType;
 	ClassDesc->Class = Class;
 
-	UpdateConstructAndDefaultsFunctions(ClassDesc, Class);
+	UpdateConstructFunction(ClassDesc, Class);
 
 	// Re-detect all angelscript properties that should be reference collected
 	DetectAngelscriptReferences(ClassDesc);
@@ -717,8 +717,7 @@ void FAngelscriptClassGenerator::DoSoftReload(FModuleData& ModuleData, FClassDat
 			}
 
 			FString InitializationError;
-			if (!ReinitializeScriptObject(ScriptObject, Class, (asCObjectType*)ScriptType, InitializationError)
-				|| !Class->TryApplyScriptDefaults(Instance, InitializationError))
+			if (!ReinitializeScriptObject(ScriptObject, Class, (asCObjectType*)ScriptType, InitializationError))
 			{
 				ModuleData.NewModule->bCompileError = true;
 				FAngelscriptEngine::Get().ScriptCompileError(ModuleData.NewModule, 1, InitializationError);
@@ -858,8 +857,7 @@ void FAngelscriptClassGenerator::DoSoftReload(FModuleData& ModuleData, FClassDat
 			}
 
 			FString InitializationError;
-			if (!ReinitializeScriptObject(ScriptObject, Class, (asCObjectType*)ScriptType, InitializationError)
-				|| !Class->TryApplyScriptDefaults(CDO, InitializationError))
+			if (!ReinitializeScriptObject(ScriptObject, Class, (asCObjectType*)ScriptType, InitializationError))
 			{
 				ModuleData.NewModule->bCompileError = true;
 				FAngelscriptEngine::Get().ScriptCompileError(ModuleData.NewModule, 1, InitializationError);

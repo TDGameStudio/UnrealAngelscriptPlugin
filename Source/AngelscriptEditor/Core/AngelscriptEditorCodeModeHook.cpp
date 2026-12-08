@@ -117,7 +117,7 @@ namespace AngelscriptEditorCodeModeHook_Private
 			return nullptr;
 		}
 		UWorld* NewWorld = GEditor->NewMap(/*bIsPartitionedWorld=*/false);
-		FAngelscriptSnippetRunner::SetActiveWorld(NewWorld);
+		FAngelscriptCodeModeRunner::SetActiveWorld(NewWorld);
 		return NewWorld;
 	}
 
@@ -362,8 +362,8 @@ namespace AngelscriptEditorCodeModeHook_Private
 	{
 		FString FullPath;
 		FString PathErr;
-		const FString ArtifactRoot = FAngelscriptSnippetRunner::GetActiveArtifactRootDir();
-		if (!FAngelscriptSnippetRunner::TryResolveSafeArtifactPath(ArtifactRoot, RelativePngPath, FullPath, &PathErr))
+		const FString ArtifactRoot = FAngelscriptCodeModeRunner::GetActiveArtifactRootDir();
+		if (!FAngelscriptCodeModeRunner::TryResolveSafeArtifactPath(ArtifactRoot, RelativePngPath, FullPath, &PathErr))
 		{
 			return FString::Printf(TEXT("{\"captured\":false,\"reason\":\"InvalidPath\",\"detail\":\"%s\"}"), *PathErr.ReplaceCharWithEscapedChar());
 		}
@@ -443,7 +443,7 @@ namespace AngelscriptEditorCodeModeHook_Private
 			return TEXT("{\"captured\":false,\"reason\":\"SavePngFailed\"}");
 		}
 
-		FAngelscriptSnippetRunner::RecordWrittenArtifact(FullPath);
+		FAngelscriptCodeModeRunner::RecordWrittenArtifact(FullPath);
 		return FString::Printf(
 			TEXT("{\"captured\":true,\"path\":\"%s\",\"width\":%d,\"height\":%d,\"nonBlank\":%s,\"variance\":%.2f}"),
 			*FullPath.Replace(TEXT("\\"), TEXT("/")),
@@ -523,9 +523,9 @@ namespace AngelscriptEditorCodeModeHook_Private
 			return;
 		}
 		const FString Joined = FString::Join(Args, TEXT(" "));
-		FAngelscriptSnippetRequest Req = FAngelscriptSnippetRequest::ForCodeMode(Joined);
+		FAngelscriptCodeModeRequest Req = FAngelscriptCodeModeRequest::ForCodeMode(Joined);
 		Req.WorldContextObject = GetActiveEditorWorld();
-		const FAngelscriptSnippetResult Res = FAngelscriptSnippetRunner::Execute(*Engine, Req);
+		const FAngelscriptCodeModeResult Res = FAngelscriptCodeModeRunner::Execute(*Engine, Req);
 		OutputDevice.Logf(TEXT("CodeMode Exec %s [%.2fms]: %s"),
 			Res.bSucceeded ? TEXT("OK") : TEXT("FAILED"),
 			Res.TotalMs,
@@ -557,13 +557,13 @@ namespace AngelscriptEditorCodeModeHook_Private
 			return;
 		}
 		const bool bMutate = Args.Num() >= 2 && Args[1].Equals(TEXT("mutate"), ESearchCase::IgnoreCase);
-		FAngelscriptSnippetRequest Req = FAngelscriptSnippetRequest::ForCodeMode(
+		FAngelscriptCodeModeRequest Req = FAngelscriptCodeModeRequest::ForCodeMode(
 			SourceText,
-			EAngelscriptSnippetSourceMode::FullSource,
+			EAngelscriptCodeModeSourceMode::FullSource,
 			bMutate ? EAngelscriptCodeModeAccess::Mutate : EAngelscriptCodeModeAccess::ReadOnly);
 		Req.Label = FPaths::GetBaseFilename(FilePath);
 		Req.WorldContextObject = GetActiveEditorWorld();
-		const FAngelscriptSnippetResult Res = FAngelscriptSnippetRunner::Execute(*Engine, Req);
+		const FAngelscriptCodeModeResult Res = FAngelscriptCodeModeRunner::Execute(*Engine, Req);
 		OutputDevice.Logf(TEXT("CodeMode RunFile %s [%.2fms]: %s"),
 			Res.bSucceeded ? TEXT("OK") : TEXT("FAILED"),
 			Res.TotalMs,
@@ -616,16 +616,16 @@ namespace AngelscriptEditorCodeModeHook_Private
 
 void FAngelscriptEditorCodeModeHook::Register()
 {
-	FAngelscriptSnippetRunner::RegisterExecutionHook(this);
+	FAngelscriptCodeModeRunner::RegisterExecutionHook(this);
 }
 
 void FAngelscriptEditorCodeModeHook::Unregister()
 {
-	FAngelscriptSnippetRunner::UnregisterExecutionHook(this);
+	FAngelscriptCodeModeRunner::UnregisterExecutionHook(this);
 }
 
 TUniquePtr<IAngelscriptCodeModeScopeGuard> FAngelscriptEditorCodeModeHook::BeginExecution(
-	const FAngelscriptSnippetRequest& Request,
+	const FAngelscriptCodeModeRequest& Request,
 	UWorld* ResolvedWorld)
 {
 	if (Request.AccessMode != EAngelscriptCodeModeAccess::Mutate)

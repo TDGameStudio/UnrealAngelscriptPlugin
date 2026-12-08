@@ -177,7 +177,10 @@ public:
 			UCLASS()
 			class AReplicationParent : AActor
 			{
-				default SetReplicates(true);
+				AReplicationParent()
+				{
+					SetReplicates(true);
+				}
 
 				UPROPERTY(Replicated)
 				int ParentValue = 7;

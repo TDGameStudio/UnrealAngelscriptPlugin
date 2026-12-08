@@ -309,22 +309,30 @@ void* UASClass::AllocScriptObject(class asITypeInfo* ScriptType, size_t Size)
 }
 
 static FORCEINLINE_DEBUGGABLE bool ExecuteInitializationFunction(
-	UObject* Object, UASClass* Class, asIScriptFunction* Function, bool bDefaults, FString* OutDiagnostic = nullptr)
+	UObject* Object, UASClass* Class, asIScriptFunction* Function, FString* OutDiagnostic = nullptr)
 {
 	const bool bScriptCDO = Object->HasAnyFlags(RF_ClassDefaultObject) && Object->GetClass() == Class;
-	const TCHAR* Phase = bDefaults ? TEXT("defaults") : TEXT("constructor");
+	const TCHAR* Phase = TEXT("constructor");
 	FAngelscriptContext Context(Object, Function->GetEngine());
 	if (!PrepareAngelscriptContext(Context, Function, *Class->GetPathName()))
 	{
-		if (bScriptCDO) Class->DefaultObjectInitializationError = FString::Printf(
-			TEXT("Could not prepare script CDO %s for %s in %s"), Phase, *Class->GetPathName(), UTF8_TO_TCHAR(Function->GetDeclaration()));
-		if (OutDiagnostic) *OutDiagnostic = FString::Printf(TEXT("Could not prepare %s for %s"), Phase, *Class->GetPathName());
+		if (bScriptCDO)
+		{
+			Class->DefaultObjectInitializationError = FString::Printf(
+				TEXT("Could not prepare script CDO %s for %s in %s"), Phase, *Class->GetPathName(), UTF8_TO_TCHAR(Function->GetDeclaration()));
+		}
+		if (OutDiagnostic)
+		{
+			*OutDiagnostic = FString::Printf(TEXT("Could not prepare %s for %s"), Phase, *Class->GetPathName());
+		}
 		return false;
 	}
-	if (bDefaults) Context->m_executeVirtualCall = false;
 	Context->SetObject(Object);
 	const int32 Result = Context->Execute();
-	if (Result == asEXECUTION_FINISHED) return true;
+	if (Result == asEXECUTION_FINISHED)
+	{
+		return true;
+	}
 	if (bScriptCDO || OutDiagnostic)
 	{
 		FString Diagnostic;
@@ -336,46 +344,33 @@ static FORCEINLINE_DEBUGGABLE bool ExecuteInitializationFunction(
 		int32 Column = 0;
 		const char* Section = nullptr;
 		const int32 Line = Context->GetExceptionLineNumber(&Column, &Section);
-		if (Section && *Section) Diagnostic += FString::Printf(TEXT(" [%s:%d:%d]"), UTF8_TO_TCHAR(Section), Line, Column);
-		if (bScriptCDO) Class->DefaultObjectInitializationError = Diagnostic;
-		if (OutDiagnostic) *OutDiagnostic = Diagnostic;
+		if (Section && *Section)
+		{
+			Diagnostic += FString::Printf(TEXT(" [%s:%d:%d]"), UTF8_TO_TCHAR(Section), Line, Column);
+		}
+		if (bScriptCDO)
+		{
+			Class->DefaultObjectInitializationError = Diagnostic;
+		}
+		if (OutDiagnostic)
+		{
+			*OutDiagnostic = Diagnostic;
+		}
 	}
 	return false;
 }
 
-static FORCEINLINE_DEBUGGABLE bool ExecuteDefaultsFunctions(UObject* Object, UASClass* Class, FString* OutDiagnostic = nullptr)
-{
-	if (Class->OwnerScriptEngine == nullptr) return true;
-	TArray<asIScriptFunction*, TFixedAllocator<32>> DefaultsFunctions;
-	for (UASClass* DefaultsClass = Class; DefaultsClass != nullptr; DefaultsClass = Cast<UASClass>(DefaultsClass->GetSuperClass()))
-		if (DefaultsClass->DefaultsFunction != nullptr && DefaultsClass->OwnerScriptEngine != nullptr)
-			DefaultsFunctions.Add(DefaultsClass->DefaultsFunction);
-	for (int32 Index = DefaultsFunctions.Num() - 1; Index >= 0; --Index)
-	{
-		// Each class owns its defaults body. Stop the chain on the first failure.
-		if (!ExecuteInitializationFunction(Object, Class, DefaultsFunctions[Index], true, OutDiagnostic)) return false;
-	}
-	return true;
-}
-
-void UASClass::ApplyScriptDefaults(UObject* Object)
-{
-	if (Object == nullptr) return;
-	ExecuteDefaultsFunctions(Object, this);
-}
-
-bool UASClass::TryApplyScriptDefaults(UObject* Object, FString& OutDiagnostic)
-{
-	OutDiagnostic.Reset();
-	return Object == nullptr || ExecuteDefaultsFunctions(Object, this, &OutDiagnostic);
-}
-
-static FORCEINLINE_DEBUGGABLE bool ExecuteConstructFunction(UObject* Object, UASClass* Class)
+static FORCEINLINE_DEBUGGABLE bool ExecuteConstructFunction(UObject* Object, UASClass* Class, FString* OutDiagnostic = nullptr)
 {
 	const bool bScriptCDO = Object->HasAnyFlags(RF_ClassDefaultObject) && Object->GetClass() == Class;
-	if (bScriptCDO) Class->DefaultObjectInitializationError.Reset();
+	if (bScriptCDO)
+	{
+		Class->DefaultObjectInitializationError.Reset();
+	}
 	if (Class->ConstructFunction != nullptr && Class->OwnerScriptEngine != nullptr)
-		return ExecuteInitializationFunction(Object, Class, Class->ConstructFunction, false);
+	{
+		return ExecuteInitializationFunction(Object, Class, Class->ConstructFunction, OutDiagnostic);
+	}
 	return true;
 }
 
@@ -418,9 +413,6 @@ void UASClass::FinishConstructObject(class asIScriptObject* ScriptObject, class 
 		if (TopClass->ScriptTypePtr == ScriptType)
 		{
 			CurrentObjectInitializers.RemoveAt(CurrentObjectInitializers.Num() - 1, 1, EAllowShrinking::No);
-
-			// Run the defaults function now that we've finished constructing the childmost script class
-			ExecuteDefaultsFunctions(Object, TopClass);
 		}
 	}
 }
@@ -564,6 +556,48 @@ static FORCEINLINE_DEBUGGABLE void FillOverrideComponentVariables(AActor* Actor,
 		FillOverrideComponentVariables(Actor, ParentClass);
 
 	FillOverrideComponentVariablesForClass(Actor, ScriptClass);
+}
+
+void UASClass::FillComponentVariables(AActor* Actor)
+{
+	if (Actor == nullptr)
+	{
+		return;
+	}
+
+	FillDefaultComponentVariables(Actor, this);
+	FillOverrideComponentVariables(Actor, this);
+}
+
+void UASClass::ApplyScriptDefaults(UObject* Object)
+{
+	if (Object == nullptr)
+	{
+		return;
+	}
+
+	if (AActor* Actor = Cast<AActor>(Object))
+	{
+		FillComponentVariables(Actor);
+	}
+
+	ExecuteConstructFunction(Object, this);
+}
+
+bool UASClass::TryApplyScriptDefaults(UObject* Object, FString& OutDiagnostic)
+{
+	OutDiagnostic.Reset();
+	if (Object == nullptr)
+	{
+		return true;
+	}
+
+	if (AActor* Actor = Cast<AActor>(Object))
+	{
+		FillComponentVariables(Actor);
+	}
+
+	return ExecuteConstructFunction(Object, this, &OutDiagnostic);
 }
 
 
@@ -821,7 +855,10 @@ void UASClass::StaticActorConstructor(const FObjectInitializer& Initializer)
 	{
 		auto Construct = [Object, Class, bApplyDefaults]()
 		{
-			if (ExecuteConstructFunction(Object, Class) && bApplyDefaults) ExecuteDefaultsFunctions(Object, Class);
+			if (bApplyDefaults)
+			{
+				ExecuteConstructFunction(Object, Class);
+			}
 		};
 		// Match UObject: script CDO defaults follow UE property and subobject initialization.
 		if (Object->HasAnyFlags(RF_ClassDefaultObject) && Object->GetClass() == Class)
@@ -842,6 +879,9 @@ void UASClass::StaticActorConstructor(const FObjectInitializer& Initializer)
 		}
 		else
 		{
+			// Populate DefaultComponent and OverrideComponent fields before the script constructor runs
+			FillDefaultComponentVariables(Actor, Class);
+			FillOverrideComponentVariables(Actor, Class);
 			Construct();
 			UObject* Archetype = Initializer.GetArchetype();
 			const_cast<FObjectInitializer&>(Initializer).AddPropertyPostInitCallback([Actor, Class, Archetype]()
@@ -902,7 +942,10 @@ void UASClass::StaticComponentConstructor(const FObjectInitializer& Initializer)
 	{
 		auto Construct = [Object, Class, bApplyDefaults]()
 		{
-			if (ExecuteConstructFunction(Object, Class) && bApplyDefaults) ExecuteDefaultsFunctions(Object, Class);
+			if (bApplyDefaults)
+			{
+				ExecuteConstructFunction(Object, Class);
+			}
 		};
 		// Match UObject: run script CDO construction after UE initializes its properties.
 		if (Object->HasAnyFlags(RF_ClassDefaultObject) && Object->GetClass() == Class)
@@ -973,7 +1016,10 @@ void UASClass::StaticObjectConstructor(const FObjectInitializer& Initializer)
 	{
 		auto Construct = [Object, Class, bApplyDefaults]()
 		{
-			if (ExecuteConstructFunction(Object, Class) && bApplyDefaults) ExecuteDefaultsFunctions(Object, Class);
+			if (bApplyDefaults)
+			{
+				ExecuteConstructFunction(Object, Class);
+			}
 		};
 		// UE initializes newly declared script properties after the native C++
 		// constructor. Build the script CDO after that initialization so instances

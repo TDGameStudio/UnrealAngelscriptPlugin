@@ -13,9 +13,12 @@ class AProjectileTestActor : AActor
 {
 	UPROPERTY(DefaultComponent)
 	UProjectileMovementComponent MoveComp;
-	default MoveComp.InitialSpeed = 1200.0f;
-	default MoveComp.MaxSpeed = 2400.0f;
-	default MoveComp.bShouldBounce = true;
+	AProjectileTestActor()
+	{
+		MoveComp.InitialSpeed = 1200.0f;
+		MoveComp.MaxSpeed = 2400.0f;
+		MoveComp.bShouldBounce = true;
+	}
 }
 bool VerifyProjectileClass()
 {
@@ -31,9 +34,12 @@ class AHomingProjectileActor : AActor
 {
 	UPROPERTY(DefaultComponent)
 	UProjectileMovementComponent MoveComp;
-	default MoveComp.ProjectileGravityScale = 0.25f;
-	default MoveComp.bIsHomingProjectile = true;
-	default MoveComp.HomingAccelerationMagnitude = 800.0f;
+	AHomingProjectileActor()
+	{
+		MoveComp.ProjectileGravityScale = 0.25f;
+		MoveComp.bIsHomingProjectile = true;
+		MoveComp.HomingAccelerationMagnitude = 800.0f;
+	}
 }
 bool VerifyHomingProjectileClass()
 {

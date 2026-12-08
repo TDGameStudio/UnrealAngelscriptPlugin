@@ -196,7 +196,10 @@ TEST_CLASS_WITH_FLAGS(NetworkReplication,"Angelscript.UnitTest.Runtime",EAutomat
 			UCLASS()
 			class ACoverageNetworkingRPCActor : AActor
 			{
-				default SetReplicates(true);
+				ACoverageNetworkingRPCActor()
+				{
+					SetReplicates(true);
+				}
 
 				UFUNCTION(Server)
 				void ServerReliableAction()
@@ -282,7 +285,10 @@ TEST_CLASS_WITH_FLAGS(NetworkReplication,"Angelscript.UnitTest.Runtime",EAutomat
 			UCLASS()
 			class ACoverageNetworkingReplicationActor : AActor
 			{
-				default SetReplicates(true);
+				ACoverageNetworkingReplicationActor()
+				{
+					SetReplicates(true);
+				}
 
 				UPROPERTY(Replicated)
 				int ReplicatedScore = 0;
@@ -380,7 +386,10 @@ TEST_CLASS_WITH_FLAGS(NetworkReplication,"Angelscript.UnitTest.Runtime",EAutomat
 			UCLASS()
 			class ACoverageNetworkingReplicationActor : AActor
 			{
-				default SetReplicates(true);
+				ACoverageNetworkingReplicationActor()
+				{
+					SetReplicates(true);
+				}
 
 				UPROPERTY(Replicated)
 				int ReplicatedScore = 0;

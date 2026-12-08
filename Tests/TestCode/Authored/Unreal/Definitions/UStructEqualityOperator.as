@@ -39,7 +39,10 @@ class AUD_18_UStructEqualityO_Actor : AActor
 	int32 InitialValue = 228;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_18_UStructEqualityO_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_18_UStructEqualityO_CDO()
 {

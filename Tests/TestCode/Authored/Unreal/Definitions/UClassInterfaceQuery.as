@@ -39,7 +39,10 @@ class AUD_86_UClassInterfaceQ_Actor : AActor
 	int32 InitialValue = 296;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_86_UClassInterfaceQ_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_86_UClassInterfaceQ_CDO()
 {

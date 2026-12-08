@@ -39,7 +39,10 @@ class AUD_101_DelegateNamespac_Actor : AActor
 	int32 InitialValue = 311;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_101_DelegateNamespac_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_101_DelegateNamespac_CDO()
 {

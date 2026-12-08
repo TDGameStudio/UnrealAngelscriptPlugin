@@ -4894,7 +4894,7 @@ static bool GenerateStaticJITProviderBackendOutputImpl(
 		Function.SourceSection = CodeSection->VirtualPath;
 		// Prefer the declaration itself over the first bytecode line. Compiler-
 		// generated class functions (default constructors, factories,
-		// __InitDefaults, and destructors) intentionally carry declaredAt=0 in
+		// and destructors) intentionally carry declaredAt=0 in
 		// this AngelScript fork, so map those back to their owning/returned type's
 		// declaration before falling back to the preprocessor's class descriptor
 		// and finally bytecode debug information.

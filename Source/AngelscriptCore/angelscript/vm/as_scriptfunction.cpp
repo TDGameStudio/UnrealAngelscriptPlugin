@@ -838,10 +838,7 @@ asCString asCScriptFunction::GetDeclarationStr(bool includeObjectName, bool incl
 	}
 	if( name == "" )
 	{
-		if( objectType != 0 && funcType == asFUNC_SCRIPT && parameterTypes.GetLength() == 0 && returnType.GetTokenType() == ttVoid )
-			str += "__InitDefaults(";
-		else
-			str += "_unnamed_function_(";
+		str += "_unnamed_function_(";
 	}
 	else if( name.SubString(0,4) == "$beh" && name.GetLength() == 5 )
 	{
@@ -2198,7 +2195,7 @@ bool asCScriptFunction::IsNoOp() const
 asUINT asCScriptFunction::GenerateExposedType(bool editable, bool readable, bool writeable)
 {
 	if (editable && !writeable)
-		return 1; // setter only valid in InitDefaults
+		return 1; // setter only valid during construction / defaults
 
 	return 255;
 }

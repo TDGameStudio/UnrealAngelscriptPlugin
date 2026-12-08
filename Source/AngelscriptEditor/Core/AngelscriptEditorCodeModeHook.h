@@ -1,7 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Core/AngelscriptSnippet.h"
+#include "Core/AngelscriptCodeMode.h"
 
 struct ANGELSCRIPTEDITOR_API FAngelscriptCodeModeContextSnapshot
 {
@@ -20,7 +20,7 @@ public:
 	void Unregister();
 
 	virtual TUniquePtr<IAngelscriptCodeModeScopeGuard> BeginExecution(
-		const FAngelscriptSnippetRequest& Request,
+		const FAngelscriptCodeModeRequest& Request,
 		UWorld* ResolvedWorld) override;
 
 	static FAngelscriptCodeModeContextSnapshot CaptureContextSnapshot();

@@ -28,7 +28,6 @@ AS_SYNTAX_DIAGNOSTIC(MalformedBaseSpecifier, 3122, "malformed-base-specifier", "
 AS_SYNTAX_DIAGNOSTIC(MalformedCallArgument, 3123, "malformed-call-argument", "malformed call argument")
 AS_SYNTAX_DIAGNOSTIC(MalformedCallableDeclaration, 3124, "malformed-callable-declaration", "malformed callable declaration")
 AS_SYNTAX_DIAGNOSTIC(MalformedCastTarget, 3125, "malformed-cast-target", "malformed cast target")
-AS_SYNTAX_DIAGNOSTIC(MalformedClassDefaultStatement, 3126, "malformed-class-default-statement", "malformed class default statement")
 AS_SYNTAX_DIAGNOSTIC(MalformedConstantExpression, 3127, "malformed-constant-expression", "malformed constant expression")
 AS_SYNTAX_DIAGNOSTIC(MalformedConstructionArguments, 3128, "malformed-construction-arguments", "malformed construction arguments")
 AS_SYNTAX_DIAGNOSTIC(MalformedDirectInitializer, 3129, "malformed-direct-initializer", "malformed direct initializer")
@@ -93,3 +92,4 @@ AS_SYNTAX_DIAGNOSTIC(InvalidAttributeTarget, 3243, "invalid-attribute-target", "
 AS_SYNTAX_DIAGNOSTIC(RemovedDelegateEventKeyword, 3244, "removed-delegate-event-keyword", "removed delegate or event keyword")
 AS_SYNTAX_DIAGNOSTIC(UnsupportedDelegateDeclarationForm, 3245, "unsupported-delegate-declaration-form", "unsupported delegate declaration form")
 AS_SYNTAX_DIAGNOSTIC(UnexpectedParameterToken, 3246, "unexpected-parameter-token", "Expected ',' or ')' after parameter. Instead found '{0}'.")
+AS_SYNTAX_DIAGNOSTIC(DefaultStatementRemoved, 3247, "default-statement-removed", "class-body 'default' statements are removed; move initialization into the class constructor 'ClassName() { ... }'")

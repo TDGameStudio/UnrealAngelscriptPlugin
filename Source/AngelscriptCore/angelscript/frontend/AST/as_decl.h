@@ -354,10 +354,6 @@ struct asSAccessPermissionModifier
 			TUniquePtr<asSTypeSyntax> ReturnTypeSyntax;
 			TUniquePtr<asSAuthoredAccessUse> AuthoredAccessUse;
 		};
-		struct asSImplicitFunctionSource
-		{
-			TArray<asCSourceRange> DeferredStatements;
-		};
 	public:
 		asCFunctionDecl(FString Name, asCSourceRange Range)
 			: asCNamedDecl(asEDeclKind::Function, MoveTemp(Name), MoveTemp(Range)), asCDeclContext(this) {}
@@ -389,15 +385,7 @@ struct asSAccessPermissionModifier
 		bool SetConstMethod(bool Value) { if (!CanMutate()) return false; bConstMethod = Value; return true; }
 		bool IsConstMethod() const { return bConstMethod; }
 		asEFunctionKind GetFunctionKind() const { return FunctionKind; }
-		bool SetFunctionKind(asEFunctionKind Value) { if (!CanMutate() || Value == asEFunctionKind::ReservedAnonymousFunction || Value > asEFunctionKind::Conversion) return false; FunctionKind = Value; return true; }
-		bool IsImplicit() const { return FunctionKind == asEFunctionKind::ClassDefault; }
-		bool AddDeferredStatementRange(asCSourceRange Range)
-		{
-			if (!CanMutate() || FunctionKind != asEFunctionKind::ClassDefault || !Range.IsOrdered()) return false;
-			if (!ImplicitSource) ImplicitSource = MakeUnique<asSImplicitFunctionSource>();
-			ImplicitSource->DeferredStatements.Add(MoveTemp(Range)); return true;
-		}
-		TConstArrayView<asCSourceRange> GetDeferredStatementRanges() const { return ImplicitSource ? MakeArrayView(ImplicitSource->DeferredStatements) : TConstArrayView<asCSourceRange>{}; }
+		bool SetFunctionKind(asEFunctionKind Value) { if (!CanMutate() || Value == asEFunctionKind::ReservedAnonymousFunction || Value == asEFunctionKind::ReservedLegacyDefaults || Value > asEFunctionKind::Conversion) return false; FunctionKind = Value; return true; }
 		asEFunctionModifiers GetModifiers() const { return Modifiers; }
 		bool SetModifiers(asEFunctionModifiers Value) { if (!CanMutate()) return false; Modifiers = Value; return true; }
 		bool SetResolvedReturnType(asCType* Type) { if (!CanMutate() || !Type) return false; ResolvedReturnType = Type; return true; }
@@ -416,7 +404,6 @@ struct asSAccessPermissionModifier
 		bool bConstMethod = false;
 		asEFunctionKind FunctionKind = asEFunctionKind::Ordinary;
 		asEFunctionModifiers Modifiers = asEFunctionModifiers::None;
-		TUniquePtr<asSImplicitFunctionSource> ImplicitSource;
 		asCType* ResolvedReturnType = nullptr;
 		asCStmt* Body = nullptr;
 	};

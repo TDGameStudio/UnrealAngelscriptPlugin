@@ -39,7 +39,10 @@ class AUD_78_ULocalPlayerSubs_Actor : AActor
 	int32 InitialValue = 288;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_78_ULocalPlayerSubs_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_78_ULocalPlayerSubs_CDO()
 {

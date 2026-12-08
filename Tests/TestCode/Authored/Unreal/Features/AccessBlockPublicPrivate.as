@@ -39,7 +39,10 @@ class AUF_79_AccessBlockPubli_Actor : AActor
 	int32 InitialValue = 89;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_79_AccessBlockPubli_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_79_AccessBlockPubli_CDO()
 {

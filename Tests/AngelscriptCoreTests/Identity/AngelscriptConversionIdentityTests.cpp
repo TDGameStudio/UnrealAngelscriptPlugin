@@ -105,8 +105,8 @@ namespace ConversionIdentityTests
 
 	TEST_CASE("AngelscriptCore.Identity.ConversionIdentity.ConversionKindIsAppendOnlyAndAllMaintainedNamesAreAdmitted", "[Identity][ConversionIdentity]")
 	{
-		CHECK(static_cast<uint8>(AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::Conversion) == static_cast<uint8>(
-				static_cast<uint8>(AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::ClassDefault) + 1));
+		CHECK(static_cast<uint8>(AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::Conversion) > static_cast<uint8>(
+				AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::Behaviour));
 
 		AS_NAMESPACE_QUALIFIER asCStableIdentityRegistry Registry;
 		const AS_NAMESPACE_QUALIFIER asSStableKey Owner = InternNominal(Registry, TEXT("Source"));

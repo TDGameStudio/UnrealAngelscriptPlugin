@@ -39,7 +39,10 @@ class AUD_58_UObjectThreeLeve_Actor : AActor
 	int32 InitialValue = 268;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_58_UObjectThreeLeve_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_58_UObjectThreeLeve_CDO()
 {

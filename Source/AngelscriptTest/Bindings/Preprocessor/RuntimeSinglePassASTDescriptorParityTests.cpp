@@ -587,8 +587,11 @@ TEST_CLASS_WITH_FLAGS(
 			"    UPROPERTY()\n"
 			"    bool bEnableShield = false;\n"
 			"\n"
-			"    default InitialHealth = 100;\n"
-			"    default bEnableShield = true;\n"
+			"    AParityCompiledActor()\n"
+			"    {\n"
+			"        InitialHealth = 100;\n"
+			"        bEnableShield = true;\n"
+			"    }\n"
 			"\n"
 			"#if EDITOR\n"
 			"    UPROPERTY()\n"
@@ -645,7 +648,8 @@ TEST_CLASS_WITH_FLAGS(
 			auto ActorCls = FindClass(*Outcome.Module, TEXT("AParityCompiledActor"));
 			if (TestRunner->TestTrue(TEXT("AParityCompiledActor projected"), ActorCls.IsValid()))
 			{
-				TestRunner->TestTrue(TEXT("AParityCompiledActor has DefaultsCode"), !ActorCls->DefaultsCode.IsEmpty());
+				TestRunner->TestTrue(TEXT("InitialHealth projected on AParityCompiledActor"), FindProperty(*ActorCls, TEXT("InitialHealth")).IsValid());
+				TestRunner->TestTrue(TEXT("bEnableShield projected on AParityCompiledActor"), FindProperty(*ActorCls, TEXT("bEnableShield")).IsValid());
 				TestRunner->TestTrue(TEXT("EditorDebugCounter projected under #if EDITOR"), FindProperty(*ActorCls, TEXT("EditorDebugCounter")).IsValid());
 				TestRunner->TestTrue(TEXT("EditorOnlyPing projected under #if EDITOR"), FindMethod(*ActorCls, TEXT("EditorOnlyPing")).IsValid());
 			}

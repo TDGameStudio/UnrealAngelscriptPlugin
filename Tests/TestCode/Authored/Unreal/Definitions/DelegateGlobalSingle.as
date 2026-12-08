@@ -39,7 +39,10 @@ class AUD_99_DelegateGlobalSi_Actor : AActor
 	int32 InitialValue = 309;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_99_DelegateGlobalSi_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_99_DelegateGlobalSi_CDO()
 {

@@ -239,19 +239,6 @@ inline bool asIsExpressionStmtKind(asEStmtKind Kind)
 		TArray<asCStmt*> Declarations;
 	};
 
-	class ANGELSCRIPTCORE_API asCClassDefaultStmt final : public asCStmt
-	{
-	public:
-		asCClassDefaultStmt(asCStmt* InStatement, asCSourceRange InKeywordRange, asCSourceRange Range)
-			: asCStmt(asEStmtKind::ClassDefaultStmt, MoveTemp(Range)), Statement(InStatement), KeywordRange(MoveTemp(InKeywordRange)) {}
-		asCStmt* GetStatement() const { return Statement; }
-		const asCSourceRange& GetKeywordRange() const { return KeywordRange; }
-		static bool classof(const asCASTNode* Node) { return Node && Node->GetFamily() == asEASTNodeFamily::Stmt && Node->GetRawKind() == static_cast<uint16>(asEStmtKind::ClassDefaultStmt); }
-	private:
-		asCStmt* Statement = nullptr;
-		asCSourceRange KeywordRange;
-	};
-
 	class ANGELSCRIPTCORE_API asCSwitchStmt final : public asCStmt
 	{
 	public:

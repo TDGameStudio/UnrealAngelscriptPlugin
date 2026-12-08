@@ -113,11 +113,6 @@ bool asCBodyLifetimePlan::Analyze(asCCompoundStmt* Body)
 				Scopes.Pop();
 				return;
 			}
-			if (asCClassDefaultStmt* Default = dyn_cast<asCClassDefaultStmt>(Statement))
-			{
-				AnalyzeStatement(Default->GetStatement());
-				return;
-			}
 			if (asCBreakStmt* Break = dyn_cast<asCBreakStmt>(Statement))
 			{
 				asSBodyExitCleanup Exit;

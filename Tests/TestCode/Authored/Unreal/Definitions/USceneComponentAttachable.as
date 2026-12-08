@@ -39,7 +39,10 @@ class AUD_73_USceneComponentA_Actor : AActor
 	int32 InitialValue = 283;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_73_USceneComponentA_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_73_USceneComponentA_CDO()
 {

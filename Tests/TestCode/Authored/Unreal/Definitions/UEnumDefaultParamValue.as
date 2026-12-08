@@ -39,7 +39,10 @@ class AUD_53_UEnumDefaultPara_Actor : AActor
 	int32 InitialValue = 263;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_53_UEnumDefaultPara_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_53_UEnumDefaultPara_CDO()
 {

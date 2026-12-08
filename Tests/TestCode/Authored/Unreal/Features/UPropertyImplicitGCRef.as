@@ -39,7 +39,10 @@ class AUF_36_UPropertyImplici_Actor : AActor
 	int32 InitialValue = 46;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_36_UPropertyImplici_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_36_UPropertyImplici_CDO()
 {

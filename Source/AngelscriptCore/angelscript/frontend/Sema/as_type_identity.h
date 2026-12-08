@@ -162,7 +162,7 @@ enum class asETypeIdentityStatus : uint8
 		Factory,
 		Behaviour,
 		ReservedAnonymousFunction, // Retired wire ordinal.
-		ClassDefault,
+		ReservedLegacyDefaults, // Retired wire ordinal.
 		Conversion,
 	};
 

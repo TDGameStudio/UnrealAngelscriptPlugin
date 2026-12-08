@@ -50,7 +50,7 @@ namespace AngelscriptRuntimeStructuralStructFailureTests
                 + (DefaultFailure ? TEXT("return Trigger();") : Changed ? TEXT("return 5;") : TEXT("return 3;"))
                 + TEXT(" }\nUSTRUCT()\nstruct FStructuralFailurePayload {\nUPROPERTY() int Value = 3;\nUPROPERTY() FString Label = \"initial\";\n")
                 + (Changed ? TEXT("UPROPERTY() int Bonus = 7;\n") : TEXT(""))
-                + TEXT("}\nclass UStructFailureProbe : UObject {\nUPROPERTY() FStructuralFailurePayload Payload;\ndefault Payload.Value = DefaultSeed();\nUFUNCTION() int Read() { return Payload.Value")
+                + TEXT("}\nclass UStructFailureProbe : UObject {\nUPROPERTY() FStructuralFailurePayload Payload;\nUStructFailureProbe() { Payload.Value = DefaultSeed(); }\nUFUNCTION() int Read() { return Payload.Value")
                 + (Changed ? TEXT(" + Payload.Bonus") : TEXT("")) + TEXT("; }\n}\n");
         }
     };
@@ -110,7 +110,7 @@ TEST_CLASS_WITH_FLAGS(StructuralStructFailure, "Angelscript.UnitTest.Runtime",
         if (!GlobalFailure)
         {
             TestRunner->AddExpectedError(TEXT("Angelscript: Divide by zero"), EAutomationExpectedErrorFlags::Exact, 0);
-            TestRunner->AddExpectedError(TEXT("^Angelscript: (StructFailure|  (int (Trigger|DefaultSeed)\\(\\)|(?:void )?UStructFailureProbe::(UStructFailureProbe|__InitDefaults)\\(\\)) \\| Line [0-9]+ \\| Col [0-9]+)?$"), EAutomationExpectedErrorFlags::Contains, 0);
+            TestRunner->AddExpectedError(TEXT("^Angelscript: (StructFailure|  (int (Trigger|DefaultSeed)\\(\\)|(?:void )?UStructFailureProbe::UStructFailureProbe\\(\\)) \\| Line [0-9]+ \\| Col [0-9]+)?$"), EAutomationExpectedErrorFlags::Contains, 0);
         }
         ASSERT_THAT(IsTrue(Fixture.Write(FStructFailureFixture::Code(true, GlobalFailure, !GlobalFailure))));
         const auto Result = Fixture.Runtime.ReloadSources(EAngelscriptSourceReloadMode::Structural);

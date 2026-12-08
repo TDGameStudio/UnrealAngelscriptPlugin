@@ -39,7 +39,10 @@ class AUD_22_UStructMapOfStru_Actor : AActor
 	int32 InitialValue = 232;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_22_UStructMapOfStru_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_22_UStructMapOfStru_CDO()
 {

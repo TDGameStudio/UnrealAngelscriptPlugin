@@ -110,7 +110,7 @@ namespace AngelscriptParallelPreprocessTest_Private
 				"{\n"
 				"\tUPROPERTY()\n"
 				"\tint ChildVal_%02d = %d;\n\n"
-				"\tdefault BaseCount = %d;\n\n"
+				"\tUParChild_%02d() { BaseCount = %d; }\n\n"
 				"\tUFUNCTION(BlueprintEvent)\n"
 				"\tbool OnChildBoolEvent_%02d(int A) { return A > %d; }\n\n"
 				"\tUFUNCTION()\n"
@@ -122,7 +122,7 @@ namespace AngelscriptParallelPreprocessTest_Private
 				"\t\treturn Acc + ChildVal_%02d;\n"
 				"\t}\n"
 				"}\n"),
-				i, i, i + 1, i, i, i * 2, i + 5, i, i, i, i);
+				i, i, i + 1, i, i, i * 2, i, i + 5, i, i, i, i);
 			Batch.Emplace(FString::Printf(TEXT("ParChild_%02d.as"), i), Code);
 		}
 		return Batch;

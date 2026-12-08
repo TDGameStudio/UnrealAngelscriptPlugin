@@ -66,19 +66,27 @@ class AUnifiedConstructionParent : AActor
 {
     UPROPERTY() int Trace = 1;
     UPROPERTY() int ParentValue = 17;
-    AUnifiedConstructionParent() { Trace = Trace * 10 + 2; ParentValue += 5; }
-    default Trace = Trace * 10 + 3;
-    default NetPriority = 3.5f;
+    AUnifiedConstructionParent()
+    {
+        Trace = Trace * 10 + 2;
+        ParentValue += 5;
+        Trace = Trace * 10 + 3;
+        NetPriority = 3.5f;
+    }
 }
 UCLASS()
 class AUnifiedConstructionChild : AUnifiedConstructionParent
 {
     UPROPERTY() int ChildValue = 29;
-    AUnifiedConstructionChild() { Trace = Trace * 10 + 4; ChildValue += 7; }
-    default Trace = Trace * 10 + 5;
-    default NetPriority = 4.5f;
-    default SetReplicates(true);
-    default SetReplicateMovement(true);
+    AUnifiedConstructionChild()
+    {
+        Trace = Trace * 10 + 4;
+        ChildValue += 7;
+        Trace = Trace * 10 + 5;
+        NetPriority = 4.5f;
+        SetReplicates(true);
+        SetReplicateMovement(true);
+    }
     UFUNCTION() int ReadTrace() { return Trace; }
 }
 )AS");
@@ -88,18 +96,26 @@ class UUnifiedConstructionParent : UActorComponent
 {
     UPROPERTY() int Trace = 1;
     UPROPERTY() int ParentValue = 17;
-    UUnifiedConstructionParent() { Trace = Trace * 10 + 2; ParentValue += 5; }
-    default Trace = Trace * 10 + 3;
-    default ComponentTags.Add(FName("ParentDefault"));
+    UUnifiedConstructionParent()
+    {
+        Trace = Trace * 10 + 2;
+        ParentValue += 5;
+        Trace = Trace * 10 + 3;
+        ComponentTags.Add(FName("ParentDefault"));
+    }
 }
 UCLASS()
 class UUnifiedConstructionChild : UUnifiedConstructionParent
 {
     UPROPERTY() int ChildValue = 29;
-    UUnifiedConstructionChild() { Trace = Trace * 10 + 4; ChildValue += 7; }
-    default Trace = Trace * 10 + 5;
-    default ComponentTags.Add(FName("ChildDefault"));
-    default SetAutoActivate(false);
+    UUnifiedConstructionChild()
+    {
+        Trace = Trace * 10 + 4;
+        ChildValue += 7;
+        Trace = Trace * 10 + 5;
+        ComponentTags.Add(FName("ChildDefault"));
+        SetAutoActivate(false);
+    }
     UFUNCTION() int ReadTrace() { return Trace; }
 }
 )AS");
@@ -111,7 +127,7 @@ class UUnifiedConstructionChild : UUnifiedConstructionParent
     bool CheckValues(FAutomationTestBase& Test,UObject* Object,bool IsActor)
     {
         if(!Test.TestNotNull(TEXT("Materialized native object"),Object))return false;
-        bool Good=CheckInt(Test,Object,TEXT("Trace"),12435);
+        bool Good=CheckInt(Test,Object,TEXT("Trace"),12345);
         Good&=CheckInt(Test,Object,TEXT("ParentValue"),22);
         Good&=CheckInt(Test,Object,TEXT("ChildValue"),36);
         if(IsActor)
@@ -151,7 +167,7 @@ class UUnifiedConstructionChild : UUnifiedConstructionParent
         else if(Object){auto* C=CastChecked<UActorComponent>(Object);Test.AddInfo(FString::Printf(TEXT("Unified instance observation: family=Component tags=%d autoActivate=%d"),C->ComponentTags.Num(),C->bAutoActivate?1:0));}
         UFunction* Read=Class->FindFunctionByName(TEXT("ReadTrace"));if(!Test.TestNotNull(TEXT("Real reflected read"),Read)||!Object)return false;
         struct FRead {int32 ReturnValue=MIN_int32;} Result;
-        Object->ProcessEvent(Read,&Result);Good&=Test.TestEqual(TEXT("Inherited construction/default order through ProcessEvent"),Result.ReturnValue,12435);
+        Object->ProcessEvent(Read,&Result);Good&=Test.TestEqual(TEXT("Inherited construction order through ProcessEvent"),Result.ReturnValue,12345);
         UPackage* Package=CreatePackage(*(TEXT("/Temp/UnifiedConstructionBlueprint_")+Program.Id));Package->SetFlags(RF_Transient);
         TStrongObjectPtr<UBlueprint> Blueprint(FKismetEditorUtilities::CreateBlueprint(Class,Package,FName(*(TEXT("BP_UnifiedConstruction_")+Program.Id)),BPTYPE_Normal,UBlueprint::StaticClass(),UBlueprintGeneratedClass::StaticClass(),TEXT("UnifiedConstruction")));
         if(!Test.TestNotNull(TEXT("Actual Blueprint child"),Blueprint.Get()))return false;
@@ -172,21 +188,21 @@ class UUnifiedConstructionChild : UUnifiedConstructionParent
         Result.ReturnValue=MIN_int32;BlueprintObject->ProcessEvent(Read,&Result);Good&=Test.TestEqual(TEXT("Authored Blueprint declaration override survives"),Result.ReturnValue,77);
         if(IsActor){Good&=Test.TestTrue(TEXT("Authored Blueprint native property survives"),FMath::IsNearlyEqual(CastChecked<AActor>(BlueprintObject)->NetPriority,7.5f));Good&=Test.TestFalse(TEXT("Authored Blueprint replication override survives"),CastChecked<AActor>(BlueprintObject)->GetIsReplicated());}
         else {auto* BP=CastChecked<UActorComponent>(BlueprintObject);Good&=Test.TestEqual(TEXT("Authored Blueprint array size survives"),BP->ComponentTags.Num(),1);Good&=Test.TestTrue(TEXT("Authored Blueprint array value survives"),BP->ComponentTags.Contains(FName(TEXT("BlueprintDefault"))));Good&=Test.TestTrue(TEXT("Authored Blueprint activation override survives"),BP->bAutoActivate);}
-        Good&=CheckInt(Test,Class->GetDefaultObject(),TEXT("Trace"),12435);
+        Good&=CheckInt(Test,Class->GetDefaultObject(),TEXT("Trace"),12345);
         Good&=Test.TestNull(TEXT("No ambient legacy Engine"),FAngelscriptEngine::TryGetCurrentEngine());
-        if(Good)Test.AddInfo(FString::Printf(TEXT("Unified construction: family=%s scriptCdoAfterUEProperties=1 inheritedTrace=12435 parent=22 child=36 realWorldInstance=1 processEvent=1 blueprintOverridesPreserved=1 legacyEngine=0"),IsActor?TEXT("Actor"):TEXT("Component")));
+        if(Good)Test.AddInfo(FString::Printf(TEXT("Unified construction: family=%s scriptCdoAfterUEProperties=1 inheritedTrace=12345 parent=22 child=36 realWorldInstance=1 processEvent=1 blueprintOverridesPreserved=1 legacyEngine=0"),IsActor?TEXT("Actor"):TEXT("Component")));
         return Good;
     }
     bool CheckFailure(FAutomationTestBase& Test,bool IsActor,bool Defaults)
     {
         FRuntimeOwner Program;
         const FString Name=IsActor?(Defaults?TEXT("AActorDefaultOrderFailure"):TEXT("AActorCtorOrderFailure")):(Defaults?TEXT("UComponentDefaultOrderFailure"):TEXT("UComponentCtorOrderFailure"));
-        const FString Body=Defaults?TEXT("default Value = 100 / Zero;"):FString::Printf(TEXT("%s() { Value = 100 / Zero; }"),*Name);
+        const FString Body=FString::Printf(TEXT("%s() { Value = 100 / Zero; }"),*Name);
         const FString Source=FString::Printf(TEXT("UCLASS()\nclass %s : %s\n{\n UPROPERTY()\n int Value=7;\n int Zero=0;\n %s\n UFUNCTION()\n int Read(){return Value;}\n}\n"),*Name,IsActor?TEXT("AActor"):TEXT("UActorComponent"),*Body);
         if(!Test.TestTrue(TEXT("Write actual failing source"),Program.Write(Source)))return false;
         Test.AddExpectedError(TEXT("Angelscript: Divide by zero"),EAutomationExpectedErrorFlags::Exact,1);
         Test.AddExpectedError(TEXT("Angelscript: "),EAutomationExpectedErrorFlags::Exact,1);
-        const FString FailureFunction=Defaults?Name+TEXT("::__InitDefaults()"):Name+TEXT("::")+Name+TEXT("()");
+        const FString FailureFunction=Name+TEXT("::")+Name+TEXT("()");
         Test.AddExpectedError(FailureFunction,EAutomationExpectedErrorFlags::Contains,1);
         if(IsActor)Test.AddExpectedError(TEXT("Angelscript:     (Actor: Default__")+Name+TEXT(" (Label: ")+Name+TEXT("))"),EAutomationExpectedErrorFlags::Exact,1,false);
         Program.Runtime.Start(Program.Request());
@@ -198,9 +214,9 @@ class UUnifiedConstructionChild : UUnifiedConstructionParent
         Good&=Test.TestNull(TEXT("No failed script class published"),Program.Runtime.FindScriptClass(*Name));
         Good&=Test.TestNull(TEXT("Failed script package unrooted and retired"),FindObject<UPackage>(nullptr,*Program.Request().ScriptPackageName));
         Good&=Test.TestTrue(TEXT("Failure names exact class"),Program.Runtime.GetDiagnostic().Contains(Name));
-        Good&=Test.TestTrue(TEXT("Failure names construction phase"),Program.Runtime.GetDiagnostic().Contains(Defaults?TEXT("defaults"):TEXT("constructor")));
+        Good&=Test.TestTrue(TEXT("Failure names construction phase"),Program.Runtime.GetDiagnostic().Contains(TEXT("constructor")));
         Good&=Test.TestTrue(TEXT("Failure keeps VM reason"),Program.Runtime.GetDiagnostic().Contains(TEXT("Divide by zero")));
-        const FString Fixed=FString::Printf(TEXT("UCLASS()\nclass %s : %s\n{\n UPROPERTY()\n int Value=7;\n %s(){Value+=5;}\n default Value+=100;\n UFUNCTION()\n int Read(){return Value;}\n}\n"),*Name,IsActor?TEXT("AActor"):TEXT("UActorComponent"),*Name);
+        const FString Fixed=FString::Printf(TEXT("UCLASS()\nclass %s : %s\n{\n UPROPERTY()\n int Value=7;\n %s(){Value+=5; Value+=100;}\n UFUNCTION()\n int Read(){return Value;}\n}\n"),*Name,IsActor?TEXT("AActor"):TEXT("UActorComponent"),*Name);
         Program.Runtime.Stop();if(!Test.TestTrue(TEXT("Write corrected source"),Program.Write(Fixed)))return false;
         Program.Runtime.Start(Program.Request());if(!Test.TestTrue(*Program.Runtime.GetDiagnostic(),Program.Runtime.IsReady()))return false;
         UClass* Class=Program.Runtime.FindScriptClass(*Name);if(!Test.TestNotNull(TEXT("Corrected class published"),Class))return false;

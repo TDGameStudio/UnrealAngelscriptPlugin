@@ -39,7 +39,10 @@ class AUF_57_UFunctionOutPara_Actor : AActor
 	int32 InitialValue = 67;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_57_UFunctionOutPara_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_57_UFunctionOutPara_CDO()
 {

@@ -306,7 +306,10 @@ struct FBindFixture_RuntimeNetworkSurfaceTests_NetworkSurfaces_0 : ::Angelscript
 			UCLASS()
 			class ACoverageNetworkingRPCReliabilityActor : AActor
 			{
-				default SetReplicates(true);
+				ACoverageNetworkingRPCReliabilityActor()
+				{
+					SetReplicates(true);
+				}
 
 				UFUNCTION(Server)
 				void ServerReliableExplicit()
@@ -388,7 +391,10 @@ struct FBindFixture_RuntimeNetworkSurfaceTests_NetworkSurfaces_0 : ::Angelscript
 			UCLASS()
 			class ACoverageNetworkingMultiRPCActor : AActor
 			{
-				default SetReplicates(true);
+				ACoverageNetworkingMultiRPCActor()
+				{
+					SetReplicates(true);
+				}
 
 				UFUNCTION(Server)
 				void ServerAction1()
@@ -510,7 +516,10 @@ struct FBindFixture_RuntimeNetworkSurfaceTests_NetworkSurfaces_0 : ::Angelscript
 			UCLASS()
 			class ACoverageNetworkingRPCValidationSignatureActor : AActor
 			{
-				default SetReplicates(true);
+				ACoverageNetworkingRPCValidationSignatureActor()
+				{
+					SetReplicates(true);
+				}
 
 				UFUNCTION(Server, WithValidation)
 				void ServerValidatedPayload(int Damage, float Scale, FVector HitLocation, AActor Target)
@@ -618,7 +627,10 @@ struct FBindFixture_RuntimeNetworkSurfaceTests_NetworkSurfaces_0 : ::Angelscript
 			UCLASS()
 			class ACoverageNetworkingConditionsActor : AActor
 			{
-				default SetReplicates(true);
+				ACoverageNetworkingConditionsActor()
+				{
+					SetReplicates(true);
+				}
 
 				UPROPERTY(Replicated, ReplicationCondition=InitialOnly)
 				int InitialOnlyValue = 1;
@@ -726,18 +738,21 @@ struct FBindFixture_RuntimeNetworkSurfaceTests_NetworkSurfaces_0 : ::Angelscript
 			UCLASS()
 			class ACoverageNetworkingOwnerRelevancyActor : AActor
 			{
-				default SetReplicates(true);
-				// NOTE: AActor replication bitfields (bOnlyRelevantToOwner, bAlwaysRelevant,
-				// bNetUseOwnerRelevancy) are uint8 bitfield UPROPERTYs that the AngelScript binding
-				// does not expose as settable `default` members ("'bOnlyRelevantToOwner' is not
-				// declared"). Only float/typed replication members such as NetPriority are reachable
-				// from AS class defaults, so this surface is limited to NetPriority + SetReplicates.
-				// SetReplicates/SetNetUpdateFrequency* are method-call defaults on spawned instances,
-				// not on the CDO (see UClassDefaultValueAndCDOMatrix).
-				default NetPriority = 3.5f;
-				default SetNetUpdateFrequency(24.0f);
-				default SetMinNetUpdateFrequency(6.0f);
-				default SetNetCullDistanceSquared(4096.0f);
+				ACoverageNetworkingOwnerRelevancyActor()
+				{
+					SetReplicates(true);
+					// NOTE: AActor replication bitfields (bOnlyRelevantToOwner, bAlwaysRelevant,
+					// bNetUseOwnerRelevancy) are uint8 bitfield UPROPERTYs that the AngelScript binding
+					// does not expose as settable members ("'bOnlyRelevantToOwner' is not
+					// declared"). Only float/typed replication members such as NetPriority are reachable
+					// from AS class constructors, so this surface is limited to NetPriority + SetReplicates.
+					// SetReplicates/SetNetUpdateFrequency* are method-call defaults on spawned instances,
+					// not on the CDO (see UClassDefaultValueAndCDOMatrix).
+					NetPriority = 3.5f;
+					SetNetUpdateFrequency(24.0f);
+					SetMinNetUpdateFrequency(6.0f);
+					SetNetCullDistanceSquared(4096.0f);
+				}
 
 				UPROPERTY()
 				bool bOwnerRoundTrip = false;
@@ -840,7 +855,10 @@ struct FBindFixture_RuntimeNetworkSurfaceTests_NetworkSurfaces_0 : ::Angelscript
 			UCLASS()
 			class ACoverageNetworkingDefaultsActor : AActor
 			{
-				default SetReplicates(true);
+				ACoverageNetworkingDefaultsActor()
+				{
+					SetReplicates(true);
+				}
 
 				UPROPERTY(Replicated)
 				int Health = 100;
@@ -939,7 +957,10 @@ struct FBindFixture_RuntimeNetworkSurfaceTests_NetworkSurfaceControls_1 : ::Ange
 			UCLASS()
 			class ACoverageNetworkingDefaultsActor : AActor
 			{
-				default SetReplicates(true);
+				ACoverageNetworkingDefaultsActor()
+				{
+					SetReplicates(true);
+				}
 
 				UPROPERTY(Replicated)
 				int Health = 100;

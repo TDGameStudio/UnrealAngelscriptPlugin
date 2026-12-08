@@ -39,7 +39,10 @@ class AUD_64_AActorWithCompon_Actor : AActor
 	int32 InitialValue = 274;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_64_AActorWithCompon_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_64_AActorWithCompon_CDO()
 {

@@ -39,7 +39,10 @@ class AUF_15_UClassMetaToolti_Actor : AActor
 	int32 InitialValue = 25;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_15_UClassMetaToolti_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_15_UClassMetaToolti_CDO()
 {

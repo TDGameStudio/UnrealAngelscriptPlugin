@@ -544,10 +544,7 @@ BEGIN_AS_NAMESPACE
 
 			if (const auto* Named = dyn_cast<asCNamedDecl>(&Decl); Named && Named->GetName().IsEmpty())
 			{
-				const auto* Function = dyn_cast<asCFunctionDecl>(&Decl);
-				const bool bImplicitFunction = Function
-					&& Function->GetFunctionKind() == asEFunctionKind::ClassDefault;
-				if (Decl.GetKind() != asEDeclKind::ParmVar && !bImplicitFunction)
+				if (Decl.GetKind() != asEDeclKind::ParmVar)
 					return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Decl,
 						TEXT("named declaration requires a non-empty name"));
 			}
@@ -620,21 +617,19 @@ BEGIN_AS_NAMESPACE
 					| static_cast<uint16>(asEFunctionModifiers::UnsafeDuringConstruction);
 				if (Function.GetFunctionKind() > asEFunctionKind::Conversion
 					|| Function.GetFunctionKind() == asEFunctionKind::ReservedAnonymousFunction
+					|| Function.GetFunctionKind() == asEFunctionKind::ReservedLegacyDefaults
 					|| (static_cast<uint16>(Function.GetModifiers()) & ~ValidFunctionModifiers) != 0)
 				{
 					return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Decl,
 						TEXT("function declaration has an invalid kind or modifier bits"));
 				}
-				const bool bClassDefault = Function.GetFunctionKind() == asEFunctionKind::ClassDefault;
 				const bool bConversion = Function.GetFunctionKind() == asEFunctionKind::Conversion;
-				const bool bImplicitFunction = bClassDefault;
-				if (Function.GetName().IsEmpty() != bImplicitFunction)
+				if (Function.GetName().IsEmpty())
 					return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Decl,
-						TEXT("implicit and authored functions disagree with their naming contract"));
+						TEXT("function declaration requires a non-empty name"));
 				if (!Function.GetResolvedSignature()
-					|| (!bImplicitFunction && (!ValidateTypeSyntax(Context, Function.GetReturnTypeSyntax())
-						|| !IsContainedRange(Function.GetSourceRange(), Function.GetReturnTypeSyntax().Range)))
-					|| (bImplicitFunction && Function.GetReturnTypeSyntax().IsValid()))
+					|| !ValidateTypeSyntax(Context, Function.GetReturnTypeSyntax())
+					|| !IsContainedRange(Function.GetSourceRange(), Function.GetReturnTypeSyntax().Range))
 				{
 					return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Decl,
 						TEXT("function declaration requires resolved signature and authored return type"));
@@ -645,16 +640,6 @@ BEGIN_AS_NAMESPACE
 				{
 					return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Decl,
 						TEXT("function declaration and resolved callable signature disagree"));
-				}
-				if (bClassDefault)
-				{
-					const auto* ReturnType = dyn_cast<asCBuiltinType>(Function.GetResolvedReturnType());
-					if (!ReturnType || ReturnType->GetPrimitive() != asEPrimitiveType::Void
-						|| !Function.GetParameters().IsEmpty())
-					{
-						return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Decl,
-							TEXT("class-default function requires an implicit void zero-parameter signature"));
-					}
 				}
 				if (bConversion)
 				{
@@ -687,18 +672,6 @@ BEGIN_AS_NAMESPACE
 						|| !IsContainedRange(Function.GetSourceRange(), Function.GetDeferredBodyRange())))
 					return Fail(Out, asEASTVerificationStatus::InvalidSourceRange, &Decl,
 						TEXT("function deferred body range is invalid"));
-				if (Function.GetFunctionKind() == asEFunctionKind::ClassDefault)
-				{
-					for (const asCSourceRange& Range : Function.GetDeferredStatementRanges())
-						if (!IsValidRange(Context, Range) || !IsContainedRange(Function.GetSourceRange(), Range))
-							return Fail(Out, asEASTVerificationStatus::InvalidSourceRange, &Decl,
-								TEXT("class-default statement range is invalid"));
-				}
-				else if (!Function.GetDeferredStatementRanges().IsEmpty())
-				{
-					return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Decl,
-						TEXT("non-class-default function carries class-default source state"));
-				}
 				DeclContext = &Function;
 				break;
 			}
@@ -1338,14 +1311,6 @@ BEGIN_AS_NAMESPACE
 						return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Stmt,
 							TEXT("declaration group contains a non-declaration statement"));
 				return true;
-			}
-			case asEStmtKind::ClassDefaultStmt:
-			{
-				const auto& Default = static_cast<const asCClassDefaultStmt&>(Stmt);
-				if (Default.GetStatement() && IsValidRange(Context, Default.GetKeywordRange())
-					&& IsContainedRange(Stmt.GetSourceRange(), Default.GetKeywordRange())) return true;
-				return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Stmt,
-					TEXT("class-default statement requires its authored keyword and statement"));
 			}
 			case asEStmtKind::Switch:
 			{

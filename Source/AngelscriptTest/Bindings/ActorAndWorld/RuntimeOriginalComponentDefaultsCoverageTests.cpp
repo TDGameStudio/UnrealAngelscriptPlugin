@@ -956,10 +956,13 @@ class AFunctionalDefaultOverrideActor : AActor
 	UPROPERTY(DefaultComponent, Attach = Sphere)
 	UStaticMeshComponent Mesh;
 
-	default Sphere.SphereRadius = 128.0;
-	default Mesh.SetHiddenInGame(true);
-	default Mesh.SetCastShadow(false);
-	default Mesh.SetRelativeRotation(FRotator(0.0f, 45.0f, 0.0f));
+	AFunctionalDefaultOverrideActor()
+	{
+		Sphere.SphereRadius = 128.0;
+		Mesh.SetHiddenInGame(true);
+		Mesh.SetCastShadow(false);
+		Mesh.SetRelativeRotation(FRotator(0.0f, 45.0f, 0.0f));
+	}
 }
 )AS"),
 			TEXT("AFunctionalDefaultOverrideActor"));
@@ -1008,7 +1011,10 @@ TEST_CLASS_WITH_FLAGS(CurrentNativeEditableProperties,"Angelscript.UnitTest.Bind
 class ACurrentEditableSphere : AActor
 {
     UPROPERTY(DefaultComponent,RootComponent) USphereComponent Sphere;
-    default Sphere.SphereRadius=96.0;
+    ACurrentEditableSphere()
+    {
+        Sphere.SphereRadius=96.0;
+    }
     UFUNCTION() float32 ReadRadius(){return Sphere.SphereRadius;}
     UFUNCTION() void Resize(float32 Value){Sphere.SetSphereRadius(Value);}
 }

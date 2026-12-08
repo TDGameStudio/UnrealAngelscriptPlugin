@@ -39,7 +39,10 @@ class AUF_130_HelperCommentFor_Actor : AActor
 	int32 InitialValue = 140;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_130_HelperCommentFor_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_130_HelperCommentFor_CDO()
 {

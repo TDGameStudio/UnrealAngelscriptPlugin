@@ -821,7 +821,10 @@ public:
 			UCLASS()
 			class ACoverageFStringReplicationActor : AActor
 			{
-				default SetReplicates(true);
+				ACoverageFStringReplicationActor()
+				{
+					SetReplicates(true);
+				}
 
 				UPROPERTY(Replicated)
 				FString ReplicatedString = "Initial";

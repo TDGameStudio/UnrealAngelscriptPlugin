@@ -39,7 +39,10 @@ class AUF_10_UClassDeprecated_Actor : AActor
 	int32 InitialValue = 20;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_10_UClassDeprecated_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_10_UClassDeprecated_CDO()
 {

@@ -334,7 +334,10 @@ TEST_CLASS_WITH_FLAGS(NativeNetworkSurfaces,"Angelscript.UnitTest.Runtime",EAuto
 			UCLASS()
 			class ACoverageNetworkingRPCParamsActor : AActor
 			{
-				default SetReplicates(true);
+				ACoverageNetworkingRPCParamsActor()
+				{
+					SetReplicates(true);
+				}
 
 				UFUNCTION(Server)
 				void ServerActionWithInt(int Value)
@@ -891,7 +894,10 @@ class ANativeNetworkGameModeCallbacks : AGameModeBase
 UCLASS()
 class ANativeNetworkDormancyControl : AActor
 {
-    default SetReplicates(true);
+    ANativeNetworkDormancyControl()
+    {
+        SetReplicates(true);
+    }
 
     UFUNCTION()
     void MakeDormant()

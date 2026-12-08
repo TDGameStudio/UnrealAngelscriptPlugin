@@ -39,7 +39,10 @@ class AUD_1_UStructSimplePOD_Actor : AActor
 	int32 InitialValue = 211;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_1_UStructSimplePOD_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_1_UStructSimplePOD_CDO()
 {

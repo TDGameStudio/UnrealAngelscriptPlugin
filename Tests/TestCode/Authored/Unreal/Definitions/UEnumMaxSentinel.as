@@ -39,7 +39,10 @@ class AUD_50_UEnumMaxSentinel_Actor : AActor
 	int32 InitialValue = 260;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_50_UEnumMaxSentinel_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_50_UEnumMaxSentinel_CDO()
 {

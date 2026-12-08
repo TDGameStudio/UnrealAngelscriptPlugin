@@ -39,7 +39,10 @@ class AUD_93_NamespaceWithUCl_Actor : AActor
 	int32 InitialValue = 303;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_93_NamespaceWithUCl_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_93_NamespaceWithUCl_CDO()
 {

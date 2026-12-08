@@ -44,7 +44,10 @@ TEST_CLASS_WITH_FLAGS(UFunctionNetworkMetadata,"Angelscript.UnitTest.Runtime",EA
 			UCLASS()
 			class ACoverageUFunctionNetworkActor : AActor
 			{
-				default SetReplicates(true);
+				ACoverageUFunctionNetworkActor()
+				{
+					SetReplicates(true);
+				}
 
 				UFUNCTION(Server)
 				void ServerReliableDefault()
@@ -165,7 +168,10 @@ TEST_CLASS_WITH_FLAGS(UFunctionNetworkMetadata,"Angelscript.UnitTest.Runtime",EA
 			UCLASS()
 			class ACoverageUFunctionNetworkMetaActor : AActor
 			{
-				default SetReplicates(true);
+				ACoverageUFunctionNetworkMetaActor()
+				{
+					SetReplicates(true);
+				}
 
 				UFUNCTION(Server, BlueprintAuthorityOnly, Category="Coverage|NetworkMeta", meta=(DisplayName="Authority Server Action", AdvancedDisplay="Reason"))
 				void ServerAuthorityAction(int Value, FString Reason)

@@ -1,31 +1,39 @@
 #include "BindTestHarness.h"
 #include "RuntimePreprocessorTestUtils.h"
 #include "RuntimeBoundValueTestInvokers.h"
-#include "AngelscriptSnippet.h"
+#include "AngelscriptCodeMode.h"
+#include "HAL/IConsoleManager.h"
 #if WITH_ANGELSCRIPT_TESTS
 struct FBindFixture_RuntimeNativeSnippetDiagnosticContractTests_NativeSnippetDiagnosticContracts_0 : ::AngelscriptBindTest::FBindTestFixtureBase
 {
     struct FProgram
     {
         AngelscriptPreprocessorTestUtils::FRuntimeLiteralFixture Fixture;FAngelscriptEngine* Owner=nullptr;asIScriptModule* Seed=nullptr;
+        IConsoleVariable* CodeModeCVar=nullptr;int32 PrevCodeModeEnabled=0;
         FProgram(FAutomationTestBase& Test,const TCHAR* Name):Fixture(Test)
         {
+            CodeModeCVar=IConsoleManager::Get().FindConsoleVariable(TEXT("as.CodeMode.Enabled"));
+            if(CodeModeCVar!=nullptr){PrevCodeModeEnabled=CodeModeCVar->GetInt();CodeModeCVar->Set(1);}
             AngelscriptPreprocessorTestUtils::FCompileObservation Observation;
             if(!Fixture.Compile(FName(Name),FString(Name)+TEXT(".as"),TEXT("int Seed(){return 37;}"),Observation))return;
             auto* SDK=Fixture.CompiledOwner->GetScriptEngine();Owner=FAngelscriptEngine::TryGetByScriptEngine(SDK);Seed=SDK->GetModule(TCHAR_TO_UTF8(Name));
             Test.TestNotNull(TEXT("Actual diagnostic Runtime owner"),Owner);Test.TestNotNull(TEXT("Actual diagnostic seed module"),Seed);
         }
-        FAngelscriptSnippetResult Execute(const FString& Source,EAngelscriptSnippetSourceMode Mode=EAngelscriptSnippetSourceMode::Statements)
+        ~FProgram()
         {
-            FAngelscriptSnippetRequest Request;Request.SourceText=Source;Request.SourceMode=Mode;Request.Label=TEXT("NativeDiagnosticContracts");
-            FAngelscriptEngineScope Scope(*Owner);return FAngelscriptSnippetRunner::Execute(*Owner,Request);
+            if(CodeModeCVar!=nullptr){CodeModeCVar->Set(PrevCodeModeEnabled);}
+        }
+        FAngelscriptCodeModeResult Execute(const FString& Source,EAngelscriptCodeModeSourceMode Mode=EAngelscriptCodeModeSourceMode::Statements)
+        {
+            FAngelscriptCodeModeRequest Request;Request.SourceText=Source;Request.SourceMode=Mode;Request.Label=TEXT("NativeDiagnosticContracts");
+            FAngelscriptEngineScope Scope(*Owner);return FAngelscriptCodeModeRunner::Execute(*Owner,Request);
         }
         bool SeedStillExecutes(FAutomationTestBase& Test)
         {AngelscriptBoundValueTest::FBoundValueVmInvoker Invoke(Test,*Seed,TEXT("int Seed()"));return Invoke.IsValid() && Test.TestEqual(TEXT("Diagnostic failure preserves original active module"),Invoke.CallAndReturn<int32>(INDEX_NONE),37);}
     };
-    static void VerifyFailure(FAutomationTestBase& Test,FProgram& Program,const FAngelscriptSnippetResult& Result)
+    static void VerifyFailure(FAutomationTestBase& Test,FProgram& Program,const FAngelscriptCodeModeResult& Result)
     {
-        Test.TestFalse(TEXT("Actual malformed source fails"),Result.bSucceeded);Test.TestEqual(TEXT("Actual compile failure result"),Result.ResultCode,EAngelscriptSnippetResultCode::CompileFailed);
+        Test.TestFalse(TEXT("Actual malformed source fails"),Result.bSucceeded);Test.TestEqual(TEXT("Actual compile failure result"),Result.ResultCode,EAngelscriptCodeModeResultCode::CompileFailed);
         if(!Test.TestTrue(TEXT("Empty virtual bucket no longer masks actual memory-source diagnostics"),Result.Diagnostics.Num()>0))return;
         bool Found=false;for(const auto& Diagnostic:Result.Diagnostics)
         {
@@ -47,7 +55,7 @@ public:
         const FString RetainedMessage=Failed.Diagnostics[0].Message,RetainedSection=Failed.Diagnostics[0].Section;
         const auto Success=Program.Execute(TEXT("int Value = 42;"));ASSERT_THAT(IsTrue(Success.bSucceeded,*Success.ErrorMessage));ASSERT_THAT(AreEqual(0,Success.Diagnostics.Num()));
         ASSERT_THAT(AreEqual(RetainedMessage,Failed.Diagnostics[0].Message));ASSERT_THAT(AreEqual(RetainedSection,Failed.Diagnostics[0].Section));ASSERT_THAT(IsTrue(Program.SeedStillExecutes(*TestRunner)));
-        const auto FullSource=Program.Execute(TEXT("void Main(){int Broken = ;}"),EAngelscriptSnippetSourceMode::FullSource);VerifyFailure(*TestRunner,Program,FullSource);
+        const auto FullSource=Program.Execute(TEXT("void Main(){int Broken = ;}"),EAngelscriptCodeModeSourceMode::FullSource);VerifyFailure(*TestRunner,Program,FullSource);
         for(const auto& Diagnostic:FullSource.Diagnostics)ASSERT_THAT(AreEqual(Diagnostic.Row,Diagnostic.UserRow));
         ASSERT_THAT(IsTrue(Program.SeedStillExecutes(*TestRunner)));
     }

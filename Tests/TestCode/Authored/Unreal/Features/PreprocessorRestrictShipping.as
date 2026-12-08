@@ -39,7 +39,10 @@ class AUF_120_PreprocessorRest_Actor : AActor
 	int32 InitialValue = 130;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_120_PreprocessorRest_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_120_PreprocessorRest_CDO()
 {

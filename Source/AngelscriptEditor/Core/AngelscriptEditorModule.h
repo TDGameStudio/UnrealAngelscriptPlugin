@@ -122,8 +122,6 @@ struct FAngelscriptEditorModuleTestAccess
 	static void ResetCreateBlueprintPopupTestHooks();
 	static void SetPlatformExecuteOverride(TFunction<bool(const TCHAR*, const TCHAR*, const TCHAR*)> InOverride);
 	static void ResetPlatformExecuteOverride();
-	static void SetSnippetRunnerOpenOverride(TFunction<void()> InOverride);
-	static void ResetSnippetRunnerOpenOverride();
 	static void SetStaticJITRefreshOverride(TFunction<void()> InOverride);
 	static void ResetStaticJITRefreshOverride();
 	static void SetClassViewerRefreshOverride(TFunction<void()> InOverride);

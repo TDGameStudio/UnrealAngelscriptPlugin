@@ -39,7 +39,10 @@ class AUD_74_UPrimaryDataAsse_Actor : AActor
 	int32 InitialValue = 284;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_74_UPrimaryDataAsse_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_74_UPrimaryDataAsse_CDO()
 {

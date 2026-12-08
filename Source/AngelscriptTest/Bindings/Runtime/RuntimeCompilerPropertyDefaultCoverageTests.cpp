@@ -13,7 +13,6 @@ namespace CompilerPropertyDefaultTest
 	static const FString MessagePropertyName(TEXT("Message"));
 	static const FString BlockTextPropertyName(TEXT("BlockText"));
 	static const FName VerifyFunctionName(TEXT("VerifyDefaults"));
-	static const FString ExpectedDefaultsCode(TEXT("Message = \"He said \\\"//not a comment\\\"\";BlockText = \"/*literal*/\";"));
 	static const FString ExpectedMessage(TEXT("He said \"//not a comment\""));
 	static const FString ExpectedBlockText(TEXT("/*literal*/"));
 	static const int32 ExpectedVerifyResult = 42;
@@ -128,8 +127,11 @@ TEST_CLASS_WITH_FLAGS(CompilerPropertyDefaultCoverage,"Angelscript.UnitTest.Bind
 		UPROPERTY()
 		FString BlockText;
 
-		default Message = "He said \"//not a comment\"";
-		default BlockText = "/*literal*/";
+		UCompilerStringDefaultCarrier()
+		{
+			Message = "He said \"//not a comment\"";
+			BlockText = "/*literal*/";
+		}
 
 		UFUNCTION()
 		int VerifyDefaults()
@@ -216,17 +218,6 @@ TEST_CLASS_WITH_FLAGS(CompilerPropertyDefaultCoverage,"Angelscript.UnitTest.Bind
 			return;
 		}
 
-		ASSERT_THAT(AreEqual(
-			CompilerPropertyDefaultTest::ExpectedDefaultsCode,
-			ClassDesc->DefaultsCode,
-			TEXT("String default literal test case should preserve the exact defaults code text")));
-		ASSERT_THAT(IsTrue(
-			ClassDesc->DefaultsCode.Contains(TEXT("//not a comment")),
-			TEXT("String default literal test case should keep the line-comment marker inside the defaults code")));
-		ASSERT_THAT(IsTrue(
-			ClassDesc->DefaultsCode.Contains(TEXT("/*literal*/")),
-			TEXT("String default literal test case should keep the block-comment marker inside the defaults code")));
-
 		Engine.ResetDiagnostics();
 
 		FAngelscriptCompileTraceSummary Summary;
@@ -277,10 +268,10 @@ TEST_CLASS_WITH_FLAGS(CompilerPropertyDefaultCoverage,"Angelscript.UnitTest.Bind
 
 		FStrProperty* MessageProperty = FindFProperty<FStrProperty>(GeneratedClass, *CompilerPropertyDefaultTest::MessagePropertyName);
 		FStrProperty* BlockTextProperty = FindFProperty<FStrProperty>(GeneratedClass, *CompilerPropertyDefaultTest::BlockTextPropertyName);
-		UFunction* VerifyDefaultsFunction = FindGeneratedFunction(GeneratedClass, CompilerPropertyDefaultTest::VerifyFunctionName);
+		UFunction* VerifyFunction = FindGeneratedFunction(GeneratedClass, CompilerPropertyDefaultTest::VerifyFunctionName);
 		if (!this->Assert.IsNotNull(MessageProperty, TEXT("String default literal test case should materialize the Message property"))
 			|| !this->Assert.IsNotNull(BlockTextProperty, TEXT("String default literal test case should materialize the BlockText property"))
-			|| !this->Assert.IsNotNull(VerifyDefaultsFunction, TEXT("String default literal test case should materialize the verification function")))
+			|| !this->Assert.IsNotNull(VerifyFunction, TEXT("String default literal test case should materialize the verification function")))
 		{
 			return;
 		}
@@ -343,7 +334,7 @@ TEST_CLASS_WITH_FLAGS(CompilerPropertyDefaultCoverage,"Angelscript.UnitTest.Bind
 		const bool bExecuted = ExecuteGeneratedIntEventOnGameThread(
 			&Engine,
 			RuntimeObject,
-			VerifyDefaultsFunction,
+			VerifyFunction,
 			Observation.VerifyResult);
 		ASSERT_THAT(IsTrue(
 			bExecuted,

@@ -39,7 +39,10 @@ class AUD_28_UStructLargeAlig_Actor : AActor
 	int32 InitialValue = 238;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_28_UStructLargeAlig_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_28_UStructLargeAlig_CDO()
 {

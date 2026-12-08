@@ -39,7 +39,10 @@ class AUD_38_UEnumBitflagsMet_Actor : AActor
 	int32 InitialValue = 248;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_38_UEnumBitflagsMet_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_38_UEnumBitflagsMet_CDO()
 {

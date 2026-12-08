@@ -48,7 +48,10 @@ namespace AngelscriptRuntimeNetworkTransportTests
             const FString Source=TEXT(R"AS(
 class AScriptNetworkParent : AActor
 {
-    default SetReplicates(true);
+    AScriptNetworkParent()
+    {
+        SetReplicates(true);
+    }
     UPROPERTY(ReplicatedUsing=OnRep_State) int State=17;
     UPROPERTY() int NotifyCount=0;
     UFUNCTION() void OnRep_State() { NotifyCount+=1; }

@@ -39,7 +39,10 @@ class AUF_11_UClassMinimalAPI_Actor : AActor
 	int32 InitialValue = 21;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_11_UClassMinimalAPI_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_11_UClassMinimalAPI_CDO()
 {

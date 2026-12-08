@@ -143,7 +143,10 @@ public:
 			"{\n"
 			"	UPROPERTY()\n"
 			"	int Version;\n"
-			"	default Version = 1;\n"
+			"	ClassGenUClassReloadSoftActor()\n"
+			"	{\n"
+			"		Version = 1;\n"
+			"	}\n"
 			"	UFUNCTION()\n"
 			"	int GetVersion()\n"
 			"	{\n"
@@ -156,7 +159,10 @@ public:
 			"{\n"
 			"	UPROPERTY()\n"
 			"	int Version;\n"
-			"	default Version = 1;\n"
+			"	ClassGenUClassReloadSoftActor()\n"
+			"	{\n"
+			"		Version = 1;\n"
+			"	}\n"
 			"	UFUNCTION()\n"
 			"	int GetVersion()\n"
 			"	{\n"
@@ -226,8 +232,8 @@ public:
 			Cast<UASFunction_DWordReturn>(GetVersionFn),
 			*FString::Printf(TEXT("GetVersion UFunction class %s"), *GetVersionFn->GetClass()->GetName())));
 		UASClass* SoftASClass = Cast<UASClass>(ClassV1);
-		ASSERT_THAT(IsNotNull(SoftASClass->DefaultsFunction,
-			TEXT("UASClass should bind __InitDefaults from default Version = 1")));
+		ASSERT_THAT(IsNotNull(SoftASClass->ConstructFunction,
+			TEXT("UASClass should bind ConstructFunction from ClassGenUClassReloadSoftActor()")));
 
 		UObject* Actor = NewObject<UObject>(Engine->GetPackageInstance(), ClassV1);
 		ASSERT_THAT(IsNotNull(Actor, TEXT("NewObject SoftActor")));
@@ -291,7 +297,10 @@ public:
 			"{\n"
 			"	UPROPERTY()\n"
 			"	int Version;\n"
-			"	default Version = 30;\n"
+			"	ClassGenUClassReloadBpParent()\n"
+			"	{\n"
+			"		Version = 30;\n"
+			"	}\n"
 			"	UFUNCTION()\n"
 			"	int GetVersion()\n"
 			"	{\n"
@@ -304,7 +313,10 @@ public:
 			"{\n"
 			"	UPROPERTY()\n"
 			"	int Version;\n"
-			"	default Version = 30;\n"
+			"	ClassGenUClassReloadBpParent()\n"
+			"	{\n"
+			"		Version = 30;\n"
+			"	}\n"
 			"	UFUNCTION()\n"
 			"	int GetVersion()\n"
 			"	{\n"
@@ -535,11 +547,11 @@ public:
 		FAngelscriptEngineScope Scope(*Engine);
 		const FString Initial = TEXT(
 			"class ClassGenUClassReloadPartial : UObject {\n"
-			" UPROPERTY() int Version;\n default Version = 1;\n"
+			" UPROPERTY() int Version;\n ClassGenUClassReloadPartial() { Version = 1; }\n"
 			" UFUNCTION() int GetVersion() { return Version; }\n}\n");
 		const FString Replacement = TEXT(
 			"class ClassGenUClassReloadPartial : UObject {\n"
-			" UPROPERTY() int Version;\n default Version = 1;\n"
+			" UPROPERTY() int Version;\n ClassGenUClassReloadPartial() { Version = 1; }\n"
 			" UFUNCTION() int GetVersion() { return Version + 10; }\n"
 			" UFUNCTION() int AddedDuringPie() { return 31; }\n}\n");
 		TArray<TSharedRef<FAngelscriptModuleDesc>> InitialModules, Compiled;
@@ -590,7 +602,7 @@ public:
 		FAngelscriptEngineScope Scope(*Engine);
 		const FString Initial = TEXT(
 			"class ClassGenUClassReloadNotify : UObject {\n"
-			" UPROPERTY() int Version;\n default Version = 1;\n"
+			" UPROPERTY() int Version;\n ClassGenUClassReloadNotify() { Version = 1; }\n"
 			" UFUNCTION() int GetVersion() { return Version; }\n}\n");
 		const FString Replacement = Initial.Replace(TEXT("return Version;"), TEXT("return Version + 10;"));
 		TArray<TSharedRef<FAngelscriptModuleDesc>> InitialModules, Compiled;

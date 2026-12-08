@@ -39,7 +39,10 @@ class AUF_117_PreprocessorIfEd_Actor : AActor
 	int32 InitialValue = 127;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_117_PreprocessorIfEd_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_117_PreprocessorIfEd_CDO()
 {

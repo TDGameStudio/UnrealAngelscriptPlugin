@@ -39,7 +39,10 @@ class AUD_3_UStructWithTArra_Actor : AActor
 	int32 InitialValue = 213;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_3_UStructWithTArra_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_3_UStructWithTArra_CDO()
 {

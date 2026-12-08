@@ -39,7 +39,10 @@ class AUF_5_UClassConfigGame_Actor : AActor
 	int32 InitialValue = 15;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_5_UClassConfigGame_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_5_UClassConfigGame_CDO()
 {

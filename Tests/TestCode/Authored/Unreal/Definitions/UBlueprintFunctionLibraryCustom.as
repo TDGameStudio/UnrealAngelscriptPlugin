@@ -39,7 +39,10 @@ class AUD_80_UBlueprintFuncti_Actor : AActor
 	int32 InitialValue = 290;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_80_UBlueprintFuncti_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_80_UBlueprintFuncti_CDO()
 {

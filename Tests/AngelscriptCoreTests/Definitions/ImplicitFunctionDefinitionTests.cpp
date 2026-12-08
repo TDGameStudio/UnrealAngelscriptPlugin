@@ -67,25 +67,5 @@ TEST_CASE("AngelscriptCore.Definitions.ImplicitFunctionDefinitions.NamedFunction
 	Fixture.Set.Reset();
 	CHECK((Retained->GetStableKey() == Fixture.EnclosingKey && Retained->name == "Enclosing"));
 }
-
-TEST_CASE("AngelscriptCore.Definitions.ImplicitFunctionDefinitions.ClassDefaultHasAnOwnerButIsNotAnOrdinaryMethod", "[Definitions][ImplicitFunctionDefinitions]")
-{
-FFixture Fixture; CHECK(Fixture.Initialize());
-	asSNominalTypeDescriptor Record; Record.StableScope = TEXT("implicit-definition-test"); Record.Name = TEXT("Record"); Record.Kind = asETypeDeclKind::Class;
-	asSStableKey RecordKey, FunctionKey; asCObjectType* Type = nullptr; asCScriptFunction* Function = nullptr;
-	CHECK(Fixture.Context->GetIdentityRegistry().InternNominalType(Record, RecordKey) == asETypeIdentityStatus::Succeeded);
-	CHECK(Fixture.Set->CreateObjectType(RecordKey, "Record", "", asOBJ_SCRIPT_OBJECT | asOBJ_REF, Type) == asEDefinitionResult::Succeeded);
-	asSFunctionIdentityDescriptor Identity; Identity.StableScope = Record.StableScope; Identity.Owner = RecordKey;
-	Identity.Kind = asEFunctionIdentityKind::ClassDefault; Identity.ReturnType = Fixture.Void;
-	CHECK(Fixture.Context->GetIdentityRegistry().InternFunction(Identity, FunctionKey) == asETypeIdentityStatus::Succeeded);
-	CHECK(Fixture.Set->CreateFunction(FunctionKey, "", "", asFUNC_SCRIPT, Function) == asEDefinitionResult::Succeeded);
-	CHECK(Fixture.Set->DefineFunction(*Function, Fixture.Set->Primitive(ttVoid), {}, Type) == asEDefinitionResult::Succeeded);
-	CHECK(Fixture.Set->SetFunctionDeclarationFacts(*Function, asEFunctionIdentityKind::ClassDefault, Type) == asEDefinitionResult::Succeeded);
-	CHECK(Type->GetMethodCount() == asUINT(0));
-	CHECK((Fixture.Set->FinalizeLayouts() == asEDefinitionResult::Succeeded && Fixture.Set->Freeze() == asEDefinitionResult::Succeeded));
-	CHECK(Fixture.Set->ValidateFrozenDefinitions());
-	Identity.ReturnType = Fixture.Int; asSStableKey Rejected;
-	CHECK(Fixture.Context->GetIdentityRegistry().InternFunction(Identity, Rejected) != asETypeIdentityStatus::Succeeded);
-}
 }
 

@@ -39,7 +39,10 @@ class AUF_84_AccessProtectedB_Actor : AActor
 	int32 InitialValue = 94;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_84_AccessProtectedB_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_84_AccessProtectedB_CDO()
 {

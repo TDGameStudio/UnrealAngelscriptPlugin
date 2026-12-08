@@ -39,7 +39,10 @@ class AUD_106_GlobalConstStrin_Actor : AActor
 	int32 InitialValue = 316;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_106_GlobalConstStrin_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_106_GlobalConstStrin_CDO()
 {

@@ -37,7 +37,7 @@ namespace AngelscriptRuntimeStructuralReloadFailureTests
                 + TEXT("int DefaultSeed() { ") + (DefaultFailure ? TEXT("return Trigger();") : Changed ? TEXT("return 5;") : TEXT("return 3;"))
                 + TEXT(" }\nclass UStructuralFailureProbe : UObject {\n UPROPERTY() int Value = 0;\n")
                 + (Changed ? TEXT(" UPROPERTY() int Added = 5;\n") : TEXT(""))
-                + TEXT(" default Value = DefaultSeed();\n UFUNCTION() int Read() { return Value")
+                + TEXT(" UStructuralFailureProbe() { Value = DefaultSeed(); }\n UFUNCTION() int Read() { return Value")
                 + (Changed ? TEXT(" + 100") : TEXT("")) + TEXT("; }\n}\n");
         }
     };
@@ -72,7 +72,7 @@ TEST_CLASS_WITH_FLAGS(StructuralReloadFailure, "Angelscript.UnitTest.Runtime",
         if (!GlobalFailure)
         {
             TestRunner->AddExpectedError(TEXT("Angelscript: Divide by zero"), EAutomationExpectedErrorFlags::Exact, 0);
-            TestRunner->AddExpectedError(TEXT("^Angelscript: (Failure|  (int (Trigger|DefaultSeed)\\(\\)|(?:void )?UStructuralFailureProbe::(UStructuralFailureProbe|__InitDefaults)\\(\\)) \\| Line [0-9]+ \\| Col [0-9]+)?$"), EAutomationExpectedErrorFlags::Contains, 0);
+            TestRunner->AddExpectedError(TEXT("^Angelscript: (Failure|  (int (Trigger|DefaultSeed)\\(\\)|(?:void )?UStructuralFailureProbe::UStructuralFailureProbe\\(\\)) \\| Line [0-9]+ \\| Col [0-9]+)?$"), EAutomationExpectedErrorFlags::Contains, 0);
         }
         ASSERT_THAT(IsTrue(Fixture.Write(FStructuralFailureFixture::Code(true, GlobalFailure, !GlobalFailure))));
         TestRunner->AddInfo(GlobalFailure ? TEXT("Structural failure candidate: global initializer with added reflected field") : TEXT("Structural failure candidate: default body with added reflected field"));

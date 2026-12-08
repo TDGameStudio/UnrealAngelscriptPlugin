@@ -196,8 +196,7 @@ namespace BodyAccessTests
 {
 		for (const TCHAR* Script : {
 			TEXT("void Edit() defaults; void F() { Edit(); }"),
-			TEXT("void Unsafe() unsafe_during_construction; class Item { Item() { Unsafe(); } }"),
-			TEXT("void Unsafe() unsafe_during_construction; class Item { default Unsafe(); }")})
+			TEXT("void Unsafe() unsafe_during_construction; class Item { Item() { Unsafe(); } }")})
 		{
 			FSessionRun Run({{TEXT("ContextCall.as"), Script}});
 			CHECK(Run.ResolveDeclarations());

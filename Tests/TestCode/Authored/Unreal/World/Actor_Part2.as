@@ -93,7 +93,10 @@ class ATestActorCrossCallA : AActor
 UCLASS()
 class ATestActorDefaultValues : AActor
 {
-	default PrimaryActorTick.TickInterval = 0.5f;
+	ATestActorDefaultValues()
+	{
+		PrimaryActorTick.TickInterval = 0.5f;
+	}
 }
 
 /**
@@ -108,7 +111,10 @@ class ATestActorDefaultValues : AActor
 UCLASS()
 class ATestActorDefaultValuesUnreplicated : AActor
 {
-	default PrimaryActorTick.TickInterval = 0.0f;
+	ATestActorDefaultValuesUnreplicated()
+	{
+		PrimaryActorTick.TickInterval = 0.0f;
+	}
 }
 /** @end */
 /**
@@ -394,7 +400,10 @@ class ATestActorInterfaceBoundMethods : AActor
 UCLASS()
 class ATestActorInterfaceSpawned : AActor
 {
-	default Tags.Add(FName("ActorInterfaceSpawned"));
+	ATestActorInterfaceSpawned()
+	{
+		Tags.Add(FName("ActorInterfaceSpawned"));
+	}
 
 	UPROPERTY(DefaultComponent, RootComponent)
 	USceneComponent RootScene;
@@ -906,7 +915,10 @@ class ATestActorRadialDamage : AActor
 	UPROPERTY()
 	FVector LastVectorValue = FVector::ZeroVector;
 
-	default DamageSphere.SetSphereRadius(64.0f);
+	ATestActorRadialDamage()
+	{
+		DamageSphere.SetSphereRadius(64.0f);
+	}
 
 	/**
 	 * WorldStory: the radial damage override records the amount and the blast origin.
@@ -1403,7 +1415,7 @@ class ACoverageTimerDestroyCleanupActor : AActor
 	void CleanupCallback()
 	{
 		CallbackCount++;
-		Print("CleanupCallback executed, count: " + CallbackCount);
+		UKismetSystemLibrary::PrintString("CleanupCallback executed, count: " + CallbackCount, true, true, FLinearColor::LucBlue, 2.0f);
 	}
 
 	/**

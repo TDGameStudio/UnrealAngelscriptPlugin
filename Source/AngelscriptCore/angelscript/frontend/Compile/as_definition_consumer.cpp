@@ -493,7 +493,6 @@ namespace
 						}
 						const auto Kind = FunctionDecl->GetFunctionKind() == asEFunctionKind::Constructor ? asEFunctionIdentityKind::Constructor :
 							FunctionDecl->GetFunctionKind() == asEFunctionKind::Destructor ? asEFunctionIdentityKind::Destructor :
-							FunctionDecl->GetFunctionKind() == asEFunctionKind::ClassDefault ? asEFunctionIdentityKind::ClassDefault :
 							FunctionDecl->GetFunctionKind() == asEFunctionKind::Conversion ? asEFunctionIdentityKind::Conversion :
 							Owner ? asEFunctionIdentityKind::Method : asEFunctionIdentityKind::Global;
 						if (Status == asEDefinitionResult::Succeeded) Status = Set->SetFunctionDeclarationFacts(*Function, Kind, Owner);

@@ -39,7 +39,10 @@ class AUD_27_UStructNamespace_Actor : AActor
 	int32 InitialValue = 237;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_27_UStructNamespace_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_27_UStructNamespace_CDO()
 {

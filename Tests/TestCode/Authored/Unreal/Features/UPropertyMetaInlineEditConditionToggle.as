@@ -39,7 +39,10 @@ class AUF_34_UPropertyMetaInl_Actor : AActor
 	int32 InitialValue = 44;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_34_UPropertyMetaInl_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_34_UPropertyMetaInl_CDO()
 {

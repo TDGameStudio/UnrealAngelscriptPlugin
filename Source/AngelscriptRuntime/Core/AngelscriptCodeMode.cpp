@@ -1,4 +1,4 @@
-#include "AngelscriptSnippet.h"
+#include "AngelscriptCodeMode.h"
 
 #include "AngelscriptBinds.h"
 #include "AngelscriptEngine.h"
@@ -32,9 +32,9 @@
 #include "as_scriptfunction.h"
 #include "EndAngelscriptHeaders.h"
 
-namespace AngelscriptSnippet_Private
+namespace AngelscriptCodeMode_Private
 {
-	static int32 GSnippetCounter = 0;
+	static int32 GCodeModeCounter = 0;
 	static constexpr int32 StatementModeLineOffset = 2;
 	static constexpr int32 MaxEvalNestingDepth = 2;
 
@@ -59,8 +59,8 @@ namespace AngelscriptSnippet_Private
 	struct FActiveCodeModeTLS
 	{
 		FAngelscriptEngine* Engine = nullptr;
-		FAngelscriptSnippetResult* Result = nullptr;
-		const FAngelscriptSnippetRequest* Request = nullptr;
+		FAngelscriptCodeModeResult* Result = nullptr;
+		const FAngelscriptCodeModeRequest* Request = nullptr;
 		TWeakObjectPtr<UWorld> ResolvedWorld;
 		FThreadScopedLogCapture* ActiveLogCapture = nullptr;
 		double StartSeconds = 0.0;
@@ -104,23 +104,23 @@ namespace AngelscriptSnippet_Private
 		return Out;
 	}
 
-	static const TCHAR* ResultCodeToString(EAngelscriptSnippetResultCode Code)
+	static const TCHAR* ResultCodeToString(EAngelscriptCodeModeResultCode Code)
 	{
 		switch (Code)
 		{
-			case EAngelscriptSnippetResultCode::Succeeded: return TEXT("Succeeded");
-			case EAngelscriptSnippetResultCode::DisabledInShipping: return TEXT("DisabledInShipping");
-			case EAngelscriptSnippetResultCode::DisabledByCVar: return TEXT("DisabledByCVar");
-			case EAngelscriptSnippetResultCode::InvalidRequest: return TEXT("InvalidRequest");
-			case EAngelscriptSnippetResultCode::PreprocessFailed: return TEXT("PreprocessFailed");
-			case EAngelscriptSnippetResultCode::CompileFailed: return TEXT("CompileFailed");
-			case EAngelscriptSnippetResultCode::EntryPointMissing: return TEXT("EntryPointMissing");
-			case EAngelscriptSnippetResultCode::DisallowedDeclaration: return TEXT("DisallowedDeclaration");
-			case EAngelscriptSnippetResultCode::DisallowedEscape: return TEXT("DisallowedEscape");
-			case EAngelscriptSnippetResultCode::TimedOut: return TEXT("TimedOut");
-			case EAngelscriptSnippetResultCode::EngineBusy: return TEXT("EngineBusy");
-			case EAngelscriptSnippetResultCode::ExecutionException: return TEXT("ExecutionException");
-			case EAngelscriptSnippetResultCode::AssertionFailed: return TEXT("AssertionFailed");
+			case EAngelscriptCodeModeResultCode::Succeeded: return TEXT("Succeeded");
+			case EAngelscriptCodeModeResultCode::DisabledInShipping: return TEXT("DisabledInShipping");
+			case EAngelscriptCodeModeResultCode::DisabledByCVar: return TEXT("DisabledByCVar");
+			case EAngelscriptCodeModeResultCode::InvalidRequest: return TEXT("InvalidRequest");
+			case EAngelscriptCodeModeResultCode::PreprocessFailed: return TEXT("PreprocessFailed");
+			case EAngelscriptCodeModeResultCode::CompileFailed: return TEXT("CompileFailed");
+			case EAngelscriptCodeModeResultCode::EntryPointMissing: return TEXT("EntryPointMissing");
+			case EAngelscriptCodeModeResultCode::DisallowedDeclaration: return TEXT("DisallowedDeclaration");
+			case EAngelscriptCodeModeResultCode::DisallowedEscape: return TEXT("DisallowedEscape");
+			case EAngelscriptCodeModeResultCode::TimedOut: return TEXT("TimedOut");
+			case EAngelscriptCodeModeResultCode::EngineBusy: return TEXT("EngineBusy");
+			case EAngelscriptCodeModeResultCode::ExecutionException: return TEXT("ExecutionException");
+			case EAngelscriptCodeModeResultCode::AssertionFailed: return TEXT("AssertionFailed");
 			default: return TEXT("Unknown");
 		}
 	}
@@ -292,7 +292,7 @@ namespace AngelscriptSnippet_Private
 		{
 			return;
 		}
-		FAngelscriptSnippetCheckRecord& Rec = GActiveCodeMode.Result->Checks.AddDefaulted_GetRef();
+		FAngelscriptCodeModeCheckRecord& Rec = GActiveCodeMode.Result->Checks.AddDefaulted_GetRef();
 		Rec.Name = Name;
 		Rec.bPassed = bPassed;
 		Rec.DetailJson = DetailJson;
@@ -324,7 +324,7 @@ namespace AngelscriptSnippet_Private
 			return false;
 		}
 		FString FullPath;
-		if (!FAngelscriptSnippetRunner::TryResolveSafeArtifactPath(GActiveCodeMode.Request->ArtifactRootDir, RelativePath, FullPath, nullptr))
+		if (!FAngelscriptCodeModeRunner::TryResolveSafeArtifactPath(GActiveCodeMode.Request->ArtifactRootDir, RelativePath, FullPath, nullptr))
 		{
 			return false;
 		}
@@ -344,7 +344,7 @@ namespace AngelscriptSnippet_Private
 			return false;
 		}
 		FString FullPath;
-		if (!FAngelscriptSnippetRunner::TryResolveSafeArtifactPath(GActiveCodeMode.Request->ArtifactRootDir, RelativePath, FullPath, nullptr))
+		if (!FAngelscriptCodeModeRunner::TryResolveSafeArtifactPath(GActiveCodeMode.Request->ArtifactRootDir, RelativePath, FullPath, nullptr))
 		{
 			return false;
 		}
@@ -372,7 +372,7 @@ namespace AngelscriptSnippet_Private
 	static TArray<FString> CodeModeListCorpusFilesImpl(const FString& RelativeSubdir)
 	{
 		TArray<FString> OutFiles;
-		const FString CorpusRoot = FAngelscriptSnippetRunner::GetCorpusRootDir();
+		const FString CorpusRoot = FAngelscriptCodeModeRunner::GetCorpusRootDir();
 		FString SearchDir = CorpusRoot;
 		if (!RelativeSubdir.IsEmpty())
 		{
@@ -398,7 +398,7 @@ namespace AngelscriptSnippet_Private
 
 	static FString CodeModeReadCorpusFileImpl(const FString& RelativePath)
 	{
-		const FString CorpusRoot = FAngelscriptSnippetRunner::GetCorpusRootDir();
+		const FString CorpusRoot = FAngelscriptCodeModeRunner::GetCorpusRootDir();
 		FString FullPath;
 		if (!TryResolveUnderRoot(CorpusRoot, RelativePath, FullPath, nullptr))
 		{
@@ -421,26 +421,26 @@ namespace AngelscriptSnippet_Private
 		int32 TimeoutMs,
 		int32 MaxSteps)
 	{
-		FAngelscriptSnippetResult ChildResult;
+		FAngelscriptCodeModeResult ChildResult;
 		if (!GActiveCodeMode.bActive || GActiveCodeMode.Engine == nullptr || GActiveCodeMode.Request == nullptr)
 		{
-			ChildResult.ResultCode = EAngelscriptSnippetResultCode::InvalidRequest;
+			ChildResult.ResultCode = EAngelscriptCodeModeResultCode::InvalidRequest;
 			ChildResult.ErrorMessage = TEXT("EvalSnippet requires an active Code Mode execution context.");
-			return FAngelscriptSnippetRunner::ResultToJson(ChildResult);
+			return FAngelscriptCodeModeRunner::ResultToJson(ChildResult);
 		}
 
 		if (GActiveCodeMode.NestingDepth >= MaxEvalNestingDepth)
 		{
-			ChildResult.ResultCode = EAngelscriptSnippetResultCode::EngineBusy;
+			ChildResult.ResultCode = EAngelscriptCodeModeResultCode::EngineBusy;
 			ChildResult.ErrorMessage = FString::Printf(
 				TEXT("EvalSnippet nesting depth limit (%d) exceeded."),
 				MaxEvalNestingDepth);
-			return FAngelscriptSnippetRunner::ResultToJson(ChildResult);
+			return FAngelscriptCodeModeRunner::ResultToJson(ChildResult);
 		}
 
-		FAngelscriptSnippetRequest ChildReq = FAngelscriptSnippetRequest::ForCodeMode(
+		FAngelscriptCodeModeRequest ChildReq = FAngelscriptCodeModeRequest::ForCodeMode(
 			Source,
-			bFullSource ? EAngelscriptSnippetSourceMode::FullSource : EAngelscriptSnippetSourceMode::Statements,
+			bFullSource ? EAngelscriptCodeModeSourceMode::FullSource : EAngelscriptCodeModeSourceMode::Statements,
 			bMutate ? EAngelscriptCodeModeAccess::Mutate : EAngelscriptCodeModeAccess::ReadOnly);
 		UWorld* LiveWorld = GActiveCodeMode.ResolvedWorld.Get();
 		ChildReq.WorldContextObject = LiveWorld != nullptr
@@ -460,16 +460,16 @@ namespace AngelscriptSnippet_Private
 			const double RemainingSec = GActiveCodeMode.DeadlineSeconds - ElapsedSec;
 			if (RemainingSec <= 0.0)
 			{
-				ChildResult.ResultCode = EAngelscriptSnippetResultCode::TimedOut;
+				ChildResult.ResultCode = EAngelscriptCodeModeResultCode::TimedOut;
 				ChildResult.ErrorMessage = TEXT("Outer Code Mode execution timeout budget already exhausted.");
-				return FAngelscriptSnippetRunner::ResultToJson(ChildResult);
+				return FAngelscriptCodeModeRunner::ResultToJson(ChildResult);
 			}
 			const int32 RemainingMs = FMath::Max(1, static_cast<int32>(RemainingSec * 1000.0));
 			ChildReq.TimeoutMs = FMath::Min(ChildReq.TimeoutMs, RemainingMs);
 		}
 
-		ChildResult = FAngelscriptSnippetRunner::Execute(*GActiveCodeMode.Engine, ChildReq);
-		return FAngelscriptSnippetRunner::ResultToJson(ChildResult);
+		ChildResult = FAngelscriptCodeModeRunner::Execute(*GActiveCodeMode.Engine, ChildReq);
+		return FAngelscriptCodeModeRunner::ResultToJson(ChildResult);
 	}
 
 	static FString CodeModeEvalCompileOnlyImpl(const FString& Source, bool bFullSource)
@@ -725,7 +725,7 @@ namespace AngelscriptSnippet_Private
 	class FThreadScopedLogCapture final : public FOutputDevice
 	{
 	public:
-		FThreadScopedLogCapture(FAngelscriptSnippetResult& InResult, int32 InMaxLines, int32 InMaxChars)
+		FThreadScopedLogCapture(FAngelscriptCodeModeResult& InResult, int32 InMaxLines, int32 InMaxChars)
 			: Result(InResult)
 			, MaxLines(FMath::Max(1, InMaxLines))
 			, MaxChars(FMath::Max(64, InMaxChars))
@@ -774,7 +774,7 @@ namespace AngelscriptSnippet_Private
 		}
 
 	private:
-		FAngelscriptSnippetResult& Result;
+		FAngelscriptCodeModeResult& Result;
 		int32 MaxLines;
 		int32 MaxChars;
 		uint32 OwnerThreadId;
@@ -819,7 +819,7 @@ namespace AngelscriptSnippet_Private
 		}
 	}
 
-	struct FSnippetIdentity
+	struct FCodeModeIdentity
 	{
 		int32 Id = 0;
 		FString LeafName;
@@ -827,9 +827,9 @@ namespace AngelscriptSnippet_Private
 		FString EntryPointDeclaration;
 	};
 
-	FSnippetIdentity MakeSnippetIdentity(const FString& Label)
+	FCodeModeIdentity MakeCodeModeIdentity(const FString& Label)
 	{
-		const int32 SnippetId = FPlatformAtomics::InterlockedIncrement(&GSnippetCounter);
+		const int32 SnippetId = FPlatformAtomics::InterlockedIncrement(&GCodeModeCounter);
 		FString SanitizedLabel = Label;
 		if (!SanitizedLabel.IsEmpty())
 		{
@@ -843,9 +843,9 @@ namespace AngelscriptSnippet_Private
 			SanitizedLabel = SanitizedLabel.TrimStartAndEnd();
 		}
 
-		FSnippetIdentity Identity;
+		FCodeModeIdentity Identity;
 		Identity.Id = SnippetId;
-		Identity.EntryPointName = FString::Printf(TEXT("__SnippetMain_%03d"), SnippetId);
+		Identity.EntryPointName = FString::Printf(TEXT("__CodeModeMain_%03d"), SnippetId);
 		Identity.EntryPointDeclaration = FString::Printf(TEXT("void %s()"), *Identity.EntryPointName);
 		if (SanitizedLabel.IsEmpty())
 		{
@@ -974,7 +974,7 @@ namespace AngelscriptSnippet_Private
 		}
 	}
 
-	FString MakeVirtualPath(const FSnippetIdentity& Identity)
+	FString MakeVirtualPath(const FCodeModeIdentity& Identity)
 	{
 		const FAngelscriptVirtualPath VirtualPath = FAngelscriptVirtualPath::FromMemoryRelativePath(
 			TEXT("Immediate"),
@@ -984,43 +984,18 @@ namespace AngelscriptSnippet_Private
 
 	static FString CollectAutoImportHeader(FAngelscriptEngine& Engine, int32& OutPrependedLines)
 	{
+		// Auto-discovery across script modules replaces retired import directives.
+		(void)Engine;
 		OutPrependedLines = 0;
-		asIScriptEngine* const ScriptEngine = Engine.GetScriptEngine();
-		if (ScriptEngine == nullptr)
-		{
-			return FString();
-		}
-		TArray<FString> LibModuleNames;
-		const asUINT ModCount = ScriptEngine->GetModuleCount();
-		for (asUINT i = 0; i < ModCount; ++i)
-		{
-			asIScriptModule* const Mod = ScriptEngine->GetModuleByIndex(i);
-			if (Mod == nullptr || Mod->GetName() == nullptr)
-			{
-				continue;
-			}
-			if (FCStringAnsi::Strstr(Mod->GetName(), "CodeModeLib.") == nullptr)
-			{
-				continue;
-			}
-			LibModuleNames.AddUnique(UTF8_TO_TCHAR(Mod->GetName()));
-		}
-		LibModuleNames.Sort();
-		FString Header;
-		for (const FString& ModName : LibModuleNames)
-		{
-			// Auto-discovery across script modules replaces retired import directives.
-			++OutPrependedLines;
-		}
-		return Header;
+		return FString();
 	}
 
 	FString MakeSourceText(
-		const FAngelscriptSnippetRequest& Request,
-		const FSnippetIdentity& Identity,
+		const FAngelscriptCodeModeRequest& Request,
+		const FCodeModeIdentity& Identity,
 		const FString& AutoImportHeader)
 	{
-		if (Request.SourceMode == EAngelscriptSnippetSourceMode::FullSource)
+		if (Request.SourceMode == EAngelscriptCodeModeSourceMode::FullSource)
 		{
 			return AutoImportHeader + Request.SourceText;
 		}
@@ -1032,7 +1007,7 @@ namespace AngelscriptSnippet_Private
 			*Request.SourceText);
 	}
 
-	int32 ToUserRow(EAngelscriptSnippetSourceMode SourceMode, int32 Row, int32 AutoImportLineOffset = 0)
+	int32 ToUserRow(EAngelscriptCodeModeSourceMode SourceMode, int32 Row, int32 AutoImportLineOffset = 0)
 	{
 		if (Row <= 0)
 		{
@@ -1040,7 +1015,7 @@ namespace AngelscriptSnippet_Private
 		}
 
 		const int32 BaseOffset = AutoImportLineOffset
-			+ (SourceMode == EAngelscriptSnippetSourceMode::Statements ? StatementModeLineOffset : 0);
+			+ (SourceMode == EAngelscriptCodeModeSourceMode::Statements ? StatementModeLineOffset : 0);
 		if (BaseOffset > 0)
 		{
 			return FMath::Max(1, Row - BaseOffset);
@@ -1052,9 +1027,9 @@ namespace AngelscriptSnippet_Private
 	void CollectDiagnostics(
 		const FAngelscriptEngine& Engine,
 		const FString& VirtualPath,
-		EAngelscriptSnippetSourceMode SourceMode,
+		EAngelscriptCodeModeSourceMode SourceMode,
 		int32 AutoImportLineOffset,
-		TArray<FAngelscriptSnippetDiagnostic>& OutDiagnostics)
+		TArray<FAngelscriptCodeModeDiagnostic>& OutDiagnostics)
 	{
 		const FAngelscriptEngine::FDiagnostics* Diagnostics = Engine.Diagnostics.Find(VirtualPath);
 		if (Diagnostics == nullptr || Diagnostics->Diagnostics.IsEmpty())
@@ -1068,7 +1043,7 @@ namespace AngelscriptSnippet_Private
 
 		for (const FAngelscriptEngine::FDiagnostic& Diagnostic : Diagnostics->Diagnostics)
 		{
-			FAngelscriptSnippetDiagnostic& OutDiagnostic = OutDiagnostics.AddDefaulted_GetRef();
+			FAngelscriptCodeModeDiagnostic& OutDiagnostic = OutDiagnostics.AddDefaulted_GetRef();
 			OutDiagnostic.Section = VirtualPath;
 			OutDiagnostic.Row = Diagnostic.Row;
 			OutDiagnostic.Column = Diagnostic.Column;
@@ -1079,28 +1054,28 @@ namespace AngelscriptSnippet_Private
 		}
 	}
 
-	void DiscardModuleIfRequested(FAngelscriptEngine& Engine, const FAngelscriptSnippetRequest& Request, const FString& ModuleName)
+	void DiscardModuleUnconditionally(FAngelscriptEngine& Engine, const FString& ModuleName)
 	{
-		if (!ModuleName.IsEmpty() && Request.bDiscardModuleAfterExecute && !Request.bKeepModuleForDebugging)
+		if (!ModuleName.IsEmpty())
 		{
 			Engine.DiscardModule(*ModuleName);
 		}
 	}
 
-	void RemoveSnippetDiagnostics(FAngelscriptEngine& Engine, const FString& VirtualPath)
+	void RemoveCodeModeDiagnostics(FAngelscriptEngine& Engine, const FString& VirtualPath)
 	{
 		Engine.Diagnostics.Remove(VirtualPath);
 	}
 
 	void FillExceptionResult(
 		asIScriptContext& Context,
-		EAngelscriptSnippetSourceMode SourceMode,
+		EAngelscriptCodeModeSourceMode SourceMode,
 		int32 AutoImportLineOffset,
-		FAngelscriptSnippetResult& Result)
+		FAngelscriptCodeModeResult& Result)
 	{
 		Result.ResultCode = Result.FailedCheckCount > 0
-			? EAngelscriptSnippetResultCode::AssertionFailed
-			: EAngelscriptSnippetResultCode::ExecutionException;
+			? EAngelscriptCodeModeResultCode::AssertionFailed
+			: EAngelscriptCodeModeResultCode::ExecutionException;
 		Result.ExceptionMessage = Context.GetExceptionString() != nullptr
 			? UTF8_TO_TCHAR(Context.GetExceptionString())
 			: TEXT("");
@@ -1112,130 +1087,47 @@ namespace AngelscriptSnippet_Private
 		Result.ErrorMessage = Result.ExceptionMessage;
 	}
 
-	FString ResolveConsoleSnippetPath(const FString& InputPath)
-	{
-		const FString TrimmedPath = InputPath.TrimQuotes();
-		if (FPaths::IsRelative(TrimmedPath))
-		{
-			return FPaths::ConvertRelativePathToFull(FPaths::ProjectDir(), TrimmedPath);
-		}
-
-		return FPaths::ConvertRelativePathToFull(TrimmedPath);
-	}
-
-	void WriteSnippetResultToConsole(const FAngelscriptSnippetResult& Result, FOutputDevice& OutputDevice)
-	{
-		if (Result.bSucceeded)
-		{
-			OutputDevice.Logf(
-				TEXT("Angelscript snippet succeeded: %s (%s) [%.2fms]"),
-				*Result.VirtualPath,
-				*Result.ModuleName,
-				Result.TotalMs);
-			if (!Result.ResultPayload.IsEmpty())
-			{
-				OutputDevice.Logf(TEXT("%s"), *Result.ResultPayload);
-			}
-			return;
-		}
-
-		OutputDevice.Logf(
-			TEXT("Angelscript snippet failed: %s (%s)"),
-			*Result.ErrorMessage,
-			*Result.VirtualPath);
-		for (const FAngelscriptSnippetDiagnostic& Diagnostic : Result.Diagnostics)
-		{
-			OutputDevice.Logf(
-				TEXT("%s(%d:%d): %s"),
-				*Diagnostic.Section,
-				Diagnostic.UserRow,
-				Diagnostic.Column,
-				*Diagnostic.Message);
-		}
-	}
-
-	void ExecuteSnippetFileConsoleCommand(const TArray<FString>& Args, FOutputDevice& OutputDevice)
-	{
-		if (Args.Num() == 0 || Args[0].TrimStartAndEnd().IsEmpty())
-		{
-			OutputDevice.Logf(TEXT("as.Snippet.ExecuteFile failed: missing file path."));
-			return;
-		}
-
-		const FString Filename = ResolveConsoleSnippetPath(Args[0]);
-		FString SourceText;
-		if (!FFileHelper::LoadFileToString(SourceText, *Filename))
-		{
-			OutputDevice.Logf(TEXT("as.Snippet.ExecuteFile failed to read: %s"), *Filename);
-			return;
-		}
-
-		FAngelscriptEngine* Engine = FAngelscriptEngine::TryGetCurrentEngine();
-		if (Engine == nullptr && FAngelscriptEngine::IsInitialized())
-		{
-			Engine = &FAngelscriptEngine::Get();
-		}
-		if (Engine == nullptr)
-		{
-			OutputDevice.Logf(TEXT("as.Snippet.ExecuteFile failed: Angelscript engine is not initialized."));
-			return;
-		}
-
-		FAngelscriptSnippetRequest Request;
-		Request.SourceText = MoveTemp(SourceText);
-		Request.SourceMode = EAngelscriptSnippetSourceMode::Statements;
-		Request.Label = FPaths::GetBaseFilename(Filename);
-		const FAngelscriptSnippetResult Result = FAngelscriptSnippetRunner::Execute(*Engine, Request);
-		WriteSnippetResultToConsole(Result, OutputDevice);
-	}
-
-#if !UE_BUILD_SHIPPING
-	FAutoConsoleCommand GExecuteSnippetFileCommand(
-		TEXT("as.Snippet.ExecuteFile"),
-		TEXT("Execute an Angelscript statement snippet from a file. Usage: as.Snippet.ExecuteFile <path>"),
-		FConsoleCommandWithArgsAndOutputDeviceDelegate::CreateStatic(&ExecuteSnippetFileConsoleCommand));
-#endif
 }
 
-void FAngelscriptSnippetRunner::RegisterExecutionHook(IAngelscriptCodeModeExecutionHook* Hook)
+void FAngelscriptCodeModeRunner::RegisterExecutionHook(IAngelscriptCodeModeExecutionHook* Hook)
 {
-	FScopeLock Lock(&AngelscriptSnippet_Private::GHookLock);
-	AngelscriptSnippet_Private::GExecutionHook = Hook;
+	FScopeLock Lock(&AngelscriptCodeMode_Private::GHookLock);
+	AngelscriptCodeMode_Private::GExecutionHook = Hook;
 }
 
-void FAngelscriptSnippetRunner::UnregisterExecutionHook(IAngelscriptCodeModeExecutionHook* Hook)
+void FAngelscriptCodeModeRunner::UnregisterExecutionHook(IAngelscriptCodeModeExecutionHook* Hook)
 {
-	FScopeLock Lock(&AngelscriptSnippet_Private::GHookLock);
-	if (AngelscriptSnippet_Private::GExecutionHook == Hook)
+	FScopeLock Lock(&AngelscriptCodeMode_Private::GHookLock);
+	if (AngelscriptCodeMode_Private::GExecutionHook == Hook)
 	{
-		AngelscriptSnippet_Private::GExecutionHook = nullptr;
+		AngelscriptCodeMode_Private::GExecutionHook = nullptr;
 	}
 }
 
-void FAngelscriptSnippetRunner::ClearSession(const FString& SessionId)
+void FAngelscriptCodeModeRunner::ClearSession(const FString& SessionId)
 {
-	FScopeLock Lock(&AngelscriptSnippet_Private::GSessionLock);
-	AngelscriptSnippet_Private::GCodeModeSessions.Remove(SessionId);
+	FScopeLock Lock(&AngelscriptCodeMode_Private::GSessionLock);
+	AngelscriptCodeMode_Private::GCodeModeSessions.Remove(SessionId);
 }
 
-void FAngelscriptSnippetRunner::ClearAllSessions()
+void FAngelscriptCodeModeRunner::ClearAllSessions()
 {
-	FScopeLock Lock(&AngelscriptSnippet_Private::GSessionLock);
-	AngelscriptSnippet_Private::GCodeModeSessions.Empty();
+	FScopeLock Lock(&AngelscriptCodeMode_Private::GSessionLock);
+	AngelscriptCodeMode_Private::GCodeModeSessions.Empty();
 }
 
-bool FAngelscriptSnippetRunner::TryResolveSafeArtifactPath(
+bool FAngelscriptCodeModeRunner::TryResolveSafeArtifactPath(
 	const FString& ArtifactRootDir,
 	const FString& RelativePath,
 	FString& OutFullPath,
 	FString* OutError)
 {
-	return AngelscriptSnippet_Private::TryResolveUnderRoot(ArtifactRootDir, RelativePath, OutFullPath, OutError);
+	return AngelscriptCodeMode_Private::TryResolveUnderRoot(ArtifactRootDir, RelativePath, OutFullPath, OutError);
 }
 
-FString FAngelscriptSnippetRunner::GetActiveArtifactRootDir()
+FString FAngelscriptCodeModeRunner::GetActiveArtifactRootDir()
 {
-	using namespace AngelscriptSnippet_Private;
+	using namespace AngelscriptCodeMode_Private;
 	if (!GActiveCodeMode.bActive || GActiveCodeMode.Request == nullptr)
 	{
 		return FString();
@@ -1243,18 +1135,18 @@ FString FAngelscriptSnippetRunner::GetActiveArtifactRootDir()
 	return GActiveCodeMode.Request->ArtifactRootDir;
 }
 
-void FAngelscriptSnippetRunner::RecordWrittenArtifact(const FString& FullPath)
+void FAngelscriptCodeModeRunner::RecordWrittenArtifact(const FString& FullPath)
 {
-	using namespace AngelscriptSnippet_Private;
+	using namespace AngelscriptCodeMode_Private;
 	if (GActiveCodeMode.bActive && GActiveCodeMode.Result != nullptr && !FullPath.IsEmpty())
 	{
 		GActiveCodeMode.Result->WrittenArtifacts.AddUnique(FullPath);
 	}
 }
 
-void FAngelscriptSnippetRunner::SetActiveWorld(UWorld* NewWorld)
+void FAngelscriptCodeModeRunner::SetActiveWorld(UWorld* NewWorld)
 {
-	using namespace AngelscriptSnippet_Private;
+	using namespace AngelscriptCodeMode_Private;
 	if (GActiveCodeMode.bActive)
 	{
 		GActiveCodeMode.ResolvedWorld = NewWorld;
@@ -1278,12 +1170,12 @@ void FAngelscriptSnippetRunner::SetActiveWorld(UWorld* NewWorld)
 	}
 }
 
-FString FAngelscriptSnippetRunner::GetCorpusRootDir()
+FString FAngelscriptCodeModeRunner::GetCorpusRootDir()
 {
-	FScopeLock Lock(&AngelscriptSnippet_Private::GCorpusRootLock);
-	if (!AngelscriptSnippet_Private::GCorpusRootOverride.IsEmpty())
+	FScopeLock Lock(&AngelscriptCodeMode_Private::GCorpusRootLock);
+	if (!AngelscriptCodeMode_Private::GCorpusRootOverride.IsEmpty())
 	{
-		return AngelscriptSnippet_Private::GCorpusRootOverride;
+		return AngelscriptCodeMode_Private::GCorpusRootOverride;
 	}
 	FString EnvRoot = FPlatformMisc::GetEnvironmentVariable(TEXT("AS_CODEMODE_CORPUS_ROOT"));
 	if (!EnvRoot.IsEmpty())
@@ -1297,13 +1189,13 @@ FString FAngelscriptSnippetRunner::GetCorpusRootDir()
 	return DefaultRoot;
 }
 
-void FAngelscriptSnippetRunner::SetCorpusRootDirOverride(const FString& DirectoryPath)
+void FAngelscriptCodeModeRunner::SetCorpusRootDirOverride(const FString& DirectoryPath)
 {
-	FScopeLock Lock(&AngelscriptSnippet_Private::GCorpusRootLock);
-	AngelscriptSnippet_Private::GCorpusRootOverride = DirectoryPath;
+	FScopeLock Lock(&AngelscriptCodeMode_Private::GCorpusRootLock);
+	AngelscriptCodeMode_Private::GCorpusRootOverride = DirectoryPath;
 }
 
-bool FAngelscriptSnippetRunner::LoadLibraryRoot(
+bool FAngelscriptCodeModeRunner::LoadLibraryRoot(
 	FAngelscriptEngine& Engine,
 	const FString& DirectoryPath,
 	TArray<FString>* OutLoadedModules,
@@ -1411,9 +1303,9 @@ bool FAngelscriptSnippetRunner::LoadLibraryRoot(
 	return true;
 }
 
-FString FAngelscriptSnippetRunner::ResultToJson(const FAngelscriptSnippetResult& Result)
+FString FAngelscriptCodeModeRunner::ResultToJson(const FAngelscriptCodeModeResult& Result)
 {
-	using namespace AngelscriptSnippet_Private;
+	using namespace AngelscriptCodeMode_Private;
 
 	FString Out;
 	Out.Reserve(1024);
@@ -1453,7 +1345,7 @@ FString FAngelscriptSnippetRunner::ResultToJson(const FAngelscriptSnippetResult&
 	Out += TEXT("\"diagnostics\":[");
 	for (int32 i = 0; i < Result.Diagnostics.Num(); ++i)
 	{
-		const FAngelscriptSnippetDiagnostic& D = Result.Diagnostics[i];
+		const FAngelscriptCodeModeDiagnostic& D = Result.Diagnostics[i];
 		if (i > 0)
 		{
 			Out += TEXT(",");
@@ -1471,7 +1363,7 @@ FString FAngelscriptSnippetRunner::ResultToJson(const FAngelscriptSnippetResult&
 	Out += FString::Printf(TEXT("\"failedCheckCount\":%d,\"checks\":["), Result.FailedCheckCount);
 	for (int32 i = 0; i < Result.Checks.Num(); ++i)
 	{
-		const FAngelscriptSnippetCheckRecord& C = Result.Checks[i];
+		const FAngelscriptCodeModeCheckRecord& C = Result.Checks[i];
 		if (i > 0)
 		{
 			Out += TEXT(",");
@@ -1508,12 +1400,12 @@ FString FAngelscriptSnippetRunner::ResultToJson(const FAngelscriptSnippetResult&
 	return Out;
 }
 
-FAngelscriptSnippetResult FAngelscriptSnippetRunner::Execute(FAngelscriptEngine& Engine, const FAngelscriptSnippetRequest& Request)
+FAngelscriptCodeModeResult FAngelscriptCodeModeRunner::Execute(FAngelscriptEngine& Engine, const FAngelscriptCodeModeRequest& Request)
 {
-	using namespace AngelscriptSnippet_Private;
+	using namespace AngelscriptCodeMode_Private;
 
 	const double TotalStartSeconds = FPlatformTime::Seconds();
-	FAngelscriptSnippetResult Result;
+	FAngelscriptCodeModeResult Result;
 
 	ON_SCOPE_EXIT
 	{
@@ -1532,20 +1424,20 @@ FAngelscriptSnippetResult FAngelscriptSnippetRunner::Execute(FAngelscriptEngine&
 	};
 
 #if UE_BUILD_SHIPPING
-	Result.ResultCode = EAngelscriptSnippetResultCode::DisabledInShipping;
+	Result.ResultCode = EAngelscriptCodeModeResultCode::DisabledInShipping;
 	Result.ErrorMessage = TEXT("Angelscript snippet execution is disabled in shipping builds.");
 	return Result;
 #else
-	if (Request.bUseCodeModeGate && CVarCodeModeEnabled.GetValueOnAnyThread() == 0)
+	if (CVarCodeModeEnabled.GetValueOnAnyThread() == 0)
 	{
-		Result.ResultCode = EAngelscriptSnippetResultCode::DisabledByCVar;
+		Result.ResultCode = EAngelscriptCodeModeResultCode::DisabledByCVar;
 		Result.ErrorMessage = TEXT("Angelscript Code Mode is disabled by as.CodeMode.Enabled=0.");
 		return Result;
 	}
 
 	if (Request.SourceText.TrimStartAndEnd().IsEmpty())
 	{
-		Result.ResultCode = EAngelscriptSnippetResultCode::InvalidRequest;
+		Result.ResultCode = EAngelscriptCodeModeResultCode::InvalidRequest;
 		Result.ErrorMessage = TEXT("Snippet source text is empty.");
 		return Result;
 	}
@@ -1566,9 +1458,9 @@ FAngelscriptSnippetResult FAngelscriptSnippetRunner::Execute(FAngelscriptEngine&
 		Result.WorldType = TEXT("None");
 	}
 
-	const FSnippetIdentity Identity = MakeSnippetIdentity(Request.Label);
+	const FCodeModeIdentity Identity = MakeCodeModeIdentity(Request.Label);
 	Result.VirtualPath = MakeVirtualPath(Identity);
-	Result.EntryPointDeclaration = Request.SourceMode == EAngelscriptSnippetSourceMode::Statements
+	Result.EntryPointDeclaration = Request.SourceMode == EAngelscriptCodeModeSourceMode::Statements
 		? Identity.EntryPointDeclaration
 		: FString(TEXT("void Main()"));
 	int32 AutoImportLineOffset = 0;
@@ -1578,7 +1470,7 @@ FAngelscriptSnippetResult FAngelscriptSnippetRunner::Execute(FAngelscriptEngine&
 	FString SourceError;
 	if (!FAngelscriptSource::TryFromMemorySource(Result.VirtualPath, MakeSourceText(Request, Identity, AutoImportHeader), Source, &SourceError))
 	{
-		Result.ResultCode = EAngelscriptSnippetResultCode::InvalidRequest;
+		Result.ResultCode = EAngelscriptCodeModeResultCode::InvalidRequest;
 		Result.ErrorMessage = SourceError;
 		return Result;
 	}
@@ -1593,8 +1485,8 @@ FAngelscriptSnippetResult FAngelscriptSnippetRunner::Execute(FAngelscriptEngine&
 		{
 			Result.LingeringExternalRefCount = CountLingeringModuleRefs(Engine, Result.ModuleName);
 		}
-		DiscardModuleIfRequested(Engine, Request, Result.ModuleName);
-		RemoveSnippetDiagnostics(Engine, Result.VirtualPath);
+		DiscardModuleUnconditionally(Engine, Result.ModuleName);
+		RemoveCodeModeDiagnostics(Engine, Result.VirtualPath);
 		if (!bHadEmptyDiagnosticsBucket)
 		{
 			Engine.Diagnostics.Remove(FString());
@@ -1621,7 +1513,7 @@ FAngelscriptSnippetResult FAngelscriptSnippetRunner::Execute(FAngelscriptEngine&
 		Result.PreprocessMs = FMath::Max(0.0, (FPlatformTime::Seconds() - PreprocessStart) * 1000.0);
 		if (!bPrepared || ModulesToCompile.IsEmpty())
 		{
-			Result.ResultCode = EAngelscriptSnippetResultCode::PreprocessFailed;
+			Result.ResultCode = EAngelscriptCodeModeResultCode::PreprocessFailed;
 			Result.ErrorMessage = !ShellError.IsEmpty() ? ShellError : TEXT("Snippet preparation produced no module.");
 			CollectDiagnostics(Engine, Result.VirtualPath, Request.SourceMode, AutoImportLineOffset, Result.Diagnostics);
 			return Result;
@@ -1632,7 +1524,7 @@ FAngelscriptSnippetResult FAngelscriptSnippetRunner::Execute(FAngelscriptEngine&
 		if (Request.bDisallowTypeDeclarations && ModulesToCompile.Num() == 1)
 		{
 			FString FastPathError;
-			bCompileSucceeded = Engine.CompileTransientSnippetModule(ModulesToCompile[0], FastPathError);
+			bCompileSucceeded = Engine.CompileTransientCodeModeModule(ModulesToCompile[0], FastPathError);
 		}
 		else
 		{
@@ -1649,13 +1541,13 @@ FAngelscriptSnippetResult FAngelscriptSnippetRunner::Execute(FAngelscriptEngine&
 				{
 					if (!Desc->Classes.IsEmpty() || !Desc->Enums.IsEmpty() || !Desc->Delegates.IsEmpty())
 					{
-						Result.ResultCode = EAngelscriptSnippetResultCode::DisallowedDeclaration;
+						Result.ResultCode = EAngelscriptCodeModeResultCode::DisallowedDeclaration;
 						Result.ErrorMessage = TEXT("Code Mode disallows declaring types (UCLASS/USTRUCT/UENUM/delegate/class) in transient snippets.");
 						return Result;
 					}
 				}
 			}
-			Result.ResultCode = EAngelscriptSnippetResultCode::CompileFailed;
+			Result.ResultCode = EAngelscriptCodeModeResultCode::CompileFailed;
 			Result.ErrorMessage = TEXT("Snippet compilation failed.");
 			CollectDiagnostics(Engine, Result.VirtualPath, Request.SourceMode, AutoImportLineOffset, Result.Diagnostics);
 			return Result;
@@ -1665,7 +1557,7 @@ FAngelscriptSnippetResult FAngelscriptSnippetRunner::Execute(FAngelscriptEngine&
 	TSharedPtr<FAngelscriptModuleDesc> Module = Engine.GetModule(Result.ModuleName);
 	if (!Module.IsValid() || Module->ScriptModule == nullptr)
 	{
-		Result.ResultCode = EAngelscriptSnippetResultCode::CompileFailed;
+		Result.ResultCode = EAngelscriptCodeModeResultCode::CompileFailed;
 		Result.ErrorMessage = TEXT("Snippet module was not published after compilation.");
 		CollectDiagnostics(Engine, Result.VirtualPath, Request.SourceMode, AutoImportLineOffset, Result.Diagnostics);
 		return Result;
@@ -1677,7 +1569,7 @@ FAngelscriptSnippetResult FAngelscriptSnippetRunner::Execute(FAngelscriptEngine&
 			|| Module->ScriptModule->GetEnumCount() > 0
 			|| Module->ScriptModule->GetTypedefCount() > 0)
 		{
-			Result.ResultCode = EAngelscriptSnippetResultCode::DisallowedDeclaration;
+			Result.ResultCode = EAngelscriptCodeModeResultCode::DisallowedDeclaration;
 			Result.ErrorMessage = TEXT("Code Mode disallows declaring script classes, interfaces, enums, or funcdefs in transient snippets.");
 			return Result;
 		}
@@ -1685,18 +1577,18 @@ FAngelscriptSnippetResult FAngelscriptSnippetRunner::Execute(FAngelscriptEngine&
 
 	if (Request.bDisallowFunctionPointerEscape && HasFunctionPointerEscape(*Module->ScriptModule))
 	{
-		Result.ResultCode = EAngelscriptSnippetResultCode::DisallowedEscape;
+		Result.ResultCode = EAngelscriptCodeModeResultCode::DisallowedEscape;
 		Result.ErrorMessage = TEXT("Code Mode disallows capturing function pointers (@Func) targeting transient snippet functions.");
 		return Result;
 	}
 
-	const FString EntryPointName = Request.SourceMode == EAngelscriptSnippetSourceMode::Statements
+	const FString EntryPointName = Request.SourceMode == EAngelscriptCodeModeSourceMode::Statements
 		? Identity.EntryPointName : FString(TEXT("Main"));
 	bool bReturnsString = false;
 	asIScriptFunction* EntryFunction = FindEntryPoint(*Module->ScriptModule, EntryPointName, bReturnsString);
 	if (EntryFunction == nullptr)
 	{
-		Result.ResultCode = EAngelscriptSnippetResultCode::EntryPointMissing;
+		Result.ResultCode = EAngelscriptCodeModeResultCode::EntryPointMissing;
 		Result.ErrorMessage = FString::Printf(TEXT("Snippet module does not define %s."), *Result.EntryPointDeclaration);
 		return Result;
 	}
@@ -1704,7 +1596,7 @@ FAngelscriptSnippetResult FAngelscriptSnippetRunner::Execute(FAngelscriptEngine&
 	if (Request.bCompileOnly)
 	{
 		Result.bSucceeded = true;
-		Result.ResultCode = EAngelscriptSnippetResultCode::Succeeded;
+		Result.ResultCode = EAngelscriptCodeModeResultCode::Succeeded;
 		return Result;
 	}
 
@@ -1731,9 +1623,9 @@ FAngelscriptSnippetResult FAngelscriptSnippetRunner::Execute(FAngelscriptEngine&
 		? static_cast<UObject*>(ResolvedWorld)
 		: Request.WorldContextObject;
 	FAngelscriptContext Context(InitialWorldContext, Engine.GetScriptEngine());
-	if (!PrepareAngelscriptContextWithLog(Context, EntryFunction, TEXT("FAngelscriptSnippetRunner::Execute")))
+	if (!PrepareAngelscriptContextWithLog(Context, EntryFunction, TEXT("FAngelscriptCodeModeRunner::Execute")))
 	{
-		Result.ResultCode = EAngelscriptSnippetResultCode::ExecutionException;
+		Result.ResultCode = EAngelscriptCodeModeResultCode::ExecutionException;
 		Result.ErrorMessage = TEXT("Failed to prepare snippet entry point.");
 		return Result;
 	}
@@ -1809,7 +1701,7 @@ FAngelscriptSnippetResult FAngelscriptSnippetRunner::Execute(FAngelscriptEngine&
 	const int32 ExecuteResult = Context->Execute();
 	if (ExecuteResult == asEXECUTION_ABORTED && GuardState.bTimedOut)
 	{
-		Result.ResultCode = EAngelscriptSnippetResultCode::TimedOut;
+		Result.ResultCode = EAngelscriptCodeModeResultCode::TimedOut;
 		Result.ExceptionLine = ToUserRow(Request.SourceMode, GuardState.LastRow, AutoImportLineOffset);
 		Result.ErrorMessage = FString::Printf(
 			TEXT("Snippet aborted after exceeding timeout/step limit (steps=%d, timeoutMs=%d)."),
@@ -1824,7 +1716,7 @@ FAngelscriptSnippetResult FAngelscriptSnippetRunner::Execute(FAngelscriptEngine&
 	}
 	if (ExecuteResult != asEXECUTION_FINISHED)
 	{
-		Result.ResultCode = EAngelscriptSnippetResultCode::ExecutionException;
+		Result.ResultCode = EAngelscriptCodeModeResultCode::ExecutionException;
 		Result.ErrorMessage = FString::Printf(TEXT("Snippet execution ended with result %d."), ExecuteResult);
 		return Result;
 	}
@@ -1848,13 +1740,13 @@ FAngelscriptSnippetResult FAngelscriptSnippetRunner::Execute(FAngelscriptEngine&
 	if (Result.FailedCheckCount > 0)
 	{
 		Result.bSucceeded = false;
-		Result.ResultCode = EAngelscriptSnippetResultCode::AssertionFailed;
+		Result.ResultCode = EAngelscriptCodeModeResultCode::AssertionFailed;
 		Result.ErrorMessage = FString::Printf(TEXT("Snippet reported %d failed check(s)."), Result.FailedCheckCount);
 		return Result;
 	}
 
 	Result.bSucceeded = true;
-	Result.ResultCode = EAngelscriptSnippetResultCode::Succeeded;
+	Result.ResultCode = EAngelscriptCodeModeResultCode::Succeeded;
 	return Result;
 #endif
 }

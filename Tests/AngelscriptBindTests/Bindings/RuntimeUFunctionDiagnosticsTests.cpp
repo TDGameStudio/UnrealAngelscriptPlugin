@@ -329,7 +329,10 @@ struct FBindFixture_RuntimeUFunctionDiagnosticsTests_UFunctionDiagnostics_0 : ::
 				UCLASS()
 				class ACoverageUFunctionMissingValidateActor : AActor
 				{
-					default SetReplicates(true);
+					ACoverageUFunctionMissingValidateActor()
+					{
+						SetReplicates(true);
+					}
 
 					UFUNCTION(Server, WithValidation)
 					void ServerMissingValidate(int Value)
@@ -347,7 +350,10 @@ struct FBindFixture_RuntimeUFunctionDiagnosticsTests_UFunctionDiagnostics_0 : ::
 				UCLASS()
 				class ACoverageUFunctionBadValidateReturnActor : AActor
 				{
-					default SetReplicates(true);
+					ACoverageUFunctionBadValidateReturnActor()
+					{
+						SetReplicates(true);
+					}
 
 					UFUNCTION(Server, WithValidation)
 					void ServerBadValidateReturn(int Value)
@@ -371,7 +377,10 @@ struct FBindFixture_RuntimeUFunctionDiagnosticsTests_UFunctionDiagnostics_0 : ::
 				UCLASS()
 				class ACoverageUFunctionBadValidateParamsActor : AActor
 				{
-					default SetReplicates(true);
+					ACoverageUFunctionBadValidateParamsActor()
+					{
+						SetReplicates(true);
+					}
 
 					UFUNCTION(Server, WithValidation)
 					void ServerBadValidateParams(int Value)

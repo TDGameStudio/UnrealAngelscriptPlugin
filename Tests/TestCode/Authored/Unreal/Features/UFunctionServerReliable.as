@@ -39,7 +39,10 @@ class AUF_51_UFunctionServerR_Actor : AActor
 	int32 InitialValue = 61;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_51_UFunctionServerR_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_51_UFunctionServerR_CDO()
 {

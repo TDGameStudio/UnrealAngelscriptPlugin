@@ -39,7 +39,10 @@ class AUD_47_UEnumNamespaceSc_Actor : AActor
 	int32 InitialValue = 257;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_47_UEnumNamespaceSc_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_47_UEnumNamespaceSc_CDO()
 {

@@ -39,7 +39,10 @@ class AUD_70_APlayerStateScor_Actor : AActor
 	int32 InitialValue = 280;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_70_APlayerStateScor_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_70_APlayerStateScor_CDO()
 {

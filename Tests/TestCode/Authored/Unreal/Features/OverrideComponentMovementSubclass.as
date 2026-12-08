@@ -39,7 +39,10 @@ class AUF_67_OverrideComponen_Actor : AActor
 	int32 InitialValue = 77;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_67_OverrideComponen_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_67_OverrideComponen_CDO()
 {

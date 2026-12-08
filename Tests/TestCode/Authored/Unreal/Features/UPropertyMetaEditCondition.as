@@ -39,7 +39,10 @@ class AUF_33_UPropertyMetaEdi_Actor : AActor
 	int32 InitialValue = 43;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_33_UPropertyMetaEdi_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_33_UPropertyMetaEdi_CDO()
 {

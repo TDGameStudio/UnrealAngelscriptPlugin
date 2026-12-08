@@ -39,7 +39,10 @@ class AUD_82_UObjectOuterCons_Actor : AActor
 	int32 InitialValue = 292;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_82_UObjectOuterCons_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_82_UObjectOuterCons_CDO()
 {

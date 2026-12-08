@@ -39,7 +39,10 @@ class AUD_97_NamespaceWithGlo_Actor : AActor
 	int32 InitialValue = 307;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_97_NamespaceWithGlo_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_97_NamespaceWithGlo_CDO()
 {

@@ -34,7 +34,7 @@ enum class asEASTNodeFamily : uint8
 	enum class asEAccessSpecifier : uint8 { Public, Protected, Private };
 	enum class asEAccessPermissionSubject : uint8 { Named, Wildcard };
 	enum class asEAccessPermissionModifier : uint8 { ReadOnly, EditDefaults, Inherited };
-	enum class asEFunctionKind : uint8 { Ordinary, Constructor, Destructor, Getter, Setter, ReservedAnonymousFunction, ClassDefault, Conversion };
+	enum class asEFunctionKind : uint8 { Ordinary, Constructor, Destructor, Getter, Setter, ReservedAnonymousFunction, ReservedLegacyDefaults, Conversion };
 	enum class asEFunctionModifiers : uint16
 	{
 		None = 0, Final = 1, Override = 2, Explicit = 8, Local = 16, Mixin = 32,
@@ -80,7 +80,7 @@ enum class asEASTNodeFamily : uint8
 		InitListExpr,
 		ValueInitExpr,
 		DeclGroupStmt,
-		ClassDefaultStmt,
+		ReservedLegacyDefaultStmt, // Retired wire ordinal; never construct.
 		Switch,
 		Case,
 		Default,

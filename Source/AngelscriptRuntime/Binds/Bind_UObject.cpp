@@ -455,7 +455,7 @@ static UObject* GetASConstructionScriptObject()
 		if (ThisObj == nullptr)
 			continue;
 
-		// Check for functions being construct or defaults
+		// Check for functions being a class constructor
 		asIScriptFunction* Func = Context->GetFunction(Frame);
 		UClass* CheckClass = ThisObj->GetClass();
 		while (CheckClass != nullptr)
@@ -464,8 +464,6 @@ static UObject* GetASConstructionScriptObject()
 			if (ASClass != nullptr)
 			{
 				if (ASClass->ConstructFunction == Func)
-					return ThisObj;
-				if (ASClass->DefaultsFunction == Func)
 					return ThisObj;
 			}
 

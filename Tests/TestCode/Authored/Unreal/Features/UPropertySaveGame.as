@@ -39,7 +39,10 @@ class AUF_28_UPropertySaveGam_Actor : AActor
 	int32 InitialValue = 38;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_28_UPropertySaveGam_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_28_UPropertySaveGam_CDO()
 {

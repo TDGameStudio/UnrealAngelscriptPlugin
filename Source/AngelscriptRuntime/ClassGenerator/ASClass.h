@@ -25,7 +25,6 @@ public:
 	int32 ContainerSize = 0;
 	int32 ScriptPropertyOffset = 0;
 	class asIScriptFunction* ConstructFunction;
-	class asIScriptFunction* DefaultsFunction;
 	// Candidate publication rejects a CDO whose script initialization failed.
 	FString DefaultObjectInitializationError;
 	UClass* ComposeOntoClass = nullptr;
@@ -96,6 +95,7 @@ public:
 	//virtual int32 GetContainerSize() const override { return ContainerSize; }
 	virtual int32 GetContainerSize() const { return ContainerSize; }
 
+	void FillComponentVariables(class AActor* Actor);
 	void ApplyScriptDefaults(UObject* Object);
 	bool TryApplyScriptDefaults(UObject* Object, FString& OutDiagnostic);
 

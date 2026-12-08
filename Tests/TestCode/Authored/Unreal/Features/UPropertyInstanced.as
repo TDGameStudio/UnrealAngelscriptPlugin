@@ -39,7 +39,10 @@ class AUF_31_UPropertyInstanc_Actor : AActor
 	int32 InitialValue = 41;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_31_UPropertyInstanc_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_31_UPropertyInstanc_CDO()
 {

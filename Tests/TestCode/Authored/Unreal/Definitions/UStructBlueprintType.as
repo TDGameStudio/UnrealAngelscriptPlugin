@@ -39,7 +39,10 @@ class AUD_19_UStructBlueprint_Actor : AActor
 	int32 InitialValue = 229;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_19_UStructBlueprint_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_19_UStructBlueprint_CDO()
 {

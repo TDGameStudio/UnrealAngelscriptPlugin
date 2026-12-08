@@ -122,7 +122,6 @@ struct FAngelscriptReloadObjectState::FImpl
         void* ScriptType = nullptr;
         void* Owner = nullptr;
         asIScriptFunction* Constructor = nullptr;
-        asIScriptFunction* Defaults = nullptr;
         FString InitializationError;
         int32 ContainerSize = 0;
         UASClass* NewerVersion = nullptr;
@@ -254,7 +253,7 @@ TUniquePtr<FAngelscriptReloadObjectState> FAngelscriptReloadObjectState::Capture
         if (auto* ASClass = Cast<UASClass>(Class))
         {
             Saved->ScriptType = ASClass->ScriptTypePtr; Saved->Owner = ASClass->OwnerScriptEngine;
-            Saved->Constructor = ASClass->ConstructFunction; Saved->Defaults = ASClass->DefaultsFunction;
+            Saved->Constructor = ASClass->ConstructFunction;
             Saved->InitializationError = ASClass->DefaultObjectInitializationError;
             Saved->ContainerSize = ASClass->ContainerSize; Saved->NewerVersion = ASClass->NewerVersion;
             Saved->DefaultComponents = ASClass->DefaultComponents; Saved->OverrideComponents = ASClass->OverrideComponents;
@@ -393,7 +392,7 @@ bool FAngelscriptReloadObjectState::RestorePublicationState(FString& OutDiagnost
         if (auto* Class = Cast<UASClass>(Object))
         {
             Class->ScriptTypePtr = nullptr; Class->OwnerScriptEngine = nullptr;
-            Class->ConstructFunction = nullptr; Class->DefaultsFunction = nullptr;
+            Class->ConstructFunction = nullptr;
         }
         if (auto* Function = Cast<UASFunction>(Object))
         {
@@ -472,7 +471,7 @@ bool FAngelscriptReloadObjectState::RestoreReflectionState(FString& OutDiagnosti
         if (auto* ASClass = Cast<UASClass>(Class))
         {
             ASClass->ScriptTypePtr = Saved->ScriptType; ASClass->OwnerScriptEngine = Saved->Owner;
-            ASClass->ConstructFunction = Saved->Constructor; ASClass->DefaultsFunction = Saved->Defaults;
+            ASClass->ConstructFunction = Saved->Constructor;
             ASClass->DefaultObjectInitializationError = Saved->InitializationError;
             ASClass->ContainerSize = Saved->ContainerSize; ASClass->NewerVersion = Saved->NewerVersion;
             ASClass->DefaultComponents = Saved->DefaultComponents; ASClass->OverrideComponents = Saved->OverrideComponents;

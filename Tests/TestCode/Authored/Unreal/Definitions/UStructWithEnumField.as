@@ -39,7 +39,10 @@ class AUD_15_UStructWithEnumF_Actor : AActor
 	int32 InitialValue = 225;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_15_UStructWithEnumF_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_15_UStructWithEnumF_CDO()
 {

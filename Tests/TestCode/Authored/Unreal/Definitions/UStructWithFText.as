@@ -39,7 +39,10 @@ class AUD_8_UStructWithFText_Actor : AActor
 	int32 InitialValue = 218;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_8_UStructWithFText_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_8_UStructWithFText_CDO()
 {

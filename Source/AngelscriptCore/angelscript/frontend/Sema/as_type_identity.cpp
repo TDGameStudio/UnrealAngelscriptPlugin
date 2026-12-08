@@ -243,19 +243,19 @@ namespace
 			TArray<uint8>& OutDescription)
 		{
 			OutDescription.Reset();
-			const bool ClassDefault = Descriptor.Kind == asEFunctionIdentityKind::ClassDefault;
 			const bool Conversion = Descriptor.Kind == asEFunctionIdentityKind::Conversion;
 			const uint16 ModifierBits = static_cast<uint16>(Descriptor.Modifiers);
 			const uint16 DefinitionModifierBits =
 				static_cast<uint16>(Descriptor.DefinitionModifiers);
 			if (Descriptor.StableScope.IsEmpty()
-				|| (ClassDefault ? !Descriptor.Name.IsEmpty() : Descriptor.Name.IsEmpty())
+				|| Descriptor.Name.IsEmpty()
 				|| !HasValidStablePath(Descriptor.NamespacePath)
 				|| Descriptor.NamespacePath.Num()
 					> static_cast<int32>(asCStableIdentityRegistry::MaxDescriptorEdges)
 				|| Descriptor.Kind <= asEFunctionIdentityKind::Invalid
 				|| Descriptor.Kind > asEFunctionIdentityKind::Conversion
 				|| Descriptor.Kind == asEFunctionIdentityKind::ReservedAnonymousFunction
+				|| Descriptor.Kind == asEFunctionIdentityKind::ReservedLegacyDefaults
 				|| Descriptor.GenericArity > asCStableIdentityRegistry::MaxDescriptorEdges
 				|| Descriptor.ReturnType.IsZero()
 				|| Descriptor.Parameters.Num()
@@ -282,9 +282,7 @@ namespace
 			{
 				return asETypeIdentityStatus::InvalidOwner;
 			}
-			if ((ClassDefault && (Descriptor.GenericArity || ModifierBits || DefinitionModifierBits)) ||
-				(ClassDefault && !Descriptor.Parameters.IsEmpty()) ||
-				(Conversion && (!IsConversionFunctionName(Descriptor.Name)
+			if ((Conversion && (!IsConversionFunctionName(Descriptor.Name)
 					|| !Descriptor.Parameters.IsEmpty()
 					|| Descriptor.ConversionDestination.IsZero()
 					|| Descriptor.ConversionDestination != Descriptor.ReturnType)) ||
@@ -920,13 +918,6 @@ namespace
 		if (ReturnStatus != asETypeIdentityStatus::Succeeded)
 		{
 			return ReturnStatus;
-		}
-		if (Descriptor.Kind == asEFunctionIdentityKind::ClassDefault)
-		{
-			asSCanonicalIdentityRecord ReturnRecord;
-			if (!FindRecordLocked(Descriptor.ReturnType, ReturnRecord)) return asETypeIdentityStatus::InvalidRecord;
-			const auto& Return = ReturnRecord.TypeUse;
-			if (Return.Kind != asETypeUseKind::Primitive || Return.Primitive != asEPrimitiveType::Void || Return.Qualifiers != asETypeUseQualifiers::None) return asETypeIdentityStatus::InvalidDescriptor;
 		}
 		if (Descriptor.Kind == asEFunctionIdentityKind::Conversion)
 		{

@@ -39,7 +39,10 @@ class AUD_60_AActorWithBeginP_Actor : AActor
 	int32 InitialValue = 270;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_60_AActorWithBeginP_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_60_AActorWithBeginP_CDO()
 {

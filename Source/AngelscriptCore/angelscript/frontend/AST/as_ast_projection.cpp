@@ -122,16 +122,6 @@ namespace
 			return true;
 		}
 
-		bool AnchorArrayEquals(
-			TConstArrayView<asSStableSourceAnchor> Left,
-			TConstArrayView<asSStableSourceAnchor> Right)
-		{
-			if (Left.Num() != Right.Num()) return false;
-			for (int32 Index = 0; Index < Left.Num(); ++Index)
-				if (!AnchorEquals(Left[Index], Right[Index])) return false;
-			return true;
-		}
-
 		template <typename T>
 		bool SetPayload(asFASTProjectionPayload& Out, T Value)
 		{
@@ -174,8 +164,7 @@ namespace
 				return A->Name == B.Name && A->ReturnTypeSyntax.Equals(B.ReturnTypeSyntax)
 					&& A->bConstMethod == B.bConstMethod && A->FunctionKind == B.FunctionKind
 					&& A->Modifiers == B.Modifiers && A->bHasDeferredBody == B.bHasDeferredBody
-					&& AnchorEquals(A->DeferredBodySource, B.DeferredBodySource)
-					&& AnchorArrayEquals(A->DeferredStatementSources, B.DeferredStatementSources);
+					&& AnchorEquals(A->DeferredBodySource, B.DeferredBodySource);
 			}
 			if (const auto* A = Left.TryGet<asSASTCallableTypeDeclPayload>())
 			{
@@ -243,8 +232,6 @@ namespace
 			if (Left.TryGet<asSASTValueInitExprPayload>()) return true;
 			if (const auto* A = Left.TryGet<asSASTDeclGroupStmtPayload>())
 				return A->DeclarationCount == Right.TryGet<asSASTDeclGroupStmtPayload>()->DeclarationCount;
-			if (const auto* A = Left.TryGet<asSASTClassDefaultStmtPayload>())
-				return AnchorEquals(A->KeywordSource, Right.TryGet<asSASTClassDefaultStmtPayload>()->KeywordSource);
 			if (const auto* A = Left.TryGet<asSASTForStmtPayload>())
 			{
 				const auto& B = *Right.TryGet<asSASTForStmtPayload>();
@@ -347,7 +334,7 @@ namespace
 			if (const auto* Value = Payload.TryGet<asSASTRecordDeclPayload>()) return FString::Printf(TEXT("name=%s type-kind=%u modifiers=%u bases=[%s]"), *Value->Name, static_cast<uint8>(Value->DeclaredTypeKind), static_cast<uint8>(Value->Modifiers), *FString::Join(Value->UnresolvedBases, TEXT(",")));
 			if (const auto* Value = Payload.TryGet<asSASTVarDeclPayload>()) return FString::Printf(TEXT("name=%s type=%s deferred-initializer=%u"), *Value->Name, *Value->TypeSyntax.Spelling, Value->bHasDeferredInitializer ? 1 : 0);
 			if (const auto* Value = Payload.TryGet<asSASTEnumConstantDeclPayload>()) return FString::Printf(TEXT("name=%s value=%lld explicit=%u resolved=%u deferred=%u"), *Value->Name, Value->Value, Value->bExplicitValue ? 1 : 0, Value->bResolvedValue ? 1 : 0, Value->bHasDeferredInitializer ? 1 : 0);
-			if (const auto* Value = Payload.TryGet<asSASTFunctionDeclPayload>()) return FString::Printf(TEXT("name=%s return=%s kind=%u modifiers=%u const=%u deferred-statements=%d"), *Value->Name, *Value->ReturnTypeSyntax.Spelling, static_cast<uint8>(Value->FunctionKind), static_cast<uint16>(Value->Modifiers), Value->bConstMethod ? 1 : 0, Value->DeferredStatementSources.Num());
+			if (const auto* Value = Payload.TryGet<asSASTFunctionDeclPayload>()) return FString::Printf(TEXT("name=%s return=%s kind=%u modifiers=%u const=%u"), *Value->Name, *Value->ReturnTypeSyntax.Spelling, static_cast<uint8>(Value->FunctionKind), static_cast<uint16>(Value->Modifiers), Value->bConstMethod ? 1 : 0);
 			if (const auto* Value = Payload.TryGet<asSASTCallableTypeDeclPayload>()) return FString::Printf(TEXT("name=%s return=%s multicast=%u"), *Value->Name, *Value->ReturnTypeSyntax.Spelling, Value->bMulticast ? 1 : 0);
 			if (const auto* Value = Payload.TryGet<asSASTTypeAliasDeclPayload>()) return FString::Printf(TEXT("name=%s target=%s"), *Value->Name, *Value->TypeSyntax.Spelling);
 			if (const auto* Value = Payload.TryGet<asSASTAccessSpecifierDeclPayload>())
@@ -396,7 +383,6 @@ namespace
 			if (Payload.TryGet<asSASTValueInitExprPayload>()) return TEXT("value-init");
 			if (const auto* Value = Payload.TryGet<asSASTDefaultArgumentPayload>()) return FString::Printf(TEXT("native-parameter=%d"), Value->NativeParameterIndex);
 			if (const auto* Value = Payload.TryGet<asSASTDeclGroupStmtPayload>()) return FString::Printf(TEXT("declarations=%u"), Value->DeclarationCount);
-			if (const auto* Value = Payload.TryGet<asSASTClassDefaultStmtPayload>()) return FString::Printf(TEXT("keyword=%u-%u"), Value->KeywordSource.BeginByteOffset, Value->KeywordSource.EndByteOffset);
 			if (const auto* Value = Payload.TryGet<asSASTForStmtPayload>()) return FString::Printf(TEXT("initializers=%u condition=%u increments=%u header=%u-%u"), Value->InitializerCount, Value->bHasCondition ? 1 : 0, Value->IncrementCount, Value->HeaderSource.BeginByteOffset, Value->HeaderSource.EndByteOffset);
 			if (const auto* Value = Payload.TryGet<asSASTSwitchStmtPayload>()) return FString::Printf(TEXT("clauses=%u default=%u header=%u-%u"), Value->ClauseCount, Value->DefaultOrdinal, Value->HeaderSource.BeginByteOffset, Value->HeaderSource.EndByteOffset);
 			if (const auto* Value = Payload.TryGet<asSASTCaseStmtPayload>()) return FString::Printf(TEXT("statements=%u value=0x%016llx"), Value->StatementCount, Value->ResolvedValueBits);
@@ -514,18 +500,11 @@ namespace
 					*AnchorJson(Value->DeferredInitializerSource));
 			if (const auto* Value = Payload.TryGet<asSASTFunctionDeclPayload>())
 			{
-				FString DeferredStatements = TEXT("[");
-				for (int32 Index = 0; Index < Value->DeferredStatementSources.Num(); ++Index)
-				{
-					if (Index) DeferredStatements += TEXT(",");
-					DeferredStatements += AnchorJson(Value->DeferredStatementSources[Index]);
-				}
-				DeferredStatements += TEXT("]");
-				return FString::Printf(TEXT("{\"type\":\"function-decl\",\"name\":\"%s\",\"returnTypeSyntax\":%s,\"constMethod\":%s,\"functionKind\":%u,\"modifiers\":%u,\"hasDeferredBody\":%s,\"deferredBody\":%s,\"deferredStatements\":%s}"),
+				return FString::Printf(TEXT("{\"type\":\"function-decl\",\"name\":\"%s\",\"returnTypeSyntax\":%s,\"constMethod\":%s,\"functionKind\":%u,\"modifiers\":%u,\"hasDeferredBody\":%s,\"deferredBody\":%s}"),
 					*EscapeJson(Value->Name), *TypeSyntaxJson(Value->ReturnTypeSyntax),
 					Value->bConstMethod ? TEXT("true") : TEXT("false"), static_cast<uint8>(Value->FunctionKind),
 					static_cast<uint16>(Value->Modifiers), Value->bHasDeferredBody ? TEXT("true") : TEXT("false"),
-					*AnchorJson(Value->DeferredBodySource), *DeferredStatements);
+					*AnchorJson(Value->DeferredBodySource));
 			}
 			if (const auto* Value = Payload.TryGet<asSASTCallableTypeDeclPayload>())
 				return FString::Printf(TEXT("{\"type\":\"callable-decl\",\"name\":\"%s\",\"returnTypeSyntax\":%s,\"multicast\":%s}"),
@@ -622,8 +601,6 @@ namespace
 			if (const auto* Value = Payload.TryGet<asSASTDefaultArgumentPayload>()) return FString::Printf(TEXT("{\"type\":\"default-argument\",\"nativeParameterIndex\":%d}"), Value->NativeParameterIndex);
 			if (const auto* Value = Payload.TryGet<asSASTDeclGroupStmtPayload>())
 				return FString::Printf(TEXT("{\"type\":\"decl-group-stmt\",\"declarationCount\":%u}"), Value->DeclarationCount);
-			if (const auto* Value = Payload.TryGet<asSASTClassDefaultStmtPayload>())
-				return FString::Printf(TEXT("{\"type\":\"class-default-stmt\",\"keywordSource\":%s}"), *AnchorJson(Value->KeywordSource));
 			if (const auto* Value = Payload.TryGet<asSASTForStmtPayload>())
 				return FString::Printf(TEXT("{\"type\":\"for-stmt\",\"initializerCount\":%u,\"hasCondition\":%s,\"incrementCount\":%u,\"headerSource\":%s}"), Value->InitializerCount, Value->bHasCondition ? TEXT("true") : TEXT("false"), Value->IncrementCount, *AnchorJson(Value->HeaderSource));
 			if (const auto* Value = Payload.TryGet<asSASTSwitchStmtPayload>())
@@ -730,12 +707,6 @@ namespace
 					Payload.Modifiers = Function.GetModifiers(); Payload.bHasDeferredBody = Function.HasDeferredBody();
 					if (!ProjectTypeSyntax(Snapshot, Function.GetReturnTypeSyntax(), Payload.ReturnTypeSyntax)) return false;
 					if (Payload.bHasDeferredBody && !MakeAnchor(Snapshot, Function.GetDeferredBodyRange(), Payload.DeferredBodySource)) return false;
-					for (const asCSourceRange& Deferred : Function.GetDeferredStatementRanges())
-					{
-						asSStableSourceAnchor Anchor;
-						if (!MakeAnchor(Snapshot, Deferred, Anchor)) return false;
-						Payload.DeferredStatementSources.Add(MoveTemp(Anchor));
-					}
 					return SetPayload(Out, MoveTemp(Payload));
 				}
 				case asEDeclKind::Delegate:
@@ -861,13 +832,6 @@ namespace
 				case asEStmtKind::DeclGroupStmt:
 					return SetPayload(Out, asSASTDeclGroupStmtPayload{
 						static_cast<uint32>(static_cast<const asCDeclGroupStmt&>(Node).GetDeclarations().Num())});
-				case asEStmtKind::ClassDefaultStmt:
-				{
-					asSASTClassDefaultStmtPayload Payload;
-					if (!MakeAnchor(Snapshot, static_cast<const asCClassDefaultStmt&>(Node).GetKeywordRange(),
-						Payload.KeywordSource)) return false;
-					return SetPayload(Out, MoveTemp(Payload));
-				}
 				case asEStmtKind::For:
 				{
 					const auto& For = static_cast<const asCForStmt&>(Node);
@@ -1614,11 +1578,6 @@ namespace
 					}
 					break;
 				}
-				case asEStmtKind::ClassDefaultStmt:
-					if (!Record.TryGetPayload<asSASTClassDefaultStmtPayload>() || Record.Children.Num() != 1
-						|| !IsStatementRecord(GetChild(Record, 0)))
-						return FailIdentity(TEXT("projected class-default statement lost its authored statement"));
-					break;
 				case asEStmtKind::For:
 				{
 					const auto* Payload = Record.TryGetPayload<asSASTForStmtPayload>();
@@ -1925,7 +1884,6 @@ namespace
 				{
 					const auto* Payload = Record.TryGetPayload<asSASTFunctionDeclPayload>();
 					asSFunctionIdentityDescriptor Descriptor;
-					asSStableTypeUseDescriptor ClassDefaultReturn;
 					constexpr uint16 ValidModifiers = static_cast<uint16>(asEFunctionModifiers::Final)
 						| static_cast<uint16>(asEFunctionModifiers::Override)
 						| static_cast<uint16>(asEFunctionModifiers::Explicit)
@@ -1941,12 +1899,12 @@ namespace
 						| static_cast<uint16>(asEFunctionModifiers::UnsafeDuringConstruction);
 					if (!Payload || Registry.ResolveFunction(Record.StableIdentity, Descriptor) != asETypeIdentityStatus::Succeeded)
 						return FailIdentity(TEXT("projected function declaration cannot be resolved"));
-					const bool bImplicitFunction = Payload->FunctionKind == asEFunctionKind::ClassDefault;
 					if (Payload->Name != Descriptor.Name
-						|| Payload->Name.IsEmpty() != bImplicitFunction
-						|| Payload->ReturnTypeSyntax.bPresent == bImplicitFunction
+						|| Payload->Name.IsEmpty()
+						|| !Payload->ReturnTypeSyntax.bPresent
 						|| Payload->FunctionKind > asEFunctionKind::Conversion
 						|| Payload->FunctionKind == asEFunctionKind::ReservedAnonymousFunction
+						|| Payload->FunctionKind == asEFunctionKind::ReservedLegacyDefaults
 						|| (static_cast<uint16>(Payload->Modifiers) & ~ValidModifiers) != 0
 						|| Payload->bConstMethod != ((static_cast<uint16>(Descriptor.Modifiers)
 							& static_cast<uint16>(asEFunctionIdentityModifiers::ConstMethod)) != 0)
@@ -1955,13 +1913,10 @@ namespace
 							&& Descriptor.Kind != asEFunctionIdentityKind::Constructor)
 						|| (Payload->FunctionKind == asEFunctionKind::Destructor
 							&& Descriptor.Kind != asEFunctionIdentityKind::Destructor)
-						|| (Payload->FunctionKind == asEFunctionKind::ClassDefault
-							&& Descriptor.Kind != asEFunctionIdentityKind::ClassDefault)
 						|| (Payload->FunctionKind == asEFunctionKind::Conversion
 							&& Descriptor.Kind != asEFunctionIdentityKind::Conversion)
 						|| (Payload->FunctionKind != asEFunctionKind::Constructor
 							&& Payload->FunctionKind != asEFunctionKind::Destructor
-							&& Payload->FunctionKind != asEFunctionKind::ClassDefault
 							&& Payload->FunctionKind != asEFunctionKind::Conversion
 							&& Descriptor.Kind != asEFunctionIdentityKind::Global
 							&& Descriptor.Kind != asEFunctionIdentityKind::Method)
@@ -1974,17 +1929,6 @@ namespace
                             Payload->bConstMethod?1:0,(static_cast<uint16>(Descriptor.Modifiers)&static_cast<uint16>(asEFunctionIdentityModifiers::ConstMethod))?1:0,
                             uint32(asGetFunctionDefinitionModifiers(Payload->Modifiers)),uint32(Descriptor.DefinitionModifiers),
                             Record.SemanticReferences.Num()==1&&SignatureMatches(Record.SemanticReferences[0].TypeIdentity,Descriptor.ReturnType,Descriptor.Parameters)?1:0));
-					if (Payload->FunctionKind == asEFunctionKind::ClassDefault
-						&& (!Descriptor.Parameters.IsEmpty()
-							|| Registry.ResolveTypeUse(Descriptor.ReturnType, ClassDefaultReturn)
-								!= asETypeIdentityStatus::Succeeded
-							|| ClassDefaultReturn.Kind != asETypeUseKind::Primitive
-							|| ClassDefaultReturn.Primitive != asEPrimitiveType::Void
-							|| ClassDefaultReturn.Qualifiers != asETypeUseQualifiers::None))
-						return FailIdentity(TEXT("projected class-default function is not an implicit void zero-parameter function"));
-					if (Payload->FunctionKind != asEFunctionKind::ClassDefault
-						&& !Payload->DeferredStatementSources.IsEmpty())
-						return FailIdentity(TEXT("projected non-class-default function carries default statements"));
 					break;
 				}
 				case asEDeclKind::TypeAlias:

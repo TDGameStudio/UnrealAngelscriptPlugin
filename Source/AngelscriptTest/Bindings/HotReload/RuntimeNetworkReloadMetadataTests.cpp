@@ -230,7 +230,10 @@ public:
 			UCLASS()
 			class AHotReloadNetworkingRpcActor : AActor
 			{
-				default SetReplicates(true);
+				AHotReloadNetworkingRpcActor()
+				{
+					SetReplicates(true);
+				}
 
 				UFUNCTION(Client, Reliable)
 				void RoutedAction(int Value)
@@ -258,7 +261,10 @@ public:
 			UCLASS()
 			class AHotReloadNetworkingRpcActor : AActor
 			{
-				default SetReplicates(true);
+				AHotReloadNetworkingRpcActor()
+				{
+					SetReplicates(true);
+				}
 
 				UFUNCTION(Server, Reliable, WithValidation)
 				void RoutedAction(int Value)
@@ -318,7 +324,10 @@ public:
 			UCLASS()
 			class AHotReloadNetworkingReplicationActor : AActor
 			{
-				default SetReplicates(true);
+				AHotReloadNetworkingReplicationActor()
+				{
+					SetReplicates(true);
+				}
 
 				UPROPERTY(Replicated)
 				int Score = 1;
@@ -342,7 +351,10 @@ public:
 			UCLASS()
 			class AHotReloadNetworkingReplicationActor : AActor
 			{
-				default SetReplicates(true);
+				AHotReloadNetworkingReplicationActor()
+				{
+					SetReplicates(true);
+				}
 
 				UPROPERTY(ReplicatedUsing=OnRep_Score, ReplicationCondition=OwnerOnly)
 				int Score = 2;

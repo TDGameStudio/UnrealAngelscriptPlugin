@@ -39,7 +39,10 @@ class AUF_83_AccessMultipleFr_Actor : AActor
 	int32 InitialValue = 93;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_83_AccessMultipleFr_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_83_AccessMultipleFr_CDO()
 {

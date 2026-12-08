@@ -177,7 +177,10 @@ class ATestActorUFunction : AActor
 UCLASS()
 class ATestActorDefaultValues : AActor
 {
-	default PrimaryActorTick.TickInterval = 0.5f;
+	ATestActorDefaultValues()
+	{
+		PrimaryActorTick.TickInterval = 0.5f;
+	}
 }
 )AS"),
 			TEXT("ATestActorDefaultValues"));
@@ -460,7 +463,10 @@ class ATestActorInterfaceComponentAndInput : AActor
 UCLASS()
 class ATestActorInterfaceSpawned : AActor
 {
-	default Tags.Add(n"ActorInterfaceSpawned");
+	ATestActorInterfaceSpawned()
+	{
+		Tags.Add(n"ActorInterfaceSpawned");
+	}
 
 	UPROPERTY(DefaultComponent, RootComponent)
 	USceneComponent RootScene;

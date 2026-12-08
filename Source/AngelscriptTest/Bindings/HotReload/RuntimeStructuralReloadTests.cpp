@@ -184,7 +184,10 @@ public:
 				UPROPERTY()
 				int Version;
 
-				default Version = 1;
+				UFullReloadTarget()
+				{
+					Version = 1;
+				}
 
 				UFUNCTION()
 				int GetVersion()
@@ -204,8 +207,11 @@ public:
 				UPROPERTY()
 				int Mana;
 
-				default Version = 2;
-				default Mana = 5;
+				UFullReloadTarget()
+				{
+					Version = 2;
+					Mana = 5;
+				}
 
 				UFUNCTION()
 				int GetVersion()

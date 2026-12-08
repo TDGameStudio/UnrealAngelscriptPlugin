@@ -39,7 +39,10 @@ class AUF_94_DynamicDelegateM_Actor : AActor
 	int32 InitialValue = 104;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_94_DynamicDelegateM_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_94_DynamicDelegateM_CDO()
 {

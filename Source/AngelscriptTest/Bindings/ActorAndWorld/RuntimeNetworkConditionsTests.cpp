@@ -62,7 +62,10 @@ namespace AngelscriptRuntimeNetworkConditionsTests
             const FString Source=TEXT(R"AS(
 class AConditionalReplicationParent : AActor
 {
-    default SetReplicates(true);
+    AConditionalReplicationParent()
+    {
+        SetReplicates(true);
+    }
     UPROPERTY(ReplicatedUsing=OnRep_SharedValue) int SharedValue;
     UPROPERTY() int SharedNotifyCount;
     UPROPERTY() int SharedObserved;

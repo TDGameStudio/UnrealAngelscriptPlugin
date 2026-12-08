@@ -39,7 +39,10 @@ class AUD_32_UStructDateTimeA_Actor : AActor
 	int32 InitialValue = 242;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_32_UStructDateTimeA_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_32_UStructDateTimeA_CDO()
 {

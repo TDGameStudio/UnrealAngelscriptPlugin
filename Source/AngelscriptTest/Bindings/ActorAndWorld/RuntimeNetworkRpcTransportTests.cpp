@@ -68,7 +68,10 @@ namespace AngelscriptRuntimeNetworkRpcTransportTests
             const FString Source=TEXT(R"AS(
 class ARpcTransportActor : AActor
 {
-    default SetReplicates(true);
+    ARpcTransportActor()
+    {
+        SetReplicates(true);
+    }
     UPROPERTY() int MulticastCount;
     UPROPERTY() int MulticastValue;
     UPROPERTY() int ValidationCount;

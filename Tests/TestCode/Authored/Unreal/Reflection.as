@@ -32,12 +32,12 @@ class ACoverageContainerReturnActor : AActor
 	 */
 	TArray<int> MakeArray()
 	{
-		Print("=== MakeArray ===");
+		UKismetSystemLibrary::PrintString("=== MakeArray ===", true, true, FLinearColor::LucBlue, 2.0f);
 		TArray<int> Result;
 		Result.Add(10);
 		Result.Add(20);
 		Result.Add(30);
-		Print("Created array with " + Result.Num() + " elements");
+		UKismetSystemLibrary::PrintString("Created array with " + Result.Num() + " elements", true, true, FLinearColor::LucBlue, 2.0f);
 		return Result;
 	}
 
@@ -46,11 +46,11 @@ class ACoverageContainerReturnActor : AActor
 	 */
 	TMap<int, FString> MakeMap()
 	{
-		Print("=== MakeMap ===");
+		UKismetSystemLibrary::PrintString("=== MakeMap ===", true, true, FLinearColor::LucBlue, 2.0f);
 		TMap<int, FString> Result;
 		Result.Add(1, "One");
 		Result.Add(2, "Two");
-		Print("Created map with " + Result.Num() + " entries");
+		UKismetSystemLibrary::PrintString("Created map with " + Result.Num() + " entries", true, true, FLinearColor::LucBlue, 2.0f);
 		return Result;
 	}
 
@@ -61,16 +61,16 @@ class ACoverageContainerReturnActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		Print("=== Container as Return Value Test ===");
+		UKismetSystemLibrary::PrintString("=== Container as Return Value Test ===", true, true, FLinearColor::LucBlue, 2.0f);
 
 		TArray<int> MyArray = MakeArray();
 		ArraySize = MyArray.Num();
 		ArrayFirst = MyArray[0];
-		Print("Received array size: " + ArraySize);
+		UKismetSystemLibrary::PrintString("Received array size: " + ArraySize, true, true, FLinearColor::LucBlue, 2.0f);
 
 		TMap<int, FString> MyMap = MakeMap();
 		MapSize = MyMap.Num();
-		Print("Received map size: " + MapSize);
+		UKismetSystemLibrary::PrintString("Received map size: " + MapSize, true, true, FLinearColor::LucBlue, 2.0f);
 
 		TArray<int> EmptyArray;
 		EmptyArraySize = EmptyArray.Num();
@@ -440,7 +440,10 @@ class ACoverageBoolDefaultsActor : AActor
 UCLASS()
 class ACoverageBoolReplicationActor : AActor
 {
-	default SetReplicates(true);
+	ACoverageBoolReplicationActor()
+	{
+		SetReplicates(true);
+	}
 
 	UPROPERTY(Replicated)
 	bool bReplicatedFlag = true;
@@ -1362,7 +1365,10 @@ class UDefaultEnumCarrier : UObject
 	UPROPERTY()
 	ETestDirection Direction;
 
-	default Direction = ETestDirection::Right;
+	UDefaultEnumCarrier()
+	{
+		Direction = ETestDirection::Right;
+	}
 
 	/**
 	 * Reads the enum as its underlying integer.

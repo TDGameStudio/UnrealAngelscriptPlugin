@@ -18,8 +18,11 @@ class UDefaultFloatBoolCarrier : UObject
 	UPROPERTY()
 	bool bEnabled;
 
-	default MyFloat = 3.14f;
-	default bEnabled = true;
+	UDefaultFloatBoolCarrier()
+	{
+		MyFloat = 3.14f;
+		bEnabled = true;
+	}
 
 	/**
 	 * Verifies both defaults.
@@ -100,7 +103,10 @@ class UDefaultFNameCarrier : UObject
 	UPROPERTY()
 	FName MyName;
 
-	default MyName = FName("TestName");
+	UDefaultFNameCarrier()
+	{
+		MyName = FName("TestName");
+	}
 
 	/**
 	 * Observe that the CDO default name was applied.
@@ -170,8 +176,11 @@ class UDefaultFNameCarrier : UObject
 UCLASS()
 class ADefaultTagsActor : AActor
 {
-	default Tags.Add(FName("Alpha"));
-	default Tags.Add(FName("Beta"));
+	ADefaultTagsActor()
+	{
+		Tags.Add(FName("Alpha"));
+		Tags.Add(FName("Beta"));
+	}
 
 	/**
 	 * Verifies that both default tags were added.
@@ -739,7 +748,10 @@ class ACoverageFloatScriptMutationActor : AActor
 UCLASS()
 class ACoverageFloatReplicationActor : AActor
 {
-	default SetReplicates(true);
+	ACoverageFloatReplicationActor()
+	{
+		SetReplicates(true);
+	}
 
 	UPROPERTY(Replicated)
 	float ReplicatedFloat = 1.25f;

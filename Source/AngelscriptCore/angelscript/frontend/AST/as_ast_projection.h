@@ -72,7 +72,6 @@ struct asSASTProjectedTypeSyntax
 		asEFunctionModifiers Modifiers = asEFunctionModifiers::None;
 		bool bHasDeferredBody = false;
 		asSStableSourceAnchor DeferredBodySource;
-		TArray<asSStableSourceAnchor> DeferredStatementSources;
 	};
 	struct asSASTCallableTypeDeclPayload
 	{
@@ -140,7 +139,6 @@ struct asSASTProjectedTypeSyntax
 	};
 	struct asSASTValueInitExprPayload {};
 	struct asSASTDeclGroupStmtPayload { uint32 DeclarationCount = 0; };
-	struct asSASTClassDefaultStmtPayload { asSStableSourceAnchor KeywordSource; };
 	struct asSASTForStmtPayload
 	{
 		uint32 InitializerCount = 0;
@@ -226,7 +224,6 @@ struct asSASTProjectedTypeSyntax
 		asSASTInitListExprPayload,
 		asSASTValueInitExprPayload,
 		asSASTDeclGroupStmtPayload,
-		asSASTClassDefaultStmtPayload,
 		asSASTForStmtPayload,
 		asSASTSwitchStmtPayload,
 		asSASTCaseStmtPayload,

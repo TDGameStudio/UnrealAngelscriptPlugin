@@ -39,7 +39,10 @@ class AUD_5_UStructWithTSet_Actor : AActor
 	int32 InitialValue = 215;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_5_UStructWithTSet_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_5_UStructWithTSet_CDO()
 {

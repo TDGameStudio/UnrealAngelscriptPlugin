@@ -39,7 +39,10 @@ class AUD_7_UStructWithFStri_Actor : AActor
 	int32 InitialValue = 217;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_7_UStructWithFStri_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_7_UStructWithFStri_CDO()
 {

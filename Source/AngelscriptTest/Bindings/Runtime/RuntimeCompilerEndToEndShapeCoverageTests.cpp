@@ -100,8 +100,11 @@ TEST_CLASS_WITH_FLAGS(CompilerEndToEndShapeCoverage,"Angelscript.UnitTest.Bindin
 		UPROPERTY()
 		TArray<FName> Tags;
 
-		default Score = 21;
-		default Tags.Add(FName("Alpha"));
+		UCompilerDefaultsCarrier()
+		{
+			Score = 21;
+			Tags.Add(FName("Alpha"));
+		}
 	}
 	)"));
 

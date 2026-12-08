@@ -39,7 +39,10 @@ class AUD_10_UStructWithTSubc_Actor : AActor
 	int32 InitialValue = 220;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_10_UStructWithTSubc_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_10_UStructWithTSubc_CDO()
 {

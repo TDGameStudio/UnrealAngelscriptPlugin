@@ -39,7 +39,10 @@ class AUD_24_UStructConstMeth_Actor : AActor
 	int32 InitialValue = 234;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_24_UStructConstMeth_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_24_UStructConstMeth_CDO()
 {

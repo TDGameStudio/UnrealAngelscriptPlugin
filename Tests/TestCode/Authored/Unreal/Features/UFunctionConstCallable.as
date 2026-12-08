@@ -39,7 +39,10 @@ class AUF_56_UFunctionConstCa_Actor : AActor
 	int32 InitialValue = 66;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_56_UFunctionConstCa_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_56_UFunctionConstCa_CDO()
 {

@@ -39,7 +39,10 @@ class AUD_54_UEnumReplicatedP_Actor : AActor
 	int32 InitialValue = 264;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_54_UEnumReplicatedP_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_54_UEnumReplicatedP_CDO()
 {

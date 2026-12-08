@@ -6,7 +6,7 @@
 struct FAngelscriptEngine;
 class UWorld;
 
-enum class EAngelscriptSnippetSourceMode : uint8
+enum class EAngelscriptCodeModeSourceMode : uint8
 {
 	Statements,
 	FullSource,
@@ -18,7 +18,7 @@ enum class EAngelscriptCodeModeAccess : uint8
 	Mutate,
 };
 
-enum class EAngelscriptSnippetResultCode : uint8
+enum class EAngelscriptCodeModeResultCode : uint8
 {
 	Succeeded,
 	DisabledInShipping,
@@ -35,23 +35,19 @@ enum class EAngelscriptSnippetResultCode : uint8
 	AssertionFailed,
 };
 
-struct ANGELSCRIPTRUNTIME_API FAngelscriptSnippetRequest
+struct ANGELSCRIPTRUNTIME_API FAngelscriptCodeModeRequest
 {
 	FString SourceText;
-	EAngelscriptSnippetSourceMode SourceMode = EAngelscriptSnippetSourceMode::Statements;
+	EAngelscriptCodeModeSourceMode SourceMode = EAngelscriptCodeModeSourceMode::Statements;
 	FString Label;
 	UObject* WorldContextObject = nullptr;
 	FString TargetWorldSelector;
-	bool bDiscardModuleAfterExecute = true;
-	bool bKeepModuleForDebugging = false;
 
-	// Code Mode extensions (backward-compatible defaults for legacy snippet callers)
-	bool bUseCodeModeGate = false;
 	EAngelscriptCodeModeAccess AccessMode = EAngelscriptCodeModeAccess::ReadOnly;
 	FString TransactionDescription;
 	bool bCompileOnly = false;
-	bool bDisallowTypeDeclarations = false;
-	bool bDisallowFunctionPointerEscape = false;
+	bool bDisallowTypeDeclarations = true;
+	bool bDisallowFunctionPointerEscape = true;
 	bool bSuppressInteractiveBreakpoints = true;
 	bool bDisableRuntimeJIT = true;
 	int32 TimeoutMs = 3000;
@@ -62,25 +58,20 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptSnippetRequest
 	FString InputJson;
 	FString ArtifactRootDir;
 
-	static FAngelscriptSnippetRequest ForCodeMode(
+	static FAngelscriptCodeModeRequest ForCodeMode(
 		FString InSourceText,
-		EAngelscriptSnippetSourceMode InMode = EAngelscriptSnippetSourceMode::Statements,
+		EAngelscriptCodeModeSourceMode InMode = EAngelscriptCodeModeSourceMode::Statements,
 		EAngelscriptCodeModeAccess InAccess = EAngelscriptCodeModeAccess::ReadOnly)
 	{
-		FAngelscriptSnippetRequest Req;
+		FAngelscriptCodeModeRequest Req;
 		Req.SourceText = MoveTemp(InSourceText);
 		Req.SourceMode = InMode;
-		Req.bUseCodeModeGate = true;
 		Req.AccessMode = InAccess;
-		Req.bDisallowTypeDeclarations = true;
-		Req.bDisallowFunctionPointerEscape = true;
-		Req.bSuppressInteractiveBreakpoints = true;
-		Req.bDisableRuntimeJIT = true;
 		return Req;
 	}
 };
 
-struct ANGELSCRIPTRUNTIME_API FAngelscriptSnippetDiagnostic
+struct ANGELSCRIPTRUNTIME_API FAngelscriptCodeModeDiagnostic
 {
 	FString Section;
 	int32 Row = 0;
@@ -91,17 +82,17 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptSnippetDiagnostic
 	int32 UserRow = 0;
 };
 
-struct ANGELSCRIPTRUNTIME_API FAngelscriptSnippetCheckRecord
+struct ANGELSCRIPTRUNTIME_API FAngelscriptCodeModeCheckRecord
 {
 	FString Name;
 	bool bPassed = false;
 	FString DetailJson;
 };
 
-struct ANGELSCRIPTRUNTIME_API FAngelscriptSnippetResult
+struct ANGELSCRIPTRUNTIME_API FAngelscriptCodeModeResult
 {
 	bool bSucceeded = false;
-	EAngelscriptSnippetResultCode ResultCode = EAngelscriptSnippetResultCode::InvalidRequest;
+	EAngelscriptCodeModeResultCode ResultCode = EAngelscriptCodeModeResultCode::InvalidRequest;
 	FString VirtualPath;
 	FString ModuleName;
 	FString EntryPointDeclaration = TEXT("void Main()");
@@ -109,7 +100,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptSnippetResult
 	FString ExceptionMessage;
 	FString ExceptionSection;
 	int32 ExceptionLine = 0;
-	TArray<FAngelscriptSnippetDiagnostic> Diagnostics;
+	TArray<FAngelscriptCodeModeDiagnostic> Diagnostics;
 
 	// Code Mode structured output, telemetry & evidence
 	FString ResultPayload;
@@ -129,7 +120,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptSnippetResult
 	double SessionTotalMs = 0.0;
 	TArray<FString> SessionKeys;
 
-	TArray<FAngelscriptSnippetCheckRecord> Checks;
+	TArray<FAngelscriptCodeModeCheckRecord> Checks;
 	int32 FailedCheckCount = 0;
 	TArray<FString> WrittenArtifacts;
 };
@@ -145,13 +136,13 @@ struct ANGELSCRIPTRUNTIME_API IAngelscriptCodeModeExecutionHook
 {
 	virtual ~IAngelscriptCodeModeExecutionHook() = default;
 	virtual TUniquePtr<IAngelscriptCodeModeScopeGuard> BeginExecution(
-		const FAngelscriptSnippetRequest& Request,
+		const FAngelscriptCodeModeRequest& Request,
 		UWorld* ResolvedWorld) = 0;
 };
 
-struct ANGELSCRIPTRUNTIME_API FAngelscriptSnippetRunner
+struct ANGELSCRIPTRUNTIME_API FAngelscriptCodeModeRunner
 {
-	static FAngelscriptSnippetResult Execute(FAngelscriptEngine& Engine, const FAngelscriptSnippetRequest& Request);
+	static FAngelscriptCodeModeResult Execute(FAngelscriptEngine& Engine, const FAngelscriptCodeModeRequest& Request);
 
 	static void RegisterExecutionHook(IAngelscriptCodeModeExecutionHook* Hook);
 	static void UnregisterExecutionHook(IAngelscriptCodeModeExecutionHook* Hook);
@@ -159,7 +150,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptSnippetRunner
 	static void ClearSession(const FString& SessionId);
 	static void ClearAllSessions();
 
-	/** Compiles all .as library files under DirectoryPath into Engine so transient snippets can call them */
+	/** Compiles all .as library files under DirectoryPath into Engine so transient Code Mode scripts can call them */
 	static bool LoadLibraryRoot(
 		FAngelscriptEngine& Engine,
 		const FString& DirectoryPath,
@@ -186,6 +177,6 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptSnippetRunner
 	static FString GetCorpusRootDir();
 	static void SetCorpusRootDirOverride(const FString& DirectoryPath);
 
-	/** Serializes FAngelscriptSnippetResult into deterministic JSON */
-	static FString ResultToJson(const FAngelscriptSnippetResult& Result);
+	/** Serializes FAngelscriptCodeModeResult into deterministic JSON */
+	static FString ResultToJson(const FAngelscriptCodeModeResult& Result);
 };

@@ -39,7 +39,10 @@ class AUD_59_AActorMinimalSub_Actor : AActor
 	int32 InitialValue = 269;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_59_AActorMinimalSub_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_59_AActorMinimalSub_CDO()
 {

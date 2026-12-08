@@ -230,7 +230,10 @@ TEST_CLASS_WITH_FLAGS(ClassLifecycleRemaining,"Angelscript.UnitTest.Runtime",EAu
 				UCLASS()
 				class ULifecycleComponentUnsupportedTickSurface : UActorComponent
 				{
-					default PrimaryComponentTick.bCanEverTick = true;
+					ULifecycleComponentUnsupportedTickSurface()
+					{
+						PrimaryComponentTick.bCanEverTick = true;
+					}
 
 					UFUNCTION(BlueprintOverride)
 					void TickComponent(float DeltaSeconds, ELevelTick TickType, FActorComponentTickFunction& ThisTickFunction)

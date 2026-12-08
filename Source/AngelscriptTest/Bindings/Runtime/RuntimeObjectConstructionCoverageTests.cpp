@@ -187,10 +187,9 @@ private:
 				UObjectConstructionCarrier()
 				{
 					CtorCount += 1;
+					DefaultValue = 7;
+					DefaultLabel = "ObjectDefaults";
 				}
-
-				default DefaultValue = 7;
-				default DefaultLabel = "ObjectDefaults";
 			}
 			)AS"));
 
@@ -219,9 +218,6 @@ private:
 		bHasRequiredFunctions &= LocalAssert.IsNotNull(
 			GeneratedASClass->ConstructFunction,
 			TEXT("ASClass object-construction test case should bind the script constructor function"));
-		bHasRequiredFunctions &= LocalAssert.IsNotNull(
-			GeneratedASClass->DefaultsFunction,
-			TEXT("ASClass object-construction test case should bind the defaults function"));
 		bHasRequiredFunctions &= LocalAssert.IsNotNull(
 			GeneratedASClass->ScriptTypePtr,
 			TEXT("ASClass object-construction test case should keep a live script type pointer"));

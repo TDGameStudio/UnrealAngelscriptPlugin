@@ -39,7 +39,10 @@ class AUD_67_APlayerControlle_Actor : AActor
 	int32 InitialValue = 277;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_67_APlayerControlle_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_67_APlayerControlle_CDO()
 {

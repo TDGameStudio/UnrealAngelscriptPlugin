@@ -39,7 +39,10 @@ class AUF_82_AccessEditDefaul_Actor : AActor
 	int32 InitialValue = 92;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_82_AccessEditDefaul_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_82_AccessEditDefaul_CDO()
 {

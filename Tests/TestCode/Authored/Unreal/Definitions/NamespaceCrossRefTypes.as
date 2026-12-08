@@ -39,7 +39,10 @@ class AUD_98_NamespaceCrossRe_Actor : AActor
 	int32 InitialValue = 308;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_98_NamespaceCrossRe_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_98_NamespaceCrossRe_CDO()
 {

@@ -39,7 +39,10 @@ class AUF_91_DefaultCdoString_Actor : AActor
 	int32 InitialValue = 101;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_91_DefaultCdoString_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_91_DefaultCdoString_CDO()
 {

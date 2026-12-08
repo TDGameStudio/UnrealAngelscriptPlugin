@@ -39,7 +39,10 @@ class AUF_113_FStringInterpola_Actor : AActor
 	int32 InitialValue = 123;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_113_FStringInterpola_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_113_FStringInterpola_CDO()
 {

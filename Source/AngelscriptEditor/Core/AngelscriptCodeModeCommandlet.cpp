@@ -2,7 +2,7 @@
 
 #include "Core/AngelscriptEditorCodeModeHook.h"
 #include "Core/AngelscriptEngine.h"
-#include "Core/AngelscriptSnippet.h"
+#include "Core/AngelscriptCodeMode.h"
 #include "Editor.h"
 #include "Editor/Transactor.h"
 #include "HAL/FileManager.h"
@@ -163,7 +163,7 @@ int32 UAngelscriptCodeModeCommandlet::Main(const FString& Params)
 			LibRoot = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir(), LibRoot);
 		}
 		FString LoadErr;
-		if (!FAngelscriptSnippetRunner::LoadLibraryRoot(Engine, LibRoot, nullptr, &LoadErr))
+		if (!FAngelscriptCodeModeRunner::LoadLibraryRoot(Engine, LibRoot, nullptr, &LoadErr))
 		{
 			UE_LOG(LogAngelscriptCodeModeCommandlet, Error, TEXT("LoadLibraryRoot failed: %s"), *LoadErr);
 			return 1;
@@ -178,12 +178,12 @@ int32 UAngelscriptCodeModeCommandlet::Main(const FString& Params)
 	ON_SCOPE_EXIT
 	{
 		FAngelscriptEditorCodeModeHook::CleanupTrackedFixturePackages();
-		FAngelscriptSnippetRunner::ClearAllSessions();
+		FAngelscriptCodeModeRunner::ClearAllSessions();
 	};
 
-	FAngelscriptSnippetRequest Req = FAngelscriptSnippetRequest::ForCodeMode(
+	FAngelscriptCodeModeRequest Req = FAngelscriptCodeModeRequest::ForCodeMode(
 		SourceText,
-		EAngelscriptSnippetSourceMode::FullSource,
+		EAngelscriptCodeModeSourceMode::FullSource,
 		bMutate ? EAngelscriptCodeModeAccess::Mutate : EAngelscriptCodeModeAccess::ReadOnly);
 	Req.Label = FPaths::GetBaseFilename(ScriptPath);
 	Req.WorldContextObject = GEditor->GetEditorWorldContext().World();
@@ -194,7 +194,7 @@ int32 UAngelscriptCodeModeCommandlet::Main(const FString& Params)
 	Req.MaxOutputChars = 4 * 1024 * 1024;
 	Req.MaxLogLines = 5000;
 
-	const FAngelscriptSnippetResult Result = FAngelscriptSnippetRunner::Execute(Engine, Req);
+	const FAngelscriptCodeModeResult Result = FAngelscriptCodeModeRunner::Execute(Engine, Req);
 	if (!OutputJsonPath.IsEmpty())
 	{
 		if (FPaths::IsRelative(OutputJsonPath))
@@ -203,7 +203,7 @@ int32 UAngelscriptCodeModeCommandlet::Main(const FString& Params)
 		}
 		IFileManager::Get().MakeDirectory(*FPaths::GetPath(OutputJsonPath), true);
 		FFileHelper::SaveStringToFile(
-			FAngelscriptSnippetRunner::ResultToJson(Result),
+			FAngelscriptCodeModeRunner::ResultToJson(Result),
 			*OutputJsonPath,
 			FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
 	}

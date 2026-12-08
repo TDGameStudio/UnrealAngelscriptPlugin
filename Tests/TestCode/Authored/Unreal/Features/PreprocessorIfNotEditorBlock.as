@@ -39,7 +39,10 @@ class AUF_118_PreprocessorIfNo_Actor : AActor
 	int32 InitialValue = 128;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_118_PreprocessorIfNo_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_118_PreprocessorIfNo_CDO()
 {

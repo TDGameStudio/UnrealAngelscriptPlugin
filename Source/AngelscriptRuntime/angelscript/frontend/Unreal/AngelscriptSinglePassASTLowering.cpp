@@ -487,52 +487,6 @@ namespace AngelscriptSinglePassASTLowering_Private
 		return TEXT("");
 	}
 
-	void StripCommentsFromLine(FString& Line)
-	{
-		bool bInString = false;
-		bool bInLineComment = false;
-		bool bInBlockComment = false;
-		const int32 Count = Line.Len();
-		for (int32 i = 0; i < Count; ++i)
-		{
-			const TCHAR Char = Line[i];
-			if (bInString && Char == TEXT('\\') && i + 1 < Count)
-			{
-				++i;
-				continue;
-			}
-			if (Char == TEXT('"') && !bInLineComment && !bInBlockComment)
-			{
-				bInString = !bInString;
-			}
-			if (Char == TEXT('/') && (i < Count - 1) && !bInString && !bInLineComment && !bInBlockComment)
-			{
-				const TCHAR NextChar = Line[i + 1];
-				if (NextChar == TEXT('/'))
-				{
-					bInLineComment = true;
-				}
-				else if (NextChar == TEXT('*'))
-				{
-					bInBlockComment = true;
-				}
-			}
-			if (Char == TEXT('\n') && bInLineComment)
-			{
-				bInLineComment = false;
-			}
-			if (bInBlockComment || bInLineComment)
-			{
-				Line[i] = TEXT(' ');
-			}
-			if (Char == TEXT('*') && (i < Count - 1) && bInBlockComment && Line[i + 1] == TEXT('/'))
-			{
-				Line[i + 1] = TEXT(' ');
-				bInBlockComment = false;
-			}
-		}
-	}
-
 	FString NormalizeTypeSpelling(const asCSourceManager& SourceManager, const asSTypeSyntax& Syntax, const FString& Fallback)
 	{
 		FString Slice = ExtractUtf8Slice(SourceManager, Syntax.Range);
@@ -2423,9 +2377,7 @@ namespace AngelscriptSinglePassASTLowering_Private
 		ProcessClassSpecifiers(Batch, Detected);
 
 		FUnitState& UnitState = Batch.Units[Detected.UnitIndex];
-		const asCSourceManager& SourceManager = *UnitState.SourceManager;
 		FString PendingSyntheticMembers;
-		FString GeneratedDefaults;
 
 		// Snapshot member pointers before any AST mutations
 		TArray<asCDecl*> Members;
@@ -2447,27 +2399,7 @@ namespace AngelscriptSinglePassASTLowering_Private
 			}
 			else if (asCFunctionDecl* Fn = dyn_cast<asCFunctionDecl>(Member))
 			{
-				if (Fn->GetFunctionKind() == asEFunctionKind::ClassDefault)
-				{
-					for (const asCSourceRange& StmtRange : Fn->GetDeferredStatementRanges())
-					{
-						FString Line = ExtractUtf8Slice(SourceManager, StmtRange);
-						Line.TrimStartAndEndInline();
-						if (Line.StartsWith(TEXT("default"), ESearchCase::CaseSensitive))
-						{
-							Line.RightChopInline(7);
-							Line.TrimStartAndEndInline();
-						}
-						StripCommentsFromLine(Line);
-						Line.TrimStartAndEndInline();
-						GeneratedDefaults += Line;
-						if (!Line.IsEmpty() && !Line.EndsWith(TEXT(";")))
-						{
-							GeneratedDefaults += TEXT(";");
-						}
-					}
-				}
-				else if (const asCAnnotationAttr* FnAttr = FindAnnotation(*Fn, asEAnnotationKind::UFunction))
+				if (const asCAnnotationAttr* FnAttr = FindAnnotation(*Fn, asEAnnotationKind::UFunction))
 				{
 					ProcessFunctionDecl(
 						Batch,
@@ -2480,11 +2412,6 @@ namespace AngelscriptSinglePassASTLowering_Private
 						PendingSyntheticMembers);
 				}
 			}
-		}
-
-		if (!GeneratedDefaults.IsEmpty())
-		{
-			Detected.ClassDesc->DefaultsCode = MoveTemp(GeneratedDefaults);
 		}
 
 		if (!PendingSyntheticMembers.IsEmpty() && !UnitState.bHasError)

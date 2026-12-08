@@ -37,9 +37,9 @@ namespace asAccessSema
 		const asCFunctionDecl* Function = GetCurrentFunction();
 		if (!Function) return false;
 		const FString& Name = Function->GetName();
-		return Function->GetFunctionKind() == asEFunctionKind::ClassDefault
+		return (Function->GetFunctionKind() == asEFunctionKind::Constructor && Function->GetParameters().IsEmpty())
 			|| asAccessSema::HasModifier(*Function, asEFunctionModifiers::Defaults)
-			|| Name == TEXT("__InitDefaults") || Name == TEXT("ConstructionScript_Implementation")
+			|| Name == TEXT("ConstructionScript_Implementation")
 			|| Name == TEXT("OnActorModifiedInEditor_Implementation")
 			|| Name == TEXT("OnComponentModifiedInEditor_Implementation")
 			|| (Context.GetTypeContext()->GetOptions().AllowEditorOnlyAccess && Name.StartsWith(TEXT("Editor_")));
@@ -157,10 +157,8 @@ namespace asAccessSema
 	{
 		const asCFunctionDecl* Caller = GetCurrentFunction();
 		const asCRecordDecl* Record = GetCurrentRecord();
-		return Caller && (Caller->GetFunctionKind() == asEFunctionKind::ClassDefault
-			// UE lowers authored defaults to an ordinary method on its owning record.
-			|| (Record && Caller->GetName() == TEXT("__InitDefaults"))
-			|| (Caller->GetFunctionKind() == asEFunctionKind::Constructor && Record && Record->GetDeclaredTypeKind() == asETypeDeclKind::Class));
+		return Caller && Caller->GetFunctionKind() == asEFunctionKind::Constructor
+			&& Record && Record->GetDeclaredTypeKind() == asETypeDeclKind::Class;
 	}
 
 	bool asCSema::CheckCallContext(const asCFunctionDecl& Function, const asCSourceRange& Range)

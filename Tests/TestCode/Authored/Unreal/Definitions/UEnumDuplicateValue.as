@@ -39,7 +39,10 @@ class AUD_49_UEnumDuplicateVa_Actor : AActor
 	int32 InitialValue = 259;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_49_UEnumDuplicateVa_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_49_UEnumDuplicateVa_CDO()
 {

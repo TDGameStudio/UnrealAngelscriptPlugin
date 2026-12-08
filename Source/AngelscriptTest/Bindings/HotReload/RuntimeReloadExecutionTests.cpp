@@ -47,7 +47,7 @@ namespace AngelscriptRuntimeReloadExecutionTests
         {
             return TEXT("int MutableSeed = 7; int Zero = 0;\n")+Initializer+TEXT("\nint DefaultSeed() { ")+Defaults+TEXT(" }\n")
                 +TEXT("class UReloadExecutionProbe : UObject {\n UPROPERTY() int Value = 0;\n")
-                +TEXT(" UReloadExecutionProbe() { ")+Constructor+TEXT(" }\n default Value = DefaultSeed();\n")
+                +TEXT(" UReloadExecutionProbe() { ")+Constructor+TEXT(" Value = DefaultSeed(); }\n")
                 +TEXT(" UFUNCTION() int Read() { return ")+Expression+TEXT("; }\n")
                 +TEXT(" UFUNCTION() void SetSeed(int NewValue) { MutableSeed = NewValue; }\n}\n");
         }
@@ -90,7 +90,7 @@ TEST_CLASS_WITH_FLAGS(ReloadExecution,"Angelscript.UnitTest.Runtime",
         // one or more matches; alternate the known stack/section lines so this
         // helper never requires a defaults frame in the constructor-only case.
         TestRunner->AddExpectedError(TEXT("Angelscript: Divide by zero"),EAutomationExpectedErrorFlags::Exact,0);
-        TestRunner->AddExpectedError(TEXT("^Angelscript: (Execution|  (void )?UReloadExecutionProbe::(UReloadExecutionProbe|__InitDefaults)\\(\\) \\| Line [0-9]+ \\| Col [0-9]+|  int DefaultSeed\\(\\) \\| Line [0-9]+ \\| Col [0-9]+)?$"),EAutomationExpectedErrorFlags::Contains,0);
+        TestRunner->AddExpectedError(TEXT("^Angelscript: (Execution|  (void )?UReloadExecutionProbe::UReloadExecutionProbe\\(\\) \\| Line [0-9]+ \\| Col [0-9]+|  int DefaultSeed\\(\\) \\| Line [0-9]+ \\| Col [0-9]+)?$"),EAutomationExpectedErrorFlags::Contains,0);
     }
     void CheckRetained(FReloadExecutionFixture& Fixture,FExistingProbe& Probe)
     {

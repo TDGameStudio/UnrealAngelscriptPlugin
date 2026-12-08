@@ -39,7 +39,10 @@ class AUD_69_AGameStateBaseMa_Actor : AActor
 	int32 InitialValue = 279;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_69_AGameStateBaseMa_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_69_AGameStateBaseMa_CDO()
 {

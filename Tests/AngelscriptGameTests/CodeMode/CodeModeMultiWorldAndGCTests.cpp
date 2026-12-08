@@ -2,7 +2,7 @@
 
 #include "Components/SceneComponent.h"
 #include "Core/AngelscriptEngine.h"
-#include "Core/AngelscriptSnippet.h"
+#include "Core/AngelscriptCodeMode.h"
 #include "Engine/World.h"
 #include "Framework/Catalog/AngelscriptTestCode.h"
 #include "Game/HeadlessGameWorld.h"
@@ -50,10 +50,10 @@ namespace CodeModeMultiWorldAndGCTests_Private
 		return FString(Conv.Length(), Conv.Get());
 	}
 
-	static FString FormatDiagnostics(const FAngelscriptSnippetResult& Res)
+	static FString FormatDiagnostics(const FAngelscriptCodeModeResult& Res)
 	{
 		FString Out = Res.ErrorMessage;
-		for (const FAngelscriptSnippetDiagnostic& D : Res.Diagnostics)
+		for (const FAngelscriptCodeModeDiagnostic& D : Res.Diagnostics)
 		{
 			Out += FString::Printf(TEXT("\n  [%d:%d] %s"), D.UserRow, D.Column, *D.Message);
 		}
@@ -103,32 +103,32 @@ TEST_CASE("AngelscriptGame.CodeMode.MultiWorldActorInspectionAndGCHygiene", "[Ga
 
 	// 1. MultiWorldIsolationAndGCHygiene: all 3 cases
 	{
-		FAngelscriptSnippetRequest ReqA = FAngelscriptSnippetRequest::ForCodeMode(
+		FAngelscriptCodeModeRequest ReqA = FAngelscriptCodeModeRequest::ForCodeMode(
 			LoadCaseCode(TEXT("CodeMode/MultiWorldIsolationAndGCHygiene"), TEXT("multiworld-identity-and-actor-count")),
-			EAngelscriptSnippetSourceMode::Statements);
+			EAngelscriptCodeModeSourceMode::Statements);
 		ReqA.WorldContextObject = WorldA.GetWorld();
-		const FAngelscriptSnippetResult ResA = FAngelscriptSnippetRunner::Execute(Engine, ReqA);
+		const FAngelscriptCodeModeResult ResA = FAngelscriptCodeModeRunner::Execute(Engine, ReqA);
 		INFO(TCHAR_TO_UTF8(*FormatDiagnostics(ResA)));
 		REQUIRE(ResA.bSucceeded);
 		CHECK(ResA.WorldName.StartsWith(TEXT("CodeModeWorldA")));
 		CHECK(ResA.WorldType == TEXT("Game"));
 		CHECK_FALSE(ResA.ResultPayload.IsEmpty());
 
-		FAngelscriptSnippetRequest ReqB = FAngelscriptSnippetRequest::ForCodeMode(
+		FAngelscriptCodeModeRequest ReqB = FAngelscriptCodeModeRequest::ForCodeMode(
 			LoadCaseCode(TEXT("CodeMode/MultiWorldIsolationAndGCHygiene"), TEXT("multiworld-identity-and-actor-count")),
-			EAngelscriptSnippetSourceMode::Statements);
+			EAngelscriptCodeModeSourceMode::Statements);
 		ReqB.WorldContextObject = WorldB.GetWorld();
-		const FAngelscriptSnippetResult ResB = FAngelscriptSnippetRunner::Execute(Engine, ReqB);
+		const FAngelscriptCodeModeResult ResB = FAngelscriptCodeModeRunner::Execute(Engine, ReqB);
 		INFO(TCHAR_TO_UTF8(*FormatDiagnostics(ResB)));
 		REQUIRE(ResB.bSucceeded);
 		CHECK(ResB.WorldName.StartsWith(TEXT("CodeModeWorldB")));
 
-		FAngelscriptSnippetRequest SpawnReq = FAngelscriptSnippetRequest::ForCodeMode(
+		FAngelscriptCodeModeRequest SpawnReq = FAngelscriptCodeModeRequest::ForCodeMode(
 			LoadCaseCode(TEXT("CodeMode/MultiWorldIsolationAndGCHygiene"), TEXT("multiworld-spawn-scoped-actor")),
-			EAngelscriptSnippetSourceMode::Statements,
+			EAngelscriptCodeModeSourceMode::Statements,
 			EAngelscriptCodeModeAccess::Mutate);
 		SpawnReq.WorldContextObject = WorldB.GetWorld();
-		const FAngelscriptSnippetResult SpawnRes = FAngelscriptSnippetRunner::Execute(Engine, SpawnReq);
+		const FAngelscriptCodeModeResult SpawnRes = FAngelscriptCodeModeRunner::Execute(Engine, SpawnReq);
 		INFO(TCHAR_TO_UTF8(*FormatDiagnostics(SpawnRes)));
 		REQUIRE(SpawnRes.bSucceeded);
 		CHECK(SpawnRes.ResultPayload.Contains(TEXT("\"matchesBoundWorld\":true")));
@@ -138,12 +138,12 @@ TEST_CASE("AngelscriptGame.CodeMode.MultiWorldActorInspectionAndGCHygiene", "[Ga
 			TEXT("repeated-eval-gc-hygiene-pass"));
 		for (int32 Iter = 0; Iter < 5; ++Iter)
 		{
-			FAngelscriptSnippetRequest Req = FAngelscriptSnippetRequest::ForCodeMode(
+			FAngelscriptCodeModeRequest Req = FAngelscriptCodeModeRequest::ForCodeMode(
 				HygieneCode,
-				EAngelscriptSnippetSourceMode::Statements,
+				EAngelscriptCodeModeSourceMode::Statements,
 				EAngelscriptCodeModeAccess::Mutate);
 			Req.WorldContextObject = WorldA.GetWorld();
-			const FAngelscriptSnippetResult Res = FAngelscriptSnippetRunner::Execute(Engine, Req);
+			const FAngelscriptCodeModeResult Res = FAngelscriptCodeModeRunner::Execute(Engine, Req);
 			INFO(TCHAR_TO_UTF8(*FormatDiagnostics(Res)));
 			REQUIRE(Res.bSucceeded);
 		}
@@ -157,11 +157,11 @@ TEST_CASE("AngelscriptGame.CodeMode.MultiWorldActorInspectionAndGCHygiene", "[Ga
 	};
 	for (const TCHAR* CaseTag : InspectCases)
 	{
-		FAngelscriptSnippetRequest Req = FAngelscriptSnippetRequest::ForCodeMode(
+		FAngelscriptCodeModeRequest Req = FAngelscriptCodeModeRequest::ForCodeMode(
 			LoadCaseCode(TEXT("CodeMode/WorldActorInspectionAndFilter"), CaseTag),
-			EAngelscriptSnippetSourceMode::Statements);
+			EAngelscriptCodeModeSourceMode::Statements);
 		Req.WorldContextObject = WorldA.GetWorld();
-		const FAngelscriptSnippetResult Res = FAngelscriptSnippetRunner::Execute(Engine, Req);
+		const FAngelscriptCodeModeResult Res = FAngelscriptCodeModeRunner::Execute(Engine, Req);
 		INFO("Case: " << TCHAR_TO_UTF8(CaseTag) << " | " << TCHAR_TO_UTF8(*FormatDiagnostics(Res)));
 		REQUIRE(Res.bSucceeded);
 		CHECK_FALSE(Res.ResultPayload.IsEmpty());
@@ -174,12 +174,12 @@ TEST_CASE("AngelscriptGame.CodeMode.MultiWorldActorInspectionAndGCHygiene", "[Ga
 	};
 	for (const TCHAR* CaseTag : SpawnCases)
 	{
-		FAngelscriptSnippetRequest Req = FAngelscriptSnippetRequest::ForCodeMode(
+		FAngelscriptCodeModeRequest Req = FAngelscriptCodeModeRequest::ForCodeMode(
 			LoadCaseCode(TEXT("CodeMode/ActorSpawnTransformAndComponents"), CaseTag),
-			EAngelscriptSnippetSourceMode::Statements,
+			EAngelscriptCodeModeSourceMode::Statements,
 			EAngelscriptCodeModeAccess::Mutate);
 		Req.WorldContextObject = WorldA.GetWorld();
-		const FAngelscriptSnippetResult Res = FAngelscriptSnippetRunner::Execute(Engine, Req);
+		const FAngelscriptCodeModeResult Res = FAngelscriptCodeModeRunner::Execute(Engine, Req);
 		INFO("Case: " << TCHAR_TO_UTF8(CaseTag) << " | " << TCHAR_TO_UTF8(*FormatDiagnostics(Res)));
 		REQUIRE(Res.bSucceeded);
 		CHECK_FALSE(Res.ResultPayload.IsEmpty());
@@ -192,12 +192,12 @@ TEST_CASE("AngelscriptGame.CodeMode.MultiWorldActorInspectionAndGCHygiene", "[Ga
 	};
 	for (const TCHAR* CaseTag : AssetCases)
 	{
-		FAngelscriptSnippetRequest Req = FAngelscriptSnippetRequest::ForCodeMode(
+		FAngelscriptCodeModeRequest Req = FAngelscriptCodeModeRequest::ForCodeMode(
 			LoadCaseCode(TEXT("CodeMode/MaterialMIDAndDataTableMutation"), CaseTag),
-			EAngelscriptSnippetSourceMode::Statements,
+			EAngelscriptCodeModeSourceMode::Statements,
 			EAngelscriptCodeModeAccess::Mutate);
 		Req.WorldContextObject = WorldA.GetWorld();
-		const FAngelscriptSnippetResult Res = FAngelscriptSnippetRunner::Execute(Engine, Req);
+		const FAngelscriptCodeModeResult Res = FAngelscriptCodeModeRunner::Execute(Engine, Req);
 		INFO("Case: " << TCHAR_TO_UTF8(CaseTag) << " | " << TCHAR_TO_UTF8(*FormatDiagnostics(Res)));
 		REQUIRE(Res.bSucceeded);
 		CHECK_FALSE(Res.ResultPayload.IsEmpty());
@@ -221,7 +221,7 @@ TEST_CASE("AngelscriptGame.CodeMode.Runner", "[CodeModeRunner]")
 	ON_SCOPE_EXIT
 	{
 		CVar->Set(PrevEnabled);
-		FAngelscriptSnippetRunner::ClearAllSessions();
+		FAngelscriptCodeModeRunner::ClearAllSessions();
 	};
 
 	FString SourceText;
@@ -244,7 +244,7 @@ TEST_CASE("AngelscriptGame.CodeMode.Runner", "[CodeModeRunner]")
 	if (!LibRoot.IsEmpty())
 	{
 		FString LoadErr;
-		const bool bLoaded = FAngelscriptSnippetRunner::LoadLibraryRoot(Engine, LibRoot, nullptr, &LoadErr);
+		const bool bLoaded = FAngelscriptCodeModeRunner::LoadLibraryRoot(Engine, LibRoot, nullptr, &LoadErr);
 		INFO("LoadLibraryRoot error: " << TCHAR_TO_UTF8(*LoadErr));
 		REQUIRE(bLoaded);
 	}
@@ -253,9 +253,9 @@ TEST_CASE("AngelscriptGame.CodeMode.Runner", "[CodeModeRunner]")
 	REQUIRE(GameWorld.Create(TEXT("CodeModeGameRunnerWorld")));
 	REQUIRE(GameWorld.GetWorld() != nullptr);
 
-	FAngelscriptSnippetRequest Req = FAngelscriptSnippetRequest::ForCodeMode(
+	FAngelscriptCodeModeRequest Req = FAngelscriptCodeModeRequest::ForCodeMode(
 		SourceText,
-		EAngelscriptSnippetSourceMode::FullSource,
+		EAngelscriptCodeModeSourceMode::FullSource,
 		EAngelscriptCodeModeAccess::ReadOnly);
 	Req.Label = FPaths::GetBaseFilename(ScriptPath);
 	Req.WorldContextObject = GameWorld.GetWorld();
@@ -266,13 +266,13 @@ TEST_CASE("AngelscriptGame.CodeMode.Runner", "[CodeModeRunner]")
 	Req.MaxOutputChars = 4 * 1024 * 1024;
 	Req.MaxLogLines = 5000;
 
-	const FAngelscriptSnippetResult Res = FAngelscriptSnippetRunner::Execute(Engine, Req);
+	const FAngelscriptCodeModeResult Res = FAngelscriptCodeModeRunner::Execute(Engine, Req);
 	const FString OutputJsonPath = FPlatformMisc::GetEnvironmentVariable(TEXT("AS_CODEMODE_OUTPUT_JSON"));
 	if (!OutputJsonPath.IsEmpty())
 	{
 		IFileManager::Get().MakeDirectory(*FPaths::GetPath(OutputJsonPath), true);
 		FFileHelper::SaveStringToFile(
-			FAngelscriptSnippetRunner::ResultToJson(Res),
+			FAngelscriptCodeModeRunner::ResultToJson(Res),
 			*OutputJsonPath,
 			FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
 	}

@@ -39,7 +39,10 @@ class AUF_96_DynamicMulticast_Actor : AActor
 	int32 InitialValue = 106;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_96_DynamicMulticast_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_96_DynamicMulticast_CDO()
 {

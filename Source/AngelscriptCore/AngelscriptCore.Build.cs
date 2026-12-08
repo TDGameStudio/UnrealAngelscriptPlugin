@@ -26,8 +26,12 @@ namespace UnrealBuildTool.Rules
 			PrivateIncludePaths.Add(Path.Combine(ModuleDirectory, "Core"));
 			PublicIncludePaths.Add(Path.Combine(ModuleDirectory, "angelscript"));
 			PrivateIncludePaths.Add(Path.Combine(ModuleDirectory, "angelscript"));
-			PublicIncludePaths.Add(Path.Combine(ModuleDirectory, "Private", "Bytecode"));
-			PrivateIncludePaths.Add(Path.Combine(ModuleDirectory, "Private", "Bytecode"));
+			PublicIncludePaths.Add(Path.Combine(ModuleDirectory, "angelscript", "bytecode"));
+			PrivateIncludePaths.Add(Path.Combine(ModuleDirectory, "angelscript", "bytecode"));
+			PublicIncludePaths.Add(Path.Combine(ModuleDirectory, "angelscript", "definitions"));
+			PrivateIncludePaths.Add(Path.Combine(ModuleDirectory, "angelscript", "definitions"));
+			PublicIncludePaths.Add(Path.Combine(ModuleDirectory, "angelscript", "vm"));
+			PrivateIncludePaths.Add(Path.Combine(ModuleDirectory, "angelscript", "vm"));
 
 			if (Target.Configuration == UnrealTargetConfiguration.Debug || Target.Configuration == UnrealTargetConfiguration.DebugGame)
 			{

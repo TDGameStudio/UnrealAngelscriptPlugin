@@ -910,7 +910,7 @@ void FAngelscriptClassGenerator::InitDefaultObject(FModuleData& ModuleData, FCla
     }
 }
 
-void FAngelscriptClassGenerator::UpdateConstructAndDefaultsFunctions(TSharedPtr<FAngelscriptClassDesc> ClassDesc, UASClass* Class)
+void FAngelscriptClassGenerator::UpdateConstructFunction(TSharedPtr<FAngelscriptClassDesc> ClassDesc, UASClass* Class)
 {
 	asCObjectType* ObjType = (asCObjectType*)Class->ScriptTypePtr;
 	if (ObjType != nullptr)
@@ -926,40 +926,18 @@ void FAngelscriptClassGenerator::UpdateConstructAndDefaultsFunctions(TSharedPtr<
 			}
 		}
 		if (!Class->ConstructFunction && ObjType->beh.construct != 0)
+		{
 			Class->ConstructFunction = ObjType->GetEngine()->GetFunctionById(ObjType->beh.construct);
-		
-		// Definition-graph types keep methods in metadataMethods; GetMethodByDecl
-		// only walks the legacy methods[] id table and misses __InitDefaults.
-		asIScriptFunction* DefaultsLookup = ObjType->GetMethodByName("__InitDefaults");
-		if (DefaultsLookup == nullptr)
-		{
-			DefaultsLookup = ObjType->GetMethodByDecl("void __InitDefaults()");
 		}
-		if (DefaultsLookup == nullptr && ObjType->GetDefinitions() != nullptr)
-		{
-			for (asCScriptFunction* Candidate : ObjType->GetDefinitions()->GetFunctions())
-			{
-				if (Candidate != nullptr && Candidate->objectType == ObjType
-					&& Candidate->GetDeclarationKind() == asEFunctionIdentityKind::ClassDefault)
-				{
-					DefaultsLookup = Candidate;
-					break;
-				}
-			}
-		}
-		auto* DefaultsFunction = (asCScriptFunction*)DefaultsLookup;
-		if (DefaultsFunction != nullptr && DefaultsFunction->objectType == ObjType)
-			Class->DefaultsFunction = DefaultsFunction;
 
 		if (Class->ConstructFunction != nullptr)
+		{
 			((asCScriptFunction*)Class->ConstructFunction)->isInUse = true;
-		if (Class->DefaultsFunction != nullptr)
-			((asCScriptFunction*)Class->DefaultsFunction)->isInUse = true;
+		}
 	}
 	else
 	{
 		Class->ConstructFunction = nullptr;
-		Class->DefaultsFunction = nullptr;
 	}
 }
 

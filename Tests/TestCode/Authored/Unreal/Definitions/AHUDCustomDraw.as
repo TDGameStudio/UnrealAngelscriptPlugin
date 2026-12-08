@@ -39,7 +39,10 @@ class AUD_71_AHUDCustomDraw_Actor : AActor
 	int32 InitialValue = 281;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_71_AHUDCustomDraw_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_71_AHUDCustomDraw_CDO()
 {

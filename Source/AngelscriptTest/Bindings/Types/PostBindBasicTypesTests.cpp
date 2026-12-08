@@ -8,6 +8,7 @@
 #include "as_array.h"
 #include "as_context.h"
 #include "as_datatype.h"
+#include "as_module.h"
 #include "as_objecttype.h"
 #include "as_scriptengine.h"
 #include "as_scriptfunction.h"
@@ -131,24 +132,12 @@ private:
 		return Engine->GetTemplateInstanceType(Template, SubTypes, nullptr, nullptr);
 	}
 
-	asCScriptFunction* FindPrintOrLog() const
+	asCScriptFunction* FindGlobalFunction(const char* Namespace, const char* Name) const
 	{
 		asCScriptEngine* Engine = ScriptEngine();
-		if (!Engine)
+		if (!Engine || !Name)
 		{
 			return nullptr;
-		}
-		const char* Decls[] = {
-			"void PrintDirectToScreen(const FString& Text, float32 Duration, FLinearColor Color)",
-			"void Print(const FString& Text, float Duration, FLinearColor Color)",
-			"void Print(const FString& Text, float32 Duration, FLinearColor Color)",
-		};
-		for (const char* Decl : Decls)
-		{
-			if (asIScriptFunction* Function = Engine->GetGlobalFunctionByDecl(Decl))
-			{
-				return static_cast<asCScriptFunction*>(Function);
-			}
 		}
 		for (asUINT Index = 0; Index < Engine->GetGlobalFunctionCount(); ++Index)
 		{
@@ -157,7 +146,11 @@ private:
 			{
 				continue;
 			}
-			if (FCStringAnsi::Strcmp(Function->GetName(), "PrintDirectToScreen") == 0)
+			const char* FunctionNamespace = Function->GetNamespace();
+			const bool bNamespaceMatches = (Namespace == nullptr || Namespace[0] == '\0')
+				? (FunctionNamespace == nullptr || FunctionNamespace[0] == '\0')
+				: (FunctionNamespace != nullptr && FCStringAnsi::Strcmp(FunctionNamespace, Namespace) == 0);
+			if (bNamespaceMatches && FCStringAnsi::Strcmp(Function->GetName(), Name) == 0)
 			{
 				return static_cast<asCScriptFunction*>(Function);
 			}
@@ -292,40 +285,35 @@ public:
 		ASSERT_THAT(AreEqual(24, Length + static_cast<int32>(Sum->X) + static_cast<int32>(Sum->Y) + static_cast<int32>(Sum->Z)));
 	}
 
-	TEST_METHOD(AfterBindPrintWritesLog)
+	TEST_METHOD(AfterBindRemovedPrintGlobalsAreAbsentAndScriptHelpersWork)
 	{
 		ASSERT_THAT(IsNotNull(GBoundEngine.Get(), *FString::Printf(
 			TEXT("InitializeWithoutInitialCompile should publish a local engine: %s"),
 			*GBindPrepareDiagnostic)));
 		FAngelscriptEngineScope Scope(*GBoundEngine);
-		asCScriptFunction* PrintOrLog = FindPrintOrLog();
-		ASSERT_THAT(IsNotNull(PrintOrLog, TEXT("Print or Log should exist after BindScriptTypes")));
 
-		asCScriptEngine* Engine = ScriptEngine();
-		asIScriptContext* Context = Engine->CreateContext();
-		ASSERT_THAT(IsNotNull(Context));
-		ON_SCOPE_EXIT { Context->Release(); };
+		const char* RemovedGlobals[] = {
+			"Print",
+			"PrintFromObject",
+			"PrintToScreen",
+			"PrintDirectToScreen",
+			"PrintWarning",
+			"PrintError",
+			"DrawDebugStringFromObject",
+		};
+		for (const char* Name : RemovedGlobals)
+		{
+			ASSERT_THAT(IsNull(
+				FindGlobalFunction(nullptr, Name),
+				*FString::Printf(TEXT("Removed C++ global '%s' must not exist in bound definitions"), ANSI_TO_TCHAR(Name))));
+		}
 
-		FString Message(TEXT("temp-bind-ok"));
-		FLinearColor Color = FLinearColor::Blue;
-		ASSERT_THAT(IsTrue(Context->Prepare(PrintOrLog) >= 0, TEXT("Prepare Print/Log")));
-		if (PrintOrLog->GetParamCount() >= 1)
-		{
-			ASSERT_THAT(AreEqual(0, Context->SetArgObject(0, &Message)));
-		}
-		if (PrintOrLog->GetParamCount() >= 2)
-		{
-			ASSERT_THAT(AreEqual(0, Context->SetArgFloat(1, 5.0f)));
-		}
-		if (PrintOrLog->GetParamCount() >= 3)
-		{
-			asCObjectType* ColorType = FindObject("FLinearColor");
-			ASSERT_THAT(IsNotNull(ColorType));
-			void* ColorCopy = Engine->CreateScriptObjectCopy(&Color, ColorType);
-			ASSERT_THAT(IsNotNull(ColorCopy));
-			ASSERT_THAT(AreEqual(0, Context->SetArgObject(2, ColorCopy)));
-		}
-		ASSERT_THAT(AreNotEqual(asEXECUTION_EXCEPTION, Context->Execute()));
+		ASSERT_THAT(IsNotNull(
+			FindGlobalFunction("UKismetSystemLibrary", "PrintString"),
+			TEXT("UKismetSystemLibrary::PrintString should be bound via UE reflection")));
+		ASSERT_THAT(IsNotNull(
+			FindGlobalFunction("UKismetSystemLibrary", "DrawDebugString"),
+			TEXT("UKismetSystemLibrary::DrawDebugString should be bound via UE reflection")));
 	}
 
 	TEST_METHOD(BindLogsRecordBasicTypeProviders)

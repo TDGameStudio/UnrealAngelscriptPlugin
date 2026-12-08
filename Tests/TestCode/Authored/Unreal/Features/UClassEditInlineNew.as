@@ -39,7 +39,10 @@ class AUF_12_UClassEditInline_Actor : AActor
 	int32 InitialValue = 22;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_12_UClassEditInline_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_12_UClassEditInline_CDO()
 {

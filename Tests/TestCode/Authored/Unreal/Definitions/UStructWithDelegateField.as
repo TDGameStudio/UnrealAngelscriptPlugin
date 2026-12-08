@@ -39,7 +39,10 @@ class AUD_13_UStructWithDeleg_Actor : AActor
 	int32 InitialValue = 223;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_13_UStructWithDeleg_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_13_UStructWithDeleg_CDO()
 {

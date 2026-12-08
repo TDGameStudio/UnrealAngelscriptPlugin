@@ -71,7 +71,10 @@ struct FBindFixture_RuntimeUClassActorDispatchCoverageTests_UClassActorDispatchC
 				UPROPERTY()
 				int ConcreteValue = 0;
 
-				default ConcreteValue = 23;
+				ACoverageUClassSpawnableConcreteActor()
+				{
+					ConcreteValue = 23;
+				}
 			}
 			)AS");
 

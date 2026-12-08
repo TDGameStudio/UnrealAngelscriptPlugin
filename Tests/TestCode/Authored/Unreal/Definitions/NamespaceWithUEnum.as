@@ -39,7 +39,10 @@ class AUD_95_NamespaceWithUEn_Actor : AActor
 	int32 InitialValue = 305;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_95_NamespaceWithUEn_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_95_NamespaceWithUEn_CDO()
 {

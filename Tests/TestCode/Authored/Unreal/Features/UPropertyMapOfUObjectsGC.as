@@ -39,7 +39,10 @@ class AUF_38_UPropertyMapOfUO_Actor : AActor
 	int32 InitialValue = 48;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_38_UPropertyMapOfUO_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_38_UPropertyMapOfUO_CDO()
 {

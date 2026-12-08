@@ -39,7 +39,10 @@ class AUD_96_NamespaceWithFre_Actor : AActor
 	int32 InitialValue = 306;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_96_NamespaceWithFre_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_96_NamespaceWithFre_CDO()
 {

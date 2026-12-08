@@ -39,7 +39,10 @@ class AUF_69_DefaultComponent_Actor : AActor
 	int32 InitialValue = 79;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_69_DefaultComponent_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_69_DefaultComponent_CDO()
 {

@@ -39,7 +39,10 @@ class AUF_18_UPropertyVisible_Actor : AActor
 	int32 InitialValue = 28;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_18_UPropertyVisible_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_18_UPropertyVisible_CDO()
 {

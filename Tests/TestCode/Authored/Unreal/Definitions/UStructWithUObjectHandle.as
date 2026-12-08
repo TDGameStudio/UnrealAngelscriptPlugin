@@ -39,7 +39,10 @@ class AUD_9_UStructWithUObje_Actor : AActor
 	int32 InitialValue = 219;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_9_UStructWithUObje_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_9_UStructWithUObje_CDO()
 {

@@ -14,6 +14,7 @@ enum class asEDeclarationDiagnostic : asUINT
 		InvalidAnnotation = 3007,
 		RemovedDelegateEventKeyword = 3244,
 		UnsupportedDelegateDeclarationForm = 3245,
+		RemovedDefaultStatement = 3247,
 	};
 
 	class ANGELSCRIPTCORE_API asCParser
@@ -26,7 +27,6 @@ enum class asEDeclarationDiagnostic : asUINT
 		bool ParseBody(const asSDirectiveProcessResult& Input, asCBodyFragment& Fragment);
 		bool ParseInitializer(const asSDirectiveProcessResult& Input, asCVarDecl& Declaration);
 		asCExpr* ParseConstantExpression(const asSDirectiveProcessResult& Input, asCSourceRange Range);
-		asCStmt* ParseClassDefaultStatement(const asSDirectiveProcessResult& Input);
 
 	private:
 		bool ParseDeclaration();
@@ -60,7 +60,6 @@ enum class asEDeclarationDiagnostic : asUINT
 		bool CaptureInitializerRange(int32& Index, int32 End, asCSourceRange& Range) const;
 		void LoadExpressionTokens(const asSDirectiveProcessResult& Input, asCSourceRange Range);
 		bool TryParseLocalDeclaration(TArray<asCStmt*>& OutDeclarations);
-		bool CaptureStatementRange(int32& Index, asCSourceRange& Range, int32 Depth = 0) const;
 		asCStmt* ParseScopedBodyStatement();
 		asCExpr* ParseParenthesizedCondition();
 		int32 ExpressionDepth = 0;

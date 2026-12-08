@@ -39,7 +39,10 @@ class AUF_88_DefaultCdoStruct_Actor : AActor
 	int32 InitialValue = 98;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_88_DefaultCdoStruct_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_88_DefaultCdoStruct_CDO()
 {

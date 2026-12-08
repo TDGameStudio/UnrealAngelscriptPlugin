@@ -261,8 +261,6 @@ enum class asEASTVisitStatus : uint8
 			case asEStmtKind::DeclGroupStmt:
 				for (asCStmt* Declaration : static_cast<const asCDeclGroupStmt&>(Stmt).GetDeclarations()) Out.Add(Declaration);
 				return true;
-			case asEStmtKind::ClassDefaultStmt:
-				Out.Add(static_cast<const asCClassDefaultStmt&>(Stmt).GetStatement()); return true;
 			case asEStmtKind::Switch:
 			{
 				const asCSwitchStmt& Switch = static_cast<const asCSwitchStmt&>(Stmt);

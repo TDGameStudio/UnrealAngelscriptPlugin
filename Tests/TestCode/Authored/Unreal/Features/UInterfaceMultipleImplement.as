@@ -39,7 +39,10 @@ class AUF_127_UInterfaceMultip_Actor : AActor
 	int32 InitialValue = 137;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_127_UInterfaceMultip_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_127_UInterfaceMultip_CDO()
 {

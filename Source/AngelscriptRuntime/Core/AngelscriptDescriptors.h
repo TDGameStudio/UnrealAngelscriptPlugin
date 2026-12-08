@@ -219,7 +219,6 @@ struct FAngelscriptClassDesc
 	TArray<TSharedRef<FAngelscriptPropertyDesc>> Properties;
 	TArray<TSharedRef<FAngelscriptFunctionDesc>> Methods;
 	FString StaticClassGlobalVariableName;
-	FString DefaultsCode;
 	int32 LineNumber = 1;
 	TMap<FName, FString> Meta;
 	FString ComposeOntoClass;

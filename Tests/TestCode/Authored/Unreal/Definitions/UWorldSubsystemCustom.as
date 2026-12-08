@@ -39,7 +39,10 @@ class AUD_77_UWorldSubsystemC_Actor : AActor
 	int32 InitialValue = 287;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_77_UWorldSubsystemC_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_77_UWorldSubsystemC_CDO()
 {

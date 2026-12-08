@@ -12,9 +12,12 @@
 UCLASS()
 class UTestCustomDamageType : UDamageType
 {
-	default DamageImpulse = 1200.0f;
-	default DestructibleImpulse = 900.0f;
-	default DestructibleDamageSpreadScale = 2.0f;
+	UTestCustomDamageType()
+	{
+		DamageImpulse = 1200.0f;
+		DestructibleImpulse = 900.0f;
+		DestructibleDamageSpreadScale = 2.0f;
+	}
 }
 
 int VerifyGroup(UWorld World)

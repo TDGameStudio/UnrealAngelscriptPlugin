@@ -39,7 +39,10 @@ class AUD_108_ModuleMutualStru_Actor : AActor
 	int32 InitialValue = 318;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_108_ModuleMutualStru_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_108_ModuleMutualStru_CDO()
 {

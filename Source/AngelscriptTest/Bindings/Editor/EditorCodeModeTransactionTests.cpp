@@ -7,7 +7,7 @@
 #include "Core/AngelscriptApiSearch.h"
 #include "Core/AngelscriptEditorCodeModeHook.h"
 #include "Core/AngelscriptEngine.h"
-#include "Core/AngelscriptSnippet.h"
+#include "Core/AngelscriptCodeMode.h"
 #include "Editor.h"
 #include "Editor/Transactor.h"
 #include "Engine/World.h"
@@ -41,10 +41,10 @@ namespace EditorCodeModeTransactionTests_Private
 		return FString(Conv.Length(), Conv.Get());
 	}
 
-	static FString FormatDiagnostics(const FAngelscriptSnippetResult& Res)
+	static FString FormatDiagnostics(const FAngelscriptCodeModeResult& Res)
 	{
 		FString Out = Res.ErrorMessage;
-		for (const FAngelscriptSnippetDiagnostic& D : Res.Diagnostics)
+		for (const FAngelscriptCodeModeDiagnostic& D : Res.Diagnostics)
 		{
 			Out += FString::Printf(TEXT(" | [%d:%d] %s"), D.UserRow, D.Column, *D.Message);
 		}
@@ -108,12 +108,12 @@ TEST_CLASS_WITH_FLAGS(
 		ASSERT_THAT(IsFalse(ReadCode.IsEmpty(), TEXT("Loaded editor-readonly-actor-query")));
 		const int32 UndoCountBeforeRead = (GEditor && GEditor->Trans) ? GEditor->Trans->GetQueueLength() : 0;
 		{
-			FAngelscriptSnippetRequest ReadReq = FAngelscriptSnippetRequest::ForCodeMode(
+			FAngelscriptCodeModeRequest ReadReq = FAngelscriptCodeModeRequest::ForCodeMode(
 				ReadCode,
-				EAngelscriptSnippetSourceMode::Statements,
+				EAngelscriptCodeModeSourceMode::Statements,
 				EAngelscriptCodeModeAccess::ReadOnly);
 			ReadReq.WorldContextObject = World;
-			const FAngelscriptSnippetResult ReadRes = FAngelscriptSnippetRunner::Execute(Engine, ReadReq);
+			const FAngelscriptCodeModeResult ReadRes = FAngelscriptCodeModeRunner::Execute(Engine, ReadReq);
 			ASSERT_THAT(IsTrue(ReadRes.bSucceeded, *FormatDiagnostics(ReadRes)));
 			ASSERT_THAT(IsTrue(ReadRes.ResultPayload.Contains(TEXT("\"inspectedActors\":1")), TEXT("ReadOnly inspected 1 tagged actor")));
 		}
@@ -126,13 +126,13 @@ TEST_CLASS_WITH_FLAGS(
 		const FString MutateCode = LoadCaseCode(TEXT("CodeMode/EditorTransactionUndoRedo"), TEXT("editor-mutate-actor-and-root-component"));
 		ASSERT_THAT(IsFalse(MutateCode.IsEmpty(), TEXT("Loaded editor-mutate-actor-and-root-component")));
 		{
-			FAngelscriptSnippetRequest MutateReq = FAngelscriptSnippetRequest::ForCodeMode(
+			FAngelscriptCodeModeRequest MutateReq = FAngelscriptCodeModeRequest::ForCodeMode(
 				MutateCode,
-				EAngelscriptSnippetSourceMode::Statements,
+				EAngelscriptCodeModeSourceMode::Statements,
 				EAngelscriptCodeModeAccess::Mutate);
 			MutateReq.WorldContextObject = World;
 			MutateReq.TransactionDescription = TEXT("CodeMode Scale Test");
-			const FAngelscriptSnippetResult MutateRes = FAngelscriptSnippetRunner::Execute(Engine, MutateReq);
+			const FAngelscriptCodeModeResult MutateRes = FAngelscriptCodeModeRunner::Execute(Engine, MutateReq);
 			ASSERT_THAT(IsTrue(MutateRes.bSucceeded, *FormatDiagnostics(MutateRes)));
 			ASSERT_THAT(IsTrue(Actor->GetActorScale3D().Equals(FVector(3.0, 3.0, 3.0)), TEXT("Actor scale mutated to 3,3,3")));
 
@@ -205,7 +205,7 @@ TEST_CLASS_WITH_FLAGS(
 		ASSERT_THAT(IsTrue(Engine.IsReady(), TEXT("Engine ready for Editor primitives test")));
 
 		FString LoadErr;
-		ASSERT_THAT(IsTrue(FAngelscriptSnippetRunner::LoadLibraryRoot(Engine, LibDir, nullptr, &LoadErr), *LoadErr));
+		ASSERT_THAT(IsTrue(FAngelscriptCodeModeRunner::LoadLibraryRoot(Engine, LibDir, nullptr, &LoadErr), *LoadErr));
 
 		// 1. FAngelscriptApiSearch discovers both C++ CodeMode::Editor::* and AS-extended CodeMode::Editor::CustomEditorHelper
 		{
@@ -236,9 +236,9 @@ TEST_CLASS_WITH_FLAGS(
 				"FString Ext = CodeMode::Editor::CustomEditorHelper();\n"
 				"CodeMode::SetResultJson(Ext + \"|\" + Shot);\n");
 
-			FAngelscriptSnippetRequest Req = FAngelscriptSnippetRequest::ForCodeMode(Code);
+			FAngelscriptCodeModeRequest Req = FAngelscriptCodeModeRequest::ForCodeMode(Code);
 			Req.ArtifactRootDir = ArtifactDir;
-			const FAngelscriptSnippetResult Res = FAngelscriptSnippetRunner::Execute(Engine, Req);
+			const FAngelscriptCodeModeResult Res = FAngelscriptCodeModeRunner::Execute(Engine, Req);
 			ASSERT_THAT(IsTrue(Res.bSucceeded, *FormatDiagnostics(Res)));
 			ASSERT_THAT(IsTrue(Res.ResultPayload.Contains(TEXT("EditorAsExtOk")), TEXT("AS extension executed")));
 			ASSERT_THAT(AreEqual(0, Res.FailedCheckCount, TEXT("All Editor primitive checks passed")));

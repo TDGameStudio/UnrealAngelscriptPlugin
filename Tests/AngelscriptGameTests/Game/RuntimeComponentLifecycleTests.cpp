@@ -131,7 +131,10 @@ namespace AngelscriptComponentLifecycleTests
 			UCLASS()
 			class UCoverageUnsupportedTickSurfaceComponent : UActorComponent
 			{
-				default PrimaryComponentTick.bCanEverTick = true;
+				UCoverageUnsupportedTickSurfaceComponent()
+				{
+					PrimaryComponentTick.bCanEverTick = true;
+				}
 
 				UFUNCTION(BlueprintOverride)
 				void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction& ThisTickFunction)
@@ -142,7 +145,10 @@ namespace AngelscriptComponentLifecycleTests
         const bool Flag=RejectOriginalSource(Test,TEXT("isolated-default-tick-flag"),TEXT(R"AS(
 UCLASS() class UTickFlagBoundary:UActorComponent
 {
- default PrimaryComponentTick.bCanEverTick=true;
+ UTickFlagBoundary()
+ {
+  PrimaryComponentTick.bCanEverTick=true;
+ }
 }
 )AS"),{TEXT("unresolved-reference:PrimaryComponentTick"),TEXT("unresolved-member:bCanEverTick")},false);
         return Original&&Flag;

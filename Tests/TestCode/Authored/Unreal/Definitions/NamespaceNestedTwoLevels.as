@@ -39,7 +39,10 @@ class AUD_91_NamespaceNestedT_Actor : AActor
 	int32 InitialValue = 301;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_91_NamespaceNestedT_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_91_NamespaceNestedT_CDO()
 {

@@ -681,15 +681,7 @@ asEDefinitionResult asCDefinitions::ValidateNew(const asSStableKey& Key,
 	const char* Name, const char* Namespace, bool IsType) const
 {
 	if (GetState() != asEDefinitionState::Building) return asEDefinitionResult::InvalidState;
-	if (Key.IsZero() || !Name || !Namespace) return asEDefinitionResult::InvalidArgument;
-	if (!*Name)
-	{
-		asSFunctionIdentityDescriptor Identity;
-		if (IsType || !IdentityContext.IsValid() ||
-			IdentityContext->GetIdentityRegistry().ResolveFunction(Key, Identity) != asETypeIdentityStatus::Succeeded ||
-			(Identity.Kind != asEFunctionIdentityKind::ClassDefault))
-			return asEDefinitionResult::InvalidArgument;
-	}
+	if (Key.IsZero() || !Name || !*Name || !Namespace) return asEDefinitionResult::InvalidArgument;
 	if (TypesByKey.Contains(Key) || FunctionsByKey.Contains(Key) || GlobalsByKey.Contains(Key)) return asEDefinitionResult::DuplicateIdentity;
 	if (IsType && TypesByName.Contains(TypeNameKey(IdentityContext.Get(), Key, Namespace, Name))) return asEDefinitionResult::DuplicateName;
 	// The producer must retain its canonical identity registry/context. Nonzero
@@ -1036,12 +1028,9 @@ asEDefinitionResult asCDefinitions::SetFunctionDeclarationFacts(asCScriptFunctio
 std::lock_guard<std::mutex> Lock(MutationMutex);
 	if (GetState() != asEDefinitionState::Building) return asEDefinitionResult::InvalidState;
 	if (!Owns(&Function) || (Owner && !CanReference(Owner))) return asEDefinitionResult::ForeignOwner;
-	if (!Function.metadataSignatureDefined || GenericArity > 1024 || Kind <= asEFunctionIdentityKind::Invalid || Kind > asEFunctionIdentityKind::Conversion || Kind == asEFunctionIdentityKind::ReservedAnonymousFunction)
+	if (!Function.metadataSignatureDefined || GenericArity > 1024 || Kind <= asEFunctionIdentityKind::Invalid || Kind > asEFunctionIdentityKind::Conversion || Kind == asEFunctionIdentityKind::ReservedAnonymousFunction || Kind == asEFunctionIdentityKind::ReservedLegacyDefaults)
 		return asEDefinitionResult::InvalidArgument;
 	if ((Kind == asEFunctionIdentityKind::Global) != (Owner == nullptr)) return asEDefinitionResult::InvalidArgument;
-	if (Kind == asEFunctionIdentityKind::ClassDefault &&
-		(Function.returnType.GetTokenType() != ttVoid || Function.returnType.GetTypeInfo() || Function.returnType.IsReference() ||
-		 Function.parameterTypes.GetLength() != 0 || GenericArity || IsStatic)) return asEDefinitionResult::InvalidSignature;
 	if (Kind == asEFunctionIdentityKind::Conversion &&
 		(Function.parameterTypes.GetLength() != 0 || Function.returnType.GetTokenType() == ttVoid
 			|| Function.returnType.IsReference() || GenericArity || IsStatic))

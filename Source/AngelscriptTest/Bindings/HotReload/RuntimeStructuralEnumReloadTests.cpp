@@ -288,9 +288,9 @@ private:
             + TEXT("int Zero = 0;\nint Trigger() { return 100 / Zero; }\n")
             + (GlobalFailure ? TEXT("int Candidate = Trigger();\n") : TEXT(""))
             + TEXT("int DefaultSeed() { ") + (DefaultFailure ? TEXT("return Trigger();") : Changed ? TEXT("return 5;") : TEXT("return 3;"))
-            + TEXT(" }\nclass UEnumFailureProbe : UObject {\nUPROPERTY() EStructuralRetainedState State;\ndefault State = EStructuralRetainedState::Beta;\nUPROPERTY() int Value = 0;\n")
+            + TEXT(" }\nclass UEnumFailureProbe : UObject {\nUPROPERTY() EStructuralRetainedState State;\nUPROPERTY() int Value = 0;\n")
             + (Changed ? TEXT("UPROPERTY() int Added = 5;\n") : TEXT(""))
-            + TEXT("default Value = DefaultSeed();\nUFUNCTION() int Read() { return Value + (State == EStructuralRetainedState::Beta ? ")
+            + TEXT("UEnumFailureProbe() { State = EStructuralRetainedState::Beta; Value = DefaultSeed(); }\nUFUNCTION() int Read() { return Value + (State == EStructuralRetainedState::Beta ? ")
             + (Changed ? TEXT("7") : TEXT("4")) + TEXT(" : 0); }\n}\n");
     }
     void VerifyFailedEnumReload(bool GlobalFailure)
@@ -334,7 +334,7 @@ private:
         if (!GlobalFailure)
         {
             TestRunner->AddExpectedError(TEXT("Angelscript: Divide by zero"), EAutomationExpectedErrorFlags::Exact, 0);
-            TestRunner->AddExpectedError(TEXT("^Angelscript: (EnumFailure|  (int (Trigger|DefaultSeed)\\(\\)|(?:void )?UEnumFailureProbe::(UEnumFailureProbe|__InitDefaults)\\(\\)) \\| Line [0-9]+ \\| Col [0-9]+)?$"), EAutomationExpectedErrorFlags::Contains, 0);
+            TestRunner->AddExpectedError(TEXT("^Angelscript: (EnumFailure|  (int (Trigger|DefaultSeed)\\(\\)|(?:void )?UEnumFailureProbe::UEnumFailureProbe\\(\\)) \\| Line [0-9]+ \\| Col [0-9]+)?$"), EAutomationExpectedErrorFlags::Contains, 0);
         }
         ASSERT_THAT(IsTrue(Fixture.Write(TEXT("EnumFailure.as"), FailureCode(true, GlobalFailure, !GlobalFailure))));
         const auto Result = Fixture.Runtime.ReloadSources(EAngelscriptSourceReloadMode::Structural);
@@ -520,7 +520,10 @@ public:
 					UPROPERTY()
 					EHotReloadChangedState State;
 
-					default State = EHotReloadChangedState::Alpha;
+					UHotReloadEnumChangedCarrier()
+					{
+						State = EHotReloadChangedState::Alpha;
+					}
 				}
 
 				int RunChangedEnumProbe()
@@ -596,7 +599,10 @@ public:
 					UPROPERTY()
 					EHotReloadChangedState State;
 
-					default State = EHotReloadChangedState::Gamma;
+					UHotReloadEnumChangedCarrier()
+					{
+						State = EHotReloadChangedState::Gamma;
+					}
 				}
 
 				int RunChangedEnumProbe()

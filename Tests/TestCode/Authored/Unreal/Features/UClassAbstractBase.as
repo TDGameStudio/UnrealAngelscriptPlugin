@@ -39,7 +39,10 @@ class AUF_1_UClassAbstractBa_Actor : AActor
 	int32 InitialValue = 11;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_1_UClassAbstractBa_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_1_UClassAbstractBa_CDO()
 {

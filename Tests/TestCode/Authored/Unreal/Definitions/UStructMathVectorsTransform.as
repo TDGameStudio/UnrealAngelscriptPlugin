@@ -39,7 +39,10 @@ class AUD_30_UStructMathVecto_Actor : AActor
 	int32 InitialValue = 240;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_30_UStructMathVecto_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_30_UStructMathVecto_CDO()
 {

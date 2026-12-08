@@ -39,7 +39,10 @@ class AUF_3_UClassNotBluepri_Actor : AActor
 	int32 InitialValue = 13;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_3_UClassNotBluepri_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_3_UClassNotBluepri_CDO()
 {

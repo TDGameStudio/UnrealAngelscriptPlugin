@@ -159,10 +159,6 @@ bool asEmitReturn(asSByteCodeEmitFrame& Frame, asCReturnStmt* Stmt)
 bool asEmitStmt(asSByteCodeEmitFrame& Frame, asCStmt* Stmt)
 {
 	if (!Stmt) return false;
-	if (auto* ClassDefault = dyn_cast<asCClassDefaultStmt>(Stmt))
-	{
-		return asEmitStmt(Frame, ClassDefault->GetStatement());
-	}
 	if (!asEmitNoteSource(Frame, Stmt)) return false;
 	if (!isa<asCCompoundStmt>(Stmt)
 		&& !isa<asCNullStmt>(Stmt)

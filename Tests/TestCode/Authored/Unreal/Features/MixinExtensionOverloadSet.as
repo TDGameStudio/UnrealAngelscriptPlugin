@@ -39,7 +39,10 @@ class AUF_106_MixinExtensionOv_Actor : AActor
 	int32 InitialValue = 116;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_106_MixinExtensionOv_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_106_MixinExtensionOv_CDO()
 {

@@ -95,6 +95,14 @@ bool FAngelscriptClassGenerator::ReinitializeScriptObject(class asCScriptObject*
 	// Construct the C++ part of the angelscript scriptobject
 	new(ScriptObject) asCScriptObject(ObjectTypeToConstruct);
 
+	if (NewClass != nullptr)
+	{
+		if (AActor* Actor = Cast<AActor>(FAngelscriptEngine::AngelscriptToUObject(ScriptObject)))
+		{
+			NewClass->FillComponentVariables(Actor);
+		}
+	}
+
 	// Frozen script definitions publish constructor metadata without a legacy
 	// behaviour id. Match initial UASClass construction's metadata-first lookup.
 	asIScriptFunction* ConstructFunction = nullptr;
@@ -247,7 +255,6 @@ void FAngelscriptClassGenerator::CleanupRemovedClass(TSharedPtr<FAngelscriptClas
 		Class->ScriptTypePtr = nullptr;
 		Class->OwnerScriptEngine = nullptr;
 		Class->ConstructFunction = nullptr;
-		Class->DefaultsFunction = nullptr;
 
 		// Classes that no longer exist should be removed from placement and menus
 		Class->ClassFlags |= CLASS_NotPlaceable;

@@ -39,7 +39,10 @@ class AUF_87_DefaultCdoVector_Actor : AActor
 	int32 InitialValue = 97;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_87_DefaultCdoVector_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_87_DefaultCdoVector_CDO()
 {

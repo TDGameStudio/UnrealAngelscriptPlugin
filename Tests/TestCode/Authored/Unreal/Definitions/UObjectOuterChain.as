@@ -39,7 +39,10 @@ class AUD_81_UObjectOuterChai_Actor : AActor
 	int32 InitialValue = 291;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_81_UObjectOuterChai_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_81_UObjectOuterChai_CDO()
 {

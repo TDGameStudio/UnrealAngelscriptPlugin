@@ -215,7 +215,10 @@ struct FBindFixture_RuntimeNetworkInheritanceTests_NetworkInheritance_0 : ::Ange
 			UCLASS()
 			class ACoverageNetworkingReplicationParent : AActor
 			{
-				default SetReplicates(true);
+				ACoverageNetworkingReplicationParent()
+				{
+					SetReplicates(true);
+				}
 
 				UPROPERTY(Replicated)
 				int ParentReplicatedValue = 11;
@@ -340,8 +343,11 @@ struct FBindFixture_RuntimeNetworkInheritanceTests_NetworkInheritance_0 : ::Ange
 			UCLASS()
 			class ACoverageNetworkingConfigActor : AActor
 			{
-				default SetReplicates(true);
-				default SetReplicateMovement(true);
+				ACoverageNetworkingConfigActor()
+				{
+					SetReplicates(true);
+					SetReplicateMovement(true);
+				}
 
 				UPROPERTY(Replicated)
 				int Health = 100;
@@ -396,7 +402,10 @@ TEST_CASE("AngelscriptBind.Game.NetworkInheritance.ActorReplicationDefaults", "[
 			UCLASS()
 			class ACoverageNetworkingReplicationParent : AActor
 			{
-				default SetReplicates(true);
+				ACoverageNetworkingReplicationParent()
+				{
+					SetReplicates(true);
+				}
 
 				UPROPERTY(Replicated)
 				int ParentReplicatedValue = 11;
@@ -429,8 +438,11 @@ TEST_CASE("AngelscriptBind.Game.NetworkInheritance.ActorReplicationDefaults", "[
 			UCLASS()
 			class ACoverageNetworkingConfigActor : AActor
 			{
-				default SetReplicates(true);
-				default SetReplicateMovement(true);
+				ACoverageNetworkingConfigActor()
+				{
+					SetReplicates(true);
+					SetReplicateMovement(true);
+				}
 
 				UPROPERTY(Replicated)
 				int Health = 100;

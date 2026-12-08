@@ -388,7 +388,10 @@ namespace ActorTest
 UCLASS()
 class ACoverageNetworkingAuthorityBranchActor : AActor
 {
-	default SetReplicates(true);
+	ACoverageNetworkingAuthorityBranchActor()
+	{
+		SetReplicates(true);
+	}
 
 	UPROPERTY()
 	int LastRoleMask = 0;
@@ -441,7 +444,10 @@ class ACoverageNetworkingAuthorityBranchActor : AActor
 UCLASS()
 class ACoverageNetworkingAuthorityBranchActorUnreplicated : AActor
 {
-	default SetReplicates(false);
+	ACoverageNetworkingAuthorityBranchActorUnreplicated()
+	{
+		SetReplicates(false);
+	}
 
 	UPROPERTY()
 	int LastRoleMask = 0;
@@ -745,7 +751,10 @@ class ATestEndOverlapTrigger : AActor
 UCLASS()
 class ACoverageNetworkingRoleQueryActor : AActor
 {
-	default SetReplicates(true);
+	ACoverageNetworkingRoleQueryActor()
+	{
+		SetReplicates(true);
+	}
 
 	/**
 	 * Return the remote role, but only after the local authority checks hold.
@@ -781,7 +790,10 @@ class ACoverageNetworkingRoleQueryActor : AActor
 UCLASS()
 class ACoverageNetworkingRoleQueryActorUnreplicated : AActor
 {
-	default SetReplicates(false);
+	ACoverageNetworkingRoleQueryActorUnreplicated()
+	{
+		SetReplicates(false);
+	}
 
 	/**
 	 * Return the remote role, but only after the local authority checks hold.
@@ -923,8 +935,11 @@ class ACoveragePhysicsActorOverlapGeneratedByMovementActor : AActor
 UCLASS()
 class ACoverageNetworkingConfigActor : AActor
 {
-	default SetReplicates(true);
-	default SetReplicateMovement(true);
+	ACoverageNetworkingConfigActor()
+	{
+		SetReplicates(true);
+		SetReplicateMovement(true);
+	}
 
 	UPROPERTY(Replicated)
 	int Health = 100;
@@ -942,8 +957,11 @@ class ACoverageNetworkingConfigActor : AActor
 UCLASS()
 class ACoverageNetworkingConfigActorUnreplicated : AActor
 {
-	default SetReplicates(false);
-	default SetReplicateMovement(false);
+	ACoverageNetworkingConfigActorUnreplicated()
+	{
+		SetReplicates(false);
+		SetReplicateMovement(false);
+	}
 
 	UPROPERTY()
 	int Health = 0;

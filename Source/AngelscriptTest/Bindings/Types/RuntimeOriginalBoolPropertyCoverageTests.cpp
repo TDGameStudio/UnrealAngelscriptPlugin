@@ -773,7 +773,10 @@ TEST_CLASS_WITH_FLAGS(OriginalBoolPropertyCoverage,"Angelscript.UnitTest.Binding
 			UCLASS()
 			class ACoverageBoolReplicationActor : AActor
 			{
-				default SetReplicates(true);
+				ACoverageBoolReplicationActor()
+				{
+					SetReplicates(true);
+				}
 
 				UPROPERTY(Replicated)
 				bool bReplicatedFlag = true;

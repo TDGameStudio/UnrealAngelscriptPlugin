@@ -3,7 +3,7 @@
 Covers UE-specific language sugar & directives:
 1. Compile-time `FString::Format(...)` with width/precision/sign/fill format specifiers.
 2. Name literals `FName("Literal")`, Text literals `FText::FromString(...)`, UENUM + UMETA(DisplayName=...).
-3. UE preprocessor flags (`#if EDITOR`, `#if TEST`, etc.) and default statements.
+3. UE preprocessor flags (`#if EDITOR`, `#if TEST`, etc.) and UCLASS constructors.
 4. Strictly excludes retired `asset` syntax and `BlueprintGetter`/`BlueprintSetter`.
 """
 

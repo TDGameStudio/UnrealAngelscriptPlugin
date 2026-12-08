@@ -892,9 +892,12 @@ public:
 				UPROPERTY()
 				FString Name = "Base";
 
-				default Health = 200;
-				default Speed = 600.0f;
-				default Name = "Single";
+				ACoverageClassFeaturesSingleDefaultActor()
+				{
+					Health = 200;
+					Speed = 600.0f;
+					Name = "Single";
+				}
 			}
 
 			UCLASS()
@@ -907,7 +910,10 @@ public:
 			UCLASS()
 			class ACoverageClassFeaturesInheritedDefaultLeafActor : ACoverageClassFeaturesInheritedDefaultBaseActor
 			{
-				default InheritedHealth = 300;
+				ACoverageClassFeaturesInheritedDefaultLeafActor()
+				{
+					InheritedHealth = 300;
+				}
 
 				UPROPERTY()
 				int Armor = 50;
@@ -996,8 +1002,11 @@ public:
 				UPROPERTY(Replicated)
 				int ReplicatedValue = 1;
 
-				default SetReplicates(true);
-				default SetReplicateMovement(true);
+				ACoverageClassFeaturesDefaultMethodActor()
+				{
+					SetReplicates(true);
+					SetReplicateMovement(true);
+				}
 			}
 			)AS")),
 			TEXT("ACoverageClassFeaturesDefaultMethodActor"));
@@ -1056,15 +1065,18 @@ public:
 				UPROPERTY(DefaultComponent, Attach=Root)
 				UStaticMeshComponent Mesh;
 
-				default Tags.Add(FName("Base"));
-				default Tags.Add(FName("Shared"));
-				default Tags.Add(FName("Leaf"));
-				default DefaultNames.Add(FName("Base"));
-				default DefaultNames.Add(FName("Shared"));
-				default DefaultNames.Add(FName("Leaf"));
-				default Mesh.SetCastShadow(false);
-				default Mesh.SetRelativeLocation(FVector(12.0f, 34.0f, 56.0f));
-				default Mesh.SetVisibility(false);
+				ACoverageClassFeaturesDefaultContainerComponentActor()
+				{
+					Tags.Add(FName("Base"));
+					Tags.Add(FName("Shared"));
+					Tags.Add(FName("Leaf"));
+					DefaultNames.Add(FName("Base"));
+					DefaultNames.Add(FName("Shared"));
+					DefaultNames.Add(FName("Leaf"));
+					Mesh.SetCastShadow(false);
+					Mesh.SetRelativeLocation(FVector(12.0f, 34.0f, 56.0f));
+					Mesh.SetVisibility(false);
+				}
 
 				UPROPERTY()
 				int NameCount = 0;
@@ -1556,9 +1568,12 @@ public:
 				UPROPERTY()
 				FString Name = "Base";
 
-				default Health = 200;
-				default Speed = 600.0f;
-				default Name = "Single";
+				ACoverageClassFeaturesSingleDefaultActor()
+				{
+					Health = 200;
+					Speed = 600.0f;
+					Name = "Single";
+				}
 			}
 
 			UCLASS()
@@ -1571,7 +1586,10 @@ public:
 			UCLASS()
 			class ACoverageClassFeaturesInheritedDefaultLeafActor : ACoverageClassFeaturesInheritedDefaultBaseActor
 			{
-				default InheritedHealth = 300;
+				ACoverageClassFeaturesInheritedDefaultLeafActor()
+				{
+					InheritedHealth = 300;
+				}
 
 				UPROPERTY()
 				int Armor = 50;
@@ -1681,15 +1699,18 @@ public:
 				UPROPERTY(DefaultComponent, Attach=Root)
 				UStaticMeshComponent Mesh;
 
-				default Tags.Add(FName("Base"));
-				default Tags.Add(FName("Shared"));
-				default Tags.Add(FName("Leaf"));
-				default DefaultNames.Add(FName("Base"));
-				default DefaultNames.Add(FName("Shared"));
-				default DefaultNames.Add(FName("Leaf"));
-				default Mesh.SetCastShadow(false);
-				default Mesh.SetRelativeLocation(FVector(12.0f, 34.0f, 56.0f));
-				default Mesh.SetVisibility(false);
+				ACoverageClassFeaturesDefaultContainerComponentActor()
+				{
+					Tags.Add(FName("Base"));
+					Tags.Add(FName("Shared"));
+					Tags.Add(FName("Leaf"));
+					DefaultNames.Add(FName("Base"));
+					DefaultNames.Add(FName("Shared"));
+					DefaultNames.Add(FName("Leaf"));
+					Mesh.SetCastShadow(false);
+					Mesh.SetRelativeLocation(FVector(12.0f, 34.0f, 56.0f));
+					Mesh.SetVisibility(false);
+				}
 
 				UPROPERTY()
 				int NameCount = 0;

@@ -39,7 +39,10 @@ class AUF_46_UFunctionCallInE_Actor : AActor
 	int32 InitialValue = 56;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_46_UFunctionCallInE_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_46_UFunctionCallInE_CDO()
 {

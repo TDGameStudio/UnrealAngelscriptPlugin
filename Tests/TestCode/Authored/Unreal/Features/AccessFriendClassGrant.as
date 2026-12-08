@@ -39,7 +39,10 @@ class AUF_80_AccessFriendClas_Actor : AActor
 	int32 InitialValue = 90;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_80_AccessFriendClas_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_80_AccessFriendClas_CDO()
 {

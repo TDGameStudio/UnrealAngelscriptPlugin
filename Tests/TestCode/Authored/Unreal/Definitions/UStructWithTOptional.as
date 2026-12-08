@@ -39,7 +39,10 @@ class AUD_6_UStructWithTOpti_Actor : AActor
 	int32 InitialValue = 216;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_6_UStructWithTOpti_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_6_UStructWithTOpti_CDO()
 {

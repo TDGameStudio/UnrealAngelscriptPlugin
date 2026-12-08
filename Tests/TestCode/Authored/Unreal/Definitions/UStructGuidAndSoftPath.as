@@ -39,7 +39,10 @@ class AUD_33_UStructGuidAndSo_Actor : AActor
 	int32 InitialValue = 243;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_33_UStructGuidAndSo_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_33_UStructGuidAndSo_CDO()
 {

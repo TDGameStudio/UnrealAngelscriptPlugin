@@ -39,7 +39,10 @@ class AUD_17_UStructCopyAndAs_Actor : AActor
 	int32 InitialValue = 227;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_17_UStructCopyAndAs_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_17_UStructCopyAndAs_CDO()
 {

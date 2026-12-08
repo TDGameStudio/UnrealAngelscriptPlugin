@@ -39,7 +39,10 @@ class AUD_52_UEnumComparisonO_Actor : AActor
 	int32 InitialValue = 262;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_52_UEnumComparisonO_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_52_UEnumComparisonO_CDO()
 {

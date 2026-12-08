@@ -39,7 +39,10 @@ class AUD_84_UClassIsChildOfC_Actor : AActor
 	int32 InitialValue = 294;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_84_UClassIsChildOfC_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_84_UClassIsChildOfC_CDO()
 {

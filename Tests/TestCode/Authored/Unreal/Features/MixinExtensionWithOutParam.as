@@ -39,7 +39,10 @@ class AUF_105_MixinExtensionWi_Actor : AActor
 	int32 InitialValue = 115;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_105_MixinExtensionWi_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_105_MixinExtensionWi_CDO()
 {

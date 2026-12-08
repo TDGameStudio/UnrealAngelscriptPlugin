@@ -39,7 +39,10 @@ class AUD_40_UEnumTooltipMeta_Actor : AActor
 	int32 InitialValue = 250;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_40_UEnumTooltipMeta_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_40_UEnumTooltipMeta_CDO()
 {

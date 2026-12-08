@@ -16,7 +16,7 @@ namespace
 			TypeAliasDecl, CallExpr, MemberExpr, ExplicitCast, ConstructExpr,
 			StringLiteral,
 			ThisExpr, ReservedAnonymousFunction, InitListExpr, ValueInitExpr, DeclGroupStmt,
-			ClassDefaultStmt, ForStmt, SwitchStmt, CaseStmt, DefaultStmt,
+			ReservedLegacyDefaultStmt, ForStmt, SwitchStmt, CaseStmt, DefaultStmt,
 			ForeachStmt,
 			AccessSpecifierDecl, UserConversion, DefaultArgument,
 		};
@@ -274,7 +274,6 @@ namespace
 				case asEStmtKind::DefaultArgumentExpr: return asEASTCodecPayloadTag::DefaultArgument;
 				case asEStmtKind::ValueInitExpr: return asEASTCodecPayloadTag::ValueInitExpr;
 				case asEStmtKind::DeclGroupStmt: return asEASTCodecPayloadTag::DeclGroupStmt;
-				case asEStmtKind::ClassDefaultStmt: return asEASTCodecPayloadTag::ClassDefaultStmt;
 				case asEStmtKind::For: return asEASTCodecPayloadTag::ForStmt;
 				case asEStmtKind::Switch: return asEASTCodecPayloadTag::SwitchStmt;
 				case asEStmtKind::Case: return asEASTCodecPayloadTag::CaseStmt;
@@ -319,7 +318,9 @@ namespace
 				return static_cast<asEASTCodecPayloadTag>(VariantIndex - 1);
 			if (VariantIndex < 28)
 				return static_cast<asEASTCodecPayloadTag>(VariantIndex - 2);
-			return static_cast<asEASTCodecPayloadTag>(VariantIndex - 1);
+			if (VariantIndex < 31)
+				return static_cast<asEASTCodecPayloadTag>(VariantIndex - 1);
+			return static_cast<asEASTCodecPayloadTag>(VariantIndex);
 		}
 
 		bool CodecValidateAccessSpecifierPayload(
@@ -441,20 +442,17 @@ namespace
 					| static_cast<uint16>(asEFunctionModifiers::Deprecated)
 					| static_cast<uint16>(asEFunctionModifiers::Defaults)
 					| static_cast<uint16>(asEFunctionModifiers::UnsafeDuringConstruction);
-				const bool bImplicitFunction = Function->FunctionKind == asEFunctionKind::ClassDefault;
-				if (Function->Name.IsEmpty() != bImplicitFunction
-					|| bImplicitFunction == Function->ReturnTypeSyntax.bPresent
+				if (Function->Name.IsEmpty()
+					|| !Function->ReturnTypeSyntax.bPresent
 					|| !CodecIsValidTypeSyntaxForRecord(Function->ReturnTypeSyntax, R)
 					|| !CodecEnumAtMost(Function->FunctionKind, asEFunctionKind::Conversion)
 					|| Function->FunctionKind == asEFunctionKind::ReservedAnonymousFunction
+					|| Function->FunctionKind == asEFunctionKind::ReservedLegacyDefaults
 					|| (Function->FunctionKind == asEFunctionKind::Conversion
 						&& !CodecIsConversionFunctionName(Function->Name))
 					|| (static_cast<uint16>(Function->Modifiers) & ~ValidModifiers) != 0
 					|| !((!Function->bHasDeferredBody && CodecIsEmptyAnchor(Function->DeferredBodySource))
 						|| (Function->bHasDeferredBody && CodecAnchorWithin(Function->DeferredBodySource, R.Source)))) return false;
-				if (Function->FunctionKind != asEFunctionKind::ClassDefault && !Function->DeferredStatementSources.IsEmpty()) return false;
-				for (const asSStableSourceAnchor& Source : Function->DeferredStatementSources)
-					if (!CodecAnchorWithin(Source, R.Source)) return false;
 				return true;
 			}
 			if (const auto* Callable = R.Payload.TryGet<asSASTCallableTypeDeclPayload>()) return !Callable->Name.IsEmpty() && Callable->ReturnTypeSyntax.bPresent && CodecIsValidTypeSyntaxForRecord(Callable->ReturnTypeSyntax, R);
@@ -513,8 +511,6 @@ namespace
 			}
 			if (const auto* Group = R.Payload.TryGet<asSASTDeclGroupStmtPayload>())
 				return Group->DeclarationCount >= 2 && Group->DeclarationCount == static_cast<uint32>(R.Children.Num());
-			if (const auto* ClassDefault = R.Payload.TryGet<asSASTClassDefaultStmtPayload>())
-				return CodecAnchorWithin(ClassDefault->KeywordSource, R.Source);
 			if (const auto* For = R.Payload.TryGet<asSASTForStmtPayload>())
 				return CodecAnchorWithin(For->HeaderSource, R.Source);
 			if (const auto* Switch = R.Payload.TryGet<asSASTSwitchStmtPayload>())
@@ -672,8 +668,6 @@ namespace
 				}
 				return true;
 			}
-			case asEStmtKind::ClassDefaultStmt:
-				return Record.Children.Num() == 1 && CodecIsStmtRecord(Child(0));
 			case asEStmtKind::Switch:
 			{
 				const auto* Payload = Record.TryGetPayload<asSASTSwitchStmtPayload>();
@@ -1060,7 +1054,7 @@ namespace
 			else if (const auto* Record = Payload.TryGet<asSASTRecordDeclPayload>()) { W.String(Record->Name); W.U8(static_cast<uint8>(Record->DeclaredTypeKind)); W.U32(static_cast<uint32>(Record->UnresolvedBases.Num())); for (const FString& Base : Record->UnresolvedBases) W.String(Base); W.U8(static_cast<uint8>(Record->Modifiers)); }
 			else if (const auto* Variable = Payload.TryGet<asSASTVarDeclPayload>()) { W.String(Variable->Name); CodecWriteTypeSyntax(W, Variable->TypeSyntax); W.Bool(Variable->bHasDeferredInitializer); if (Variable->bHasDeferredInitializer) CodecWriteAnchor(W, Variable->DeferredInitializerSource); }
 			else if (const auto* Constant = Payload.TryGet<asSASTEnumConstantDeclPayload>()) { W.String(Constant->Name); W.U64(static_cast<uint64>(Constant->Value)); W.Bool(Constant->bExplicitValue); W.Bool(Constant->bResolvedValue); W.Bool(Constant->bHasDeferredInitializer); if (Constant->bHasDeferredInitializer) CodecWriteAnchor(W, Constant->DeferredInitializerSource); }
-			else if (const auto* Function = Payload.TryGet<asSASTFunctionDeclPayload>()) { W.String(Function->Name); CodecWriteTypeSyntax(W, Function->ReturnTypeSyntax); W.Bool(Function->bConstMethod); W.U8(static_cast<uint8>(Function->FunctionKind)); W.U16(static_cast<uint16>(Function->Modifiers)); W.Bool(Function->bHasDeferredBody); if (Function->bHasDeferredBody) CodecWriteAnchor(W, Function->DeferredBodySource); W.U32(static_cast<uint32>(Function->DeferredStatementSources.Num())); for (const asSStableSourceAnchor& Source : Function->DeferredStatementSources) CodecWriteAnchor(W, Source); }
+			else if (const auto* Function = Payload.TryGet<asSASTFunctionDeclPayload>()) { W.String(Function->Name); CodecWriteTypeSyntax(W, Function->ReturnTypeSyntax); W.Bool(Function->bConstMethod); W.U8(static_cast<uint8>(Function->FunctionKind)); W.U16(static_cast<uint16>(Function->Modifiers)); W.Bool(Function->bHasDeferredBody); if (Function->bHasDeferredBody) CodecWriteAnchor(W, Function->DeferredBodySource); W.U32(0); }
 			else if (const auto* Callable = Payload.TryGet<asSASTCallableTypeDeclPayload>()) { W.String(Callable->Name); CodecWriteTypeSyntax(W, Callable->ReturnTypeSyntax); W.Bool(Callable->bMulticast); }
 			else if (const auto* Access = Payload.TryGet<asSASTAccessSpecifierDeclPayload>())
 			{
@@ -1112,7 +1106,6 @@ namespace
 			else if (const auto* NativeDefault = Payload.TryGet<asSASTDefaultArgumentPayload>()) W.U32(static_cast<uint32>(NativeDefault->NativeParameterIndex));
 			else if (const auto* Initializer = Payload.TryGet<asSASTInitListExprPayload>()) { W.Key(Initializer->InitializerIdentity); W.U32(static_cast<uint32>(Initializer->ElementPatternIndices.Num())); for (int32 Index : Initializer->ElementPatternIndices) W.U32(static_cast<uint32>(Index)); }
 			else if (const auto* Group = Payload.TryGet<asSASTDeclGroupStmtPayload>()) W.U32(Group->DeclarationCount);
-			else if (const auto* ClassDefault = Payload.TryGet<asSASTClassDefaultStmtPayload>()) CodecWriteAnchor(W, ClassDefault->KeywordSource);
 			else if (const auto* For = Payload.TryGet<asSASTForStmtPayload>()) { W.U32(For->InitializerCount); W.Bool(For->bHasCondition); W.U32(For->IncrementCount); CodecWriteAnchor(W, For->HeaderSource); }
 			else if (const auto* Switch = Payload.TryGet<asSASTSwitchStmtPayload>()) { W.U32(Switch->ClauseCount); W.U32(Switch->DefaultOrdinal); CodecWriteAnchor(W, Switch->HeaderSource); }
 			else if (const auto* Case = Payload.TryGet<asSASTCaseStmtPayload>()) { W.U32(Case->StatementCount); W.U64(Case->ResolvedValueBits); CodecWriteAnchor(W, Case->KeywordSource); CodecWriteAnchor(W, Case->ColonSource); }
@@ -1200,8 +1193,7 @@ namespace
 					|| !R.Bool(P.bHasDeferredBody) || (P.bHasDeferredBody && !CodecReadAnchor(R, P.DeferredBodySource))) return asEASTCodecStatus::Malformed;
 				uint32 DeferredCount = 0; auto DeferredStatus = CodecReadCount(R, DeferredCount, Items, B);
 				if (DeferredStatus != asEASTCodecStatus::Succeeded) return DeferredStatus;
-				P.DeferredStatementSources.Reserve(DeferredCount);
-				for (uint32 I = 0; I < DeferredCount; ++I) { asSStableSourceAnchor Source; if (!CodecReadAnchor(R, Source)) return asEASTCodecStatus::Malformed; P.DeferredStatementSources.Add(MoveTemp(Source)); }
+				if (DeferredCount != 0) return asEASTCodecStatus::Malformed;
 				P.FunctionKind = static_cast<asEFunctionKind>(FunctionKind); P.Modifiers = static_cast<asEFunctionModifiers>(Modifiers); CodecSetPayload(Out, MoveTemp(P)); break;
 			}
 			case asEASTCodecPayloadTag::CallableTypeDecl: { asSASTCallableTypeDeclPayload P; if (!R.String(P.Name)) return asEASTCodecStatus::Malformed; auto S = CodecReadTypeSyntax(R, P.ReturnTypeSyntax, Items, B); if (S != asEASTCodecStatus::Succeeded) return S; if (!R.Bool(P.bMulticast)) return asEASTCodecStatus::Malformed; CodecSetPayload(Out, MoveTemp(P)); break; }
@@ -1299,7 +1291,7 @@ namespace
 			case asEASTCodecPayloadTag::DefaultArgument: { uint32 Index = 0; if (!R.U32(Index)) return asEASTCodecStatus::Malformed; CodecSetPayload(Out, asSASTDefaultArgumentPayload{static_cast<int32>(Index)}); break; }
 			case asEASTCodecPayloadTag::ValueInitExpr: CodecSetPayload(Out, asSASTValueInitExprPayload{}); break;
 			case asEASTCodecPayloadTag::DeclGroupStmt: { asSASTDeclGroupStmtPayload P; if (!R.U32(P.DeclarationCount)) return asEASTCodecStatus::Malformed; CodecSetPayload(Out, P); break; }
-			case asEASTCodecPayloadTag::ClassDefaultStmt: { asSASTClassDefaultStmtPayload P; if (!CodecReadAnchor(R, P.KeywordSource)) return asEASTCodecStatus::Malformed; CodecSetPayload(Out, MoveTemp(P)); break; }
+			case asEASTCodecPayloadTag::ReservedLegacyDefaultStmt: return asEASTCodecStatus::Malformed;
 			case asEASTCodecPayloadTag::ForStmt: { asSASTForStmtPayload P; if (!R.U32(P.InitializerCount) || !R.Bool(P.bHasCondition) || !R.U32(P.IncrementCount) || !CodecReadAnchor(R, P.HeaderSource)) return asEASTCodecStatus::Malformed; CodecSetPayload(Out, MoveTemp(P)); break; }
 			case asEASTCodecPayloadTag::SwitchStmt: { asSASTSwitchStmtPayload P; if (!R.U32(P.ClauseCount) || !R.U32(P.DefaultOrdinal) || !CodecReadAnchor(R, P.HeaderSource)) return asEASTCodecStatus::Malformed; CodecSetPayload(Out, MoveTemp(P)); break; }
 			case asEASTCodecPayloadTag::CaseStmt: { asSASTCaseStmtPayload P; if (!R.U32(P.StatementCount) || !R.U64(P.ResolvedValueBits) || !CodecReadAnchor(R, P.KeywordSource) || !CodecReadAnchor(R, P.ColonSource)) return asEASTCodecStatus::Malformed; CodecSetPayload(Out, MoveTemp(P)); break; }

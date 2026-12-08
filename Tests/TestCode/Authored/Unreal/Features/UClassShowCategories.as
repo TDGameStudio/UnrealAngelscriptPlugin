@@ -39,7 +39,10 @@ class AUF_9_UClassShowCatego_Actor : AActor
 	int32 InitialValue = 19;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_9_UClassShowCatego_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_9_UClassShowCatego_CDO()
 {

@@ -30,10 +30,10 @@ namespace AngelscriptRuntimeStructuralStructMigrationTests
         {
             const FString Source = FString(TEXT("USTRUCT()\nstruct FStructuralLivePayload {\nUPROPERTY() int Value = 3;\nUPROPERTY() FString Label = \"initial\";\n"))
                 + (Changed ? TEXT("UPROPERTY() int Bonus = 7;\n") : TEXT(""))
-                + TEXT("}\nclass AStructuralPayloadActor : AActor {\nUPROPERTY() FStructuralLivePayload Payload;\ndefault Payload.Value = ")
+                + TEXT("}\nclass AStructuralPayloadActor : AActor {\nUPROPERTY() FStructuralLivePayload Payload;\nAStructuralPayloadActor() { Payload.Value = ")
                 + (Changed ? TEXT("5") : TEXT("3"))
-                + TEXT(";\ndefault Payload.Label = \"") + (Changed ? TEXT("new-default") : TEXT("initial"))
-                + TEXT("\";\nUFUNCTION() int Read() { return Payload.Value")
+                + TEXT("; Payload.Label = \"") + (Changed ? TEXT("new-default") : TEXT("initial"))
+                + TEXT("\"; }\nUFUNCTION() int Read() { return Payload.Value")
                 + (Changed ? TEXT(" + Payload.Bonus") : TEXT("")) + TEXT("; }\n}\n");
             return IFileManager::Get().MakeDirectory(*Root, true)
                 && FFileHelper::SaveStringToFile(Source, *(Root / TEXT("StructMigration.as")));

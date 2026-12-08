@@ -2,8 +2,6 @@
 #include "StaticJIT/NativeCalls/AngelscriptStaticJITNativeCallables.h"
 
 #include "CoreGlobals.h"
-#include "Engine/Engine.h"
-#include "Kismet/KismetSystemLibrary.h"
 
 #include "AngelscriptEngine.h"
 
@@ -165,20 +163,6 @@ void FAngelscriptLoggingBinds::ThrowIf(const bool bCondition, const FString& Tex
 	}
 }
 
-void AngelscriptStaticJITNativeCallables::Print(
-	const FString& Text,
-	const float Duration,
-	const FLinearColor Color)
-{
-	UKismetSystemLibrary::PrintString(
-		FAngelscriptEngine::TryGetCurrentWorldContextObject(),
-		Text,
-		true,
-		Duration > 0.f,
-		Color,
-		Duration);
-}
-
 #if WITH_ANGELSCRIPT_UNITTESTS
 int32 AngelscriptStaticJITNativeCallables::RuntimeThunkProbe(
 	const FString& Text)
@@ -199,104 +183,4 @@ int32 AngelscriptStaticJITNativeCallables::GetRuntimeThunkProbeCountForTesting()
 	return GStaticJITRuntimeThunkProbeCountForTesting.load(
 		std::memory_order_acquire);
 }
-
-void AngelscriptStaticJITNativeCallables::ResetPrintCallCountForTesting()
-{
-	GStaticJITPrintCallCountForTesting.store(
-		0, std::memory_order_release);
-}
-
-int32 AngelscriptStaticJITNativeCallables::GetPrintCallCountForTesting()
-{
-	return GStaticJITPrintCallCountForTesting.load(
-		std::memory_order_acquire);
-}
 #endif
-
-void FAngelscriptLoggingBinds::PrintFromObject(
-	const UObject* WorldContextObject,
-	const FString& Text,
-	const float Duration,
-	const FLinearColor Color)
-{
-	UKismetSystemLibrary::PrintString(WorldContextObject, Text, true, true, Color, Duration);
-}
-
-void FAngelscriptLoggingBinds::PrintToScreen(
-	const FString& Text,
-	const float Duration,
-	const FLinearColor Color)
-{
-	UKismetSystemLibrary::PrintString(
-		FAngelscriptEngine::TryGetCurrentWorldContextObject(),
-		Text,
-		true,
-		false,
-		Color,
-		Duration);
-}
-
-void FAngelscriptLoggingBinds::PrintDirectToScreen(
-	const FString& Text,
-	const float Duration,
-	const FLinearColor Color)
-{
-	if (GEngine != nullptr)
-	{
-		GEngine->AddOnScreenDebugMessage(-1, Duration, Color.ToFColor(true), Text);
-		UE_LOG(
-			Angelscript,
-			Display,
-			TEXT("[Display] PrintDirectToScreen queued: ScreenMessages=%s, EngineScreen=%s, EngineDisplay=%s, Text=%s"),
-			GAreScreenMessagesEnabled ? TEXT("true") : TEXT("false"),
-			GEngine->bEnableOnScreenDebugMessages ? TEXT("true") : TEXT("false"),
-			GEngine->bEnableOnScreenDebugMessagesDisplay ? TEXT("true") : TEXT("false"),
-			*Text);
-	}
-}
-
-void FAngelscriptLoggingBinds::DrawDebugStringFromObject(
-	const UObject* WorldContextObject,
-	const FVector& TextLocation,
-	const FString& Text,
-	const float Duration,
-	const FLinearColor Color)
-{
-	UKismetSystemLibrary::DrawDebugString(
-		WorldContextObject,
-		TextLocation,
-		Text,
-		nullptr,
-		Color,
-		Duration);
-}
-
-void FAngelscriptLoggingBinds::PrintWarning(
-	const FString& Text,
-	const float Duration,
-	const FLinearColor Color)
-{
-	const FString WarningText = FString::Printf(TEXT("[Warning] ")) + Text;
-	UKismetSystemLibrary::PrintString(
-		FAngelscriptEngine::TryGetCurrentWorldContextObject(),
-		WarningText,
-		true,
-		true,
-		Color,
-		Duration);
-}
-
-void FAngelscriptLoggingBinds::PrintError(
-	const FString& Text,
-	const float Duration,
-	const FLinearColor Color)
-{
-	const FString ErrorText = FString::Printf(TEXT("[Error] ")) + Text;
-	UKismetSystemLibrary::PrintString(
-		FAngelscriptEngine::TryGetCurrentWorldContextObject(),
-		ErrorText,
-		true,
-		true,
-		Color,
-		Duration);
-}

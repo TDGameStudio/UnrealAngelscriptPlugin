@@ -39,7 +39,10 @@ class AUD_4_UStructWithTMap_Actor : AActor
 	int32 InitialValue = 214;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_4_UStructWithTMap_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_4_UStructWithTMap_CDO()
 {

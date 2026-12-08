@@ -39,7 +39,10 @@ class AUD_61_AActorWithOverla_Actor : AActor
 	int32 InitialValue = 271;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_61_AActorWithOverla_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_61_AActorWithOverla_CDO()
 {

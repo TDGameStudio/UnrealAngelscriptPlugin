@@ -39,7 +39,10 @@ class AUF_50_UFunctionMetaAut_Actor : AActor
 	int32 InitialValue = 60;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_50_UFunctionMetaAut_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_50_UFunctionMetaAut_CDO()
 {

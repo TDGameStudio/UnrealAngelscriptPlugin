@@ -24,12 +24,7 @@
  * Logging-Behavior_02-warning-if
  * throw
  * throw-if
- * print-from-object
- * print-to-screen
- * print-direct-to-screen
- * draw-debug-string-from-object
- * print-warning
- * print-error
+ * kismet-print-string
  */
 /**
  * @begin log-info
@@ -481,139 +476,26 @@ bool ObserveThrowIfNominal()
 }
 /** @end */
 /**
- * @begin print-from-object
- * @summary borrowed to resolve the world and is not owned by the print call.
+ * @begin kismet-print-string
+ * @summary verify UKismetSystemLibrary::PrintString is callable directly from script.
  * @topic Unreal
  */
 /**
- * @function ObservePrintFromObjectNominal
- * @summary borrowed to resolve the world and is not owned by the print call.
- * @covers Logging.print-from-object
+ * @function ObserveKismetPrintStringNominal
+ * @summary verify UKismetSystemLibrary::PrintString is callable directly from script.
+ * @covers Logging.kismet-print-string
  * @inputs Logging values exercised by this observe
  * @return true when the observe comparison holds
  */
 //
 
-bool ObservePrintFromObjectNominal()
-{
-	UObject Context = nullptr;
-	FString Text = "nominal";
-	PrintFromObject(Context, Text);
-	PrintFromObject(Context, Text, 0.0, FLinearColor::LucBlue);
-	return Context == nullptr && Text == "nominal";
-}
-/** @end */
-/**
- * @begin print-to-screen
- * @summary borrowed to resolve the world and is not owned by the print call.
- * @topic Unreal
- */
-/**
- * @function ObservePrintToScreenNominal
- * @summary borrowed to resolve the world and is not owned by the print call.
- * @covers Logging.print-to-screen
- * @inputs Logging values exercised by this observe
- * @return true when the observe comparison holds
- */
-//
-
-bool ObservePrintToScreenNominal()
+bool ObserveKismetPrintStringNominal()
 {
 	FString Text = "nominal";
 	FString Empty;
-	PrintToScreen(Text);
-	PrintToScreen(Text, 0.0, FLinearColor::LucBlue);
-	PrintToScreen(Empty);
+	UKismetSystemLibrary::PrintString(Text, true, true, FLinearColor::LucBlue, 2.0f);
+	UKismetSystemLibrary::PrintString(Text, true, false, FLinearColor::LucBlue, 0.0f);
+	UKismetSystemLibrary::PrintString(Empty, false, false);
 	return Text == "nominal" && Empty.Len() == 0;
-}
-/** @end */
-/**
- * @begin print-direct-to-screen
- * @summary borrowed to resolve the world and is not owned by the print call.
- * @topic Unreal
- */
-/**
- * @function ObservePrintDirectToScreenNominal
- * @summary borrowed to resolve the world and is not owned by the print call.
- * @covers Logging.print-direct-to-screen
- * @inputs Logging values exercised by this observe
- * @return true when the observe comparison holds
- */
-//
-
-bool ObservePrintDirectToScreenNominal()
-{
-	FString Text = "nominal";
-	PrintDirectToScreen(Text);
-	PrintDirectToScreen(Text, 5.0, FLinearColor::LucBlue);
-	return Text == "nominal";
-}
-/** @end */
-/**
- * @begin draw-debug-string-from-object
- * @summary borrowed to resolve the world and is not owned by the print call.
- * @topic Unreal
- */
-/**
- * @function ObserveDrawDebugStringFromObjectNominal
- * @summary borrowed to resolve the world and is not owned by the print call.
- * @covers Logging.draw-debug-string-from-object
- * @inputs Logging values exercised by this observe
- * @return true when the observe comparison holds
- */
-//
-
-bool ObserveDrawDebugStringFromObjectNominal()
-{
-	UObject Context = nullptr;
-	FVector Location = FVector::ZeroVector;
-	FString Text = "nominal";
-	DrawDebugStringFromObject(Context, Location, Text);
-	DrawDebugStringFromObject(Context, Location, Text, 5.0, FLinearColor::White);
-	return Context == nullptr && Location.Equals(FVector::ZeroVector) && Text == "nominal";
-}
-/** @end */
-/**
- * @begin print-warning
- * @summary borrowed to resolve the world and is not owned by the print call.
- * @topic Unreal
- */
-/**
- * @function ObservePrintWarningNominal
- * @summary borrowed to resolve the world and is not owned by the print call.
- * @covers Logging.print-warning
- * @inputs Logging values exercised by this observe
- * @return true when the observe comparison holds
- */
-//
-
-bool ObservePrintWarningNominal()
-{
-	FString Text = "nominal";
-	PrintWarning(Text);
-	PrintWarning(Text, 8.0, FLinearColor::Yellow);
-	return Text == "nominal";
-}
-/** @end */
-/**
- * @begin print-error
- * @summary borrowed to resolve the world and is not owned by the print call.
- * @topic Unreal
- */
-/**
- * @function ObservePrintErrorNominal
- * @summary borrowed to resolve the world and is not owned by the print call.
- * @covers Logging.print-error
- * @inputs Logging values exercised by this observe
- * @return true when the observe comparison holds
- */
-//
-
-bool ObservePrintErrorNominal()
-{
-	FString Text = "nominal";
-	PrintError(Text);
-	PrintError(Text, 8.0, FLinearColor::Red);
-	return Text == "nominal";
 }
 /** @end */

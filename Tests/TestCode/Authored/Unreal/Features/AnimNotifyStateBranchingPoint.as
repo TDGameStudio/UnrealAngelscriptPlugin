@@ -39,7 +39,10 @@ class AUF_125_AnimNotifyStateB_Actor : AActor
 	int32 InitialValue = 135;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_125_AnimNotifyStateB_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_125_AnimNotifyStateB_CDO()
 {

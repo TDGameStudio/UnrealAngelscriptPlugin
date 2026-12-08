@@ -39,7 +39,10 @@ class AUD_107_ModuleForwardCla_Actor : AActor
 	int32 InitialValue = 317;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_107_ModuleForwardCla_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_107_ModuleForwardCla_CDO()
 {

@@ -71,7 +71,6 @@ namespace
 	FAngelscriptEditorModuleAssetListPopupTestHooks GAssetListPopupTestHooks;
 	FAngelscriptEditorModuleCreateBlueprintPopupTestHooks GCreateBlueprintPopupTestHooks;
 	TFunction<bool(const TCHAR*, const TCHAR*, const TCHAR*)> GPlatformExecuteOverrideForTesting;
-	TFunction<void()> GSnippetRunnerOpenOverrideForTesting;
 	TFunction<void()> GStaticJITRefreshOverrideForTesting;
 	TFunction<void()> GClassViewerRefreshOverrideForTesting;
 	TFunction<void()> GOnEngineInitDoneOverrideForTesting;
@@ -436,17 +435,6 @@ namespace
 
 		return FPlatformMisc::OsExecute(CommandType, Command, CommandLine);
 	}
-
-	void OpenSnippetRunnerWindowForEditorModule()
-	{
-#if WITH_DEV_AUTOMATION_TESTS
-		if (GSnippetRunnerOpenOverrideForTesting)
-		{
-			GSnippetRunnerOpenOverrideForTesting();
-			return;
-		}
-#endif
-	}
 }
 
 #if WITH_DEV_AUTOMATION_TESTS
@@ -488,16 +476,6 @@ void FAngelscriptEditorModuleTestAccess::SetPlatformExecuteOverride(TFunction<bo
 void FAngelscriptEditorModuleTestAccess::ResetPlatformExecuteOverride()
 {
 	GPlatformExecuteOverrideForTesting = nullptr;
-}
-
-void FAngelscriptEditorModuleTestAccess::SetSnippetRunnerOpenOverride(TFunction<void()> InOverride)
-{
-	GSnippetRunnerOpenOverrideForTesting = MoveTemp(InOverride);
-}
-
-void FAngelscriptEditorModuleTestAccess::ResetSnippetRunnerOpenOverride()
-{
-	GSnippetRunnerOpenOverrideForTesting = nullptr;
 }
 
 void FAngelscriptEditorModuleTestAccess::SetStaticJITRefreshOverride(
@@ -909,20 +887,6 @@ void FAngelscriptEditorModule::RegisterToolsMenuEntries()
 		NSLOCTEXT("Angelscript", "OpenCode.ToolTip", "Opens Visual Studio Code in this project's Angelscript workspace"),
 		FSourceCodeNavigation::GetOpenSourceCodeIDEIcon(),
 		Action
-	);
-
-	FToolUIActionChoice SnippetAction(FToolMenuExecuteAction::CreateLambda([](const FToolMenuContext&)
-	{
-		OpenSnippetRunnerWindowForEditorModule();
-	}));
-
-	Section.AddMenuEntry
-	(
-		"ASRunSnippet",
-		NSLOCTEXT("Angelscript", "RunSnippet.Label", "Run Angelscript Snippet"),
-		NSLOCTEXT("Angelscript", "RunSnippet.ToolTip", "Opens an editor window for executing an Angelscript snippet through /Angelscript/Memory/Immediate."),
-		FSourceCodeNavigation::GetOpenSourceCodeIDEIcon(),
-		SnippetAction
 	);
 
 	FToolUIActionChoice StaticJITRefreshAction(

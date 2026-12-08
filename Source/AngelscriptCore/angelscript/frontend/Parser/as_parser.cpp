@@ -206,22 +206,25 @@ FString asCParser::Text(int32 Index) const
 		}
 		if (Tokens[Cursor].Kind == asETokenKind::KwDefault && Sema.GetCurrentRecord())
 		{
-			const int32 Begin = Cursor++;
-			asCSourceRange StatementRange;
-			if (!Attrs.IsEmpty() || !CaptureStatementRange(Cursor, StatementRange))
-			{ Recover(Begin, TEXT("malformed-class-default-statement")); return false; }
-			asCRecordDecl* Record = Sema.GetCurrentRecord();
-			asCFunctionDecl* Function = nullptr;
-			for (asCDecl* Member : Record->GetDecls())
-				if (asCFunctionDecl* Candidate = dyn_cast<asCFunctionDecl>(Member))
-					if (Candidate->GetFunctionKind() == asEFunctionKind::ClassDefault) Function = Candidate;
-			if (!Function)
+			Sema.ActOnRecovery(Tokens[Cursor].Range, TEXT("default-statement-removed"),
+				static_cast<asUINT>(asEDeclarationDiagnostic::RemovedDefaultStatement));
+			while (Cursor < Tokens.Num() && Tokens[Cursor].Kind != asETokenKind::Semicolon && Tokens[Cursor].Kind != asETokenKind::RightBrace)
 			{
-				Function = Sema.ActOnFunction({}, TEXT("void"), Span(Begin, Cursor - 1), {}, {});
-				Function->SetFunctionKind(asEFunctionKind::ClassDefault);
+				if (Tokens[Cursor].Kind == asETokenKind::LeftBrace)
+				{
+					const int32 Close = FindMatching(Cursor, asETokenKind::LeftBrace, asETokenKind::RightBrace);
+					if (Close != INDEX_NONE)
+					{
+						Cursor = Close + 1;
+						break;
+					}
+				}
+				++Cursor;
 			}
-			else Function->SetSourceRange({Function->GetSourceRange().Begin, Span(Begin, Cursor - 1).End});
-			Function->AddDeferredStatementRange(Span(Begin, Cursor - 1));
+			if (Cursor < Tokens.Num() && Tokens[Cursor].Kind == asETokenKind::Semicolon)
+			{
+				++Cursor;
+			}
 			return true;
 		}
 		if (Tokens[Cursor].Kind == asETokenKind::KwTypedef)
@@ -470,79 +473,6 @@ FString asCParser::Text(int32 Index) const
 			return Sema.ActOnRecoveryExpression(Range, TEXT("malformed-constant-expression"));
 		}
 		return Value;
-	}
-
-	bool asCParser::CaptureStatementRange(int32& Index, asCSourceRange& Range, int32 Depth) const
-	{
-		if (Depth > 128 || !Tokens.IsValidIndex(Index)) return false;
-		const int32 Begin = Index;
-		const asETokenKind Kind = Tokens[Index].Kind;
-		if (Kind == asETokenKind::LeftBrace)
-		{
-			const int32 Close = FindMatching(Index, asETokenKind::LeftBrace, asETokenKind::RightBrace);
-			if (Close == INDEX_NONE) return false;
-			Index = Close + 1;
-		}
-		else if (Kind == asETokenKind::KwIf || Kind == asETokenKind::KwWhile || Kind == asETokenKind::KwFor
-			|| Kind == asETokenKind::KwSwitch)
-		{
-			if (!Tokens.IsValidIndex(++Index) || Tokens[Index].Kind != asETokenKind::LeftParen) return false;
-			const int32 Close = FindMatching(Index, asETokenKind::LeftParen, asETokenKind::RightParen);
-			if (Close == INDEX_NONE) return false;
-			Index = Close + 1;
-			asCSourceRange Child;
-			if (!CaptureStatementRange(Index, Child, Depth + 1)) return false;
-			if (Kind == asETokenKind::KwIf && Tokens.IsValidIndex(Index) && Tokens[Index].Kind == asETokenKind::KwElse)
-			{
-				++Index;
-				if (!CaptureStatementRange(Index, Child, Depth + 1)) return false;
-			}
-		}
-		else if (Kind == asETokenKind::KwDo)
-		{
-			++Index; asCSourceRange Child;
-			if (!CaptureStatementRange(Index, Child, Depth + 1) || !Tokens.IsValidIndex(Index)
-				|| Tokens[Index++].Kind != asETokenKind::KwWhile || !Tokens.IsValidIndex(Index)
-				|| Tokens[Index].Kind != asETokenKind::LeftParen) return false;
-			const int32 Close = FindMatching(Index, asETokenKind::LeftParen, asETokenKind::RightParen);
-			if (Close == INDEX_NONE || !Tokens.IsValidIndex(Close + 1) || Tokens[Close + 1].Kind != asETokenKind::Semicolon) return false;
-			Index = Close + 2;
-		}
-		else
-		{
-			while (Tokens.IsValidIndex(Index) && Tokens[Index].Kind != asETokenKind::Semicolon)
-			{
-				const asETokenKind TokenKind = Tokens[Index].Kind;
-				if (TokenKind == asETokenKind::RightBrace) return false;
-				if (TokenKind == asETokenKind::LeftParen || TokenKind == asETokenKind::LeftBracket || TokenKind == asETokenKind::LeftBrace)
-				{
-					const asETokenKind Closing = TokenKind == asETokenKind::LeftParen ? asETokenKind::RightParen
-						: TokenKind == asETokenKind::LeftBracket ? asETokenKind::RightBracket : asETokenKind::RightBrace;
-					const int32 Close = FindMatching(Index, TokenKind, Closing);
-					if (Close == INDEX_NONE) return false;
-					Index = Close;
-				}
-				++Index;
-			}
-			if (!Tokens.IsValidIndex(Index)) return false;
-			++Index;
-		}
-		Range = Span(Begin, Index - 1);
-		return Range.IsOrdered();
-	}
-
-	asCStmt* asCParser::ParseClassDefaultStatement(const asSDirectiveProcessResult& Input)
-	{
-		Tokens.Reset(); Cursor = 0; ExpressionDepth = 0; Sources = Input.Sources;
-		if (!Input.IsValid() || !Sources.IsReady()) return nullptr;
-		for (const asCToken& Token : Input.ActiveTokens)
-			if (!asIsTrivia(Token.Kind) && Token.Kind != asETokenKind::EndOfFile) Tokens.Add(Token);
-		if (Tokens.IsEmpty() || Tokens[Cursor].Kind != asETokenKind::KwDefault) return nullptr;
-		const asCSourceRange KeywordRange = Tokens[Cursor++].Range;
-		asCStmt* Statement = ParseBodyStatement();
-		if (!Statement || Cursor != Tokens.Num())
-			return Sema.ActOnRecoveryStatement(Span(0, Tokens.Num() - 1), TEXT("malformed-class-default-statement"));
-		return Sema.GetASTContext().Create<asCClassDefaultStmt>(Statement, KeywordRange, Span(0, Tokens.Num() - 1));
 	}
 
 	bool asCParser::TryParseLocalDeclaration(TArray<asCStmt*>& OutDeclarations)

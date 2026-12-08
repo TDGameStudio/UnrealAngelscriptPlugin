@@ -1032,7 +1032,10 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatPropertyCoverage,"Angelscript.UnitTest.Bindin
 			UCLASS()
 			class ACoverageFloatReplicationActor : AActor
 			{
-				default SetReplicates(true);
+				ACoverageFloatReplicationActor()
+				{
+					SetReplicates(true);
+				}
 
 				UPROPERTY(Replicated)
 				float ReplicatedFloat = 1.25f;
@@ -2481,8 +2484,8 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatFunctionCoverage,"Angelscript.UnitTest.Bindin
 #include <cmath>
 #include <type_traits>
 #if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
-#include "angelscript/as_scriptengine.h"
-#include "angelscript/as_property.h"
+#include "as_scriptengine.h"
+#include "as_property.h"
 namespace OriginalFloatExpressionCoveragePrivate
 {
 using namespace ScriptClassCoverageUtils;
@@ -17029,7 +17032,33 @@ public:
 			ModuleName,
 			TEXT("ASCoverageLoggingPrintFunctions.as"),
 			ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
-			// Actor that exercises Print functions
+			// Script-defined print helpers wrapping UE-reflected UKismetSystemLibrary
+			void Print(const FString& Text, float32 Duration = 5.f, FLinearColor Color = FLinearColor::LucBlue)
+			{
+				UKismetSystemLibrary::PrintString(Text, true, Duration > 0.f, Color, Duration);
+			}
+
+			void PrintToScreen(const FString& Text, float32 Duration = 0.f, FLinearColor Color = FLinearColor::LucBlue)
+			{
+				UKismetSystemLibrary::PrintString(Text, true, false, Color, Duration);
+			}
+
+			void PrintWarning(const FString& Text, float32 Duration = 8.f, FLinearColor Color = FLinearColor::Yellow)
+			{
+				UKismetSystemLibrary::PrintString("[Warning] " + Text, true, true, Color, Duration);
+			}
+
+			void PrintError(const FString& Text, float32 Duration = 8.f, FLinearColor Color = FLinearColor::Red)
+			{
+				UKismetSystemLibrary::PrintString("[Error] " + Text, true, true, Color, Duration);
+			}
+
+			void DrawDebugText(const FVector& TextLocation, const FString& Text, float32 Duration = 5.f, FLinearColor Color = FLinearColor::White)
+			{
+				UKismetSystemLibrary::DrawDebugString(TextLocation, Text, nullptr, Color, Duration);
+			}
+
+			// Actor that exercises script-defined Print helpers over UKismetSystemLibrary
 			UCLASS()
 			class APrintTestActor : AActor
 			{
@@ -17046,15 +17075,15 @@ public:
 					// Print with duration and color
 					Print("Colored message on screen", 5.0f, FLinearColor::Red);
 
-					// Screen/world-context variants
-					PrintFromObject(this, "Print from object context", 0.01f, FLinearColor::Green);
+					// Screen and debug-draw variants via UKismetSystemLibrary
+					UKismetSystemLibrary::PrintString("Print from Kismet directly", true, true, FLinearColor::Green, 0.01f);
 					PrintToScreen("Print to screen only", 0.01f, FLinearColor::Yellow);
-					PrintDirectToScreen("Print direct to screen", 0.01f, FLinearColor::Blue);
+					DrawDebugText(FVector::ZeroVector, "Draw debug text", 0.01f, FLinearColor::White);
 
-					// PrintWarning (if supported)
+					// PrintWarning helper
 					PrintWarning("This is a warning message");
 
-					// PrintError (if supported)
+					// PrintError helper
 					PrintError("This is an error message");
 
 					// Print with concatenation
@@ -17118,23 +17147,23 @@ public:
 					// This tests if the API is exposed or has AS equivalents
 
 					// Regular log message
-					Print("Regular log message");
+					UKismetSystemLibrary::PrintString("Regular log message", true, true, FLinearColor::LucBlue, 2.0f);
 
 					// Warning level
-					PrintWarning("Warning level message");
+					UKismetSystemLibrary::PrintString("[Warning] Warning level message", true, true, FLinearColor::LucBlue, 2.0f);
 
 					// Error level
-					PrintError("Error level message");
+					UKismetSystemLibrary::PrintString("[Error] Error level message", true, true, FLinearColor::LucBlue, 2.0f);
 
 					// Log with formatting
 					int Count = 10;
-					Print("Item count: " + Count);
+					UKismetSystemLibrary::PrintString("Item count: " + Count, true, true, FLinearColor::LucBlue, 2.0f);
 
 					// Multiple variable types
 					FString PlayerName = "Hero";
 					float Score = 1500.75f;
 					bool IsWinner = true;
-					Print("Player: " + PlayerName + ", Score: " + Score + ", Winner: " + IsWinner);
+					UKismetSystemLibrary::PrintString("Player: " + PlayerName + ", Score: " + Score + ", Winner: " + IsWinner, true, true, FLinearColor::LucBlue, 2.0f);
 				}
 			}
 			)AS")),
@@ -17183,16 +17212,16 @@ public:
 				void BeginPlay()
 				{
 					// LogTemp equivalent (most common)
-					Print("Temporary log message");
+					UKismetSystemLibrary::PrintString("Temporary log message", true, true, FLinearColor::LucBlue, 2.0f);
 
 					// Structured logging with context
-					Print("[Script] BeginPlay called");
-					Print("[Actor] Initialization complete");
-					Print("[Network] Connection established");
+					UKismetSystemLibrary::PrintString("[Script] BeginPlay called", true, true, FLinearColor::LucBlue, 2.0f);
+					UKismetSystemLibrary::PrintString("[Actor] Initialization complete", true, true, FLinearColor::LucBlue, 2.0f);
+					UKismetSystemLibrary::PrintString("[Network] Connection established", true, true, FLinearColor::LucBlue, 2.0f);
 
 					// Prefixed logging for manual categorization
 					FString Category = "GameLogic";
-					Print("[" + Category + "] Custom category message");
+					UKismetSystemLibrary::PrintString("[" + Category + "] Custom category message", true, true, FLinearColor::LucBlue, 2.0f);
 				}
 			}
 			)AS")),
@@ -17241,42 +17270,42 @@ public:
 				{
 					// Basic string concatenation
 					FString Message = "Hello" + " " + "World";
-					Print(Message);
+					UKismetSystemLibrary::PrintString(Message, true, true, FLinearColor::LucBlue, 2.0f);
 
 					// Integer formatting
 					int Level = 5;
-					Print("Player level: " + Level);
+					UKismetSystemLibrary::PrintString("Player level: " + Level, true, true, FLinearColor::LucBlue, 2.0f);
 
 					// Float formatting
 					float Distance = 123.456f;
-					Print("Distance: " + Distance + " units");
+					UKismetSystemLibrary::PrintString("Distance: " + Distance + " units", true, true, FLinearColor::LucBlue, 2.0f);
 
 					// Boolean formatting
 					bool HasKey = false;
-					Print("Has key: " + HasKey);
+					UKismetSystemLibrary::PrintString("Has key: " + HasKey, true, true, FLinearColor::LucBlue, 2.0f);
 
 					// Vector formatting
 					FVector Location = FVector(100.0f, 200.0f, 300.0f);
-					Print("Location: " + Location.ToString());
+					UKismetSystemLibrary::PrintString("Location: " + Location.ToString(), true, true, FLinearColor::LucBlue, 2.0f);
 
 					// Rotator formatting
 					FRotator Rotation = FRotator(45.0f, 90.0f, 0.0f);
-					Print("Rotation: " + Rotation.ToString());
+					UKismetSystemLibrary::PrintString("Rotation: " + Rotation.ToString(), true, true, FLinearColor::LucBlue, 2.0f);
 
 					// Color formatting
 					FLinearColor Color = FLinearColor::Red;
-					Print("Color: " + Color.ToString());
+					UKismetSystemLibrary::PrintString("Color: " + Color.ToString(), true, true, FLinearColor::LucBlue, 2.0f);
 
 					// Object name formatting
-					Print("Actor name: " + GetName());
-					Print("Class name: " + GetClass().GetName());
+					UKismetSystemLibrary::PrintString("Actor name: " + GetName(), true, true, FLinearColor::LucBlue, 2.0f);
+					UKismetSystemLibrary::PrintString("Class name: " + GetClass().GetName(), true, true, FLinearColor::LucBlue, 2.0f);
 
 					// Multi-line context logging
-					Print("=== Actor Status ===");
-					Print("Name: " + GetName());
-					Print("Location: " + GetActorLocation().ToString());
-					Print("Rotation: " + GetActorRotation().ToString());
-					Print("==================");
+					UKismetSystemLibrary::PrintString("=== Actor Status ===", true, true, FLinearColor::LucBlue, 2.0f);
+					UKismetSystemLibrary::PrintString("Name: " + GetName(), true, true, FLinearColor::LucBlue, 2.0f);
+					UKismetSystemLibrary::PrintString("Location: " + GetActorLocation().ToString(), true, true, FLinearColor::LucBlue, 2.0f);
+					UKismetSystemLibrary::PrintString("Rotation: " + GetActorRotation().ToString(), true, true, FLinearColor::LucBlue, 2.0f);
+					UKismetSystemLibrary::PrintString("==================", true, true, FLinearColor::LucBlue, 2.0f);
 				}
 			}
 			)AS")),
@@ -17332,48 +17361,48 @@ public:
 					// Debug mode logging
 					if (bDebugMode)
 					{
-						Print("[DEBUG] Debug mode is enabled");
+						UKismetSystemLibrary::PrintString("[DEBUG] Debug mode is enabled", true, true, FLinearColor::LucBlue, 2.0f);
 					}
 
 					// Verbosity level logging
 					if (LogLevel >= 1)
 					{
-						Print("[INFO] Basic information");
+						UKismetSystemLibrary::PrintString("[INFO] Basic information", true, true, FLinearColor::LucBlue, 2.0f);
 					}
 
 					if (LogLevel >= 2)
 					{
-						Print("[VERBOSE] Detailed information");
+						UKismetSystemLibrary::PrintString("[VERBOSE] Detailed information", true, true, FLinearColor::LucBlue, 2.0f);
 					}
 
 					if (LogLevel >= 3)
 					{
-						Print("[VERY_VERBOSE] Very detailed information");
+						UKismetSystemLibrary::PrintString("[VERY_VERBOSE] Very detailed information", true, true, FLinearColor::LucBlue, 2.0f);
 					}
 
 					// Error condition logging
 					int Health = 0;
 					if (Health <= 0)
 					{
-						PrintError("Health is zero or negative!");
+						UKismetSystemLibrary::PrintString("[Error] Health is zero or negative!", true, true, FLinearColor::LucBlue, 2.0f);
 					}
 
 					// Warning condition logging
 					float Temperature = 95.0f;
 					if (Temperature > 90.0f)
 					{
-						PrintWarning("Temperature is high: " + Temperature);
+						UKismetSystemLibrary::PrintString("[Warning] Temperature is high: " + Temperature, true, true, FLinearColor::LucBlue, 2.0f);
 					}
 
 					// Success logging
 					bool bOperationSuccess = true;
 					if (bOperationSuccess)
 					{
-						Print("[SUCCESS] Operation completed successfully");
+						UKismetSystemLibrary::PrintString("[SUCCESS] Operation completed successfully", true, true, FLinearColor::LucBlue, 2.0f);
 					}
 					else
 					{
-						PrintError("[FAILURE] Operation failed");
+						UKismetSystemLibrary::PrintString("[FAILURE] Operation failed", true, true, FLinearColor::LucBlue, 2.0f);
 					}
 				}
 			}
@@ -17425,38 +17454,38 @@ public:
 				UFUNCTION()
 				void ProcessData(int Value)
 				{
-					Print(">>> Enter ProcessData, Value=" + Value);
+					UKismetSystemLibrary::PrintString(">>> Enter ProcessData, Value=" + Value, true, true, FLinearColor::LucBlue, 2.0f);
 
 					// Function logic
 					int Result = Value * 2;
-					Print("    Computed result: " + Result);
+					UKismetSystemLibrary::PrintString("    Computed result: " + Result, true, true, FLinearColor::LucBlue, 2.0f);
 
-					Print("<<< Exit ProcessData");
+					UKismetSystemLibrary::PrintString("<<< Exit ProcessData", true, true, FLinearColor::LucBlue, 2.0f);
 				}
 
 				UFUNCTION()
 				bool ValidateInput(FString Input)
 				{
-					Print(">>> Enter ValidateInput");
+					UKismetSystemLibrary::PrintString(">>> Enter ValidateInput", true, true, FLinearColor::LucBlue, 2.0f);
 
 					bool bValid = Input.Len() > 0;
-					Print("    Input length: " + Input.Len() + ", Valid: " + bValid);
+					UKismetSystemLibrary::PrintString("    Input length: " + Input.Len() + ", Valid: " + bValid, true, true, FLinearColor::LucBlue, 2.0f);
 
-					Print("<<< Exit ValidateInput, returning: " + bValid);
+					UKismetSystemLibrary::PrintString("<<< Exit ValidateInput, returning: " + bValid, true, true, FLinearColor::LucBlue, 2.0f);
 					return bValid;
 				}
 
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("=== BeginPlay Start ===");
+					UKismetSystemLibrary::PrintString("=== BeginPlay Start ===", true, true, FLinearColor::LucBlue, 2.0f);
 
 					ProcessData(42);
 
 					bool bResult = ValidateInput("TestString");
-					Print("Validation result: " + bResult);
+					UKismetSystemLibrary::PrintString("Validation result: " + bResult, true, true, FLinearColor::LucBlue, 2.0f);
 
-					Print("=== BeginPlay End ===");
+					UKismetSystemLibrary::PrintString("=== BeginPlay End ===", true, true, FLinearColor::LucBlue, 2.0f);
 				}
 			}
 			)AS")),
@@ -17509,7 +17538,7 @@ public:
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("Actor initialized - will log every " + LogInterval + " ticks");
+					UKismetSystemLibrary::PrintString("Actor initialized - will log every " + LogInterval + " ticks", true, true, FLinearColor::LucBlue, 2.0f);
 				}
 
 				UFUNCTION(BlueprintOverride)
@@ -17521,13 +17550,13 @@ public:
 					// Only log at intervals
 					if (TickCounter % LogInterval == 0)
 					{
-						Print("[Tick " + TickCounter + "] Still running, DeltaSeconds: " + DeltaSeconds);
+						UKismetSystemLibrary::PrintString("[Tick " + TickCounter + "] Still running, DeltaSeconds: " + DeltaSeconds, true, true, FLinearColor::LucBlue, 2.0f);
 					}
 
 					// Log significant events regardless of interval
 					if (TickCounter == 100)
 					{
-						Print("Milestone: Reached 100 ticks");
+						UKismetSystemLibrary::PrintString("Milestone: Reached 100 ticks", true, true, FLinearColor::LucBlue, 2.0f);
 					}
 				}
 			}
@@ -17597,7 +17626,7 @@ public:
 					// Add the actual message
 					FullMessage += Message;
 
-					Print(FullMessage);
+					UKismetSystemLibrary::PrintString(FullMessage, true, true, FLinearColor::LucBlue, 2.0f);
 				}
 
 				UFUNCTION(BlueprintOverride)
@@ -17607,17 +17636,17 @@ public:
 
 					// Log with spatial context
 					FVector Loc = GetActorLocation();
-					Print("[" + GetName() + "] Location: X=" + Loc.X + " Y=" + Loc.Y + " Z=" + Loc.Z);
+					UKismetSystemLibrary::PrintString("[" + GetName() + "] Location: X=" + Loc.X + " Y=" + Loc.Y + " Z=" + Loc.Z, true, true, FLinearColor::LucBlue, 2.0f);
 
 					// Log with hierarchical context
 					AActor Owner = GetOwner();
 					if (Owner != nullptr)
 					{
-						Print("[" + GetName() + "] Owned by: " + Owner.GetName());
+						UKismetSystemLibrary::PrintString("[" + GetName() + "] Owned by: " + Owner.GetName(), true, true, FLinearColor::LucBlue, 2.0f);
 					}
 					else
 					{
-						Print("[" + GetName() + "] No owner");
+						UKismetSystemLibrary::PrintString("[" + GetName() + "] No owner", true, true, FLinearColor::LucBlue, 2.0f);
 					}
 
 					LogWithContext("Initialization complete");
@@ -17714,6 +17743,51 @@ public:
 			MakeArrayView(NativeVerboseVerbosityFragments))));
 	}
 
+	TEST_METHOD(RemovedGlobalPrintBindingsFailToCompile)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);
+		auto* EnginePtr = Fixture.Start();
+		ASSERT_THAT(IsNotNull(EnginePtr));
+		if (!EnginePtr)
+		{
+			return;
+		}
+		FAngelscriptEngine& Engine = *EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		struct FRemovedPrintCase
+		{
+			const TCHAR* ModuleName;
+			const TCHAR* SymbolName;
+			const TCHAR* CallStatement;
+		};
+
+		const FRemovedPrintCase Cases[] = {
+			{ TEXT("ASCoverageLogging_RemovedPrint"), TEXT("Print"), TEXT("Print(\"removed\");") },
+			{ TEXT("ASCoverageLogging_RemovedPrintFromObject"), TEXT("PrintFromObject"), TEXT("PrintFromObject(nullptr, \"removed\");") },
+			{ TEXT("ASCoverageLogging_RemovedPrintToScreen"), TEXT("PrintToScreen"), TEXT("PrintToScreen(\"removed\");") },
+			{ TEXT("ASCoverageLogging_RemovedPrintDirectToScreen"), TEXT("PrintDirectToScreen"), TEXT("PrintDirectToScreen(\"removed\");") },
+			{ TEXT("ASCoverageLogging_RemovedPrintWarning"), TEXT("PrintWarning"), TEXT("PrintWarning(\"removed\");") },
+			{ TEXT("ASCoverageLogging_RemovedPrintError"), TEXT("PrintError"), TEXT("PrintError(\"removed\");") },
+			{ TEXT("ASCoverageLogging_RemovedDrawDebugStringFromObject"), TEXT("DrawDebugStringFromObject"), TEXT("DrawDebugStringFromObject(nullptr, FVector::ZeroVector, \"removed\");") },
+		};
+
+		for (const FRemovedPrintCase& Case : Cases)
+		{
+			const FString Source = FString::Printf(
+				TEXT("void TryRemovedGlobal()\n{\n\t%s\n}\n"),
+				Case.CallStatement);
+			const TArray<FString> ExpectedFragments = { FString(Case.SymbolName) };
+			ASSERT_THAT(IsTrue(CompileAndExpectFailure(
+				*TestRunner,
+				Engine,
+				Case.ModuleName,
+				*Source,
+				*FString::Printf(TEXT("Removed C++ global %s must fail compilation when not defined in script"), Case.SymbolName),
+				MakeArrayView(ExpectedFragments))));
+		}
+	}
+
 	TEST_METHOD(NetworkDebugLoggingPatterns)
 	{
 		TestRunner->AddExpectedError(TEXT("CoverageNetworkDebug_RPC"), EAutomationExpectedErrorFlags::Contains, 1);
@@ -17737,7 +17811,10 @@ public:
 			UCLASS()
 			class ANetworkDebugLogTestActor : AActor
 			{
-				default SetReplicates(true);
+				ANetworkDebugLogTestActor()
+				{
+					SetReplicates(true);
+				}
 
 				UPROPERTY(ReplicatedUsing=OnRep_DebugValue)
 				int DebugValue = 0;
@@ -17760,14 +17837,14 @@ public:
 				UFUNCTION()
 				void OnRep_DebugValue()
 				{
-					Print("CoverageNetworkDebug_OnRep DebugValue=" + DebugValue);
+					UKismetSystemLibrary::PrintString("CoverageNetworkDebug_OnRep DebugValue=" + DebugValue, true, true, FLinearColor::LucBlue, 2.0f);
 					bLoggedOnRep = true;
 				}
 
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("CoverageNetworkDebug_Authority=" + HasAuthority());
+					UKismetSystemLibrary::PrintString("CoverageNetworkDebug_Authority=" + HasAuthority(), true, true, FLinearColor::LucBlue, 2.0f);
 					bLoggedAuthority = true;
 					DebugValue = 17;
 					OnRep_DebugValue();
@@ -17832,15 +17909,30 @@ TEST_CLASS_WITH_FLAGS(CurrentPrintWorldContracts,"Angelscript.UnitTest.Bindings"
         FCurrentScriptClassRuntime First(*TestRunner),Second(*TestRunner);auto* A=First.Start();auto* B=Second.Start();
         ASSERT_THAT(IsNotNull(A));ASSERT_THAT(IsNotNull(B));if(!A||!B)return;
         const FString Source=ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+void Print(const FString& Text, float32 Duration = 5.f, FLinearColor Color = FLinearColor::LucBlue)
+{
+    UKismetSystemLibrary::PrintString(Text, true, Duration > 0.f, Color, Duration);
+}
+void PrintToScreen(const FString& Text, float32 Duration = 0.f, FLinearColor Color = FLinearColor::LucBlue)
+{
+    UKismetSystemLibrary::PrintString(Text, true, false, Color, Duration);
+}
+void PrintWarning(const FString& Text, float32 Duration = 8.f, FLinearColor Color = FLinearColor::Yellow)
+{
+    UKismetSystemLibrary::PrintString("[Warning] " + Text, true, true, Color, Duration);
+}
+void PrintError(const FString& Text, float32 Duration = 8.f, FLinearColor Color = FLinearColor::Red)
+{
+    UKismetSystemLibrary::PrintString("[Error] " + Text, true, true, Color, Duration);
+}
 class ACurrentOutputActor : AActor
 {
     UPROPERTY() int OutputCalls=0;
     UFUNCTION() void EmitContextualOutput()
     {
         Print("ASCurrentOutput_Default",0.01f);
-        PrintFromObject(this,"ASCurrentOutput_Object",0.01f);
+        UKismetSystemLibrary::PrintString("ASCurrentOutput_Object",true,true,FLinearColor::LucBlue,0.01f);
         PrintToScreen("ASCurrentOutput_Screen",0.01f);
-        PrintDirectToScreen("ASCurrentOutput_Direct",0.01f);
         PrintWarning("ASCurrentOutput_Warning",0.01f);
         PrintError("ASCurrentOutput_Error",0.01f);
         OutputCalls+=1;
@@ -17876,10 +17968,9 @@ class ACurrentOutputActor : AActor
             for(const TCHAR* Text:{TEXT("ASCurrentOutput_Default"),TEXT("ASCurrentOutput_Object"),TEXT("[Warning] ASCurrentOutput_Warning"),TEXT("[Error] ASCurrentOutput_Error")})
                 TestRunner->TestEqual(TEXT("Each native log emits once in the actual Runtime and Actor context"),Capture.Count(Text,ELogVerbosity::Log,FName(TEXT("LogBlueprintUserMessages")),Pair.Key,Pair.Value),1);
             TestRunner->TestEqual(TEXT("Screen-only output keeps native Verbose log policy"),Capture.Count(TEXT("ASCurrentOutput_Screen"),ELogVerbosity::Verbose,FName(TEXT("LogBlueprintUserMessages")),Pair.Key,Pair.Value),1);
-            TestRunner->TestEqual(TEXT("Direct output reaches the actual native engine route"),Capture.Count(TEXT("PrintDirectToScreen queued:"),ELogVerbosity::Display,FName(TEXT("Angelscript")),Pair.Key,Pair.Value),1);
-            ASSERT_THAT(IsTrue(VerifyByPath<FIntProperty,int32>(*TestRunner,Pair.Value,TEXT("OutputCalls"),1,TEXT("All native print variants complete once"))));
+            ASSERT_THAT(IsTrue(VerifyByPath<FIntProperty,int32>(*TestRunner,Pair.Value,TEXT("OutputCalls"),1,TEXT("All script print variants complete once"))));
         }
-        TestRunner->TestEqual(TEXT("Exactly six native outputs per Runtime,without cross-owner duplicates"),Capture.Lines.Num(),12);
+        TestRunner->TestEqual(TEXT("Exactly five outputs per Runtime,without cross-owner duplicates"),Capture.Lines.Num(),10);
     }
 };
 

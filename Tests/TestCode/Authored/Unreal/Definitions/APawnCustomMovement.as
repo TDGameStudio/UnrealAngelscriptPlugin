@@ -39,7 +39,10 @@ class AUD_65_APawnCustomMovem_Actor : AActor
 	int32 InitialValue = 275;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_65_APawnCustomMovem_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_65_APawnCustomMovem_CDO()
 {

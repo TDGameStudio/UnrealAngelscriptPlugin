@@ -39,7 +39,10 @@ class AUD_85_UClassCastHierar_Actor : AActor
 	int32 InitialValue = 295;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_85_UClassCastHierar_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_85_UClassCastHierar_CDO()
 {

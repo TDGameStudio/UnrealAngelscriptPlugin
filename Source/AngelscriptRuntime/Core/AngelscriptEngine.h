@@ -663,10 +663,10 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptEngine
 		TArray<TSharedRef<struct FAngelscriptModuleDesc>>& OutCompiledModules,
 		FAngelscriptCompileOptions CompileOptions = {});
 	/**
-	 * Lightweight compile and publish fast path for a single transient snippet module
+	 * Lightweight compile and publish fast path for a single transient Code Mode module
 	 * with no UE type declarations (UCLASS/USTRUCT/UENUM/delegate).
 	 */
-	bool CompileTransientSnippetModule(
+	bool CompileTransientCodeModeModule(
 		const TSharedRef<struct FAngelscriptModuleDesc>& Module,
 		FString& OutError);
 	void CompileModule_Types_Stage1(
@@ -912,7 +912,7 @@ private:
 	/* Internal state of active modules. */
 	TMap<FString, TSharedRef<struct FAngelscriptModuleDesc>> ActiveModules;
 	TMap<asIScriptModule*, TSharedPtr<struct FAngelscriptModuleDesc>> ModulesByScriptModule;
-	TSet<FString> TransientSnippetModules;
+	TSet<FString> TransientCodeModeModules;
 
 #if AS_CAN_HOTRELOAD
 	TMap<FStringView, TPair<TSharedPtr<struct FAngelscriptModuleDesc>, TSharedPtr<struct FAngelscriptClassDesc>>> ActiveClassesByName;
@@ -982,13 +982,17 @@ private:
 	TOptional<FAngelscriptRuntimeReloadResult>
 		CompletedPackagedRuntimeReloadResult;
 
-	void ImportIntoModule(class asIScriptModule* IntoModule, class asIScriptModule* FromModule);
+	struct FCompileModulesSession;
+	void CompileModules_RunSinglePassBuilder(FCompileModulesSession& Session);
+	void CompileModules_RunLegacyStages(FCompileModulesSession& Session);
+	void CompileModules_RunClassGeneration(FCompileModulesSession& Session);
+	void CompileModules_CommitOrRollback(FCompileModulesSession& Session);
+	ECompileResult CompileModules_Finalize(
+		FCompileModulesSession& Session,
+		TArray<TSharedRef<FAngelscriptModuleDesc>>& OutCompiledModules);
 
-	bool CheckFunctionImportsForNewModules(const TArray<TSharedRef<struct FAngelscriptModuleDesc>>& Modules);
 	void UpdateScriptReferencesInUnrealData(struct asModuleReferenceUpdateMap& UpdateMap, TSharedRef<FAngelscriptModuleDesc> Module);
 
-	void ResolveAllDeclaredImports();
-	void ResolveDeclaredImports(class asIScriptModule* Module);
 	void RebuildFunctionRouteSnapshot(
 		TConstArrayView<FAngelscriptFunctionRoute>
 			VerifiedArtifactRoutes = {},

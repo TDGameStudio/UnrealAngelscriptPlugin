@@ -1160,9 +1160,12 @@ class ATestActorDefaultsAndHelperFunction : AActor
 	UPROPERTY()
 	bool bBeginPlayTriggered = false;
 
-	default SetReplicates(true);
-	default Tags.Add(FName("FunctionalActor"));
-	default PrimaryActorTick.TickInterval = 0.25;
+	ATestActorDefaultsAndHelperFunction()
+	{
+		SetReplicates(true);
+		Tags.Add(FName("FunctionalActor"));
+		PrimaryActorTick.TickInterval = 0.25;
+	}
 
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -1658,7 +1661,10 @@ TEST_CLASS_WITH_FLAGS(CurrentActorTickDefaults,"Angelscript.UnitTest.Bindings",
         const FString Source=ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
 class ACurrentActorTickDefaults : AActor
 {
-    default PrimaryActorTick.TickInterval=0.375;
+    ACurrentActorTickDefaults()
+    {
+        PrimaryActorTick.TickInterval=0.375;
+    }
     UFUNCTION() void Resize(float32 Value){SetActorTickInterval(Value);}
 }
 )AS"));
@@ -1701,7 +1707,7 @@ class ACurrentActorTickDefaults : AActor
         const auto Previous=Angelscript.GetVerbosity();UE_SET_LOG_VERBOSITY(Angelscript,Fatal);ON_SCOPE_EXIT{Angelscript.SetVerbosity(Previous);};
         AngelscriptPreprocessorTestUtils::FRuntimeLiteralFixture Candidate(*TestRunner);
         AngelscriptPreprocessorTestUtils::FCompileObservation Observation;
-        const FString Source(TEXT("class ACurrentTickCopy : AActor { default PrimaryActorTick=PrimaryActorTick; }"));
+        const FString Source(TEXT("class ACurrentTickCopy : AActor { ACurrentTickCopy() { PrimaryActorTick=PrimaryActorTick; } }"));
         const bool Compiled=Candidate.Compile(TEXT("CurrentTickCopy"),TEXT("CurrentTickCopy.as"),Source,Observation);
         TestRunner->TestFalse(TEXT("Native noncopyable tick function rejects whole-value assignment"),Compiled);
         TestRunner->TestEqual(TEXT("Rejected tick copy publishes no module"),Observation.CompiledModuleCount,0);

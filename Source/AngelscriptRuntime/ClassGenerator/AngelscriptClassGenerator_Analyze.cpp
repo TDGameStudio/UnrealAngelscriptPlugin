@@ -1537,14 +1537,6 @@ void FAngelscriptClassGenerator::Analyze(FModuleData& ModuleData, FClassData& Cl
 			}
 		}
 
-		// If we changed code in 'default' statements, we need to suggest a full reload
-		// to propagate the changes to properties properly.
-		if (ClassData.OldClass->DefaultsCode != ClassData.NewClass->DefaultsCode)
-		{
-			if (ClassData.ReloadReq < EReloadRequirement::FullReloadSuggested)
-				ClassData.ReloadReq = EReloadRequirement::FullReloadSuggested;
-		}
-
 		// If the size of the new script type is larger than the old one (+debug slack),
 		// then we can't replace the script objects in-place, so we need a full reload
 		UASClass* OldClass = (UASClass*)ClassData.OldClass->Class;

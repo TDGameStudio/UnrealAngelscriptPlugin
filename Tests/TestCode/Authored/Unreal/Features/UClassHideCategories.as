@@ -39,7 +39,10 @@ class AUF_8_UClassHideCatego_Actor : AActor
 	int32 InitialValue = 18;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_8_UClassHideCatego_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_8_UClassHideCatego_CDO()
 {

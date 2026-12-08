@@ -39,7 +39,10 @@ class AUF_49_UFunctionMetaDep_Actor : AActor
 	int32 InitialValue = 59;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_49_UFunctionMetaDep_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_49_UFunctionMetaDep_CDO()
 {

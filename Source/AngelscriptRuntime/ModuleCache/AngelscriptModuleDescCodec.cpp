@@ -194,7 +194,6 @@ namespace UE::Angelscript::ModuleCache
 			Ar << C.ImplementedInterfaces;
 			Ar << C.ConfigName;
 			Ar << C.StaticClassGlobalVariableName;
-			Ar << C.DefaultsCode;
 			Ar << C.LineNumber;
 			SerializeMetaMap(Ar, C.Meta);
 			Ar << C.ComposeOntoClass;

@@ -39,7 +39,10 @@ class AUF_123_AnimNotifyCustom_Actor : AActor
 	int32 InitialValue = 133;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_123_AnimNotifyCustom_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_123_AnimNotifyCustom_CDO()
 {

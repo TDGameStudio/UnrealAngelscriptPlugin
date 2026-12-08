@@ -39,7 +39,10 @@ class AUD_31_UStructColorAndL_Actor : AActor
 	int32 InitialValue = 241;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_31_UStructColorAndL_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_31_UStructColorAndL_CDO()
 {

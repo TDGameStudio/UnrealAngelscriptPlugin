@@ -39,7 +39,10 @@ class AUF_26_UPropertyNotRepl_Actor : AActor
 	int32 InitialValue = 36;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_26_UPropertyNotRepl_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_26_UPropertyNotRepl_CDO()
 {

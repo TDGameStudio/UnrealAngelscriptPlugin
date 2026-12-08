@@ -772,7 +772,7 @@ void FAngelscriptClassGenerator::DoFullReloadClass(FModuleData& ModuleData, FCla
 	ClassDesc->ScriptType = ScriptType;
 	ClassDesc->Class = NewClass;
 
-	UpdateConstructAndDefaultsFunctions(ClassDesc, NewClass);
+	UpdateConstructFunction(ClassDesc, NewClass);
 
 	// Some properties should be refcounted but are not UProperties, detect them now
 	DetectAngelscriptReferences(ClassDesc);

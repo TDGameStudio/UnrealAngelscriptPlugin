@@ -39,7 +39,10 @@ class AUF_86_DefaultCdoScalar_Actor : AActor
 	int32 InitialValue = 96;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_86_DefaultCdoScalar_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_86_DefaultCdoScalar_CDO()
 {

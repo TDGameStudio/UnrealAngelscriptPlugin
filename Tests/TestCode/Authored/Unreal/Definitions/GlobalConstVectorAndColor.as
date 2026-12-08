@@ -39,7 +39,10 @@ class AUD_105_GlobalConstVecto_Actor : AActor
 	int32 InitialValue = 315;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_105_GlobalConstVecto_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_105_GlobalConstVecto_CDO()
 {

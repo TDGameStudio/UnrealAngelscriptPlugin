@@ -39,7 +39,10 @@ class AUF_89_DefaultCdoCompon_Actor : AActor
 	int32 InitialValue = 99;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_89_DefaultCdoCompon_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_89_DefaultCdoCompon_CDO()
 {

@@ -103,7 +103,10 @@ class UDefaultStringCarrier : UObject
 	UPROPERTY()
 	FString MyString;
 
-	default MyString = "Hello World";
+	UDefaultStringCarrier()
+	{
+		MyString = "Hello World";
+	}
 
 	/**
 	 * Report the verification result: 42 when MyString holds the applied
@@ -559,7 +562,10 @@ class ACoverageFStringDefaultsActor : AActor
 UCLASS()
 class ACoverageFStringReplicationActor : AActor
 {
-	default SetReplicates(true);
+	ACoverageFStringReplicationActor()
+	{
+		SetReplicates(true);
+	}
 
 	UPROPERTY(Replicated)
 	FString ReplicatedString = "Initial";
@@ -607,7 +613,10 @@ class ACoverageFStringReplicationActor : AActor
 UCLASS()
 class ACoverageFStringReplicationActorUnreplicated : AActor
 {
-	default SetReplicates(false);
+	ACoverageFStringReplicationActorUnreplicated()
+	{
+		SetReplicates(false);
+	}
 
 	UPROPERTY()
 	FString ReplicatedString = "";
@@ -989,8 +998,11 @@ class UCompilerStringDefaultCarrier : UObject
 	UPROPERTY()
 	FString BlockText;
 
-	default Message = "He said \"//not a comment\"";
-	default BlockText = "/*literal*/";
+	UCompilerStringDefaultCarrier()
+	{
+		Message = "He said \"//not a comment\"";
+		BlockText = "/*literal*/";
+	}
 
 	/**
 	 * Verifies that both defaults survived the lexer intact.

@@ -39,7 +39,10 @@ class AUD_68_AGameModeBaseCus_Actor : AActor
 	int32 InitialValue = 278;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_68_AGameModeBaseCus_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_68_AGameModeBaseCus_CDO()
 {

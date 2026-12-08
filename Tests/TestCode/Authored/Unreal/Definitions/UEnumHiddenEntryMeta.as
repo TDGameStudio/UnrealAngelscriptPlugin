@@ -39,7 +39,10 @@ class AUD_41_UEnumHiddenEntry_Actor : AActor
 	int32 InitialValue = 251;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_41_UEnumHiddenEntry_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_41_UEnumHiddenEntry_CDO()
 {

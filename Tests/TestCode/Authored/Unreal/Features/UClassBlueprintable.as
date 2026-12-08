@@ -39,7 +39,10 @@ class AUF_2_UClassBlueprinta_Actor : AActor
 	int32 InitialValue = 12;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_2_UClassBlueprinta_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_2_UClassBlueprinta_CDO()
 {

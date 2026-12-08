@@ -6,7 +6,7 @@
 #include "ClassGenerator/AngelscriptClassGenerator.h"
 #include "Components/ActorTestSpawner.h"
 #include "GameFramework/Actor.h"
-#include "angelscript/as_typeinfo.h"
+#include "as_typeinfo.h"
 #include "UObject/UnrealType.h"
 #if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 namespace InterfaceDispatchBridgeCoveragePrivate

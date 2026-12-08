@@ -11,7 +11,10 @@
 UCLASS()
 class UCustomProbeCameraModifier : UCameraModifier
 {
-	default Priority = 64;
+	UCustomProbeCameraModifier()
+	{
+		Priority = 64;
+	}
 }
 
 int VerifyGroup(UWorld World)

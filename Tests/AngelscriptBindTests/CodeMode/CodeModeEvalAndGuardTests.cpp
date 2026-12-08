@@ -2,7 +2,7 @@
 
 #include "Core/AngelscriptApiSearch.h"
 #include "Core/AngelscriptEngine.h"
-#include "Core/AngelscriptSnippet.h"
+#include "Core/AngelscriptCodeMode.h"
 #include "Framework/Catalog/AngelscriptTestCode.h"
 #include "HAL/FileManager.h"
 #include "HAL/IConsoleManager.h"
@@ -59,10 +59,10 @@ namespace CodeModeEvalAndGuardTests_Private
 		return FString(Conv.Length(), Conv.Get());
 	}
 
-	static FString FormatDiagnostics(const FAngelscriptSnippetResult& Res)
+	static FString FormatDiagnostics(const FAngelscriptCodeModeResult& Res)
 	{
 		FString Out = Res.ErrorMessage;
-		for (const FAngelscriptSnippetDiagnostic& D : Res.Diagnostics)
+		for (const FAngelscriptCodeModeDiagnostic& D : Res.Diagnostics)
 		{
 			Out += FString::Printf(TEXT("\n  [%d:%d] %s"), D.UserRow, D.Column, *D.Message);
 		}
@@ -94,13 +94,13 @@ TEST_CASE("AngelscriptBind.CodeMode.StatementsEmitLogsAndHelpers", "[Bindings][C
 	};
 	for (const TCHAR* CaseTag : StatementCases)
 	{
-		FAngelscriptSnippetRequest Req = FAngelscriptSnippetRequest::ForCodeMode(
+		FAngelscriptCodeModeRequest Req = FAngelscriptCodeModeRequest::ForCodeMode(
 			LoadCaseCode(TEXT("CodeMode/StatementsEmitAndLogs"), CaseTag),
-			EAngelscriptSnippetSourceMode::Statements);
-		const FAngelscriptSnippetResult Res = FAngelscriptSnippetRunner::Execute(Engine, Req);
+			EAngelscriptCodeModeSourceMode::Statements);
+		const FAngelscriptCodeModeResult Res = FAngelscriptCodeModeRunner::Execute(Engine, Req);
 		INFO("Case: " << TCHAR_TO_UTF8(CaseTag) << " | " << TCHAR_TO_UTF8(*FormatDiagnostics(Res)));
 		REQUIRE(Res.bSucceeded);
-		CHECK(Res.ResultCode == EAngelscriptSnippetResultCode::Succeeded);
+		CHECK(Res.ResultCode == EAngelscriptCodeModeResultCode::Succeeded);
 		CHECK_FALSE(Res.ResultPayload.IsEmpty());
 		CHECK_FALSE(Res.CapturedLogs.IsEmpty());
 	}
@@ -113,10 +113,10 @@ TEST_CASE("AngelscriptBind.CodeMode.StatementsEmitLogsAndHelpers", "[Bindings][C
 	};
 	for (const TCHAR* CaseTag : FullSourceCases)
 	{
-		FAngelscriptSnippetRequest Req = FAngelscriptSnippetRequest::ForCodeMode(
+		FAngelscriptCodeModeRequest Req = FAngelscriptCodeModeRequest::ForCodeMode(
 			LoadCaseCode(TEXT("CodeMode/FullSourceReturnAndHelpers"), CaseTag),
-			EAngelscriptSnippetSourceMode::FullSource);
-		const FAngelscriptSnippetResult Res = FAngelscriptSnippetRunner::Execute(Engine, Req);
+			EAngelscriptCodeModeSourceMode::FullSource);
+		const FAngelscriptCodeModeResult Res = FAngelscriptCodeModeRunner::Execute(Engine, Req);
 		INFO("Case: " << TCHAR_TO_UTF8(CaseTag) << " | " << TCHAR_TO_UTF8(*FormatDiagnostics(Res)));
 		REQUIRE(Res.bSucceeded);
 		CHECK_FALSE(Res.ResultPayload.IsEmpty());
@@ -125,20 +125,20 @@ TEST_CASE("AngelscriptBind.CodeMode.StatementsEmitLogsAndHelpers", "[Bindings][C
 	// 3. All 3 DiagnosticsAndDryRun cases
 	{
 		// compile-error-row-mapping: deliberate error on user row 4
-		FAngelscriptSnippetRequest ErrReq = FAngelscriptSnippetRequest::ForCodeMode(
+		FAngelscriptCodeModeRequest ErrReq = FAngelscriptCodeModeRequest::ForCodeMode(
 			LoadCaseCode(TEXT("CodeMode/DiagnosticsAndDryRun"), TEXT("compile-error-row-mapping")),
-			EAngelscriptSnippetSourceMode::Statements);
-		const FAngelscriptSnippetResult ErrRes = FAngelscriptSnippetRunner::Execute(Engine, ErrReq);
+			EAngelscriptCodeModeSourceMode::Statements);
+		const FAngelscriptCodeModeResult ErrRes = FAngelscriptCodeModeRunner::Execute(Engine, ErrReq);
 		CHECK_FALSE(ErrRes.bSucceeded);
-		CHECK(ErrRes.ResultCode == EAngelscriptSnippetResultCode::CompileFailed);
+		CHECK(ErrRes.ResultCode == EAngelscriptCodeModeResultCode::CompileFailed);
 		CHECK_FALSE(ErrRes.Diagnostics.IsEmpty());
 
 		// dry-run-non-execution: bCompileOnly compiles without executing side effects
-		FAngelscriptSnippetRequest DryReq = FAngelscriptSnippetRequest::ForCodeMode(
+		FAngelscriptCodeModeRequest DryReq = FAngelscriptCodeModeRequest::ForCodeMode(
 			LoadCaseCode(TEXT("CodeMode/DiagnosticsAndDryRun"), TEXT("dry-run-non-execution")),
-			EAngelscriptSnippetSourceMode::Statements);
+			EAngelscriptCodeModeSourceMode::Statements);
 		DryReq.bCompileOnly = true;
-		const FAngelscriptSnippetResult DryRes = FAngelscriptSnippetRunner::Execute(Engine, DryReq);
+		const FAngelscriptCodeModeResult DryRes = FAngelscriptCodeModeRunner::Execute(Engine, DryReq);
 		INFO(TCHAR_TO_UTF8(*FormatDiagnostics(DryRes)));
 		REQUIRE(DryRes.bSucceeded);
 		CHECK(DryRes.ResultPayload.IsEmpty());
@@ -146,12 +146,12 @@ TEST_CASE("AngelscriptBind.CodeMode.StatementsEmitLogsAndHelpers", "[Bindings][C
 		CHECK(DryRes.ExecutedSteps == 0);
 
 		// runtime-throw-line-mapping: Throw on user row 4
-		FAngelscriptSnippetRequest ThrowReq = FAngelscriptSnippetRequest::ForCodeMode(
+		FAngelscriptCodeModeRequest ThrowReq = FAngelscriptCodeModeRequest::ForCodeMode(
 			LoadCaseCode(TEXT("CodeMode/DiagnosticsAndDryRun"), TEXT("runtime-throw-line-mapping")),
-			EAngelscriptSnippetSourceMode::Statements);
-		const FAngelscriptSnippetResult ThrowRes = FAngelscriptSnippetRunner::Execute(Engine, ThrowReq);
+			EAngelscriptCodeModeSourceMode::Statements);
+		const FAngelscriptCodeModeResult ThrowRes = FAngelscriptCodeModeRunner::Execute(Engine, ThrowReq);
 		CHECK_FALSE(ThrowRes.bSucceeded);
-		CHECK(ThrowRes.ResultCode == EAngelscriptSnippetResultCode::ExecutionException);
+		CHECK(ThrowRes.ResultCode == EAngelscriptCodeModeResultCode::ExecutionException);
 		CHECK(ThrowRes.ExceptionMessage.Contains(TEXT("safety threshold")));
 		CHECK(ThrowRes.ExceptionLine >= 1);
 	}
@@ -159,10 +159,10 @@ TEST_CASE("AngelscriptBind.CodeMode.StatementsEmitLogsAndHelpers", "[Bindings][C
 	// 4. CVar gate DisabledByCVar
 	{
 		CVar->Set(0);
-		FAngelscriptSnippetRequest Req = FAngelscriptSnippetRequest::ForCodeMode(TEXT("CodeMode::Emit(\"blocked\");"));
-		const FAngelscriptSnippetResult Res = FAngelscriptSnippetRunner::Execute(Engine, Req);
+		FAngelscriptCodeModeRequest Req = FAngelscriptCodeModeRequest::ForCodeMode(TEXT("CodeMode::Emit(\"blocked\");"));
+		const FAngelscriptCodeModeResult Res = FAngelscriptCodeModeRunner::Execute(Engine, Req);
 		CHECK_FALSE(Res.bSucceeded);
-		CHECK(Res.ResultCode == EAngelscriptSnippetResultCode::DisabledByCVar);
+		CHECK(Res.ResultCode == EAngelscriptCodeModeResultCode::DisabledByCVar);
 		CVar->Set(1);
 	}
 }
@@ -178,7 +178,7 @@ TEST_CASE("AngelscriptBind.CodeMode.GuardsTimeoutEscapeAndSession", "[Bindings][
 	ON_SCOPE_EXIT
 	{
 		CVar->Set(PrevEnabled);
-		FAngelscriptSnippetRunner::ClearAllSessions();
+		FAngelscriptCodeModeRunner::ClearAllSessions();
 	};
 
 	FScopedTempScriptRoot TempRoot;
@@ -198,31 +198,31 @@ TEST_CASE("AngelscriptBind.CodeMode.GuardsTimeoutEscapeAndSession", "[Bindings][
 	};
 	for (const TCHAR* CaseTag : DeclCases)
 	{
-		FAngelscriptSnippetRequest Req = FAngelscriptSnippetRequest::ForCodeMode(
+		FAngelscriptCodeModeRequest Req = FAngelscriptCodeModeRequest::ForCodeMode(
 			LoadCaseCode(TEXT("CodeMode/TypeDeclarationGuards"), CaseTag),
-			EAngelscriptSnippetSourceMode::FullSource);
-		const FAngelscriptSnippetResult Res = FAngelscriptSnippetRunner::Execute(Engine, Req);
+			EAngelscriptCodeModeSourceMode::FullSource);
+		const FAngelscriptCodeModeResult Res = FAngelscriptCodeModeRunner::Execute(Engine, Req);
 		INFO("Case: " << TCHAR_TO_UTF8(CaseTag));
 		CHECK_FALSE(Res.bSucceeded);
-		CHECK((Res.ResultCode == EAngelscriptSnippetResultCode::DisallowedDeclaration
-			|| Res.ResultCode == EAngelscriptSnippetResultCode::CompileFailed
-			|| Res.ResultCode == EAngelscriptSnippetResultCode::PreprocessFailed));
+		CHECK((Res.ResultCode == EAngelscriptCodeModeResultCode::DisallowedDeclaration
+			|| Res.ResultCode == EAngelscriptCodeModeResultCode::CompileFailed
+			|| Res.ResultCode == EAngelscriptCodeModeResultCode::PreprocessFailed));
 	}
 
 	// 2. Both FuncPtrEscapeGuards cases
 	{
-		FAngelscriptSnippetRequest RejectReq = FAngelscriptSnippetRequest::ForCodeMode(
+		FAngelscriptCodeModeRequest RejectReq = FAngelscriptCodeModeRequest::ForCodeMode(
 			LoadCaseCode(TEXT("CodeMode/FuncPtrEscapeGuards"), TEXT("reject-local-callback-funcptr")),
-			EAngelscriptSnippetSourceMode::FullSource);
-		const FAngelscriptSnippetResult RejectRes = FAngelscriptSnippetRunner::Execute(Engine, RejectReq);
+			EAngelscriptCodeModeSourceMode::FullSource);
+		const FAngelscriptCodeModeResult RejectRes = FAngelscriptCodeModeRunner::Execute(Engine, RejectReq);
 		CHECK_FALSE(RejectRes.bSucceeded);
-		CHECK((RejectRes.ResultCode == EAngelscriptSnippetResultCode::DisallowedEscape
-			|| RejectRes.ResultCode == EAngelscriptSnippetResultCode::CompileFailed));
+		CHECK((RejectRes.ResultCode == EAngelscriptCodeModeResultCode::DisallowedEscape
+			|| RejectRes.ResultCode == EAngelscriptCodeModeResultCode::CompileFailed));
 
-		FAngelscriptSnippetRequest AllowReq = FAngelscriptSnippetRequest::ForCodeMode(
+		FAngelscriptCodeModeRequest AllowReq = FAngelscriptCodeModeRequest::ForCodeMode(
 			LoadCaseCode(TEXT("CodeMode/FuncPtrEscapeGuards"), TEXT("allow-direct-local-helper-call")),
-			EAngelscriptSnippetSourceMode::FullSource);
-		const FAngelscriptSnippetResult AllowRes = FAngelscriptSnippetRunner::Execute(Engine, AllowReq);
+			EAngelscriptCodeModeSourceMode::FullSource);
+		const FAngelscriptCodeModeResult AllowRes = FAngelscriptCodeModeRunner::Execute(Engine, AllowReq);
 		INFO(TCHAR_TO_UTF8(*FormatDiagnostics(AllowRes)));
 		REQUIRE(AllowRes.bSucceeded);
 		CHECK(AllowRes.ResultPayload == TEXT("40"));
@@ -230,28 +230,28 @@ TEST_CASE("AngelscriptBind.CodeMode.GuardsTimeoutEscapeAndSession", "[Bindings][
 
 	// 3. Both TimeoutAndStepAbort cases + recovery
 	{
-		FAngelscriptSnippetRequest LoopReq = FAngelscriptSnippetRequest::ForCodeMode(
+		FAngelscriptCodeModeRequest LoopReq = FAngelscriptCodeModeRequest::ForCodeMode(
 			LoadCaseCode(TEXT("CodeMode/TimeoutAndStepAbort"), TEXT("infinite-loop-preserves-partial-logs")),
-			EAngelscriptSnippetSourceMode::Statements);
+			EAngelscriptCodeModeSourceMode::Statements);
 		LoopReq.TimeoutMs = 200;
 		LoopReq.MaxSteps = 5000;
-		const FAngelscriptSnippetResult LoopRes = FAngelscriptSnippetRunner::Execute(Engine, LoopReq);
+		const FAngelscriptCodeModeResult LoopRes = FAngelscriptCodeModeRunner::Execute(Engine, LoopReq);
 		CHECK_FALSE(LoopRes.bSucceeded);
-		CHECK(LoopRes.ResultCode == EAngelscriptSnippetResultCode::TimedOut);
+		CHECK(LoopRes.ResultCode == EAngelscriptCodeModeResultCode::TimedOut);
 		CHECK_FALSE(LoopRes.CapturedLogs.IsEmpty());
 
-		FAngelscriptSnippetRequest StepReq = FAngelscriptSnippetRequest::ForCodeMode(
+		FAngelscriptCodeModeRequest StepReq = FAngelscriptCodeModeRequest::ForCodeMode(
 			LoadCaseCode(TEXT("CodeMode/TimeoutAndStepAbort"), TEXT("tight-loop-exceeds-max-steps")),
-			EAngelscriptSnippetSourceMode::Statements);
+			EAngelscriptCodeModeSourceMode::Statements);
 		StepReq.TimeoutMs = 5000;
 		StepReq.MaxSteps = 500;
-		const FAngelscriptSnippetResult StepRes = FAngelscriptSnippetRunner::Execute(Engine, StepReq);
+		const FAngelscriptCodeModeResult StepRes = FAngelscriptCodeModeRunner::Execute(Engine, StepReq);
 		CHECK_FALSE(StepRes.bSucceeded);
-		CHECK(StepRes.ResultCode == EAngelscriptSnippetResultCode::TimedOut);
+		CHECK(StepRes.ResultCode == EAngelscriptCodeModeResultCode::TimedOut);
 
 		// Subsequent snippet still executes cleanly
-		FAngelscriptSnippetRequest FollowUp = FAngelscriptSnippetRequest::ForCodeMode(TEXT("CodeMode::Emit(\"recovered\");"));
-		const FAngelscriptSnippetResult FollowRes = FAngelscriptSnippetRunner::Execute(Engine, FollowUp);
+		FAngelscriptCodeModeRequest FollowUp = FAngelscriptCodeModeRequest::ForCodeMode(TEXT("CodeMode::Emit(\"recovered\");"));
+		const FAngelscriptCodeModeResult FollowRes = FAngelscriptCodeModeRunner::Execute(Engine, FollowUp);
 		REQUIRE(FollowRes.bSucceeded);
 		CHECK(FollowRes.ResultPayload == TEXT("recovered"));
 	}
@@ -259,34 +259,34 @@ TEST_CASE("AngelscriptBind.CodeMode.GuardsTimeoutEscapeAndSession", "[Bindings][
 	// 4. All 4 SessionScratchpadAndTruncation cases
 	{
 		const FString SessionId = TEXT("test-session-01");
-		FAngelscriptSnippetRequest WriteReq = FAngelscriptSnippetRequest::ForCodeMode(
+		FAngelscriptCodeModeRequest WriteReq = FAngelscriptCodeModeRequest::ForCodeMode(
 			LoadCaseCode(TEXT("CodeMode/SessionScratchpadAndTruncation"), TEXT("session-write-turn")),
-			EAngelscriptSnippetSourceMode::Statements);
+			EAngelscriptCodeModeSourceMode::Statements);
 		WriteReq.SessionId = SessionId;
-		REQUIRE(FAngelscriptSnippetRunner::Execute(Engine, WriteReq).bSucceeded);
+		REQUIRE(FAngelscriptCodeModeRunner::Execute(Engine, WriteReq).bSucceeded);
 
-		FAngelscriptSnippetRequest ReadReq = FAngelscriptSnippetRequest::ForCodeMode(
+		FAngelscriptCodeModeRequest ReadReq = FAngelscriptCodeModeRequest::ForCodeMode(
 			LoadCaseCode(TEXT("CodeMode/SessionScratchpadAndTruncation"), TEXT("session-read-and-update-turn")),
-			EAngelscriptSnippetSourceMode::Statements);
+			EAngelscriptCodeModeSourceMode::Statements);
 		ReadReq.SessionId = SessionId;
-		const FAngelscriptSnippetResult ReadRes = FAngelscriptSnippetRunner::Execute(Engine, ReadReq);
+		const FAngelscriptCodeModeResult ReadRes = FAngelscriptCodeModeRunner::Execute(Engine, ReadReq);
 		REQUIRE(ReadRes.bSucceeded);
 		CHECK(ReadRes.ResultPayload.Contains(TEXT("\"hadPriorStage\":true")));
 
-		FAngelscriptSnippetRequest ClearReq = FAngelscriptSnippetRequest::ForCodeMode(
+		FAngelscriptCodeModeRequest ClearReq = FAngelscriptCodeModeRequest::ForCodeMode(
 			LoadCaseCode(TEXT("CodeMode/SessionScratchpadAndTruncation"), TEXT("session-clear-turn")),
-			EAngelscriptSnippetSourceMode::Statements);
+			EAngelscriptCodeModeSourceMode::Statements);
 		ClearReq.SessionId = SessionId;
-		const FAngelscriptSnippetResult ClearRes = FAngelscriptSnippetRunner::Execute(Engine, ClearReq);
+		const FAngelscriptCodeModeResult ClearRes = FAngelscriptCodeModeRunner::Execute(Engine, ClearReq);
 		REQUIRE(ClearRes.bSucceeded);
 		CHECK(ClearRes.ResultPayload.Contains(TEXT("\"cleared\":true")));
 
-		FAngelscriptSnippetRequest TruncReq = FAngelscriptSnippetRequest::ForCodeMode(
+		FAngelscriptCodeModeRequest TruncReq = FAngelscriptCodeModeRequest::ForCodeMode(
 			LoadCaseCode(TEXT("CodeMode/SessionScratchpadAndTruncation"), TEXT("log-and-output-truncation-burst")),
-			EAngelscriptSnippetSourceMode::Statements);
+			EAngelscriptCodeModeSourceMode::Statements);
 		TruncReq.MaxLogLines = 10;
 		TruncReq.MaxOutputChars = 256;
-		const FAngelscriptSnippetResult TruncRes = FAngelscriptSnippetRunner::Execute(Engine, TruncReq);
+		const FAngelscriptCodeModeResult TruncRes = FAngelscriptCodeModeRunner::Execute(Engine, TruncReq);
 		REQUIRE(TruncRes.bSucceeded);
 		CHECK(TruncRes.bTruncated);
 		CHECK(TruncRes.CapturedLogs.Num() <= 10);
@@ -316,7 +316,7 @@ TEST_CASE("AngelscriptBind.CodeMode.ContextTelemetryEvidenceAndAsExt", "[Binding
 	ON_SCOPE_EXIT
 	{
 		CVar->Set(PrevEnabled);
-		FAngelscriptSnippetRunner::ClearAllSessions();
+		FAngelscriptCodeModeRunner::ClearAllSessions();
 	};
 
 	FScopedTempScriptRoot TempRoot;
@@ -338,7 +338,7 @@ TEST_CASE("AngelscriptBind.CodeMode.ContextTelemetryEvidenceAndAsExt", "[Binding
 	{
 		TArray<FString> LoadedMods;
 		FString LoadErr;
-		REQUIRE(FAngelscriptSnippetRunner::LoadLibraryRoot(Engine, LibDir, &LoadedMods, &LoadErr));
+		REQUIRE(FAngelscriptCodeModeRunner::LoadLibraryRoot(Engine, LibDir, &LoadedMods, &LoadErr));
 		CHECK(LoadedMods.Num() >= 1);
 
 		FAngelscriptApiSearchRequest SearchReq;
@@ -366,15 +366,15 @@ TEST_CASE("AngelscriptBind.CodeMode.ContextTelemetryEvidenceAndAsExt", "[Binding
 			"FString Ext = CodeMode::CustomExtHello(\"World\");\n"
 			"CodeMode::SetResultJson(Ext + \"|\" + In + \"|\" + (Elapsed >= 0.0 ? \"elapsed_ok\" : \"bad\"));\n");
 
-		FAngelscriptSnippetRequest Req = FAngelscriptSnippetRequest::ForCodeMode(Code);
+		FAngelscriptCodeModeRequest Req = FAngelscriptCodeModeRequest::ForCodeMode(Code);
 		Req.SessionId = SessionId;
 		Req.InputJson = TEXT("{\"tag\":\"alpha\"}");
 		Req.ArtifactRootDir = ArtifactDir;
 
-		const FAngelscriptSnippetResult Res = FAngelscriptSnippetRunner::Execute(Engine, Req);
+		const FAngelscriptCodeModeResult Res = FAngelscriptCodeModeRunner::Execute(Engine, Req);
 		INFO(TCHAR_TO_UTF8(*FormatDiagnostics(Res)));
 		REQUIRE(Res.bSucceeded);
-		CHECK(Res.ResultCode == EAngelscriptSnippetResultCode::Succeeded);
+		CHECK(Res.ResultCode == EAngelscriptCodeModeResultCode::Succeeded);
 		CHECK(Res.ResultPayload.Contains(TEXT("HelloFromAsExt:World")));
 		CHECK(Res.ResultPayload.Contains(TEXT("alpha")));
 		CHECK(Res.TotalMs >= 0.0);
@@ -391,10 +391,10 @@ TEST_CASE("AngelscriptBind.CodeMode.ContextTelemetryEvidenceAndAsExt", "[Binding
 		CHECK_FALSE(IFileManager::Get().FileExists(*(TempRoot.Root / TEXT("escape.txt"))));
 
 		// Second call verifies InputJson did NOT leak into Session and SessionCallCount increments
-		FAngelscriptSnippetRequest Req2 = FAngelscriptSnippetRequest::ForCodeMode(
+		FAngelscriptCodeModeRequest Req2 = FAngelscriptCodeModeRequest::ForCodeMode(
 			TEXT("CodeMode::SetResultJson(CodeMode::GetInputJson() + \"|\" + CodeMode::Session::GetStatsJson());"));
 		Req2.SessionId = SessionId;
-		const FAngelscriptSnippetResult Res2 = FAngelscriptSnippetRunner::Execute(Engine, Req2);
+		const FAngelscriptCodeModeResult Res2 = FAngelscriptCodeModeRunner::Execute(Engine, Req2);
 		REQUIRE(Res2.bSucceeded);
 		CHECK(Res2.SessionCallCount == 2);
 		CHECK_FALSE(Res2.ResultPayload.Contains(TEXT("alpha")));
@@ -403,11 +403,11 @@ TEST_CASE("AngelscriptBind.CodeMode.ContextTelemetryEvidenceAndAsExt", "[Binding
 
 	// 3. Assert failure sets AssertionFailed and bSucceeded == false
 	{
-		FAngelscriptSnippetRequest Req = FAngelscriptSnippetRequest::ForCodeMode(
+		FAngelscriptCodeModeRequest Req = FAngelscriptCodeModeRequest::ForCodeMode(
 			TEXT("CodeMode::Assert(false, \"boom_check\");"));
-		const FAngelscriptSnippetResult Res = FAngelscriptSnippetRunner::Execute(Engine, Req);
+		const FAngelscriptCodeModeResult Res = FAngelscriptCodeModeRunner::Execute(Engine, Req);
 		CHECK_FALSE(Res.bSucceeded);
-		CHECK(Res.ResultCode == EAngelscriptSnippetResultCode::AssertionFailed);
+		CHECK(Res.ResultCode == EAngelscriptCodeModeResultCode::AssertionFailed);
 		CHECK(Res.FailedCheckCount == 1);
 	}
 
@@ -416,8 +416,8 @@ TEST_CASE("AngelscriptBind.CodeMode.ContextTelemetryEvidenceAndAsExt", "[Binding
 		const FString NestedCode = TEXT(
 			"FString Child = CodeMode::EvalSnippet(\"void Main() { CodeMode::Emit(\\\"inner_ok\\\"); }\", true, false, \"\", 1000, 10000);\n"
 			"CodeMode::SetResultJson(Child);\n");
-		FAngelscriptSnippetRequest Req = FAngelscriptSnippetRequest::ForCodeMode(NestedCode);
-		const FAngelscriptSnippetResult Res = FAngelscriptSnippetRunner::Execute(Engine, Req);
+		FAngelscriptCodeModeRequest Req = FAngelscriptCodeModeRequest::ForCodeMode(NestedCode);
+		const FAngelscriptCodeModeResult Res = FAngelscriptCodeModeRunner::Execute(Engine, Req);
 		INFO(TCHAR_TO_UTF8(*FormatDiagnostics(Res)));
 		REQUIRE(Res.bSucceeded);
 		CHECK(Res.ResultPayload.Contains(TEXT("inner_ok")));
@@ -426,8 +426,8 @@ TEST_CASE("AngelscriptBind.CodeMode.ContextTelemetryEvidenceAndAsExt", "[Binding
 		const FString DeepCode = TEXT(
 			"FString L1 = \"void Main() { FString L2 = \\\"void Main() { CodeMode::SetResultJson(CodeMode::EvalSnippet(\\\\\\\"void Main() {}\\\\\\\", true, false, \\\\\\\"\\\\\\\", 500, 5000)); }\\\"; CodeMode::SetResultJson(CodeMode::EvalSnippet(L2, true, false, \\\"\\\", 500, 5000)); }\";\n"
 			"CodeMode::SetResultJson(CodeMode::EvalSnippet(L1, true, false, \"\", 1000, 10000));\n");
-		FAngelscriptSnippetRequest DeepReq = FAngelscriptSnippetRequest::ForCodeMode(DeepCode);
-		const FAngelscriptSnippetResult DeepRes = FAngelscriptSnippetRunner::Execute(Engine, DeepReq);
+		FAngelscriptCodeModeRequest DeepReq = FAngelscriptCodeModeRequest::ForCodeMode(DeepCode);
+		const FAngelscriptCodeModeResult DeepRes = FAngelscriptCodeModeRunner::Execute(Engine, DeepReq);
 		REQUIRE(DeepRes.bSucceeded);
 		CHECK(DeepRes.ResultPayload.Contains(TEXT("EngineBusy")));
 	}
@@ -457,7 +457,7 @@ TEST_CASE("AngelscriptBind.CodeMode.TransientSnippetFastPath", "[Bindings][CodeM
 	ON_SCOPE_EXIT
 	{
 		CVar->Set(PrevEnabled);
-		FAngelscriptSnippetRunner::ClearAllSessions();
+		FAngelscriptCodeModeRunner::ClearAllSessions();
 	};
 
 	FScopedTempScriptRoot TempRoot;
@@ -474,7 +474,7 @@ TEST_CASE("AngelscriptBind.CodeMode.TransientSnippetFastPath", "[Bindings][CodeM
 	REQUIRE(Engine.IsReady());
 
 	FString LoadErr;
-	REQUIRE(FAngelscriptSnippetRunner::LoadLibraryRoot(Engine, LibDir, nullptr, &LoadErr));
+	REQUIRE(FAngelscriptCodeModeRunner::LoadLibraryRoot(Engine, LibDir, nullptr, &LoadErr));
 
 	FSoftReloadWarningSpy WarningSpy;
 	if (GLog != nullptr)
@@ -495,8 +495,8 @@ TEST_CASE("AngelscriptBind.CodeMode.TransientSnippetFastPath", "[Bindings][CodeM
 
 	// Warm-up call
 	{
-		FAngelscriptSnippetRequest WarmReq = FAngelscriptSnippetRequest::ForCodeMode(SnippetCode);
-		const FAngelscriptSnippetResult WarmRes = FAngelscriptSnippetRunner::Execute(Engine, WarmReq);
+		FAngelscriptCodeModeRequest WarmReq = FAngelscriptCodeModeRequest::ForCodeMode(SnippetCode);
+		const FAngelscriptCodeModeResult WarmRes = FAngelscriptCodeModeRunner::Execute(Engine, WarmReq);
 		INFO(TCHAR_TO_UTF8(*FormatDiagnostics(WarmRes)));
 		REQUIRE(WarmRes.bSucceeded);
 		CHECK(WarmRes.ResultPayload == TEXT("Fast:Iter"));
@@ -510,11 +510,11 @@ TEST_CASE("AngelscriptBind.CodeMode.TransientSnippetFastPath", "[Bindings][CodeM
 	double TotalMs = 0.0;
 	for (int32 Index = 0; Index < Iterations; ++Index)
 	{
-		FAngelscriptSnippetRequest Req = FAngelscriptSnippetRequest::ForCodeMode(SnippetCode);
-		const FAngelscriptSnippetResult Res = FAngelscriptSnippetRunner::Execute(Engine, Req);
+		FAngelscriptCodeModeRequest Req = FAngelscriptCodeModeRequest::ForCodeMode(SnippetCode);
+		const FAngelscriptCodeModeResult Res = FAngelscriptCodeModeRunner::Execute(Engine, Req);
 		INFO("Iteration " << Index << " | " << TCHAR_TO_UTF8(*FormatDiagnostics(Res)));
 		REQUIRE(Res.bSucceeded);
-		CHECK(Res.ResultCode == EAngelscriptSnippetResultCode::Succeeded);
+		CHECK(Res.ResultCode == EAngelscriptCodeModeResultCode::Succeeded);
 		CHECK(Res.ResultPayload == TEXT("Fast:Iter"));
 		CHECK(Res.LingeringExternalRefCount == 0);
 		CHECK(Engine.GetModule(Res.ModuleName) == nullptr);
@@ -542,10 +542,10 @@ TEST_CASE("AngelscriptBind.CodeMode.TransientSnippetFastPath", "[Bindings][CodeM
 			"int A = 1;\n"
 			"int B = 2;\n"
 			"int C = UnknownSymbol_FastPathTest;\n");
-		FAngelscriptSnippetRequest ErrReq = FAngelscriptSnippetRequest::ForCodeMode(BadCode);
-		const FAngelscriptSnippetResult ErrRes = FAngelscriptSnippetRunner::Execute(Engine, ErrReq);
+		FAngelscriptCodeModeRequest ErrReq = FAngelscriptCodeModeRequest::ForCodeMode(BadCode);
+		const FAngelscriptCodeModeResult ErrRes = FAngelscriptCodeModeRunner::Execute(Engine, ErrReq);
 		CHECK_FALSE(ErrRes.bSucceeded);
-		CHECK(ErrRes.ResultCode == EAngelscriptSnippetResultCode::CompileFailed);
+		CHECK(ErrRes.ResultCode == EAngelscriptCodeModeResultCode::CompileFailed);
 		REQUIRE_FALSE(ErrRes.Diagnostics.IsEmpty());
 		CHECK(ErrRes.Diagnostics[0].UserRow == 3);
 		CHECK(ErrRes.LingeringExternalRefCount == 0);
@@ -569,7 +569,7 @@ TEST_CASE("AngelscriptBind.CodeMode.Runner", "[CodeModeRunner]")
 	ON_SCOPE_EXIT
 	{
 		CVar->Set(PrevEnabled);
-		FAngelscriptSnippetRunner::ClearAllSessions();
+		FAngelscriptCodeModeRunner::ClearAllSessions();
 	};
 
 	FString SourceText;
@@ -585,14 +585,14 @@ TEST_CASE("AngelscriptBind.CodeMode.Runner", "[CodeModeRunner]")
 	if (!LibRoot.IsEmpty())
 	{
 		FString LoadErr;
-		const bool bLoaded = FAngelscriptSnippetRunner::LoadLibraryRoot(Engine, LibRoot, nullptr, &LoadErr);
+		const bool bLoaded = FAngelscriptCodeModeRunner::LoadLibraryRoot(Engine, LibRoot, nullptr, &LoadErr);
 		INFO("LoadLibraryRoot error: " << TCHAR_TO_UTF8(*LoadErr));
 		REQUIRE(bLoaded);
 	}
 
-	FAngelscriptSnippetRequest Req = FAngelscriptSnippetRequest::ForCodeMode(
+	FAngelscriptCodeModeRequest Req = FAngelscriptCodeModeRequest::ForCodeMode(
 		SourceText,
-		EAngelscriptSnippetSourceMode::FullSource,
+		EAngelscriptCodeModeSourceMode::FullSource,
 		EAngelscriptCodeModeAccess::ReadOnly);
 	Req.Label = FPaths::GetBaseFilename(ScriptPath);
 	Req.InputJson = FPlatformMisc::GetEnvironmentVariable(TEXT("AS_CODEMODE_INPUT_JSON"));
@@ -602,13 +602,13 @@ TEST_CASE("AngelscriptBind.CodeMode.Runner", "[CodeModeRunner]")
 	Req.MaxOutputChars = 4 * 1024 * 1024;
 	Req.MaxLogLines = 5000;
 
-	const FAngelscriptSnippetResult Res = FAngelscriptSnippetRunner::Execute(Engine, Req);
+	const FAngelscriptCodeModeResult Res = FAngelscriptCodeModeRunner::Execute(Engine, Req);
 	const FString OutputJsonPath = FPlatformMisc::GetEnvironmentVariable(TEXT("AS_CODEMODE_OUTPUT_JSON"));
 	if (!OutputJsonPath.IsEmpty())
 	{
 		IFileManager::Get().MakeDirectory(*FPaths::GetPath(OutputJsonPath), true);
 		FFileHelper::SaveStringToFile(
-			FAngelscriptSnippetRunner::ResultToJson(Res),
+			FAngelscriptCodeModeRunner::ResultToJson(Res),
 			*OutputJsonPath,
 			FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
 	}
@@ -628,7 +628,7 @@ TEST_CASE("AngelscriptBind.CodeMode.SharedReflectionAndReflectionPrimitives", "[
 	ON_SCOPE_EXIT
 	{
 		CVar->Set(PrevEnabled);
-		FAngelscriptSnippetRunner::ClearAllSessions();
+		FAngelscriptCodeModeRunner::ClearAllSessions();
 	};
 
 	FScopedTempScriptRoot TempRoot;
@@ -661,11 +661,11 @@ TEST_CASE("AngelscriptBind.CodeMode.SharedReflectionAndReflectionPrimitives", "[
 			"CodeMode::Assert(Actor.CustomTimeDilation == OrigDilation, \"readonly_unchanged\");\n"
 			"CodeMode::SetResultJson(\"readonly_ok\");\n");
 
-		FAngelscriptSnippetRequest Req = FAngelscriptSnippetRequest::ForCodeMode(
+		FAngelscriptCodeModeRequest Req = FAngelscriptCodeModeRequest::ForCodeMode(
 			ReadOnlyCode,
-			EAngelscriptSnippetSourceMode::Statements,
+			EAngelscriptCodeModeSourceMode::Statements,
 			EAngelscriptCodeModeAccess::ReadOnly);
-		const FAngelscriptSnippetResult Res = FAngelscriptSnippetRunner::Execute(Engine, Req);
+		const FAngelscriptCodeModeResult Res = FAngelscriptCodeModeRunner::Execute(Engine, Req);
 		INFO(TCHAR_TO_UTF8(*FormatDiagnostics(Res)));
 		REQUIRE(Res.bSucceeded);
 		CHECK(Res.ResultPayload == TEXT("readonly_ok"));
@@ -684,11 +684,11 @@ TEST_CASE("AngelscriptBind.CodeMode.SharedReflectionAndReflectionPrimitives", "[
 			"CodeMode::Assert(AfterText.Contains(\"2.5\"), \"text_updated\");\n"
 			"CodeMode::SetResultJson(\"mutate_ok\");\n");
 
-		FAngelscriptSnippetRequest Req = FAngelscriptSnippetRequest::ForCodeMode(
+		FAngelscriptCodeModeRequest Req = FAngelscriptCodeModeRequest::ForCodeMode(
 			MutateCode,
-			EAngelscriptSnippetSourceMode::Statements,
+			EAngelscriptCodeModeSourceMode::Statements,
 			EAngelscriptCodeModeAccess::Mutate);
-		const FAngelscriptSnippetResult Res = FAngelscriptSnippetRunner::Execute(Engine, Req);
+		const FAngelscriptCodeModeResult Res = FAngelscriptCodeModeRunner::Execute(Engine, Req);
 		INFO(TCHAR_TO_UTF8(*FormatDiagnostics(Res)));
 		REQUIRE(Res.bSucceeded);
 		CHECK(Res.ResultPayload == TEXT("mutate_ok"));

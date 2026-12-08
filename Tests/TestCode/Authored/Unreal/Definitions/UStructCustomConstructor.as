@@ -39,7 +39,10 @@ class AUD_16_UStructCustomCon_Actor : AActor
 	int32 InitialValue = 226;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_16_UStructCustomCon_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_16_UStructCustomCon_CDO()
 {

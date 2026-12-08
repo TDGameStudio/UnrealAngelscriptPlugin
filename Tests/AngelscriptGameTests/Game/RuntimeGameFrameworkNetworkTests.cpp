@@ -571,8 +571,11 @@ struct FBindFixture_RuntimeGameFrameworkNetworkTests_GameFrameworkNetworkBoundar
 			UCLASS()
 			class ACoverageNetworkingStaticReplicationActor : AActor
 			{
-				default SetReplicates(true);
-				default SetReplicateMovement(true);
+				ACoverageNetworkingStaticReplicationActor()
+				{
+					SetReplicates(true);
+					SetReplicateMovement(true);
+				}
 
 				UPROPERTY(Replicated)
 				int UnconditionalValue = 1;

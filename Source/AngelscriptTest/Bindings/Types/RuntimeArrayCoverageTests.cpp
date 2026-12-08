@@ -519,31 +519,31 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("=== TArray SetNum and Capacity Test ===");
+					UKismetSystemLibrary::PrintString("=== TArray SetNum and Capacity Test ===", true, true, FLinearColor::LucBlue, 2.0f);
 
 					// Test SetNum to expand array
 					TArray<int> Numbers;
 					Numbers.Add(1);
 					Numbers.Add(2);
 					Numbers.Add(3);
-					Print("Initial size: " + Numbers.Num());
+					UKismetSystemLibrary::PrintString("Initial size: " + Numbers.Num(), true, true, FLinearColor::LucBlue, 2.0f);
 
 					Numbers.SetNum(10);
-					Print("After SetNum(10): " + Numbers.Num());
+					UKismetSystemLibrary::PrintString("After SetNum(10): " + Numbers.Num(), true, true, FLinearColor::LucBlue, 2.0f);
 					ExpandedSize = Numbers.Num();
 
 					// Verify existing elements remain
-					Print("  Numbers[0] = " + Numbers[0]);
-					Print("  Numbers[1] = " + Numbers[1]);
-					Print("  Numbers[2] = " + Numbers[2]);
+					UKismetSystemLibrary::PrintString("  Numbers[0] = " + Numbers[0], true, true, FLinearColor::LucBlue, 2.0f);
+					UKismetSystemLibrary::PrintString("  Numbers[1] = " + Numbers[1], true, true, FLinearColor::LucBlue, 2.0f);
+					UKismetSystemLibrary::PrintString("  Numbers[2] = " + Numbers[2], true, true, FLinearColor::LucBlue, 2.0f);
 
 					// New elements are default-initialized (0 for int)
-					Print("  Numbers[9] = " + Numbers[9]);
+					UKismetSystemLibrary::PrintString("  Numbers[9] = " + Numbers[9], true, true, FLinearColor::LucBlue, 2.0f);
 					LastElement = Numbers[9];
 
 					// Test SetNum to shrink array
 					Numbers.SetNum(2);
-					Print("After SetNum(2): " + Numbers.Num());
+					UKismetSystemLibrary::PrintString("After SetNum(2): " + Numbers.Num(), true, true, FLinearColor::LucBlue, 2.0f);
 					ShrunkSize = Numbers.Num();
 
 					// Test Empty and Reset
@@ -551,14 +551,14 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 					for (int i = 0; i < 100; i++)
 						TestArray.Add(i);
 
-					Print("TestArray size before Empty: " + TestArray.Num());
+					UKismetSystemLibrary::PrintString("TestArray size before Empty: " + TestArray.Num(), true, true, FLinearColor::LucBlue, 2.0f);
 					TestArray.Empty();
-					Print("TestArray size after Empty: " + TestArray.Num());
+					UKismetSystemLibrary::PrintString("TestArray size after Empty: " + TestArray.Num(), true, true, FLinearColor::LucBlue, 2.0f);
 
 					TestArray.Add(1);
 					TestArray.Reset();
 					EmptyResetSize = TestArray.Num();
-					Print("TestArray size after Reset: " + EmptyResetSize);
+					UKismetSystemLibrary::PrintString("TestArray size after Reset: " + EmptyResetSize, true, true, FLinearColor::LucBlue, 2.0f);
 				}
 			}
 			)AS");
@@ -598,7 +598,7 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("=== TArray Swap Test ===");
+					UKismetSystemLibrary::PrintString("=== TArray Swap Test ===", true, true, FLinearColor::LucBlue, 2.0f);
 
 					// Test Swap with int array
 					TArray<int> Numbers;
@@ -608,16 +608,16 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 					Numbers.Add(40);
 					Numbers.Add(50);
 
-					Print("Before Swap:");
+					UKismetSystemLibrary::PrintString("Before Swap:", true, true, FLinearColor::LucBlue, 2.0f);
 					for (int i = 0; i < Numbers.Num(); i++)
-						Print("  Numbers[" + i + "] = " + Numbers[i]);
+						UKismetSystemLibrary::PrintString("  Numbers[" + i + "] = " + Numbers[i], true, true, FLinearColor::LucBlue, 2.0f);
 
 					// Swap first and last elements
 					Numbers.Swap(0, 4);
-					Print("After Swap(0, 4):");
+					UKismetSystemLibrary::PrintString("After Swap(0, 4):", true, true, FLinearColor::LucBlue, 2.0f);
 					for (int i = 0; i < Numbers.Num(); i++)
 					{
-						Print("  Numbers[" + i + "] = " + Numbers[i]);
+						UKismetSystemLibrary::PrintString("  Numbers[" + i + "] = " + Numbers[i], true, true, FLinearColor::LucBlue, 2.0f);
 						SwappedArray.Add(Numbers[i]);
 					}
 
@@ -627,15 +627,15 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 					Words.Add("Second");
 					Words.Add("Third");
 
-					Print("Before String Swap:");
+					UKismetSystemLibrary::PrintString("Before String Swap:", true, true, FLinearColor::LucBlue, 2.0f);
 					for (int i = 0; i < Words.Num(); i++)
-						Print("  Words[" + i + "] = " + Words[i]);
+						UKismetSystemLibrary::PrintString("  Words[" + i + "] = " + Words[i], true, true, FLinearColor::LucBlue, 2.0f);
 
 					Words.Swap(0, 2);
-					Print("After String Swap(0, 2):");
+					UKismetSystemLibrary::PrintString("After String Swap(0, 2):", true, true, FLinearColor::LucBlue, 2.0f);
 					for (int i = 0; i < Words.Num(); i++)
 					{
-						Print("  Words[" + i + "] = " + Words[i]);
+						UKismetSystemLibrary::PrintString("  Words[" + i + "] = " + Words[i], true, true, FLinearColor::LucBlue, 2.0f);
 						StringSwapped.Add(Words[i]);
 					}
 				}
@@ -768,33 +768,33 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("=== TArray Append Test ===");
+					UKismetSystemLibrary::PrintString("=== TArray Append Test ===", true, true, FLinearColor::LucBlue, 2.0f);
 
 					// Test basic Append
 					TArray<int> Array1;
 					Array1.Add(1);
 					Array1.Add(2);
 					Array1.Add(3);
-					Print("Array1 initial size: " + Array1.Num());
+					UKismetSystemLibrary::PrintString("Array1 initial size: " + Array1.Num(), true, true, FLinearColor::LucBlue, 2.0f);
 					for (int i = 0; i < Array1.Num(); i++)
-						Print("  Array1[" + i + "] = " + Array1[i]);
+						UKismetSystemLibrary::PrintString("  Array1[" + i + "] = " + Array1[i], true, true, FLinearColor::LucBlue, 2.0f);
 
 					TArray<int> Array2;
 					Array2.Add(4);
 					Array2.Add(5);
-					Print("Array2 size: " + Array2.Num());
+					UKismetSystemLibrary::PrintString("Array2 size: " + Array2.Num(), true, true, FLinearColor::LucBlue, 2.0f);
 					for (int i = 0; i < Array2.Num(); i++)
-						Print("  Array2[" + i + "] = " + Array2[i]);
+						UKismetSystemLibrary::PrintString("  Array2[" + i + "] = " + Array2[i], true, true, FLinearColor::LucBlue, 2.0f);
 
 					Array1.Append(Array2);
-					Print("After Append, Array1 size: " + Array1.Num());
+					UKismetSystemLibrary::PrintString("After Append, Array1 size: " + Array1.Num(), true, true, FLinearColor::LucBlue, 2.0f);
 					MergedSize = Array1.Num();
 
 					// Copy to property for verification
 					for (int i = 0; i < Array1.Num(); i++)
 					{
 						MergedArray.Add(Array1[i]);
-						Print("  MergedArray[" + i + "] = " + Array1[i]);
+						UKismetSystemLibrary::PrintString("  MergedArray[" + i + "] = " + Array1[i], true, true, FLinearColor::LucBlue, 2.0f);
 					}
 
 					// Test appending empty array
@@ -802,7 +802,7 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 					int BeforeSize = Array1.Num();
 					Array1.Append(EmptyArray);
 					AppendEmptyResult = (Array1.Num() == BeforeSize) ? 1 : 0;
-					Print("Append empty array - size unchanged: " + AppendEmptyResult);
+					UKismetSystemLibrary::PrintString("Append empty array - size unchanged: " + AppendEmptyResult, true, true, FLinearColor::LucBlue, 2.0f);
 				}
 			}
 			)AS");
@@ -847,7 +847,7 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("=== TArray AddUnique and Remove Test ===");
+					UKismetSystemLibrary::PrintString("=== TArray AddUnique and Remove Test ===", true, true, FLinearColor::LucBlue, 2.0f);
 
 					// Test AddUnique
 					TArray<int> Numbers;
@@ -857,10 +857,10 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 					Numbers.AddUnique(15);
 					Numbers.AddUnique(10); // Duplicate, should not add
 
-					Print("After AddUnique operations:");
-					Print("  Numbers size: " + Numbers.Num());
+					UKismetSystemLibrary::PrintString("After AddUnique operations:", true, true, FLinearColor::LucBlue, 2.0f);
+					UKismetSystemLibrary::PrintString("  Numbers size: " + Numbers.Num(), true, true, FLinearColor::LucBlue, 2.0f);
 					for (int i = 0; i < Numbers.Num(); i++)
-						Print("  Numbers[" + i + "] = " + Numbers[i]);
+						UKismetSystemLibrary::PrintString("  Numbers[" + i + "] = " + Numbers[i], true, true, FLinearColor::LucBlue, 2.0f);
 
 					UniqueArraySize = Numbers.Num();
 
@@ -874,18 +874,18 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 					Values.Add(2);
 					Values.Add(5);
 
-					Print("Before Remove(2):");
-					Print("  Values size: " + Values.Num());
+					UKismetSystemLibrary::PrintString("Before Remove(2):", true, true, FLinearColor::LucBlue, 2.0f);
+					UKismetSystemLibrary::PrintString("  Values size: " + Values.Num(), true, true, FLinearColor::LucBlue, 2.0f);
 					for (int i = 0; i < Values.Num(); i++)
-						Print("  Values[" + i + "] = " + Values[i]);
+						UKismetSystemLibrary::PrintString("  Values[" + i + "] = " + Values[i], true, true, FLinearColor::LucBlue, 2.0f);
 
 					int Removed = Values.Remove(2);
 
-					Print("After Remove(2):");
-					Print("  Removed count: " + Removed);
-					Print("  Values size: " + Values.Num());
+					UKismetSystemLibrary::PrintString("After Remove(2):", true, true, FLinearColor::LucBlue, 2.0f);
+					UKismetSystemLibrary::PrintString("  Removed count: " + Removed, true, true, FLinearColor::LucBlue, 2.0f);
+					UKismetSystemLibrary::PrintString("  Values size: " + Values.Num(), true, true, FLinearColor::LucBlue, 2.0f);
 					for (int i = 0; i < Values.Num(); i++)
-						Print("  Values[" + i + "] = " + Values[i]);
+						UKismetSystemLibrary::PrintString("  Values[" + i + "] = " + Values[i], true, true, FLinearColor::LucBlue, 2.0f);
 
 					RemovedCount = Removed;
 					FinalSize = Values.Num();
@@ -937,7 +937,7 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("=== TArray Advanced Search Test ===");
+					UKismetSystemLibrary::PrintString("=== TArray Advanced Search Test ===", true, true, FLinearColor::LucBlue, 2.0f);
 
 					// Test FindLast - find last occurrence
 					TArray<int> Numbers;
@@ -948,9 +948,9 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 					Numbers.Add(5);
 					Numbers.Add(20);
 
-					Print("Array contents:");
+					UKismetSystemLibrary::PrintString("Array contents:", true, true, FLinearColor::LucBlue, 2.0f);
 					for (int i = 0; i < Numbers.Num(); i++)
-						Print("  Numbers[" + i + "] = " + Numbers[i]);
+						UKismetSystemLibrary::PrintString("  Numbers[" + i + "] = " + Numbers[i], true, true, FLinearColor::LucBlue, 2.0f);
 
 					int LastIndex = -1;
 					for (int i = 0; i < Numbers.Num(); i++)
@@ -958,22 +958,22 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 						if (Numbers[i] == 5)
 							LastIndex = i;
 					}
-					Print("manual last index for 5 returned: " + LastIndex);
+					UKismetSystemLibrary::PrintString("manual last index for 5 returned: " + LastIndex, true, true, FLinearColor::LucBlue, 2.0f);
 					FindLastResult = LastIndex;
 
 					// Test Contains
 					bool HasFive = Numbers.Contains(5);
 					bool HasHundred = Numbers.Contains(100);
-					Print("Contains(5): " + HasFive);
-					Print("Contains(100): " + HasHundred);
+					UKismetSystemLibrary::PrintString("Contains(5): " + HasFive, true, true, FLinearColor::LucBlue, 2.0f);
+					UKismetSystemLibrary::PrintString("Contains(100): " + HasHundred, true, true, FLinearColor::LucBlue, 2.0f);
 					ContainsTrue = HasFive ? 1 : 0;
 					ContainsFalse = HasHundred ? 1 : 0;
 
 					// Test IsValidIndex
 					bool Valid5 = Numbers.IsValidIndex(5);
 					bool Valid10 = Numbers.IsValidIndex(10);
-					Print("IsValidIndex(5): " + Valid5);
-					Print("IsValidIndex(10): " + Valid10);
+					UKismetSystemLibrary::PrintString("IsValidIndex(5): " + Valid5, true, true, FLinearColor::LucBlue, 2.0f);
+					UKismetSystemLibrary::PrintString("IsValidIndex(10): " + Valid10, true, true, FLinearColor::LucBlue, 2.0f);
 					IsValidTrue = Valid5 ? 1 : 0;
 					IsValidFalse = Valid10 ? 1 : 0;
 				}
@@ -1020,7 +1020,7 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("=== TArray<FName> Test ===");
+					UKismetSystemLibrary::PrintString("=== TArray<FName> Test ===", true, true, FLinearColor::LucBlue, 2.0f);
 
 					// Add FNames
 					Names.Add(FName("Player"));
@@ -1029,20 +1029,20 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 					Names.Add(FName("Item"));
 					Names.Add(FName("Enemy"));  // Duplicate
 
-					Print("FName array contents:");
+					UKismetSystemLibrary::PrintString("FName array contents:", true, true, FLinearColor::LucBlue, 2.0f);
 					for (int i = 0; i < Names.Num(); i++)
-						Print("  Names[" + i + "] = " + Names[i]);
+						UKismetSystemLibrary::PrintString("  Names[" + i + "] = " + Names[i], true, true, FLinearColor::LucBlue, 2.0f);
 
 					// Test FindIndex
 					int EnemyIndex = Names.FindIndex(FName("Enemy"));
-					Print("FindIndex(n\"Enemy\") returned: " + EnemyIndex);
+					UKismetSystemLibrary::PrintString("FindIndex(n\"Enemy\") returned: " + EnemyIndex, true, true, FLinearColor::LucBlue, 2.0f);
 					FindIndex = EnemyIndex;
 
 					// Test Sort
 					Names.Sort();
-					Print("After Sort:");
+					UKismetSystemLibrary::PrintString("After Sort:", true, true, FLinearColor::LucBlue, 2.0f);
 					for (int i = 0; i < Names.Num(); i++)
-						Print("  Names[" + i + "] = " + Names[i]);
+						UKismetSystemLibrary::PrintString("  Names[" + i + "] = " + Names[i], true, true, FLinearColor::LucBlue, 2.0f);
 
 					SortedCount = Names.Num();
 				}
@@ -1093,35 +1093,35 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("=== TArray Edge Cases Test ===");
+					UKismetSystemLibrary::PrintString("=== TArray Edge Cases Test ===", true, true, FLinearColor::LucBlue, 2.0f);
 
 					// Test operations on empty array
 					TArray<int> EmptyArray;
-					Print("Empty array size: " + EmptyArray.Num());
+					UKismetSystemLibrary::PrintString("Empty array size: " + EmptyArray.Num(), true, true, FLinearColor::LucBlue, 2.0f);
 					EmptyArraySize = EmptyArray.Num();
 
 					int FindResult = EmptyArray.FindIndex(5);
-					Print("FindIndex(5) in empty array: " + FindResult);
+					UKismetSystemLibrary::PrintString("FindIndex(5) in empty array: " + FindResult, true, true, FLinearColor::LucBlue, 2.0f);
 					FindInEmpty = FindResult;
 
 					bool ContainsResult = EmptyArray.Contains(5);
-					Print("Contains(5) in empty array: " + ContainsResult);
+					UKismetSystemLibrary::PrintString("Contains(5) in empty array: " + ContainsResult, true, true, FLinearColor::LucBlue, 2.0f);
 					ContainsInEmpty = ContainsResult ? 1 : 0;
 
 					// Sort empty array (should not crash)
 					EmptyArray.Sort();
-					Print("Sort on empty array succeeded");
+					UKismetSystemLibrary::PrintString("Sort on empty array succeeded", true, true, FLinearColor::LucBlue, 2.0f);
 
 					// Test single element array
 					TArray<int> SingleArray;
 					SingleArray.Add(42);
-					Print("Single element array size: " + SingleArray.Num());
+					UKismetSystemLibrary::PrintString("Single element array size: " + SingleArray.Num(), true, true, FLinearColor::LucBlue, 2.0f);
 					SingleElementSize = SingleArray.Num();
 
 					// Sort single element
 					SingleArray.Sort();
 					SingleElementValue = SingleArray[0];
-					Print("Single element after sort: " + SingleElementValue);
+					UKismetSystemLibrary::PrintString("Single element after sort: " + SingleElementValue, true, true, FLinearColor::LucBlue, 2.0f);
 
 				}
 			}
@@ -1170,18 +1170,18 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("=== TArray Bulk Operations Test ===");
+					UKismetSystemLibrary::PrintString("=== TArray Bulk Operations Test ===", true, true, FLinearColor::LucBlue, 2.0f);
 
 					// Test bulk adding with Reserve for performance
 					TArray<int> LargeArray;
 					LargeArray.Reserve(100);
-					Print("Reserved capacity for 100 elements");
+					UKismetSystemLibrary::PrintString("Reserved capacity for 100 elements", true, true, FLinearColor::LucBlue, 2.0f);
 
 					for (int i = 0; i < 100; i++)
 					{
 						LargeArray.Add(i);
 					}
-					Print("Added 100 elements, size: " + LargeArray.Num());
+					UKismetSystemLibrary::PrintString("Added 100 elements, size: " + LargeArray.Num(), true, true, FLinearColor::LucBlue, 2.0f);
 					BulkAddedSize = LargeArray.Num();
 
 					// Test appending multiple arrays
@@ -1197,16 +1197,16 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 					for (int i = 100; i < 150; i++)
 						Array3.Add(i);
 
-					Print("Array1 size: " + Array1.Num());
-					Print("Array2 size: " + Array2.Num());
-					Print("Array3 size: " + Array3.Num());
+					UKismetSystemLibrary::PrintString("Array1 size: " + Array1.Num(), true, true, FLinearColor::LucBlue, 2.0f);
+					UKismetSystemLibrary::PrintString("Array2 size: " + Array2.Num(), true, true, FLinearColor::LucBlue, 2.0f);
+					UKismetSystemLibrary::PrintString("Array3 size: " + Array3.Num(), true, true, FLinearColor::LucBlue, 2.0f);
 
 					// Merge all arrays
 					TArray<int> Merged;
 					Merged.Append(Array1);
 					Merged.Append(Array2);
 					Merged.Append(Array3);
-					Print("Merged array size: " + Merged.Num());
+					UKismetSystemLibrary::PrintString("Merged array size: " + Merged.Num(), true, true, FLinearColor::LucBlue, 2.0f);
 					MergedSize = Merged.Num();
 
 					// Test removing duplicates pattern
@@ -1220,7 +1220,7 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 					WithDuplicates.Add(5);
 					WithDuplicates.Add(1);
 
-					Print("Array with duplicates size: " + WithDuplicates.Num());
+					UKismetSystemLibrary::PrintString("Array with duplicates size: " + WithDuplicates.Num(), true, true, FLinearColor::LucBlue, 2.0f);
 
 					// Remove duplicates by using AddUnique to a new array
 					TArray<int> NoDuplicates;
@@ -1229,9 +1229,9 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 						NoDuplicates.AddUnique(WithDuplicates[i]);
 					}
 
-					Print("Array without duplicates size: " + NoDuplicates.Num());
+					UKismetSystemLibrary::PrintString("Array without duplicates size: " + NoDuplicates.Num(), true, true, FLinearColor::LucBlue, 2.0f);
 					for (int i = 0; i < NoDuplicates.Num(); i++)
-						Print("  NoDuplicates[" + i + "] = " + NoDuplicates[i]);
+						UKismetSystemLibrary::PrintString("  NoDuplicates[" + i + "] = " + NoDuplicates[i], true, true, FLinearColor::LucBlue, 2.0f);
 
 					DuplicateRemoved = NoDuplicates.Num();
 				}
@@ -1277,7 +1277,7 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("=== TArray Duplicate Handling Test ===");
+					UKismetSystemLibrary::PrintString("=== TArray Duplicate Handling Test ===", true, true, FLinearColor::LucBlue, 2.0f);
 
 					TArray<int> Numbers;
 					Numbers.Add(5);
@@ -1288,13 +1288,13 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 					Numbers.Add(20);
 					Numbers.Add(5);
 
-					Print("Array with duplicates:");
+					UKismetSystemLibrary::PrintString("Array with duplicates:", true, true, FLinearColor::LucBlue, 2.0f);
 					for (int i = 0; i < Numbers.Num(); i++)
-						Print("  Numbers[" + i + "] = " + Numbers[i]);
+						UKismetSystemLibrary::PrintString("  Numbers[" + i + "] = " + Numbers[i], true, true, FLinearColor::LucBlue, 2.0f);
 
 					// Find first occurrence
 					int First = Numbers.FindIndex(5);
-					Print("First occurrence of 5: " + First);
+					UKismetSystemLibrary::PrintString("First occurrence of 5: " + First, true, true, FLinearColor::LucBlue, 2.0f);
 					FirstOccurrence = First;
 
 					// Find last occurrence manually.
@@ -1304,7 +1304,7 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 						if (Numbers[i] == 5)
 							Last = i;
 					}
-					Print("Last occurrence of 5: " + Last);
+					UKismetSystemLibrary::PrintString("Last occurrence of 5: " + Last, true, true, FLinearColor::LucBlue, 2.0f);
 					LastOccurrence = Last;
 
 					// Count occurrences manually
@@ -1314,18 +1314,18 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 						if (Numbers[i] == 5)
 							Count++;
 					}
-					Print("Total occurrences of 5: " + Count);
+					UKismetSystemLibrary::PrintString("Total occurrences of 5: " + Count, true, true, FLinearColor::LucBlue, 2.0f);
 					TotalOccurrences = Count;
 
 					// Remove all occurrences
 					int Removed = Numbers.Remove(5);
-					Print("Removed " + Removed + " occurrences");
-					Print("Array size after Remove: " + Numbers.Num());
+					UKismetSystemLibrary::PrintString("Removed " + Removed + " occurrences", true, true, FLinearColor::LucBlue, 2.0f);
+					UKismetSystemLibrary::PrintString("Array size after Remove: " + Numbers.Num(), true, true, FLinearColor::LucBlue, 2.0f);
 					AfterRemoveSize = Numbers.Num();
 
-					Print("Array after removing duplicates:");
+					UKismetSystemLibrary::PrintString("Array after removing duplicates:", true, true, FLinearColor::LucBlue, 2.0f);
 					for (int i = 0; i < Numbers.Num(); i++)
-						Print("  Numbers[" + i + "] = " + Numbers[i]);
+						UKismetSystemLibrary::PrintString("  Numbers[" + i + "] = " + Numbers[i], true, true, FLinearColor::LucBlue, 2.0f);
 				}
 			}
 			)AS");

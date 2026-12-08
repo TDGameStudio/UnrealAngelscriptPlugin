@@ -3,11 +3,9 @@
 #include "AngelscriptBinds.h"
 #include "AngelscriptEngine.h"
 DEFINE_LOG_CATEGORY_STATIC(LogAngelscript, Log, All);
-#include "StaticJIT/NativeCalls/AngelscriptStaticJITNativeCallables.h"
-#include "StaticJIT/NativeCalls/AngelscriptStaticJITNativeCallDescriptor.h"
 
 /**
- * Global logging, exception, and on-screen diagnostic binding surface.
+ * Global logging and exception binding surface.
  * +--------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------+
  * | AngelScript usage signature                                                                | Purpose / parameter notes                                                                                            |
  * +--------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------+
@@ -55,28 +53,6 @@ DEFINE_LOG_CATEGORY_STATIC(LogAngelscript, Log, All);
  * +--------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------+
  * | void ThrowIf(bool Condition, const FString& Text);                                         | Raises an AngelScript exception with Text only when Condition is true.                                               |
  * +--------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------+
- * | void Print(const FString& Text, float32 Duration = 5.f,                                    | Prints to the current world on-screen/log diagnostic route.                                                          |
- * |     FLinearColor Color = FLinearColor::LucBlue);                                           | @param Duration Display lifetime in seconds.                                                                         |
- * +--------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------+
- * | void PrintFromObject(const UObject WorldContextObject, const FString& Text,                | Prints using WorldContextObject to resolve the target world.                                                         |
- * |     float32 Duration = 0.f, FLinearColor Color = FLinearColor::LucBlue);                   | @param Duration Display lifetime in seconds.                                                                         |
- * +--------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------+
- * | void PrintToScreen(const FString& Text, float32 Duration = 0.f,                            | Prints to the current world on-screen message route.                                                                 |
- * |     FLinearColor Color = FLinearColor::LucBlue);                                           | @param Duration Display lifetime in seconds.                                                                         |
- * +--------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------+
- * | void PrintDirectToScreen(const FString& Text, float32 Duration = 5.f,                      | Writes directly to the engine on-screen message system.                                                              |
- * |     FLinearColor Color = FLinearColor::LucBlue);                                           | @param Duration Display lifetime in seconds.                                                                         |
- * +--------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------+
- * | void DrawDebugStringFromObject(const UObject WorldContextObject,                           | Draws debug text in the world resolved from WorldContextObject.                                                      |
- * |     const FVector& TextLocation, const FString& Text, float32 Duration = 5.f,              | @param TextLocation World-space position in Unreal units.                                                            |
- * |     FLinearColor Color = FLinearColor::White);                                             | @param Duration Display lifetime in seconds.                                                                         |
- * +--------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------+
- * | void PrintWarning(const FString& Text, float32 Duration = 8.f,                             | Prints a warning diagnostic in the current world.                                                                    |
- * |     FLinearColor Color = FLinearColor::Yellow);                                            | @param Duration Display lifetime in seconds.                                                                         |
- * +--------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------+
- * | void PrintError(const FString& Text, float32 Duration = 8.f,                               | Prints an error diagnostic in the current world.                                                                     |
- * |     FLinearColor Color = FLinearColor::Red);                                               | @param Duration Display lifetime in seconds.                                                                         |
- * +--------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------+
  */
 
 static bool AngelscriptLogIsActive(const FName& Category, int32 Verbosity)
@@ -100,85 +76,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Logging(
 		Binds.BindGlobalFunctionForTarget(
 			"bool __LogIsActive(const FName& Category, int32 Verbosity) no_discard",
 			&AngelscriptLogIsActive);
-		FAngelscriptBoundFunction PrintFunction =
-			Binds.BindGlobalFunctionForTarget(
-			"void Print(const FString& Text, float32 Duration = 5.f, FLinearColor Color = FLinearColor::LucBlue)",
-			&AngelscriptStaticJITNativeCallables::Print)
-			.CompileOutIfNoLog()
-			.WorldContext();
 
 		Binds.BindGlobalFunctionForTarget("void Throw(const FString& Text)", &FAngelscriptLoggingBinds::Throw);
 		Binds.BindGlobalFunctionForTarget("void ThrowIf(bool Condition, const FString& Text)", &FAngelscriptLoggingBinds::ThrowIf);
-		Binds.BindGlobalFunctionForTarget(
-			"void PrintFromObject(const UObject WorldContextObject, const FString& Text, float32 Duration = 0.f, FLinearColor Color = FLinearColor::LucBlue)",
-			&FAngelscriptLoggingBinds::PrintFromObject)
-			.CompileOutIfNoLog();
-		Binds.BindGlobalFunctionForTarget(
-			"void PrintToScreen(const FString& Text, float32 Duration = 0.f, FLinearColor Color = FLinearColor::LucBlue)",
-			&FAngelscriptLoggingBinds::PrintToScreen)
-			.CompileOutIfNoLog()
-			.WorldContext();
-		Binds.BindGlobalFunctionForTarget(
-			"void PrintDirectToScreen(const FString& Text, float32 Duration = 5.f, FLinearColor Color = FLinearColor::LucBlue)",
-			&FAngelscriptLoggingBinds::PrintDirectToScreen)
-			.CompileOutIfNoLog();
-		Binds.BindGlobalFunctionForTarget(
-			"void PrintWarning(const FString& Text, float32 Duration = 8.f, FLinearColor Color = FLinearColor::Yellow)",
-			&FAngelscriptLoggingBinds::PrintWarning)
-			.CompileOutIfNoLog()
-			.WorldContext();
-		Binds.BindGlobalFunctionForTarget(
-			"void PrintError(const FString& Text, float32 Duration = 8.f, FLinearColor Color = FLinearColor::Red)",
-			&FAngelscriptLoggingBinds::PrintError)
-			.CompileOutIfNoLog()
-			.WorldContext();
-		// Current-context diagnostics share the frozen Host. JIT descriptors and
-		// the remaining debug-draw binding keep their separate integration boundary.
-		if (Binds.IsSharedDefinitions()) return;
-
-#if AS_CAN_GENERATE_JIT
-		FAngelscriptStaticJITNativeCallDescriptor PrintDescriptor;
-		PrintDescriptor.Linkage =
-			EAngelscriptStaticJITNativeCallLinkage::ExportedRuntimeCallable;
-		PrintDescriptor.Visibility =
-			EAngelscriptStaticJITNativeCallVisibility::External;
-		PrintDescriptor.Symbol =
-			TEXT("AngelscriptStaticJITNativeCallables::Print");
-		PrintDescriptor.Include = TEXT(
-			"StaticJIT/NativeCalls/AngelscriptStaticJITNativeCallables.h");
-		PrintDescriptor.OwningModule = FName(TEXT("AngelscriptRuntime"));
-		PrintDescriptor.ApiMacro = TEXT("ANGELSCRIPTRUNTIME_API");
-		PrintDescriptor.CppCallableSignature =
-			TEXT("void(const FString&, float, FLinearColor)");
-		PrintDescriptor.ABIDomain =
-			EAngelscriptStaticJITNativeCallABIDomain::BorrowedManagedPOD;
-		PrintDescriptor.CompileOutPolicy =
-			EAngelscriptStaticJITNativeCallCompileOutPolicy::IfNoLog;
-		PrintDescriptor.DefaultArgumentPolicy =
-			EAngelscriptStaticJITNativeCallDefaultArgumentPolicy::CallerMaterializes;
-		PrintDescriptor.DefaultArgumentCount = 2;
-		PrintDescriptor.WorldContextPolicy =
-			EAngelscriptStaticJITNativeCallWorldContextPolicy::RuntimeCurrentWorld;
-		PrintDescriptor.ExceptionPolicy =
-			EAngelscriptStaticJITNativeCallExceptionPolicy::DoesNotSetScriptException;
-		PrintDescriptor.RouteFlags =
-			EAngelscriptStaticJITNativeCallRouteFlags::DirectCall;
-		PrintDescriptor.LifetimeFlags =
-			EAngelscriptStaticJITNativeCallLifetimeFlags::NoRetainedReferences
-			| EAngelscriptStaticJITNativeCallLifetimeFlags::NoEngineLocalCapture
-			| EAngelscriptStaticJITNativeCallLifetimeFlags::BorrowedInputReferences
-			| EAngelscriptStaticJITNativeCallLifetimeFlags::ByValueObjectArguments;
-		if (PrintFunction.GetFunction() != nullptr
-			&& TryBuildAngelscriptStaticJITNativeABIIdentity(
-				*PrintFunction.GetFunction(), PrintDescriptor.NativeABI))
-		{
-			PrintFunction.ExternalNativeCall(PrintDescriptor);
-		}
-#endif
-		Binds.BindGlobalFunctionForTarget(
-			"void DrawDebugStringFromObject(const UObject WorldContextObject, const FVector& TextLocation, const FString& Text, float32 Duration = 5.f, FLinearColor Color = FLinearColor::White)",
-			&FAngelscriptLoggingBinds::DrawDebugStringFromObject)
-			.CompileOutIfNoLog();
 	});
 
 namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_Logging() { return 1; } }

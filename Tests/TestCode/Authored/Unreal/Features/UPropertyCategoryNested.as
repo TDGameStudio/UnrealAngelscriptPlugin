@@ -39,7 +39,10 @@ class AUF_23_UPropertyCategor_Actor : AActor
 	int32 InitialValue = 33;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_23_UPropertyCategor_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_23_UPropertyCategor_CDO()
 {

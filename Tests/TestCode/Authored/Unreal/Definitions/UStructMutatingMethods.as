@@ -39,7 +39,10 @@ class AUD_25_UStructMutatingM_Actor : AActor
 	int32 InitialValue = 235;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_25_UStructMutatingM_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_25_UStructMutatingM_CDO()
 {

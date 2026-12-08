@@ -39,7 +39,10 @@ class AUD_42_UEnumBlueprintTy_Actor : AActor
 	int32 InitialValue = 252;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_42_UEnumBlueprintTy_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_42_UEnumBlueprintTy_CDO()
 {

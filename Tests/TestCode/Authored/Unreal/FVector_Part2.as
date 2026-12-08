@@ -769,7 +769,10 @@ class UDefaultVectorCarrier : UObject
 	UPROPERTY()
 	FVector MyVector;
 
-	default MyVector = FVector(1.0f, 2.0f, 3.0f);
+	UDefaultVectorCarrier()
+	{
+		MyVector = FVector(1.0f, 2.0f, 3.0f);
+	}
 
 	int VerifyVector()
 	{

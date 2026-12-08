@@ -39,7 +39,10 @@ class AUF_121_PreprocessorCond_Actor : AActor
 	int32 InitialValue = 131;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_121_PreprocessorCond_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_121_PreprocessorCond_CDO()
 {

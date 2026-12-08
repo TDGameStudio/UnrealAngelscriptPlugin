@@ -6,9 +6,6 @@ namespace GeneratedDefaultsContextTests
     TEST_CASE("AngelscriptCore.Sema.GeneratedDefaultsContext.LoweredDefaultsRejectUnsafeCalls", "[Sema][GeneratedDefaultsContext]")
 {
             for(const TCHAR* Source:{
-                TEXT("void Unsafe() unsafe_during_construction; class Item { void __InitDefaults() { Unsafe(); } }"),
-                TEXT("void Unsafe() unsafe_during_construction; struct Item { void __InitDefaults() { Unsafe(); } }"),
-                TEXT("void Unsafe() unsafe_during_construction; class Item { default Unsafe(); }"),
                 TEXT("void Unsafe() unsafe_during_construction; class Item { Item() { Unsafe(); } }")})
             {
                 FSessionRun Run({{TEXT("DefaultsConstruction.as"),Source}});CHECK(Run.ResolveDeclarations());
@@ -59,7 +56,6 @@ namespace GeneratedDefaultsContextTests
 {
             for(const TCHAR* Source:{
                 TEXT("void Unsafe() unsafe_during_construction; void F() { Unsafe(); }"),
-                TEXT("void Unsafe() unsafe_during_construction; void __InitDefaults() { Unsafe(); }"),
                 TEXT("void Unsafe() unsafe_during_construction; class Item { void Editor_Paint() { Unsafe(); } }"),
                 TEXT("void Unsafe() unsafe_during_construction; class Item { void Build() defaults { Unsafe(); } }")})
             {
@@ -75,18 +71,17 @@ namespace GeneratedDefaultsContextTests
             }
         }
 
-    TEST_CASE("AngelscriptCore.Sema.GeneratedDefaultsContext.DefaultsOnlyPermissionRemainsSeparateFromConstruction", "[Sema][GeneratedDefaultsContext]")
+    TEST_CASE("AngelscriptCore.Sema.GeneratedDefaultsContext.DefaultsOnlyPermissionAllowedInClassConstructor", "[Sema][GeneratedDefaultsContext]")
 {
             for(const TCHAR* Source:{
                 TEXT("void Only() defaults; void F() { Only(); }"),
-                TEXT("class Item { int Only() defaults { return 1; } Item() { Only(); } }")})
+                TEXT("class Item { int Only() defaults { return 1; } void Normal() { Only(); } }")})
             {
                 FSessionRun Run({{TEXT("DefaultsPermissionDenied.as"),Source}});CHECK(Run.ResolveDeclarations());
                 CHECK_FALSE(Run.Session->AnalyzeBodies(1));INFO(TCHAR_TO_UTF8(*FString(Run.Session->SerializeStableBodyDiagnostics())));
             }
             for(const TCHAR* Source:{
-                TEXT("class Item { int Only() defaults { return 1; } void __InitDefaults() { Only(); } }"),
-                TEXT("class Item { int Value; int Only() defaults { return 1; } default Value=Only(); }")})
+                TEXT("class Item { int Value; int Only() defaults { return 1; } Item() { Value = Only(); } }")})
             {
                 FSessionRun Run({{TEXT("DefaultsPermissionAllowed.as"),Source}});CHECK(Run.ResolveDeclarations());
                 {

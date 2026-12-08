@@ -599,10 +599,8 @@ namespace
 				const asSTypeSyntax& ReturnSyntax = Function ? Function->GetReturnTypeSyntax() : Callable->GetReturnTypeSyntax();
 				const auto Parameters = Function ? Function->GetParameters() : Callable->GetParameters();
 				asCQualType ReturnType;
-				const bool ClassDefault = Function && Function->GetFunctionKind() == asEFunctionKind::ClassDefault;
 				FString ReturnReason;
-				bool bValid = ClassDefault ? asCQualType::TryCreate(Context.GetBuiltinType(asEPrimitiveType::Void), asETypeQualifiers::None, ReturnType)
-					: ResolveSyntax(ReturnSyntax, Info.Scope, ReturnType, &ReturnReason);
+				bool bValid = ResolveSyntax(ReturnSyntax, Info.Scope, ReturnType, &ReturnReason);
 				asSStableTypeUseDescriptor Signature;
 				Signature.Kind = asETypeUseKind::Callable;
 				bValid = bValid && ReturnType.GetStableIdentity(Registry, Signature.ReturnType) == asETypeIdentityStatus::Succeeded;
@@ -673,7 +671,6 @@ namespace
 					if (auto* Owner = NominalOwner(Function)) { Descriptor.Owner = Owner->GetStableIdentity(); Descriptor.Kind = asEFunctionIdentityKind::Method; }
 					if (Function->GetFunctionKind() == asEFunctionKind::Constructor) Descriptor.Kind = asEFunctionIdentityKind::Constructor;
 					else if (Function->GetFunctionKind() == asEFunctionKind::Destructor) Descriptor.Kind = asEFunctionIdentityKind::Destructor;
-					else if (ClassDefault) Descriptor.Kind = asEFunctionIdentityKind::ClassDefault;
 					else if (Function->GetFunctionKind() == asEFunctionKind::Conversion)
 					{
 						Descriptor.Kind = asEFunctionIdentityKind::Conversion;
@@ -857,7 +854,7 @@ namespace
 			if (asCFunctionDecl* Function = dyn_cast<asCFunctionDecl>(Node);
 
 				Function && !Function->IsInvalid() &&
-				((!Function->GetBody() && (Function->HasDeferredBody() || !Function->GetDeferredStatementRanges().IsEmpty()))
+				((!Function->GetBody() && Function->HasDeferredBody())
 				 || (Function->GetBody() && !Function->HasDeferredBody() && Function->GetFunctionKind() == asEFunctionKind::Constructor
 				     && (uint16(Function->GetModifiers()) & uint16(asEFunctionModifiers::Generated)) != 0)))
 			{
@@ -887,11 +884,6 @@ namespace
 			Work.Function = Function;
 			Work.StableFunctionKey = Function->GetStableIdentity();
 			Work.BodyRange = Function->GetBody() ? Function->GetBody()->GetSourceRange() : Function->GetDeferredBodyRange();
-			if (!Function->GetDeferredStatementRanges().IsEmpty())
-			{
-				const auto Ranges = Function->GetDeferredStatementRanges();
-				Work.BodyRange = {Ranges[0].Begin, Ranges.Last().End};
-			}
 			Results.Add(MakeUnique<asCBodyFragment>(MoveTemp(Work)));
 		}
 		BodyStatistics = {WorkerCount, FMath::Min(WorkerCount, Functions.Num()), 0};
@@ -922,18 +914,6 @@ namespace
 				[this](const asSStableKey& Owner, const FString& Name) { return FindExternalProperty(Owner, Name); },
 				[this, Function](const FString& Name) { return FindExternalGlobal(Name, *Function); });
 			if (Function->GetBody() && !Function->HasDeferredBody()) Fragment.SetBody(cast<asCCompoundStmt>(Function->GetBody()));
-			else if (Function->GetFunctionKind() == asEFunctionKind::ClassDefault)
-			{
-				auto* Body = Context.Create<asCCompoundStmt>(Fragment.GetWorkItem().BodyRange);
-				WorkerSema.PushBodyScope();
-				for (const auto& Range : Function->GetDeferredStatementRanges())
-				{
-					asCStmt* Statement = Parser.ParseClassDefaultStatement(GetRetainedBodyInput(Range));
-					if (!Statement || !Body->AddStatement(Statement)) Fragment.MarkError(TEXT("class-default-analysis-failed"));
-				}
-				WorkerSema.PopBodyScope();
-				Fragment.SetBody(Body);
-			}
 			else if (!Parser.ParseBody(Input, Fragment)) Fragment.MarkError(TEXT("body-analysis-failed"));
 			WorkerSema.EndBody();
 			WorkerSema.SetDeferredStaticNames(nullptr);

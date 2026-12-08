@@ -39,7 +39,10 @@ class AUD_21_UStructArrayOfNe_Actor : AActor
 	int32 InitialValue = 231;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_21_UStructArrayOfNe_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_21_UStructArrayOfNe_CDO()
 {

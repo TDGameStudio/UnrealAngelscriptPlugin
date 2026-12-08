@@ -56,22 +56,22 @@ namespace AngelscriptBuilderStageTests
 		CHECK((FString(UTF8_TO_TCHAR(Derived->derivedFrom->GetNamespace()))) == (FString{}));
 	}
 
-	TEST_CASE("AngelscriptCore.Compile.BuilderStages.ClassDefaultStatementsShareOneActualLexicalBodyScope", "[Compile][BuilderStages]")
-{
-		FInput Input(TEXT("class Item { int Value; default int Initial = 7; default Value = Initial; }"));
-		asCBuilder Builder(Input.Sources, Input.Options);
-		const bool Built = Builder.RunThrough();
+	TEST_CASE("AngelscriptCore.Compile.BuilderStages.ClassBodyDefaultStatementIsRejectedWhileSwitchDefaultCompiles", "[Compile][BuilderStages]")
+	{
 		{
-			INFO(TCHAR_TO_UTF8(*FString(Input.DescribeFailure(Builder))));
-			CHECK(Built);
+			FInput Input(TEXT("class Item { int Value; default Value = 1; }"));
+			asCBuilder Builder(Input.Sources, Input.Options);
+			CHECK_FALSE(Builder.RunThrough());
 		}
-		REQUIRE((Builder.GetCompilationSession()->GetBodyFragments().Num()) == (2));
-		const AS_NAMESPACE_QUALIFIER asCBodyFragment* Defaults = nullptr;
-		for (const auto& Fragment : Builder.GetCompilationSession()->GetBodyFragments())
-			if (Fragment.GetWorkItem().Function->GetFunctionKind() == AS_NAMESPACE_QUALIFIER asEFunctionKind::ClassDefault) Defaults = &Fragment;
-		REQUIRE((Defaults) != nullptr);
-		REQUIRE((Defaults->GetBody()->GetStatements().Num()) == (2));
-		REQUIRE((Builder.GetDefinitions()->GetFunctions().Num()) == (2));
+		{
+			FInput Input(TEXT("int Pick(int X) { switch (X) { default: return 42; } }"));
+			asCBuilder Builder(Input.Sources, Input.Options);
+			const bool Built = Builder.RunThrough();
+			{
+				INFO(TCHAR_TO_UTF8(*FString(Input.DescribeFailure(Builder))));
+				CHECK(Built);
+			}
+		}
 	}
 
 	TEST_CASE("AngelscriptCore.Compile.BuilderStages.MaintainedSuffixFactsSurviveActualFunctionMaterialization", "[Compile][BuilderStages]")
@@ -219,33 +219,6 @@ namespace AngelscriptBuilderStageTests
 		const auto* Enum = static_cast<const asCEnumType*>(Builder.GetDefinitions()->GetTypes()[0]);
 		int First = 0, Second = 0; Enum->GetEnumValueByIndex(0, &First); Enum->GetEnumValueByIndex(1, &Second);
 		CHECK((First) == (42)); CHECK((Second) == (42));
-	}
-
-	TEST_CASE("AngelscriptCore.Compile.BuilderStages.ParsedClassDefaultsProduceOneImplicitActualFunctionInSourceOrder", "[Compile][BuilderStages]")
-{
-		FInput Input(TEXT("class Settings { int A; int B; default A = 20; default B = A + 22; }"), 4);
-		asCBuilder Builder(Input.Sources, Input.Options);
-		const bool Built = Builder.RunThrough();
-		{
-			INFO(TCHAR_TO_UTF8(*FString(Input.DescribeFailure(Builder))));
-			CHECK(Built);
-		}
-		const auto* Type = static_cast<const asCObjectType*>(Builder.GetDefinitions()->GetTypes()[0]);
-		CHECK((Type->GetMethodCount()) == (asUINT(0)));
-		REQUIRE((Builder.GetDefinitions()->GetFunctions().Num()) == (2));
-		const asCScriptFunction* Function = nullptr;
-		for (const auto* Candidate : Builder.GetDefinitions()->GetFunctions())
-			if (Candidate->GetDeclarationKind() == AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::ClassDefault) Function = Candidate;
-		REQUIRE((Function) != nullptr);
-		CHECK(Function->GetDeclarationKind() == AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::ClassDefault);
-		CHECK((Function->name.GetLength() == 0 && Function->objectType == Type));
-		const AS_NAMESPACE_QUALIFIER asCFunctionDecl* ASTFunction = nullptr;
-		for (const auto& Fragment : Builder.GetCompilationSession()->GetBodyFragments())
-			if (Fragment.GetWorkItem().Function->GetFunctionKind() == AS_NAMESPACE_QUALIFIER asEFunctionKind::ClassDefault) ASTFunction = Fragment.GetWorkItem().Function;
-		REQUIRE((ASTFunction) != nullptr);
-		REQUIRE((ASTFunction->GetDeferredStatementRanges().Num()) == (2));
-		CHECK(ASTFunction->GetDeferredStatementRanges()[0].Begin.ByteOffset < ASTFunction->GetDeferredStatementRanges()[1].Begin.ByteOffset);
-		CHECK(Builder.GetDefinitions()->ValidateFrozenDefinitions());
 	}
 
 	TEST_CASE("AngelscriptCore.Compile.BuilderStages.GlobalInitializerAndDefaultArgumentsAreAnalyzedBeforeBodies", "[Compile][BuilderStages]")

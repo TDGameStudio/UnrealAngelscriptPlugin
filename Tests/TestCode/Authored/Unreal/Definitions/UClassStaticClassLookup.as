@@ -39,7 +39,10 @@ class AUD_83_UClassStaticClas_Actor : AActor
 	int32 InitialValue = 293;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_83_UClassStaticClas_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_83_UClassStaticClas_CDO()
 {

@@ -39,7 +39,10 @@ class AUF_48_UFunctionMetaCom_Actor : AActor
 	int32 InitialValue = 58;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_48_UFunctionMetaCom_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_48_UFunctionMetaCom_CDO()
 {

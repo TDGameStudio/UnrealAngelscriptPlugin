@@ -2,8 +2,6 @@
 
 #include "CoreMinimal.h"
 
-class UObject;
-
 struct FAngelscriptLoggingBinds
 {
 	static void Log(const FString& Text);
@@ -30,15 +28,4 @@ struct FAngelscriptLoggingBinds
 
 	static void Throw(const FString& Text);
 	static void ThrowIf(bool bCondition, const FString& Text);
-	static void PrintFromObject(const UObject* WorldContextObject, const FString& Text, float Duration, FLinearColor Color);
-	static void PrintToScreen(const FString& Text, float Duration, FLinearColor Color);
-	static void PrintDirectToScreen(const FString& Text, float Duration, FLinearColor Color);
-	static void DrawDebugStringFromObject(
-		const UObject* WorldContextObject,
-		const FVector& TextLocation,
-		const FString& Text,
-		float Duration,
-		FLinearColor Color);
-	static void PrintWarning(const FString& Text, float Duration, FLinearColor Color);
-	static void PrintError(const FString& Text, float Duration, FLinearColor Color);
 };

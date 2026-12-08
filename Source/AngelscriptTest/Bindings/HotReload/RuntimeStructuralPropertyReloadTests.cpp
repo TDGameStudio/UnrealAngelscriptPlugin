@@ -346,8 +346,11 @@ public:
 				UPROPERTY()
 				int RemovedValue;
 
-				default Value = 3;
-				default RemovedValue = 4;
+				UFullReloadRemovalTarget()
+				{
+					Value = 3;
+					RemovedValue = 4;
+				}
 			}
 			)AS");
 
@@ -358,7 +361,10 @@ public:
 				UPROPERTY()
 				int Value;
 
-				default Value = 5;
+				UFullReloadRemovalTarget()
+				{
+					Value = 5;
+				}
 			}
 			)AS");
 
@@ -407,7 +413,10 @@ public:
 				UPROPERTY()
 				int Value;
 
-				default Value = 8;
+				UFullReloadTypeChangeTarget()
+				{
+					Value = 8;
+				}
 			}
 			)AS");
 
@@ -418,7 +427,10 @@ public:
 				UPROPERTY()
 				FString Value;
 
-				default Value = "Reloaded";
+				UFullReloadTypeChangeTarget()
+				{
+					Value = "Reloaded";
+				}
 			}
 			)AS");
 
@@ -467,7 +479,10 @@ public:
 				UPROPERTY(NotEditable)
 				int Value;
 
-				default Value = 1;
+				UFullReloadSpecifierTarget()
+				{
+					Value = 1;
+				}
 			}
 			)AS");
 
@@ -478,7 +493,10 @@ public:
 				UPROPERTY(EditAnywhere)
 				int Value;
 
-				default Value = 2;
+				UFullReloadSpecifierTarget()
+				{
+					Value = 2;
+				}
 			}
 			)AS");
 
@@ -530,7 +548,10 @@ public:
 				UPROPERTY()
 				int BaseValue;
 
-				default BaseValue = 4;
+				UFullReloadBaseTarget()
+				{
+					BaseValue = 4;
+				}
 			}
 
 			UCLASS()
@@ -539,7 +560,10 @@ public:
 				UPROPERTY()
 				int ChildValue;
 
-				default ChildValue = 6;
+				UFullReloadChildTarget()
+				{
+					ChildValue = 6;
+				}
 			}
 			)AS");
 
@@ -553,8 +577,11 @@ public:
 				UPROPERTY()
 				int AddedBaseValue;
 
-				default BaseValue = 5;
-				default AddedBaseValue = 9;
+				UFullReloadBaseTarget()
+				{
+					BaseValue = 5;
+					AddedBaseValue = 9;
+				}
 			}
 
 			UCLASS()
@@ -563,7 +590,10 @@ public:
 				UPROPERTY()
 				int ChildValue;
 
-				default ChildValue = 6;
+				UFullReloadChildTarget()
+				{
+					ChildValue = 6;
+				}
 			}
 			)AS");
 
@@ -647,7 +677,10 @@ public:
 				UPROPERTY()
 				EFullReloadEnumState State;
 
-				default State = EFullReloadEnumState::Alpha;
+				UFullReloadEnumTarget()
+				{
+					State = EFullReloadEnumState::Alpha;
+				}
 			}
 			)AS");
 
@@ -666,7 +699,10 @@ public:
 				UPROPERTY()
 				EFullReloadEnumState State;
 
-				default State = EFullReloadEnumState::Gamma;
+				UFullReloadEnumTarget()
+				{
+					State = EFullReloadEnumState::Gamma;
+				}
 			}
 			)AS");
 
@@ -726,7 +762,10 @@ public:
 				UPROPERTY()
 				int Value;
 
-				default Value = 7;
+				UFullReloadFailureTarget()
+				{
+					Value = 7;
+				}
 			}
 			)AS");
 
@@ -740,8 +779,11 @@ public:
 				UPROPERTY()
 				int PollutedValue;
 
-				default Value = 99;
-				default PollutedValue = 13;
+				UFullReloadFailureTarget()
+				{
+					Value = 99;
+					PollutedValue = 13;
+				}
 
 				UFUNCTION()
 				MissingType GetMissingValue()
@@ -808,7 +850,10 @@ public:
 				UPROPERTY()
 				int ValueA;
 
-				default ValueA = 1;
+				UFullReloadMultiClassA()
+				{
+					ValueA = 1;
+				}
 			}
 
 			UCLASS()
@@ -817,7 +862,10 @@ public:
 				UPROPERTY()
 				int ValueB;
 
-				default ValueB = 10;
+				UFullReloadMultiClassB()
+				{
+					ValueB = 10;
+				}
 			}
 			)AS");
 
@@ -831,8 +879,11 @@ public:
 				UPROPERTY()
 				int AddedA;
 
-				default ValueA = 2;
-				default AddedA = 3;
+				UFullReloadMultiClassA()
+				{
+					ValueA = 2;
+					AddedA = 3;
+				}
 			}
 
 			UCLASS()
@@ -841,7 +892,10 @@ public:
 				UPROPERTY()
 				int ValueB;
 
-				default ValueB = 10;
+				UFullReloadMultiClassB()
+				{
+					ValueB = 10;
+				}
 			}
 			)AS");
 

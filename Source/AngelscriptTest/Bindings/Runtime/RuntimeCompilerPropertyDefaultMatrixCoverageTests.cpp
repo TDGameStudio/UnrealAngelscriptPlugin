@@ -89,7 +89,10 @@ namespace DefaultMatrixTest
 		UPROPERTY()
 		FName MyName;
 
-		default MyName = FName("TestName");
+		UDefaultFNameCarrier()
+		{
+			MyName = FName("TestName");
+		}
 	}
 	)AS"),
 			CompileResult);
@@ -144,7 +147,10 @@ namespace DefaultMatrixTest
 		UPROPERTY()
 		ETestDirection Direction;
 
-		default Direction = ETestDirection::Right;
+		UDefaultEnumCarrier()
+		{
+			Direction = ETestDirection::Right;
+		}
 
 		UFUNCTION()
 		int GetDirectionValue()
@@ -202,8 +208,11 @@ namespace DefaultMatrixTest
 		UPROPERTY()
 		bool bEnabled;
 
-		default MyFloat = 3.14f;
-		default bEnabled = true;
+		UDefaultFloatBoolCarrier()
+		{
+			MyFloat = 3.14f;
+			bEnabled = true;
+		}
 
 		UFUNCTION()
 		int VerifyDefaults()
@@ -262,7 +271,10 @@ namespace DefaultMatrixTest
 		UPROPERTY()
 		FVector MyVector;
 
-		default MyVector = FVector(1.0f, 2.0f, 3.0f);
+		UDefaultVectorCarrier()
+		{
+			MyVector = FVector(1.0f, 2.0f, 3.0f);
+		}
 
 		UFUNCTION()
 		int VerifyVector()
@@ -323,7 +335,10 @@ namespace DefaultMatrixTest
 		UPROPERTY()
 		FString MyString;
 
-		default MyString = "Hello World";
+		UDefaultStringCarrier()
+		{
+			MyString = "Hello World";
+		}
 
 		UFUNCTION()
 		int VerifyString()
@@ -377,8 +392,11 @@ namespace DefaultMatrixTest
 	UCLASS()
 	class ADefaultTagsActor : AActor
 	{
-		default Tags.Add(FName("Alpha"));
-		default Tags.Add(FName("Beta"));
+		ADefaultTagsActor()
+		{
+			Tags.Add(FName("Alpha"));
+			Tags.Add(FName("Beta"));
+		}
 
 		UFUNCTION()
 		int VerifyTags()
@@ -439,7 +457,10 @@ namespace DefaultMatrixTest
 		UPROPERTY()
 		int Score = 10;
 
-		default Score = 20;
+		UDefaultPriorityCarrier()
+		{
+			Score = 20;
+		}
 
 		UFUNCTION()
 		int GetScore()
@@ -492,7 +513,10 @@ namespace DefaultMatrixTest
 	UCLASS()
 	class UDefaultNonExistentCarrier : UObject
 	{
-		default NoSuchProperty = 1;
+		UDefaultNonExistentCarrier()
+		{
+			NoSuchProperty = 1;
+		}
 	}
 	)AS"),
 			CompileResult);
@@ -556,7 +580,10 @@ namespace DefaultMatrixTest
 		UPROPERTY()
 		int MyInt;
 
-		default MyInt = "not an int";
+		UDefaultTypeMismatchCarrier()
+		{
+			MyInt = "not an int";
+		}
 	}
 	)AS"),
 			CompileResult);

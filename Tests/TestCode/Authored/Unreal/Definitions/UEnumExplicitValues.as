@@ -39,7 +39,10 @@ class AUD_37_UEnumExplicitVal_Actor : AActor
 	int32 InitialValue = 247;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_37_UEnumExplicitVal_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_37_UEnumExplicitVal_CDO()
 {

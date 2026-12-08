@@ -546,7 +546,10 @@ public:
 			UCLASS(Blueprintable, NotPlaceable)
 			class AHotReloadPIEDuringRequiredLevelScript : ALevelScriptActor
 			{
-				default SetReplicates(false);
+				AHotReloadPIEDuringRequiredLevelScript()
+				{
+					SetReplicates(false);
+				}
 
 				UFUNCTION()
 				int GetValue()
@@ -565,7 +568,10 @@ public:
 			UCLASS(Blueprintable, NotPlaceable)
 			class AHotReloadPIEDuringRequiredLevelScript : ALevelScriptActor
 			{
-				default SetReplicates(false);
+				AHotReloadPIEDuringRequiredLevelScript()
+				{
+					SetReplicates(false);
+				}
 
 				UFUNCTION()
 				int GetValue(int Extra)
@@ -747,7 +753,10 @@ public:
 			UCLASS(Blueprintable, NotPlaceable)
 			class AHotReloadPIEDuringSoftLevelScript : ALevelScriptActor
 			{
-				default SetReplicates(false);
+				AHotReloadPIEDuringSoftLevelScript()
+				{
+					SetReplicates(false);
+				}
 
 				UFUNCTION()
 				int GetValue()
@@ -766,7 +775,10 @@ public:
 			UCLASS(Blueprintable, NotPlaceable)
 			class AHotReloadPIEDuringSoftLevelScript : ALevelScriptActor
 			{
-				default SetReplicates(false);
+				AHotReloadPIEDuringSoftLevelScript()
+				{
+					SetReplicates(false);
+				}
 
 				UFUNCTION()
 				int GetValue()
@@ -915,7 +927,10 @@ public:
 			UCLASS(Blueprintable, NotPlaceable)
 			class AHotReloadPIEBeforeLevelScript : ALevelScriptActor
 			{
-				default SetReplicates(false);
+				AHotReloadPIEBeforeLevelScript()
+				{
+					SetReplicates(false);
+				}
 
 				UFUNCTION()
 				int GetValue()
@@ -934,7 +949,10 @@ public:
 			UCLASS(Blueprintable, NotPlaceable)
 			class AHotReloadPIEBeforeLevelScript : ALevelScriptActor
 			{
-				default SetReplicates(false);
+				AHotReloadPIEBeforeLevelScript()
+				{
+					SetReplicates(false);
+				}
 
 				UFUNCTION()
 				int GetValue()
@@ -1037,7 +1055,10 @@ public:
 			UCLASS(Blueprintable, NotPlaceable)
 			class AHotReloadPIEAfterLevelScript : ALevelScriptActor
 			{
-				default SetReplicates(false);
+				AHotReloadPIEAfterLevelScript()
+				{
+					SetReplicates(false);
+				}
 
 				UPROPERTY()
 				int ExistingValue = 12;
@@ -1059,7 +1080,10 @@ public:
 			UCLASS(Blueprintable, NotPlaceable)
 			class AHotReloadPIEAfterLevelScript : ALevelScriptActor
 			{
-				default SetReplicates(false);
+				AHotReloadPIEAfterLevelScript()
+				{
+					SetReplicates(false);
+				}
 
 				UPROPERTY()
 				int ExistingValue = 12;
@@ -1231,7 +1255,10 @@ public:
 			UCLASS(Blueprintable, NotPlaceable)
 			class AHotReloadPIESequenceLevelScript : ALevelScriptActor
 			{
-				default SetReplicates(false);
+				AHotReloadPIESequenceLevelScript()
+				{
+					SetReplicates(false);
+				}
 
 				UFUNCTION()
 				int GetValue()
@@ -1250,7 +1277,10 @@ public:
 			UCLASS(Blueprintable, NotPlaceable)
 			class AHotReloadPIESequenceLevelScript : ALevelScriptActor
 			{
-				default SetReplicates(false);
+				AHotReloadPIESequenceLevelScript()
+				{
+					SetReplicates(false);
+				}
 
 				UFUNCTION()
 				int GetValue()
@@ -1269,7 +1299,10 @@ public:
 			UCLASS(Blueprintable, NotPlaceable)
 			class AHotReloadPIESequenceLevelScript : ALevelScriptActor
 			{
-				default SetReplicates(false);
+				AHotReloadPIESequenceLevelScript()
+				{
+					SetReplicates(false);
+				}
 
 				UFUNCTION()
 				int GetValue()
@@ -1288,7 +1321,10 @@ public:
 			UCLASS(Blueprintable, NotPlaceable)
 			class AHotReloadPIESequenceLevelScript : ALevelScriptActor
 			{
-				default SetReplicates(false);
+				AHotReloadPIESequenceLevelScript()
+				{
+					SetReplicates(false);
+				}
 
 				UFUNCTION()
 				int GetValue()

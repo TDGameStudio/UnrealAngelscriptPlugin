@@ -39,7 +39,10 @@ class AUD_11_UStructWithTSoft_Actor : AActor
 	int32 InitialValue = 221;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_11_UStructWithTSoft_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_11_UStructWithTSoft_CDO()
 {

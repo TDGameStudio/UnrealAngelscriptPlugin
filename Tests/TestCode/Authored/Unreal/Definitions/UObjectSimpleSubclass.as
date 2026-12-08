@@ -39,7 +39,10 @@ class AUD_56_UObjectSimpleSub_Actor : AActor
 	int32 InitialValue = 266;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_56_UObjectSimpleSub_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_56_UObjectSimpleSub_CDO()
 {

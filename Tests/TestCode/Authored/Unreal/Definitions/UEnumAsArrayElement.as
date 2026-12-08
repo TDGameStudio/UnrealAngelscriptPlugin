@@ -39,7 +39,10 @@ class AUD_45_UEnumAsArrayElem_Actor : AActor
 	int32 InitialValue = 255;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_45_UEnumAsArrayElem_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_45_UEnumAsArrayElem_CDO()
 {

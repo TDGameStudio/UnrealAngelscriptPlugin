@@ -92,7 +92,10 @@ static FProperty* RequireGeneratedProperty(FAutomationTestBase& Test, UClass* Ow
 			UCLASS()
 			class ACoverageNetworkingComplexTypesActor : AActor
 			{
-				default SetReplicates(true);
+				ACoverageNetworkingComplexTypesActor()
+				{
+					SetReplicates(true);
+				}
 
 				UPROPERTY(Replicated)
 				TArray<int> ReplicatedIntArray;
@@ -131,7 +134,10 @@ static FProperty* RequireGeneratedProperty(FAutomationTestBase& Test, UClass* Ow
 			UCLASS()
 			class ACoverageNetworkingComplexTypesActor : AActor
 			{
-				default SetReplicates(true);
+				ACoverageNetworkingComplexTypesActor()
+				{
+					SetReplicates(true);
+				}
 
 				UPROPERTY(Replicated)
 				TArray<int> ReplicatedIntArray;
@@ -168,7 +174,10 @@ static FProperty* RequireGeneratedProperty(FAutomationTestBase& Test, UClass* Ow
 			UCLASS()
 			class ACoverageNetworkingComplexTypesActor : AActor
 			{
-				default SetReplicates(true);
+				ACoverageNetworkingComplexTypesActor()
+				{
+					SetReplicates(true);
+				}
 
 				UPROPERTY(Replicated)
 				TArray<int> ReplicatedIntArray;

@@ -39,7 +39,10 @@ class AUF_53_UFunctionNetMult_Actor : AActor
 	int32 InitialValue = 63;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUF_53_UFunctionNetMult_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UF_53_UFunctionNetMult_CDO()
 {

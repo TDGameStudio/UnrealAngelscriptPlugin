@@ -47,8 +47,7 @@ namespace AngelscriptRuntimeReloadNativeLifetimeTests
                 + TEXT(" private FString Second = MakeSecond(First.Len());\n")
                 + TEXT(" private TArray<FString> Tail;\n private UObject Reference;\n")
                 + TEXT(" UPROPERTY() int Value = 0;\n")
-                + TEXT(" UReloadNativeLifetimeProbe() { Tail.Add(\"seed\"); }\n")
-                + TEXT(" default Value = DefaultSeed();\n")
+                + TEXT(" UReloadNativeLifetimeProbe() { Tail.Add(\"seed\"); Value = DefaultSeed(); }\n")
                 + TEXT(" UFUNCTION() void Arm(UObject Other) { First = \"retained-one\"; Second = \"retained-two\"; Tail.Empty(); Tail.Add(\"retained-a\"); Tail.Add(\"retained-b\"); Reference = Other; Value = 42; }\n")
                 + TEXT(" UFUNCTION() bool IsRetained() { return First == \"retained-one\" && Second == \"retained-two\" && Tail.Num() == 2 && Tail[0] == \"retained-a\" && Tail[1] == \"retained-b\" && Reference != nullptr && Value == 42; }\n")
                 + TEXT(" UFUNCTION() bool IsFresh() { return First == \"retry-one\" && Second == \"retry-two\" && Tail.Num() == 1 && Tail[0] == \"seed\" && Reference == nullptr && Value == 5; }\n")
@@ -101,7 +100,7 @@ struct FBindFixture_RuntimeReloadNativeLifetimeTests_ReloadNativeLifetime_0 : ::
         if (bMemberFailure || bDefaultsFailure)
         {
             TestRunner->AddExpectedError(TEXT("Angelscript: Divide by zero"), EAutomationExpectedErrorFlags::Exact, 0);
-            TestRunner->AddExpectedError(TEXT("^Angelscript: (NativeLifetime|  (FString MakeSecond\\(int( FirstLength)?\\)|int DefaultSeed\\(\\)|(void )?UReloadNativeLifetimeProbe::(UReloadNativeLifetimeProbe|__InitDefaults)\\(\\)) \\| Line [0-9]+ \\| Col [0-9]+)?$"), EAutomationExpectedErrorFlags::Contains, 0);
+            TestRunner->AddExpectedError(TEXT("^Angelscript: (NativeLifetime|  (FString MakeSecond\\(int( FirstLength)?\\)|int DefaultSeed\\(\\)|(void )?UReloadNativeLifetimeProbe::UReloadNativeLifetimeProbe\\(\\)) \\| Line [0-9]+ \\| Col [0-9]+)?$"), EAutomationExpectedErrorFlags::Contains, 0);
             const FString Broken = FNativeLifetimeFixture::Code(
                 bMemberFailure ? TEXT("int Broken = 100 / Zero; return \"unreachable\" + Broken;") : TEXT("return \"candidate-two\";"),
                 bDefaultsFailure ? TEXT("return 100 / Zero;") : TEXT("return 4;"));

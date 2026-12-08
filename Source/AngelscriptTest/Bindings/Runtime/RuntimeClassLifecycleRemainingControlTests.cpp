@@ -308,7 +308,10 @@ class UWidgetLifeControl : UUserWidget
         const bool Ready=Candidate.Load(TEXT(R"AS(
 UCLASS() class UTickDefaultBoundaryControl : UActorComponent
 {
-    default PrimaryComponentTick.bCanEverTick=true;
+    UTickDefaultBoundaryControl()
+    {
+        PrimaryComponentTick.bCanEverTick=true;
+    }
 }
 )AS"),TEXT("TickDefaultBoundary.as"));
         TestRunner->AddInfo(FString::Printf(TEXT("Independent Tick default boundary Ready=%d State=%d Diagnostic=%s"),Ready,static_cast<int32>(Candidate.Runtime.GetState()),*Candidate.Error));

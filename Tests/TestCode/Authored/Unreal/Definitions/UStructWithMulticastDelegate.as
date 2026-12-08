@@ -39,7 +39,10 @@ class AUD_14_UStructWithMulti_Actor : AActor
 	int32 InitialValue = 224;
 	UPROPERTY()
 	bool bEnabled = true;
-	default bReplicates = false;
+	AUD_14_UStructWithMulti_Actor()
+	{
+		bReplicates = false;
+	}
 }
 bool Verify_UD_14_UStructWithMulti_CDO()
 {
