@@ -109,6 +109,9 @@ struct asSUnrealRuntimeHooks
 	asITypeInfo* (*GetUnrealScriptObjectType)(const void* Obj) = nullptr;
 	asUINT (*GetBlueprintStackFrameIndex)() = nullptr;
 	const char* (*ValidateWorldContextCall)() = nullptr;
+
+	// Compile-time static FName interning hook (as_sema_postfix.cpp)
+	int32 (*InternStaticName)(const FString& Text) = nullptr;
 };
 
 ANGELSCRIPTCORE_API void asRegisterUnrealRuntimeHooks(const asSUnrealRuntimeHooks& Hooks);

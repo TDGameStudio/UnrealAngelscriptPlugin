@@ -1,3 +1,4 @@
+#include "as_unreal_runtime_hooks.h"
 #include "frontend/Sema/as_sema.h"
 #include "as_native_default_argument.h"
 #include "frontend/Basic/as_string_literal_text.h"
@@ -207,7 +208,13 @@ namespace asPostfixSema
 	asSExternalProperty asCSema::ResolveExternalProperty(const asCType* Type, const FString& Name, int32 Depth) const
 	{
 		if (!Type || !ExternalPropertyLookup || Depth > 64) return {};
-		if (const auto* Generic = dyn_cast<asCGenericType>(Type)) Type = Generic->GetTemplateType();
+		if (const auto* Generic = dyn_cast<asCGenericType>(Type))
+		{
+			if (NativeTemplateInstanceEnsurer) NativeTemplateInstanceEnsurer(*Generic);
+			asSExternalProperty InstanceProp = ExternalPropertyLookup(Generic->GetStableIdentity(), Name);
+			if (InstanceProp.Property) return InstanceProp;
+			Type = Generic->GetTemplateType();
+		}
 		const auto* Nominal = dyn_cast<asCNominalType>(Type);
 		if (!Nominal) return {};
 		if (asCRecordDecl* Record = ResolveRecord(Type))
@@ -587,6 +594,10 @@ namespace asPostfixSema
 
 	asCExpr* asCSema::ActOnCallWithArguments(FString Name, TArray<asSParsedCallArgument> Arguments, asCSourceRange Range)
 	{
+		if (asCExpr* Builtin = TryActOnFormatCall(Name, Arguments, Range))
+		{
+			return Builtin;
+		}
 		if (asCRecordDecl* Record = GetCurrentRecord(); Record && Name.StartsWith(TEXT("Super::")))
 		{
 			const FString MemberName = Name.RightChop(7);
@@ -1276,6 +1287,40 @@ namespace asPostfixSema
 					|| Context.GetTypeContext()->GetIdentityRegistry().ResolveNominalType(Nominal->GetDeclarationIdentity(), Descriptor) != asETypeIdentityStatus::Succeeded)
 					return ActOnRecoveryExpression(Range, TEXT("missing-construction-definition"));
 				if (Owner.IsZero()) Owner = Nominal->GetDeclarationIdentity();
+				// Fold explicit FName("literal") into compile-time static FName lookup (__STATIC_NAME(Id)).
+				if (Descriptor.NamespacePath.IsEmpty() && Descriptor.Name == TEXT("FName")
+					&& Arguments.Num() == 1 && Arguments[0].Name.IsEmpty())
+				{
+					if (const auto* StringLiteral = Arguments[0].Value ? dyn_cast<asCStringLiteral>(Arguments[0].Value) : nullptr)
+					{
+						if (const auto InternFn = asGetUnrealRuntimeHooks().InternStaticName)
+						{
+							if (!ExternalCallableLookup(TEXT("__STATIC_NAME")).IsEmpty())
+							{
+								asCIntegerLiteral* IdLiteral = nullptr;
+								if (DeferredStaticNames)
+								{
+									IdLiteral = ActOnIntegerLiteral(0, Range);
+									DeferredStaticNames->Add({ IdLiteral, StringLiteral->GetValue() });
+								}
+								else
+								{
+									IdLiteral = ActOnIntegerLiteral(InternFn(StringLiteral->GetValue()), Range);
+								}
+								TArray<asCExpr*> StaticArgs;
+								StaticArgs.Add(IdLiteral);
+								StaticArgs.Add(StringLiteral->GetValue().IsEmpty()
+									? ActOnStringLiteral(TEXT("\"None\""), Range)
+									: Arguments[0].Value);
+								if (asCExpr* Folded = ActOnCall(TEXT("__STATIC_NAME"), MoveTemp(StaticArgs), Range);
+									Folded && !Folded->IsInvalid())
+								{
+									return Folded;
+								}
+							}
+						}
+					}
+				}
 				TArray<asSExternalCallable> Constructors;
 				for (const auto& Candidate : ExternalCallableLookup(Descriptor.Name + TEXT("::") + Descriptor.Name))
 					if (Candidate.OwnerKey == Owner

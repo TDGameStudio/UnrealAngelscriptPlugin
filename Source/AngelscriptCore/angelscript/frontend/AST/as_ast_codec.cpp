@@ -17,7 +17,7 @@ namespace
 			StringLiteral,
 			ThisExpr, ReservedAnonymousFunction, InitListExpr, ValueInitExpr, DeclGroupStmt,
 			ClassDefaultStmt, ForStmt, SwitchStmt, CaseStmt, DefaultStmt,
-			FallthroughStmt, ForeachStmt,
+			ForeachStmt,
 			AccessSpecifierDecl, UserConversion, DefaultArgument,
 		};
 
@@ -208,9 +208,7 @@ namespace
 			}
 			for (int32 I = 0; I < S.ArrayDimensions.Num(); ++I) Expected += TEXT("[]");
 			if (S.bHandle) Expected += TEXT("@");
-			if (S.Reference == asETypeReferenceDirection::In) Expected += TEXT("&in");
-			else if (S.Reference == asETypeReferenceDirection::Out) Expected += TEXT("&out");
-			else if (S.Reference == asETypeReferenceDirection::InOut) Expected += TEXT("&inout");
+			if (S.Reference != asETypeReferenceDirection::None) Expected += TEXT("&");
 			return S.Spelling == Expected;
 		}
 
@@ -281,7 +279,6 @@ namespace
 				case asEStmtKind::Switch: return asEASTCodecPayloadTag::SwitchStmt;
 				case asEStmtKind::Case: return asEASTCodecPayloadTag::CaseStmt;
 				case asEStmtKind::Default: return asEASTCodecPayloadTag::DefaultStmt;
-				case asEStmtKind::Fallthrough: return asEASTCodecPayloadTag::FallthroughStmt;
 				case asEStmtKind::Foreach: return asEASTCodecPayloadTag::ForeachStmt;
 				default: return asEASTCodecPayloadTag::Empty;
 				}
@@ -433,7 +430,6 @@ namespace
 			{
 				constexpr uint16 ValidModifiers = static_cast<uint16>(asEFunctionModifiers::Final)
 					| static_cast<uint16>(asEFunctionModifiers::Override)
-					| static_cast<uint16>(asEFunctionModifiers::Property)
 					| static_cast<uint16>(asEFunctionModifiers::Explicit)
 					| static_cast<uint16>(asEFunctionModifiers::Local)
 					| static_cast<uint16>(asEFunctionModifiers::Mixin)
@@ -625,7 +621,6 @@ namespace
 			case asEStmtKind::Continue:
 			case asEStmtKind::RecoveryStmt:
 			case asEStmtKind::NullStmt:
-			case asEStmtKind::Fallthrough:
 				return Record.Children.IsEmpty();
 			case asEStmtKind::DeclStmt:
 				return (Record.Children.Num() == 1 || Record.Children.Num() == 2)
@@ -716,9 +711,7 @@ namespace
 					const auto& Statement = Child(Index);
 					if (!CodecIsStmtRecord(Statement)
 						|| CodecIsStmtKind(Statement, asEStmtKind::DeclStmt)
-						|| CodecIsStmtKind(Statement, asEStmtKind::DeclGroupStmt)
-						|| (CodecIsStmtKind(Statement, asEStmtKind::Fallthrough)
-							&& Index + 1 != Record.Children.Num())) return false;
+						|| CodecIsStmtKind(Statement, asEStmtKind::DeclGroupStmt)) return false;
 				}
 				return true;
 			}
@@ -731,9 +724,7 @@ namespace
 					const auto& Statement = Child(Index);
 					if (!CodecIsStmtRecord(Statement)
 						|| CodecIsStmtKind(Statement, asEStmtKind::DeclStmt)
-						|| CodecIsStmtKind(Statement, asEStmtKind::DeclGroupStmt)
-						|| (CodecIsStmtKind(Statement, asEStmtKind::Fallthrough)
-							&& Index + 1 != Record.Children.Num())) return false;
+						|| CodecIsStmtKind(Statement, asEStmtKind::DeclGroupStmt)) return false;
 				}
 				return true;
 			}
@@ -789,7 +780,6 @@ namespace
 				case asEASTCrossReferenceKind::BreakTarget:
 				case asEASTCrossReferenceKind::ContinueTarget:
 				case asEASTCrossReferenceKind::SwitchParent:
-				case asEASTCrossReferenceKind::FallthroughTarget:
 					return false;
 				default:
 					return !Reference.StableIdentity.IsZero();
@@ -845,9 +835,6 @@ namespace
 			case asEASTCrossReferenceKind::SwitchParent:
 				return CodecIsStmtKind(Target, asEStmtKind::Switch)
 					&& Parents[static_cast<int32>(NodeIndex)] == TargetIndex;
-			case asEASTCrossReferenceKind::FallthroughTarget:
-				return CodecIsStmtKind(Target, asEStmtKind::Case)
-					|| CodecIsStmtKind(Target, asEStmtKind::Default);
 			case asEASTCrossReferenceKind::CustomAccessSpecifier:
 				return IsDeclKind(asEDeclKind::AccessSpecifier);
 			case asEASTCrossReferenceKind::ConversionFunction:
@@ -917,7 +904,6 @@ namespace
 			case asEStmtKind::UserConversionExpr: return IsOnly(asEASTCrossReferenceKind::ConversionFunction);
 			case asEStmtKind::Case:
 			case asEStmtKind::Default: return IsOnly(asEASTCrossReferenceKind::SwitchParent);
-			case asEStmtKind::Fallthrough: return IsOnly(asEASTCrossReferenceKind::FallthroughTarget);
 			case asEStmtKind::Foreach:
 			{
 				const auto* Payload = Record.TryGetPayload<asSASTForeachStmtPayload>();
@@ -1050,25 +1036,6 @@ namespace
 					&& !CodecValidateStatementChildren(Record, Records)) return false;
 				if (!CodecValidateSemanticReferenceRoles(Record)
 					|| !CodecValidateCrossReferenceRoles(Record, static_cast<uint32>(Index), Records, Parents)) return false;
-			}
-
-			for (int32 Index = 0; Index < Records.Num(); ++Index)
-			{
-				const asSASTProjectionRecord& Record = Records[Index];
-				if (!CodecIsStmtKind(Record, asEStmtKind::Fallthrough)) continue;
-				const uint32 ClauseIndex = Parents[Index];
-				if (ClauseIndex == MAX_uint32) return false;
-				const asSASTProjectionRecord& Clause = Records[static_cast<int32>(ClauseIndex)];
-				if ((!CodecIsStmtKind(Clause, asEStmtKind::Case) && !CodecIsStmtKind(Clause, asEStmtKind::Default))
-					|| Clause.Children.IsEmpty() || Clause.Children.Last() != static_cast<uint32>(Index)) return false;
-				const uint32 SwitchIndex = Parents[static_cast<int32>(ClauseIndex)];
-				if (SwitchIndex == MAX_uint32) return false;
-				const asSASTProjectionRecord& Switch = Records[static_cast<int32>(SwitchIndex)];
-				if (!CodecIsStmtKind(Switch, asEStmtKind::Switch)
-					|| Record.CrossReferences.Num() != 1) return false;
-				const int32 ClauseOrdinal = Switch.Children.IndexOfByKey(ClauseIndex);
-				if (ClauseOrdinal < 1 || ClauseOrdinal + 1 >= Switch.Children.Num()
-					|| Record.CrossReferences[0].LocalIndex != Switch.Children[ClauseOrdinal + 1] + 1u) return false;
 			}
 
 			return true;
@@ -1337,7 +1304,6 @@ namespace
 			case asEASTCodecPayloadTag::SwitchStmt: { asSASTSwitchStmtPayload P; if (!R.U32(P.ClauseCount) || !R.U32(P.DefaultOrdinal) || !CodecReadAnchor(R, P.HeaderSource)) return asEASTCodecStatus::Malformed; CodecSetPayload(Out, MoveTemp(P)); break; }
 			case asEASTCodecPayloadTag::CaseStmt: { asSASTCaseStmtPayload P; if (!R.U32(P.StatementCount) || !R.U64(P.ResolvedValueBits) || !CodecReadAnchor(R, P.KeywordSource) || !CodecReadAnchor(R, P.ColonSource)) return asEASTCodecStatus::Malformed; CodecSetPayload(Out, MoveTemp(P)); break; }
 			case asEASTCodecPayloadTag::DefaultStmt: { asSASTDefaultStmtPayload P; if (!R.U32(P.StatementCount) || !CodecReadAnchor(R, P.KeywordSource) || !CodecReadAnchor(R, P.ColonSource)) return asEASTCodecStatus::Malformed; CodecSetPayload(Out, MoveTemp(P)); break; }
-			case asEASTCodecPayloadTag::FallthroughStmt: CodecSetPayload(Out, asSASTFallthroughStmtPayload{}); break;
 			case asEASTCodecPayloadTag::ForeachStmt: { asSASTForeachStmtPayload P; if (!R.Bool(P.bHasKey) || !CodecReadAnchor(R, P.HeaderSource) || !CodecReadAnchor(R, P.ColonSource)) return asEASTCodecStatus::Malformed; CodecSetPayload(Out, MoveTemp(P)); break; }
 			}
 			return asEASTCodecStatus::Succeeded;

@@ -57,7 +57,6 @@ enum class asEASTVisitStatus : uint8
 		Constructor,
 		DefaultParameter,
 		SwitchParent,
-		FallthroughTarget,
 		ForeachBeginFunction,
 		ForeachEndFunction,
 		ForeachNextFunction,
@@ -292,7 +291,6 @@ enum class asEASTVisitStatus : uint8
 			}
 			case asEStmtKind::Break:
 			case asEStmtKind::Continue:
-			case asEStmtKind::Fallthrough:
 			case asEStmtKind::RecoveryStmt:
 			case asEStmtKind::NullStmt:
 			case asEStmtKind::IntegerLiteral:
@@ -463,9 +461,6 @@ enum class asEASTVisitStatus : uint8
 		case asEStmtKind::Default:
 			Out.Add({asEASTCrossReferenceKind::SwitchParent,
 				static_cast<const asCSwitchClause&>(Node).GetParentSwitch()}); break;
-		case asEStmtKind::Fallthrough:
-			Out.Add({asEASTCrossReferenceKind::FallthroughTarget,
-				static_cast<const asCFallthroughStmt&>(Node).GetTarget()}); break;
 		case asEStmtKind::Foreach:
 		{
 			const asSForeachProtocol& Protocol = static_cast<const asCForeachStmt&>(Node).GetProtocol();

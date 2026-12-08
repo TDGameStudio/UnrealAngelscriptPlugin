@@ -336,7 +336,6 @@ namespace
 		case 3141:
 		case 3203:
 		case 3204:
-		case 3207:
 		case 3221:
 		case 3235:
 		case 3236:
@@ -360,9 +359,8 @@ namespace
 		case 3206:
 		case 3223:
 			return TEXT("follow 'do { ... }' with 'while (condition);'");
-		case 3208:
 		case 3238:
-			return TEXT("'case', 'default', and 'fallthrough' are only valid inside a 'switch' statement");
+			return TEXT("'case' and 'default' are only valid inside a 'switch' statement");
 		case 3209:
 		case 3210:
 		case 3211:
@@ -424,7 +422,7 @@ namespace
 		case 4201:
 			return TEXT("remove the unused symbol or prefix it if intentionally unused");
 		case 4203:
-			return TEXT("end the switch case with 'break;', 'return;', or an explicit 'fallthrough;'");
+			return TEXT("end the switch case with 'break;' or 'return;'");
 		case 4204:
 			return TEXT("replace the deprecated call with its recommended replacement API");
 		case 4205:
@@ -497,9 +495,6 @@ namespace
 			return TEXT("remove or change the duplicate 'case' value in this 'switch'");
 		case 4436:
 			return TEXT("keep only a single 'default:' clause per 'switch' statement");
-		case 4437:
-		case 4438:
-			return TEXT("place 'fallthrough;' as the last statement of a non-final 'case' clause");
 		case 4439:
 			return TEXT("ensure the 'return' expression matches the function's return type");
 		case 4440:

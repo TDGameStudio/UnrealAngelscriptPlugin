@@ -42,9 +42,7 @@ enum class asETypeReferenceDirection : uint8 { None, In, Out, InOut };
 			}
 			for (int32 Index = 0; Index < ArrayDimensions.Num(); ++Index) Result += TEXT("[]");
 			if (bHandle) Result += TEXT("@");
-			if (Reference == asETypeReferenceDirection::In) Result += TEXT("&in");
-			else if (Reference == asETypeReferenceDirection::Out) Result += TEXT("&out");
-			else if (Reference == asETypeReferenceDirection::InOut) Result += TEXT("&inout");
+			if (Reference != asETypeReferenceDirection::None) Result += TEXT("&");
 			return Result;
 		}
 	};

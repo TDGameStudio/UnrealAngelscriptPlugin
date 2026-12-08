@@ -130,7 +130,6 @@ enum eTokenType
 	ttIf,                  // if
 	ttElse,                // else
 	ttFor,                 // for
-	ttForeach,             // foreach
 	ttWhile,               // while
 	ttBool,                // bool
 	ttCallableType,             // funcdef
@@ -164,9 +163,6 @@ enum eTokenType
 	ttSwitch,              // switch
 	ttCase,                // case
 	ttDefault,             // default
-	ttIn,                  // in
-	ttOut,                 // out
-	ttInOut,               // inout
 	ttNull,                // null
 	ttClass,               // class
 	ttTypedef,             // typedef
@@ -179,7 +175,6 @@ enum eTokenType
 	ttAuto,                // auto
 	ttStruct,              // struct
 	ttLocal,               // local
-	ttFallthrough,         // fallthrough
 
 	ttAccess,
 	ttUnresolvedObject,
@@ -270,11 +265,8 @@ sTokenWord const tokenWords[] =
 	asTokenDef("float32"   , ttFloat32),
 	asTokenDef("float64"   , ttFloat64),
 	asTokenDef("for"       , ttFor),
-	asTokenDef("foreach"   , ttForeach),
 	//asTokenDef("funcdef"   , ttFuncDef),
 	asTokenDef("if"        , ttIf),
-	asTokenDef("in"        , ttIn),
-	asTokenDef("inout"     , ttInOut),
 	asTokenDef("int"       , ttInt),
 	asTokenDef("int8"      , ttInt8),
 	asTokenDef("int16"     , ttInt16),
@@ -288,7 +280,6 @@ sTokenWord const tokenWords[] =
 	//asTokenDef("not"       , ttNot),
 	asTokenDef("nullptr"   , ttNull),
 	//asTokenDef("or"        , ttOr),
-	asTokenDef("out"       , ttOut),
 	asTokenDef("private"   , ttPrivate),
 	asTokenDef("protected" , ttProtected),
 	asTokenDef("return"    , ttReturn),
@@ -305,7 +296,6 @@ sTokenWord const tokenWords[] =
 	asTokenDef("void"      , ttVoid),
 	asTokenDef("while"     , ttWhile),
 	//asTokenDef("xor"       , ttXor),
-	asTokenDef("fallthrough", ttFallthrough),
 };
 
 const unsigned int numTokenWords = sizeof(tokenWords)/sizeof(sTokenWord);
@@ -329,7 +319,6 @@ const char * const HANDLE_ONLY_TOKEN = "handle_only";
 const char * const AUTO_CONSTREF_TOKEN = "__auto_constref_type";
 const char * const ANY_IMPLICIT_INTEGER_TOKEN = "__any_implicit_integer";
 const char * const EXTERNAL_TOKEN  = "external";
-const char * const PROPERTY_TOKEN  = "property";
 const char * const MIXIN_TOKEN  = "mixin";
 const char * const READONLY_TOKEN  = "readonly";
 const char * const EDITDEFAULTS_TOKEN  = "editdefaults";

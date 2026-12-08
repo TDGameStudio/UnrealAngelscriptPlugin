@@ -377,7 +377,6 @@ asEByteCodeImageStatus asCByteCodeImageBuilder::AddFunctionRequirement(const asC
 	Requirement.CallableTraits = (Function.IsMetadataStatic() ? 1u : 0u)
 		| (Function.IsFinal() ? 2u : 0u)
 		| (Function.IsOverride() ? 4u : 0u)
-		| (Function.IsProperty() ? 8u : 0u)
 		| (Function.IsReadOnly() ? 16u : 0u)
 		| (Function.GetDeclarationKind() == asEFunctionIdentityKind::Constructor ? 32u : 0u)
 		| (Function.DoesReturnOnStack() ? 64u : 0u);

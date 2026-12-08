@@ -555,15 +555,28 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 			for (asCTypeInfo* Info : Item->GetTypes())
 			{
 				asCObjectType* Object = CastToObjectType(Info);
+				if (!Object || Object->GetStableKey().IsZero()) continue;
+				FString OwnerStableScope;
 				asSNominalTypeDescriptor Owner;
-				if (!Object || Registry.ResolveNominalType(Object->GetStableKey(), Owner) != asETypeIdentityStatus::Succeeded) continue;
+				if (Registry.ResolveNominalType(Object->GetStableKey(), Owner) == asETypeIdentityStatus::Succeeded)
+				{
+					OwnerStableScope = Owner.StableScope;
+				}
+				else if (Object->templateSubTypes.GetLength() > 0)
+				{
+					OwnerStableScope = TEXT("host");
+				}
+				else
+				{
+					continue;
+				}
 				ExternalObjects.Add(Object->GetStableKey(), Object);
 				for (asUINT Index = 0; Index < Object->localProperties.GetLength(); ++Index)
 				{
 					const asCObjectProperty* Property = Object->localProperties[Index];
 					if (!Property) continue;
 					asSDeclarationIdentityDescriptor Identity;
-					Identity.StableScope = Owner.StableScope;
+					Identity.StableScope = OwnerStableScope;
 					Identity.Owner = Object->GetStableKey();
 					Identity.Kind = asEDeclarationIdentityKind::Property;
 					Identity.Name = UTF8_TO_TCHAR(Property->name.AddressOf());

@@ -85,12 +85,6 @@ asCSourceRange asCTypeSyntaxParser::Span(int32 Begin, int32 End) const
 		{
 			++Index;
 			OutType.Reference = OutType.bConst ? asETypeReferenceDirection::In : asETypeReferenceDirection::InOut;
-			if (Index < End)
-			{
-				if (Tokens[Index].Kind == asETokenKind::KwIn) { OutType.Reference = asETypeReferenceDirection::In; ++Index; }
-				else if (Tokens[Index].Kind == asETokenKind::KwOut) { OutType.Reference = asETypeReferenceDirection::Out; ++Index; }
-				else if (Tokens[Index].Kind == asETokenKind::KwInOut) { OutType.Reference = asETypeReferenceDirection::InOut; ++Index; }
-			}
 		}
 		OutType.Range = Span(Begin, Index - 1);
 		if (PendingClosers > 0) OutType.Range.End.ByteOffset -= static_cast<asUINT>(PendingClosers);

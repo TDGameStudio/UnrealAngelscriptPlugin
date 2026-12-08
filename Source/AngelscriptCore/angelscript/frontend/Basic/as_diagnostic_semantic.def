@@ -39,8 +39,6 @@ AS_SEMANTIC_DIAGNOSTIC(IncrementRequiresModifiable, 4433, "increment-requires-mo
 AS_SEMANTIC_DIAGNOSTIC(InvalidAutoInitializer, 4434, "invalid-auto-initializer", "invalid auto initializer")
 AS_SEMANTIC_DIAGNOSTIC(DuplicateCaseValue, 4435, "duplicate-case-value", "duplicate case value")
 AS_SEMANTIC_DIAGNOSTIC(DuplicateDefault, 4436, "duplicate-default", "duplicate default clause")
-AS_SEMANTIC_DIAGNOSTIC(FallthroughMustTerminateCase, 4437, "fallthrough-must-terminate-case", "fallthrough must terminate the case")
-AS_SEMANTIC_DIAGNOSTIC(FallthroughFromLastCase, 4438, "fallthrough-from-last-case", "fallthrough from the last case")
 AS_SEMANTIC_DIAGNOSTIC(EmptySwitch, 4439, "empty-switch", "empty switch")
 AS_SEMANTIC_DIAGNOSTIC(ForeachRangeNotIterable, 4440, "foreach-range-not-iterable", "foreach range is not iterable")
 AS_SEMANTIC_DIAGNOSTIC(ForeachVariableConversionFailed, 4441, "foreach-variable-conversion-failed", "foreach variable conversion failed")

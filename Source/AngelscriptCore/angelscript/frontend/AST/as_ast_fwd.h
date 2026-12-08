@@ -37,7 +37,7 @@ enum class asEASTNodeFamily : uint8
 	enum class asEFunctionKind : uint8 { Ordinary, Constructor, Destructor, Getter, Setter, ReservedAnonymousFunction, ClassDefault, Conversion };
 	enum class asEFunctionModifiers : uint16
 	{
-		None = 0, Final = 1, Override = 2, Property = 4, Explicit = 8, Local = 16, Mixin = 32,
+		None = 0, Final = 1, Override = 2, Explicit = 8, Local = 16, Mixin = 32,
 		AcceptTemporary = 64, ExternalImplicitThis = 128, NoDiscard = 256, AllowDiscard = 512,
 		Generated = 1024, Deprecated = 2048, Defaults = 4096, UnsafeDuringConstruction = 8192,
 	};
@@ -84,7 +84,6 @@ enum class asEASTNodeFamily : uint8
 		Switch,
 		Case,
 		Default,
-		Fallthrough,
 		Foreach,
 		UserConversionExpr,
 	};

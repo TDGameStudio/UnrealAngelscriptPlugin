@@ -23,6 +23,7 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 	using asFNominalDeclLookup = TFunction<asCNamedDecl*(const asSStableKey&)>;
 	struct asSDirectiveProcessResult;
 	using asFBodyInputLookup = TFunction<asSDirectiveProcessResult(const asCSourceRange&)>;
+	struct asSDeferredStaticNameFixup { asCIntegerLiteral* IdLiteral = nullptr; FString NameText; };
 	using asFExternalPropertyLookup = TFunction<asSExternalProperty(const asSStableKey&, const FString&)>;
 	using asFExternalCallableLookup = TFunction<TConstArrayView<asSExternalCallable>(const FString&)>;
 	using asFExternalMemberCallableLookup = TFunction<TArray<asSExternalCallable>(const asSStableKey&, const FString&)>;
@@ -103,12 +104,22 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 		asCExpr* ActOnSubscript(asCExpr* Base, TArray<asCExpr*> Arguments, asCSourceRange Range);
 		asCExpr* ActOnExplicitCast(asSTypeSyntax TypeSyntax, asCExpr* Operand, asCSourceRange Range);
 		void SetReferenceTypeRelationLookup(asFReferenceTypeRelationLookup Lookup) { ReferenceTypeRelationLookup = MoveTemp(Lookup); }
+		void SetDeferredStaticNames(TArray<asSDeferredStaticNameFixup>* InFixups) { DeferredStaticNames = InFixups; }
 		void SetNativeTemplateInstanceEnsurer(TFunction<bool(const asCGenericType&)> Ensurer) { NativeTemplateInstanceEnsurer = MoveTemp(Ensurer); }
 		void SetExternalMemberCallableLookup(asFExternalMemberCallableLookup Lookup) { ExternalMemberCallableLookup = MoveTemp(Lookup); }
 		asEReferenceTypeRelation GetReferenceTypeRelation(asCQualType From, asCQualType To) const;
 		bool IsReferenceUpcast(asCQualType From, asCQualType To) const;
 		bool IsObjectHandleBinding(asCQualType From, asCQualType To) const;
 		asCExpr* ActOnConstruct(asSTypeSyntax TypeSyntax, TArray<asSParsedCallArgument> Arguments, asCSourceRange Range);
+		asCExpr* MakeFoldedStringLiteral(const FString& Value, asCSourceRange Range);
+		asCExpr* AppendFormatArgumentToBuilder(asCExpr* BuilderChain, asCExpr* Arg, const FString& Specifier, asCSourceRange Range);
+		asCExpr* TryActOnFormatCall(const FString& Name, TArray<asSParsedCallArgument>& Arguments, asCSourceRange Range);
+		asCStmt* ActOnUnrealLogStatement(
+			bool bConditional, asCExpr* CondExpr,
+			FString CategoryName, asCSourceRange CategoryRange,
+			FString VerbosityName, asCSourceRange VerbosityRange,
+			bool bPrintfStyle, asCExpr* FormatExpr,
+			TArray<asCExpr*> FormatArgs, asCSourceRange Range);
 		asCExpr* ActOnCallWithArguments(FString Name, TArray<asSParsedCallArgument> Arguments, asCSourceRange Range);
 		asCExpr* ActOnIndirectCall(asCExpr* Callee, TArray<asSParsedCallArgument> Arguments, asCSourceRange Range);
 		asCIntegerLiteral* ActOnIntegerLiteral(int64 Value, asCSourceRange Range);
@@ -128,7 +139,6 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 			asCSourceRange ColonRange);
 		asCDefaultStmt* ActOnDefault(asCSwitchStmt& Switch, asCSourceRange KeywordRange,
 			asCSourceRange ColonRange);
-		asCFallthroughStmt* ActOnFallthrough(asCSourceRange Range);
 		bool FinishSwitch(asCSwitchStmt& Switch);
 		bool TryActOnNativeContainerForeach(const asSParsedForeachVariable& Value,
 			const asSParsedForeachVariable& Key, asCExpr* RangeExpression,
@@ -252,6 +262,7 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 		asFExternalCallableLookup ExternalCallableLookup;
 		asFExternalMemberCallableLookup ExternalMemberCallableLookup;
 		asFExternalPropertyLookup ExternalPropertyLookup;
+		TArray<asSDeferredStaticNameFixup>* DeferredStaticNames = nullptr;
 		asFExternalGlobalLookup ExternalGlobalLookup;
 		asFReferenceTypeRelationLookup ReferenceTypeRelationLookup;
 		TFunction<bool(const asCGenericType&)> NativeTemplateInstanceEnsurer;

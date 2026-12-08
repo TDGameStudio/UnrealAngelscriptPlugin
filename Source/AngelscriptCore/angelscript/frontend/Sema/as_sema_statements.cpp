@@ -73,7 +73,7 @@ namespace
 		bool StatementIsTerminator(const asCStmt* Statement)
 		{
 			return isa<asCBreakStmt>(Statement) || isa<asCContinueStmt>(Statement)
-				|| isa<asCReturnStmt>(Statement) || isa<asCFallthroughStmt>(Statement);
+				|| isa<asCReturnStmt>(Statement);
 		}
 	}
 
@@ -361,11 +361,6 @@ namespace
 		return Result;
 	}
 
-	asCFallthroughStmt* asCSema::ActOnFallthrough(asCSourceRange Range)
-	{
-		return Context.Create<asCFallthroughStmt>(nullptr, MoveTemp(Range));
-	}
-
 	bool asCSema::FinishSwitch(asCSwitchStmt& Switch)
 	{
 		TSet<uint64> Values;
@@ -389,30 +384,11 @@ namespace
 				ReportBodyError(Clause->GetSourceRange(), TEXT("duplicate-default"));
 			}
 			const TConstArrayView<asCStmt*> Statements = Clause->GetStatements();
-			if (!Statements.IsEmpty())
+			if (!Statements.IsEmpty()
+				&& ClauseIndex + 1 < Switch.GetClauses().Num()
+				&& !StatementIsTerminator(Statements.Last()))
 			{
-				for (int32 StatementIndex = 0; StatementIndex + 1 < Statements.Num(); ++StatementIndex)
-				{
-					if (const asCFallthroughStmt* Fallthrough = dyn_cast<asCFallthroughStmt>(Statements[StatementIndex]))
-					{
-						bValid = false;
-						ReportBodyError(Fallthrough->GetSourceRange(), TEXT("fallthrough-must-terminate-case"));
-					}
-				}
-				if (const asCFallthroughStmt* Fallthrough = dyn_cast<asCFallthroughStmt>(Statements.Last()))
-				{
-					if (ClauseIndex + 1 >= Switch.GetClauses().Num()
-						|| Fallthrough->GetTarget() != Switch.GetClauses()[ClauseIndex + 1])
-					{
-						bValid = false;
-						ReportBodyError(Fallthrough->GetSourceRange(), TEXT("fallthrough-from-last-case"));
-					}
-				}
-				else if (ClauseIndex + 1 < Switch.GetClauses().Num()
-					&& !StatementIsTerminator(Statements.Last()))
-				{
-					ReportBodyWarning(Statements.Last()->GetSourceRange(), TEXT("implicit-case-fallthrough"));
-				}
+				ReportBodyWarning(Statements.Last()->GetSourceRange(), TEXT("implicit-case-fallthrough"));
 			}
 		}
 		if (Switch.GetClauses().IsEmpty())
@@ -509,25 +485,12 @@ namespace
 		Out.Outer->AddStatement(Iterator);
 		asCExpr* Condition = ActOnMember(Ref(Iterator), TEXT("CanProceed"), HeaderRange, HeaderRange);
 		TArray<asCExpr*> Increments;
-		if (Key.IsValid() && !bMap)
-		{
-			auto* Counter = ActOnLocalVariable(TEXT("int"), Stem + TEXT("_index"), ActOnIntegerLiteral(0, HeaderRange), HeaderRange);
-			Out.Outer->AddStatement(Counter);
-			Out.IterationStatements.Add(ActOnLocalVariable(Key.Type, Key.Name, Ref(Counter), HeaderRange));
-			asCExpr* Increment = ActOnUnary(asEUnaryOperator::PostIncrement, Ref(Counter), HeaderRange, HeaderRange);
-			FinishExpressionStatement(Increment); Increments.Add(Increment);
-		}
 		if (bMap)
 		{
 			asCExpr* Advance = ActOnMemberCall(Ref(Iterator), TEXT("Proceed"), {}, HeaderRange, HeaderRange);
 			FinishExpressionStatement(Advance); Out.IterationStatements.Add(Advance);
-			if (Key.IsValid())
-			{
-				asCExpr* MapKey = ActOnMemberCall(Ref(Iterator), TEXT("GetKey"), {}, HeaderRange, HeaderRange);
-				Out.IterationStatements.Add(ActOnLocalVariable(Key.Type, Key.Name, MapKey, HeaderRange));
-			}
 		}
-		asCExpr* Element = ActOnMemberCall(Ref(Iterator), bMap ? TEXT("GetValue") : TEXT("Proceed"), {}, HeaderRange, HeaderRange);
+		asCExpr* Element = ActOnMemberCall(Ref(Iterator), bMap ? TEXT("GetPair") : TEXT("Proceed"), {}, HeaderRange, HeaderRange);
 		Out.IterationStatements.Add(ActOnLocalVariable(Value.Type, Value.Name, Element, HeaderRange));
 		Out.Loop = ActOnForStart({}, Condition, MoveTemp(Increments), HeaderRange);
 		return true;

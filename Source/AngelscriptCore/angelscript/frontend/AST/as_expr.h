@@ -93,6 +93,7 @@ class ANGELSCRIPTCORE_API asCBooleanLiteral final : public asCExpr
 	public:
 		asCIntegerLiteral(int64 Value, asCSourceRange Range) : asCExpr(asEStmtKind::IntegerLiteral, MoveTemp(Range)), Value(Value) {}
 		int64 GetValue() const { return Value; }
+		void SetValue(int64 InValue) { Value = InValue; }
 		uint64 GetUnsignedValue() const { return static_cast<uint64>(Value); }
 		static bool classof(const asCASTNode* Node) { return Node && Node->GetFamily() == asEASTNodeFamily::Stmt && Node->GetRawKind() == static_cast<uint16>(asEStmtKind::IntegerLiteral); }
 	private:

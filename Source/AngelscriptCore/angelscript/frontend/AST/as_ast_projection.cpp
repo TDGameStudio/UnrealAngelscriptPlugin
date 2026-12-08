@@ -269,7 +269,6 @@ namespace
 				return A->StatementCount == B.StatementCount
 					&& AnchorEquals(A->KeywordSource, B.KeywordSource) && AnchorEquals(A->ColonSource, B.ColonSource);
 			}
-			if (Left.TryGet<asSASTFallthroughStmtPayload>()) return true;
 			if (const auto* A = Left.TryGet<asSASTForeachStmtPayload>())
 			{
 				const auto& B = *Right.TryGet<asSASTForeachStmtPayload>();
@@ -402,7 +401,6 @@ namespace
 			if (const auto* Value = Payload.TryGet<asSASTSwitchStmtPayload>()) return FString::Printf(TEXT("clauses=%u default=%u header=%u-%u"), Value->ClauseCount, Value->DefaultOrdinal, Value->HeaderSource.BeginByteOffset, Value->HeaderSource.EndByteOffset);
 			if (const auto* Value = Payload.TryGet<asSASTCaseStmtPayload>()) return FString::Printf(TEXT("statements=%u value=0x%016llx"), Value->StatementCount, Value->ResolvedValueBits);
 			if (const auto* Value = Payload.TryGet<asSASTDefaultStmtPayload>()) return FString::Printf(TEXT("statements=%u"), Value->StatementCount);
-			if (Payload.TryGet<asSASTFallthroughStmtPayload>()) return TEXT("explicit-fallthrough");
 			if (const auto* Value = Payload.TryGet<asSASTForeachStmtPayload>()) return FString::Printf(TEXT("key=%u header=%u-%u colon=%u-%u"), Value->bHasKey ? 1 : 0, Value->HeaderSource.BeginByteOffset, Value->HeaderSource.EndByteOffset, Value->ColonSource.BeginByteOffset, Value->ColonSource.EndByteOffset);
 			if (const auto* Value = Payload.TryGet<asSASTBuiltinTypePayload>()) return FString::Printf(TEXT("primitive=%u"), static_cast<uint8>(Value->Primitive));
 			if (const auto* Value = Payload.TryGet<asSASTNominalTypePayload>()) return FString(TEXT("declaration=")) + Value->DeclarationIdentity.ToHexString();
@@ -634,7 +632,6 @@ namespace
 				return FString::Printf(TEXT("{\"type\":\"case-stmt\",\"statementCount\":%u,\"resolvedValueBits\":\"%016llx\",\"keywordSource\":%s,\"colonSource\":%s}"), Value->StatementCount, Value->ResolvedValueBits, *AnchorJson(Value->KeywordSource), *AnchorJson(Value->ColonSource));
 			if (const auto* Value = Payload.TryGet<asSASTDefaultStmtPayload>())
 				return FString::Printf(TEXT("{\"type\":\"default-stmt\",\"statementCount\":%u,\"keywordSource\":%s,\"colonSource\":%s}"), Value->StatementCount, *AnchorJson(Value->KeywordSource), *AnchorJson(Value->ColonSource));
-			if (Payload.TryGet<asSASTFallthroughStmtPayload>()) return TEXT("{\"type\":\"fallthrough-stmt\"}");
 			if (const auto* Value = Payload.TryGet<asSASTForeachStmtPayload>())
 				return FString::Printf(TEXT("{\"type\":\"foreach-stmt\",\"hasKey\":%s,\"headerSource\":%s,\"colonSource\":%s}"), Value->bHasKey ? TEXT("true") : TEXT("false"), *AnchorJson(Value->HeaderSource), *AnchorJson(Value->ColonSource));
 			if (const auto* Value = Payload.TryGet<asSASTBuiltinTypePayload>())
@@ -910,8 +907,6 @@ namespace
 						|| !MakeAnchor(Snapshot, Default.GetColonRange(), Payload.ColonSource)) return false;
 					return SetPayload(Out, MoveTemp(Payload));
 				}
-				case asEStmtKind::Fallthrough:
-					return SetPayload(Out, asSASTFallthroughStmtPayload{});
 				case asEStmtKind::Foreach:
 				{
 					const auto& Foreach = static_cast<const asCForeachStmt&>(Node);
@@ -1331,11 +1326,6 @@ namespace
 						&& (LocalTarget->Family != asEASTNodeFamily::Stmt
 							|| LocalTarget->Kind != static_cast<uint16>(asEStmtKind::Switch)))
 						return FailIdentity(TEXT("switch parent cross-reference does not target a switch"));
-					if (Reference.Kind == asEASTCrossReferenceKind::FallthroughTarget
-						&& (LocalTarget->Family != asEASTNodeFamily::Stmt
-							|| (LocalTarget->Kind != static_cast<uint16>(asEStmtKind::Case)
-								&& LocalTarget->Kind != static_cast<uint16>(asEStmtKind::Default))))
-						return FailIdentity(TEXT("fallthrough cross-reference does not target a clause"));
 					if (Reference.Kind == asEASTCrossReferenceKind::ThisRecord
 						&& (LocalTarget->Family != asEASTNodeFamily::Decl
 							|| LocalTarget->Kind != static_cast<uint16>(asEDeclKind::Record)))
@@ -1705,12 +1695,6 @@ namespace
 							return FailIdentity(TEXT("projected default clause contains a non-statement child"));
 					break;
 				}
-				case asEStmtKind::Fallthrough:
-					if (!Record.TryGetPayload<asSASTFallthroughStmtPayload>() || !Record.Children.IsEmpty()
-						|| Record.CrossReferences.Num() != 1
-						|| Record.CrossReferences[0].Kind != asEASTCrossReferenceKind::FallthroughTarget)
-						return FailIdentity(TEXT("projected fallthrough has an invalid target edge"));
-					break;
 				case asEStmtKind::Foreach:
 				{
 					const auto* Payload = Record.TryGetPayload<asSASTForeachStmtPayload>();
@@ -1944,7 +1928,6 @@ namespace
 					asSStableTypeUseDescriptor ClassDefaultReturn;
 					constexpr uint16 ValidModifiers = static_cast<uint16>(asEFunctionModifiers::Final)
 						| static_cast<uint16>(asEFunctionModifiers::Override)
-						| static_cast<uint16>(asEFunctionModifiers::Property)
 						| static_cast<uint16>(asEFunctionModifiers::Explicit)
 						| static_cast<uint16>(asEFunctionModifiers::Local)
 						| static_cast<uint16>(asEFunctionModifiers::Mixin)

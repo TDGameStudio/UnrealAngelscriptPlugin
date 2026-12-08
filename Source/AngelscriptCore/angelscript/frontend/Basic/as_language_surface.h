@@ -13,7 +13,6 @@ enum class asERemovedLanguageFeature : uint8
 	ScriptException,
 	ScriptCoroutine,
 	UserTemplate,
-	VirtualProperty,
 };
 
 // Allocated in the existing declaration producer range, shared by body diagnostics.

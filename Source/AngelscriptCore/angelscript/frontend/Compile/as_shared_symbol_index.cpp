@@ -72,6 +72,24 @@ namespace
 				asSNominalTypeDescriptor Decl;
 				if (Registry.ResolveNominalType(TypeKey, Decl) != asETypeIdentityStatus::Succeeded)
 				{
+					if (asCObjectType* Object = CastToObjectType(Type); Object && !TypeKey.IsZero() && Object->localProperties.GetLength() > 0)
+					{
+						const asUINT PropLen = Object->localProperties.GetLength();
+						TMap<FString, asSSharedPropertyEntry>& PropMap = StagedProperties.FindOrAdd(TypeKey);
+						PropMap.Reserve(PropLen);
+						for (asUINT Index = 0; Index < PropLen; ++Index)
+						{
+							const asCObjectProperty* Property = Object->localProperties[Index];
+							if (!Property) continue;
+							asSSharedPropertyEntry Entry;
+							Entry.StableScope = TEXT("host");
+							Entry.OwnerKey = TypeKey;
+							Entry.PropName = UTF8_TO_TCHAR(Property->name.AddressOf());
+							Entry.Property = Property;
+							Entry.Set = Item;
+							PropMap.Add(Entry.PropName, MoveTemp(Entry));
+						}
+					}
 					continue;
 				}
 				TArray<FString> Parts = Decl.NamespacePath;

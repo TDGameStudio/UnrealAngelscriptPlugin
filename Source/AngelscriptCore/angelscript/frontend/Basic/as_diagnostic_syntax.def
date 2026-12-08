@@ -55,8 +55,6 @@ AS_SYNTAX_DIAGNOSTIC(BreakMissingSemicolon, 3203, "break-missing-semicolon", "ex
 AS_SYNTAX_DIAGNOSTIC(ContinueMissingSemicolon, 3204, "continue-missing-semicolon", "expected ';' after continue")
 AS_SYNTAX_DIAGNOSTIC(DefaultMissingColon, 3205, "default-missing-colon", "expected ':' after default")
 AS_SYNTAX_DIAGNOSTIC(DoMissingWhile, 3206, "do-missing-while", "expected 'while' after do body")
-AS_SYNTAX_DIAGNOSTIC(FallthroughMissingSemicolon, 3207, "fallthrough-missing-semicolon", "expected ';' after fallthrough")
-AS_SYNTAX_DIAGNOSTIC(FallthroughOutsideSwitch, 3208, "fallthrough-outside-switch", "fallthrough is only valid inside switch")
 AS_SYNTAX_DIAGNOSTIC(ForMissingClosingParenthesis, 3209, "for-missing-closing-parenthesis", "expected ')' after for header")
 AS_SYNTAX_DIAGNOSTIC(ForMissingConditionSemicolon, 3210, "for-missing-condition-semicolon", "expected ';' after for condition")
 AS_SYNTAX_DIAGNOSTIC(ForMissingInitializerSemicolon, 3211, "for-missing-initializer-semicolon", "expected ';' after for initializer")

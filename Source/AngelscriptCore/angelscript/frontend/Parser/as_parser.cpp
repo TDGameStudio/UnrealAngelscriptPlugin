@@ -437,7 +437,7 @@ FString asCParser::Text(int32 Index) const
 			Index = Close + 1;
 		}
 		else if (Kind == asETokenKind::KwIf || Kind == asETokenKind::KwWhile || Kind == asETokenKind::KwFor
-			|| Kind == asETokenKind::KwForeach || Kind == asETokenKind::KwSwitch)
+			|| Kind == asETokenKind::KwSwitch)
 		{
 			if (!Tokens.IsValidIndex(++Index) || Tokens[Index].Kind != asETokenKind::LeftParen) return false;
 			const int32 Close = FindMatching(Index, asETokenKind::LeftParen, asETokenKind::RightParen);
@@ -605,12 +605,6 @@ FString asCParser::Text(int32 Index) const
 		if (Tokens[Cursor].Kind != asETokenKind::LeftParen)
 		{
 			if (PrefixModifiers != asEFunctionModifiers::None) return false;
-			if (Tokens[Cursor].Kind == asETokenKind::LeftBrace)
-			{
-				Sema.DiagnoseRemovedFeature(asERemovedLanguageFeature::VirtualProperty, Tokens[Cursor].Range);
-				Recover(Begin, {}, 0);
-				return true;
-			}
 			asCSourceRange InitializerRange;
 			if (Tokens[Cursor].Kind == asETokenKind::Equal)
 			{
@@ -712,12 +706,6 @@ FString asCParser::Text(int32 Index) const
 		while (Tokens.IsValidIndex(Cursor) && (Tokens[Cursor].Kind == asETokenKind::Identifier || Tokens[Cursor].Kind == asETokenKind::KwMixin))
 		{
 			const FString Modifier = Text(Cursor);
-			if (Modifier == TEXT("property"))
-			{
-				Sema.DiagnoseRemovedFeature(asERemovedLanguageFeature::VirtualProperty, Tokens[Cursor].Range);
-				Recover(Begin, {}, 0);
-				return true;
-			}
 			uint16 Bit = Modifier == TEXT("final") ? static_cast<uint16>(asEFunctionModifiers::Final)
 				: Modifier == TEXT("override") ? static_cast<uint16>(asEFunctionModifiers::Override)
 				: Modifier == TEXT("mixin") ? static_cast<uint16>(asEFunctionModifiers::Mixin)

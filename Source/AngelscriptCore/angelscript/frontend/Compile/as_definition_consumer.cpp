@@ -473,7 +473,6 @@ namespace
 						Function->SetReadOnly(FunctionDecl->IsConstMethod());
 						Function->SetFinal((uint16(FunctionDecl->GetModifiers()) & uint16(asEFunctionModifiers::Final)) != 0);
 						Function->SetOverride((uint16(FunctionDecl->GetModifiers()) & uint16(asEFunctionModifiers::Override)) != 0);
-						Function->SetProperty((uint16(FunctionDecl->GetModifiers()) & uint16(asEFunctionModifiers::Property)) != 0);
 						Function->SetExplicit((uint16(FunctionDecl->GetModifiers()) & uint16(asEFunctionModifiers::Explicit)) != 0);
 						Function->SetMixin((uint16(FunctionDecl->GetModifiers()) & uint16(asEFunctionModifiers::Mixin)) != 0);
 						Function->traits.SetTrait(asTRAIT_ACCEPT_TEMPORARY_OBJECT, (uint16(FunctionDecl->GetModifiers()) & uint16(asEFunctionModifiers::AcceptTemporary)) != 0);

@@ -132,8 +132,8 @@ void RegisterScriptFunction(asCScriptEngine *engine)
 	r = engine->RegisterBehaviourToObjectType(&engine->functionBehaviours, asBEHAVE_GETREFCOUNT, "int f()", asMETHOD(asCScriptFunction,GetRefCount), asCALL_THISCALL, nullptr, 0); asASSERT( r >= 0 );
 	r = engine->RegisterBehaviourToObjectType(&engine->functionBehaviours, asBEHAVE_SETGCFLAG, "void f()", asMETHOD(asCScriptFunction,SetFlag), asCALL_THISCALL, nullptr, 0); asASSERT( r >= 0 );
 	r = engine->RegisterBehaviourToObjectType(&engine->functionBehaviours, asBEHAVE_GETGCFLAG, "bool f()", asMETHOD(asCScriptFunction,GetFlag), asCALL_THISCALL, nullptr, 0); asASSERT( r >= 0 );
-	r = engine->RegisterBehaviourToObjectType(&engine->functionBehaviours, asBEHAVE_ENUMREFS, "void f(int&in)", asMETHOD(asCScriptFunction,EnumReferences), asCALL_THISCALL, nullptr, 0); asASSERT( r >= 0 );
-	r = engine->RegisterBehaviourToObjectType(&engine->functionBehaviours, asBEHAVE_RELEASEREFS, "void f(int&in)", asMETHOD(asCScriptFunction,ReleaseAllHandles), asCALL_THISCALL, nullptr, 0); asASSERT( r >= 0 );
+	r = engine->RegisterBehaviourToObjectType(&engine->functionBehaviours, asBEHAVE_ENUMREFS, "void f(const int&)", asMETHOD(asCScriptFunction,EnumReferences), asCALL_THISCALL, nullptr, 0); asASSERT( r >= 0 );
+	r = engine->RegisterBehaviourToObjectType(&engine->functionBehaviours, asBEHAVE_RELEASEREFS, "void f(const int&)", asMETHOD(asCScriptFunction,ReleaseAllHandles), asCALL_THISCALL, nullptr, 0); asASSERT( r >= 0 );
 	// TODO: Need some way to allow the arg type to adapt when the funcdefs are instantiated
 //	r = engine->RegisterMethodToObjectType(&engine->functionBehaviours, "bool opEquals(const int &in)", asMETHOD(asCScriptFunction,operator==), asCALL_THISCALL); asASSERT( r >= 0 );
 #else
@@ -142,8 +142,8 @@ void RegisterScriptFunction(asCScriptEngine *engine)
 	r = engine->RegisterBehaviourToObjectType(&engine->functionBehaviours, asBEHAVE_GETREFCOUNT, "int f()", asFUNCTION(ScriptFunction_GetRefCount_Generic), asCALL_GENERIC, nullptr, 0); asASSERT( r >= 0 );
 	r = engine->RegisterBehaviourToObjectType(&engine->functionBehaviours, asBEHAVE_SETGCFLAG, "void f()", asFUNCTION(ScriptFunction_SetFlag_Generic), asCALL_GENERIC, nullptr, 0); asASSERT( r >= 0 );
 	r = engine->RegisterBehaviourToObjectType(&engine->functionBehaviours, asBEHAVE_GETGCFLAG, "bool f()", asFUNCTION(ScriptFunction_GetFlag_Generic), asCALL_GENERIC, nullptr, 0); asASSERT( r >= 0 );
-	r = engine->RegisterBehaviourToObjectType(&engine->functionBehaviours, asBEHAVE_ENUMREFS, "void f(int&in Ptr)", asFUNCTION(ScriptFunction_EnumReferences_Generic), asCALL_GENERIC, nullptr, 0); asASSERT( r >= 0 );
-	r = engine->RegisterBehaviourToObjectType(&engine->functionBehaviours, asBEHAVE_RELEASEREFS, "void f(int&in Ptr)", asFUNCTION(ScriptFunction_ReleaseAllHandles_Generic), asCALL_GENERIC, nullptr, 0); asASSERT( r >= 0 );
+	r = engine->RegisterBehaviourToObjectType(&engine->functionBehaviours, asBEHAVE_ENUMREFS, "void f(const int& Ptr)", asFUNCTION(ScriptFunction_EnumReferences_Generic), asCALL_GENERIC, nullptr, 0); asASSERT( r >= 0 );
+	r = engine->RegisterBehaviourToObjectType(&engine->functionBehaviours, asBEHAVE_RELEASEREFS, "void f(const int& Ptr)", asFUNCTION(ScriptFunction_ReleaseAllHandles_Generic), asCALL_GENERIC, nullptr, 0); asASSERT( r >= 0 );
 //	r = engine->RegisterMethodToObjectType(&engine->functionBehaviours, "bool opEquals(const int &in)", asFUNCTION(ScriptFunction_opEquals_Generic), asCALL_GENERIC); asASSERT( r >= 0 );
 #endif
 
@@ -153,9 +153,9 @@ void RegisterScriptFunction(asCScriptEngine *engine)
 	// The name of the function is an invalid identifier so it cannot be invoked accidentally from the script
 //#ifndef AS_MAX_PORTABILITY
 #if 0
-	r = engine->RegisterGlobalFunction("void f(int &in Ptr, int &in Ptr2)", asFUNCTION(CreateDelegate), asCALL_CDECL); asASSERT( r >= 0 );
+	r = engine->RegisterGlobalFunction("void f(const int& Ptr, const int& Ptr2)", asFUNCTION(CreateDelegate), asCALL_CDECL); asASSERT( r >= 0 );
 #else
-	r = engine->RegisterGlobalFunction("void f(int &in Ptr, int &in Ptr2)", asFUNCTION(ScriptFunction_CreateDelegate_Generic), asCALL_GENERIC); asASSERT( r >= 0 );
+	r = engine->RegisterGlobalFunction("void f(const int& Ptr, const int& Ptr2)", asFUNCTION(ScriptFunction_CreateDelegate_Generic), asCALL_GENERIC); asASSERT( r >= 0 );
 #endif
 
 	// Rename the function so that it cannot be called manually by the script
@@ -912,12 +912,7 @@ asCString asCScriptFunction::GetDeclarationStr(bool includeObjectName, bool incl
 			{
 				str += parameterTypes[n].Format(nameSpace, includeNamespace);
 
-				if (parameterTypes[n].IsReference() && inOutFlags.GetLength() > n)
-				{
-					if (inOutFlags[n] == asTM_INREF) str += "in";
-					else if (inOutFlags[n] == asTM_OUTREF) str += "out";
-					else if (inOutFlags[n] == asTM_INOUTREF && !forDisplay) str += "inout";
-				}
+
 			}
 
 			if( includeParamNames && n < parameterNames.GetLength() && parameterNames[n].GetLength() != 0 )
@@ -2142,13 +2137,6 @@ void asCScriptFunction::ReleaseAllHandles(asIScriptEngine *)
 	if( objForDelegate && engine && funcForDelegate )
 		engine->ReleaseScriptObject(objForDelegate, funcForDelegate->GetObjectType());
 	objForDelegate = 0;
-}
-
-// internal
-// internal
-bool asCScriptFunction::IsProperty() const
-{
-	return traits.GetTrait(asTRAIT_PROPERTY);
 }
 
 // internal

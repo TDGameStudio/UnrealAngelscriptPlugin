@@ -21,7 +21,6 @@ namespace
 			static_cast<uint16>(asEFunctionDefinitionModifiers::Static)
 			| static_cast<uint16>(asEFunctionDefinitionModifiers::Final)
 			| static_cast<uint16>(asEFunctionDefinitionModifiers::Override)
-			| static_cast<uint16>(asEFunctionDefinitionModifiers::Property)
 			| static_cast<uint16>(asEFunctionDefinitionModifiers::Explicit)
 			| static_cast<uint16>(asEFunctionDefinitionModifiers::Mixin)
 			| static_cast<uint16>(asEFunctionDefinitionModifiers::Local)
@@ -982,8 +981,16 @@ namespace
 				? asETypeIdentityStatus::Succeeded
 				: asETypeIdentityStatus::InvalidOwner;
 		}
-		if (Descriptor.Kind == asEDeclarationIdentityKind::Property
-			|| Descriptor.Kind == asEDeclarationIdentityKind::EnumConstant)
+		if (Descriptor.Kind == asEDeclarationIdentityKind::Property)
+		{
+			return (HasIdentityRoleLocked(
+				Descriptor.Owner, asEStableIdentityRole::NominalType)
+				|| HasIdentityRoleLocked(
+				Descriptor.Owner, asEStableIdentityRole::TypeUse))
+				? asETypeIdentityStatus::Succeeded
+				: asETypeIdentityStatus::InvalidOwner;
+		}
+		if (Descriptor.Kind == asEDeclarationIdentityKind::EnumConstant)
 		{
 			return HasIdentityRoleLocked(
 				Descriptor.Owner, asEStableIdentityRole::NominalType)

@@ -167,7 +167,6 @@ struct asSASTProjectedTypeSyntax
 		asSStableSourceAnchor KeywordSource;
 		asSStableSourceAnchor ColonSource;
 	};
-	struct asSASTFallthroughStmtPayload {};
 	struct asSASTForeachStmtPayload
 	{
 		bool bHasKey = false;
@@ -232,7 +231,6 @@ struct asSASTProjectedTypeSyntax
 		asSASTSwitchStmtPayload,
 		asSASTCaseStmtPayload,
 		asSASTDefaultStmtPayload,
-		asSASTFallthroughStmtPayload,
 		asSASTForeachStmtPayload,
 		asSASTDefaultArgumentPayload>;
 

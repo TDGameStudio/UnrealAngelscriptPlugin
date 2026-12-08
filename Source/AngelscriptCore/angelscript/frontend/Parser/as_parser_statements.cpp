@@ -229,29 +229,11 @@ bool asCParser::ParseBody(const asSDirectiveProcessResult& Input, asCBodyFragmen
 				CurrentClause = bCase
 					? static_cast<asCSwitchClause*>(Sema.ActOnCase(*Switch, Label, KeywordRange, ColonRange))
 					: static_cast<asCSwitchClause*>(Sema.ActOnDefault(*Switch, KeywordRange, ColonRange));
-				if (Switch->GetClauses().Num() > 1)
-				{
-					asCSwitchClause* Previous = Switch->GetClauses()[Switch->GetClauses().Num() - 2];
-					for (asCStmt* Statement : Previous->GetStatements())
-						if (asCFallthroughStmt* Fallthrough = dyn_cast<asCFallthroughStmt>(Statement))
-							Fallthrough->SetTarget(CurrentClause);
-				}
 				continue;
 			}
 			if (!CurrentClause)
 			{
 				RecoverBody(Cursor, TEXT("switch-statement-requires-clause"));
-				continue;
-			}
-			if (Tokens[Cursor].Kind == asETokenKind::KwFallthrough)
-			{
-				const int32 FallthroughBegin = Cursor++;
-				if (!Tokens.IsValidIndex(Cursor) || Tokens[Cursor].Kind != asETokenKind::Semicolon)
-				{
-					CurrentClause->AddStatement(RecoverBody(FallthroughBegin, TEXT("fallthrough-missing-semicolon")));
-					continue;
-				}
-				CurrentClause->AddStatement(Sema.ActOnFallthrough(Span(FallthroughBegin, Cursor++)));
 				continue;
 			}
 			const int32 StatementBegin = Cursor;
@@ -304,12 +286,7 @@ bool asCParser::ParseBody(const asSDirectiveProcessResult& Input, asCBodyFragmen
 			if (Tokens.IsValidIndex(TypeEnd) && Tokens[TypeEnd].Kind == asETokenKind::Amp)
 			{
 				++TypeEnd;
-				OutType.Reference = asETypeReferenceDirection::InOut;
-				if (Tokens.IsValidIndex(TypeEnd) && Tokens[TypeEnd].Kind == asETokenKind::KwIn)
-				{
-					OutType.Reference = asETypeReferenceDirection::In;
-					++TypeEnd;
-				}
+				OutType.Reference = OutType.bConst ? asETypeReferenceDirection::In : asETypeReferenceDirection::InOut;
 			}
 			OutType.Range = Span(Begin, TypeEnd - 1);
 		}
@@ -333,9 +310,7 @@ bool asCParser::ParseBody(const asSDirectiveProcessResult& Input, asCBodyFragmen
 		asSParsedForeachVariable Key;
 		if (Tokens.IsValidIndex(Cursor) && Tokens[Cursor].Kind == asETokenKind::Comma)
 		{
-			++Cursor;
-			if (!ParseForeachVariable(Key.Type, Key.Name, Key.Range))
-				return RecoverBody(Begin, TEXT("foreach-invalid-key-variable"));
+			return RecoverBody(Begin, TEXT("foreach-invalid-key-variable"));
 		}
 		if (!Tokens.IsValidIndex(Cursor) || Tokens[Cursor].Kind != asETokenKind::Colon)
 			return RecoverBody(Begin, TEXT("foreach-missing-colon"));
@@ -448,7 +423,6 @@ bool asCParser::ParseBody(const asSDirectiveProcessResult& Input, asCBodyFragmen
 		}
 		if (Tokens[Cursor].Kind == asETokenKind::KwFor) return ParseForStatement();
 		if (Tokens[Cursor].Kind == asETokenKind::KwSwitch) return ParseSwitchStatement();
-		if (Tokens[Cursor].Kind == asETokenKind::KwForeach) return ParseForeachStatement();
 		if (Tokens[Cursor].Kind == asETokenKind::KwDo)
 		{
 			++Cursor;
@@ -495,8 +469,68 @@ bool asCParser::ParseBody(const asSDirectiveProcessResult& Input, asCBodyFragmen
 		}
 		if (Tokens[Cursor].Kind == asETokenKind::KwCase || Tokens[Cursor].Kind == asETokenKind::KwDefault)
 			return RecoverBody(Begin, TEXT("switch-label-outside-switch"));
-		if (Tokens[Cursor].Kind == asETokenKind::KwFallthrough)
-			return RecoverBody(Begin, TEXT("fallthrough-outside-switch"));
+
+		if (Tokens[Cursor].Kind == asETokenKind::Identifier && Tokens.IsValidIndex(Cursor + 1)
+			&& Tokens[Cursor + 1].Kind == asETokenKind::LeftParen)
+		{
+			const FString LogMacro = Text(Cursor);
+			const bool bIsLogFmt = (LogMacro == TEXT("UE_LOGFMT"));
+			const bool bIsCLogFmt = (LogMacro == TEXT("UE_CLOGFMT"));
+			const bool bIsLogPrintf = (LogMacro == TEXT("UE_LOG"));
+			const bool bIsCLogPrintf = (LogMacro == TEXT("UE_CLOG"));
+			if (bIsLogFmt || bIsCLogFmt || bIsLogPrintf || bIsCLogPrintf)
+			{
+				const bool bConditional = bIsCLogFmt || bIsCLogPrintf;
+				const bool bPrintfStyle = bIsLogPrintf || bIsCLogPrintf;
+				Cursor += 2; // skip macro name and '('
+				asCExpr* CondExpr = nullptr;
+				if (bConditional)
+				{
+					CondExpr = ParseExpression();
+					if (!CondExpr || !Tokens.IsValidIndex(Cursor) || Tokens[Cursor].Kind != asETokenKind::Comma)
+						return RecoverBody(Begin, TEXT("malformed-log-condition"));
+					++Cursor;
+				}
+				if (!Tokens.IsValidIndex(Cursor) || Tokens[Cursor].Kind != asETokenKind::Identifier)
+					return RecoverBody(Begin, TEXT("log-expected-category-identifier"));
+				const FString CategoryName = Text(Cursor);
+				const asCSourceRange CategoryRange = Span(Cursor, Cursor);
+				++Cursor;
+				if (!Tokens.IsValidIndex(Cursor) || Tokens[Cursor].Kind != asETokenKind::Comma)
+					return RecoverBody(Begin, TEXT("log-expected-comma-after-category"));
+				++Cursor;
+				if (!Tokens.IsValidIndex(Cursor) || Tokens[Cursor].Kind != asETokenKind::Identifier)
+					return RecoverBody(Begin, TEXT("log-expected-verbosity-identifier"));
+				const FString VerbosityName = Text(Cursor);
+				const asCSourceRange VerbosityRange = Span(Cursor, Cursor);
+				++Cursor;
+				if (!Tokens.IsValidIndex(Cursor) || Tokens[Cursor].Kind != asETokenKind::Comma)
+					return RecoverBody(Begin, TEXT("log-expected-comma-after-verbosity"));
+				++Cursor;
+				asCExpr* FormatExpr = ParseExpression();
+				if (!FormatExpr)
+					return RecoverBody(Begin, TEXT("log-expected-format-string"));
+				TArray<asCExpr*> FormatArgs;
+				while (Tokens.IsValidIndex(Cursor) && Tokens[Cursor].Kind == asETokenKind::Comma)
+				{
+					++Cursor;
+					asCExpr* Arg = ParseExpression();
+					if (!Arg) return RecoverBody(Begin, TEXT("log-malformed-argument"));
+					FormatArgs.Add(Arg);
+				}
+				if (!Tokens.IsValidIndex(Cursor) || Tokens[Cursor].Kind != asETokenKind::RightParen)
+					return RecoverBody(Begin, TEXT("log-expected-close-paren"));
+				++Cursor;
+				if (!Tokens.IsValidIndex(Cursor) || Tokens[Cursor].Kind != asETokenKind::Semicolon)
+					return RecoverBody(Begin, TEXT("log-expected-semicolon"));
+				const int32 End = Cursor++;
+				return Sema.ActOnUnrealLogStatement(
+					bConditional, CondExpr,
+					CategoryName, CategoryRange,
+					VerbosityName, VerbosityRange,
+					bPrintfStyle, FormatExpr, MoveTemp(FormatArgs), Span(Begin, End));
+			}
+		}
 
 		TArray<asCStmt*> Declarations;
 		if (TryParseLocalDeclaration(Declarations))

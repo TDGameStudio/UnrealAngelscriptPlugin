@@ -620,7 +620,6 @@ bool asCDefinitions::ValidateFrozenIdentity() const
 		if (bDeclaredImplicitConstructor) Descriptor.DefinitionModifiers = Descriptor.DefinitionModifiers | asEFunctionDefinitionModifiers::ImplicitConstructor;
 		if (Function->IsFinal()) Descriptor.DefinitionModifiers = Descriptor.DefinitionModifiers | asEFunctionDefinitionModifiers::Final;
 		if (Function->IsOverride()) Descriptor.DefinitionModifiers = Descriptor.DefinitionModifiers | asEFunctionDefinitionModifiers::Override;
-		if (Function->IsProperty()) Descriptor.DefinitionModifiers = Descriptor.DefinitionModifiers | asEFunctionDefinitionModifiers::Property;
 		if (Function->traits.GetTrait(asTRAIT_EXPLICIT)) Descriptor.DefinitionModifiers = Descriptor.DefinitionModifiers | asEFunctionDefinitionModifiers::Explicit;
 		if (Function->IsMixin()) Descriptor.DefinitionModifiers = Descriptor.DefinitionModifiers | asEFunctionDefinitionModifiers::Mixin;
 		if (Function->IsMetadataLocal()) Descriptor.DefinitionModifiers = Descriptor.DefinitionModifiers | asEFunctionDefinitionModifiers::Local;
@@ -2171,7 +2170,6 @@ struct asSMetadataFingerprintEncoder
 		Encoding.WriteUInt32(static_cast<uint32>(Function.IsMetadataStatic() ? 1 : 0)
 			| (Function.IsFinal() ? 2u : 0u)
 			| (Function.IsOverride() ? 4u : 0u)
-			| (Function.IsProperty() ? 8u : 0u)
 			| (Function.IsReadOnly() ? 16u : 0u));
 		Encoding.WriteUInt16(static_cast<uint16>(Function.IsReadOnly() ? asEFunctionIdentityModifiers::ConstMethod : asEFunctionIdentityModifiers::None));
 		Encoding.WriteUInt8(static_cast<uint8>(Function.GetDeclarationKind()));

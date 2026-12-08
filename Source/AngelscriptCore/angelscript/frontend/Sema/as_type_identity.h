@@ -187,7 +187,6 @@ enum class asETypeIdentityStatus : uint8
 		Static = 1 << 0,
 		Final = 1 << 1,
 		Override = 1 << 2,
-		Property = 1 << 3,
 		Explicit = 1 << 4,
 		Mixin = 1 << 5,
 		Local = 1 << 6,

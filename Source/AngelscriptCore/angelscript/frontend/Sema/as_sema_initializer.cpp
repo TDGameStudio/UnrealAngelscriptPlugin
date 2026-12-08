@@ -5,15 +5,16 @@ BEGIN_AS_NAMESPACE
 asCQualType asCSema::ResolveAutoVariableType(const asSTypeSyntax& Syntax, asCExpr* Initializer)
 	{
 		if (!Initializer || Initializer->IsInvalid() || Syntax.NameParts.Num() != 1 || Syntax.NameParts[0] != TEXT("auto")
-			|| Syntax.bGlobal || !Syntax.GenericArguments.IsEmpty() || !Syntax.ArrayDimensions.IsEmpty()
-			|| Syntax.Reference != asETypeReferenceDirection::None) return {};
+			|| Syntax.bGlobal || !Syntax.GenericArguments.IsEmpty() || !Syntax.ArrayDimensions.IsEmpty()) return {};
+		const bool bWantsReference = Syntax.Reference != asETypeReferenceDirection::None;
 		const asCQualType Actual = Initializer->GetExpressionQualType();
 		if (!Actual.IsValid() || (Syntax.bHandle && !Actual.IsHandle())) return {};
 		if (const asCBuiltinType* Builtin = dyn_cast<asCBuiltinType>(Actual.GetType()))
 			if (Builtin->GetPrimitive() == asEPrimitiveType::Void) return {};
 		uint8 Qualifiers = static_cast<uint8>(Actual.GetQualifiers()) & ~static_cast<uint8>(asETypeQualifiers::Reference);
-		if (!Actual.IsHandle()) Qualifiers &= ~static_cast<uint8>(asETypeQualifiers::Const);
+		if (!Actual.IsHandle() && !bWantsReference) Qualifiers &= ~static_cast<uint8>(asETypeQualifiers::Const);
 		if (Syntax.bConst) Qualifiers |= static_cast<uint8>(asETypeQualifiers::Const);
+		if (bWantsReference) Qualifiers |= static_cast<uint8>(asETypeQualifiers::Reference);
 		asCQualType Result; asCQualType::TryCreateRaw(Actual.GetType(), Qualifiers, Result); return Result;
 	}
 

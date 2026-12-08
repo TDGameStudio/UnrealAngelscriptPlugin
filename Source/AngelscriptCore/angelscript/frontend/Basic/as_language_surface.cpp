@@ -12,7 +12,6 @@ const TCHAR* asRemovedLanguageFeatureName(asERemovedLanguageFeature Feature)
 	case asERemovedLanguageFeature::ScriptException: return TEXT("ScriptException");
 	case asERemovedLanguageFeature::ScriptCoroutine: return TEXT("ScriptCoroutine");
 	case asERemovedLanguageFeature::UserTemplate: return TEXT("UserTemplate");
-	case asERemovedLanguageFeature::VirtualProperty: return TEXT("VirtualProperty");
 	}
 	checkNoEntry();
 	return TEXT("UnknownRemovedFeature");

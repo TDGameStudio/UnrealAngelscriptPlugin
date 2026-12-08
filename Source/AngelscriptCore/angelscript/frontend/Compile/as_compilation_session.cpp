@@ -1,3 +1,4 @@
+#include "as_unreal_runtime_hooks.h"
 #include "frontend/Compile/as_compilation_session.h"
 #include "frontend/Basic/as_function_modifiers.h"
 
@@ -794,6 +795,8 @@ namespace
 			Results.Add(MakeUnique<asCBodyFragment>(MoveTemp(Work)));
 		}
 		BodyStatistics = {WorkerCount, FMath::Min(WorkerCount, Functions.Num()), 0};
+		TArray<TArray<asSDeferredStaticNameFixup>> FragmentStaticNames;
+		FragmentStaticNames.SetNum(Functions.Num());
 		auto Analyze = [&](int32 WorkerIndex)
 		{
 			asCSema WorkerSema(Context, Diagnostics, StableScope);
@@ -804,6 +807,7 @@ namespace
 			{
 			asCFunctionDecl* Function = Functions[Index];
 			asCBodyFragment& Fragment = *Results[Index];
+			WorkerSema.SetDeferredStaticNames(&FragmentStaticNames[Index]);
 			const asSDirectiveProcessResult Input = GetRetainedBodyInput(Function->GetDeferredBodyRange());
 			asCParser Parser(WorkerSema);
 			WorkerSema.BeginBody(
@@ -832,6 +836,7 @@ namespace
 			}
 			else if (!Parser.ParseBody(Input, Fragment)) Fragment.MarkError(TEXT("body-analysis-failed"));
 			WorkerSema.EndBody();
+			WorkerSema.SetDeferredStaticNames(nullptr);
 
 			if (Fragment.GetBody())
 			{
@@ -847,6 +852,16 @@ namespace
 		else if (BodyStatistics.StartedWorkers > 1)
 		{
 			ParallelFor(BodyStatistics.StartedWorkers, Analyze, EParallelForFlags::Unbalanced);
+		}
+		if (const auto InternFn = asGetUnrealRuntimeHooks().InternStaticName)
+		{
+			for (int32 Index = 0; Index < FragmentStaticNames.Num(); ++Index)
+			{
+				for (const asSDeferredStaticNameFixup& Fixup : FragmentStaticNames[Index])
+				{
+					if (Fixup.IdLiteral) Fixup.IdLiteral->SetValue(InternFn(Fixup.NameText));
+				}
+			}
 		}
 		for (int32 Index = 0; Index < Functions.Num(); ++Index)
 		{

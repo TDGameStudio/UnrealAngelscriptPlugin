@@ -320,18 +320,6 @@ inline bool asIsExpressionStmtKind(asEStmtKind Kind)
 		static bool classof(const asCASTNode* Node) { return Node && Node->GetFamily() == asEASTNodeFamily::Stmt && Node->GetRawKind() == static_cast<uint16>(asEStmtKind::Default); }
 	};
 
-	class ANGELSCRIPTCORE_API asCFallthroughStmt final : public asCStmt
-	{
-	public:
-		asCFallthroughStmt(asCSwitchClause* InTarget, asCSourceRange Range)
-			: asCStmt(asEStmtKind::Fallthrough, MoveTemp(Range)), Target(InTarget) {}
-		asCSwitchClause* GetTarget() const { return Target; }
-		bool SetTarget(asCSwitchClause* Value) { if (!CanMutate() || Target || !Value) return false; Target = Value; return true; }
-		static bool classof(const asCASTNode* Node) { return Node && Node->GetFamily() == asEASTNodeFamily::Stmt && Node->GetRawKind() == static_cast<uint16>(asEStmtKind::Fallthrough); }
-	private:
-		asCSwitchClause* Target = nullptr;
-	};
-
 	struct asSForeachProtocol
 	{
 		asCFunctionDecl* BeginFunction = nullptr;

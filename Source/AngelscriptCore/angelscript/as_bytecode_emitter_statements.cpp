@@ -166,7 +166,6 @@ bool asEmitStmt(asSByteCodeEmitFrame& Frame, asCStmt* Stmt)
 	if (!asEmitNoteSource(Frame, Stmt)) return false;
 	if (!isa<asCCompoundStmt>(Stmt)
 		&& !isa<asCNullStmt>(Stmt)
-		&& !isa<asCFallthroughStmt>(Stmt)
 		&& !(Frame.Function && Frame.Function->engine && Frame.Function->engine->ep.buildWithoutLineCues))
 	{
 		if (Frame.Builder->Emit(asBC_SUSPEND, TConstArrayView<asSByteCodeOperand>()) != asEByteCodeImageStatus::Succeeded)
@@ -489,10 +488,6 @@ bool asEmitStmt(asSByteCodeEmitFrame& Frame, asCStmt* Stmt)
 			asCSwitchClause* Clause = SwitchStmt->GetClauses()[Index];
 			for (asCStmt* Child : Clause->GetStatements())
 			{
-				if (dyn_cast<asCFallthroughStmt>(Child))
-				{
-					continue;
-				}
 				if (!asEmitStmt(Frame, Child)) return false;
 			}
 			if (!asEmitDestroyFrom(Frame, SwitchLive)) return false;
@@ -516,7 +511,7 @@ bool asEmitStmt(asSByteCodeEmitFrame& Frame, asCStmt* Stmt)
 		if (!asEmitDestroyFrom(Frame, Frame.ContinueLiveStarts.Last(), false, true)) return false;
 		return EmitStmtJump(Frame, asBC_JMP, Frame.ContinueLabels.Last());
 	}
-	if (dyn_cast<asCNullStmt>(Stmt) || dyn_cast<asCFallthroughStmt>(Stmt))
+	if (dyn_cast<asCNullStmt>(Stmt))
 	{
 		return true;
 	}

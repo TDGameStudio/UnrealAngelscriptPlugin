@@ -607,7 +607,6 @@ BEGIN_AS_NAMESPACE
 				constexpr uint16 ValidFunctionModifiers =
 					static_cast<uint16>(asEFunctionModifiers::Final)
 					| static_cast<uint16>(asEFunctionModifiers::Override)
-					| static_cast<uint16>(asEFunctionModifiers::Property)
 					| static_cast<uint16>(asEFunctionModifiers::Explicit)
 					| static_cast<uint16>(asEFunctionModifiers::Local)
 					| static_cast<uint16>(asEFunctionModifiers::Mixin)
@@ -1393,14 +1392,6 @@ BEGIN_AS_NAMESPACE
 						if (!Statement || isa<asCDeclStmt>(Statement) || isa<asCDeclGroupStmt>(Statement))
 							return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Stmt,
 								TEXT("switch clause declarations require an explicit compound scope"));
-						if (const auto* Fallthrough = dyn_cast<asCFallthroughStmt>(Statement))
-						{
-							if (StatementIndex + 1 != Clause->GetStatements().Num()
-								|| ClauseIndex + 1 >= Switch.GetClauses().Num()
-								|| Fallthrough->GetTarget() != Switch.GetClauses()[ClauseIndex + 1])
-								return Fail(Out, asEASTVerificationStatus::InvalidCrossReference, &Stmt,
-									TEXT("fallthrough must terminate a clause and target its immediate successor"));
-						}
 					}
 				}
 				if (Switch.GetClauses().IsEmpty() || DefaultCount > 1)
@@ -1415,9 +1406,6 @@ BEGIN_AS_NAMESPACE
 				if (Clause.GetParentSwitch()) return true;
 				break;
 			}
-			case asEStmtKind::Fallthrough:
-				if (static_cast<const asCFallthroughStmt&>(Stmt).GetTarget()) return true;
-				break;
 			case asEStmtKind::Foreach:
 			{
 				const auto& Foreach = static_cast<const asCForeachStmt&>(Stmt);
@@ -1576,8 +1564,6 @@ BEGIN_AS_NAMESPACE
 			}
 			case asEASTCrossReferenceKind::SwitchParent:
 				return Active.Contains(Reference.Target) && isa<asCSwitchStmt>(Reference.Target);
-			case asEASTCrossReferenceKind::FallthroughTarget:
-				return isa<asCSwitchClause>(Reference.Target);
 			case asEASTCrossReferenceKind::ForeachBeginFunction:
 			case asEASTCrossReferenceKind::ForeachEndFunction:
 			case asEASTCrossReferenceKind::ForeachNextFunction:

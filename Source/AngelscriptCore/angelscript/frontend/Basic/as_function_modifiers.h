@@ -10,7 +10,6 @@ inline asEFunctionDefinitionModifiers asGetFunctionDefinitionModifiers(asEFuncti
 		static constexpr FMapping Mappings[] = {
 			{asEFunctionModifiers::Final, asEFunctionDefinitionModifiers::Final},
 			{asEFunctionModifiers::Override, asEFunctionDefinitionModifiers::Override},
-			{asEFunctionModifiers::Property, asEFunctionDefinitionModifiers::Property},
 			{asEFunctionModifiers::Explicit, asEFunctionDefinitionModifiers::Explicit},
 			{asEFunctionModifiers::Mixin, asEFunctionDefinitionModifiers::Mixin},
 			{asEFunctionModifiers::Local, asEFunctionDefinitionModifiers::Local},

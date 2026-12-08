@@ -4817,7 +4817,6 @@ asCScriptFunction* asCScriptEngine::GenerateTemplateFunction(asCObjectType *ot, 
 	func2->traits = func->traits;
 	func2->traits.SetTrait(asTRAIT_GENERIC_TEMPLATE_FUNCTION, false);
 	func2->SetReadOnly(func->IsReadOnly());
-	func2->SetProperty(func->IsProperty());
 	func2->objectType = ot;
 	func2->objectType->AddRefInternal();
 	func2->sysFuncIntf = asNEW(asSSystemFunctionInterface)(*func->sysFuncIntf);

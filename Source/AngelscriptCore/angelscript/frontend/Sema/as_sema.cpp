@@ -1064,6 +1064,16 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 		{
 			return Context.Create<asCRecoveryExpr>(Context.Create<asCErrorType>(), MoveTemp(Range));
 		}
+		if (Operator == asEBinaryOperator::Add)
+		{
+			if (const auto* LeftStr = dyn_cast<asCStringLiteral>(Left))
+			{
+				if (const auto* RightStr = dyn_cast<asCStringLiteral>(Right))
+				{
+					return MakeFoldedStringLiteral(LeftStr->GetValue() + RightStr->GetValue(), MoveTemp(Range));
+				}
+			}
+		}
 		asCType* LeftType = Left->GetExpressionType();
 		asCType* RightType = Right->GetExpressionType();
 		const bool bAssignment = IsAssignment(Operator);
