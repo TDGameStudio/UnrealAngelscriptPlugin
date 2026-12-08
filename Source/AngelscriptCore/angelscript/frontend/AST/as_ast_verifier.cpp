@@ -1454,7 +1454,7 @@ BEGIN_AS_NAMESPACE
 						TEXT("string attribute requires a name"));
 			if (const auto* Annotation = dyn_cast<asCAnnotationAttr>(&Attr))
 			{
-				if (Annotation->GetAnnotationKind() > asEAnnotationKind::UMeta)
+				if (Annotation->GetAnnotationKind() > asEAnnotationKind::UParam)
 					return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Attr,
 						TEXT("annotation attribute kind is invalid"));
 				uint32 Count = 0;

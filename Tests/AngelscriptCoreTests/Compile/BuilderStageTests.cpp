@@ -669,7 +669,7 @@ namespace AngelscriptBuilderStageTests
 	}
 
 	TEST_CASE("AngelscriptCore.Compile.BuilderStages.LayoutFailureRetainsExactReasonAndDoesNotFreezeTheDraft", "[Compile][BuilderStages]")
-{
+	{
 		FInput Input(TEXT("struct Left { Right Next; }; struct Right { Left Previous; };"));
 		asCBuilder Builder(Input.Sources, Input.Options);
 		CHECK(Builder.RunThrough(AS_NAMESPACE_QUALIFIER asEBuilderStage::DefinitionsBuilt));
@@ -684,4 +684,157 @@ namespace AngelscriptBuilderStageTests
 		CHECK_FALSE(Builder.RunStage(AS_NAMESPACE_QUALIFIER asEBuilderStage::DefinitionsFrozen));
 	}
 
+	TEST_CASE("AngelscriptCore.Compile.BuilderStages.PreprocessorIfdefRequiresEnabledGatesDisabledFlag", "[Compile][BuilderStages]")
+	{
+		const FString Source = TEXT(
+			"#ifdef MYFLAG\n"
+			"int FromIfdef() { return 1; }\n"
+			"#else\n"
+			"int FromElse() { return 2; }\n"
+			"#endif\n"
+			"#ifndef MYFLAG\n"
+			"int FromIfndef() { return 3; }\n"
+			"#endif\n");
+
+		// Default mode: #ifdef checks key presence, so a disabled flag still takes the active branch
+		{
+			FInput Input(Source);
+			Input.Options.PreprocessorFlags.Add(TEXT("MYFLAG"), false);
+			CHECK_FALSE(Input.Options.PreprocessorIfdefRequiresEnabled);
+
+			asCBuilder Builder(Input.Sources, Input.Options);
+			const bool bBuilt = Builder.RunThrough();
+			{
+				INFO(TCHAR_TO_UTF8(*Input.DescribeFailure(Builder)));
+				REQUIRE(bBuilt);
+			}
+
+			bool bHasIfdef = false;
+			bool bHasElse = false;
+			bool bHasIfndef = false;
+			for (const asCScriptFunction* Function : Builder.GetDefinitions()->GetFunctions())
+			{
+				if (Function->name == "FromIfdef")
+				{
+					bHasIfdef = true;
+				}
+				else if (Function->name == "FromElse")
+				{
+					bHasElse = true;
+				}
+				else if (Function->name == "FromIfndef")
+				{
+					bHasIfndef = true;
+				}
+			}
+
+			CHECK(bHasIfdef);
+			CHECK_FALSE(bHasElse);
+			CHECK_FALSE(bHasIfndef);
+		}
+
+		// Unreal single-pass mode: #ifdef requires the flag to be enabled
+		{
+			FInput Input(Source);
+			Input.Options.PreprocessorFlags.Add(TEXT("MYFLAG"), false);
+			Input.Options.PreprocessorIfdefRequiresEnabled = true;
+
+			asCBuilder Builder(Input.Sources, Input.Options);
+			const bool bBuilt = Builder.RunThrough();
+			{
+				INFO(TCHAR_TO_UTF8(*Input.DescribeFailure(Builder)));
+				REQUIRE(bBuilt);
+			}
+
+			bool bHasIfdef = false;
+			bool bHasElse = false;
+			bool bHasIfndef = false;
+			for (const asCScriptFunction* Function : Builder.GetDefinitions()->GetFunctions())
+			{
+				if (Function->name == "FromIfdef")
+				{
+					bHasIfdef = true;
+				}
+				else if (Function->name == "FromElse")
+				{
+					bHasElse = true;
+				}
+				else if (Function->name == "FromIfndef")
+				{
+					bHasIfndef = true;
+				}
+			}
+
+			CHECK_FALSE(bHasIfdef);
+			CHECK(bHasElse);
+			CHECK(bHasIfndef);
+		}
+	}
+
+	TEST_CASE("AngelscriptCore.Compile.BuilderStages.SyntheticSourceAndRecordMembersPreserveSnapshotAndEmitByteCode", "[Compile][BuilderStages]")
+	{
+		FInput Input(TEXT("class Widget { int BaseValue; };"));
+		asCBuilder Builder(Input.Sources, Input.Options);
+		REQUIRE(Builder.RunThrough(AS_NAMESPACE_QUALIFIER asEBuilderStage::DeclarationsCollected));
+
+		const AS_NAMESPACE_QUALIFIER asCSourceManager* Sources = Builder.GetSourceManager();
+		REQUIRE(Sources != nullptr);
+		const uint64 SnapshotBefore = Sources->GetSnapshotID();
+
+		AS_NAMESPACE_QUALIFIER asCCompilationSession* Session = Builder.GetCompilationSession();
+		REQUIRE(Session != nullptr);
+		AS_NAMESPACE_QUALIFIER asCTranslationUnitDecl* Unit = Session->GetTranslationUnit();
+		REQUIRE(Unit != nullptr);
+
+		const TConstArrayView<AS_NAMESPACE_QUALIFIER asCDecl*> FoundWidgets = Unit->Lookup(TEXT("Widget"));
+		REQUIRE(FoundWidgets.Num() == 1);
+		auto* Widget = AS_NAMESPACE_QUALIFIER dyn_cast<AS_NAMESPACE_QUALIFIER asCRecordDecl>(FoundWidgets[0]);
+		REQUIRE(Widget != nullptr);
+
+		REQUIRE(Session->AppendSyntheticRecordMembers(*Widget, TEXT("Widget.SyntheticMembers.as"), TEXT("int GetDouble() const { return BaseValue * 2; }")));
+		REQUIRE(Session->AppendSyntheticSource(TEXT("Widget.SyntheticCompanion.as"), TEXT("int UseWidget() { Widget Local; Local.BaseValue = 21; return Local.GetDouble(); }")));
+
+		CHECK(Sources->GetSnapshotID() == SnapshotBefore);
+		CHECK(Session->GetASTContext().GetSources().GetSnapshotID() == SnapshotBefore);
+
+		const bool bBuilt = Builder.RunThrough(AS_NAMESPACE_QUALIFIER asEBuilderStage::ByteCodeEmitted);
+		{
+			INFO(TCHAR_TO_UTF8(*Input.DescribeFailure(Builder)));
+			REQUIRE(bBuilt);
+		}
+
+		CHECK(Builder.GetStage() == AS_NAMESPACE_QUALIFIER asEBuilderStage::ByteCodeEmitted);
+		CHECK(Session->IsASTVerified());
+		REQUIRE(Builder.GetStageResult(AS_NAMESPACE_QUALIFIER asEBuilderStage::ASTVerified) != nullptr);
+		CHECK(Builder.GetStageResult(AS_NAMESPACE_QUALIFIER asEBuilderStage::ASTVerified)->Succeeded);
+		REQUIRE(Builder.GetStageResult(AS_NAMESPACE_QUALIFIER asEBuilderStage::ByteCodeEmitted) != nullptr);
+		CHECK(Builder.GetStageResult(AS_NAMESPACE_QUALIFIER asEBuilderStage::ByteCodeEmitted)->Succeeded);
+
+		const TConstArrayView<AS_NAMESPACE_QUALIFIER asCDecl*> FoundMethod = Session->Lookup(TEXT("GetDouble"));
+		const TConstArrayView<AS_NAMESPACE_QUALIFIER asCDecl*> FoundCompanion = Session->Lookup(TEXT("UseWidget"));
+		REQUIRE(FoundMethod.Num() == 1);
+		REQUIRE(FoundCompanion.Num() == 1);
+		const auto* SyntheticMethod = AS_NAMESPACE_QUALIFIER dyn_cast<AS_NAMESPACE_QUALIFIER asCFunctionDecl>(FoundMethod[0]);
+		const auto* SyntheticCompanion = AS_NAMESPACE_QUALIFIER dyn_cast<AS_NAMESPACE_QUALIFIER asCFunctionDecl>(FoundCompanion[0]);
+		REQUIRE(SyntheticMethod != nullptr);
+		REQUIRE(SyntheticCompanion != nullptr);
+		CHECK(SyntheticMethod->GetSourceRange().Begin.SnapshotID == SnapshotBefore);
+		CHECK(SyntheticCompanion->GetSourceRange().Begin.SnapshotID == SnapshotBefore);
+
+		bool bFoundMethod = false;
+		bool bFoundCompanion = false;
+		for (const asCScriptFunction* Function : Builder.GetDefinitions()->GetFunctions())
+		{
+			if (Function->name == "GetDouble")
+			{
+				bFoundMethod = true;
+			}
+			else if (Function->name == "UseWidget")
+			{
+				bFoundCompanion = true;
+			}
+		}
+		CHECK(bFoundMethod);
+		CHECK(bFoundCompanion);
+	}
 }

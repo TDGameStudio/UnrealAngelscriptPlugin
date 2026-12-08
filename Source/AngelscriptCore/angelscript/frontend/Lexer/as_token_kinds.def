@@ -58,6 +58,7 @@ AS_TOKEN(KwUEnum, "UENUM", true, false)
 AS_TOKEN(KwUFunction, "UFUNCTION", true, false)
 AS_TOKEN(KwUProperty, "UPROPERTY", true, false)
 AS_TOKEN(KwUMeta, "UMETA", true, false)
+AS_TOKEN(KwUParam, "UPARAM", true, false)
 
 AS_TOKEN(Plus, "+", false, false)
 AS_TOKEN(Minus, "-", false, false)

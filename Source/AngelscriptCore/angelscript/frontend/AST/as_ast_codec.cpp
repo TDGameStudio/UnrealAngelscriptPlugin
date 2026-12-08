@@ -536,7 +536,7 @@ namespace
 			if (const auto* FunctionType = R.Payload.TryGet<asSASTFunctionTypePayload>()) { for (auto Mode : FunctionType->PassingModes) if (!CodecEnumAtMost(Mode, asEParameterPassingMode::InOut)) return false; return true; }
 			if (const auto* Flag = R.Payload.TryGet<asSASTFlagAttrPayload>()) return !Flag->Name.IsEmpty() && CodecIsValidAttrTarget(Flag->AllowedTargets);
 			if (const auto* String = R.Payload.TryGet<asSASTStringAttrPayload>()) return !String->Name.IsEmpty() && CodecIsValidAttrTarget(String->AllowedTargets);
-			if (const auto* Annotation = R.Payload.TryGet<asSASTAnnotationAttrPayload>()) return CodecEnumAtMost(Annotation->AnnotationKind, asEAnnotationKind::UMeta) && CodecIsValidAttrTarget(Annotation->AllowedTargets) && CodecIsValidAnnotationArguments(Annotation->Arguments, R.Source);
+			if (const auto* Annotation = R.Payload.TryGet<asSASTAnnotationAttrPayload>()) return CodecEnumAtMost(Annotation->AnnotationKind, asEAnnotationKind::UParam) && CodecIsValidAttrTarget(Annotation->AllowedTargets) && CodecIsValidAnnotationArguments(Annotation->Arguments, R.Source);
 			return true;
 		}
 

@@ -255,7 +255,7 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 	{
 		asEAttrTarget Target = asEAttrTarget::Record;
 		if (Kind == asEAnnotationKind::UFunction) Target = asEAttrTarget::Function;
-		else if (Kind == asEAnnotationKind::UProperty) Target = asEAttrTarget::Variable;
+		else if (Kind == asEAnnotationKind::UProperty || Kind == asEAnnotationKind::UParam) Target = asEAttrTarget::Variable;
 		else if (Kind == asEAnnotationKind::UMeta) Target = asEAttrTarget::EnumConstant;
 		return Context.Create<asCAnnotationAttr>(Kind, MoveTemp(Arguments), MoveTemp(Range), Target);
 	}

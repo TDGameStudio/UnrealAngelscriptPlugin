@@ -569,4 +569,20 @@ bool asCSourceManager::TryRelocateStableAnchor(
 	return true;
 }
 
+asCSourceFileID asCSourceManager::AppendSyntheticSource(
+	TSharedRef<const FAngelscriptSource, ESPMode::ThreadSafe> Source)
+{
+	if (!Index.IsValid() || !Index->bReady)
+	{
+		return asCSourceFileID();
+	}
+	asUINT ByteLength = 0;
+	if (!asTryConvertSourceByteLength(static_cast<uint64>(Source->GetSourceText().Len()), ByteLength))
+	{
+		return asCSourceFileID();
+	}
+	Index->Files.Add(MakeUnique<asSSourceIndex::asSFile>(MoveTemp(Source)));
+	return asCSourceFileID(static_cast<asUINT>(Index->Files.Num()));
+}
+
 END_AS_NAMESPACE

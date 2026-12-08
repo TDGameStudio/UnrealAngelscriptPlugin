@@ -137,6 +137,7 @@ struct asSAccessPermissionModifier
 	{
 	public:
 		const FString& GetName() const { return Name; }
+		bool SetName(FString InName);
 		const asSStableKey& GetStableIdentity() const { return StableIdentity; }
 		bool SetStableIdentity(asSStableKey Key) { if (!CanMutate() || Key.IsZero()) return false; StableIdentity = Key; return true; }
 		// Observation only. Locals and other source declarations have no durable
@@ -163,6 +164,8 @@ struct asSAccessPermissionModifier
 		asCDecl* GetOwnerDecl() const { return Owner; }
 
 	private:
+		friend class asCNamedDecl;
+		void UpdateLookupName(asCDecl* Decl, const FString& OldName, const FString& NewName);
 		asCDecl* Owner = nullptr;
 		TArray<asCDecl*> Decls;
 		TMap<FString, TArray<asCDecl*>> LookupTable;
@@ -193,6 +196,7 @@ struct asSAccessPermissionModifier
 		asERecordModifiers GetModifiers() const { return Modifiers; }
 		bool SetModifiers(asERecordModifiers Value) { if (!CanMutate()) return false; Modifiers = Value; return true; }
 		void AddUnresolvedBase(FString InName) { if (CanMutate()) UnresolvedBases.Add(MoveTemp(InName)); }
+		bool SetUnresolvedBases(TArray<FString> InBases) { if (!CanMutate()) return false; UnresolvedBases = MoveTemp(InBases); return true; }
 		TConstArrayView<FString> GetUnresolvedBases() const { return MakeArrayView(UnresolvedBases); }
 		void AddResolvedBase(asCType* Type) { if (CanMutate() && Type) ResolvedBases.Add(Type); }
 		TConstArrayView<asCType*> GetResolvedBases() const { return MakeArrayView(ResolvedBases); }

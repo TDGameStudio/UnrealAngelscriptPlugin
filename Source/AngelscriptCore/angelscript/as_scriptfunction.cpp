@@ -837,7 +837,12 @@ asCString asCScriptFunction::GetDeclarationStr(bool includeObjectName, bool incl
 		str += nameSpace->name + "::";
 	}
 	if( name == "" )
-		str += "_unnamed_function_(";
+	{
+		if( objectType != 0 && funcType == asFUNC_SCRIPT && parameterTypes.GetLength() == 0 && returnType.GetTokenType() == ttVoid )
+			str += "__InitDefaults(";
+		else
+			str += "_unnamed_function_(";
+	}
 	else if( name.SubString(0,4) == "$beh" && name.GetLength() == 5 )
 	{
 		if( name[4] == '0' + asBEHAVE_CONSTRUCT )

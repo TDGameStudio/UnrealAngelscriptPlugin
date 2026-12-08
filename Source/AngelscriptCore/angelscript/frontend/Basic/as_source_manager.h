@@ -81,6 +81,10 @@ public:
 	bool TryCreateStableAnchor(const asCSourceRange& Range, asSStableSourceAnchor& OutAnchor) const;
 	bool TryRelocateStableAnchor(const asSStableSourceAnchor& Anchor, asCSourceRange& OutRange) const;
 
+	/** Appends a synthetic source file into this snapshot so synthetic AST nodes share the same SnapshotID. */
+	asCSourceFileID AppendSyntheticSource(
+		TSharedRef<const FAngelscriptSource, ESPMode::ThreadSafe> Source);
+
 private:
 	TSharedPtr<asSSourceIndex, ESPMode::ThreadSafe> Index;
 };

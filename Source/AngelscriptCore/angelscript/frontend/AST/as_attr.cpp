@@ -29,6 +29,7 @@ bool asCAttr::AllowsTarget(asEDeclKind Kind) const
 		case asEAnnotationKind::UFunction: return TEXT("UFUNCTION");
 		case asEAnnotationKind::UProperty: return TEXT("UPROPERTY");
 		case asEAnnotationKind::UMeta: return TEXT("UMETA");
+		case asEAnnotationKind::UParam: return TEXT("UPARAM");
 		default: return TEXT("");
 		}
 	}

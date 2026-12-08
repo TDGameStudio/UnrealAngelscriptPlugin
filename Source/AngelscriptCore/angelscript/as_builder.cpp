@@ -50,7 +50,7 @@ class asCBuilderState
 			, OwnedDiagnostics(MakeUnique<asCDiagnosticsEngine>(Sources, InOptions.Diagnostics))
 			, Diagnostics(*OwnedDiagnostics)
 			, Options(NormalizeBuilderOptions(InOptions))
-			, Configuration(Options.PreprocessorFlags)
+			, Configuration(Options.PreprocessorFlags, Options.PreprocessorIfdefRequiresEnabled)
 			, Preprocessor(Sources, Configuration, Diagnostics)
 			, bPendingAdmissionValid(bValid)
 			, PendingAdmissionError(MoveTemp(AdmissionError))

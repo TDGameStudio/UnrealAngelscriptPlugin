@@ -55,7 +55,7 @@ enum class asEAttrTarget : uint8
 		FString Value;
 	};
 
-	enum class asEAnnotationKind : uint8 { UClass, UStruct, UEnum, UFunction, UProperty, UMeta };
+	enum class asEAnnotationKind : uint8 { UClass, UStruct, UEnum, UFunction, UProperty, UMeta, UParam };
 	enum class asEAnnotationValueKind : uint8 { Flag, Scalar, String, Group };
 
 	struct asSAnnotationArgument

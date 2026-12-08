@@ -22,6 +22,7 @@ enum class asEDeclarationDiagnostic : asUINT
 		explicit asCParser(asCSema& InSema) : Sema(InSema) {}
 		asCDiagnostic Diag(const asCSourceRange& Range, asUINT ID);
 		bool Collect(const asSDirectiveProcessResult& Input, asCDeclarationFragment& Fragment);
+		bool CollectRecordMembers(asCRecordDecl& Record, const asSDirectiveProcessResult& Input, asCDeclarationFragment& Fragment);
 		bool ParseBody(const asSDirectiveProcessResult& Input, asCBodyFragment& Fragment);
 		bool ParseInitializer(const asSDirectiveProcessResult& Input, asCVarDecl& Declaration);
 		asCExpr* ParseConstantExpression(const asSDirectiveProcessResult& Input, asCSourceRange Range);

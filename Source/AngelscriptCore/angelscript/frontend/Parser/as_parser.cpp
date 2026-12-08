@@ -75,6 +75,7 @@ FString asCParser::Text(int32 Index) const
 			case asETokenKind::KwUFunction: Kind = asEAnnotationKind::UFunction; break;
 			case asETokenKind::KwUProperty: Kind = asEAnnotationKind::UProperty; break;
 			case asETokenKind::KwUMeta: Kind = asEAnnotationKind::UMeta; break;
+			case asETokenKind::KwUParam: Kind = asEAnnotationKind::UParam; break;
 			default: return Result;
 			}
 			const int32 Begin = Cursor;
@@ -104,7 +105,28 @@ FString asCParser::Text(int32 Index) const
 		int32 Index = Begin;
 		while (Index < End)
 		{
-			if (Tokens[Index].Kind != asETokenKind::Identifier) return false;
+			if (Tokens[Index].Kind == asETokenKind::StringLiteral)
+			{
+				const int32 StrIndex = Index++;
+				asSAnnotationArgument Argument;
+				Argument.Kind = asEAnnotationValueKind::Flag;
+				FString Unquoted = Text(StrIndex);
+				if (Unquoted.Len() >= 2)
+				{
+					Unquoted = Unquoted.Mid(1, Unquoted.Len() - 2);
+					Unquoted.ReplaceInline(TEXT("\\\""), TEXT("\""));
+					Unquoted.ReplaceInline(TEXT("\\'"), TEXT("'"));
+					Unquoted.ReplaceInline(TEXT("\\\\"), TEXT("\\"));
+				}
+				if (Unquoted.IsEmpty()) return false;
+				Argument.Name = MoveTemp(Unquoted);
+				Argument.Range = Span(StrIndex, StrIndex);
+				OutArguments.Add(MoveTemp(Argument));
+				if (Index == End) break;
+				if (Tokens[Index++].Kind != asETokenKind::Comma) return false;
+				continue;
+			}
+			if (Tokens[Index].Kind != asETokenKind::Identifier && !asIsKeyword(Tokens[Index].Kind)) return false;
 			const int32 NameIndex = Index;
 			asSAnnotationArgument Argument;
 			Argument.Name = Text(Index++);
@@ -144,7 +166,7 @@ FString asCParser::Text(int32 Index) const
 			Argument.Range = Span(NameIndex, Index - 1);
 			OutArguments.Add(MoveTemp(Argument));
 			if (Index == End) break;
-			if (Tokens[Index++].Kind != asETokenKind::Comma || Index == End) return false;
+			if (Tokens[Index++].Kind != asETokenKind::Comma) return false;
 		}
 		return true;
 	}
@@ -154,6 +176,16 @@ FString asCParser::Text(int32 Index) const
 		Tokens.Reset(); Cursor=0; Sources=Input.Sources; if(!Input.IsValid())return false;
 		for(const asCToken& Token:Input.ActiveTokens)if(!asIsTrivia(Token.Kind)&&Token.Kind!=asETokenKind::EndOfFile)Tokens.Add(Token);
 		Sema.BeginFragment(Fragment); while(Cursor<Tokens.Num()) ParseDeclaration(); Sema.EndFragment(); return !Fragment.HasErrors();
+	}
+
+	bool asCParser::CollectRecordMembers(asCRecordDecl& Record, const asSDirectiveProcessResult& Input, asCDeclarationFragment& Fragment)
+	{
+		Tokens.Reset(); Cursor=0; Sources=Input.Sources; if(!Input.IsValid())return false;
+		for(const asCToken& Token:Input.ActiveTokens)if(!asIsTrivia(Token.Kind)&&Token.Kind!=asETokenKind::EndOfFile)Tokens.Add(Token);
+		Sema.BeginFragment(Fragment); Sema.PushContext(&Record);
+		while(Cursor<Tokens.Num()) ParseDeclaration();
+		Sema.PopContext(); Sema.EndFragment();
+		return !Fragment.HasErrors();
 	}
 
 	bool asCParser::ParseDeclaration()
@@ -271,6 +303,10 @@ FString asCParser::Text(int32 Index) const
 	bool asCParser::ParseRecord(TArray<asCAttr*> Attrs, asETypeDeclKind DeclaredTypeKind)
 	{
 		const int32 Begin=Cursor++;
+		if (DeclaredTypeKind == asETypeDeclKind::Enum && Tokens.IsValidIndex(Cursor) && Tokens[Cursor].Kind == asETokenKind::KwClass)
+		{
+			++Cursor;
+		}
 		if(!Tokens.IsValidIndex(Cursor)||Tokens[Cursor].Kind!=asETokenKind::Identifier)
 		{
 			Recover(Begin, TEXT("malformed-record"));
@@ -280,16 +316,27 @@ FString asCParser::Text(int32 Index) const
 		if (Tokens.IsValidIndex(Cursor) && Tokens[Cursor].Kind == asETokenKind::Colon)
 		{
 			++Cursor;
-			if (DeclaredTypeKind == asETypeDeclKind::Enum) { Recover(Begin, TEXT("enum-underlying-type-not-supported")); return false; }
-			for (;;)
+			if (DeclaredTypeKind == asETypeDeclKind::Enum)
 			{
-				asSTypeSyntax Base;
-				if (!ParseTypeSyntax(Cursor, Tokens.Num(), Base) || Base.bConst || Base.bHandle
-					|| Base.Reference != asETypeReferenceDirection::None || !Base.ArrayDimensions.IsEmpty() || !Base.GenericArguments.IsEmpty())
-				{ Recover(Begin, TEXT("malformed-base-specifier")); return false; }
-				Bases.Add((Base.bGlobal ? TEXT("::") : TEXT("")) + Base.GetQualifiedName());
-				if (!Tokens.IsValidIndex(Cursor) || Tokens[Cursor].Kind != asETokenKind::Comma) break;
-				++Cursor;
+				asSTypeSyntax UnderlyingType;
+				if (!ParseTypeSyntax(Cursor, Tokens.Num(), UnderlyingType))
+				{
+					Recover(Begin, TEXT("enum-underlying-type-not-supported"));
+					return false;
+				}
+			}
+			else
+			{
+				for (;;)
+				{
+					asSTypeSyntax Base;
+					if (!ParseTypeSyntax(Cursor, Tokens.Num(), Base) || Base.bConst || Base.bHandle
+						|| Base.Reference != asETypeReferenceDirection::None || !Base.ArrayDimensions.IsEmpty() || !Base.GenericArguments.IsEmpty())
+					{ Recover(Begin, TEXT("malformed-base-specifier")); return false; }
+					Bases.Add((Base.bGlobal ? TEXT("::") : TEXT("")) + Base.GetQualifiedName());
+					if (!Tokens.IsValidIndex(Cursor) || Tokens[Cursor].Kind != asETokenKind::Comma) break;
+					++Cursor;
+				}
 			}
 		}
 		if(!Tokens.IsValidIndex(Cursor)||Tokens[Cursor].Kind!=asETokenKind::LeftBrace)
@@ -667,7 +714,7 @@ FString asCParser::Text(int32 Index) const
 			}
 		}
 		++Cursor;
-		struct asSParsedParameter { asSTypeSyntax Type; FString Name; asCSourceRange Range; asCSourceRange Initializer; };
+		struct asSParsedParameter { asSTypeSyntax Type; FString Name; asCSourceRange Range; asCSourceRange Initializer; TArray<asCAttr*> Attrs; };
 		TArray<asSParsedParameter> Parameters;
 		if (Cursor + 1 == Close && Tokens[Cursor].Kind == asETokenKind::KwVoid) ++Cursor;
 		bool bSawDefault = false;
@@ -675,7 +722,12 @@ FString asCParser::Text(int32 Index) const
 		{
 			const int32 ParameterBegin = Cursor;
 			asSParsedParameter Parameter;
-			if (!ParseTypeSyntax(Cursor, Close, Parameter.Type)) return false;
+			while (Cursor < Close && Tokens[Cursor].Kind == asETokenKind::KwUParam)
+			{
+				TArray<asCAttr*> ParamAttrs = ParseAnnotations();
+				Parameter.Attrs.Append(MoveTemp(ParamAttrs));
+			}
+			if (Cursor >= Close || !ParseTypeSyntax(Cursor, Close, Parameter.Type)) return false;
 			if (Cursor < Close && Tokens[Cursor].Kind == asETokenKind::Identifier) Parameter.Name = Text(Cursor++);
 			Parameter.Range = Span(ParameterBegin, Cursor - 1);
 			if (Cursor < Close && Tokens[Cursor].Kind == asETokenKind::Equal)
@@ -745,7 +797,7 @@ FString asCParser::Text(int32 Index) const
 		Sema.PushContext(Function);
 		for (asSParsedParameter& Parameter : Parameters)
 		{
-			asCVarDecl* Decl = Sema.ActOnVariable(MoveTemp(Parameter.Name), Parameter.Type.GetSpelling(), true, Parameter.Range, {});
+			asCVarDecl* Decl = Sema.ActOnVariable(MoveTemp(Parameter.Name), Parameter.Type.GetSpelling(), true, Parameter.Range, MoveTemp(Parameter.Attrs));
 			Decl->SetTypeSyntax(MoveTemp(Parameter.Type));
 			if (Parameter.Initializer.IsOrdered()) Decl->SetDeferredInitializerRange(Parameter.Initializer);
 		}
@@ -772,7 +824,7 @@ FString asCParser::Text(int32 Index) const
 		const int32 Close = FindMatching(Cursor, asETokenKind::LeftParen, asETokenKind::RightParen);
 		if (Close == INDEX_NONE) return false;
 		++Cursor;
-		struct asSParsedParameter { asSTypeSyntax Type; FString Name; asCSourceRange Range; asCSourceRange Initializer; };
+		struct asSParsedParameter { asSTypeSyntax Type; FString Name; asCSourceRange Range; asCSourceRange Initializer; TArray<asCAttr*> Attrs; };
 		TArray<asSParsedParameter> Parameters;
 		if (Cursor + 1 == Close && Tokens[Cursor].Kind == asETokenKind::KwVoid) ++Cursor;
 		bool bSawDefault = false;
@@ -780,7 +832,12 @@ FString asCParser::Text(int32 Index) const
 		{
 			const int32 ParameterBegin = Cursor;
 			asSParsedParameter Parameter;
-			if (!ParseTypeSyntax(Cursor, Close, Parameter.Type)) return false;
+			while (Cursor < Close && Tokens[Cursor].Kind == asETokenKind::KwUParam)
+			{
+				TArray<asCAttr*> ParamAttrs = ParseAnnotations();
+				Parameter.Attrs.Append(MoveTemp(ParamAttrs));
+			}
+			if (Cursor >= Close || !ParseTypeSyntax(Cursor, Close, Parameter.Type)) return false;
 			if (Cursor < Close && Tokens[Cursor].Kind == asETokenKind::Identifier) Parameter.Name = Text(Cursor++);
 			Parameter.Range = Span(ParameterBegin, Cursor - 1);
 			if (Cursor < Close && Tokens[Cursor].Kind == asETokenKind::Equal)
@@ -802,7 +859,7 @@ FString asCParser::Text(int32 Index) const
 		Sema.PushContext(Declaration);
 		for (asSParsedParameter& Parameter : Parameters)
 		{
-			asCVarDecl* Decl = Sema.ActOnVariable(MoveTemp(Parameter.Name), Parameter.Type.GetSpelling(), true, Parameter.Range, {});
+			asCVarDecl* Decl = Sema.ActOnVariable(MoveTemp(Parameter.Name), Parameter.Type.GetSpelling(), true, Parameter.Range, MoveTemp(Parameter.Attrs));
 			Decl->SetTypeSyntax(MoveTemp(Parameter.Type));
 			if (Parameter.Initializer.IsOrdered()) Decl->SetDeferredInitializerRange(Parameter.Initializer);
 		}

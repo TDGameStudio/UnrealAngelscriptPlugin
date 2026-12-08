@@ -287,7 +287,7 @@ TEST_CASE("AngelscriptCore.Diagnostics.DiagnosticsSyntax.AcceptedSyntaxBoundarie
 		{TEXT("typedef"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::MalformedTypeAlias), true},
 		{TEXT("typedef int X"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::TypeAliasMissingSemicolon), true},
 		{TEXT("delegate void"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDeclarationDiagnostic::RemovedDelegateEventKeyword), true},
-		{TEXT("enum E : int { A }"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::EnumUnderlyingTypeNotSupported), true},
+		{TEXT("enum E : { A }"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::EnumUnderlyingTypeNotSupported), true},
 		{TEXT("class C : { }"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::MalformedBaseSpecifier), true},
 		{TEXT("enum E { = 1 }"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::EnumConstantNameExpected), true},
 		{TEXT("enum E { A = }"), static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDiagnosticCatalogID::EnumInitializerExpressionExpected), true},

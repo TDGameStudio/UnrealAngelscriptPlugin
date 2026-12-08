@@ -46,6 +46,8 @@ enum class asECompilationPhase : uint8 { Collecting, DeclarationsCollected, Decl
 		asCRecordDecl* FindRecordDeclaration(const asSStableKey& Identity) const;
 		asCNamedDecl* FindNominalDeclaration(const asSStableKey& Identity) const;
 		bool CloseDeclarationBarrier();
+		bool AppendSyntheticSource(FString LogicalSourceKey, const FString& Code);
+		bool AppendSyntheticRecordMembers(asCRecordDecl& Record, FString LogicalSourceKey, const FString& MemberCode);
 		bool ResolveDeclarations(int32 WorkerCount);
 		bool AnalyzeBodies(int32 WorkerCount);
 		bool VerifyAST();

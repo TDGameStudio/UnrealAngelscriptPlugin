@@ -29,6 +29,7 @@ class asCBuilderState;
 		int32 LexBatchSize = 4;
 		asSDiagnosticOptions Diagnostics;
 		TMap<FString, bool> PreprocessorFlags;
+		bool PreprocessorIfdefRequiresEnabled = false;
 		TSharedPtr<asCTypeContext, ESPMode::ThreadSafe> TypeContext;
 		TArray<asCDefinitions*> Dependencies;
 		TSharedPtr<const asCSharedSymbolIndexSnapshot, ESPMode::ThreadSafe> SharedSymbolIndex;

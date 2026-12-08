@@ -1,6 +1,8 @@
 #include "frontend/Compile/as_compilation_session.h"
 #include "as_unreal_runtime_hooks.h"
 #include "frontend/Basic/as_function_modifiers.h"
+#include "frontend/Basic/as_identifier_table.h"
+#include "frontend/Lexer/as_tokenizer.h"
 
 #include "frontend/AST/as_ast_cast.h"
 #include "frontend/AST/as_attr.h"
@@ -187,6 +189,104 @@ namespace
 		}
 		Phase = asECompilationPhase::DeclarationsCollected;
 		return true;
+	}
+
+	bool asCCompilationSession::AppendSyntheticSource(FString LogicalSourceKey, const FString& Code)
+	{
+		if (Phase != asECompilationPhase::DeclarationsCollected || !TranslationUnit || Code.IsEmpty()) return false;
+		const FTCHARToUTF8 Utf8(*Code);
+		TSharedRef<const FAngelscriptSource, ESPMode::ThreadSafe> SynthSrc =
+			MakeShared<FAngelscriptSource, ESPMode::ThreadSafe>(
+				LogicalSourceKey,
+				FUtf8String::ConstructWithSlack(Utf8.Get(), Utf8.Length()));
+		asCSourceManager& MainSources = const_cast<asCSourceManager&>(Context.GetSources());
+		const asCSourceFileID File = MainSources.AppendSyntheticSource(SynthSrc);
+		if (!File.IsValid()) return false;
+		TConstArrayView<uint8> Bytes;
+		if (!MainSources.TryGetBytes(File, Bytes)) return false;
+
+		auto Identifiers = MakeShared<asCIdentifierTable, ESPMode::ThreadSafe>();
+		asSDirectiveProcessResult Input;
+		Input.SnapshotID = MainSources.GetSnapshotID();
+		Input.Sources = MainSources;
+		Input.IdentifierOwner = Identifiers;
+
+		asCTokenizer Lexer(
+			MainSources,
+			MainSources.MakeRange(File, 0, Bytes.Num()),
+			asSLexOptions(asEUnicodeIdentifierPolicy::AsciiOnly, asETriviaMode::RetainTrivia),
+			*Identifiers,
+			Diagnostics);
+		for (;;)
+		{
+			asCToken Token;
+			if (!Lexer.Lex(Token)) return false;
+			Input.RawTokens.Add(Token);
+			if (!asIsTrivia(Token.Kind)) Input.ActiveTokens.Add(Token);
+			if (Token.Kind == asETokenKind::EndOfFile) break;
+		}
+		Lexer.FlushDiagnostics();
+		if (Lexer.HasErrors()) return false;
+		Input.bValid = true;
+
+		asCDeclarationFragment Fragment(MoveTemp(LogicalSourceKey));
+		asCParser Parser(Sema);
+		const bool bValid = Parser.Collect(Input, Fragment);
+		if (!bValid) Fragment.MarkError();
+		SourceInputs.Add(MoveTemp(Input));
+		for (asCDecl* Declaration : Fragment.GetTopLevelDecls())
+		{
+			TranslationUnit->AddDecl(Declaration);
+		}
+		Fragments.Add(MoveTemp(Fragment));
+		return bValid;
+	}
+
+	bool asCCompilationSession::AppendSyntheticRecordMembers(asCRecordDecl& Record, FString LogicalSourceKey, const FString& MemberCode)
+	{
+		if (Phase != asECompilationPhase::DeclarationsCollected || !TranslationUnit || MemberCode.IsEmpty()) return false;
+		const FTCHARToUTF8 Utf8(*MemberCode);
+		TSharedRef<const FAngelscriptSource, ESPMode::ThreadSafe> SynthSrc =
+			MakeShared<FAngelscriptSource, ESPMode::ThreadSafe>(
+				LogicalSourceKey,
+				FUtf8String::ConstructWithSlack(Utf8.Get(), Utf8.Length()));
+		asCSourceManager& MainSources = const_cast<asCSourceManager&>(Context.GetSources());
+		const asCSourceFileID File = MainSources.AppendSyntheticSource(SynthSrc);
+		if (!File.IsValid()) return false;
+		TConstArrayView<uint8> Bytes;
+		if (!MainSources.TryGetBytes(File, Bytes)) return false;
+
+		auto Identifiers = MakeShared<asCIdentifierTable, ESPMode::ThreadSafe>();
+		asSDirectiveProcessResult Input;
+		Input.SnapshotID = MainSources.GetSnapshotID();
+		Input.Sources = MainSources;
+		Input.IdentifierOwner = Identifiers;
+
+		asCTokenizer Lexer(
+			MainSources,
+			MainSources.MakeRange(File, 0, Bytes.Num()),
+			asSLexOptions(asEUnicodeIdentifierPolicy::AsciiOnly, asETriviaMode::RetainTrivia),
+			*Identifiers,
+			Diagnostics);
+		for (;;)
+		{
+			asCToken Token;
+			if (!Lexer.Lex(Token)) return false;
+			Input.RawTokens.Add(Token);
+			if (!asIsTrivia(Token.Kind)) Input.ActiveTokens.Add(Token);
+			if (Token.Kind == asETokenKind::EndOfFile) break;
+		}
+		Lexer.FlushDiagnostics();
+		if (Lexer.HasErrors()) return false;
+		Input.bValid = true;
+
+		asCDeclarationFragment Fragment(MoveTemp(LogicalSourceKey));
+		asCParser Parser(Sema);
+		const bool bValid = Parser.CollectRecordMembers(Record, Input, Fragment);
+		if (!bValid) Fragment.MarkError();
+		SourceInputs.Add(MoveTemp(Input));
+		Fragments.Add(MoveTemp(Fragment));
+		return bValid;
 	}
 
 	bool asCCompilationSession::ResolveDeclarations(int32 WorkerCount)

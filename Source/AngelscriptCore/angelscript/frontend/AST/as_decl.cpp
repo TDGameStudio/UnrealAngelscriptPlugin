@@ -132,6 +132,38 @@ asCQualType asCTypeAliasDecl::GetResolvedQualType() const
 		return {};
 	}
 
+	void asCDeclContext::UpdateLookupName(asCDecl* Decl, const FString& OldName, const FString& NewName)
+	{
+		if (OldName == NewName || !Decl)
+		{
+			return;
+		}
+		if (TArray<asCDecl*>* OldBucket = LookupTable.Find(OldName))
+		{
+			OldBucket->Remove(Decl);
+			if (OldBucket->IsEmpty())
+			{
+				LookupTable.Remove(OldName);
+			}
+		}
+		LookupTable.FindOrAdd(NewName).AddUnique(Decl);
+	}
+
+	bool asCNamedDecl::SetName(FString InName)
+	{
+		if (!CanMutate())
+		{
+			return false;
+		}
+		const FString OldName = MoveTemp(Name);
+		Name = MoveTemp(InName);
+		if (asCDeclContext* Context = GetDeclContext())
+		{
+			Context->UpdateLookupName(this, OldName, Name);
+		}
+		return true;
+	}
+
 	bool asCFunctionDecl::AddParameter(asCVarDecl* Parameter)
 	{
 		if (!CanMutate() || !Parameter || Parameter->GetKind() != asEDeclKind::ParmVar || !AddDecl(Parameter)) return false;
