@@ -745,6 +745,11 @@ asEDefinitionResult asCDefinitions::CreateObjectType(const asSStableKey& Key,
 	Out->declarationKind = static_cast<asBYTE>((Flags & asOBJ_VALUE) ? asETypeDeclKind::Struct : asETypeDeclKind::Class);
 	Out->size = -1; Out->alignment = 1;
 	Types.Add(Out); TypesByKey.Add(Key, Out); TypesByName.Add(TypeNameKey(IdentityContext.Get(), Key, Namespace, Name), Out);
+	if (!Out->nameSpace || Out->nameSpace->name.GetLength() == 0)
+	{
+		const FString GlobalKey(UTF8_TO_TCHAR(Name));
+		if (!GlobalTypesByName.Contains(GlobalKey)) GlobalTypesByName.Add(GlobalKey, Out);
+	}
 	InvalidateLayouts();
 	return asEDefinitionResult::Succeeded;
 }
@@ -761,6 +766,11 @@ asEDefinitionResult asCDefinitions::CreateEnumType(const asSStableKey& Key,
 	Out->declarationKind = static_cast<asBYTE>(asETypeDeclKind::Enum);
 	Out->size = 4; Out->alignment = 4;
 	Types.Add(Out); TypesByKey.Add(Key, Out); TypesByName.Add(TypeNameKey(IdentityContext.Get(), Key, Namespace, Name), Out);
+	if (!Out->nameSpace || Out->nameSpace->name.GetLength() == 0)
+	{
+		const FString GlobalKey(UTF8_TO_TCHAR(Name));
+		if (!GlobalTypesByName.Contains(GlobalKey)) GlobalTypesByName.Add(GlobalKey, Out);
+	}
 	InvalidateLayouts();
 	return asEDefinitionResult::Succeeded;
 }
@@ -777,6 +787,11 @@ asEDefinitionResult asCDefinitions::CreateTypedefType(const asSStableKey& Key,
 	Out->declarationKind = static_cast<asBYTE>(asETypeDeclKind::Typedef);
 	Out->size = -1; Out->alignment = 1;
 	Types.Add(Out); TypesByKey.Add(Key, Out); TypesByName.Add(TypeNameKey(IdentityContext.Get(), Key, Namespace, Name), Out);
+	if (!Out->nameSpace || Out->nameSpace->name.GetLength() == 0)
+	{
+		const FString GlobalKey(UTF8_TO_TCHAR(Name));
+		if (!GlobalTypesByName.Contains(GlobalKey)) GlobalTypesByName.Add(GlobalKey, Out);
+	}
 	InvalidateLayouts();
 	return asEDefinitionResult::Succeeded;
 }
@@ -797,6 +812,11 @@ asEDefinitionResult asCDefinitions::CreateCallableType(const asSStableKey& Key,
 	Out->name = Name; Out->nameSpace = InternNamespace(Namespace);
 	Out->size = Options.PointerByteSize; Out->alignment = Options.PointerByteSize;
 	Types.Add(Out); TypesByKey.Add(Key, Out); TypesByName.Add(TypeNameKey(IdentityContext.Get(), Key, Namespace, Name), Out);
+	if (!Out->nameSpace || Out->nameSpace->name.GetLength() == 0)
+	{
+		const FString GlobalKey(UTF8_TO_TCHAR(Name));
+		if (!GlobalTypesByName.Contains(GlobalKey)) GlobalTypesByName.Add(GlobalKey, Out);
+	}
 	InvalidateLayouts();
 	return asEDefinitionResult::Succeeded;
 }
@@ -1600,6 +1620,26 @@ asEDefinitionResult asCDefinitions::SetFixedTemplateLayout(asCObjectType& Type, 
 	return asEDefinitionResult::Succeeded;
 }
 
+namespace
+{
+	uint64 HashTemplateInstanceKey(const asCObjectType* Template, TConstArrayView<asCDataType> Arguments)
+	{
+		uint64 H = reinterpret_cast<uintptr_t>(Template) * 11400714819323198485ull;
+		H ^= static_cast<uint64>(Arguments.Num()) * 0x9E3779B97F4A7C15ull;
+		for (const asCDataType& Arg : Arguments)
+		{
+			const uint64 A = static_cast<uint64>(Arg.GetTokenType())
+				^ (reinterpret_cast<uintptr_t>(Arg.GetTypeInfo()) * 0xBF58476D1CE4E5B9ull)
+				^ (static_cast<uint64>(Arg.IsReadOnly() ? 1 : 0) << 1)
+				^ (static_cast<uint64>(Arg.IsObjectHandle() ? 1 : 0) << 2)
+				^ (static_cast<uint64>(Arg.IsHandleToConst() ? 1 : 0) << 3)
+				^ (static_cast<uint64>(Arg.IsReference() ? 1 : 0) << 4);
+			H ^= A + 0x9E3779B97F4A7C15ull + (H << 6) + (H >> 2);
+		}
+		return H;
+	}
+}
+
 asEDefinitionResult asCDefinitions::CreateTemplateInstance(asCObjectType& Template, const asSStableKey& TypeUseKey,
 	TConstArrayView<asCDataType> Arguments, asCObjectType*& Out)
 {
@@ -1630,6 +1670,17 @@ std::unique_lock<std::mutex> Lock(MutationMutex);
 	Instance->size = -1; Instance->alignment = 1;
 	NativeLayouts.Add(Instance, {asUINT(Template.size), asUINT(Template.alignment)});
 	Types.Add(Instance); TypesByKey.Add(TypeUseKey, Instance);
+	{
+		TArray<asCDataType, TInlineAllocator<4>> NormalizedArgs;
+		NormalizedArgs.Reserve(Instance->templateSubTypes.GetLength());
+		for (asUINT Idx = 0; Idx < Instance->templateSubTypes.GetLength(); ++Idx) NormalizedArgs.Add(Instance->templateSubTypes[Idx]);
+		TemplateInstanceBuckets.FindOrAdd(HashTemplateInstanceKey(&Template, NormalizedArgs)).Add(Instance);
+	}
+	if (!Instance->nameSpace || Instance->nameSpace->name.GetLength() == 0)
+	{
+		const FString GlobalKey(UTF8_TO_TCHAR(Instance->name.AddressOf()));
+		if (!GlobalTypesByName.Contains(GlobalKey)) GlobalTypesByName.Add(GlobalKey, Instance);
+	}
 	InvalidateLayouts();
 	Out = Instance;
 	asFNativeTemplateFactory Factory = nullptr;
@@ -1682,11 +1733,15 @@ asCObjectType* asCDefinitions::FindTemplateInstance(const asCObjectType* Templat
 {
 	if (!Template) return nullptr;
 	std::lock_guard<std::mutex> Lock(MutationMutex);
-	for (asCTypeInfo* Type : Types)
+	if (const TArray<asCObjectType*>* Bucket = TemplateInstanceBuckets.Find(HashTemplateInstanceKey(Template, Arguments)))
 	{
-		asCObjectType* Object = CastToObjectType(Type);
-		if (!Object || Object->GetTemplateDefinition() != Template) continue;
-		if (TemplateArgumentsMatch(*Object, Arguments)) return Object;
+		for (asCObjectType* Object : *Bucket)
+		{
+			if (Object && Object->GetTemplateDefinition() == Template && TemplateArgumentsMatch(*Object, Arguments))
+			{
+				return Object;
+			}
+		}
 	}
 	return nullptr;
 }
@@ -1732,13 +1787,16 @@ asEDefinitionResult asCDefinitions::CreateHostTemplateInstance(asCObjectType& Te
 	}
 	if (Options.Kind == asETypeInfoKind::HostProcess && bPrivate) return asEDefinitionResult::InvalidArgument;
 	if (Options.Kind == asETypeInfoKind::LiveRegister && !bPrivate) return asEDefinitionResult::InvalidArgument;
-	for (asCTypeInfo* Type : Types)
+	if (const TArray<asCObjectType*>* Bucket = TemplateInstanceBuckets.Find(HashTemplateInstanceKey(&Template, Arguments)))
 	{
-		asCObjectType* Object = CastToObjectType(Type);
-		if (!Object || Object->GetTemplateDefinition() != &Template) continue;
-		if (!TemplateArgumentsMatch(*Object, Arguments)) continue;
-		Out = Object;
-		return asEDefinitionResult::Succeeded;
+		for (asCObjectType* Object : *Bucket)
+		{
+			if (Object && Object->GetTemplateDefinition() == &Template && TemplateArgumentsMatch(*Object, Arguments))
+			{
+				Out = Object;
+				return asEDefinitionResult::Succeeded;
+			}
+		}
 	}
 	const char* Namespace = Template.nameSpace ? Template.nameSpace->name.AddressOf() : "";
 	if (Key.IsZero() || !Template.name.GetLength()) return asEDefinitionResult::InvalidArgument;
@@ -1763,6 +1821,17 @@ asEDefinitionResult asCDefinitions::CreateHostTemplateInstance(asCObjectType& Te
 	NativeLayouts.Add(Instance, {Size, Alignment});
 	Types.Add(Instance);
 	TypesByKey.Add(Key, Instance);
+	{
+		TArray<asCDataType, TInlineAllocator<4>> NormalizedArgs;
+		NormalizedArgs.Reserve(Instance->templateSubTypes.GetLength());
+		for (asUINT Idx = 0; Idx < Instance->templateSubTypes.GetLength(); ++Idx) NormalizedArgs.Add(Instance->templateSubTypes[Idx]);
+		TemplateInstanceBuckets.FindOrAdd(HashTemplateInstanceKey(&Template, NormalizedArgs)).Add(Instance);
+	}
+	if (!Instance->nameSpace || Instance->nameSpace->name.GetLength() == 0)
+	{
+		const FString GlobalKey(UTF8_TO_TCHAR(Instance->name.AddressOf()));
+		if (!GlobalTypesByName.Contains(GlobalKey)) GlobalTypesByName.Add(GlobalKey, Instance);
+	}
 	InvalidateLayouts();
 	Out = Instance;
 	const auto* NativeFactory = NativeTemplateFactories.Find(&Template);
@@ -2653,13 +2722,7 @@ asEFingerprintStatus asCDefinitions::TryGetLayoutHash(const asCTypeInfo& Type, a
 asCTypeInfo* asCDefinitions::FindType(const char* Name) const
 {
 	if (!Name) return nullptr;
-	for (asCTypeInfo* Type : Types)
-	{
-		if (!Type || Type->name != Name) continue;
-		if (Type->nameSpace && Type->nameSpace->name.GetLength() != 0) continue;
-		return Type;
-	}
-	return nullptr;
+	return GlobalTypesByName.FindRef(FString(UTF8_TO_TCHAR(Name)));
 }
 
 void asCDefinitions::AttachDependencies(TConstArrayView<asCDefinitions*> InDependencies)

@@ -362,6 +362,8 @@ private:
 	TMap<asSStableKey, asCTypeInfo*> TypesByKey;
 	TMap<asSStableKey, asCScriptFunction*> FunctionsByKey;
 	TMap<FString, asCTypeInfo*, FDefaultSetAllocator, asTNameKeyFuncs<asCTypeInfo*>> TypesByName;
+	TMap<FString, asCTypeInfo*, FDefaultSetAllocator, asTNameKeyFuncs<asCTypeInfo*>> GlobalTypesByName;
+	TMap<uint64, TArray<asCObjectType*>> TemplateInstanceBuckets;
 	TSet<const asCObjectType*> TaggedSourceValues;
 	TMap<asCObjectType*, TPair<asUINT, asUINT>> NativeLayouts;
 	TMap<const asCObjectType*, asFNativeTemplateFactory> NativeTemplateFactories;

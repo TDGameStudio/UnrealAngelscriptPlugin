@@ -651,74 +651,90 @@ asERegistrationResult asCScriptEngine::InjectDefinitions(const asCDefinitions& G
 		AdditionalFunctions += Item->Functions.Num();
 		AdditionalGlobals += Item->Globals.Num();
 	}
-	auto TypesByKey = typesByKey;
-	auto TypesByName = typesByName;
-	auto TypesById = typesById;
-	auto FunctionsByKey = functionsByKey;
-	auto FunctionsById = functionsById;
-	auto GlobalsByKey = globalsByKey;
-	auto GlobalsByName = globalsByName;
-	TypesByKey.Reserve(TypesByKey.Num() + AdditionalTypes);
-	TypesByName.Reserve(TypesByName.Num() + AdditionalTypes);
-	TypesById.Reserve(TypesById.Num() + AdditionalTypes);
-	FunctionsByKey.Reserve(FunctionsByKey.Num() + AdditionalFunctions);
-	FunctionsById.Reserve(FunctionsById.Num() + AdditionalFunctions);
-	GlobalsByKey.Reserve(GlobalsByKey.Num() + AdditionalGlobals);
-	GlobalsByName.Reserve(GlobalsByName.Num() + AdditionalGlobals);
+	// Stage only delta entries so injecting a template specialization or
+	// additional graph does not deep-copy 60,000+ existing Host entries.
+	decltype(typesByKey) DeltaTypesByKey;
+	decltype(typesByName) DeltaTypesByName;
+	decltype(typesById) DeltaTypesById;
+	decltype(functionsByKey) DeltaFunctionsByKey;
+	decltype(functionsById) DeltaFunctionsById;
+	decltype(globalsByKey) DeltaGlobalsByKey;
+	decltype(globalsByName) DeltaGlobalsByName;
+	DeltaTypesByKey.Reserve(AdditionalTypes);
+	DeltaTypesByName.Reserve(AdditionalTypes);
+	DeltaTypesById.Reserve(AdditionalTypes);
+	DeltaFunctionsByKey.Reserve(AdditionalFunctions);
+	DeltaFunctionsById.Reserve(AdditionalFunctions);
+	DeltaGlobalsByKey.Reserve(AdditionalGlobals);
+	DeltaGlobalsByName.Reserve(AdditionalGlobals);
 	int NextType = nextTypeId;
 	int NextFunction = nextFunctionId;
+	auto HasTypeKey = [&](const asSStableKey& K) { return typesByKey.Contains(K) || DeltaTypesByKey.Contains(K); };
+	auto HasFuncKey = [&](const asSStableKey& K) { return functionsByKey.Contains(K) || DeltaFunctionsByKey.Contains(K); };
+	auto HasGlobalKey = [&](const asSStableKey& K) { return globalsByKey.Contains(K) || DeltaGlobalsByKey.Contains(K); };
+	auto HasTypeName = [&](const FString& N) { return typesByName.Contains(N) || DeltaTypesByName.Contains(N); };
+	auto HasGlobalName = [&](const FString& N) { return globalsByName.Contains(N) || DeltaGlobalsByName.Contains(N); };
+	auto HasTypeId = [&](int Id) { return typesById.Contains(Id) || DeltaTypesById.Contains(Id); };
+	auto HasFuncId = [&](int Id) { return functionsById.Contains(Id) || DeltaFunctionsById.Contains(Id); };
 	for (asCDefinitions* Item : Closure)
 	{
 		if (IsAdmitted(Item)) continue;
 		for (asCTypeInfo* Type : Item->Types)
 		{
-			if (TypesByKey.Contains(Type->GetStableKey()) || FunctionsByKey.Contains(Type->GetStableKey()) || GlobalsByKey.Contains(Type->GetStableKey()))
+			if (HasTypeKey(Type->GetStableKey()) || HasFuncKey(Type->GetStableKey()) || HasGlobalKey(Type->GetStableKey()))
 				return asERegistrationResult::IdentityConflict;
 			const FString Name = MetadataTypeName(*Type);
 			const auto* Object = CastToObjectType(Type);
 			const bool IsSpecialization = Object && Object->GetTemplateDefinition();
-			if (!IsSpecialization && (TypesByName.Contains(Name) || GlobalsByName.Contains(Name)))
+			if (!IsSpecialization && (HasTypeName(Name) || HasGlobalName(Name)))
 				return asERegistrationResult::NameConflict;
 			const int* Id = Item->BoundTypeIds.Find(Type);
-			if (!Id || asCTypeIdAllocator::IsFixedPrimitiveTypeId(*Id) || TypesById.Contains(*Id))
+			if (!Id || asCTypeIdAllocator::IsFixedPrimitiveTypeId(*Id) || HasTypeId(*Id))
 				return asERegistrationResult::InvalidIdentity;
 			const int Sequence = asCTypeIdAllocator::TypeSequenceFromTypeId(*Id) + 1;
 			if (Sequence > NextType) NextType = Sequence;
-			TypesByKey.Add(Type->GetStableKey(), Type);
-			TypesById.Add(*Id, Type);
-			if (!IsSpecialization) TypesByName.Add(Name, Type);
+			DeltaTypesByKey.Add(Type->GetStableKey(), Type);
+			DeltaTypesById.Add(*Id, Type);
+			if (!IsSpecialization) DeltaTypesByName.Add(Name, Type);
 		}
 		for (asCScriptFunction* Function : Item->Functions)
 		{
 			if (!Function->IsMetadataCallableSignature() &&
-				(FunctionsByKey.Contains(Function->GetStableKey()) || TypesByKey.Contains(Function->GetStableKey()) || GlobalsByKey.Contains(Function->GetStableKey())))
+				(HasFuncKey(Function->GetStableKey()) || HasTypeKey(Function->GetStableKey()) || HasGlobalKey(Function->GetStableKey())))
 			{
 				return asERegistrationResult::IdentityConflict;
 			}
 			const int* Id = Item->BoundFunctionIds.Find(Function);
-			if (!Id || *Id <= 0 || FunctionsById.Contains(*Id)) return asERegistrationResult::InvalidIdentity;
+			if (!Id || *Id <= 0 || HasFuncId(*Id)) return asERegistrationResult::InvalidIdentity;
 			if (*Id + 1 > NextFunction && *Id != MAX_int32) NextFunction = *Id + 1;
-			if (!Function->IsMetadataCallableSignature()) FunctionsByKey.Add(Function->GetStableKey(), Function);
-			FunctionsById.Add(*Id, Function);
+			if (!Function->IsMetadataCallableSignature()) DeltaFunctionsByKey.Add(Function->GetStableKey(), Function);
+			DeltaFunctionsById.Add(*Id, Function);
 		}
 		for (asCGlobalProperty* Global : Item->Globals)
 		{
 			const auto& GlobalKey = Global->GetStableKey();
-			if (GlobalsByKey.Contains(GlobalKey) || TypesByKey.Contains(GlobalKey) || FunctionsByKey.Contains(GlobalKey))
+			if (HasGlobalKey(GlobalKey) || HasTypeKey(GlobalKey) || HasFuncKey(GlobalKey))
 				return asERegistrationResult::IdentityConflict;
 			const FString Name = MetadataName(Global->nameSpace->name.AddressOf(), Global->name.AddressOf());
-			if (GlobalsByName.Contains(Name) || TypesByName.Contains(Name)) return asERegistrationResult::NameConflict;
-			GlobalsByKey.Add(GlobalKey, Global);
-			GlobalsByName.Add(Name, Global);
+			if (HasGlobalName(Name) || HasTypeName(Name)) return asERegistrationResult::NameConflict;
+			DeltaGlobalsByKey.Add(GlobalKey, Global);
+			DeltaGlobalsByName.Add(Name, Global);
 		}
 	}
-	typesByKey = MoveTemp(TypesByKey);
-	typesByName = MoveTemp(TypesByName);
-	typesById = MoveTemp(TypesById);
-	functionsByKey = MoveTemp(FunctionsByKey);
-	functionsById = MoveTemp(FunctionsById);
-	globalsByKey = MoveTemp(GlobalsByKey);
-	globalsByName = MoveTemp(GlobalsByName);
+	typesByKey.Reserve(typesByKey.Num() + DeltaTypesByKey.Num());
+	typesByName.Reserve(typesByName.Num() + DeltaTypesByName.Num());
+	typesById.Reserve(typesById.Num() + DeltaTypesById.Num());
+	functionsByKey.Reserve(functionsByKey.Num() + DeltaFunctionsByKey.Num());
+	functionsById.Reserve(functionsById.Num() + DeltaFunctionsById.Num());
+	globalsByKey.Reserve(globalsByKey.Num() + DeltaGlobalsByKey.Num());
+	globalsByName.Reserve(globalsByName.Num() + DeltaGlobalsByName.Num());
+	typesByKey.Append(MoveTemp(DeltaTypesByKey));
+	typesByName.Append(MoveTemp(DeltaTypesByName));
+	typesById.Append(MoveTemp(DeltaTypesById));
+	functionsByKey.Append(MoveTemp(DeltaFunctionsByKey));
+	functionsById.Append(MoveTemp(DeltaFunctionsById));
+	globalsByKey.Append(MoveTemp(DeltaGlobalsByKey));
+	globalsByName.Append(MoveTemp(DeltaGlobalsByName));
 	nextTypeId = NextType;
 	nextFunctionId = NextFunction;
 	for (asCDefinitionGraphLease& Lease : NewLeases)
@@ -830,35 +846,43 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 		if (!Item->ValidateAccessSnapshot()) return asERegistrationResult::InvalidState;
 	}
 
-	// Prepare a complete replacement index, including IDs, without touching any
-	// visible Engine or Set state. Failure leaves the prior snapshot intact.
+	// Stage only delta entries without touching any visible Engine or Set state.
+	// Failure leaves the prior snapshot intact without copying 60,000+ Host entries per module.
 	int32 AdditionalTypes = 0;
 	int32 AdditionalFunctions = 0;
 	int32 AdditionalGlobals = 0;
 	for (asCDefinitions* Item : Closure)
 	{
-		if (IsAdmitted(Item)) continue;
+		if (IsAdmitted(Item) || EngineFromSet(Item) == this) continue;
 		AdditionalTypes += Item->Types.Num();
 		AdditionalFunctions += Item->Functions.Num();
 		AdditionalGlobals += Item->Globals.Num();
 	}
-	auto TypesByKey = typesByKey;
-	auto TypesByName = typesByName;
-	auto TypesById = typesById;
-	auto FunctionsByKey = functionsByKey;
-	auto FunctionsById = functionsById;
-	auto GlobalsByKey = globalsByKey;
-	auto GlobalsByName = globalsByName;
-	TypesByKey.Reserve(TypesByKey.Num() + AdditionalTypes);
-	TypesByName.Reserve(TypesByName.Num() + AdditionalTypes);
-	TypesById.Reserve(TypesById.Num() + AdditionalTypes);
-	FunctionsByKey.Reserve(FunctionsByKey.Num() + AdditionalFunctions);
-	FunctionsById.Reserve(FunctionsById.Num() + AdditionalFunctions);
-	GlobalsByKey.Reserve(GlobalsByKey.Num() + AdditionalGlobals);
-	GlobalsByName.Reserve(GlobalsByName.Num() + AdditionalGlobals);
+	decltype(typesByKey) DeltaTypesByKey;
+	decltype(typesByName) DeltaTypesByName;
+	decltype(typesById) DeltaTypesById;
+	decltype(functionsByKey) DeltaFunctionsByKey;
+	decltype(functionsById) DeltaFunctionsById;
+	decltype(globalsByKey) DeltaGlobalsByKey;
+	decltype(globalsByName) DeltaGlobalsByName;
+	TMap<asSStableKey, void*> DeltaGlobalBindings;
+	DeltaTypesByKey.Reserve(AdditionalTypes);
+	DeltaTypesByName.Reserve(AdditionalTypes);
+	DeltaTypesById.Reserve(AdditionalTypes);
+	DeltaFunctionsByKey.Reserve(AdditionalFunctions);
+	DeltaFunctionsById.Reserve(AdditionalFunctions);
+	DeltaGlobalsByKey.Reserve(AdditionalGlobals);
+	DeltaGlobalsByName.Reserve(AdditionalGlobals);
+	DeltaGlobalBindings.Reserve(AdditionalGlobals);
 	int NextType = nextTypeId;
 	int NextFunction = nextFunctionId;
-	auto GlobalBindings = globalBindings;
+	auto HasTypeKey = [&](const asSStableKey& K) { return typesByKey.Contains(K) || DeltaTypesByKey.Contains(K); };
+	auto HasFuncKey = [&](const asSStableKey& K) { return functionsByKey.Contains(K) || DeltaFunctionsByKey.Contains(K); };
+	auto HasGlobalKey = [&](const asSStableKey& K) { return globalsByKey.Contains(K) || DeltaGlobalsByKey.Contains(K); };
+	auto HasTypeName = [&](const FString& N) { return typesByName.Contains(N) || DeltaTypesByName.Contains(N); };
+	auto HasGlobalName = [&](const FString& N) { return globalsByName.Contains(N) || DeltaGlobalsByName.Contains(N); };
+	auto HasTypeId = [&](int Id) { return typesById.Contains(Id) || DeltaTypesById.Contains(Id); };
+	auto HasFuncId = [&](int Id) { return functionsById.Contains(Id) || DeltaFunctionsById.Contains(Id); };
 	TMap<asSStableKey, std::shared_ptr<void>> NewScriptStorage;
 	TMap<asSStableKey, std::shared_ptr<asSScriptGlobalValue>> NewScriptValues;
 	TSet<asSStableKey> ReusedInitialized;
@@ -889,29 +913,29 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 	}
 	int NextReservedType = Unpublished.FirstTypeSequence;
 	int NextReservedFunction = Unpublished.FirstFunctionId;
-	TMap<const asCTypeInfo*, int> ClosureTypeIds;
-	TMap<const asCScriptFunction*, int> ClosureFunctionIds;
+	TMap<const asCTypeInfo*, int> NewOwnedTypeIds;
+	TMap<const asCScriptFunction*, int> NewOwnedFunctionIds;
+	NewOwnedTypeIds.Reserve(AdditionalTypes);
+	NewOwnedFunctionIds.Reserve(AdditionalFunctions);
 	for (asCDefinitions* Item : Closure)
 	{
 		if (IsAdmitted(Item) || EngineFromSet(Item) == this)
 		{
-			ClosureTypeIds.Append(Item->BoundTypeIds);
-			ClosureFunctionIds.Append(Item->BoundFunctionIds);
 			continue;
 		}
 		for (asCTypeInfo* Type : Item->Types)
 		{
-			if (TypesByKey.Contains(Type->GetStableKey()) || FunctionsByKey.Contains(Type->GetStableKey()) || GlobalsByKey.Contains(Type->GetStableKey()))
+			if (HasTypeKey(Type->GetStableKey()) || HasFuncKey(Type->GetStableKey()) || HasGlobalKey(Type->GetStableKey()))
 				return asERegistrationResult::IdentityConflict;
 			const FString Name = MetadataTypeName(*Type);
 			const auto* Object = CastToObjectType(Type);
 			const bool IsSpecialization = Object && Object->GetTemplateDefinition();
-			if (!IsSpecialization && (TypesByName.Contains(Name) || GlobalsByName.Contains(Name))) return asERegistrationResult::NameConflict;
+			if (!IsSpecialization && (HasTypeName(Name) || HasGlobalName(Name))) return asERegistrationResult::NameConflict;
 			int Id = 0;
 			if (const int* Published = PublishedTypeIds.Find(Type))
 			{
 				Id = *Published;
-				if (asCTypeIdAllocator::IsFixedPrimitiveTypeId(Id) || TypesById.Contains(Id))
+				if (asCTypeIdAllocator::IsFixedPrimitiveTypeId(Id) || HasTypeId(Id))
 					return asERegistrationResult::InvalidIdentity;
 				const int Sequence = asCTypeIdAllocator::TypeSequenceFromTypeId(Id) + 1;
 				if (Sequence > NextType) NextType = Sequence;
@@ -919,7 +943,7 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 			else if (definitionReplacement
 				&& !Type->GetStableKey().IsZero()
 				&& definitionReplacement->ReplacedTypeIds.Contains(Type->GetStableKey())
-				&& !TypesById.Contains(definitionReplacement->ReplacedTypeIds[Type->GetStableKey()]))
+				&& !HasTypeId(definitionReplacement->ReplacedTypeIds[Type->GetStableKey()]))
 			{
 				Id = definitionReplacement->ReplacedTypeIds[Type->GetStableKey()];
 				const int Sequence = asCTypeIdAllocator::TypeSequenceFromTypeId(Id) + 1;
@@ -931,29 +955,29 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 				const int Sequence = asCTypeIdAllocator::TypeSequenceFromTypeId(Id) + 1;
 				if (Sequence > NextType) NextType = Sequence;
 			}
-			TypesByKey.Add(Type->GetStableKey(), Type); TypesById.Add(Id, Type);
+			DeltaTypesByKey.Add(Type->GetStableKey(), Type); DeltaTypesById.Add(Id, Type);
 			// Specializations share the authored template name. Their complete
 			// identity, not an invented display string, selects the actual object.
-			if (!IsSpecialization) TypesByName.Add(Name, Type);
-			ClosureTypeIds.Add(Type, Id);
+			if (!IsSpecialization) DeltaTypesByName.Add(Name, Type);
+			NewOwnedTypeIds.Add(Type, Id);
 		}
 		for (asCScriptFunction* Function : Item->Functions)
 		{
 			if (!Function->IsMetadataCallableSignature() &&
-				(FunctionsByKey.Contains(Function->GetStableKey()) || TypesByKey.Contains(Function->GetStableKey()) || GlobalsByKey.Contains(Function->GetStableKey())))
+				(HasFuncKey(Function->GetStableKey()) || HasTypeKey(Function->GetStableKey()) || HasGlobalKey(Function->GetStableKey())))
 				return asERegistrationResult::IdentityConflict;
 			int Id = 0;
 			if (const int* Published = PublishedFunctionIds.Find(Function))
 			{
 				Id = *Published;
-				if (Id <= 0 || FunctionsById.Contains(Id)) return asERegistrationResult::InvalidIdentity;
+				if (Id <= 0 || HasFuncId(Id)) return asERegistrationResult::InvalidIdentity;
 				if (Id + 1 > NextFunction && Id != MAX_int32) NextFunction = Id + 1;
 			}
 			else if (definitionReplacement
 				&& !Function->IsMetadataCallableSignature()
 				&& !Function->GetStableKey().IsZero()
 				&& definitionReplacement->ReplacedFunctionIds.Contains(Function->GetStableKey())
-				&& !FunctionsById.Contains(definitionReplacement->ReplacedFunctionIds[Function->GetStableKey()]))
+				&& !HasFuncId(definitionReplacement->ReplacedFunctionIds[Function->GetStableKey()]))
 			{
 				Id = definitionReplacement->ReplacedFunctionIds[Function->GetStableKey()];
 				if (Id + 1 > NextFunction && Id != MAX_int32) NextFunction = Id + 1;
@@ -963,21 +987,21 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 				Id = NextReservedFunction++;
 				if (Id + 1 > NextFunction && Id != MAX_int32) NextFunction = Id + 1;
 			}
-			if (!Function->IsMetadataCallableSignature()) FunctionsByKey.Add(Function->GetStableKey(), Function);
-			FunctionsById.Add(Id, Function);
-			ClosureFunctionIds.Add(Function, Id);
+			if (!Function->IsMetadataCallableSignature()) DeltaFunctionsByKey.Add(Function->GetStableKey(), Function);
+			DeltaFunctionsById.Add(Id, Function);
+			NewOwnedFunctionIds.Add(Function, Id);
 		}
 		for (asCGlobalProperty* Global : Item->Globals)
 		{
 			const auto& Key = Global->GetStableKey();
-			if (GlobalsByKey.Contains(Key) || TypesByKey.Contains(Key) || FunctionsByKey.Contains(Key))
+			if (HasGlobalKey(Key) || HasTypeKey(Key) || HasFuncKey(Key))
 				return asERegistrationResult::IdentityConflict;
 			const FString Name = MetadataName(Global->nameSpace->name.AddressOf(), Global->name.AddressOf());
-			if (GlobalsByName.Contains(Name) || TypesByName.Contains(Name)) return asERegistrationResult::NameConflict;
-			GlobalsByKey.Add(Key, Global); GlobalsByName.Add(Name, Global);
+			if (HasGlobalName(Name) || HasTypeName(Name)) return asERegistrationResult::NameConflict;
+			DeltaGlobalsByKey.Add(Key, Global); DeltaGlobalsByName.Add(Name, Global);
 			if (const auto* SuppliedStorage = OwnedGlobalStorage.Find(Key))
 			{
-				GlobalBindings.Add(Key, SuppliedStorage->get());
+				DeltaGlobalBindings.Add(Key, SuppliedStorage->get());
 				NewScriptStorage.Add(Key, *SuppliedStorage);
 			}
 			else if (Item->Options.Kind == asETypeInfoKind::ScriptEngine && Global->HasScriptStorage())
@@ -1009,7 +1033,7 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 					Storage = std::shared_ptr<void>(Value, Value->Storage);
 					NewScriptValues.Add(Key, MoveTemp(Value));
 				}
-				GlobalBindings.Add(Key, Storage.get());
+				DeltaGlobalBindings.Add(Key, Storage.get());
 				NewScriptStorage.Add(Key, MoveTemp(Storage));
 			}
 		}
@@ -1018,17 +1042,17 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 	{
 		if (IsAdmitted(Item) || EngineFromSet(Item) == this) continue;
 		Item->State.store(asEDefinitionState::Attaching, std::memory_order_release);
-		for (const auto& Pair : ClosureTypeIds)
-			if (Item->CanReference(Pair.Key)) Item->BoundTypeIds.Add(Pair.Key, Pair.Value);
-		for (const auto& Pair : ClosureFunctionIds)
-			if (Item->Owns(Pair.Key)) Item->BoundFunctionIds.Add(Pair.Key, Pair.Value);
 		for (asCTypeInfo* Type : Item->Types)
 		{
-			if (Type) Type->engine = this;
+			if (!Type) continue;
+			if (const int* Id = NewOwnedTypeIds.Find(Type)) Item->BoundTypeIds.Add(Type, *Id);
+			Type->engine = this;
 		}
 		for (asCScriptFunction* Function : Item->Functions)
 		{
-			if (Function) Function->engine = this;
+			if (!Function) continue;
+			if (const int* Id = NewOwnedFunctionIds.Find(Function)) Item->BoundFunctionIds.Add(Function, *Id);
+			Function->engine = this;
 		}
 	}
 	{
@@ -1040,10 +1064,10 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 						if (auto Interface = Function->GetProcessInterface()) nativeInterfaces.Add(Function->GetStableKey(), MoveTemp(Interface));
 	}
 	definitionSets.Add(asCDefinitions::AdoptGraph(MoveTemp(Set)));
-	typesByKey = MoveTemp(TypesByKey); typesByName = MoveTemp(TypesByName); typesById = MoveTemp(TypesById);
-	functionsByKey = MoveTemp(FunctionsByKey); functionsById = MoveTemp(FunctionsById);
-	globalsByKey = MoveTemp(GlobalsByKey); globalsByName = MoveTemp(GlobalsByName);
-	globalBindings = MoveTemp(GlobalBindings);
+	typesByKey.Append(MoveTemp(DeltaTypesByKey)); typesByName.Append(MoveTemp(DeltaTypesByName)); typesById.Append(MoveTemp(DeltaTypesById));
+	functionsByKey.Append(MoveTemp(DeltaFunctionsByKey)); functionsById.Append(MoveTemp(DeltaFunctionsById));
+	globalsByKey.Append(MoveTemp(DeltaGlobalsByKey)); globalsByName.Append(MoveTemp(DeltaGlobalsByName));
+	globalBindings.Append(MoveTemp(DeltaGlobalBindings));
 	initializedScriptGlobals.Append(ReusedInitialized);
 	for (auto& Pair : NewScriptStorage) scriptGlobalStorage.Add(Pair.Key, MoveTemp(Pair.Value));
 	for (auto& Pair : NewScriptValues)

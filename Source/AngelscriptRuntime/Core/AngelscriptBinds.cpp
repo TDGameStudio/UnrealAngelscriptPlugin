@@ -370,6 +370,9 @@ namespace UE::Angelscript::Private
 			BuildingHost.Reset();
 			return false;
 		}
+		const double ExecuteToHostStart = FPlatformTime::Seconds();
+		TArray<TPair<FName, double>> ProviderTimingsMs;
+		ProviderTimingsMs.Reserve(Records.Num());
 		FAngelscriptBinds HostBinds(*BuildingHost, HostBindState);
 		for (const FAngelscriptBindRecord& Record : Records)
 		{
@@ -383,7 +386,10 @@ namespace UE::Angelscript::Private
 				Record.OwnerModule, Record.BindName, Record.Phase, Record.SourceFile, Record.SourceLine);
 			#endif
 			++CallbackInvocationCounts.FindOrAdd(Record.BindName);
+			const double ProviderStart = FPlatformTime::Seconds();
 			Record.Callback(HostBinds);
+			const double ProviderMs = (FPlatformTime::Seconds() - ProviderStart) * 1000.0;
+			ProviderTimingsMs.Emplace(Record.BindName, ProviderMs);
 			if (HostBinds.HasRegistrationFailure())
 			{
 				OutDiagnostic = HostBinds.GetRegistrationFailureDiagnostic();
@@ -403,6 +409,7 @@ namespace UE::Angelscript::Private
 			FAngelscriptBindExecutionObservation::EndProvider(true);
 			#endif
 		}
+		const double FinalizeStart = FPlatformTime::Seconds();
 		if (BuildingHost->FinalizeLayouts() != asEDefinitionResult::Succeeded
 			|| BuildingHost->Freeze() != asEDefinitionResult::Succeeded)
 		{
@@ -410,6 +417,20 @@ namespace UE::Angelscript::Private
 			BuildingHost.Reset();
 			return false;
 		}
+		const double FinalizeMs = (FPlatformTime::Seconds() - FinalizeStart) * 1000.0;
+		const double TotalHostMs = (FPlatformTime::Seconds() - ExecuteToHostStart) * 1000.0;
+		ProviderTimingsMs.Sort([](const TPair<FName, double>& A, const TPair<FName, double>& B) { return A.Value > B.Value; });
+		FString TopProviders;
+		const int32 TopCount = FMath::Min(8, ProviderTimingsMs.Num());
+		for (int32 i = 0; i < TopCount; ++i)
+		{
+			if (i > 0) TopProviders += TEXT(", ");
+			TopProviders += FString::Printf(TEXT("%s=%.1fms"), *ProviderTimingsMs[i].Key.ToString(), ProviderTimingsMs[i].Value);
+		}
+		UE_LOG(::Angelscript, Log,
+			TEXT("[PERF][ExecuteToHost] total=%.1fms finalize=%.1fms providers=%d funcs=%d types=%d top=[%s]"),
+			TotalHostMs, FinalizeMs, Records.Num(),
+			BuildingHost->GetFunctions().Num(), BuildingHost->GetTypes().Num(), *TopProviders);
 		FrozenHost = asCDefinitions::AdoptGraph(MoveTemp(BuildingHost));
 		CaptureHostInspection();
 		#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS

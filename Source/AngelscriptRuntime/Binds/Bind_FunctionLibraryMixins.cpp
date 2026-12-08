@@ -745,15 +745,27 @@ AS_FORCE_LINK const FAngelscriptBind Bind_RuntimeFunctionLibraries_Host(
 				bAnyDefault = true;
 			}
 
-			FString Decl = FString::Printf(TEXT("%s %s(%s)%s"),
-				*ReturnDecl,
-				*BoundFunctionName,
-				*FString::Join(ParamDecls, TEXT(", ")),
-				bMethodConst ? TEXT(" const") : TEXT(""));
 			FString DeclNoNames = FString::Printf(TEXT("%s %s(%s)%s"),
 				*ReturnDecl,
 				*BoundFunctionName,
 				*FString::Join(ParamDeclsNoNames, TEXT(", ")),
+				bMethodConst ? TEXT(" const") : TEXT(""));
+
+			const FString CanonDecl = CanonicalizeFunctionDeclaration(TCHAR_TO_UTF8(*DeclNoNames), true);
+			const FString DedupKey = TargetTypeName + TEXT("::") + CanonDecl;
+			if (bBindAsMethod)
+			{
+				if (BoundMethodKeys.Contains(DedupKey)) continue;
+			}
+			else
+			{
+				if (BoundGlobalKeys.Contains(DedupKey)) continue;
+			}
+
+			FString Decl = FString::Printf(TEXT("%s %s(%s)%s"),
+				*ReturnDecl,
+				*BoundFunctionName,
+				*FString::Join(ParamDecls, TEXT(", ")),
 				bMethodConst ? TEXT(" const") : TEXT(""));
 
 			if (bAnyDefault)
@@ -777,18 +789,13 @@ AS_FORCE_LINK const FAngelscriptBind Bind_RuntimeFunctionLibraries_Host(
 				continue;
 			}
 
-			const FString CanonDecl = CanonicalizeFunctionDeclaration(TCHAR_TO_UTF8(*DeclNoNames), true);
-			const FString DedupKey = TargetTypeName + TEXT("::") + CanonDecl;
-
 			FAngelscriptBoundFunction Bound;
 			if (bBindAsMethod)
 			{
-				if (BoundMethodKeys.Contains(DedupKey)) continue;
 				auto TargetClassBind = Binds.ExistingClassForTarget(TCHAR_TO_UTF8(*TargetTypeName));
 				asITypeInfo* TargetTypeInfo = TargetClassBind.GetTypeInfo();
 				if (!TargetTypeInfo
-					|| Binds.HasHostMethodSignature(TCHAR_TO_UTF8(*TargetTypeName), TCHAR_TO_UTF8(*Decl))
-					|| HasExactMethod(TargetTypeInfo, TCHAR_TO_UTF8(*DeclNoNames)))
+					|| Binds.HasHostMethodSignature(TCHAR_TO_UTF8(*TargetTypeName), TCHAR_TO_UTF8(*Decl)))
 				{
 					continue;
 				}
@@ -803,7 +810,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_RuntimeFunctionLibraries_Host(
 			}
 			else
 			{
-				if (BoundGlobalKeys.Contains(DedupKey)) continue;
 				FAngelscriptBinds::FNamespace Ns(Binds, TCHAR_TO_UTF8(*TargetTypeName));
 				if (Binds.HasHostGlobalFunctionSignature(TCHAR_TO_UTF8(*Decl))) continue;
 				Bound = Binds.BindGlobalGenericFunctionForTarget(
