@@ -194,6 +194,71 @@ struct FBindFixture_DelegateMulticastTests_DelegateMulticast_0 : ::AngelscriptBi
 		const int32 Got = DelegateMulticastTests::ExecuteInt(Engine->GetScriptEngine(), Run, ExecuteError);
 		ASSERT_THAT(AreEqual(0, Got, *FString::Printf(TEXT("got=%d %s"), Got, *ExecuteError)));
 	}
+
+	void ConstScriptDelegateRejectsClear()
+	{
+		FString Diagnostic;
+		FAngelscriptRuntimeTestOwner Engine = DelegateMulticastTests::MakeHostEngine(Diagnostic);
+		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
+		FAngelscriptEngineScope Scope(*Engine);
+
+		TSharedPtr<FAngelscriptModuleDesc> ConstModule;
+		FString ConstError;
+		ASSERT_THAT(IsFalse(DelegateMulticastTests::Compile(*Engine, TEXT("ConstScriptDelegateClear"),
+			TEXT("void TryClearConst(const _FScriptDelegate& Delegate)\n")
+			TEXT("{\n")
+			TEXT("    Delegate.Clear();\n")
+			TEXT("}\n"),
+			ConstModule, ConstError), TEXT("const _FScriptDelegate must reject Clear() at compile time")));
+
+		TSharedPtr<FAngelscriptModuleDesc> MutableModule;
+		FString MutableError;
+		ASSERT_THAT(IsTrue(DelegateMulticastTests::Compile(*Engine, TEXT("MutableScriptDelegateClear"),
+			TEXT("int TryClearMutable()\n")
+			TEXT("{\n")
+			TEXT("    _FScriptDelegate Delegate;\n")
+			TEXT("    Delegate.Clear();\n")
+			TEXT("    return Delegate.IsBound() ? 1 : 0;\n")
+			TEXT("}\n"),
+			MutableModule, MutableError), *MutableError));
+		asIScriptFunction* TryClearMutable = DelegateMulticastTests::FindGlobal(Engine->GetScriptEngine(), "TryClearMutable");
+		ASSERT_THAT(IsNotNull(TryClearMutable, TEXT("TryClearMutable")));
+		FString ExecuteError;
+		const int32 Got = DelegateMulticastTests::ExecuteInt(Engine->GetScriptEngine(), TryClearMutable, ExecuteError);
+		ASSERT_THAT(AreEqual(0, Got, *FString::Printf(TEXT("got=%d %s"), Got, *ExecuteError)));
+	}
+
+	void AddUFunctionNullObjectReportsAddUFunction()
+	{
+		FString Diagnostic;
+		FAngelscriptRuntimeTestOwner Engine = DelegateMulticastTests::MakeHostEngine(Diagnostic);
+		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
+		FAngelscriptEngineScope Scope(*Engine);
+
+		TSharedPtr<FAngelscriptModuleDesc> Module;
+		FString Error;
+		ASSERT_THAT(IsTrue(DelegateMulticastTests::Compile(*Engine, TEXT("AddUFunctionNullObject"),
+			TEXT("int Run()\n")
+			TEXT("{\n")
+			TEXT("    UObject NullObj = nullptr;\n")
+			TEXT("    FOnButtonClickedEvent Event;\n")
+			TEXT("    Event.AddUFunction(NullObj, FName(\"OnClicked\"));\n")
+			TEXT("    return 0;\n")
+			TEXT("}\n"),
+			Module, Error), *Error));
+		asIScriptFunction* Run = DelegateMulticastTests::FindGlobal(Engine->GetScriptEngine(), "Run");
+		ASSERT_THAT(IsNotNull(Run, TEXT("Run")));
+
+		asIScriptContext* Context = Engine->GetScriptEngine()->CreateContext();
+		ASSERT_THAT(IsNotNull(Context, TEXT("CreateContext")));
+		ON_SCOPE_EXIT { Context->Release(); };
+		ASSERT_THAT(IsTrue(Context->Prepare(Run) >= 0, TEXT("Prepare")));
+		const int Executed = Context->Execute();
+		ASSERT_THAT(AreEqual(static_cast<int>(asEXECUTION_EXCEPTION), Executed, TEXT("expected exception on null object")));
+		const FString ExceptionMessage = UTF8_TO_TCHAR(Context->GetExceptionString());
+		ASSERT_THAT(IsTrue(ExceptionMessage.Contains(TEXT("AddUFunction")), *ExceptionMessage));
+		ASSERT_THAT(IsFalse(ExceptionMessage.Contains(TEXT("BindUFunction")), *ExceptionMessage));
+	}
 };
 
 TEST_CASE("AngelscriptBind.NativeEngine.DelegateMulticast.RemoveLeavesPeer", "[NativeEngine][DelegateMulticast]")
@@ -215,6 +280,16 @@ TEST_CASE("AngelscriptBind.NativeEngine.DelegateMulticast.AddMissesCurrentRound"
 {
 	FBindFixture_DelegateMulticastTests_DelegateMulticast_0 FixtureInstance;
 	FixtureInstance.AddMissesCurrentRound();
+}
+TEST_CASE("AngelscriptBind.NativeEngine.DelegateMulticast.ConstScriptDelegateRejectsClear", "[NativeEngine][DelegateMulticast]")
+{
+	FBindFixture_DelegateMulticastTests_DelegateMulticast_0 FixtureInstance;
+	FixtureInstance.ConstScriptDelegateRejectsClear();
+}
+TEST_CASE("AngelscriptBind.NativeEngine.DelegateMulticast.AddUFunctionNullObjectReportsAddUFunction", "[NativeEngine][DelegateMulticast]")
+{
+	FBindFixture_DelegateMulticastTests_DelegateMulticast_0 FixtureInstance;
+	FixtureInstance.AddUFunctionNullObjectReportsAddUFunction();
 }
 
 

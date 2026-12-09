@@ -716,60 +716,6 @@ FString asCParser::Text(int32 Index) const
         return asCTypeSyntaxParser(Tokens).ParseTypeSyntaxInternal(Index, End, OutType, PendingClosers, Depth);
     }
 
-	bool asCParser::ParseCallableDeclaration(TArray<asCAttr*> Attrs)
-	{
-		const int32 Begin = Cursor;
-		const bool bMulticast = Tokens[Cursor++].Kind == asETokenKind::KwEvent;
-		asSTypeSyntax ReturnType;
-		if (!ParseTypeSyntax(Cursor, Tokens.Num(), ReturnType) || !Tokens.IsValidIndex(Cursor) || Tokens[Cursor].Kind != asETokenKind::Identifier) return false;
-		FString Name = Text(Cursor++);
-		if (!Tokens.IsValidIndex(Cursor) || Tokens[Cursor].Kind != asETokenKind::LeftParen) return false;
-		const int32 Close = FindMatching(Cursor, asETokenKind::LeftParen, asETokenKind::RightParen);
-		if (Close == INDEX_NONE) return false;
-		++Cursor;
-		struct asSParsedParameter { asSTypeSyntax Type; FString Name; asCSourceRange Range; asCSourceRange Initializer; TArray<asCAttr*> Attrs; };
-		TArray<asSParsedParameter> Parameters;
-		if (Cursor + 1 == Close && Tokens[Cursor].Kind == asETokenKind::KwVoid) ++Cursor;
-		bool bSawDefault = false;
-		while (Cursor < Close)
-		{
-			const int32 ParameterBegin = Cursor;
-			asSParsedParameter Parameter;
-			while (Cursor < Close && Tokens[Cursor].Kind == asETokenKind::KwUParam)
-			{
-				TArray<asCAttr*> ParamAttrs = ParseAnnotations();
-				Parameter.Attrs.Append(MoveTemp(ParamAttrs));
-			}
-			if (Cursor >= Close || !ParseTypeSyntax(Cursor, Close, Parameter.Type)) return false;
-			if (Cursor < Close && Tokens[Cursor].Kind == asETokenKind::Identifier) Parameter.Name = Text(Cursor++);
-			Parameter.Range = Span(ParameterBegin, Cursor - 1);
-			if (Cursor < Close && Tokens[Cursor].Kind == asETokenKind::Equal)
-			{
-				++Cursor;
-				if (!CaptureInitializerRange(Cursor, Close, Parameter.Initializer)) return false;
-				Parameter.Range = Span(ParameterBegin, Cursor - 1);
-			}
-			if (bSawDefault && !Parameter.Initializer.IsOrdered()) return false;
-			bSawDefault = Parameter.Initializer.IsOrdered();
-			Parameters.Add(MoveTemp(Parameter));
-			if (Cursor == Close) break;
-			if (Tokens[Cursor++].Kind != asETokenKind::Comma || Cursor == Close) return false;
-		}
-		Cursor = Close + 1;
-		if (!Tokens.IsValidIndex(Cursor) || Tokens[Cursor].Kind != asETokenKind::Semicolon) return false;
-		const int32 End = Cursor++;
-		asCCallableTypeDecl* Declaration = Sema.ActOnCallableType(bMulticast, asECallableFlavor::Ordinary, MoveTemp(Name), MoveTemp(ReturnType), Span(Begin, End), Attrs);
-		Sema.PushContext(Declaration);
-		for (asSParsedParameter& Parameter : Parameters)
-		{
-			asCVarDecl* Decl = Sema.ActOnVariable(MoveTemp(Parameter.Name), Parameter.Type.GetSpelling(), true, Parameter.Range, MoveTemp(Parameter.Attrs));
-			Decl->SetTypeSyntax(MoveTemp(Parameter.Type));
-			if (Parameter.Initializer.IsOrdered()) Decl->SetDeferredInitializerRange(Parameter.Initializer);
-		}
-		Sema.PopContext();
-		return true;
-	}
-
 	namespace
 	{
 		struct asSDeclareFamily

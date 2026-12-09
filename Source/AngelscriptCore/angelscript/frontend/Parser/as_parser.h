@@ -34,7 +34,6 @@ enum class asEDeclarationDiagnostic : asUINT
 		bool ParseRecord(TArray<asCAttr*> Attrs, asETypeDeclKind DeclaredTypeKind);
 		bool ParseEnumBody(asCRecordDecl& EnumDecl, int32 CloseBrace);
 		bool ParseTypedDeclaration(TArray<asCAttr*> Attrs);
-		bool ParseCallableDeclaration(TArray<asCAttr*> Attrs);
 		bool ParseDeclareForm(TArray<asCAttr*> Attrs);
 		bool ParseTypeSyntax(int32& Index, int32 End, asSTypeSyntax& OutType) const;
 		bool ParseTypeSyntaxInternal(int32& Index, int32 End, asSTypeSyntax& OutType, int32& PendingClosers, int32 Depth) const;

@@ -1131,6 +1131,15 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::DeterminesOutputType(const
 FAngelscriptBoundFunction& FAngelscriptBoundFunction::PassScriptFunctionAsFirstParam()
 {
 	if (RecordingStore) return EditRecord([&](auto& Member) { Member.FirstParameter = EAngelscriptBindFirstParameter::ScriptFunction; });
+	if (HostMetadataFunction)
+	{
+		auto* Function = static_cast<asCScriptFunction*>(HostMetadataFunction);
+		if (const auto Interface = Function->GetProcessInterface())
+			Interface->passFirstParamMetaData = asEFirstParamMetaData::ScriptFunction;
+		else if (Function->sysFuncIntf != nullptr)
+			Function->sysFuncIntf->passFirstParamMetaData = asEFirstParamMetaData::ScriptFunction;
+		return *this;
+	}
 	if (asCScriptFunction* Function = static_cast<asCScriptFunction*>(GetFunction());
 		Function != nullptr && TargetEngine != nullptr && Function->GetEngine() == TargetEngine->GetScriptEngine())
 	{
@@ -3339,6 +3348,10 @@ FAngelscriptBoundFunction FAngelscriptBinds::BindExternBehaviour(asEBehaviours B
 			RecordRegistrationFailure(TEXT("host object behaviour"), Signature, asINVALID_DECLARATION);
 			return FAngelscriptBoundFunction(TargetEngine, asERROR);
 		}
+		if (UserData != nullptr)
+		{
+			Function->SetUserData(UserData, 0);
+		}
 		return FAngelscriptBoundFunction::ForHostMetadata(Function);
 	}
 	if (TargetEngine != nullptr && HasRegistrationFailure())
@@ -3418,6 +3431,10 @@ FAngelscriptBoundFunction FAngelscriptBinds::BindMethod(FBindString Signature, a
 		}
 		const char* Tail = FCStringAnsi::Strrchr(Signature.ToCString(), ')');
 		if (Tail) { ++Tail; SkipHostSpaces(Tail); Function->SetReadOnly(FCStringAnsi::Strncmp(Tail, "const", 5) == 0); }
+		if (UserData != nullptr)
+		{
+			Function->SetUserData(UserData, 0);
+		}
 		return FAngelscriptBoundFunction::ForHostMetadata(Function);
 	}
 	if (TargetEngine != nullptr && HasRegistrationFailure())
@@ -3477,6 +3494,10 @@ FAngelscriptBoundFunction FAngelscriptBinds::BindExternMethod(FBindString Signat
 		}
 		const char* Tail = FCStringAnsi::Strrchr(Signature.ToCString(), ')');
 		if (Tail) { ++Tail; SkipHostSpaces(Tail); Function->SetReadOnly(FCStringAnsi::Strncmp(Tail, "const", 5) == 0); }
+		if (UserData != nullptr)
+		{
+			Function->SetUserData(UserData, 0);
+		}
 		return FAngelscriptBoundFunction::ForHostMetadata(Function);
 	}
 	if (TargetEngine != nullptr && HasRegistrationFailure())

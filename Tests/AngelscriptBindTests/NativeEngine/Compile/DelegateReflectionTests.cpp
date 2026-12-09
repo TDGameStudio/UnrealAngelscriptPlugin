@@ -174,6 +174,82 @@ struct FBindFixture_DelegateReflectionTests_DelegateReflection_0 : ::Angelscript
 			*Combined));
 	}
 
+	void SingleCastDynamicBlueprintAssignableRejected()
+	{
+		FString Diagnostic;
+		FAngelscriptRuntimeTestOwner Engine = DelegateReflectionTests::MakeHostEngine(Diagnostic);
+		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
+		FAngelscriptEngineScope Scope(*Engine);
+
+		TArray<TSharedRef<FAngelscriptModuleDesc>> InModules;
+		FString Error;
+		ASSERT_THAT(IsTrue(DelegateReflectionTests::WriteAndPreprocess(
+			TEXT("DelegateReflection/SingleCastDynamicAssignable.as"),
+			TEXT("DECLARE_DYNAMIC_DELEGATE_OneParam(FOnSingleDynamic, int, Value);\n")
+			TEXT("UCLASS()\n")
+			TEXT("class UDelegateReflectionSingleDynamicOwner : UObject\n")
+			TEXT("{\n")
+			TEXT("\tUPROPERTY(BlueprintAssignable)\n")
+			TEXT("\tFOnSingleDynamic Cb;\n")
+			TEXT("}\n"),
+			InModules, Error), *Error));
+		TArray<TSharedRef<FAngelscriptModuleDesc>> OutModules;
+		TestRunner->AddExpectedError(
+			TEXT("An error was encountered during angelscript hot reload. Keeping old angelscript code active."),
+			EAutomationExpectedErrorFlags::Contains,
+			1);
+		const ECompileResult Result = Engine->CompileModules(ECompileType::Initial, InModules, OutModules);
+		const FString Combined = Engine->FormatDiagnostics();
+		const bool bFailed = Result == ECompileResult::Error
+			|| Result == ECompileResult::ErrorNeedFullReload
+			|| InModules[0]->bCompileError
+			|| !FindObject<UClass>(Engine->GetPackageInstance(), TEXT("DelegateReflectionSingleDynamicOwner"));
+		ASSERT_THAT(IsTrue(bFailed, *FString::Printf(
+			TEXT("single-cast dynamic BlueprintAssignable published compile=%d error=%d diagnostics=%s"),
+			int32(Result),
+			InModules[0]->bCompileError ? 1 : 0,
+			*Combined)));
+		ASSERT_THAT(IsTrue(Combined.Contains(TEXT("BlueprintAssignable")), *Combined));
+	}
+
+	void OrdinarySingleCastBlueprintAssignableRejected()
+	{
+		FString Diagnostic;
+		FAngelscriptRuntimeTestOwner Engine = DelegateReflectionTests::MakeHostEngine(Diagnostic);
+		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
+		FAngelscriptEngineScope Scope(*Engine);
+
+		TArray<TSharedRef<FAngelscriptModuleDesc>> InModules;
+		FString Error;
+		ASSERT_THAT(IsTrue(DelegateReflectionTests::WriteAndPreprocess(
+			TEXT("DelegateReflection/OrdinarySingleAssignable.as"),
+			TEXT("DECLARE_DELEGATE_OneParam(FOnOrdinarySingle, int);\n")
+			TEXT("UCLASS()\n")
+			TEXT("class UDelegateReflectionOrdinarySingleOwner : UObject\n")
+			TEXT("{\n")
+			TEXT("\tUPROPERTY(BlueprintAssignable)\n")
+			TEXT("\tFOnOrdinarySingle Cb;\n")
+			TEXT("}\n"),
+			InModules, Error), *Error));
+		TArray<TSharedRef<FAngelscriptModuleDesc>> OutModules;
+		TestRunner->AddExpectedError(
+			TEXT("An error was encountered during angelscript hot reload. Keeping old angelscript code active."),
+			EAutomationExpectedErrorFlags::Contains,
+			1);
+		const ECompileResult Result = Engine->CompileModules(ECompileType::Initial, InModules, OutModules);
+		const FString Combined = Engine->FormatDiagnostics();
+		const bool bFailed = Result == ECompileResult::Error
+			|| Result == ECompileResult::ErrorNeedFullReload
+			|| InModules[0]->bCompileError
+			|| !FindObject<UClass>(Engine->GetPackageInstance(), TEXT("DelegateReflectionOrdinarySingleOwner"));
+		ASSERT_THAT(IsTrue(bFailed, *FString::Printf(
+			TEXT("ordinary single-cast BlueprintAssignable published compile=%d error=%d diagnostics=%s"),
+			int32(Result),
+			InModules[0]->bCompileError ? 1 : 0,
+			*Combined)));
+		ASSERT_THAT(IsTrue(Combined.Contains(TEXT("BlueprintAssignable")), *Combined));
+	}
+
 	void ShortNameNoCollision()
 	{
 		FString Diagnostic;
@@ -224,6 +300,16 @@ TEST_CASE("AngelscriptBind.NativeEngine.DelegateReflection.OrdinaryBlueprintAssi
 {
 	FBindFixture_DelegateReflectionTests_DelegateReflection_0 FixtureInstance;
 	FixtureInstance.OrdinaryBlueprintAssignableRejected();
+}
+TEST_CASE("AngelscriptBind.NativeEngine.DelegateReflection.SingleCastDynamicBlueprintAssignableRejected", "[NativeEngine][DelegateReflection]")
+{
+	FBindFixture_DelegateReflectionTests_DelegateReflection_0 FixtureInstance;
+	FixtureInstance.SingleCastDynamicBlueprintAssignableRejected();
+}
+TEST_CASE("AngelscriptBind.NativeEngine.DelegateReflection.OrdinarySingleCastBlueprintAssignableRejected", "[NativeEngine][DelegateReflection]")
+{
+	FBindFixture_DelegateReflectionTests_DelegateReflection_0 FixtureInstance;
+	FixtureInstance.OrdinarySingleCastBlueprintAssignableRejected();
 }
 TEST_CASE("AngelscriptBind.NativeEngine.DelegateReflection.ShortNameNoCollision", "[NativeEngine][DelegateReflection]")
 {

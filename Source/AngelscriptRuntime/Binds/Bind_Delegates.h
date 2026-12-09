@@ -133,7 +133,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptSparseDelegateOperations
 	static void Clear(FSparseDelegate* Delegate, asCScriptFunction* ScriptFunction);
 	static void AddUFunction(FSparseDelegate* Delegate, asCScriptFunction* ScriptFunction, UObject* Object, const FName& FunctionName);
 	static void Unbind(FSparseDelegate* Delegate, asCScriptFunction* ScriptFunction, UObject* Object, const FName& FunctionName);
-	static void UnbindObject(FSparseDelegate* Delegate, asCScriptFunction* ScriptFunction, UObject* Object, const FName& FunctionName);
+	static void UnbindObject(FSparseDelegate* Delegate, asCScriptFunction* ScriptFunction, UObject* Object);
 };
 
 struct FScriptDelegateType : TAngelscriptCppType<FScriptDelegate>

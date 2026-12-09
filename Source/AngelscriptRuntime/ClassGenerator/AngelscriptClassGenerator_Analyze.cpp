@@ -350,11 +350,12 @@ void FAngelscriptClassGenerator::Analyze(FModuleData& ModuleData, FClassData& Cl
 					}
 				}
 				const TSharedPtr<FAngelscriptDelegateDesc> Delegate = Declared.IsValid() ? Declared : Existing;
-				if (Delegate.IsValid() && !Delegate->bIsDynamic)
+				if (Delegate.IsValid() && (!Delegate->bIsDynamic || !Delegate->bIsMulticast))
 				{
-					FAngelscriptEngine::Get().ScriptCompileError(ModuleData.NewModule, PropertyDesc->LineNumber, FString::Printf(
-						TEXT("Ordinary multicast %s cannot be UPROPERTY(BlueprintAssignable)."),
-						*TypeName));
+					const FString Reason = !Delegate->bIsDynamic
+						? FString::Printf(TEXT("Ordinary multicast %s cannot be UPROPERTY(BlueprintAssignable)."), *TypeName)
+						: FString::Printf(TEXT("Single-cast delegate %s cannot be UPROPERTY(BlueprintAssignable)."), *TypeName);
+					FAngelscriptEngine::Get().ScriptCompileError(ModuleData.NewModule, PropertyDesc->LineNumber, Reason);
 					ClassData.ReloadReq = EReloadRequirement::Error;
 					ModuleData.ReloadReq = EReloadRequirement::Error;
 					break;
