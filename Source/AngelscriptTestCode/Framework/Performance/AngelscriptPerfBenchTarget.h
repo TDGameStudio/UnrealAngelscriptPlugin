@@ -1647,4 +1647,249 @@ namespace AngelscriptPerfBench
 		}
 		return Acc;
 	}
+
+	// ---- Delegates (16 benchmarks: Single-cast, Multicast, Parameter Marshaling & Payload) ----
+
+	struct FPerfSingleDelCppReceiver
+	{
+		int32 Acc = 0;
+
+		FORCENOINLINE void HandleInt(const int32 Value) { Acc += (Value & 7); }
+		FORCENOINLINE int32 TransformInt(const int32 Value) const { return (Value & 15) + 1; }
+	};
+
+	struct FPerfDelCppStruct
+	{
+		int32 A = 0;
+		FVector Pos = FVector::ZeroVector;
+		FString Tag;
+	};
+
+	struct FPerfMarshalCppReceiver
+	{
+		int32 Acc = 0;
+
+		FORCENOINLINE void OnNoParam() { Acc += 1; }
+
+		FORCENOINLINE void OnMultiPrim(const int32 A, const int32 B, const float C, const bool D)
+		{
+			(void)C;
+			Acc += (A & 3) + (B & 3) + (D ? 1 : 0);
+		}
+
+		FORCENOINLINE void OnString(FString Text) { Acc += Text.Len(); }
+		FORCENOINLINE void OnVector(const FVector Pos) { Acc += static_cast<int32>(Pos.X); }
+		FORCENOINLINE void OnStructOut(const FPerfDelCppStruct& Data, int32& OutSum) const { OutSum += Data.A + Data.Tag.Len(); }
+		FORCENOINLINE void OnPayload(const int32 Value) { Acc += Value; }
+	};
+
+	FORCENOINLINE inline int32 Cpp_Perf_SingleDelegate_Execute(const int32 Loop)
+	{
+		FPerfSingleDelCppReceiver Recv;
+		TDelegate<void(int32)> Del;
+		Del.BindRaw(&Recv, &FPerfSingleDelCppReceiver::HandleInt);
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			Del.Execute(i);
+		}
+		return Recv.Acc;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_SingleDelegate_ExecuteIfBound(const int32 Loop)
+	{
+		FPerfSingleDelCppReceiver Recv;
+		TDelegate<void(int32)> Del;
+		Del.BindRaw(&Recv, &FPerfSingleDelCppReceiver::HandleInt);
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			Del.ExecuteIfBound(i);
+		}
+		return Recv.Acc;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_SingleDelegate_UnboundIfBound(const int32 Loop)
+	{
+		TDelegate<void(int32)> Del;
+		int32 Acc = 0;
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			Del.ExecuteIfBound(i);
+			Acc += (i & 1);
+		}
+		return Acc;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_SingleDelegate_RetVal(const int32 Loop)
+	{
+		FPerfSingleDelCppReceiver Recv;
+		TDelegate<int32(int32)> Del;
+		Del.BindRaw(&Recv, &FPerfSingleDelCppReceiver::TransformInt);
+		int32 Acc = 0;
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			Acc += Del.Execute(i);
+		}
+		return Acc;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_SingleDelegate_BindUnbindChurn(const int32 Loop)
+	{
+		FPerfSingleDelCppReceiver Recv;
+		TDelegate<void(int32)> Del;
+		int32 BoundHits = 0;
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			Del.BindRaw(&Recv, &FPerfSingleDelCppReceiver::HandleInt);
+			if (Del.IsBound())
+			{
+				BoundHits += 1;
+			}
+			Del.Unbind();
+		}
+		return BoundHits;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_MultiDelegate_Broadcast0(const int32 Loop)
+	{
+		TMulticastDelegate<void(int32)> Ev;
+		int32 Acc = 0;
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			Ev.Broadcast(i);
+			Acc += (i & 1);
+		}
+		return Acc;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_MultiDelegate_BroadcastN(const int32 Loop, const int32 ListenerCount)
+	{
+		TMulticastDelegate<void(int32)> Ev;
+		TArray<FPerfSingleDelCppReceiver> Receivers;
+		Receivers.SetNum(ListenerCount);
+		for (int32 k = 0; k < ListenerCount; ++k)
+		{
+			Ev.AddRaw(&Receivers[k], &FPerfSingleDelCppReceiver::HandleInt);
+		}
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			Ev.Broadcast(i);
+		}
+		int32 Total = 0;
+		for (int32 k = 0; k < ListenerCount; ++k)
+		{
+			Total += Receivers[k].Acc;
+		}
+		return Total;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_MultiDelegate_Broadcast1(const int32 Loop)
+	{
+		return Cpp_Perf_MultiDelegate_BroadcastN(Loop, 1);
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_MultiDelegate_Broadcast4(const int32 Loop)
+	{
+		return Cpp_Perf_MultiDelegate_BroadcastN(Loop, 4);
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_MultiDelegate_Broadcast16(const int32 Loop)
+	{
+		return Cpp_Perf_MultiDelegate_BroadcastN(Loop, 16);
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_MultiDelegate_AddRemoveChurn(const int32 Loop)
+	{
+		FPerfSingleDelCppReceiver Recv;
+		TMulticastDelegate<void(int32)> Ev;
+		int32 Hits = 0;
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			const FDelegateHandle Handle = Ev.AddRaw(&Recv, &FPerfSingleDelCppReceiver::HandleInt);
+			if (Ev.IsBound())
+			{
+				Hits += 1;
+			}
+			Ev.Remove(Handle);
+		}
+		return Hits;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_Delegate_Params_NoParam(const int32 Loop)
+	{
+		FPerfMarshalCppReceiver R;
+		TDelegate<void()> D;
+		D.BindRaw(&R, &FPerfMarshalCppReceiver::OnNoParam);
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			D.Execute();
+		}
+		return R.Acc;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_Delegate_Params_MultiPrim(const int32 Loop)
+	{
+		FPerfMarshalCppReceiver R;
+		TDelegate<void(int32, int32, float, bool)> D;
+		D.BindRaw(&R, &FPerfMarshalCppReceiver::OnMultiPrim);
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			D.Execute(i, i + 1, 1.5f, (i & 1) == 0);
+		}
+		return R.Acc;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_Delegate_Params_String(const int32 Loop)
+	{
+		FPerfMarshalCppReceiver R;
+		TDelegate<void(FString)> D;
+		D.BindRaw(&R, &FPerfMarshalCppReceiver::OnString);
+		const FString Sample(TEXT("PerfDelegatePayload"));
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			D.Execute(Sample);
+		}
+		return R.Acc;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_Delegate_Params_Vector(const int32 Loop)
+	{
+		FPerfMarshalCppReceiver R;
+		TDelegate<void(FVector)> D;
+		D.BindRaw(&R, &FPerfMarshalCppReceiver::OnVector);
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			D.Execute(FVector(static_cast<double>(i & 7), 2.0, 3.0));
+		}
+		return R.Acc;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_Delegate_Params_StructAndOutRef(const int32 Loop)
+	{
+		FPerfMarshalCppReceiver R;
+		TDelegate<void(const FPerfDelCppStruct&, int32&)> D;
+		D.BindRaw(&R, &FPerfMarshalCppReceiver::OnStructOut);
+		FPerfDelCppStruct Data;
+		Data.A = 3;
+		Data.Pos = FVector(1.0, 2.0, 3.0);
+		Data.Tag = TEXT("Tag");
+		int32 OutSum = 0;
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			D.Execute(Data, OutSum);
+		}
+		return OutSum;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_Delegate_WithPayload(const int32 Loop)
+	{
+		FPerfMarshalCppReceiver R;
+		TDelegate<void()> Del;
+		const int32 Payload = 3;
+		Del.BindRaw(&R, &FPerfMarshalCppReceiver::OnPayload, Payload);
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			Del.ExecuteIfBound();
+		}
+		return R.Acc;
+	}
 }

@@ -88,3 +88,63 @@ TEST_CASE("AngelscriptCore.Sema.DelegateDiagnostics.MulticastRetValRejected", "[
 	CHECK(DelegateDiagnosticsTests::HasDiagnostic(Diagnostics,
 		static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDeclarationDiagnostic::UnsupportedDelegateDeclarationForm)));
 }
+
+TEST_CASE("AngelscriptCore.Sema.DelegateDiagnostics.InvalidMacroFormsTable", "[Sema][DelegateDiagnostics]")
+{
+	struct FInvalidMacroCase
+	{
+		const TCHAR* Name;
+		const TCHAR* Source;
+		AS_NAMESPACE_QUALIFIER asEDeclarationDiagnostic ExpectedDiagnostic;
+	};
+
+	static const FInvalidMacroCase Cases[] =
+	{
+		{
+			TEXT("OrdinaryArityTen.as"),
+			TEXT("DECLARE_DELEGATE_TenParams(FBadTen, int, int, int, int, int, int, int, int, int, int); class AfterBad {}"),
+			AS_NAMESPACE_QUALIFIER asEDeclarationDiagnostic::UnsupportedDelegateDeclarationForm,
+		},
+		{
+			TEXT("DynamicArityTen.as"),
+			TEXT("DECLARE_DYNAMIC_DELEGATE_TenParams(FBadDynTen, int, A0, int, A1, int, A2, int, A3, int, A4, int, A5, int, A6, int, A7, int, A8, int, A9); class AfterBad {}"),
+			AS_NAMESPACE_QUALIFIER asEDeclarationDiagnostic::UnsupportedDelegateDeclarationForm,
+		},
+		{
+			TEXT("DynamicMulticastRetVal.as"),
+			TEXT("DECLARE_DYNAMIC_MULTICAST_DELEGATE_RetVal(int, FBadDynMultiRet); class AfterBad {}"),
+			AS_NAMESPACE_QUALIFIER asEDeclarationDiagnostic::UnsupportedDelegateDeclarationForm,
+		},
+		{
+			TEXT("DynamicMulticastRetValOneParam.as"),
+			TEXT("DECLARE_DYNAMIC_MULTICAST_DELEGATE_RetVal_OneParam(int, FBadDynMultiRetOne, int, Value); class AfterBad {}"),
+			AS_NAMESPACE_QUALIFIER asEDeclarationDiagnostic::UnsupportedDelegateDeclarationForm,
+		},
+		{
+			TEXT("OneParamTooFewArgs.as"),
+			TEXT("DECLARE_DELEGATE_OneParam(FBadOneFew); class AfterBad {}"),
+			AS_NAMESPACE_QUALIFIER asEDeclarationDiagnostic::InvalidCallable,
+		},
+		{
+			TEXT("OneParamTooManyArgs.as"),
+			TEXT("DECLARE_DELEGATE_OneParam(FBadOneMany, int, float); class AfterBad {}"),
+			AS_NAMESPACE_QUALIFIER asEDeclarationDiagnostic::InvalidCallable,
+		},
+		{
+			TEXT("DynamicOneParamMissingName.as"),
+			TEXT("DECLARE_DYNAMIC_DELEGATE_OneParam(FBadDynMissingName, int); class AfterBad {}"),
+			AS_NAMESPACE_QUALIFIER asEDeclarationDiagnostic::InvalidCallable,
+		},
+	};
+
+	for (const FInvalidMacroCase& Case : Cases)
+	{
+		CAPTURE(TCHAR_TO_UTF8(Case.Name));
+		DelegateDiagnosticsTests::FSessionRun Run({{Case.Name, Case.Source}});
+		CHECK(Run.Session->CloseDeclarationBarrier());
+		CHECK_FALSE(Run.Session->ResolveDeclarations(1));
+		REQUIRE((Run.Records(TEXT("AfterBad")).Num()) == (1));
+		const auto Diagnostics = DelegateDiagnosticsTests::GetDiagnostics(Run);
+		CHECK(DelegateDiagnosticsTests::HasDiagnostic(Diagnostics, static_cast<asUINT>(Case.ExpectedDiagnostic)));
+	}
+}

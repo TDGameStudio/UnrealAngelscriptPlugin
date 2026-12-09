@@ -1,87 +1,62 @@
 /**
  * @version v1
- * @summary UE-AS frontend feature coverage for DynamicDelegateMultiParam.
+ * @summary Multi-parameter dynamic single-cast and multicast delegates (2, 4, 6, 9 params).
  * @topic Unreal
- * @topic Features
+ * @topic UnrealApiBind
  */
 /**
- * @begin reflection-decl
- * @summary Verify UE reflection declaration for DynamicDelegateMultiParam.
- * @topic Unreal
+ * @begin multi-param-argument-order
+ * @summary Verify exact argument ordering and values across 2, 4, 6, and 9 parameter dynamic delegates.
  */
-struct FUF_94_DynamicDelegateM_Record
+DECLARE_DYNAMIC_DELEGATE_FourParams(FDel4, int32, A, float32, B, bool, C, FName, D);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_SixParams(FMulti6, int32, P0, int32, P1, int32, P2, int32, P3, int32, P4, int32, P5);
+DECLARE_DYNAMIC_DELEGATE_RetVal_NineParams(int32, FRet9, int32, P0, int32, P1, int32, P2, int32, P3, int32, P4, int32, P5, int32, P6, int32, P7, int32, P8);
+
+UCLASS()
+class UMultiParamReceiver : UObject
 {
-	UPROPERTY()
-	int32 Code = 94;
-	UPROPERTY()
-	FString Label = "UF_94_DynamicDelegateM";
-}
-class UUF_94_DynamicDelegateM_Host : UObject
-{
-	UPROPERTY()
-	FUF_94_DynamicDelegateM_Record Record;
+	int32 Check4 = 0;
+	int32 Weighted6 = 0;
+
 	UFUNCTION()
-	int32 ReadCode() const { return Record.Code; }
-}
-bool Verify_UF_94_DynamicDelegateM_Decl()
-{
-	return UUF_94_DynamicDelegateM_Host::StaticClass() != nullptr;
-}
-/** @end */
-/**
- * @begin cdo-defaults
- * @summary Verify CDO default property initialization for DynamicDelegateMultiParam.
- * @topic Unreal
- */
-class AUF_94_DynamicDelegateM_Actor : AActor
-{
-	UPROPERTY()
-	int32 InitialValue = 104;
-	UPROPERTY()
-	bool bEnabled = true;
-	AUF_94_DynamicDelegateM_Actor()
+	void Handle4(int32 A, float32 B, bool C, FName D)
 	{
-		bReplicates = false;
+		if (A == 10 && B == 1.5f && C && D == FName("Four"))
+		{
+			Check4 = 1;
+		}
+	}
+
+	UFUNCTION()
+	void Handle6(int32 P0, int32 P1, int32 P2, int32 P3, int32 P4, int32 P5)
+	{
+		Weighted6 = P0 * 1 + P1 * 2 + P2 * 3 + P3 * 4 + P4 * 5 + P5 * 6;
+	}
+
+	UFUNCTION()
+	int32 Sum9(int32 P0, int32 P1, int32 P2, int32 P3, int32 P4, int32 P5, int32 P6, int32 P7, int32 P8)
+	{
+		return P0 + P1 + P2 + P3 + P4 + P5 + P6 + P7 + P8;
 	}
 }
-bool Verify_UF_94_DynamicDelegateM_CDO()
+
+int VerifyGroup()
 {
-	return AUF_94_DynamicDelegateM_Actor::StaticClass() != nullptr;
-}
-/** @end */
-/**
- * @begin runtime-behavior
- * @summary Verify runtime execution behavior for DynamicDelegateMultiParam.
- * @topic Unreal
- */
-struct FUF_94_DynamicDelegateM_Runtime
-{
-	TArray<int32> Samples;
-	void Push(int32 V) { Samples.Add(V); }
-	int32 Total() const
-	{
-		int32 Sum = 0;
-		for (int32 V : Samples) { Sum += V; }
-		return Sum;
-	}
-}
-bool Verify_UF_94_DynamicDelegateM_Runtime()
-{
-	FUF_94_DynamicDelegateM_Runtime R;
-	R.Push(94);
-	R.Push(96);
-	return R.Total() == 190;
-}
-/** @end */
-/**
- * @begin fstring-format
- * @summary Verify f-string formatting and reflection metadata for DynamicDelegateMultiParam.
- * @topic Unreal
- */
-bool Verify_UF_94_DynamicDelegateM_Format()
-{
-	int32 N = 94;
-	FString Msg = FString::Format("Features_{}", N);
-	return Msg.Len() > 0 && Msg.Contains("Features");
+	UMultiParamReceiver R = Cast<UMultiParamReceiver>(NewObject(GetTransientPackage(), UMultiParamReceiver::StaticClass()));
+
+	FDel4 D4;
+	D4.BindUFunction(R, FName("Handle4"));
+	D4.Execute(10, 1.5f, true, FName("Four"));
+	if (R.Check4 != 1) return 1;
+
+	FMulti6 M6;
+	M6.AddDynamic(R, FName("Handle6"));
+	M6.Broadcast(1, 2, 3, 4, 5, 6);
+	if (R.Weighted6 != 91) return 2;
+
+	FRet9 D9;
+	D9.BindUFunction(R, FName("Sum9"));
+	if (D9.Execute(1, 2, 3, 4, 5, 6, 7, 8, 9) != 45) return 3;
+	return 0;
 }
 /** @end */

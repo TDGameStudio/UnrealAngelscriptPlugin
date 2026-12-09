@@ -821,6 +821,40 @@ namespace AngelscriptPerfCompareTests_Private
 		Specs.Add({ TEXT("WeakObjectPtrResolve"), TEXT("GameplayHotspots"), "Perf_UnrealGameplayHotspots", "Perf_WeakObjectPtrResolve", EJITArgKind::Int32, false, 50000, 5,
 			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_WeakObjectPtrResolve(N)); } });
 
+		// 7. Delegates (16 benchmarks: Single-cast, Multicast, Parameter Marshaling & Payload)
+		Specs.Add({ TEXT("SingleDelegate_Execute"), TEXT("Delegates"), "Perf_DelegatesSingleCast", "Perf_SingleDelegate_Execute", EJITArgKind::Int32, false, 5000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_SingleDelegate_Execute(N)); } });
+		Specs.Add({ TEXT("SingleDelegate_ExecuteIfBound"), TEXT("Delegates"), "Perf_DelegatesSingleCast", "Perf_SingleDelegate_ExecuteIfBound", EJITArgKind::Int32, false, 5000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_SingleDelegate_ExecuteIfBound(N)); } });
+		Specs.Add({ TEXT("SingleDelegate_UnboundIfBound"), TEXT("Delegates"), "Perf_DelegatesSingleCast", "Perf_SingleDelegate_UnboundIfBound", EJITArgKind::Int32, false, 20000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_SingleDelegate_UnboundIfBound(N)); } });
+		Specs.Add({ TEXT("SingleDelegate_RetVal"), TEXT("Delegates"), "Perf_DelegatesSingleCast", "Perf_SingleDelegate_RetVal", EJITArgKind::Int32, false, 5000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_SingleDelegate_RetVal(N)); } });
+		Specs.Add({ TEXT("SingleDelegate_BindUnbindChurn"), TEXT("Delegates"), "Perf_DelegatesSingleCast", "Perf_SingleDelegate_BindUnbindChurn", EJITArgKind::Int32, false, 5000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_SingleDelegate_BindUnbindChurn(N)); } });
+		Specs.Add({ TEXT("MultiDelegate_Broadcast0"), TEXT("Delegates"), "Perf_DelegatesMulticast", "Perf_MultiDelegate_Broadcast0", EJITArgKind::Int32, false, 20000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_MultiDelegate_Broadcast0(N)); } });
+		Specs.Add({ TEXT("MultiDelegate_Broadcast1"), TEXT("Delegates"), "Perf_DelegatesMulticast", "Perf_MultiDelegate_Broadcast1", EJITArgKind::Int32, false, 5000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_MultiDelegate_Broadcast1(N)); } });
+		Specs.Add({ TEXT("MultiDelegate_Broadcast4"), TEXT("Delegates"), "Perf_DelegatesMulticast", "Perf_MultiDelegate_Broadcast4", EJITArgKind::Int32, false, 5000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_MultiDelegate_Broadcast4(N)); } });
+		Specs.Add({ TEXT("MultiDelegate_Broadcast16"), TEXT("Delegates"), "Perf_DelegatesMulticast", "Perf_MultiDelegate_Broadcast16", EJITArgKind::Int32, false, 1000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_MultiDelegate_Broadcast16(N)); } });
+		Specs.Add({ TEXT("MultiDelegate_AddRemoveChurn"), TEXT("Delegates"), "Perf_DelegatesMulticast", "Perf_MultiDelegate_AddRemoveChurn", EJITArgKind::Int32, false, 5000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_MultiDelegate_AddRemoveChurn(N)); } });
+		Specs.Add({ TEXT("Delegate_Params_NoParam"), TEXT("Delegates"), "Perf_DelegatesMarshalingAndInterop", "Perf_Delegate_Params_NoParam", EJITArgKind::Int32, false, 5000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_Delegate_Params_NoParam(N)); } });
+		Specs.Add({ TEXT("Delegate_Params_MultiPrim"), TEXT("Delegates"), "Perf_DelegatesMarshalingAndInterop", "Perf_Delegate_Params_MultiPrim", EJITArgKind::Int32, false, 5000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_Delegate_Params_MultiPrim(N)); } });
+		Specs.Add({ TEXT("Delegate_Params_String"), TEXT("Delegates"), "Perf_DelegatesMarshalingAndInterop", "Perf_Delegate_Params_String", EJITArgKind::Int32, false, 2000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_Delegate_Params_String(N)); } });
+		Specs.Add({ TEXT("Delegate_Params_Vector"), TEXT("Delegates"), "Perf_DelegatesMarshalingAndInterop", "Perf_Delegate_Params_Vector", EJITArgKind::Int32, false, 5000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_Delegate_Params_Vector(N)); } });
+		Specs.Add({ TEXT("Delegate_Params_StructAndOutRef"), TEXT("Delegates"), "Perf_DelegatesMarshalingAndInterop", "Perf_Delegate_Params_StructAndOutRef", EJITArgKind::Int32, false, 2000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_Delegate_Params_StructAndOutRef(N)); } });
+		Specs.Add({ TEXT("Delegate_WithPayload"), TEXT("Delegates"), "Perf_DelegatesMarshalingAndInterop", "Perf_Delegate_WithPayload", EJITArgKind::Int32, false, 5000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_Delegate_WithPayload(N)); } });
+
 		return Specs;
 	}
 }

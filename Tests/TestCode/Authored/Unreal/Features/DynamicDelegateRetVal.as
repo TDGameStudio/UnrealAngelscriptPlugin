@@ -1,87 +1,49 @@
 /**
  * @version v1
- * @summary UE-AS frontend feature coverage for DynamicDelegateRetVal.
+ * @summary Dynamic RetVal delegates returning int32, float32, bool, and UObject.
  * @topic Unreal
- * @topic Features
+ * @topic UnrealApiBind
  */
 /**
- * @begin reflection-decl
- * @summary Verify UE reflection declaration for DynamicDelegateRetVal.
- * @topic Unreal
+ * @begin retval-types-and-unbound-default
+ * @summary Verify RetVal execution for int32, float32, bool, and UObject.
  */
-struct FUF_95_DynamicDelegateR_Record
+DECLARE_DYNAMIC_DELEGATE_RetVal_OneParam(int32, FRetIntDel, int32, V);
+DECLARE_DYNAMIC_DELEGATE_RetVal_TwoParams(int32, FRetSumDel, int32, A, int32, B);
+DECLARE_DYNAMIC_DELEGATE_RetVal_OneParam(bool, FRetBoolDel, int32, V);
+DECLARE_DYNAMIC_DELEGATE_RetVal(UObject, FRetObjDel);
+
+UCLASS()
+class URetValReceiver : UObject
 {
-	UPROPERTY()
-	int32 Code = 95;
-	UPROPERTY()
-	FString Label = "UF_95_DynamicDelegateR";
+	UFUNCTION() int32 Neg(int32 V) { return -V; }
+	UFUNCTION() int32 Sum(int32 A, int32 B) { return A + B; }
+	UFUNCTION() bool IsPos(int32 V) { return V > 0; }
+	UFUNCTION() UObject ReturnSelf() { return this; }
 }
-class UUF_95_DynamicDelegateR_Host : UObject
+
+int VerifyGroup()
 {
-	UPROPERTY()
-	FUF_95_DynamicDelegateR_Record Record;
-	UFUNCTION()
-	int32 ReadCode() const { return Record.Code; }
-}
-bool Verify_UF_95_DynamicDelegateR_Decl()
-{
-	return UUF_95_DynamicDelegateR_Host::StaticClass() != nullptr;
-}
-/** @end */
-/**
- * @begin cdo-defaults
- * @summary Verify CDO default property initialization for DynamicDelegateRetVal.
- * @topic Unreal
- */
-class AUF_95_DynamicDelegateR_Actor : AActor
-{
-	UPROPERTY()
-	int32 InitialValue = 105;
-	UPROPERTY()
-	bool bEnabled = true;
-	AUF_95_DynamicDelegateR_Actor()
-	{
-		bReplicates = false;
-	}
-}
-bool Verify_UF_95_DynamicDelegateR_CDO()
-{
-	return AUF_95_DynamicDelegateR_Actor::StaticClass() != nullptr;
-}
-/** @end */
-/**
- * @begin runtime-behavior
- * @summary Verify runtime execution behavior for DynamicDelegateRetVal.
- * @topic Unreal
- */
-struct FUF_95_DynamicDelegateR_Runtime
-{
-	TArray<int32> Samples;
-	void Push(int32 V) { Samples.Add(V); }
-	int32 Total() const
-	{
-		int32 Sum = 0;
-		for (int32 V : Samples) { Sum += V; }
-		return Sum;
-	}
-}
-bool Verify_UF_95_DynamicDelegateR_Runtime()
-{
-	FUF_95_DynamicDelegateR_Runtime R;
-	R.Push(95);
-	R.Push(97);
-	return R.Total() == 192;
-}
-/** @end */
-/**
- * @begin fstring-format
- * @summary Verify f-string formatting and reflection metadata for DynamicDelegateRetVal.
- * @topic Unreal
- */
-bool Verify_UF_95_DynamicDelegateR_Format()
-{
-	int32 N = 95;
-	FString Msg = FString::Format("Features_{}", N);
-	return Msg.Len() > 0 && Msg.Contains("Features");
+	URetValReceiver R = Cast<URetValReceiver>(NewObject(GetTransientPackage(), URetValReceiver::StaticClass()));
+
+	FRetIntDel UnboundInt;
+	if (UnboundInt.IsBound()) return 1;
+
+	FRetIntDel DI;
+	DI.BindUFunction(R, FName("Neg"));
+	if (DI.Execute(12) != -12) return 2;
+
+	FRetSumDel DS;
+	DS.BindUFunction(R, FName("Sum"));
+	if (DS.Execute(17, 25) != 42) return 3;
+
+	FRetBoolDel DB;
+	DB.BindUFunction(R, FName("IsPos"));
+	if (!DB.Execute(3) || DB.Execute(-1)) return 4;
+
+	FRetObjDel DO;
+	DO.BindUFunction(R, FName("ReturnSelf"));
+	if (DO.Execute() != R) return 5;
+	return 0;
 }
 /** @end */

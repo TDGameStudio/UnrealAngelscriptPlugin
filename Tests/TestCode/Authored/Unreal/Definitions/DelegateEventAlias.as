@@ -1,87 +1,57 @@
 /**
  * @version v1
- * @summary UE-AS reflection definition coverage for DelegateEventAlias.
+ * @summary Dynamic multicast BlueprintAssignable event dispatcher on UObject.
  * @topic Unreal
- * @topic Definitions
+ * @topic UnrealApiBind
  */
 /**
- * @begin reflection-decl
- * @summary Verify UE reflection declaration for DelegateEventAlias.
- * @topic Unreal
+ * @begin blueprint-assignable-event-dispatcher
+ * @summary Verify UPROPERTY(BlueprintAssignable) dynamic multicast delegate dispatch and unbind.
  */
-struct FUD_103_DelegateEventAli_Record
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnHealthChangedEvent, int32, OldHp, int32, NewHp);
+
+UCLASS()
+class UHealthComponentMock : UObject
 {
-	UPROPERTY()
-	int32 Code = 303;
-	UPROPERTY()
-	FString Label = "UD_103_DelegateEventAli";
+	UPROPERTY(BlueprintAssignable)
+	FOnHealthChangedEvent OnHealthChanged;
+
+	int32 Hp = 100;
+
+	void SetHp(int32 NewHp)
+	{
+		int32 OldHp = Hp;
+		Hp = NewHp;
+		OnHealthChanged.Broadcast(OldHp, NewHp);
+	}
 }
-class UUD_103_DelegateEventAli_Host : UObject
+
+UCLASS()
+class UHealthObserverMock : UObject
 {
-	UPROPERTY()
-	FUD_103_DelegateEventAli_Record Record;
+	int32 LastDelta = 0;
+	int32 CallCount = 0;
+
 	UFUNCTION()
-	int32 ReadCode() const { return Record.Code; }
-}
-bool Verify_UD_103_DelegateEventAli_Decl()
-{
-	return UUD_103_DelegateEventAli_Host::StaticClass() != nullptr;
-}
-/** @end */
-/**
- * @begin cdo-defaults
- * @summary Verify CDO default property initialization for DelegateEventAlias.
- * @topic Unreal
- */
-class AUD_103_DelegateEventAli_Actor : AActor
-{
-	UPROPERTY()
-	int32 InitialValue = 313;
-	UPROPERTY()
-	bool bEnabled = true;
-	AUD_103_DelegateEventAli_Actor()
+	void HandleHealthChanged(int32 OldHp, int32 NewHp)
 	{
-		bReplicates = false;
+		LastDelta = NewHp - OldHp;
+		CallCount += 1;
 	}
 }
-bool Verify_UD_103_DelegateEventAli_CDO()
+
+int VerifyGroup()
 {
-	return AUD_103_DelegateEventAli_Actor::StaticClass() != nullptr;
-}
-/** @end */
-/**
- * @begin runtime-behavior
- * @summary Verify runtime execution behavior for DelegateEventAlias.
- * @topic Unreal
- */
-struct FUD_103_DelegateEventAli_Runtime
-{
-	TArray<int32> Samples;
-	void Push(int32 V) { Samples.Add(V); }
-	int32 Total() const
-	{
-		int32 Sum = 0;
-		for (int32 V : Samples) { Sum += V; }
-		return Sum;
-	}
-}
-bool Verify_UD_103_DelegateEventAli_Runtime()
-{
-	FUD_103_DelegateEventAli_Runtime R;
-	R.Push(303);
-	R.Push(305);
-	return R.Total() == 608;
-}
-/** @end */
-/**
- * @begin fstring-format
- * @summary Verify f-string formatting and reflection metadata for DelegateEventAlias.
- * @topic Unreal
- */
-bool Verify_UD_103_DelegateEventAli_Format()
-{
-	int32 N = 303;
-	FString Msg = FString::Format("Definitions_{}", N);
-	return Msg.Len() > 0 && Msg.Contains("Definitions");
+	UHealthComponentMock Comp = Cast<UHealthComponentMock>(NewObject(GetTransientPackage(), UHealthComponentMock::StaticClass()));
+	UHealthObserverMock Obs = Cast<UHealthObserverMock>(NewObject(GetTransientPackage(), UHealthObserverMock::StaticClass()));
+
+	Comp.OnHealthChanged.AddDynamic(Obs, FName("HandleHealthChanged"));
+	Comp.SetHp(75);
+	if (Obs.CallCount != 1 || Obs.LastDelta != -25) return 1;
+
+	Comp.OnHealthChanged.RemoveAll(Obs);
+	Comp.SetHp(50);
+	if (Obs.CallCount != 1) return 2;
+	return 0;
 }
 /** @end */

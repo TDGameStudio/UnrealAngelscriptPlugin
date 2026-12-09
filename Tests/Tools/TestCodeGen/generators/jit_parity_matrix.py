@@ -78,14 +78,14 @@ def build_theme() -> ThemeOutput:
         ),
         VersionTreeFile(
             filename='DelegatesEvents.as',
-            summary='StaticJIT D6: Dynamic delegates and multicast events.',
+            summary='StaticJIT D6: Dynamic delegates, RetVal, ExecuteIfBound, Unbind, copy isolation, and multicast events.',
             kind_topic="StaticJIT",
             extra_topics=("JITParity",),
             nodes=(
                 VersionNode(
                     version_tag='DelegatesEvents',
-                    summary='StaticJIT D6: Dynamic delegates and multicast events.',
-                    source_code='DECLARE_DYNAMIC_DELEGATE_OneParam(FD6SingleDelegate, int32, Value);\nDECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FD6MultiEvent, int32, Delta);\n\nclass UD6Listener : UObject\n{\n\tint32 Total = 0;\n\n\tUFUNCTION()\n\tvoid OnSingle(int32 Value)\n\t{\n\t\tTotal += Value * 2;\n\t}\n\n\tUFUNCTION()\n\tvoid OnMultiA(int32 Delta)\n\t{\n\t\tTotal += Delta;\n\t}\n\n\tUFUNCTION()\n\tvoid OnMultiB(int32 Delta)\n\t{\n\t\tTotal += Delta * 10;\n\t}\n}\n\nint32 D6_DelegateAndEventDispatch(int32 Seed)\n{\n\tUD6Listener Listener = Cast<UD6Listener>(NewObject(nullptr, UD6Listener::StaticClass()));\n\tFD6SingleDelegate SingleDel;\n\tSingleDel.BindUFunction(Listener, FName("OnSingle"));\n\tif (SingleDel.IsBound())\n\t{\n\t\tSingleDel.Execute(Seed);\n\t}\n\tSingleDel.Clear();\n\tint32 AfterClearBonus = SingleDel.IsBound() ? -100 : 1;\n\n\tFD6MultiEvent MultiEv;\n\tMultiEv.AddDynamic(Listener, FName("OnMultiA"));\n\tMultiEv.AddDynamic(Listener, FName("OnMultiB"));\n\tMultiEv.Broadcast(Seed + 1);\n\tMultiEv.Clear();\n\treturn Listener.Total + AfterClearBonus;\n}',
+                    summary='StaticJIT D6: Dynamic delegates, RetVal, ExecuteIfBound, Unbind, copy isolation, and multicast events.',
+                    source_code='DECLARE_DYNAMIC_DELEGATE_OneParam(FD6SingleDelegate, int32, Value);\nDECLARE_DYNAMIC_DELEGATE_RetVal_OneParam(int32, FD6RetValDelegate, int32, Value);\nDECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FD6MultiEvent, int32, Delta);\n\nclass UD6Listener : UObject\n{\n\tint32 Total = 0;\n\n\tUFUNCTION()\n\tvoid OnSingle(int32 Value)\n\t{\n\t\tTotal += Value * 2;\n\t}\n\n\tUFUNCTION()\n\tint32 OnRetVal(int32 Value)\n\t{\n\t\treturn Value * 3 + 1;\n\t}\n\n\tUFUNCTION()\n\tvoid OnMultiA(int32 Delta)\n\t{\n\t\tTotal += Delta;\n\t}\n\n\tUFUNCTION()\n\tvoid OnMultiB(int32 Delta)\n\t{\n\t\tTotal += Delta * 10;\n\t}\n}\n\nint32 D6_DelegateAndEventDispatch(int32 Seed)\n{\n\tUD6Listener Listener = Cast<UD6Listener>(NewObject(nullptr, UD6Listener::StaticClass()));\n\tFD6SingleDelegate SingleDel;\n\tSingleDel.ExecuteIfBound(Seed);\n\tSingleDel.BindUFunction(Listener, FName("OnSingle"));\n\tif (SingleDel.IsBound())\n\t{\n\t\tSingleDel.Execute(Seed);\n\t}\n\tSingleDel.ExecuteIfBound(Seed + 2);\n\tFD6SingleDelegate SingleCopy = SingleDel;\n\tSingleDel.Clear();\n\tSingleCopy.ExecuteIfBound(1);\n\tint32 AfterClearBonus = SingleDel.IsBound() ? -100 : 1;\n\n\tFD6RetValDelegate RetDel;\n\tRetDel.BindUFunction(Listener, FName("OnRetVal"));\n\tint32 RetValRes = RetDel.Execute(Seed);\n\n\tFD6MultiEvent MultiEv;\n\tMultiEv.AddDynamic(Listener, FName("OnMultiA"));\n\tMultiEv.AddDynamic(Listener, FName("OnMultiB"));\n\tFD6MultiEvent MultiCopy = MultiEv;\n\tMultiEv.RemoveAll();\n\tMultiEv.Broadcast(Seed + 1);\n\tMultiCopy.Broadcast(2);\n\tMultiEv.Clear();\n\tMultiCopy.Clear();\n\treturn Listener.Total + AfterClearBonus + RetValRes;\n}',
                     extra_topics=("StaticJIT",),
                 ),
             ),

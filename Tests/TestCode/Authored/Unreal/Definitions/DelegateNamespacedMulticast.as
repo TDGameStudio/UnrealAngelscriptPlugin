@@ -1,87 +1,36 @@
 /**
  * @version v1
- * @summary UE-AS reflection definition coverage for DelegateNamespacedMulticast.
+ * @summary Multicast delegate targeting namespaced handler functions.
  * @topic Unreal
- * @topic Definitions
+ * @topic UnrealApiBind
  */
 /**
- * @begin reflection-decl
- * @summary Verify UE reflection declaration for DelegateNamespacedMulticast.
- * @topic Unreal
+ * @begin namespaced-multicast-delegate
+ * @summary Add, broadcast, and remove a namespaced multicast handler.
  */
-struct FUD_102_DelegateNamespac_Record
+DECLARE_MULTICAST_DELEGATE_OneParam(FNsOnAlert, int32);
+
+namespace DelNsMulti
 {
-	UPROPERTY()
-	int32 Code = 302;
-	UPROPERTY()
-	FString Label = "UD_102_DelegateNamespac";
-}
-class UUD_102_DelegateNamespac_Host : UObject
-{
-	UPROPERTY()
-	FUD_102_DelegateNamespac_Record Record;
-	UFUNCTION()
-	int32 ReadCode() const { return Record.Code; }
-}
-bool Verify_UD_102_DelegateNamespac_Decl()
-{
-	return UUD_102_DelegateNamespac_Host::StaticClass() != nullptr;
-}
-/** @end */
-/**
- * @begin cdo-defaults
- * @summary Verify CDO default property initialization for DelegateNamespacedMulticast.
- * @topic Unreal
- */
-class AUD_102_DelegateNamespac_Actor : AActor
-{
-	UPROPERTY()
-	int32 InitialValue = 312;
-	UPROPERTY()
-	bool bEnabled = true;
-	AUD_102_DelegateNamespac_Actor()
+	int32 GSeen = 0;
+
+	void HandleAlert(int32 Code)
 	{
-		bReplicates = false;
+		GSeen += Code;
 	}
 }
-bool Verify_UD_102_DelegateNamespac_CDO()
+
+int VerifyGroup()
 {
-	return AUD_102_DelegateNamespac_Actor::StaticClass() != nullptr;
-}
-/** @end */
-/**
- * @begin runtime-behavior
- * @summary Verify runtime execution behavior for DelegateNamespacedMulticast.
- * @topic Unreal
- */
-struct FUD_102_DelegateNamespac_Runtime
-{
-	TArray<int32> Samples;
-	void Push(int32 V) { Samples.Add(V); }
-	int32 Total() const
-	{
-		int32 Sum = 0;
-		for (int32 V : Samples) { Sum += V; }
-		return Sum;
-	}
-}
-bool Verify_UD_102_DelegateNamespac_Runtime()
-{
-	FUD_102_DelegateNamespac_Runtime R;
-	R.Push(302);
-	R.Push(304);
-	return R.Total() == 606;
-}
-/** @end */
-/**
- * @begin fstring-format
- * @summary Verify f-string formatting and reflection metadata for DelegateNamespacedMulticast.
- * @topic Unreal
- */
-bool Verify_UD_102_DelegateNamespac_Format()
-{
-	int32 N = 302;
-	FString Msg = FString::Format("Definitions_{}", N);
-	return Msg.Len() > 0 && Msg.Contains("Definitions");
+	DelNsMulti::GSeen = 0;
+	FNsOnAlert OnAlert;
+	uint64 H = OnAlert.Add(DelNsMulti::HandleAlert);
+	OnAlert.Broadcast(7);
+	OnAlert.Broadcast(3);
+	if (DelNsMulti::GSeen != 10) return 1;
+	OnAlert.Remove(H);
+	OnAlert.Clear();
+	if (OnAlert.IsBound()) return 2;
+	return 0;
 }
 /** @end */

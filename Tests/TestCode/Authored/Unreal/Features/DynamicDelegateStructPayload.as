@@ -1,87 +1,72 @@
 /**
  * @version v1
- * @summary UE-AS frontend feature coverage for DynamicDelegateStructPayload.
+ * @summary Dynamic delegates passing plain and nested USTRUCT payloads by value and const ref.
  * @topic Unreal
- * @topic Features
+ * @topic UnrealApiBind
  */
 /**
- * @begin reflection-decl
- * @summary Verify UE reflection declaration for DynamicDelegateStructPayload.
- * @topic Unreal
+ * @begin nested-ustruct-value-and-const-ref
+ * @summary Pass nested USTRUCT containing FVector, FString, and TArray<int32> through single and multicast delegates.
  */
-struct FUF_100_DynamicDelegateS_Record
+USTRUCT()
+struct FInnerMetric
 {
-	UPROPERTY()
-	int32 Code = 100;
-	UPROPERTY()
-	FString Label = "UF_100_DynamicDelegateS";
+	UPROPERTY() FVector Pos;
+	UPROPERTY() TArray<int32> Samples;
 }
-class UUF_100_DynamicDelegateS_Host : UObject
+
+USTRUCT()
+struct FOuterPayload
 {
-	UPROPERTY()
-	FUF_100_DynamicDelegateS_Record Record;
+	UPROPERTY() FString Name;
+	UPROPERTY() FInnerMetric Metric;
+}
+
+DECLARE_DYNAMIC_DELEGATE_OneParam(FStructByValDel, FOuterPayload, Payload);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FStructConstRefMulti, const FOuterPayload&, Payload);
+
+UCLASS()
+class UStructPayloadReceiver : UObject
+{
+	FString LastName;
+	int32 SampleSum = 0;
+	float64 LastX = 0.0;
+
 	UFUNCTION()
-	int32 ReadCode() const { return Record.Code; }
-}
-bool Verify_UF_100_DynamicDelegateS_Decl()
-{
-	return UUF_100_DynamicDelegateS_Host::StaticClass() != nullptr;
-}
-/** @end */
-/**
- * @begin cdo-defaults
- * @summary Verify CDO default property initialization for DynamicDelegateStructPayload.
- * @topic Unreal
- */
-class AUF_100_DynamicDelegateS_Actor : AActor
-{
-	UPROPERTY()
-	int32 InitialValue = 110;
-	UPROPERTY()
-	bool bEnabled = true;
-	AUF_100_DynamicDelegateS_Actor()
+	void OnByVal(FOuterPayload Payload)
 	{
-		bReplicates = false;
+		LastName = Payload.Name;
+		LastX = Payload.Metric.Pos.X;
+		for (int32 S : Payload.Metric.Samples) SampleSum += S;
+	}
+
+	UFUNCTION()
+	void OnConstRef(const FOuterPayload& Payload)
+	{
+		LastName = Payload.Name + "_Ref";
+		for (int32 S : Payload.Metric.Samples) SampleSum += S;
 	}
 }
-bool Verify_UF_100_DynamicDelegateS_CDO()
+
+int VerifyGroup()
 {
-	return AUF_100_DynamicDelegateS_Actor::StaticClass() != nullptr;
-}
-/** @end */
-/**
- * @begin runtime-behavior
- * @summary Verify runtime execution behavior for DynamicDelegateStructPayload.
- * @topic Unreal
- */
-struct FUF_100_DynamicDelegateS_Runtime
-{
-	TArray<int32> Samples;
-	void Push(int32 V) { Samples.Add(V); }
-	int32 Total() const
-	{
-		int32 Sum = 0;
-		for (int32 V : Samples) { Sum += V; }
-		return Sum;
-	}
-}
-bool Verify_UF_100_DynamicDelegateS_Runtime()
-{
-	FUF_100_DynamicDelegateS_Runtime R;
-	R.Push(100);
-	R.Push(102);
-	return R.Total() == 202;
-}
-/** @end */
-/**
- * @begin fstring-format
- * @summary Verify f-string formatting and reflection metadata for DynamicDelegateStructPayload.
- * @topic Unreal
- */
-bool Verify_UF_100_DynamicDelegateS_Format()
-{
-	int32 N = 100;
-	FString Msg = FString::Format("Features_{}", N);
-	return Msg.Len() > 0 && Msg.Contains("Features");
+	UStructPayloadReceiver R = Cast<UStructPayloadReceiver>(NewObject(GetTransientPackage(), UStructPayloadReceiver::StaticClass()));
+
+	FOuterPayload P;
+	P.Name = "Packet";
+	P.Metric.Pos = FVector(9.0, 2.0, 1.0);
+	P.Metric.Samples.Add(10);
+	P.Metric.Samples.Add(20);
+
+	FStructByValDel D1;
+	D1.BindUFunction(R, FName("OnByVal"));
+	D1.Execute(P);
+	if (R.LastName != "Packet" || R.LastX != 9.0 || R.SampleSum != 30) return 1;
+
+	FStructConstRefMulti M1;
+	M1.AddDynamic(R, FName("OnConstRef"));
+	M1.Broadcast(P);
+	if (R.LastName != "Packet_Ref" || R.SampleSum != 60) return 2;
+	return 0;
 }
 /** @end */

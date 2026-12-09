@@ -17,13 +17,19 @@ FUNCDEF_TOKEN = re.compile(r"\bfuncdef\b")
 
 REQUIRED_TAGS = {
     "Language/Delegate/Declare": (
-        "declare-delegate",
-        "declare-delegate-with-parameter",
-        "declare-delegate-void",
+        "declare-single-void-arity-0-to-9",
+        "declare-single-retval-arity-0-to-9",
+        "declare-multicast-arity-0-to-9",
     ),
     "Language/Delegate/DeclareCompileFail": (
-        "leftover-delegate-keyword",
-        "leftover-delegate-keyword-with-parameter",
+        "removed-delegate-keyword-CompileFail",
+        "removed-event-keyword-CompileFail",
+        "unsupported-declare-event-CompileFail",
+        "multicast-retval-CompileFail",
+        "dynamic-multicast-retval-CompileFail",
+        "arity-ten-unsupported-CompileFail",
+        "arity-mismatch-too-few-CompileFail",
+        "arity-mismatch-too-many-CompileFail",
     ),
     "Language/Event/Declare": (
         "declare-event",

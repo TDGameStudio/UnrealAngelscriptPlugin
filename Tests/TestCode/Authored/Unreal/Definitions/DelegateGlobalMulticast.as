@@ -1,87 +1,57 @@
 /**
  * @version v1
- * @summary UE-AS reflection definition coverage for DelegateGlobalMulticast.
+ * @summary Global dynamic multicast delegate declaration, multi-listener broadcast, and RemoveAll/Clear.
  * @topic Unreal
- * @topic Definitions
+ * @topic UnrealApiBind
  */
 /**
- * @begin reflection-decl
- * @summary Verify UE reflection declaration for DelegateGlobalMulticast.
- * @topic Unreal
+ * @begin global-dynamic-multicast-lifecycle
+ * @summary AddDynamic, Broadcast, RemoveAll, and Clear on global multicast delegate.
  */
-struct FUD_100_DelegateGlobalMu_Record
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FGlobalMultiEvent, int32, Delta, FName, Tag);
+
+UCLASS()
+class UGlobalMultiReceiver : UObject
 {
-	UPROPERTY()
-	int32 Code = 300;
-	UPROPERTY()
-	FString Label = "UD_100_DelegateGlobalMu";
-}
-class UUD_100_DelegateGlobalMu_Host : UObject
-{
-	UPROPERTY()
-	FUD_100_DelegateGlobalMu_Record Record;
+	int32 Total = 0;
+	FName LastTag;
+
 	UFUNCTION()
-	int32 ReadCode() const { return Record.Code; }
-}
-bool Verify_UD_100_DelegateGlobalMu_Decl()
-{
-	return UUD_100_DelegateGlobalMu_Host::StaticClass() != nullptr;
-}
-/** @end */
-/**
- * @begin cdo-defaults
- * @summary Verify CDO default property initialization for DelegateGlobalMulticast.
- * @topic Unreal
- */
-class AUD_100_DelegateGlobalMu_Actor : AActor
-{
-	UPROPERTY()
-	int32 InitialValue = 310;
-	UPROPERTY()
-	bool bEnabled = true;
-	AUD_100_DelegateGlobalMu_Actor()
+	void HandleA(int32 Delta, FName Tag)
 	{
-		bReplicates = false;
+		Total += Delta;
+		LastTag = Tag;
+	}
+
+	UFUNCTION()
+	void HandleB(int32 Delta, FName Tag)
+	{
+		Total += Delta * 10;
+		LastTag = Tag;
 	}
 }
-bool Verify_UD_100_DelegateGlobalMu_CDO()
+
+int VerifyGroup()
 {
-	return AUD_100_DelegateGlobalMu_Actor::StaticClass() != nullptr;
-}
-/** @end */
-/**
- * @begin runtime-behavior
- * @summary Verify runtime execution behavior for DelegateGlobalMulticast.
- * @topic Unreal
- */
-struct FUD_100_DelegateGlobalMu_Runtime
-{
-	TArray<int32> Samples;
-	void Push(int32 V) { Samples.Add(V); }
-	int32 Total() const
-	{
-		int32 Sum = 0;
-		for (int32 V : Samples) { Sum += V; }
-		return Sum;
-	}
-}
-bool Verify_UD_100_DelegateGlobalMu_Runtime()
-{
-	FUD_100_DelegateGlobalMu_Runtime R;
-	R.Push(300);
-	R.Push(302);
-	return R.Total() == 602;
-}
-/** @end */
-/**
- * @begin fstring-format
- * @summary Verify f-string formatting and reflection metadata for DelegateGlobalMulticast.
- * @topic Unreal
- */
-bool Verify_UD_100_DelegateGlobalMu_Format()
-{
-	int32 N = 300;
-	FString Msg = FString::Format("Definitions_{}", N);
-	return Msg.Len() > 0 && Msg.Contains("Definitions");
+	UGlobalMultiReceiver R1 = Cast<UGlobalMultiReceiver>(NewObject(GetTransientPackage(), UGlobalMultiReceiver::StaticClass()));
+	UGlobalMultiReceiver R2 = Cast<UGlobalMultiReceiver>(NewObject(GetTransientPackage(), UGlobalMultiReceiver::StaticClass()));
+
+	FGlobalMultiEvent Event;
+	if (Event.IsBound()) return 1;
+
+	Event.AddDynamic(R1, FName("HandleA"));
+	Event.AddDynamic(R1, FName("HandleB"));
+	Event.AddDynamic(R2, FName("HandleA"));
+	if (!Event.IsBound()) return 3;
+
+	Event.Broadcast(2, FName("Tick"));
+	if (R1.Total != 22 || R2.Total != 2) return 4;
+	if (R1.LastTag != FName("Tick")) return 5;
+
+	Event.RemoveAll();
+	if (Event.IsBound()) return 6;
+	Event.Broadcast(1, FName("AfterRemoveAll"));
+	if (R1.Total != 22 || R2.Total != 2) return 7;
+	return 0;
 }
 /** @end */

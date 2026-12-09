@@ -18,7 +18,6 @@ GLOSSARY_LEAVES = (
     "Unreal/Strings",
     "Unreal/GarbageCollection",
     "Unreal/Input",
-    "Unreal/Events",
     "Unreal/Reflection",
     "Unreal/ActorClass",
     "Unreal/Hooks",

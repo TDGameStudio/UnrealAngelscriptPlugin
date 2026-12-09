@@ -25,6 +25,22 @@
 		"MapLargeLookup": { "enabled": true, "n": 20000, "repeats": 5 },
 		"TransformQuatChain": { "enabled": true, "n": 20000, "repeats": 5 },
 		"FormatString": { "enabled": true, "n": 5000, "repeats": 5 },
-		"WeakObjectPtrResolve": { "enabled": true, "n": 50000, "repeats": 5 }
+		"WeakObjectPtrResolve": { "enabled": true, "n": 50000, "repeats": 5 },
+		"SingleDelegate_Execute": { "enabled": true, "n": 5000, "repeats": 5 },
+		"SingleDelegate_ExecuteIfBound": { "enabled": true, "n": 5000, "repeats": 5 },
+		"SingleDelegate_UnboundIfBound": { "enabled": true, "n": 20000, "repeats": 5 },
+		"SingleDelegate_RetVal": { "enabled": true, "n": 5000, "repeats": 5 },
+		"SingleDelegate_BindUnbindChurn": { "enabled": true, "n": 5000, "repeats": 5 },
+		"MultiDelegate_Broadcast0": { "enabled": true, "n": 20000, "repeats": 5 },
+		"MultiDelegate_Broadcast1": { "enabled": true, "n": 5000, "repeats": 5 },
+		"MultiDelegate_Broadcast4": { "enabled": true, "n": 5000, "repeats": 5 },
+		"MultiDelegate_Broadcast16": { "enabled": true, "n": 1000, "repeats": 5 },
+		"MultiDelegate_AddRemoveChurn": { "enabled": true, "n": 5000, "repeats": 5 },
+		"Delegate_Params_NoParam": { "enabled": true, "n": 5000, "repeats": 5 },
+		"Delegate_Params_MultiPrim": { "enabled": true, "n": 5000, "repeats": 5 },
+		"Delegate_Params_String": { "enabled": true, "n": 2000, "repeats": 5 },
+		"Delegate_Params_Vector": { "enabled": true, "n": 5000, "repeats": 5 },
+		"Delegate_Params_StructAndOutRef": { "enabled": true, "n": 2000, "repeats": 5 },
+		"Delegate_WithPayload": { "enabled": true, "n": 5000, "repeats": 5 }
 	}
 }

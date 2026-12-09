@@ -1,87 +1,47 @@
 /**
  * @version v1
- * @summary UE-AS frontend feature coverage for DynamicDelegateUnbindAll.
+ * @summary Multicast RemoveAll and Clear checks.
  * @topic Unreal
- * @topic Features
+ * @topic UnrealApiBind
  */
 /**
- * @begin reflection-decl
- * @summary Verify UE reflection declaration for DynamicDelegateUnbindAll.
- * @topic Unreal
+ * @begin multicast-dedup-unbind-and-unbind-object
+ * @summary Verify AddDynamic multi-listener broadcast, RemoveAll, and re-adding a single receiver.
  */
-struct FUF_98_DynamicDelegateU_Record
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FUnbindTestEvent, int32, Value);
+
+UCLASS()
+class UUnbindReceiver : UObject
 {
-	UPROPERTY()
-	int32 Code = 98;
-	UPROPERTY()
-	FString Label = "UF_98_DynamicDelegateU";
+	int32 A = 0;
+	int32 B = 0;
+
+	UFUNCTION() void OnA(int32 Value) { A += Value; }
+	UFUNCTION() void OnB(int32 Value) { B += Value; }
 }
-class UUF_98_DynamicDelegateU_Host : UObject
+
+int VerifyGroup()
 {
-	UPROPERTY()
-	FUF_98_DynamicDelegateU_Record Record;
-	UFUNCTION()
-	int32 ReadCode() const { return Record.Code; }
-}
-bool Verify_UF_98_DynamicDelegateU_Decl()
-{
-	return UUF_98_DynamicDelegateU_Host::StaticClass() != nullptr;
-}
-/** @end */
-/**
- * @begin cdo-defaults
- * @summary Verify CDO default property initialization for DynamicDelegateUnbindAll.
- * @topic Unreal
- */
-class AUF_98_DynamicDelegateU_Actor : AActor
-{
-	UPROPERTY()
-	int32 InitialValue = 108;
-	UPROPERTY()
-	bool bEnabled = true;
-	AUF_98_DynamicDelegateU_Actor()
-	{
-		bReplicates = false;
-	}
-}
-bool Verify_UF_98_DynamicDelegateU_CDO()
-{
-	return AUF_98_DynamicDelegateU_Actor::StaticClass() != nullptr;
-}
-/** @end */
-/**
- * @begin runtime-behavior
- * @summary Verify runtime execution behavior for DynamicDelegateUnbindAll.
- * @topic Unreal
- */
-struct FUF_98_DynamicDelegateU_Runtime
-{
-	TArray<int32> Samples;
-	void Push(int32 V) { Samples.Add(V); }
-	int32 Total() const
-	{
-		int32 Sum = 0;
-		for (int32 V : Samples) { Sum += V; }
-		return Sum;
-	}
-}
-bool Verify_UF_98_DynamicDelegateU_Runtime()
-{
-	FUF_98_DynamicDelegateU_Runtime R;
-	R.Push(98);
-	R.Push(100);
-	return R.Total() == 198;
-}
-/** @end */
-/**
- * @begin fstring-format
- * @summary Verify f-string formatting and reflection metadata for DynamicDelegateUnbindAll.
- * @topic Unreal
- */
-bool Verify_UF_98_DynamicDelegateU_Format()
-{
-	int32 N = 98;
-	FString Msg = FString::Format("Features_{}", N);
-	return Msg.Len() > 0 && Msg.Contains("Features");
+	UUnbindReceiver R1 = Cast<UUnbindReceiver>(NewObject(GetTransientPackage(), UUnbindReceiver::StaticClass()));
+	UUnbindReceiver R2 = Cast<UUnbindReceiver>(NewObject(GetTransientPackage(), UUnbindReceiver::StaticClass()));
+
+	FUnbindTestEvent Ev;
+	Ev.AddDynamic(R1, FName("OnA"));
+	Ev.AddDynamic(R1, FName("OnB"));
+	Ev.AddDynamic(R2, FName("OnA"));
+
+	Ev.Broadcast(1);
+	if (R1.A != 1 || R1.B != 1 || R2.A != 1) return 1;
+
+	Ev.RemoveAll();
+	if (Ev.IsBound()) return 2;
+
+	Ev.AddDynamic(R2, FName("OnA"));
+	Ev.Broadcast(4);
+	if (R1.A != 1 || R1.B != 1 || R2.A != 5) return 3;
+
+	Ev.Clear();
+	if (Ev.IsBound()) return 4;
+	return 0;
 }
 /** @end */

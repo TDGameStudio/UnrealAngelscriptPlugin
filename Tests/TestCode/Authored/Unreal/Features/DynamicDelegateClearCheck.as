@@ -1,87 +1,41 @@
 /**
  * @version v1
- * @summary UE-AS frontend feature coverage for DynamicDelegateClearCheck.
+ * @summary Dynamic delegate IsBound and Clear state machine checks.
  * @topic Unreal
- * @topic Features
+ * @topic UnrealApiBind
  */
 /**
- * @begin reflection-decl
- * @summary Verify UE reflection declaration for DynamicDelegateClearCheck.
- * @topic Unreal
+ * @begin clear-and-rebind-cycles
+ * @summary Verify default unbound state, BindUFunction, Execute, and Clear().
  */
-struct FUF_99_DynamicDelegateC_Record
+DECLARE_DYNAMIC_DELEGATE_OneParam(FFeatClearDel, int32, Delta);
+
+UCLASS()
+class UFeatClearReceiver : UObject
 {
-	UPROPERTY()
-	int32 Code = 99;
-	UPROPERTY()
-	FString Label = "UF_99_DynamicDelegateC";
-}
-class UUF_99_DynamicDelegateC_Host : UObject
-{
-	UPROPERTY()
-	FUF_99_DynamicDelegateC_Record Record;
+	int32 Sum = 0;
+
 	UFUNCTION()
-	int32 ReadCode() const { return Record.Code; }
+	void OnDelta(int32 Delta) { Sum += Delta; }
 }
-bool Verify_UF_99_DynamicDelegateC_Decl()
+
+int VerifyGroup()
 {
-	return UUF_99_DynamicDelegateC_Host::StaticClass() != nullptr;
-}
-/** @end */
-/**
- * @begin cdo-defaults
- * @summary Verify CDO default property initialization for DynamicDelegateClearCheck.
- * @topic Unreal
- */
-class AUF_99_DynamicDelegateC_Actor : AActor
-{
-	UPROPERTY()
-	int32 InitialValue = 109;
-	UPROPERTY()
-	bool bEnabled = true;
-	AUF_99_DynamicDelegateC_Actor()
-	{
-		bReplicates = false;
-	}
-}
-bool Verify_UF_99_DynamicDelegateC_CDO()
-{
-	return AUF_99_DynamicDelegateC_Actor::StaticClass() != nullptr;
-}
-/** @end */
-/**
- * @begin runtime-behavior
- * @summary Verify runtime execution behavior for DynamicDelegateClearCheck.
- * @topic Unreal
- */
-struct FUF_99_DynamicDelegateC_Runtime
-{
-	TArray<int32> Samples;
-	void Push(int32 V) { Samples.Add(V); }
-	int32 Total() const
-	{
-		int32 Sum = 0;
-		for (int32 V : Samples) { Sum += V; }
-		return Sum;
-	}
-}
-bool Verify_UF_99_DynamicDelegateC_Runtime()
-{
-	FUF_99_DynamicDelegateC_Runtime R;
-	R.Push(99);
-	R.Push(101);
-	return R.Total() == 200;
-}
-/** @end */
-/**
- * @begin fstring-format
- * @summary Verify f-string formatting and reflection metadata for DynamicDelegateClearCheck.
- * @topic Unreal
- */
-bool Verify_UF_99_DynamicDelegateC_Format()
-{
-	int32 N = 99;
-	FString Msg = FString::Format("Features_{}", N);
-	return Msg.Len() > 0 && Msg.Contains("Features");
+	UFeatClearReceiver Recv = Cast<UFeatClearReceiver>(NewObject(GetTransientPackage(), UFeatClearReceiver::StaticClass()));
+	FFeatClearDel Del;
+	if (Del.IsBound()) return 1;
+
+	Del.BindUFunction(Recv, FName("OnDelta"));
+	if (!Del.IsBound()) return 2;
+	Del.Execute(5);
+	if (Recv.Sum != 5) return 3;
+
+	Del.Clear();
+	if (Del.IsBound()) return 4;
+
+	Del.BindUFunction(Recv, FName("OnDelta"));
+	Del.Execute(7);
+	if (Recv.Sum != 12) return 5;
+	return 0;
 }
 /** @end */

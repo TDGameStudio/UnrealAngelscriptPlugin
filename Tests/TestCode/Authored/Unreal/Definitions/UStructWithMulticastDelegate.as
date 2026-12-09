@@ -1,87 +1,51 @@
 /**
  * @version v1
- * @summary UE-AS reflection definition coverage for UStructWithMulticastDelegate.
+ * @summary USTRUCT holding a dynamic multicast delegate UPROPERTY field with copy isolation.
  * @topic Unreal
- * @topic Definitions
+ * @topic UnrealApiBind
  */
 /**
- * @begin reflection-decl
- * @summary Verify UE reflection declaration for UStructWithMulticastDelegate.
- * @topic Unreal
+ * @begin ustruct-multicast-delegate-field
+ * @summary Copy USTRUCT containing a dynamic multicast delegate and verify independent broadcasts.
  */
-struct FUD_14_UStructWithMulti_Record
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FStructMultiCb, int32, Delta);
+
+USTRUCT()
+struct FEventChannelStruct
 {
 	UPROPERTY()
-	int32 Code = 214;
-	UPROPERTY()
-	FString Label = "UD_14_UStructWithMulti";
+	FStructMultiCb OnPulse;
 }
-class UUD_14_UStructWithMulti_Host : UObject
+
+UCLASS()
+class UStructMultiReceiver : UObject
 {
-	UPROPERTY()
-	FUD_14_UStructWithMulti_Record Record;
+	int32 CountA = 0;
+	int32 CountB = 0;
+
 	UFUNCTION()
-	int32 ReadCode() const { return Record.Code; }
+	void AddA(int32 Delta) { CountA += Delta; }
+
+	UFUNCTION()
+	void AddB(int32 Delta) { CountB += Delta; }
 }
-bool Verify_UD_14_UStructWithMulti_Decl()
+
+int VerifyGroup()
 {
-	return UUD_14_UStructWithMulti_Host::StaticClass() != nullptr;
-}
-/** @end */
-/**
- * @begin cdo-defaults
- * @summary Verify CDO default property initialization for UStructWithMulticastDelegate.
- * @topic Unreal
- */
-class AUD_14_UStructWithMulti_Actor : AActor
-{
-	UPROPERTY()
-	int32 InitialValue = 224;
-	UPROPERTY()
-	bool bEnabled = true;
-	AUD_14_UStructWithMulti_Actor()
-	{
-		bReplicates = false;
-	}
-}
-bool Verify_UD_14_UStructWithMulti_CDO()
-{
-	return AUD_14_UStructWithMulti_Actor::StaticClass() != nullptr;
-}
-/** @end */
-/**
- * @begin runtime-behavior
- * @summary Verify runtime execution behavior for UStructWithMulticastDelegate.
- * @topic Unreal
- */
-struct FUD_14_UStructWithMulti_Runtime
-{
-	TArray<int32> Samples;
-	void Push(int32 V) { Samples.Add(V); }
-	int32 Total() const
-	{
-		int32 Sum = 0;
-		for (int32 V : Samples) { Sum += V; }
-		return Sum;
-	}
-}
-bool Verify_UD_14_UStructWithMulti_Runtime()
-{
-	FUD_14_UStructWithMulti_Runtime R;
-	R.Push(214);
-	R.Push(216);
-	return R.Total() == 430;
-}
-/** @end */
-/**
- * @begin fstring-format
- * @summary Verify f-string formatting and reflection metadata for UStructWithMulticastDelegate.
- * @topic Unreal
- */
-bool Verify_UD_14_UStructWithMulti_Format()
-{
-	int32 N = 214;
-	FString Msg = FString::Format("Definitions_{}", N);
-	return Msg.Len() > 0 && Msg.Contains("Definitions");
+	UStructMultiReceiver Recv = Cast<UStructMultiReceiver>(NewObject(GetTransientPackage(), UStructMultiReceiver::StaticClass()));
+
+	FEventChannelStruct Ch1;
+	Ch1.OnPulse.AddDynamic(Recv, FName("AddA"));
+
+	FEventChannelStruct Ch2;
+	Ch2.OnPulse.AddDynamic(Recv, FName("AddA"));
+	Ch2.OnPulse.AddDynamic(Recv, FName("AddB"));
+
+	Ch1.OnPulse.Broadcast(3);
+	if (Recv.CountA != 3 || Recv.CountB != 0) return 1;
+
+	Ch2.OnPulse.Broadcast(5);
+	if (Recv.CountA != 8 || Recv.CountB != 5) return 2;
+	return 0;
 }
 /** @end */

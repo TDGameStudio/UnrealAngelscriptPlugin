@@ -137,6 +137,78 @@ int DelegateInClassField()
     )
 
 
+def _build_void_multicast_copy_group() -> PositiveGroup:
+    helpers = """\
+DECLARE_DELEGATE(FVoidAction);
+DECLARE_DELEGATE_OneParam(FVoidStep, int);
+DECLARE_MULTICAST_DELEGATE_OneParam(FMultiStep, int);
+
+int GStepAcc = 0;
+void StepOnce() { GStepAcc += 1; }
+void StepAdd(int V) { GStepAcc += V; }
+void StepDouble(int V) { GStepAcc += V * 2; }"""
+
+    cases = (
+        PositiveCase(
+            "VoidDelegateAndExecuteIfBound",
+            """\
+int VoidDelegateAndExecuteIfBound()
+{
+\tGStepAcc = 0;
+\tFVoidAction Act;
+\tAct.ExecuteIfBound();
+\tAct.Bind(StepOnce);
+\tAct.Execute();
+\tAct.ExecuteIfBound();
+\tAct.Clear();
+\tAct.ExecuteIfBound();
+\treturn GStepAcc;
+}""",
+            "2",
+        ),
+        PositiveCase(
+            "MulticastAddRemoveAndBroadcast",
+            """\
+int MulticastAddRemoveAndBroadcast()
+{
+\tGStepAcc = 0;
+\tFMultiStep Bus;
+\tuint64 H1 = Bus.Add(StepAdd);
+\tBus.Add(StepDouble);
+\tBus.Broadcast(5);
+\tBus.Remove(H1);
+\tBus.Broadcast(3);
+\tBus.Clear();
+\treturn GStepAcc + (Bus.IsBound() ? -100 : 0);
+}""",
+            "21",
+        ),
+        PositiveCase(
+            "DelegateCopyIsolation",
+            """\
+int DelegateCopyIsolation()
+{
+\tGStepAcc = 0;
+\tFVoidStep Original;
+\tOriginal.Bind(StepAdd);
+\tFVoidStep Copy = Original;
+\tCopy.Bind(StepDouble);
+\tOriginal.Execute(4);
+\tCopy.Execute(4);
+\treturn GStepAcc;
+}""",
+            "12",
+        ),
+    )
+    return PositiveGroup(
+        version_tag="delegates-void-multicast-and-copy",
+        summary="Void DECLARE_DELEGATE, DECLARE_MULTICAST_DELEGATE, ExecuteIfBound, and copy isolation.",
+        helpers_code=helpers,
+        cases=cases,
+        extra_topics=("Multicast", "CopyIsolation"),
+    )
+
+
 def _build_compile_fail() -> list[NegativeCase]:
     return [
         NegativeCase(
@@ -148,12 +220,25 @@ int TwoArgs(int A, int B) { return A + B; }
 void BadBind() { FOne Cb; Cb.Bind(TwoArgs); }""",
         ),
         NegativeCase(
+            "del-fail-param-type-mismatch",
+            "Binding function with mismatched parameter type to delegate.",
+            """\
+DECLARE_DELEGATE_OneParam(FExpectInt, int);
+void TakeBool(bool B) {}
+void BadParamType() { FExpectInt Cb; Cb.Bind(TakeBool); }""",
+        ),
+        NegativeCase(
             "del-fail-return-mismatch",
             "Binding void function to int-returning delegate.",
             """\
 DECLARE_DELEGATE_RetVal_OneParam(int, FRetInt, int);
 void RetVoid(int A) {}
 void BadRet() { FRetInt Cb; Cb.Bind(RetVoid); }""",
+        ),
+        NegativeCase(
+            "del-fail-multicast-retval",
+            "Multicast delegate declared with a return value is rejected.",
+            "DECLARE_MULTICAST_DELEGATE_RetVal(int, FBadMultiRet);",
         ),
         NegativeCase(
             "del-fail-removed-delegate-kw",
@@ -181,14 +266,25 @@ int RunFault()
 \treturn Cb.Execute(5);
 }""",
         ),
+        NegativeCase(
+            "del-rt-unbound-dynamic-execute",
+            "Executing an unbound dynamic single-cast delegate throws a runtime exception.",
+            """\
+DECLARE_DYNAMIC_DELEGATE_OneParam(FNullDynOp, int32, Value);
+void RunFault()
+{
+\tFNullDynOp Cb;
+\tCb.Execute(5);
+}""",
+        ),
     ]
 
 
 def build_theme() -> ThemeOutput:
     return ThemeOutput(
         theme="Delegates",
-        summary="Unreal delegates across 0..9 arities, higher-order rebinding, signature rejections, and unbound-execute faults.",
-        positive_groups=[_build_arity_group(), _build_higher_order_group()],
+        summary="Unreal delegates across 0..9 arities, void/multicast/copy semantics, higher-order rebinding, signature rejections, and unbound-execute faults.",
+        positive_groups=[_build_arity_group(), _build_higher_order_group(), _build_void_multicast_copy_group()],
         compile_fail_cases=_build_compile_fail(),
         runtime_fail_cases=_build_runtime_fail(),
         domain_topic="GeneratedUE",

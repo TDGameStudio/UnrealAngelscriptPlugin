@@ -1,87 +1,57 @@
 /**
  * @version v1
- * @summary UE-AS reflection definition coverage for DelegateGlobalSingle.
+ * @summary Global dynamic single-cast delegate declaration, binding, execution, inspection, and clearing.
  * @topic Unreal
- * @topic Definitions
+ * @topic UnrealApiBind
  */
 /**
- * @begin reflection-decl
- * @summary Verify UE reflection declaration for DelegateGlobalSingle.
- * @topic Unreal
+ * @begin global-dynamic-single-lifecycle
+ * @summary Bind, execute, inspect, and clear global DECLARE_DYNAMIC_DELEGATE variants.
  */
-struct FUD_99_DelegateGlobalSi_Record
+DECLARE_DYNAMIC_DELEGATE(FGlobalVoidDel);
+DECLARE_DYNAMIC_DELEGATE_RetVal_TwoParams(int32, FGlobalAddDel, int32, A, int32, B);
+
+UCLASS()
+class UGlobalSingleReceiver : UObject
 {
-	UPROPERTY()
-	int32 Code = 299;
-	UPROPERTY()
-	FString Label = "UD_99_DelegateGlobalSi";
-}
-class UUD_99_DelegateGlobalSi_Host : UObject
-{
-	UPROPERTY()
-	FUD_99_DelegateGlobalSi_Record Record;
+	int32 Hits = 0;
+
 	UFUNCTION()
-	int32 ReadCode() const { return Record.Code; }
-}
-bool Verify_UD_99_DelegateGlobalSi_Decl()
-{
-	return UUD_99_DelegateGlobalSi_Host::StaticClass() != nullptr;
-}
-/** @end */
-/**
- * @begin cdo-defaults
- * @summary Verify CDO default property initialization for DelegateGlobalSingle.
- * @topic Unreal
- */
-class AUD_99_DelegateGlobalSi_Actor : AActor
-{
-	UPROPERTY()
-	int32 InitialValue = 309;
-	UPROPERTY()
-	bool bEnabled = true;
-	AUD_99_DelegateGlobalSi_Actor()
+	void OnPing()
 	{
-		bReplicates = false;
+		Hits += 1;
+	}
+
+	UFUNCTION()
+	int32 AddValues(int32 A, int32 B)
+	{
+		Hits += 10;
+		return A + B;
 	}
 }
-bool Verify_UD_99_DelegateGlobalSi_CDO()
+
+int VerifyGroup()
 {
-	return AUD_99_DelegateGlobalSi_Actor::StaticClass() != nullptr;
-}
-/** @end */
-/**
- * @begin runtime-behavior
- * @summary Verify runtime execution behavior for DelegateGlobalSingle.
- * @topic Unreal
- */
-struct FUD_99_DelegateGlobalSi_Runtime
-{
-	TArray<int32> Samples;
-	void Push(int32 V) { Samples.Add(V); }
-	int32 Total() const
-	{
-		int32 Sum = 0;
-		for (int32 V : Samples) { Sum += V; }
-		return Sum;
-	}
-}
-bool Verify_UD_99_DelegateGlobalSi_Runtime()
-{
-	FUD_99_DelegateGlobalSi_Runtime R;
-	R.Push(299);
-	R.Push(301);
-	return R.Total() == 600;
-}
-/** @end */
-/**
- * @begin fstring-format
- * @summary Verify f-string formatting and reflection metadata for DelegateGlobalSingle.
- * @topic Unreal
- */
-bool Verify_UD_99_DelegateGlobalSi_Format()
-{
-	int32 N = 299;
-	FString Msg = FString::Format("Definitions_{}", N);
-	return Msg.Len() > 0 && Msg.Contains("Definitions");
+	UGlobalSingleReceiver Recv = Cast<UGlobalSingleReceiver>(NewObject(GetTransientPackage(), UGlobalSingleReceiver::StaticClass()));
+
+	FGlobalVoidDel VoidDel;
+	if (VoidDel.IsBound()) return 1;
+	VoidDel.ExecuteIfBound();
+	if (Recv.Hits != 0) return 2;
+
+	VoidDel.BindUFunction(Recv, FName("OnPing"));
+	if (!VoidDel.IsBound()) return 3;
+	VoidDel.Execute();
+	if (Recv.Hits != 1) return 6;
+
+	VoidDel.Clear();
+	if (VoidDel.IsBound()) return 7;
+
+	FGlobalAddDel AddDel;
+	AddDel.BindUFunction(Recv, FName("AddValues"));
+	if (!AddDel.IsBound()) return 8;
+	if (AddDel.Execute(17, 25) != 42) return 9;
+	if (Recv.Hits != 11) return 10;
+	return 0;
 }
 /** @end */

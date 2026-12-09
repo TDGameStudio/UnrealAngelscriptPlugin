@@ -1,87 +1,49 @@
 /**
  * @version v1
- * @summary UE-AS reflection definition coverage for UStructWithDelegateField.
+ * @summary USTRUCT holding a dynamic single-cast delegate UPROPERTY field.
  * @topic Unreal
- * @topic Definitions
+ * @topic UnrealApiBind
  */
 /**
- * @begin reflection-decl
- * @summary Verify UE reflection declaration for UStructWithDelegateField.
- * @topic Unreal
+ * @begin ustruct-single-delegate-field
+ * @summary Bind and execute dynamic single-cast delegate fields stored in USTRUCT instances.
  */
-struct FUD_13_UStructWithDeleg_Record
+DECLARE_DYNAMIC_DELEGATE_RetVal_OneParam(int32, FStructSingleCb, int32, Value);
+
+USTRUCT()
+struct FCallbackSlot
 {
 	UPROPERTY()
-	int32 Code = 213;
+	int32 Id = 0;
+
 	UPROPERTY()
-	FString Label = "UD_13_UStructWithDeleg";
+	FStructSingleCb Callback;
 }
-class UUD_13_UStructWithDeleg_Host : UObject
+
+UCLASS()
+class UStructDelReceiver : UObject
 {
-	UPROPERTY()
-	FUD_13_UStructWithDeleg_Record Record;
 	UFUNCTION()
-	int32 ReadCode() const { return Record.Code; }
+	int32 PlusOne(int32 Value) { return Value + 1; }
+
+	UFUNCTION()
+	int32 TimesThree(int32 Value) { return Value * 3; }
 }
-bool Verify_UD_13_UStructWithDeleg_Decl()
+
+int VerifyGroup()
 {
-	return UUD_13_UStructWithDeleg_Host::StaticClass() != nullptr;
-}
-/** @end */
-/**
- * @begin cdo-defaults
- * @summary Verify CDO default property initialization for UStructWithDelegateField.
- * @topic Unreal
- */
-class AUD_13_UStructWithDeleg_Actor : AActor
-{
-	UPROPERTY()
-	int32 InitialValue = 223;
-	UPROPERTY()
-	bool bEnabled = true;
-	AUD_13_UStructWithDeleg_Actor()
-	{
-		bReplicates = false;
-	}
-}
-bool Verify_UD_13_UStructWithDeleg_CDO()
-{
-	return AUD_13_UStructWithDeleg_Actor::StaticClass() != nullptr;
-}
-/** @end */
-/**
- * @begin runtime-behavior
- * @summary Verify runtime execution behavior for UStructWithDelegateField.
- * @topic Unreal
- */
-struct FUD_13_UStructWithDeleg_Runtime
-{
-	TArray<int32> Samples;
-	void Push(int32 V) { Samples.Add(V); }
-	int32 Total() const
-	{
-		int32 Sum = 0;
-		for (int32 V : Samples) { Sum += V; }
-		return Sum;
-	}
-}
-bool Verify_UD_13_UStructWithDeleg_Runtime()
-{
-	FUD_13_UStructWithDeleg_Runtime R;
-	R.Push(213);
-	R.Push(215);
-	return R.Total() == 428;
-}
-/** @end */
-/**
- * @begin fstring-format
- * @summary Verify f-string formatting and reflection metadata for UStructWithDelegateField.
- * @topic Unreal
- */
-bool Verify_UD_13_UStructWithDeleg_Format()
-{
-	int32 N = 213;
-	FString Msg = FString::Format("Definitions_{}", N);
-	return Msg.Len() > 0 && Msg.Contains("Definitions");
+	UStructDelReceiver Recv = Cast<UStructDelReceiver>(NewObject(GetTransientPackage(), UStructDelReceiver::StaticClass()));
+
+	FCallbackSlot SlotA;
+	SlotA.Id = 1;
+	SlotA.Callback.BindUFunction(Recv, FName("PlusOne"));
+
+	FCallbackSlot SlotB;
+	SlotB.Id = 2;
+	SlotB.Callback.BindUFunction(Recv, FName("TimesThree"));
+
+	if (SlotA.Callback.Execute(10) != 11) return 1;
+	if (SlotB.Callback.Execute(10) != 30) return 2;
+	return 0;
 }
 /** @end */
