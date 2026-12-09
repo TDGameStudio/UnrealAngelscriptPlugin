@@ -1,3 +1,4 @@
+#if !WITH_UHT_ENGINE_BINDING
 #include "AngelscriptBinds.h"
 #include "Components/TileView.h"
 
@@ -13,3 +14,4 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UTileView_Dimensions(
     });
 
 namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UTileView() { return 1; } }
+#endif

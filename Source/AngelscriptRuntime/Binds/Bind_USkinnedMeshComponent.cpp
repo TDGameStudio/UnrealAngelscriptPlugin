@@ -1,3 +1,4 @@
+#if !WITH_UHT_ENGINE_BINDING
 #include "Components/SkinnedMeshComponent.h"
 
 #include "AngelscriptBinds.h"
@@ -25,3 +26,4 @@ AS_FORCE_LINK const FAngelscriptBind Bind_USkinnedMeshComponent(
 	});
 
 namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_USkinnedMeshComponent() { return 1; } }
+#endif

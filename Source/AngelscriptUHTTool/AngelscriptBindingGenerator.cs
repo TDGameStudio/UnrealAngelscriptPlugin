@@ -20,21 +20,7 @@ internal static class AngelscriptBindingGenerator
 		WriteIndented = true,
 	};
 
-	// Hand-bound UE value types already declared by AngelscriptRuntime Binds/ (never re-declared in GStructOps)
-	private static readonly string[] BuiltinHandBoundValueTypes =
-	[
-		"FName", "FString", "FText", "FVector", "FVector2D", "FVector4", "FVector3f", "FVector2f", "FVector4f",
-		"FRotator", "FRotator3f", "FQuat", "FQuat4f", "FTransform", "FTransform3f", "FMatrix", "FMatrix44f",
-		"FPlane", "FPlane4f", "FBox", "FBox2D", "FBoxSphereBounds", "FSphere", "FTwoVectors",
-		"FColor", "FLinearColor", "FIntPoint", "FIntVector", "FIntVector4", "FUintPoint", "FUintVector",
-		"FGuid", "FDateTime", "FTimespan", "FRandomStream", "FSoftObjectPath", "FSoftClassPath",
-		"FPrimaryAssetType", "FPrimaryAssetId", "FTopLevelAssetPath",
-		"FFrameNumber", "FFrameRate", "FFrameTime", "FQualifiedFrameTime", "FTimecode",
-		"FInt32Range", "FInt32RangeBound", "FFloatRange", "FFloatRangeBound", "FDoubleRange", "FDoubleRangeBound",
-		"FAssetData", "FAssetBundleData", "FAssetBundleEntry",
-	];
-
-	private sealed record UhtStructManifestItem(string name, string unrealPath, bool noExport);
+	private sealed record UhtStructManifestItem(string Name, string UnrealPath, bool NoExport);
 
 	private sealed class UhtGlobalManifest
 	{
@@ -85,6 +71,10 @@ internal static class AngelscriptBindingGenerator
 		string buildConfiguration = ResolveBuildConfiguration(factory, runtimeModule);
 		string targetKey = BuildTargetKey(factory, runtimeModule, buildConfiguration);
 		string? toolExePath = ResolveBindToolExe(config);
+		if (!string.IsNullOrEmpty(toolExePath) && File.Exists(toolExePath))
+		{
+			factory.AddExternalDependency(Path.GetFullPath(toolExePath));
+		}
 		string cacheBaseDir = ResolveCacheBaseDir(config, runtimeModule, targetKey);
 		string? abiHeaderPath = !string.IsNullOrEmpty(config.PluginDirectory)
 			? Path.Combine(config.PluginDirectory, "Source", "AngelscriptRuntime", "Binds", "AngelscriptModuleBindingABI.h").Replace('\\', '/')
@@ -395,28 +385,56 @@ internal static class AngelscriptBindingGenerator
 		List<string> mergedExcludeFields = MergeLists(config.GlobalExcludeFields, rules.ExcludeFields);
 		List<string> mergedExcludeGlobals = MergeLists(config.GlobalExcludeGlobals, rules.ExcludeGlobals);
 
+		List<string> handBoundValueTypes = config.HandBoundValueTypes
+			.OrderBy(static name => name, StringComparer.Ordinal)
+			.ToList();
+
+		HashSet<string> knownExternalSet = new(config.HandBoundValueTypes, StringComparer.Ordinal);
+		foreach (AngelscriptModuleBindingRules modRule in config.ModuleRules.Values)
+		{
+			foreach (string incType in modRule.IncludeTypes)
+			{
+				if (!string.IsNullOrWhiteSpace(incType) && !incType.Contains('*') && !incType.Contains('?'))
+				{
+					knownExternalSet.Add(incType);
+				}
+			}
+		}
+		foreach (UhtStructManifestItem structItem in globalManifest.Structs)
+		{
+			if (!string.IsNullOrWhiteSpace(structItem.Name))
+			{
+				knownExternalSet.Add(structItem.Name);
+			}
+		}
+		List<string> knownExternalValueTypes = knownExternalSet
+			.OrderBy(static name => name, StringComparer.Ordinal)
+			.ToList();
+
 		var payload = new
 		{
-			module = rules.ModuleName,
-			policy = rules.Policy.ToString(),
-			targetScope = rules.TargetScope.ToString(),
-			memberAccess = rules.MemberAccess.ToString(),
-			allowPrivate = rules.AllowPrivate,
-			isEditorTarget,
-			includeHeaders = rules.IncludeHeaders,
-			excludeHeaders = mergedExcludeHeaders,
-			includeTypes = rules.IncludeTypes,
-			excludeTypes = mergedExcludeTypes,
-			includeFunctions = rules.IncludeFunctions,
-			excludeFunctions = mergedExcludeFuncs,
-			includeFields = rules.IncludeFields,
-			excludeFields = mergedExcludeFields,
-			includeGlobals = rules.IncludeGlobals,
-			excludeGlobals = mergedExcludeGlobals,
-			uScriptStructs = globalManifest.Structs,
-			uClasses = globalManifest.UClasses,
-			blueprintEvents = globalManifest.BlueprintEvents,
-			knownValueTypes = BuiltinHandBoundValueTypes,
+			Module = rules.ModuleName,
+			Policy = rules.Policy.ToString(),
+			TargetScope = rules.TargetScope.ToString(),
+			MemberAccess = rules.MemberAccess.ToString(),
+			AllowPrivate = rules.AllowPrivate,
+			IsEditorTarget = isEditorTarget,
+			EnableOperatorBindings = config.EnableOperatorBindings,
+			IncludeHeaders = rules.IncludeHeaders,
+			ExcludeHeaders = mergedExcludeHeaders,
+			IncludeTypes = rules.IncludeTypes,
+			ExcludeTypes = mergedExcludeTypes,
+			IncludeFunctions = rules.IncludeFunctions,
+			ExcludeFunctions = mergedExcludeFuncs,
+			IncludeFields = rules.IncludeFields,
+			ExcludeFields = mergedExcludeFields,
+			IncludeGlobals = rules.IncludeGlobals,
+			ExcludeGlobals = mergedExcludeGlobals,
+			UScriptStructs = globalManifest.Structs,
+			UClasses = globalManifest.UClasses,
+			BlueprintEvents = globalManifest.BlueprintEvents,
+			KnownExternalValueTypes = knownExternalValueTypes,
+			HandBoundValueTypes = handBoundValueTypes,
 		};
 
 		string json = JsonSerializer.Serialize(payload, JsonOptions);

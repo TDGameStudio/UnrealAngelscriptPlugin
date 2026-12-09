@@ -24,22 +24,28 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UUserWidget_Animation(
     {
         if(!Binds.IsSharedDefinitions())return;
         FWidgetAnimationEventHost::Bind(Binds,TEXT("FWidgetAnimationDynamicEvent"));
+#if !WITH_UHT_ENGINE_BINDING
         auto Handle=Binds.ExistingClassForTarget("FWidgetAnimationHandle");
         Handle.Method("bool IsValid() const",METHOD_TRIVIAL(FWidgetAnimationHandle,IsValid));
         Handle.Method("FName GetUserTag() const",METHOD_TRIVIAL(FWidgetAnimationHandle,GetUserTag));
         Handle.Method("void SetUserTag(FName InUserTag)",METHOD_TRIVIAL(FWidgetAnimationHandle,SetUserTag));
+#endif
         auto Widget=Binds.ExistingClassForTarget("UUserWidget");
         Widget.Method("FWidgetAnimationHandle PlayAnimation(UWidgetAnimation InAnimation,float32 StartAtTime=0.0f,int NumLoopsToPlay=1,EUMGSequencePlayMode PlayMode=EUMGSequencePlayMode::Forward,float32 PlaybackSpeed=1.0f,bool bRestoreState=false)",
             METHOD_TRIVIAL(UUserWidget,PlayAnimation));
+#if !WITH_UHT_ENGINE_BINDING
         Widget.Method("void StopAnimation(const UWidgetAnimation InAnimation)",METHOD_TRIVIAL(UUserWidget,StopAnimation));
         Widget.Method("float32 PauseAnimation(const UWidgetAnimation InAnimation)",METHOD_TRIVIAL(UUserWidget,PauseAnimation));
         Widget.Method("void ReverseAnimation(const UWidgetAnimation InAnimation)",METHOD_TRIVIAL(UUserWidget,ReverseAnimation));
         Widget.Method("bool IsAnimationPlaying(const UWidgetAnimation InAnimation) const",METHOD_TRIVIAL(UUserWidget,IsAnimationPlaying));
         Widget.Method("float32 GetAnimationCurrentTime(const UWidgetAnimation InAnimation) const",METHOD_TRIVIAL(UUserWidget,GetAnimationCurrentTime));
         Widget.Method("void SetAnimationCurrentTime(const UWidgetAnimation InAnimation,float32 InTime)",METHOD_TRIVIAL(UUserWidget,SetAnimationCurrentTime));
+#endif
         Widget.Method("void SetNumLoopsToPlay(const UWidgetAnimation InAnimation,int NumLoopsToPlay)",METHOD_TRIVIAL(UUserWidget,SetNumLoopsToPlay));
         Widget.Method("void SetPlaybackSpeed(const UWidgetAnimation InAnimation,float32 PlaybackSpeed=1.0f)",METHOD_TRIVIAL(UUserWidget,SetPlaybackSpeed));
+#if !WITH_UHT_ENGINE_BINDING
         Widget.Method("bool IsAnimationPlayingForward(const UWidgetAnimation InAnimation)",METHOD_TRIVIAL(UUserWidget,IsAnimationPlayingForward));
+#endif
         Widget.Method("void BindToAnimationStarted(UWidgetAnimation Animation,FWidgetAnimationDynamicEvent Delegate)",METHOD_TRIVIAL(UUserWidget,BindToAnimationStarted));
         Widget.Method("void BindToAnimationFinished(UWidgetAnimation Animation,FWidgetAnimationDynamicEvent Delegate)",METHOD_TRIVIAL(UUserWidget,BindToAnimationFinished));
         Widget.Method("void UnbindFromAnimationStarted(UWidgetAnimation Animation,FWidgetAnimationDynamicEvent Delegate)",METHOD_TRIVIAL(UUserWidget,UnbindFromAnimationStarted));

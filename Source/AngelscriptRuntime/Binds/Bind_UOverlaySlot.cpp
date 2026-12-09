@@ -8,7 +8,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UOverlaySlot_Layout(
     {
         if (!Binds.IsSharedDefinitions()) return;
         auto Control = Binds.ExistingClassForTarget("UOverlaySlot");
+#if !WITH_UHT_ENGINE_BINDING
         Control.Method("void SetPadding(FMargin InPadding)", METHOD_TRIVIAL(UOverlaySlot, SetPadding));
+#endif
         Control.Method("void SetHorizontalAlignment(EHorizontalAlignment InHorizontalAlignment)", METHOD_TRIVIAL(UOverlaySlot, SetHorizontalAlignment));
         Control.Method("void SetVerticalAlignment(EVerticalAlignment InVerticalAlignment)", METHOD_TRIVIAL(UOverlaySlot, SetVerticalAlignment));
     });

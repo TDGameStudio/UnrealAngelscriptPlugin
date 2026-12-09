@@ -160,23 +160,29 @@ AS_FORCE_LINK const FAngelscriptBind Bind_World(
 		Binds.BindGlobalFunctionForTarget("UWorld GetCurrentWorld()", &FAngelscriptUWorldBinds::GetCurrentWorld);
 
 		auto UWorld_ = Binds.ExistingClassForTarget("UWorld");
+#if !WITH_UHT_ENGINE_BINDING
 		UWorld_.Method("bool IsGameWorld() const", METHOD_TRIVIAL(UWorld, IsGameWorld));
 		UWorld_.Method("bool IsEditorWorld() const", METHOD_TRIVIAL(UWorld, IsEditorWorld));
 		UWorld_.Method("bool IsPreviewWorld() const", METHOD_TRIVIAL(UWorld, IsPreviewWorld));
+#endif
 		UWorld_.Method(
 			"bool ServerTravel(const FString& FURL, bool bAbsolute, bool bShouldSkipGameNotify)",
 			METHOD_TRIVIAL(UWorld, ServerTravel));
 		UWorld_.Method("ENetMode GetNetMode() const", METHOD_TRIVIAL(UWorld, GetNetMode));
+#if !WITH_UHT_ENGINE_BINDING
 		UWorld_.Method("AGameStateBase GetGameState() const", &FAngelscriptUWorldBinds::GetGameState);
 		UWorld_.Method("float64 GetTimeSeconds() const", METHOD_TRIVIAL(UWorld, GetTimeSeconds));
 		UWorld_.Method("float64 GetUnpausedTimeSeconds() const", METHOD_TRIVIAL(UWorld, GetUnpausedTimeSeconds));
 		UWorld_.Method("float64 GetRealTimeSeconds() const", METHOD_TRIVIAL(UWorld, GetRealTimeSeconds));
 		UWorld_.Method("float64 GetAudioTimeSeconds() const", METHOD_TRIVIAL(UWorld, GetAudioTimeSeconds));
 		UWorld_.Method("float32 GetDeltaSeconds() const", METHOD_TRIVIAL(UWorld, GetDeltaSeconds));
+#endif
 		UWorld_.Method("bool IsStartingUp() const", &FAngelscriptUWorldBinds::IsStartingUp);
 		UWorld_.Method("bool IsTearingDown() const", &FAngelscriptUWorldBinds::IsTearingDown);
+#if !WITH_UHT_ENGINE_BINDING
 		UWorld_.Method("void SetGameInstance(UGameInstance NewGI)", METHOD_TRIVIAL(UWorld, SetGameInstance));
 		UWorld_.Method("UGameInstance GetGameInstance() const", &FAngelscriptUWorldBinds::GetGameInstance);
+#endif
 		UWorld_.Method("ALevelScriptActor GetLevelScriptActor() const", &FAngelscriptUWorldBinds::GetWorldLevelScriptActor);
 		UWorld_.Method("ULevel GetPersistentLevel() const", &FAngelscriptUWorldBinds::GetPersistentLevel);
 		UWorld_.Method("const TArray<ULevelStreaming>& GetStreamingLevels() const", &FAngelscriptUWorldBinds::GetStreamingLevels);
@@ -186,7 +192,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_World(
 		Binds.BindGlobalVariableForTarget("uint GFrameNumber", &GFrameNumber);
 
 		auto ULevel_ = Binds.ExistingClassForTarget("ULevel");
+#if !WITH_UHT_ENGINE_BINDING
 		ULevel_.Method("ALevelScriptActor GetLevelScriptActor() const", &FAngelscriptUWorldBinds::GetLevelScriptActor);
+#endif
 		ULevel_.Method("bool IsVisible() const", &FAngelscriptUWorldBinds::IsLevelVisible);
 		ULevel_.Method("bool IsBeingRemoved() const", &FAngelscriptUWorldBinds::IsLevelBeingRemoved);
 		ULevel_.Method("const TArray<AActor>& GetActors() const", &FAngelscriptUWorldBinds::GetLevelActors);

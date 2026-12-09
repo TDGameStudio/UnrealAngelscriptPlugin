@@ -22,8 +22,10 @@ AS_FORCE_LINK const FAngelscriptBind Bind_USkeletalMeshComponent(
 	{
 		FAngelscriptBinds USkeletalMeshComponent_ = Binds.ExistingClassForTarget("USkeletalMeshComponent");
 		USkeletalMeshComponent_.Method("const TArray<UAnimInstance>& GetLinkedAnimInstances() const", METHODPR_TRIVIAL(const TArray<UAnimInstance*>&, USkeletalMeshComponent, GetLinkedAnimInstances, () const));
+#if !WITH_UHT_ENGINE_BINDING
 		USkeletalMeshComponent_.Method("void SetSkeletalMeshAsset(USkeletalMesh NewMesh)", METHOD_TRIVIAL(USkeletalMeshComponent, SetSkeletalMeshAsset));
 		USkeletalMeshComponent_.Method("USkeletalMesh GetSkeletalMeshAsset() const", METHOD_TRIVIAL(USkeletalMeshComponent, GetSkeletalMeshAsset));
+#endif
 	});
 
 namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_USkeletalMeshComponent() { return 1; } }

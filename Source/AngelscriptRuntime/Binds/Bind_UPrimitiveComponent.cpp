@@ -58,42 +58,56 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UPrimitiveComponent(
         if (Binds.IsSharedDefinitions())
         {
             auto Component=Binds.ReferenceClassForTarget("UPrimitiveComponent",UPrimitiveComponent::StaticClass());
+#if !WITH_UHT_ENGINE_BINDING
             Component.Method("int32 GetNumMaterials() const", METHOD_TRIVIAL(UPrimitiveComponent, GetNumMaterials));
             Component.Method("UMaterialInterface GetMaterial(int32 ElementIndex) const", METHOD_TRIVIAL(UPrimitiveComponent, GetMaterial));
             Component.Method("void SetMaterial(int32 ElementIndex, UMaterialInterface Material)", METHOD_TRIVIAL(UPrimitiveComponent, SetMaterial));
+#endif
             Component.Method("UMaterialInstanceDynamic CreateDynamicMaterialInstance(int32 ElementIndex, UMaterialInterface SourceMaterial = nullptr, FName OptionalName = NAME_None)", METHOD_TRIVIAL(UPrimitiveComponent, CreateDynamicMaterialInstance));
+#if !WITH_UHT_ENGINE_BINDING
             Component.Method("void SetCastShadow(bool NewCastShadow)", METHOD_TRIVIAL(UPrimitiveComponent, SetCastShadow));
             Component.Method("void SetRenderCustomDepth(bool bValue)", METHOD_TRIVIAL(UPrimitiveComponent, SetRenderCustomDepth));
             Component.Method("void SetCustomDepthStencilValue(int32 Value)", METHOD_TRIVIAL(UPrimitiveComponent, SetCustomDepthStencilValue));
+#endif
             Component.Method("void SetCollisionEnabled(ECollisionEnabled NewType)", METHOD_TRIVIAL(UPrimitiveComponent, SetCollisionEnabled));
             Component.Method("ECollisionEnabled GetCollisionEnabled() const", METHOD_TRIVIAL(UPrimitiveComponent, GetCollisionEnabled));
             Component.Method("void SetCollisionProfileName(FName InCollisionProfileName, bool bUpdateOverlaps = true)", METHOD_TRIVIAL(UPrimitiveComponent, SetCollisionProfileName));
+#if !WITH_UHT_ENGINE_BINDING
             Component.Method("FName GetCollisionProfileName() const", METHOD_TRIVIAL(UPrimitiveComponent, GetCollisionProfileName));
             Component.Method("void SetGenerateOverlapEvents(bool bInGenerateOverlapEvents)", METHOD_TRIVIAL(UPrimitiveComponent, SetGenerateOverlapEvents));
             Component.Method("bool GetGenerateOverlapEvents() const", METHOD_TRIVIAL(UPrimitiveComponent, GetGenerateOverlapEvents));
             Component.Method("void SetNotifyRigidBodyCollision(bool bNewNotifyRigidBodyCollision)", METHOD_TRIVIAL(UPrimitiveComponent, SetNotifyRigidBodyCollision));
+#endif
             Component.Method("void SetCollisionObjectType(ECollisionChannel Channel)", METHOD_TRIVIAL(UPrimitiveComponent, SetCollisionObjectType));
             Component.Method("ECollisionChannel GetCollisionObjectType() const", METHOD_TRIVIAL(UPrimitiveComponent, GetCollisionObjectType));
             Component.Method("void SetCollisionResponseToChannel(ECollisionChannel Channel, ECollisionResponse NewResponse)", METHOD_TRIVIAL(UPrimitiveComponent, SetCollisionResponseToChannel));
             Component.Method("ECollisionResponse GetCollisionResponseToChannel(ECollisionChannel Channel) const", METHOD_TRIVIAL(UPrimitiveComponent, GetCollisionResponseToChannel));
             Component.Method("void SetCollisionResponseToAllChannels(ECollisionResponse NewResponse)", METHOD_TRIVIAL(UPrimitiveComponent, SetCollisionResponseToAllChannels));
+#if !WITH_UHT_ENGINE_BINDING
             Component.Method("void SetSimulatePhysics(bool bSimulate)", METHOD_TRIVIAL(UPrimitiveComponent, SetSimulatePhysics));
+#endif
             Component.Method("bool IsSimulatingPhysics(FName BoneName = NAME_None) const", METHOD_TRIVIAL(UPrimitiveComponent, IsSimulatingPhysics));
+#if !WITH_UHT_ENGINE_BINDING
             Component.Method("void SetEnableGravity(bool bGravityEnabled)", METHOD_TRIVIAL(UPrimitiveComponent, SetEnableGravity));
             Component.Method("bool IsGravityEnabled() const", METHOD_TRIVIAL(UPrimitiveComponent, IsGravityEnabled));
+#endif
             Component.Method("void AddImpulse(FVector Impulse, FName BoneName = NAME_None, bool bVelChange = false)", METHOD_TRIVIAL(UPrimitiveComponent, AddImpulse));
             Component.Method("void AddForce(FVector Force, FName BoneName = NAME_None, bool bAccelChange = false)", METHOD_TRIVIAL(UPrimitiveComponent, AddForce));
             Component.Method("void AddTorqueInDegrees(FVector Torque, FName BoneName = NAME_None, bool bAccelChange = false)", METHOD_TRIVIAL(UPrimitiveComponent, AddTorqueInDegrees));
             Component.Method("void AddAngularImpulseInDegrees(FVector Impulse, FName BoneName = NAME_None, bool bVelChange = false)", METHOD_TRIVIAL(UPrimitiveComponent, AddAngularImpulseInDegrees));
             Component.Method("void AddRadialForce(FVector Origin, float32 Radius, float32 Strength, ERadialImpulseFalloff Falloff, bool bAccelChange = false)", METHOD_TRIVIAL(UPrimitiveComponent, AddRadialForce));
             Component.Method("void AddRadialImpulse(FVector Origin, float32 Radius, float32 Strength, ERadialImpulseFalloff Falloff, bool bVelChange = false)", METHOD_TRIVIAL(UPrimitiveComponent, AddRadialImpulse));
+#if !WITH_UHT_ENGINE_BINDING
             Component.Method("void SetLinearDamping(float32 InDamping)", METHOD_TRIVIAL(UPrimitiveComponent, SetLinearDamping));
             Component.Method("float32 GetLinearDamping() const", METHOD_TRIVIAL(UPrimitiveComponent, GetLinearDamping));
             Component.Method("void SetAngularDamping(float32 InDamping)", METHOD_TRIVIAL(UPrimitiveComponent, SetAngularDamping));
             Component.Method("float32 GetAngularDamping() const", METHOD_TRIVIAL(UPrimitiveComponent, GetAngularDamping));
+#endif
             Component.Method("void SetCenterOfMass(FVector CenterOfMassOffset, FName BoneName = NAME_None)", METHOD_TRIVIAL(UPrimitiveComponent, SetCenterOfMass));
             Component.Method("void SetMassOverrideInKg(FName BoneName, float32 MassInKg, bool bOverrideMass = true)", METHOD_TRIVIAL(UPrimitiveComponent, SetMassOverrideInKg));
+#if !WITH_UHT_ENGINE_BINDING
             Component.Method("float32 GetMass() const", METHOD_TRIVIAL(UPrimitiveComponent, GetMass));
+#endif
             Component.Method("void SetPhysicsLinearVelocity(FVector NewVel, bool bAddToCurrent = false, FName BoneName = NAME_None)", METHOD_TRIVIAL(UPrimitiveComponent, SetPhysicsLinearVelocity));
             Component.Method("FVector GetPhysicsLinearVelocity(FName BoneName = NAME_None) const", METHOD_TRIVIAL(UPrimitiveComponent, GetPhysicsLinearVelocity));
             Component.Method("void SetPhysicsAngularVelocityInDegrees(FVector NewAngVel, bool bAddToCurrent = false, FName BoneName = NAME_None)", METHOD_TRIVIAL(UPrimitiveComponent, SetPhysicsAngularVelocityInDegrees));

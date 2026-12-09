@@ -128,10 +128,13 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UActorComponent(
 		ComponentType.Method(
 			"void MarkRenderStateDirty()",
 			&FAngelscriptUActorComponentBinds::MarkRenderStateDirty);
+#if !WITH_UHT_ENGINE_BINDING
 		ComponentType.Method("bool HasBegunPlay() const", METHOD_TRIVIAL(UActorComponent, HasBegunPlay));
 		ComponentType.Method("AActor GetOwner() const", &FAngelscriptUActorComponentBinds::GetOwner);
+#endif
 		if (Binds.IsSharedDefinitions())
 		{
+#if !WITH_UHT_ENGINE_BINDING
 			ComponentType.Method("bool IsComponentTickEnabled() const", METHOD_TRIVIAL(UActorComponent, IsComponentTickEnabled));
 			ComponentType.Method("bool IsActive() const", METHOD_TRIVIAL(UActorComponent, IsActive));
 			ComponentType.Method("bool IsBeingDestroyed() const", METHOD_TRIVIAL(UActorComponent, IsBeingDestroyed));
@@ -142,9 +145,12 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UActorComponent(
 			ComponentType.Method("void AddTickPrerequisiteActor(AActor PrerequisiteActor)", METHOD_TRIVIAL(UActorComponent, AddTickPrerequisiteActor));
 			ComponentType.Method("void AddTickPrerequisiteComponent(UActorComponent PrerequisiteComponent)", METHOD_TRIVIAL(UActorComponent, AddTickPrerequisiteComponent));
 			ComponentType.Method("void RemoveTickPrerequisiteComponent(UActorComponent PrerequisiteComponent)", METHOD_TRIVIAL(UActorComponent, RemoveTickPrerequisiteComponent));
+#endif
 		}
 		ComponentType.Method("void Activate(bool bReset = false)", &FAngelscriptUActorComponentBinds::Activate);
+#if !WITH_UHT_ENGINE_BINDING
 		ComponentType.Method("void Deactivate()", &FAngelscriptUActorComponentBinds::Deactivate);
+#endif
 		ComponentType.Method(
 			"void DestroyComponent(bool bPromoteChildren = false)",
 			&FAngelscriptUActorComponentBinds::DestroyComponent);

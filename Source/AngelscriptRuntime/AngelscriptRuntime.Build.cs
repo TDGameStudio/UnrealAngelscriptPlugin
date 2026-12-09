@@ -167,9 +167,13 @@ namespace UnrealBuildTool.Rules
 			NumIncludedBytesPerUnityCPPOverride = 131072;
 
 			AngelscriptBindingMode BindingMode = AngelscriptBuildSettings.ReadBindingMode(Target, this);
+			bool bIsEngineInstalled = File.Exists(Path.Combine(EngineDirectory, "Build", "InstalledBuild.txt"));
+			bool bWithUhtBinding = (BindingMode == AngelscriptBindingMode.UHTGenerated);
+			bool bWithUhtEngineBinding = bWithUhtBinding && !bIsEngineInstalled;
 			PublicDefinitions.Add("WITH_ANGELSCRIPT=1");
 			PublicDefinitions.Add("ANGELSCRIPT_RUNTIME_UNITTEST_POLICY_OWNER=1");
-			PublicDefinitions.Add("WITH_UHT_BINDING=" + (BindingMode == AngelscriptBindingMode.UHTGenerated ? "1" : "0"));
+			PublicDefinitions.Add("WITH_UHT_BINDING=" + (bWithUhtBinding ? "1" : "0"));
+			PublicDefinitions.Add("WITH_UHT_ENGINE_BINDING=" + (bWithUhtEngineBinding ? "1" : "0"));
 
 			PublicIncludePaths.Add(ModuleDirectory);
 			PrivateIncludePaths.Add(ModuleDirectory);

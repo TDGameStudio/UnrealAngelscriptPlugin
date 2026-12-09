@@ -1,3 +1,4 @@
+#if !WITH_UHT_ENGINE_BINDING
 #include "AngelscriptBinds.h"
 #include "Components/TextBlock.h"
 
@@ -17,3 +18,4 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UTextBlock_TextAndColor(
     });
 
 namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UTextBlock() { return 1; } }
+#endif

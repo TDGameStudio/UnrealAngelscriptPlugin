@@ -25,9 +25,11 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UButton_CommonControls(
     {
         if (!Binds.IsSharedDefinitions()) return;
         auto Control = Binds.ExistingClassForTarget("UButton");
+#if !WITH_UHT_ENGINE_BINDING
         Control.Method("void SetColorAndOpacity(FLinearColor InColorAndOpacity)", METHOD_TRIVIAL(UButton, SetColorAndOpacity));
         Control.Method("void SetBackgroundColor(FLinearColor InBackgroundColor)", METHOD_TRIVIAL(UButton, SetBackgroundColor));
         Control.Method("void SetStyle(const FButtonStyle& InStyle)", METHOD_TRIVIAL(UButton, SetStyle));
+#endif
         PRAGMA_DISABLE_DEPRECATION_WARNINGS
         Control.Property("FButtonStyle WidgetStyle", &UButton::WidgetStyle);
         PRAGMA_ENABLE_DEPRECATION_WARNINGS

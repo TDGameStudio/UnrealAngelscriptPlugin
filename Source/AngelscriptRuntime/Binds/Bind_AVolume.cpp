@@ -36,7 +36,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AVolume(
 	[](FAngelscriptBinds& Binds)
 	{
 		auto AVolume_ = Binds.ExistingClassForTarget("AVolume");
+#if !WITH_UHT_ENGINE_BINDING
 		AVolume_.Method("FBoxSphereBounds GetBounds() const", METHOD_TRIVIAL(AVolume, GetBounds));
+#endif
 		AVolume_.Method(
 			"bool EncompassesPoint(const FVector& Point, float32 SphereRadius = 0.f) const",
 			&FAngelscriptAVolumeBinds::EncompassesPoint);

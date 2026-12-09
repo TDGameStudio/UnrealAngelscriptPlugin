@@ -45,6 +45,17 @@
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
  */
 
+template<typename TValue, typename... TArgs>
+static void TryBindSubsystemGetter(FAngelscriptBinds& Binds, const FString& Signature, TValue (*Function)(TArgs...), void* UserData)
+{
+	Binds.TryBindGlobalFunctionDirectForTarget(
+		FBindString(Signature),
+		asFUNCTION(Function),
+		asCALL_CDECL,
+		ASAutoCaller::MakeFunctionCaller(Function),
+		UserData);
+}
+
 AS_FORCE_LINK const FAngelscriptBind Bind_Subsystems(
 	TEXT("Subsystems.PostReflection"),
 	EAngelscriptBindPhase::PostReflectionBindings,
@@ -71,19 +82,27 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Subsystems(
 				FAngelscriptBinds::FNamespace Namespace(Binds, ClassName);
 #if WITH_EDITOR
 				if (Class->IsChildOf(UEditorSubsystem::StaticClass()))
-					Binds.BindGlobalFunctionForTarget(ClassName + TEXT(" Get()"), &FAngelscriptSubsystemsBinds::GetEditorSubsystemForClass, Class);
+				{
+					TryBindSubsystemGetter(Binds, ClassName + TEXT(" Get()"), &FAngelscriptSubsystemsBinds::GetEditorSubsystemForClass, Class);
+				}
 				else
 #endif
 				if (Class->IsChildOf(UEngineSubsystem::StaticClass()))
-					Binds.BindGlobalFunctionForTarget(ClassName + TEXT(" Get()"), &FAngelscriptSubsystemsBinds::GetEngineSubsystemForClass, Class);
+				{
+					TryBindSubsystemGetter(Binds, ClassName + TEXT(" Get()"), &FAngelscriptSubsystemsBinds::GetEngineSubsystemForClass, Class);
+				}
 				else if (Class->IsChildOf(UGameInstanceSubsystem::StaticClass()))
-					Binds.BindGlobalFunctionForTarget(ClassName + TEXT(" Get()"), &FAngelscriptSubsystemsBinds::GetGameInstanceSubsystemForClass, Class);
+				{
+					TryBindSubsystemGetter(Binds, ClassName + TEXT(" Get()"), &FAngelscriptSubsystemsBinds::GetGameInstanceSubsystemForClass, Class);
+				}
 				else if (Class->IsChildOf(UWorldSubsystem::StaticClass()))
-					Binds.BindGlobalFunctionForTarget(ClassName + TEXT(" Get()"), &FAngelscriptSubsystemsBinds::GetWorldSubsystemForClass, Class);
+				{
+					TryBindSubsystemGetter(Binds, ClassName + TEXT(" Get()"), &FAngelscriptSubsystemsBinds::GetWorldSubsystemForClass, Class);
+				}
 				else if (Class->IsChildOf(ULocalPlayerSubsystem::StaticClass()))
 				{
-					Binds.BindGlobalFunctionForTarget(ClassName + TEXT(" Get(ULocalPlayer LocalPlayer)"), &FAngelscriptSubsystemsBinds::GetLocalPlayerSubsystemForLocalPlayer, Class);
-					Binds.BindGlobalFunctionForTarget(ClassName + TEXT(" Get(APlayerController PlayerController)"), &FAngelscriptSubsystemsBinds::GetLocalPlayerSubsystemForPlayerController, Class);
+					TryBindSubsystemGetter(Binds, ClassName + TEXT(" Get(ULocalPlayer LocalPlayer)"), &FAngelscriptSubsystemsBinds::GetLocalPlayerSubsystemForLocalPlayer, Class);
+					TryBindSubsystemGetter(Binds, ClassName + TEXT(" Get(APlayerController PlayerController)"), &FAngelscriptSubsystemsBinds::GetLocalPlayerSubsystemForPlayerController, Class);
 				}
 			}
 			return;
@@ -175,7 +194,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Subsystems(
 			{
 				if (Binds.GetTargetEngine().ShouldUseEditorScripts())
 				{
-					Binds.BindGlobalFunctionForTarget(
+					TryBindSubsystemGetter(
+						Binds,
 						ClassName + TEXT(" Get()"),
 						&FAngelscriptSubsystemsBinds::GetEditorSubsystemForClass,
 						Class);
@@ -185,32 +205,37 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Subsystems(
 	#endif
 			if (Class->IsChildOf(UEngineSubsystem::StaticClass()))
 			{
-				Binds.BindGlobalFunctionForTarget(
+				TryBindSubsystemGetter(
+					Binds,
 					ClassName + TEXT(" Get()"),
 					&FAngelscriptSubsystemsBinds::GetEngineSubsystemForClass,
 					Class);
 			}
 			else if (Class->IsChildOf(UGameInstanceSubsystem::StaticClass()))
 			{
-				Binds.BindGlobalFunctionForTarget(
+				TryBindSubsystemGetter(
+					Binds,
 					ClassName + TEXT(" Get()"),
 					&FAngelscriptSubsystemsBinds::GetGameInstanceSubsystemForClass,
 					Class);
 			}
 			else if (Class->IsChildOf(UWorldSubsystem::StaticClass()))
 			{
-				Binds.BindGlobalFunctionForTarget(
+				TryBindSubsystemGetter(
+					Binds,
 					ClassName + TEXT(" Get()"),
 					&FAngelscriptSubsystemsBinds::GetWorldSubsystemForClass,
 					Class);
 			}
 			else if (Class->IsChildOf(ULocalPlayerSubsystem::StaticClass()))
 			{
-				Binds.BindGlobalFunctionForTarget(
+				TryBindSubsystemGetter(
+					Binds,
 					ClassName + TEXT(" Get(ULocalPlayer LocalPlayer)"),
 					&FAngelscriptSubsystemsBinds::GetLocalPlayerSubsystemForLocalPlayer,
 					Class);
-				Binds.BindGlobalFunctionForTarget(
+				TryBindSubsystemGetter(
+					Binds,
 					ClassName + TEXT(" Get(APlayerController LocalPlayer)"),
 					&FAngelscriptSubsystemsBinds::GetLocalPlayerSubsystemForPlayerController,
 					Class);

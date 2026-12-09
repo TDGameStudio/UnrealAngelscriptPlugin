@@ -88,6 +88,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UEnhancedInputComponent(
 	{
 		auto InputComponent_ = Binds.ExistingClassForTarget("UEnhancedInputComponent");
 		InputComponent_.Method("void SetShouldFireDelegatesInEditor(const bool bInNewValue)", METHODPR_TRIVIAL(void, UEnhancedInputComponent, SetShouldFireDelegatesInEditor, (const bool)));
+#if !WITH_UHT_ENGINE_BINDING
 		InputComponent_.Method("bool ShouldFireDelegatesInEditor() const", METHOD_TRIVIAL(UEnhancedInputComponent, ShouldFireDelegatesInEditor));
 		InputComponent_.Method("bool HasBindings() const", METHOD_TRIVIAL(UEnhancedInputComponent, HasBindings));
 		InputComponent_.Method("void ClearActionEventBindings()", METHOD_TRIVIAL(UEnhancedInputComponent, ClearActionEventBindings));
@@ -95,6 +96,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UEnhancedInputComponent(
 		InputComponent_.Method("void ClearDebugKeyBindings()", METHOD_TRIVIAL(UEnhancedInputComponent, ClearDebugKeyBindings));
 		InputComponent_.Method("void ClearActionBindings()", METHOD_TRIVIAL(UEnhancedInputComponent, ClearActionBindings));
 		InputComponent_.Method("void ClearBindingsForObject(UObject InOwner)", METHODPR_TRIVIAL(void, UEnhancedInputComponent, ClearBindingsForObject, (UObject*)));
+#endif
 		InputComponent_.Method("bool RemoveActionEventBinding(const int32 BindingIndex)", METHODPR_TRIVIAL(bool, UEnhancedInputComponent, RemoveActionEventBinding, (const int32)));
 		InputComponent_.Method("bool RemoveDebugKeyBinding(const int32 BindingIndex)", METHODPR_TRIVIAL(bool, UEnhancedInputComponent, RemoveDebugKeyBinding, (const int32)));
 		InputComponent_.Method("bool RemoveActionValueBinding(const int32 BindingIndex)", METHODPR_TRIVIAL(bool, UEnhancedInputComponent, RemoveActionValueBinding, (const int32)));
@@ -110,7 +112,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UEnhancedInputComponent(
 		InputComponent_.Method(
 			"FInputDebugKeyBinding& BindDebugKey(const FInputChord Chord, const EInputEvent KeyEvent, FInputDebugKeyHandlerDynamicSignature Delegate, bool bExecuteWhenPaused = true)",
 			&FAngelscriptUEnhancedInputComponentBinds::BindDebugKey);
+#if !WITH_UHT_ENGINE_BINDING
 		InputComponent_.Method("FInputActionValue GetBoundActionValue(const UInputAction Action)", METHODPR_TRIVIAL(FInputActionValue, UEnhancedInputComponent, GetBoundActionValue, (const UInputAction*)));
+#endif
 	});
 
 FEnhancedInputActionEventBinding& FAngelscriptUEnhancedInputComponentBinds::BindAction(

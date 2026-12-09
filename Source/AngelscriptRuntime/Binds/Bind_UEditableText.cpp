@@ -21,10 +21,12 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UEditableText_CommonControls(
     {
         if (!Binds.IsSharedDefinitions()) return;
         auto Control = Binds.ExistingClassForTarget("UEditableText");
+#if !WITH_UHT_ENGINE_BINDING
         Control.Method("void SetText(FText InText)", METHOD_TRIVIAL(UEditableText, SetText));
         Control.Method("FText GetText() const", METHOD_TRIVIAL(UEditableText, GetText));
         Control.Method("void SetHintText(FText InHintText)", METHOD_TRIVIAL(UEditableText, SetHintText));
         Control.Method("void SetIsReadOnly(bool InbIsReadyOnly)", METHOD_TRIVIAL(UEditableText, SetIsReadOnly));
+#endif
         Control.Method("void SetJustification(ETextJustify InJustification)", METHOD_TRIVIAL(UEditableText, SetJustification));
         FOnEditableTextChangedEvent__EditableTextHost::Bind(Binds,TEXT("FOnEditableTextChangedEvent__EditableText"));
         FOnEditableTextCommittedEvent__EditableTextHost::Bind(Binds,TEXT("FOnEditableTextCommittedEvent__EditableText"));

@@ -141,6 +141,27 @@ int VerifyDirectForwardingABI()
 #endif
 	if (ScriptMacro != 1) return 12;
 
+	// 7. UHT-generated FInputActionValue ctor & operators (+=, *=) when hand-written mirrors are guarded out
+	FInputActionValue ValA(2.0f);
+	FInputActionValue ValB(3.0f);
+	ValA += ValB;
+	ValA *= 4.0f;
+	if (ValA.GetAxis1D() != 20.0f) return 13;
+
+	// 8. Opt-in SlateCore fallback & manual adapters (FVector2D/GetTopLeft/GetDesiredSize) remain intact
+	FMargin TestMargin(1.0f, 2.0f, 3.0f, 4.0f);
+	if (TestMargin.GetTotalSpaceAlongHorizontal() != 4.0f) return 14;
+	FMargin VecMargin(FVector2D(5.0, 6.0));
+	if (VecMargin.GetTopLeft().X != 5.0 || VecMargin.GetDesiredSize().Y != 12.0) return 15;
+
+	// 9. UUserWidget::GetPaletteCategory() remains const-correct in AngelScript
+	const UUserWidget WidgetRef = nullptr;
+	if (WidgetRef != nullptr)
+	{
+		FText Category = WidgetRef.GetPaletteCategory();
+		if (Category.IsEmpty()) return 16;
+	}
+
 	return 0;
 }
 )";
@@ -152,6 +173,27 @@ int VerifyDirectForwardingABI()
 	FString Diag;
 	const int32 VMRet = ModuleBindingABITestsPrivate::CompileAndExecuteWithConfig(Script, "VerifyDirectForwardingABI", VMConfig, Diag);
 	TestEqual(FString::Printf(TEXT("VMOnly direct forwarding ABI return (%s)"), *Diag), VMRet, 0);
+
+	// 1b. Per-module runtime binding query matches WITH_UHT_ENGINE_BINDING
+#if WITH_UHT_ENGINE_BINDING
+	TestTrue(TEXT("Engine module binding table loaded"), GAngelscriptHasLoadedModuleBinding("Engine"));
+	TestTrue(TEXT("UMG module binding table loaded"), GAngelscriptHasLoadedModuleBinding("UMG"));
+	TestTrue(TEXT("EnhancedInput module binding table loaded"), GAngelscriptHasLoadedModuleBinding("EnhancedInput"));
+#endif
+	TestFalse(TEXT("Unknown module reports not loaded"), GAngelscriptHasLoadedModuleBinding("NonExistentModuleXYZ"));
+
+	// 1c. Dynamic test-table registration immediately refreshes GAngelscriptHasLoadedModuleBinding
+	{
+		const AngelscriptBindingABI::FModuleBindingTable* DynTestTable = AngelscriptModuleBindingTestFixtures::GetTestModuleBindingTable();
+		const char* DynModName = DynTestTable->StringPool + DynTestTable->ModuleNameOffset;
+		TestFalse(TEXT("Test table module not reported before registration"), GAngelscriptHasLoadedModuleBinding(DynModName));
+		Angelscript_RegisterModuleBindingTableForTesting(DynTestTable);
+		const bool bLoadedImmediately = GAngelscriptHasLoadedModuleBinding(DynModName);
+		Angelscript_UnregisterModuleBindingTableForTesting(DynTestTable);
+		const bool bUnloadedAfterUnregister = !GAngelscriptHasLoadedModuleBinding(DynModName);
+		TestTrue(TEXT("Test table module reported immediately after RegisterForTesting"), bLoadedImmediately);
+		TestTrue(TEXT("Test table module cleared after UnregisterForTesting"), bUnloadedAfterUnregister);
+	}
 
 	// 2. RuntimeJIT execution across every discovered available backend (LLVMJIT, MIRJIT)
 	const TArray<FAngelscriptRuntimeJITDiscoveredBackend> Backends = FAngelscriptRuntimeJITBackendRegistry::DiscoverAll();

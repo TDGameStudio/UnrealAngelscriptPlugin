@@ -1,3 +1,4 @@
+#if !WITH_UHT_ENGINE_BINDING
 #include "AngelscriptBinds.h"
 #include "Components/PanelWidget.h"
 #include "Components/PanelSlot.h"
@@ -19,3 +20,4 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UPanelWidget_Layout(
     });
 
 namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UPanelWidget() { return 1; } }
+#endif

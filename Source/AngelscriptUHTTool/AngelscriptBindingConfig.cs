@@ -62,6 +62,8 @@ internal sealed class AngelscriptBindingConfigData
 	public bool CompileTests { get; set; }
 
 	public HashSet<string> BindingModules { get; } = new(StringComparer.OrdinalIgnoreCase);
+	public HashSet<string> HandBoundValueTypes { get; } = new(StringComparer.Ordinal);
+	public bool EnableOperatorBindings { get; set; } = true;
 	public List<string> GlobalExcludeHeaders { get; } = [];
 	public List<string> GlobalExcludeTypes { get; } = [];
 	public List<string> GlobalExcludeFunctions { get; } = [];
@@ -265,6 +267,14 @@ internal static class AngelscriptBindingConfig
 				if (key.Equals("BindingModules", StringComparison.OrdinalIgnoreCase))
 				{
 					ApplySetOp(data.BindingModules, op, value);
+				}
+				else if (key.Equals("HandBoundValueTypes", StringComparison.OrdinalIgnoreCase))
+				{
+					ApplySetOp(data.HandBoundValueTypes, op, value);
+				}
+				else if (key.Equals("bEnableOperatorBindings", StringComparison.OrdinalIgnoreCase))
+				{
+					data.EnableOperatorBindings = ParseBool(value);
 				}
 				else if (key.Equals("ExcludeHeaders", StringComparison.OrdinalIgnoreCase))
 				{

@@ -23,6 +23,7 @@
 #include "EndAngelscriptHeaders.h"
 
 #include <atomic>
+#include <mutex>
 
 DEFINE_LOG_CATEGORY_STATIC(LogAngelscriptModuleBindings, Log, All);
 
@@ -40,6 +41,7 @@ namespace AngelscriptModuleBindingsPrivate
 	using namespace AngelscriptBindingABI;
 
 	static std::atomic<bool> GHasLoadedModuleBindings{ false };
+	static std::atomic<bool> GHasRefreshedModuleBindings{ false };
 
 	// Meyer's singletons eliminate static initialization order fiasco (SIOF) across TUs
 	static FCriticalSection& GetRegistryLock()
@@ -341,12 +343,11 @@ namespace AngelscriptModuleBindingsPrivate
 
 #if IS_MONOLITHIC
 		// Direct hard reference prevents /OPT:REF stripping and avoids static-init order fiasco (SIOF)
-		static bool bMonolithicCollected = false;
-		if (!bMonolithicCollected)
+		static std::once_flag MonolithicCollectedOnce;
+		std::call_once(MonolithicCollectedOnce, []()
 		{
-			bMonolithicCollected = true;
 			Angelscript_RegisterAllGeneratedMonolithicModuleBindings();
-		}
+		});
 #endif
 
 		FScopeLock Lock(&GetRegistryLock());
@@ -382,6 +383,7 @@ namespace AngelscriptModuleBindingsPrivate
 
 		GetCachedDiscoveredTablesStorage() = Discovered;
 		RecomputeHasLoadedFlagLocked(Discovered);
+		GHasRefreshedModuleBindings.store(true, std::memory_order_release);
 		return Discovered;
 	}
 
@@ -987,8 +989,8 @@ namespace AngelscriptModuleBindingsPrivate
 			}
 		});
 
-	// Phase 4: Bind pure C++ struct lifecycles/fields, USTRUCT custom ctors/methods, non-UFUNCTION methods,
-	// global/namespaced functions & variables, and inject UFUNCTION direct pointers into ClassFunctionBindings
+	// Phase 4: Bind pure C++ struct lifecycles/fields and inject UFUNCTION direct pointers into ClassFunctionBindings
+	// before Phase 5 ReflectionBindings (Bind_UStruct & Bind_BlueprintCallable).
 	AS_FORCE_LINK const FAngelscriptBind Bind_ModuleBindings_GeneratedBindings(
 		TEXT("ModuleBindings.GeneratedBindings"),
 		EAngelscriptBindPhase::GeneratedBindings,
@@ -1001,9 +1003,7 @@ namespace AngelscriptModuleBindingsPrivate
 			}
 
 			int32 TotalStructsBound = 0;
-			int32 TotalMethodsBound = 0;
 			int32 TotalUFunctionsInjected = 0;
-			int32 TotalGlobalsBound = 0;
 			TMap<FString, UClass*> LazyClassMap;
 			bool bClassMapBuilt = false;
 			const TSet<FString>* ClaimedStructs = Binds.IsRecording() ? nullptr : &Binds.GetTargetBindState().ClaimedModuleBindingStructs;
@@ -1025,7 +1025,87 @@ namespace AngelscriptModuleBindingsPrivate
 					}
 				}
 
-				// 2. Class & struct groups (USTRUCT methods/ctors, non-UFUNCTION methods, UFUNCTION direct injection)
+				// 2. Inject UFUNCTION direct pointers into ClassFunctionBindings before Phase 5 Bind_BlueprintCallable
+				if (!Binds.IsRecording()
+					&& Table->ClassGroups != nullptr
+					&& Table->FuncPtrs != nullptr
+					&& Table->FuncCallers != nullptr
+					&& Table->FuncMeta != nullptr)
+				{
+					for (uint32 g = 0u; g < Table->ClassGroupCount; ++g)
+					{
+						const FClassGroup& Group = Table->ClassGroups[g];
+						if (Group.FuncCount == 0u)
+						{
+							continue;
+						}
+						const char* OwnerName = SafePoolStr(Table, Group.OwnerNameOffset);
+						if (OwnerName[0] == '\0' || !DoesOwnerTypeExist(Binds, OwnerName))
+						{
+							continue;
+						}
+						UClass* OwnerUClass = ResolveOwnerUClass(Binds, UTF8_TO_TCHAR(OwnerName), LazyClassMap, bClassMapBuilt);
+						if (OwnerUClass == nullptr)
+						{
+							continue;
+						}
+
+						const uint32 FuncEnd = FMath::Min(Group.FuncOffset + Group.FuncCount, Table->FuncCount);
+						for (uint32 f = Group.FuncOffset; f < FuncEnd; ++f)
+						{
+							const FTypeErasedFuncPtr RawFn = Table->FuncPtrs[f];
+							const FModuleBindingCallerFn RawCaller = Table->FuncCallers[f];
+							const FFuncMeta& Meta = Table->FuncMeta[f];
+							if (RawFn == nullptr || RawCaller == nullptr || (Meta.Flags & EFuncFlags::FuncIsUFunction) == 0u)
+							{
+								continue;
+							}
+#if !WITH_EDITOR
+							if ((Meta.Flags & EFuncFlags::FuncEditorOnly) != 0u)
+							{
+								continue;
+							}
+#endif
+							const char* Name = SafePoolStr(Table, Meta.NameOffset);
+							const bool bIsStatic = (Meta.Flags & EFuncFlags::FuncIsStatic) != 0u;
+							FAngelscriptFunctionBinding Binding;
+							Binding.FunctionPointer = FGenericFuncPtr::Make(RawFn);
+							Binding.FunctionCaller = MakeAsCaller(RawCaller, Meta.ParamCount);
+							Binding.CallConv = bIsStatic ? EAngelscriptFunctionCallConv::Cdecl : EAngelscriptFunctionCallConv::CdeclObjFirst;
+							Binding.Origin = EAngelscriptFunctionBindingOrigin::NativeModule;
+							Binds.RegisterGeneratedFunctionBindingForTarget(OwnerUClass, UTF8_TO_TCHAR(Name), MoveTemp(Binding));
+							++TotalUFunctionsInjected;
+						}
+					}
+				}
+			}
+
+			UE_LOG(LogAngelscriptModuleBindings, Verbose,
+				TEXT("Prepared %d module binding table(s) in Phase 4: structs=%d ufunctions_direct=%d"),
+				Tables.Num(), TotalStructsBound, TotalUFunctionsInjected);
+		});
+
+	// Phase 7: Bind USTRUCT custom ctors/methods, non-UFUNCTION methods, operators, SharedDefinitions UFUNCTION
+	// fallback, global/namespaced functions & variables, and allowlisted non-UPROPERTY fields after Reflection
+	// and PostReflection bindings complete so TryBind* gracefully yields to any hand-written binding.
+	AS_FORCE_LINK const FAngelscriptBind Bind_ModuleBindings_Finalization(
+		TEXT("ModuleBindings.Finalization"),
+		EAngelscriptBindPhase::Finalization,
+		[](FAngelscriptBinds& Binds)
+		{
+			const TArray<const FModuleBindingTable*> Tables = GetCachedDiscoveredTables();
+			if (Tables.IsEmpty())
+			{
+				return;
+			}
+
+			int32 TotalMethodsBound = 0;
+			int32 TotalGlobalsBound = 0;
+			int32 TotalFieldsBound = 0;
+
+			for (const FModuleBindingTable* Table : Tables)
+			{
+				// 1. Class & struct methods, ctors, operators, and SharedDefinitions direct UFUNCTIONs
 				if (Table->ClassGroups != nullptr && Table->FuncPtrs != nullptr && Table->FuncCallers != nullptr && Table->FuncMeta != nullptr)
 				{
 					for (uint32 g = 0u; g < Table->ClassGroupCount; ++g)
@@ -1041,8 +1121,6 @@ namespace AngelscriptModuleBindingsPrivate
 							continue;
 						}
 						const bool bOwnerExists = DoesOwnerTypeExist(Binds, OwnerName);
-						const FString OwnerNameStr = UTF8_TO_TCHAR(OwnerName);
-						UClass* OwnerUClass = bOwnerExists ? ResolveOwnerUClass(Binds, OwnerNameStr, LazyClassMap, bClassMapBuilt) : nullptr;
 						FAngelscriptBinds OwnerBind = bOwnerExists ? Binds.ExistingClassForTarget(FBindString(OwnerName)) : Binds;
 
 						const uint32 FuncEnd = FMath::Min(Group.FuncOffset + Group.FuncCount, Table->FuncCount);
@@ -1061,31 +1139,18 @@ namespace AngelscriptModuleBindingsPrivate
 								continue;
 							}
 #endif
-							const char* Sig = SafePoolStr(Table, Meta.SigOffset);
-							const char* Name = SafePoolStr(Table, Meta.NameOffset);
-							const bool bIsStatic = (Meta.Flags & EFuncFlags::FuncIsStatic) != 0u;
 							const bool bIsUFunction = (Meta.Flags & EFuncFlags::FuncIsUFunction) != 0u;
-							const bool bIsCtor = (Meta.Flags & EFuncFlags::FuncIsConstructor) != 0u;
-							const bool bIsGeneratedAccessor = (Meta.Flags & EFuncFlags::FuncGeneratedAccessor) != 0u;
-							const FAngelscriptBinds::FDirectBindTraits Traits = MakeDirectBindTraits(Meta.Flags);
-
-							if (bIsUFunction)
+							if (bIsUFunction && !Binds.IsSharedDefinitions())
 							{
-								// Inject direct pointer into ClassFunctionBindings so Phase 5 Bind_BlueprintCallable
-								// preserves full UE metadata (ScriptName, defaults, docs, out-params) with direct dispatch
-								if (!Binds.IsRecording() && OwnerUClass != nullptr)
-								{
-									FAngelscriptFunctionBinding Binding;
-									Binding.FunctionPointer = FGenericFuncPtr::Make(RawFn);
-									Binding.FunctionCaller = MakeAsCaller(RawCaller, Meta.ParamCount);
-									Binding.CallConv = bIsStatic ? EAngelscriptFunctionCallConv::Cdecl : EAngelscriptFunctionCallConv::CdeclObjFirst;
-									Binding.Origin = EAngelscriptFunctionBindingOrigin::NativeModule;
-									Binds.RegisterGeneratedFunctionBindingForTarget(OwnerUClass, UTF8_TO_TCHAR(Name), MoveTemp(Binding));
-									++TotalUFunctionsInjected;
-								}
 								continue;
 							}
 
+							const char* Sig = SafePoolStr(Table, Meta.SigOffset);
+							const char* Name = SafePoolStr(Table, Meta.NameOffset);
+							const bool bIsStatic = (Meta.Flags & EFuncFlags::FuncIsStatic) != 0u;
+							const bool bIsCtor = (Meta.Flags & EFuncFlags::FuncIsConstructor) != 0u;
+							const bool bIsGeneratedAccessor = (Meta.Flags & EFuncFlags::FuncGeneratedAccessor) != 0u;
+							const FAngelscriptBinds::FDirectBindTraits Traits = MakeDirectBindTraits(Meta.Flags);
 							const asSFuncPtr AsPtr = MakeAsFuncPtr(RawFn);
 							const ASAutoCaller::FunctionCaller AsCaller = MakeAsCaller(RawCaller, Meta.ParamCount);
 
@@ -1147,7 +1212,7 @@ namespace AngelscriptModuleBindingsPrivate
 					}
 				}
 
-				// 3. Global & namespaced functions and variables
+				// 2. Global & namespaced functions and variables
 				if (Table->NamespaceGroups != nullptr)
 				{
 					for (uint32 n = 0u; n < Table->NamespaceGroupCount; ++n)
@@ -1217,80 +1282,89 @@ namespace AngelscriptModuleBindingsPrivate
 						}
 					}
 				}
+
+				// 3. Allowlisted non-UPROPERTY fields on UCLASS / USTRUCT
+				if (Table->ClassGroups != nullptr && Table->ClassFields != nullptr && Table->ClassFieldCount > 0u)
+				{
+					for (uint32 g = 0u; g < Table->ClassGroupCount; ++g)
+					{
+						const FClassGroup& Group = Table->ClassGroups[g];
+						if (Group.FieldCount == 0u)
+						{
+							continue;
+						}
+						const char* OwnerName = SafePoolStr(Table, Group.OwnerNameOffset);
+						if (!DoesOwnerTypeExist(Binds, OwnerName))
+						{
+							continue;
+						}
+
+						FAngelscriptBinds OwnerBind = Binds.ExistingClassForTarget(FBindString(OwnerName));
+						const uint32 FieldEnd = FMath::Min(Group.FieldOffset + Group.FieldCount, Table->ClassFieldCount);
+						for (uint32 f = Group.FieldOffset; f < FieldEnd; ++f)
+						{
+							const FFieldMeta& Field = Table->ClassFields[f];
+							const char* Decl = SafePoolStr(Table, Field.DeclOffset);
+							const FString PropName = ExtractPropertyNameFromDecl(Decl);
+							if (PropName.IsEmpty())
+							{
+								continue;
+							}
+							// Skip if an explicit/reflection getter/setter already exposes this name (both SharedDefinitions & live engine)
+							if (OwnerHasAccessorSafe(OwnerBind, PropName))
+							{
+								continue;
+							}
+							FAngelscriptType::FBindParams BindParams;
+							BindParams.bCanRead = true;
+							BindParams.bCanWrite = (Field.Flags & EFieldFlags::FieldReadOnly) == 0u;
+							BindParams.bCanEdit = BindParams.bCanWrite;
+							BindParams.bProtected = (Field.Flags & EFieldFlags::FieldProtected) != 0u;
+							if (Binds.TryBindObjectPropertyForTarget(FBindString(OwnerName), FBindString(Decl), Field.OffsetBytes, &BindParams))
+							{
+								++TotalFieldsBound;
+							}
+						}
+					}
+				}
 			}
 
 			UE_LOG(LogAngelscriptModuleBindings, Log,
-				TEXT("Loaded %d module binding table(s): structs=%d methods=%d ufunctions_direct=%d globals=%d"),
-				Tables.Num(), TotalStructsBound, TotalMethodsBound, TotalUFunctionsInjected, TotalGlobalsBound);
-		});
-
-	// Phase 7: Bind allowlisted non-UPROPERTY fields on UCLASS / USTRUCT after reflection & explicit binds complete
-	AS_FORCE_LINK const FAngelscriptBind Bind_ModuleBindings_Finalization(
-		TEXT("ModuleBindings.Finalization"),
-		EAngelscriptBindPhase::Finalization,
-		[](FAngelscriptBinds& Binds)
-		{
-			const TArray<const FModuleBindingTable*> Tables = GetCachedDiscoveredTables();
-			int32 TotalFieldsBound = 0;
-
-			for (const FModuleBindingTable* Table : Tables)
-			{
-				if (Table->ClassGroups == nullptr || Table->ClassFields == nullptr || Table->ClassFieldCount == 0u)
-				{
-					continue;
-				}
-				for (uint32 g = 0u; g < Table->ClassGroupCount; ++g)
-				{
-					const FClassGroup& Group = Table->ClassGroups[g];
-					if (Group.FieldCount == 0u)
-					{
-						continue;
-					}
-					const char* OwnerName = SafePoolStr(Table, Group.OwnerNameOffset);
-					if (!DoesOwnerTypeExist(Binds, OwnerName))
-					{
-						continue;
-					}
-
-					FAngelscriptBinds OwnerBind = Binds.ExistingClassForTarget(FBindString(OwnerName));
-					const uint32 FieldEnd = FMath::Min(Group.FieldOffset + Group.FieldCount, Table->ClassFieldCount);
-					for (uint32 f = Group.FieldOffset; f < FieldEnd; ++f)
-					{
-						const FFieldMeta& Field = Table->ClassFields[f];
-						const char* Decl = SafePoolStr(Table, Field.DeclOffset);
-						const FString PropName = ExtractPropertyNameFromDecl(Decl);
-						if (PropName.IsEmpty())
-						{
-							continue;
-						}
-						// Skip if an explicit/reflection getter/setter already exposes this name (both SharedDefinitions & live engine)
-						if (OwnerHasAccessorSafe(OwnerBind, PropName))
-						{
-							continue;
-						}
-						FAngelscriptType::FBindParams BindParams;
-						BindParams.bCanRead = true;
-						BindParams.bCanWrite = (Field.Flags & EFieldFlags::FieldReadOnly) == 0u;
-						BindParams.bCanEdit = BindParams.bCanWrite;
-						BindParams.bProtected = (Field.Flags & EFieldFlags::FieldProtected) != 0u;
-						if (Binds.TryBindObjectPropertyForTarget(FBindString(OwnerName), FBindString(Decl), Field.OffsetBytes, &BindParams))
-						{
-							++TotalFieldsBound;
-						}
-					}
-				}
-			}
-
-			if (TotalFieldsBound > 0)
-			{
-				UE_LOG(LogAngelscriptModuleBindings, Verbose, TEXT("Bound %d non-UPROPERTY class fields from module binding tables"), TotalFieldsBound);
-			}
+				TEXT("Loaded %d module binding table(s): methods=%d globals=%d fields=%d"),
+				Tables.Num(), TotalMethodsBound, TotalGlobalsBound, TotalFieldsBound);
 		});
 }
 
 bool GAngelscriptHasLoadedModuleBindings()
 {
 	return AngelscriptModuleBindingsPrivate::GHasLoadedModuleBindings.load(std::memory_order_acquire);
+}
+
+bool GAngelscriptHasLoadedModuleBinding(const char* ModuleName)
+{
+	if (ModuleName == nullptr || ModuleName[0] == '\0')
+	{
+		return false;
+	}
+	if (!AngelscriptModuleBindingsPrivate::GHasRefreshedModuleBindings.load(std::memory_order_acquire))
+	{
+		AngelscriptModuleBindingsPrivate::RefreshDiscoveredTables();
+	}
+	const FString TargetModule = UTF8_TO_TCHAR(ModuleName);
+	FScopeLock Lock(&AngelscriptModuleBindingsPrivate::GetRegistryLock());
+	for (const AngelscriptBindingABI::FModuleBindingTable* Table : AngelscriptModuleBindingsPrivate::GetCachedDiscoveredTablesStorage())
+	{
+		if (!AngelscriptModuleBindingsPrivate::TableHasAnyBindings(Table))
+		{
+			continue;
+		}
+		const FString TableModName = UTF8_TO_TCHAR(AngelscriptModuleBindingsPrivate::SafePoolStr(Table, Table->ModuleNameOffset));
+		if (TableModName.Equals(TargetModule, ESearchCase::IgnoreCase))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 void Angelscript_RegisterMonolithicModuleBindingTable(const AngelscriptBindingABI::FModuleBindingTable* Table)
@@ -1312,6 +1386,7 @@ void Angelscript_RegisterModuleBindingTableForTesting(const AngelscriptBindingAB
 	{
 		FScopeLock Lock(&AngelscriptModuleBindingsPrivate::GetRegistryLock());
 		AngelscriptModuleBindingsPrivate::GetTestTablesStorage().AddUnique(Table);
+		AngelscriptModuleBindingsPrivate::GHasRefreshedModuleBindings.store(false, std::memory_order_release);
 	}
 	FAngelscriptBind::InvalidateSharedDefinitionsCollection();
 }

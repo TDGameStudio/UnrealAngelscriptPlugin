@@ -5,7 +5,9 @@ namespace UE::Angelscript::Private
 	int32 LinkRuntimeBind_Binds_Bind_AActor();
 	int32 LinkRuntimeBind_Binds_Bind_AGameStateBase();
 	int32 LinkRuntimeBind_Binds_Bind_APlayerController();
+#if !WITH_UHT_ENGINE_BINDING
 	int32 LinkRuntimeBind_Binds_Bind_APlayerState();
+#endif
 	int32 LinkRuntimeBind_Binds_Bind_AssetBundleData();
 	int32 LinkRuntimeBind_Binds_Bind_AssetManagerScriptMixins();
 	int32 LinkRuntimeBind_Binds_Bind_AssetRegistry();
@@ -123,54 +125,84 @@ namespace UE::Angelscript::Private
 	int32 LinkRuntimeBind_Binds_Bind_UBorder();
 	int32 LinkRuntimeBind_Binds_Bind_UButton();
 	int32 LinkRuntimeBind_Binds_Bind_UCameraComponent();
+#if !WITH_UHT_ENGINE_BINDING
 	int32 LinkRuntimeBind_Binds_Bind_UCanvasPanel();
 	int32 LinkRuntimeBind_Binds_Bind_UCanvasPanelSlot();
+#endif
 	int32 LinkRuntimeBind_Binds_Bind_UCharacterMovementComponent();
 	int32 LinkRuntimeBind_Binds_Bind_UCheckBox();
 	int32 LinkRuntimeBind_Binds_Bind_UCollisionProfile();
 	int32 LinkRuntimeBind_Binds_Bind_UComboBoxString();
+#if !WITH_UHT_ENGINE_BINDING
 	int32 LinkRuntimeBind_Binds_Bind_UContentWidget();
+#endif
 	int32 LinkRuntimeBind_Binds_Bind_UDataTable();
 	int32 LinkRuntimeBind_Binds_Bind_UEditableText();
 	int32 LinkRuntimeBind_Binds_Bind_UEnhancedInputComponent();
 	int32 LinkRuntimeBind_Binds_Bind_UEnum();
+#if !WITH_UHT_ENGINE_BINDING
 	int32 LinkRuntimeBind_Binds_Bind_UFXSystemComponent();
+#endif
 	int32 LinkRuntimeBind_Binds_Bind_UGameInstance();
+#if !WITH_UHT_ENGINE_BINDING
 	int32 LinkRuntimeBind_Binds_Bind_UHorizontalBox();
+#endif
 	int32 LinkRuntimeBind_Binds_Bind_UImage();
 	int32 LinkRuntimeBind_Binds_Bind_UInputMappingContext();
 	int32 LinkRuntimeBind_Binds_Bind_UInputSettings();
 	int32 LinkRuntimeBind_Binds_Bind_UListView();
 	int32 LinkRuntimeBind_Binds_Bind_UListViewBase();
+#if !WITH_UHT_ENGINE_BINDING
 	int32 LinkRuntimeBind_Binds_Bind_ULocalPlayer();
+#endif
 	int32 LinkRuntimeBind_Binds_Bind_UMaterialInstanceDynamic();
 	int32 LinkRuntimeBind_Binds_Bind_UObject();
+#if !WITH_UHT_ENGINE_BINDING
 	int32 LinkRuntimeBind_Binds_Bind_UOverlay();
+#endif
 	int32 LinkRuntimeBind_Binds_Bind_UOverlaySlot();
 	int32 LinkRuntimeBind_Binds_Bind_UPackage();
+#if !WITH_UHT_ENGINE_BINDING
 	int32 LinkRuntimeBind_Binds_Bind_UPanelWidget();
+#endif
 	int32 LinkRuntimeBind_Binds_Bind_UPhysicalMaterial();
 	int32 LinkRuntimeBind_Binds_Bind_UPhysicsConstraintComponent();
+#if !WITH_UHT_ENGINE_BINDING
 	int32 LinkRuntimeBind_Binds_Bind_UPoseableMeshComponent();
+#endif
 	int32 LinkRuntimeBind_Binds_Bind_UPrimitiveComponent();
+#if !WITH_UHT_ENGINE_BINDING
 	int32 LinkRuntimeBind_Binds_Bind_UProgressBar();
+#endif
 	int32 LinkRuntimeBind_Binds_Bind_UProjectileMovementComponent();
 	int32 LinkRuntimeBind_Binds_Bind_USceneComponent();
+#if !WITH_UHT_ENGINE_BINDING
 	int32 LinkRuntimeBind_Binds_Bind_UScrollBox();
+#endif
 	int32 LinkRuntimeBind_Binds_Bind_UShapeComponent();
+#if !WITH_UHT_ENGINE_BINDING
 	int32 LinkRuntimeBind_Binds_Bind_USizeBox();
+#endif
 	int32 LinkRuntimeBind_Binds_Bind_USkeletalMeshComponent();
+#if !WITH_UHT_ENGINE_BINDING
 	int32 LinkRuntimeBind_Binds_Bind_USkinnedMeshComponent();
+#endif
 	int32 LinkRuntimeBind_Binds_Bind_USlider();
 	int32 LinkRuntimeBind_Binds_Bind_USpringArmComponent();
 	int32 LinkRuntimeBind_Binds_Bind_UStruct();
+#if !WITH_UHT_ENGINE_BINDING
 	int32 LinkRuntimeBind_Binds_Bind_UTextBlock();
+#endif
 	int32 LinkRuntimeBind_Binds_Bind_UTextLayoutWidget();
+#if !WITH_UHT_ENGINE_BINDING
 	int32 LinkRuntimeBind_Binds_Bind_UTileView();
 	int32 LinkRuntimeBind_Binds_Bind_UTreeView();
+#endif
 	int32 LinkRuntimeBind_Binds_Bind_UUserWidget_Animation();
 	int32 LinkRuntimeBind_Binds_Bind_UUserWidget();
+#if !WITH_UHT_ENGINE_BINDING
 	int32 LinkRuntimeBind_Binds_Bind_UVerticalBox();
+#endif
 	int32 LinkRuntimeBind_Binds_Bind_UWidget();
 	int32 LinkRuntimeBind_Binds_Bind_UWorld();
 	int32 LinkRuntimeBind_Binds_Bind_WorldCollision();
@@ -191,7 +223,9 @@ void RegisterAngelscriptRuntimeBinds()
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_AActor();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_AGameStateBase();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_APlayerController();
+#if !WITH_UHT_ENGINE_BINDING
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_APlayerState();
+#endif
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_AssetBundleData();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_AssetManagerScriptMixins();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_AssetRegistry();
@@ -309,54 +343,84 @@ void RegisterAngelscriptRuntimeBinds()
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UBorder();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UButton();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UCameraComponent();
+#if !WITH_UHT_ENGINE_BINDING
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UCanvasPanel();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UCanvasPanelSlot();
+#endif
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UCharacterMovementComponent();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UCheckBox();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UCollisionProfile();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UComboBoxString();
+#if !WITH_UHT_ENGINE_BINDING
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UContentWidget();
+#endif
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UDataTable();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UEditableText();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UEnhancedInputComponent();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UEnum();
+#if !WITH_UHT_ENGINE_BINDING
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UFXSystemComponent();
+#endif
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UGameInstance();
+#if !WITH_UHT_ENGINE_BINDING
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UHorizontalBox();
+#endif
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UImage();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UInputMappingContext();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UInputSettings();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UListView();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UListViewBase();
+#if !WITH_UHT_ENGINE_BINDING
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_ULocalPlayer();
+#endif
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UMaterialInstanceDynamic();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UObject();
+#if !WITH_UHT_ENGINE_BINDING
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UOverlay();
+#endif
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UOverlaySlot();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UPackage();
+#if !WITH_UHT_ENGINE_BINDING
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UPanelWidget();
+#endif
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UPhysicalMaterial();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UPhysicsConstraintComponent();
+#if !WITH_UHT_ENGINE_BINDING
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UPoseableMeshComponent();
+#endif
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UPrimitiveComponent();
+#if !WITH_UHT_ENGINE_BINDING
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UProgressBar();
+#endif
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UProjectileMovementComponent();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_USceneComponent();
+#if !WITH_UHT_ENGINE_BINDING
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UScrollBox();
+#endif
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UShapeComponent();
+#if !WITH_UHT_ENGINE_BINDING
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_USizeBox();
+#endif
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_USkeletalMeshComponent();
+#if !WITH_UHT_ENGINE_BINDING
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_USkinnedMeshComponent();
+#endif
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_USlider();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_USpringArmComponent();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UStruct();
+#if !WITH_UHT_ENGINE_BINDING
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UTextBlock();
+#endif
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UTextLayoutWidget();
+#if !WITH_UHT_ENGINE_BINDING
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UTileView();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UTreeView();
+#endif
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UUserWidget_Animation();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UUserWidget();
+#if !WITH_UHT_ENGINE_BINDING
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UVerticalBox();
+#endif
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UWidget();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_UWorld();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_WorldCollision();

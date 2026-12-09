@@ -1,3 +1,4 @@
+#if !WITH_UHT_ENGINE_BINDING
 class UPoseableMeshComponent;
 
 struct FAngelscriptUPoseableMeshComponentBinds
@@ -42,3 +43,4 @@ void FAngelscriptUPoseableMeshComponentBinds::RefreshBoneTransforms(UPoseableMes
 }
 
 namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UPoseableMeshComponent() { return 1; } }
+#endif

@@ -18,6 +18,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UCharacterMovementComponent_NativeProp
         Component.Property("const EMovementMode MovementMode",&UCharacterMovementComponent::MovementMode);
         Component.Property("FVector Velocity",&UMovementComponent::Velocity);
         Component.Method("void SetMovementMode(EMovementMode NewMovementMode, uint8 NewCustomMode = 0)",METHOD(UCharacterMovementComponent,SetMovementMode));
+#if !WITH_UHT_ENGINE_BINDING
         Component.Method("float32 GetMaxAcceleration() const",METHOD(UCharacterMovementComponent,GetMaxAcceleration));
         Component.Method("float32 GetMaxBrakingDeceleration() const",METHOD(UCharacterMovementComponent,GetMaxBrakingDeceleration));
         Component.Method("FVector GetCurrentAcceleration() const",METHOD(UCharacterMovementComponent,GetCurrentAcceleration));
@@ -25,6 +26,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UCharacterMovementComponent_NativeProp
         Component.Method("bool IsFalling() const",METHOD(UCharacterMovementComponent,IsFalling));
         Component.Method("bool IsSwimming() const",METHOD(UCharacterMovementComponent,IsSwimming));
         Component.Method("bool IsFlying() const",METHOD(UCharacterMovementComponent,IsFlying));
+#endif
     });
 
 namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UCharacterMovementComponent() { return 1; } }

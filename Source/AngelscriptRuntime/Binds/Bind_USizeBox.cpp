@@ -1,3 +1,4 @@
+#if !WITH_UHT_ENGINE_BINDING
 #include "AngelscriptBinds.h"
 #include "Components/SizeBox.h"
 
@@ -14,3 +15,4 @@ AS_FORCE_LINK const FAngelscriptBind Bind_USizeBox_Layout(
     });
 
 namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_USizeBox() { return 1; } }
+#endif

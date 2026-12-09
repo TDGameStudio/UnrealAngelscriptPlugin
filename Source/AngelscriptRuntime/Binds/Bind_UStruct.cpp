@@ -203,9 +203,14 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UStruct_HostBehaviors(
     [](FAngelscriptBinds& TargetBinds)
     {
         if (!TargetBinds.IsSharedDefinitions()) return;
+        const TSet<FString>& ClaimedModuleStructs = TargetBinds.GetTargetBindState().ClaimedModuleBindingStructs;
         for (const TObjectPtr<UScriptStruct>& Struct : GetOrCaptureHostStructTypes(TargetBinds))
         {
             const FString Name = Struct->GetStructCPPName();
+            if (ClaimedModuleStructs.Contains(Name))
+            {
+                continue;
+            }
             auto Binds = TargetBinds.ExistingClassForTarget(Name);
             BindStructBehaviors(Binds, Name, Struct);
         }
@@ -368,7 +373,10 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UStruct_ReflectionBindings(
 				continue;
 
 			auto Binds = TargetBinds.ExistingClassForTarget(DBBind.TypeName);
-			BindStructBehaviors(Binds, DBBind.TypeName, Struct);
+			if (!TargetBinds.GetTargetBindState().ClaimedModuleBindingStructs.Contains(DBBind.TypeName))
+			{
+				BindStructBehaviors(Binds, DBBind.TypeName, Struct);
+			}
 
 			for (auto& DBProp : DBBind.Properties)
 			{
@@ -631,7 +639,10 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UStruct_ReflectionBindings(
 			FString TypeName = (*Type)->GetAngelscriptTypeName();
 			auto Binds = TargetBinds.ExistingClassForTarget(TypeName);
 
-			BindStructBehaviors(Binds, TypeName, Struct);
+			if (!TargetBinds.GetTargetBindState().ClaimedModuleBindingStructs.Contains(TypeName))
+			{
+				BindStructBehaviors(Binds, TypeName, Struct);
+			}
 
 			auto* ScriptType = Binds.GetTypeInfo();
 			if (ScriptType == nullptr)

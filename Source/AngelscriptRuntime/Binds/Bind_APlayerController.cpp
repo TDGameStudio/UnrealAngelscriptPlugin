@@ -64,12 +64,14 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AController(
 	{
 		auto AController_ = Binds.ExistingClassForTarget("AController");
 		AController_.Method("APawn GetPawn() const", &FAngelscriptAPlayerControllerBinds::GetPawn);
+#if !WITH_UHT_ENGINE_BINDING
 		AController_.Method("ACharacter GetCharacter() const", &FAngelscriptAPlayerControllerBinds::GetCharacter);
 		AController_.Method("bool IsLocalController() const", &FAngelscriptAPlayerControllerBinds::IsLocalController);
 		AController_.Method("bool IsPlayerController() const", &FAngelscriptAPlayerControllerBinds::IsPlayerController);
 		AController_.Method("bool IsLocalPlayerController() const", &FAngelscriptAPlayerControllerBinds::IsLocalPlayerController);
 		AController_.Method("FRotator GetControlRotation() const", &FAngelscriptAPlayerControllerBinds::GetControlRotation);
 		AController_.Method("void SetControlRotation(const FRotator& NewRotation)", &FAngelscriptAPlayerControllerBinds::SetControlRotation);
+#endif
 	});
 AS_FORCE_LINK const FAngelscriptBind Bind_APlayerController(
 	TEXT("APlayerController.Functions"),
@@ -79,14 +81,18 @@ AS_FORCE_LINK const FAngelscriptBind Bind_APlayerController(
 		if (Binds.IsSharedDefinitions())
 		{
 			auto APlayerController_ = Binds.ExistingClassForTarget("APlayerController");
+#if !WITH_UHT_ENGINE_BINDING
 			APlayerController_.Method("ULocalPlayer GetLocalPlayer() const", METHOD_TRIVIAL(APlayerController, GetLocalPlayer));
+#endif
 			APlayerController_.Method("APlayerState GetPlayerState() const", &FAngelscriptAPlayerControllerBinds::GetPlayerState);
 			APlayerController_.Method("APlayerCameraManager GetPlayerCameraManager() const", &FAngelscriptAPlayerControllerBinds::GetPlayerCameraManager);
 			return;
 		}
 		auto APlayerController_ = Binds.ExistingClassForTarget("APlayerController");
+#if !WITH_UHT_ENGINE_BINDING
 		APlayerController_.Method("void SetPlayer(UPlayer InPlayer)", METHOD_TRIVIAL(APlayerController, SetPlayer));
 		APlayerController_.Method("ULocalPlayer GetLocalPlayer() const", METHOD_TRIVIAL(APlayerController, GetLocalPlayer));
+#endif
 		APlayerController_.Method("APlayerState GetPlayerState() const", &FAngelscriptAPlayerControllerBinds::GetPlayerState);
 		APlayerController_.Method("APlayerCameraManager GetPlayerCameraManager() const", &FAngelscriptAPlayerControllerBinds::GetPlayerCameraManager);
 		APlayerController_.Method(
@@ -101,26 +107,36 @@ AS_FORCE_LINK const FAngelscriptBind Bind_APawn(
 		if (Binds.IsSharedDefinitions())
 		{
 			auto APawn_ = Binds.ExistingClassForTarget("APawn");
+#if !WITH_UHT_ENGINE_BINDING
 			APawn_.Method("AController GetController() const", &FAngelscriptAPlayerControllerBinds::GetController);
+#endif
 			APawn_.Method("APlayerController GetPlayerController() const", &FAngelscriptAPlayerControllerBinds::GetPlayerController);
+#if !WITH_UHT_ENGINE_BINDING
 			APawn_.Method("bool IsLocallyControlled() const", &FAngelscriptAPlayerControllerBinds::IsLocallyControlled);
 			APawn_.Method("bool IsPlayerControlled() const", &FAngelscriptAPlayerControllerBinds::IsPlayerControlled);
 			APawn_.Method("bool IsBotControlled() const", &FAngelscriptAPlayerControllerBinds::IsBotControlled);
 			APawn_.Method("APlayerState GetPlayerState() const", &FAngelscriptAPlayerControllerBinds::GetPawnPlayerState);
+#endif
 			return;
 		}
 		auto APawn_ = Binds.ExistingClassForTarget("APawn");
+#if !WITH_UHT_ENGINE_BINDING
 		APawn_.Method("AController GetController() const", &FAngelscriptAPlayerControllerBinds::GetController);
+#endif
 		APawn_.Method("APlayerController GetPlayerController() const", &FAngelscriptAPlayerControllerBinds::GetPlayerController);
+#if !WITH_UHT_ENGINE_BINDING
 		APawn_.Method("bool IsLocallyControlled() const", &FAngelscriptAPlayerControllerBinds::IsLocallyControlled);
 		APawn_.Method("bool IsPlayerControlled() const", &FAngelscriptAPlayerControllerBinds::IsPlayerControlled);
 		APawn_.Method("bool IsBotControlled() const", &FAngelscriptAPlayerControllerBinds::IsBotControlled);
 		APawn_.Method("APlayerState GetPlayerState() const", &FAngelscriptAPlayerControllerBinds::GetPawnPlayerState);
+#endif
 		APawn_.Method(
 			"void AddMovementInput(FVector WorldDirection, float32 ScaleValue = 1.0, bool bForce = false)",
 			&FAngelscriptAPlayerControllerBinds::AddMovementInput);
+#if !WITH_UHT_ENGINE_BINDING
 		APawn_.Method("void AddControllerYawInput(float32 Val)", &FAngelscriptAPlayerControllerBinds::AddControllerYawInput);
 		APawn_.Method("void AddControllerPitchInput(float32 Val)", &FAngelscriptAPlayerControllerBinds::AddControllerPitchInput);
+#endif
 	});
 
 namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_APlayerController() { return 1; } }

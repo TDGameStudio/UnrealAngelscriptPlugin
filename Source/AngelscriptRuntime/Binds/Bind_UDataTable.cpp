@@ -60,16 +60,22 @@ namespace
 	{
 		auto UDataTable_ = Binds.ExistingClassForTarget("UDataTable");
 
+#if !WITH_UHT_ENGINE_BINDING
 		UDataTable_.Method("void EmptyTable()", METHOD_TRIVIAL(UDataTable, EmptyTable));
+#endif
 		UDataTable_.Method("TArray<FName> GetRowNames() const", METHOD_TRIVIAL(UDataTable, GetRowNames));
+#if !WITH_UHT_ENGINE_BINDING
 		UDataTable_.Method("void RemoveRow(FName RowName)", METHODPR_TRIVIAL(void, UDataTable, RemoveRow, (FName)));
+#endif
 		UDataTable_.Method("void AddRow(FName RowName, const ?& InRow)", &FAngelscriptUDataTableBinds::AddRow);
 		UDataTable_.Method("bool FindRow(FName RowName, ?& OutRow) const", &FAngelscriptUDataTableBinds::FindRow);
 		UDataTable_.Method("void GetAllRows(?& OutArray) const", &FAngelscriptUDataTableBinds::GetAllRows);
 
 		auto FDataTableRowHandle_ = Binds.ExistingClassForTarget("FDataTableRowHandle");
 
+#if !WITH_UHT_ENGINE_BINDING
 		FDataTableRowHandle_.Method("bool IsNull() const", METHOD_TRIVIAL(FDataTableRowHandle, IsNull));
+#endif
 		FDataTableRowHandle_.Method("bool opEquals(const FDataTableRowHandle& Other) const",
 			METHODPR_TRIVIAL(bool, FDataTableRowHandle, operator==, (const FDataTableRowHandle&) const));
 		FDataTableRowHandle_.Method("FString ToDebugString(bool bUseFullPath = false) const",
@@ -78,7 +84,9 @@ namespace
 
 		auto FDataTableCategoryHandle_ = Binds.ExistingClassForTarget("FDataTableCategoryHandle");
 
+#if !WITH_UHT_ENGINE_BINDING
 		FDataTableCategoryHandle_.Method("bool IsNull() const", METHOD_TRIVIAL(FDataTableCategoryHandle, IsNull));
+#endif
 		FDataTableCategoryHandle_.Method("bool opEquals(const FDataTableCategoryHandle& Other) const",
 			METHODPR_TRIVIAL(bool, FDataTableCategoryHandle, operator==, (const FDataTableCategoryHandle&) const));
 		FDataTableCategoryHandle_.Method("TArray<FName> GetRowNames() const", &FAngelscriptUDataTableBinds::GetCategoryRowNames);

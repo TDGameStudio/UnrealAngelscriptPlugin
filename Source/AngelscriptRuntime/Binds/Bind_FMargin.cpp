@@ -8,11 +8,14 @@ struct FAngelscriptFMarginBinds
 	static void ConstructFromVector2D(FMargin* Address, const FVector2D& Vector);
 	static void ConstructLTRB(FMargin* Address, float Left, float Top, float Right, float Bottom);
 	static void ConstructFromVector4(FMargin* Address, const FVector4& Vector);
+	static FVector2D GetTopLeft(const FMargin& Margin);
+	static FVector2D GetDesiredSize(const FMargin& Margin);
 	static float GetTotalSpaceAlongHorizontal(const FMargin& Margin);
 	static float GetTotalSpaceAlongVertical(const FMargin& Margin);
 };
 
 #include "AngelscriptBinds.h"
+#include "Binds/AngelscriptModuleBindingABI.h"
 
 /**
  * FMargin manual binding surface.
@@ -54,39 +57,61 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FMargin(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
+		const bool bHasSlateCoreUht = GAngelscriptHasLoadedModuleBinding("SlateCore");
 		if (Binds.IsSharedDefinitions())
 		{
 			auto Margin = Binds.ExistingClassForTarget("FMargin");
+			if (!bHasSlateCoreUht)
+			{
+				Margin.Constructor(
+					"void f(float32 InLeft, float32 InTop, float32 InRight, float32 InBottom)",
+					&FAngelscriptFMarginBinds::ConstructLTRB).NoDiscard();
+			}
 			Margin.Constructor(
-				"void f(float32 InLeft, float32 InTop, float32 InRight, float32 InBottom)",
-				&FAngelscriptFMarginBinds::ConstructLTRB).NoDiscard();
+				"void f(const FVector2D& InVector)",
+				&FAngelscriptFMarginBinds::ConstructFromVector2D).NoDiscard();
+			Margin.Constructor(
+				"void f(const FVector4& InVector)",
+				&FAngelscriptFMarginBinds::ConstructFromVector4).NoDiscard();
+			Margin.Method("FVector2D GetTopLeft() const", &FAngelscriptFMarginBinds::GetTopLeft);
+			Margin.Method("FVector2D GetDesiredSize() const", &FAngelscriptFMarginBinds::GetDesiredSize);
 			Margin.Method("float32 GetTotalSpaceAlongHorizontal() const", &FAngelscriptFMarginBinds::GetTotalSpaceAlongHorizontal);
 			Margin.Method("float32 GetTotalSpaceAlongVertical() const", &FAngelscriptFMarginBinds::GetTotalSpaceAlongVertical);
 			return;
 		}
 		auto FMargin_ = Binds.ExistingClassForTarget("FMargin");
 
-		FMargin_.Constructor(
-			"void f(float32 UniformMargin)",
-			&FAngelscriptFMarginBinds::ConstructUniform,
-			"FMargin",
-			true)
-			.NoDiscard();
-		FMargin_.Constructor(
-			"void f(float32 Horizontal, float32 Vertical)",
-			&FAngelscriptFMarginBinds::ConstructHorizontalVertical,
-			"FMargin",
-			true)
-			.NoDiscard();
+		if (!bHasSlateCoreUht)
+		{
+			FMargin_.Constructor(
+				"void f(float32 UniformMargin)",
+				&FAngelscriptFMarginBinds::ConstructUniform,
+				"FMargin",
+				true)
+				.NoDiscard();
+			FMargin_.Constructor(
+				"void f(float32 Horizontal, float32 Vertical)",
+				&FAngelscriptFMarginBinds::ConstructHorizontalVertical,
+				"FMargin",
+				true)
+				.NoDiscard();
+			FMargin_.Constructor(
+				"void f(float32 InLeft, float32 InTop, float32 InRight, float32 InBottom)",
+				&FAngelscriptFMarginBinds::ConstructLTRB,
+				"FMargin",
+				true)
+				.NoDiscard();
+
+			FMargin_.Method("FMargin opMul(float32 Scale) const", METHODPR_TRIVIAL(FMargin, FMargin, operator*, (float) const));
+			FMargin_.Method("FMargin opMul(const FMargin& InScale) const", METHODPR_TRIVIAL(FMargin, FMargin, operator*, (const FMargin&) const));
+			FMargin_.Method("FMargin opAdd(const FMargin& Other) const", METHODPR_TRIVIAL(FMargin, FMargin, operator+, (const FMargin&) const));
+			FMargin_.Method("FMargin opSub(const FMargin& Other) const", METHODPR_TRIVIAL(FMargin, FMargin, operator-, (const FMargin&) const));
+		}
+		// UE 5.8 Margin.h declares FVector2d/FVector4d constructors and UE::Slate::FDeprecateVector2DResult returns,
+		// which UHT/TypeMapper intentionally skips; keep these manual adapters active even when SlateCore UHT is loaded.
 		FMargin_.Constructor(
 			"void f(const FVector2D& InVector)",
 			&FAngelscriptFMarginBinds::ConstructFromVector2D,
-			"FMargin",
-			true)
-			.NoDiscard();
-		FMargin_.Constructor(
-			"void f(float32 InLeft, float32 InTop, float32 InRight, float32 InBottom)",
-			&FAngelscriptFMarginBinds::ConstructLTRB,
 			"FMargin",
 			true)
 			.NoDiscard();
@@ -96,14 +121,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FMargin(
 			"FMargin",
 			true)
 			.NoDiscard();
-
-		FMargin_.Method("FMargin opMul(float32 Scale) const", METHODPR_TRIVIAL(FMargin, FMargin, operator*, (float) const));
-		FMargin_.Method("FMargin opMul(const FMargin& InScale) const", METHODPR_TRIVIAL(FMargin, FMargin, operator*, (const FMargin&) const));
-		FMargin_.Method("FMargin opAdd(const FMargin& Other) const", METHODPR_TRIVIAL(FMargin, FMargin, operator+, (const FMargin&) const));
-		FMargin_.Method("FMargin opSub(const FMargin& Other) const", METHODPR_TRIVIAL(FMargin, FMargin, operator-, (const FMargin&) const));
+		FMargin_.Method("FVector2D GetTopLeft() const", &FAngelscriptFMarginBinds::GetTopLeft);
+		FMargin_.Method("FVector2D GetDesiredSize() const", &FAngelscriptFMarginBinds::GetDesiredSize);
 		FMargin_.Method("bool opEquals(const FMargin& Other) const", METHODPR_TRIVIAL(bool, FMargin, operator==, (const FMargin&) const));
-		FMargin_.Method("FVector2D GetTopLeft() const", METHOD_TRIVIAL(FMargin, GetTopLeft));
-		FMargin_.Method("FVector2D GetDesiredSize() const", METHOD_TRIVIAL(FMargin, GetDesiredSize));
 		FMargin_.Method("float32 GetTotalSpaceAlongHorizontal() const", &FAngelscriptFMarginBinds::GetTotalSpaceAlongHorizontal);
 		FMargin_.Method("float32 GetTotalSpaceAlongVertical() const", &FAngelscriptFMarginBinds::GetTotalSpaceAlongVertical);
 	});
@@ -131,6 +151,16 @@ void FAngelscriptFMarginBinds::ConstructLTRB(FMargin* Address, float Left, float
 void FAngelscriptFMarginBinds::ConstructFromVector4(FMargin* Address, const FVector4& Vector)
 {
 	new (Address) FMargin(Vector);
+}
+
+FVector2D FAngelscriptFMarginBinds::GetTopLeft(const FMargin& Margin)
+{
+	return FVector2D(Margin.GetTopLeft2f());
+}
+
+FVector2D FAngelscriptFMarginBinds::GetDesiredSize(const FMargin& Margin)
+{
+	return FVector2D(Margin.GetDesiredSize2f());
 }
 
 float FAngelscriptFMarginBinds::GetTotalSpaceAlongHorizontal(const FMargin& Margin)

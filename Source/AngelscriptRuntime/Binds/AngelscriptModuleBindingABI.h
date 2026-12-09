@@ -278,6 +278,7 @@ namespace AngelscriptBindingABI
 
 #ifdef ANGELSCRIPTRUNTIME_API
 ANGELSCRIPTRUNTIME_API bool GAngelscriptHasLoadedModuleBindings();
+ANGELSCRIPTRUNTIME_API bool GAngelscriptHasLoadedModuleBinding(const char* ModuleName);
 ANGELSCRIPTRUNTIME_API void Angelscript_RegisterMonolithicModuleBindingTable(const AngelscriptBindingABI::FModuleBindingTable* Table);
 ANGELSCRIPTRUNTIME_API void Angelscript_RegisterModuleBindingTableForTesting(const AngelscriptBindingABI::FModuleBindingTable* Table);
 ANGELSCRIPTRUNTIME_API void Angelscript_UnregisterModuleBindingTableForTesting(const AngelscriptBindingABI::FModuleBindingTable* Table);

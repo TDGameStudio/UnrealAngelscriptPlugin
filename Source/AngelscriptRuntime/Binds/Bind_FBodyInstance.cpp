@@ -25,10 +25,14 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FBodyInstance(
 	{
 		auto FBodyInstance_ = Binds.ExistingClassForTarget("FBodyInstance");
 
+#if !WITH_UHT_ENGINE_BINDING
 		FBodyInstance_.Method("UBodySetup GetBodySetup() const", METHOD_TRIVIAL(FBodyInstance, GetBodySetup));
+#endif
 		FBodyInstance_.Method("bool Weld(FBodyInstance& TheirBody, const FTransform& TheirTM)", METHOD_TRIVIAL(FBodyInstance, Weld));
 		FBodyInstance_.Method("void UnWeld(FBodyInstance& TheirBI)", METHOD_TRIVIAL(FBodyInstance, UnWeld));
+#if !WITH_UHT_ENGINE_BINDING
 		FBodyInstance_.Method("void SetUseCCD(bool bInUseCCD)", METHOD_TRIVIAL(FBodyInstance, SetUseCCD));
+#endif
 	});
 
 namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FBodyInstance() { return 1; } }

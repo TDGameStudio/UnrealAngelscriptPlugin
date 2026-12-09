@@ -67,25 +67,35 @@ AS_FORCE_LINK const FAngelscriptBind Bind_InputComponentScriptMixins(
 				&UInputComponentScriptMixinLibrary::BindAxisKey);
 			Input.Method("void BindVectorAxis(const FKey& AxisKey, const FInputVectorAxisHandlerDynamicSignature& Delegate)",
 				&UInputComponentScriptMixinLibrary::BindVectorAxis);
+#if !WITH_UHT_ENGINE_BINDING
 			Input.Method("int32 GetNumActionBindings() const", METHOD_TRIVIAL(UInputComponent, GetNumActionBindings));
 			Input.Method("void ClearActionBindings()", METHOD_TRIVIAL(UInputComponent, ClearActionBindings));
 			Input.Method("void ClearAxisBindings()", METHOD_TRIVIAL(UInputComponent, ClearAxisBindings));
 			Input.Method("void RemoveActionBinding(int32 BindingIndex)", METHODPR_TRIVIAL(void, UInputComponent, RemoveActionBinding, (const int32)));
+#endif
 			Input.Method("void RemoveAxisBinding(const FName AxisName)", METHOD_TRIVIAL(UInputComponent, RemoveAxisBinding));
+#if !WITH_UHT_ENGINE_BINDING
 			Input.Method("void ClearBindingsForObject(UObject Object)", METHOD_TRIVIAL(UInputComponent, ClearBindingsForObject));
+#endif
 			auto Player = Binds.ExistingClassForTarget("UPlayerInput");
+#if !WITH_UHT_ENGINE_BINDING
 			Player.Method("void AddActionMapping(const FInputActionKeyMapping& Mapping)", &UPlayerInputScriptMixinLibrary::AddActionMapping);
 			Player.Method("void AddAxisMapping(const FInputAxisKeyMapping& Mapping)", &UPlayerInputScriptMixinLibrary::AddAxisMapping);
 			Player.Method("void RemoveActionMapping(const FInputActionKeyMapping& Mapping)", &UPlayerInputScriptMixinLibrary::RemoveActionMapping);
 			Player.Method("void RemoveAxisMapping(const FInputAxisKeyMapping& Mapping)", &UPlayerInputScriptMixinLibrary::RemoveAxisMapping);
+#endif
 			Player.Method("void ForceRebuildingKeyMaps(bool bRestoreDefaults = false)", &UPlayerInputScriptMixinLibrary::ForceRebuildingKeyMaps);
 			Player.Method("void InvertAxis(const FName AxisName)", &UPlayerInputScriptMixinLibrary::InvertAxis);
+#if !WITH_UHT_ENGINE_BINDING
 			Player.Method("void SetMouseSensitivity(float32 Sensitivity)", &UPlayerInputScriptMixinLibrary::SetMouseSensitivity);
 			Player.Method("float32 GetMouseSensitivityX()", &UPlayerInputScriptMixinLibrary::GetMouseSensitivityX);
 			Player.Method("float32 GetMouseSensitivityY()", &UPlayerInputScriptMixinLibrary::GetMouseSensitivityY);
+#endif
 			auto Controller = Binds.ExistingClassForTarget("APlayerController");
+#if !WITH_UHT_ENGINE_BINDING
 			Controller.Method("void PushInputComponent(UInputComponent Component)", &UPlayerControllerInputScriptMixinLibrary::PushInputComponent);
 			Controller.Method("void PopInputComponent(UInputComponent Component)", &UPlayerControllerInputScriptMixinLibrary::PopInputComponent);
+#endif
 			Controller.Method("UPlayerInput GetPlayerInput()", &UPlayerControllerInputScriptMixinLibrary::GetPlayerInput);
 			Controller.Method("void GetInputTouchState(ETouchIndex FingerIndex, float32& LocationX, float32& LocationY, bool& bIsCurrentlyPressed) const",
 				METHODPR_TRIVIAL(void, APlayerController, GetInputTouchState, (ETouchIndex::Type, float&, float&, bool&) const));

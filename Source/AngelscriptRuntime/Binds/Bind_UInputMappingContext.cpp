@@ -131,7 +131,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UInputMappingContext_Late(
 		Context_.Method(
 			"void UnmapAllKeysFromAction(const UInputAction Action)",
 			METHODPR_TRIVIAL(void, UInputMappingContext, UnmapAllKeysFromAction, (const UInputAction*)));
+#if !WITH_UHT_ENGINE_BINDING
 		Context_.Method("void UnmapAll()", METHOD_TRIVIAL(UInputMappingContext, UnmapAll));
+#endif
 		Context_.Method(
 			"bool HasMappingForInputAction(const UInputAction Action) const",
 			METHODPR_TRIVIAL(bool, UInputMappingContext, HasMappingForInputAction, (const UInputAction*) const));

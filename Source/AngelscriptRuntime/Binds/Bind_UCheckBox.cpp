@@ -19,9 +19,13 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UCheckBox_CommonControls(
     {
         if (!Binds.IsSharedDefinitions()) return;
         auto Control = Binds.ExistingClassForTarget("UCheckBox");
+#if !WITH_UHT_ENGINE_BINDING
         Control.Method("void SetIsChecked(bool InIsChecked)", METHOD_TRIVIAL(UCheckBox, SetIsChecked));
+#endif
         Control.Method("void SetCheckedState(ECheckBoxState InCheckedState)", METHOD_TRIVIAL(UCheckBox, SetCheckedState));
+#if !WITH_UHT_ENGINE_BINDING
         Control.Method("bool IsChecked() const", METHOD_TRIVIAL(UCheckBox, IsChecked));
+#endif
         FOnCheckBoxComponentStateChangedHost::Bind(Binds,TEXT("FOnCheckBoxComponentStateChanged"));
         Binds.ExistingClassForTarget("UCheckBox").Property("FOnCheckBoxComponentStateChanged OnCheckStateChanged",&UCheckBox::OnCheckStateChanged);
     });

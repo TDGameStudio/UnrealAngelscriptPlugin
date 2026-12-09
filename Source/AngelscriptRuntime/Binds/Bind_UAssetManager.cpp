@@ -95,10 +95,12 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UAssetManager(
 	{
 		BindPrimaryAssetValues(Binds);
 		auto UAssetManager_ = Binds.ExistingClassForTarget("UAssetManager");
+#if !WITH_UHT_ENGINE_BINDING
 		UAssetManager_.Method("FPrimaryAssetId GetPrimaryAssetIdForPath(const FSoftObjectPath& ObjectPath) const", METHODPR_TRIVIAL(FPrimaryAssetId, UAssetManager, GetPrimaryAssetIdForPath, (const FSoftObjectPath&) const));
 		UAssetManager_.Method("FSoftObjectPath GetPrimaryAssetPath(const FPrimaryAssetId& PrimaryAssetId) const", METHOD_TRIVIAL(UAssetManager, GetPrimaryAssetPath));
 		UAssetManager_.Method("FPrimaryAssetId GetPrimaryAssetIdForData(const FAssetData& AssetData) const", METHODPR_TRIVIAL(FPrimaryAssetId, UAssetManager, GetPrimaryAssetIdForData, (const FAssetData& AssetData) const));
 		UAssetManager_.Method("int UnloadPrimaryAsset(const FPrimaryAssetId& AssetToUnload)", METHODPR_TRIVIAL(int32, UAssetManager, UnloadPrimaryAsset, (const FPrimaryAssetId& AssetToUnload)));
+#endif
 		UAssetManager_.Method("int UnloadPrimaryAssets(const TArray<FPrimaryAssetId>& AssetsToUnload)", METHODPR_TRIVIAL(int32, UAssetManager, UnloadPrimaryAssets, (const TArray<FPrimaryAssetId>& AssetsToUnload)));
 		UAssetManager_.Method(
 			"void LoadPrimaryAsset(const FPrimaryAssetId& AssetToLoad, const TArray<FName>& LoadBundles, int32 Priority = 0, UObject OptionalCallbackObject = nullptr, FName OptionalFinishedCallbackFunctionName = NAME_None, FName OptionalCanceledCallbackName = NAME_None)",

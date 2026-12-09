@@ -1,3 +1,4 @@
+#if !WITH_UHT_ENGINE_BINDING
 #include "AngelscriptBinds.h"
 #include "AngelscriptEngine.h"
 #include "Runtime/Engine/Classes/Engine/LocalPlayer.h"
@@ -25,3 +26,4 @@ AS_FORCE_LINK const FAngelscriptBind Bind_ULocalPlayer(
 	});
 
 namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_ULocalPlayer() { return 1; } }
+#endif

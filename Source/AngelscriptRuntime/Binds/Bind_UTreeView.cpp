@@ -1,3 +1,4 @@
+#if !WITH_UHT_ENGINE_BINDING
 #include "AngelscriptBinds.h"
 #include "Components/TreeView.h"
 
@@ -10,3 +11,4 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UTreeView_Expansion(
     });
 
 namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UTreeView() { return 1; } }
+#endif

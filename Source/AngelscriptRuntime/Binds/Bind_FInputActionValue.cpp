@@ -55,12 +55,16 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FInputActionValue(
 	[](FAngelscriptBinds& Binds)
 	{
 		auto Value_ = Binds.ExistingClassForTarget("FInputActionValue");
+#if !WITH_UHT_ENGINE_BINDING
 		Value_.Constructor("void f(float32 InValue)", &FAngelscriptFInputActionValueBinds::ConstructAxis1D, "FInputActionValue", true);
+#endif
 		Value_.Constructor("void f(FVector2D InValue)", &FAngelscriptFInputActionValueBinds::ConstructAxis2D, "FInputActionValue", true);
 		Value_.Constructor("void f(FVector InValue)", &FAngelscriptFInputActionValueBinds::ConstructAxis3D, "FInputActionValue", true);
 		Value_.Constructor("void f(EInputActionValueType InValueType, FVector InValue)", &FAngelscriptFInputActionValueBinds::ConstructTyped, "FInputActionValue", true);
+#if !WITH_UHT_ENGINE_BINDING
 		Value_.Method("FInputActionValue& opAddAssign(const FInputActionValue& Other)", METHODPR_TRIVIAL(FInputActionValue&, FInputActionValue, operator+=, (const FInputActionValue&)));
 		Value_.Method("FInputActionValue& opMulAssign(float32 Scalar)", METHODPR_TRIVIAL(FInputActionValue&, FInputActionValue, operator*=, (float)));
+#endif
 		Value_.Method("bool IsNonZero(float32 Tolerance = __KINDA_SMALL_NUMBER_flt) const", METHOD_TRIVIAL(FInputActionValue, IsNonZero));
 		Value_.Method("FInputActionValue& ConvertToType(EInputActionValueType Type)", &FAngelscriptFInputActionValueBinds::ConvertToType);
 		Value_.Method("FInputActionValue& ConvertToType(const FInputActionValue& Other)", &FAngelscriptFInputActionValueBinds::ConvertToOtherType);

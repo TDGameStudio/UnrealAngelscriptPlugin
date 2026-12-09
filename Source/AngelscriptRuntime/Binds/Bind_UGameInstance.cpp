@@ -53,6 +53,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UGameInstance(
 	[](FAngelscriptBinds& Binds)
 	{
 		auto UGameInstance_ = Binds.ExistingClassForTarget("UGameInstance");
+#if !WITH_UHT_ENGINE_BINDING
 		UGameInstance_.Method("ULocalPlayer CreateInitialPlayer(FString& OutError)", METHOD_TRIVIAL(UGameInstance, CreateInitialPlayer));
 		UGameInstance_.Method("ULocalPlayer CreateLocalPlayer(int32 ControllerId, FString& OutError, bool bSpawnPlayerController)", METHODPR_TRIVIAL(ULocalPlayer*, UGameInstance, CreateLocalPlayer, (int32, FString&, bool)));
 		UGameInstance_.Method("ULocalPlayer CreateLocalPlayer(FPlatformUserId UserId, FString& OutError, bool bSpawnPlayerController)", METHODPR_TRIVIAL(ULocalPlayer*, UGameInstance, CreateLocalPlayer, (FPlatformUserId, FString&, bool)));
@@ -60,12 +61,17 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UGameInstance(
 		UGameInstance_.Method("bool RemoveLocalPlayer(ULocalPlayer ExistingPlayer)", METHOD_TRIVIAL(UGameInstance, RemoveLocalPlayer));
 		UGameInstance_.Method("int32 GetNumLocalPlayers() const", METHOD_TRIVIAL(UGameInstance, GetNumLocalPlayers));
 		UGameInstance_.Method("ULocalPlayer GetLocalPlayerByIndex(const int32 Index) const", METHOD_TRIVIAL(UGameInstance, GetLocalPlayerByIndex));
+#endif
 		UGameInstance_.Method("APlayerController GetFirstLocalPlayerController(const UWorld World = nullptr) const", METHOD_TRIVIAL(UGameInstance, GetFirstLocalPlayerController));
+#if !WITH_UHT_ENGINE_BINDING
 		UGameInstance_.Method("ULocalPlayer FindLocalPlayerFromControllerId(const int32 ControllerId) const", METHOD_TRIVIAL(UGameInstance, FindLocalPlayerFromControllerId));
+#endif
 		UGameInstance_.Method(
 			"ULocalPlayer FindLocalPlayerFromUniqueNetId(const FUniqueNetIdRepl& UniqueNetId) const",
 			&FAngelscriptUGameInstanceBinds::FindLocalPlayerFromUniqueNetId);
+#if !WITH_UHT_ENGINE_BINDING
 		UGameInstance_.Method("ULocalPlayer GetFirstGamePlayer() const", METHOD_TRIVIAL(UGameInstance, GetFirstGamePlayer));
+#endif
 	});
 
 #include "Engine/GameInstance.h"

@@ -1,3 +1,4 @@
+#if !WITH_UHT_ENGINE_BINDING
 #include "AngelscriptBinds.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
@@ -13,3 +14,4 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UVerticalBox_Layout(
     });
 
 namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UVerticalBox() { return 1; } }
+#endif

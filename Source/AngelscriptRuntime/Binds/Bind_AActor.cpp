@@ -178,12 +178,17 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AActor(
 			auto TickType = Binds.ExistingClassForTarget("FActorTickFunction");
 			TickType.Property("float32 TickInterval", static_cast<size_t>(Interval->GetOffset_ForInternal()), DefaultAccess(*Interval));
 			AActorType.Method("void DestroyActor()", METHOD_TRIVIAL(AActor, K2_DestroyActor));
+#if !WITH_UHT_ENGINE_BINDING
 			AActorType.Method("void SetOwner(AActor NewOwner)", METHOD_TRIVIAL(AActor, SetOwner));
 			AActorType.Method("AActor GetOwner() const", METHODPR_TRIVIAL(AActor*, AActor, GetOwner, () const));
+#endif
 			AActorType.Method("ENetRole GetLocalRole() const", METHOD_TRIVIAL(AActor, GetLocalRole));
 			AActorType.Method("ENetRole GetRemoteRole() const", METHOD_TRIVIAL(AActor, GetRemoteRole));
+#if !WITH_UHT_ENGINE_BINDING
 			AActorType.Method("bool HasAuthority() const", METHOD_TRIVIAL(AActor, HasAuthority));
+#endif
 			AActorType.Method("void SetNetDormancy(ENetDormancy NewDormancy)", METHOD_TRIVIAL(AActor, SetNetDormancy));
+#if !WITH_UHT_ENGINE_BINDING
 			AActorType.Method("void FlushNetDormancy()", METHOD_TRIVIAL(AActor, FlushNetDormancy));
 			AActorType.Method("void ForceNetUpdate()", METHOD_TRIVIAL(AActor, ForceNetUpdate));
 			AActorType.Method("void SetNetUpdateFrequency(float32 Frequency)", METHOD_TRIVIAL(AActor, SetNetUpdateFrequency));
@@ -191,46 +196,59 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AActor(
 			AActorType.Method("void SetMinNetUpdateFrequency(float32 MinFrequency)", METHOD_TRIVIAL(AActor, SetMinNetUpdateFrequency));
 			AActorType.Method("float32 GetMinNetUpdateFrequency() const", METHOD_TRIVIAL(AActor, GetMinNetUpdateFrequency));
 			AActorType.Method("void SetNetCullDistanceSquared(float32 DistanceSq)", METHOD_TRIVIAL(AActor, SetNetCullDistanceSquared));
+#endif
 			AActorType.Method("float32 GetNetCullDistanceSquared() const", METHOD_TRIVIAL(AActor, GetNetCullDistanceSquared));
 			AActorType.Method("UActorComponent GetComponentByClass(TSubclassOf<UActorComponent> ComponentClass) const", METHODPR_TRIVIAL(UActorComponent*, AActor, GetComponentByClass, (TSubclassOf<UActorComponent>) const)).DeterminesOutputType(0);
 			AActorType.Method("TArray<UActorComponent> GetComponentsByTag(TSubclassOf<UActorComponent> ComponentClass, FName Tag) const", METHOD_TRIVIAL(AActor, GetComponentsByTag)).DeterminesOutputType(0);
 			AActorType.Method("void GetActorBounds(bool bOnlyCollidingComponents, FVector& Origin, FVector& BoxExtent, bool bIncludeFromChildActors = false) const", METHOD_TRIVIAL(AActor, GetActorBounds));
+#if !WITH_UHT_ENGINE_BINDING
 			AActorType.Method("FVector GetActorScale3D() const", METHOD_TRIVIAL(AActor, GetActorScale3D));
 			AActorType.Method("USceneComponent GetRootComponent() const", METHOD_TRIVIAL(AActor, GetRootComponent));
 			AActorType.Method("bool ActorHasTag(FName Tag) const", METHOD_TRIVIAL(AActor, ActorHasTag));
 			AActorType.Method("bool IsActorTickEnabled() const", METHOD_TRIVIAL(AActor, IsActorTickEnabled));
 			AActorType.Method("AActor GetAttachParentActor() const", METHOD_TRIVIAL(AActor, GetAttachParentActor));
+#endif
 
 			auto StaticMeshActorType = Binds.ExistingClassForTarget("AStaticMeshActor");
+#if !WITH_UHT_ENGINE_BINDING
 			StaticMeshActorType.Method("UStaticMeshComponent GetStaticMeshComponent() const", METHOD_TRIVIAL(AStaticMeshActor, GetStaticMeshComponent));
+#endif
 			if (const auto* StaticMeshCompProp = FindFProperty<FObjectProperty>(AStaticMeshActor::StaticClass(), TEXT("StaticMeshComponent")))
 			{
 				StaticMeshActorType.Property("const UStaticMeshComponent StaticMeshComponent", static_cast<size_t>(StaticMeshCompProp->GetOffset_ForInternal()));
 			}
 
 			auto CharacterType = Binds.ExistingClassForTarget("ACharacter");
+#if !WITH_UHT_ENGINE_BINDING
 			CharacterType.Method("UCharacterMovementComponent GetCharacterMovement() const", METHODPR_TRIVIAL(UCharacterMovementComponent*, ACharacter, GetCharacterMovement, () const));
+#endif
 			if (const auto* CharacterMovementProp = FindFProperty<FObjectProperty>(ACharacter::StaticClass(), TEXT("CharacterMovement")))
 			{
 				CharacterType.Property("const UCharacterMovementComponent CharacterMovement", static_cast<size_t>(CharacterMovementProp->GetOffset_ForInternal()));
 			}
 		}
 
+#if !WITH_UHT_ENGINE_BINDING
 		AActorType.Method("bool IsActorInitialized() const", METHOD_TRIVIAL(AActor, IsActorInitialized));
 		AActorType.Method("bool HasActorBegunPlay() const", METHOD_TRIVIAL(AActor, HasActorBegunPlay));
 		AActorType.Method("bool IsHidden() const", METHOD_TRIVIAL(AActor, IsHidden));
 		AActorType.Method("FVector GetActorLocation() const", METHOD_TRIVIAL(AActor, GetActorLocation));
 		AActorType.Method("FRotator GetActorRotation() const", METHOD_TRIVIAL(AActor, GetActorRotation));
+#endif
 		AActorType.Method("void SetActorRelativeRotation(const FQuat& NewRelativeRotation)", &FAngelscriptActorBinds::SetActorRelativeRotationQuat);
+#if !WITH_UHT_ENGINE_BINDING
 		AActorType.Method("void SetActorRotation(const FQuat& NewRotation)", &FAngelscriptActorBinds::SetActorRotationQuat);
+#endif
 		AActorType.Method(
 			"void SetActorLocationAndRotation(const FVector& NewLocation, const FQuat& NewRotation, bool bTeleport = false)",
 			&FAngelscriptActorBinds::SetActorLocationAndRotationQuat);
 		AActorType.Method("void AddActorLocalRotation(const FQuat& DeltaRotation)", &FAngelscriptActorBinds::AddActorLocalRotationQuat);
 		AActorType.Method("void AddActorWorldRotation(const FQuat& DeltaRotation)", &FAngelscriptActorBinds::AddActorWorldRotationQuat);
+#if !WITH_UHT_ENGINE_BINDING
 		AActorType.Method("void SetActorScale3D(FVector NewScale3D)", METHOD_TRIVIAL(AActor, SetActorScale3D));
 		AActorType.Method("void SetActorTickInterval(float32 TickInterval)", METHOD_TRIVIAL(AActor, SetActorTickInterval));
 		AActorType.Method("FString GetActorNameOrLabel() const", METHOD_TRIVIAL(AActor, GetActorNameOrLabel));
+#endif
 		AActorType.Method(
 			"UGameInstance GetGameInstance() const",
 			METHODPR_TRIVIAL(UGameInstance*, AActor, GetGameInstance, () const));
@@ -241,15 +259,19 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AActor(
 		AActorType.Method(
 			"void GetComponentsByClass(UClass ComponentClass, ?& OutComponents) const",
 			&FAngelscriptActorBinds::GetComponentsByClassWithExplicitClass);
+#if !WITH_UHT_ENGINE_BINDING
 		AActorType.Method("APawn GetInstigator() const", &FAngelscriptActorBinds::GetInstigator);
+#endif
 		AActorType.Method(
 			"AController GetInstigatorController() const",
 			&FAngelscriptActorBinds::GetInstigatorController);
 		AActorType.Method("UInputComponent GetInputComponent() const", &FAngelscriptActorBinds::GetInputComponent);
+#if !WITH_UHT_ENGINE_BINDING
 		AActorType.Method("void EnableInput(APlayerController PlayerController)", &FAngelscriptActorBinds::EnableInput);
 		AActorType.Method("void DisableInput(APlayerController PlayerController)", &FAngelscriptActorBinds::DisableInput);
 		AActorType.Method("void SetReplicates(bool bInReplicates)", &AActor::SetReplicates);
 		AActorType.Method("void SetReplicateMovement(bool bInReplicateMovement)", &AActor::SetReplicateMovement);
+#endif
 
 		Binds.BindGlobalFunctionForTarget(
 			"void GetAllActorsOfClass(?& OutActors)",

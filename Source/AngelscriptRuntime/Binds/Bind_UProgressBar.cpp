@@ -1,3 +1,4 @@
+#if !WITH_UHT_ENGINE_BINDING
 #include "AngelscriptBinds.h"
 #include "Components/ProgressBar.h"
 
@@ -13,3 +14,4 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UProgressBar_CommonControls(
     });
 
 namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UProgressBar() { return 1; } }
+#endif

@@ -140,9 +140,13 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FHitResult(
 		FHitResult_.Property("FName MyBoneName", &FHitResult::MyBoneName);
 
 		FHitResult_.Method("void SetComponent(UPrimitiveComponent InComponent)", &FAngelscriptFHitResultBinds::SetComponent);
+#if !WITH_UHT_ENGINE_BINDING
 		FHitResult_.Method("UPrimitiveComponent GetComponent() const", &FAngelscriptFHitResultBinds::GetComponent);
+#endif
 		FHitResult_.Method("void SetActor(AActor InActor)", &FAngelscriptFHitResultBinds::SetActor);
+#if !WITH_UHT_ENGINE_BINDING
 		FHitResult_.Method("AActor GetActor() const", &FAngelscriptFHitResultBinds::GetActor);
+#endif
 		FHitResult_.Method("void Reset()", &FAngelscriptFHitResultBinds::Reset);
 		FHitResult_.Method("bool GetbBlockingHit() const", &FAngelscriptFHitResultBinds::GetBlockingHit);
 		FHitResult_.Method("void SetBlockingHit(bool bIsBlocking)", &FAngelscriptFHitResultBinds::SetBlockingHit);

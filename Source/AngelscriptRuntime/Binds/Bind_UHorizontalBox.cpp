@@ -1,3 +1,4 @@
+#if !WITH_UHT_ENGINE_BINDING
 #include "AngelscriptBinds.h"
 #include "Components/HorizontalBox.h"
 #include "Components/HorizontalBoxSlot.h"
@@ -13,3 +14,4 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UHorizontalBox_Layout(
     });
 
 namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UHorizontalBox() { return 1; } }
+#endif

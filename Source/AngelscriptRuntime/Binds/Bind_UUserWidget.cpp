@@ -95,7 +95,10 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UUserWidget(
 		if (Binds.IsSharedDefinitions())
 		{
 			auto UserWidget = Binds.ExistingClassForTarget("UUserWidget");
+			UserWidget.Method("FText GetPaletteCategory() const", &FAngelscriptUUserWidgetBinds::GetPaletteCategory);
+#if !WITH_UHT_ENGINE_BINDING
 			UserWidget.Method("UWidget GetRootWidget() const", &FAngelscriptUUserWidgetBinds::GetRootWidget);
+#endif
 			UserWidget.Method("void SetRootWidget(UWidget NewRootWidget)", &FAngelscriptUUserWidgetBinds::SetRootWidget);
 			UserWidget.Method(
 				"UWidget ConstructWidget(const TSubclassOf<UWidget>& WidgetClass, FName WidgetName = NAME_None)",
@@ -120,7 +123,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UUserWidget(
 		auto UserWidget = Binds.ExistingClassForTarget("UUserWidget");
 		UserWidget.Method("FText GetPaletteCategory() const", &FAngelscriptUUserWidgetBinds::GetPaletteCategory);
 		UserWidget.Method("void SetPaletteCategory(const FText& InPaletteCategory)", &FAngelscriptUUserWidgetBinds::SetPaletteCategory);
+#if !WITH_UHT_ENGINE_BINDING
 		UserWidget.Method("UWidget GetRootWidget() const", &FAngelscriptUUserWidgetBinds::GetRootWidget);
+#endif
 		UserWidget.Method("void SetRootWidget(UWidget NewRootWidget)", &FAngelscriptUUserWidgetBinds::SetRootWidget);
 		UserWidget.Method(
 			"UWidget ConstructWidget(const TSubclassOf<UWidget>& WidgetClass, FName WidgetName = NAME_None)",
