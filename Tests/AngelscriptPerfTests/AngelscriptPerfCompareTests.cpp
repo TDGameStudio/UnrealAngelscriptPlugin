@@ -4,6 +4,7 @@
 #include "Framework/JIT/AngelscriptJITDiffHarness.h"
 #include "Framework/JIT/AngelscriptJITTestCatalog.h"
 #include "Framework/Performance/AngelscriptPerfBenchTarget.h"
+#include "Framework/Performance/AngelscriptPerfSuiteConfig.h"
 #include "HAL/FileManager.h"
 #include "HAL/PlatformMisc.h"
 #include "HAL/PlatformTime.h"
@@ -439,8 +440,7 @@ namespace AngelscriptPerfCompareTests_Private
 
 	static FString ResolveReportDir()
 	{
-		return FPaths::ConvertRelativePathToFull(
-			FPaths::ProjectSavedDir() / TEXT("AgentTemp/perf-compare"));
+		return AngelscriptPerfSuite::ResolvePerfReportDir(TEXT("AgentTemp/perf-compare"));
 	}
 
 	static FString SanitizeColumnPrefix(const FString& BackendId)
@@ -507,6 +507,7 @@ namespace AngelscriptPerfCompareTests_Private
 
 	static bool WritePerfCompareJson(
 		const FString& OutputPath,
+		const FPerfSuiteConfig& SuiteConfig,
 		const TArray<FBackendEngineBundle>& Backends,
 		const TArray<FPerfCompareRow>& Rows)
 	{
@@ -517,6 +518,11 @@ namespace AngelscriptPerfCompareTests_Private
 			TJsonWriterFactory<TCHAR, TPrettyJsonPrintPolicy<TCHAR>>::Create(&Json);
 
 		Writer->WriteObjectStart();
+		AngelscriptPerfSuite::WritePerfMetadataJson(
+			Writer,
+			SuiteConfig.Scale,
+			SuiteConfig.Warmup,
+			SuiteConfig.LoadedPath);
 
 		Writer->WriteArrayStart(TEXT("backends"));
 		for (const FBackendEngineBundle& Bundle : Backends)
@@ -1071,7 +1077,7 @@ TEST_CASE("Angelscript.Performance.CppVsVMVsRuntimeJITBackends", "[Performance][
 	const FString JsonPath = ReportDir / TEXT("PerfCompareReport.json");
 	const FString CsvPath = ReportDir / TEXT("PerfCompareReport.csv");
 
-	CHECK(WritePerfCompareJson(JsonPath, BackendBundles, Rows));
+	CHECK(WritePerfCompareJson(JsonPath, SuiteConfig, BackendBundles, Rows));
 	CHECK(WritePerfCompareCsv(CsvPath, BackendIds, Rows));
 
 	PrintSummaryTable(BackendIds, Rows, JsonPath, CsvPath);

@@ -1,6 +1,7 @@
 #include "TestHarness.h"
 
 #include "Core/AngelscriptEngine.h"
+#include "Framework/Performance/AngelscriptPerfSuiteConfig.h"
 #include "angelscript.h"
 #include "HAL/FileManager.h"
 #include "HAL/PlatformProcess.h"
@@ -29,8 +30,7 @@ namespace AngelscriptCompilePerfTests_Private
 
 	static FString ResolveReportDir()
 	{
-		return FPaths::ConvertRelativePathToFull(
-			FPaths::ProjectSavedDir() / TEXT("AgentTemp/perf-compare"));
+		return AngelscriptPerfSuite::ResolvePerfReportDir(TEXT("AgentTemp/perf-compare"));
 	}
 
 	static FString MakeLeafModuleSource(
@@ -175,6 +175,7 @@ namespace AngelscriptCompilePerfTests_Private
 		const TSharedRef<TJsonWriter<TCHAR, TPrettyJsonPrintPolicy<TCHAR>>> Writer =
 			TJsonWriterFactory<TCHAR, TPrettyJsonPrintPolicy<TCHAR>>::Create(&Json);
 		Writer->WriteObjectStart();
+		AngelscriptPerfSuite::WritePerfMetadataJson(Writer, 1.0, 0, FString());
 		Writer->WriteArrayStart(TEXT("metrics"));
 		for (const FCompilePerfMetric& M : Metrics)
 		{
