@@ -1,17 +1,27 @@
 #pragma once
 
+#if WITH_AS_DEBUGSERVER
+
 #include "BindTestHarness.h"
 
 #include "Core/AngelscriptEngine.h"
 #include "Debugging/AngelscriptDebugServer.h"
+#include "Dom/JsonObject.h"
+#include "Dom/JsonValue.h"
+#include "HAL/FileManager.h"
 #include "HAL/PlatformProcess.h"
 #include "HAL/PlatformTime.h"
 #include "IPAddress.h"
 #include "Interfaces/IPv4/IPv4Address.h"
 #include "Interfaces/IPv4/IPv4Endpoint.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Guid.h"
+#include "Misc/Paths.h"
 #include "Misc/ScopeExit.h"
-#include "Serialization/MemoryReader.h"
-#include "Serialization/MemoryWriter.h"
+#include "Policies/CondensedJsonPrintPolicy.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
+#include "Serialization/JsonWriter.h"
 #include "SocketSubsystem.h"
 #include "Sockets.h"
 
@@ -30,20 +40,6 @@ namespace AngelscriptDebuggerTest
 			static_cast<int32>(38000 + ((FPlatformProcess::GetCurrentProcessId() * 37u) % 20000u))
 		};
 		return NextPort.fetch_add(1);
-	}
-
-	inline int32 ByteOffsetToOneBasedLine(TConstArrayView<uint8> Bytes, int32 ByteOffset)
-	{
-		const int32 Clamped = FMath::Clamp(ByteOffset, 0, Bytes.Num());
-		int32 Line = 1;
-		for (int32 i = 0; i < Clamped; ++i)
-		{
-			if (Bytes[i] == static_cast<uint8>('\n'))
-			{
-				++Line;
-			}
-		}
-		return Line;
 	}
 
 	inline asIScriptFunction* FindScriptFunction(FAngelscriptEngine& Runtime, const char* FunctionName)
@@ -69,17 +65,24 @@ namespace AngelscriptDebuggerTest
 		return nullptr;
 	}
 
-	class FLoopbackDebugClient
+	struct FDapBreakpointSpec
+	{
+		int32 Line = 0;
+		FString Condition;
+		FString LogMessage;
+	};
+
+	class FLoopbackDapClient
 	{
 	public:
-		FLoopbackDebugClient() = default;
-		~FLoopbackDebugClient()
+		FLoopbackDapClient() = default;
+		~FLoopbackDapClient()
 		{
 			Disconnect();
 		}
 
-		FLoopbackDebugClient(const FLoopbackDebugClient&) = delete;
-		FLoopbackDebugClient& operator=(const FLoopbackDebugClient&) = delete;
+		FLoopbackDapClient(const FLoopbackDapClient&) = delete;
+		FLoopbackDapClient& operator=(const FLoopbackDapClient&) = delete;
 
 		bool Connect(int32 Port, FAngelscriptDebugServer* ServerToPump, double TimeoutSeconds = 3.0)
 		{
@@ -90,7 +93,7 @@ namespace AngelscriptDebuggerTest
 				return false;
 			}
 
-			Socket = SocketSubsystem->CreateSocket(NAME_Stream, TEXT("ASDebugLoopbackClient"), false);
+			Socket = SocketSubsystem->CreateSocket(NAME_Stream, TEXT("ASDebugDapClient"), false);
 			if (Socket == nullptr)
 			{
 				return false;
@@ -138,119 +141,73 @@ namespace AngelscriptDebuggerTest
 				Socket = nullptr;
 			}
 			RecvBuffer.Reset();
+			PendingEvents.Reset();
+			NextSeq = 1;
 		}
 
-		bool SendRaw(EDebugMessageType MessageType, const TArray<uint8>& Body)
+		bool SendRawBytes(const TArray<uint8>& Wire)
 		{
 			if (Socket == nullptr)
 			{
 				return false;
 			}
 
-			TArray<uint8> Wire;
-			if (!SerializeDebugMessageEnvelope(MessageType, Body, Wire))
+			int32 Offset = 0;
+			const double Deadline = FPlatformTime::Seconds() + 2.0;
+			while (Offset < Wire.Num())
 			{
-				return false;
-			}
-
-			int32 TotalSent = 0;
-			const double Deadline = FPlatformTime::Seconds() + 3.0;
-			while (TotalSent < Wire.Num() && FPlatformTime::Seconds() < Deadline)
-			{
-				int32 Sent = 0;
-				if (!Socket->Send(Wire.GetData() + TotalSent, Wire.Num() - TotalSent, Sent))
+				int32 BytesSent = 0;
+				if (!Socket->Send(Wire.GetData() + Offset, Wire.Num() - Offset, BytesSent))
 				{
 					return false;
 				}
-				if (Sent > 0)
+				if (BytesSent > 0)
 				{
-					TotalSent += Sent;
+					Offset += BytesSent;
 				}
 				else
 				{
+					if (FPlatformTime::Seconds() >= Deadline)
+					{
+						return false;
+					}
 					FPlatformProcess::Sleep(0.001f);
 				}
 			}
-			return TotalSent == Wire.Num();
+			return true;
 		}
 
-		template <typename TMsg>
-		bool Send(EDebugMessageType MessageType, TMsg& Msg)
+		int32 SendRequest(const FString& Command, const TSharedPtr<FJsonObject>& Arguments = nullptr)
 		{
-			TArray<uint8> Body;
-			FMemoryWriter Writer(Body);
-			Writer << Msg;
-			return SendRaw(MessageType, Body);
-		}
-
-		bool SendEmpty(EDebugMessageType MessageType)
-		{
-			FEmptyMessage Empty;
-			return Send(MessageType, Empty);
-		}
-
-		bool SendStartDebugging(int32 AdapterVersion = 2)
-		{
-			FStartDebuggingMessage Msg;
-			Msg.DebugAdapterVersion = AdapterVersion;
-			return Send(EDebugMessageType::StartDebugging, Msg);
-		}
-
-		bool SendStopDebugging()
-		{
-			return SendEmpty(EDebugMessageType::StopDebugging);
-		}
-
-		bool SendSetBreakpoint(const FString& Filename, int32 LineNumber, int32 Id = 1, const FString& ModuleName = FString(), const FString& Condition = FString())
-		{
-			FAngelscriptBreakpoint BP;
-			BP.Filename = Filename;
-			BP.LineNumber = LineNumber;
-			BP.Id = Id;
-			BP.ModuleName = ModuleName;
-			BP.Condition = Condition;
-			return Send(EDebugMessageType::SetBreakpoint, BP);
-		}
-
-		bool SendClearBreakpoints(const FString& Filename, const FString& ModuleName = FString())
-		{
-			FAngelscriptClearBreakpoints ClearMsg;
-			ClearMsg.Filename = Filename;
-			ClearMsg.ModuleName = ModuleName;
-			return Send(EDebugMessageType::ClearBreakpoints, ClearMsg);
-		}
-
-		bool SendRequestVariables(const FString& Path)
-		{
-			TArray<uint8> Body;
-			FMemoryWriter Writer(Body);
-			FString PathCopy = Path;
-			Writer << PathCopy;
-			return SendRaw(EDebugMessageType::RequestVariables, Body);
-		}
-
-		bool SendRequestEvaluate(const FString& Path, int32 DefaultFrame = 0)
-		{
-			TArray<uint8> Body;
-			FMemoryWriter Writer(Body);
-			FString PathCopy = Path;
-			int32 FrameCopy = DefaultFrame;
-			Writer << PathCopy;
-			Writer << FrameCopy;
-			return SendRaw(EDebugMessageType::RequestEvaluate, Body);
-		}
-
-		bool ReceiveNext(
-			FAngelscriptDebugMessageEnvelope& OutEnvelope,
-			double TimeoutSeconds = 3.0,
-			FAngelscriptDebugServer* ServerToPump = nullptr,
-			bool bSkipPing = true)
-		{
-			if (Socket == nullptr)
+			const int32 Seq = NextSeq++;
+			TSharedRef<FJsonObject> Req = MakeShared<FJsonObject>();
+			Req->SetNumberField(TEXT("seq"), Seq);
+			Req->SetStringField(TEXT("type"), TEXT("request"));
+			Req->SetStringField(TEXT("command"), Command);
+			if (Arguments.IsValid())
 			{
-				return false;
+				Req->SetObjectField(TEXT("arguments"), Arguments);
 			}
 
+			FString Payload;
+			TSharedRef<TJsonWriter<TCHAR, TCondensedJsonPrintPolicy<TCHAR>>> Writer =
+				TJsonWriterFactory<TCHAR, TCondensedJsonPrintPolicy<TCHAR>>::Create(&Payload);
+			FJsonSerializer::Serialize(Req, Writer);
+
+			TArray<uint8> Wire;
+			if (!SerializeDapFrame(Payload, Wire) || !SendRawBytes(Wire))
+			{
+				return -1;
+			}
+			return Seq;
+		}
+
+		bool WaitForNextMessage(
+			TSharedPtr<FJsonObject>& OutObj,
+			double TimeoutSeconds = 3.0,
+			FAngelscriptDebugServer* ServerToPump = nullptr)
+		{
+			OutObj.Reset();
 			const double Deadline = FPlatformTime::Seconds() + TimeoutSeconds;
 			while (FPlatformTime::Seconds() < Deadline)
 			{
@@ -259,34 +216,31 @@ namespace AngelscriptDebuggerTest
 					ServerToPump->ProcessMessages();
 				}
 
-				uint32 Pending = 0;
-				while (Socket->HasPendingData(Pending) && Pending > 0)
-				{
-					const int32 ChunkSize = static_cast<int32>(FMath::Min<uint32>(Pending, 64 * 1024));
-					TArray<uint8> Chunk;
-					Chunk.SetNumUninitialized(ChunkSize);
-					int32 BytesRead = 0;
-					if (!Socket->Recv(Chunk.GetData(), Chunk.Num(), BytesRead) || BytesRead <= 0)
-					{
-						break;
-					}
-					Chunk.SetNum(BytesRead, EAllowShrinking::No);
-					RecvBuffer.Append(Chunk);
-				}
-
-				bool bHasEnvelope = false;
+				FString JsonPayload;
+				bool bHasFrame = false;
 				FString Error;
-				if (!TryDeserializeDebugMessageEnvelope(RecvBuffer, OutEnvelope, bHasEnvelope, &Error))
+				if (!TryParseDapFrame(RecvBuffer, JsonPayload, bHasFrame, &Error))
 				{
 					return false;
 				}
-				if (bHasEnvelope)
+				if (bHasFrame)
 				{
-					if (bSkipPing && OutEnvelope.MessageType == EDebugMessageType::PingAlive)
+					TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(JsonPayload);
+					return FJsonSerializer::Deserialize(Reader, OutObj) && OutObj.IsValid();
+				}
+
+				uint32 Pending = 0;
+				if (Socket != nullptr && Socket->HasPendingData(Pending) && Pending > 0)
+				{
+					TArray<uint8> Chunk;
+					Chunk.SetNumUninitialized(static_cast<int32>(FMath::Min<uint32>(Pending, 65536)));
+					int32 BytesRead = 0;
+					if (Socket->Recv(Chunk.GetData(), Chunk.Num(), BytesRead) && BytesRead > 0)
 					{
+						Chunk.SetNum(BytesRead, EAllowShrinking::No);
+						RecvBuffer.Append(Chunk);
 						continue;
 					}
-					return true;
 				}
 
 				FPlatformProcess::Sleep(0.001f);
@@ -294,36 +248,170 @@ namespace AngelscriptDebuggerTest
 			return false;
 		}
 
-		bool WaitForMessageType(
-			EDebugMessageType ExpectedType,
-			FAngelscriptDebugMessageEnvelope& OutEnvelope,
+		bool WaitForResponse(
+			int32 RequestSeq,
+			TSharedPtr<FJsonObject>& OutResp,
 			double TimeoutSeconds = 3.0,
 			FAngelscriptDebugServer* ServerToPump = nullptr)
 		{
 			const double Deadline = FPlatformTime::Seconds() + TimeoutSeconds;
 			while (FPlatformTime::Seconds() < Deadline)
 			{
-				const double Remaining = FMath::Max(0.01, Deadline - FPlatformTime::Seconds());
-				FAngelscriptDebugMessageEnvelope Env;
-				if (!ReceiveNext(Env, Remaining, ServerToPump, true))
+				TSharedPtr<FJsonObject> Msg;
+				const double Remaining = FMath::Max(0.05, Deadline - FPlatformTime::Seconds());
+				if (!WaitForNextMessage(Msg, Remaining, ServerToPump))
 				{
 					return false;
 				}
-				if (Env.MessageType == ExpectedType)
+
+				FString Type;
+				Msg->TryGetStringField(TEXT("type"), Type);
+				if (Type == TEXT("event"))
 				{
-					OutEnvelope = MoveTemp(Env);
+					PendingEvents.Add(Msg);
+					continue;
+				}
+
+				int32 RespSeq = -1;
+				if (Type == TEXT("response") && Msg->TryGetNumberField(TEXT("request_seq"), RespSeq) && RespSeq == RequestSeq)
+				{
+					OutResp = Msg;
 					return true;
 				}
 			}
 			return false;
 		}
 
-		template <typename TMsg>
-		static bool Deserialize(const FAngelscriptDebugMessageEnvelope& Envelope, TMsg& OutMsg)
+		bool WaitForEvent(
+			const FString& EventName,
+			TSharedPtr<FJsonObject>& OutEvent,
+			double TimeoutSeconds = 3.0,
+			FAngelscriptDebugServer* ServerToPump = nullptr)
 		{
-			FMemoryReader Reader(Envelope.Body);
-			Reader << OutMsg;
-			return !Reader.IsError();
+			for (int32 i = 0; i < PendingEvents.Num(); ++i)
+			{
+				FString Name;
+				if (PendingEvents[i]->TryGetStringField(TEXT("event"), Name) && Name == EventName)
+				{
+					OutEvent = PendingEvents[i];
+					PendingEvents.RemoveAt(i);
+					return true;
+				}
+			}
+
+			const double Deadline = FPlatformTime::Seconds() + TimeoutSeconds;
+			while (FPlatformTime::Seconds() < Deadline)
+			{
+				TSharedPtr<FJsonObject> Msg;
+				const double Remaining = FMath::Max(0.05, Deadline - FPlatformTime::Seconds());
+				if (!WaitForNextMessage(Msg, Remaining, ServerToPump))
+				{
+					return false;
+				}
+
+				FString Type;
+				Msg->TryGetStringField(TEXT("type"), Type);
+				if (Type == TEXT("event"))
+				{
+					FString Name;
+					if (Msg->TryGetStringField(TEXT("event"), Name) && Name == EventName)
+					{
+						OutEvent = Msg;
+						return true;
+					}
+					PendingEvents.Add(Msg);
+				}
+			}
+			return false;
+		}
+
+		bool SendAndExpectSuccess(
+			const FString& Command,
+			const TSharedPtr<FJsonObject>& Arguments,
+			TSharedPtr<FJsonObject>& OutResp,
+			double TimeoutSeconds = 3.0,
+			FAngelscriptDebugServer* ServerToPump = nullptr)
+		{
+			const int32 Seq = SendRequest(Command, Arguments);
+			if (Seq <= 0)
+			{
+				return false;
+			}
+			if (!WaitForResponse(Seq, OutResp, TimeoutSeconds, ServerToPump))
+			{
+				return false;
+			}
+			bool bSuccess = false;
+			return OutResp->TryGetBoolField(TEXT("success"), bSuccess) && bSuccess;
+		}
+
+		bool InitializeAndAttach(FAngelscriptDebugServer* ServerToPump = nullptr, double TimeoutSeconds = 3.0)
+		{
+			TSharedPtr<FJsonObject> InitResp;
+			if (!SendAndExpectSuccess(TEXT("initialize"), nullptr, InitResp, TimeoutSeconds, ServerToPump))
+			{
+				return false;
+			}
+			TSharedPtr<FJsonObject> AttachResp;
+			if (!SendAndExpectSuccess(TEXT("attach"), nullptr, AttachResp, TimeoutSeconds, ServerToPump))
+			{
+				return false;
+			}
+			TSharedPtr<FJsonObject> InitEvt;
+			if (!WaitForEvent(TEXT("initialized"), InitEvt, TimeoutSeconds, ServerToPump))
+			{
+				return false;
+			}
+			TSharedPtr<FJsonObject> ConfigResp;
+			return SendAndExpectSuccess(TEXT("configurationDone"), nullptr, ConfigResp, TimeoutSeconds, ServerToPump);
+		}
+
+		bool SetBreakpoints(
+			const FString& SourcePath,
+			const TArray<FDapBreakpointSpec>& Specs,
+			TSharedPtr<FJsonObject>& OutResp,
+			FAngelscriptDebugServer* ServerToPump = nullptr,
+			double TimeoutSeconds = 3.0)
+		{
+			TSharedRef<FJsonObject> Args = MakeShared<FJsonObject>();
+			TSharedRef<FJsonObject> Source = MakeShared<FJsonObject>();
+			Source->SetStringField(TEXT("path"), SourcePath);
+			Args->SetObjectField(TEXT("source"), Source);
+
+			TArray<TSharedPtr<FJsonValue>> BpArray;
+			for (const FDapBreakpointSpec& Spec : Specs)
+			{
+				TSharedRef<FJsonObject> Bp = MakeShared<FJsonObject>();
+				Bp->SetNumberField(TEXT("line"), Spec.Line);
+				if (!Spec.Condition.IsEmpty())
+				{
+					Bp->SetStringField(TEXT("condition"), Spec.Condition);
+				}
+				if (!Spec.LogMessage.IsEmpty())
+				{
+					Bp->SetStringField(TEXT("logMessage"), Spec.LogMessage);
+				}
+				BpArray.Add(MakeShared<FJsonValueObject>(Bp));
+			}
+			Args->SetArrayField(TEXT("breakpoints"), BpArray);
+
+			return SendAndExpectSuccess(TEXT("setBreakpoints"), Args, OutResp, TimeoutSeconds, ServerToPump);
+		}
+
+		bool SetExceptionBreakpoints(
+			const TArray<FString>& Filters,
+			TSharedPtr<FJsonObject>& OutResp,
+			FAngelscriptDebugServer* ServerToPump = nullptr,
+			double TimeoutSeconds = 3.0)
+		{
+			TSharedRef<FJsonObject> Args = MakeShared<FJsonObject>();
+			TArray<TSharedPtr<FJsonValue>> FilterArr;
+			for (const FString& F : Filters)
+			{
+				FilterArr.Add(MakeShared<FJsonValueString>(F));
+			}
+			Args->SetArrayField(TEXT("filters"), FilterArr);
+			return SendAndExpectSuccess(TEXT("setExceptionBreakpoints"), Args, OutResp, TimeoutSeconds, ServerToPump);
 		}
 
 		static void PumpServerUntil(FAngelscriptDebugServer* Server, TFunctionRef<bool()> Predicate, double TimeoutSeconds = 2.0)
@@ -348,6 +436,47 @@ namespace AngelscriptDebuggerTest
 	private:
 		FSocket* Socket = nullptr;
 		TArray<uint8> RecvBuffer;
+		TArray<TSharedPtr<FJsonObject>> PendingEvents;
+		int32 NextSeq = 1;
+	};
+
+	struct FDiskScriptRuntimeFixture
+	{
+		const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
+		const FString Root = FPaths::ConvertRelativePathToFull(
+			FPaths::ProjectSavedDir() / TEXT("AgentTemp/debugger-e2e") / Id);
+		FAngelscriptEngine Runtime;
+
+		~FDiskScriptRuntimeFixture()
+		{
+			Runtime.Stop();
+			IFileManager::Get().DeleteDirectory(*Root, false, true);
+		}
+
+		bool Write(const FString& RelativeFileName, const FString& Code) const
+		{
+			const FString Full = Root / RelativeFileName;
+			return IFileManager::Get().MakeDirectory(*FPaths::GetPath(Full), true)
+				&& FFileHelper::SaveStringToFile(Code, *Full, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+		}
+
+		FString FullPath(const FString& RelativeFileName) const
+		{
+			return FPaths::ConvertRelativePathToFull(Root / RelativeFileName);
+		}
+
+		bool StartWithDebugServer(int32 Port)
+		{
+			FAngelscriptEngineStartupRequest Req;
+			Req.bHostModulesReady = true;
+			Req.bEngineInitialized = true;
+			Req.SourceRoots.Add(Root);
+			Req.ScriptPackageName = TEXT("/Script/AngelscriptDbg_") + Id;
+			Req.bEnableModuleCache = false;
+			Req.DebugServerPort = Port;
+			Runtime.Start(Req);
+			return Runtime.IsReady() && Runtime.DebugServer != nullptr && Runtime.DebugServer->IsListening();
+		}
 	};
 
 	struct FScriptRunResult
@@ -412,3 +541,5 @@ namespace AngelscriptDebuggerTest
 		return Result;
 	}
 }
+
+#endif // WITH_AS_DEBUGSERVER

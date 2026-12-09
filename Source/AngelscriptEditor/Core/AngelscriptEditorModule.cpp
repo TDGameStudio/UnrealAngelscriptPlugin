@@ -8,7 +8,6 @@
 #include "AngelscriptCompileOptions.h"
 #include "AngelscriptSettings.h"
 
-#include "AngelscriptEditorDebugBridge.h"
 #include "AngelscriptEngine.h"
 #include "AngelscriptSubsystem.h"
 #include "ClassGenerator/ASClass.h"
@@ -687,10 +686,7 @@ void FAngelscriptEditorModule::ShowCreateBlueprintPopup(UASClass* Class)
 		Title = FString::Printf(TEXT("Create Blueprint of %s%s"), Class->GetPrefixCPP(), *Class->GetName());
 
 	FString AssetPath;
-	if (FAngelscriptEditorDebugBridge::GetEditorGetCreateBlueprintDefaultAssetPath().IsBound())
-		AssetPath = FAngelscriptEditorDebugBridge::GetEditorGetCreateBlueprintDefaultAssetPath().Execute(Class);
-
-	// If we don't have a name, try a standard name
+	// Try a standard name
 	if (AssetPath.Len() == 0)
 	{
 		if (bIsDataAsset)

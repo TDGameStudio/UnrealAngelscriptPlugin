@@ -133,23 +133,20 @@ void FAngelscriptEngine::EmitDiagnostics(FDiagnostics& Diag, class FSocket* Clie
 	if (DebugServer == nullptr)
 		return;
 
-	FAngelscriptDiagnostics Message;
-	Message.Filename = Diag.Filename;
-	for (auto& Ms : Diag.Diagnostics)
+	TArray<FAngelscriptDebugDiagnosticEntry> Entries;
+	Entries.Reserve(Diag.Diagnostics.Num());
+	for (const FDiagnostic& Ms : Diag.Diagnostics)
 	{
-		FAngelscriptDiagnostic New;
-		New.Message = Ms.Message;
-		New.Line = Ms.Row;
-		New.Character = Ms.Column;
-		New.bIsError = Ms.bIsError;
-		New.bIsInfo = Ms.bIsInfo;
-		Message.Diagnostics.Add(New);
+		FAngelscriptDebugDiagnosticEntry Entry;
+		Entry.Message = Ms.Message;
+		Entry.Line = Ms.Row;
+		Entry.Character = Ms.Column;
+		Entry.bIsError = Ms.bIsError;
+		Entry.bIsInfo = Ms.bIsInfo;
+		Entries.Add(MoveTemp(Entry));
 	}
 
-	if (Client == nullptr)
-		DebugServer->SendMessageToAll(EDebugMessageType::Diagnostics, Message);
-	else
-		DebugServer->SendMessageToClient(Client, EDebugMessageType::Diagnostics, Message);
+	DebugServer->EmitCompileDiagnostics(Diag.Filename, Entries, Client);
 #endif
 }
 
@@ -1224,18 +1221,18 @@ bool FAngelscriptEngine::TryBreakpointAngelscriptDebugging(const TCHAR* Message)
 	if (Context == nullptr)
 		return false;
 
-	FStoppedMessage StopMessage;
+	FAngelscriptStoppedInfo StopInfo;
 	if (Message != nullptr)
 	{
-		StopMessage.Reason = TEXT("exception");
-		StopMessage.Text = Message;
+		StopInfo.Reason = TEXT("exception");
+		StopInfo.Text = Message;
 	}
 	else
 	{
-		StopMessage.Reason = TEXT("breakpoint");
+		StopInfo.Reason = TEXT("breakpoint");
 	}
 
-	Manager.DebugServer->PauseExecution(&StopMessage);
+	Manager.DebugServer->PauseExecution(&StopInfo);
 	return true;
 #else
 	return false;

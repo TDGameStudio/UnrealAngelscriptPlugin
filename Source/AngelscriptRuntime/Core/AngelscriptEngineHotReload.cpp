@@ -77,12 +77,9 @@ void FAngelscriptEngine::StartHotReloadThread()
 
 void FAngelscriptEngine::ReplaceScriptAssetContent(FString AssetName, TArray<FString> AssetContent)
 {
-#if WITH_AS_DEBUGSERVER
-	FAngelscriptReplaceAssetDefinition Message;
-	Message.AssetName = AssetName;
-	Message.Lines = AssetContent;
-	DebugServer->SendMessageToAll(EDebugMessageType::ReplaceAssetDefinition, Message);
-#endif
+	// Legacy Hazelight binary ReplaceAssetDefinition protocol was retired.
+	(void)AssetName;
+	(void)AssetContent;
 }
 
 

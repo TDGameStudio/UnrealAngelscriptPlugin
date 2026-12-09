@@ -4,7 +4,10 @@ param(
     [string]$Filter = "",
     [switch]$List,
     [switch]$StopOnFirstFailure,
-    [string]$Report = ""
+    [string]$Report = "",
+    [int]$DebugPort = 0,
+    [switch]$WaitForDebugger,
+    [double]$WaitForDebuggerTimeoutSeconds = 60.0
 )
 
 $ErrorActionPreference = "Stop"
@@ -56,11 +59,18 @@ if (Test-Path $ResolvedReport) {
     Remove-Item $ResolvedReport -Force -ErrorAction SilentlyContinue
 }
 
+if ($WaitForDebugger -and $DebugPort -le 0) {
+    $DebugPort = 27099
+}
+
 $env:AS_SCRIPT_TEST_DIR = $ScriptDir
 $env:AS_SCRIPT_TEST_FILTER = $Filter
 $env:AS_SCRIPT_TEST_LIST = if ($List) { "1" } else { "0" }
 $env:AS_SCRIPT_TEST_STOP_ON_FAIL = if ($StopOnFirstFailure) { "1" } else { "0" }
 $env:AS_SCRIPT_TEST_REPORT = $ResolvedReport
+$env:AS_SCRIPT_TEST_DEBUG_PORT = if ($DebugPort -gt 0) { [string]$DebugPort } else { "" }
+$env:AS_SCRIPT_TEST_WAIT_FOR_DEBUGGER = if ($WaitForDebugger) { "1" } else { "0" }
+$env:AS_SCRIPT_TEST_WAIT_TIMEOUT = [string]$WaitForDebuggerTimeoutSeconds
 
 try {
     & $ExePath "[ScriptSuite][CLI]"
@@ -81,6 +91,9 @@ try {
     Remove-Item Env:AS_SCRIPT_TEST_LIST -ErrorAction SilentlyContinue
     Remove-Item Env:AS_SCRIPT_TEST_STOP_ON_FAIL -ErrorAction SilentlyContinue
     Remove-Item Env:AS_SCRIPT_TEST_REPORT -ErrorAction SilentlyContinue
+    Remove-Item Env:AS_SCRIPT_TEST_DEBUG_PORT -ErrorAction SilentlyContinue
+    Remove-Item Env:AS_SCRIPT_TEST_WAIT_FOR_DEBUGGER -ErrorAction SilentlyContinue
+    Remove-Item Env:AS_SCRIPT_TEST_WAIT_TIMEOUT -ErrorAction SilentlyContinue
     if ($UsingTempReport -and (Test-Path $ResolvedReport)) {
         Remove-Item $ResolvedReport -Force -ErrorAction SilentlyContinue
     }

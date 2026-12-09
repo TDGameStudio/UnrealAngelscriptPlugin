@@ -1,6 +1,10 @@
 #include "BindTestHarness.h"
+#if WITH_AS_DEBUGSERVER
+#include "Bindings/DebuggerTestClientHelper.h"
+#endif
 
 #include "Core/AngelscriptEngine.h"
+#include "Debugging/AngelscriptDebugServer.h"
 #include "HAL/FileManager.h"
 #include "HAL/PlatformMisc.h"
 #include "Misc/FileHelper.h"
@@ -37,7 +41,7 @@ namespace AngelscriptBindTests::ScriptSuiteRunner
 		bool bOwnTempRoot = false;
 		FAngelscriptEngine Runtime;
 
-		bool StartFromInlineFiles(const TArray<TPair<FString, FString>>& Files, FString& OutError)
+		bool StartFromInlineFiles(const TArray<TPair<FString, FString>>& Files, FString& OutError, int32 DebugPort = 0)
 		{
 			TempRoot = FPaths::ConvertRelativePathToFull(
 				FPaths::ProjectSavedDir() / TEXT("AgentTemp/script-suite-tests") / Id);
@@ -57,14 +61,18 @@ namespace AngelscriptBindTests::ScriptSuiteRunner
 					return false;
 				}
 			}
-			return StartFromDirectory(TempRoot, OutError);
+			return StartFromDirectory(TempRoot, OutError, DebugPort);
 		}
 
-		bool StartFromDirectory(const FString& Directory, FString& OutError)
+		bool StartFromDirectory(const FString& Directory, FString& OutError, int32 DebugPort = 0)
 		{
 			FAngelscriptEngineStartupRequest Req{true, true};
 			Req.SourceRoots.Add(Directory);
 			Req.ScriptPackageName = TEXT("/Script/ASScriptSuite_") + Id;
+			if (DebugPort > 0)
+			{
+				Req.DebugServerPort = DebugPort;
+			}
 			Runtime.Start(Req);
 			OutError = Runtime.GetDiagnostic();
 			if (!Runtime.IsReady())
@@ -378,15 +386,53 @@ TEST_CASE("AngelscriptBind.ScriptSuite.CLI.RunDirectory", "[ScriptSuite][CLI]")
 	Options.bStopOnFirstFailure = StopEnv == TEXT("1") || StopEnv.Equals(TEXT("true"), ESearchCase::IgnoreCase);
 	Options.bRequireCommandletContext = false;
 	const FString ReportPath = FPlatformMisc::GetEnvironmentVariable(TEXT("AS_SCRIPT_TEST_REPORT"));
+	const FString DebugPortEnv = FPlatformMisc::GetEnvironmentVariable(TEXT("AS_SCRIPT_TEST_DEBUG_PORT"));
+	const FString WaitDebuggerEnv = FPlatformMisc::GetEnvironmentVariable(TEXT("AS_SCRIPT_TEST_WAIT_FOR_DEBUGGER"));
+	const FString WaitTimeoutEnv = FPlatformMisc::GetEnvironmentVariable(TEXT("AS_SCRIPT_TEST_WAIT_TIMEOUT"));
+
+	int32 DebugPort = 0;
+	if (!DebugPortEnv.IsEmpty())
+	{
+		LexTryParseString(DebugPort, *DebugPortEnv);
+	}
+	const bool bWaitForDebugger = WaitDebuggerEnv == TEXT("1") || WaitDebuggerEnv.Equals(TEXT("true"), ESearchCase::IgnoreCase);
+	double WaitTimeoutSeconds = 60.0;
+	if (!WaitTimeoutEnv.IsEmpty())
+	{
+		LexTryParseString(WaitTimeoutSeconds, *WaitTimeoutEnv);
+	}
+	if (bWaitForDebugger && DebugPort <= 0)
+	{
+		DebugPort = 27099;
+	}
 
 	FScopedScriptDirRuntime Runner;
 	FString CompileError;
-	const bool bCompiled = Runner.StartFromDirectory(ScriptDir, CompileError);
+	const bool bCompiled = Runner.StartFromDirectory(ScriptDir, CompileError, DebugPort);
 	if (!bCompiled)
 	{
 		FAIL_CHECK(TCHAR_TO_UTF8(*FString::Printf(TEXT("Failed to compile script suites in '%s': %s"), *ScriptDir, *CompileError)));
 		return;
 	}
+
+#if WITH_AS_DEBUGSERVER
+	if (bWaitForDebugger && Runner.Runtime.DebugServer != nullptr)
+	{
+		if (!Runner.Runtime.DebugServer->IsListening())
+		{
+			UE_LOG(Angelscript, Error, TEXT("Angelscript DAP server failed to bind port %d; cannot wait for debugger."), DebugPort);
+		}
+		else
+		{
+			UE_LOG(Angelscript, Display, TEXT("Angelscript DAP server listening on port %u; waiting for debugger client..."),
+				Runner.Runtime.DebugServer->GetListeningPort());
+			if (!Runner.Runtime.DebugServer->WaitForClientAttached(WaitTimeoutSeconds))
+			{
+				UE_LOG(Angelscript, Warning, TEXT("Timed out waiting for DAP debugger client after %.1f seconds; continuing test execution."), WaitTimeoutSeconds);
+			}
+		}
+	}
+#endif
 
 	FAngelscriptScriptTestRunSummary Summary;
 	const bool bPassed = RunAngelscriptScriptTests(Runner.Runtime, Options, &Summary);
@@ -409,3 +455,111 @@ TEST_CASE("AngelscriptBind.ScriptSuite.CLI.RunDirectory", "[ScriptSuite][CLI]")
 	CHECK(Summary.Selected > 0);
 	CHECK(bPassed);
 }
+
+#if WITH_AS_DEBUGSERVER
+TEST_CASE("AngelscriptBind.ScriptSuite.Debugger.WaitAndHitBreakpointInSuite", "[ScriptSuite][Debugger]")
+{
+	using namespace AngelscriptBindTests::ScriptSuiteRunner;
+	using namespace AngelscriptDebuggerTest;
+
+	const FString Source = TEXT(
+		"UCLASS()\n"
+		"class UDebuggableScriptSuite : UAngelscriptTestSuite\n"
+		"{\n"
+		"    UFUNCTION()\n"
+		"    void Test_HitBreakpointInSuite()\n"
+		"    {\n"
+		"        int Value = 21;\n"
+		"        int Doubled = Value * 2;\n"
+		"        AssertTrue(Doubled == 42);\n"
+		"    }\n"
+		"}\n"
+	);
+
+	const int32 DebugPort = AllocTestDebugPort();
+	FScopedScriptDirRuntime Runner;
+	FString CompileError;
+	const bool bStarted = Runner.StartFromInlineFiles({ { TEXT("DebuggableSuite.as"), Source } }, CompileError, DebugPort);
+	INFO(TCHAR_TO_UTF8(*CompileError));
+	REQUIRE(bStarted);
+	REQUIRE(Runner.Runtime.DebugServer != nullptr);
+	REQUIRE(Runner.Runtime.DebugServer->IsListening());
+	Runner.Runtime.DebugServer->MaxPauseTimeoutSeconds = 5.0f;
+
+	const uint16 ActualPort = Runner.Runtime.DebugServer->GetListeningPort();
+	const FString ScriptPath = FPaths::ConvertRelativePathToFull(Runner.TempRoot / TEXT("DebuggableSuite.as"));
+
+	std::atomic<bool> bHitBreakpoint{ false };
+	std::atomic<bool> bBpVerified{ false };
+	std::atomic<int32> BpResolvedLine{ -1 };
+	FString BpMessage;
+	FString ObservedValue;
+
+	std::thread DapClientThread([&]()
+	{
+		FLoopbackDapClient Client;
+		if (!Client.Connect(ActualPort, nullptr, 3.0))
+		{
+			return;
+		}
+		TSharedPtr<FJsonObject> Resp;
+		TSharedPtr<FJsonObject> Evt;
+		if (!Client.SendAndExpectSuccess(TEXT("initialize"), nullptr, Resp, 3.0)) return;
+		if (!Client.SendAndExpectSuccess(TEXT("attach"), nullptr, Resp, 3.0)) return;
+		if (!Client.WaitForEvent(TEXT("initialized"), Evt, 3.0)) return;
+		// Line 8: `int Doubled = Value * 2;`
+		if (!Client.SetBreakpoints(ScriptPath, { { 8, TEXT(""), TEXT("") } }, Resp, nullptr, 3.0)) return;
+		if (Resp.IsValid())
+		{
+			const auto& Bps = Resp->GetObjectField(TEXT("body"))->GetArrayField(TEXT("breakpoints"));
+			if (Bps.Num() > 0)
+			{
+				const auto BpObj = Bps[0]->AsObject();
+				bBpVerified.store(BpObj->GetBoolField(TEXT("verified")));
+				BpResolvedLine.store(BpObj->GetIntegerField(TEXT("line")));
+				BpObj->TryGetStringField(TEXT("message"), BpMessage);
+			}
+		}
+		if (!Client.SendAndExpectSuccess(TEXT("configurationDone"), nullptr, Resp, 3.0)) return;
+
+		if (Client.WaitForEvent(TEXT("stopped"), Evt, 5.0))
+		{
+			bHitBreakpoint.store(Evt->GetObjectField(TEXT("body"))->GetStringField(TEXT("reason")) == TEXT("breakpoint"));
+
+			TSharedRef<FJsonObject> EvalArgs = MakeShared<FJsonObject>();
+			EvalArgs->SetStringField(TEXT("expression"), TEXT("Value"));
+			EvalArgs->SetNumberField(TEXT("frameId"), 0);
+			if (Client.SendAndExpectSuccess(TEXT("evaluate"), EvalArgs, Resp, 3.0))
+			{
+				ObservedValue = Resp->GetObjectField(TEXT("body"))->GetStringField(TEXT("result"));
+			}
+
+			Client.SendAndExpectSuccess(TEXT("continue"), nullptr, Resp, 3.0);
+		}
+	});
+
+	const bool bAttached = Runner.Runtime.DebugServer->WaitForClientAttached(5.0);
+	REQUIRE(bAttached);
+	CHECK(Runner.Runtime.DebugServer->bIsDebugging);
+	CHECK(Runner.Runtime.DebugServer->BreakpointCount == 1);
+
+	FAngelscriptScriptTestRunOptions Options;
+	Options.bRequireCommandletContext = false;
+	FAngelscriptScriptTestRunSummary Summary;
+	const bool bPassed = RunAngelscriptScriptTests(Runner.Runtime, Options, &Summary);
+
+	if (DapClientThread.joinable())
+	{
+		DapClientThread.join();
+	}
+
+	INFO("ScriptPath=" << TCHAR_TO_UTF8(*ScriptPath)
+		<< " BpVerified=" << bBpVerified.load()
+		<< " BpLine=" << BpResolvedLine.load()
+		<< " BpMsg=" << TCHAR_TO_UTF8(*BpMessage));
+	REQUIRE(bPassed);
+	REQUIRE(Summary.Passed == 1);
+	REQUIRE(bHitBreakpoint.load());
+	REQUIRE(ObservedValue == TEXT("21"));
+}
+#endif // WITH_AS_DEBUGSERVER

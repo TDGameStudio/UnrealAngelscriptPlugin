@@ -1405,7 +1405,7 @@ FAngelscriptStateDump::FTableResult FAngelscriptStateDump::DumpDebugServerState(
 		Writer.AddRow({ TEXT("DataBreakpointCount"), LexToString(Engine.DebugServer->DataBreakpoints.Num()) });
 		Writer.AddRow({ TEXT("bIsPaused"), BoolToString(Engine.DebugServer->bIsPaused) });
 		Writer.AddRow({ TEXT("bIsDebugging"), BoolToString(Engine.DebugServer->bIsDebugging) });
-		Writer.AddRow({ TEXT("DebugAdapterVersion"), LexToString(AngelscriptDebugServer::DebugAdapterVersion) });
+		Writer.AddRow({ TEXT("Protocol"), TEXT("DAP") });
 		return SaveTable(OutputDir, TEXT("DebugServerState.csv"), Writer);
 	}
 #endif
