@@ -81,6 +81,7 @@ struct ANGELSCRIPTCORE_API asCSharedSymbolIndexLayer
 	TMap<asSStableKey, asSSharedTypeEntry> TypesByKey;
 	TMap<FString, asSSharedEnumEntry> EnumConstants;
 	TMap<FString, TArray<asSSharedCallableEntry>> Callables;
+	TSet<asSStableKey> CallableOwners;
 	TMap<asSStableKey, asSSharedObjectEntry> Objects;
 	TMap<asSStableKey, TMap<FString, asSSharedPropertyEntry>> Properties;
 	TMap<FString, TArray<asSSharedGlobalEntry>> Globals;
@@ -112,6 +113,7 @@ public:
 
 	const TArray<asSSharedCallableEntry>* FindHostCallables(const FString& QualifiedName) const;
 	const TArray<asSSharedCallableEntry>* FindScriptCallables(const FString& QualifiedName) const;
+	bool HasCallablesForOwner(const asSStableKey& OwnerKey) const;
 	const TArray<asSSharedGlobalEntry>* FindHostGlobals(const FString& QualifiedName) const;
 	const TArray<asSSharedGlobalEntry>* FindScriptGlobals(const FString& QualifiedName) const;
 

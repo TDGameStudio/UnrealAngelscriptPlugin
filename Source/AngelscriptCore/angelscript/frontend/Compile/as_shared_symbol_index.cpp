@@ -34,6 +34,7 @@ namespace
 		TMap<asSStableKey, asSSharedTypeEntry> StagedTypesByKey;
 		TMap<FString, asSSharedEnumEntry> StagedEnums;
 		TMap<FString, TArray<asSSharedCallableEntry>> StagedCallables;
+		TSet<asSStableKey> StagedCallableOwners;
 		TMap<asSStableKey, asSSharedObjectEntry> StagedObjects;
 		TMap<asSStableKey, TMap<FString, asSSharedPropertyEntry>> StagedProperties;
 		TMap<FString, TArray<asSSharedGlobalEntry>> StagedGlobals;
@@ -171,8 +172,21 @@ namespace
 				asSFunctionIdentityDescriptor Descriptor;
 				if (Registry.ResolveFunction(Function->GetStableKey(), Descriptor) != asETypeIdentityStatus::Succeeded)
 				{
-					if (bIsHost || bAllowTransportOnlyHostSkip) continue;
-					return false;
+					bool bResolvedFromItem = false;
+					if (Item->GetIdentityContext()
+						&& Item->GetIdentityContext()->GetIdentityRegistry().ResolveFunction(Function->GetStableKey(), Descriptor) == asETypeIdentityStatus::Succeeded)
+					{
+						if (!bAllowTransportOnlyHostSkip)
+						{
+							Registry.RegisterVerifiedFunctionKey(Function->GetStableKey(), Descriptor);
+						}
+						bResolvedFromItem = true;
+					}
+					if (!bResolvedFromItem)
+					{
+						if (bIsHost || bAllowTransportOnlyHostSkip) continue;
+						return false;
+					}
 				}
 				asSSharedCallableEntry Entry;
 				Entry.Key = Function->GetStableKey();
@@ -192,6 +206,10 @@ namespace
 					Qualified = FString(UTF8_TO_TCHAR(Function->objectType->name.AddressOf())) + TEXT("::") + Name;
 				}
 				Entry.QualifiedName = Qualified;
+				if (!Entry.OwnerKey.IsZero())
+				{
+					StagedCallableOwners.Add(Entry.OwnerKey);
+				}
 				StagedCallables.FindOrAdd(Qualified).Add(MoveTemp(Entry));
 			}
 
@@ -244,6 +262,7 @@ namespace
 		{
 			TargetLayer.Callables.FindOrAdd(Pair.Key).Append(MoveTemp(Pair.Value));
 		}
+		TargetLayer.CallableOwners.Append(MoveTemp(StagedCallableOwners));
 		for (auto& Pair : StagedGlobals)
 		{
 			TArray<asSSharedGlobalEntry>& Dest = TargetLayer.Globals.FindOrAdd(Pair.Key);
@@ -368,6 +387,14 @@ const TArray<asSSharedCallableEntry>* asCSharedSymbolIndexSnapshot::FindHostCall
 const TArray<asSSharedCallableEntry>* asCSharedSymbolIndexSnapshot::FindScriptCallables(const FString& QualifiedName) const
 {
 	return ScriptLayer.IsValid() ? ScriptLayer->Callables.Find(QualifiedName) : nullptr;
+}
+
+bool asCSharedSymbolIndexSnapshot::HasCallablesForOwner(const asSStableKey& OwnerKey) const
+{
+	if (OwnerKey.IsZero()) return false;
+	if (ScriptLayer.IsValid() && ScriptLayer->CallableOwners.Contains(OwnerKey)) return true;
+	if (HostLayer.IsValid() && HostLayer->CallableOwners.Contains(OwnerKey)) return true;
+	return false;
 }
 
 const TArray<asSSharedGlobalEntry>* asCSharedSymbolIndexSnapshot::FindHostGlobals(const FString& QualifiedName) const

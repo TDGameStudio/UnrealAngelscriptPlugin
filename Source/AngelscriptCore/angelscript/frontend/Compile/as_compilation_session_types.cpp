@@ -239,10 +239,7 @@ bool asCCompilationSession::EnsureNativeTemplateInstance(const asCGenericType& G
 			if (asCTypeInfo* Info = Set->FindType(Key)) return Info;
 		return nullptr;
 	};
-	if (Find(Generic.GetStableIdentity())) return true;
-	// If already materialized inside our own Phase 1B FrozenDefinitions, describe its methods
-	// locally for Sema (bytecode emitter already sees it in FrozenDefinitions).
-	if (FrozenDefinitions && FrozenDefinitions->FindType(Generic.GetStableIdentity()))
+	auto DescribeLocally = [&]() -> bool
 	{
 		asCObjectType* TemplateObj = CastToObjectType(Find(Nominal->GetDeclarationIdentity()));
 		if (TemplateObj && TemplateObj->GetDefinitions()->HasNativeTemplateFactory(*TemplateObj))
@@ -266,6 +263,33 @@ bool asCCompilationSession::EnsureNativeTemplateInstance(const asCGenericType& G
 			}
 		}
 		return true;
+	};
+	if (Find(Generic.GetStableIdentity()))
+	{
+		bool bNeedsLocalDescribe = false;
+		{
+			std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
+			if (SharedSymbolIndex.IsValid() && !SharedSymbolIndex->HasCallablesForOwner(Generic.GetStableIdentity()))
+			{
+				bool bInLocalExternalDefs = false;
+				for (asCDefinitions* Set : ExternalDefinitions)
+				{
+					if (Set && Set->FindType(Generic.GetStableIdentity()))
+					{
+						bInLocalExternalDefs = true;
+						break;
+					}
+				}
+				bNeedsLocalDescribe = !bInLocalExternalDefs;
+			}
+		}
+		return bNeedsLocalDescribe ? DescribeLocally() : true;
+	}
+	// If already materialized inside our own Phase 1B FrozenDefinitions, describe its methods
+	// locally for Sema (bytecode emitter already sees it in FrozenDefinitions).
+	if (FrozenDefinitions && FrozenDefinitions->FindType(Generic.GetStableIdentity()))
+	{
+		return DescribeLocally();
 	}
 	asCObjectType* Template = CastToObjectType(Find(Nominal->GetDeclarationIdentity()));
 	if (!Template || !Template->GetDefinitions()->HasNativeTemplateFactory(*Template)) return true;
@@ -400,9 +424,13 @@ asCObjectType* asCCompilationSession::FindExternalObjectUnlocked(const asSStable
 		if (SharedSymbolIndex.IsValid())
 		{
 			if (const asSSharedObjectEntry* Entry = SharedSymbolIndex->FindObject(Key);
-				Entry && Entry->Set != FrozenDefinitions)
+				Entry && (Entry->Set != FrozenDefinitions
+					|| (Entry->Object && Entry->Object->templateSubTypes.GetLength() > 0)))
 			{
-				RecordReferencedExternalDefinitionUnlocked(Entry->Set);
+				if (Entry->Set != FrozenDefinitions)
+				{
+					RecordReferencedExternalDefinitionUnlocked(Entry->Set);
+				}
 				return Entry->Object;
 			}
 		}
@@ -524,9 +552,21 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 				asSFunctionIdentityDescriptor Descriptor;
 				if (Registry.ResolveFunction(Function->GetStableKey(), Descriptor) != asETypeIdentityStatus::Succeeded)
 				{
-					// Transport-only Host bindings have no source declaration identity.
-					if (Item->GetOptions().Kind == asETypeInfoKind::HostProcess) continue;
-					return false;
+					bool bResolvedFromItem = false;
+					if (Item->GetIdentityContext())
+					{
+						if (Item->GetIdentityContext()->GetIdentityRegistry().ResolveFunction(Function->GetStableKey(), Descriptor) == asETypeIdentityStatus::Succeeded
+							&& Registry.RegisterVerifiedFunctionKey(Function->GetStableKey(), Descriptor) == asETypeIdentityStatus::Succeeded)
+						{
+							bResolvedFromItem = true;
+						}
+					}
+					if (!bResolvedFromItem)
+					{
+						// Transport-only Host bindings have no source declaration identity.
+						if (Item->GetOptions().Kind == asETypeInfoKind::HostProcess) continue;
+						return false;
+					}
 				}
 				asCFunctionType* Signature = FrozenCallableSignature(Context, *Function);
 				if (!Signature)
@@ -643,10 +683,25 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 			if (!Entries) return;
 			for (const asSSharedCallableEntry& Entry : *Entries)
 			{
-				if (Entry.Set == FrozenDefinitions) continue;
+				const bool bOwnNativeTemplateInstance =
+					Entry.Set == FrozenDefinitions
+					&& Entry.Function
+					&& Entry.Function->objectType
+					&& Entry.Function->objectType->templateSubTypes.GetLength() > 0;
+				if (Entry.Set == FrozenDefinitions && !bOwnNativeTemplateInstance) continue;
 				asCFunctionType* Signature = FrozenCallableSignature(Context, *Entry.Function);
 				if (!Signature) continue;
-				if (SharedSymbolIndex.IsValid())
+				if (Entry.Set && Entry.Set->GetIdentityContext())
+				{
+					auto& ActiveRegistry = Context.GetTypeContext()->GetIdentityRegistry();
+					asSFunctionIdentityDescriptor Desc;
+					if (ActiveRegistry.ResolveFunction(Entry.Key, Desc) != asETypeIdentityStatus::Succeeded
+						&& Entry.Set->GetIdentityContext()->GetIdentityRegistry().ResolveFunction(Entry.Key, Desc) == asETypeIdentityStatus::Succeeded)
+					{
+						ActiveRegistry.RegisterVerifiedFunctionKey(Entry.Key, Desc);
+					}
+				}
+				if (SharedSymbolIndex.IsValid() && Entry.Set != FrozenDefinitions)
 				{
 					RecordReferencedExternalDefinitionUnlocked(Entry.Set);
 				}
