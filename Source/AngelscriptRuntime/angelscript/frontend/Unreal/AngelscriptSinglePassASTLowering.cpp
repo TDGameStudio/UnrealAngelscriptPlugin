@@ -406,6 +406,26 @@ namespace AngelscriptSinglePassASTLowering_Private
 		return nullptr;
 	}
 
+	const asCAnnotationAttr* FindDuplicateAnnotation(const asCDecl& Decl, asEAnnotationKind Kind)
+	{
+		bool bSeenFirst = false;
+		for (const asCAttr* Attr : Decl.GetAttrs())
+		{
+			if (const asCAnnotationAttr* Annotation = dyn_cast<asCAnnotationAttr>(Attr))
+			{
+				if (Annotation->GetAnnotationKind() == Kind)
+				{
+					if (bSeenFirst)
+					{
+						return Annotation;
+					}
+					bSeenFirst = true;
+				}
+			}
+		}
+		return nullptr;
+	}
+
 	FName FindRemovedAccessorRequest(TConstArrayView<asSAnnotationArgument> Arguments)
 	{
 		static const FName Getter(TEXT("BlueprintGetter"));
@@ -2392,14 +2412,28 @@ namespace AngelscriptSinglePassASTLowering_Private
 
 			if (asCVarDecl* Var = dyn_cast<asCVarDecl>(Member))
 			{
-				if (const asCAnnotationAttr* PropAttr = FindAnnotation(*Var, asEAnnotationKind::UProperty))
+				if (const asCAnnotationAttr* DupPropAttr = FindDuplicateAnnotation(*Var, asEAnnotationKind::UProperty))
+				{
+					Batch.EmitDiagnostic(
+						Detected.UnitIndex,
+						DupPropAttr->GetSourceRange().Begin,
+						FString::Printf(TEXT("Duplicate UPROPERTY() macro on property '%s'."), *Var->GetName()));
+				}
+				else if (const asCAnnotationAttr* PropAttr = FindAnnotation(*Var, asEAnnotationKind::UProperty))
 				{
 					ProcessPropertyDecl(Batch, Detected, *Var, *PropAttr);
 				}
 			}
 			else if (asCFunctionDecl* Fn = dyn_cast<asCFunctionDecl>(Member))
 			{
-				if (const asCAnnotationAttr* FnAttr = FindAnnotation(*Fn, asEAnnotationKind::UFunction))
+				if (const asCAnnotationAttr* DupFnAttr = FindDuplicateAnnotation(*Fn, asEAnnotationKind::UFunction))
+				{
+					Batch.EmitDiagnostic(
+						Detected.UnitIndex,
+						DupFnAttr->GetSourceRange().Begin,
+						FString::Printf(TEXT("Duplicate UFUNCTION() macro on function '%s'."), *Fn->GetName()));
+				}
+				else if (const asCAnnotationAttr* FnAttr = FindAnnotation(*Fn, asEAnnotationKind::UFunction))
 				{
 					ProcessFunctionDecl(
 						Batch,
@@ -2632,6 +2666,8 @@ bool FAngelscriptSinglePassASTLowering::LowerAndProjectBatch(
 
 	FBatchState Batch(Context, Engine);
 	Batch.Units.SetNum(Units.Num());
+	TArray<TMap<FString, FString>> PreservedComposeTargets;
+	PreservedComposeTargets.SetNum(Units.Num());
 
 	for (int32 UnitIndex = 0; UnitIndex < Units.Num(); ++UnitIndex)
 	{
@@ -2673,6 +2709,14 @@ bool FAngelscriptSinglePassASTLowering::LowerAndProjectBatch(
 		UnitState.Session = Session;
 		UnitState.SourceManager = SourceManager;
 		Batch.BatchModuleNames.Add(Unit.Module->ModuleName);
+		for (const TSharedRef<FAngelscriptClassDesc>& ExistingClass : Unit.Module->Classes)
+		{
+			if (!ExistingClass->ComposeOntoClass.IsEmpty())
+			{
+				PreservedComposeTargets[UnitIndex].Add(ExistingClass->ClassName, ExistingClass->ComposeOntoClass);
+			}
+		}
+		Unit.Module->Classes.Empty();
 	}
 
 	// Pass 1: Directives (UsageRestrictions, EditorOnlyBlockLines, compound-condition validation, conditional spans)
@@ -2715,6 +2759,20 @@ bool FAngelscriptSinglePassASTLowering::LowerAndProjectBatch(
 	for (const FDetectedRecord& Detected : Batch.OrderedRecords)
 	{
 		ProcessRecordMembersAndDefaults(Batch, Detected);
+	}
+	for (int32 UnitIndex = 0; UnitIndex < Units.Num(); ++UnitIndex)
+	{
+		if (PreservedComposeTargets[UnitIndex].IsEmpty() || Batch.Units[UnitIndex].bHasError)
+		{
+			continue;
+		}
+		for (const TSharedRef<FAngelscriptClassDesc>& ClassDesc : Units[UnitIndex].Module->Classes)
+		{
+			if (const FString* Target = PreservedComposeTargets[UnitIndex].Find(ClassDesc->ClassName))
+			{
+				ClassDesc->ComposeOntoClass = *Target;
+			}
+		}
 	}
 
 	// Global UFUNCTIONs -> synthetic Module_<Ident>Statics class

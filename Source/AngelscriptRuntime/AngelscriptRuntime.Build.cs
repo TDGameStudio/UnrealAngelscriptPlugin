@@ -169,7 +169,7 @@ namespace UnrealBuildTool.Rules
 			AngelscriptBindingMode BindingMode = AngelscriptBuildSettings.ReadBindingMode(Target, this);
 			bool bIsEngineInstalled = File.Exists(Path.Combine(EngineDirectory, "Build", "InstalledBuild.txt"));
 			bool bWithUhtBinding = (BindingMode == AngelscriptBindingMode.UHTGenerated);
-			bool bWithUhtEngineBinding = bWithUhtBinding && !bIsEngineInstalled;
+			bool bWithUhtEngineBinding = bWithUhtBinding && !bIsEngineInstalled && Target.Type != TargetType.Program;
 			PublicDefinitions.Add("WITH_ANGELSCRIPT=1");
 			PublicDefinitions.Add("ANGELSCRIPT_RUNTIME_UNITTEST_POLICY_OWNER=1");
 			PublicDefinitions.Add("WITH_UHT_BINDING=" + (bWithUhtBinding ? "1" : "0"));

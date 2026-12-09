@@ -744,7 +744,7 @@ namespace AngelscriptCodeMode_Private
 			{
 				return;
 			}
-			const bool bIsCoreCategory = (Category == TEXT("Angelscript") || Category == TEXT("LogTemp"));
+			const bool bIsCoreCategory = (Category == TEXT("LogAngelscript") || Category == TEXT("Angelscript") || Category == TEXT("LogTemp"));
 			const bool bIsElevatedVerbosity = (Verbosity <= ELogVerbosity::Display);
 			if (!bIsCoreCategory && !bIsElevatedVerbosity)
 			{

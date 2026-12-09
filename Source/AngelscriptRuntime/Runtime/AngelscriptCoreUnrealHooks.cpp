@@ -198,15 +198,46 @@ namespace
 		{
 			return;
 		}
+		if (const FBoolProperty* BoolProp = CastField<FBoolProperty>(ReturnProperty))
+		{
+			Context.m_regs.valueRegister = BoolProp->GetPropertyValue(Source) ? 1 : 0;
+			return;
+		}
 		if (const FIntProperty* IntProp = CastField<FIntProperty>(ReturnProperty))
 		{
-			*(asDWORD*)&Context.m_regs.valueRegister = static_cast<asDWORD>(IntProp->GetPropertyValue(Source));
+			Context.m_regs.valueRegister = static_cast<asQWORD>(static_cast<asDWORD>(IntProp->GetPropertyValue(Source)));
+			return;
+		}
+		if (const FFloatProperty* FloatProp = CastField<FFloatProperty>(ReturnProperty))
+		{
+			const float Value = FloatProp->GetPropertyValue(Source);
+			asDWORD Bits = 0;
+			FMemory::Memcpy(&Bits, &Value, sizeof(asDWORD));
+			Context.m_regs.valueRegister = static_cast<asQWORD>(Bits);
+			return;
+		}
+		if (const FDoubleProperty* DoubleProp = CastField<FDoubleProperty>(ReturnProperty))
+		{
+			const double Value = DoubleProp->GetPropertyValue(Source);
+			FMemory::Memcpy(&Context.m_regs.valueRegister, &Value, sizeof(double));
+			return;
+		}
+		if (const FInt64Property* Int64Prop = CastField<FInt64Property>(ReturnProperty))
+		{
+			const int64 Value = Int64Prop->GetPropertyValue(Source);
+			FMemory::Memcpy(&Context.m_regs.valueRegister, &Value, sizeof(int64));
 			return;
 		}
 		if (const FNameProperty* NameProp = CastField<FNameProperty>(ReturnProperty))
 		{
 			const FName Value = NameProp->GetPropertyValue(Source);
 			FMemory::Memcpy(&Context.m_regs.valueRegister, &Value, sizeof(FName));
+			return;
+		}
+		if (const FObjectPropertyBase* ObjProp = CastField<FObjectPropertyBase>(ReturnProperty))
+		{
+			Context.m_regs.objectRegister = ObjProp->GetObjectPropertyValue(Source);
+			return;
 		}
 	}
 
@@ -368,14 +399,22 @@ namespace
 			const int Executed = (Prepared >= 0 && SetObj >= 0) ? Nested->Execute() : asERROR;
 			if (Executed == asEXECUTION_FINISHED && ReturnProperty)
 			{
-				if (CastField<FIntProperty>(ReturnProperty))
+				if (CastField<FBoolProperty>(ReturnProperty) || CastField<FByteProperty>(ReturnProperty))
 				{
-					*(asDWORD*)&Context.m_regs.valueRegister = Nested->GetReturnDWord();
+					Context.m_regs.valueRegister = static_cast<asQWORD>(Nested->GetReturnByte());
 				}
-				else if (CastField<FNameProperty>(ReturnProperty))
+				else if (CastField<FIntProperty>(ReturnProperty) || CastField<FUInt32Property>(ReturnProperty) || CastField<FFloatProperty>(ReturnProperty))
+				{
+					Context.m_regs.valueRegister = static_cast<asQWORD>(Nested->GetReturnDWord());
+				}
+				else if (CastField<FInt64Property>(ReturnProperty) || CastField<FUInt64Property>(ReturnProperty) || CastField<FDoubleProperty>(ReturnProperty) || CastField<FNameProperty>(ReturnProperty))
 				{
 					const asQWORD Value = Nested->GetReturnQWord();
 					FMemory::Memcpy(&Context.m_regs.valueRegister, &Value, sizeof(asQWORD));
+				}
+				else if (CastField<FObjectPropertyBase>(ReturnProperty))
+				{
+					Context.m_regs.objectRegister = Nested->GetReturnObject();
 				}
 			}
 			const FString Exception = Nested->GetExceptionString() ? UTF8_TO_TCHAR(Nested->GetExceptionString()) : TEXT("");
