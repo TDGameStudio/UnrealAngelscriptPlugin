@@ -1,6 +1,10 @@
 #include "Testing/AngelscriptTestSuite_Functions.h"
 
+#include "AngelscriptInclude.h"
+#include "as_context.h"
+#include "ClassGenerator/ASClass.h"
 #include "Core/AngelscriptEngine.h"
+#include "Misc/Paths.h"
 #include "Testing/AngelscriptScriptTestRunner.h"
 #include "Testing/AngelscriptTestSuite.h"
 
@@ -319,5 +323,96 @@ void FAngelscriptScriptTestSuiteBinds::ExpectErrorRegex(
 			EAutomationExpectedErrorFlags::MatchType::Contains,
 			Occurrences,
 			true);
+	}
+}
+
+void FAngelscriptScriptTestSuiteBinds::AssertThrows(
+	UAngelscriptTestSuite* Suite,
+	const FName& MethodName,
+	const FString& ExpectedSubstring,
+	const FString& Message)
+{
+	TSharedPtr<FAngelscriptScriptTestExecutionContext> Context =
+		RequireContext(Suite);
+	if (!Context.IsValid())
+	{
+		return;
+	}
+
+	const UASClass* ScriptClass = Suite != nullptr ? Cast<UASClass>(Suite->GetClass()) : nullptr;
+	asITypeInfo* TypeInfo = ScriptClass != nullptr
+		? static_cast<asITypeInfo*>(ScriptClass->ScriptTypePtr)
+		: nullptr;
+	if (TypeInfo == nullptr || MethodName.IsNone())
+	{
+		Context->Fail(FString::Printf(
+			TEXT("Assertion failed (AssertThrows). Cannot resolve method '%s'.%s%s"),
+			*MethodName.ToString(),
+			Message.IsEmpty() ? TEXT("") : TEXT(" "),
+			*Message));
+		return;
+	}
+
+	asIScriptFunction* Match = nullptr;
+	const FString MethodStr = MethodName.ToString();
+	const asUINT MethodCount = TypeInfo->GetMethodCount();
+	for (asUINT Index = 0; Index < MethodCount; ++Index)
+	{
+		asIScriptFunction* Candidate = TypeInfo->GetMethodByIndex(Index);
+		if (Candidate != nullptr
+			&& Candidate->GetParamCount() == 0
+			&& MethodStr.Equals(ANSI_TO_TCHAR(Candidate->GetName()), ESearchCase::CaseSensitive))
+		{
+			Match = Candidate;
+			break;
+		}
+	}
+
+	if (Match == nullptr)
+	{
+		Context->Fail(FString::Printf(
+			TEXT("Assertion failed (AssertThrows). Parameterless method '%s' was not found on '%s'.%s%s"),
+			*MethodStr,
+			*Suite->GetClass()->GetName(),
+			Message.IsEmpty() ? TEXT("") : TEXT(" "),
+			*Message));
+		return;
+	}
+
+	FAngelscriptContext ChildContext(Suite, Match->GetEngine());
+	if (ChildContext->Prepare(Match) < 0)
+	{
+		Context->Fail(FString::Printf(
+			TEXT("Assertion failed (AssertThrows). Failed to prepare method '%s'.%s%s"),
+			*MethodStr,
+			Message.IsEmpty() ? TEXT("") : TEXT(" "),
+			*Message));
+		return;
+	}
+	ChildContext->SetObject(Suite);
+	const int ExecResult = ChildContext->Execute();
+	if (ExecResult != asEXECUTION_EXCEPTION)
+	{
+		Context->Fail(FString::Printf(
+			TEXT("Assertion failed (AssertThrows). Expected '%s' to throw an exception, but it completed without throwing.%s%s"),
+			*MethodStr,
+			Message.IsEmpty() ? TEXT("") : TEXT(" "),
+			*Message));
+		return;
+	}
+
+	if (!ExpectedSubstring.IsEmpty())
+	{
+		const char* RawException = ChildContext->GetExceptionString();
+		const FString ExceptionStr = RawException != nullptr ? ANSI_TO_TCHAR(RawException) : FString();
+		if (!ExceptionStr.Contains(ExpectedSubstring, ESearchCase::IgnoreCase))
+		{
+			Context->Fail(FString::Printf(
+				TEXT("Assertion failed (AssertThrows). Expected exception containing `%s`, actual `%s`.%s%s"),
+				*ExpectedSubstring,
+				*ExceptionStr,
+				Message.IsEmpty() ? TEXT("") : TEXT(" "),
+				*Message));
+		}
 	}
 }

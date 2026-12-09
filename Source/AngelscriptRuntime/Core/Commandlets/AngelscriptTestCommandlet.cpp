@@ -9,13 +9,29 @@ int32 UAngelscriptTestCommandlet::Main(const FString& Params)
 		return 1;
 	}
 
-	if (!RunAngelscriptScriptTests(FAngelscriptEngine::Get()))
+	FAngelscriptScriptTestRunOptions Options;
+	FString ReportPath;
+	ParseScriptTestCommandletParams(Params, Options, ReportPath);
+
+	FAngelscriptScriptTestRunSummary Summary;
+	const bool bPassed = RunAngelscriptScriptTests(
+		FAngelscriptEngine::Get(),
+		Options,
+		&Summary);
+
+	if (!ReportPath.IsEmpty())
+	{
+		WriteScriptTestSummaryJson(Summary, ReportPath);
+	}
+
+	if (!bPassed)
 	{
 		return 2;
 	}
 
 #if WITH_EDITOR
-	if (FStructUtils::AttemptToFindUninitializedScriptStructMembers() != 0)
+	if (!Options.bListOnly
+		&& FStructUtils::AttemptToFindUninitializedScriptStructMembers() != 0)
 	{
 		return 3;
 	}

@@ -88,15 +88,19 @@ void FAngelscriptEngine::ReplaceScriptAssetContent(FString AssetName, TArray<FSt
 
 void FAngelscriptEngine::DiscoverTests()
 {
+	const UAngelscriptTestSettings* TestSettings = GetDefault<UAngelscriptTestSettings>();
 	const bool bDiscoveryEnabled =
-		WITH_DEV_AUTOMATION_TESTS
-		&& GetDefault<UAngelscriptTestSettings>()->bEnableTestDiscovery
+		TestSettings->bEnableTestDiscovery
 		&& !bSimulateCooked
 #if WITH_EDITOR
 		&& !IsRunningCookCommandlet();
 #else
 		;
 #endif
+	if (bDiscoveryEnabled && TestSettings->bRegisterWithUnrealAutomation)
+	{
+		FAngelscriptScriptTestAutomation::Get().Startup();
+	}
 	const TArray<TSharedRef<FAngelscriptModuleDesc>> ActiveModuleList =
 		GetActiveModules();
 	const FAngelscriptScriptTestRegistryBuildResult ScriptSuiteResult =

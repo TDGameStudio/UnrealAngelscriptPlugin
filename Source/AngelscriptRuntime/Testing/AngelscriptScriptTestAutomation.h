@@ -66,6 +66,7 @@ private:
 		bool bSetupFailed = false;
 	};
 
+	void HandleRegistryChanged(uint64 Generation);
 	void EnsureSectionBindings(
 		const FAngelscriptScriptTestRegistrySnapshot& Snapshot);
 	void EnterSection(const FString& Section);
@@ -78,6 +79,7 @@ private:
 		uint64 Generation) const;
 
 	bool bStarted = false;
+	FDelegateHandle RegistryChangedHandle;
 	TMap<uint64, TSharedPtr<FBridge>> Bridges;
 	TMap<FString, FSectionBinding> SectionBindings;
 	TOptional<FSuiteSession> ActiveSession;

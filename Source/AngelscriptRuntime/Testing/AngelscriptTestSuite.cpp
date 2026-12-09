@@ -99,10 +99,6 @@ namespace
 {
 	void BindAngelscriptScriptTestSuite(FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsSharedDefinitions())
-		{
-			return;
-		}
 		FAngelscriptBinds Suite =
 			Binds.ExistingClassForTarget(
 				"UAngelscriptTestSuite");
@@ -172,6 +168,9 @@ namespace
 		Suite.Method(
 			"void ExpectErrorRegex(const FString& Pattern, int Occurrences = 1)",
 			&FAngelscriptScriptTestSuiteBinds::ExpectErrorRegex);
+		Suite.Method(
+			"void AssertThrows(const FName& MethodName, const FString& ExpectedSubstring = \"\", const FString& Message = \"\")",
+			&FAngelscriptScriptTestSuiteBinds::AssertThrows);
 
 	}
 }

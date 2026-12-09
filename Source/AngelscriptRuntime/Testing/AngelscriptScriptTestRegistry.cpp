@@ -2,7 +2,7 @@
 
 #include "AngelscriptInclude.h"
 #include "Core/AngelscriptEngine.h"
-#include "Testing/AngelscriptScriptTestAutomation.h"
+
 #include "Testing/AngelscriptTestSuite.h"
 
 #include "Algo/Sort.h"
@@ -284,17 +284,16 @@ FAngelscriptScriptTestRegistry::BuildSnapshot(
 			}
 
 			const FString* FlagsValue = Class->Meta.Find(AngelscriptTestFlagsMetaName);
-			EAutomationTestFlags Flags = EAutomationTestFlags::None;
+			EAutomationTestFlags Flags =
+				EAutomationTestFlags::EditorContext
+				| EAutomationTestFlags::ClientContext
+				| EAutomationTestFlags::CommandletContext
+				| EAutomationTestFlags::ProductFilter;
 			FString FlagsError;
-			const bool bValidFlags = FlagsValue != nullptr
-				&& ParseAutomationFlags(*FlagsValue, Flags, FlagsError);
+			const bool bValidFlags = (FlagsValue == nullptr)
+				|| ParseAutomationFlags(*FlagsValue, Flags, FlagsError);
 			if (!bValidFlags)
 			{
-				if (FlagsValue == nullptr)
-				{
-					FlagsError =
-						TEXT("Concrete script test suites require UCLASS meta AngelscriptTestFlags.");
-				}
 				AddDiagnostic(
 					Result,
 					ModuleSourceFile,
@@ -302,9 +301,17 @@ FAngelscriptScriptTestRegistry::BuildSnapshot(
 					FString::Printf(TEXT("%s: %s"), *Class->ClassName, *FlagsError));
 			}
 
+			TSet<FString> RegisteredMethods;
 			for (const TSharedRef<FAngelscriptFunctionDesc>& Method : Class->Methods)
 			{
-				if (!Method->Meta.Contains(AngelscriptTestMetaName))
+				const bool bHasExplicitMeta = Method->Meta.Contains(AngelscriptTestMetaName);
+				const bool bAutoConvention =
+					!bHasExplicitMeta
+					&& Method->FunctionName.StartsWith(TEXT("Test_"))
+					&& !Method->bIsStatic
+					&& Method->Arguments.Num() == 0
+					&& !Method->ReturnType.IsValid();
+				if (!bHasExplicitMeta && !bAutoConvention)
 				{
 					continue;
 				}
@@ -366,6 +373,50 @@ FAngelscriptScriptTestRegistry::BuildSnapshot(
 				Descriptor.Generation = Generation;
 				Descriptor.SourceFile = GetSourceFile(*Module, &*Method);
 				Descriptor.SourceLine = FMath::Max(1, Method->LineNumber + 1);
+				RegisteredMethods.Add(Method->FunctionName);
+			}
+
+			if (bValidFlags && Class->ScriptType != nullptr)
+			{
+				asITypeInfo* ScriptType = Class->ScriptType;
+				const asUINT MethodCount = ScriptType->GetMethodCount();
+				for (asUINT MethodIdx = 0; MethodIdx < MethodCount; ++MethodIdx)
+				{
+					asIScriptFunction* Func = ScriptType->GetMethodByIndex(MethodIdx);
+					if (Func == nullptr
+						|| Func->GetObjectType() != ScriptType
+						|| Func->GetParamCount() != 0
+						|| Func->GetReturnTypeId() != asTYPEID_VOID)
+					{
+						continue;
+					}
+					const FString FuncName = ANSI_TO_TCHAR(Func->GetName());
+					if (!FuncName.StartsWith(TEXT("Test_")) || RegisteredMethods.Contains(FuncName))
+					{
+						continue;
+					}
+
+					const char* SectionName = Func->GetScriptSectionName();
+					const int32 Row = FMath::Max(1, Class->LineNumber + 1);
+
+					FAngelscriptScriptTestDescriptor& Descriptor =
+						Candidates.AddDefaulted_GetRef();
+					Descriptor.Id.ModuleName = Module->ModuleName;
+					Descriptor.Id.SuiteName = Class->ClassName;
+					Descriptor.Id.MethodName = FuncName;
+					Descriptor.DisplayName = FString::Printf(
+						TEXT("Angelscript.ScriptTests.%s.%s.%s"),
+						*Descriptor.Id.ModuleName,
+						*Descriptor.Id.SuiteName,
+						*Descriptor.Id.MethodName);
+					Descriptor.Flags = Flags;
+					Descriptor.Generation = Generation;
+					Descriptor.SourceFile = (SectionName != nullptr && SectionName[0] != '\0')
+						? ANSI_TO_TCHAR(SectionName)
+						: ModuleSourceFile;
+					Descriptor.SourceLine = FMath::Max(1, Row);
+					RegisteredMethods.Add(FuncName);
+				}
 			}
 		}
 	}
@@ -438,7 +489,7 @@ FAngelscriptScriptTestRegistry::Rebuild(
 		Snapshot = Result.Snapshot;
 	}
 
-	FAngelscriptScriptTestAutomation::Get().EnsureBridges(*Result.Snapshot);
+	// Automation bridges subscribe via OnRegistryChanged() when enabled.
 	RegistryChanged.Broadcast(Generation);
 	return Result;
 }

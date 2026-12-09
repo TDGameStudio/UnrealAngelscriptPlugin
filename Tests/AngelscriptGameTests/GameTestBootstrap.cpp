@@ -4,6 +4,7 @@
 #include "Core/AngelscriptBinds.h"
 #include "Core/AngelscriptSettings.h"
 #include "Core/AngelscriptRuntimeBindRegistration.h"
+#include "Testing/AngelscriptTestSettings.h"
 #include "Game/HeadlessGameWorld.h"
 #include "HAL/FileManager.h"
 #include "HAL/PlatformMisc.h"
@@ -85,6 +86,8 @@ GROUP_BEFORE_GLOBAL(Catch::DefaultGroup)
 	UAngelscriptUhtCoverageTestLibrary::StaticClass();
 	// Keep isolated low-level unit tests independent of cross-run disk cache unless a test explicitly opts in.
 	GetMutableDefault<UAngelscriptSettings>()->bEnableModuleCache = false;
+	// Headless GameTests host runs UAngelscriptTestSuite synchronously without injecting into UE Automation.
+	GetMutableDefault<UAngelscriptTestSettings>()->bRegisterWithUnrealAutomation = false;
 
 	FString Diagnostic;
 	const bool bHostReady = FAngelscriptBind::EnsureSharedDefinitionsCollection(Diagnostic);

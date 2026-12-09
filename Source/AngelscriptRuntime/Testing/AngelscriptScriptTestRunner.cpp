@@ -535,15 +535,39 @@ bool FAngelscriptScriptTestExecutionContext::InvokeReflected(FName MethodName)
 	}
 
 	UFunction* Function = Suite->GetClass()->FindFunctionByName(MethodName);
+	asIScriptFunction* DirectScriptMatch = nullptr;
 	if (Function == nullptr)
 	{
-		Fail(FString::Printf(
-			TEXT("Script test method '%s::%s' is no longer reflected; refresh and rerun the test."),
-			*Descriptor.Id.SuiteName,
-			*MethodName.ToString()), false);
-		return false;
+		if (const UASClass* ScriptClass = Cast<UASClass>(Suite->GetClass()))
+		{
+			if (asITypeInfo* TypeInfo = static_cast<asITypeInfo*>(ScriptClass->ScriptTypePtr))
+			{
+				const FString MethodStr = MethodName.ToString();
+				const asUINT MethodCount = TypeInfo->GetMethodCount();
+				for (asUINT Index = 0; Index < MethodCount; ++Index)
+				{
+					asIScriptFunction* Candidate = TypeInfo->GetMethodByIndex(Index);
+					if (Candidate != nullptr
+						&& Candidate->GetParamCount() == 0
+						&& Candidate->GetReturnTypeId() == asTYPEID_VOID
+						&& MethodStr.Equals(ANSI_TO_TCHAR(Candidate->GetName()), ESearchCase::CaseSensitive))
+					{
+						DirectScriptMatch = Candidate;
+						break;
+					}
+				}
+			}
+		}
+		if (DirectScriptMatch == nullptr)
+		{
+			Fail(FString::Printf(
+				TEXT("Script test method '%s::%s' is no longer reflected; refresh and rerun the test."),
+				*Descriptor.Id.SuiteName,
+				*MethodName.ToString()), false);
+			return false;
+		}
 	}
-	if (Function->NumParms != 0 || Function->GetReturnProperty() != nullptr)
+	if (Function != nullptr && (Function->NumParms != 0 || Function->GetReturnProperty() != nullptr))
 	{
 		Fail(FString::Printf(
 			TEXT("Script test method '%s::%s' no longer has the required void() signature."),
@@ -552,11 +576,18 @@ bool FAngelscriptScriptTestExecutionContext::InvokeReflected(FName MethodName)
 		return false;
 	}
 
-	if (UASFunction* ScriptFunction = Cast<UASFunction>(Function))
+	asIScriptFunction* Match = DirectScriptMatch;
+	if (Match == nullptr)
 	{
-		asIScriptFunction* Match = ScriptFunction->ScriptFunction;
-		if (Match == nullptr
-			|| Match->GetObjectType() == nullptr
+		if (UASFunction* ScriptFunction = Cast<UASFunction>(Function))
+		{
+			Match = ScriptFunction->ScriptFunction;
+		}
+	}
+
+	if (Match != nullptr)
+	{
+		if (Match->GetObjectType() == nullptr
 			|| Match->GetParamCount() != 0
 			|| Match->GetReturnTypeId() != asTYPEID_VOID)
 		{
@@ -1452,7 +1483,8 @@ bool FAngelscriptScriptTestExecutionContext::CreateTestWorld(
 			GetTransientPackage(),
 			UWorld::StaticClass(),
 			TEXT("AngelscriptScriptTestWorld"));
-	if (bInitializeGameSubsystems)
+	const bool bHeadlessNoRhi = !GIsEditor && !IsRunningCommandlet();
+	if (bInitializeGameSubsystems && !bHeadlessNoRhi)
 	{
 		UGameInstance* GameInstance =
 			NewObject<UGameInstance>(GEngine, UGameInstance::StaticClass());
@@ -1470,6 +1502,67 @@ bool FAngelscriptScriptTestExecutionContext::CreateTestWorld(
 		{
 			GameInstance->Shutdown();
 			TestGameInstance.Reset();
+		}
+	}
+	else if (bHeadlessNoRhi)
+	{
+		struct FHeadlessGameInstanceBridge : public UGameInstance
+		{
+			void BindAndInit(UWorld* InWorld, FWorldContext& InContext)
+			{
+				WorldContext = &InContext;
+				InContext.OwningGameInstance = this;
+				InWorld->SetGameInstance(this);
+				InContext.SetCurrentWorld(InWorld);
+				TGuardValue<bool> CommandletGuard(PRIVATE_GIsRunningCommandlet, true);
+				Init();
+			}
+		};
+
+		UWorld::InitializationValues IVS;
+		IVS.InitializeScenes(false);
+		IVS.AllowAudioPlayback(false);
+		IVS.RequiresHitProxies(false);
+		IVS.CreatePhysicsScene(false);
+		IVS.CreateNavigation(false);
+		IVS.CreateAISystem(false);
+		IVS.ShouldSimulatePhysics(false);
+		IVS.EnableTraceCollision(true);
+
+		UWorld* World = UWorld::CreateWorld(
+			EWorldType::Game,
+			false,
+			UniqueWorldName,
+			GetTransientPackage(),
+			false,
+			ERHIFeatureLevel::Num,
+			&IVS);
+		if (World != nullptr)
+		{
+			World->AddToRoot();
+			bWorldRooted = true;
+			FWorldContext& WorldContext =
+				GEngine->CreateNewWorldContext(EWorldType::Game);
+			if (bInitializeGameSubsystems)
+			{
+				UGameInstance* GameInstance =
+					NewObject<UGameInstance>(GEngine, UGameInstance::StaticClass());
+				if (GameInstance != nullptr)
+				{
+					TestGameInstance.Reset(GameInstance);
+					static_cast<FHeadlessGameInstanceBridge*>(GameInstance)->BindAndInit(World, WorldContext);
+				}
+				else
+				{
+					WorldContext.SetCurrentWorld(World);
+				}
+			}
+			else
+			{
+				WorldContext.SetCurrentWorld(World);
+			}
+			World->InitializeActorsForPlay(FURL());
+			TestWorld.Reset(World);
 		}
 	}
 	else

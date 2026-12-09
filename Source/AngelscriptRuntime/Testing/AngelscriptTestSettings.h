@@ -29,7 +29,7 @@ public:
 	int LimitNModulesToTestOnHotReload = 0;
 };
 
-UCLASS(config=Editor, defaultconfig, meta=(DisplayName="Angelscript Test Settings"))
+UCLASS(config=Engine, defaultconfig, meta=(DisplayName="Angelscript Test Settings"))
 class UAngelscriptTestSettings : public UDeveloperSettings
 {
 	GENERATED_BODY()
@@ -43,6 +43,10 @@ public:
 	/** Whether to enable test discovery from script files. */
 	UPROPERTY(EditAnywhere, config, Category = Tests)
 	bool bEnableTestDiscovery = true;
+
+	/** Whether discovered script tests are automatically registered into Unreal's FAutomationTestFramework. */
+	UPROPERTY(EditAnywhere, config, Category = Tests)
+	bool bRegisterWithUnrealAutomation = true;
 
 	/**
 	 * Force garbage collection every N tests.

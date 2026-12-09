@@ -300,10 +300,6 @@ namespace
 {
 	void BindAngelscriptTest(FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsSharedDefinitions())
-		{
-			return;
-		}
 		{
 			FAngelscriptBinds::FNamespace Namespace(
 				Binds,

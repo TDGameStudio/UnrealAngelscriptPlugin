@@ -3,6 +3,7 @@
 #include "ClassGenerator/ASClass.h"
 #include "Core/AngelscriptEngine.h"
 #include "Testing/AngelscriptScriptTestRunner.h"
+#include "Testing/AngelscriptTestSettings.h"
 #include "Testing/AngelscriptTestSuite.h"
 
 #include "Algo/Sort.h"
@@ -330,7 +331,32 @@ FAngelscriptScriptTestAutomation::Get()
 
 void FAngelscriptScriptTestAutomation::Startup()
 {
+	if (!GetDefault<UAngelscriptTestSettings>()->bRegisterWithUnrealAutomation)
+	{
+		return;
+	}
+
 	bStarted = true;
+	if (!RegistryChangedHandle.IsValid())
+	{
+		RegistryChangedHandle = FAngelscriptScriptTestRegistry::Get()
+			.OnChanged()
+			.AddRaw(this, &FAngelscriptScriptTestAutomation::HandleRegistryChanged);
+	}
+	if (const TSharedPtr<const FAngelscriptScriptTestRegistrySnapshot> Snapshot =
+		FAngelscriptScriptTestRegistry::Get().GetSnapshot())
+	{
+		EnsureBridges(*Snapshot);
+	}
+}
+
+void FAngelscriptScriptTestAutomation::HandleRegistryChanged(uint64 /*Generation*/)
+{
+	if (!bStarted
+		|| !GetDefault<UAngelscriptTestSettings>()->bRegisterWithUnrealAutomation)
+	{
+		return;
+	}
 	if (const TSharedPtr<const FAngelscriptScriptTestRegistrySnapshot> Snapshot =
 		FAngelscriptScriptTestRegistry::Get().GetSnapshot())
 	{
@@ -340,6 +366,13 @@ void FAngelscriptScriptTestAutomation::Startup()
 
 void FAngelscriptScriptTestAutomation::Shutdown()
 {
+	if (RegistryChangedHandle.IsValid())
+	{
+		FAngelscriptScriptTestRegistry::Get()
+			.OnChanged()
+			.Remove(RegistryChangedHandle);
+		RegistryChangedHandle.Reset();
+	}
 	CloseActiveSection();
 	FAutomationTestFramework& Framework =
 		FAutomationTestFramework::Get();

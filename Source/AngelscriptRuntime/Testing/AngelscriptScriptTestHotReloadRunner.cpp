@@ -2,8 +2,14 @@
 
 #include "ClassGenerator/ASClass.h"
 #include "Core/AngelscriptEngine.h"
+#include "HAL/FileManager.h"
 #include "HAL/PlatformProcess.h"
+#include "HAL/PlatformTime.h"
 #include "Misc/AutomationTest.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Parse.h"
+#include "Misc/Paths.h"
+#include "Testing/AngelscriptScriptTestAutomation.h"
 #include "Testing/AngelscriptScriptTestRunner.h"
 #include "Testing/AngelscriptTestSettings.h"
 #include "UObject/GarbageCollection.h"
@@ -535,8 +541,25 @@ bool FAngelscriptScriptTestHotReloadRunner::
 		FAngelscriptEngine& Engine,
 		FAngelscriptScriptTestRunSummary* OutSummary)
 {
-	(void)Engine;
+	FAngelscriptScriptTestRunOptions DefaultOptions;
+	return RunCurrentRegistrySynchronously(Engine, DefaultOptions, OutSummary);
+}
+
+bool FAngelscriptScriptTestHotReloadRunner::
+	RunCurrentRegistrySynchronously(
+		FAngelscriptEngine& Engine,
+		const FAngelscriptScriptTestRunOptions& Options,
+		FAngelscriptScriptTestRunSummary* OutSummary)
+{
+	check(IsInGameThread());
+	FAngelscriptEngineScope EngineScope(Engine);
+	CancelOlderWork();
+	CloseSuiteSession();
+
+	const double RunStartSeconds = FPlatformTime::Seconds();
 	FAngelscriptScriptTestRunSummary Summary;
+	Summary.bListOnly = Options.bListOnly;
+
 	const TSharedPtr<const FAngelscriptScriptTestRegistrySnapshot> Snapshot =
 		FAngelscriptScriptTestRegistry::Get().GetSnapshot();
 	if (!Snapshot.IsValid())
@@ -545,8 +568,24 @@ bool FAngelscriptScriptTestHotReloadRunner::
 		{
 			*OutSummary = Summary;
 		}
-		return false;
+		return Options.bListOnly;
 	}
+
+	auto CollectDiagnostics = [](const FAutomationTestBase& Result, FAngelscriptScriptTestCaseResult& OutCase)
+	{
+		const TArray<FAutomationExecutionEntry> Entries = GetHotReloadExecutionEntries(Result);
+		for (const FAutomationExecutionEntry& Entry : Entries)
+		{
+			if (Entry.Event.Type == EAutomationEventType::Error)
+			{
+				OutCase.Errors.Add(Entry.Event.Message);
+			}
+			else if (Entry.Event.Type == EAutomationEventType::Warning)
+			{
+				OutCase.Warnings.Add(Entry.Event.Message);
+			}
+		}
+	};
 
 	bAllPassed = true;
 	bool bRegistryPassed = true;
@@ -554,13 +593,41 @@ bool FAngelscriptScriptTestHotReloadRunner::
 	for (const FAngelscriptScriptTestDescriptor& Descriptor :
 		Snapshot->Tests)
 	{
-		if (!IsEligibleForContext(
-			Descriptor.Flags,
-			EAutomationTestFlags::CommandletContext))
+		if (Options.bRequireCommandletContext
+			&& !IsEligibleForContext(
+				Descriptor.Flags,
+				EAutomationTestFlags::CommandletContext))
 		{
 			continue;
 		}
+		if (!MatchesScriptTestFilter(Descriptor, Options.Filter))
+		{
+			continue;
+		}
+
 		++Summary.Selected;
+		FAngelscriptScriptTestCaseResult CaseResult;
+		CaseResult.FullName = FString::Printf(
+			TEXT("%s.%s.%s"),
+			*Descriptor.Id.ModuleName,
+			*Descriptor.Id.SuiteName,
+			*Descriptor.Id.MethodName);
+		CaseResult.DisplayName = Descriptor.DisplayName;
+		CaseResult.ModuleName = Descriptor.Id.ModuleName;
+		CaseResult.SuiteName = Descriptor.Id.SuiteName;
+		CaseResult.MethodName = Descriptor.Id.MethodName;
+		CaseResult.SourceFile = Descriptor.SourceFile;
+		CaseResult.SourceLine = Descriptor.SourceLine;
+
+		if (Options.bListOnly)
+		{
+			CaseResult.bSkipped = true;
+			++Summary.Skipped;
+			Summary.Cases.Add(MoveTemp(CaseResult));
+			continue;
+		}
+
+		const double CaseStartSeconds = FPlatformTime::Seconds();
 		TUniquePtr<FAutomationTestBase> Result = MakeResult(
 			TEXT("Commandlet"),
 			Snapshot->Generation,
@@ -570,7 +637,17 @@ bool FAngelscriptScriptTestHotReloadRunner::
 			Snapshot->Generation,
 			*Result))
 		{
+			CaseResult.DurationMs = (FPlatformTime::Seconds() - CaseStartSeconds) * 1000.0;
+			CollectDiagnostics(*Result, CaseResult);
+			if (CaseResult.Errors.IsEmpty())
+			{
+				CaseResult.Errors.Add(FString::Printf(
+					TEXT("Failed to prepare reflected script test: %s"),
+					*Descriptor.DisplayName));
+			}
 			bRegistryPassed = false;
+			++Summary.Executed;
+			++Summary.Failed;
 			if (LogHotReloadExecutionEntries(*Result, 0) == 0)
 			{
 				UE_LOG(
@@ -578,6 +655,11 @@ bool FAngelscriptScriptTestHotReloadRunner::
 					Error,
 					TEXT("Failed to prepare reflected script test: %s"),
 					*Descriptor.DisplayName);
+			}
+			Summary.Cases.Add(MoveTemp(CaseResult));
+			if (Options.bStopOnFirstFailure)
+			{
+				break;
 			}
 			continue;
 		}
@@ -588,7 +670,17 @@ bool FAngelscriptScriptTestHotReloadRunner::
 				false);
 		if (!Context.IsValid())
 		{
+			CaseResult.DurationMs = (FPlatformTime::Seconds() - CaseStartSeconds) * 1000.0;
+			CollectDiagnostics(*Result, CaseResult);
+			if (CaseResult.Errors.IsEmpty())
+			{
+				CaseResult.Errors.Add(FString::Printf(
+					TEXT("Failed to start reflected script test: %s"),
+					*Descriptor.DisplayName));
+			}
 			bRegistryPassed = false;
+			++Summary.Executed;
+			++Summary.Failed;
 			if (LogHotReloadExecutionEntries(*Result, 0) == 0)
 			{
 				UE_LOG(
@@ -596,6 +688,11 @@ bool FAngelscriptScriptTestHotReloadRunner::
 					Error,
 					TEXT("Failed to start reflected script test: %s"),
 					*Descriptor.DisplayName);
+			}
+			Summary.Cases.Add(MoveTemp(CaseResult));
+			if (Options.bStopOnFirstFailure)
+			{
+				break;
 			}
 			continue;
 		}
@@ -609,9 +706,13 @@ bool FAngelscriptScriptTestHotReloadRunner::
 			// between direct scheduler updates.
 			FPlatformProcess::SleepNoStats(0.001f);
 		}
+		CaseResult.DurationMs = (FPlatformTime::Seconds() - CaseStartSeconds) * 1000.0;
+		CollectDiagnostics(*Result, CaseResult);
+
 		const bool bLeafPassed =
 			CountErrors(Result.Get()) == 0
 			&& !Context->HasFailed();
+		CaseResult.bPassed = bLeafPassed;
 		bRegistryPassed &= bLeafPassed;
 		if (bLeafPassed)
 		{
@@ -620,6 +721,12 @@ bool FAngelscriptScriptTestHotReloadRunner::
 		else
 		{
 			++Summary.Failed;
+			if (CaseResult.Errors.IsEmpty())
+			{
+				CaseResult.Errors.Add(FString::Printf(
+					TEXT("Reflected script test failed without a diagnostic: %s"),
+					*Descriptor.DisplayName));
+			}
 			if (LogHotReloadExecutionEntries(*Result, 0) == 0)
 			{
 				UE_LOG(
@@ -628,6 +735,11 @@ bool FAngelscriptScriptTestHotReloadRunner::
 					TEXT("Reflected script test failed without a diagnostic: %s"),
 					*Descriptor.DisplayName);
 			}
+		}
+		Summary.Cases.Add(MoveTemp(CaseResult));
+		if (!bLeafPassed && Options.bStopOnFirstFailure)
+		{
+			break;
 		}
 	}
 	CloseSuiteSession();
@@ -641,7 +753,13 @@ bool FAngelscriptScriptTestHotReloadRunner::
 		// otherwise-passing executed leaf.
 		--Summary.Passed;
 		++Summary.Failed;
+		if (!Summary.Cases.IsEmpty())
+		{
+			Summary.Cases.Last().bPassed = false;
+			Summary.Cases.Last().Errors.Add(TEXT("Suite AfterAll hook failed."));
+		}
 	}
+	Summary.TotalDurationMs = (FPlatformTime::Seconds() - RunStartSeconds) * 1000.0;
 	const bool bPassed =
 		Summary.IsSuccessful()
 		&& bRegistryPassed
@@ -653,30 +771,227 @@ bool FAngelscriptScriptTestHotReloadRunner::
 	return bPassed;
 }
 
+bool MatchesScriptTestFilter(
+	const FAngelscriptScriptTestDescriptor& Descriptor,
+	const FString& Filter)
+{
+	const FString Trimmed = Filter.TrimStartAndEnd();
+	if (Trimmed.IsEmpty())
+	{
+		return true;
+	}
+
+	const FString FullDot = FString::Printf(
+		TEXT("%s.%s.%s"),
+		*Descriptor.Id.ModuleName,
+		*Descriptor.Id.SuiteName,
+		*Descriptor.Id.MethodName);
+	const FString SuiteDot = FString::Printf(
+		TEXT("%s.%s"),
+		*Descriptor.Id.SuiteName,
+		*Descriptor.Id.MethodName);
+	const FString SuiteColon = FString::Printf(
+		TEXT("%s::%s"),
+		*Descriptor.Id.SuiteName,
+		*Descriptor.Id.MethodName);
+
+	const bool bHasWildcard =
+		Trimmed.Contains(TEXT("*")) || Trimmed.Contains(TEXT("?"));
+	auto MatchesOne = [&](const FString& Candidate) -> bool
+	{
+		return bHasWildcard
+			? Candidate.MatchesWildcard(Trimmed, ESearchCase::IgnoreCase)
+			: Candidate.Contains(Trimmed, ESearchCase::IgnoreCase);
+	};
+
+	return MatchesOne(Descriptor.DisplayName)
+		|| MatchesOne(FullDot)
+		|| MatchesOne(SuiteDot)
+		|| MatchesOne(SuiteColon)
+		|| MatchesOne(Descriptor.Id.ModuleName)
+		|| MatchesOne(Descriptor.Id.SuiteName)
+		|| MatchesOne(Descriptor.Id.MethodName);
+}
+
+namespace
+{
+	FString EscapeScriptTestJsonString(const FString& Input)
+	{
+		FString Out;
+		Out.Reserve(Input.Len() + 8);
+		for (TCHAR Ch : Input)
+		{
+			switch (Ch)
+			{
+			case TEXT('"'): Out += TEXT("\\\""); break;
+			case TEXT('\\'): Out += TEXT("\\\\"); break;
+			case TEXT('\b'): Out += TEXT("\\b"); break;
+			case TEXT('\f'): Out += TEXT("\\f"); break;
+			case TEXT('\n'): Out += TEXT("\\n"); break;
+			case TEXT('\r'): Out += TEXT("\\r"); break;
+			case TEXT('\t'): Out += TEXT("\\t"); break;
+			default:
+				if (Ch < 0x20)
+				{
+					Out += FString::Printf(TEXT("\\u%04x"), static_cast<uint32>(Ch));
+				}
+				else
+				{
+					Out.AppendChar(Ch);
+				}
+				break;
+			}
+		}
+		return Out;
+	}
+}
+
+FString FormatScriptTestSummaryJson(
+	const FAngelscriptScriptTestRunSummary& Summary)
+{
+	FString Json;
+	Json.Reserve(512 + Summary.Cases.Num() * 256);
+	Json += TEXT("{\n");
+	Json += TEXT("  \"version\": 1,\n");
+	Json += FString::Printf(TEXT("  \"selected\": %d,\n"), Summary.Selected);
+	Json += FString::Printf(TEXT("  \"executed\": %d,\n"), Summary.Executed);
+	Json += FString::Printf(TEXT("  \"passed\": %d,\n"), Summary.Passed);
+	Json += FString::Printf(TEXT("  \"failed\": %d,\n"), Summary.Failed);
+	Json += FString::Printf(TEXT("  \"skipped\": %d,\n"), Summary.Skipped);
+	Json += FString::Printf(TEXT("  \"listOnly\": %s,\n"), Summary.bListOnly ? TEXT("true") : TEXT("false"));
+	Json += FString::Printf(TEXT("  \"totalDurationMs\": %.3f,\n"), Summary.TotalDurationMs);
+	Json += TEXT("  \"cases\": [\n");
+	for (int32 Index = 0; Index < Summary.Cases.Num(); ++Index)
+	{
+		const FAngelscriptScriptTestCaseResult& Case = Summary.Cases[Index];
+		const TCHAR* StatusStr = Case.bSkipped
+			? TEXT("skipped")
+			: (Case.bPassed ? TEXT("passed") : TEXT("failed"));
+		Json += TEXT("    {\n");
+		Json += FString::Printf(TEXT("      \"name\": \"%s\",\n"), *EscapeScriptTestJsonString(Case.FullName));
+		Json += FString::Printf(TEXT("      \"displayName\": \"%s\",\n"), *EscapeScriptTestJsonString(Case.DisplayName));
+		Json += TEXT("      \"discovered\": true,\n");
+		Json += FString::Printf(TEXT("      \"executed\": %s,\n"), Case.bSkipped ? TEXT("false") : TEXT("true"));
+		Json += FString::Printf(TEXT("      \"status\": \"%s\",\n"), StatusStr);
+		Json += FString::Printf(TEXT("      \"sourceFile\": \"%s\",\n"), *EscapeScriptTestJsonString(Case.SourceFile));
+		Json += FString::Printf(TEXT("      \"sourceLine\": %d,\n"), Case.SourceLine);
+		Json += FString::Printf(TEXT("      \"durationMs\": %.3f,\n"), Case.DurationMs);
+		Json += TEXT("      \"errors\": [");
+		for (int32 ErrIdx = 0; ErrIdx < Case.Errors.Num(); ++ErrIdx)
+		{
+			if (ErrIdx > 0) Json += TEXT(", ");
+			Json += FString::Printf(TEXT("\"%s\""), *EscapeScriptTestJsonString(Case.Errors[ErrIdx]));
+		}
+		Json += TEXT("],\n");
+		Json += TEXT("      \"warnings\": [");
+		for (int32 WarnIdx = 0; WarnIdx < Case.Warnings.Num(); ++WarnIdx)
+		{
+			if (WarnIdx > 0) Json += TEXT(", ");
+			Json += FString::Printf(TEXT("\"%s\""), *EscapeScriptTestJsonString(Case.Warnings[WarnIdx]));
+		}
+		Json += TEXT("]\n");
+		Json += (Index + 1 < Summary.Cases.Num()) ? TEXT("    },\n") : TEXT("    }\n");
+	}
+	Json += TEXT("  ]\n");
+	Json += TEXT("}\n");
+	return Json;
+}
+
+bool WriteScriptTestSummaryJson(
+	const FAngelscriptScriptTestRunSummary& Summary,
+	const FString& ReportPath)
+{
+	if (ReportPath.IsEmpty())
+	{
+		return false;
+	}
+	const FString Dir = FPaths::GetPath(ReportPath);
+	if (!Dir.IsEmpty())
+	{
+		IFileManager::Get().MakeDirectory(*Dir, true);
+	}
+	return FFileHelper::SaveStringToFile(
+		FormatScriptTestSummaryJson(Summary),
+		*ReportPath,
+		FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+}
+
+void ParseScriptTestCommandletParams(
+	const FString& Params,
+	FAngelscriptScriptTestRunOptions& OutOptions,
+	FString& OutReportPath)
+{
+	FParse::Value(*Params, TEXT("-Filter="), OutOptions.Filter);
+	if (OutOptions.Filter.IsEmpty())
+	{
+		FParse::Value(*Params, TEXT("Filter="), OutOptions.Filter);
+	}
+	OutOptions.bListOnly =
+		FParse::Param(*Params, TEXT("List"))
+		|| FParse::Param(*Params, TEXT("ListOnly"));
+	OutOptions.bStopOnFirstFailure =
+		FParse::Param(*Params, TEXT("StopOnFirstFailure"))
+		|| FParse::Param(*Params, TEXT("FailFast"));
+	FParse::Value(*Params, TEXT("-Report="), OutReportPath);
+	if (OutReportPath.IsEmpty())
+	{
+		FParse::Value(*Params, TEXT("Report="), OutReportPath);
+	}
+}
+
+FAngelscriptScriptTestRegistryBuildResult DiscoverAngelscriptScriptTests(
+	FAngelscriptEngine& Engine)
+{
+	const UAngelscriptTestSettings* TestSettings = GetDefault<UAngelscriptTestSettings>();
+	const bool bDiscoveryEnabled = TestSettings->bEnableTestDiscovery;
+	if (bDiscoveryEnabled && TestSettings->bRegisterWithUnrealAutomation)
+	{
+		FAngelscriptScriptTestAutomation::Get().Startup();
+	}
+	return FAngelscriptScriptTestRegistry::Get().Rebuild(
+		Engine.GetActiveModules(),
+		bDiscoveryEnabled);
+}
+
 bool RunAngelscriptScriptTests(FAngelscriptEngine& Engine)
+{
+	FAngelscriptScriptTestRunOptions DefaultOptions;
+	return RunAngelscriptScriptTests(Engine, DefaultOptions, nullptr);
+}
+
+bool RunAngelscriptScriptTests(
+	FAngelscriptEngine& Engine,
+	const FAngelscriptScriptTestRunOptions& Options,
+	FAngelscriptScriptTestRunSummary* OutSummary)
 {
 	FAngelscriptScriptTestHotReloadRunner DirectRunner;
 	FAngelscriptScriptTestRunSummary Summary;
 	const bool bPassed =
 		DirectRunner.RunCurrentRegistrySynchronously(
 			Engine,
+			Options,
 			&Summary);
 	UE_LOG(
 		Angelscript,
 		Display,
-		TEXT("Reflected script-test commandlet summary: "
-			"selected=%d executed=%d passed=%d failed=%d."),
+		TEXT("Reflected script-test summary: "
+			"selected=%d executed=%d passed=%d failed=%d skipped=%d durationMs=%.2f."),
 		Summary.Selected,
 		Summary.Executed,
 		Summary.Passed,
-		Summary.Failed);
-	if (Summary.Selected == 0)
+		Summary.Failed,
+		Summary.Skipped,
+		Summary.TotalDurationMs);
+	if (!Options.bListOnly && Summary.Selected == 0)
 	{
 		UE_LOG(
 			Angelscript,
 			Error,
-			TEXT("No eligible reflected AngelScript tests were selected "
-				"for CommandletContext."));
+			TEXT("No eligible reflected AngelScript tests were selected."));
+	}
+	if (OutSummary != nullptr)
+	{
+		*OutSummary = MoveTemp(Summary);
 	}
 	return bPassed;
 }

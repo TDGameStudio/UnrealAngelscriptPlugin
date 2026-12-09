@@ -217,6 +217,10 @@ FAngelscriptTestStatus FAngelscriptTestCode::ActivateRegistrations(
 					continue;
 				}
 				const FString RelPath = NormPath.Mid(NormalizedRoot.Len());
+				if (RelPath.StartsWith(TEXT("Suites/"), ESearchCase::IgnoreCase))
+				{
+					continue;
+				}
 				if (!RelPath.EndsWith(TEXT(".as"), ESearchCase::IgnoreCase) || RelPath.Len() <= 3)
 				{
 					continue;

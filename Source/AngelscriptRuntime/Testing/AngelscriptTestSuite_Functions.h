@@ -78,6 +78,11 @@ struct FAngelscriptScriptTestSuiteBinds
 		UAngelscriptTestSuite* Suite,
 		const FString& Pattern,
 		int32 Occurrences);
+	static void AssertThrows(
+		UAngelscriptTestSuite* Suite,
+		const FName& MethodName,
+		const FString& ExpectedSubstring,
+		const FString& Message);
 
 private:
 	template <typename T>
