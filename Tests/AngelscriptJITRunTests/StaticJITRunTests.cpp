@@ -12,6 +12,7 @@
 
 #include "AngelscriptEngine.h"
 #include "Dom/JsonObject.h"
+#include "Framework/Performance/AngelscriptPerfSuiteConfig.h"
 #include "Hash/Blake3.h"
 #include "Misc/FileHelper.h"
 #include "Serialization/JsonReader.h"
@@ -1204,7 +1205,22 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.PerformanceBenchmarks", "[JITRun][StaticJ
 	TArray<FAngelscriptInMemorySource> SuiteSources;
 	TArray<FString> CaseIds;
 	FString PrepError;
-	REQUIRE(AngelscriptJITTestCatalog::BuildCuratedInMemorySources(SuiteSources, CaseIds, PrepError));
+	if (FPlatformMisc::GetEnvironmentVariable(TEXT("ANGELSCRIPT_JIT_PERF_ONLY")) == TEXT("1"))
+	{
+		TArray<AngelscriptJITTestCatalog::FCuratedTestCodeEntry> PerfEntries;
+		for (const AngelscriptJITTestCatalog::FCuratedTestCodeEntry& Entry : AngelscriptJITTestCatalog::GetCuratedEntries())
+		{
+			if (FCString::Strcmp(Entry.SuiteId, TEXT("Performance")) == 0)
+			{
+				PerfEntries.Add(Entry);
+			}
+		}
+		REQUIRE(AngelscriptJITTestCatalog::BuildEntriesInMemorySources(PerfEntries, SuiteSources, CaseIds, PrepError));
+	}
+	else
+	{
+		REQUIRE(AngelscriptJITTestCatalog::BuildCuratedInMemorySources(SuiteSources, CaseIds, PrepError));
+	}
 
 	TUniquePtr<FAngelscriptEngine> Engine = MakeUnique<FAngelscriptEngine>(FAngelscriptEngineConfig{}, FAngelscriptEngineDependencies{});
 	ON_SCOPE_EXIT { Engine->Shutdown(); };
@@ -1218,22 +1234,37 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.PerformanceBenchmarks", "[JITRun][StaticJ
 	const FAngelscriptJITLibraryView BcProvider = ASJIT_Bytecode::GetGeneratedAngelscriptJITLibraryView();
 	const FAngelscriptJITLibraryView AstProvider = ASJIT_TypedAST::GetGeneratedAngelscriptJITLibraryView();
 
+	const AngelscriptPerfSuite::FPerfSuiteConfig SuiteConfig = AngelscriptPerfSuite::LoadPerfSuiteConfig();
+
 	struct FPerfSpec
 	{
 		const TCHAR* Name;
 		const char* ModuleName;
 		const char* FunctionName;
 		EJITArgKind RetKind;
-		int32 InputN;
-		int32 WarmupRuns;
-		int32 TimedRuns;
+		int32 DefaultLoop;
+		int32 DefaultRepeats;
+		bool bRequireStaticDispatch;
 	};
-	const FPerfSpec Specs[] = {
-		{ TEXT("ScalarLoop"),    "Perf_ScalarLoop",    "Perf_ScalarLoop",  EJITArgKind::Int32,   50000, 2, 7 },
-		{ TEXT("RecursionCall"), "Perf_RecursionCall", "Perf_Fib",         EJITArgKind::Int32,   24,    2, 7 },
-		{ TEXT("UnrealMath"),    "Perf_UnrealMath",    "Perf_VectorMath",  EJITArgKind::Float64, 20000, 2, 7 },
-		{ TEXT("Containers"),    "Perf_Containers",    "Perf_ArrayAndMap", EJITArgKind::Int32,   2000,  2, 7 },
-		{ TEXT("StringOps"),     "Perf_StringOps",     "Perf_StringOps",   EJITArgKind::Int32,   2000,  2, 7 },
+	const FPerfSpec AllSpecs[] = {
+		// 1. CoreCompute (5)
+		{ TEXT("ScalarLoop"), "Perf_ScalarLoop", "Perf_ScalarLoop", EJITArgKind::Int32, 50000, 15, true },
+		{ TEXT("RecursionCall"), "Perf_RecursionCall", "Perf_Fib", EJITArgKind::Int32, 26, 5, true },
+		{ TEXT("UnrealMath"), "Perf_UnrealMath", "Perf_VectorMath", EJITArgKind::Float64, 10000, 9, true },
+		{ TEXT("Containers"), "Perf_Containers", "Perf_ArrayAndMap", EJITArgKind::Int32, 2000, 9, true },
+		{ TEXT("StringOps"), "Perf_StringOps", "Perf_StringOps", EJITArgKind::Int32, 5000, 7, true },
+		// 2. ScriptSelfCalls (5)
+		{ TEXT("EmptyCall"), "Perf_ScriptSelfCalls", "Perf_EmptyCall", EJITArgKind::Int32, 50000, 5, false },
+		{ TEXT("AddCall"), "Perf_ScriptSelfCalls", "Perf_AddCall", EJITArgKind::Int32, 50000, 5, false },
+		{ TEXT("SubCall"), "Perf_ScriptSelfCalls", "Perf_SubCall", EJITArgKind::Int32, 50000, 5, false },
+		{ TEXT("MulCall"), "Perf_ScriptSelfCalls", "Perf_MulCall", EJITArgKind::Int32, 50000, 5, false },
+		{ TEXT("DivCall"), "Perf_ScriptSelfCalls", "Perf_DivCall", EJITArgKind::Int32, 50000, 5, false },
+		// 3. UnrealGameplayHotspots (5) (ScriptObjectAndCalls & Delegates* deferred until StaticJIT supports script-struct opAssign & synthetic __generated.as sections)
+		{ TEXT("ArrayForeachAndSort"), "Perf_UnrealGameplayHotspots", "Perf_ArrayForeachAndSort", EJITArgKind::Int32, 500, 5, false },
+		{ TEXT("MapLargeLookup"), "Perf_UnrealGameplayHotspots", "Perf_MapLargeLookup", EJITArgKind::Int32, 20000, 5, false },
+		{ TEXT("TransformQuatChain"), "Perf_UnrealGameplayHotspots", "Perf_TransformQuatChain", EJITArgKind::Int32, 20000, 5, false },
+		{ TEXT("FormatString"), "Perf_UnrealGameplayHotspots", "Perf_FormatString", EJITArgKind::Int32, 5000, 5, false },
+		{ TEXT("WeakObjectPtrResolve"), "Perf_UnrealGameplayHotspots", "Perf_WeakObjectPtrResolve", EJITArgKind::Int32, 50000, 5, false },
 	};
 
 	auto ComputeMedianMs = [](TArray<double>& Samples) -> double
@@ -1276,29 +1307,67 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.PerformanceBenchmarks", "[JITRun][StaticJ
 	};
 
 	TArray<TSharedPtr<FJsonValue>> BenchArray;
-	for (const FPerfSpec& Spec : Specs)
+	for (const FPerfSpec& BaseSpec : AllSpecs)
 	{
-		INFO("Benchmark: " << TCHAR_TO_UTF8(Spec.Name));
-		asIScriptFunction* Fn = FindFunction(*Engine, Spec.ModuleName, Spec.FunctionName);
+		int32 ResolvedLoop = BaseSpec.DefaultLoop;
+		int32 ResolvedRepeats = BaseSpec.DefaultRepeats;
+		if (const AngelscriptPerfSuite::FPerfCaseOverride* Override = SuiteConfig.CaseOverrides.Find(FString(BaseSpec.Name)))
+		{
+			if (Override->bHasEnabled && !Override->bEnabled)
+			{
+				continue;
+			}
+			if (Override->bHasLoop)
+			{
+				ResolvedLoop = Override->Loop;
+			}
+			if (Override->bHasRepeats)
+			{
+				ResolvedRepeats = Override->Repeats;
+			}
+		}
+
+		if (!SuiteConfig.Filter.IsEmpty()
+			&& !FString(BaseSpec.Name).Contains(SuiteConfig.Filter, ESearchCase::IgnoreCase)
+			&& !FString(ANSI_TO_TCHAR(BaseSpec.ModuleName)).Contains(SuiteConfig.Filter, ESearchCase::IgnoreCase))
+		{
+			continue;
+		}
+
+		const int32 InputN = AngelscriptPerfSuite::ComputeScaledLoop(ResolvedLoop, SuiteConfig.Scale);
+		const int32 WarmupRuns = SuiteConfig.Warmup;
+		const int32 TimedRuns = FMath::Max(1, ResolvedRepeats);
+
+		INFO("Benchmark: " << TCHAR_TO_UTF8(BaseSpec.Name));
+		asIScriptFunction* Fn = FindFunction(*Engine, BaseSpec.ModuleName, BaseSpec.FunctionName);
 		REQUIRE(Fn != nullptr);
 
-		const TArray<FJITArg> Args = { FJITArg::I32(Spec.InputN) };
+		const TArray<FJITArg> Args = { FJITArg::I32(InputN) };
 		asQWORD VmRes = 0, BcRes = 0, AstRes = 0;
 		bool bVmEx = false, bBcEx = false, bAstEx = false;
 		bool bBcDisp = false, bAstDisp = false;
 		FString VmErr, BcErr, AstErr;
 
-		// 1. Verify exact 3-way parity before timing
-		REQUIRE(ExecuteViaVM(*Engine, Fn, Spec.RetKind, Args, VmRes, bVmEx, VmErr));
+		// 1. Verify exact parity before timing
+		REQUIRE(ExecuteViaVM(*Engine, Fn, BaseSpec.RetKind, Args, VmRes, bVmEx, VmErr));
 		REQUIRE_FALSE(bVmEx);
-		REQUIRE(ExecuteViaStaticJITProvider(*Engine, BcProvider, Spec.ModuleName, Fn, Spec.RetKind, Args, false, BcRes, bBcDisp, bBcEx, BcErr));
-		REQUIRE(bBcDisp);
+		REQUIRE(ExecuteViaStaticJITProvider(*Engine, BcProvider, BaseSpec.ModuleName, Fn, BaseSpec.RetKind, Args, false, BcRes, bBcDisp, bBcEx, BcErr));
 		REQUIRE_FALSE(bBcEx);
-		REQUIRE(ExecuteViaStaticJITProvider(*Engine, AstProvider, Spec.ModuleName, Fn, Spec.RetKind, Args, false, AstRes, bAstDisp, bAstEx, AstErr));
-		REQUIRE(bAstDisp);
+		REQUIRE(ExecuteViaStaticJITProvider(*Engine, AstProvider, BaseSpec.ModuleName, Fn, BaseSpec.RetKind, Args, false, AstRes, bAstDisp, bAstEx, AstErr));
 		REQUIRE_FALSE(bAstEx);
-		REQUIRE(ValuesEqual(Spec.RetKind, BcRes, VmRes));
-		REQUIRE(ValuesEqual(Spec.RetKind, AstRes, VmRes));
+		if (BaseSpec.bRequireStaticDispatch)
+		{
+			REQUIRE(bBcDisp);
+			REQUIRE(bAstDisp);
+		}
+		if (bBcDisp)
+		{
+			REQUIRE(ValuesEqual(BaseSpec.RetKind, BcRes, VmRes));
+		}
+		if (bAstDisp)
+		{
+			REQUIRE(ValuesEqual(BaseSpec.RetKind, AstRes, VmRes));
+		}
 
 		// 2. Time VM (reusing one context)
 		TArray<double> VmSamples;
@@ -1307,14 +1376,14 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.PerformanceBenchmarks", "[JITRun][StaticJ
 			asIScriptContext* Ctx = Engine->GetScriptEngine()->CreateContext();
 			REQUIRE(Ctx != nullptr);
 			ON_SCOPE_EXIT { Ctx->Release(); };
-			for (int32 r = 0; r < Spec.WarmupRuns + Spec.TimedRuns; ++r)
+			for (int32 r = 0; r < WarmupRuns + TimedRuns; ++r)
 			{
 				const double T0 = FPlatformTime::Seconds();
 				Ctx->Prepare(Fn);
-				Ctx->SetArgDWord(0, static_cast<asDWORD>(Spec.InputN));
+				Ctx->SetArgDWord(0, static_cast<asDWORD>(InputN));
 				Ctx->Execute();
 				const double Ms = (FPlatformTime::Seconds() - T0) * 1000.0;
-				if (r >= Spec.WarmupRuns)
+				if (r >= WarmupRuns)
 				{
 					VmSamples.Add(Ms);
 				}
@@ -1322,12 +1391,14 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.PerformanceBenchmarks", "[JITRun][StaticJ
 		}
 
 		// 3. Time StaticJIT provider (pre-resolved reference table, direct VMEntry)
-		auto TimeProvider = [&](const FAngelscriptJITLibraryView& Provider, TArray<double>& OutSamples)
+		auto TimeProvider = [&](const FAngelscriptJITLibraryView& Provider, TArray<double>& OutSamples) -> bool
 		{
-			const FAngelscriptStableFunctionKey Key = ComputeStableFunctionKey(Spec.ModuleName, Fn);
+			const FAngelscriptStableFunctionKey Key = ComputeStableFunctionKey(BaseSpec.ModuleName, Fn);
 			const FAngelscriptJITArtifactEntry* Entry = FindProviderEntry(Provider, Key);
-			REQUIRE(Entry != nullptr);
-			REQUIRE(Entry->EntryPoints.VMEntry != nullptr);
+			if (Entry == nullptr || Entry->EntryPoints.VMEntry == nullptr)
+			{
+				return false;
+			}
 			TSharedPtr<const FAngelscriptJITResolvedReferenceTable, ESPMode::ThreadSafe> Table;
 			FString TableErr;
 			REQUIRE(BuildResolvedTable(Entry, Table, TableErr));
@@ -1339,8 +1410,8 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.PerformanceBenchmarks", "[JITRun][StaticJ
 			Binding.ParmsEntry = Entry->EntryPoints.ParmsEntry;
 
 			asDWORD Frame[4] = {};
-			Frame[0] = static_cast<asDWORD>(Spec.InputN);
-			for (int32 r = 0; r < Spec.WarmupRuns + Spec.TimedRuns; ++r)
+			Frame[0] = static_cast<asDWORD>(InputN);
+			for (int32 r = 0; r < WarmupRuns + TimedRuns; ++r)
 			{
 				FScriptExecution Execution(asCThreadManager::GetLocalData());
 				FAngelscriptJITExecutionScope Scope(Execution, Engine->GetScriptEngine(), Fn, Binding, Table.Get());
@@ -1348,29 +1419,33 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.PerformanceBenchmarks", "[JITRun][StaticJ
 				const double T0 = FPlatformTime::Seconds();
 				Entry->EntryPoints.VMEntry(Execution, Frame, &OutVal);
 				const double Ms = (FPlatformTime::Seconds() - T0) * 1000.0;
-				if (r >= Spec.WarmupRuns)
+				if (r >= WarmupRuns)
 				{
 					OutSamples.Add(Ms);
 				}
 			}
+			return true;
 		};
 
 		TArray<double> BcSamples, AstSamples;
-		TimeProvider(BcProvider, BcSamples);
-		TimeProvider(AstProvider, AstSamples);
+		const bool bBcTimed = bBcDisp && TimeProvider(BcProvider, BcSamples);
+		const bool bAstTimed = bAstDisp && TimeProvider(AstProvider, AstSamples);
 
 		const double VmMs = ComputeMedianMs(VmSamples);
-		const double BcMs = ComputeMedianMs(BcSamples);
-		const double AstMs = ComputeMedianMs(AstSamples);
-		const double BcSpeedup = BcMs > 1e-6 ? (VmMs / BcMs) : 0.0;
-		const double AstSpeedup = AstMs > 1e-6 ? (VmMs / AstMs) : 0.0;
-		const double AstVsBc = AstMs > 1e-6 ? (BcMs / AstMs) : 0.0;
+		const double BcMs = bBcTimed ? ComputeMedianMs(BcSamples) : 0.0;
+		const double AstMs = bAstTimed ? ComputeMedianMs(AstSamples) : 0.0;
+		const double BcSpeedup = (bBcTimed && BcMs > 1e-6) ? (VmMs / BcMs) : 0.0;
+		const double AstSpeedup = (bAstTimed && AstMs > 1e-6) ? (VmMs / AstMs) : 0.0;
+		const double AstVsBc = (bBcTimed && bAstTimed && AstMs > 1e-6) ? (BcMs / AstMs) : 0.0;
 
 		TSharedRef<FJsonObject> Item = MakeShared<FJsonObject>();
-		Item->SetStringField(TEXT("name"), Spec.Name);
-		Item->SetNumberField(TEXT("inputN"), Spec.InputN);
+		Item->SetStringField(TEXT("name"), BaseSpec.Name);
+		Item->SetNumberField(TEXT("inputN"), InputN);
+		Item->SetNumberField(TEXT("repeats"), TimedRuns);
 		Item->SetNumberField(TEXT("vmMedianMs"), VmMs);
+		Item->SetBoolField(TEXT("bytecodeDispatched"), bBcTimed);
 		Item->SetNumberField(TEXT("bytecodeJitMedianMs"), BcMs);
+		Item->SetBoolField(TEXT("typedAstDispatched"), bAstTimed);
 		Item->SetNumberField(TEXT("typedAstJitMedianMs"), AstMs);
 		Item->SetNumberField(TEXT("bytecodeSpeedupVsVM"), BcSpeedup);
 		Item->SetNumberField(TEXT("typedAstSpeedupVsVM"), AstSpeedup);
@@ -1379,6 +1454,12 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.PerformanceBenchmarks", "[JITRun][StaticJ
 	}
 
 	TSharedRef<FJsonObject> PerfReport = MakeShared<FJsonObject>();
+	PerfReport->SetObjectField(
+		TEXT("metadata"),
+		AngelscriptPerfSuite::BuildPerfMetadataJsonObject(
+			SuiteConfig.Scale,
+			SuiteConfig.Warmup,
+			SuiteConfig.LoadedPath));
 	PerfReport->SetNumberField(TEXT("benchmarkCount"), BenchArray.Num());
 	PerfReport->SetArrayField(TEXT("benchmarks"), BenchArray);
 
@@ -1388,5 +1469,13 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.PerformanceBenchmarks", "[JITRun][StaticJ
 	REQUIRE(FJsonSerializer::Serialize(PerfReport, Writer));
 	const FString PerfPath = AngelscriptJITTestCatalog::ResolvePerfReportPath();
 	REQUIRE(FFileHelper::SaveStringToFile(PerfJson, *PerfPath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM));
+
+	const FString ExplicitReportDir = FPlatformMisc::GetEnvironmentVariable(TEXT("AS_PERF_REPORT_DIR"));
+	if (!ExplicitReportDir.IsEmpty())
+	{
+		const FString MirrorPath = FPaths::ConvertRelativePathToFull(ExplicitReportDir) / TEXT("JITPerfReport.json");
+		IFileManager::Get().MakeDirectory(*FPaths::GetPath(MirrorPath), true);
+		REQUIRE(FFileHelper::SaveStringToFile(PerfJson, *MirrorPath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM));
+	}
 #endif
 }

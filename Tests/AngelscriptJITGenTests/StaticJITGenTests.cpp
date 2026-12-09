@@ -92,8 +92,30 @@ namespace StaticJITGenTestsPrivate
 		OutSummary = FCorpusAdmissionSummary{};
 		OutSummary.Profile = AngelscriptJITTestCatalog::GetActiveCorpusProfile();
 
-		// 1. Always build mandatory curated + D1-D12 + JITPerf scripts in memory
+		const bool bPerfOnly = FPlatformMisc::GetEnvironmentVariable(TEXT("ANGELSCRIPT_JIT_PERF_ONLY")) == TEXT("1");
+
+		// 1. Always build mandatory curated + D1-D12 + JITPerf scripts in memory (or Performance-only when ANGELSCRIPT_JIT_PERF_ONLY=1)
 		TArray<FAngelscriptInMemorySource> CuratedSources;
+		if (bPerfOnly)
+		{
+			TArray<AngelscriptJITTestCatalog::FCuratedTestCodeEntry> PerfEntries;
+			for (const AngelscriptJITTestCatalog::FCuratedTestCodeEntry& Entry : AngelscriptJITTestCatalog::GetCuratedEntries())
+			{
+				if (FCString::Strcmp(Entry.SuiteId, TEXT("Performance")) == 0)
+				{
+					PerfEntries.Add(Entry);
+					OutSummary.ModuleToDomain.Add(FPaths::GetBaseFilename(Entry.VirtualFilename), TEXT("Performance"));
+					++OutSummary.CuratedCount;
+				}
+			}
+			if (!AngelscriptJITTestCatalog::BuildEntriesInMemorySources(PerfEntries, CuratedSources, OutCaseIds, OutError))
+			{
+				return false;
+			}
+			OutSources = MoveTemp(CuratedSources);
+			return true;
+		}
+
 		if (!AngelscriptJITTestCatalog::BuildCuratedInMemorySources(CuratedSources, OutCaseIds, OutError))
 		{
 			return false;
@@ -102,6 +124,12 @@ namespace StaticJITGenTestsPrivate
 		{
 			OutSummary.ModuleToDomain.Add(FPaths::GetBaseFilename(Entry.VirtualFilename), TEXT("Curated"));
 			++OutSummary.CuratedCount;
+		}
+
+		if (FPlatformMisc::GetEnvironmentVariable(TEXT("ANGELSCRIPT_JIT_CURATED_ONLY")) == TEXT("1"))
+		{
+			OutSources = MoveTemp(CuratedSources);
+			return true;
 		}
 
 		// 1b. Fast path: load pinned corpus manifest directly (zero dynamic admission probe!)
@@ -668,7 +696,8 @@ TEST_CASE("AngelscriptJITGen.StaticJIT.GenerateDualBackendsAndWriteHandoffManife
 		SuiteSources, AdmittedCaseIds, TEXT("/Script/AngelscriptJITTestSuite"), CompileError);
 	INFO(TCHAR_TO_UTF8(*CompileError));
 	REQUIRE(bCompiled);
-	REQUIRE(Suite.Modules.Num() >= 17);
+	const bool bPerfOnlyMode = FPlatformMisc::GetEnvironmentVariable(TEXT("ANGELSCRIPT_JIT_PERF_ONLY")) == TEXT("1");
+	REQUIRE(Suite.Modules.Num() >= (bPerfOnlyMode ? 5 : 17));
 
 	int32 TotalScriptFunctions = 0;
 	for (asIScriptModule* Mod : Suite.Modules)
@@ -703,8 +732,11 @@ TEST_CASE("AngelscriptJITGen.StaticJIT.GenerateDualBackendsAndWriteHandoffManife
 			}
 		}
 	}
-	CHECK(BcFallbackToVMCount >= 1);
-	CHECK(BcFallbackWithDetailCount >= 1);
+	if (!bPerfOnlyMode)
+	{
+		CHECK(BcFallbackToVMCount >= 1);
+		CHECK(BcFallbackWithDetailCount >= 1);
+	}
 	CHECK(BcOutput.ProviderOutput.Functions.Num() + BcFallbackToVMCount >= TotalScriptFunctions);
 
 	// 2. Generate TypedASTJIT provider in namespace ASJIT_TypedAST
@@ -935,7 +967,7 @@ TEST_CASE("AngelscriptJITGen.StaticJIT.GenerateDualBackendsAndWriteHandoffManife
 			<< " AutoDiffFunctions=" << AutoDiffFunctions.Num()
 			<< " TypedASTHits=" << TypedASTHits << "/" << AstOutput.ProviderOutput.Functions.Num()
 			<< " (" << HitPct << "%)");
-		CHECK(TypedASTHits >= 60);
+		CHECK(TypedASTHits >= (bPerfOnlyMode ? 10 : 60));
 	}
 
 	TSharedRef<FJsonObject> Manifest = MakeShared<FJsonObject>();

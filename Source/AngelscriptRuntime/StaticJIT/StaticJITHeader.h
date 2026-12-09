@@ -765,6 +765,36 @@ FORCEINLINE void asjit_array_reset(TArray<ElemT>& Arr, int32 NewSize = 0)
 	Arr.Reset(NewSize > 0 ? NewSize : 0);
 }
 
+template<typename ElemT>
+FORCEINLINE void asjit_array_sort(TArray<ElemT>& Arr, bool bDescending = false)
+{
+	if (bDescending)
+	{
+		Arr.Sort([](const ElemT& A, const ElemT& B) { return B < A; });
+	}
+	else
+	{
+		Arr.Sort();
+	}
+}
+
+template<typename KeyT, typename ValT>
+FORCEINLINE void asjit_map_add(TMap<KeyT, ValT>& Map, const KeyT& Key, const ValT& Value)
+{
+	Map.Add(Key, Value);
+}
+
+template<typename KeyT, typename ValT>
+FORCEINLINE bool asjit_map_find(const TMap<KeyT, ValT>& Map, const KeyT& Key, ValT& OutValue)
+{
+	if (const ValT* Found = Map.Find(Key))
+	{
+		OutValue = *Found;
+		return true;
+	}
+	return false;
+}
+
 template<typename FieldT, typename ObjPtrT>
 FORCEINLINE FieldT& asjit_checked_field(FScriptExecution& Execution, ObjPtrT ObjPtr, int32 ByteOffset)
 {

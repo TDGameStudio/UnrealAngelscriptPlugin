@@ -689,7 +689,11 @@ void FStaticJITFunction::ScriptCallNative(FScriptExecution& Execution, asCScript
 {
 	asCScriptFunction* descr = Function;
 	std::shared_ptr<asSSystemFunctionInterface> AcquiredSysFunc;
-	asSSystemFunctionInterface *sysFunc = descr != nullptr ? descr->sysFuncIntf : nullptr;
+	asSSystemFunctionInterface* sysFunc = descr != nullptr ? descr->GetCachedSystemInterface() : nullptr;
+	if (sysFunc == nullptr && descr != nullptr)
+	{
+		sysFunc = descr->sysFuncIntf;
+	}
 	if (sysFunc == nullptr && descr != nullptr && SCRIPT_ENGINE != nullptr)
 	{
 		AcquiredSysFunc = SCRIPT_ENGINE->AcquireSystemInterface(descr);

@@ -3,6 +3,13 @@ param(
 	[ValidateSet("All", "Gen", "Run")]
 	[string]$Stage = "All",
 	[string]$Filter = "",
+	[string]$GenFilter = "",
+	[string]$ReportDir = "",
+	[string]$Scale = "",
+	[string]$CaseFilter = "",
+	[string]$PerfConfig = "",
+	[switch]$CuratedOnly,
+	[switch]$PerfOnly,
 	[switch]$Build,
 	[ValidateSet("Default", "Full")]
 	[string]$CorpusProfile = "Default",
@@ -33,6 +40,8 @@ $RunExe = Join-Path $ProjectDir "Binaries\Win64\AngelscriptJITRunTests\Angelscri
 $ManifestPath = Join-Path $PluginRoot "Tests\AngelscriptJITRunTests\Generated\JITTestHandoffManifest.json"
 $GeneratedDir = Split-Path -Parent $ManifestPath
 $env:ANGELSCRIPT_JIT_CORPUS_PROFILE = $CorpusProfile
+if ($CuratedOnly) { $env:ANGELSCRIPT_JIT_CURATED_ONLY = "1" } else { Remove-Item Env:ANGELSCRIPT_JIT_CURATED_ONLY -ErrorAction SilentlyContinue }
+if ($PerfOnly) { $env:ANGELSCRIPT_JIT_PERF_ONLY = "1" } else { Remove-Item Env:ANGELSCRIPT_JIT_PERF_ONLY -ErrorAction SilentlyContinue }
 
 function Invoke-UbtBuild([string]$TargetName)
 {
@@ -79,7 +88,11 @@ if ($Stage -eq "All" -or $Stage -eq "Gen")
 	Write-Host "[RunJITTests] Running AngelscriptJITGenTests..."
 	$SwGen = [System.Diagnostics.Stopwatch]::StartNew()
 	$GenArgs = @("--reporter", "console")
-	if ($Stage -eq "Gen" -and -not [string]::IsNullOrWhiteSpace($Filter))
+	if (-not [string]::IsNullOrWhiteSpace($GenFilter))
+	{
+		$GenArgs = @($GenFilter) + $GenArgs
+	}
+	elseif ($Stage -eq "Gen" -and -not [string]::IsNullOrWhiteSpace($Filter))
 	{
 		$GenArgs = @($Filter) + $GenArgs
 	}
@@ -122,6 +135,28 @@ if ($Stage -eq "All" -or $Stage -eq "Run")
 	}
 
 	Write-Host "[RunJITTests] Running AngelscriptJITRunTests..."
+	$GitSha = "unknown"
+	try
+	{
+		$ResolvedSha = (& git -C $PluginRoot rev-parse --short=12 HEAD 2>$null)
+		if ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace($ResolvedSha))
+		{
+			$GitSha = $ResolvedSha.Trim()
+		}
+	}
+	catch
+	{
+	}
+	$env:AS_PERF_CONFIGURATION = $Configuration
+	$env:AS_PERF_GIT_SHA = $GitSha
+	if (-not [string]::IsNullOrWhiteSpace($ReportDir))
+	{
+		New-Item -ItemType Directory -Force -Path $ReportDir | Out-Null
+		$env:AS_PERF_REPORT_DIR = (Resolve-Path $ReportDir).Path
+	}
+	if (-not [string]::IsNullOrWhiteSpace($Scale)) { $env:AS_PERF_SCALE = $Scale }
+	if (-not [string]::IsNullOrWhiteSpace($CaseFilter)) { $env:AS_PERF_FILTER = $CaseFilter }
+	if (-not [string]::IsNullOrWhiteSpace($PerfConfig)) { $env:AS_PERF_CONFIG = $PerfConfig }
 	$SwRun = [System.Diagnostics.Stopwatch]::StartNew()
 	$RunArgs = @("--reporter", "console")
 	if (-not [string]::IsNullOrWhiteSpace($Filter))

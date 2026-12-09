@@ -917,6 +917,96 @@ namespace AngelscriptTypedASTJIT_Private
 					}
 				}
 			}
+			else if (OwnerTypeName == TEXT("FTransform"))
+			{
+				if (Args.Num() == 0
+					&& (MethodName == TEXT("GetLocation") || MethodName == TEXT("GetRotation")
+						|| MethodName == TEXT("GetScale3D") || MethodName == TEXT("Inverse")))
+				{
+					FString BaseCpp; TArray<FString> EmittedArgs;
+					if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+					Out = FString::Printf(TEXT("((%s).%s())"), *BaseCpp, *MethodName);
+					return true;
+				}
+				if (Args.Num() == 1)
+				{
+					FString ArgCppType;
+					if (TrySpellQualTypeCpp(Engine, Args[0]->GetExpressionQualType(), ArgCppType, false, true, true))
+					{
+						if (ArgCppType == TEXT("FTransform") && MethodName == TEXT("opMul"))
+						{
+							FString BaseCpp; TArray<FString> EmittedArgs;
+							if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+							Out = FString::Printf(TEXT("((%s) * (%s))"), *BaseCpp, *EmittedArgs[0]);
+							return true;
+						}
+						if (ArgCppType == TEXT("FVector")
+							&& (MethodName == TEXT("TransformPosition") || MethodName == TEXT("TransformVector")
+								|| MethodName == TEXT("InverseTransformPosition") || MethodName == TEXT("InverseTransformVector")))
+						{
+							FString BaseCpp; TArray<FString> EmittedArgs;
+							if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+							Out = FString::Printf(TEXT("((%s).%s(%s))"), *BaseCpp, *MethodName, *EmittedArgs[0]);
+							return true;
+						}
+					}
+				}
+			}
+			else if (OwnerTypeName == TEXT("FQuat"))
+			{
+				if (Args.Num() == 0 && (MethodName == TEXT("Inverse") || MethodName == TEXT("GetNormalized")))
+				{
+					FString BaseCpp; TArray<FString> EmittedArgs;
+					if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+					Out = FString::Printf(TEXT("((%s).%s())"), *BaseCpp, *MethodName);
+					return true;
+				}
+				if (Args.Num() == 1)
+				{
+					FString ArgCppType;
+					if (TrySpellQualTypeCpp(Engine, Args[0]->GetExpressionQualType(), ArgCppType, false, true, true))
+					{
+						if (ArgCppType == TEXT("FQuat") && MethodName == TEXT("opMul"))
+						{
+							FString BaseCpp; TArray<FString> EmittedArgs;
+							if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+							Out = FString::Printf(TEXT("((%s) * (%s))"), *BaseCpp, *EmittedArgs[0]);
+							return true;
+						}
+						if (ArgCppType == TEXT("FVector")
+							&& (MethodName == TEXT("RotateVector") || MethodName == TEXT("UnrotateVector")))
+						{
+							FString BaseCpp; TArray<FString> EmittedArgs;
+							if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+							Out = FString::Printf(TEXT("((%s).%s(%s))"), *BaseCpp, *MethodName, *EmittedArgs[0]);
+							return true;
+						}
+					}
+				}
+			}
+			else if (OwnerTypeName == TEXT("FRotator"))
+			{
+				if (Args.Num() == 0
+					&& (MethodName == TEXT("Quaternion") || MethodName == TEXT("Vector") || MethodName == TEXT("GetNormalized")))
+				{
+					FString BaseCpp; TArray<FString> EmittedArgs;
+					if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+					Out = FString::Printf(TEXT("((%s).%s())"), *BaseCpp, *MethodName);
+					return true;
+				}
+				if (Args.Num() == 1 && (MethodName == TEXT("RotateVector") || MethodName == TEXT("UnrotateVector")))
+				{
+					FString ArgCppType;
+					if (TrySpellQualTypeCpp(Engine, Args[0]->GetExpressionQualType(), ArgCppType, false, true, true)
+						&& ArgCppType == TEXT("FVector"))
+					{
+						FString BaseCpp; TArray<FString> EmittedArgs;
+						if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+						Out = FString::Printf(TEXT("((%s).%s(%s))"), *BaseCpp, *MethodName, *EmittedArgs[0]);
+						return true;
+					}
+				}
+			}
 			else if (OwnerTypeName == TEXT("FString"))
 			{
 				if (Args.Num() == 0)
@@ -980,6 +1070,25 @@ namespace AngelscriptTypedASTJIT_Private
 					if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
 					Out = FString::Printf(TEXT("((%s).Contains(%s))"), *BaseCpp, *EmittedArgs[0]);
 					return true;
+				}
+				if (Kind == TEXT("TMap") && !ContainerCpp.Contains(TEXT("TAsOpaqueNativeValue")))
+				{
+					if (MethodName == TEXT("Add") && Args.Num() == 2
+						&& ExtFn->returnType.GetTokenType() == ttVoid)
+					{
+						FString BaseCpp; TArray<FString> EmittedArgs;
+						if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+						Out = FString::Printf(TEXT("asjit_map_add(%s, %s, %s)"), *BaseCpp, *EmittedArgs[0], *EmittedArgs[1]);
+						return true;
+					}
+					if (MethodName == TEXT("Find") && Args.Num() == 2
+						&& ExtFn->returnType.GetTokenType() == ttBool)
+					{
+						FString BaseCpp; TArray<FString> EmittedArgs;
+						if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+						Out = FString::Printf(TEXT("asjit_map_find(%s, %s, %s)"), *BaseCpp, *EmittedArgs[0], *EmittedArgs[1]);
+						return true;
+					}
 				}
 				return false;
 			}
@@ -1068,6 +1177,24 @@ namespace AngelscriptTypedASTJIT_Private
 				if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
 				Out = FString::Printf(TEXT("asjit_array_insert(Execution, %s, %s, static_cast<int32>(%s))"), *BaseCpp, *EmittedArgs[0], *EmittedArgs[1]);
 				return true;
+			}
+			if (MethodName == TEXT("Sort") && (Args.Num() == 0 || Args.Num() == 1))
+			{
+				const bool bComparableElem = ElemCpp == TEXT("int8") || ElemCpp == TEXT("int16")
+					|| ElemCpp == TEXT("int32") || ElemCpp == TEXT("int64")
+					|| ElemCpp == TEXT("uint8") || ElemCpp == TEXT("uint16")
+					|| ElemCpp == TEXT("uint32") || ElemCpp == TEXT("uint64")
+					|| ElemCpp == TEXT("float") || ElemCpp == TEXT("double")
+					|| ElemCpp == TEXT("FString");
+				if (bComparableElem)
+				{
+					FString BaseCpp; TArray<FString> EmittedArgs;
+					if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+					Out = Args.Num() == 0
+						? FString::Printf(TEXT("asjit_array_sort(%s)"), *BaseCpp)
+						: FString::Printf(TEXT("asjit_array_sort(%s, static_cast<bool>(%s))"), *BaseCpp, *EmittedArgs[0]);
+					return true;
+				}
 			}
 			if (MethodName == TEXT("opIndex") && Args.Num() == 1)
 			{
@@ -1251,11 +1378,174 @@ namespace AngelscriptTypedASTJIT_Private
 				TotalStackDWords = FMath::Max(TotalStackDWords, POffset + StackSlots);
 			}
 
+			// Tier-0 direct C++ value-type constructors (avoids ScriptCallNative stack packing for hot UE math types).
+			if (bIsConstructor)
+			{
+				if (RetCppType == TEXT("FVector") && Args.Num() == 3)
+				{
+					Out = FString::Printf(TEXT("FVector(static_cast<double>(%s), static_cast<double>(%s), static_cast<double>(%s))"),
+						*ArgCppList[0], *ArgCppList[1], *ArgCppList[2]);
+					return true;
+				}
+				if (RetCppType == TEXT("FVector2D") && Args.Num() == 2)
+				{
+					Out = FString::Printf(TEXT("FVector2D(static_cast<double>(%s), static_cast<double>(%s))"),
+						*ArgCppList[0], *ArgCppList[1]);
+					return true;
+				}
+				if (RetCppType == TEXT("FRotator") && Args.Num() == 3)
+				{
+					Out = FString::Printf(TEXT("FRotator(static_cast<double>(%s), static_cast<double>(%s), static_cast<double>(%s))"),
+						*ArgCppList[0], *ArgCppList[1], *ArgCppList[2]);
+					return true;
+				}
+				if (RetCppType == TEXT("FQuat") && Args.Num() == 2
+					&& ParamCppTypes[0] == TEXT("FVector"))
+				{
+					Out = FString::Printf(TEXT("FQuat(%s, static_cast<double>(%s))"),
+						*ArgCppList[0], *ArgCppList[1]);
+					return true;
+				}
+				if (RetCppType == TEXT("FTransform") && Args.Num() == 3
+					&& ParamCppTypes[0] == TEXT("FQuat")
+					&& ParamCppTypes[1] == TEXT("FVector")
+					&& ParamCppTypes[2] == TEXT("FVector"))
+				{
+					Out = FString::Printf(TEXT("FTransform(%s, %s, %s)"),
+						*ArgCppList[0], *ArgCppList[1], *ArgCppList[2]);
+					return true;
+				}
+			}
+
 			uint32 SlotIdx = 0;
 			if (!TryGetOrAddExternalFunctionSlot(ExtFn, SlotIdx))
 			{
 				OutReason = FString::Printf(TEXT("Failed to build environment function reference for '%s'."), UTF8_TO_TCHAR(ExtFn->name.AddressOf()));
 				return false;
+			}
+
+			// Tier-1 generic native function-pointer direct call for standard Cdecl / ObjFirst / ObjLast bindings.
+			// Covers all UHT & C++ bindings with scalar/pointer/ref params without per-class whitelists or ScriptCallNative overhead.
+			const bool bEligibleGenericDirectCall = !bIsConstructor
+				&& !bReturnOnStack
+				&& !bRetIsRef
+				&& !IsOpaqueNativeValueCppType(RetCppType)
+				&& SysFunc->passFirstParamMetaData == asEFirstParamMetaData::None
+				&& SysFunc->auxiliary == nullptr
+				&& SysFunc->cleanArgs.GetLength() == 0
+				&& SysFunc->baseOffset == 0
+				&& (SysFunc->callConv == ICC_CDECL
+					|| SysFunc->callConv == ICC_CDECL_OBJFIRST
+					|| SysFunc->callConv == ICC_CDECL_OBJLAST)
+				&& (RetCppType == TEXT("void")
+					|| IsUObjectHandleCppType(RetCppType)
+					|| (!ExtFn->returnType.IsObject() && !ExtFn->returnType.IsReference()));
+
+			if (bEligibleGenericDirectCall)
+			{
+				bool bAllParamsDirect = true;
+				TArray<FString> DirectParamTypes;
+				TArray<FString> DirectArgExprs;
+				for (int32 i = 0; i < Args.Num(); ++i)
+				{
+					const asCDataType& PType = ExtFn->parameterTypes[i];
+					if (IsOpaqueNativeValueCppType(ParamCppTypes[i]))
+					{
+						bAllParamsDirect = false;
+						break;
+					}
+					if (!PType.IsReference() && PType.IsObject() && !IsUObjectHandleCppType(ParamCppTypes[i]))
+					{
+						bAllParamsDirect = false;
+						break;
+					}
+					if (PType.IsReference())
+					{
+						const FString ConstPrefix = PType.IsReadOnly() ? TEXT("const ") : TEXT("");
+						DirectParamTypes.Add(FString::Printf(TEXT("%s%s&"), *ConstPrefix, *ParamCppTypes[i]));
+						DirectArgExprs.Add(ArgCppList[i]);
+					}
+					else
+					{
+						DirectParamTypes.Add(ParamCppTypes[i]);
+						DirectArgExprs.Add(FString::Printf(TEXT("static_cast<%s>(%s)"), *ParamCppTypes[i], *ArgCppList[i]));
+					}
+				}
+
+				if (bAllParamsDirect)
+				{
+					const bool bSelfIsHandleDirect = bHasObject
+						&& ExtFn->objectType != nullptr
+						&& ((ExtFn->objectType->GetFlags() & asOBJ_REF) != 0);
+					FString SelfParamType;
+					if (bHasObject)
+					{
+						SelfParamType = TEXT("void*");
+					}
+
+					TArray<FString> FullParamTypes;
+					TArray<FString> FullArgExprs;
+					if (SysFunc->callConv == ICC_CDECL_OBJFIRST)
+					{
+						FullParamTypes.Add(SelfParamType);
+						FullArgExprs.Add(TEXT("_selfPtr"));
+					}
+					for (int32 i = 0; i < DirectParamTypes.Num(); ++i)
+					{
+						FullParamTypes.Add(DirectParamTypes[i]);
+						FullArgExprs.Add(DirectArgExprs[i]);
+					}
+					if (SysFunc->callConv == ICC_CDECL_OBJLAST)
+					{
+						FullParamTypes.Add(SelfParamType);
+						FullArgExprs.Add(TEXT("_selfPtr"));
+					}
+
+					const FString ParamSig = FString::Join(FullParamTypes, TEXT(", "));
+					const FString CallArgs = FString::Join(FullArgExprs, TEXT(", "));
+					const FString DirectRetType = IsUObjectHandleCppType(RetCppType) ? TEXT("void*") : RetCppType;
+					const bool bPassSelf = bHasObject;
+					FString DirectCode = bPassSelf
+						? FString::Printf(TEXT("([&](auto&& _selfObj) -> %s { "), *RetCppType)
+						: FString::Printf(TEXT("([&]() -> %s { "), *RetCppType);
+					if (bHasObject)
+					{
+						if (bSelfIsHandleDirect)
+						{
+							const FString NullRet = (RetCppType == TEXT("void"))
+								? TEXT("return;")
+								: (IsUObjectHandleCppType(RetCppType) ? TEXT("return nullptr;") : FString::Printf(TEXT("return %s{};"), *RetCppType));
+							DirectCode += FString::Printf(
+								TEXT("void* _selfPtr = static_cast<void*>(_selfObj); if (UNLIKELY(_selfPtr == nullptr)) { FStaticJITFunction::SetNullPointerException(Execution); %s } "),
+								*NullRet);
+						}
+						else
+						{
+							DirectCode += TEXT("void* _selfPtr = const_cast<void*>(static_cast<const void*>(&_selfObj)); ");
+						}
+					}
+					DirectCode += FString::Printf(
+						TEXT("auto _directFn = reinterpret_cast<%s(*)(%s)>(FAngelscriptJITGeneratedReferenceAccess::GetSystemFunctionPointer(Execution, __ASJIT_REF_SLOT_%u__).GetFunction()); "),
+						*DirectRetType, *ParamSig, SlotIdx);
+					if (RetCppType == TEXT("void"))
+					{
+						DirectCode += FString::Printf(TEXT("_directFn(%s); "), *CallArgs);
+					}
+					else if (IsUObjectHandleCppType(RetCppType))
+					{
+						DirectCode += FString::Printf(TEXT("return static_cast<%s>(_directFn(%s)); "), *RetCppType, *CallArgs);
+					}
+					else
+					{
+						DirectCode += FString::Printf(TEXT("return _directFn(%s); "), *CallArgs);
+					}
+					DirectCode += bPassSelf
+						? FString::Printf(TEXT("}(%s))"), *BaseCpp)
+						: TEXT("}())");
+
+					Out = MoveTemp(DirectCode);
+					return true;
+				}
 			}
 
 			FString LambdaRetSig = RetCppType;
