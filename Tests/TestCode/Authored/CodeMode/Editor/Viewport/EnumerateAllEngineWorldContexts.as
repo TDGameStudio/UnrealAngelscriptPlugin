@@ -2,7 +2,7 @@
  * @version v1
  * @summary Enumerates every active FWorldContext in GEngine to audit Editor, PIE Server, PIE Client, and Preview worlds simultaneously.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:PendingBind
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

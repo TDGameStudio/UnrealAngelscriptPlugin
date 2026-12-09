@@ -2,7 +2,7 @@
  * @version v1
  * @summary Audits primitive components across the active world to detect non-standard or drifted Custom collision profiles.
  * @topic CodeMode
- * @topic CodeModeEditor
+ * @topic CodeModeGame
  * @topic Status:SupportedNow
  * @topic Fixture:RuntimeGameWorld
  * @topic Access:ReadOnly

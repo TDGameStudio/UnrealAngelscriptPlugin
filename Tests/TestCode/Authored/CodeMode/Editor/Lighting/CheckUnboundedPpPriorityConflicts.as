@@ -2,7 +2,7 @@
  * @version v1
  * @summary Detects unbounded PostProcessVolume actors sharing identical Priority values that cause non-deterministic blending.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

@@ -2,7 +2,7 @@
  * @version v1
  * @summary Runs a Playwright-style SlateInspector text input workflow typing a search query and asserting filtered list results.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:PendingBind
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

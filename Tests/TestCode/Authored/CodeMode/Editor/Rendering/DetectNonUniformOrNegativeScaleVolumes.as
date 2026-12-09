@@ -2,7 +2,7 @@
  * @version v1
  * @summary Detects level volumes with negative scale axes or extreme non-uniform scale distortion that invert brush normals.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

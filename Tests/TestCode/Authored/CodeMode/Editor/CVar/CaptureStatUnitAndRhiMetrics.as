@@ -2,7 +2,7 @@
  * @version v1
  * @summary Captures stat unit and stat rhi console output via ExecAndCapture, parses thread timings, and classifies whether the frame is CPU or GPU bound.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:PendingBind
  * @topic Fixture:EditorHybrid
  * @topic Access:ReadOnly

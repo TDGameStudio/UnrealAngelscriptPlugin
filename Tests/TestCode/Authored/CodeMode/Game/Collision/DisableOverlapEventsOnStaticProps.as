@@ -2,7 +2,7 @@
  * @version v1
  * @summary Disables unnecessary physics overlap event generation on tagged static decorative props inside an editor transaction.
  * @topic CodeMode
- * @topic CodeModeEditor
+ * @topic CodeModeGame
  * @topic Status:SupportedNow
  * @topic Fixture:RuntimeGameWorld
  * @topic Access:Mutate

@@ -2,7 +2,7 @@
  * @version v1
  * @summary Audits live SWidget volatility flags inside active SInvalidationPanel subtrees that defeat Slate paint caching.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:PendingBind
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

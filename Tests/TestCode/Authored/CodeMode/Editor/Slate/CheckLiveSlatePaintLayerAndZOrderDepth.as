@@ -2,7 +2,7 @@
  * @version v1
  * @summary Profiles live SWindow widget tree nesting depth, SOverlay fan-out, and active SRetainerWidget render target count.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:PendingBind
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

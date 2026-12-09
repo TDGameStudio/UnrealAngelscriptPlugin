@@ -2,7 +2,7 @@
  * @version v1
  * @summary Detects duplicate human-readable actor labels across the current world to prevent outliner ambiguity and broken label lookups.
  * @topic CodeMode
- * @topic CodeModeEditor
+ * @topic CodeModeGame
  * @topic Status:SupportedNow
  * @topic Fixture:RuntimeGameWorld
  * @topic Access:ReadOnly

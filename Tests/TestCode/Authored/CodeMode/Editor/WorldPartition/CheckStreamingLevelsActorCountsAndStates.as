@@ -2,7 +2,7 @@
  * @version v1
  * @summary Audits all streaming levels in the current world, reporting package names, loaded and visible states, and per-level actor counts.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

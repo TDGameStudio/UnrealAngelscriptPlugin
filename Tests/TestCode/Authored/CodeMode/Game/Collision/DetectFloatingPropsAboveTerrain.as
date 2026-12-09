@@ -2,7 +2,7 @@
  * @version v1
  * @summary Detects ground-bound props floating above terrain or floor geometry beyond a visual gap tolerance.
  * @topic CodeMode
- * @topic CodeModeEditor
+ * @topic CodeModeGame
  * @topic Status:SupportedNow
  * @topic Fixture:RuntimeGameWorld
  * @topic Access:ReadOnly

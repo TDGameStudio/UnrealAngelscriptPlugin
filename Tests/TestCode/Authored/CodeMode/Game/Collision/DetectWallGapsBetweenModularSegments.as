@@ -2,7 +2,7 @@
  * @version v1
  * @summary Detects unintended seams and light-leak gaps along the edges of modular wall segments using perpendicular traces.
  * @topic CodeMode
- * @topic CodeModeEditor
+ * @topic CodeModeGame
  * @topic Status:SupportedNow
  * @topic Fixture:RuntimeGameWorld
  * @topic Access:ReadOnly

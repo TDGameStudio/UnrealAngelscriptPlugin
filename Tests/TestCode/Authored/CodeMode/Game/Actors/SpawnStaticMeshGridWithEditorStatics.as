@@ -2,7 +2,7 @@
  * @version v1
  * @summary Spawns a rectangular calibration grid of static mesh actors using UEditorStatics with tagged coordinates.
  * @topic CodeMode
- * @topic CodeModeEditor
+ * @topic CodeModeGame
  * @topic Status:SupportedNow
  * @topic Fixture:RuntimeGameWorld
  * @topic Access:Mutate

@@ -2,7 +2,7 @@
  * @version v1
  * @summary Sweeps shadow resolution and cascade count CVars across a benchmark matrix, measures frame delta impact, and restores original values.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:Mutate

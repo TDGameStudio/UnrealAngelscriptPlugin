@@ -2,7 +2,7 @@
  * @version v1
  * @summary Detects live visible interactive SWidgets whose paint-space geometry extends outside viewport or parent clip bounds.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:PendingBind
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

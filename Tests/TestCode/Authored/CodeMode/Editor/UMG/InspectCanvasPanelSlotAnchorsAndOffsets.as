@@ -2,7 +2,7 @@
  * @version v1
  * @summary Inspect UCanvasPanelSlot anchors, offsets, auto-size flags, and ZOrder across UUserWidget trees to catch invalid layouts.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorAssetSandbox
  * @topic Access:ReadOnly

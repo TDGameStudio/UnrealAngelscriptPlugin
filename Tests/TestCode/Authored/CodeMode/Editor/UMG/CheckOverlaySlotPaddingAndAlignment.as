@@ -2,7 +2,7 @@
  * @version v1
  * @summary Audit UOverlaySlot padding values, alignment settings, and single-child redundant UOverlay wrappers across widget trees.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorAssetSandbox
  * @topic Access:ReadOnly

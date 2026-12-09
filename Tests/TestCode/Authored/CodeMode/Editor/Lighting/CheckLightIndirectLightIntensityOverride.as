@@ -2,7 +2,7 @@
  * @version v1
  * @summary Audits light components for extreme indirect lighting or volumetric scattering intensity multipliers.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

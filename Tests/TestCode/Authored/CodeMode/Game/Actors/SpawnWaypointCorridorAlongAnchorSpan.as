@@ -2,7 +2,7 @@
  * @version v1
  * @summary Spawns an evenly spaced corridor of navigation waypoint target points between two tagged anchor actors.
  * @topic CodeMode
- * @topic CodeModeEditor
+ * @topic CodeModeGame
  * @topic Status:SupportedNow
  * @topic Fixture:RuntimeGameWorld
  * @topic Access:Mutate

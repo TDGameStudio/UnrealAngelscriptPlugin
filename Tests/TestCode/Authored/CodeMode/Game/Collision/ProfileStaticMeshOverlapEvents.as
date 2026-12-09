@@ -2,7 +2,7 @@
  * @version v1
  * @summary Audits static world primitives that still enable overlap events under blocking profiles, wasting physics broadphase performance.
  * @topic CodeMode
- * @topic CodeModeEditor
+ * @topic CodeModeGame
  * @topic Status:SupportedNow
  * @topic Fixture:RuntimeGameWorld
  * @topic Access:ReadOnly

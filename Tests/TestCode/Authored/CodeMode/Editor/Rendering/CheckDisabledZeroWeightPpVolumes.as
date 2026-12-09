@@ -2,7 +2,7 @@
  * @version v1
  * @summary Audits PostProcessVolume actors for disabled state, zero blend weight, or degenerate bounded blend radii.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

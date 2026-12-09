@@ -2,7 +2,7 @@
  * @version v1
  * @summary Verifies the level atmosphere stack for missing prerequisites or duplicate singleton sky actors.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

@@ -2,7 +2,7 @@
  * @version v1
  * @summary Audits DecalActor projection box sizes, missing fade screen sizes, and overlapping decals with identical sort orders.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

@@ -2,7 +2,7 @@
  * @version v1
  * @summary Computes the aggregate bounding box of a tagged actor cluster and spawns a centered framing anchor sized to enclose it.
  * @topic CodeMode
- * @topic CodeModeEditor
+ * @topic CodeModeGame
  * @topic Status:SupportedNow
  * @topic Fixture:RuntimeGameWorld
  * @topic Access:Mutate

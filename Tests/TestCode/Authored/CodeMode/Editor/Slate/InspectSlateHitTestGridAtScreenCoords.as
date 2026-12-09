@@ -2,7 +2,7 @@
  * @version v1
  * @summary Probes FSlateApplication hit-test grid across viewport sample points to detect invisible click-blocking overlays.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:PendingBind
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

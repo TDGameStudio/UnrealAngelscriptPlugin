@@ -2,7 +2,7 @@
  * @version v1
  * @summary Cleans up temporary QA and test-rig actors matching known disposable tags while skipping actors tagged as protected.
  * @topic CodeMode
- * @topic CodeModeEditor
+ * @topic CodeModeGame
  * @topic Status:SupportedNow
  * @topic Fixture:RuntimeGameWorld
  * @topic Access:Mutate

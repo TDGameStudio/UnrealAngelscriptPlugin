@@ -407,10 +407,20 @@ else
 	$FailedSet = if ($FailedOnly) { Get-PreviousFailedFiles -BaseOutDir $OutDir -CurrentIter $Iter } else { $null }
 	$ChangedSet = if ($ChangedOnly) { Get-GitChangedCorpusFiles } else { $null }
 
+	$IsSmokeProfile = (-not [string]::IsNullOrWhiteSpace($Profile)) -and $Profile.Equals("Smoke", [System.StringComparison]::OrdinalIgnoreCase)
+	$SmokeCounts = @{}
+
 	foreach ($S in $AllScenarios)
 	{
 		if ($Tier -ne "All" -and $S.Tier -ne $Tier) { continue }
-		if (-not [string]::IsNullOrWhiteSpace($Profile) -and -not $S.FixtureProfile.Equals($Profile, [System.StringComparison]::OrdinalIgnoreCase)) { continue }
+		if ($IsSmokeProfile)
+		{
+			if ($S.Status -ne "SupportedNow") { continue }
+		}
+		elseif (-not [string]::IsNullOrWhiteSpace($Profile) -and -not $S.FixtureProfile.Equals($Profile, [System.StringComparison]::OrdinalIgnoreCase))
+		{
+			continue
+		}
 		if (-not [string]::IsNullOrWhiteSpace($Filter))
 		{
 			$Matched = ($S.RelPath -like $Filter) -or ($S.RelPath.IndexOf($Filter, [System.StringComparison]::OrdinalIgnoreCase) -ge 0)
@@ -418,7 +428,19 @@ else
 		}
 		if ($null -ne $FailedSet -and -not $FailedSet.Contains($S.RelPath)) { continue }
 		if ($null -ne $ChangedSet -and -not $ChangedSet.Contains($S.RelPath)) { continue }
+		if ($IsSmokeProfile)
+		{
+			$BucketKey = "{0}|{1}|{2}" -f $S.Tier, $S.FixtureProfile, ($(if ($S.IsNegative) { "Neg" } else { "Pos" }))
+			$Limit = if ($S.IsNegative) { 1 } else { 4 }
+			$Cur = if ($SmokeCounts.ContainsKey($BucketKey)) { [int]$SmokeCounts[$BucketKey] } else { 0 }
+			if ($Cur -ge $Limit) { continue }
+			$SmokeCounts[$BucketKey] = $Cur + 1
+		}
 		$SelectedScenarios.Add($S)
+	}
+	if ($IsSmokeProfile)
+	{
+		Write-Host ("[RunCodeModeTests] Smoke profile active: selected {0} SupportedNow scenarios across {1} buckets." -f $SelectedScenarios.Count, $SmokeCounts.Count)
 	}
 }
 

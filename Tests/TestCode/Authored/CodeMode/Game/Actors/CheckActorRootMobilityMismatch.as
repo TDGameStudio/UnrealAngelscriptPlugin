@@ -2,7 +2,7 @@
  * @version v1
  * @summary Detects component mobility mismatches where a Static child USceneComponent is attached beneath a Movable or Stationary parent.
  * @topic CodeMode
- * @topic CodeModeEditor
+ * @topic CodeModeGame
  * @topic Status:SupportedNow
  * @topic Fixture:RuntimeGameWorld
  * @topic Access:ReadOnly

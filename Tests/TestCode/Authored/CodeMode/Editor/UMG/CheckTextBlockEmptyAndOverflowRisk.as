@@ -2,7 +2,7 @@
  * @version v1
  * @summary Scan UTextBlock widgets across UUserWidget trees for placeholder strings, empty defaults, and invisible opacity settings.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorAssetSandbox
  * @topic Access:ReadOnly

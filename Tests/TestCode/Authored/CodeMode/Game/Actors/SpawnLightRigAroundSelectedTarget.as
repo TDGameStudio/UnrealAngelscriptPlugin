@@ -2,7 +2,7 @@
  * @version v1
  * @summary Spawns a three-point lookdev light rig oriented around the first selected actor in the editor viewport.
  * @topic CodeMode
- * @topic CodeModeEditor
+ * @topic CodeModeGame
  * @topic Status:SupportedNow
  * @topic Fixture:RuntimeGameWorld
  * @topic Access:Mutate

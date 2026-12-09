@@ -2,7 +2,7 @@
  * @version v1
  * @summary Audit active runtime UUserWidget trees to summarize widget counts, visibility states, and disabled widgets per root.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

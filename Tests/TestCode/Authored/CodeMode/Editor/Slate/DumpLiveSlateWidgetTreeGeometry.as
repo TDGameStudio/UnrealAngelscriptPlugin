@@ -2,7 +2,7 @@
  * @version v1
  * @summary Traverses the live FSlateApplication SWindow hierarchy and dumps SWidget paint geometry, clipping, and opacity.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:PendingBind
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

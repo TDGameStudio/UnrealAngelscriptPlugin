@@ -2,7 +2,7 @@
  * @version v1
  * @summary Compares replicated actor counts across PIE server and PIE client world contexts to detect replication drift or missing client spawns.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:PendingBind
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

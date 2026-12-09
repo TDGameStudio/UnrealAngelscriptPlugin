@@ -2,7 +2,7 @@
  * @version v1
  * @summary Audits level actor labels against studio naming conventions, flagging default engine labels, padding spaces, and excessive length.
  * @topic CodeMode
- * @topic CodeModeEditor
+ * @topic CodeModeGame
  * @topic Status:SupportedNow
  * @topic Fixture:RuntimeGameWorld
  * @topic Access:ReadOnly

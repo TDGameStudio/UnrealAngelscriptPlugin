@@ -2,7 +2,7 @@
  * @version v1
  * @summary Inspects FSlateApplication mouse captor widgets, drag-and-drop operations, and cursor lock states to diagnose stuck input.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:PendingBind
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

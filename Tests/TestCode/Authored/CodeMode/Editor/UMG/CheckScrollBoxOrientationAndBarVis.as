@@ -2,7 +2,7 @@
  * @version v1
  * @summary Audit UScrollBox widgets across UUserWidget trees for always-visible scrollbars, wheel lockouts, and heavy child counts.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorAssetSandbox
  * @topic Access:ReadOnly

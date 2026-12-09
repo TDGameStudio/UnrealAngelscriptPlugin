@@ -2,7 +2,7 @@
  * @version v1
  * @summary Audits rect light source dimensions and barn door settings to prevent area-light culling issues and shading artifacts.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

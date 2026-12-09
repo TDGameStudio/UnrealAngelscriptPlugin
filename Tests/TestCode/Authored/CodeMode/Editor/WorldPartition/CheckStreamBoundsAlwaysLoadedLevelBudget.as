@@ -2,7 +2,7 @@
  * @version v1
  * @summary Audits the persistent level for actor bloat, primitive component counts, and tick-enabled actors that stay permanently resident across streaming transitions.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

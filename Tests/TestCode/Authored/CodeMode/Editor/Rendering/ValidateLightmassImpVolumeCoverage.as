@@ -2,7 +2,7 @@
  * @version v1
  * @summary Audits LightmassImportanceVolume presence and counts active lights placed outside all importance volume bounds.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

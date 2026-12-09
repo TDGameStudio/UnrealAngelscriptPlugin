@@ -2,7 +2,7 @@
  * @version v1
  * @summary Detects overlapping attenuation spheres among local point and spot lights to catch stationary light overlap fallbacks.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

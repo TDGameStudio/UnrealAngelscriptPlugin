@@ -2,7 +2,7 @@
  * @version v1
  * @summary Audits all movable shadow-casting light components in the current world against a level shadow budget.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

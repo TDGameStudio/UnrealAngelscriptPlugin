@@ -2,7 +2,7 @@
  * @version v1
  * @summary Verifies hover tooltip localization and synthetic drag-and-drop inventory equipping using SlateInspector.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:PendingBind
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

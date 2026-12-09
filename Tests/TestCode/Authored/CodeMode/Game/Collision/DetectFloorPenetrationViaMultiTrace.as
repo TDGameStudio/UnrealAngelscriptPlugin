@@ -2,7 +2,7 @@
  * @version v1
  * @summary Detects static props whose bounding bottoms penetrate below supporting floor surfaces using multi-hit vertical traces.
  * @topic CodeMode
- * @topic CodeModeEditor
+ * @topic CodeModeGame
  * @topic Status:SupportedNow
  * @topic Fixture:RuntimeGameWorld
  * @topic Access:ReadOnly

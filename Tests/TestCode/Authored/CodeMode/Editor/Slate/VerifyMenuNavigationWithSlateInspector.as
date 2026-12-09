@@ -2,7 +2,7 @@
  * @version v1
  * @summary Runs a Playwright-style SlateInspector menu flow verifying hover, click, modal transition, and focus handoff.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:PendingBind
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

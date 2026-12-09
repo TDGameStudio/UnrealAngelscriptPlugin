@@ -2,7 +2,7 @@
  * @version v1
  * @summary Validates live rendering, physics, and profiling CVars against a shipping-safety checklist to catch leftover debug overrides.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:PendingBind
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

@@ -2,7 +2,7 @@
  * @version v1
  * @summary Detects coplanar or near-stacked floor collision surfaces that cause Z-fighting and redundant physics hits.
  * @topic CodeMode
- * @topic CodeModeEditor
+ * @topic CodeModeGame
  * @topic Status:SupportedNow
  * @topic Fixture:RuntimeGameWorld
  * @topic Access:ReadOnly

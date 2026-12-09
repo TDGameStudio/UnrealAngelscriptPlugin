@@ -2,7 +2,7 @@
  * @version v1
  * @summary Audits spot light inner and outer cone angles to catch inverted cones, razor-sharp edges, and overly wide frustums.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

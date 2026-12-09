@@ -2,7 +2,7 @@
  * @version v1
  * @summary Audits light intensity outliers against physical sanity limits per light type to prevent exposure and Lumen GI blowouts.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

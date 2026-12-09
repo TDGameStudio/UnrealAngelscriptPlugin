@@ -2,7 +2,7 @@
  * @version v1
  * @summary Spawns a vertical wall of static mesh swatch actors for lookdev exposure and color-checker calibration.
  * @topic CodeMode
- * @topic CodeModeEditor
+ * @topic CodeModeGame
  * @topic Status:SupportedNow
  * @topic Fixture:RuntimeGameWorld
  * @topic Access:Mutate

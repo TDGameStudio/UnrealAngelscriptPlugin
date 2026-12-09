@@ -2,7 +2,7 @@
  * @version v1
  * @summary Detaches all child actors from tagged container roots while preserving their exact world-space transforms.
  * @topic CodeMode
- * @topic CodeModeEditor
+ * @topic CodeModeGame
  * @topic Status:SupportedNow
  * @topic Fixture:RuntimeGameWorld
  * @topic Access:Mutate

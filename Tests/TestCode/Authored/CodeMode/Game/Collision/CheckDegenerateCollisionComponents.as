@@ -2,7 +2,7 @@
  * @version v1
  * @summary Detects collision-enabled primitive components with near-zero bounds extent or negative scale that break Chaos collision cooking.
  * @topic CodeMode
- * @topic CodeModeEditor
+ * @topic CodeModeGame
  * @topic Status:SupportedNow
  * @topic Fixture:RuntimeGameWorld
  * @topic Access:ReadOnly

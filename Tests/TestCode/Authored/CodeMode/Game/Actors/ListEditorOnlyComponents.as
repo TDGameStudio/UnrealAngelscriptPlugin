@@ -2,7 +2,7 @@
  * @version v1
  * @summary Separates visualization and editor-only components from runtime components to measure true runtime component overhead per actor.
  * @topic CodeMode
- * @topic CodeModeEditor
+ * @topic CodeModeGame
  * @topic Status:SupportedNow
  * @topic Fixture:RuntimeGameWorld
  * @topic Access:ReadOnly

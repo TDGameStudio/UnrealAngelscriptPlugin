@@ -2,7 +2,7 @@
  * @version v1
  * @summary Captures obj list output via ExecAndCapture to rank top UObject classes by instance count and memory footprint.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:PendingBind
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

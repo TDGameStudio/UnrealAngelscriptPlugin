@@ -2,7 +2,7 @@
  * @version v1
  * @summary Detects live decorative UImage and UTextBlock widgets left as Visible instead of HitTestInvisible at runtime.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorHybrid
  * @topic Access:ReadOnly

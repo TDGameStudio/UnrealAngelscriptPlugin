@@ -2,7 +2,7 @@
  * @version v1
  * @summary Normalizes and deduplicates actor Tags arrays across the level by trimming whitespace and collapsing duplicate entries.
  * @topic CodeMode
- * @topic CodeModeEditor
+ * @topic CodeModeGame
  * @topic Status:SupportedNow
  * @topic Fixture:RuntimeGameWorld
  * @topic Access:Mutate

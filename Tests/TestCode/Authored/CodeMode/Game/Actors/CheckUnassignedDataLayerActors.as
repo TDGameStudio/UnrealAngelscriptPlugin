@@ -2,7 +2,7 @@
  * @version v1
  * @summary Audits World Partition level actors for missing or multi-layered Data Layer assignments using the DataLayerEditorSubsystem.
  * @topic CodeMode
- * @topic CodeModeEditor
+ * @topic CodeModeGame
  * @topic Status:SupportedNow
  * @topic Fixture:RuntimeGameWorld
  * @topic Access:ReadOnly

@@ -2,7 +2,7 @@
  * @version v1
  * @summary Audits placed level actors for excessive per-instance property overrides drifted away from their Blueprint archetype defaults.
  * @topic CodeMode
- * @topic CodeModeEditor
+ * @topic CodeModeGame
  * @topic Status:PendingBind
  * @topic Fixture:RuntimeGameWorld
  * @topic Access:ReadOnly

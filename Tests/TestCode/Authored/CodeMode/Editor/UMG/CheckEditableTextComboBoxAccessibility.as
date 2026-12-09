@@ -2,7 +2,7 @@
  * @version v1
  * @summary Audit UEditableTextBox and UComboBoxString widgets in UUserWidget trees for missing hint text and empty option lists.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorAssetSandbox
  * @topic Access:ReadOnly

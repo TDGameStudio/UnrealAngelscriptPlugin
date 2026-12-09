@@ -2,7 +2,7 @@
  * @version v1
  * @summary Audits tagged blocking volumes to detect unintended occlusion of visibility or camera trace channels.
  * @topic CodeMode
- * @topic CodeModeEditor
+ * @topic CodeModeGame
  * @topic Status:SupportedNow
  * @topic Fixture:RuntimeGameWorld
  * @topic Access:ReadOnly

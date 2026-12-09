@@ -2,7 +2,7 @@
  * @version v1
  * @summary Audit UWidgetSwitcher instances across UUserWidget trees for empty switchers, out-of-range active indices, and collapsed default pages.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorAssetSandbox
  * @topic Access:ReadOnly

@@ -2,7 +2,7 @@
  * @version v1
  * @summary Captures garbage collection cluster statistics via ExecAndCapture to detect fragmented GC clusters and elevated root-set pressure.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:PendingBind
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

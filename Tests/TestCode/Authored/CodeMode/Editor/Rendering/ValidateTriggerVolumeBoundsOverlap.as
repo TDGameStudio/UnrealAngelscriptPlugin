@@ -2,7 +2,7 @@
  * @version v1
  * @summary Audits TriggerVolume actors for disabled overlap events, missing collision, or degenerate brush bounds.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

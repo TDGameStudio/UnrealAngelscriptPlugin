@@ -2,7 +2,7 @@
  * @version v1
  * @summary Audit UImage widgets across UUserWidget trees for zero-alpha tints, unset brush resources, and raycast-blocking visibility.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorAssetSandbox
  * @topic Access:ReadOnly

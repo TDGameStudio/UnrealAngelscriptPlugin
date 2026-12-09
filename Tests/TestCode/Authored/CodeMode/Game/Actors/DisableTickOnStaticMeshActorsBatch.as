@@ -2,7 +2,7 @@
  * @version v1
  * @summary Disables unnecessary actor and component ticking on static AStaticMeshActors that do not require per-frame updates.
  * @topic CodeMode
- * @topic CodeModeEditor
+ * @topic CodeModeGame
  * @topic Status:SupportedNow
  * @topic Fixture:RuntimeGameWorld
  * @topic Access:Mutate

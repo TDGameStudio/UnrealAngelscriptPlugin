@@ -2,7 +2,7 @@
  * @version v1
  * @summary Captures stat net and net.ListNetGUIDs console output to detect saturated replication channels and elevated packet loss.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:PendingBind
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

@@ -2,7 +2,7 @@
  * @version v1
  * @summary Identifies zero-intensity, tiny-radius, or hidden dead lights that waste actor and scene proxy overhead.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

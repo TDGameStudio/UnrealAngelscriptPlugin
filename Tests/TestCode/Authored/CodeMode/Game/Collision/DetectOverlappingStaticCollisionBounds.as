@@ -2,7 +2,7 @@
  * @version v1
  * @summary Detects deeply interpenetrating static mesh actors using shrunken bounding-box overlap queries to reduce physics solver waste.
  * @topic CodeMode
- * @topic CodeModeEditor
+ * @topic CodeModeGame
  * @topic Status:SupportedNow
  * @topic Fixture:RuntimeGameWorld
  * @topic Access:ReadOnly

@@ -2,7 +2,7 @@
  * @version v1
  * @summary Audit UButton widgets in UUserWidget trees for non-focusable interactive states, empty content slots, and disabled visibility conflicts.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorAssetSandbox
  * @topic Access:ReadOnly

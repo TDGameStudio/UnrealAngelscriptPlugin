@@ -2,7 +2,7 @@
  * @version v1
  * @summary Audit UListView and UTileView widgets across UUserWidget trees to verify entry widget class setup and selection configuration.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorAssetSandbox
  * @topic Access:ReadOnly

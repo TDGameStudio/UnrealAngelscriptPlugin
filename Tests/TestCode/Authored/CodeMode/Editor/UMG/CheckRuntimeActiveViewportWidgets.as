@@ -2,7 +2,7 @@
  * @version v1
  * @summary Inspects live UUserWidget instances in the active world and reports widget tree size, visibility, and nesting depth.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorHybrid
  * @topic Access:ReadOnly

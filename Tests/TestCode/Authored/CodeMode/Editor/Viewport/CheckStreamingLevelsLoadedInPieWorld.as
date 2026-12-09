@@ -2,7 +2,7 @@
  * @version v1
  * @summary Inspects persistent and streaming sublevels in the current world to verify which sublevels are loaded and visible during PIE or Editor preview.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

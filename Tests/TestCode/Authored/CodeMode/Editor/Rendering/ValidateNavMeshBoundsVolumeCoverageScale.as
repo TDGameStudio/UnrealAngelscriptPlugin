@@ -2,7 +2,7 @@
  * @version v1
  * @summary Audits NavMeshBoundsVolume actors for missing navigation coverage, tiny degenerate extents, or negative scale axes.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

@@ -2,7 +2,7 @@
  * @version v1
  * @summary Captures r.ShaderPipelineCache.Report output via ExecAndCapture to audit PSO precache hit rates and runtime hitching misses.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:PendingBind
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

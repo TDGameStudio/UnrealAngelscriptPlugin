@@ -2,7 +2,7 @@
  * @version v1
  * @summary Audits BlockingVolume actors to verify blocking collision is active and flag volumes mistakenly set to NoCollision or Overlap.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

@@ -2,7 +2,7 @@
  * @version v1
  * @summary Audits sphere and box reflection capture actor counts and detects redundant captures placed too close together.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

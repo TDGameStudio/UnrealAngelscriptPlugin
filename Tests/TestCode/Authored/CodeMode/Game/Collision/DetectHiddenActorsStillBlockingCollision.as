@@ -2,7 +2,7 @@
  * @version v1
  * @summary Detects hidden actors that still retain active physics or query collision, preventing accidental invisible walls.
  * @topic CodeMode
- * @topic CodeModeEditor
+ * @topic CodeModeGame
  * @topic Status:SupportedNow
  * @topic Fixture:RuntimeGameWorld
  * @topic Access:ReadOnly

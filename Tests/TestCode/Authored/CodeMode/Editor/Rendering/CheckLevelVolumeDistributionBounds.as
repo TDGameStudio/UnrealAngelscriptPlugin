@@ -2,7 +2,7 @@
  * @version v1
  * @summary Builds a spatial breakdown of all level volumes by class name and flags volumes placed outside world bounds.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

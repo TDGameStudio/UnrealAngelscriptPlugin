@@ -2,7 +2,7 @@
  * @version v1
  * @summary Compares simple versus complex downward trace distances on hero props to flag overly coarse simple-collision hulls.
  * @topic CodeMode
- * @topic CodeModeEditor
+ * @topic CodeModeGame
  * @topic Status:SupportedNow
  * @topic Fixture:RuntimeGameWorld
  * @topic Access:ReadOnly

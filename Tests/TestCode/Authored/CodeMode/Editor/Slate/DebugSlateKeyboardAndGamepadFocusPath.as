@@ -2,7 +2,7 @@
  * @version v1
  * @summary Captures FSlateApplication keyboard and gamepad focus path ancestry to diagnose lost UI focus states.
  * @topic CodeMode
- * @topic CodeModeGame
+ * @topic CodeModeEditor
  * @topic Status:PendingBind
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly

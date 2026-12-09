@@ -2,7 +2,7 @@
  * @version v1
  * @summary Audits World Outliner folder organization to detect ungrouped root-level actors, overly deep folder paths, and single-actor folders.
  * @topic CodeMode
- * @topic CodeModeEditor
+ * @topic CodeModeGame
  * @topic Status:SupportedNow
  * @topic Fixture:RuntimeGameWorld
  * @topic Access:ReadOnly
