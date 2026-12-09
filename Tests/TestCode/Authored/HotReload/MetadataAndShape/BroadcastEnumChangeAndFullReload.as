@@ -24,7 +24,10 @@ class UHotReloadEventCarrier : UObject
 	UPROPERTY()
 	EHotReloadEventState State;
 
-	default State = EHotReloadEventState::Alpha;
+	UHotReloadEventCarrier()
+	{
+		State = EHotReloadEventState::Alpha;
+	}
 }
 /** @end */
 
@@ -47,6 +50,9 @@ class UHotReloadEventCarrier : UObject
 	UPROPERTY()
 	EHotReloadEventState State;
 
-	default State = EHotReloadEventState::Gamma;
+	UHotReloadEventCarrier()
+	{
+		State = EHotReloadEventState::Gamma;
+	}
 }
 /** @end */

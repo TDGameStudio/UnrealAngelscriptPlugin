@@ -12,7 +12,7 @@
 // Oracle: RunDelegate(40) -> 41, LastValue 40, BeginPlayCount 1. FixtureIsolated.
 
 /** Delegate FHotReloadRuntimeCompute: carries (int Value) for this reload scenario. */
-delegate int FHotReloadRuntimeCompute(int Value);
+DECLARE_DYNAMIC_DELEGATE_RetVal_OneParam(int, FHotReloadRuntimeCompute, int, Value);
 
 UCLASS()
 class AHotReloadDelegateRuntimeBlueprintParent : AActor
@@ -31,7 +31,7 @@ class AHotReloadDelegateRuntimeBlueprintParent : AActor
 	void BeginPlay()
 	{
 		BeginPlayCount += 1;
-		OnCompute.BindUFunction(this, n"HandleCompute");
+		OnCompute.BindUFunction(this, FName("HandleCompute"));
 	}
 
 	/** Handles the compute callback. */
@@ -57,7 +57,7 @@ class AHotReloadDelegateRuntimeBlueprintParent : AActor
  * @summary HotReload VersionPair Version_02. Soft body update of HandleCompute.
  */
 /** Delegate FHotReloadRuntimeCompute: carries (int Value) for this reload scenario. */
-delegate int FHotReloadRuntimeCompute(int Value);
+DECLARE_DYNAMIC_DELEGATE_RetVal_OneParam(int, FHotReloadRuntimeCompute, int, Value);
 
 UCLASS()
 class AHotReloadDelegateRuntimeBlueprintParent : AActor
@@ -76,7 +76,7 @@ class AHotReloadDelegateRuntimeBlueprintParent : AActor
 	void BeginPlay()
 	{
 		BeginPlayCount += 1;
-		OnCompute.BindUFunction(this, n"HandleCompute");
+		OnCompute.BindUFunction(this, FName("HandleCompute"));
 	}
 
 	/** Handles the compute callback. */
@@ -102,7 +102,7 @@ class AHotReloadDelegateRuntimeBlueprintParent : AActor
  * @summary HotReload VersionPair Version_03. Property specifier change on OnCompute.
  */
 /** Delegate FHotReloadRuntimeCompute: carries (int Value) for this reload scenario. */
-delegate int FHotReloadRuntimeCompute(int Value);
+DECLARE_DYNAMIC_DELEGATE_RetVal_OneParam(int, FHotReloadRuntimeCompute, int, Value);
 
 UCLASS()
 class AHotReloadDelegateRuntimeBlueprintParent : AActor
@@ -121,7 +121,7 @@ class AHotReloadDelegateRuntimeBlueprintParent : AActor
 	void BeginPlay()
 	{
 		BeginPlayCount += 1;
-		OnCompute.BindUFunction(this, n"HandleCompute");
+		OnCompute.BindUFunction(this, FName("HandleCompute"));
 	}
 
 	/** Handles the compute callback. */
@@ -147,7 +147,7 @@ class AHotReloadDelegateRuntimeBlueprintParent : AActor
  * @summary HotReload VersionPair Version_04. Delegate signature adds Bonus.
  */
 /** Delegate FHotReloadRuntimeCompute: carries (int Value, int Bonus) for this reload scenario. */
-delegate int FHotReloadRuntimeCompute(int Value, int Bonus);
+DECLARE_DYNAMIC_DELEGATE_RetVal_TwoParams(int, FHotReloadRuntimeCompute, int, Value, int, Bonus);
 
 UCLASS()
 class AHotReloadDelegateRuntimeBlueprintParent : AActor
@@ -166,7 +166,7 @@ class AHotReloadDelegateRuntimeBlueprintParent : AActor
 	void BeginPlay()
 	{
 		BeginPlayCount += 1;
-		OnCompute.BindUFunction(this, n"HandleCompute");
+		OnCompute.BindUFunction(this, FName("HandleCompute"));
 	}
 
 	/** Handles the compute callback. */
@@ -177,13 +177,18 @@ class AHotReloadDelegateRuntimeBlueprintParent : AActor
 		return LastValue + 5;
 	}
 
+	void RebindCompute()
+	{
+		OnCompute.BindUFunction(this, FName("HandleCompute"));
+	}
+
 	/** Runs the delegate path and returns the observed result. */
 	UFUNCTION()
 	int RunDelegate(int Value)
 	{
 		if (!OnCompute.IsBound())
 		{
-			OnCompute.BindUFunction(this, n"HandleCompute");
+			RebindCompute();
 		}
 
 		return OnCompute.Execute(Value, 7);

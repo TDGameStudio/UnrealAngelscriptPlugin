@@ -92,7 +92,7 @@ struct FBindFixture_RuntimeRotatorFunctionCoverageTests_RotatorFunctionCoverage_
 	{
 		FRuntimeLiteralFixture GlobalRuntime(*TestRunner);
 		const FString GlobalSource = TEXT(R"AS(
-		FVector AcceptRotatorIn(FRotator&in r)
+		FVector AcceptRotatorIn(FRotator& r)
 		{
 			return r.Vector();
 		}
@@ -102,7 +102,7 @@ struct FBindFixture_RuntimeRotatorFunctionCoverageTests_RotatorFunctionCoverage_
 		if (!Module) return;
 
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FVector AcceptRotatorIn(FRotator&in)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FVector AcceptRotatorIn(FRotator&)"));
 			FRotator Input = FRotator(0, 90, 0);
 			Invoker.AddArgRef(Input);
 			FVector Result = FVector::ZeroVector;
@@ -118,12 +118,12 @@ struct FBindFixture_RuntimeRotatorFunctionCoverageTests_RotatorFunctionCoverage_
 	{
 		FRuntimeLiteralFixture GlobalRuntime(*TestRunner);
 		const FString GlobalSource = TEXT(R"AS(
-		void WriteRotator(FRotator&out r)
+		void WriteRotator(FRotator& r)
 		{
 			r = FRotator(45, 90, 180);
 		}
 
-		void WriteMultipleRotators(FRotator&out a, FRotator&out b)
+		void WriteMultipleRotators(FRotator& a, FRotator& b)
 		{
 			a = FRotator::ZeroRotator;
 			b = FRotator(10, 20, 30);
@@ -134,14 +134,14 @@ struct FBindFixture_RuntimeRotatorFunctionCoverageTests_RotatorFunctionCoverage_
 		if (!Module) return;
 
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteRotator(FRotator&out)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteRotator(FRotator&)"));
 			FRotator OutValue = FRotator::ZeroRotator;
 			Invoker.AddArgRef(OutValue);
 			ASSERT_THAT(IsTrue(Invoker.Execute()));
 			TestRunner->TestEqual(TEXT("FRotator &out parameter"), OutValue, FRotator(45, 90, 180));
 		}
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteMultipleRotators(FRotator&out, FRotator&out)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteMultipleRotators(FRotator&, FRotator&)"));
 			FRotator OutA = FRotator::ZeroRotator, OutB = FRotator::ZeroRotator;
 			Invoker.AddArgRef(OutA).AddArgRef(OutB);
 			ASSERT_THAT(IsTrue(Invoker.Execute()));
@@ -157,7 +157,7 @@ struct FBindFixture_RuntimeRotatorFunctionCoverageTests_RotatorFunctionCoverage_
 	{
 		FRuntimeLiteralFixture GlobalRuntime(*TestRunner);
 		const FString GlobalSource = TEXT(R"AS(
-		void ScaleRotator(FRotator&inout r, float scale)
+		void ScaleRotator(FRotator& r, float scale)
 		{
 			r = r * scale;
 		}
@@ -167,7 +167,7 @@ struct FBindFixture_RuntimeRotatorFunctionCoverageTests_RotatorFunctionCoverage_
 		if (!Module) return;
 
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void ScaleRotator(FRotator&inout, float)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void ScaleRotator(FRotator&, float)"));
 			FRotator Value = FRotator(10, 20, 30);
 			Invoker.AddArgRef(Value).AddArg(2.0);
 			ASSERT_THAT(IsTrue(Invoker.Execute()));
@@ -289,7 +289,7 @@ struct FBindFixture_RuntimeRotatorFunctionCoverageTests_RotatorFunctionCoverage_
 				}
 
 				UFUNCTION()
-				void WriteOut(FRotator&out result)
+				void WriteOut(FRotator& result)
 				{
 					result = FRotator(30, 60, 90);
 				}
@@ -347,7 +347,7 @@ struct FBindFixture_RuntimeRotatorFunctionCoverageTests_RotatorFunctionCoverage_
 			return Values;
 		}
 
-		FRotator SumRotatorArray(const TArray<FRotator>&in Values)
+		FRotator SumRotatorArray(const TArray<FRotator>& Values)
 		{
 			FRotator Total = FRotator::ZeroRotator;
 			for (int Index = 0; Index < Values.Num(); ++Index)
@@ -375,7 +375,7 @@ struct FBindFixture_RuntimeRotatorFunctionCoverageTests_RotatorFunctionCoverage_
 			return SumRotatorArray(Values).Equals(FRotator(5, 7, 9), 0.001) ? 1 : 0;
 		}
 
-		FRotator ReadConstRotator(const FRotator&in Value)
+		FRotator ReadConstRotator(const FRotator& Value)
 		{
 			return Value.GetInverse();
 		}
@@ -389,16 +389,16 @@ struct FBindFixture_RuntimeRotatorFunctionCoverageTests_RotatorFunctionCoverage_
 			}
 			{
 				FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("int ValidateArrayInput()"));
-				ASSERT_THAT(AreEqual(1, Invoker.CallAndReturn<int32>(0), TEXT("const TArray<FRotator>&in should pass values inside AS")));
+				ASSERT_THAT(AreEqual(1, Invoker.CallAndReturn<int32>(0), TEXT("const TArray<FRotator>& should pass values inside AS")));
 			}
 			{
-				FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FRotator ReadConstRotator(const FRotator&in)"));
+				FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FRotator ReadConstRotator(const FRotator&)"));
 				FRotator Input(0, 90, 0);
 				Invoker.AddArgRef(Input);
 				FRotator Result = FRotator::ZeroRotator;
-				ASSERT_THAT(IsTrue(Invoker.ExecuteAndExtractStruct(Result), TEXT("const FRotator&in global function should execute")));
-				ASSERT_THAT(IsTrue(Result.Equals(Input.GetInverse(), 0.001), TEXT("const FRotator&in global function should read input without mutation")));
-				ASSERT_THAT(IsTrue(Input.Equals(FRotator(0, 90, 0), 0.001), TEXT("const FRotator&in global function should leave caller value unchanged")));
+				ASSERT_THAT(IsTrue(Invoker.ExecuteAndExtractStruct(Result), TEXT("const FRotator& global function should execute")));
+				ASSERT_THAT(IsTrue(Result.Equals(Input.GetInverse(), 0.001), TEXT("const FRotator& global function should read input without mutation")));
+				ASSERT_THAT(IsTrue(Input.Equals(FRotator(0, 90, 0), 0.001), TEXT("const FRotator& global function should leave caller value unchanged")));
 			}
 		}
 
@@ -424,7 +424,7 @@ struct FBindFixture_RuntimeRotatorFunctionCoverageTests_RotatorFunctionCoverage_
 				}
 
 				UFUNCTION()
-				int AcceptRotatorArray(const TArray<FRotator>&in Values)
+				int AcceptRotatorArray(const TArray<FRotator>& Values)
 				{
 					LastArrayCount = Values.Num();
 					StoredRotator = FRotator::ZeroRotator;
@@ -446,7 +446,7 @@ struct FBindFixture_RuntimeRotatorFunctionCoverageTests_RotatorFunctionCoverage_
 				}
 
 				UFUNCTION()
-				void FillOutRotatorArray(TArray<FRotator>&out Result)
+				void FillOutRotatorArray(TArray<FRotator>& Result)
 				{
 					Result.Add(FRotator::ZeroRotator);
 					Result.Add(FRotator(30, 60, 90));
@@ -520,17 +520,17 @@ struct FBindFixture_RuntimeRotatorFunctionCoverageTests_RotatorFunctionCoverage_
 		{
 			FBoundValueUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("FillOutRotatorArray"));
 			Invoker.AddParam<TArray<FRotator>>(TArray<FRotator>());
-			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("TArray<FRotator>&out UFUNCTION should execute")));
+			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("TArray<FRotator>& UFUNCTION should execute")));
 
 			TArray<FRotator> OutValues;
-			ASSERT_THAT(IsTrue(Invoker.ReadParamAfterCall<TArray<FRotator>>(0, OutValues), TEXT("TArray<FRotator>&out UFUNCTION should copy output buffer back")));
-			ASSERT_THAT(AreEqual(2, OutValues.Num(), TEXT("TArray<FRotator>&out should contain two elements")));
-			ASSERT_THAT(IsTrue(OutValues.IsValidIndex(1), TEXT("TArray<FRotator>&out should expose second element")));
+			ASSERT_THAT(IsTrue(Invoker.ReadParamAfterCall<TArray<FRotator>>(0, OutValues), TEXT("TArray<FRotator>& UFUNCTION should copy output buffer back")));
+			ASSERT_THAT(AreEqual(2, OutValues.Num(), TEXT("TArray<FRotator>& should contain two elements")));
+			ASSERT_THAT(IsTrue(OutValues.IsValidIndex(1), TEXT("TArray<FRotator>& should expose second element")));
 			if (!OutValues.IsValidIndex(1))
 			{
 				return;
 			}
-			ASSERT_THAT(IsTrue(OutValues[1].Equals(FRotator(30, 60, 90), 0.001), TEXT("TArray<FRotator>&out should preserve written rotator")));
+			ASSERT_THAT(IsTrue(OutValues[1].Equals(FRotator(30, 60, 90), 0.001), TEXT("TArray<FRotator>& should preserve written rotator")));
 		}
 	}
 };

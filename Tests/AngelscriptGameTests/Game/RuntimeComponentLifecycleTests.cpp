@@ -326,7 +326,7 @@ struct FBindFixture_RuntimeComponentLifecycleTests_ComponentLifecycles_0 : ::Ang
 				void BeginPlay()
 				{
 					ActorBeginPlayOrder = 1;
-					Tags.Add(n"ActorBeginPlayRan");
+					Tags.Add(FName("ActorBeginPlayRan"));
 				}
 			}
 			)AS");
@@ -397,7 +397,7 @@ struct FBindFixture_RuntimeComponentLifecycleTests_ComponentLifecycles_0 : ::Ang
 					AActor Owner = GetOwner();
 					if (Owner != nullptr)
 					{
-						Owner.Tags.Add(n"RootBeginPlay");
+						Owner.Tags.Add(FName("RootBeginPlay"));
 						BeginPlayOrder = Owner.Tags.Num();
 					}
 				}
@@ -415,7 +415,7 @@ struct FBindFixture_RuntimeComponentLifecycleTests_ComponentLifecycles_0 : ::Ang
 					AActor Owner = GetOwner();
 					if (Owner != nullptr)
 					{
-						Owner.Tags.Add(n"ChildBeginPlay");
+						Owner.Tags.Add(FName("ChildBeginPlay"));
 						BeginPlayOrder = Owner.Tags.Num();
 					}
 				}
@@ -433,7 +433,7 @@ struct FBindFixture_RuntimeComponentLifecycleTests_ComponentLifecycles_0 : ::Ang
 					AActor Owner = GetOwner();
 					if (Owner != nullptr)
 					{
-						Owner.Tags.Add(n"LaterBeginPlay");
+						Owner.Tags.Add(FName("LaterBeginPlay"));
 						BeginPlayOrder = Owner.Tags.Num();
 					}
 				}
@@ -451,7 +451,7 @@ struct FBindFixture_RuntimeComponentLifecycleTests_ComponentLifecycles_0 : ::Ang
 					AActor Owner = GetOwner();
 					if (Owner != nullptr)
 					{
-						Owner.Tags.Add(n"DynamicBeginPlay");
+						Owner.Tags.Add(FName("DynamicBeginPlay"));
 						BeginPlayOrder = Owner.Tags.Num();
 					}
 				}
@@ -493,14 +493,14 @@ struct FBindFixture_RuntimeComponentLifecycleTests_ComponentLifecycles_0 : ::Ang
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Tags.Add(n"ActorBeginPlay");
+					Tags.Add(FName("ActorBeginPlay"));
 					ActorBeginPlayOrder = Tags.Num();
 				}
 
 				UFUNCTION()
 				void CreateRuntimeProbe()
 				{
-					DynamicProbe = UCoverageDynamicLifecycleComponent::Create(this, n"DynamicProbe");
+					DynamicProbe = UCoverageDynamicLifecycleComponent::Create(this, FName("DynamicProbe"));
 					if (DynamicProbe == nullptr)
 					{
 						return;

@@ -247,7 +247,7 @@ public:
 					{
 						UWorld World = GetWorld();
 						FScriptTraceDelegate LineDelegate;
-						LineDelegate.BindUFunction(this, n"HandleLineTrace");
+						LineDelegate.BindUFunction(this, FName("HandleLineTrace"));
 						LineHandle = World.AsyncLineTraceByChannel(
 							EAsyncTraceType::Single,
 							FVector(-200.0f, 0.0f, 0.0f),
@@ -261,7 +261,7 @@ public:
 
 						FCollisionShape Shape = FCollisionShape::MakeBox(FVector(30.0f, 30.0f, 30.0f));
 						FScriptOverlapDelegate OverlapDelegate;
-						OverlapDelegate.BindUFunction(this, n"HandleOverlapTrace");
+						OverlapDelegate.BindUFunction(this, FName("HandleOverlapTrace"));
 						OverlapHandle = World.AsyncOverlapByChannel(
 							FVector::ZeroVector,
 							FQuat::Identity,

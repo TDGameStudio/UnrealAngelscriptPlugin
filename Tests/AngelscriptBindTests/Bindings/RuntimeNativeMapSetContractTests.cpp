@@ -177,9 +177,9 @@ struct FBindFixture_RuntimeNativeMapSetContractTests_NativeMapSetContracts_0 : :
     void NonComparableMapValuesReportTheOriginalDiagnostic()
     { ExpectNativeException(TEXT("struct Payload { int Value=1; } int Run() { Payload P; TMap<int,Payload> Left; TMap<int,Payload> Right; Left.Add(1,P); Right.Add(1,P); return Left==Right?1:0; }"),TEXT("Cannot compare map key/value type for equality.")); }
     void EqualityPreventsReentrantMutationOfLeft()
-    { ExpectNativeException(TEXT("struct Payload { int Value=1; bool opEquals(const Payload&in Other) const { Left.Add(9,Payload()); return Value==Other.Value; } } TMap<int,Payload> Left; TMap<int,Payload> Right; int Run() { Payload P; Left.Add(1,P); Right.Add(1,P); return Left==Right?1:0; }"),TEXT("Cannot modify a container during a read copy.")); }
+    { ExpectNativeException(TEXT("struct Payload { int Value=1; bool opEquals(const Payload& Other) const { Left.Add(9,Payload()); return Value==Other.Value; } } TMap<int,Payload> Left; TMap<int,Payload> Right; int Run() { Payload P; Left.Add(1,P); Right.Add(1,P); return Left==Right?1:0; }"),TEXT("Cannot modify a container during a read copy.")); }
     void EqualityPreventsReentrantMutationOfRight()
-    { ExpectNativeException(TEXT("struct Payload { int Value=1; bool opEquals(const Payload&in Other) const { Right.Add(9,Payload()); return Value==Other.Value; } } TMap<int,Payload> Left; TMap<int,Payload> Right; int Run() { Payload P; Left.Add(1,P); Right.Add(1,P); return Left==Right?1:0; }"),TEXT("Cannot modify a container during a read copy.")); }
+    { ExpectNativeException(TEXT("struct Payload { int Value=1; bool opEquals(const Payload& Other) const { Right.Add(9,Payload()); return Value==Other.Value; } } TMap<int,Payload> Left; TMap<int,Payload> Right; int Run() { Payload P; Left.Add(1,P); Right.Add(1,P); return Left==Right?1:0; }"),TEXT("Cannot modify a container during a read copy.")); }
 };
 
 TEST_CASE("AngelscriptBind.Bindings.NativeMapSetContracts.SetEqualityIgnoresInsertionOrderAndHoles", "[Bindings][NativeMapSetContracts]")

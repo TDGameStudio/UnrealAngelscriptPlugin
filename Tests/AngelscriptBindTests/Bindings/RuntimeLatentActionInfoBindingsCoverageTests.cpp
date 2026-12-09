@@ -76,7 +76,7 @@ public:
 			int LatentInfo_ExplicitConstructor()
 			{
 				UObject CallbackTarget;
-				FLatentActionInfo Info(7, 11, n"Done", CallbackTarget);
+				FLatentActionInfo Info(7, 11, FName("Done"), CallbackTarget);
 				return Info.Linkage + Info.UUID;
 			}
 			)AS"));

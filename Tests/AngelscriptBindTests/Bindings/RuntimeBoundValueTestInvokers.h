@@ -117,6 +117,9 @@ namespace AngelscriptBoundValueTest
 		for (FString& Param : Params)
 		{
 			Param.ReplaceInline(TEXT(" "), TEXT(""));
+			Param.ReplaceInline(TEXT("&inout"), TEXT("&"));
+			Param.ReplaceInline(TEXT("&in"), TEXT("&"));
+			Param.ReplaceInline(TEXT("&out"), TEXT("&"));
 			if (Param == TEXT("float")) Param = FloatType;
 			if (Param == TEXT("double")) Param = TEXT("float64");
 			if (Param == TEXT("int32")) Param = TEXT("int");
@@ -142,12 +145,9 @@ namespace AngelscriptBoundValueTest
 				// The callable metadata preserves which references were authored as values.
 				const asDWORD Reference = BorrowsAuthoredValue(*Function, ParamIndex) ? 0 : Flags & asTM_INOUTREF;
 				if (Reference && (Flags & asTM_CONST)) Param = TEXT("const") + Param;
-				switch (Reference)
+				if (Reference != 0)
 				{
-				case asTM_INREF: Param += TEXT("&in"); break;
-				case asTM_OUTREF: Param += TEXT("&out"); break;
-				case asTM_INOUTREF: Param += TEXT("&inout"); break;
-				default: break;
+					Param += TEXT("&");
 				}
 				if (Param != Params[ParamIndex]) { bMatches = false; break; }
 			}

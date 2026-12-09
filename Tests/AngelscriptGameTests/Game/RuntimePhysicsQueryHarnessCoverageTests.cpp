@@ -90,7 +90,7 @@ struct FBindFixture_RuntimePhysicsQueryHarnessCoverageTests_PhysicsQueryHarnessC
 					FVector End = Start + FVector(0, 0, -1000);
 
 					FHitResult Hit;
-					FCollisionQueryParams QueryParams(n"CoverageHitResultTrace", true, this);
+					FCollisionQueryParams QueryParams(FName("CoverageHitResultTrace"), true, this);
 					FCollisionResponseParams ResponseParams(ECollisionResponse::ECR_Block);
 					GetWorld().LineTraceSingleByChannel(Hit, Start, End, ECollisionChannel::ECC_Visibility, QueryParams, ResponseParams);
 
@@ -103,7 +103,7 @@ struct FBindFixture_RuntimePhysicsQueryHarnessCoverageTests_PhysicsQueryHarnessC
 					ManualHit.Time = 0.5f;
 					ManualHit.ImpactPoint = FVector(11, 22, 33);
 					ManualHit.ImpactNormal = FVector(0, 1, 0);
-					ManualHit.BoneName = n"CoverageBone";
+					ManualHit.BoneName = FName("CoverageBone");
 					ManualHit.SetPhysMaterial(nullptr);
 
 					BlockingHitChecked = ManualHit.GetbBlockingHit();
@@ -117,7 +117,7 @@ struct FBindFixture_RuntimePhysicsQueryHarnessCoverageTests_PhysicsQueryHarnessC
 					ImpactPointChecked = ManualHit.ImpactPoint.Equals(FVector(11, 22, 33), 0.01f);
 					ImpactNormalChecked = ManualHit.ImpactNormal.Equals(FVector(0, 1, 0), 0.01f);
 					TimeChecked = (ManualHit.Time > 0.49f && ManualHit.Time < 0.51f);
-					BoneNameChecked = (ManualHit.BoneName == n"CoverageBone");
+					BoneNameChecked = (ManualHit.BoneName == FName("CoverageBone"));
 					PhysMaterialChecked = (ManualHit.GetPhysMaterial() == nullptr);
 
 					FVector ImpactPt = Hit.ImpactPoint;
@@ -204,8 +204,8 @@ struct FBindFixture_RuntimePhysicsQueryHarnessCoverageTests_PhysicsQueryHarnessC
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					FCollisionQueryParams QueryParams(n"CoverageQueryContainer", true, this);
-					QueryParams.OwnerTag = n"CoverageOwner";
+					FCollisionQueryParams QueryParams(FName("CoverageQueryContainer"), true, this);
+					QueryParams.OwnerTag = FName("CoverageOwner");
 					QueryParams.bFindInitialOverlaps = true;
 					QueryParams.bIgnoreBlocks = false;
 					QueryParams.bIgnoreTouches = false;
@@ -218,8 +218,8 @@ struct FBindFixture_RuntimePhysicsQueryHarnessCoverageTests_PhysicsQueryHarnessC
 					QueryParams.AddIgnoredComponents(IgnoredComponents);
 
 					QueryParamsRoundTripped =
-						QueryParams.TraceTag == n"CoverageQueryContainer"
-						&& QueryParams.OwnerTag == n"CoverageOwner"
+						QueryParams.TraceTag == FName("CoverageQueryContainer")
+						&& QueryParams.OwnerTag == FName("CoverageOwner")
 						&& QueryParams.bTraceComplex
 						&& QueryParams.bFindInitialOverlaps
 						&& QueryParams.MobilityType == EQueryMobilityType::Dynamic
@@ -229,12 +229,12 @@ struct FBindFixture_RuntimePhysicsQueryHarnessCoverageTests_PhysicsQueryHarnessC
 					FCollisionEnabledMask QueryOnlyMask(ECollisionEnabled::QueryOnly);
 					CollisionEnabledMaskRoundTripped = QueryOnlyMask.Bits != 0;
 
-					FComponentQueryParams ComponentParams(n"CoverageComponentQuery", this, QueryOnlyMask);
-					ComponentParams.TraceTag = n"CoverageComponentTrace";
+					FComponentQueryParams ComponentParams(FName("CoverageComponentQuery"), this, QueryOnlyMask);
+					ComponentParams.TraceTag = FName("CoverageComponentTrace");
 					ComponentParams.ShapeCollisionMask = QueryOnlyMask;
 					ComponentParams.AddIgnoredComponent(Sphere);
 					ComponentQueryParamsRoundTripped =
-						ComponentParams.TraceTag == n"CoverageComponentTrace"
+						ComponentParams.TraceTag == FName("CoverageComponentTrace")
 						&& ComponentParams.ShapeCollisionMask.Bits == QueryOnlyMask.Bits
 						&& ComponentParams.GetIgnoredComponents().Num() > 0;
 

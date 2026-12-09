@@ -354,8 +354,8 @@ class URuntimeNativeValueCaller
         const bool Started = Fixture.Start(TEXT(R"AS(
 class URuntimeScriptValueProvider : UObject, URuntimeValueInterface
 {
-    UFUNCTION() URuntimeQueryInterface EchoInterface(URuntimeQueryInterface&in Value) { return Value; }
-    UFUNCTION() void ReplaceInterface(URuntimeQueryInterface& Value, URuntimeQueryInterface&in Replacement) { Value = Replacement; }
+    UFUNCTION() URuntimeQueryInterface EchoInterface(URuntimeQueryInterface& Value) { return Value; }
+    UFUNCTION() void ReplaceInterface(URuntimeQueryInterface& Value, URuntimeQueryInterface& Replacement) { Value = Replacement; }
 }
 )AS"));
         ASSERT_THAT(IsTrue(Started, *Fixture.Error));

@@ -61,14 +61,14 @@ public:
 
 			int ExerciseInputSettings(UInputSettings Settings)
 			{
-				FName UniqueAction = Settings.GetUniqueActionName(n"Action");
-				FName UniqueAxis = Settings.GetUniqueAxisName(n"Axis");
+				FName UniqueAction = Settings.GetUniqueActionName(FName("Action"));
+				FName UniqueAxis = Settings.GetUniqueAxisName(FName("Axis"));
 				int Count = Settings.GetActionMappings().Num();
 				Count += Settings.GetAxisMappings().Num();
 				Count += Settings.GetSpeechMappings().Num();
-				Count += Settings.DoesActionExist(n"Action") ? 1 : 0;
-				Count += Settings.DoesAxisExist(n"Axis") ? 1 : 0;
-				Count += Settings.DoesSpeechExist(n"Speech") ? 1 : 0;
+				Count += Settings.DoesActionExist(FName("Action")) ? 1 : 0;
+				Count += Settings.DoesAxisExist(FName("Axis")) ? 1 : 0;
+				Count += Settings.DoesSpeechExist(FName("Speech")) ? 1 : 0;
 				return Count + (UniqueAction == UniqueAction ? 1 : 0) + (UniqueAxis == UniqueAxis ? 1 : 0);
 			}
 

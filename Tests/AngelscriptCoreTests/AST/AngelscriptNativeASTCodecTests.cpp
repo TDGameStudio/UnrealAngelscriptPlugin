@@ -957,8 +957,8 @@ namespace TypedASTCodecTests
 		FRootWireOffsets Offsets;
 		CHECK(LocateRootWireOffsets(Bytes, Offsets));
 		CHECK(Offsets.FirstCrossKind != INDEX_NONE);
-		// UserConversion is appended after Access as v7 payload tag 38.
-		CHECK(Bytes[Offsets.PayloadTag] == static_cast<uint8>(38));
+		// UserConversion is appended after ReservedLegacyAccessSpecifierDecl as payload tag 37.
+		CHECK(Bytes[Offsets.PayloadTag] == static_cast<uint8>(37));
 
 		AS_NAMESPACE_QUALIFIER asCASTProjection Decoded = Projection;
 		TArray<uint8> InvalidMode = Bytes;

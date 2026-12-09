@@ -15,7 +15,10 @@ class AHotReloadPIEBeforeGameMode : AGameModeBase
 UCLASS(Blueprintable, NotPlaceable)
 class AHotReloadPIEBeforeLevelScript : ALevelScriptActor
 {
-	default SetReplicates(false);
+	AHotReloadPIEBeforeLevelScript()
+	{
+		SetReplicates(false);
+	}
 
 	/** Returns the value. */
 	UFUNCTION()
@@ -39,7 +42,10 @@ class AHotReloadPIEBeforeGameMode : AGameModeBase
 UCLASS(Blueprintable, NotPlaceable)
 class AHotReloadPIEBeforeLevelScript : ALevelScriptActor
 {
-	default SetReplicates(false);
+	AHotReloadPIEBeforeLevelScript()
+	{
+		SetReplicates(false);
+	}
 
 	/** Returns the value. */
 	UFUNCTION()

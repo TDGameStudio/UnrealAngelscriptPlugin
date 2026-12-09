@@ -25,14 +25,14 @@ class AHotReloadLifecycleTarget : AActor
 	void BeginPlay()
 	{
 		BeginPlayCount += 1;
-		Log(n"HotReloadLifecycleTests", "V1 BeginPlay Count=" + BeginPlayCount + " PersistentCounter=" + PersistentCounter);
+		UE_LOGFMT(HotReloadLifecycleTests, Log, "V1 BeginPlay Count={} PersistentCounter={}", BeginPlayCount, PersistentCounter);
 	}
 
 	/** Returns the value. */
 	UFUNCTION()
 	int GetValue()
 	{
-		Log(n"HotReloadLifecycleTests", "V1 GetValue PersistentCounter=" + PersistentCounter);
+		UE_LOGFMT(HotReloadLifecycleTests, Log, "V1 GetValue PersistentCounter={}", PersistentCounter);
 		return PersistentCounter;
 	}
 }
@@ -57,7 +57,7 @@ class AHotReloadLifecycleTarget : AActor
 	void BeginPlay()
 	{
 		BeginPlayCount += 1;
-		Log(n"HotReloadLifecycleTests", "V2 BeginPlay Count=" + BeginPlayCount + " PersistentCounter=" + PersistentCounter);
+		UE_LOGFMT(HotReloadLifecycleTests, Log, "V2 BeginPlay Count={} PersistentCounter={}", BeginPlayCount, PersistentCounter);
 	}
 
 	/** Returns the value. */
@@ -65,7 +65,7 @@ class AHotReloadLifecycleTarget : AActor
 	int GetValue()
 	{
 		int Result = PersistentCounter + 1;
-		Log(n"HotReloadLifecycleTests", "V2 GetValue PersistentCounter=" + PersistentCounter + " Result=" + Result);
+		UE_LOGFMT(HotReloadLifecycleTests, Log, "V2 GetValue PersistentCounter={} Result={}", PersistentCounter, Result);
 		return Result;
 	}
 }

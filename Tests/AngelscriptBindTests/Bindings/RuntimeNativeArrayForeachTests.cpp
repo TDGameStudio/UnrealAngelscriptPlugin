@@ -102,23 +102,23 @@ struct FBindFixture_RuntimeNativeArrayForeachTests_NativeArrayForeach_0 : ::Ange
         int32 Result = -99; ASSERT_THAT(IsTrue(Fixture.Run(Result), *Fixture.Error)); ASSERT_THAT(AreEqual(Expected, Result));
     }
     void PrimitiveValuesIterateInOrder()
-    { ExpectRun(TEXT("int Run() { TArray<int> Values; Values.Add(2); Values.Add(3); int Sum=0; foreach(int Value : Values) { Sum=Sum*10+Value; } return Sum; }"),23); }
+    { ExpectRun(TEXT("int Run() { TArray<int> Values; Values.Add(2); Values.Add(3); int Sum=0; for (int Value : Values) { Sum=Sum*10+Value; } return Sum; }"),23); }
     void EmptyRangeDoesNotEnterBody()
-    { ExpectRun(TEXT("int Run() { TArray<int> Values; int Count=0; foreach(int Value : Values) { Count++; } return Count; }"),0); }
+    { ExpectRun(TEXT("int Run() { TArray<int> Values; int Count=0; for (int Value : Values) { Count++; } return Count; }"),0); }
     void KeysBreakAndContinueUseTheActualIndex()
-    { ExpectRun(TEXT("int Run() { TArray<int> Values; Values.Add(4); Values.Add(8); Values.Add(12); Values.Add(16); int Sum=0; foreach(int Value, int Key : Values) { if(Key==0) continue; Sum += Value+Key; if(Key==2) break; } return Sum; }"),23); }
+    { ExpectRun(TEXT("int Run() { TArray<int> Values; Values.Add(4); Values.Add(8); Values.Add(12); Values.Add(16); int Sum=0; for (int Value, int Key : Values) { if(Key==0) continue; Sum += Value+Key; if(Key==2) break; } return Sum; }"),23); }
     void MutableReferencesUpdateTheOriginalArray()
-    { ExpectRun(TEXT("int Run() { TArray<int> Values; Values.Add(2); Values.Add(4); foreach(int& Value : Values) { Value += 3; } return Values[0]+Values[1]; }"),12); }
+    { ExpectRun(TEXT("int Run() { TArray<int> Values; Values.Add(2); Values.Add(4); for (int& Value : Values) { Value += 3; } return Values[0]+Values[1]; }"),12); }
     void ReferenceHandlesPreserveIdentityAndNull()
-    { ExpectRun(TEXT("class Node { int Value=7; } int Run() { Node@ Original=Node(); TArray<Node@> Values; Values.Add(nullptr); Values.Add(Original); int Mask=0; foreach(Node@ Value : Values) { if(Value==nullptr) Mask|=1; else if(Value==Original) { Value.Value=11; Mask|=2; } } return Mask+Original.Value; }"),14); }
+    { ExpectRun(TEXT("class Node { int Value=7; } int Run() { Node@ Original=Node(); TArray<Node@> Values; Values.Add(nullptr); Values.Add(Original); int Mask=0; for (Node@ Value : Values) { if(Value==nullptr) Mask|=1; else if(Value==Original) { Value.Value=11; Mask|=2; } } return Mask+Original.Value; }"),14); }
     void TemporaryRangeRunsOnceAcrossSerialization()
-    { ExpectRun(TEXT("int Calls=0; TArray<int> Make() { Calls++; TArray<int> Values; Values.Add(7); Values.Add(9); return Values; } int Run() { int Sum=0; foreach(int Value : Make()) { Sum+=Value; } return Calls*100+Sum; }"),116,true); }
+    { ExpectRun(TEXT("int Calls=0; TArray<int> Make() { Calls++; TArray<int> Values; Values.Add(7); Values.Add(9); return Values; } int Run() { int Sum=0; for (int Value : Make()) { Sum+=Value; } return Calls*100+Sum; }"),116,true); }
     void ConstRangeAllowsValues()
-    { ExpectRun(TEXT("int Sum(const TArray<int>&in Values) { int Total=0; foreach(int Value : Values) { Total+=Value; } return Total; } int Run() { TArray<int> Values; Values.Add(5); return Sum(Values); }"),5); }
+    { ExpectRun(TEXT("int Sum(const TArray<int>& Values) { int Total=0; for (int Value : Values) { Total+=Value; } return Total; } int Run() { TArray<int> Values; Values.Add(5); return Sum(Values); }"),5); }
     void ConstRangeRejectsWritableReferences()
     {
         FNativeArrayForeachFixture Fixture;
-        ASSERT_THAT(IsFalse(Fixture.Start(TEXT("void Run(const TArray<int>&in Values) { foreach(int& Value : Values) { Value=1; } }"))));
+        ASSERT_THAT(IsFalse(Fixture.Start(TEXT("void Run(const TArray<int>& Values) { for (int& Value : Values) { Value=1; } }"))));
         ASSERT_THAT(IsTrue(Fixture.Error.Contains(TEXT("initializer")) || Fixture.Error.Contains(TEXT("const")) || Fixture.Error.Contains(TEXT("foreach-variable")), *Fixture.Error));
     }
 };

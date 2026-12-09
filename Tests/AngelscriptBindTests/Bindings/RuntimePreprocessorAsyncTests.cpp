@@ -790,7 +790,7 @@ class UDeletedFileProbe : UObject
         FConstantProgram Program;
         const bool Ready = Program.Start(*TestRunner, {
             {TEXT("Provider.as"), TEXT("const int Number = 41;")},
-            {TEXT("Consumer.as"), TEXT("UCLASS() class UConstantCarrier : UObject { UPROPERTY() int Stored = Number; } int Read(const int&in Input){return Input + 1;} int Entry(){return Read(Number);}")},
+            {TEXT("Consumer.as"), TEXT("UCLASS() class UConstantCarrier : UObject { UPROPERTY() int Stored = Number; } int Read(const int& Input){return Input + 1;} int Entry(){return Read(Number);}")},
         });
         if (!TestRunner->TestTrue(TEXT("Imported constant reference reaches Runtime Ready"), Ready)) return;
         bool Good = Program.ExecuteEntry(*TestRunner, 42) & Program.VerifyCdo(*TestRunner, 41);

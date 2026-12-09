@@ -19,7 +19,10 @@ class UFullReloadFailureTarget : UObject
 	UPROPERTY()
 	int Value;
 
-	default Value = 7;
+	UFullReloadFailureTarget()
+	{
+		Value = 7;
+	}
 }
 /** @end */
 
@@ -43,8 +46,11 @@ class UFullReloadFailureTarget : UObject
 	UPROPERTY()
 	int PollutedValue;
 
-	default Value = 99;
-	default PollutedValue = 13;
+	UFullReloadFailureTarget()
+	{
+		Value = 99;
+		PollutedValue = 13;
+	}
 
 	/** Returns the missing value. */
 	UFUNCTION()

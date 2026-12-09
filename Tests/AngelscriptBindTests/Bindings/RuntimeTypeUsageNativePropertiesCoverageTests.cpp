@@ -66,7 +66,7 @@ UCLASS()
 class ATypeUsageNativePropertyProbe : AActor
 {
 	UFUNCTION()
-	void Qualifiers(const int&in Input, int&out Output, bool Flag)
+	void Qualifiers(const int& Input, int& Output, bool Flag)
 	{
 		Output = Flag ? Input : 0;
 	}

@@ -17,28 +17,28 @@ struct FBindFixture_RuntimeBoundParameterTransportTests_BoundParameterTransport_
 	{
 		FRuntimeLiteralFixture Runtime(*TestRunner);
 		auto* Module = Compile(*TestRunner, Runtime, TEXT("GenericParameterLookup"), TEXT(R"AS(
-			int Select(const TMap<int, FBox>&in Values, int Key) { return Key; }
-			int Select(const TMap<int, FPlane>&in Values, int Key) { return Key + 1; }
+			int Select(const TMap<int, FBox>& Values, int Key) { return Key; }
+			int Select(const TMap<int, FPlane>& Values, int Key) { return Key + 1; }
 		)AS"));
 		ASSERT_THAT(IsNotNull(Module));
 		if (!Module) return;
-		auto* Boxes = AngelscriptBoundValueTest::FindOriginalGlobal(*Module, TEXT("int Select(const TMap<int, FBox>&in, int)"));
-		auto* Planes = AngelscriptBoundValueTest::FindOriginalGlobal(*Module, TEXT("int Select(const TMap<int, FPlane>&in, int)"));
+		auto* Boxes = AngelscriptBoundValueTest::FindOriginalGlobal(*Module, TEXT("int Select(const TMap<int, FBox>&, int)"));
+		auto* Planes = AngelscriptBoundValueTest::FindOriginalGlobal(*Module, TEXT("int Select(const TMap<int, FPlane>&, int)"));
 		ASSERT_THAT(IsNotNull(Boxes));
 		ASSERT_THAT(IsNotNull(Planes));
 		ASSERT_THAT(IsTrue(Boxes != Planes));
-		ASSERT_THAT(IsNull(AngelscriptBoundValueTest::FindOriginalGlobal(*Module, TEXT("int Select(const TMap<uint, FBox>&in, int)"))));
+		ASSERT_THAT(IsNull(AngelscriptBoundValueTest::FindOriginalGlobal(*Module, TEXT("int Select(const TMap<uint, FBox>&, int)"))));
 	}
 
 	void ConstNativeInputCannotBecomeWritableReference()
 	{
 		FRuntimeLiteralFixture Runtime(*TestRunner);
 		auto* Module = Compile(*TestRunner, Runtime, TEXT("ConstNativeArgumentBoundary"),
-			TEXT("int Mutate(FBox&inout Value) { Value.Min.X = 99.0; return 1; }"));
+			TEXT("int Mutate(FBox& Value) { Value.Min.X = 99.0; return 1; }"));
 		ASSERT_THAT(IsNotNull(Module));
 		if (!Module) return;
 		const FBox Input(FVector(1, 2, 3), FVector(4, 5, 6));
-		AngelscriptBoundValueTest::FBoundValueVmInvoker Invoke(*TestRunner, *Module, TEXT("int Mutate(FBox&inout)"));
+		AngelscriptBoundValueTest::FBoundValueVmInvoker Invoke(*TestRunner, *Module, TEXT("int Mutate(FBox&)"));
 		ASSERT_THAT(IsTrue(Invoke.IsValid()));
 		TestRunner->AddExpectedError(TEXT("Match the original SDK argument type and reference mode"), EAutomationExpectedErrorFlags::Contains, 1);
 		Invoke.AddArgRef(Input);

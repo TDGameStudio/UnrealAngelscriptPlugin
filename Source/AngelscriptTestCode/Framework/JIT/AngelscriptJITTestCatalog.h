@@ -67,9 +67,9 @@ namespace AngelscriptJITTestCatalog
 			{ TEXT("CoreCurated"), TEXT("ControlFlow_If"), TEXT("Language/ControlFlow/If"), TEXT("if"), TEXT("JITSuite_ControlFlow_If.as") },
 			{ TEXT("CoreCurated"), TEXT("ControlFlow_While"), TEXT("Language/ControlFlow/While"), TEXT("while"), TEXT("JITSuite_ControlFlow_While.as") },
 			{ TEXT("CoreCurated"), TEXT("ControlFlow_Switch"), TEXT("Language/ControlFlow/Switch"), TEXT("switch-basic"), TEXT("JITSuite_ControlFlow_Switch.as") },
-			{ TEXT("CoreCurated"), TEXT("TArray_Int"), TEXT("Containers/TArray/AddAndOrder"), TEXT("AddAndOrder"), TEXT("JITSuite_TArray_Int.as") },
-			{ TEXT("CoreCurated"), TEXT("TArray_FVector"), TEXT("Containers/TArray/AddAndOrderFVector"), TEXT("AddAndOrderFVector"), TEXT("JITSuite_TArray_FVector.as") },
-			{ TEXT("CoreCurated"), TEXT("TArray_FString"), TEXT("Containers/TArray/AddAndOrderFString"), TEXT("AddAndOrderFString"), TEXT("JITSuite_TArray_FString.as") },
+			{ TEXT("CoreCurated"), TEXT("TArray_Int"), TEXT("Containers/TArray/Add"), TEXT("AddAndOrder"), TEXT("JITSuite_TArray_Int.as") },
+			{ TEXT("CoreCurated"), TEXT("TArray_FVector"), TEXT("Containers/TArray/Add"), TEXT("AddAndOrder"), TEXT("JITSuite_TArray_FVector.as") },
+			{ TEXT("CoreCurated"), TEXT("TArray_FString"), TEXT("Containers/TArray/Add"), TEXT("AddAndOrder"), TEXT("JITSuite_TArray_FString.as") },
 
 			// 12-Dimension JIT Parity Matrix (Tests/TestCode/Generated/JITParity/)
 			{ TEXT("D1_Primitives"), TEXT("D1_PrimitivesAndOperators"), TEXT("Generated/JITParity/Primitives"), TEXT("Primitives"), TEXT("JITSuite_D1_Primitives.as") },

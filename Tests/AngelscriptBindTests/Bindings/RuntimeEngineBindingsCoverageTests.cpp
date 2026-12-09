@@ -101,43 +101,43 @@ public:
 			int FNameArray_AliasAdd()
 			{
 				FName[] AliasValues;
-				AliasValues.Add(n"Alpha");
-				AliasValues.Add(n"Gamma");
-				return (AliasValues.Num() == 2 && AliasValues[1] == n"Gamma") ? 1 : 0;
+				AliasValues.Add(FName("Alpha"));
+				AliasValues.Add(FName("Gamma"));
+				return (AliasValues.Num() == 2 && AliasValues[1] == FName("Gamma")) ? 1 : 0;
 			}
 
 			int FNameArray_ExplicitAdd()
 			{
 				TArray<FName> ExplicitValues;
-				ExplicitValues.Add(n"Beta");
-				FName Copy = n"Alpha";
+				ExplicitValues.Add(FName("Beta"));
+				FName Copy = FName("Alpha");
 				ExplicitValues.Add(Copy);
-				return (ExplicitValues.Num() == 2 && ExplicitValues[0] == n"Beta" && ExplicitValues[1] == n"Alpha") ? 1 : 0;
+				return (ExplicitValues.Num() == 2 && ExplicitValues[0] == FName("Beta") && ExplicitValues[1] == FName("Alpha")) ? 1 : 0;
 			}
 
 			int FNameArray_Copy()
 			{
 				FName[] AliasValues;
-				AliasValues.Add(n"Alpha");
+				AliasValues.Add(FName("Alpha"));
 				FName Copy = AliasValues[0];
-				return (Copy == n"Alpha") ? 1 : 0;
+				return (Copy == FName("Alpha")) ? 1 : 0;
 			}
 
 			int FNameArray_MemberHolder()
 			{
 				FFNameMemberHolder Holder;
-				Holder.Value = n"Delta";
-				return (Holder.Value == n"Delta") ? 1 : 0;
+				Holder.Value = FName("Delta");
+				return (Holder.Value == FName("Delta")) ? 1 : 0;
 			}
 
 			int FNameArray_Contains()
 			{
 				FName[] AliasValues;
-				AliasValues.Add(n"Alpha");
+				AliasValues.Add(FName("Alpha"));
 				TArray<FName> ExplicitValues;
-				ExplicitValues.Add(n"Beta");
-				ExplicitValues.Add(n"Alpha");
-				return (AliasValues.Contains(n"Alpha") && ExplicitValues.Contains(n"Alpha")) ? 1 : 0;
+				ExplicitValues.Add(FName("Beta"));
+				ExplicitValues.Add(FName("Alpha"));
+				return (AliasValues.Contains(FName("Alpha")) && ExplicitValues.Contains(FName("Alpha"))) ? 1 : 0;
 			}
 			)AS"));
 		if (!Mod.IsValid()) return;
@@ -157,31 +157,31 @@ public:
 			int FNameIdxWB_AliasWriteBack()
 			{
 				FName[] AliasValues;
-				AliasValues.Add(n"Alpha");
-				AliasValues.Add(n"Beta");
+				AliasValues.Add(FName("Alpha"));
+				AliasValues.Add(FName("Beta"));
 				FName Copy = AliasValues[0];
-				AliasValues[0] = n"Omega";
-				return (Copy == n"Alpha" && AliasValues[0] == n"Omega" && AliasValues[1] == n"Beta") ? 1 : 0;
+				AliasValues[0] = FName("Omega");
+				return (Copy == FName("Alpha") && AliasValues[0] == FName("Omega") && AliasValues[1] == FName("Beta")) ? 1 : 0;
 			}
 
 			int FNameIdxWB_ExplicitWriteBack()
 			{
 				TArray<FName> ExplicitValues;
-				ExplicitValues.Add(n"Gamma");
-				ExplicitValues[0] = n"Sigma";
-				return (ExplicitValues[0] == n"Sigma" && ExplicitValues.Num() == 1) ? 1 : 0;
+				ExplicitValues.Add(FName("Gamma"));
+				ExplicitValues[0] = FName("Sigma");
+				return (ExplicitValues[0] == FName("Sigma") && ExplicitValues.Num() == 1) ? 1 : 0;
 			}
 
 			int FNameIdxWB_ContainsAfterMutation()
 			{
 				FName[] AliasValues;
-				AliasValues.Add(n"Alpha");
-				AliasValues[0] = n"Omega";
+				AliasValues.Add(FName("Alpha"));
+				AliasValues[0] = FName("Omega");
 				TArray<FName> ExplicitValues;
-				ExplicitValues.Add(n"Gamma");
-				ExplicitValues[0] = n"Sigma";
-				return (AliasValues.Contains(n"Omega") && !AliasValues.Contains(n"Alpha")
-				&& ExplicitValues.Contains(n"Sigma") && !ExplicitValues.Contains(n"Gamma")) ? 1 : 0;
+				ExplicitValues.Add(FName("Gamma"));
+				ExplicitValues[0] = FName("Sigma");
+				return (AliasValues.Contains(FName("Omega")) && !AliasValues.Contains(FName("Alpha"))
+				&& ExplicitValues.Contains(FName("Sigma")) && !ExplicitValues.Contains(FName("Gamma"))) ? 1 : 0;
 			}
 			)AS"));
 		if (!Mod.IsValid()) return;
@@ -213,12 +213,12 @@ public:
 			int Foreach_FNameExplicit()
 			{
 				TArray<FName> ExplicitNames;
-				ExplicitNames.Add(n"Alpha");
-				ExplicitNames.Add(n"Beta");
+				ExplicitNames.Add(FName("Alpha"));
+				ExplicitNames.Add(FName("Beta"));
 				int NameCount = 0;
 				for (FName Name : ExplicitNames)
 				{
-					if (Name == n"Alpha" || Name == n"Beta")
+					if (Name == FName("Alpha") || Name == FName("Beta"))
 					{
 						NameCount += 1;
 					}

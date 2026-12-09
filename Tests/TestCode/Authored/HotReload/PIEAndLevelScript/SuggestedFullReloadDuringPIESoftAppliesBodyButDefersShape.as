@@ -26,12 +26,14 @@ class AHotReloadPIEDuringSuggestedGameMode : AGameModeBase
 UCLASS(Blueprintable, NotPlaceable)
 class AHotReloadPIEDuringSuggestedLevelScript : ALevelScriptActor
 {
-	default SetReplicates(false);
-
 	UPROPERTY()
 	EHotReloadPIESuggestedState State;
 
-	default State = EHotReloadPIESuggestedState::Alpha;
+	AHotReloadPIEDuringSuggestedLevelScript()
+	{
+		SetReplicates(false);
+		State = EHotReloadPIESuggestedState::Alpha;
+	}
 
 	/** Returns the value. */
 	UFUNCTION()
@@ -66,12 +68,14 @@ class AHotReloadPIEDuringSuggestedGameMode : AGameModeBase
 UCLASS(Blueprintable, NotPlaceable)
 class AHotReloadPIEDuringSuggestedLevelScript : ALevelScriptActor
 {
-	default SetReplicates(false);
-
 	UPROPERTY()
 	EHotReloadPIESuggestedState State;
 
-	default State = EHotReloadPIESuggestedState::Alpha;
+	AHotReloadPIEDuringSuggestedLevelScript()
+	{
+		SetReplicates(false);
+		State = EHotReloadPIESuggestedState::Alpha;
+	}
 
 	/** Returns the value. */
 	UFUNCTION()

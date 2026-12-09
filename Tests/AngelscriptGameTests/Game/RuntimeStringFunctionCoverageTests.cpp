@@ -93,17 +93,17 @@ struct FBindFixture_RuntimeStringFunctionCoverageTests_StringFunctionCoverage_0 
 		FCompileObservation Observation;
 
 		const FString Source = TEXT(R"AS(
-		FString AcceptStringIn(FString&in x)
+		FString AcceptStringIn(FString& x)
 		{
 			return "Received: " + x;
 		}
 
-		FName AcceptNameIn(FName&in x)
+		FName AcceptNameIn(FName& x)
 		{
 			return x;
 		}
 
-		FString AcceptTextIn(FText&in x)
+		FString AcceptTextIn(FText& x)
 		{
 			return x.ToString();
 		}
@@ -119,7 +119,7 @@ struct FBindFixture_RuntimeStringFunctionCoverageTests_StringFunctionCoverage_0 
 		}
 
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FString AcceptStringIn(FString&in)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FString AcceptStringIn(FString&)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("AcceptStringIn should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -132,7 +132,7 @@ struct FBindFixture_RuntimeStringFunctionCoverageTests_StringFunctionCoverage_0 
 			ASSERT_THAT(AreEqual(FString(TEXT("Received: Test")), Result, TEXT("FString &in parameter")));
 		}
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FName AcceptNameIn(FName&in)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FName AcceptNameIn(FName&)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("AcceptNameIn should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -145,7 +145,7 @@ struct FBindFixture_RuntimeStringFunctionCoverageTests_StringFunctionCoverage_0 
 			ASSERT_THAT(AreEqual(FName(TEXT("MyName")), Result, TEXT("FName &in parameter")));
 		}
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FString AcceptTextIn(FText&in)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FString AcceptTextIn(FText&)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("AcceptTextIn should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -169,22 +169,22 @@ struct FBindFixture_RuntimeStringFunctionCoverageTests_StringFunctionCoverage_0 
 		FCompileObservation Observation;
 
 		const FString Source = TEXT(R"AS(
-		void WriteString(FString&out x)
+		void WriteString(FString& x)
 		{
 			x = "Output";
 		}
 
-		void WriteName(FName&out x)
+		void WriteName(FName& x)
 		{
-			x = n"OutputName";
+			x = FName("OutputName");
 		}
 
-		void WriteText(FText&out x)
+		void WriteText(FText& x)
 		{
 			x = FText::FromString("OutputText");
 		}
 
-		void WriteMultiple(FString&out a, FString&out b)
+		void WriteMultiple(FString& a, FString& b)
 		{
 			a = "First";
 			b = "Second";
@@ -201,7 +201,7 @@ struct FBindFixture_RuntimeStringFunctionCoverageTests_StringFunctionCoverage_0 
 		}
 
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteString(FString&out)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteString(FString&)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("WriteString should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -213,7 +213,7 @@ struct FBindFixture_RuntimeStringFunctionCoverageTests_StringFunctionCoverage_0 
 			ASSERT_THAT(AreEqual(FString(TEXT("Output")), OutValue, TEXT("FString &out parameter")));
 		}
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteName(FName&out)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteName(FName&)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("WriteName should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -225,7 +225,7 @@ struct FBindFixture_RuntimeStringFunctionCoverageTests_StringFunctionCoverage_0 
 			ASSERT_THAT(AreEqual(FName(TEXT("OutputName")), OutValue, TEXT("FName &out parameter")));
 		}
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteText(FText&out)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteText(FText&)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("WriteText should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -237,7 +237,7 @@ struct FBindFixture_RuntimeStringFunctionCoverageTests_StringFunctionCoverage_0 
 			ASSERT_THAT(IsTrue(OutValue.EqualTo(FText::FromString(TEXT("OutputText"))), TEXT("FText &out parameter")));
 		}
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteMultiple(FString&out, FString&out)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteMultiple(FString&, FString&)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("WriteMultiple should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -261,20 +261,20 @@ struct FBindFixture_RuntimeStringFunctionCoverageTests_StringFunctionCoverage_0 
 		FCompileObservation Observation;
 
 		const FString Source = TEXT(R"AS(
-		void AppendToString(FString&inout x)
+		void AppendToString(FString& x)
 		{
 			x += " Appended";
 		}
 
-		void ReplaceName(FName&inout x)
+		void ReplaceName(FName& x)
 		{
-			if (x == n"OriginalName")
+			if (x == FName("OriginalName"))
 			{
-				x = n"UpdatedName";
+				x = FName("UpdatedName");
 			}
 		}
 
-		void ReplaceText(FText&inout x)
+		void ReplaceText(FText& x)
 		{
 			if (x.ToString() == "OriginalText")
 			{
@@ -293,7 +293,7 @@ struct FBindFixture_RuntimeStringFunctionCoverageTests_StringFunctionCoverage_0 
 		}
 
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void AppendToString(FString&inout)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void AppendToString(FString&)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("AppendToString should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -305,7 +305,7 @@ struct FBindFixture_RuntimeStringFunctionCoverageTests_StringFunctionCoverage_0 
 			ASSERT_THAT(AreEqual(FString(TEXT("Original Appended")), Value, TEXT("FString &inout parameter modifies in place")));
 		}
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void ReplaceName(FName&inout)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void ReplaceName(FName&)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("ReplaceName should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -317,7 +317,7 @@ struct FBindFixture_RuntimeStringFunctionCoverageTests_StringFunctionCoverage_0 
 			ASSERT_THAT(AreEqual(FName(TEXT("UpdatedName")), Value, TEXT("FName &inout parameter modifies in place")));
 		}
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void ReplaceText(FText&inout)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void ReplaceText(FText&)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("ReplaceText should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -347,7 +347,7 @@ struct FBindFixture_RuntimeStringFunctionCoverageTests_StringFunctionCoverage_0 
 
 		FName ReturnName()
 		{
-			return n"MyName";
+			return FName("MyName");
 		}
 
 		FString ReturnEmpty()
@@ -451,7 +451,7 @@ struct FBindFixture_RuntimeStringFunctionCoverageTests_StringFunctionCoverage_0 
 			return text.ToString();
 		}
 
-		FString NameWithDefault(FName name = n"DefaultName")
+		FString NameWithDefault(FName name = FName("DefaultName"))
 		{
 			return name.ToString();
 		}
@@ -578,7 +578,7 @@ struct FBindFixture_RuntimeStringFunctionCoverageTests_StringFunctionCoverage_0 
 
 		FString CallProcessName()
 		{
-			return Process(n"Test");
+			return Process(FName("Test"));
 		}
 
 		FString CallProcessText()
@@ -683,7 +683,7 @@ struct FBindFixture_RuntimeStringFunctionCoverageTests_StringFunctionCoverage_0 
 				UFUNCTION()
 				FName GetName()
 				{
-					return n"ActorName";
+					return FName("ActorName");
 				}
 
 				UFUNCTION()
@@ -693,7 +693,7 @@ struct FBindFixture_RuntimeStringFunctionCoverageTests_StringFunctionCoverage_0 
 				}
 
 				UFUNCTION()
-				FString DescribeReferences(const FString&in label, FName&in name, FText&in text)
+				FString DescribeReferences(const FString& label, FName& name, FText& text)
 				{
 					return label + "|" + name.ToString() + "|" + text.ToString();
 				}
@@ -711,26 +711,26 @@ struct FBindFixture_RuntimeStringFunctionCoverageTests_StringFunctionCoverage_0 
 				}
 
 				UFUNCTION()
-				FString DefaultName(FName value = n"UFunctionDefaultName")
+				FString DefaultName(FName value = FName("UFunctionDefaultName"))
 				{
 					return value.ToString() + "|Seen";
 				}
 
 				UFUNCTION()
-				void WriteOut(FString&out result)
+				void WriteOut(FString& result)
 				{
 					result = "UFUNCTION Output";
 				}
 
 				UFUNCTION()
-				void WriteNameAndText(FName&out outName, FText&out outText)
+				void WriteNameAndText(FName& outName, FText& outText)
 				{
-					outName = n"UFunctionNameOut";
+					outName = FName("UFunctionNameOut");
 					outText = FText::FromString("UFunctionTextOut");
 				}
 
 				UFUNCTION()
-				void MutateAll(FString&inout label, FName&inout name, FText&inout text)
+				void MutateAll(FString& label, FName& name, FText& text)
 				{
 					label += "|Mutated";
 					name = FName(name.ToString() + "Mutated");
@@ -813,10 +813,10 @@ struct FBindFixture_RuntimeStringFunctionCoverageTests_StringFunctionCoverage_0 
 		{
 			return;
 		}
-		ASSERT_THAT(IsTrue(LabelParam->HasAnyPropertyFlags(CPF_ConstParm), TEXT("const FString&in UFUNCTION parameter should carry CPF_ConstParm")));
-		ASSERT_THAT(IsTrue(LabelParam->HasAnyPropertyFlags(CPF_OutParm), TEXT("const FString&in UFUNCTION parameter should carry CPF_OutParm reference metadata")));
-		ASSERT_THAT(IsTrue(NameParam->HasAnyPropertyFlags(CPF_OutParm), TEXT("FName&in UFUNCTION parameter should carry CPF_OutParm reference metadata")));
-		ASSERT_THAT(IsTrue(TextParam->HasAnyPropertyFlags(CPF_OutParm), TEXT("FText&in UFUNCTION parameter should carry CPF_OutParm reference metadata")));
+		ASSERT_THAT(IsTrue(LabelParam->HasAnyPropertyFlags(CPF_ConstParm), TEXT("const FString& UFUNCTION parameter should carry CPF_ConstParm")));
+		ASSERT_THAT(IsTrue(LabelParam->HasAnyPropertyFlags(CPF_OutParm), TEXT("const FString& UFUNCTION parameter should carry CPF_OutParm reference metadata")));
+		ASSERT_THAT(IsTrue(NameParam->HasAnyPropertyFlags(CPF_OutParm), TEXT("FName& UFUNCTION parameter should carry CPF_OutParm reference metadata")));
+		ASSERT_THAT(IsTrue(TextParam->HasAnyPropertyFlags(CPF_OutParm), TEXT("FText& UFUNCTION parameter should carry CPF_OutParm reference metadata")));
 
 		UFunction* WriteOutFunction = FindOwnBoundFunction(ScriptClass, TEXT("WriteOut"));
 		UFunction* WriteNameAndTextFunction = FindOwnBoundFunction(ScriptClass, TEXT("WriteNameAndText"));

@@ -177,18 +177,18 @@ class AAudioControlActor : AActor
     }
     UFUNCTION() void Parameters()
     {
-        Audio.SetBoolParameter(n"Enabled",true);
-        Audio.SetIntParameter(n"Count",123456);
-        Audio.SetFloatParameter(n"Gain",0.75f);
+        Audio.SetBoolParameter(FName("Enabled"),true);
+        Audio.SetIntParameter(FName("Count"),123456);
+        Audio.SetFloatParameter(FName("Gain"),0.75f);
     }
     UFUNCTION() void UpdateParameters()
     {
-        Audio.SetBoolParameter(n"Enabled",false);
-        Audio.SetIntParameter(n"Count",-123456);
-        Audio.SetFloatParameter(n"Gain",-0.125f);
-        Other.SetBoolParameter(n"Enabled",true);
-        Other.SetIntParameter(n"Count",42);
-        Other.SetFloatParameter(n"Gain",0.5f);
+        Audio.SetBoolParameter(FName("Enabled"),false);
+        Audio.SetIntParameter(FName("Count"),-123456);
+        Audio.SetFloatParameter(FName("Gain"),-0.125f);
+        Other.SetBoolParameter(FName("Enabled"),true);
+        Other.SetIntParameter(FName("Count"),42);
+        Other.SetFloatParameter(FName("Gain"),0.5f);
     }
     UFUNCTION() void ApplyRouting()
     {

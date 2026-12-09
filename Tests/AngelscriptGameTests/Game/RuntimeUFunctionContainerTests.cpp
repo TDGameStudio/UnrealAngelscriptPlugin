@@ -138,7 +138,7 @@ struct FBindFixture_RuntimeUFunctionContainerTests_UFunctionContainers_0 : ::Ang
 				bool bSetInoutSawOriginal = false;
 
 				UFUNCTION(BlueprintCallable, Category="Coverage|Containers")
-				int CountArray(const TArray<int>&in Values)
+				int CountArray(const TArray<int>& Values)
 				{
 					LastArrayCount = Values.Num();
 					int Total = 0;
@@ -150,7 +150,7 @@ struct FBindFixture_RuntimeUFunctionContainerTests_UFunctionContainers_0 : ::Ang
 				}
 
 				UFUNCTION(BlueprintCallable, Category="Coverage|Containers")
-				void FillArray(TArray<int>&out Values)
+				void FillArray(TArray<int>& Values)
 				{
 					Values.Add(7);
 					Values.Add(11);
@@ -162,21 +162,21 @@ struct FBindFixture_RuntimeUFunctionContainerTests_UFunctionContainers_0 : ::Ang
 				{
 					int Alpha = 0;
 					int Beta = 0;
-					Scores.Find(n"Alpha", Alpha);
-					Scores.Find(n"Beta", Beta);
+					Scores.Find(FName("Alpha"), Alpha);
+					Scores.Find(FName("Beta"), Beta);
 					LastMapScore = Alpha + Beta;
 					return LastMapScore + Scores.Num();
 				}
 
 				UFUNCTION(BlueprintCallable, Category="Coverage|Containers")
-				void FillMap(TMap<FName, int>&out Scores)
+				void FillMap(TMap<FName, int>& Scores)
 				{
-					Scores.Add(n"Gamma", 17);
-					Scores.Add(n"Delta", 19);
+					Scores.Add(FName("Gamma"), 17);
+					Scores.Add(FName("Delta"), 19);
 				}
 
 				UFUNCTION(BlueprintCallable, Category="Coverage|Containers")
-				int MutateSet(TSet<int>&inout Values)
+				int MutateSet(TSet<int>& Values)
 				{
 					bSetInoutSawOriginal = Values.Contains(5);
 					Values.Add(42);
@@ -197,8 +197,8 @@ struct FBindFixture_RuntimeUFunctionContainerTests_UFunctionContainers_0 : ::Ang
 				TMap<FName, int> ReturnMap()
 				{
 					TMap<FName, int> Scores;
-					Scores.Add(n"ReturnA", 23);
-					Scores.Add(n"ReturnB", 29);
+					Scores.Add(FName("ReturnA"), 23);
+					Scores.Add(FName("ReturnB"), 29);
 					return Scores;
 				}
 
@@ -504,9 +504,9 @@ class ACoverageUFunctionValuePinActor : AActor
     UFUNCTION() int PayloadInput(FValuePinPayload Value) { return Value.Number; }
     UFUNCTION() int ScalarInput(int Value) { return Value; }
     UFUNCTION() UObject ObjectInput(UObject Value) { return Value; }
-    UFUNCTION() int ExplicitIn(const TMap<FName,int>&in Value) { return Value.Num(); }
-    UFUNCTION() void ExplicitOut(TMap<FName,int>&out Value) { Value.Add(n"Out",17); }
-    UFUNCTION() void ExplicitInOut(TMap<FName,int>&inout Value) { Value.Add(n"InOut",19); }
+    UFUNCTION() int ExplicitIn(const TMap<FName,int>& Value) { return Value.Num(); }
+    UFUNCTION() void ExplicitOut(TMap<FName,int>& Value) { Value.Add(FName("Out"),17); }
+    UFUNCTION() void ExplicitInOut(TMap<FName,int>& Value) { Value.Add(FName("InOut"),19); }
 }
 )AS");
         FUFunctionContainerFixture Fixture;
@@ -562,22 +562,22 @@ class ACoverageUFunctionValuePinActor : AActor
     {
         const FString Source=TEXT(R"AS(
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FValuePinEvent,FName,Label);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FReferencePinEvent,const FName&in,Label);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FReferencePinEvent,const FName&,Label);
 UCLASS()
 class ACoverageUFunctionDelegatePinActor : AActor
 {
     UPROPERTY() FValuePinEvent ValueEvent;
     UPROPERTY() FReferencePinEvent ReferenceEvent;
-    UPROPERTY() FName Input=n"Health";
+    UPROPERTY() FName Input=FName("Health");
     UPROPERTY() FName LastValue;
     UPROPERTY() FName LastReference;
     UPROPERTY() int Fired=0;
     UFUNCTION() void ValueTarget(FName Label) { FName Local=Label; LastValue=Local; Fired++; }
-    UFUNCTION() void ReferenceTarget(const FName&in Label) { FName Local=Label; LastReference=Local; Fired++; }
+    UFUNCTION() void ReferenceTarget(const FName& Label) { FName Local=Label; LastReference=Local; Fired++; }
     UFUNCTION(BlueprintOverride) void BeginPlay()
     {
-        ValueEvent.AddDynamic(this,n"ValueTarget");
-        ReferenceEvent.AddDynamic(this,n"ReferenceTarget");
+        ValueEvent.AddDynamic(this,FName("ValueTarget"));
+        ReferenceEvent.AddDynamic(this,FName("ReferenceTarget"));
         ValueEvent.Broadcast(Input);
         ReferenceEvent.Broadcast(Input);
     }

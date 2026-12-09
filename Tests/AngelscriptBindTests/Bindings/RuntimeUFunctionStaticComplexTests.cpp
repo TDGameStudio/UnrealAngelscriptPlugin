@@ -134,7 +134,7 @@ void StaticGlobalComplexParameterMatrix()
 			}
 
 			UFUNCTION(BlueprintCallable, Category="Coverage|GlobalComplex")
-			int StaticScorePayload(UObject WorldContextObject, const FUFunctionGlobalPayload&in Payload, const TArray<int>&in Values)
+			int StaticScorePayload(UObject WorldContextObject, const FUFunctionGlobalPayload& Payload, const TArray<int>& Values)
 			{
 				int Sum = 0;
 				for (int Value : Values)
@@ -146,7 +146,7 @@ void StaticGlobalComplexParameterMatrix()
 			}
 
 			UFUNCTION(BlueprintCallable, Category="Coverage|GlobalComplex")
-			void StaticFillPayload(UObject WorldContextObject, FUFunctionGlobalPayload&out OutPayload, int&out OutScore)
+			void StaticFillPayload(UObject WorldContextObject, FUFunctionGlobalPayload& OutPayload, int& OutScore)
 			{
 				OutPayload.Count = WorldContextObject != nullptr ? 17 : -17;
 				OutPayload.Label = "GlobalPayload";

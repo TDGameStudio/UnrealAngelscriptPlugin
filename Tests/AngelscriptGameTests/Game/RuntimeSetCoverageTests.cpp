@@ -339,11 +339,11 @@ struct FBindFixture_RuntimeSetCoverageTests_SetCoverage_0 : ::AngelscriptBindTes
 					bStringContains = StringSet.Contains("Banana");
 
 					// FName set
-					NameSet.Add(n"Red");
-					NameSet.Add(n"Green");
-					NameSet.Add(n"Blue");
-					NameSet.Add(n"Yellow");
-					bNameContains = NameSet.Contains(n"Green");
+					NameSet.Add(FName("Red"));
+					NameSet.Add(FName("Green"));
+					NameSet.Add(FName("Blue"));
+					NameSet.Add(FName("Yellow"));
+					bNameContains = NameSet.Contains(FName("Green"));
 
 					// Enum set
 					EnumSet.Add(ETestEnum::Alpha);
@@ -390,7 +390,7 @@ struct FBindFixture_RuntimeSetCoverageTests_SetCoverage_0 : ::AngelscriptBindTes
 				int SumFromConstRef = 0;
 
 				// Function taking const ref (read-only)
-				int SumSetElements(const TSet<int>&in InSet)
+				int SumSetElements(const TSet<int>& InSet)
 				{
 					int Sum = 0;
 					for (int Value : InSet)
@@ -401,7 +401,7 @@ struct FBindFixture_RuntimeSetCoverageTests_SetCoverage_0 : ::AngelscriptBindTes
 				}
 
 				// Function taking mutable ref (can modify)
-				void AddElementsToSet(TSet<int>&inout InSet, int Value1, int Value2)
+				void AddElementsToSet(TSet<int>& InSet, int Value1, int Value2)
 				{
 					InSet.Add(Value1);
 					InSet.Add(Value2);

@@ -14,7 +14,10 @@
 UCLASS()
 class AHotReloadNetworkingReplicationActor : AActor
 {
-	default SetReplicates(true);
+	AHotReloadNetworkingReplicationActor()
+	{
+		SetReplicates(true);
+	}
 
 	UPROPERTY(Replicated)
 	int Score = 1;
@@ -29,7 +32,10 @@ class AHotReloadNetworkingReplicationActor : AActor
 UCLASS()
 class AHotReloadNetworkingReplicationActor : AActor
 {
-	default SetReplicates(true);
+	AHotReloadNetworkingReplicationActor()
+	{
+		SetReplicates(true);
+	}
 
 	UPROPERTY(ReplicatedUsing=OnRep_Score, ReplicationCondition=OwnerOnly)
 	int Score = 2;

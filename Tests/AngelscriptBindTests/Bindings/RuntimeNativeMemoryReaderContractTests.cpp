@@ -15,25 +15,25 @@ struct FBindFixture_RuntimeNativeMemoryReaderContractTests_NativeMemoryReaderCon
         {
             AngelscriptPreprocessorTestUtils::FCompileObservation Observation;
             const bool Ready=Fixture.Compile(TEXT("ASNativeMemoryReaderContracts"),TEXT("ASNativeMemoryReaderContracts.as"),TEXT(R"AS(
-                int8 I8(FMemoryReader&inout R){return R.ReadInt8();}
-                uint8 U8(FMemoryReader&inout R){return R.ReadUInt8();}
-                int16 I16(FMemoryReader&inout R){return R.ReadInt16();}
-                uint16 U16(FMemoryReader&inout R){return R.ReadUInt16();}
-                int I32(FMemoryReader&inout R){return R.ReadInt32();}
-                uint U32(FMemoryReader&inout R){return R.ReadUInt32();}
-                int64 I64(FMemoryReader&inout R){return R.ReadInt64();}
-                uint64 U64(FMemoryReader&inout R){return R.ReadUInt64();}
-                float32 F32(FMemoryReader&inout R){return R.ReadFloat();}
-                double F64(FMemoryReader&inout R){return R.ReadDouble();}
+                int8 I8(FMemoryReader& R){return R.ReadInt8();}
+                uint8 U8(FMemoryReader& R){return R.ReadUInt8();}
+                int16 I16(FMemoryReader& R){return R.ReadInt16();}
+                uint16 U16(FMemoryReader& R){return R.ReadUInt16();}
+                int I32(FMemoryReader& R){return R.ReadInt32();}
+                uint U32(FMemoryReader& R){return R.ReadUInt32();}
+                int64 I64(FMemoryReader& R){return R.ReadInt64();}
+                uint64 U64(FMemoryReader& R){return R.ReadUInt64();}
+                float32 F32(FMemoryReader& R){return R.ReadFloat();}
+                double F64(FMemoryReader& R){return R.ReadDouble();}
                 uint64 Construct(const TArray<uint8>& Data,bool Swap){FMemoryReader R(Data,Swap);return R.ReadUInt64();}
                 uint64 ConstructDefault(const TArray<uint8>& Data){FMemoryReader R(Data);return R.ReadUInt64();}
                 int Empty(){TArray<uint8> Data;FMemoryReader R(Data);R.Seek(0);R.Skip(0);return R.TotalSize()+R.Tell()+R.ReadBytes(0).Num()+R.ReadAnsiString(0).Len();}
-                int Position(FMemoryReader&inout R){R.Seek(R.TotalSize());R.Skip(0);R.Skip(-2);R.ReadUInt8();R.Seek(1);R.Skip(2);return R.Tell();}
-                void BadSeek(FMemoryReader&inout R){R.Seek(999);}
-                void BadSkip(FMemoryReader&inout R){R.Skip(99);}
-                int Resume(FMemoryReader&inout R){return int(R.ReadUInt8());}
-                TArray<uint8> Bytes(FMemoryReader&inout R,int Count){return R.ReadBytes(Count);}
-                FString Ansi(FMemoryReader&inout R,int Count){return R.ReadAnsiString(Count);}
+                int Position(FMemoryReader& R){R.Seek(R.TotalSize());R.Skip(0);R.Skip(-2);R.ReadUInt8();R.Seek(1);R.Skip(2);return R.Tell();}
+                void BadSeek(FMemoryReader& R){R.Seek(999);}
+                void BadSkip(FMemoryReader& R){R.Skip(99);}
+                int Resume(FMemoryReader& R){return int(R.ReadUInt8());}
+                TArray<uint8> Bytes(FMemoryReader& R,int Count){return R.ReadBytes(Count);}
+                FString Ansi(FMemoryReader& R,int Count){return R.ReadAnsiString(Count);}
             )AS"),Observation);
             if(!Test.TestTrue(TEXT("Native reader contracts compile through actual disk Runtime"),Ready))return;
             Module=Fixture.CompiledOwner->GetScriptEngine()->GetModule("ASNativeMemoryReaderContracts");Test.TestNotNull(TEXT("Native reader contract module published"),Module);

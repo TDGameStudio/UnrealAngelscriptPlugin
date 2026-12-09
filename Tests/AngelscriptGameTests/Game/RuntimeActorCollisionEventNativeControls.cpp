@@ -30,22 +30,22 @@ class UActorCollisionEventProbe : UObject
     UPROPERTY() bool PayloadMatched=false;
     UFUNCTION() void Bind(AActor Source)
     {
-        Source.OnActorHit.AddUFunction(this,n"OnHit");
-        Source.OnActorBeginOverlap.AddUFunction(this,n"OnBegin");
-        Source.OnActorEndOverlap.AddUFunction(this,n"OnEnd");
+        Source.OnActorHit.AddUFunction(this,FName("OnHit"));
+        Source.OnActorBeginOverlap.AddUFunction(this,FName("OnBegin"));
+        Source.OnActorEndOverlap.AddUFunction(this,FName("OnEnd"));
     }
     UFUNCTION() void Unbind(AActor Source)
     {
-        Source.OnActorHit.Unbind(this,n"OnHit");
+        Source.OnActorHit.Unbind(this,FName("OnHit"));
         Source.OnActorBeginOverlap.UnbindObject(this);
         Source.OnActorEndOverlap.Clear();
     }
-    UFUNCTION() void OnHit(AActor SelfActor,AActor OtherActor,FVector Impulse,const FHitResult&in Hit)
+    UFUNCTION() void OnHit(AActor SelfActor,AActor OtherActor,FVector Impulse,const FHitResult& Hit)
     {
         HitCount++;
         PayloadMatched=SelfActor==ExpectedSource&&OtherActor==ExpectedOther
             &&Impulse.Equals(FVector(1.0f,2.0f,3.0f),0.000001f)
-            &&Hit.GetbBlockingHit()&&Hit.BoneName==n"ActorCollisionProbeBone";
+            &&Hit.GetbBlockingHit()&&Hit.BoneName==FName("ActorCollisionProbeBone");
     }
     UFUNCTION() void OnBegin(AActor SelfActor,AActor OtherActor)
     {

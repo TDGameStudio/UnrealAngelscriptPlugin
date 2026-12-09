@@ -33,12 +33,14 @@ namespace AngelscriptCoreTests_Parser_ParserGrammarAndRecoveryTests
 	{
 		const FString Source = TEXT(
 			"class Widget {\n"
-			"    access Internal = private, Helper, *(readonly);\n"
-			"    access:Internal\n"
-			"    int Secret = 10;\n"
-			"    int Read() const { return Secret; }\n"
+			"    private int Secret = 10;\n"
+			"    protected int Guarded = 20;\n"
+			"    int Read() const { return Secret + Guarded; }\n"
 			"}\n"
-			"int Helper(Widget W) { W.Secret = 20; return W.Read(); }\n");
+			"class DerivedWidget : Widget {\n"
+			"    int ReadGuarded() const { return Guarded; }\n"
+			"}\n"
+			"int Helper(Widget W) { return W.Read(); }\n");
 
 		FSessionRun Run({{TEXT("AccessGrammar.as"), Source}});
 		REQUIRE(Run.ResolveDeclarations());

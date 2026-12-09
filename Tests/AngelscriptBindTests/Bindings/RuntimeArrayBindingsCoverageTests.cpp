@@ -71,7 +71,7 @@ public:
 				}
 
 				int Sum = 0;
-				foreach (int Value : Values)
+				for (int Value : Values)
 				{
 					Sum += Value;
 				}

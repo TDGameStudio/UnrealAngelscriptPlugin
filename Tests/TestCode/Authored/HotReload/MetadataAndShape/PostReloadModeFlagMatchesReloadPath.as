@@ -15,7 +15,7 @@ class UPostReloadModeTarget : UObject
 	int GetValue()
 	{
 		int Result = 1;
-		Log(n"HotReloadEventTests", "PostReloadMode V1 GetValue Result=" + Result);
+		UE_LOGFMT(HotReloadEventTests, Log, "PostReloadMode V1 GetValue Result={}", Result);
 		return Result;
 	}
 }
@@ -34,7 +34,7 @@ class UPostReloadModeTarget : UObject
 	int GetValue()
 	{
 		int Result = 2;
-		Log(n"HotReloadEventTests", "PostReloadMode V2 GetValue Result=" + Result);
+		UE_LOGFMT(HotReloadEventTests, Log, "PostReloadMode V2 GetValue Result={}", Result);
 		return Result;
 	}
 }
@@ -55,7 +55,7 @@ class UPostReloadModeTarget : UObject
 	UFUNCTION()
 	int GetValue()
 	{
-		Log(n"HotReloadEventTests", "PostReloadMode V3 GetValue Epoch=" + Epoch);
+		UE_LOGFMT(HotReloadEventTests, Log, "PostReloadMode V3 GetValue Epoch={}", Epoch);
 		return Epoch;
 	}
 }

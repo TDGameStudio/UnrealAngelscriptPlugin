@@ -290,10 +290,10 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				void BeginPlay()
 				{
 					AActor OtherActor = SpawnActor(AActor::StaticClass());
-					UCoverageUClassPropertyReferenceContainerObject FirstObject = MakeObject(n"ReferenceContainerFirstObject", 19);
-					UCoverageUClassPropertyReferenceContainerObject SecondObject = MakeObject(n"ReferenceContainerSecondObject", 23);
-					UCoverageUClassPropertyReferenceContainerObject FirstInstancedObject = MakeObject(n"ReferenceContainerFirstInstancedObject", 41);
-					UCoverageUClassPropertyReferenceContainerObject SecondInstancedObject = MakeObject(n"ReferenceContainerSecondInstancedObject", 43);
+					UCoverageUClassPropertyReferenceContainerObject FirstObject = MakeObject(FName("ReferenceContainerFirstObject"), 19);
+					UCoverageUClassPropertyReferenceContainerObject SecondObject = MakeObject(FName("ReferenceContainerSecondObject"), 23);
+					UCoverageUClassPropertyReferenceContainerObject FirstInstancedObject = MakeObject(FName("ReferenceContainerFirstInstancedObject"), 41);
+					UCoverageUClassPropertyReferenceContainerObject SecondInstancedObject = MakeObject(FName("ReferenceContainerSecondInstancedObject"), 43);
 
 					ActorArray.Add(this);
 					ActorArray.Add(OtherActor);
@@ -323,23 +323,23 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 					ActorClassSet.Add(ACoverageUClassPropertyReferenceContainerActor::StaticClass());
 					bActorClassSetContainsScriptClass = ActorClassSet.Contains(ACoverageUClassPropertyReferenceContainerActor::StaticClass());
 
-					NameToActorMap.Add(n"Self", this);
-					NameToActorMap.Add(n"Other", OtherActor);
-					NameToObjectMap.Add(n"First", FirstObject);
-					NameToObjectMap.Add(n"Second", SecondObject);
-					NameToInstancedObjectMap.Add(n"First", FirstInstancedObject);
-					NameToInstancedObjectMap.Add(n"Second", SecondInstancedObject);
-					NameToClassMap.Add(n"NativeActor", AActor::StaticClass());
-					NameToClassMap.Add(n"ScriptActor", ACoverageUClassPropertyReferenceContainerActor::StaticClass());
+					NameToActorMap.Add(FName("Self"), this);
+					NameToActorMap.Add(FName("Other"), OtherActor);
+					NameToObjectMap.Add(FName("First"), FirstObject);
+					NameToObjectMap.Add(FName("Second"), SecondObject);
+					NameToInstancedObjectMap.Add(FName("First"), FirstInstancedObject);
+					NameToInstancedObjectMap.Add(FName("Second"), SecondInstancedObject);
+					NameToClassMap.Add(FName("NativeActor"), AActor::StaticClass());
+					NameToClassMap.Add(FName("ScriptActor"), ACoverageUClassPropertyReferenceContainerActor::StaticClass());
 					IntToWeakActorMap.Add(1, this);
 					IntToWeakActorMap.Add(2, OtherActor);
-					NameToWeakScriptActorMap.Add(n"Self", this);
-					NameToWeakScriptObjectMap.Add(n"Object", FirstObject);
+					NameToWeakScriptActorMap.Add(FName("Self"), this);
+					NameToWeakScriptObjectMap.Add(FName("Object"), FirstObject);
 					IntToSoftActorMap.Add(1, this);
 					IntToSoftActorMap.Add(2, OtherActor);
-					NameToSoftScriptActorMap.Add(n"Self", this);
-					NameToSoftScriptObjectMap.Add(n"Object", FirstObject);
-					NameToSoftScriptClassMap.Add(n"ScriptActor", TSoftClassPtr<ACoverageUClassPropertyReferenceContainerActor>(ACoverageUClassPropertyReferenceContainerActor::StaticClass()));
+					NameToSoftScriptActorMap.Add(FName("Self"), this);
+					NameToSoftScriptObjectMap.Add(FName("Object"), FirstObject);
+					NameToSoftScriptClassMap.Add(FName("ScriptActor"), TSoftClassPtr<ACoverageUClassPropertyReferenceContainerActor>(ACoverageUClassPropertyReferenceContainerActor::StaticClass()));
 
 					ObjectArrayValueSum = ObjectArray[0].ObjectValue + ObjectArray[1].ObjectValue;
 					InstancedObjectArrayValueSum = InstancedObjectArray[0].ObjectValue + InstancedObjectArray[1].ObjectValue;
@@ -355,20 +355,20 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 					TSoftObjectPtr<ACoverageUClassPropertyReferenceContainerActor> FoundSoftScriptActor;
 					TSoftObjectPtr<UCoverageUClassPropertyReferenceContainerObject> FoundSoftScriptObject;
 					TSoftClassPtr<ACoverageUClassPropertyReferenceContainerActor> FoundSoftScriptClass;
-					bNameToActorFoundSelf = NameToActorMap.Find(n"Self", FoundActor) && FoundActor == this;
-					bNameToObjectFound = NameToObjectMap.Find(n"Second", FoundObject) && FoundObject.ObjectValue == 23;
-					bNameToInstancedObjectFound = NameToInstancedObjectMap.Find(n"Second", FoundInstancedObject) && FoundInstancedObject.ObjectValue == 43;
-					bNameToClassFound = NameToClassMap.Find(n"ScriptActor", FoundClass) && FoundClass == ACoverageUClassPropertyReferenceContainerActor::StaticClass();
+					bNameToActorFoundSelf = NameToActorMap.Find(FName("Self"), FoundActor) && FoundActor == this;
+					bNameToObjectFound = NameToObjectMap.Find(FName("Second"), FoundObject) && FoundObject.ObjectValue == 23;
+					bNameToInstancedObjectFound = NameToInstancedObjectMap.Find(FName("Second"), FoundInstancedObject) && FoundInstancedObject.ObjectValue == 43;
+					bNameToClassFound = NameToClassMap.Find(FName("ScriptActor"), FoundClass) && FoundClass == ACoverageUClassPropertyReferenceContainerActor::StaticClass();
 					bNameToWeakFound = IntToWeakActorMap.Find(2, FoundWeakActor) && FoundWeakActor.IsValid();
 					bNameToWeakScriptFound =
-						NameToWeakScriptActorMap.Find(n"Self", FoundWeakScriptActor) && FoundWeakScriptActor.IsValid()
-						&& NameToWeakScriptObjectMap.Find(n"Object", FoundWeakScriptObject) && FoundWeakScriptObject.IsValid();
+						NameToWeakScriptActorMap.Find(FName("Self"), FoundWeakScriptActor) && FoundWeakScriptActor.IsValid()
+						&& NameToWeakScriptObjectMap.Find(FName("Object"), FoundWeakScriptObject) && FoundWeakScriptObject.IsValid();
 					bNameToSoftFound = IntToSoftActorMap.Find(2, FoundSoftActor) && FoundSoftActor.IsValid();
 					bNameToSoftScriptFound =
-						NameToSoftScriptActorMap.Find(n"Self", FoundSoftScriptActor) && FoundSoftScriptActor.IsValid()
-						&& NameToSoftScriptObjectMap.Find(n"Object", FoundSoftScriptObject) && FoundSoftScriptObject.IsValid();
+						NameToSoftScriptActorMap.Find(FName("Self"), FoundSoftScriptActor) && FoundSoftScriptActor.IsValid()
+						&& NameToSoftScriptObjectMap.Find(FName("Object"), FoundSoftScriptObject) && FoundSoftScriptObject.IsValid();
 					bNameToSoftScriptClassFound =
-						NameToSoftScriptClassMap.Find(n"ScriptActor", FoundSoftScriptClass)
+						NameToSoftScriptClassMap.Find(FName("ScriptActor"), FoundSoftScriptClass)
 						&& FoundSoftScriptClass == ACoverageUClassPropertyReferenceContainerActor::StaticClass();
 				}
 			}

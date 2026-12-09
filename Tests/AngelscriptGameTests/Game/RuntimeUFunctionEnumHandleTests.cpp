@@ -178,7 +178,7 @@ struct FBindFixture_RuntimeUFunctionEnumHandleTests_UFunctionEnumHandle_0 : ::An
 				int LastScore = 0;
 
 				UFUNCTION(BlueprintCallable, Category="Coverage|Enum")
-				int EvaluateEnumMatrix(ECoverageUFunctionState State, const TArray<ECoverageUFunctionState>&in States)
+				int EvaluateEnumMatrix(ECoverageUFunctionState State, const TArray<ECoverageUFunctionState>& States)
 				{
 					LastState = State;
 

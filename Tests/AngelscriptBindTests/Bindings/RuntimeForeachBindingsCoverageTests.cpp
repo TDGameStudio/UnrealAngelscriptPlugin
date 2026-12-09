@@ -68,7 +68,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Values.Add(2);
 				Values.Add(5);
 				int Sum = 0;
-				foreach (int Value : Values)
+				for (int Value : Values)
 				Sum += Value;
 				return Sum;
 			}
@@ -80,7 +80,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Values.Add(2);
 				Values.Add(5);
 				int IndexSum = 0;
-				foreach (int Value, int Index : Values)
+				for (int Value, int Index : Values)
 				IndexSum += Index;
 				return IndexSum;
 			}
@@ -93,7 +93,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Values.Add(5);
 				Values.Add(99);
 				int Sum = 0;
-				foreach (int Value : Values)
+				for (int Value : Values)
 				{
 					if (Value > 3)
 					{
@@ -112,7 +112,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Values.Add(3);
 				Values.Add(4);
 				int OddSum = 0;
-				foreach (int Value : Values)
+				for (int Value : Values)
 				{
 					if ((Value % 2) == 0)
 					{
@@ -129,7 +129,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Values.Add("Hello");
 				Values.Add("World");
 				int TotalLen = 0;
-				foreach (FString S : Values)
+				for (FString S : Values)
 				TotalLen += S.Len();
 				return TotalLen;
 			}
@@ -157,7 +157,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Values.Add(2);
 				Values.Add(5);
 				int Sum = 0;
-				foreach (int Value : Values)
+				for (int Value : Values)
 				Sum += Value;
 				return Sum;
 			}
@@ -168,7 +168,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Values.Add("AA");
 				Values.Add("BBBB");
 				int TotalLen = 0;
-				foreach (FString S : Values)
+				for (FString S : Values)
 				TotalLen += S.Len();
 				return TotalLen;
 			}
@@ -179,7 +179,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Names.Add(FName("Alpha"));
 				Names.Add(FName("Beta"));
 				bool bSawAlpha = false;
-				foreach (FName N : Names)
+				for (FName N : Names)
 				{
 					if (N == FName("Alpha"))
 					{
@@ -195,7 +195,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Names.Add(FName("Alpha"));
 				Names.Add(FName("Beta"));
 				bool bSawBeta = false;
-				foreach (FName N : Names)
+				for (FName N : Names)
 				{
 					if (N == FName("Beta"))
 					{
@@ -225,7 +225,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 			{
 				TSet<int> EmptyValues;
 				int Count = 0;
-				foreach (int Value : EmptyValues)
+				for (int Value : EmptyValues)
 				Count += 1;
 				return Count;
 			}
@@ -237,7 +237,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Values.Add(5);
 				Values.Add(11);
 				int Count = 0;
-				foreach (int Value : Values)
+				for (int Value : Values)
 				Count += 1;
 				return Count;
 			}
@@ -249,7 +249,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Values.Add(5);
 				Values.Add(11);
 				TSet<int> Visited;
-				foreach (int Value : Values)
+				for (int Value : Values)
 				Visited.Add(Value);
 				return (Visited.Num() == 3 && Visited.Contains(2) && Visited.Contains(5) && Visited.Contains(11)) ? 1 : 0;
 			}
@@ -275,7 +275,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Values.Add(FName("Alpha"), 2);
 				Values.Add(FName("Beta"), 5);
 				int Sum = 0;
-				foreach (int Value, FName Key : Values)
+				for (int Value, FName Key : Values)
 				Sum += Value;
 				return Sum;
 			}
@@ -286,7 +286,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Values.Add(FName("Alpha"), 2);
 				Values.Add(FName("Beta"), 5);
 				int KeyCount = 0;
-				foreach (int Value, FName Key : Values)
+				for (int Value, FName Key : Values)
 				{
 					if (Key == FName("Alpha") || Key == FName("Beta"))
 					{
@@ -303,7 +303,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Values.Add(2, "BBB");
 				Values.Add(3, "C");
 				int LenSum = 0;
-				foreach (FString V, int K : Values)
+				for (FString V, int K : Values)
 				LenSum += V.Len();
 				return LenSum;
 			}
@@ -315,7 +315,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Values.Add(FName("B"), FVector(2, 0, 0));
 				Values.Add(FName("C"), FVector(3, 0, 0));
 				float XSum = 0.0f;
-				foreach (FVector V, FName K : Values)
+				for (FVector V, FName K : Values)
 				XSum += V.X;
 				return (XSum > 5.9f && XSum < 6.1f) ? 1 : 0;
 			}
@@ -340,7 +340,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 			{
 				TMap<FName, int> Empty;
 				int Visits = 0;
-				foreach (int Value, FName Key : Empty)
+				for (int Value, FName Key : Empty)
 				Visits += 1;
 				return Visits;
 			}
@@ -352,7 +352,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Values.Add(FName("Beta"), 9);
 				Values.Add(FName("Gamma"), 17);
 				int AlphaValue = -1;
-				foreach (int Value, FName Key : Values)
+				for (int Value, FName Key : Values)
 				{
 					if (Key == FName("Alpha"))
 					{
@@ -369,7 +369,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Values.Add(FName("Beta"), 9);
 				Values.Add(FName("Gamma"), 17);
 				int BetaValue = -1;
-				foreach (int Value, FName Key : Values)
+				for (int Value, FName Key : Values)
 				{
 					if (Key == FName("Beta"))
 					{
@@ -386,7 +386,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Values.Add(FName("Beta"), 9);
 				Values.Add(FName("Gamma"), 17);
 				int GammaValue = -1;
-				foreach (int Value, FName Key : Values)
+				for (int Value, FName Key : Values)
 				{
 					if (Key == FName("Gamma"))
 					{
@@ -403,7 +403,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Values.Add(FName("Beta"), 9);
 				Values.Add(FName("Gamma"), 17);
 				int VisitCount = 0;
-				foreach (int Value, FName Key : Values)
+				for (int Value, FName Key : Values)
 				VisitCount += 1;
 				return VisitCount;
 			}
@@ -415,7 +415,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Values.Add(FName("Beta"), 9);
 				Values.Add(FName("Gamma"), 17);
 				TMap<FName, int> SeenCounts;
-				foreach (int Value, FName Key : Values)
+				for (int Value, FName Key : Values)
 				{
 					int& Count = SeenCounts.FindOrAdd(Key);
 					Count += 1;
@@ -430,7 +430,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Values.Add(FName("Beta"), 9);
 				Values.Add(FName("Gamma"), 17);
 				TMap<FName, int> SeenCounts;
-				foreach (int Value, FName Key : Values)
+				for (int Value, FName Key : Values)
 				{
 					int& Count = SeenCounts.FindOrAdd(Key);
 					Count += 1;
@@ -466,15 +466,15 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 			int ForeachNested_Total()
 			{
 				TArray<FName> Keys;
-				Keys.Add(n"A");
-				Keys.Add(n"B");
+				Keys.Add(FName("A"));
+				Keys.Add(FName("B"));
 				TMap<FName, int> Data;
-				Data.Add(n"A", 10);
-				Data.Add(n"B", 20);
+				Data.Add(FName("A"), 10);
+				Data.Add(FName("B"), 20);
 				int Total = 0;
-				foreach (FName Key : Keys)
+				for (FName Key : Keys)
 				{
-					foreach (int Value, FName MapKey : Data)
+					for (int Value, FName MapKey : Data)
 					{
 						if (MapKey == Key)
 						{
@@ -502,11 +502,11 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				TSet<int> EmptySet;
 				TMap<FName, int> EmptyMap;
 				int Count = 0;
-				foreach (int V : EmptyArray)
+				for (int V : EmptyArray)
 				Count += 1;
-				foreach (int V : EmptySet)
+				for (int V : EmptySet)
 				Count += 1;
-				foreach (int V, FName K : EmptyMap)
+				for (int V, FName K : EmptyMap)
 				Count += 1;
 				return Count;
 			}
@@ -526,7 +526,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 			{
 				TArray<UObject> Objects;
 				int Count = 0;
-				foreach (UObject Obj : Objects)
+				for (UObject Obj : Objects)
 				Count += 1;
 				return Count;
 			}
@@ -537,7 +537,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Objects.Add(nullptr);
 				Objects.Add(nullptr);
 				int Count = 0;
-				foreach (UObject Obj : Objects)
+				for (UObject Obj : Objects)
 				Count += 1;
 				return Count;
 			}
@@ -549,7 +549,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Strings.Add("CDE");
 				Strings.Add("F");
 				int LenSum = 0;
-				foreach (FString S : Strings)
+				for (FString S : Strings)
 				LenSum += S.Len();
 				return LenSum;
 			}
@@ -560,7 +560,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Names.Add(FName("Alpha"));
 				Names.Add(FName("Beta"));
 				int Hits = 0;
-				foreach (FName N : Names)
+				for (FName N : Names)
 				{
 					if (N == FName("Alpha") || N == FName("Beta"))
 					{
@@ -592,7 +592,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Vectors.Add(FVector(1, 2, 3));
 				Vectors.Add(FVector(4, 5, 6));
 				float Sum = 0.0f;
-				foreach (FVector V : Vectors)
+				for (FVector V : Vectors)
 				Sum += V.X;
 				return (Sum > 4.9f && Sum < 5.1f) ? 1 : 0;
 			}
@@ -603,7 +603,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Vectors.Add(FVector(1, 2, 3));
 				Vectors.Add(FVector(4, 5, 6));
 				float Sum = 0.0f;
-				foreach (FVector V : Vectors)
+				for (FVector V : Vectors)
 				Sum += V.X;
 				return (Vectors[0].X > 0.9f && Vectors[0].X < 1.1f) ? 1 : 0;
 			}
@@ -614,7 +614,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Vectors.Add(FVector(1, 2, 3));
 				Vectors.Add(FVector(4, 5, 6));
 				Vectors.Add(FVector(7, 8, 9));
-				foreach (FVector V : Vectors)
+				for (FVector V : Vectors)
 				{
 					if (V.X > 3.0f)
 					{
@@ -630,7 +630,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Vectors.Add(FVector(1, 2, 3));
 				Vectors.Add(FVector(4, 5, 6));
 				Vectors.Add(FVector(7, 8, 9));
-				foreach (FVector V : Vectors)
+				for (FVector V : Vectors)
 				{
 					if (V.X > 3.0f)
 					{
@@ -648,7 +648,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Rots.Add(FRotator(0, 45, 0));
 				Rots.Add(FRotator(0, 25, 0));
 				float YawSum = 0.0f;
-				foreach (FRotator R : Rots)
+				for (FRotator R : Rots)
 				YawSum += R.Yaw;
 				// Sum should be 100 (degrees).
 				return (YawSum > 99.9f && YawSum < 100.1f) ? 1 : 0;
@@ -661,7 +661,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Vectors.Add(FVector(2, 0, 0));
 				Vectors.Add(FVector(3, 0, 0));
 				float Sum = 0.0f;
-				foreach (FVector V : Vectors)
+				for (FVector V : Vectors)
 				{
 					if (V.X > 1.5f && V.X < 2.5f)
 					{
@@ -697,7 +697,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Values.Add(1);
 				Values.Add(2);
 				Values.Add(5);
-				foreach (int V : Values)
+				for (int V : Values)
 				{
 					if (V > 3)
 					{
@@ -713,7 +713,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Values.Add(1);
 				Values.Add(2);
 				Values.Add(3);
-				foreach (int V : Values)
+				for (int V : Values)
 				{
 					if (V <= 0)
 					{
@@ -731,7 +731,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Values.Add(2.5f);
 				Values.Add(3.0f);
 				float Sum = 0.0f;
-				foreach (float V : Values)
+				for (float V : Values)
 				Sum += V;
 				return Sum;
 			}
@@ -746,7 +746,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Source.Add(4);
 				Source.Add(5);
 				TArray<int> Evens;
-				foreach (int V : Source)
+				for (int V : Source)
 				{
 					if ((V % 2) == 0)
 					{
@@ -781,7 +781,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Names.Add(FName("AB"));
 				Names.Add(FName("CDEF"));
 				TMap<FName, int> Result;
-				foreach (FName N : Names)
+				for (FName N : Names)
 				{
 					Result.Add(N, N.ToString().Len());
 				}
@@ -818,7 +818,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Source.Add(FVector(0, 2, 0));
 				Source.Add(FVector(0, 0, 3));
 				TArray<FVector> Result;
-				foreach (FVector V : Source)
+				for (FVector V : Source)
 				Result.Add(V * 10.0f);
 				return Result;
 			}
@@ -851,7 +851,7 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				Source.Add(3);
 				Source.Add(1);
 				TSet<int> Result;
-				foreach (int V : Source)
+				for (int V : Source)
 				Result.Add(V);
 				return Result;
 			}
@@ -914,38 +914,38 @@ struct FBindFixture_RuntimeForeachBindingsCoverageTests_ForeachBindingsCoverage_
 				// TArray<int>
 				TArray<int> Ints;
 				Ints.Add(10); Ints.Add(20); Ints.Add(30);
-				foreach (int V : Ints)
+				for (int V : Ints)
 				Log("ForeachLog TArray<int>: " + V);
 
 				// TArray<FString>
 				TArray<FString> Strs;
 				Strs.Add("Hello"); Strs.Add("World");
-				foreach (FString S : Strs)
+				for (FString S : Strs)
 				Log("ForeachLog TArray<FString>: " + S);
 
 				// TArray<FVector>
 				TArray<FVector> Vecs;
 				Vecs.Add(FVector(1, 2, 3)); Vecs.Add(FVector(4, 5, 6));
-				foreach (FVector V : Vecs)
+				for (FVector V : Vecs)
 				Log("ForeachLog TArray<FVector>: " + V);
 
 				// TSet<int>
 				TSet<int> SInt;
 				SInt.Add(7); SInt.Add(8);
-				foreach (int V : SInt)
+				for (int V : SInt)
 				Log("ForeachLog TSet<int>: " + V);
 
 				// TMap<FName, int>
 				TMap<FName, int> MNameInt;
 				MNameInt.Add(FName("A"), 100);
 				MNameInt.Add(FName("B"), 200);
-				foreach (int V, FName K : MNameInt)
+				for (int V, FName K : MNameInt)
 				Log("ForeachLog TMap K=" + K + " V=" + V);
 
 				// TMap<int, FVector>
 				TMap<int, FVector> MIntVec;
 				MIntVec.Add(1, FVector(10, 20, 30));
-				foreach (FVector V, int K : MIntVec)
+				for (FVector V, int K : MIntVec)
 				Log("ForeachLog TMap<int,FVector> K=" + K + " V=" + V);
 
 				return 1;

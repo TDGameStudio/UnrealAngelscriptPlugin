@@ -24,12 +24,12 @@ struct FBindFixture_RuntimeDeferredReferenceArgumentTests_DeferredReferenceArgum
                 UFUNCTION() int Probe(UDeferredItem Input)
                 {
                     WeakValues.Add(Input); SoftValues.Add(Input);
-                    WeakMap.Add(n"Value", Input); SoftMap.Add(n"Value", Input);
+                    WeakMap.Add(FName("Value"), Input); SoftMap.Add(FName("Value"), Input);
                     TWeakObjectPtr<UDeferredItem> Weak;
                     TSoftObjectPtr<UDeferredItem> Soft;
                     return WeakValues[0].Get() == Input && SoftValues[0].Get() == Input &&
-                        WeakMap.Find(n"Value", Weak) && Weak.Get() == Input &&
-                        SoftMap.Find(n"Value", Soft) && Soft.Get() == Input ? 73 : -1;
+                        WeakMap.Find(FName("Value"), Weak) && Weak.Get() == Input &&
+                        SoftMap.Find(FName("Value"), Soft) && Soft.Get() == Input ? 73 : -1;
                 }
             }
         )AS"), Observation);
@@ -60,7 +60,7 @@ struct FBindFixture_RuntimeDeferredReferenceArgumentTests_DeferredReferenceArgum
             UCLASS() class UDeferredProbe : UObject
             {
                 UPROPERTY() TMap<FName, TWeakObjectPtr<UDeferredItem>> Values;
-                UFUNCTION() bool Probe(UDeferredItem Input) { return Values.Find(n"Value", Input); }
+                UFUNCTION() bool Probe(UDeferredItem Input) { return Values.Find(FName("Value"), Input); }
             }
         )AS"), Observation);
         ASSERT_THAT(IsFalse(Ready));

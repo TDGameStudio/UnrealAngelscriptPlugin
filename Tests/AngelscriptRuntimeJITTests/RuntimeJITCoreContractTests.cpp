@@ -521,6 +521,42 @@ TEST_CASE("AngelscriptRuntimeJIT.SharedTestCodeInMemoryCatalogLoadsCleanly", "[R
 	CHECK(!Res.bThrewException);
 }
 
+TEST_CASE("AngelscriptRuntimeJIT.AutoCorpusTopicJITDiscovery", "[RuntimeJIT][Catalog][JIT]")
+{
+	TArray<AngelscriptJITTestCatalog::FAutoCorpusEntry> Candidates;
+	TArray<AngelscriptJITTestCatalog::FSkippedCorpusEntry> Skipped;
+	AngelscriptJITTestCatalog::DiscoverAutoCorpusCandidates(
+		AngelscriptJITTestCatalog::EJITCorpusProfile::Default,
+		Candidates,
+		Skipped,
+		4096);
+
+	CHECK(Candidates.Num() > 0);
+	bool bSawContainerJit = false;
+	bool bSawLanguageJit = false;
+	bool bSawUnrealCoreJit = false;
+	for (const AngelscriptJITTestCatalog::FAutoCorpusEntry& Entry : Candidates)
+	{
+		if (Entry.FileTag.StartsWith(TEXT("Containers/TArray/"), ESearchCase::IgnoreCase))
+		{
+			bSawContainerJit = true;
+		}
+		else if (Entry.FileTag.StartsWith(TEXT("Language/"), ESearchCase::IgnoreCase))
+		{
+			bSawLanguageJit = true;
+		}
+		else if (Entry.FileTag.StartsWith(TEXT("Unreal/Core/"), ESearchCase::IgnoreCase))
+		{
+			bSawUnrealCoreJit = true;
+		}
+		CHECK(!Entry.FileTag.Contains(TEXT("CompileFail"), ESearchCase::IgnoreCase));
+		CHECK(!Entry.FileTag.Contains(TEXT("RuntimeFail"), ESearchCase::IgnoreCase));
+	}
+	CHECK(bSawContainerJit);
+	CHECK(bSawLanguageJit);
+	CHECK(bSawUnrealCoreJit);
+}
+
 TEST_CASE("AngelscriptRuntimeJIT.StaticPreferredAndExecutionEpochDrain", "[RuntimeJIT][StaticPreferred]")
 {
 	using namespace RuntimeJITCoreContractTestsPrivate;

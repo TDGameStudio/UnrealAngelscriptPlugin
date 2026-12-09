@@ -204,7 +204,7 @@ bool GetByPath(FAutomationTestBase& Test, UObject* Object, FStringView Path, Val
 						DispatchValue = InterfaceRef.GetNativeValue();
 						AdjustedValue = 40;
 						InterfaceRef.AdjustNativeValue(2, AdjustedValue);
-						InterfaceRef.SetNativeMarker(n"FromUClassPropertyInterface");
+						InterfaceRef.SetNativeMarker(FName("FromUClassPropertyInterface"));
 						bDispatchWorked = DispatchValue == 37 && AdjustedValue == 42;
 					}
 

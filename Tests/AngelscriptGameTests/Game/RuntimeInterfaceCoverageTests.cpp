@@ -100,7 +100,7 @@ class ARuntimeMultipleInterfaceActor : AActor, URuntimeMultiParentInterface, URu
             return;
         ParentResult = ParentRef.GetNativeValue();
         SecondaryResult = SecondaryRef.GetSecondaryValue();
-        ParentRef.SetNativeMarker(n"FromParentInterface");
+        ParentRef.SetNativeMarker(FName("FromParentInterface"));
         SecondaryRef.SetSecondaryLabel("FromSecondaryInterface");
         IndependentDispatchWorked = ParentResult == 31 && SecondaryResult == 409;
     }
@@ -399,7 +399,7 @@ class UInvalidMutableInterfaceInput : UObject, URuntimeMultiSecondaryInterface
 
 					int Value = 3;
 					ParentRef.AdjustNativeValue(5, Value);
-					ParentRef.SetNativeMarker(n"FromSingleInterfaceCast");
+					ParentRef.SetNativeMarker(FName("FromSingleInterfaceCast"));
 					SelfDispatchWorked = ParentRef.GetNativeValue() == 64 && Value == 72;
 				}
 			}
@@ -491,7 +491,7 @@ class UInvalidMutableInterfaceInput : UObject, URuntimeMultiSecondaryInterface
 					if (InterfaceRef != nullptr)
 					{
 						InterfaceCallWorked = InterfaceRef.GetNativeValue() == 42;
-						InterfaceRef.SetNativeMarker(n"FromInterfaceRef");
+						InterfaceRef.SetNativeMarker(FName("FromInterfaceRef"));
 					}
 
 					InterfaceRef = nullptr;

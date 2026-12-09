@@ -138,9 +138,9 @@ struct FBindFixture_DelegateExecuteTests_DelegateExecute_0 : ::AngelscriptBindTe
 		TSharedPtr<FAngelscriptModuleDesc> Module;
 		FString Error;
 		ASSERT_THAT(IsTrue(DelegateExecuteTests::Compile(*Engine, TEXT("Multicast"),
-			TEXT("DECLARE_MULTICAST_DELEGATE_ThreeParams(FOnValue, int, int&inout, int&inout);\n")
-			TEXT("void ListenA(int Value, int&inout First, int&inout Second) { First = Value; Second = Value; }\n")
-			TEXT("void ListenB(int Value, int&inout First, int&inout Second) { First = Value; Second = Value; }\n")
+			TEXT("DECLARE_MULTICAST_DELEGATE_ThreeParams(FOnValue, int, int&, int&);\n")
+			TEXT("void ListenA(int Value, int& First, int& Second) { First = Value; Second = Value; }\n")
+			TEXT("void ListenB(int Value, int& First, int& Second) { First = Value; Second = Value; }\n")
 			TEXT("int Run() { int First = 0; int Second = 0; FOnValue Ev; Ev.Add(ListenA); Ev.Add(ListenB); Ev.Broadcast(7, First, Second); return First * 100 + Second; }\n"),
 			Module, Error), *Error));
 		asIScriptFunction* Run = DelegateExecuteTests::FindGlobal(Engine->GetScriptEngine(), "Run");

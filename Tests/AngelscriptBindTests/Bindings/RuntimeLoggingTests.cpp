@@ -259,9 +259,9 @@ public:
 				Warning("CoverageLogLevel_Warning");
 				Error("CoverageLogLevel_Error");
 
-				Log(n"CoverageCustomCategory", "CoverageCategory_Log");
-				Warning(n"CoverageCustomCategory", "CoverageCategory_Warning");
-				Error(n"CoverageCustomCategory", "CoverageCategory_Error");
+				Log(FName("CoverageCustomCategory"), "CoverageCategory_Log");
+				Warning(FName("CoverageCustomCategory"), "CoverageCategory_Warning");
+				Error(FName("CoverageCustomCategory"), "CoverageCategory_Error");
 
 				return 1;
 			}
@@ -321,16 +321,16 @@ public:
 				ErrorIf(true, "CoverageConditional_Error");
 				ErrorIf(false, "CoverageConditional_ErrorFalse");
 
-				LogIf(true, n"CoverageConditionalCategory", "CoverageConditional_CategoryLogTrue");
-				LogIf(false, n"CoverageConditionalCategory", "CoverageConditional_CategoryLogFalse");
-				LogInfoIf(true, n"CoverageConditionalCategory", "CoverageConditional_CategoryInfoTrue");
-				LogInfoIf(false, n"CoverageConditionalCategory", "CoverageConditional_CategoryInfoFalse");
-				LogDisplayIf(true, n"CoverageConditionalCategory", "CoverageConditional_DisplayTrue");
-				LogDisplayIf(false, n"CoverageConditionalCategory", "CoverageConditional_DisplayFalse");
-				WarningIf(true, n"CoverageConditionalCategory", "CoverageConditional_CategoryWarningTrue");
-				WarningIf(false, n"CoverageConditionalCategory", "CoverageConditional_CategoryWarningFalse");
-				ErrorIf(true, n"CoverageConditionalCategory", "CoverageConditional_CategoryErrorTrue");
-				ErrorIf(false, n"CoverageConditionalCategory", "CoverageConditional_CategoryErrorFalse");
+				LogIf(true, FName("CoverageConditionalCategory"), "CoverageConditional_CategoryLogTrue");
+				LogIf(false, FName("CoverageConditionalCategory"), "CoverageConditional_CategoryLogFalse");
+				LogInfoIf(true, FName("CoverageConditionalCategory"), "CoverageConditional_CategoryInfoTrue");
+				LogInfoIf(false, FName("CoverageConditionalCategory"), "CoverageConditional_CategoryInfoFalse");
+				LogDisplayIf(true, FName("CoverageConditionalCategory"), "CoverageConditional_DisplayTrue");
+				LogDisplayIf(false, FName("CoverageConditionalCategory"), "CoverageConditional_DisplayFalse");
+				WarningIf(true, FName("CoverageConditionalCategory"), "CoverageConditional_CategoryWarningTrue");
+				WarningIf(false, FName("CoverageConditionalCategory"), "CoverageConditional_CategoryWarningFalse");
+				ErrorIf(true, FName("CoverageConditionalCategory"), "CoverageConditional_CategoryErrorTrue");
+				ErrorIf(false, FName("CoverageConditionalCategory"), "CoverageConditional_CategoryErrorFalse");
 
 				return 1;
 			}
@@ -406,11 +406,11 @@ public:
 				Warning("CoverageSeverity_Warning");
 				Error("CoverageLogLevel_Error");
 
-				Log(n"CoverageSeverityCategory", "CoverageSeverity_CategoryLog");
-				LogInfo(n"CoverageSeverityCategory", "CoverageSeverity_CategoryInfo");
-				LogDisplay(n"CoverageSeverityCategory", "CoverageSeverity_CategoryDisplay");
-				Warning(n"CoverageSeverityCategory", "CoverageSeverity_CategoryWarning");
-				Error(n"CoverageCustomCategory", "CoverageCategory_Error");
+				Log(FName("CoverageSeverityCategory"), "CoverageSeverity_CategoryLog");
+				LogInfo(FName("CoverageSeverityCategory"), "CoverageSeverity_CategoryInfo");
+				LogDisplay(FName("CoverageSeverityCategory"), "CoverageSeverity_CategoryDisplay");
+				Warning(FName("CoverageSeverityCategory"), "CoverageSeverity_CategoryWarning");
+				Error(FName("CoverageCustomCategory"), "CoverageCategory_Error");
 
 				return 1;
 			}

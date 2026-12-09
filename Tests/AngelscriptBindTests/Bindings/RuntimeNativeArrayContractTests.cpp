@@ -120,9 +120,9 @@ struct FBindFixture_RuntimeNativeArrayContractTests_NativeArrayContracts_0 : ::A
         }
     }
     void LastReferenceWritesThroughAndConstReadsDefaultOffset()
-    { ExpectRun(TEXT("int Read(const TArray<int>&in Values) { return Values.Last(); } int Run() { TArray<int> Values; if(!Values.IsEmpty()) return -1; Values.Add(3); Values.Add(7); int& Last=Values.Last(); Last=9; return Values.Last(1)==3 && Read(Values)==9 && Values[1]==9?1:0; }"),1); }
+    { ExpectRun(TEXT("int Read(const TArray<int>& Values) { return Values.Last(); } int Run() { TArray<int> Values; if(!Values.IsEmpty()) return -1; Values.Add(3); Values.Add(7); int& Last=Values.Last(); Last=9; return Values.Last(1)==3 && Read(Values)==9 && Values[1]==9?1:0; }"),1); }
     void ReadonlyLastHandleRetainsIdentityAndNull()
-    { ExpectRun(TEXT("class Node { int Value=7; } Node@ Read(const TArray<Node@>&in Values) { return Values.Last(); } int Run() { TArray<Node@> Values; Values.Add(nullptr); if(Read(Values)!=nullptr) return -1; Values.Add(Node()); Node@ Selected=Read(Values); Values.Empty(); return Selected!=nullptr && Selected.Value==7?1:0; }"),1); }
+    { ExpectRun(TEXT("class Node { int Value=7; } Node@ Read(const TArray<Node@>& Values) { return Values.Last(); } int Run() { TArray<Node@> Values; Values.Add(nullptr); if(Read(Values)!=nullptr) return -1; Values.Add(Node()); Node@ Selected=Read(Values); Values.Empty(); return Selected!=nullptr && Selected.Value==7?1:0; }"),1); }
     void RemoveSingleRemovesFirstMatchAndPreservesRemainingOrder()
     { ExpectRun(TEXT("int Run() { TArray<int> Values; Values.Add(2); Values.Add(7); Values.Add(2); int Removed=Values.RemoveSingle(Values[2]); if(Removed!=1 || Values.Num()!=2 || Values[0]!=7 || Values[1]!=2) return -1; if(Values.RemoveSingle(99)!=0 || Values.Num()!=2) return -2; return 1; }"),1); }
     void RemoveSingleCountedHandleReleasesExactlyOneSlot()
@@ -132,7 +132,7 @@ struct FBindFixture_RuntimeNativeArrayContractTests_NativeArrayContracts_0 : ::A
     void RemoveSingleRejectsNonComparableValues()
     { ExpectException(TEXT("struct Payload { int Value=1; } int Run() { TArray<Payload> Values; Payload P; Values.Add(P); return Values.RemoveSingle(P); }"),TEXT("Cannot RemoveSingle, array element type cannot be compared for equality")); }
     void RemoveSingleRejectsEqualityCallbackMutationWithoutErasing()
-    { ExpectException(TEXT("struct Payload { int Value=1; bool opEquals(const Payload&in Other) const { Values.Empty(); return Value==Other.Value; } } TArray<Payload> Values; int Run() { Payload P; Values.Add(P); Values.Add(P); return Values.RemoveSingle(P); } int Count() { return Values.Num(); }"),TEXT("Cannot modify an array during equality comparison."),2); }
+    { ExpectException(TEXT("struct Payload { int Value=1; bool opEquals(const Payload& Other) const { Values.Empty(); return Value==Other.Value; } } TArray<Payload> Values; int Run() { Payload P; Values.Add(P); Values.Add(P); return Values.RemoveSingle(P); } int Count() { return Values.Num(); }"),TEXT("Cannot modify an array during equality comparison."),2); }
     void MoveIntoSelfReportsOriginalErrorWithoutChangingCount()
     { ExpectException(TEXT("TArray<int> Values; int Run() { Values.Add(3); Values.MoveAssignFrom(Values); return 0; } int Count() { return Values.Num(); }"),TEXT("Cannot move assign an array into itself."),1); }
     void LastRejectsEmptyNegativeAndOversizedOffsets()

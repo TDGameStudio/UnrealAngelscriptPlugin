@@ -13,7 +13,7 @@
 // Extra: null/destroyed bound target is the boundary. FixtureIsolated.
 
 /** Event FHotReloadLifecycleSignal: carries (int Value) for this reload scenario. */
-event void FHotReloadLifecycleSignal(int Value);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FHotReloadLifecycleSignal, int, Value);
 
 UCLASS()
 class AHotReloadDelegateRuntimeLifecycleReceiver : AActor
@@ -40,7 +40,7 @@ class AHotReloadDelegateRuntimeLifecycleBroadcaster : AActor
 	int RunLifecycleCheck(AHotReloadDelegateRuntimeLifecycleReceiver Receiver)
 	{
 		OnSignal.Clear();
-		OnSignal.AddUFunction(Receiver, n"HandleSignal");
+		OnSignal.AddDynamic(Receiver, FName("HandleSignal"));
 		OnSignal.Broadcast(3);
 		if (Receiver.Calls != 3)
 			return 10;
@@ -58,7 +58,7 @@ class AHotReloadDelegateRuntimeLifecycleBroadcaster : AActor
  * @summary HotReload VersionPair After. Same destroy boundary with doubled HandleSignal.
  */
 /** Event FHotReloadLifecycleSignal: carries (int Value) for this reload scenario. */
-event void FHotReloadLifecycleSignal(int Value);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FHotReloadLifecycleSignal, int, Value);
 
 UCLASS()
 class AHotReloadDelegateRuntimeLifecycleReceiver : AActor
@@ -85,7 +85,7 @@ class AHotReloadDelegateRuntimeLifecycleBroadcaster : AActor
 	int RunLifecycleCheck(AHotReloadDelegateRuntimeLifecycleReceiver Receiver)
 	{
 		OnSignal.Clear();
-		OnSignal.AddUFunction(Receiver, n"HandleSignal");
+		OnSignal.AddDynamic(Receiver, FName("HandleSignal"));
 		OnSignal.Broadcast(3);
 		if (Receiver.Calls != 6)
 			return 10;

@@ -166,7 +166,7 @@ public:
 				return Values.IsEmpty() && Values.Num() == 0 ? 1 : 0;
 			}
 
-			int SumConstTMap(const TMap<FName, int>&in Values)
+			int SumConstTMap(const TMap<FName, int>& Values)
 			{
 				int Sum = 0;
 				TMapConstIterator<FName, int> It = Values.Iterator();
@@ -188,7 +188,7 @@ public:
 
 				int ForeachSum = 0;
 				int ForeachCount = 0;
-				foreach (int Value, FName Key : Values)
+				for (int Value, FName Key : Values)
 				{
 					ForeachSum += Value;
 					if (Key != NAME_None)
@@ -338,7 +338,7 @@ public:
 	{
 
 		FScopedAngelscriptModule ModuleScope(*TestRunner, TEXT("ASSetAdvanced_IterationResetAndEquality"), TEXT(R"AS(
-			int SumWithConstIterator(const TSet<int>&in Values)
+			int SumWithConstIterator(const TSet<int>& Values)
 			{
 				TSetConstIterator<int> Iterator = Values.Iterator();
 				int Sum = 0;

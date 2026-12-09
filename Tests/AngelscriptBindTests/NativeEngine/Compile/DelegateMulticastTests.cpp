@@ -118,9 +118,9 @@ struct FBindFixture_DelegateMulticastTests_DelegateMulticast_0 : ::AngelscriptBi
 		TSharedPtr<FAngelscriptModuleDesc> Module;
 		FString Error;
 		ASSERT_THAT(IsTrue(DelegateMulticastTests::Compile(*Engine, TEXT("Remove"),
-			TEXT("DECLARE_MULTICAST_DELEGATE_ThreeParams(FOn, int, int&inout, int&inout);\n")
-			TEXT("void ListenA(int Value, int&inout First, int&inout Second) { First = Value; }\n")
-			TEXT("void ListenB(int Value, int&inout First, int&inout Second) { Second = Value; }\n")
+			TEXT("DECLARE_MULTICAST_DELEGATE_ThreeParams(FOn, int, int&, int&);\n")
+			TEXT("void ListenA(int Value, int& First, int& Second) { First = Value; }\n")
+			TEXT("void ListenB(int Value, int& First, int& Second) { Second = Value; }\n")
 			TEXT("int Run() { int First = 0; int Second = 0; FOn Ev; uint64 Handle = Ev.Add(ListenA); Ev.Add(ListenB); Ev.Remove(Handle); Ev.Broadcast(42, First, Second); return First * 100 + Second; }\n"),
 			Module, Error), *Error));
 		asIScriptFunction* Run = DelegateMulticastTests::FindGlobal(Engine->GetScriptEngine(), "Run");
@@ -140,8 +140,8 @@ struct FBindFixture_DelegateMulticastTests_DelegateMulticast_0 : ::AngelscriptBi
 		TSharedPtr<FAngelscriptModuleDesc> Module;
 		FString Error;
 		ASSERT_THAT(IsTrue(DelegateMulticastTests::Compile(*Engine, TEXT("Duplicate"),
-			TEXT("DECLARE_MULTICAST_DELEGATE_ThreeParams(FOn, int, int&inout, int&inout);\n")
-			TEXT("void Listen(int Value, int&inout First, int&inout Second) { First = Second; Second = Value; }\n")
+			TEXT("DECLARE_MULTICAST_DELEGATE_ThreeParams(FOn, int, int&, int&);\n")
+			TEXT("void Listen(int Value, int& First, int& Second) { First = Second; Second = Value; }\n")
 			TEXT("int Run() { int First = 0; int Second = 0; FOn Ev; Ev.Add(Listen); Ev.Add(Listen); Ev.Broadcast(1, First, Second); return First * 100 + Second; }\n"),
 			Module, Error), *Error));
 		asIScriptFunction* Run = DelegateMulticastTests::FindGlobal(Engine->GetScriptEngine(), "Run");
@@ -161,9 +161,9 @@ struct FBindFixture_DelegateMulticastTests_DelegateMulticast_0 : ::AngelscriptBi
 		TSharedPtr<FAngelscriptModuleDesc> Module;
 		FString Error;
 		ASSERT_THAT(IsTrue(DelegateMulticastTests::Compile(*Engine, TEXT("Copied"),
-			TEXT("DECLARE_MULTICAST_DELEGATE_ThreeParams(FOn, int, int&inout, int&inout);\n")
-			TEXT("void ListenA(int Value, int&inout First, int&inout Second) { First = Value; }\n")
-			TEXT("void ListenB(int Value, int&inout First, int&inout Second) { Second = Value; }\n")
+			TEXT("DECLARE_MULTICAST_DELEGATE_ThreeParams(FOn, int, int&, int&);\n")
+			TEXT("void ListenA(int Value, int& First, int& Second) { First = Value; }\n")
+			TEXT("void ListenB(int Value, int& First, int& Second) { Second = Value; }\n")
 			TEXT("int Run() { int First = 0; int Second = 0; FOn Ev; uint64 Handle = Ev.Add(ListenA); Ev.Add(ListenB); FOn Copy = Ev; Copy.Remove(Handle); Copy.Broadcast(42, First, Second); return First * 100 + Second; }\n"),
 			Module, Error), *Error));
 		asIScriptFunction* Run = DelegateMulticastTests::FindGlobal(Engine->GetScriptEngine(), "Run");
@@ -183,9 +183,9 @@ struct FBindFixture_DelegateMulticastTests_DelegateMulticast_0 : ::AngelscriptBi
 		TSharedPtr<FAngelscriptModuleDesc> Module;
 		FString Error;
 		ASSERT_THAT(IsTrue(DelegateMulticastTests::Compile(*Engine, TEXT("MissRound"),
-			TEXT("DECLARE_MULTICAST_DELEGATE_TwoParams(FOn, int, int&inout);\n")
-			TEXT("void Late(int Value, int&inout Hits) { Hits = Value; }\n")
-			TEXT("void Early(int Value, int&inout Hits, FOn Ev) { Ev.Add(Late); }\n")
+			TEXT("DECLARE_MULTICAST_DELEGATE_TwoParams(FOn, int, int&);\n")
+			TEXT("void Late(int Value, int& Hits) { Hits = Value; }\n")
+			TEXT("void Early(int Value, int& Hits, FOn Ev) { Ev.Add(Late); }\n")
 			TEXT("int Run() { int Hits = 0; FOn Ev; uint64 Seed = Ev.Add(Late); Ev.Remove(Seed); Ev.Add(Early, Ev); Ev.Broadcast(42, Hits); return Hits; }\n"),
 			Module, Error), *Error));
 		asIScriptFunction* Run = DelegateMulticastTests::FindGlobal(Engine->GetScriptEngine(), "Run");

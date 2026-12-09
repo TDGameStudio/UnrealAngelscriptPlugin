@@ -27,9 +27,9 @@ class UPhysicsConstraintNativeProbe : UObject
     UFUNCTION()
     int Run(UPhysicsConstraintComponent Constraint,UPrimitiveComponent A,UPrimitiveComponent B)
     {
-        Constraint.SetConstrainedComponents(A,n"ConstraintBoneA",B,n"ConstraintBoneB");
+        Constraint.SetConstrainedComponents(A,FName("ConstraintBoneA"),B,FName("ConstraintBoneB"));
         UPrimitiveComponent OutA; UPrimitiveComponent OutB;
-        FName BoneA=n"BeforeA"; FName BoneB=n"BeforeB";
+        FName BoneA=FName("BeforeA"); FName BoneB=FName("BeforeB");
         Constraint.GetConstrainedComponents(OutA,BoneA,OutB,BoneB);
         Constraint.SetLinearXLimit(ELinearConstraintMotion::LCM_Locked,0.0f);
         Constraint.SetLinearYLimit(ELinearConstraintMotion::LCM_Limited,25.0f);
@@ -40,7 +40,7 @@ class UPhysicsConstraintNativeProbe : UObject
         Constraint.SetLinearPositionDrive(true,false,true);
         Constraint.SetLinearPositionTarget(FVector(5.0f,0.0f,10.0f));
         Constraint.BreakConstraint();
-        return OutA==A&&OutB==B&&BoneA==n"ConstraintBoneA"&&BoneB==n"ConstraintBoneB"?42:0;
+        return OutA==A&&OutB==B&&BoneA==FName("ConstraintBoneA")&&BoneB==FName("ConstraintBoneB")?42:0;
     }
 }
 )AS");

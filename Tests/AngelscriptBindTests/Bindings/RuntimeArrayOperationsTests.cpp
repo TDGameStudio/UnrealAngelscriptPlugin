@@ -126,7 +126,7 @@ struct FBindFixture_RuntimeArrayOperationsTests_ArrayOperations_0 : ::Angelscrip
 		FRuntimeArrayOperationsFixture Fixture;
 		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
 			"class URuntimeIntArrayInOut\n{\n UPROPERTY()\n TArray<int> Values;\n"
-			" void Change(int&inout Value) { Value += 13; }\n"
+			" void Change(int& Value) { Value += 13; }\n"
 			" UFUNCTION()\n void Mutate() { Change(Values[1]); }\n}\n"))));
 		FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));

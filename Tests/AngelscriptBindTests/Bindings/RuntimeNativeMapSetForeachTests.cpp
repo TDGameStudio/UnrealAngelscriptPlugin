@@ -104,29 +104,29 @@ struct FBindFixture_RuntimeNativeMapSetForeachTests_NativeMapSetForeach_0 : ::An
         ASSERT_THAT(AreEqual(Expected,Result));
     }
     void SetTemporaryRunsOnceAcrossSerialization()
-    { ExpectRun(TEXT("int Calls=0; TSet<int> Make() { Calls++; TSet<int> Values; Values.Add(1); Values.Add(2); Values.Add(2); return Values; } int Run() { int Sum=0; foreach(int Value : Make()) { Sum+=Value; } return Calls*100+Sum; }"),103,true); }
+    { ExpectRun(TEXT("int Calls=0; TSet<int> Make() { Calls++; TSet<int> Values; Values.Add(1); Values.Add(2); Values.Add(2); return Values; } int Run() { int Sum=0; for (int Value : Make()) { Sum+=Value; } return Calls*100+Sum; }"),103,true); }
     void SetSparseValuesAreVisitedExactlyOnce()
-    { ExpectRun(TEXT("int Run() { TSet<int> Values; Values.Add(3); Values.Add(5); Values.Add(7); Values.Remove(5); int Count=0; int Sum=0; foreach(int Value : Values) { Count++; Sum+=Value; } return Count*100+Sum; }"),210); }
+    { ExpectRun(TEXT("int Run() { TSet<int> Values; Values.Add(3); Values.Add(5); Values.Add(7); Values.Remove(5); int Count=0; int Sum=0; for (int Value : Values) { Count++; Sum+=Value; } return Count*100+Sum; }"),210); }
     void SparseMapKeysStayPairedWithValues()
-    { ExpectRun(TEXT("int Run() { TMap<int,int> Values; Values.Add(1,11); Values.Add(2,22); Values.Add(3,33); Values.Remove(2); int Count=0; foreach(int Value,int Key : Values) { if(Value!=Key*11) return -1; Count++; } return Count; }"),2); }
+    { ExpectRun(TEXT("int Run() { TMap<int,int> Values; Values.Add(1,11); Values.Add(2,22); Values.Add(3,33); Values.Remove(2); int Count=0; for (int Value,int Key : Values) { if(Value!=Key*11) return -1; Count++; } return Count; }"),2); }
     void MapReferencesWriteTheOriginalValues()
-    { ExpectRun(TEXT("int Run() { TMap<int,int> Values; Values.Add(1,11); Values.Add(2,22); foreach(int& Value,int Key : Values) { Value+=Key; } return Values[1]+Values[2]; }"),36); }
+    { ExpectRun(TEXT("int Run() { TMap<int,int> Values; Values.Add(1,11); Values.Add(2,22); for (int& Value,int Key : Values) { Value+=Key; } return Values[1]+Values[2]; }"),36); }
     void MapTemporaryRunsOnceAcrossSerialization()
-    { ExpectRun(TEXT("int Calls=0; TMap<int,int> Make() { Calls++; TMap<int,int> Values; Values.Add(1,5); Values.Add(2,7); return Values; } int Run() { int Sum=0; foreach(int Value,int Key : Make()) { Sum+=Value+Key; } return Calls*100+Sum; }"),115,true); }
+    { ExpectRun(TEXT("int Calls=0; TMap<int,int> Make() { Calls++; TMap<int,int> Values; Values.Add(1,5); Values.Add(2,7); return Values; } int Run() { int Sum=0; for (int Value,int Key : Make()) { Sum+=Value+Key; } return Calls*100+Sum; }"),115,true); }
     void LoopExitReleasesMapIterationBeforeMutation()
-    { ExpectRun(TEXT("int Run() { TMap<int,int> Values; Values.Add(1,11); Values.Add(2,22); foreach(int Value,int Key : Values) { break; } Values.Add(3,33); foreach(int Value,int Key : Values) { continue; } Values.Add(4,44); return Values.Num(); }"),4); }
+    { ExpectRun(TEXT("int Run() { TMap<int,int> Values; Values.Add(1,11); Values.Add(2,22); for (int Value,int Key : Values) { break; } Values.Add(3,33); for (int Value,int Key : Values) { continue; } Values.Add(4,44); return Values.Num(); }"),4); }
     void MapHandlesRetainIdentityAndNull()
-    { ExpectRun(TEXT("class Node { int Value=7; } int Run() { Node@ Original=Node(); TMap<int,Node@> Values; Values.Add(1,nullptr); Values.Add(2,Original); int Mask=0; foreach(Node@ Value,int Key : Values) { if(Value==nullptr && Key==1) Mask|=1; else if(Value==Original && Key==2) { Value.Value=11; Mask|=2; } } return Mask+Original.Value; }"),14); }
+    { ExpectRun(TEXT("class Node { int Value=7; } int Run() { Node@ Original=Node(); TMap<int,Node@> Values; Values.Add(1,nullptr); Values.Add(2,Original); int Mask=0; for (Node@ Value,int Key : Values) { if(Value==nullptr && Key==1) Mask|=1; else if(Value==Original && Key==2) { Value.Value=11; Mask|=2; } } return Mask+Original.Value; }"),14); }
     void ConstMapRejectsWritableReferences()
     {
         FNativeMapSetForeachFixture Fixture;
-        ASSERT_THAT(IsFalse(Fixture.Start(TEXT("void Run(const TMap<int,int>&in Values) { foreach(int& Value,int Key : Values) { Value=1; } }"))));
+        ASSERT_THAT(IsFalse(Fixture.Start(TEXT("void Run(const TMap<int,int>& Values) { for (int& Value,int Key : Values) { Value=1; } }"))));
         ASSERT_THAT(IsTrue(Fixture.Error.Contains(TEXT("initializer")) || Fixture.Error.Contains(TEXT("const")) || Fixture.Error.Contains(TEXT("foreach-variable")),*Fixture.Error));
     }
     void SetRejectsWritableReferences()
     {
         FNativeMapSetForeachFixture Fixture;
-        ASSERT_THAT(IsFalse(Fixture.Start(TEXT("void Run(TSet<int>&in Values) { foreach(int& Value : Values) { Value=1; } }"))));
+        ASSERT_THAT(IsFalse(Fixture.Start(TEXT("void Run(TSet<int>& Values) { for (int& Value : Values) { Value=1; } }"))));
         ASSERT_THAT(IsTrue(Fixture.Error.Contains(TEXT("initializer")) || Fixture.Error.Contains(TEXT("const")) || Fixture.Error.Contains(TEXT("foreach-variable")),*Fixture.Error));
     }
 };

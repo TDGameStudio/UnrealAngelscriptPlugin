@@ -282,7 +282,7 @@ struct FBindFixture_RuntimeConsoleCommandLifecycleBindingsCoverageTests_ConsoleC
 		int32 OutputMarker)
 	{
 		FString CommandSource = TEXT(R"AS(
-			const FConsoleCommand Command("$COMMAND_NAME$", n"$HANDLER_NAME$");
+			const FConsoleCommand Command("$COMMAND_NAME$", FName("$HANDLER_NAME$"));
 
 			void $HANDLER_NAME$(const TArray<FString>& Args)
 			{

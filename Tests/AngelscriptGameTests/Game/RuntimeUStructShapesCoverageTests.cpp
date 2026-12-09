@@ -223,7 +223,7 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 					return Result;
 				}
 
-				FShapeStruct AcceptConstRef(const FShapeStruct&in Param)
+				FShapeStruct AcceptConstRef(const FShapeStruct& Param)
 				{
 					FShapeStruct Result;
 					Result.Value = Param.Value + 20;
@@ -231,20 +231,20 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 					return Result;
 				}
 
-				void FillOut(FShapeStruct&out Param)
+				void FillOut(FShapeStruct& Param)
 				{
 					Param.Value = 30;
 					Param.Label = "Out";
 				}
 
-				int MutateInout(FShapeStruct&inout Param)
+				int MutateInout(FShapeStruct& Param)
 				{
 					Param.Value += 40;
 					Param.Label += "_Inout";
 					return Param.Value;
 				}
 
-				TArray<FShapeStruct> MakeArray(FShapeStruct First, const FShapeStruct&in Second)
+				TArray<FShapeStruct> MakeArray(FShapeStruct First, const FShapeStruct& Second)
 				{
 					TArray<FShapeStruct> Result;
 					Result.Add(First);
@@ -252,7 +252,7 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 					return Result;
 				}
 
-				TMap<int, FShapeStruct> MakeMap(const FShapeStruct&in First, const FShapeStruct&in Second)
+				TMap<int, FShapeStruct> MakeMap(const FShapeStruct& First, const FShapeStruct& Second)
 				{
 					TMap<int, FShapeStruct> Result;
 					Result.Add(1, First);
@@ -447,20 +447,20 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 					return Items.Num();
 				}
 
-				int CountArrayIn(const TArray<FStructContainerParamItem>&in Items)
+				int CountArrayIn(const TArray<FStructContainerParamItem>& Items)
 				{
 					return Items.Num();
 				}
 
-				void FillArrayOut(TArray<FStructContainerParamItem>&out Items)
+				void FillArrayOut(TArray<FStructContainerParamItem>& Items)
 				{
-					Items.Add(MakeItem(10, n"ArrayOutA"));
-					Items.Add(MakeItem(11, n"ArrayOutB"));
+					Items.Add(MakeItem(10, FName("ArrayOutA")));
+					Items.Add(MakeItem(11, FName("ArrayOutB")));
 				}
 
-				void MutateArrayInout(TArray<FStructContainerParamItem>&inout Items)
+				void MutateArrayInout(TArray<FStructContainerParamItem>& Items)
 				{
-					Items.Add(MakeItem(12, n"ArrayInoutAdded"));
+					Items.Add(MakeItem(12, FName("ArrayInoutAdded")));
 					FStructContainerParamItem First = Items[0];
 					First.ID = 13;
 					Items[0] = First;
@@ -469,8 +469,8 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				TArray<FStructContainerParamItem> ReturnArray()
 				{
 					TArray<FStructContainerParamItem> Items;
-					Items.Add(MakeItem(14, n"ArrayReturnA"));
-					Items.Add(MakeItem(15, n"ArrayReturnB"));
+					Items.Add(MakeItem(14, FName("ArrayReturnA")));
+					Items.Add(MakeItem(15, FName("ArrayReturnB")));
 					return Items;
 				}
 
@@ -479,28 +479,28 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 					return Items.Num();
 				}
 
-				int CountMapIn(const TMap<int, FStructContainerParamItem>&in Items)
+				int CountMapIn(const TMap<int, FStructContainerParamItem>& Items)
 				{
 					return Items.Num();
 				}
 
-				void FillMapOut(TMap<int, FStructContainerParamItem>&out Items)
+				void FillMapOut(TMap<int, FStructContainerParamItem>& Items)
 				{
-					Items.Add(20, MakeItem(20, n"MapOutA"));
-					Items.Add(21, MakeItem(21, n"MapOutB"));
+					Items.Add(20, MakeItem(20, FName("MapOutA")));
+					Items.Add(21, MakeItem(21, FName("MapOutB")));
 				}
 
-				void MutateMapInout(TMap<int, FStructContainerParamItem>&inout Items)
+				void MutateMapInout(TMap<int, FStructContainerParamItem>& Items)
 				{
-					Items.Add(22, MakeItem(22, n"MapInoutAdded"));
-					Items[1] = MakeItem(23, n"MapInoutReplaced");
+					Items.Add(22, MakeItem(22, FName("MapInoutAdded")));
+					Items[1] = MakeItem(23, FName("MapInoutReplaced"));
 				}
 
 				TMap<int, FStructContainerParamItem> ReturnMap()
 				{
 					TMap<int, FStructContainerParamItem> Items;
-					Items.Add(24, MakeItem(24, n"MapReturnA"));
-					Items.Add(25, MakeItem(25, n"MapReturnB"));
+					Items.Add(24, MakeItem(24, FName("MapReturnA")));
+					Items.Add(25, MakeItem(25, FName("MapReturnB")));
 					return Items;
 				}
 
@@ -509,28 +509,28 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 					return Items.Num();
 				}
 
-				int CountSetIn(const TSet<FStructContainerParamItem>&in Items)
+				int CountSetIn(const TSet<FStructContainerParamItem>& Items)
 				{
 					return Items.Num();
 				}
 
-				void FillSetOut(TSet<FStructContainerParamItem>&out Items)
+				void FillSetOut(TSet<FStructContainerParamItem>& Items)
 				{
-					Items.Add(MakeItem(30, n"SetOutA"));
-					Items.Add(MakeItem(31, n"SetOutB"));
+					Items.Add(MakeItem(30, FName("SetOutA")));
+					Items.Add(MakeItem(31, FName("SetOutB")));
 				}
 
-				void MutateSetInout(TSet<FStructContainerParamItem>&inout Items)
+				void MutateSetInout(TSet<FStructContainerParamItem>& Items)
 				{
-					Items.Add(MakeItem(32, n"SetInoutAdded"));
-					Items.Remove(MakeItem(2, n"SetInitialB"));
+					Items.Add(MakeItem(32, FName("SetInoutAdded")));
+					Items.Remove(MakeItem(2, FName("SetInitialB")));
 				}
 
 				TSet<FStructContainerParamItem> ReturnSet()
 				{
 					TSet<FStructContainerParamItem> Items;
-					Items.Add(MakeItem(33, n"SetReturnA"));
-					Items.Add(MakeItem(34, n"SetReturnB"));
+					Items.Add(MakeItem(33, FName("SetReturnA")));
+					Items.Add(MakeItem(34, FName("SetReturnB")));
 					return Items;
 				}
 
@@ -538,8 +538,8 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				void BeginPlay()
 				{
 					TArray<FStructContainerParamItem> LocalArray;
-					LocalArray.Add(MakeItem(1, n"ArrayInitialA"));
-					LocalArray.Add(MakeItem(2, n"ArrayInitialB"));
+					LocalArray.Add(MakeItem(1, FName("ArrayInitialA")));
+					LocalArray.Add(MakeItem(2, FName("ArrayInitialB")));
 					ArrayValueCount = CountArrayValue(LocalArray);
 					ArrayInCount = CountArrayIn(LocalArray);
 					FillArrayOut(ArrayOut);
@@ -548,8 +548,8 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 					ArrayReturn = ReturnArray();
 
 					TMap<int, FStructContainerParamItem> LocalMap;
-					LocalMap.Add(1, MakeItem(1, n"MapInitialA"));
-					LocalMap.Add(2, MakeItem(2, n"MapInitialB"));
+					LocalMap.Add(1, MakeItem(1, FName("MapInitialA")));
+					LocalMap.Add(2, MakeItem(2, FName("MapInitialB")));
 					MapValueCount = CountMapValue(LocalMap);
 					MapInCount = CountMapIn(LocalMap);
 					FillMapOut(MapOut);
@@ -558,15 +558,15 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 					MapReturn = ReturnMap();
 
 					TSet<FStructContainerParamItem> LocalSet;
-					LocalSet.Add(MakeItem(1, n"SetInitialA"));
-					LocalSet.Add(MakeItem(2, n"SetInitialB"));
+					LocalSet.Add(MakeItem(1, FName("SetInitialA")));
+					LocalSet.Add(MakeItem(2, FName("SetInitialB")));
 					SetValueCount = CountSetValue(LocalSet);
 					SetInCount = CountSetIn(LocalSet);
 					FillSetOut(SetOut);
 					SetInout = LocalSet;
 					MutateSetInout(SetInout);
 					SetReturn = ReturnSet();
-					SetReturnContains = SetReturn.Contains(MakeItem(34, n"SetReturnB"));
+					SetReturnContains = SetReturn.Contains(MakeItem(34, FName("SetReturnB")));
 				}
 			}
 			)AS");
@@ -760,9 +760,9 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 					Data.IntToValue.Add(20, MakeValue(20, "MapValueA"));
 					Data.IntToValue.Add(21, MakeValue(21, "MapValueB"));
 
-					FStructMemberContainerKey Alpha = MakeKey(30, n"Alpha");
-					FStructMemberContainerKey AlphaDuplicate = MakeKey(30, n"Alpha");
-					FStructMemberContainerKey Beta = MakeKey(31, n"Beta");
+					FStructMemberContainerKey Alpha = MakeKey(30, FName("Alpha"));
+					FStructMemberContainerKey AlphaDuplicate = MakeKey(30, FName("Alpha"));
+					FStructMemberContainerKey Beta = MakeKey(31, FName("Beta"));
 
 					Data.KeyToScore.Add(Alpha, 300);
 					Data.KeyToScore.Add(Beta, 310);

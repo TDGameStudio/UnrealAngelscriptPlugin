@@ -87,7 +87,7 @@ struct FBindFixture_RuntimeVector2DFunctionCoverageTests_Vector2DFunctionCoverag
 	{
 		FRuntimeLiteralFixture Runtime(*TestRunner);
 		const FString Source = TEXT(R"AS(
-		float AcceptVectorIn(FVector2D&in v)
+		float AcceptVectorIn(FVector2D& v)
 		{
 			return v.Size();
 		}
@@ -95,7 +95,7 @@ struct FBindFixture_RuntimeVector2DFunctionCoverageTests_Vector2DFunctionCoverag
 		asIScriptModule* Module = CompileVector2DModule(Runtime, TEXT("ASCovFVector2DFunc_ParamIn"), Source);
 		{
 			const FString RejectedSource = TEXT(R"AS(
-				float TryVectorLength(FVector2D&in v)
+				float TryVectorLength(FVector2D& v)
 				{
 					return v.Length();
 				}
@@ -110,7 +110,7 @@ struct FBindFixture_RuntimeVector2DFunctionCoverageTests_Vector2DFunctionCoverag
 		}
 
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("float AcceptVectorIn(FVector2D&in)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("float AcceptVectorIn(FVector2D&)"));
 			FVector2D Input = FVector2D(3, 4);
 			Invoker.AddArgRef(Input);
 			double Result = Invoker.CallAndReturn<double>(0.0);
@@ -125,12 +125,12 @@ struct FBindFixture_RuntimeVector2DFunctionCoverageTests_Vector2DFunctionCoverag
 	{
 		FRuntimeLiteralFixture Runtime(*TestRunner);
 		const FString Source = TEXT(R"AS(
-		void WriteVector(FVector2D&out v)
+		void WriteVector(FVector2D& v)
 		{
 			v = FVector2D(100, 200);
 		}
 
-		void WriteMultipleVectors(FVector2D&out a, FVector2D&out b)
+		void WriteMultipleVectors(FVector2D& a, FVector2D& b)
 		{
 			a = FVector2D(1, 0);
 			b = FVector2D(0, 1);
@@ -144,14 +144,14 @@ struct FBindFixture_RuntimeVector2DFunctionCoverageTests_Vector2DFunctionCoverag
 		}
 
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteVector(FVector2D&out)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteVector(FVector2D&)"));
 			FVector2D OutValue = FVector2D::ZeroVector;
 			Invoker.AddArgRef(OutValue);
 			ASSERT_THAT(IsTrue(Invoker.Execute()));
 			TestRunner->TestEqual(TEXT("FVector2D &out parameter"), OutValue, FVector2D(100, 200));
 		}
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteMultipleVectors(FVector2D&out, FVector2D&out)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteMultipleVectors(FVector2D&, FVector2D&)"));
 			FVector2D OutA = FVector2D::ZeroVector, OutB = FVector2D::ZeroVector;
 			Invoker.AddArgRef(OutA).AddArgRef(OutB);
 			ASSERT_THAT(IsTrue(Invoker.Execute()));
@@ -167,7 +167,7 @@ struct FBindFixture_RuntimeVector2DFunctionCoverageTests_Vector2DFunctionCoverag
 	{
 		FRuntimeLiteralFixture Runtime(*TestRunner);
 		const FString Source = TEXT(R"AS(
-		void ScaleVector(FVector2D&inout v, float scale)
+		void ScaleVector(FVector2D& v, float scale)
 		{
 			v = v * scale;
 		}
@@ -180,7 +180,7 @@ struct FBindFixture_RuntimeVector2DFunctionCoverageTests_Vector2DFunctionCoverag
 		}
 
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void ScaleVector(FVector2D&inout, float)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void ScaleVector(FVector2D&, float)"));
 			FVector2D Value = FVector2D(10, 20);
 			Invoker.AddArgRef(Value).AddArg(3.0);
 			ASSERT_THAT(IsTrue(Invoker.Execute(), TEXT("FVector2D &inout scale should execute")));
@@ -308,7 +308,7 @@ struct FBindFixture_RuntimeVector2DFunctionCoverageTests_Vector2DFunctionCoverag
 				}
 
 				UFUNCTION()
-				void WriteOut(FVector2D&out result)
+				void WriteOut(FVector2D& result)
 				{
 					result = FVector2D(99, 88);
 				}

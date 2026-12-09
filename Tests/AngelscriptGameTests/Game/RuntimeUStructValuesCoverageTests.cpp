@@ -49,7 +49,7 @@ struct FBindFixture_RuntimeUStructValuesCoverageTests_UStructValuesCoverage_0 : 
 				FString Name = "Default";
 
 				// Script USTRUCTs do not auto-generate ==; define value equality explicitly.
-				bool opEquals(const FValueStruct&in Other) const
+				bool opEquals(const FValueStruct& Other) const
 				{
 					return X == Other.X && Y == Other.Y && Name == Other.Name;
 				}
@@ -321,7 +321,7 @@ struct FBindFixture_RuntimeUStructValuesCoverageTests_UStructValuesCoverage_0 : 
 					Count += Delta;
 				}
 
-				void Rename(const FString&in NewLabel)
+				void Rename(const FString& NewLabel)
 				{
 					Label = NewLabel;
 				}
@@ -462,19 +462,19 @@ struct FBindFixture_RuntimeUStructValuesCoverageTests_UStructValuesCoverage_0 : 
 					Local.Value = 999;
 				}
 
-				void ReadByConstRef(const FParamStruct&in Param)
+				void ReadByConstRef(const FParamStruct& Param)
 				{
 					InParam.Value = Param.Value;
 					InParam.Name = Param.Name;
 				}
 
-				void WriteByRef(FParamStruct&out Param)
+				void WriteByRef(FParamStruct& Param)
 				{
 					Param.Value = 777;
 					Param.Name = "Modified";
 				}
 
-				void MutateInout(FParamStruct&inout Param)
+				void MutateInout(FParamStruct& Param)
 				{
 					Param.Value += 333;
 					Param.Name += "_Inout";

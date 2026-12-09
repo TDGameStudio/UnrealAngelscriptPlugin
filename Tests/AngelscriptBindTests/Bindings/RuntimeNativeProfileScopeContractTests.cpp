@@ -18,18 +18,18 @@ struct FBindFixture_RuntimeNativeProfileScopeContractTests_NativeProfileScopeCon
         {
             AngelscriptPreprocessorTestUtils::FCompileObservation Observation;
             const bool Ready=Fixture.Compile(TEXT("ASNativeProfileScopeContracts"),TEXT("ASNativeProfileScopeContracts.as"),TEXT(R"AS(
-                int Normal(){FCpuProfilerTraceScoped Outer(n"ASNativeProfileOuter");{FCpuProfilerTraceScoped Inner(n"ASNativeProfileInner");}return 17;}
-                int Early(){FCpuProfilerTraceScoped Scope(n"ASNativeProfileEarly");return 23;}
-                int Loop(){int Sum=0;for(int Index=0;Index<4;++Index){FCpuProfilerTraceScoped Scope(n"ASNativeProfileLoop");Sum+=Index;if(Index<2)continue;break;}return Sum;}
-                int Fail(int Divisor){FCpuProfilerTraceScoped Scope(n"ASNativeProfileFail");return 1/Divisor;}
+                int Normal(){FCpuProfilerTraceScoped Outer(FName("ASNativeProfileOuter"));{FCpuProfilerTraceScoped Inner(FName("ASNativeProfileInner"));}return 17;}
+                int Early(){FCpuProfilerTraceScoped Scope(FName("ASNativeProfileEarly"));return 23;}
+                int Loop(){int Sum=0;for(int Index=0;Index<4;++Index){FCpuProfilerTraceScoped Scope(FName("ASNativeProfileLoop"));Sum+=Index;if(Index<2)continue;break;}return Sum;}
+                int Fail(int Divisor){FCpuProfilerTraceScoped Scope(FName("ASNativeProfileFail"));return 1/Divisor;}
                 int Stats(UObject Object)
                 {
-                    FStatID Stat(n"ASNativeStats");FScopeCycleCounter Outer(Stat);
+                    FStatID Stat(FName("ASNativeStats"));FScopeCycleCounter Outer(Stat);
                     {FScopeCycleCounter Inner(Object);}
                     {FScopeCycleCounter Empty(nullptr);}
                     return 31;
                 }
-                int StatsFail(UObject Object,int Divisor){FStatID Stat(n"ASNativeStatsFail");FScopeCycleCounter Outer(Stat);FScopeCycleCounter Inner(Object);return 1/Divisor;}
+                int StatsFail(UObject Object,int Divisor){FStatID Stat(FName("ASNativeStatsFail"));FScopeCycleCounter Outer(Stat);FScopeCycleCounter Inner(Object);return 1/Divisor;}
             )AS"),Observation);
             if(!Test.TestTrue(TEXT("Profile/stat native contracts compile through actual disk Runtime"),Ready))return;
             Module=Fixture.CompiledOwner->GetScriptEngine()->GetModule("ASNativeProfileScopeContracts");Test.TestNotNull(TEXT("Profile/stat native module published"),Module);

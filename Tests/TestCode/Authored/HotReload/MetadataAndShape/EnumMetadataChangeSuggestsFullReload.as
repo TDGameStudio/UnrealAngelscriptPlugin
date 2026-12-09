@@ -20,7 +20,10 @@ class UHotReloadChangeClassificationEnumMetadataTarget : UObject
 	UPROPERTY()
 	EHotReloadChangeClassificationEnumMetadataState State;
 
-	default State = EHotReloadChangeClassificationEnumMetadataState::Alpha;
+	UHotReloadChangeClassificationEnumMetadataTarget()
+	{
+		State = EHotReloadChangeClassificationEnumMetadataState::Alpha;
+	}
 }
 /** @end */
 
@@ -42,6 +45,9 @@ class UHotReloadChangeClassificationEnumMetadataTarget : UObject
 	UPROPERTY()
 	EHotReloadChangeClassificationEnumMetadataState State;
 
-	default State = EHotReloadChangeClassificationEnumMetadataState::Alpha;
+	UHotReloadChangeClassificationEnumMetadataTarget()
+	{
+		State = EHotReloadChangeClassificationEnumMetadataState::Alpha;
+	}
 }
 /** @end */

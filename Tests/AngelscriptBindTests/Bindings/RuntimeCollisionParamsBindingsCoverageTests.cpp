@@ -273,8 +273,8 @@ public:
 				int Failures = 0;
 
 				FCollisionQueryParams QueryParams;
-				QueryParams.TraceTag = n"TraceTag";
-				QueryParams.OwnerTag = n"OwnerTag";
+				QueryParams.TraceTag = FName("TraceTag");
+				QueryParams.OwnerTag = FName("OwnerTag");
 				QueryParams.bTraceComplex = true;
 				QueryParams.bFindInitialOverlaps = true;
 				QueryParams.bReturnFaceIndex = true;
@@ -308,8 +308,8 @@ public:
 				QueryParams.AddIgnoredComponent(IgnoredComponent);
 
 				FComponentQueryParams ComponentQueryParams;
-				ComponentQueryParams.TraceTag = n"ComponentTrace";
-				ComponentQueryParams.OwnerTag = n"ComponentOwner";
+				ComponentQueryParams.TraceTag = FName("ComponentTrace");
+				ComponentQueryParams.OwnerTag = FName("ComponentOwner");
 				ComponentQueryParams.bTraceComplex = true;
 				ComponentQueryParams.bReturnFaceIndex = true;
 				ComponentQueryParams.MobilityType = EQueryMobilityType::Static;
@@ -591,14 +591,14 @@ public:
 				FCollisionObjectQueryParams& OutDefaultObjectParams,
 				FCollisionResponseContainer& OutDefaultResponseContainer)
 			{
-				FCollisionQueryParams QueryParams(n"ConstructorQuery", true, IgnoredActor);
+				FCollisionQueryParams QueryParams(FName("ConstructorQuery"), true, IgnoredActor);
 				FCollisionQueryParams QueryCopy(QueryParams);
 				FCollisionQueryParams QueryAssignment;
 				QueryAssignment = QueryCopy;
 
 				FCollisionEnabledMask EmptyMask;
 				FCollisionEnabledMask QueryOnlyMask(ECollisionEnabled::QueryOnly);
-				FComponentQueryParams ComponentQueryParams(n"ConstructorComponent", IgnoredActor, QueryOnlyMask);
+				FComponentQueryParams ComponentQueryParams(FName("ConstructorComponent"), IgnoredActor, QueryOnlyMask);
 				FComponentQueryParams ComponentCopy(ComponentQueryParams);
 				FComponentQueryParams ComponentAssignment;
 				ComponentAssignment = ComponentCopy;
@@ -627,10 +627,10 @@ public:
 				OutDefaultResponseContainer = DefaultResponseContainer;
 
 				const bool bAssignmentsPreservedValues =
-					QueryAssignment.TraceTag == n"ConstructorQuery"
+					QueryAssignment.TraceTag == FName("ConstructorQuery")
 					&& QueryAssignment.bTraceComplex
 					&& QueryAssignment.GetIgnoredActors().Num() == 1
-					&& ComponentAssignment.TraceTag == n"ConstructorComponent"
+					&& ComponentAssignment.TraceTag == FName("ConstructorComponent")
 					&& ComponentAssignment.ShapeCollisionMask.Bits == QueryOnlyMask.Bits
 					&& ComponentAssignment.GetIgnoredActors().Num() == 1;
 				const bool bQueryConstructorsAreUsable =
@@ -720,8 +720,8 @@ public:
 		const FString ScriptSource = TEXT(R"AS(
 			void ConstructUnusedCollisionParams(AActor IgnoredActor)
 			{
-				FCollisionQueryParams(n"UnusedQuery", false, IgnoredActor);
-				FComponentQueryParams(n"UnusedComponent", IgnoredActor, FCollisionEnabledMask(ECollisionEnabled::QueryOnly));
+				FCollisionQueryParams(FName("UnusedQuery"), false, IgnoredActor);
+				FComponentQueryParams(FName("UnusedComponent"), IgnoredActor, FCollisionEnabledMask(ECollisionEnabled::QueryOnly));
 			}
 			)AS");
 

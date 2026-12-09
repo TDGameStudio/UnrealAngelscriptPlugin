@@ -19,7 +19,10 @@ class AHotReloadPIEDuringSoftGameMode : AGameModeBase
 UCLASS(Blueprintable, NotPlaceable)
 class AHotReloadPIEDuringSoftLevelScript : ALevelScriptActor
 {
-	default SetReplicates(false);
+	AHotReloadPIEDuringSoftLevelScript()
+	{
+		SetReplicates(false);
+	}
 
 	/** Returns the value. */
 	UFUNCTION()
@@ -43,7 +46,10 @@ class AHotReloadPIEDuringSoftGameMode : AGameModeBase
 UCLASS(Blueprintable, NotPlaceable)
 class AHotReloadPIEDuringSoftLevelScript : ALevelScriptActor
 {
-	default SetReplicates(false);
+	AHotReloadPIEDuringSoftLevelScript()
+	{
+		SetReplicates(false);
+	}
 
 	/** Returns the value. */
 	UFUNCTION()

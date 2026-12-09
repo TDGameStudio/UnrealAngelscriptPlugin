@@ -102,7 +102,7 @@ struct FBindFixture_RuntimeTransformFunctionCoverageTests_TransformFunctionCover
 	{
 		FRuntimeLiteralFixture GlobalRuntime(*TestRunner);
 		const FString GlobalSource = TEXT(R"AS(
-		FVector AcceptTransformIn(FTransform&in t)
+		FVector AcceptTransformIn(FTransform& t)
 		{
 			return t.GetLocation();
 		}
@@ -117,7 +117,7 @@ struct FBindFixture_RuntimeTransformFunctionCoverageTests_TransformFunctionCover
 		}
 
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FVector AcceptTransformIn(FTransform&in)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FVector AcceptTransformIn(FTransform&)"));
 			FTransform Input(FVector(50, 100, 150));
 			Invoker.AddArgRef(Input);
 			FVector Result = FVector::ZeroVector;
@@ -133,12 +133,12 @@ struct FBindFixture_RuntimeTransformFunctionCoverageTests_TransformFunctionCover
 	{
 		FRuntimeLiteralFixture GlobalRuntime(*TestRunner);
 		const FString GlobalSource = TEXT(R"AS(
-		void WriteTransform(FTransform&out t)
+		void WriteTransform(FTransform& t)
 		{
 			t = FTransform(FVector(100, 200, 300));
 		}
 
-		void WriteMultipleTransforms(FTransform&out a, FTransform&out b)
+		void WriteMultipleTransforms(FTransform& a, FTransform& b)
 		{
 			a = FTransform(FVector(10, 0, 0));
 			b = FTransform(FVector(0, 20, 0));
@@ -154,14 +154,14 @@ struct FBindFixture_RuntimeTransformFunctionCoverageTests_TransformFunctionCover
 		}
 
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteTransform(FTransform&out)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteTransform(FTransform&)"));
 			FTransform OutValue = FTransform::Identity;
 			Invoker.AddArgRef(OutValue);
 			ASSERT_THAT(IsTrue(Invoker.Execute()));
 			TestRunner->TestTrue(TEXT("FTransform &out parameter"), OutValue.GetLocation().Equals(FVector(100, 200, 300), 0.01));
 		}
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteMultipleTransforms(FTransform&out, FTransform&out)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteMultipleTransforms(FTransform&, FTransform&)"));
 			FTransform OutA = FTransform::Identity, OutB = FTransform::Identity;
 			Invoker.AddArgRef(OutA).AddArgRef(OutB);
 			ASSERT_THAT(IsTrue(Invoker.Execute()));
@@ -177,17 +177,17 @@ struct FBindFixture_RuntimeTransformFunctionCoverageTests_TransformFunctionCover
 	{
 		FRuntimeLiteralFixture GlobalRuntime(*TestRunner);
 		const FString GlobalSource = TEXT(R"AS(
-		void AssignScaleTransform(FTransform&inout t)
+		void AssignScaleTransform(FTransform& t)
 		{
 			t = FTransform(t.GetRotation(), t.GetLocation(), FVector(2, 2, 2));
 		}
 
-		void AssignTranslateTransform(FTransform&inout t, FVector offset)
+		void AssignTranslateTransform(FTransform& t, FVector offset)
 		{
 			t = FTransform(t.GetRotation(), t.GetLocation() + offset, t.GetScale3D());
 		}
 
-		void MutateScaleTransform(FTransform&inout t)
+		void MutateScaleTransform(FTransform& t)
 		{
 			t.SetScale3D(FVector(2, 2, 2));
 		}
@@ -202,14 +202,14 @@ struct FBindFixture_RuntimeTransformFunctionCoverageTests_TransformFunctionCover
 		}
 
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void AssignScaleTransform(FTransform&inout)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void AssignScaleTransform(FTransform&)"));
 			FTransform Value(FQuat::Identity, FVector::ZeroVector, FVector(1, 1, 1));
 			Invoker.AddArgRef(Value);
 			ASSERT_THAT(IsTrue(Invoker.Execute(), TEXT("FTransform assignment &inout scale should execute")));
 			ASSERT_THAT(IsTrue(Value.GetScale3D().Equals(FVector(2, 2, 2), 0.01), TEXT("FTransform &inout assignment should scale caller value")));
 		}
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void AssignTranslateTransform(FTransform&inout, FVector)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void AssignTranslateTransform(FTransform&, FVector)"));
 			FTransform Value(FVector(10, 20, 30));
 			FVector Offset(5, 10, 15);
 			Invoker.AddArgRef(Value).AddArgStruct(Offset);
@@ -217,7 +217,7 @@ struct FBindFixture_RuntimeTransformFunctionCoverageTests_TransformFunctionCover
 			ASSERT_THAT(IsTrue(Value.GetLocation().Equals(FVector(15, 30, 45), 0.01), TEXT("FTransform &inout assignment should translate caller value")));
 		}
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void MutateScaleTransform(FTransform&inout)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void MutateScaleTransform(FTransform&)"));
 			FTransform Value(FQuat::Identity, FVector::ZeroVector, FVector(1, 1, 1));
 			Invoker.AddArgRef(Value);
 			ASSERT_THAT(IsTrue(Invoker.Execute(), TEXT("FTransform mutator &inout scale should execute")));
@@ -367,7 +367,7 @@ struct FBindFixture_RuntimeTransformFunctionCoverageTests_TransformFunctionCover
 				}
 
 				UFUNCTION()
-				void WriteTransformOut(FTransform&out result)
+				void WriteTransformOut(FTransform& result)
 				{
 					result = FTransform(FVector(10, 20, 30));
 				}
@@ -447,7 +447,7 @@ struct FBindFixture_RuntimeTransformFunctionCoverageTests_TransformFunctionCover
 			return Values;
 		}
 
-		FTransform CombineTransformArray(const TArray<FTransform>&in Values)
+		FTransform CombineTransformArray(const TArray<FTransform>& Values)
 		{
 			FTransform Result = FTransform::Identity;
 			for (int Index = 0; Index < Values.Num(); ++Index)
@@ -475,7 +475,7 @@ struct FBindFixture_RuntimeTransformFunctionCoverageTests_TransformFunctionCover
 			return CombineTransformArray(Values).GetLocation().Equals(FVector(1, 2, 0), 0.001) ? 1 : 0;
 		}
 
-		FTransform ReadConstTransform(const FTransform&in Value)
+		FTransform ReadConstTransform(const FTransform& Value)
 		{
 			return Value.Inverse();
 		}
@@ -489,16 +489,16 @@ struct FBindFixture_RuntimeTransformFunctionCoverageTests_TransformFunctionCover
 			}
 			{
 				FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("int ValidateArrayInput()"));
-				ASSERT_THAT(AreEqual(1, Invoker.CallAndReturn<int32>(0), TEXT("const TArray<FTransform>&in should pass values inside AS")));
+				ASSERT_THAT(AreEqual(1, Invoker.CallAndReturn<int32>(0), TEXT("const TArray<FTransform>& should pass values inside AS")));
 			}
 			{
-				FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FTransform ReadConstTransform(const FTransform&in)"));
+				FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FTransform ReadConstTransform(const FTransform&)"));
 				FTransform Input(FQuat::Identity, FVector(10, 20, 30), FVector(2, 2, 2));
 				Invoker.AddArgRef(Input);
 				FTransform Result = FTransform::Identity;
-				ASSERT_THAT(IsTrue(Invoker.ExecuteAndExtractStruct(Result), TEXT("const FTransform&in global function should execute")));
-				ASSERT_THAT(IsTrue(Result.Equals(Input.Inverse(), 0.001), TEXT("const FTransform&in global function should read input without mutation")));
-				ASSERT_THAT(IsTrue(Input.Equals(FTransform(FQuat::Identity, FVector(10, 20, 30), FVector(2, 2, 2)), 0.001), TEXT("const FTransform&in global function should leave caller value unchanged")));
+				ASSERT_THAT(IsTrue(Invoker.ExecuteAndExtractStruct(Result), TEXT("const FTransform& global function should execute")));
+				ASSERT_THAT(IsTrue(Result.Equals(Input.Inverse(), 0.001), TEXT("const FTransform& global function should read input without mutation")));
+				ASSERT_THAT(IsTrue(Input.Equals(FTransform(FQuat::Identity, FVector(10, 20, 30), FVector(2, 2, 2)), 0.001), TEXT("const FTransform& global function should leave caller value unchanged")));
 			}
 		}
 
@@ -524,7 +524,7 @@ struct FBindFixture_RuntimeTransformFunctionCoverageTests_TransformFunctionCover
 				}
 
 				UFUNCTION()
-				int AcceptTransformArray(const TArray<FTransform>&in Values)
+				int AcceptTransformArray(const TArray<FTransform>& Values)
 				{
 					LastArrayCount = Values.Num();
 					StoredTransform = FTransform::Identity;
@@ -546,7 +546,7 @@ struct FBindFixture_RuntimeTransformFunctionCoverageTests_TransformFunctionCover
 				}
 
 				UFUNCTION()
-				void FillOutTransformArray(TArray<FTransform>&out Result)
+				void FillOutTransformArray(TArray<FTransform>& Result)
 				{
 					Result.Add(FTransform::Identity);
 					Result.Add(FTransform(FQuat::Identity, FVector(30, 60, 90), FVector(2, 2, 2)));
@@ -620,17 +620,17 @@ struct FBindFixture_RuntimeTransformFunctionCoverageTests_TransformFunctionCover
 		{
 			FBoundValueUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("FillOutTransformArray"));
 			Invoker.AddParam<TArray<FTransform>>(TArray<FTransform>());
-			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("TArray<FTransform>&out UFUNCTION should execute")));
+			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("TArray<FTransform>& UFUNCTION should execute")));
 
 			TArray<FTransform> OutValues;
-			ASSERT_THAT(IsTrue(Invoker.ReadParamAfterCall<TArray<FTransform>>(0, OutValues), TEXT("TArray<FTransform>&out UFUNCTION should copy output buffer back")));
-			ASSERT_THAT(AreEqual(2, OutValues.Num(), TEXT("TArray<FTransform>&out should contain two elements")));
-			ASSERT_THAT(IsTrue(OutValues.IsValidIndex(1), TEXT("TArray<FTransform>&out should expose second element")));
+			ASSERT_THAT(IsTrue(Invoker.ReadParamAfterCall<TArray<FTransform>>(0, OutValues), TEXT("TArray<FTransform>& UFUNCTION should copy output buffer back")));
+			ASSERT_THAT(AreEqual(2, OutValues.Num(), TEXT("TArray<FTransform>& should contain two elements")));
+			ASSERT_THAT(IsTrue(OutValues.IsValidIndex(1), TEXT("TArray<FTransform>& should expose second element")));
 			if (!OutValues.IsValidIndex(1))
 			{
 				return;
 			}
-			ASSERT_THAT(IsTrue(OutValues[1].Equals(FTransform(FQuat::Identity, FVector(30, 60, 90), FVector(2, 2, 2)), 0.001), TEXT("TArray<FTransform>&out should preserve written transform")));
+			ASSERT_THAT(IsTrue(OutValues[1].Equals(FTransform(FQuat::Identity, FVector(30, 60, 90), FVector(2, 2, 2)), 0.001), TEXT("TArray<FTransform>& should preserve written transform")));
 		}
 	}
 };

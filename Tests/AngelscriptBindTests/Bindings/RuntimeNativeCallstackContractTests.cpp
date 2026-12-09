@@ -12,13 +12,13 @@ struct FBindFixture_RuntimeNativeCallstackContractTests_NativeCallstackContracts
         {
             AngelscriptPreprocessorTestUtils::FCompileObservation Observation;
             if(!Fixture.Compile(FName(InName),Name+TEXT(".as"),TEXT(R"AS(
-                void Snapshot(TArray<FString>&out Frames,FString&out Formatted)
+                void Snapshot(TArray<FString>& Frames,FString& Formatted)
                 {
                     Frames=GetAngelscriptCallstack();
                     Formatted=FormatAngelscriptCallstack();
                 }
-                void Middle(TArray<FString>&out Frames,FString&out Formatted){Snapshot(Frames,Formatted);}
-                void Entry(TArray<FString>&out Frames,FString&out Formatted){Middle(Frames,Formatted);}
+                void Middle(TArray<FString>& Frames,FString& Formatted){Snapshot(Frames,Formatted);}
+                void Entry(TArray<FString>& Frames,FString& Formatted){Middle(Frames,Formatted);}
                 int Fail(int Divisor){return 1/Divisor;}
             )AS"),Observation))return;
             Module=Fixture.CompiledOwner->GetScriptEngine()->GetModule(TCHAR_TO_UTF8(InName));

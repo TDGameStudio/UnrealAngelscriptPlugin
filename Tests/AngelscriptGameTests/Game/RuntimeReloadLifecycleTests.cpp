@@ -270,13 +270,13 @@ public:
 				void BeginPlay()
 				{
 					BeginPlayCount += 1;
-					Log(n"HotReloadLifecycleTests", "V1 BeginPlay Count=" + BeginPlayCount + " PersistentCounter=" + PersistentCounter);
+					Log(FName("HotReloadLifecycleTests"), "V1 BeginPlay Count=" + BeginPlayCount + " PersistentCounter=" + PersistentCounter);
 				}
 
 				UFUNCTION()
 				int GetValue()
 				{
-					Log(n"HotReloadLifecycleTests", "V1 GetValue PersistentCounter=" + PersistentCounter);
+					Log(FName("HotReloadLifecycleTests"), "V1 GetValue PersistentCounter=" + PersistentCounter);
 					return PersistentCounter;
 				}
 			}
@@ -296,14 +296,14 @@ public:
 				void BeginPlay()
 				{
 					BeginPlayCount += 1;
-					Log(n"HotReloadLifecycleTests", "V2 BeginPlay Count=" + BeginPlayCount + " PersistentCounter=" + PersistentCounter);
+					Log(FName("HotReloadLifecycleTests"), "V2 BeginPlay Count=" + BeginPlayCount + " PersistentCounter=" + PersistentCounter);
 				}
 
 				UFUNCTION()
 				int GetValue()
 				{
 					int Result = PersistentCounter + 1;
-					Log(n"HotReloadLifecycleTests", "V2 GetValue PersistentCounter=" + PersistentCounter + " Result=" + Result);
+					Log(FName("HotReloadLifecycleTests"), "V2 GetValue PersistentCounter=" + PersistentCounter + " Result=" + Result);
 					return Result;
 				}
 			}

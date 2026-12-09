@@ -16,7 +16,10 @@ class UFullReloadMultiClassA : UObject
 	UPROPERTY()
 	int ValueA;
 
-	default ValueA = 1;
+	UFullReloadMultiClassA()
+	{
+		ValueA = 1;
+	}
 }
 
 UCLASS()
@@ -25,7 +28,10 @@ class UFullReloadMultiClassB : UObject
 	UPROPERTY()
 	int ValueB;
 
-	default ValueB = 10;
+	UFullReloadMultiClassB()
+	{
+		ValueB = 10;
+	}
 }
 /** @end */
 
@@ -46,8 +52,11 @@ class UFullReloadMultiClassA : UObject
 	UPROPERTY()
 	int AddedA;
 
-	default ValueA = 2;
-	default AddedA = 3;
+	UFullReloadMultiClassA()
+	{
+		ValueA = 2;
+		AddedA = 3;
+	}
 }
 
 UCLASS()
@@ -56,6 +65,9 @@ class UFullReloadMultiClassB : UObject
 	UPROPERTY()
 	int ValueB;
 
-	default ValueB = 10;
+	UFullReloadMultiClassB()
+	{
+		ValueB = 10;
+	}
 }
 /** @end */

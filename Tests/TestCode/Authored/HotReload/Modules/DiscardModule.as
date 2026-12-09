@@ -17,7 +17,10 @@ class UDiscardableObject : UObject
 	UPROPERTY()
 	int Score;
 
-	default Score = 42;
+	UDiscardableObject()
+	{
+		Score = 42;
+	}
 
 	/** Returns the score. */
 	UFUNCTION()

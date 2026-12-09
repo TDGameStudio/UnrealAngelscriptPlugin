@@ -117,7 +117,7 @@ struct FBindFixture_RuntimeContainerHandleIteratorTests_ContainerHandleIterator_
 	{
 		ExpectRun(TEXT("ASConstMapHandleValueRead"), TEXT(R"AS(
 			class FValue { int Value = 0; }
-			int Read(const TMap<int, FValue@>&in Values)
+			int Read(const TMap<int, FValue@>& Values)
 			{
 				auto It = Values.Iterator(); It.Proceed();
 				FValue@ Copy = It.GetValue(); Copy.Value += 5;
@@ -185,12 +185,12 @@ struct FBindFixture_RuntimeContainerHandleIteratorTests_ContainerHandleIterator_
 	{
 		ExpectRejected(TEXT("ASReadonlyHandleKeySlot"), TEXT(R"AS(
 			class FValue {}
-			void F(TMap<FValue@, int>&inout Values, FValue@ Other)
+			void F(TMap<FValue@, int>& Values, FValue@ Other)
 			{ auto It = Values.Iterator(); It.Proceed(); It.GetKey() = Other; }
 		)AS"));
 		ExpectRejected(TEXT("ASReadonlyConstMapValueSlot"), TEXT(R"AS(
 			class FValue {}
-			void F(const TMap<int, FValue@>&in Values, FValue@ Other)
+			void F(const TMap<int, FValue@>& Values, FValue@ Other)
 			{ auto It = Values.Iterator(); It.Proceed(); It.GetValue() = Other; }
 		)AS"));
 	}
@@ -199,7 +199,7 @@ struct FBindFixture_RuntimeContainerHandleIteratorTests_ContainerHandleIterator_
 	{
 		ExpectRejected(TEXT("ASConstPointeeMapKey"), TEXT(R"AS(
 			class FValue {}
-			void F(TMap<const FValue@, int>&inout Values)
+			void F(TMap<const FValue@, int>& Values)
 			{ auto It = Values.Iterator(); It.Proceed(); FValue@ Mutable = It.GetKey(); }
 		)AS"));
 	}

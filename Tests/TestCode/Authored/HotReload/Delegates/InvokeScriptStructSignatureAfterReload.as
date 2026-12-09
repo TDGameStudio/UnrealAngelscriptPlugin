@@ -18,17 +18,17 @@ struct FHotReloadScriptPayload
 	int Value = 0;
 }
 
-/** Delegate FHotReloadScriptStructSignal: carries (const FHotReloadScriptPayload&in Payload) for this reload scenario. */
-delegate int FHotReloadScriptStructSignal(const FHotReloadScriptPayload&in Payload);
+/** Delegate FHotReloadScriptStructSignal: carries (const FHotReloadScriptPayload& Payload) for this reload scenario. */
+DECLARE_DYNAMIC_DELEGATE_RetVal_OneParam(int, FHotReloadScriptStructSignal, const FHotReloadScriptPayload&, Payload);
 
 UCLASS()
 class UHotReloadScriptStructReceiver : UObject
 {
 	/** Handles the payload callback. */
 	UFUNCTION()
-	int HandlePayload(const FHotReloadScriptPayload&in Payload)
+	int HandlePayload(const FHotReloadScriptPayload& Payload)
 	{
-		Log(n"HotReloadDelegateTests", "ScriptStruct V1 HandlePayload Value=" + Payload.Value);
+		UE_LOGFMT(HotReloadDelegateTests, Log, "ScriptStruct V1 HandlePayload Value={}", Payload.Value);
 		return Payload.Value;
 	}
 }
@@ -36,14 +36,14 @@ class UHotReloadScriptStructReceiver : UObject
 /** Runs the payload path and returns the observed result. */
 int RunPayload(UHotReloadScriptStructReceiver Receiver)
 {
-	Log(n"HotReloadDelegateTests", "ScriptStruct V1 RunPayload: building payload");
+	UE_LOGFMT(HotReloadDelegateTests, Log, "ScriptStruct V1 RunPayload: building payload");
 	FHotReloadScriptPayload Payload;
 	Payload.Value = 12;
 
 	FHotReloadScriptStructSignal Signal;
-	Signal.BindUFunction(Receiver, n"HandlePayload");
+	Signal.BindUFunction(Receiver, FName("HandlePayload"));
 	int Result = Signal.Execute(Payload);
-	Log(n"HotReloadDelegateTests", "ScriptStruct V1 RunPayload Result=" + Result);
+	UE_LOGFMT(HotReloadDelegateTests, Log, "ScriptStruct V1 RunPayload Result={}", Result);
 	return Result;
 }
 /** @end */
@@ -63,18 +63,18 @@ struct FHotReloadScriptPayload
 	int Bonus = 0;
 }
 
-/** Delegate FHotReloadScriptStructSignal: carries (const FHotReloadScriptPayload&in Payload) for this reload scenario. */
-delegate int FHotReloadScriptStructSignal(const FHotReloadScriptPayload&in Payload);
+/** Delegate FHotReloadScriptStructSignal: carries (const FHotReloadScriptPayload& Payload) for this reload scenario. */
+DECLARE_DYNAMIC_DELEGATE_RetVal_OneParam(int, FHotReloadScriptStructSignal, const FHotReloadScriptPayload&, Payload);
 
 UCLASS()
 class UHotReloadScriptStructReceiver : UObject
 {
 	/** Handles the payload callback. */
 	UFUNCTION()
-	int HandlePayload(const FHotReloadScriptPayload&in Payload)
+	int HandlePayload(const FHotReloadScriptPayload& Payload)
 	{
 		int Result = Payload.Value + Payload.Bonus;
-		Log(n"HotReloadDelegateTests", "ScriptStruct V2 HandlePayload Value=" + Payload.Value + " Bonus=" + Payload.Bonus + " Result=" + Result);
+		UE_LOGFMT(HotReloadDelegateTests, Log, "ScriptStruct V2 HandlePayload Value={} Bonus={} Result={}", Payload.Value, Payload.Bonus, Result);
 		return Result;
 	}
 }
@@ -82,15 +82,15 @@ class UHotReloadScriptStructReceiver : UObject
 /** Runs the payload path and returns the observed result. */
 int RunPayload(UHotReloadScriptStructReceiver Receiver)
 {
-	Log(n"HotReloadDelegateTests", "ScriptStruct V2 RunPayload: building payload");
+	UE_LOGFMT(HotReloadDelegateTests, Log, "ScriptStruct V2 RunPayload: building payload");
 	FHotReloadScriptPayload Payload;
 	Payload.Value = 20;
 	Payload.Bonus = 22;
 
 	FHotReloadScriptStructSignal Signal;
-	Signal.BindUFunction(Receiver, n"HandlePayload");
+	Signal.BindUFunction(Receiver, FName("HandlePayload"));
 	int Result = Signal.Execute(Payload);
-	Log(n"HotReloadDelegateTests", "ScriptStruct V2 RunPayload Result=" + Result);
+	UE_LOGFMT(HotReloadDelegateTests, Log, "ScriptStruct V2 RunPayload Result={}", Result);
 	return Result;
 }
 /** @end */

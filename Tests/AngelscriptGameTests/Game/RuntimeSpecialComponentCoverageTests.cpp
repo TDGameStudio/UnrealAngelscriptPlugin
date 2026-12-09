@@ -982,13 +982,13 @@ void SpecialComponentOperations()
 				{
 					if (Arrow != nullptr)
 					{
-						Arrow.ComponentTags.Add(n"SpecialCoverage");
-						ArrowHasTag = Arrow.ComponentHasTag(n"SpecialCoverage");
+						Arrow.ComponentTags.Add(FName("SpecialCoverage"));
+						ArrowHasTag = Arrow.ComponentHasTag(FName("SpecialCoverage"));
 					}
 
 					if (Audio != nullptr)
 					{
-						Audio.ComponentTags.Add(n"SpecialCoverage");
+						Audio.ComponentTags.Add(FName("SpecialCoverage"));
 						Audio.SetVolumeMultiplier(0.25f);
 						Audio.Stop();
 						AudioOwnerMatched = Audio.GetOwner() == this;
@@ -997,16 +997,16 @@ void SpecialComponentOperations()
 
 					if (Input != nullptr)
 					{
-						Input.ComponentTags.Add(n"SpecialCoverage");
+						Input.ComponentTags.Add(FName("SpecialCoverage"));
 						InputOwnerMatched = Input.GetOwner() == this;
 					}
 
 					FoundAudioByClass = Cast<UAudioComponent>(GetComponentByClass(UAudioComponent::StaticClass())) == Audio;
 
-					TArray<UActorComponent> TaggedComponents = GetComponentsByTag(UActorComponent::StaticClass(), n"SpecialCoverage");
+					TArray<UActorComponent> TaggedComponents = GetComponentsByTag(UActorComponent::StaticClass(), FName("SpecialCoverage"));
 					TaggedSpecialComponentCount = TaggedComponents.Num();
 
-					RuntimeArrow = Cast<UArrowComponent>(NewObject(this, UArrowComponent::StaticClass(), n"RuntimeArrow", true));
+					RuntimeArrow = Cast<UArrowComponent>(NewObject(this, UArrowComponent::StaticClass(), FName("RuntimeArrow"), true));
 					RuntimeArrowCreated = RuntimeArrow != nullptr;
 					if (RuntimeArrow == nullptr)
 					{

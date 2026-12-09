@@ -20,7 +20,7 @@ class UFailedReloadEventTarget : UObject
 	int GetValue()
 	{
 		int Result = 5;
-		Log(n"HotReloadEventTests", "FailedReload V1 GetValue Result=" + Result);
+		UE_LOGFMT(HotReloadEventTests, Log, "FailedReload V1 GetValue Result={}", Result);
 		return Result;
 	}
 }

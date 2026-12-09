@@ -160,8 +160,8 @@ class AFunctionalStringInterpolationActor : AActor
 		int32 C = 3;
 		Composite = f"{A} {B} in {C}s";
 
-		bFNameLiteralEqualsConstructor = (n"Tag" == FName("Tag"));
-		bFNameLiteralIsCaseInsensitive = (n"tag" == FName("TAG"));
+		bFNameLiteralEqualsConstructor = (FName("Tag") == FName("Tag"));
+		bFNameLiteralIsCaseInsensitive = (FName("tag") == FName("TAG"));
 	}
 }
 )AS"))));
@@ -411,19 +411,19 @@ namespace
                 "class URuntimeComponentOperations\n{\n"
                 " UFUNCTION() UActorComponent Resolve(const FComponentReference& Reference, AActor Actor) { FComponentReference Copy = Reference; return Copy.GetComponent(Actor); }\n"
                 " UFUNCTION() FComponentReference EchoReference(const FComponentReference& Reference) { FComponentReference Copy = Reference; return Copy; }\n"
-                " UFUNCTION() UActorComponent Create(AActor Actor) { return URuntimeHelperComponent::Create(Actor, n\"First\"); }\n"
-                " UFUNCTION() UActorComponent Find(AActor Actor) { return URuntimeHelperComponent::Get(Actor, n\"First\"); }\n"
-                " UFUNCTION() UActorComponent Reuse(AActor Actor) { return URuntimeHelperComponent::GetOrCreate(Actor, n\"First\"); }\n"
-                " UFUNCTION() UActorComponent Ensure(AActor Actor) { return URuntimeHelperComponent::GetOrCreate(Actor, n\"Second\"); }\n"
-                " UFUNCTION() UActorComponent MemberCreate(AActor Actor) { return Actor.CreateComponent(URuntimeHelperComponent::StaticClass(), n\"First\"); }\n"
-                " UFUNCTION() UActorComponent MemberFind(AActor Actor) { return Actor.GetComponent(URuntimeHelperComponent::StaticClass(), n\"First\"); }\n"
-                " UFUNCTION() UActorComponent MemberReuse(AActor Actor) { return Actor.GetOrCreateComponent(URuntimeHelperComponent::StaticClass(), n\"First\"); }\n"
+                " UFUNCTION() UActorComponent Create(AActor Actor) { return URuntimeHelperComponent::Create(Actor, FName(\"First\")); }\n"
+                " UFUNCTION() UActorComponent Find(AActor Actor) { return URuntimeHelperComponent::Get(Actor, FName(\"First\")); }\n"
+                " UFUNCTION() UActorComponent Reuse(AActor Actor) { return URuntimeHelperComponent::GetOrCreate(Actor, FName(\"First\")); }\n"
+                " UFUNCTION() UActorComponent Ensure(AActor Actor) { return URuntimeHelperComponent::GetOrCreate(Actor, FName(\"Second\")); }\n"
+                " UFUNCTION() UActorComponent MemberCreate(AActor Actor) { return Actor.CreateComponent(URuntimeHelperComponent::StaticClass(), FName(\"First\")); }\n"
+                " UFUNCTION() UActorComponent MemberFind(AActor Actor) { return Actor.GetComponent(URuntimeHelperComponent::StaticClass(), FName(\"First\")); }\n"
+                " UFUNCTION() UActorComponent MemberReuse(AActor Actor) { return Actor.GetOrCreateComponent(URuntimeHelperComponent::StaticClass(), FName(\"First\")); }\n"
                 " UFUNCTION() TArray<UActorComponent> GatherMembers(AActor Actor) {\n"
                 "  TArray<UActorComponent> Items; Actor.GetAllComponents(URuntimeHelperComponent::StaticClass(), Items); return Items; }\n"
                 "");
             if (bWithTypedGather) Code += TEXT(
                 " UFUNCTION() TArray<URuntimeHelperComponent> Gather(AActor Actor) {\n"
-                "  TArray<URuntimeHelperComponent> Items; Items.Add(URuntimeHelperComponent::Get(Actor, n\"First\"));\n"
+                "  TArray<URuntimeHelperComponent> Items; Items.Add(URuntimeHelperComponent::Get(Actor, FName(\"First\")));\n"
                 "  __Actor_GetAllComponentsByClass(Actor, URuntimeHelperComponent::StaticClass(), Items); return Items; }\n"
                 "");
             Code += TEXT("}\n");
@@ -570,10 +570,10 @@ struct FBindFixture_RuntimeWorldLifecycleTests_NativeTypeHelpers_3 : ::Angelscri
     {
         FNativeTypeHelperFixture Fixture;
         const bool bCreated = Fixture.Create(TEXT(
-            " UFUNCTION() USceneComponent Find(AActor Actor) { return USceneComponent::Get(Actor, n\"NativeFirst\"); }\n"
-            " UFUNCTION() USceneComponent Create(AActor Actor) { return USceneComponent::Create(Actor, n\"NativeFirst\"); }\n"
-            " UFUNCTION() USceneComponent Reuse(AActor Actor) { return USceneComponent::GetOrCreate(Actor, n\"NativeFirst\"); }\n"
-            " UFUNCTION() USceneComponent Ensure(AActor Actor) { return USceneComponent::GetOrCreate(Actor, n\"NativeSecond\"); }\n"
+            " UFUNCTION() USceneComponent Find(AActor Actor) { return USceneComponent::Get(Actor, FName(\"NativeFirst\")); }\n"
+            " UFUNCTION() USceneComponent Create(AActor Actor) { return USceneComponent::Create(Actor, FName(\"NativeFirst\")); }\n"
+            " UFUNCTION() USceneComponent Reuse(AActor Actor) { return USceneComponent::GetOrCreate(Actor, FName(\"NativeFirst\")); }\n"
+            " UFUNCTION() USceneComponent Ensure(AActor Actor) { return USceneComponent::GetOrCreate(Actor, FName(\"NativeSecond\")); }\n"
             " UFUNCTION() USceneComponent FindDefault(AActor Actor) { return USceneComponent::Get(Actor); }\n"));
         ASSERT_THAT(IsTrue(Fixture.Runtime.IsReady(), *Fixture.Runtime.GetDiagnostic())); ASSERT_THAT(IsTrue(bCreated));
         ASSERT_THAT(IsNull(Fixture.CallComponent(TEXT("Find"))));
@@ -594,8 +594,8 @@ struct FBindFixture_RuntimeWorldLifecycleTests_NativeTypeHelpers_3 : ::Angelscri
     {
         FNativeTypeHelperFixture Fixture;
         const bool bCreated = Fixture.Create(TEXT(
-            " UFUNCTION() UStaticMeshComponent Find(AActor Actor) { return UStaticMeshComponent::Get(Actor, n\"NativeMesh\"); }\n"
-            " UFUNCTION() UStaticMeshComponent Create(AActor Actor) { return UStaticMeshComponent::Create(Actor, n\"NativeMesh\"); }\n"));
+            " UFUNCTION() UStaticMeshComponent Find(AActor Actor) { return UStaticMeshComponent::Get(Actor, FName(\"NativeMesh\")); }\n"
+            " UFUNCTION() UStaticMeshComponent Create(AActor Actor) { return UStaticMeshComponent::Create(Actor, FName(\"NativeMesh\")); }\n"));
         ASSERT_THAT(IsTrue(Fixture.Runtime.IsReady(), *Fixture.Runtime.GetDiagnostic())); ASSERT_THAT(IsTrue(bCreated));
         ASSERT_THAT(IsNull(Fixture.CallComponent(TEXT("Find"))));
         UActorComponent* Component = Fixture.CallComponent(TEXT("Create")); ASSERT_THAT(IsNotNull(Component));
@@ -609,8 +609,8 @@ struct FBindFixture_RuntimeWorldLifecycleTests_NativeTypeHelpers_3 : ::Angelscri
     {
         FNativeTypeHelperFixture Fixture;
         const bool bCreated = Fixture.Create(TEXT(
-            " UFUNCTION() AActor SpawnAt(const FVector& Location, const FRotator& Rotation, ULevel Level) { return AStaticMeshActor::Spawn(Location, Rotation, n\"NativePosition\", Level); }\n"
-            " UFUNCTION() AActor SpawnWithParameters(const FTransform& Transform, AActor Owner, ULevel Level) { FActorSpawnParameters Parameters; Parameters.Name = n\"NativeTransform\"; Parameters.SetOwner(Owner); Parameters.SetOverrideLevel(Level); Parameters.SetSpawnCollisionHandlingOverride(ESpawnActorCollisionHandlingMethod::AlwaysSpawn); return AStaticMeshActor::Spawn(Transform, Parameters); }\n"));
+            " UFUNCTION() AActor SpawnAt(const FVector& Location, const FRotator& Rotation, ULevel Level) { return AStaticMeshActor::Spawn(Location, Rotation, FName(\"NativePosition\"), Level); }\n"
+            " UFUNCTION() AActor SpawnWithParameters(const FTransform& Transform, AActor Owner, ULevel Level) { FActorSpawnParameters Parameters; Parameters.Name = FName(\"NativeTransform\"); Parameters.SetOwner(Owner); Parameters.SetOverrideLevel(Level); Parameters.SetSpawnCollisionHandlingOverride(ESpawnActorCollisionHandlingMethod::AlwaysSpawn); return AStaticMeshActor::Spawn(Transform, Parameters); }\n"));
         ASSERT_THAT(IsTrue(Fixture.Runtime.IsReady(), *Fixture.Runtime.GetDiagnostic())); ASSERT_THAT(IsTrue(bCreated));
         UFunction* SpawnAt = Fixture.Operations->FindFunction(TEXT("SpawnAt")); ASSERT_THAT(IsNotNull(SpawnAt));
         struct FPositionParameters { FVector Location; FRotator Rotation; ULevel* Level; AActor* ReturnValue = nullptr; } Position{FVector(123.0, -45.0, 67.0), FRotator(12.0, 34.0, 56.0), Fixture.World.World->PersistentLevel};
@@ -764,7 +764,7 @@ struct FBindFixture_RuntimeWorldLifecycleTests_NativeArrayQueries_4 : ::Angelscr
     void ActorTagQueryCombinesTypeTagAndReceiverWorld()
     {
         FNativeTypeHelperFixture Fixture;
-        const bool bCreated = Fixture.Create(TEXT(" UFUNCTION() TArray<AStaticMeshActor> Gather() { TArray<AStaticMeshActor> Items; GetAllActorsOfClassWithTag(n\"QueryTag\", Items); return Items; }\n"));
+        const bool bCreated = Fixture.Create(TEXT(" UFUNCTION() TArray<AStaticMeshActor> Gather() { TArray<AStaticMeshActor> Items; GetAllActorsOfClassWithTag(FName(\"QueryTag\"), Items); return Items; }\n"));
         ASSERT_THAT(IsTrue(Fixture.Runtime.IsReady(), *Fixture.Runtime.GetDiagnostic())); ASSERT_THAT(IsTrue(bCreated));
         FRuntimeWorldFixture Other; ASSERT_THAT(IsTrue(Other.Create()));
         AStaticMeshActor* Match = Fixture.World.World->SpawnActor<AStaticMeshActor>(); AStaticMeshActor* Untagged = Fixture.World.World->SpawnActor<AStaticMeshActor>();

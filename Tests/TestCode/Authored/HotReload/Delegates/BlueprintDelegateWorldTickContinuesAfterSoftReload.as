@@ -12,7 +12,7 @@
 // Oracle: BeginPlayCount 1, TickCount 2, Total 23. Extra: unbound Tick rebinds. FixtureIsolated.
 
 /** Delegate FHotReloadTickCompute: carries (int TickIndex) for this reload scenario. */
-delegate int FHotReloadTickCompute(int TickIndex);
+DECLARE_DYNAMIC_DELEGATE_RetVal_OneParam(int, FHotReloadTickCompute, int, TickIndex);
 
 UCLASS()
 class AHotReloadDelegateRuntimeTickParent : AActor
@@ -34,7 +34,12 @@ class AHotReloadDelegateRuntimeTickParent : AActor
 	void BeginPlay()
 	{
 		BeginPlayCount += 1;
-		OnTickCompute.BindUFunction(this, n"HandleTickCompute");
+		OnTickCompute.BindUFunction(this, FName("HandleTickCompute"));
+	}
+
+	void RebindTickCompute()
+	{
+		OnTickCompute.BindUFunction(this, FName("HandleTickCompute"));
 	}
 
 	/** Blueprint tick override: runs the per-frame compute and records the delta. */
@@ -45,7 +50,7 @@ class AHotReloadDelegateRuntimeTickParent : AActor
 
 		if (!OnTickCompute.IsBound())
 		{
-			OnTickCompute.BindUFunction(this, n"HandleTickCompute");
+			RebindTickCompute();
 		}
 
 		Total += OnTickCompute.Execute(TickCount);
@@ -66,7 +71,7 @@ class AHotReloadDelegateRuntimeTickParent : AActor
  * @summary HotReload VersionPair After. Same tick wiring, later ticks use +100.
  */
 /** Delegate FHotReloadTickCompute: carries (int TickIndex) for this reload scenario. */
-delegate int FHotReloadTickCompute(int TickIndex);
+DECLARE_DYNAMIC_DELEGATE_RetVal_OneParam(int, FHotReloadTickCompute, int, TickIndex);
 
 UCLASS()
 class AHotReloadDelegateRuntimeTickParent : AActor
@@ -88,7 +93,12 @@ class AHotReloadDelegateRuntimeTickParent : AActor
 	void BeginPlay()
 	{
 		BeginPlayCount += 1;
-		OnTickCompute.BindUFunction(this, n"HandleTickCompute");
+		OnTickCompute.BindUFunction(this, FName("HandleTickCompute"));
+	}
+
+	void RebindTickCompute()
+	{
+		OnTickCompute.BindUFunction(this, FName("HandleTickCompute"));
 	}
 
 	/** Blueprint tick override: runs the per-frame compute and records the delta. */
@@ -99,7 +109,7 @@ class AHotReloadDelegateRuntimeTickParent : AActor
 
 		if (!OnTickCompute.IsBound())
 		{
-			OnTickCompute.BindUFunction(this, n"HandleTickCompute");
+			RebindTickCompute();
 		}
 
 		Total += OnTickCompute.Execute(TickCount);

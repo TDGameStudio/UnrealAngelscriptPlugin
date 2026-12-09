@@ -321,7 +321,7 @@ struct FBindFixture_RuntimeUFunctionOverrideTests_UFunctionOverride_0 : ::Angels
 				}
 
 				UFUNCTION(BlueprintCallable, Category="Coverage|NativeEvents")
-				void ReadTransformByConstRef(const FTransform&in Transform)
+				void ReadTransformByConstRef(const FTransform& Transform)
 				{
 					FVector Location = Transform.GetLocation();
 					LastTransformScore = int(Location.X + Location.Y + Location.Z);
@@ -378,7 +378,7 @@ struct FBindFixture_RuntimeUFunctionOverrideTests_UFunctionOverride_0 : ::Angels
 		ASSERT_THAT(IsNotNull(BeginOverlapOtherActor, TEXT("ActorBeginOverlap OtherActor should reflect as FObjectProperty")));
 		ASSERT_THAT(IsNotNull(EndOverlapOtherActor, TEXT("ActorEndOverlap OtherActor should reflect as FObjectProperty")));
 		ASSERT_THAT(IsNotNull(EndPlayReason, TEXT("EndPlay reason should reflect as an enum-compatible property")));
-		ASSERT_THAT(IsNotNull(TransformParam, TEXT("const FTransform&in should reflect as FStructProperty")));
+		ASSERT_THAT(IsNotNull(TransformParam, TEXT("const FTransform& should reflect as FStructProperty")));
 		if (BeginOverlapOtherActor == nullptr || EndOverlapOtherActor == nullptr || EndPlayReason == nullptr || TransformParam == nullptr)
 		{
 			return;
@@ -391,11 +391,11 @@ struct FBindFixture_RuntimeUFunctionOverrideTests_UFunctionOverride_0 : ::Angels
 		ASSERT_THAT(AreEqual(AActor::StaticClass(), EndOverlapOtherActor->PropertyClass,
 			TEXT("ActorEndOverlap OtherActor should preserve AActor type")));
 		ASSERT_THAT(AreEqual(TBaseStructure<FTransform>::Get(), TransformParam->Struct,
-			TEXT("const FTransform&in should preserve native struct type")));
+			TEXT("const FTransform& should preserve native struct type")));
 		ASSERT_THAT(IsTrue(TransformParam->HasAnyPropertyFlags(CPF_OutParm),
-			TEXT("const FTransform&in should carry reference out-parm layout")));
+			TEXT("const FTransform& should carry reference out-parm layout")));
 		ASSERT_THAT(IsTrue(TransformParam->HasAnyPropertyFlags(CPF_ConstParm),
-			TEXT("const FTransform&in should carry CPF_ConstParm")));
+			TEXT("const FTransform& should carry CPF_ConstParm")));
 
 		AActor* Actor = Fixture.Spawn(ScriptClass) ? Fixture.Actor : nullptr;
 		ASSERT_THAT(IsNotNull(Actor, TEXT("native actor event override actor should spawn")));

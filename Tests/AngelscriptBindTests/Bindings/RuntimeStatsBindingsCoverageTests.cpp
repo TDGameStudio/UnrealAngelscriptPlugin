@@ -39,7 +39,7 @@ public:
 		FScopedAngelscriptModule Module(*TestRunner, TEXT("ASStats_Constructors"), TEXT(R"AS(
 			int ExerciseStatsBindings()
 			{
-				FStatID Stat(n"DirectBindStats");
+				FStatID Stat(FName("DirectBindStats"));
 				FScopeCycleCounter Counter(Stat);
 				return 1;
 			}

@@ -248,9 +248,9 @@ struct FBindFixture_RuntimeAudioComponentTests_AudioComponents_0 : ::Angelscript
 					Audio.Stop();
 					bPlaybackControlsCallable = true;
 
-					Audio.SetBoolParameter(n"CoverageBool", true);
-					Audio.SetFloatParameter(n"CoverageFloat", 0.75f);
-					Audio.SetIntParameter(n"CoverageInt", 12);
+					Audio.SetBoolParameter(FName("CoverageBool"), true);
+					Audio.SetFloatParameter(FName("CoverageFloat"), 0.75f);
+					Audio.SetIntParameter(FName("CoverageInt"), 12);
 					bParameterControlsCallable = true;
 
 					bAudioRemainsStoppedWithoutSound = !Audio.IsPlaying();

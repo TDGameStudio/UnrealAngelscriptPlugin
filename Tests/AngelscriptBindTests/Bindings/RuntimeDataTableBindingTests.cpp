@@ -50,46 +50,46 @@ public:
 				}
 
 				FAngelscriptBindingDataTableRow Alpha;
-				Alpha.Category = n"Enemy";
+				Alpha.Category = FName("Enemy");
 				Alpha.Count = 2;
 				Alpha.Label = "Alpha";
-				Table.AddRow(n"Alpha", Alpha);
+				Table.AddRow(FName("Alpha"), Alpha);
 
 				FAngelscriptBindingDataTableRow Beta;
-				Beta.Category = n"Item";
+				Beta.Category = FName("Item");
 				Beta.Count = 7;
 				Beta.Label = "Beta";
-				Table.AddRow(n"Beta", Beta);
+				Table.AddRow(FName("Beta"), Beta);
 
 				FAngelscriptBindingDataTableRow Gamma;
-				Gamma.Category = n"Enemy";
+				Gamma.Category = FName("Enemy");
 				Gamma.Count = 5;
 				Gamma.Label = "Gamma";
-				Table.AddRow(n"Gamma", Gamma);
+				Table.AddRow(FName("Gamma"), Gamma);
 
 				TArray<FName> RowNames = Table.GetRowNames();
 				if (RowNames.Num() != 3)
 				{
 					return 20;
 				}
-				if (!RowNames.Contains(n"Alpha") || !RowNames.Contains(n"Beta") || !RowNames.Contains(n"Gamma"))
+				if (!RowNames.Contains(FName("Alpha")) || !RowNames.Contains(FName("Beta")) || !RowNames.Contains(FName("Gamma")))
 				{
 					return 30;
 				}
 
 				FAngelscriptBindingDataTableRow FoundAlpha;
-				if (!Table.FindRow(n"Alpha", FoundAlpha))
+				if (!Table.FindRow(FName("Alpha"), FoundAlpha))
 				{
 					return 40;
 				}
-				if (FoundAlpha.Category != n"Enemy" || FoundAlpha.Count != 2 || FoundAlpha.Label != "Alpha")
+				if (FoundAlpha.Category != FName("Enemy") || FoundAlpha.Count != 2 || FoundAlpha.Label != "Alpha")
 				{
 					return 50;
 				}
 
 				TArray<FAngelscriptBindingDataTableRow> AllRows;
 				FAngelscriptBindingDataTableRow Sentinel;
-				Sentinel.Category = n"Sentinel";
+				Sentinel.Category = FName("Sentinel");
 				Sentinel.Count = -99;
 				Sentinel.Label = "Sentinel";
 				AllRows.Add(Sentinel);
@@ -98,7 +98,7 @@ public:
 				{
 					return 60;
 				}
-				if (AllRows[0].Category != n"Sentinel" || AllRows[0].Count != -99 || AllRows[0].Label != "Sentinel")
+				if (AllRows[0].Category != FName("Sentinel") || AllRows[0].Count != -99 || AllRows[0].Label != "Sentinel")
 				{
 					return 70;
 				}
@@ -108,15 +108,15 @@ public:
 				bool bSawGamma = false;
 				for (int Index = 1; Index < AllRows.Num(); ++Index)
 				{
-					if (AllRows[Index].Label == "Alpha" && AllRows[Index].Category == n"Enemy" && AllRows[Index].Count == 2)
+					if (AllRows[Index].Label == "Alpha" && AllRows[Index].Category == FName("Enemy") && AllRows[Index].Count == 2)
 					{
 						bSawAlpha = true;
 					}
-					else if (AllRows[Index].Label == "Beta" && AllRows[Index].Category == n"Item" && AllRows[Index].Count == 7)
+					else if (AllRows[Index].Label == "Beta" && AllRows[Index].Category == FName("Item") && AllRows[Index].Count == 7)
 					{
 						bSawBeta = true;
 					}
-					else if (AllRows[Index].Label == "Gamma" && AllRows[Index].Category == n"Enemy" && AllRows[Index].Count == 5)
+					else if (AllRows[Index].Label == "Gamma" && AllRows[Index].Category == FName("Enemy") && AllRows[Index].Count == 5)
 					{
 						bSawGamma = true;
 					}
@@ -132,28 +132,28 @@ public:
 
 				FDataTableRowHandle BetaHandle;
 				BetaHandle.DataTable = Table;
-				BetaHandle.RowName = n"Beta";
+				BetaHandle.RowName = FName("Beta");
 				FAngelscriptBindingDataTableRow BetaRow;
 				if (!BetaHandle.GetRow(BetaRow))
 				{
 					return 100;
 				}
-				if (BetaRow.Category != n"Item" || BetaRow.Count != 7 || BetaRow.Label != "Beta")
+				if (BetaRow.Category != FName("Item") || BetaRow.Count != 7 || BetaRow.Label != "Beta")
 				{
 					return 110;
 				}
 
 				FDataTableCategoryHandle EnemyHandle;
 				EnemyHandle.DataTable = Table;
-				EnemyHandle.ColumnName = n"Category";
-				EnemyHandle.RowContents = n"Enemy";
+				EnemyHandle.ColumnName = FName("Category");
+				EnemyHandle.RowContents = FName("Enemy");
 
 				TArray<FName> EnemyNames = EnemyHandle.GetRowNames();
 				if (EnemyNames.Num() != 2)
 				{
 					return 120;
 				}
-				if (!EnemyNames.Contains(n"Alpha") || !EnemyNames.Contains(n"Gamma"))
+				if (!EnemyNames.Contains(FName("Alpha")) || !EnemyNames.Contains(FName("Gamma")))
 				{
 					return 130;
 				}
@@ -165,7 +165,7 @@ public:
 				{
 					return 140;
 				}
-				if (EnemyRows[0].Category != n"Sentinel" || EnemyRows[0].Count != -99 || EnemyRows[0].Label != "Sentinel")
+				if (EnemyRows[0].Category != FName("Sentinel") || EnemyRows[0].Count != -99 || EnemyRows[0].Label != "Sentinel")
 				{
 					return 150;
 				}
@@ -175,7 +175,7 @@ public:
 				bool bSawEnemyGamma = false;
 				for (int Index = 1; Index < EnemyRows.Num(); ++Index)
 				{
-					if (EnemyRows[Index].Category != n"Enemy")
+					if (EnemyRows[Index].Category != FName("Enemy"))
 					{
 						return 160;
 					}
@@ -289,7 +289,7 @@ public:
 				WrongRow.X = 11;
 				WrongRow.Y = 22;
 				WrongRow.Z = 33;
-				if (Table.FindRow(n"Alpha", WrongRow))
+				if (Table.FindRow(FName("Alpha"), WrongRow))
 				{
 					return 20;
 				}
@@ -299,7 +299,7 @@ public:
 				}
 
 				int InitialRowCount = Table.GetRowNames().Num();
-				Table.AddRow(n"Bad", WrongRow);
+				Table.AddRow(FName("Bad"), WrongRow);
 				if (Table.GetRowNames().Num() != InitialRowCount)
 				{
 					return 40;
@@ -307,14 +307,14 @@ public:
 
 				FDataTableRowHandle NullRowHandle;
 				FAngelscriptBindingDataTableRow NullHandleOut;
-				NullHandleOut.Category = n"Sentinel";
+				NullHandleOut.Category = FName("Sentinel");
 				NullHandleOut.Count = -99;
 				NullHandleOut.Label = "Sentinel";
 				if (NullRowHandle.GetRow(NullHandleOut))
 				{
 					return 50;
 				}
-				if (NullHandleOut.Category != n"Sentinel" || NullHandleOut.Count != -99 || NullHandleOut.Label != "Sentinel")
+				if (NullHandleOut.Category != FName("Sentinel") || NullHandleOut.Count != -99 || NullHandleOut.Label != "Sentinel")
 				{
 					return 60;
 				}
@@ -328,7 +328,7 @@ public:
 
 				TArray<FAngelscriptBindingDataTableRow> NullRows;
 				FAngelscriptBindingDataTableRow Sentinel;
-				Sentinel.Category = n"Sentinel";
+				Sentinel.Category = FName("Sentinel");
 				Sentinel.Count = -99;
 				Sentinel.Label = "Sentinel";
 				NullRows.Add(Sentinel);
@@ -337,7 +337,7 @@ public:
 				{
 					return 80;
 				}
-				if (NullRows[0].Category != n"Sentinel" || NullRows[0].Count != -99 || NullRows[0].Label != "Sentinel")
+				if (NullRows[0].Category != FName("Sentinel") || NullRows[0].Count != -99 || NullRows[0].Label != "Sentinel")
 				{
 					return 90;
 				}

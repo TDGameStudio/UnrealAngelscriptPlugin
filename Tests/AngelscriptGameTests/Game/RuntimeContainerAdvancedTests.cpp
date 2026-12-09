@@ -97,7 +97,7 @@ struct FBindFixture_RuntimeContainerAdvancedTests_ContainerAdvanced_0 : ::Angels
 				}
 
 				// Pass by reference (can modify)
-				void ModifyByRef(TArray<int>&inout Arr)
+				void ModifyByRef(TArray<int>& Arr)
 				{
 					Print("=== ModifyByRef ===");
 					Print("Before: " + Arr.Num());
@@ -106,7 +106,7 @@ struct FBindFixture_RuntimeContainerAdvancedTests_ContainerAdvanced_0 : ::Angels
 				}
 
 				// Out parameter
-				void FillOut(TArray<int>&out Result)
+				void FillOut(TArray<int>& Result)
 				{
 					Print("=== FillOut ===");
 					Result.Add(100);

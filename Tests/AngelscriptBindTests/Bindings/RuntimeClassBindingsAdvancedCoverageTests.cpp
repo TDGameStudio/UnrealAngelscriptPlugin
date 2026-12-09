@@ -537,13 +537,13 @@ struct FBindFixture_RuntimeClassBindingsAdvancedCoverageTests_ClassBindingsAdvan
 							}
 
 							// IsFunctionImplementedInScript — ReadReflection should be true
-							if (!SelfClass.IsFunctionImplementedInScript(n"ReadReflection"))
+							if (!SelfClass.IsFunctionImplementedInScript(FName("ReadReflection")))
 							{
 								return 40;
 							}
 
 							// FindFunctionByName — ReadReflection should not be null
-							UFunction Func = SelfClass.FindFunctionByName(n"ReadReflection");
+							UFunction Func = SelfClass.FindFunctionByName(FName("ReadReflection"));
 							if (Func == null)
 							{
 								return 50;

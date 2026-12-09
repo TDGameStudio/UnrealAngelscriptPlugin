@@ -13,7 +13,7 @@
 // FixtureIsolated. Isolated failing Execute/Bind, not extra declarations.
 
 /** Delegate FHotReloadNegativeCompute: carries (int Value) for this reload scenario. */
-delegate int FHotReloadNegativeCompute(int Value);
+DECLARE_DYNAMIC_DELEGATE_RetVal_OneParam(int, FHotReloadNegativeCompute, int, Value);
 
 UCLASS()
 class UHotReloadDelegateRuntimeNegativeReceiver : UObject
@@ -51,7 +51,7 @@ void TriggerMissingHandler()
 {
 	UHotReloadDelegateRuntimeNegativeReceiver Receiver = MakeReceiver();
 	FHotReloadNegativeCompute Compute;
-	Compute.BindUFunction(Receiver, n"MissingHandler");
+	Compute.BindUFunction(Receiver, FName("MissingHandler"));
 }
 
 /** Triggers the signature mismatch path. */
@@ -59,7 +59,7 @@ void TriggerSignatureMismatch()
 {
 	UHotReloadDelegateRuntimeNegativeReceiver Receiver = MakeReceiver();
 	FHotReloadNegativeCompute Compute;
-	Compute.BindUFunction(Receiver, n"WrongSignature");
+	Compute.BindUFunction(Receiver, FName("WrongSignature"));
 }
 /** @end */
 
@@ -69,7 +69,7 @@ void TriggerSignatureMismatch()
  * @summary HotReload VersionPair After. Same negative triggers after HandleCompute body change.
  */
 /** Delegate FHotReloadNegativeCompute: carries (int Value) for this reload scenario. */
-delegate int FHotReloadNegativeCompute(int Value);
+DECLARE_DYNAMIC_DELEGATE_RetVal_OneParam(int, FHotReloadNegativeCompute, int, Value);
 
 UCLASS()
 class UHotReloadDelegateRuntimeNegativeReceiver : UObject
@@ -107,7 +107,7 @@ void TriggerMissingHandler()
 {
 	UHotReloadDelegateRuntimeNegativeReceiver Receiver = MakeReceiver();
 	FHotReloadNegativeCompute Compute;
-	Compute.BindUFunction(Receiver, n"MissingHandler");
+	Compute.BindUFunction(Receiver, FName("MissingHandler"));
 }
 
 /** Triggers the signature mismatch path. */
@@ -115,6 +115,6 @@ void TriggerSignatureMismatch()
 {
 	UHotReloadDelegateRuntimeNegativeReceiver Receiver = MakeReceiver();
 	FHotReloadNegativeCompute Compute;
-	Compute.BindUFunction(Receiver, n"WrongSignature");
+	Compute.BindUFunction(Receiver, FName("WrongSignature"));
 }
 /** @end */

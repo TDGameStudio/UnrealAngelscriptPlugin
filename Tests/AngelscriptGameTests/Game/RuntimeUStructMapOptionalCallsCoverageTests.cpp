@@ -615,35 +615,35 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 					StructStructMapValueCount = Items.Num();
 					FStructToStructMapValue Found;
 					StructStructMapValuePreserved =
-						Items.Find(MakeKey(11, n"MapValueB"), Found)
+						Items.Find(MakeKey(11, FName("MapValueB")), Found)
 						&& Found.Score == 111
 						&& Found.Label == "ValueB";
 					return StructStructMapValueCount;
 				}
 
 				UFUNCTION(BlueprintCallable)
-				int CountStructStructMapIn(const TMap<FStructToStructMapKey, FStructToStructMapValue>&in Items)
+				int CountStructStructMapIn(const TMap<FStructToStructMapKey, FStructToStructMapValue>& Items)
 				{
 					StructStructMapInCount = Items.Num();
 					FStructToStructMapValue Found;
 					StructStructMapInPreserved =
-						Items.Find(MakeKey(13, n"MapInB"), Found)
+						Items.Find(MakeKey(13, FName("MapInB")), Found)
 						&& Found.Score == 113
 						&& Found.Label == "InB";
 					return StructStructMapInCount;
 				}
 
 				UFUNCTION(BlueprintCallable)
-				void FillStructStructMapOut(TMap<FStructToStructMapKey, FStructToStructMapValue>&out Items)
+				void FillStructStructMapOut(TMap<FStructToStructMapKey, FStructToStructMapValue>& Items)
 				{
-					Items.Add(MakeKey(20, n"MapOutA"), MakeValue(220, "OutA"));
-					Items.Add(MakeKey(21, n"MapOutB"), MakeValue(221, "OutB"));
+					Items.Add(MakeKey(20, FName("MapOutA")), MakeValue(220, "OutA"));
+					Items.Add(MakeKey(21, FName("MapOutB")), MakeValue(221, "OutB"));
 				}
 
 				UFUNCTION(BlueprintCallable)
-				void MutateStructStructMapInout(TMap<FStructToStructMapKey, FStructToStructMapValue>&inout Items)
+				void MutateStructStructMapInout(TMap<FStructToStructMapKey, FStructToStructMapValue>& Items)
 				{
-					FStructToStructMapKey Existing = MakeKey(30, n"MapInoutA");
+					FStructToStructMapKey Existing = MakeKey(30, FName("MapInoutA"));
 					FStructToStructMapValue Found;
 					StructStructMapInoutSawOriginal =
 						Items.Find(Existing, Found)
@@ -652,7 +652,7 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 
 					Items.Remove(Existing);
 					Items.Add(Existing, MakeValue(430, "InoutMutated"));
-					Items.Add(MakeKey(31, n"MapInoutB"), MakeValue(431, "InoutAdded"));
+					Items.Add(MakeKey(31, FName("MapInoutB")), MakeValue(431, "InoutAdded"));
 					StructStructMapInout = Items;
 
 					FStructToStructMapValue Mutated;
@@ -666,12 +666,12 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				TMap<FStructToStructMapKey, FStructToStructMapValue> ReturnStructStructMap()
 				{
 					TMap<FStructToStructMapKey, FStructToStructMapValue> Items;
-					Items.Add(MakeKey(40, n"MapReturnA"), MakeValue(440, "ReturnA"));
-					Items.Add(MakeKey(41, n"MapReturnB"), MakeValue(441, "ReturnB"));
+					Items.Add(MakeKey(40, FName("MapReturnA")), MakeValue(440, "ReturnA"));
+					Items.Add(MakeKey(41, FName("MapReturnB")), MakeValue(441, "ReturnB"));
 
 					FStructToStructMapValue Found;
 					StructStructMapReturnPreserved =
-						Items.Find(MakeKey(41, n"MapReturnB"), Found)
+						Items.Find(MakeKey(41, FName("MapReturnB")), Found)
 						&& Found.Score == 441
 						&& Found.Label == "ReturnB";
 					return Items;

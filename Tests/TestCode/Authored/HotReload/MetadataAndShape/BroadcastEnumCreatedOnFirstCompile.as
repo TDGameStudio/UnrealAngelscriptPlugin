@@ -32,7 +32,7 @@ int RunCreatedEnumProbe()
 {
 	EHotReloadCreatedState State = EHotReloadCreatedState::Beta;
 	int Result = State == EHotReloadCreatedState::Beta ? 2 : 0;
-	Log(n"HotReloadEnumDelegateTests", "Created V1 RunCreatedEnumProbe State=Beta Result=" + Result);
+	UE_LOGFMT(HotReloadEnumDelegateTests, Log, "Created V1 RunCreatedEnumProbe State=Beta Result={}", Result);
 	return Result;
 }
 /** @end */

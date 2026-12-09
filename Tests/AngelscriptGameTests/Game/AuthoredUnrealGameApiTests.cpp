@@ -292,4 +292,22 @@ TEST_CASE("Authored.Unreal.QueryCases.CatalogCoverage", "[Authored][Unreal][Cata
 	REQUIRE(Catalog.QueryCases(AllQuery, UnrealAllCases).IsSuccess());
 	CHECK(UnrealAllCases.Num() > CoreStructCases.Num());
 }
+
+TEST_CASE("Authored.Unreal.CoreStructs.CompileFail", "[Authored][Unreal][CoreStructs][CompileFail]")
+{
+	AngelscriptTest::FAngelscriptTestCaseQuery Query;
+	Query.RequiredTopics = { TEXT("Unreal"), TEXT("CoreStructs"), TEXT("GameHost"), TEXT("CompileFail") };
+
+	AngelscriptTest::Runner::FHostConfig Host;
+	Host.PackagePrefix = TEXT("UnrealCoreCFail");
+	const AngelscriptTest::Runner::FSuiteRunReport Report = AngelscriptTest::Runner::RunCompileFailEach(Query, Host);
+	INFO(TCHAR_TO_UTF8(*Report.BatchDiagnostic));
+	REQUIRE(Report.bQuerySucceeded);
+	CHECK(Report.Results.Num() > 0);
+	for (const AngelscriptTest::Runner::FCaseRunResult& Res : Report.Results)
+	{
+		INFO(TCHAR_TO_UTF8(*FString::Printf(TEXT("[%s] %s"), *Res.CaseId, *Res.Diagnostic)));
+		CHECK(Res.bPassed);
+	}
+}
 #endif // WITH_ANGELSCRIPT_TESTS

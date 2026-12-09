@@ -72,31 +72,31 @@ public:
     void DefaultFieldsMatchTheCurrentNativeConstructor()
     {
         FLatentActionInfo Native;
-        const FString Source=FString::Printf(TEXT("int Run(FLatentActionInfo& Info,UObject Target) { FLatentActionInfo Local; return Local.Linkage==%d && Local.UUID==%d && Local.ExecutionFunction==n\"%s\" && Local.CallbackTarget.Get()==nullptr && Info.Linkage==Local.Linkage && Info.UUID==Local.UUID?1:0; }"),Native.Linkage,Native.UUID,*Native.ExecutionFunction.ToString().ReplaceCharWithEscapedChar());
+        const FString Source=FString::Printf(TEXT("int Run(FLatentActionInfo& Info,UObject Target) { FLatentActionInfo Local; return Local.Linkage==%d && Local.UUID==%d && Local.ExecutionFunction==FName(\"%s\") && Local.CallbackTarget.Get()==nullptr && Info.Linkage==Local.Linkage && Info.UUID==Local.UUID?1:0; }"),Native.Linkage,Native.UUID,*Native.ExecutionFunction.ToString().ReplaceCharWithEscapedChar());
         Invoke(Source,Native,nullptr);ASSERT_THAT(AreEqual(INDEX_NONE,Native.Linkage));ASSERT_THAT(AreEqual(INDEX_NONE,Native.UUID));ASSERT_THAT(IsTrue(Native.ExecutionFunction.IsNone()));ASSERT_THAT(IsNull(Native.CallbackTarget.Get()));
     }
     void ExplicitConstructionPreservesNegativeIdsNameAndObjectIdentity()
     {
         TStrongObjectPtr<UCurveFloat> Target(NewObject<UCurveFloat>());FLatentActionInfo Value;
-        Invoke(TEXT("int Run(FLatentActionInfo& Info,UObject Target) { Info=FLatentActionInfo(-17,2147483647,n\"Done_42\",Target); return Info.Linkage==-17 && Info.UUID==2147483647 && Info.ExecutionFunction==n\"Done_42\" && Info.CallbackTarget.Get()==Target?1:0; }"),Value,Target.Get());
+        Invoke(TEXT("int Run(FLatentActionInfo& Info,UObject Target) { Info=FLatentActionInfo(-17,2147483647,FName(\"Done_42\"),Target); return Info.Linkage==-17 && Info.UUID==2147483647 && Info.ExecutionFunction==FName(\"Done_42\") && Info.CallbackTarget.Get()==Target?1:0; }"),Value,Target.Get());
         ASSERT_THAT(AreEqual(-17,Value.Linkage));ASSERT_THAT(AreEqual(MAX_int32,Value.UUID));ASSERT_THAT(AreEqual(FName(TEXT("Done_42")),Value.ExecutionFunction));ASSERT_THAT(IsTrue(Value.CallbackTarget.Get()==Target.Get()));
     }
     void AllFourFieldWritesReachNativeStorage()
     {
         TStrongObjectPtr<UCurveFloat> Target(NewObject<UCurveFloat>());FLatentActionInfo Value;
-        Invoke(TEXT("int Run(FLatentActionInfo& Info,UObject Target) { Info.Linkage=91; Info.UUID=-52; Info.ExecutionFunction=n\"Resume_9\"; Info.CallbackTarget=Target; return Info.Linkage==91 && Info.UUID==-52 && Info.ExecutionFunction==n\"Resume_9\" && Info.CallbackTarget.Get()==Target?1:0; }"),Value,Target.Get());
+        Invoke(TEXT("int Run(FLatentActionInfo& Info,UObject Target) { Info.Linkage=91; Info.UUID=-52; Info.ExecutionFunction=FName(\"Resume_9\"); Info.CallbackTarget=Target; return Info.Linkage==91 && Info.UUID==-52 && Info.ExecutionFunction==FName(\"Resume_9\") && Info.CallbackTarget.Get()==Target?1:0; }"),Value,Target.Get());
         ASSERT_THAT(AreEqual(91,Value.Linkage));ASSERT_THAT(AreEqual(-52,Value.UUID));ASSERT_THAT(AreEqual(FName(TEXT("Resume_9")),Value.ExecutionFunction));ASSERT_THAT(IsTrue(Value.CallbackTarget.Get()==Target.Get()));
     }
     void CopyAndArrayValuesKeepIndependentNativeFields()
     {
         TStrongObjectPtr<UCurveFloat> Target(NewObject<UCurveFloat>());FLatentActionInfo Value(7,11,TEXT("Original"),Target.Get());
-        Invoke(TEXT("int Run(FLatentActionInfo& Info,UObject Target) { FLatentActionInfo Copy=Info; TArray<FLatentActionInfo> Values; Values.Add(Copy); Copy.Linkage=99; Copy.UUID=100; Copy.ExecutionFunction=n\"Copy\"; Copy.CallbackTarget=nullptr; Values[0].UUID=23; return Info.Linkage==7 && Info.UUID==11 && Info.ExecutionFunction==n\"Original\" && Info.CallbackTarget.Get()==Target && Values.Num()==1 && Values[0].Linkage==7 && Values[0].UUID==23 && Values[0].ExecutionFunction==n\"Original\" && Values[0].CallbackTarget.Get()==Target && Copy.Linkage==99 && Copy.UUID==100 && Copy.CallbackTarget.Get()==nullptr?1:0; }"),Value,Target.Get());
+        Invoke(TEXT("int Run(FLatentActionInfo& Info,UObject Target) { FLatentActionInfo Copy=Info; TArray<FLatentActionInfo> Values; Values.Add(Copy); Copy.Linkage=99; Copy.UUID=100; Copy.ExecutionFunction=FName(\"Copy\"); Copy.CallbackTarget=nullptr; Values[0].UUID=23; return Info.Linkage==7 && Info.UUID==11 && Info.ExecutionFunction==FName(\"Original\") && Info.CallbackTarget.Get()==Target && Values.Num()==1 && Values[0].Linkage==7 && Values[0].UUID==23 && Values[0].ExecutionFunction==FName(\"Original\") && Values[0].CallbackTarget.Get()==Target && Copy.Linkage==99 && Copy.UUID==100 && Copy.CallbackTarget.Get()==nullptr?1:0; }"),Value,Target.Get());
         ASSERT_THAT(AreEqual(7,Value.Linkage));ASSERT_THAT(AreEqual(11,Value.UUID));ASSERT_THAT(AreEqual(FName(TEXT("Original")),Value.ExecutionFunction));ASSERT_THAT(IsTrue(Value.CallbackTarget.Get()==Target.Get()));
     }
     void CallbackResetPreservesOtherNativeFieldsAndCopy()
     {
         TStrongObjectPtr<UCurveFloat> Target(NewObject<UCurveFloat>());FLatentActionInfo Value(13,31,TEXT("Keep"),Target.Get());
-        Invoke(TEXT("int Run(FLatentActionInfo& Info,UObject Target) { FLatentActionInfo Copy=Info; Info.CallbackTarget=nullptr; return Info.Linkage==13 && Info.UUID==31 && Info.ExecutionFunction==n\"Keep\" && Info.CallbackTarget.Get()==nullptr && Copy.CallbackTarget.Get()==Target && Copy.Linkage==Info.Linkage && Copy.UUID==Info.UUID?1:0; }"),Value,Target.Get());
+        Invoke(TEXT("int Run(FLatentActionInfo& Info,UObject Target) { FLatentActionInfo Copy=Info; Info.CallbackTarget=nullptr; return Info.Linkage==13 && Info.UUID==31 && Info.ExecutionFunction==FName(\"Keep\") && Info.CallbackTarget.Get()==nullptr && Copy.CallbackTarget.Get()==Target && Copy.Linkage==Info.Linkage && Copy.UUID==Info.UUID?1:0; }"),Value,Target.Get());
         ASSERT_THAT(AreEqual(13,Value.Linkage));ASSERT_THAT(AreEqual(31,Value.UUID));ASSERT_THAT(AreEqual(FName(TEXT("Keep")),Value.ExecutionFunction));ASSERT_THAT(IsNull(Value.CallbackTarget.Get()));
     }
 };

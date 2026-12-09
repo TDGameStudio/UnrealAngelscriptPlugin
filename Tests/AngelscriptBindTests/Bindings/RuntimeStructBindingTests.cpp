@@ -78,7 +78,7 @@ struct FBindFixture_RuntimeStructBindingTests_StructBindings_0 : ::AngelscriptBi
 			int NativeGenericStructSpecialMembers()
 			{
 				FAngelscriptBindingDataTableRow Source;
-				Source.Category = n"Source";
+				Source.Category = FName("Source");
 				Source.Count = 42;
 				Source.Label = "Original";
 
@@ -87,16 +87,16 @@ struct FBindFixture_RuntimeStructBindingTests_StructBindings_0 : ::AngelscriptBi
 				FAngelscriptBindingDataTableRow Assigned;
 				Assigned = Source;
 
-				Source.Category = n"Mutated";
+				Source.Category = FName("Mutated");
 				Source.Count = -1;
 				Source.Label = "Changed";
 
 				bool bCopyPreserved =
-					Copy.Category == n"Source"
+					Copy.Category == FName("Source")
 					&& Copy.Count == 42
 					&& Copy.Label == "Original";
 				bool bAssignmentPreserved =
-					Assigned.Category == n"Source"
+					Assigned.Category == FName("Source")
 					&& Assigned.Count == 42
 					&& Assigned.Label == "Original";
 
@@ -128,7 +128,7 @@ struct FBindFixture_RuntimeStructBindingTests_StructBindings_0 : ::AngelscriptBi
 				FVector4f Vector4f(5.0f, 6.0f, 7.0f, 8.0f);
 				FVector2D Vector2D(1.0, 2.0);
 				FVector2f Vector2f(3.0f, 4.0f);
-				FPrimaryAssetType PrimaryAssetType(n"DirectBindAsset");
+				FPrimaryAssetType PrimaryAssetType(FName("DirectBindAsset"));
 				FPrimaryAssetId PrimaryAssetId("DirectBindAsset:Entry");
 				FQuat Quat(0.0, 0.0, 0.0, 1.0);
 				FQuat4f Quat4f(0.0f, 0.0f, 0.0f, 1.0f);

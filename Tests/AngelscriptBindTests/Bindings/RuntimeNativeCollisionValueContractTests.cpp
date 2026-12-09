@@ -185,7 +185,7 @@ public:
         Invoke(TEXT(R"AS(
             int PopulateCollisionResults(FHitResult& H,FOverlapResult& O,AActor A,UPrimitiveComponent C){
                 H.FaceIndex=2147483647;H.ElementIndex=uint8(255);H.Item=17;H.MyItem=-31;H.PenetrationDepth=0.25f;H.Distance=12.5f;H.Time=0.75f;
-                H.TraceStart=FVector(1,2,3);H.TraceEnd=FVector(4,5,6);H.ImpactPoint=FVector(7,8,9);H.ImpactNormal=FVector(0,0,1);H.Location=FVector(10,11,12);H.Normal=FVector(1,0,0);H.BoneName=n"Bone_7";H.MyBoneName=n"Mine_9";
+                H.TraceStart=FVector(1,2,3);H.TraceEnd=FVector(4,5,6);H.ImpactPoint=FVector(7,8,9);H.ImpactNormal=FVector(0,0,1);H.Location=FVector(10,11,12);H.Normal=FVector(1,0,0);H.BoneName=FName("Bone_7");H.MyBoneName=FName("Mine_9");
                 H.SetBlockingHit(true);H.SetbStartPenetrating(true);if(!H.GetbBlockingHit() || !H.GetbStartPenetrating())return -1;
                 H.SetbBlockingHit(false);if(H.GetbBlockingHit() || !H.GetbStartPenetrating())return -2;
                 H.SetbStartPenetrating(false);return !H.GetbBlockingHit() && !H.GetbStartPenetrating()?1:0;}

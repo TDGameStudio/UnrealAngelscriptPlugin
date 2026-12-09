@@ -759,7 +759,7 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					UObject CreatedObject = NewObject(GetTransientPackage(), UTexture2D::StaticClass(), n"CoverageGCNewObjectOuter");
+					UObject CreatedObject = NewObject(GetTransientPackage(), UTexture2D::StaticClass(), FName("CoverageGCNewObjectOuter"));
 					TWeakObjectPtr<UObject> WeakCreatedObject = CreatedObject;
 
 					NewObjectCreatedWithOuter = CreatedObject != nullptr &&
@@ -825,7 +825,7 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					UObject RootedObject = NewObject(GetTransientPackage(), UTexture2D::StaticClass(), n"CoverageGCRootedObject");
+					UObject RootedObject = NewObject(GetTransientPackage(), UTexture2D::StaticClass(), FName("CoverageGCRootedObject"));
 					RootedObject.AddToRoot();
 
 					TWeakObjectPtr<UObject> WeakRootedObject = RootedObject;
@@ -909,9 +909,9 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				void BeginPlay()
 				{
 					RootNode = Cast<UCoverageGCReachabilityNode>(
-						NewObject(this, UCoverageGCReachabilityNode::StaticClass(), n"CoverageGCReachabilityRoot"));
+						NewObject(this, UCoverageGCReachabilityNode::StaticClass(), FName("CoverageGCReachabilityRoot")));
 
-					UObject LeafObject = NewObject(RootNode, UTexture2D::StaticClass(), n"CoverageGCReachabilityLeaf");
+					UObject LeafObject = NewObject(RootNode, UTexture2D::StaticClass(), FName("CoverageGCReachabilityLeaf"));
 					RootNode.Child = LeafObject;
 
 					TWeakObjectPtr<UObject> WeakRoot = RootNode;
@@ -989,9 +989,9 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				void BeginPlay()
 				{
 					UCoverageGCCycleNode NodeA = Cast<UCoverageGCCycleNode>(
-						NewObject(GetTransientPackage(), UCoverageGCCycleNode::StaticClass(), n"CoverageGCCycleA"));
+						NewObject(GetTransientPackage(), UCoverageGCCycleNode::StaticClass(), FName("CoverageGCCycleA")));
 					UCoverageGCCycleNode NodeB = Cast<UCoverageGCCycleNode>(
-						NewObject(GetTransientPackage(), UCoverageGCCycleNode::StaticClass(), n"CoverageGCCycleB"));
+						NewObject(GetTransientPackage(), UCoverageGCCycleNode::StaticClass(), FName("CoverageGCCycleB")));
 
 					NodeA.Other = NodeB;
 					NodeB.Other = NodeA;

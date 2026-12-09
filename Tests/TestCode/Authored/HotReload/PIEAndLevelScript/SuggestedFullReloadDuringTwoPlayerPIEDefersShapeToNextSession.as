@@ -19,7 +19,10 @@ class AHotReloadMultiplayerPIESuggestedGameMode : AGameModeBase
 UCLASS(Blueprintable, NotPlaceable)
 class AHotReloadMultiplayerPIESuggestedLevelScript : ALevelScriptActor
 {
-	default SetReplicates(false);
+	AHotReloadMultiplayerPIESuggestedLevelScript()
+	{
+		SetReplicates(false);
+	}
 
 	UPROPERTY()
 	int ExistingValue = 10;
@@ -50,7 +53,10 @@ class AHotReloadMultiplayerPIESuggestedGameMode : AGameModeBase
 UCLASS(Blueprintable, NotPlaceable)
 class AHotReloadMultiplayerPIESuggestedLevelScript : ALevelScriptActor
 {
-	default SetReplicates(false);
+	AHotReloadMultiplayerPIESuggestedLevelScript()
+	{
+		SetReplicates(false);
+	}
 
 	UPROPERTY()
 	int ExistingValue = 10;

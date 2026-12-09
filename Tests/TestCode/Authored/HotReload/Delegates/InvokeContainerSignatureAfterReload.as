@@ -12,7 +12,7 @@
 // Oracle: Values {3,4} -> 9. Extra: empty array is not the C++ Execute path. FixtureIsolated.
 
 /** Delegate FHotReloadContainerSignal: carries (TArray<int> Values) for this reload scenario. */
-delegate int FHotReloadContainerSignal(TArray<int> Values);
+DECLARE_DYNAMIC_DELEGATE_RetVal_OneParam(int, FHotReloadContainerSignal, TArray<int>, Values);
 
 UCLASS()
 class UHotReloadContainerReceiver : UObject
@@ -22,7 +22,7 @@ class UHotReloadContainerReceiver : UObject
 	int HandleContainers(TArray<int> Values)
 	{
 		int Result = Values.Num() + Values[0] + Values[1];
-		Log(n"HotReloadDelegateTests", "Container V1 HandleContainers Values.Num=" + Values.Num() + " First=" + Values[0] + " Second=" + Values[1] + " Result=" + Result);
+		UE_LOGFMT(HotReloadDelegateTests, Log, "Container V1 HandleContainers Values.Num={} First={} Second={} Result={}", Values.Num(), Values[0], Values[1], Result);
 		return Result;
 	}
 }
@@ -30,15 +30,15 @@ class UHotReloadContainerReceiver : UObject
 /** Runs the containers path and returns the observed result. */
 int RunContainers(UHotReloadContainerReceiver Receiver)
 {
-	Log(n"HotReloadDelegateTests", "Container V1 RunContainers: building Values");
+	UE_LOGFMT(HotReloadDelegateTests, Log, "Container V1 RunContainers: building Values");
 	TArray<int> Values;
 	Values.Add(3);
 	Values.Add(4);
 
 	FHotReloadContainerSignal Signal;
-	Signal.BindUFunction(Receiver, n"HandleContainers");
+	Signal.BindUFunction(Receiver, FName("HandleContainers"));
 	int Result = Signal.Execute(Values);
-	Log(n"HotReloadDelegateTests", "Container V1 RunContainers Result=" + Result);
+	UE_LOGFMT(HotReloadDelegateTests, Log, "Container V1 RunContainers Result={}", Result);
 	return Result;
 }
 /** @end */
@@ -49,7 +49,7 @@ int RunContainers(UHotReloadContainerReceiver Receiver)
  * @summary HotReload VersionPair After. Container parameter expansion.
  */
 /** Delegate FHotReloadContainerSignal: carries (TArray<int> Values, TArray<FVector> Vectors, TMap<FString, int> Scores, TSet<FName> Tags) for this reload scenario. */
-delegate int FHotReloadContainerSignal(TArray<int> Values, TArray<FVector> Vectors, TMap<FString, int> Scores, TSet<FName> Tags);
+DECLARE_DYNAMIC_DELEGATE_RetVal_FourParams(int, FHotReloadContainerSignal, TArray<int>, Values, TArray<FVector>, Vectors, TMap<FString, int>, Scores, TSet<FName>, Tags);
 
 UCLASS()
 class UHotReloadContainerReceiver : UObject
@@ -58,7 +58,7 @@ class UHotReloadContainerReceiver : UObject
 	UFUNCTION()
 	int HandleContainers(TArray<int> Values, TArray<FVector> Vectors, TMap<FString, int> Scores, TSet<FName> Tags)
 	{
-		Log(n"HotReloadDelegateTests", "Container V2 HandleContainers Values.Num=" + Values.Num() + " Vectors.Num=" + Vectors.Num() + " Scores.Num=" + Scores.Num() + " Tags.Num=" + Tags.Num());
+		UE_LOGFMT(HotReloadDelegateTests, Log, "Container V2 HandleContainers Values.Num={} Vectors.Num={} Scores.Num={} Tags.Num={}", Values.Num(), Vectors.Num(), Scores.Num(), Tags.Num());
 		int AlphaScore = 0;
 		Scores.Find("Alpha", AlphaScore);
 
@@ -70,7 +70,7 @@ class UHotReloadContainerReceiver : UObject
 		Result += AlphaScore + BetaScore;
 		Result += Tags.Contains(FName("Ready")) ? 100 : 0;
 		Result += Tags.Contains(FName("Missing")) ? 1000 : 0;
-		Log(n"HotReloadDelegateTests", "Container V2 HandleContainers AlphaScore=" + AlphaScore + " BetaScore=" + BetaScore + " HasReady=" + Tags.Contains(FName("Ready")) + " HasMissing=" + Tags.Contains(FName("Missing")) + " Result=" + Result);
+		UE_LOGFMT(HotReloadDelegateTests, Log, "Container V2 HandleContainers AlphaScore={} BetaScore={} HasReady={} HasMissing={} Result={}", AlphaScore, BetaScore, Tags.Contains(FName("Ready")), Tags.Contains(FName("Missing")), Result);
 		return Result;
 	}
 }
@@ -78,7 +78,7 @@ class UHotReloadContainerReceiver : UObject
 /** Runs the containers path and returns the observed result. */
 int RunContainers(UHotReloadContainerReceiver Receiver)
 {
-	Log(n"HotReloadDelegateTests", "Container V2 RunContainers: building containers");
+	UE_LOGFMT(HotReloadDelegateTests, Log, "Container V2 RunContainers: building containers");
 	TArray<int> Values;
 	Values.Add(5);
 	Values.Add(6);
@@ -96,9 +96,9 @@ int RunContainers(UHotReloadContainerReceiver Receiver)
 	Tags.Add(FName("Live"));
 
 	FHotReloadContainerSignal Signal;
-	Signal.BindUFunction(Receiver, n"HandleContainers");
+	Signal.BindUFunction(Receiver, FName("HandleContainers"));
 	int Result = Signal.Execute(Values, Vectors, Scores, Tags);
-	Log(n"HotReloadDelegateTests", "Container V2 RunContainers Result=" + Result);
+	UE_LOGFMT(HotReloadDelegateTests, Log, "Container V2 RunContainers Result={}", Result);
 	return Result;
 }
 /** @end */

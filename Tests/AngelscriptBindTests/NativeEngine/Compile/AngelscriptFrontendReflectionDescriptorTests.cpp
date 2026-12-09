@@ -73,7 +73,7 @@ namespace AngelscriptFrontendReflectionDescriptorTests
 
 		void HostDescriptorsPreserveTheFrontendCanonicalKeyRoles()
 		{
-			FSemanticRun Run({{TEXT("Keys.as"), TEXT("class Payload {}; UCLASS() class Actor { UPROPERTY() const Payload@ Cached; UFUNCTION() int Read(const Payload&in Input); };")}});
+			FSemanticRun Run({{TEXT("Keys.as"), TEXT("class Payload {}; UCLASS() class Actor { UPROPERTY() const Payload@ Cached; UFUNCTION() int Read(const Payload& Input); };")}});
 			ASSERT_THAT(IsTrue(Run.Result.IsSuccess()));
 			auto& Session = *Run.Result.SemanticSession;
 			auto& Registry = Session.GetASTContext().GetTypeContext()->GetIdentityRegistry();
@@ -98,7 +98,7 @@ namespace AngelscriptFrontendReflectionDescriptorTests
 
 		void DelegateSignatureUsesCallableKeyAndNominalParameterOwner()
 		{
-			FSemanticRun Run({{TEXT("CallableKeys.as"), TEXT("DECLARE_DELEGATE_RetVal_OneParam(int, Compute, int&out);")}});
+			FSemanticRun Run({{TEXT("CallableKeys.as"), TEXT("DECLARE_DELEGATE_RetVal_OneParam(int, Compute, int&);")}});
 			ASSERT_THAT(IsTrue(Run.Result.IsSuccess()));
 			auto& Session = *Run.Result.SemanticSession;
 			const auto* Decl = AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCDelegateDecl>(Session.Lookup(TEXT("Compute"))[0]);
@@ -324,7 +324,7 @@ namespace AngelscriptFrontendReflectionDescriptorTests
 		void CallableForwardSignaturesProduceSourceLocatedDependencies()
 		{
 			FSemanticRun Run({
-				{TEXT("A.Consumer.as"), TEXT("DECLARE_DELEGATE_RetVal(Payload@, Make); DECLARE_MULTICAST_DELEGATE_OneParam(Updated, const Payload&in);")},
+				{TEXT("A.Consumer.as"), TEXT("DECLARE_DELEGATE_RetVal(Payload@, Make); DECLARE_MULTICAST_DELEGATE_OneParam(Updated, const Payload&);")},
 				{TEXT("Z.Provider.as"), TEXT("USTRUCT() struct Payload {};")}});
 			ASSERT_THAT(IsTrue(Run.Result.IsSuccess()));
 			const auto Edges = Run.Result.DeclarationDependencies.GetEdges();

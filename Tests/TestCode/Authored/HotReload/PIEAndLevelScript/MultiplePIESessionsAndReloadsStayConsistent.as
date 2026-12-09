@@ -15,7 +15,10 @@ class AHotReloadPIESequenceGameMode : AGameModeBase
 UCLASS(Blueprintable, NotPlaceable)
 class AHotReloadPIESequenceLevelScript : ALevelScriptActor
 {
-	default SetReplicates(false);
+	AHotReloadPIESequenceLevelScript()
+	{
+		SetReplicates(false);
+	}
 
 	/** Returns the value. */
 	UFUNCTION()
@@ -39,7 +42,10 @@ class AHotReloadPIESequenceGameMode : AGameModeBase
 UCLASS(Blueprintable, NotPlaceable)
 class AHotReloadPIESequenceLevelScript : ALevelScriptActor
 {
-	default SetReplicates(false);
+	AHotReloadPIESequenceLevelScript()
+	{
+		SetReplicates(false);
+	}
 
 	/** Returns the value. */
 	UFUNCTION()
@@ -63,7 +69,10 @@ class AHotReloadPIESequenceGameMode : AGameModeBase
 UCLASS(Blueprintable, NotPlaceable)
 class AHotReloadPIESequenceLevelScript : ALevelScriptActor
 {
-	default SetReplicates(false);
+	AHotReloadPIESequenceLevelScript()
+	{
+		SetReplicates(false);
+	}
 
 	/** Returns the value. */
 	UFUNCTION()
@@ -87,7 +96,10 @@ class AHotReloadPIESequenceGameMode : AGameModeBase
 UCLASS(Blueprintable, NotPlaceable)
 class AHotReloadPIESequenceLevelScript : ALevelScriptActor
 {
-	default SetReplicates(false);
+	AHotReloadPIESequenceLevelScript()
+	{
+		SetReplicates(false);
+	}
 
 	/** Returns the value. */
 	UFUNCTION()

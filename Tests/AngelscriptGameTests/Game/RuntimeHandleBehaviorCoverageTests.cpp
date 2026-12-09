@@ -486,13 +486,13 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					MemberObject = NewObject(this, UTexture2D::StaticClass(), n"CoverageMemberObject");
+					MemberObject = NewObject(this, UTexture2D::StaticClass(), FName("CoverageMemberObject"));
 					MemberActor = SpawnActor(AActor::StaticClass());
-					MemberComponent = CreateComponent(USceneComponent::StaticClass(), n"CoverageMemberComponent");
+					MemberComponent = CreateComponent(USceneComponent::StaticClass(), FName("CoverageMemberComponent"));
 
 					ObjectReferenceWorked = MemberObject != nullptr && MemberObject.GetOuter() == this;
 					ActorReferenceWorked = MemberActor != nullptr && MemberActor != this;
-					ComponentReferenceWorked = MemberComponent != nullptr && MemberComponent.GetName() == n"CoverageMemberComponent";
+					ComponentReferenceWorked = MemberComponent != nullptr && MemberComponent.GetName() == FName("CoverageMemberComponent");
 					ComponentOwnerWorked = MemberComponent != nullptr && MemberComponent.GetOwner() == this;
 				}
 			}
@@ -607,7 +607,7 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				}
 
 				// Function with out parameter
-				void GetActorOut(AActor&out OutActor)
+				void GetActorOut(AActor& OutActor)
 				{
 					OutActor = this;
 				}
@@ -900,7 +900,7 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 						return;
 					}
 
-					GenericObject = NewObject(GetTransientPackage(), UTexture2D::StaticClass(), n"CoverageUObjectHandleTexture");
+					GenericObject = NewObject(GetTransientPackage(), UTexture2D::StaticClass(), FName("CoverageUObjectHandleTexture"));
 					if (GenericObject == nullptr)
 					{
 						return;
@@ -909,7 +909,7 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 					UObjectDeclaredAndAssigned = true;
 					NewObjectCreated = IsValid(GenericObject);
 					NewObjectOuterWorked = GenericObject.GetOuter() == GetTransientPackage();
-					NewObjectNameWorked = GenericObject.GetName() == n"CoverageUObjectHandleTexture";
+					NewObjectNameWorked = GenericObject.GetName() == FName("CoverageUObjectHandleTexture");
 					NewObjectClassWorked = GenericObject.IsA(UTexture2D::StaticClass());
 				}
 			}
@@ -984,8 +984,8 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					UObject ObjectA = NewObject(this, UTexture2D::StaticClass(), n"CoverageHandleObjectA");
-					UObject ObjectB = NewObject(this, UTexture2D::StaticClass(), n"CoverageHandleObjectB");
+					UObject ObjectA = NewObject(this, UTexture2D::StaticClass(), FName("CoverageHandleObjectA"));
+					UObject ObjectB = NewObject(this, UTexture2D::StaticClass(), FName("CoverageHandleObjectB"));
 
 					UObject GenericObject = nullptr;
 					NullAssignmentWorked = GenericObject == nullptr;
@@ -1067,13 +1067,13 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					TransientObject = NewObject(GetTransientPackage(), UTexture2D::StaticClass(), n"CoverageHandleTransientObject", true);
+					TransientObject = NewObject(GetTransientPackage(), UTexture2D::StaticClass(), FName("CoverageHandleTransientObject"), true);
 					ScriptTransientMatched = TransientObject != nullptr && TransientObject.IsTransient();
 
-					TransactionalObject = NewObject(this, UTexture2D::StaticClass(), n"CoverageHandleTransactionalObject");
+					TransactionalObject = NewObject(this, UTexture2D::StaticClass(), FName("CoverageHandleTransactionalObject"));
 					TransactionalObject.SetTransactional(true);
 
-					ClearedTransactionalObject = NewObject(this, UTexture2D::StaticClass(), n"CoverageHandleClearedTransactionalObject");
+					ClearedTransactionalObject = NewObject(this, UTexture2D::StaticClass(), FName("CoverageHandleClearedTransactionalObject"));
 					ClearedTransactionalObject.SetTransactional(true);
 					ClearedTransactionalObject.SetTransactional(false);
 				}
@@ -1206,9 +1206,9 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					ChainRoot = NewObject(GetTransientPackage(), UTexture2D::StaticClass(), n"CoverageHandleChainRoot");
-					ChainChild = NewObject(ChainRoot, UTexture2D::StaticClass(), n"CoverageHandleChainChild");
-					ChainLeaf = NewObject(ChainChild, UTexture2D::StaticClass(), n"CoverageHandleChainLeaf");
+					ChainRoot = NewObject(GetTransientPackage(), UTexture2D::StaticClass(), FName("CoverageHandleChainRoot"));
+					ChainChild = NewObject(ChainRoot, UTexture2D::StaticClass(), FName("CoverageHandleChainChild"));
+					ChainLeaf = NewObject(ChainChild, UTexture2D::StaticClass(), FName("CoverageHandleChainLeaf"));
 
 					ChainOutersMatched =
 						ChainRoot.GetOuter() == GetTransientPackage() &&
@@ -1467,10 +1467,10 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 					AcceptActorClass(ActorClass);
 
 					TSubclassOf<UObject> TextureClass = UTexture2D::StaticClass();
-					UObject FromClass = NewObject(GetTransientPackage(), TextureClass.Get(), n"CoverageSubclassNewObjectClass");
+					UObject FromClass = NewObject(GetTransientPackage(), TextureClass.Get(), FName("CoverageSubclassNewObjectClass"));
 					NewObjectFromClassWorked = FromClass != nullptr && FromClass.IsA(UTexture2D::StaticClass());
 
-					UObject FromSubclassOf = NewObject(GetTransientPackage(), TextureClass, n"CoverageSubclassNewObjectSubclass");
+					UObject FromSubclassOf = NewObject(GetTransientPackage(), TextureClass, FName("CoverageSubclassNewObjectSubclass"));
 					NewObjectFromTSubclassOfWorked = FromSubclassOf != nullptr && FromSubclassOf.IsA(UTexture2D::StaticClass());
 				}
 			}

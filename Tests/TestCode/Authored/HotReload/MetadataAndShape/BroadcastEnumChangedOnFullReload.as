@@ -24,7 +24,10 @@ class UHotReloadEnumChangedCarrier : UObject
 	UPROPERTY()
 	EHotReloadChangedState State;
 
-	default State = EHotReloadChangedState::Alpha;
+	UHotReloadEnumChangedCarrier()
+	{
+		State = EHotReloadChangedState::Alpha;
+	}
 }
 
 /** Runs the changed enum probe path and returns the observed result. */
@@ -32,7 +35,7 @@ int RunChangedEnumProbe()
 {
 	EHotReloadChangedState State = EHotReloadChangedState::Beta;
 	int Result = State == EHotReloadChangedState::Beta ? 4 : 0;
-	Log(n"HotReloadEnumDelegateTests", "Changed V1 RunChangedEnumProbe State=Beta Result=" + Result);
+	UE_LOGFMT(HotReloadEnumDelegateTests, Log, "Changed V1 RunChangedEnumProbe State=Beta Result={}", Result);
 	return Result;
 }
 /** @end */
@@ -56,7 +59,10 @@ class UHotReloadEnumChangedCarrier : UObject
 	UPROPERTY()
 	EHotReloadChangedState State;
 
-	default State = EHotReloadChangedState::Gamma;
+	UHotReloadEnumChangedCarrier()
+	{
+		State = EHotReloadChangedState::Gamma;
+	}
 }
 
 /** Runs the changed enum probe path and returns the observed result. */
@@ -64,7 +70,7 @@ int RunChangedEnumProbe()
 {
 	EHotReloadChangedState State = EHotReloadChangedState::Gamma;
 	int Result = State == EHotReloadChangedState::Gamma ? 9 : 0;
-	Log(n"HotReloadEnumDelegateTests", "Changed V2 RunChangedEnumProbe State=Gamma Result=" + Result);
+	UE_LOGFMT(HotReloadEnumDelegateTests, Log, "Changed V2 RunChangedEnumProbe State=Gamma Result={}", Result);
 	return Result;
 }
 /** @end */

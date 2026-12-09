@@ -13,7 +13,7 @@
 // FixtureIsolated.
 
 /** Event FHotReloadMulticastSignal: carries (int Value) for this reload scenario. */
-event void FHotReloadMulticastSignal(int Value);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FHotReloadMulticastSignal, int, Value);
 
 UCLASS()
 class AHotReloadDelegateRuntimeMulticastActor : AActor
@@ -49,8 +49,8 @@ class AHotReloadDelegateRuntimeMulticastActor : AActor
 		CountA = 0;
 		CountB = 0;
 
-		OnSignal.AddUFunction(this, n"HandlerA");
-		OnSignal.AddUFunction(this, n"HandlerB");
+		uint64 HandleA = OnSignal.AddDynamic(this, FName("HandlerA"));
+		OnSignal.AddDynamic(this, FName("HandlerB"));
 		if (!OnSignal.IsBound())
 			return 10;
 
@@ -58,7 +58,7 @@ class AHotReloadDelegateRuntimeMulticastActor : AActor
 		if (CountA != 2 || CountB != 20)
 			return 20;
 
-		OnSignal.Unbind(this, n"HandlerA");
+		OnSignal.Remove(HandleA);
 		OnSignal.Broadcast(3);
 		if (CountA != 2 || CountB != 50)
 			return 30;
@@ -79,7 +79,7 @@ class AHotReloadDelegateRuntimeMulticastActor : AActor
  * @summary HotReload VersionPair After. Same multicast sequence with scaled handlers.
  */
 /** Event FHotReloadMulticastSignal: carries (int Value) for this reload scenario. */
-event void FHotReloadMulticastSignal(int Value);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FHotReloadMulticastSignal, int, Value);
 
 UCLASS()
 class AHotReloadDelegateRuntimeMulticastActor : AActor
@@ -115,8 +115,8 @@ class AHotReloadDelegateRuntimeMulticastActor : AActor
 		CountA = 0;
 		CountB = 0;
 
-		OnSignal.AddUFunction(this, n"HandlerA");
-		OnSignal.AddUFunction(this, n"HandlerB");
+		uint64 HandleA = OnSignal.AddDynamic(this, FName("HandlerA"));
+		OnSignal.AddDynamic(this, FName("HandlerB"));
 		if (!OnSignal.IsBound())
 			return 10;
 
@@ -124,7 +124,7 @@ class AHotReloadDelegateRuntimeMulticastActor : AActor
 		if (CountA != 4 || CountB != 40)
 			return 20;
 
-		OnSignal.Unbind(this, n"HandlerA");
+		OnSignal.Remove(HandleA);
 		OnSignal.Broadcast(3);
 		if (CountA != 4 || CountB != 100)
 			return 30;

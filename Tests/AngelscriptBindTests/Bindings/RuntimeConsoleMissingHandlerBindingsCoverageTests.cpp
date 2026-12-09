@@ -346,7 +346,7 @@ struct FBindFixture_RuntimeConsoleMissingHandlerBindingsCoverageTests_ConsoleMis
 		FString CommandMissingHandlerSource = TEXT(R"AS(
 			void Trigger()
 			{
-				const FConsoleCommand Command("$COMMAND_NAME$", n"MissingHandler");
+				const FConsoleCommand Command("$COMMAND_NAME$", FName("MissingHandler"));
 			}
 			)AS");
 		CommandMissingHandlerSource.ReplaceInline(TEXT("$COMMAND_NAME$"), *CommandName, ESearchCase::CaseSensitive);

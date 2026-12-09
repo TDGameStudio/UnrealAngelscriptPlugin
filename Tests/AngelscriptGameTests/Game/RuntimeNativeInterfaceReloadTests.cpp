@@ -307,7 +307,7 @@ public:
 				UFUNCTION()
 				void SetNativeMarker(FName Marker)
 				{
-					NativeMarker = n"Reloaded";
+					NativeMarker = FName("Reloaded");
 				}
 
 				UFUNCTION()

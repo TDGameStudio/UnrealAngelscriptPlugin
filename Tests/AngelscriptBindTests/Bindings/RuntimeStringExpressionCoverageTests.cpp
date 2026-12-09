@@ -94,7 +94,7 @@ struct FBindFixture_RuntimeStringExpressionCoverageTests_StringExpressionCoverag
 
 		FName LocalName()
 		{
-			FName Value = n"MyName";
+			FName Value = FName("MyName");
 			return Value;
 		}
 
@@ -106,13 +106,13 @@ struct FBindFixture_RuntimeStringExpressionCoverageTests_StringExpressionCoverag
 
 		FName LocalNameConst()
 		{
-			const FName Value = n"ConstName";
+			const FName Value = FName("ConstName");
 			return Value;
 		}
 
 		FString LocalNameToString()
 		{
-			FName Value = n"Convert";
+			FName Value = FName("Convert");
 			return Value.ToString();
 		}
 
@@ -167,7 +167,7 @@ struct FBindFixture_RuntimeStringExpressionCoverageTests_StringExpressionCoverag
 		FCompileObservation Observation;
 		const FString Source = TEXT(R"AS(
 		const FString GConstString = "Global";
-		const FName GConstName = n"GlobalName";
+		const FName GConstName = FName("GlobalName");
 		const FText GConstText;
 
 		FString GetGlobalString()
@@ -258,30 +258,30 @@ struct FBindFixture_RuntimeStringExpressionCoverageTests_StringExpressionCoverag
 
 		bool OpNameEquals()
 		{
-			FName a = n"Test";
-			FName b = n"Test";
+			FName a = FName("Test");
+			FName b = FName("Test");
 			return a == b;
 		}
 
 		bool OpNameNotEquals()
 		{
-			FName a = n"Alpha";
-			FName b = n"Beta";
+			FName a = FName("Alpha");
+			FName b = FName("Beta");
 			return a != b;
 		}
 
 		bool OpNameEqualsString()
 		{
-			FName a = n"StringMatch";
+			FName a = FName("StringMatch");
 			return a.ToString() == "StringMatch";
 		}
 
 		bool OpNameReassignmentKeepsPreviousCopiesStable()
 		{
-			FName original = n"Original";
+			FName original = FName("Original");
 			FName copy = original;
-			original = n"Updated";
-			return copy == n"Original" && original == n"Updated";
+			original = FName("Updated");
+			return copy == FName("Original") && original == FName("Updated");
 		}
 
 		bool OpTextIdentical()
@@ -356,7 +356,7 @@ struct FBindFixture_RuntimeStringExpressionCoverageTests_StringExpressionCoverag
 
 		FName LiteralName()
 		{
-			return n"TestName";
+			return FName("TestName");
 		}
 
 		FString LiteralLong()
@@ -392,7 +392,7 @@ struct FBindFixture_RuntimeStringExpressionCoverageTests_StringExpressionCoverag
 		ExpectGlobalReturn<FString>(*Module, TEXT("FString LiteralQuote()"), FString(TEXT("Say \"Hi\"")), TEXT("quote escape sequence"));
 		ExpectGlobalReturn<FString>(*Module, TEXT("FString LiteralBackslash()"), FString(TEXT("C:\\Path\\File")), TEXT("backslash escape sequence"));
 		ExpectGlobalReturn<FString>(*Module, TEXT("FString LiteralUnicode()"), FString(TEXT("Hello 世界")), TEXT("Unicode literal"));
-		ExpectGlobalReturn<FName>(*Module, TEXT("FName LiteralName()"), FName(TEXT("TestName")), TEXT("FName literal (n\"\")"));
+		ExpectGlobalReturn<FName>(*Module, TEXT("FName LiteralName()"), FName(TEXT("TestName")), TEXT("FName literal (FName(\"\"))"));
 		ExpectGlobalReturn<int32>(*Module, TEXT("int LiteralLongLength()"), 1100, TEXT("long string literal-equivalent construction"));
 		ExpectGlobalReturn<FString>(*Module, TEXT("FString LiteralTextConstructor()"), FString(TEXT("TextLiteral")), TEXT("FText literal via FromString"));
 	}
@@ -410,7 +410,7 @@ struct FBindFixture_RuntimeStringExpressionCoverageTests_StringExpressionCoverag
 
 		FString NameToString()
 		{
-			FName n = n"MyName";
+			FName n = FName("MyName");
 			return n.ToString();
 		}
 
@@ -485,14 +485,14 @@ struct FBindFixture_RuntimeStringExpressionCoverageTests_StringExpressionCoverag
 
 		bool NameCompareOrdersValues()
 		{
-			FName Alpha = n"Alpha";
-			FName Beta = n"Beta";
+			FName Alpha = FName("Alpha");
+			FName Beta = FName("Beta");
 			return Alpha.Compare(Beta) < 0 && Beta.Compare(Alpha) > 0;
 		}
 
 		bool NameHashIsStable()
 		{
-			FName Value = n"StableHash";
+			FName Value = FName("StableHash");
 			return Value.GetHash() == Value.GetHash();
 		}
 
@@ -510,7 +510,7 @@ struct FBindFixture_RuntimeStringExpressionCoverageTests_StringExpressionCoverag
 
 		FString TextFromName()
 		{
-			return FText::FromName(n"NameText").ToString();
+			return FText::FromName(FName("NameText")).ToString();
 		}
 
 		FString TextFormatOrdered()
@@ -632,8 +632,8 @@ struct FBindFixture_RuntimeStringExpressionCoverageTests_StringExpressionCoverag
 		const FString Source = TEXT(R"AS(
 				bool TryNameOrdering()
 				{
-					FName Left = n"Alpha";
-					FName Right = n"Beta";
+					FName Left = FName("Alpha");
+					FName Right = FName("Beta");
 					return Left < Right;
 				}
 				)AS");
@@ -673,8 +673,8 @@ struct FBindFixture_RuntimeStringExpressionCoverageTests_StringExpressionCoverag
 		const FString Source = TEXT(R"AS(
 		bool NameCompareOrdersValues()
 		{
-			FName Left = n"Alpha";
-			FName Right = n"Beta";
+			FName Left = FName("Alpha");
+			FName Right = FName("Beta");
 			return Left.Compare(Right) < 0 && Right.Compare(Left) > 0;
 		}
 
@@ -709,7 +709,7 @@ struct FBindFixture_RuntimeStringExpressionCoverageTests_StringExpressionCoverag
 			StringHolder()
 			{
 				Value = "Initial";
-				NameValue = n"Tag";
+				NameValue = FName("Tag");
 				TextValue = FText::FromString("TextMember");
 			}
 

@@ -40,7 +40,7 @@ public:
 		FScopedAngelscriptModule Mod(*TestRunner, TEXT("ASCpuProfiler_Scoped"), TEXT(R"AS(
 			int ProfilerScope_CompileAndRun()
 			{
-				FCpuProfilerTraceScoped Scope(n"TestScope");
+				FCpuProfilerTraceScoped Scope(FName("TestScope"));
 				int Sum = 0;
 				for (int I = 0; I < 10; I++)
 				{

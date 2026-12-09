@@ -62,10 +62,10 @@ struct FBindFixture_RuntimeScriptStructHashTests_ScriptStructHash_0 : ::Angelscr
 			{
 				FHashItem Key;
 				Key.ID = 7;
-				Key.Tag = n"Key";
+				Key.Tag = FName("Key");
 				FHashItem Equivalent;
 				Equivalent.ID = 7;
-				Equivalent.Tag = n"Key";
+				Equivalent.Tag = FName("Key");
 				TSet<FHashItem> Keys;
 				TMap<FHashItem, int> Values;
 				Keys.Add(Key);

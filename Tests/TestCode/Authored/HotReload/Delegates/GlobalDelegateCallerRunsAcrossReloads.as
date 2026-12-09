@@ -8,7 +8,7 @@
  * @summary HotReload VersionPair Version_01. Global caller binds HandleCompute.
  */
 /** Delegate FHotReloadGlobalCompute: carries (int Value) for this reload scenario. */
-delegate int FHotReloadGlobalCompute(int Value);
+DECLARE_DYNAMIC_DELEGATE_RetVal_OneParam(int, FHotReloadGlobalCompute, int, Value);
 
 UCLASS()
 class UHotReloadGlobalDelegateReceiver : UObject
@@ -25,7 +25,7 @@ class UHotReloadGlobalDelegateReceiver : UObject
 int RunGlobal(UHotReloadGlobalDelegateReceiver Receiver, int Value)
 {
 	FHotReloadGlobalCompute Compute;
-	Compute.BindUFunction(Receiver, n"HandleCompute");
+	Compute.BindUFunction(Receiver, FName("HandleCompute"));
 	return Compute.Execute(Value);
 }
 /** @end */
@@ -36,7 +36,7 @@ int RunGlobal(UHotReloadGlobalDelegateReceiver Receiver, int Value)
  * @summary HotReload VersionPair Version_02. Soft body update of HandleCompute.
  */
 /** Delegate FHotReloadGlobalCompute: carries (int Value) for this reload scenario. */
-delegate int FHotReloadGlobalCompute(int Value);
+DECLARE_DYNAMIC_DELEGATE_RetVal_OneParam(int, FHotReloadGlobalCompute, int, Value);
 
 UCLASS()
 class UHotReloadGlobalDelegateReceiver : UObject
@@ -53,7 +53,7 @@ class UHotReloadGlobalDelegateReceiver : UObject
 int RunGlobal(UHotReloadGlobalDelegateReceiver Receiver, int Value)
 {
 	FHotReloadGlobalCompute Compute;
-	Compute.BindUFunction(Receiver, n"HandleCompute");
+	Compute.BindUFunction(Receiver, FName("HandleCompute"));
 	return Compute.Execute(Value);
 }
 /** @end */
@@ -64,7 +64,7 @@ int RunGlobal(UHotReloadGlobalDelegateReceiver Receiver, int Value)
  * @summary HotReload VersionPair Version_03. Delegate and RunGlobal gain Bonus.
  */
 /** Delegate FHotReloadGlobalCompute: carries (int Value, int Bonus) for this reload scenario. */
-delegate int FHotReloadGlobalCompute(int Value, int Bonus);
+DECLARE_DYNAMIC_DELEGATE_RetVal_TwoParams(int, FHotReloadGlobalCompute, int, Value, int, Bonus);
 
 UCLASS()
 class UHotReloadGlobalDelegateReceiver : UObject
@@ -81,7 +81,7 @@ class UHotReloadGlobalDelegateReceiver : UObject
 int RunGlobal(UHotReloadGlobalDelegateReceiver Receiver, int Value, int Bonus)
 {
 	FHotReloadGlobalCompute Compute;
-	Compute.BindUFunction(Receiver, n"HandleCompute");
+	Compute.BindUFunction(Receiver, FName("HandleCompute"));
 	return Compute.Execute(Value, Bonus);
 }
 /** @end */

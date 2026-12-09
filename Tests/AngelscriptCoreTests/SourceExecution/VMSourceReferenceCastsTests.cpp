@@ -115,12 +115,12 @@ TEST_CASE("AngelscriptCore.SourceExecution.VMSourceReferenceCasts.OpaqueNativeRe
 
 TEST_CASE("AngelscriptCore.SourceExecution.VMSourceReferenceCasts.InputReferenceUpcastPreservesTheFullPointer", "[SourceExecution][VMSourceReferenceCasts]")
 {
- VerifyCast(TEXT("Native::Root Run(const Product& Value) { return Value; }"), 0, true, true);
+ VerifyCast(TEXT("const Native::Root Run(const Product& Value) { return Value; }"), 0, true, true);
 }
 
 TEST_CASE("AngelscriptCore.SourceExecution.VMSourceReferenceCasts.InputReferenceDowncastPreservesTheFullPointer", "[SourceExecution][VMSourceReferenceCasts]")
 {
- VerifyCast(TEXT("Product Run(const Native::Root& Value) { return Cast<Product>(Value); }"), 0, true, true);
+ VerifyCast(TEXT("const Product Run(const Native::Root& Value) { return Cast<const Product>(Value); }"), 0, true, true);
 }
 
 TEST_CASE("AngelscriptCore.SourceExecution.VMSourceReferenceCasts.UnrelatedReferenceFamiliesAreRejected", "[SourceExecution][VMSourceReferenceCasts]")

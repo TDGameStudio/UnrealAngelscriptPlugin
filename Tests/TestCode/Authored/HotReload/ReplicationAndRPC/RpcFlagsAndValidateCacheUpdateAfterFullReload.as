@@ -14,7 +14,10 @@
 UCLASS()
 class AHotReloadNetworkingRpcActor : AActor
 {
-	default SetReplicates(true);
+	AHotReloadNetworkingRpcActor()
+	{
+		SetReplicates(true);
+	}
 
 	/** RoutedAction: exercises the routed action behaviour. */
 	UFUNCTION(Client, Reliable)
@@ -32,7 +35,10 @@ class AHotReloadNetworkingRpcActor : AActor
 UCLASS()
 class AHotReloadNetworkingRpcActor : AActor
 {
-	default SetReplicates(true);
+	AHotReloadNetworkingRpcActor()
+	{
+		SetReplicates(true);
+	}
 
 	/** RoutedAction: exercises the routed action behaviour. */
 	UFUNCTION(Server, Reliable, WithValidation)

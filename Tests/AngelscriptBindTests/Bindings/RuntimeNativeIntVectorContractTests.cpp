@@ -65,7 +65,7 @@ struct FBindFixture_RuntimeNativeIntVectorContractTests_NativeIntVectorContracts
     void ReadonlyIndexesReadAllTwoAndFourComponents()
     { ExpectRun(TEXT("int Run() { FIntVector2 Two(-5,7); FIntVector4 Four(11,-13,17,-19); return Two[0]==-5 && Two[1]==7 && Four[0]==11 && Four[1]==-13 && Four[2]==17 && Four[3]==-19?1:0; }")); }
     void NativeArraysReturnsAndInOutArgumentsKeepIntegerLayouts()
-    { ExpectRun(TEXT("FIntVector4 Make(int X) { return FIntVector4(X,2,3,4); } void Update(FIntVector4&inout Value) { Value.X+=7; } int Run() { TArray<FIntVector4> Four; Four.Add(Make(-3)); FIntVector4 Changed=Four[0]; Update(Changed); TArray<FIntVector2> Two; Two.Add(FIntVector2(-5,7)); return Four[0].X==-3 && Changed.X==4 && Changed.Y==2 && Changed.Z==3 && Changed.W==4 && Four.Contains(Make(-3)) && Two.Contains(FIntVector2(-5,7))?1:0; }")); }
+    { ExpectRun(TEXT("FIntVector4 Make(int X) { return FIntVector4(X,2,3,4); } void Update(FIntVector4& Value) { Value.X+=7; } int Run() { TArray<FIntVector4> Four; Four.Add(Make(-3)); FIntVector4 Changed=Four[0]; Update(Changed); TArray<FIntVector2> Two; Two.Add(FIntVector2(-5,7)); return Four[0].X==-3 && Changed.X==4 && Changed.Y==2 && Changed.Z==3 && Changed.W==4 && Four.Contains(Make(-3)) && Two.Contains(FIntVector2(-5,7))?1:0; }")); }
     void ReadonlyIntegerIndexesRejectElementAssignment()
     {
         for(const TCHAR* Source : {TEXT("void Modify() { FIntVector2 Value; Value[0]=9; }"),TEXT("void Modify() { FIntVector4 Value; Value[3]=9; }")})

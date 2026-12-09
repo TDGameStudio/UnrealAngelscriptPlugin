@@ -456,40 +456,40 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				int CountArrayValue(TArray<FReflectedContainerItem> Items)
 				{
 					LastArrayValueCount = Items.Num();
-					bArrayValuePreserved = Items.Num() == 2 && Items[1].ID == 11 && Items[1].Tag == n"ArrayValueB";
+					bArrayValuePreserved = Items.Num() == 2 && Items[1].ID == 11 && Items[1].Tag == FName("ArrayValueB");
 					return LastArrayValueCount;
 				}
 
 				UFUNCTION(BlueprintCallable)
-				int CountArrayIn(const TArray<FReflectedContainerItem>&in Items)
+				int CountArrayIn(const TArray<FReflectedContainerItem>& Items)
 				{
 					LastArrayInCount = Items.Num();
 					return LastArrayInCount;
 				}
 
 				UFUNCTION(BlueprintCallable)
-				void FillArrayOut(TArray<FReflectedContainerItem>&out Items)
+				void FillArrayOut(TArray<FReflectedContainerItem>& Items)
 				{
-					Items.Add(MakeItem(20, n"ArrayOutA"));
-					Items.Add(MakeItem(21, n"ArrayOutB"));
+					Items.Add(MakeItem(20, FName("ArrayOutA")));
+					Items.Add(MakeItem(21, FName("ArrayOutB")));
 				}
 
 				UFUNCTION(BlueprintCallable)
-				void MutateArrayInout(TArray<FReflectedContainerItem>&inout Items)
+				void MutateArrayInout(TArray<FReflectedContainerItem>& Items)
 				{
 					FReflectedContainerItem First = Items[0];
 					First.ID += 100;
-					First.Tag = n"ArrayInoutMutated";
+					First.Tag = FName("ArrayInoutMutated");
 					Items[0] = First;
-					Items.Add(MakeItem(22, n"ArrayInoutAdded"));
+					Items.Add(MakeItem(22, FName("ArrayInoutAdded")));
 				}
 
 				UFUNCTION(BlueprintCallable)
 				TArray<FReflectedContainerItem> ReturnArray()
 				{
 					TArray<FReflectedContainerItem> Items;
-					Items.Add(MakeItem(23, n"ArrayReturnA"));
-					Items.Add(MakeItem(24, n"ArrayReturnB"));
+					Items.Add(MakeItem(23, FName("ArrayReturnA")));
+					Items.Add(MakeItem(24, FName("ArrayReturnB")));
 					return Items;
 				}
 
@@ -498,37 +498,37 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				{
 					LastMapValueCount = Items.Num();
 					FReflectedContainerItem Found;
-					bMapValuePreserved = Items.Find(12, Found) && Found.ID == 12 && Found.Tag == n"MapValueB";
+					bMapValuePreserved = Items.Find(12, Found) && Found.ID == 12 && Found.Tag == FName("MapValueB");
 					return LastMapValueCount;
 				}
 
 				UFUNCTION(BlueprintCallable)
-				int CountMapIn(const TMap<int, FReflectedContainerItem>&in Items)
+				int CountMapIn(const TMap<int, FReflectedContainerItem>& Items)
 				{
 					LastMapInCount = Items.Num();
 					return LastMapInCount;
 				}
 
 				UFUNCTION(BlueprintCallable)
-				void FillMapOut(TMap<int, FReflectedContainerItem>&out Items)
+				void FillMapOut(TMap<int, FReflectedContainerItem>& Items)
 				{
-					Items.Add(30, MakeItem(30, n"MapOutA"));
-					Items.Add(31, MakeItem(31, n"MapOutB"));
+					Items.Add(30, MakeItem(30, FName("MapOutA")));
+					Items.Add(31, MakeItem(31, FName("MapOutB")));
 				}
 
 				UFUNCTION(BlueprintCallable)
-				void MutateMapInout(TMap<int, FReflectedContainerItem>&inout Items)
+				void MutateMapInout(TMap<int, FReflectedContainerItem>& Items)
 				{
-					Items[10] = MakeItem(110, n"MapInoutMutated");
-					Items.Add(32, MakeItem(32, n"MapInoutAdded"));
+					Items[10] = MakeItem(110, FName("MapInoutMutated"));
+					Items.Add(32, MakeItem(32, FName("MapInoutAdded")));
 				}
 
 				UFUNCTION(BlueprintCallable)
 				TMap<int, FReflectedContainerItem> ReturnMap()
 				{
 					TMap<int, FReflectedContainerItem> Items;
-					Items.Add(33, MakeItem(33, n"MapReturnA"));
-					Items.Add(34, MakeItem(34, n"MapReturnB"));
+					Items.Add(33, MakeItem(33, FName("MapReturnA")));
+					Items.Add(34, MakeItem(34, FName("MapReturnB")));
 					return Items;
 				}
 
@@ -536,37 +536,37 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				int CountSetValue(TSet<FReflectedContainerItem> Items)
 				{
 					LastSetValueCount = Items.Num();
-					bSetValuePreserved = Items.Contains(MakeItem(11, n"SetValueB"));
+					bSetValuePreserved = Items.Contains(MakeItem(11, FName("SetValueB")));
 					return LastSetValueCount;
 				}
 
 				UFUNCTION(BlueprintCallable)
-				int CountSetIn(const TSet<FReflectedContainerItem>&in Items)
+				int CountSetIn(const TSet<FReflectedContainerItem>& Items)
 				{
 					LastSetInCount = Items.Num();
 					return LastSetInCount;
 				}
 
 				UFUNCTION(BlueprintCallable)
-				void FillSetOut(TSet<FReflectedContainerItem>&out Items)
+				void FillSetOut(TSet<FReflectedContainerItem>& Items)
 				{
-					Items.Add(MakeItem(40, n"SetOutA"));
-					Items.Add(MakeItem(41, n"SetOutB"));
+					Items.Add(MakeItem(40, FName("SetOutA")));
+					Items.Add(MakeItem(41, FName("SetOutB")));
 				}
 
 				UFUNCTION(BlueprintCallable)
-				void MutateSetInout(TSet<FReflectedContainerItem>&inout Items)
+				void MutateSetInout(TSet<FReflectedContainerItem>& Items)
 				{
-					Items.Remove(MakeItem(10, n"SetValueA"));
-					Items.Add(MakeItem(42, n"SetInoutAdded"));
+					Items.Remove(MakeItem(10, FName("SetValueA")));
+					Items.Add(MakeItem(42, FName("SetInoutAdded")));
 				}
 
 				UFUNCTION(BlueprintCallable)
 				TSet<FReflectedContainerItem> ReturnSet()
 				{
 					TSet<FReflectedContainerItem> Items;
-					Items.Add(MakeItem(43, n"SetReturnA"));
-					Items.Add(MakeItem(44, n"SetReturnB"));
+					Items.Add(MakeItem(43, FName("SetReturnA")));
+					Items.Add(MakeItem(44, FName("SetReturnB")));
 					return Items;
 				}
 			}
@@ -1100,33 +1100,33 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				int CountStructKeyMapValue(TMap<FStructContainerKey, int> Items)
 				{
 					StructKeyMapValueCount = Items.Num();
-					StructKeyMapValueContains = Items.Contains(MakeKey(11, n"MapValueB"));
+					StructKeyMapValueContains = Items.Contains(MakeKey(11, FName("MapValueB")));
 					return StructKeyMapValueCount;
 				}
 
 				UFUNCTION(BlueprintCallable)
-				int CountStructKeyMapIn(const TMap<FStructContainerKey, int>&in Items)
+				int CountStructKeyMapIn(const TMap<FStructContainerKey, int>& Items)
 				{
 					StructKeyMapInCount = Items.Num();
-					StructKeyMapInContains = Items.Contains(MakeKey(13, n"MapInB"));
+					StructKeyMapInContains = Items.Contains(MakeKey(13, FName("MapInB")));
 					return StructKeyMapInCount;
 				}
 
 				UFUNCTION(BlueprintCallable)
-				void FillStructKeyMapOut(TMap<FStructContainerKey, int>&out Items)
+				void FillStructKeyMapOut(TMap<FStructContainerKey, int>& Items)
 				{
-					Items.Add(MakeKey(14, n"MapOutA"), 114);
-					Items.Add(MakeKey(15, n"MapOutB"), 115);
+					Items.Add(MakeKey(14, FName("MapOutA")), 114);
+					Items.Add(MakeKey(15, FName("MapOutB")), 115);
 					StructKeyMapOut = Items;
 				}
 
 				UFUNCTION(BlueprintCallable)
-				void MutateStructKeyMapInout(TMap<FStructContainerKey, int>&inout Items)
+				void MutateStructKeyMapInout(TMap<FStructContainerKey, int>& Items)
 				{
-					FStructContainerKey Existing = MakeKey(20, n"MapInoutA");
+					FStructContainerKey Existing = MakeKey(20, FName("MapInoutA"));
 					Items.Remove(Existing);
 					Items.Add(Existing, 220);
-					Items.Add(MakeKey(21, n"MapInoutB"), 221);
+					Items.Add(MakeKey(21, FName("MapInoutB")), 221);
 					StructKeyMapInout = Items;
 					int MutatedValue = 0;
 					StructKeyMapInoutMutated = Items.Find(Existing, MutatedValue) && MutatedValue == 220;
@@ -1136,8 +1136,8 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				TMap<FStructContainerKey, int> ReturnStructKeyMap()
 				{
 					TMap<FStructContainerKey, int> Items;
-					Items.Add(MakeKey(30, n"MapReturnA"), 330);
-					Items.Add(MakeKey(31, n"MapReturnB"), 331);
+					Items.Add(MakeKey(30, FName("MapReturnA")), 330);
+					Items.Add(MakeKey(31, FName("MapReturnB")), 331);
 					return Items;
 				}
 
@@ -1158,41 +1158,41 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				int CountStructSetValue(TSet<FStructContainerKey> Items)
 				{
 					StructSetValueCount = Items.Num();
-					StructSetValueContains = Items.Contains(MakeKey(51, n"SetValueB"));
+					StructSetValueContains = Items.Contains(MakeKey(51, FName("SetValueB")));
 					return StructSetValueCount;
 				}
 
 				UFUNCTION(BlueprintCallable)
-				int CountStructSetIn(const TSet<FStructContainerKey>&in Items)
+				int CountStructSetIn(const TSet<FStructContainerKey>& Items)
 				{
 					StructSetInCount = Items.Num();
-					StructSetInContains = Items.Contains(MakeKey(53, n"SetInB"));
+					StructSetInContains = Items.Contains(MakeKey(53, FName("SetInB")));
 					return StructSetInCount;
 				}
 
 				UFUNCTION(BlueprintCallable)
-				void FillStructSetOut(TSet<FStructContainerKey>&out Items)
+				void FillStructSetOut(TSet<FStructContainerKey>& Items)
 				{
-					Items.Add(MakeKey(54, n"SetOutA"));
-					Items.Add(MakeKey(55, n"SetOutB"));
+					Items.Add(MakeKey(54, FName("SetOutA")));
+					Items.Add(MakeKey(55, FName("SetOutB")));
 					StructSetOut = Items;
 				}
 
 				UFUNCTION(BlueprintCallable)
-				void MutateStructSetInout(TSet<FStructContainerKey>&inout Items)
+				void MutateStructSetInout(TSet<FStructContainerKey>& Items)
 				{
-					Items.Remove(MakeKey(60, n"SetInoutA"));
-					Items.Add(MakeKey(61, n"SetInoutB"));
+					Items.Remove(MakeKey(60, FName("SetInoutA")));
+					Items.Add(MakeKey(61, FName("SetInoutB")));
 					StructSetInout = Items;
-					StructSetInoutMutated = !Items.Contains(MakeKey(60, n"SetInoutA")) && Items.Contains(MakeKey(61, n"SetInoutB"));
+					StructSetInoutMutated = !Items.Contains(MakeKey(60, FName("SetInoutA"))) && Items.Contains(MakeKey(61, FName("SetInoutB")));
 				}
 
 				UFUNCTION(BlueprintCallable)
 				TSet<FStructContainerKey> ReturnStructSet()
 				{
 					TSet<FStructContainerKey> Items;
-					Items.Add(MakeKey(70, n"SetReturnA"));
-					Items.Add(MakeKey(71, n"SetReturnB"));
+					Items.Add(MakeKey(70, FName("SetReturnA")));
+					Items.Add(MakeKey(71, FName("SetReturnB")));
 					return Items;
 				}
 			}

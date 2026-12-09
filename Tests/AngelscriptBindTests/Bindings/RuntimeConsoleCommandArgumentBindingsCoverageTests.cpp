@@ -297,7 +297,7 @@ struct FBindFixture_RuntimeConsoleCommandArgumentBindingsCoverageTests_ConsoleCo
 		}
 
 		FString CommandArgumentSource = TEXT(R"AS(
-			const FConsoleCommand Command("$COMMAND_NAME$", n"OnCommand");
+			const FConsoleCommand Command("$COMMAND_NAME$", FName("OnCommand"));
 
 			void OnCommand(const TArray<FString>& Args)
 			{

@@ -12,7 +12,7 @@
 // Oracle: RunRoundTripGlobal(Value) uses V1 + 4. FixtureIsolated.
 
 /** Delegate FHotReloadRoundTripCompute: carries (int Value) for this reload scenario. */
-delegate int FHotReloadRoundTripCompute(int Value);
+DECLARE_DYNAMIC_DELEGATE_RetVal_OneParam(int, FHotReloadRoundTripCompute, int, Value);
 
 UCLASS()
 class UHotReloadDelegateRuntimeRoundTripReceiver : UObject
@@ -29,7 +29,7 @@ class UHotReloadDelegateRuntimeRoundTripReceiver : UObject
 	FHotReloadRoundTripCompute MakeDelegate()
 	{
 		FHotReloadRoundTripCompute Compute;
-		Compute.BindUFunction(this, n"HandleCompute");
+		Compute.BindUFunction(this, FName("HandleCompute"));
 		return Compute;
 	}
 
@@ -64,7 +64,7 @@ int RunRoundTripGlobal(int Value)
  * @summary HotReload VersionPair After. Same round-trip with multiplied handler.
  */
 /** Delegate FHotReloadRoundTripCompute: carries (int Value) for this reload scenario. */
-delegate int FHotReloadRoundTripCompute(int Value);
+DECLARE_DYNAMIC_DELEGATE_RetVal_OneParam(int, FHotReloadRoundTripCompute, int, Value);
 
 UCLASS()
 class UHotReloadDelegateRuntimeRoundTripReceiver : UObject
@@ -81,7 +81,7 @@ class UHotReloadDelegateRuntimeRoundTripReceiver : UObject
 	FHotReloadRoundTripCompute MakeDelegate()
 	{
 		FHotReloadRoundTripCompute Compute;
-		Compute.BindUFunction(this, n"HandleCompute");
+		Compute.BindUFunction(this, FName("HandleCompute"));
 		return Compute;
 	}
 

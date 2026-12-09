@@ -16,8 +16,11 @@ class ULiteralReloadAsset : UObject
 {
 }
 
-asset ReloadExampleAsset of ULiteralReloadAsset
+UCLASS()
+class UReloadExampleAssetHolder : UObject
 {
+	UPROPERTY()
+	TSoftObjectPtr<ULiteralReloadAsset> ReloadExampleAsset;
 }
 /** @end */
 
@@ -33,7 +36,10 @@ class ULiteralReloadAsset : UObject
 	int ExtraValue = 2;
 }
 
-asset ReloadExampleAsset of ULiteralReloadAsset
+UCLASS()
+class UReloadExampleAssetHolder : UObject
 {
+	UPROPERTY()
+	TSoftObjectPtr<ULiteralReloadAsset> ReloadExampleAsset;
 }
 /** @end */

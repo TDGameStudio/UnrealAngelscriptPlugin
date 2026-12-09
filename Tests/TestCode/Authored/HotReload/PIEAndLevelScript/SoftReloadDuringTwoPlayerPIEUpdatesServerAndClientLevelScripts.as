@@ -19,7 +19,10 @@ class AHotReloadMultiplayerPIESoftGameMode : AGameModeBase
 UCLASS(Blueprintable, NotPlaceable)
 class AHotReloadMultiplayerPIESoftLevelScript : ALevelScriptActor
 {
-	default SetReplicates(false);
+	AHotReloadMultiplayerPIESoftLevelScript()
+	{
+		SetReplicates(false);
+	}
 
 	/** Returns the value. */
 	UFUNCTION()
@@ -43,7 +46,10 @@ class AHotReloadMultiplayerPIESoftGameMode : AGameModeBase
 UCLASS(Blueprintable, NotPlaceable)
 class AHotReloadMultiplayerPIESoftLevelScript : ALevelScriptActor
 {
-	default SetReplicates(false);
+	AHotReloadMultiplayerPIESoftLevelScript()
+	{
+		SetReplicates(false);
+	}
 
 	/** Returns the value. */
 	UFUNCTION()

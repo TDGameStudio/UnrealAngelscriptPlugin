@@ -336,10 +336,10 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Data.NameToValue.Add(n"NameA", MakeValue(101, "NameA"));
-					Data.NameToValue.Add(n"NameB", MakeValue(102, "NameB"));
+					Data.NameToValue.Add(FName("NameA"), MakeValue(101, "NameA"));
+					Data.NameToValue.Add(FName("NameB"), MakeValue(102, "NameB"));
 					FStructMemberExtendedValue FoundValue;
-					NameToValueFindWorked = Data.NameToValue.Find(n"NameB", FoundValue);
+					NameToValueFindWorked = Data.NameToValue.Find(FName("NameB"), FoundValue);
 					NameToValueFoundScore = FoundValue.Score;
 
 					Data.StringToValue.Add("StringA", MakeValue(201, "StringA"));
@@ -364,16 +364,16 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 					ObjectToValueFindWorked = Data.ObjectToValue.Find(ObjectB, FoundValue);
 					ObjectToValueFoundScore = FoundValue.Score;
 
-					FStructMemberExtendedKey Alpha = MakeKey(401, n"Alpha");
-					FStructMemberExtendedKey AlphaDuplicate = MakeKey(401, n"Alpha");
-					FStructMemberExtendedKey Beta = MakeKey(402, n"Beta");
+					FStructMemberExtendedKey Alpha = MakeKey(401, FName("Alpha"));
+					FStructMemberExtendedKey AlphaDuplicate = MakeKey(401, FName("Alpha"));
+					FStructMemberExtendedKey Beta = MakeKey(402, FName("Beta"));
 
 					Data.KeyToString.Add(Alpha, "StringValue");
 					Data.KeyToString.Add(Beta, "StringOther");
 					KeyToStringFindWorked = Data.KeyToString.Find(AlphaDuplicate, KeyToStringFound);
 
-					Data.KeyToName.Add(Alpha, n"NameValue");
-					Data.KeyToName.Add(Beta, n"NameOther");
+					Data.KeyToName.Add(Alpha, FName("NameValue"));
+					Data.KeyToName.Add(Beta, FName("NameOther"));
 					KeyToNameFindWorked = Data.KeyToName.Find(AlphaDuplicate, KeyToNameFound);
 
 					Data.KeyToBool.Add(Alpha, true);
@@ -695,13 +695,13 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					FStructMapKey Alpha = MakeKey(1, n"Alpha");
-					FStructMapKey AlphaDuplicate = MakeKey(1, n"Alpha");
-					FStructMapKey Beta = MakeKey(2, n"Beta");
+					FStructMapKey Alpha = MakeKey(1, FName("Alpha"));
+					FStructMapKey AlphaDuplicate = MakeKey(1, FName("Alpha"));
+					FStructMapKey Beta = MakeKey(2, FName("Beta"));
 
-					NameToStruct.Add(n"Primary", MakeValue(11, "NamePrimary"));
+					NameToStruct.Add(FName("Primary"), MakeValue(11, "NamePrimary"));
 					FStructMapValue NameValue;
-					NameFindWorked = NameToStruct.Find(n"Primary", NameValue);
+					NameFindWorked = NameToStruct.Find(FName("Primary"), NameValue);
 					NameFoundScore = NameValue.Score;
 
 					StructToStruct.Add(Alpha, MakeValue(21, "AlphaValue"));
@@ -717,7 +717,7 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 					StructToString.Add(Alpha, "StringValue");
 					StructStringFindWorked = StructToString.Find(AlphaDuplicate, StructStringFound);
 
-					StructToName.Add(Alpha, n"NameValue");
+					StructToName.Add(Alpha, FName("NameValue"));
 					StructNameFindWorked = StructToName.Find(AlphaDuplicate, StructNameFound);
 
 					UCoverageStructMapValueObject Obj = Cast<UCoverageStructMapValueObject>(NewObject(this, UCoverageStructMapValueObject::StaticClass()));

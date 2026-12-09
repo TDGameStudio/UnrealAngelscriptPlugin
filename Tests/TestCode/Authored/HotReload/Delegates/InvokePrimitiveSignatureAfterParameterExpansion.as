@@ -12,7 +12,7 @@
 // Oracle: RunPrimitive -> 15. Extra vectors live in After (false/empty/non-Ready). FixtureIsolated.
 
 /** Delegate FHotReloadPrimitiveSignal: carries (int Value) for this reload scenario. */
-delegate int FHotReloadPrimitiveSignal(int Value);
+DECLARE_DYNAMIC_DELEGATE_RetVal_OneParam(int, FHotReloadPrimitiveSignal, int, Value);
 
 UCLASS()
 class UHotReloadPrimitiveReceiver : UObject
@@ -22,7 +22,7 @@ class UHotReloadPrimitiveReceiver : UObject
 	int HandlePrimitive(int Value)
 	{
 		int Result = Value + 10;
-		Log(n"HotReloadDelegateTests", "Primitive V1 HandlePrimitive Value=" + Value + " Result=" + Result);
+		UE_LOGFMT(HotReloadDelegateTests, Log, "Primitive V1 HandlePrimitive Value={} Result={}", Value, Result);
 		return Result;
 	}
 }
@@ -30,11 +30,11 @@ class UHotReloadPrimitiveReceiver : UObject
 /** Runs the primitive path and returns the observed result. */
 int RunPrimitive(UHotReloadPrimitiveReceiver Receiver)
 {
-	Log(n"HotReloadDelegateTests", "Primitive V1 RunPrimitive: binding HandlePrimitive");
+	UE_LOGFMT(HotReloadDelegateTests, Log, "Primitive V1 RunPrimitive: binding HandlePrimitive");
 	FHotReloadPrimitiveSignal Signal;
-	Signal.BindUFunction(Receiver, n"HandlePrimitive");
+	Signal.BindUFunction(Receiver, FName("HandlePrimitive"));
 	int Result = Signal.Execute(5);
-	Log(n"HotReloadDelegateTests", "Primitive V1 RunPrimitive Result=" + Result);
+	UE_LOGFMT(HotReloadDelegateTests, Log, "Primitive V1 RunPrimitive Result={}", Result);
 	return Result;
 }
 /** @end */
@@ -44,17 +44,17 @@ int RunPrimitive(UHotReloadPrimitiveReceiver Receiver)
  * @parent root
  * @summary HotReload VersionPair After. Primitive signature expansion.
  */
-/** Delegate FHotReloadPrimitiveSignal: carries (int Value, bool bEnabled, float Scale, const FString&in Label, FName Tag) for this reload scenario. */
-delegate int FHotReloadPrimitiveSignal(int Value, bool bEnabled, float Scale, const FString&in Label, FName Tag);
+/** Delegate FHotReloadPrimitiveSignal: carries (int Value, bool bEnabled, float Scale, const FString& Label, FName Tag) for this reload scenario. */
+DECLARE_DYNAMIC_DELEGATE_RetVal_FiveParams(int, FHotReloadPrimitiveSignal, int, Value, bool, bEnabled, float, Scale, const FString&, Label, FName, Tag);
 
 UCLASS()
 class UHotReloadPrimitiveReceiver : UObject
 {
 	/** Handles the primitive callback. */
 	UFUNCTION()
-	int HandlePrimitive(int Value, bool bEnabled, float Scale, const FString&in Label, FName Tag)
+	int HandlePrimitive(int Value, bool bEnabled, float Scale, const FString& Label, FName Tag)
 	{
-		Log(n"HotReloadDelegateTests", "Primitive V2 HandlePrimitive Value=" + Value + " bEnabled=" + bEnabled + " Scale=" + Scale + " Label=" + Label + " Tag=" + Tag);
+		UE_LOGFMT(HotReloadDelegateTests, Log, "Primitive V2 HandlePrimitive Value={} bEnabled={} Scale={} Label={} Tag={}", Value, bEnabled, Scale, Label, Tag.ToString());
 		int Result = Value;
 		if (bEnabled)
 		{
@@ -67,7 +67,7 @@ class UHotReloadPrimitiveReceiver : UObject
 			Result += 100;
 		}
 
-		Log(n"HotReloadDelegateTests", "Primitive V2 HandlePrimitive Result=" + Result);
+		UE_LOGFMT(HotReloadDelegateTests, Log, "Primitive V2 HandlePrimitive Result={}", Result);
 		return Result;
 	}
 }
@@ -75,11 +75,11 @@ class UHotReloadPrimitiveReceiver : UObject
 /** Runs the primitive path and returns the observed result. */
 int RunPrimitive(UHotReloadPrimitiveReceiver Receiver)
 {
-	Log(n"HotReloadDelegateTests", "Primitive V2 RunPrimitive: binding HandlePrimitive");
+	UE_LOGFMT(HotReloadDelegateTests, Log, "Primitive V2 RunPrimitive: binding HandlePrimitive");
 	FHotReloadPrimitiveSignal Signal;
-	Signal.BindUFunction(Receiver, n"HandlePrimitive");
+	Signal.BindUFunction(Receiver, FName("HandlePrimitive"));
 	int Result = Signal.Execute(7, true, 2.5f, "Alpha", FName("Ready"));
-	Log(n"HotReloadDelegateTests", "Primitive V2 RunPrimitive Result=" + Result);
+	UE_LOGFMT(HotReloadDelegateTests, Log, "Primitive V2 RunPrimitive Result={}", Result);
 	return Result;
 }
 /** @end */

@@ -85,8 +85,8 @@ struct FBindFixture_RuntimeClassValueHostTests_ClassValueHostControls_0 : ::Ange
             {
                 TSubclassOf<AActor> Named = AActor;
                 TSubclassOf<AActor> Direct = __StaticType_AActor;
-                UTexture2D First = NewObject(GetTransientPackage(), UTexture2D, n"SharedStaticFirst");
-                UTexture2D Second = NewObject(GetTransientPackage(), __StaticType_UTexture2D, n"SharedStaticSecond");
+                UTexture2D First = NewObject(GetTransientPackage(), UTexture2D, FName("SharedStaticFirst"));
+                UTexture2D Second = NewObject(GetTransientPackage(), __StaticType_UTexture2D, FName("SharedStaticSecond"));
                 return Named.Get() == AActor::StaticClass() && Direct.Get() == Named.Get()
                     && First != nullptr && Second != nullptr ? 1 : 0;
             }

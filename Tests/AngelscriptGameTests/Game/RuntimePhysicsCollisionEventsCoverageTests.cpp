@@ -98,12 +98,12 @@ struct FBindFixture_RuntimePhysicsCollisionEventsCoverageTests_PhysicsCollisionE
 				void BeginPlay()
 				{
 					// Bind hit event
-					Sphere.OnComponentHit.AddUFunction(this, n"OnHit");
+					Sphere.OnComponentHit.AddUFunction(this, FName("OnHit"));
 					HitEventBound = true;
 
 					// Bind overlap events
-					Sphere.OnComponentBeginOverlap.AddUFunction(this, n"OnBeginOverlap");
-					Sphere.OnComponentEndOverlap.AddUFunction(this, n"OnEndOverlap");
+					Sphere.OnComponentBeginOverlap.AddUFunction(this, FName("OnBeginOverlap"));
+					Sphere.OnComponentEndOverlap.AddUFunction(this, FName("OnEndOverlap"));
 					OverlapEventBound = true;
 
 					// Enable collision events
@@ -193,18 +193,18 @@ struct FBindFixture_RuntimePhysicsCollisionEventsCoverageTests_PhysicsCollisionE
 				void BeginPlay()
 				{
 					Sphere.SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
-					Sphere.SetCollisionProfileName(n"OverlapAllDynamic");
+					Sphere.SetCollisionProfileName(FName("OverlapAllDynamic"));
 					Sphere.SetNotifyRigidBodyCollision(true);
 					Sphere.SetGenerateOverlapEvents(true);
 
-					OnActorHit.AddUFunction(this, n"OnActorHitEvent");
-					OnActorBeginOverlap.AddUFunction(this, n"OnActorBeginOverlapEvent");
-					OnActorEndOverlap.AddUFunction(this, n"OnActorEndOverlapEvent");
+					OnActorHit.AddUFunction(this, FName("OnActorHitEvent"));
+					OnActorBeginOverlap.AddUFunction(this, FName("OnActorBeginOverlapEvent"));
+					OnActorEndOverlap.AddUFunction(this, FName("OnActorEndOverlapEvent"));
 					ActorDelegatesBound = true;
 				}
 
 				UFUNCTION()
-				void OnActorHitEvent(AActor SelfActor, AActor OtherActor, FVector NormalImpulse, const FHitResult&in Hit)
+				void OnActorHitEvent(AActor SelfActor, AActor OtherActor, FVector NormalImpulse, const FHitResult& Hit)
 				{
 					ActorHitCount += 1;
 				}
@@ -484,14 +484,14 @@ struct FBindFixture_RuntimePhysicsCollisionEventsCoverageTests_PhysicsCollisionE
 					Sphere.SetGenerateOverlapEvents(true);
 					Sphere.SetNotifyRigidBodyCollision(true);
 
-					Sphere.OnComponentHit.AddUFunction(this, n"OnComponentHitEvent");
-					Sphere.OnComponentBeginOverlap.AddUFunction(this, n"OnComponentBeginOverlapEvent");
-					Sphere.OnComponentEndOverlap.AddUFunction(this, n"OnComponentEndOverlapEvent");
+					Sphere.OnComponentHit.AddUFunction(this, FName("OnComponentHitEvent"));
+					Sphere.OnComponentBeginOverlap.AddUFunction(this, FName("OnComponentBeginOverlapEvent"));
+					Sphere.OnComponentEndOverlap.AddUFunction(this, FName("OnComponentEndOverlapEvent"));
 					ComponentDelegatesBound = true;
 				}
 
 				UFUNCTION()
-				void OnComponentHitEvent(UPrimitiveComponent HitComponent, AActor OtherActor, UPrimitiveComponent OtherComp, FVector NormalImpulse, const FHitResult&in Hit)
+				void OnComponentHitEvent(UPrimitiveComponent HitComponent, AActor OtherActor, UPrimitiveComponent OtherComp, FVector NormalImpulse, const FHitResult& Hit)
 				{
 					ComponentHitCount += 1;
 					HitPayloadMatched =
@@ -501,11 +501,11 @@ struct FBindFixture_RuntimePhysicsCollisionEventsCoverageTests_PhysicsCollisionE
 						&& Hit.GetbBlockingHit()
 						&& NormalImpulse.Equals(FVector(0.0f, 2.0f, 0.0f), 0.01f)
 						&& Hit.ImpactPoint.Equals(FVector(10.0f, 20.0f, 30.0f), 0.01f)
-						&& Hit.BoneName == n"CoverageComponentHitBone";
+						&& Hit.BoneName == FName("CoverageComponentHitBone");
 				}
 
 				UFUNCTION()
-				void OnComponentBeginOverlapEvent(UPrimitiveComponent OverlappedComponent, AActor OtherActor, UPrimitiveComponent OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult&in SweepResult)
+				void OnComponentBeginOverlapEvent(UPrimitiveComponent OverlappedComponent, AActor OtherActor, UPrimitiveComponent OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 				{
 					ComponentBeginOverlapCount += 1;
 					BeginOverlapPayloadMatched =

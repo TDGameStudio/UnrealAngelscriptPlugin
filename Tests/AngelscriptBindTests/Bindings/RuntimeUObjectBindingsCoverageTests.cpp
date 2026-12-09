@@ -129,12 +129,12 @@ public:
 		FScopedAngelscriptModule Module(*TestRunner, TEXT("ASUObject_NewObjectIdentitySmoke"), TEXT(R"AS(
 			int NewObjectAndIdentitySmoke()
 			{
-				UObject Obj = NewObject(GetTransientPackage(), UTexture2D::StaticClass(), n"UObjectBindingIdentitySmoke", true);
+				UObject Obj = NewObject(GetTransientPackage(), UTexture2D::StaticClass(), FName("UObjectBindingIdentitySmoke"), true);
 				if (!IsValid(Obj))
 				{
 					return 0;
 				}
-				if (Obj.GetName() != n"UObjectBindingIdentitySmoke")
+				if (Obj.GetName() != FName("UObjectBindingIdentitySmoke"))
 				{
 					return 0;
 				}
@@ -166,7 +166,7 @@ public:
 		FScopedAngelscriptModule Module(*TestRunner, TEXT("ASUObject_OuterSmoke"), TEXT(R"AS(
 			int GetOuterSmoke()
 			{
-				UObject Obj = NewObject(GetTransientPackage(), UTexture2D::StaticClass(), n"UObjectBindingOuterSmoke");
+				UObject Obj = NewObject(GetTransientPackage(), UTexture2D::StaticClass(), FName("UObjectBindingOuterSmoke"));
 				if (Obj == nullptr)
 				{
 					return 0;
@@ -198,11 +198,11 @@ public:
 				UTexture2D ParentTexture = NewObject(
 					GetTransientPackage(),
 					UTexture2D,
-					n"UObjectBindingTypedParent");
+					FName("UObjectBindingTypedParent"));
 				UTexture2D ChildTexture = NewObject(
 					ParentTexture,
 					UTexture2D,
-					n"UObjectBindingTypedChild");
+					FName("UObjectBindingTypedChild"));
 
 				UTexture2D TypedTextureOuter = ChildTexture.GetTypedOuter(UTexture2D);
 				UTexture TypedTextureBaseOuter = ChildTexture.GetTypedOuter(UTexture);
@@ -235,7 +235,7 @@ public:
 		FScopedAngelscriptModule Module(*TestRunner, TEXT("ASUObject_TypeCastSmoke"), TEXT(R"AS(
 			int TypeQueryAndCastSmoke()
 			{
-				UObject Camera = NewObject(GetTransientPackage(), ACameraActor::StaticClass(), n"UObjectBindingCameraSmoke");
+				UObject Camera = NewObject(GetTransientPackage(), ACameraActor::StaticClass(), FName("UObjectBindingCameraSmoke"));
 				if (Cast<AActor>(Camera) == nullptr)
 				{
 					return 0;
@@ -268,7 +268,7 @@ public:
 		FScopedAngelscriptModule Module(*TestRunner, TEXT("ASUObject_FindObjectSmoke"), TEXT(R"AS(
 			int FindObjectSmoke()
 			{
-				UObject Created = NewObject(GetTransientPackage(), UTexture2D::StaticClass(), n"UObjectBindingFindSmoke");
+				UObject Created = NewObject(GetTransientPackage(), UTexture2D::StaticClass(), FName("UObjectBindingFindSmoke"));
 				if (Created == nullptr)
 				{
 					return 0;
@@ -343,7 +343,7 @@ public:
 				{
 					return 0;
 				}
-				return AActor::StaticClass().FindFunctionByName(n"ReceiveTick") != nullptr ? 1 : 0;
+				return AActor::StaticClass().FindFunctionByName(FName("ReceiveTick")) != nullptr ? 1 : 0;
 			}
 			)AS"));
 		ASSERT_THAT(IsTrue(Module.IsValid(), TEXT("UObject class reflection smoke module should compile")));
@@ -363,7 +363,7 @@ public:
 		FScopedAngelscriptModule Module(*TestRunner, TEXT("ASUObject_ReturnArgSmoke"), TEXT(R"AS(
 			UObject MakeTexture()
 			{
-				return NewObject(GetTransientPackage(), UTexture2D::StaticClass(), n"UObjectBindingReturnSmoke");
+				return NewObject(GetTransientPackage(), UTexture2D::StaticClass(), FName("UObjectBindingReturnSmoke"));
 			}
 
 			FString DescribeObject(UObject Obj)
@@ -416,7 +416,7 @@ public:
 				{
 					return 0;
 				}
-				if (Obj.GetName() != n"UObjectBindingCppObjectSmoke")
+				if (Obj.GetName() != FName("UObjectBindingCppObjectSmoke"))
 				{
 					return 0;
 				}

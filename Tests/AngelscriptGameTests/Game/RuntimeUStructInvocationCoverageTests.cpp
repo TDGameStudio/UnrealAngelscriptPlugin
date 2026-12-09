@@ -60,14 +60,14 @@ struct FBindFixture_RuntimeUStructInvocationCoverageTests_UStructInvocationCover
 				}
 
 				UFUNCTION(BlueprintCallable)
-				void AcceptStructConstRef(const FInvokedStructParam&in Param)
+				void AcceptStructConstRef(const FInvokedStructParam& Param)
 				{
 					LastConstRef.Count = Param.Count + 2;
 					LastConstRef.Label = Param.Label + "_Ref";
 				}
 
 				UFUNCTION(BlueprintCallable)
-				void FillStructOut(FInvokedStructParam&out Param)
+				void FillStructOut(FInvokedStructParam& Param)
 				{
 					Param.Count = 55;
 					Param.Label = "OutValue";
@@ -75,7 +75,7 @@ struct FBindFixture_RuntimeUStructInvocationCoverageTests_UStructInvocationCover
 				}
 
 				UFUNCTION(BlueprintCallable)
-				int MutateStructInout(FInvokedStructParam&inout Param)
+				int MutateStructInout(FInvokedStructParam& Param)
 				{
 					Param.Count += 3;
 					Param.Label += "_Inout";

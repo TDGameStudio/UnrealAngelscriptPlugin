@@ -40,12 +40,12 @@ struct FBindFixture_RuntimeNativeSceneComponentContractTests_NativeSceneComponen
             const bool Ready=Fixture.Compile(TEXT("ASNativeSceneContracts"),TEXT("ASNativeSceneContracts.as"),TEXT(R"AS(
                 int Count(USceneComponent Root) { return Root.GetNumChildrenComponents(); }
                 UStaticMeshComponent MeshChild(USceneComponent Root) { return Root.GetChildComponentByClass(UStaticMeshComponent::StaticClass()); }
-                void Query(USceneComponent Root, TArray<USceneComponent>&inout Items, bool Recursive) { Root.GetChildrenComponentsByClass(USceneComponent::StaticClass(),Recursive,Items); }
-                void Good(USceneComponent Root, TArray<USceneComponent>&inout Items) { Root.GetChildrenComponentsByClass(USceneComponent::StaticClass(),false,Items); }
-                void WrongPrimitive(USceneComponent Root, TArray<int>&inout Items) { Root.GetChildrenComponentsByClass(USceneComponent::StaticClass(),false,Items); }
-                void WrongActor(USceneComponent Root, TArray<AActor>&inout Items) { Root.GetChildrenComponentsByClass(USceneComponent::StaticClass(),false,Items); }
-                void WrongClass(USceneComponent Root, TArray<UStaticMeshComponent>&inout Items) { Root.GetChildrenComponentsByClass(USceneComponent::StaticClass(),false,Items); }
-                void NullClass(USceneComponent Root, TArray<USceneComponent>&inout Items) { Root.GetChildrenComponentsByClass(nullptr,false,Items); }
+                void Query(USceneComponent Root, TArray<USceneComponent>& Items, bool Recursive) { Root.GetChildrenComponentsByClass(USceneComponent::StaticClass(),Recursive,Items); }
+                void Good(USceneComponent Root, TArray<USceneComponent>& Items) { Root.GetChildrenComponentsByClass(USceneComponent::StaticClass(),false,Items); }
+                void WrongPrimitive(USceneComponent Root, TArray<int>& Items) { Root.GetChildrenComponentsByClass(USceneComponent::StaticClass(),false,Items); }
+                void WrongActor(USceneComponent Root, TArray<AActor>& Items) { Root.GetChildrenComponentsByClass(USceneComponent::StaticClass(),false,Items); }
+                void WrongClass(USceneComponent Root, TArray<UStaticMeshComponent>& Items) { Root.GetChildrenComponentsByClass(USceneComponent::StaticClass(),false,Items); }
+                void NullClass(USceneComponent Root, TArray<USceneComponent>& Items) { Root.GetChildrenComponentsByClass(nullptr,false,Items); }
                 int Nested(USceneComponent Root)
                 {
                     FScopedMovementUpdate Outer(Root);Root.SetRelativeLocation(FVector(2,3,4));

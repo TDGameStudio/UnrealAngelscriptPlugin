@@ -69,10 +69,10 @@ namespace
     const TCHAR* AsyncProbeSource=TEXT(R"AS(int DeliveredTotal=0;
 int ReadDeliveredTotal(){return DeliveredTotal;}
 int HandleAlias(FTraceHandle& H){H._FrameNumber=uint32(0x80000001);H._Index=uint32(0xf1234567);return 1;}
-void BindTraceGood(FScriptTraceDelegate& D,UObject O){D.BindUFunction(O,n"OnLine");}
-void BindTraceBad(FScriptTraceDelegate& D,UObject O){D.BindUFunction(O,n"Bad");}
-void BindTraceMissing(FScriptTraceDelegate& D,UObject O){D.BindUFunction(O,n"Missing");}
-void BindOverlapBad(FScriptOverlapDelegate& D,UObject O){D.BindUFunction(O,n"OnLine");}
+void BindTraceGood(FScriptTraceDelegate& D,UObject O){D.BindUFunction(O,FName("OnLine"));}
+void BindTraceBad(FScriptTraceDelegate& D,UObject O){D.BindUFunction(O,FName("Bad"));}
+void BindTraceMissing(FScriptTraceDelegate& D,UObject O){D.BindUFunction(O,FName("Missing"));}
+void BindOverlapBad(FScriptOverlapDelegate& D,UObject O){D.BindUFunction(O,FName("OnLine"));}
 UCLASS() class ANativeAsyncCollisionProbe:AActor
 {
     UPROPERTY() int LineCount=0;
@@ -93,10 +93,10 @@ UCLASS() class ANativeAsyncCollisionProbe:AActor
     UFUNCTION() int Start()
     {
         UWorld World = GetWorld();
-        FScriptTraceDelegate L;L.BindUFunction(this,n"OnLine");
+        FScriptTraceDelegate L;L.BindUFunction(this,FName("OnLine"));
         FTraceHandle LH=World.AsyncLineTraceByChannel(EAsyncTraceType::Single,FVector(-200,0,0),FVector(200,0,0),ECollisionChannel::ECC_Visibility,FCollisionQueryParams::DefaultQueryParam,FCollisionResponseParams::DefaultResponseParam,L,uint32(0x80000001));
         SubmittedLineHandle=LH._Handle;
-        FScriptOverlapDelegate O;O.BindUFunction(this,n"OnOverlap");
+        FScriptOverlapDelegate O;O.BindUFunction(this,FName("OnOverlap"));
         FTraceHandle OH=World.AsyncOverlapByChannel(FVector::ZeroVector,FQuat::Identity,ECollisionChannel::ECC_Visibility,FCollisionShape::MakeBox(FVector(30,30,30)),FCollisionQueryParams::DefaultQueryParam,FCollisionResponseParams::DefaultResponseParam,O,uint32(0xf1234567));
         SubmittedOverlapHandle=OH._Handle;
         return World.IsTraceHandleValid(LH,false)&&World.IsTraceHandleValid(OH,true)?1:0;

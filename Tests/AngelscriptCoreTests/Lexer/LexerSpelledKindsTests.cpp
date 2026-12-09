@@ -10,7 +10,7 @@ using AngelscriptCoreLexerTest::FTokenizerTestHarness;
 
 namespace
 {
-	constexpr uint64 AcceptedTokenVocabularyFnv1a = 0xa912c3f84387564eull;
+	constexpr uint64 AcceptedTokenVocabularyFnv1a = 0x5846a46b8ebd681dull;
 }
 
 TEST_CASE("AngelscriptCore.Lexer.SpelledKinds.SpelledKindsRoundTrip", "[Lexer][SpelledKinds]")
@@ -41,7 +41,7 @@ TEST_CASE("AngelscriptCore.Lexer.SpelledKinds.SpelledKindsRoundTrip", "[Lexer][S
 		CHECK(Lexer.GetSourceBytes().substr(0, Tokens[0].Range.Length()) == SpellingView);
 		CHECK(Lexer.GetDiagnostics().empty());
 	}
-	CHECK(NonEmptyCount == 107u);
+	CHECK(NonEmptyCount == 100u);
 }
 
 TEST_CASE("AngelscriptCore.Lexer.SpelledKinds.AcceptedVocabularyFingerprint", "[Lexer][SpelledKinds]")
@@ -76,8 +76,8 @@ TEST_CASE("AngelscriptCore.Lexer.SpelledKinds.AcceptedVocabularyFingerprint", "[
 		Fingerprint *= Prime;
 	}
 
-	CHECK(static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asETokenKind::Count) == 115u);
-	CHECK(NonEmptyCount == 107u);
+	CHECK(static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asETokenKind::Count) == 108u);
+	CHECK(NonEmptyCount == 100u);
 	CHECK(Fingerprint == AcceptedTokenVocabularyFnv1a);
 }
 

@@ -330,9 +330,9 @@ class ARuntimeMapIteratorActor : AActor
 					StringKeyMap.Add("Gamma", 300);
 
 					// FName keys
-					NameKeyMap.Add(n"Red", 1);
-					NameKeyMap.Add(n"Green", 2);
-					NameKeyMap.Add(n"Blue", 3);
+					NameKeyMap.Add(FName("Red"), 1);
+					NameKeyMap.Add(FName("Green"), 2);
+					NameKeyMap.Add(FName("Blue"), 3);
 
 					// Enum keys
 					EnumKeyMap.Add(ETestEnum::First, "FirstValue");

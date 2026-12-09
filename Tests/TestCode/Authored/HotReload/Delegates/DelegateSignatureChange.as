@@ -8,7 +8,7 @@
  * @summary HotReload VersionPair Before. FReloadAnalysisSignal(int Value) on carrier.
  */
 /** Delegate FReloadAnalysisSignal: carries (int Value) for this reload scenario. */
-delegate void FReloadAnalysisSignal(int Value);
+DECLARE_DYNAMIC_DELEGATE_OneParam(FReloadAnalysisSignal, int, Value);
 
 UCLASS()
 class UReloadDelegateAnalysisCarrier : UObject
@@ -24,7 +24,7 @@ class UReloadDelegateAnalysisCarrier : UObject
  * @summary HotReload VersionPair After. Delegate gains Tag parameter.
  */
 /** Delegate FReloadAnalysisSignal: carries (int Value, int Tag) for this reload scenario. */
-delegate void FReloadAnalysisSignal(int Value, int Tag);
+DECLARE_DYNAMIC_DELEGATE_TwoParams(FReloadAnalysisSignal, int, Value, int, Tag);
 
 UCLASS()
 class UReloadDelegateAnalysisCarrier : UObject

@@ -24,7 +24,7 @@ class UHotReloadStructFunctionReceiver : UObject
 {
 	/** Consumes the payload and returns the derived value. */
 	UFUNCTION()
-	int ConsumePayload(const FHotReloadStructFunctionPayload&in Payload)
+	int ConsumePayload(const FHotReloadStructFunctionPayload& Payload)
 	{
 		return Payload.Value;
 	}
@@ -62,7 +62,7 @@ class UHotReloadStructFunctionReceiver : UObject
 {
 	/** Consumes the payload and returns the derived value. */
 	UFUNCTION()
-	int ConsumePayload(const FHotReloadStructFunctionPayload&in Payload)
+	int ConsumePayload(const FHotReloadStructFunctionPayload& Payload)
 	{
 		return Payload.Value + Payload.Bonus;
 	}

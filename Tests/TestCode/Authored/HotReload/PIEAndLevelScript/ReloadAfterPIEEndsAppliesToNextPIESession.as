@@ -19,7 +19,10 @@ class AHotReloadPIEAfterGameMode : AGameModeBase
 UCLASS(Blueprintable, NotPlaceable)
 class AHotReloadPIEAfterLevelScript : ALevelScriptActor
 {
-	default SetReplicates(false);
+	AHotReloadPIEAfterLevelScript()
+	{
+		SetReplicates(false);
+	}
 
 	UPROPERTY()
 	int ExistingValue = 12;
@@ -46,7 +49,10 @@ class AHotReloadPIEAfterGameMode : AGameModeBase
 UCLASS(Blueprintable, NotPlaceable)
 class AHotReloadPIEAfterLevelScript : ALevelScriptActor
 {
-	default SetReplicates(false);
+	AHotReloadPIEAfterLevelScript()
+	{
+		SetReplicates(false);
+	}
 
 	UPROPERTY()
 	int ExistingValue = 12;

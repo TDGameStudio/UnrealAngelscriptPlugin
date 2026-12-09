@@ -17,7 +17,10 @@ class UDiscardRecompileTarget : UObject
 	UPROPERTY()
 	int Version;
 
-	default Version = 1;
+	UDiscardRecompileTarget()
+	{
+		Version = 1;
+	}
 
 	/** Returns the version. */
 	UFUNCTION()
@@ -39,7 +42,10 @@ class UDiscardRecompileTargetV2 : UObject
 	UPROPERTY()
 	int Version;
 
-	default Version = 2;
+	UDiscardRecompileTargetV2()
+	{
+		Version = 2;
+	}
 
 	/** Returns the version. */
 	UFUNCTION()

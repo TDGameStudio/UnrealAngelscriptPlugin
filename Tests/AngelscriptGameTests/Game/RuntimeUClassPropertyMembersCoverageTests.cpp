@@ -156,7 +156,7 @@ inline bool GetClassByPath(FAutomationTestBase& Test, UObject* Object, FStringVi
 				FString StringValue = "MemberString";
 
 				UPROPERTY()
-				FName NameValue = n"MemberName";
+				FName NameValue = FName("MemberName");
 
 				UPROPERTY()
 				FText TextValue;
@@ -391,9 +391,9 @@ inline bool GetClassByPath(FAutomationTestBase& Test, UObject* Object, FStringVi
 				void BeginPlay()
 				{
 					ScriptObjectRef = Cast<UCoverageUClassPropertyReferenceObject>(
-						NewObject(this, UCoverageUClassPropertyReferenceObject::StaticClass(), n"CoverageUClassPropertyReferenceObject"));
+						NewObject(this, UCoverageUClassPropertyReferenceObject::StaticClass(), FName("CoverageUClassPropertyReferenceObject")));
 					InstancedObjectRef = Cast<UCoverageUClassPropertyReferenceObject>(
-						NewObject(this, UCoverageUClassPropertyReferenceObject::StaticClass(), n"CoverageUClassPropertyInstancedObject"));
+						NewObject(this, UCoverageUClassPropertyReferenceObject::StaticClass(), FName("CoverageUClassPropertyInstancedObject")));
 					ObjectRef = ScriptObjectRef;
 					SmartObjectRef = ScriptObjectRef;
 					SmartScriptObjectRef = ScriptObjectRef;
@@ -401,7 +401,7 @@ inline bool GetClassByPath(FAutomationTestBase& Test, UObject* Object, FStringVi
 					SmartActorRef = this;
 					ScriptActorRef = this;
 					ScriptComponentRef = Cast<UCoverageUClassPropertyReferenceComponent>(
-						NewObject(this, UCoverageUClassPropertyReferenceComponent::StaticClass(), n"CoverageUClassPropertyReferenceComponent", true));
+						NewObject(this, UCoverageUClassPropertyReferenceComponent::StaticClass(), FName("CoverageUClassPropertyReferenceComponent"), true));
 					ComponentRef = ScriptComponentRef;
 					SmartScriptComponentRef = ScriptComponentRef;
 					ActorClassRef = ACoverageUClassPropertyReferenceActor::StaticClass();

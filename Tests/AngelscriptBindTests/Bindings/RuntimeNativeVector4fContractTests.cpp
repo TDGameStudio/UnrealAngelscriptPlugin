@@ -63,7 +63,7 @@ struct FBindFixture_RuntimeNativeVector4fContractTests_NativeVector4fContracts_0
     void ReadonlyIndexerReturnsTheFourNativeFloatComponents()
     { ExpectRun(TEXT("int Run() { FVector4f Value(1.0f,2.0f,3.0f,4.0f); return Value[0]==1.0f && Value[1]==2.0f && Value[2]==3.0f && Value[3]==4.0f?1:0; }")); }
     void ArrayAndFunctionReturnsUseTheFloatVectorNativeLayout()
-    { ExpectRun(TEXT("FVector4f Make(float32 X) { return FVector4f(X,2.0f,3.0f,4.0f); } FVector4f Sum(const FVector4f&in A,const FVector4f&in B) { return A+B; } int Run() { TArray<FVector4f> Values; Values.Add(Make(1.25f)); Values.Add(Make(2.5f)); FVector4f Total=Sum(Values[0],Values[1]); return Values.Num()==2 && Values[0].X==1.25f && Total==FVector4f(3.75f,4.0f,6.0f,8.0f)?1:0; }")); }
+    { ExpectRun(TEXT("FVector4f Make(float32 X) { return FVector4f(X,2.0f,3.0f,4.0f); } FVector4f Sum(const FVector4f& A,const FVector4f& B) { return A+B; } int Run() { TArray<FVector4f> Values; Values.Add(Make(1.25f)); Values.Add(Make(2.5f)); FVector4f Total=Sum(Values[0],Values[1]); return Values.Num()==2 && Values[0].X==1.25f && Total==FVector4f(3.75f,4.0f,6.0f,8.0f)?1:0; }")); }
     void SignedZeroEqualityAndArrayQueriesUseTheNativeOperator()
     { ExpectRun(TEXT("int Run() { FVector4f Positive(0.0f,2.0f,3.0f,4.0f); FVector4f Negative(-0.0f,2.0f,3.0f,4.0f); TArray<FVector4f> Values; Values.Add(Positive); return Positive==Negative && Values.FindIndex(Negative)==0 && Values.Contains(Negative)?1:0; }")); }
     void ReadonlyIndexerRejectsElementAssignment()

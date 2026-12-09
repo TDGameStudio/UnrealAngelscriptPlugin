@@ -107,7 +107,7 @@ struct FBindFixture_RuntimeContainerParameterTests_ContainerParameters_0 : ::Ang
 				}
 
 				// Pass by const reference (&in) - read-only
-				int CountByIn(const TMap<int, FString>&in Map)
+				int CountByIn(const TMap<int, FString>& Map)
 				{
 					Print("=== CountByIn ===");
 					int Count = Map.Num();
@@ -117,7 +117,7 @@ struct FBindFixture_RuntimeContainerParameterTests_ContainerParameters_0 : ::Ang
 				}
 
 				// Out parameter - function fills it
-				void FillOut(TMap<int, FString>&out Result)
+				void FillOut(TMap<int, FString>& Result)
 				{
 					Print("=== FillOut ===");
 					Result.Add(100, "Hundred");
@@ -127,7 +127,7 @@ struct FBindFixture_RuntimeContainerParameterTests_ContainerParameters_0 : ::Ang
 				}
 
 				// Pass by reference (can modify)
-				void ModifyByInout(TMap<int, FString>&inout Map)
+				void ModifyByInout(TMap<int, FString>& Map)
 				{
 					Print("=== ModifyByInout ===");
 					Print("Before: " + Map.Num());
@@ -222,7 +222,7 @@ struct FBindFixture_RuntimeContainerParameterTests_ContainerParameters_0 : ::Ang
 				}
 
 				// Pass by const reference (&in) - read-only
-				int CountByIn(const TSet<int>&in Set)
+				int CountByIn(const TSet<int>& Set)
 				{
 					Print("=== CountByIn ===");
 					int Count = Set.Num();
@@ -231,7 +231,7 @@ struct FBindFixture_RuntimeContainerParameterTests_ContainerParameters_0 : ::Ang
 				}
 
 				// Out parameter - function fills it
-				void FillOut(TSet<int>&out Result)
+				void FillOut(TSet<int>& Result)
 				{
 					Print("=== FillOut ===");
 					Result.Add(100);
@@ -241,7 +241,7 @@ struct FBindFixture_RuntimeContainerParameterTests_ContainerParameters_0 : ::Ang
 				}
 
 				// Pass by reference (can modify)
-				void ModifyByInout(TSet<int>&inout Set)
+				void ModifyByInout(TSet<int>& Set)
 				{
 					Print("=== ModifyByInout ===");
 					Print("Before: " + Set.Num());
@@ -366,9 +366,9 @@ struct FBindFixture_RuntimeContainerParameterTests_ContainerParameters_0 : ::Ang
 
 				// Function taking multiple container types
 				int ProcessMultipleContainers(
-					const TArray<int>&in Arr,
-					const TMap<int, FString>&in Map,
-					const TSet<int>&in Set)
+					const TArray<int>& Arr,
+					const TMap<int, FString>& Map,
+					const TSet<int>& Set)
 				{
 					Print("=== ProcessMultipleContainers ===");
 					Print("Array size: " + Arr.Num());
@@ -378,7 +378,7 @@ struct FBindFixture_RuntimeContainerParameterTests_ContainerParameters_0 : ::Ang
 				}
 
 				// Function returning different containers based on input
-				TArray<int> SetToArray(const TSet<int>&in InputSet)
+				TArray<int> SetToArray(const TSet<int>& InputSet)
 				{
 					Print("=== SetToArray ===");
 					TArray<int> Result;

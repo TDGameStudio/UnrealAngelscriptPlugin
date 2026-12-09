@@ -281,7 +281,7 @@ struct FBindFixture_RuntimeComponentOperationsTests_ComponentOperations_0 : ::An
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					RuntimeComp = UCoverageRuntimeLogicComponent::Create(this, n"RuntimeComp");
+					RuntimeComp = UCoverageRuntimeLogicComponent::Create(this, FName("RuntimeComp"));
 					RegisteredAfterCreate = RuntimeComp != nullptr;
 
 					RuntimeComp.Activate(true);
@@ -429,8 +429,8 @@ struct FBindFixture_RuntimeComponentOperationsTests_ComponentOperations_0 : ::An
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					DerivedA.ComponentTags.Add(n"CoverageTag");
-					DerivedB.ComponentTags.Add(n"CoverageTag");
+					DerivedA.ComponentTags.Add(FName("CoverageTag"));
+					DerivedB.ComponentTags.Add(FName("CoverageTag"));
 
 					UActorComponent FoundBase = GetComponentByClass(UCoverageFindBaseComponent::StaticClass());
 					GetComponentByClassFound = FoundBase != nullptr;
@@ -439,13 +439,13 @@ struct FBindFixture_RuntimeComponentOperationsTests_ComponentOperations_0 : ::An
 					GetComponentsByClass(UActorComponent::StaticClass(), AllComponents);
 					for (UActorComponent Component : AllComponents)
 					{
-						if (Component.ComponentHasTag(n"CoverageTag"))
+						if (Component.ComponentHasTag(FName("CoverageTag")))
 						{
 							TaggedComponentCount++;
 						}
 					}
 
-					TArray<UActorComponent> TaggedComponents = GetComponentsByTag(UActorComponent::StaticClass(), n"CoverageTag");
+					TArray<UActorComponent> TaggedComponents = GetComponentsByTag(UActorComponent::StaticClass(), FName("CoverageTag"));
 					TaggedQueryCount = TaggedComponents.Num();
 
 					TArray<UCoverageFindDerivedComponent> DerivedComponents;
@@ -505,11 +505,11 @@ struct FBindFixture_RuntimeComponentOperationsTests_ComponentOperations_0 : ::An
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					TestComp.ComponentTags.Add(n"TestTag");
-					TestComp.ComponentTags.Add(n"AnotherTag");
+					TestComp.ComponentTags.Add(FName("TestTag"));
+					TestComp.ComponentTags.Add(FName("AnotherTag"));
 
-					HasTestTag = TestComp.ComponentHasTag(n"TestTag");
-					HasOtherTag = TestComp.ComponentHasTag(n"OtherTag");
+					HasTestTag = TestComp.ComponentHasTag(FName("TestTag"));
+					HasOtherTag = TestComp.ComponentHasTag(FName("OtherTag"));
 					TagCount = TestComp.ComponentTags.Num();
 				}
 			}
@@ -584,7 +584,7 @@ struct FBindFixture_RuntimeComponentOperationsTests_ComponentOperations_0 : ::An
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					ManualComp = Cast<UCoverageManualNewObjectComponent>(NewObject(this, UCoverageManualNewObjectComponent::StaticClass(), n"ManualNewObjectComp", true));
+					ManualComp = Cast<UCoverageManualNewObjectComponent>(NewObject(this, UCoverageManualNewObjectComponent::StaticClass(), FName("ManualNewObjectComp"), true));
 					NewObjectCreated = ManualComp != nullptr;
 					if (ManualComp == nullptr)
 					{
@@ -593,9 +593,9 @@ struct FBindFixture_RuntimeComponentOperationsTests_ComponentOperations_0 : ::An
 
 					OwnerBeforeRegisterMatched = ManualComp.GetOwner() == this;
 					WorldBeforeRegisterMatched = ManualComp.GetWorld() == GetWorld();
-					ManualComp.ComponentTags.Add(n"ManualNewObject");
+					ManualComp.ComponentTags.Add(FName("ManualNewObject"));
 
-					TaggedAfterRegister = ManualComp.ComponentHasTag(n"ManualNewObject");
+					TaggedAfterRegister = ManualComp.ComponentHasTag(FName("ManualNewObject"));
 
 					ManualComp.Activate(true);
 					ActiveAfterActivate = ManualComp.IsActive();

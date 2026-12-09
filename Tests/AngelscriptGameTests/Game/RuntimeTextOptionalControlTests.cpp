@@ -89,7 +89,7 @@ struct FBindFixture_RuntimeTextOptionalControlTests_TextOptionalControls_0 : ::A
     }
     void TextRoundTripPreservesUnicodeAndEmpty() { VerifySource(TEXT(R"AS(UFUNCTION() int Run(){FText Value=FText::FromString("名字|Text");FText Empty=FText::FromString("");return Value.ToString()=="名字|Text" && Empty.ToString()==""?42:1;})AS")); }
     void TextReturnedStringOwnsItsStorage() { VerifySource(TEXT(R"AS(FString CopyText(){FText Value=FText::FromString("Kept");return Value.ToString();} UFUNCTION() int Run(){FString Copy=CopyText();FText Other=FText::FromString("Changed");return Copy=="Kept" && Other.ToString()=="Changed"?42:1;})AS")); }
-    void TextConstInputAndOutputRoundTrip() { VerifySource(TEXT(R"AS(void Fill(FText&out Value){Value=FText::FromString("Out");} int Read(const FText&in Value){return Value.ToString().Len();} UFUNCTION() int Run(){FText Value;Fill(Value);return Read(Value)==3?42:1;})AS")); }
+    void TextConstInputAndOutputRoundTrip() { VerifySource(TEXT(R"AS(void Fill(FText& Value){Value=FText::FromString("Out");} int Read(const FText& Value){return Value.ToString().Len();} UFUNCTION() int Run(){FText Value;Fill(Value);return Read(Value)==3?42:1;})AS")); }
     void OptionalPrimitiveCopyResetAndMutableRead() { VerifySource(TEXT(R"AS(UFUNCTION() int Run(){TOptional<int> Original;Original.Set(19);TOptional<int> Copy(Original);Copy.GetValue()=42;Original.Reset();return !Original.IsSet() && Copy.IsSet() && Copy.GetValue()==42?42:1;})AS")); }
     void OptionalStringCopiesAndReplacementStayIndependent() { VerifySource(TEXT(R"AS(UFUNCTION() int Run(){TOptional<FString> First;First.Set("Original");TOptional<FString> Second;Second=First;First.Set("Changed");Second.GetValue()+="|Copy";return First.GetValue()=="Changed" && Second.GetValue()=="Original|Copy"?42:1;})AS")); }
     void OptionalScriptStructReturnOwnsFields() { VerifySource(TEXT(R"AS(TOptional<FControlPayload> MakePayload(){FControlPayload Payload;Payload.Count=42;Payload.Label="Kept";TOptional<FControlPayload> Value;Value.Set(Payload);return Value;} UFUNCTION() int Run(){TOptional<FControlPayload> First=MakePayload();TOptional<FControlPayload> Second(First);First.GetValue().Label="Changed";First.Reset();return !First.IsSet() && Second.GetValue().Count==42 && Second.GetValue().Label=="Kept"?42:1;})AS")); }
@@ -131,7 +131,7 @@ struct FBindFixture_RuntimeTextOptionalControlTests_TextOptionalControls_0 : ::A
     }
     void DynamicDelegateByValueClearLeavesOriginalBound()
     {
-        const FString Source=FString(TEXT("DECLARE_DYNAMIC_DELEGATE_RetVal_OneParam(int,FControlCallback,int,Value); "))+Wrap(TEXT("UFUNCTION() int AddOne(int Value){return Value+1;} int ClearCopy(FControlCallback Handler){Handler.Clear();return Handler.IsBound()?1:42;} UFUNCTION() int Run(){FControlCallback Original;Original.BindUFunction(this,n\"AddOne\");int Result=ClearCopy(Original);return Result==42 && Original.IsBound() && Original.Execute(41)==42?42:1;}"));
+        const FString Source=FString(TEXT("DECLARE_DYNAMIC_DELEGATE_RetVal_OneParam(int,FControlCallback,int,Value); "))+Wrap(TEXT("UFUNCTION() int AddOne(int Value){return Value+1;} int ClearCopy(FControlCallback Handler){Handler.Clear();return Handler.IsBound()?1:42;} UFUNCTION() int Run(){FControlCallback Original;Original.BindUFunction(this,FName(\"AddOne\"));int Result=ClearCopy(Original);return Result==42 && Original.IsBound() && Original.Execute(41)==42?42:1;}"));
         VerifyFullSource(Source);
     }
     void OptionalScriptStructValueConstructorKeepsOwnCopy()

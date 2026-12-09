@@ -19,7 +19,10 @@ class AHotReloadPIEDuringRequiredGameMode : AGameModeBase
 UCLASS(Blueprintable, NotPlaceable)
 class AHotReloadPIEDuringRequiredLevelScript : ALevelScriptActor
 {
-	default SetReplicates(false);
+	AHotReloadPIEDuringRequiredLevelScript()
+	{
+		SetReplicates(false);
+	}
 
 	/** Returns the value. */
 	UFUNCTION()
@@ -47,7 +50,10 @@ class AHotReloadPIEDuringRequiredGameMode : AGameModeBase
 UCLASS(Blueprintable, NotPlaceable)
 class AHotReloadPIEDuringRequiredLevelScript : ALevelScriptActor
 {
-	default SetReplicates(false);
+	AHotReloadPIEDuringRequiredLevelScript()
+	{
+		SetReplicates(false);
+	}
 
 	/** Returns the value. */
 	UFUNCTION()

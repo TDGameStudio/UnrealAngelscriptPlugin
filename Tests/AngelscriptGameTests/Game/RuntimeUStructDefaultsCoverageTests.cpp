@@ -58,7 +58,7 @@ struct FBindFixture_RuntimeUStructDefaultsCoverageTests_UStructDefaultsCoverage_
 				FString Label = "DefaultLabel";
 
 				UPROPERTY()
-				FName Tag = n"DefaultTag";
+				FName Tag = FName("DefaultTag");
 
 				UPROPERTY()
 				EStructDefaultState State = EStructDefaultState::Ready;

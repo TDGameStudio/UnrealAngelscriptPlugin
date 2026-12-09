@@ -12,7 +12,7 @@
 // Oracle: DelegateReloadCount 1; old vs new function identity. FixtureIsolated.
 
 /** Delegate FHotReloadSignal: carries (int Value) for this reload scenario. */
-delegate void FHotReloadSignal(int Value);
+DECLARE_DYNAMIC_DELEGATE_OneParam(FHotReloadSignal, int, Value);
 
 UCLASS()
 class UHotReloadDelegateSignatureCarrier : UObject
@@ -27,8 +27,8 @@ class UHotReloadDelegateSignatureCarrier : UObject
  * @parent root
  * @summary HotReload VersionPair After. FHotReloadSignal gains Label.
  */
-/** Delegate FHotReloadSignal: carries (int Value, const FString&in Label) for this reload scenario. */
-delegate void FHotReloadSignal(int Value, const FString&in Label);
+/** Delegate FHotReloadSignal: carries (int Value, const FString& Label) for this reload scenario. */
+DECLARE_DYNAMIC_DELEGATE_TwoParams(FHotReloadSignal, int, Value, const FString&, Label);
 
 UCLASS()
 class UHotReloadDelegateSignatureCarrier : UObject

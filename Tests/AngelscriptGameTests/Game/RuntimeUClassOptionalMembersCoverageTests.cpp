@@ -388,7 +388,7 @@ bool GetOptionalStructByPath(FAutomationTestBase& Test, UObject* Object, FString
 					MaybeBool.Set(false);
 					MaybeCount.Set(71);
 					MaybeFloat.Set(12.5f);
-					MaybeName.Set(n"OptionalName");
+					MaybeName.Set(FName("OptionalName"));
 					MaybeState.Set(EUClassPropertyOptionalState::Fired);
 					MaybeLabel.Set(FString("OptionalLabel"));
 					MaybeVector.Set(FVector(7, 8, 9));

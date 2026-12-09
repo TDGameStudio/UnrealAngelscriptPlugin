@@ -13,7 +13,10 @@ class UHotReloadChangeClassificationDefaultStatementTarget : UObject
 	UPROPERTY()
 	int Value;
 
-	default Value = 1;
+	UHotReloadChangeClassificationDefaultStatementTarget()
+	{
+		Value = 1;
+	}
 }
 /** @end */
 
@@ -28,6 +31,9 @@ class UHotReloadChangeClassificationDefaultStatementTarget : UObject
 	UPROPERTY()
 	int Value;
 
-	default Value = 2;
+	UHotReloadChangeClassificationDefaultStatementTarget()
+	{
+		Value = 2;
+	}
 }
 /** @end */

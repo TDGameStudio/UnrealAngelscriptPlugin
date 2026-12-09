@@ -208,8 +208,8 @@ public:
 				OutHit.TraceEnd = FVector(3.0f, 4.0f, 5.0f);
 				OutHit.ImpactPoint = FVector(6.0f, 7.0f, 8.0f);
 				OutHit.ImpactNormal = FVector(0.0f, 0.0f, 1.0f);
-				OutHit.BoneName = n"Bone";
-				OutHit.MyBoneName = n"MyBone";
+				OutHit.BoneName = FName("Bone");
+				OutHit.MyBoneName = FName("MyBone");
 
 				if (OutHit.FaceIndex != 1)
 				{
@@ -243,11 +243,11 @@ public:
 				{
 					MismatchMask |= 128;
 				}
-				if (OutHit.BoneName != n"Bone")
+				if (OutHit.BoneName != FName("Bone"))
 				{
 					MismatchMask |= 256;
 				}
-				if (OutHit.MyBoneName != n"MyBone")
+				if (OutHit.MyBoneName != FName("MyBone"))
 				{
 					MismatchMask |= 512;
 				}

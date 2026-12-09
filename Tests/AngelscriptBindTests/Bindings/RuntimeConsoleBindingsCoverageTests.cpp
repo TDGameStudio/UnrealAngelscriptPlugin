@@ -293,7 +293,7 @@ struct FBindFixture_RuntimeConsoleBindingsCoverageTests_ConsoleBindingsCoverage_
 		int32 OutputMarker)
 	{
 		FString CommandSource = TEXT(R"AS(
-			const FConsoleCommand Command("$COMMAND_NAME$", n"$HANDLER_NAME$");
+			const FConsoleCommand Command("$COMMAND_NAME$", FName("$HANDLER_NAME$"));
 
 			void $HANDLER_NAME$(const TArray<FString>& Args)
 			{
@@ -538,7 +538,7 @@ struct FBindFixture_RuntimeConsoleBindingsCoverageTests_ConsoleBindingsCoverage_
 
 	bool bPassed = true;
 	FString CommandBasicSource = TEXT(R"AS(
-		const FConsoleCommand Command("$COMMAND_NAME$", n"OnCommand");
+		const FConsoleCommand Command("$COMMAND_NAME$", FName("OnCommand"));
 
 		void OnCommand(const TArray<FString>& Args)
 		{
@@ -647,7 +647,7 @@ struct FBindFixture_RuntimeConsoleBindingsCoverageTests_ConsoleBindingsCoverage_
 
 			void Trigger()
 			{
-				const FConsoleCommand Command("$COMMAND_NAME$", n"WrongSignature");
+				const FConsoleCommand Command("$COMMAND_NAME$", FName("WrongSignature"));
 			}
 			)AS");
 		CommandWrongSignatureSource.ReplaceInline(TEXT("$COMMAND_NAME$"), *CommandName, ESearchCase::CaseSensitive);

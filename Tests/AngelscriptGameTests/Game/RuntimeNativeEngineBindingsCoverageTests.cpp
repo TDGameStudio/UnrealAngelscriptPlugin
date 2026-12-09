@@ -187,7 +187,7 @@ public:
 							return 50;
 						}
 						USceneComponent ChildByClass = GetChildComponentByClass(USceneComponent::StaticClass());
-						if (!IsValid(ChildByClass) || !(ChildByClass.GetName() == n"ScriptSceneChild"))
+						if (!IsValid(ChildByClass) || !(ChildByClass.GetName() == FName("ScriptSceneChild")))
 						{
 							return 55;
 						}
@@ -197,7 +197,7 @@ public:
 						{
 							return 60;
 						}
-						if (!IsValid(ChildComponents[0]) || !(ChildComponents[0].GetName() == n"ScriptSceneChild"))
+						if (!IsValid(ChildComponents[0]) || !(ChildComponents[0].GetName() == FName("ScriptSceneChild")))
 						{
 							return 65;
 						}
@@ -206,16 +206,16 @@ public:
 						{
 							return 80;
 						}
-						if (!(FoundByClass.GetName() == n"ScriptScene"))
+						if (!(FoundByClass.GetName() == FName("ScriptScene")))
 						{
 							return 90;
 						}
-						UActorComponent FoundByName = GetOwner().GetComponent(USceneComponent::StaticClass(), n"ScriptScene");
+						UActorComponent FoundByName = GetOwner().GetComponent(USceneComponent::StaticClass(), FName("ScriptScene"));
 						if (!IsValid(FoundByName))
 						{
 							return 100;
 						}
-						if (!(FoundByName.GetName() == n"ScriptScene"))
+						if (!(FoundByName.GetName() == FName("ScriptScene")))
 						{
 							return 110;
 						}
@@ -223,15 +223,15 @@ public:
 						{
 							return 120;
 						}
-						if (!(USceneComponent::Get(GetOwner()).GetName() == n"ScriptScene"))
+						if (!(USceneComponent::Get(GetOwner()).GetName() == FName("ScriptScene")))
 						{
 							return 130;
 						}
-						if (!IsValid(USceneComponent::Get(GetOwner(), n"ScriptScene")))
+						if (!IsValid(USceneComponent::Get(GetOwner(), FName("ScriptScene"))))
 						{
 							return 140;
 						}
-						if (!(USceneComponent::Get(GetOwner(), n"ScriptScene").GetName() == n"ScriptScene"))
+						if (!(USceneComponent::Get(GetOwner(), FName("ScriptScene")).GetName() == FName("ScriptScene")))
 						{
 							return 150;
 						}
@@ -243,7 +243,7 @@ public:
 						bool bFoundSceneComponent = false;
 						for (int Index = 0; Index < SceneComponents.Num(); ++Index)
 						{
-							if (IsValid(SceneComponents[Index]) && SceneComponents[Index].GetName() == n"ScriptScene")
+							if (IsValid(SceneComponents[Index]) && SceneComponents[Index].GetName() == FName("ScriptScene"))
 							{
 								bFoundSceneComponent = true;
 							}
@@ -258,7 +258,7 @@ public:
 						bool bFoundActorComponent = false;
 						for (int Index = 0; Index < AllComponents.Num(); ++Index)
 						{
-							if (IsValid(AllComponents[Index]) && AllComponents[Index].GetName() == n"ScriptScene")
+							if (IsValid(AllComponents[Index]) && AllComponents[Index].GetName() == FName("ScriptScene"))
 							{
 								bFoundActorComponent = true;
 							}
@@ -339,19 +339,19 @@ public:
 					return 20;
 				}
 
-				UActorComponent Created = Host.CreateComponent(USceneComponent::StaticClass(), n"BindingCreatedScene");
+				UActorComponent Created = Host.CreateComponent(USceneComponent::StaticClass(), FName("BindingCreatedScene"));
 				if (!IsValid(Created) || Created.GetOwner() != Host)
 				{
 					return 30;
 				}
 
-				UActorComponent Found = Host.GetComponent(USceneComponent::StaticClass(), n"BindingCreatedScene");
+				UActorComponent Found = Host.GetComponent(USceneComponent::StaticClass(), FName("BindingCreatedScene"));
 				if (Found != Created)
 				{
 					return 40;
 				}
 
-				UActorComponent Existing = Host.GetOrCreateComponent(USceneComponent::StaticClass(), n"BindingCreatedScene");
+				UActorComponent Existing = Host.GetOrCreateComponent(USceneComponent::StaticClass(), FName("BindingCreatedScene"));
 				if (Existing != Created)
 				{
 					return 50;
@@ -527,7 +527,7 @@ public:
 						{
 							return 0;
 						}
-						if (!ComponentHasTag(n"Probe"))
+						if (!ComponentHasTag(FName("Probe")))
 						{
 							return 0;
 						}

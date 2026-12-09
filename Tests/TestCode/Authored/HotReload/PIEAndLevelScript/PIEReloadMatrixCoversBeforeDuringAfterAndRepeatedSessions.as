@@ -19,7 +19,10 @@ class AHotReloadPIEMatrixGameMode : AGameModeBase
 UCLASS(Blueprintable, NotPlaceable)
 class AHotReloadPIEMatrixLevelScript : ALevelScriptActor
 {
-	default SetReplicates(false);
+	AHotReloadPIEMatrixLevelScript()
+	{
+		SetReplicates(false);
+	}
 
 	UPROPERTY()
 	int ExistingValue = 10;
@@ -46,7 +49,10 @@ class AHotReloadPIEMatrixGameMode : AGameModeBase
 UCLASS(Blueprintable, NotPlaceable)
 class AHotReloadPIEMatrixLevelScript : ALevelScriptActor
 {
-	default SetReplicates(false);
+	AHotReloadPIEMatrixLevelScript()
+	{
+		SetReplicates(false);
+	}
 
 	UPROPERTY()
 	int ExistingValue = 10;
@@ -73,7 +79,10 @@ class AHotReloadPIEMatrixGameMode : AGameModeBase
 UCLASS(Blueprintable, NotPlaceable)
 class AHotReloadPIEMatrixLevelScript : ALevelScriptActor
 {
-	default SetReplicates(false);
+	AHotReloadPIEMatrixLevelScript()
+	{
+		SetReplicates(false);
+	}
 
 	UPROPERTY()
 	int ExistingValue = 10;
@@ -105,7 +114,10 @@ class AHotReloadPIEMatrixGameMode : AGameModeBase
 UCLASS(Blueprintable, NotPlaceable)
 class AHotReloadPIEMatrixLevelScript : ALevelScriptActor
 {
-	default SetReplicates(false);
+	AHotReloadPIEMatrixLevelScript()
+	{
+		SetReplicates(false);
+	}
 
 	UPROPERTY()
 	int ExistingValue = 10;
@@ -137,7 +149,10 @@ class AHotReloadPIEMatrixGameMode : AGameModeBase
 UCLASS(Blueprintable, NotPlaceable)
 class AHotReloadPIEMatrixLevelScript : ALevelScriptActor
 {
-	default SetReplicates(false);
+	AHotReloadPIEMatrixLevelScript()
+	{
+		SetReplicates(false);
+	}
 
 	UPROPERTY()
 	int ExistingValue = 10;
@@ -167,7 +182,10 @@ class AHotReloadPIEMatrixGameMode : AGameModeBase
 UCLASS(Blueprintable, NotPlaceable)
 class AHotReloadPIEMatrixLevelScript : ALevelScriptActor
 {
-	default SetReplicates(false);
+	AHotReloadPIEMatrixLevelScript()
+	{
+		SetReplicates(false);
+	}
 
 	UPROPERTY()
 	int ExistingValue = 10;
@@ -197,7 +215,10 @@ class AHotReloadPIEMatrixGameMode : AGameModeBase
 UCLASS(Blueprintable, NotPlaceable)
 class AHotReloadPIEMatrixLevelScript : ALevelScriptActor
 {
-	default SetReplicates(false);
+	AHotReloadPIEMatrixLevelScript()
+	{
+		SetReplicates(false);
+	}
 
 	UPROPERTY()
 	int ExistingValue = 10;

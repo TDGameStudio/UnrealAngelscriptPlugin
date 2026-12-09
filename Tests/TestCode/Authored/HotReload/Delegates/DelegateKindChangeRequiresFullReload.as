@@ -8,7 +8,7 @@
  * @summary HotReload VersionPair Before. Unicast delegate Signal property.
  */
 /** Delegate FHotReloadChangeClassificationDelegateKindSignal: carries (int Value) for this reload scenario. */
-delegate void FHotReloadChangeClassificationDelegateKindSignal(int Value);
+DECLARE_DYNAMIC_DELEGATE_OneParam(FHotReloadChangeClassificationDelegateKindSignal, int, Value);
 
 UCLASS()
 class UHotReloadChangeClassificationDelegateKindTarget : UObject
@@ -24,7 +24,7 @@ class UHotReloadChangeClassificationDelegateKindTarget : UObject
  * @summary HotReload VersionPair After. Same name as multicast event.
  */
 /** Event FHotReloadChangeClassificationDelegateKindSignal: carries (int Value) for this reload scenario. */
-event void FHotReloadChangeClassificationDelegateKindSignal(int Value);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FHotReloadChangeClassificationDelegateKindSignal, int, Value);
 
 UCLASS()
 class UHotReloadChangeClassificationDelegateKindTarget : UObject

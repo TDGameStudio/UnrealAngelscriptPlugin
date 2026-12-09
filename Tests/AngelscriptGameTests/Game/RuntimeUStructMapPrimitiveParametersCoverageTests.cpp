@@ -1199,7 +1199,7 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				}
 
 				UFUNCTION(BlueprintCallable)
-				int CountBoolStructIn(const TMap<bool, FMapPrimitiveValue>&in Items)
+				int CountBoolStructIn(const TMap<bool, FMapPrimitiveValue>& Items)
 				{
 					BoolStructInCount = Items.Num();
 					FMapPrimitiveValue Found;
@@ -1211,14 +1211,14 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				}
 
 				UFUNCTION(BlueprintCallable)
-				void FillBoolStructOut(TMap<bool, FMapPrimitiveValue>&out Items)
+				void FillBoolStructOut(TMap<bool, FMapPrimitiveValue>& Items)
 				{
 					Items.Add(true, MakeValue(121, "BoolOutTrue"));
 					Items.Add(false, MakeValue(122, "BoolOutFalse"));
 				}
 
 				UFUNCTION(BlueprintCallable)
-				void MutateBoolStructInout(TMap<bool, FMapPrimitiveValue>&inout Items)
+				void MutateBoolStructInout(TMap<bool, FMapPrimitiveValue>& Items)
 				{
 					FMapPrimitiveValue Found;
 					BoolStructInoutSawOriginal =
@@ -1266,7 +1266,7 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				}
 
 				UFUNCTION(BlueprintCallable)
-				int CountFloatStructIn(const TMap<float, FMapPrimitiveValue>&in Items)
+				int CountFloatStructIn(const TMap<float, FMapPrimitiveValue>& Items)
 				{
 					FloatStructInCount = Items.Num();
 					FMapPrimitiveValue Found;
@@ -1278,14 +1278,14 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				}
 
 				UFUNCTION(BlueprintCallable)
-				void FillFloatStructOut(TMap<float, FMapPrimitiveValue>&out Items)
+				void FillFloatStructOut(TMap<float, FMapPrimitiveValue>& Items)
 				{
 					Items.Add(121.5f, MakeValue(121, "FloatOutA"));
 					Items.Add(122.5f, MakeValue(122, "FloatOutB"));
 				}
 
 				UFUNCTION(BlueprintCallable)
-				void MutateFloatStructInout(TMap<float, FMapPrimitiveValue>&inout Items)
+				void MutateFloatStructInout(TMap<float, FMapPrimitiveValue>& Items)
 				{
 					FMapPrimitiveValue Found;
 					FloatStructInoutSawOriginal =
@@ -1335,7 +1335,7 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				}
 
 				UFUNCTION(BlueprintCallable)
-				int CountObjectStructIn(const TMap<UCoverageStructMapPrimitiveKeyObject, FMapPrimitiveValue>&in Items)
+				int CountObjectStructIn(const TMap<UCoverageStructMapPrimitiveKeyObject, FMapPrimitiveValue>& Items)
 				{
 					ObjectStructInCount = Items.Num();
 					for (auto Element : Items)
@@ -1351,14 +1351,14 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				}
 
 				UFUNCTION(BlueprintCallable)
-				void FillObjectStructOut(TMap<UCoverageStructMapPrimitiveKeyObject, FMapPrimitiveValue>&out Items)
+				void FillObjectStructOut(TMap<UCoverageStructMapPrimitiveKeyObject, FMapPrimitiveValue>& Items)
 				{
 					Items.Add(MakeObjectKey(221), MakeValue(221, "ObjectOutA"));
 					Items.Add(MakeObjectKey(222), MakeValue(222, "ObjectOutB"));
 				}
 
 				UFUNCTION(BlueprintCallable)
-				void MutateObjectStructInout(TMap<UCoverageStructMapPrimitiveKeyObject, FMapPrimitiveValue>&inout Items)
+				void MutateObjectStructInout(TMap<UCoverageStructMapPrimitiveKeyObject, FMapPrimitiveValue>& Items)
 				{
 					for (auto Element : Items)
 					{
@@ -1411,39 +1411,39 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 					StructBoolValueCount = Items.Num();
 					bool Found = true;
 					StructBoolValuePreserved =
-						Items.Find(MakeKey(301, n"ValueFalse"), Found)
+						Items.Find(MakeKey(301, FName("ValueFalse")), Found)
 						&& !Found;
 					return StructBoolValueCount;
 				}
 
 				UFUNCTION(BlueprintCallable)
-				int CountStructBoolIn(const TMap<FMapPrimitiveKey, bool>&in Items)
+				int CountStructBoolIn(const TMap<FMapPrimitiveKey, bool>& Items)
 				{
 					StructBoolInCount = Items.Num();
 					bool Found = false;
 					StructBoolInPreserved =
-						Items.Find(MakeKey(310, n"InTrue"), Found)
+						Items.Find(MakeKey(310, FName("InTrue")), Found)
 						&& Found;
 					return StructBoolInCount;
 				}
 
 				UFUNCTION(BlueprintCallable)
-				void FillStructBoolOut(TMap<FMapPrimitiveKey, bool>&out Items)
+				void FillStructBoolOut(TMap<FMapPrimitiveKey, bool>& Items)
 				{
-					Items.Add(MakeKey(320, n"OutTrue"), true);
-					Items.Add(MakeKey(321, n"OutFalse"), false);
+					Items.Add(MakeKey(320, FName("OutTrue")), true);
+					Items.Add(MakeKey(321, FName("OutFalse")), false);
 				}
 
 				UFUNCTION(BlueprintCallable)
-				void MutateStructBoolInout(TMap<FMapPrimitiveKey, bool>&inout Items)
+				void MutateStructBoolInout(TMap<FMapPrimitiveKey, bool>& Items)
 				{
-					FMapPrimitiveKey Existing = MakeKey(330, n"InoutTrue");
+					FMapPrimitiveKey Existing = MakeKey(330, FName("InoutTrue"));
 					bool Found = false;
 					StructBoolInoutSawOriginal =
 						Items.Find(Existing, Found)
 						&& Found;
 					Items.Add(Existing, false);
-					Items.Add(MakeKey(331, n"InoutAdded"), true);
+					Items.Add(MakeKey(331, FName("InoutAdded")), true);
 					StructBoolInout = Items;
 
 					bool Mutated = true;
@@ -1456,12 +1456,12 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				TMap<FMapPrimitiveKey, bool> ReturnStructBool()
 				{
 					TMap<FMapPrimitiveKey, bool> Items;
-					Items.Add(MakeKey(340, n"ReturnTrue"), true);
-					Items.Add(MakeKey(341, n"ReturnFalse"), false);
+					Items.Add(MakeKey(340, FName("ReturnTrue")), true);
+					Items.Add(MakeKey(341, FName("ReturnFalse")), false);
 
 					bool Found = true;
 					StructBoolReturnPreserved =
-						Items.Find(MakeKey(341, n"ReturnFalse"), Found)
+						Items.Find(MakeKey(341, FName("ReturnFalse")), Found)
 						&& !Found;
 					return Items;
 				}
@@ -1474,39 +1474,39 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 					StructFloatValueCount = Items.Num();
 					float Found = 0.0f;
 					StructFloatValuePreserved =
-						Items.Find(MakeKey(501, n"ValueFloatB"), Found)
+						Items.Find(MakeKey(501, FName("ValueFloatB")), Found)
 						&& Found == 502.5f;
 					return StructFloatValueCount;
 				}
 
 				UFUNCTION(BlueprintCallable)
-				int CountStructFloatIn(const TMap<FMapPrimitiveKey, float>&in Items)
+				int CountStructFloatIn(const TMap<FMapPrimitiveKey, float>& Items)
 				{
 					StructFloatInCount = Items.Num();
 					float Found = 0.0f;
 					StructFloatInPreserved =
-						Items.Find(MakeKey(511, n"InFloatB"), Found)
+						Items.Find(MakeKey(511, FName("InFloatB")), Found)
 						&& Found == 512.5f;
 					return StructFloatInCount;
 				}
 
 				UFUNCTION(BlueprintCallable)
-				void FillStructFloatOut(TMap<FMapPrimitiveKey, float>&out Items)
+				void FillStructFloatOut(TMap<FMapPrimitiveKey, float>& Items)
 				{
-					Items.Add(MakeKey(520, n"OutFloatA"), 521.5f);
-					Items.Add(MakeKey(521, n"OutFloatB"), 522.5f);
+					Items.Add(MakeKey(520, FName("OutFloatA")), 521.5f);
+					Items.Add(MakeKey(521, FName("OutFloatB")), 522.5f);
 				}
 
 				UFUNCTION(BlueprintCallable)
-				void MutateStructFloatInout(TMap<FMapPrimitiveKey, float>&inout Items)
+				void MutateStructFloatInout(TMap<FMapPrimitiveKey, float>& Items)
 				{
-					FMapPrimitiveKey Existing = MakeKey(530, n"InoutFloatA");
+					FMapPrimitiveKey Existing = MakeKey(530, FName("InoutFloatA"));
 					float Found = 0.0f;
 					StructFloatInoutSawOriginal =
 						Items.Find(Existing, Found)
 						&& Found == 531.5f;
 					Items.Add(Existing, 631.5f);
-					Items.Add(MakeKey(531, n"InoutFloatB"), 632.5f);
+					Items.Add(MakeKey(531, FName("InoutFloatB")), 632.5f);
 					StructFloatInout = Items;
 
 					float Mutated = 0.0f;
@@ -1519,12 +1519,12 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				TMap<FMapPrimitiveKey, float> ReturnStructFloat()
 				{
 					TMap<FMapPrimitiveKey, float> Items;
-					Items.Add(MakeKey(540, n"ReturnFloatA"), 541.5f);
-					Items.Add(MakeKey(541, n"ReturnFloatB"), 542.5f);
+					Items.Add(MakeKey(540, FName("ReturnFloatA")), 541.5f);
+					Items.Add(MakeKey(541, FName("ReturnFloatB")), 542.5f);
 
 					float Found = 0.0f;
 					StructFloatReturnPreserved =
-						Items.Find(MakeKey(541, n"ReturnFloatB"), Found)
+						Items.Find(MakeKey(541, FName("ReturnFloatB")), Found)
 						&& Found == 542.5f;
 					return Items;
 				}

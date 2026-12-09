@@ -25,7 +25,7 @@ class UHotReloadChangeClassificationDelegateAddedTarget : UObject
  * @summary HotReload VersionPair After. Adds unused delegate type at module scope.
  */
 /** Delegate FHotReloadChangeClassificationAddedSignal: carries (int Value) for this reload scenario. */
-delegate void FHotReloadChangeClassificationAddedSignal(int Value);
+DECLARE_DYNAMIC_DELEGATE_OneParam(FHotReloadChangeClassificationAddedSignal, int, Value);
 
 UCLASS()
 class UHotReloadChangeClassificationDelegateAddedTarget : UObject

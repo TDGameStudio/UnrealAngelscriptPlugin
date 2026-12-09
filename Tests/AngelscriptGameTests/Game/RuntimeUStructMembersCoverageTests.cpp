@@ -84,7 +84,7 @@ struct FBindFixture_RuntimeUStructMembersCoverageTests_UStructMembersCoverage_0 
 					Data.FloatValue = 3.14f;
 					Data.BoolValue = true;
 					Data.StringValue = "Hello";
-					Data.NameValue = n"TestName";
+					Data.NameValue = FName("TestName");
 					Data.VectorValue = FVector(1.0f, 2.0f, 3.0f);
 					Data.ActorRef = this;
 					Data.IntArray.Add(10);

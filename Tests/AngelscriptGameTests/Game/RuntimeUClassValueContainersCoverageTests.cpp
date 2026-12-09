@@ -340,8 +340,8 @@ bool SetContainsByPath(
 					DoubleArray.Add(4.5);
 					StringArray.Add("First");
 					StringArray.Add("Second");
-					NameArray.Add(n"NameArrayFirst");
-					NameArray.Add(n"NameArraySecond");
+					NameArray.Add(FName("NameArrayFirst"));
+					NameArray.Add(FName("NameArraySecond"));
 					TextArray.Add(FText::FromString("TextFirst"));
 					TextArray.Add(FText::FromString("TextSecond"));
 					VectorArray.Add(FVector(1, 2, 3));
@@ -353,25 +353,25 @@ bool SetContainsByPath(
 					StringSet.Add("SetAlpha");
 					StringSet.Add("SetAlpha");
 					StringSet.Add("SetBeta");
-					NameSet.Add(n"FirstName");
-					NameSet.Add(n"SecondName");
+					NameSet.Add(FName("FirstName"));
+					NameSet.Add(FName("SecondName"));
 					VectorSet.Add(FVector::ForwardVector);
 					VectorSet.Add(FVector::RightVector);
 					IntToStringMap.Add(19, "Nineteen");
 					IntToStringMap.Add(23, "TwentyThree");
-					IntToNameMap.Add(53, n"FiftyThreeName");
-					IntToNameMap.Add(59, n"FiftyNineName");
+					IntToNameMap.Add(53, FName("FiftyThreeName"));
+					IntToNameMap.Add(59, FName("FiftyNineName"));
 					IntToTextMap.Add(37, FText::FromString("ThirtySevenText"));
 					IntToTextMap.Add(41, FText::FromString("FortyOneText"));
-					NameToIntMap.Add(n"Alpha", 29);
-					NameToIntMap.Add(n"Beta", 31);
+					NameToIntMap.Add(FName("Alpha"), 29);
+					NameToIntMap.Add(FName("Beta"), 31);
 					StringToIntMap.Add("ScoreA", 43);
 					StringToIntMap.Add("ScoreB", 47);
-					StringToNameMap.Add("StringNameKey", n"StringNameValue");
+					StringToNameMap.Add("StringNameKey", FName("StringNameValue"));
 					StringToTextMap.Add("StringTextKey", FText::FromString("String Text Value"));
-					NameToStringMap.Add(n"NameStringKey", "Name String Value");
-					NameToTextMap.Add(n"NameTextKey", FText::FromString("Name Text Value"));
-					NameToNameMap.Add(n"OuterName", n"InnerName");
+					NameToStringMap.Add(FName("NameStringKey"), "Name String Value");
+					NameToTextMap.Add(FName("NameTextKey"), FText::FromString("Name Text Value"));
+					NameToNameMap.Add(FName("OuterName"), FName("InnerName"));
 					IntToVectorMap.Add(1, FVector::ForwardVector);
 					IntToVectorMap.Add(2, FVector(6, 7, 8));
 					VectorMapFirstX = IntToVectorMap[1].X;
@@ -822,11 +822,11 @@ bool SetContainsByPath(
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					DirectPayload = MakePayload(11, n"Direct", "DirectLabel");
-					PayloadArray.Add(MakePayload(21, n"ArrayA", "ArrayLabelA"));
-					PayloadArray.Add(MakePayload(22, n"ArrayB", "ArrayLabelB"));
-					PayloadMap.Add(31, MakePayload(31, n"MapA", "MapLabelA"));
-					PayloadMap.Add(32, MakePayload(32, n"MapB", "MapLabelB"));
+					DirectPayload = MakePayload(11, FName("Direct"), "DirectLabel");
+					PayloadArray.Add(MakePayload(21, FName("ArrayA"), "ArrayLabelA"));
+					PayloadArray.Add(MakePayload(22, FName("ArrayB"), "ArrayLabelB"));
+					PayloadMap.Add(31, MakePayload(31, FName("MapA"), "MapLabelA"));
+					PayloadMap.Add(32, MakePayload(32, FName("MapB"), "MapLabelB"));
 				}
 			}
 			)AS");

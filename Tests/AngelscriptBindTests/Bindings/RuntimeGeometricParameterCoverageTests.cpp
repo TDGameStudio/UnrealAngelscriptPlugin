@@ -32,17 +32,17 @@ struct FBindFixture_RuntimeGeometricParameterCoverageTests_GeometricParameterCov
 	{
 
 		FScopedAngelscriptModule ScopedModule(*TestRunner, TEXT("ASCovMathGeom_FunctionParameters"), TEXT(R"AS(
-		FBox TranslateBox(FBox Value, const FVector&in Offset)
+		FBox TranslateBox(FBox Value, const FVector& Offset)
 		{
 			return Value.ShiftBy(Offset);
 		}
 
-		double ReadBoxVolume(const FBox&in Value)
+		double ReadBoxVolume(const FBox& Value)
 		{
 			return Value.GetVolume();
 		}
 
-		double SumBoxArrayVolumes(const TArray<FBox>&in Values)
+		double SumBoxArrayVolumes(const TArray<FBox>& Values)
 		{
 			double Total = 0.0;
 			for (int Index = 0; Index < Values.Num(); ++Index)
@@ -52,7 +52,7 @@ struct FBindFixture_RuntimeGeometricParameterCoverageTests_GeometricParameterCov
 			return Total;
 		}
 
-		double ReadBoxMapVolume(const TMap<int, FBox>&in Values, int Key)
+		double ReadBoxMapVolume(const TMap<int, FBox>& Values, int Key)
 		{
 			if (!Values.Contains(Key))
 			{
@@ -68,12 +68,12 @@ struct FBindFixture_RuntimeGeometricParameterCoverageTests_GeometricParameterCov
 			return FPlane(Value.GetOrigin() + Normal * Offset, Normal);
 		}
 
-		double ReadPlaneDistance(const FPlane&in Value, const FVector&in Point)
+		double ReadPlaneDistance(const FPlane& Value, const FVector& Point)
 		{
 			return Value.PlaneDot(Point);
 		}
 
-		double SumPlaneDistances(const TArray<FPlane>&in Values, const FVector&in Point)
+		double SumPlaneDistances(const TArray<FPlane>& Values, const FVector& Point)
 		{
 			double Total = 0.0;
 			for (int Index = 0; Index < Values.Num(); ++Index)
@@ -83,7 +83,7 @@ struct FBindFixture_RuntimeGeometricParameterCoverageTests_GeometricParameterCov
 			return Total;
 		}
 
-		FIntPoint SumIntPoints(const TArray<FIntPoint>&in Values)
+		FIntPoint SumIntPoints(const TArray<FIntPoint>& Values)
 		{
 			FIntPoint Total;
 			for (int Index = 0; Index < Values.Num(); ++Index)
@@ -93,7 +93,7 @@ struct FBindFixture_RuntimeGeometricParameterCoverageTests_GeometricParameterCov
 			return Total;
 		}
 
-		FIntVector SumIntVectorMap(const TMap<int, FIntVector>&in Values)
+		FIntVector SumIntVectorMap(const TMap<int, FIntVector>& Values)
 		{
 			FIntVector Total;
 			if (Values.Contains(1))
@@ -115,7 +115,7 @@ struct FBindFixture_RuntimeGeometricParameterCoverageTests_GeometricParameterCov
 		}
 
 		{
-			AngelscriptBoundValueTest::FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FBox TranslateBox(FBox, const FVector&in)"));
+			AngelscriptBoundValueTest::FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FBox TranslateBox(FBox, const FVector&)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("TranslateBox should resolve")));
 			if (!Invoker.IsValid())
 			{
@@ -133,7 +133,7 @@ struct FBindFixture_RuntimeGeometricParameterCoverageTests_GeometricParameterCov
 		}
 
 		{
-			AngelscriptBoundValueTest::FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("double ReadBoxVolume(const FBox&in)"));
+			AngelscriptBoundValueTest::FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("double ReadBoxVolume(const FBox&)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("ReadBoxVolume should resolve")));
 			if (!Invoker.IsValid())
 			{
@@ -143,11 +143,11 @@ struct FBindFixture_RuntimeGeometricParameterCoverageTests_GeometricParameterCov
 			const FBox Input(FVector(0, 0, 0), FVector(2, 3, 4));
 			Invoker.AddArgRef(Input);
 			const double Result = Invoker.CallAndReturn<double>(-1.0);
-			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(Result, 24.0, 0.001), TEXT("const FBox&in parameter should read volume")));
+			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(Result, 24.0, 0.001), TEXT("const FBox& parameter should read volume")));
 		}
 
 		{
-			AngelscriptBoundValueTest::FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("double SumBoxArrayVolumes(const TArray<FBox>&in)"));
+			AngelscriptBoundValueTest::FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("double SumBoxArrayVolumes(const TArray<FBox>&)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("SumBoxArrayVolumes should resolve")));
 			if (!Invoker.IsValid())
 			{
@@ -159,11 +159,11 @@ struct FBindFixture_RuntimeGeometricParameterCoverageTests_GeometricParameterCov
 			Values.Add(FBox(FVector(0, 0, 0), FVector(2, 3, 4)));
 			Invoker.AddArgRef(Values);
 			const double Result = Invoker.CallAndReturn<double>(-1.0);
-			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(Result, 30.0, 0.001), TEXT("const TArray<FBox>&in should pass box values")));
+			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(Result, 30.0, 0.001), TEXT("const TArray<FBox>& should pass box values")));
 		}
 
 		{
-			AngelscriptBoundValueTest::FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("double ReadBoxMapVolume(const TMap<int, FBox>&in, int)"));
+			AngelscriptBoundValueTest::FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("double ReadBoxMapVolume(const TMap<int, FBox>&, int)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("ReadBoxMapVolume should resolve")));
 			if (!Invoker.IsValid())
 			{
@@ -176,7 +176,7 @@ struct FBindFixture_RuntimeGeometricParameterCoverageTests_GeometricParameterCov
 			Invoker.AddArgRef(Values);
 			Invoker.AddArg(Key);
 			const double Result = Invoker.CallAndReturn<double>(-1.0);
-			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(Result, 60.0, 0.001), TEXT("const TMap<int, FBox>&in should pass map values")));
+			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(Result, 60.0, 0.001), TEXT("const TMap<int, FBox>& should pass map values")));
 		}
 
 		{
@@ -197,7 +197,7 @@ struct FBindFixture_RuntimeGeometricParameterCoverageTests_GeometricParameterCov
 		}
 
 		{
-			AngelscriptBoundValueTest::FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("double ReadPlaneDistance(const FPlane&in, const FVector&in)"));
+			AngelscriptBoundValueTest::FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("double ReadPlaneDistance(const FPlane&, const FVector&)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("ReadPlaneDistance should resolve")));
 			if (!Invoker.IsValid())
 			{
@@ -209,11 +209,11 @@ struct FBindFixture_RuntimeGeometricParameterCoverageTests_GeometricParameterCov
 			Invoker.AddArgRef(Plane);
 			Invoker.AddArgRef(Point);
 			const double Result = Invoker.CallAndReturn<double>(-1.0);
-			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(Result, 15.0, 0.001), TEXT("const FPlane&in parameter should read plane distance")));
+			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(Result, 15.0, 0.001), TEXT("const FPlane& parameter should read plane distance")));
 		}
 
 		{
-			AngelscriptBoundValueTest::FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("double SumPlaneDistances(const TArray<FPlane>&in, const FVector&in)"));
+			AngelscriptBoundValueTest::FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("double SumPlaneDistances(const TArray<FPlane>&, const FVector&)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("SumPlaneDistances should resolve")));
 			if (!Invoker.IsValid())
 			{
@@ -227,11 +227,11 @@ struct FBindFixture_RuntimeGeometricParameterCoverageTests_GeometricParameterCov
 			Invoker.AddArgRef(Values);
 			Invoker.AddArgRef(Point);
 			const double Result = Invoker.CallAndReturn<double>(-1.0);
-			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(Result, 11.0, 0.001), TEXT("const TArray<FPlane>&in should pass plane values")));
+			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(Result, 11.0, 0.001), TEXT("const TArray<FPlane>& should pass plane values")));
 		}
 
 		{
-			AngelscriptBoundValueTest::FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FIntPoint SumIntPoints(const TArray<FIntPoint>&in)"));
+			AngelscriptBoundValueTest::FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FIntPoint SumIntPoints(const TArray<FIntPoint>&)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("SumIntPoints should resolve")));
 			if (!Invoker.IsValid())
 			{
@@ -244,11 +244,11 @@ struct FBindFixture_RuntimeGeometricParameterCoverageTests_GeometricParameterCov
 			Invoker.AddArgRef(Values);
 			FIntPoint Result;
 			ASSERT_THAT(IsTrue(Invoker.ExecuteAndExtractStruct(Result), TEXT("SumIntPoints should execute")));
-			ASSERT_THAT(AreEqual(FIntPoint(4, 6), Result, TEXT("const TArray<FIntPoint>&in should pass int point values")));
+			ASSERT_THAT(AreEqual(FIntPoint(4, 6), Result, TEXT("const TArray<FIntPoint>& should pass int point values")));
 		}
 
 		{
-			AngelscriptBoundValueTest::FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FIntVector SumIntVectorMap(const TMap<int, FIntVector>&in)"));
+			AngelscriptBoundValueTest::FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FIntVector SumIntVectorMap(const TMap<int, FIntVector>&)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("SumIntVectorMap should resolve")));
 			if (!Invoker.IsValid())
 			{
@@ -261,7 +261,7 @@ struct FBindFixture_RuntimeGeometricParameterCoverageTests_GeometricParameterCov
 			Invoker.AddArgRef(Values);
 			FIntVector Result;
 			ASSERT_THAT(IsTrue(Invoker.ExecuteAndExtractStruct(Result), TEXT("SumIntVectorMap should execute")));
-			ASSERT_THAT(AreEqual(FIntVector(5, 7, 9), Result, TEXT("const TMap<int, FIntVector>&in should pass int vector values")));
+			ASSERT_THAT(AreEqual(FIntVector(5, 7, 9), Result, TEXT("const TMap<int, FIntVector>& should pass int vector values")));
 		}
 	}
 };

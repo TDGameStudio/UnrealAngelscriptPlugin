@@ -13,7 +13,10 @@ class UTrackedObjectA : UObject
 	UPROPERTY()
 	int ValueA;
 
-	default ValueA = 10;
+	UTrackedObjectA()
+	{
+		ValueA = 10;
+	}
 
 	/** Returns the value a. */
 	UFUNCTION()
@@ -35,7 +38,10 @@ class UTrackedObjectB : UObject
 	UPROPERTY()
 	int ValueB;
 
-	default ValueB = 20;
+	UTrackedObjectB()
+	{
+		ValueB = 20;
+	}
 
 	/** Returns the value b. */
 	UFUNCTION()

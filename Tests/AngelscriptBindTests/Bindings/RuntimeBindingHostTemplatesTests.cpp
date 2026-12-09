@@ -45,7 +45,7 @@ namespace
 		IntArray.Method("void Add(int Value)", &HostTemplatesArrayAddInt);
 		FAngelscriptBinds VectorArray = Binds.SpecializeTemplateForTarget("TArray", "FVector");
 		VectorArray.Method("int Num() const", &HostTemplatesArrayNum);
-		VectorArray.Method("void Add(const FVector&in Value)", &HostTemplatesArrayAddVector);
+		VectorArray.Method("void Add(const FVector& Value)", &HostTemplatesArrayAddVector);
 		Binds.SpecializeTemplateForTarget("TArray", "TArray<int>");
 	}
 

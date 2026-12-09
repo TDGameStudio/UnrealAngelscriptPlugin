@@ -80,7 +80,7 @@ struct FBindFixture_RuntimeLinearColorFunctionCoverageTests_LinearColorFunctionC
 	{
 		FRuntimeLiteralFixture GlobalRuntime(*TestRunner);
 		const FString GlobalSource = TEXT(R"AS(
-		float AcceptColorIn(FLinearColor&in c)
+		float AcceptColorIn(FLinearColor& c)
 		{
 			return c.GetLuminance();
 		}
@@ -90,7 +90,7 @@ struct FBindFixture_RuntimeLinearColorFunctionCoverageTests_LinearColorFunctionC
 		if (!Module) return;
 
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("float AcceptColorIn(FLinearColor&in)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("float AcceptColorIn(FLinearColor&)"));
 			FLinearColor Input = FLinearColor::White;
 			Invoker.AddArgRef(Input);
 			const double Result = Invoker.CallAndReturn<double>(0.0);
@@ -105,12 +105,12 @@ struct FBindFixture_RuntimeLinearColorFunctionCoverageTests_LinearColorFunctionC
 	{
 		FRuntimeLiteralFixture GlobalRuntime(*TestRunner);
 		const FString GlobalSource = TEXT(R"AS(
-		void WriteColor(FLinearColor&out c)
+		void WriteColor(FLinearColor& c)
 		{
 			c = FLinearColor(0.25, 0.5, 0.75, 1.0);
 		}
 
-		void WriteMultipleColors(FLinearColor&out a, FLinearColor&out b)
+		void WriteMultipleColors(FLinearColor& a, FLinearColor& b)
 		{
 			a = FLinearColor::Red;
 			b = FLinearColor::Green;
@@ -121,14 +121,14 @@ struct FBindFixture_RuntimeLinearColorFunctionCoverageTests_LinearColorFunctionC
 		if (!Module) return;
 
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteColor(FLinearColor&out)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteColor(FLinearColor&)"));
 			FLinearColor OutValue = FLinearColor::Black;
 			Invoker.AddArgRef(OutValue);
 			ASSERT_THAT(IsTrue(Invoker.Execute(), TEXT("WriteColor should execute")));
 			TestRunner->TestTrue(TEXT("FLinearColor &out parameter"), OutValue.Equals(FLinearColor(0.25f, 0.5f, 0.75f, 1.0f), 0.001f));
 		}
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteMultipleColors(FLinearColor&out, FLinearColor&out)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteMultipleColors(FLinearColor&, FLinearColor&)"));
 			FLinearColor OutA = FLinearColor::Black, OutB = FLinearColor::Black;
 			Invoker.AddArgRef(OutA).AddArgRef(OutB);
 			ASSERT_THAT(IsTrue(Invoker.Execute(), TEXT("WriteMultipleColors should execute")));
@@ -144,7 +144,7 @@ struct FBindFixture_RuntimeLinearColorFunctionCoverageTests_LinearColorFunctionC
 	{
 		FRuntimeLiteralFixture GlobalRuntime(*TestRunner);
 		const FString GlobalSource = TEXT(R"AS(
-		void BrightenColor(FLinearColor&inout c, float amount)
+		void BrightenColor(FLinearColor& c, float amount)
 		{
 			c = c * amount;
 		}
@@ -154,7 +154,7 @@ struct FBindFixture_RuntimeLinearColorFunctionCoverageTests_LinearColorFunctionC
 		if (!Module) return;
 
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void BrightenColor(FLinearColor&inout, float)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void BrightenColor(FLinearColor&, float)"));
 			FLinearColor Value = FLinearColor(0.5f, 0.5f, 0.5f, 1.0f);
 			Invoker.AddArgRef(Value).AddArg(2.0);
 			ASSERT_THAT(IsTrue(Invoker.Execute(), TEXT("BrightenColor should execute")));
@@ -224,7 +224,7 @@ struct FBindFixture_RuntimeLinearColorFunctionCoverageTests_LinearColorFunctionC
 			return Values;
 		}
 
-		FLinearColor SumColorArray(const TArray<FLinearColor>&in Values)
+		FLinearColor SumColorArray(const TArray<FLinearColor>& Values)
 		{
 			FLinearColor Total = FLinearColor::Transparent;
 			for (int Index = 0; Index < Values.Num(); ++Index)
@@ -280,7 +280,7 @@ struct FBindFixture_RuntimeLinearColorFunctionCoverageTests_LinearColorFunctionC
 		{
 			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("int ValidateArrayInput()"));
 			const int32 Result = Invoker.CallAndReturn<int32>(0);
-			ASSERT_THAT(AreEqual(1, Result, TEXT("const TArray<FLinearColor>&in should pass values inside AS")));
+			ASSERT_THAT(AreEqual(1, Result, TEXT("const TArray<FLinearColor>& should pass values inside AS")));
 		}
 		{
 			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FLinearColor ReturnFromFColor(FColor)"));
@@ -364,7 +364,7 @@ struct FBindFixture_RuntimeLinearColorFunctionCoverageTests_LinearColorFunctionC
 				}
 
 				UFUNCTION()
-				void WriteOut(FLinearColor&out result)
+				void WriteOut(FLinearColor& result)
 				{
 					result = FLinearColor::Yellow;
 				}

@@ -697,13 +697,13 @@ void SceneComponentSocketAttachment()
 					DefaultChildAttached = SocketChild.GetAttachParent() == Root;
 					DefaultAttachSocket = SocketChild.GetAttachSocketName();
 
-					RuntimeAttached.AttachToComponent(Root, n"RuntimeSocket",
+					RuntimeAttached.AttachToComponent(Root, FName("RuntimeSocket"),
 						EAttachmentRule::KeepRelative, EAttachmentRule::KeepRelative, EAttachmentRule::KeepRelative, false);
 					RuntimeChildAttached = RuntimeAttached.GetAttachParent() == Root;
 					RuntimeAttachSocket = RuntimeAttached.GetAttachSocketName();
 
 					FVector RootLocation = Root.GetWorldLocation();
-					RootSocketLocationMatchesRoot = Root.GetSocketLocation(n"CoverageSocket").Equals(RootLocation, 0.01f);
+					RootSocketLocationMatchesRoot = Root.GetSocketLocation(FName("CoverageSocket")).Equals(RootLocation, 0.01f);
 
 					FVector ChildLocation = SocketChild.GetWorldLocation();
 					ChildSocketLocationMatchesChild = SocketChild.GetSocketLocation(NAME_None).Equals(ChildLocation, 0.01f);
@@ -780,13 +780,13 @@ void SceneComponentTags()
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Root.ComponentTags.Add(n"RootCoverageTag");
-					Child.ComponentTags.Add(n"SceneCoverageTag");
-					Child.ComponentTags.Add(n"SharedCoverageTag");
+					Root.ComponentTags.Add(FName("RootCoverageTag"));
+					Child.ComponentTags.Add(FName("SceneCoverageTag"));
+					Child.ComponentTags.Add(FName("SharedCoverageTag"));
 
-					RootHasCoverageTag = Root.ComponentHasTag(n"RootCoverageTag");
-					ChildHasCoverageTag = Child.ComponentHasTag(n"SceneCoverageTag");
-					ChildRejectsMissingTag = !Child.ComponentHasTag(n"MissingCoverageTag");
+					RootHasCoverageTag = Root.ComponentHasTag(FName("RootCoverageTag"));
+					ChildHasCoverageTag = Child.ComponentHasTag(FName("SceneCoverageTag"));
+					ChildRejectsMissingTag = !Child.ComponentHasTag(FName("MissingCoverageTag"));
 					RootTagCount = Root.ComponentTags.Num();
 					ChildTagCount = Child.ComponentTags.Num();
 				}

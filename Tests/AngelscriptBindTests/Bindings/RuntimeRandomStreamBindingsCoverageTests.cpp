@@ -312,14 +312,14 @@ public:
 			int NameSeed_CurrentSeed()
 			{
 				FRandomStream S;
-				S.Initialize(n"RandomSeedName");
+				S.Initialize(FName("RandomSeedName"));
 				return (S.GetCurrentSeed() == __EXP_CURRENT_SEED__) ? 1 : 0;
 			}
 
 			int NameSeed_RandRange()
 			{
 				FRandomStream S;
-				S.Initialize(n"RandomSeedName");
+				S.Initialize(FName("RandomSeedName"));
 				return (S.RandRange(1, 1000) == __EXP_FIRST_RANGE__) ? 1 : 0;
 			}
 			)AS");

@@ -94,7 +94,7 @@ struct FBindFixture_RuntimeQuatFunctionCoverageTests_QuatFunctionCoverage_0 : ::
 	{
 		FRuntimeLiteralFixture GlobalRuntime(*TestRunner);
 		const FString GlobalSource = TEXT(R"AS(
-		FVector AcceptQuatIn(FQuat&in q)
+		FVector AcceptQuatIn(FQuat& q)
 		{
 			return q.GetAxisX();
 		}
@@ -104,7 +104,7 @@ struct FBindFixture_RuntimeQuatFunctionCoverageTests_QuatFunctionCoverage_0 : ::
 		if (!Module) return;
 
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FVector AcceptQuatIn(FQuat&in)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FVector AcceptQuatIn(FQuat&)"));
 			FQuat Input = FQuat(FRotator(0, 90, 0));
 			Invoker.AddArgRef(Input);
 			FVector Result = FVector::ZeroVector;
@@ -121,12 +121,12 @@ struct FBindFixture_RuntimeQuatFunctionCoverageTests_QuatFunctionCoverage_0 : ::
 	{
 		FRuntimeLiteralFixture GlobalRuntime(*TestRunner);
 		const FString GlobalSource = TEXT(R"AS(
-		void WriteQuat(FQuat&out q)
+		void WriteQuat(FQuat& q)
 		{
 			q = FQuat(FRotator(0, 90, 0));
 		}
 
-		void WriteMultipleQuats(FQuat&out a, FQuat&out b)
+		void WriteMultipleQuats(FQuat& a, FQuat& b)
 		{
 			a = FQuat::Identity;
 			b = FQuat(FRotator(45, 0, 0));
@@ -137,7 +137,7 @@ struct FBindFixture_RuntimeQuatFunctionCoverageTests_QuatFunctionCoverage_0 : ::
 		if (!Module) return;
 
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteQuat(FQuat&out)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteQuat(FQuat&)"));
 			FQuat OutValue = FQuat::Identity;
 			Invoker.AddArgRef(OutValue);
 			ASSERT_THAT(IsTrue(Invoker.Execute()));
@@ -145,7 +145,7 @@ struct FBindFixture_RuntimeQuatFunctionCoverageTests_QuatFunctionCoverage_0 : ::
 			TestRunner->TestTrue(TEXT("FQuat &out parameter"), OutValue.Equals(Expected, 0.01));
 		}
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteMultipleQuats(FQuat&out, FQuat&out)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteMultipleQuats(FQuat&, FQuat&)"));
 			FQuat OutA = FQuat::Identity, OutB = FQuat::Identity;
 			Invoker.AddArgRef(OutA).AddArgRef(OutB);
 			ASSERT_THAT(IsTrue(Invoker.Execute()));
@@ -162,7 +162,7 @@ struct FBindFixture_RuntimeQuatFunctionCoverageTests_QuatFunctionCoverage_0 : ::
 	{
 		FRuntimeLiteralFixture GlobalRuntime(*TestRunner);
 		const FString GlobalSource = TEXT(R"AS(
-		void InverseQuat(FQuat&inout q)
+		void InverseQuat(FQuat& q)
 		{
 			q = q.Inverse();
 		}
@@ -172,7 +172,7 @@ struct FBindFixture_RuntimeQuatFunctionCoverageTests_QuatFunctionCoverage_0 : ::
 		if (!Module) return;
 
 		{
-			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void InverseQuat(FQuat&inout)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void InverseQuat(FQuat&)"));
 			FQuat Value = FQuat(FRotator(0, 90, 0));
 			FQuat Expected = Value.Inverse();
 			Invoker.AddArgRef(Value);
@@ -300,7 +300,7 @@ struct FBindFixture_RuntimeQuatFunctionCoverageTests_QuatFunctionCoverage_0 : ::
 				}
 
 				UFUNCTION()
-				void WriteOut(FQuat&out result)
+				void WriteOut(FQuat& result)
 				{
 					result = FQuat(FRotator(0, 90, 0));
 				}
@@ -386,7 +386,7 @@ struct FBindFixture_RuntimeQuatFunctionCoverageTests_QuatFunctionCoverage_0 : ::
 				int LastArrayCount = 0;
 
 				UFUNCTION()
-				double ReadConstQuat(const FQuat&in Value)
+				double ReadConstQuat(const FQuat& Value)
 				{
 					return Value.GetAngle();
 				}
@@ -399,7 +399,7 @@ struct FBindFixture_RuntimeQuatFunctionCoverageTests_QuatFunctionCoverage_0 : ::
 				}
 
 				UFUNCTION()
-				int AcceptQuatArray(const TArray<FQuat>&in Values)
+				int AcceptQuatArray(const TArray<FQuat>& Values)
 				{
 					LastArrayCount = Values.Num();
 					LastArrayProduct = FQuat::Identity;
@@ -421,7 +421,7 @@ struct FBindFixture_RuntimeQuatFunctionCoverageTests_QuatFunctionCoverage_0 : ::
 				}
 
 				UFUNCTION()
-				void FillOutQuatArray(TArray<FQuat>&out Result)
+				void FillOutQuatArray(TArray<FQuat>& Result)
 				{
 					Result.Add(FQuat::Identity);
 					Result.Add(FQuat(FVector::UpVector, 1.5707963267948966));
@@ -454,7 +454,7 @@ struct FBindFixture_RuntimeQuatFunctionCoverageTests_QuatFunctionCoverage_0 : ::
 			Invoker.AddParam<FQuat>(Input);
 			const double Result = Invoker.CallAndReturn<double>(0.0);
 			ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(Result, Input.GetAngle(), 0.001),
-				TEXT("const FQuat&in UFUNCTION parameter should read quaternion angle")));
+				TEXT("const FQuat& UFUNCTION parameter should read quaternion angle")));
 		}
 		{
 			const FQuat Input = FQuat(FVector::UpVector, UE_DOUBLE_HALF_PI);
@@ -510,19 +510,19 @@ struct FBindFixture_RuntimeQuatFunctionCoverageTests_QuatFunctionCoverage_0 : ::
 		{
 			FBoundValueUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("FillOutQuatArray"));
 			Invoker.AddParam<TArray<FQuat>>(TArray<FQuat>());
-			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("TArray<FQuat>&out UFUNCTION should execute")));
+			ASSERT_THAT(IsTrue(Invoker.Call(), TEXT("TArray<FQuat>& UFUNCTION should execute")));
 
 			TArray<FQuat> OutValues;
 			ASSERT_THAT(IsTrue(Invoker.ReadParamAfterCall<TArray<FQuat>>(0, OutValues),
-				TEXT("TArray<FQuat>&out UFUNCTION should copy output buffer back")));
-			ASSERT_THAT(AreEqual(2, OutValues.Num(), TEXT("TArray<FQuat>&out should contain two elements")));
-			ASSERT_THAT(IsTrue(OutValues.IsValidIndex(1), TEXT("TArray<FQuat>&out should expose second element")));
+				TEXT("TArray<FQuat>& UFUNCTION should copy output buffer back")));
+			ASSERT_THAT(AreEqual(2, OutValues.Num(), TEXT("TArray<FQuat>& should contain two elements")));
+			ASSERT_THAT(IsTrue(OutValues.IsValidIndex(1), TEXT("TArray<FQuat>& should expose second element")));
 			if (!OutValues.IsValidIndex(1))
 			{
 				return;
 			}
 			ASSERT_THAT(IsTrue(OutValues[1].Equals(FQuat(FVector::UpVector, UE_DOUBLE_HALF_PI), 0.001),
-				TEXT("TArray<FQuat>&out should preserve written quaternion")));
+				TEXT("TArray<FQuat>& should preserve written quaternion")));
 		}
 	}
 };

@@ -78,7 +78,7 @@ struct FBindFixture_RuntimeClassBindingsBasicCoverageTests_ClassBindingsBasicCov
 				UClass ActorClass = FindClass("AActor");
 				TArray<UClass> All;
 				GetAllClasses(All);
-				foreach (UClass C : All)
+				for (UClass C : All)
 				{
 					if (C == ActorClass)
 					{
