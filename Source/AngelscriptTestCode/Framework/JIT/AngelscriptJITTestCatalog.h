@@ -185,8 +185,31 @@ namespace AngelscriptJITTestCatalog
 		const FString& FileTag,
 		const FString& VersionTag,
 		const FString& SourceText,
-		FString& OutReason)
+		FString& OutReason,
+		TConstArrayView<FString> FileTopics = {},
+		TConstArrayView<FString> VersionTopics = {})
 	{
+		auto HasNegativeTopic = [](TConstArrayView<FString> Topics) -> bool
+		{
+			for (const FString& Topic : Topics)
+			{
+				if (Topic.Equals(TEXT("GeneratedCompileFail"), ESearchCase::IgnoreCase)
+					|| Topic.Equals(TEXT("GeneratedRuntimeFail"), ESearchCase::IgnoreCase)
+					|| Topic.Equals(TEXT("CompileFail"), ESearchCase::IgnoreCase)
+					|| Topic.Equals(TEXT("RuntimeFail"), ESearchCase::IgnoreCase))
+				{
+					return true;
+				}
+			}
+			return false;
+		};
+
+		if (HasNegativeTopic(FileTopics) || HasNegativeTopic(VersionTopics))
+		{
+			OutReason = TEXT("StaticFilter:NegativeTopic");
+			return true;
+		}
+
 		auto ContainsAnyCI = [](const FString& Haystack, std::initializer_list<const TCHAR*> Needles) -> bool
 		{
 			for (const TCHAR* Needle : Needles)
@@ -324,7 +347,14 @@ namespace AngelscriptJITTestCatalog
 					const FString SourceText(Utf8Conv.Length(), Utf8Conv.Get());
 
 					FString SkipReason;
-					if (ShouldSkipCorpusByStaticFilter(TopicStr, FileMeta.Tag, VersionTag, SourceText, SkipReason))
+					if (ShouldSkipCorpusByStaticFilter(
+						TopicStr,
+						FileMeta.Tag,
+						VersionTag,
+						SourceText,
+						SkipReason,
+						FileMeta.Topics,
+						Case.GetVersionMeta().Topics))
 					{
 						OutSkipped.Add({ TopicStr, FileMeta.Tag, VersionTag, SkipReason });
 						continue;

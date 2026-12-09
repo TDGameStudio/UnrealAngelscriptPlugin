@@ -17,6 +17,11 @@ from angelscript_test_codegen.discovery import discover_sources
 from angelscript_test_codegen.model import SourceInput
 from angelscript_test_codegen.tag_tree import check_tag_tree, extract_file_header_outline
 from generators.common import (
+    NegativeCase,
+    PositiveCase,
+    PositiveGroup,
+    ScenarioFile,
+    ThemeOutput,
     VersionNode,
     VersionTreeFile,
     annot_breakpoint,
@@ -63,6 +68,7 @@ class GeneratedLanguageCorpusTests(unittest.TestCase):
                 + len(theme.compile_fail_cases)
                 + len(theme.runtime_fail_cases)
                 + len(theme.version_trees)
+                + len(theme.scenario_files)
             )
             self.assertGreaterEqual(total_units, 1, theme.theme)
 
@@ -151,6 +157,117 @@ class GeneratedLanguageCorpusTests(unittest.TestCase):
                     source_path=src.relative_path,
                 )
                 self.assertEqual(diags, (), f"Tag tree error in {src.relative_path}: {diags}")
+
+    def test_scenario_file_rendering_and_discovery(self) -> None:
+        pos_scenario = ScenarioFile(
+            filename="CustomArithmeticScenario.as",
+            summary="Scenario-named positive file decoupled from Positive.as.",
+            kind_topic="GeneratedPositive",
+            positive_groups=(
+                PositiveGroup(
+                    version_tag="custom-add-group",
+                    summary="Verify simple addition in scenario-named file.",
+                    cases=(
+                        PositiveCase(
+                            "AddTwo",
+                            "int AddTwo() { return 20 + 22; }",
+                            "42",
+                        ),
+                    ),
+                ),
+            ),
+            extra_topics=("CustomScenarioTopic",),
+            dual_opt_parity=True,
+        )
+        neg_scenario = ScenarioFile(
+            filename="Subdir/RejectionScenario.as",
+            summary="Scenario-named compile-fail file decoupled from CompileFail.as.",
+            kind_topic="GeneratedCompileFail",
+            negative_cases=(
+                NegativeCase(
+                    version_tag="reject-unknown-symbol",
+                    summary="Reject unresolved identifier in scenario-named file.",
+                    source_code="int Bad() { return MissingIdentifier; }",
+                    extra_topics=("AS4003",),
+                ),
+            ),
+        )
+        theme = ThemeOutput(
+            theme="ScenarioSample",
+            summary="Sample theme emitting ScenarioFile entries.",
+            scenario_files=(pos_scenario, neg_scenario),
+            domain_topic="GeneratedCore",
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "Generated"
+            stats = generate_all.write_generated_corpus(root, [theme])
+            self.assertEqual(stats["files"], 2)
+            self.assertEqual(stats["scenario_files"], 2)
+            self.assertEqual(stats["positive_groups"], 1)
+            self.assertEqual(stats["positive_cases"], 1)
+            self.assertEqual(stats["compile_fail"], 1)
+
+            sources = discover_sources(Path(tmp))
+            rel_paths = [s.relative_path for s in sources]
+            self.assertEqual(
+                rel_paths,
+                [
+                    "Generated/ScenarioSample/CustomArithmeticScenario.as",
+                    "Generated/ScenarioSample/Subdir/RejectionScenario.as",
+                ],
+            )
+
+            pos_parsed = parse_source_file(sources[0])
+            self.assertIn("GeneratedPositive", pos_parsed.topics)
+            self.assertIn("CustomScenarioTopic", pos_parsed.topics)
+            self.assertIn("OptParity", pos_parsed.topics)
+            self.assertEqual(len(pos_parsed.versions), 1)
+            self.assertEqual(pos_parsed.versions[0].tag, "custom-add-group")
+
+            neg_parsed = parse_source_file(sources[1])
+            self.assertIn("GeneratedCompileFail", neg_parsed.topics)
+            self.assertEqual(len(neg_parsed.versions), 1)
+            self.assertIn("AS4003", neg_parsed.versions[0].topics)
+
+            for src in sources:
+                parsed = parse_source_file(src)
+                outline = extract_file_header_outline(src.content.decode("utf-8"))
+                versions = tuple((v.tag, v.parent) for v in parsed.versions)
+                diags = check_tag_tree(
+                    outline,
+                    versions,
+                    require_tree=True,
+                    require_comments=True,
+                    source_path=src.relative_path,
+                )
+                self.assertEqual(diags, (), f"Tag tree error in {src.relative_path}: {diags}")
+
+    def test_version_tree_files_have_known_consumers_no_new_orphans(self) -> None:
+        # Known VersionTreeFile themes consumed by C++ runners (JITParity, HotReload/Graph).
+        known_consumed_themes = {
+            "JITParity",
+            "HotReloadPropertyMatrix",
+            "HotReloadFunctionMatrix",
+            "HotReloadTypeMatrix",
+            "HotReloadMethodSigMatrix",
+            "HotReloadClassStructHierarchy",
+            "HotReloadEnumAndDefaultMatrix",
+            "BlueprintImpactAndReloadProp",
+            "CacheV2InvalidationMatrix",
+            "MultiModuleGraphMatrix",
+            "KahnParallelWaveStress",
+        }
+        unknown_orphans: list[tuple[str, str]] = []
+        for theme in generate_all.collect_active_themes():
+            for vt in theme.version_trees:
+                if theme.theme in known_consumed_themes:
+                    continue
+                unknown_orphans.append((theme.theme, vt.filename))
+        self.assertEqual(
+            unknown_orphans,
+            [],
+            f"Unregistered VersionTreeFile(s) without known C++ consumer: {unknown_orphans}",
+        )
 
 
 if __name__ == "__main__":

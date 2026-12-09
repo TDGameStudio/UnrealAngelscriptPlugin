@@ -1,10 +1,10 @@
 """Offline generator for GCObjectGraphRetention (G6, GeneratedUE).
 
-Covers UE GC root-holder retention topologies:
+Covers UE object-graph reference holder topologies (actual GC sweeps are exercised in C++ GC tests):
 - UObject UPROPERTY strong reference, TArray<UObject>, TMap<FName, UObject>, TSet<UObject>
 - Nested USTRUCT holding UObject reference
 - TWeakObjectPtr non-owning observation
-- Clearing references and re-binding
+- Clearing container/direct references and re-binding a fresh UObject instance
 """
 
 from __future__ import annotations
@@ -73,6 +73,32 @@ int GcRootHolderAllContainers()
 }""",
             "42",
         ),
+        PositiveCase(
+            "GcRootHolderClearAndRebind",
+            """\
+int GcRootHolderClearAndRebind()
+{
+\tUGenGcRootHolder Root = Cast<UGenGcRootHolder>(NewObject(nullptr, UGenGcRootHolder::StaticClass()));
+\tUGenGcPayload First = Cast<UGenGcPayload>(NewObject(Root, UGenGcPayload::StaticClass()));
+\tFirst.Token = 11;
+\tRoot.DirectRef = First;
+\tRoot.ArrayRefs.Add(First);
+\tRoot.MapRefs.Add(FName("Slot"), First);
+\tRoot.SetRefs.Add(First);
+
+\tRoot.DirectRef = nullptr;
+\tRoot.ArrayRefs.Empty();
+\tRoot.MapRefs.Empty();
+\tRoot.SetRefs.Empty();
+
+\tUGenGcPayload Second = Cast<UGenGcPayload>(NewObject(Root, UGenGcPayload::StaticClass()));
+\tSecond.Token = 32;
+\tRoot.DirectRef = Second;
+\tRoot.ArrayRefs.Add(Second);
+\treturn Root.DirectRef.Token + Root.ArrayRefs.Num() * 10 + Root.MapRefs.Num() + Root.SetRefs.Num();
+}""",
+            "42",
+        ),
     )
     return PositiveGroup(
         version_tag="gc-root-holders-retention-graph",
@@ -86,7 +112,7 @@ int GcRootHolderAllContainers()
 def build_theme() -> ThemeOutput:
     return ThemeOutput(
         theme="GCObjectGraphRetention",
-        summary="UE GC root-holder object graph retention matrix across direct, container, struct, and weak refs.",
+        summary="UE object-graph reference holder topology and clear/rebind matrix across direct, container, struct, and weak refs.",
         positive_groups=[_build_gc_retention_group()],
         domain_topic="GeneratedUE",
     )

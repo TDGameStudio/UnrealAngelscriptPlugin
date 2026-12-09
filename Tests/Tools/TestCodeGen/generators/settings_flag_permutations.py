@@ -1,7 +1,7 @@
 """Offline generator for SettingsFlagPermutations (G6, GeneratedUE).
 
-Covers UE target preprocessor flag combinations (`#if EDITOR`, `#if TEST`, `#if RELEASE`,
-`#if !EDITOR`, etc.) and `UCLASS(Config=Game)` / `UPROPERTY(Config)` schema serialization surfaces.
+Covers `UCLASS(Config = Game)` / `UPROPERTY(Config)` schema declarations and constant
+preprocessor conditional evaluation (`#if 1`, `#if !0`, `#if 0 ... #elif 1 ... #else`).
 """
 
 from __future__ import annotations
@@ -42,10 +42,17 @@ int SettingsTargetPreprocessorTruthTable()
 {
 \tint32 Bits = 0;
 #if 1
-\tBits += 40;
+\tBits += 30;
 #endif
 #if !0
 \tBits += 2;
+#endif
+#if 0
+\tBits += 100;
+#elif 1
+\tBits += 10;
+#else
+\tBits += 200;
 #endif
 \treturn Bits;
 }""",
@@ -64,7 +71,7 @@ int SettingsTargetPreprocessorTruthTable()
 def build_theme() -> ThemeOutput:
     return ThemeOutput(
         theme="SettingsFlagPermutations",
-        summary="UAngelscriptSettings Config schema and preprocessor flag permutation matrix.",
+        summary="UCLASS(Config=Game) / UPROPERTY(Config) schema and constant preprocessor conditional matrix.",
         positive_groups=[_build_settings_group()],
         domain_topic="GeneratedUE",
     )

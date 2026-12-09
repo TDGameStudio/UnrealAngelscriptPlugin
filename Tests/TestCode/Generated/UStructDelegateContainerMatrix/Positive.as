@@ -58,6 +58,12 @@ class UGenStructHost : UObject
 		for (int32 V : Data.Scores) Sum += V;
 		return Sum;
 	}
+
+	UFUNCTION()
+	void ScaleInnerKey(FGenInnerData& InOutInner, int32 Factor) const
+	{
+		InOutInner.Key = InOutInner.Key * Factor;
+	}
 }
 
 int UStructContainerRoundTrip()
@@ -83,10 +89,20 @@ int UStructValueCopyIsolation()
 	return A.Scores.Num() * 10 + B.Scores.Num();
 }
 
+int UStructInOutRefMutation()
+{
+	UGenStructHost Host = Cast<UGenStructHost>(NewObject(nullptr, UGenStructHost::StaticClass()));
+	FGenInnerData Local;
+	Local.Key = 7;
+	Host.ScaleInnerKey(Local, 6);
+	return Local.Key;
+}
+
 int VerifyGroup()
 {
 	if (UStructContainerRoundTrip() != (42)) return 1;
 	if (UStructValueCopyIsolation() != (12)) return 2;
+	if (UStructInOutRefMutation() != (42)) return 3;
 	return 0;
 }
 /** @end */

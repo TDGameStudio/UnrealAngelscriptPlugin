@@ -22,6 +22,7 @@ from generators.common import (
     ThemeOutput,
     render_negative_as,
     render_positive_as,
+    render_scenario_file_as,
     render_version_tree_as,
 )
 
@@ -192,6 +193,7 @@ def write_generated_corpus(
         "runtime_fail": 0,
         "version_tree_files": 0,
         "version_nodes": 0,
+        "scenario_files": 0,
     }
     for theme in themes:
         theme_dir = generated_dir / theme.theme
@@ -253,6 +255,25 @@ def write_generated_corpus(
             stats["files"] += 1
             stats["version_tree_files"] += 1
             stats["version_nodes"] += len(tree_file.nodes)
+
+        for scenario in theme.scenario_files:
+            out_path = theme_dir / scenario.filename
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(
+                render_scenario_file_as(theme, scenario),
+                encoding="utf-8",
+                newline="\n",
+            )
+            stats["files"] += 1
+            stats["scenario_files"] += 1
+            if scenario.positive_groups:
+                stats["positive_groups"] += len(scenario.positive_groups)
+                stats["positive_cases"] += sum(len(g.cases) for g in scenario.positive_groups)
+            if scenario.negative_cases:
+                if scenario.kind_topic == "GeneratedCompileFail":
+                    stats["compile_fail"] += len(scenario.negative_cases)
+                elif scenario.kind_topic == "GeneratedRuntimeFail":
+                    stats["runtime_fail"] += len(scenario.negative_cases)
 
     return stats
 

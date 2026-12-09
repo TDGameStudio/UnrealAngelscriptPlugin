@@ -1,6 +1,6 @@
 /**
  * @version v1
- * @summary [Generated/SettingsFlagPermutations] UAngelscriptSettings Config schema and preprocessor flag permutation matrix. (Positive cohesive groups).
+ * @summary [Generated/SettingsFlagPermutations] UCLASS(Config=Game) / UPROPERTY(Config) schema and constant preprocessor conditional matrix. (Positive cohesive groups).
  * @topic Generated
  * @topic SettingsFlagPermutations
  * @topic GeneratedPositive
@@ -42,10 +42,17 @@ int SettingsTargetPreprocessorTruthTable()
 {
 	int32 Bits = 0;
 #if 1
-	Bits += 40;
+	Bits += 30;
 #endif
 #if !0
 	Bits += 2;
+#endif
+#if 0
+	Bits += 100;
+#elif 1
+	Bits += 10;
+#else
+	Bits += 200;
 #endif
 	return Bits;
 }

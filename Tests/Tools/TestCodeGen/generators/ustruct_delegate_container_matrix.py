@@ -1,9 +1,8 @@
 """Offline generator for UStructDelegateContainerMatrix (G2, GeneratedUE).
 
 Covers:
-1. USTRUCT holding primitives, nested USTRUCTs, TArray<T>, TMap<K,V>, TSet<T>, and TOptional<T>.
-2. USTRUCT passed by value, const&, and out/inout reference into UFUNCTIONs.
-3. Dynamic delegate (event) declarations, binding, and invocation on UCLASS hosts.
+1. USTRUCT holding primitives, nested USTRUCTs, TArray<int32>, TMap<FName, int32>, and TSet<int32>.
+2. USTRUCT value-copy isolation and UFUNCTION const& / inout reference parameter passing.
 """
 
 from __future__ import annotations
@@ -52,6 +51,12 @@ class UGenStructHost : UObject
 \t\tfor (int32 V : Data.Scores) Sum += V;
 \t\treturn Sum;
 \t}
+
+\tUFUNCTION()
+\tvoid ScaleInnerKey(FGenInnerData& InOutInner, int32 Factor) const
+\t{
+\t\tInOutInner.Key = InOutInner.Key * Factor;
+\t}
 }"""
 
     cases = (
@@ -85,6 +90,19 @@ int UStructValueCopyIsolation()
 \treturn A.Scores.Num() * 10 + B.Scores.Num();
 }""",
             "12",
+        ),
+        PositiveCase(
+            "UStructInOutRefMutation",
+            """\
+int UStructInOutRefMutation()
+{
+\tUGenStructHost Host = Cast<UGenStructHost>(NewObject(nullptr, UGenStructHost::StaticClass()));
+\tFGenInnerData Local;
+\tLocal.Key = 7;
+\tHost.ScaleInnerKey(Local, 6);
+\treturn Local.Key;
+}""",
+            "42",
         ),
     )
     return PositiveGroup(

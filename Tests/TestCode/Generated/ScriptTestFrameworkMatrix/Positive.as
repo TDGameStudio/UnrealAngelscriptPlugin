@@ -1,6 +1,6 @@
 /**
  * @version v1
- * @summary [Generated/ScriptTestFrameworkMatrix] UAngelscriptTestSuite assertion overloads and Setup/Teardown lifecycle matrix. (Positive cohesive groups).
+ * @summary [Generated/ScriptTestFrameworkMatrix] Script-defined UObject test-suite host assertion helpers and Setup/Teardown lifecycle. (Positive cohesive groups).
  * @topic Generated
  * @topic ScriptTestFrameworkMatrix
  * @topic GeneratedPositive
@@ -37,6 +37,9 @@ class UGenScriptTestHost : UObject
 	bool AssertEq(int32 A, int32 B) const { return A == B; }
 
 	UFUNCTION()
+	bool AssertNeq(int32 A, int32 B) const { return A != B; }
+
+	UFUNCTION()
 	bool AssertNear(float32 A, float32 B, float32 Tol) const
 	{
 		float32 Diff = A - B;
@@ -55,9 +58,21 @@ int TestFrameworkLifecycleAndAsserts()
 	return (b1 ? 20 : 0) + (b2 ? 20 : 0) + Suite.SetupCount + Suite.TeardownCount;
 }
 
+int TestFrameworkMultiCycleNeq()
+{
+	UGenScriptTestHost Suite = Cast<UGenScriptTestHost>(NewObject(nullptr, UGenScriptTestHost::StaticClass()));
+	Suite.OnSetup();
+	bool bNeq = Suite.AssertNeq(10, 20);
+	Suite.OnTeardown();
+	Suite.OnSetup();
+	Suite.OnTeardown();
+	return (bNeq ? 38 : 0) + Suite.SetupCount + Suite.TeardownCount;
+}
+
 int VerifyGroup()
 {
 	if (TestFrameworkLifecycleAndAsserts() != (42)) return 1;
+	if (TestFrameworkMultiCycleNeq() != (42)) return 2;
 	return 0;
 }
 /** @end */

@@ -1,9 +1,8 @@
 """Offline generator for ScriptTestFrameworkMatrix (G5, GeneratedUE).
 
-Covers AngelScript script-side test suite patterns:
-- Assertion helpers (Equals, NotEquals, True, False, Near)
-- Setup / Teardown lifecycle ordering
-- Multiple test cases inside a cohesive UObject-derived suite host
+Covers script-defined UObject test-suite host patterns:
+- Assertion helpers (AssertEq, AssertNeq, AssertNear)
+- Setup / Teardown lifecycle ordering across multiple invocations
 """
 
 from __future__ import annotations
@@ -32,6 +31,9 @@ class UGenScriptTestHost : UObject
 \tbool AssertEq(int32 A, int32 B) const { return A == B; }
 
 \tUFUNCTION()
+\tbool AssertNeq(int32 A, int32 B) const { return A != B; }
+
+\tUFUNCTION()
 \tbool AssertNear(float32 A, float32 B, float32 Tol) const
 \t{
 \t\tfloat32 Diff = A - B;
@@ -55,6 +57,21 @@ int TestFrameworkLifecycleAndAsserts()
 }""",
             "42",
         ),
+        PositiveCase(
+            "TestFrameworkMultiCycleNeq",
+            """\
+int TestFrameworkMultiCycleNeq()
+{
+\tUGenScriptTestHost Suite = Cast<UGenScriptTestHost>(NewObject(nullptr, UGenScriptTestHost::StaticClass()));
+\tSuite.OnSetup();
+\tbool bNeq = Suite.AssertNeq(10, 20);
+\tSuite.OnTeardown();
+\tSuite.OnSetup();
+\tSuite.OnTeardown();
+\treturn (bNeq ? 38 : 0) + Suite.SetupCount + Suite.TeardownCount;
+}""",
+            "42",
+        ),
     )
     return PositiveGroup(
         version_tag="script-test-framework-assertions",
@@ -68,7 +85,7 @@ int TestFrameworkLifecycleAndAsserts()
 def build_theme() -> ThemeOutput:
     return ThemeOutput(
         theme="ScriptTestFrameworkMatrix",
-        summary="UAngelscriptTestSuite assertion overloads and Setup/Teardown lifecycle matrix.",
+        summary="Script-defined UObject test-suite host assertion helpers and Setup/Teardown lifecycle.",
         positive_groups=[_build_test_framework_group()],
         domain_topic="GeneratedUE",
     )

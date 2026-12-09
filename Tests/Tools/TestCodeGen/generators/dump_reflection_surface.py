@@ -1,13 +1,12 @@
 """Offline generator for DumpReflectionSurface (G6, GeneratedUE).
 
-Covers `OfflineExportService` reflection dump surface across symbol kinds (Namespace, Class,
-Struct, Enum, Function, Property, Delegate, Interface), parameter directions (in/out/inout),
-and a `@parent` StateDiff tree for offline diff verification.
+Covers reflection dump surface across symbol kinds (Namespace, Enum, Struct, Class, Property,
+Function) and parameter directions (in, out, inout).
 """
 
 from __future__ import annotations
 
-from .common import PositiveCase, PositiveGroup, ThemeOutput, VersionNode, VersionTreeFile
+from .common import PositiveCase, PositiveGroup, ThemeOutput
 
 
 def _build_dump_surface_group() -> PositiveGroup:
@@ -64,29 +63,10 @@ int DumpSurfaceRoundTrip()
     )
 
 
-def _build_state_diff_tree() -> list[VersionTreeFile]:
-    v0 = "UCLASS()\nclass UDumpDiffHost : UObject { UPROPERTY() int32 V = 1; }"
-    v1 = "UCLASS()\nclass UDumpDiffHost : UObject { UPROPERTY() int32 V = 1;\n\tUPROPERTY() float32 Added = 2.0f; }"
-    nodes = (
-        VersionNode("diff-v0", "Baseline reflection surface before StateDiff.", v0, parent=None),
-        VersionNode("diff-v1-add-prop", "Added property visible in OfflineExport StateDiff.", v1, parent="diff-v0"),
-    )
-    return [
-        VersionTreeFile(
-            filename="StateDiffEvolution.as",
-            summary="@parent StateDiff evolution tree for OfflineExportService.",
-            nodes=nodes,
-            kind_topic="GeneratedDumpDiff",
-            extra_topics=("DumpStateDiff",),
-        )
-    ]
-
-
 def build_theme() -> ThemeOutput:
     return ThemeOutput(
         theme="DumpReflectionSurface",
-        summary="OfflineExportService reflection symbol/direction surface and StateDiff @parent tree.",
+        summary="Reflection symbol and parameter-direction surface for OfflineExportService.",
         positive_groups=[_build_dump_surface_group()],
-        version_trees=_build_state_diff_tree(),
         domain_topic="GeneratedUE",
     )

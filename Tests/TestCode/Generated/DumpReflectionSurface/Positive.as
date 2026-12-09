@@ -1,6 +1,6 @@
 /**
  * @version v1
- * @summary [Generated/DumpReflectionSurface] OfflineExportService reflection symbol/direction surface and StateDiff @parent tree. (Positive cohesive groups).
+ * @summary [Generated/DumpReflectionSurface] Reflection symbol and parameter-direction surface for OfflineExportService. (Positive cohesive groups).
  * @topic Generated
  * @topic DumpReflectionSurface
  * @topic GeneratedPositive

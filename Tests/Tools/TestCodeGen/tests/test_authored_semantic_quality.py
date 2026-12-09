@@ -29,6 +29,8 @@ SYNTHETIC_SCAFFOLD_PATTERN = re.compile(
     r"[FCUA](?:COV|NAV|PERF|MFS|MC|MM|RW|RT|SDK|MOD|TF|ED|GP|DUMP)_\d+_|"
     r"Run_(?:T\d+|JIT|REG|CLI|COV|NAV|PERF|MFS|MC|MM|RW|RT|SDK|MOD|TF|ED|GP|DUMP)_\d+_|"
     r"Verify_(?:PERF|JIT|CC)_\d+_|"
+    r"[FCUA]U[DF]_\d+_|"
+    r"Verify_U[DF]_\d+_|"
     r"InvalidSpecifier_\d+"
     r")"
 )
@@ -43,9 +45,9 @@ class AuthoredSemanticQualityTests(unittest.TestCase):
         offenders: list[str] = []
         for as_file in as_files:
             text = as_file.read_text(encoding="utf-8", errors="ignore")
+            rel = as_file.relative_to(authored_root).as_posix()
             match = SYNTHETIC_SCAFFOLD_PATTERN.search(text)
             if match is not None:
-                rel = as_file.relative_to(authored_root).as_posix()
                 offenders.append(f"{rel} ({match.group(0)})")
         self.assertEqual(
             offenders,

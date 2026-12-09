@@ -1,6 +1,6 @@
 /**
  * @version v1
- * @summary [Generated/GCObjectGraphRetention] UE GC root-holder object graph retention matrix across direct, container, struct, and weak refs. (Positive cohesive groups).
+ * @summary [Generated/GCObjectGraphRetention] UE object-graph reference holder topology and clear/rebind matrix across direct, container, struct, and weak refs. (Positive cohesive groups).
  * @topic Generated
  * @topic GCObjectGraphRetention
  * @topic GeneratedPositive
@@ -73,9 +73,32 @@ int GcRootHolderAllContainers()
 		+ (Root.WeakRef.IsValid() ? 2 : 0);
 }
 
+int GcRootHolderClearAndRebind()
+{
+	UGenGcRootHolder Root = Cast<UGenGcRootHolder>(NewObject(nullptr, UGenGcRootHolder::StaticClass()));
+	UGenGcPayload First = Cast<UGenGcPayload>(NewObject(Root, UGenGcPayload::StaticClass()));
+	First.Token = 11;
+	Root.DirectRef = First;
+	Root.ArrayRefs.Add(First);
+	Root.MapRefs.Add(FName("Slot"), First);
+	Root.SetRefs.Add(First);
+
+	Root.DirectRef = nullptr;
+	Root.ArrayRefs.Empty();
+	Root.MapRefs.Empty();
+	Root.SetRefs.Empty();
+
+	UGenGcPayload Second = Cast<UGenGcPayload>(NewObject(Root, UGenGcPayload::StaticClass()));
+	Second.Token = 32;
+	Root.DirectRef = Second;
+	Root.ArrayRefs.Add(Second);
+	return Root.DirectRef.Token + Root.ArrayRefs.Num() * 10 + Root.MapRefs.Num() + Root.SetRefs.Num();
+}
+
 int VerifyGroup()
 {
 	if (GcRootHolderAllContainers() != (42)) return 1;
+	if (GcRootHolderClearAndRebind() != (42)) return 2;
 	return 0;
 }
 /** @end */

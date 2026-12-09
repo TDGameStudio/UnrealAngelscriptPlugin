@@ -1,6 +1,6 @@
 /**
  * @version v1
- * @summary [Generated/DiagnosticsSemantic] 1-to-1 semantic error and static-analysis diagnostic matrix (AS4003-AS8003) with @range spans. (Compile-fail cases).
+ * @summary [Generated/DiagnosticsSemantic] 1-to-1 semantic error diagnostic matrix (AS4003-AS4450) with @range spans. (Compile-fail cases).
  * @topic Generated
  * @topic DiagnosticsSemantic
  * @topic GeneratedCompileFail

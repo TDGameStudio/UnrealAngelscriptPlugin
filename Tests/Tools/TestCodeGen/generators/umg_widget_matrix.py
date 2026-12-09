@@ -1,7 +1,7 @@
 """Offline generator for UmgWidgetMatrix (G3, GeneratedUE).
 
-Covers UMG Widget & Slate style reflection surface across widget classes, visibility/padding/color
-structs (`FMargin`, `ESlateVisibility`, `FSlateColor`, `FWidgetTransform`), and UUserWidget subclasses.
+Covers Slate layout/style struct properties (`FMargin`, `FLinearColor`) on `UObject` widget
+hosts, including `EditAnywhere`/`BlueprintReadWrite` round-trips and layout helper methods.
 """
 
 from __future__ import annotations
@@ -63,7 +63,7 @@ int UmgSlateColorAndMargin()
 def build_theme() -> ThemeOutput:
     return ThemeOutput(
         theme="UmgWidgetMatrix",
-        summary="UMG widget and Slate style struct property round-trip matrix.",
+        summary="Slate layout/style struct (FMargin, FLinearColor) property round-trip matrix on UObject hosts.",
         positive_groups=[_build_umg_group()],
         domain_topic="GeneratedUE",
     )

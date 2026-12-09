@@ -1,6 +1,6 @@
 /**
  * @version v1
- * @summary [Generated/UmgWidgetMatrix] UMG widget and Slate style struct property round-trip matrix. (Positive cohesive groups).
+ * @summary [Generated/UmgWidgetMatrix] Slate layout/style struct (FMargin, FLinearColor) property round-trip matrix on UObject hosts. (Positive cohesive groups).
  * @topic Generated
  * @topic UmgWidgetMatrix
  * @topic GeneratedPositive

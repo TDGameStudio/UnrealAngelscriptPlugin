@@ -1,15 +1,15 @@
-"""Offline generator for DiagnosticsSemantic (AS4003..AS8006) with exact `@range` spans (G1).
+"""Offline generator for DiagnosticsSemantic (AS4003..AS4450) with exact `@range` spans (G1).
 
-Covers reachable semantic and static-analysis diagnostic codes defined in:
-- `as_diagnostic_catalog.def` (4003-4208, 8001-8006)
-- `as_diagnostic_semantic.def` (4401-4459)
+Covers reachable semantic error diagnostic codes defined in:
+- `as_diagnostic_catalog.def` (4003-4006)
+- `as_diagnostic_semantic.def` (4401-4450)
 
 Each case emits a deterministic `/** @range-begin diag */.../** @range-end diag */` span.
 """
 
 from __future__ import annotations
 
-from .common import NegativeCase, ThemeOutput, VersionNode, VersionTreeFile, annot_range
+from .common import NegativeCase, ThemeOutput, annot_range
 
 
 def _diag_case(code: int, slug: str, desc: str, source: str) -> NegativeCase:
@@ -66,61 +66,10 @@ def _build_semantic_errors() -> list[NegativeCase]:
     return [_diag_case(code, slug, desc, src) for code, slug, desc, src in entries]
 
 
-def _build_warning_and_static_analysis_tree() -> VersionTreeFile:
-    """Warning & static-analysis corpus (AS4201..AS4208, AS8001..AS8005) emitted as annotated versions."""
-    r = lambda text: annot_range("warn", text)
-    nodes = (
-        VersionNode(
-            "warn-as4201-unused",
-            "AS4201: unused local variable warning.",
-            f"int F() {{ int {r('UnusedVar')} = 1; return 0; }}",
-            extra_topics=("AS4201", "Warning"),
-        ),
-        VersionNode(
-            "warn-as4206-switch-missing-enum",
-            "AS4206: switch missing enum cases.",
-            f"enum E {{ A, B, C }}\nint F(E X) {{ {r('switch (X) { case E::A: return 1; }')} return 0; }}",
-            extra_topics=("AS4206", "Warning"),
-        ),
-        VersionNode(
-            "warn-as4208-shadowed-var",
-            "AS4208: shadowed variable in inner scope.",
-            f"int F() {{ int X = 1; {{ int {r('X')} = 2; return X; }} }}",
-            extra_topics=("AS4208", "Warning"),
-        ),
-        VersionNode(
-            "warn-as8001-unreachable",
-            "AS8001: unreachable code after return.",
-            f"int F() {{ return 1; {r('int Dead = 2;')} }}",
-            extra_topics=("AS8001", "StaticAnalysis"),
-        ),
-        VersionNode(
-            "warn-as8002-empty-body",
-            "AS8002: empty control-flow statement body.",
-            f"void F(bool B) {{ if (B) {r(';')} }}",
-            extra_topics=("AS8002", "StaticAnalysis"),
-        ),
-        VersionNode(
-            "warn-as8003-const-branch",
-            "AS8003: constant branch condition.",
-            f"int F() {{ if ({r('true')}) return 1; return 0; }}",
-            extra_topics=("AS8003", "StaticAnalysis"),
-        ),
-    )
-    return VersionTreeFile(
-        filename="WarningsAndStaticChecks.as",
-        summary="Warning and static-analysis diagnostic matrix (AS4201-AS4208, AS8001-AS8003) with @range spans.",
-        nodes=nodes,
-        kind_topic="GeneratedDiagnostics",
-        extra_topics=("DiagnosticsSemantic", "StaticAnalysis"),
-    )
-
-
 def build_theme() -> ThemeOutput:
     return ThemeOutput(
         theme="DiagnosticsSemantic",
-        summary="1-to-1 semantic error and static-analysis diagnostic matrix (AS4003-AS8003) with @range spans.",
+        summary="1-to-1 semantic error diagnostic matrix (AS4003-AS4450) with @range spans.",
         compile_fail_cases=_build_semantic_errors(),
-        version_trees=[_build_warning_and_static_analysis_tree()],
         domain_topic="GeneratedCore",
     )
