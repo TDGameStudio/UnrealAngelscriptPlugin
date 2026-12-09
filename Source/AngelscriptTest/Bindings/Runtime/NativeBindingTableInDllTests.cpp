@@ -1,69 +1,45 @@
 #include "CoreMinimal.h"
 
-#if WITH_DEV_AUTOMATION_TESTS && !UE_BUILD_SHIPPING
+#if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS && !UE_BUILD_SHIPPING
 
+#include "Bindings/Fixtures/ModuleBindingTestFixtures.h"
+#include "Binds/AngelscriptModuleBindingABI.h"
+#include "Core/AngelscriptBinds.h"
 #include "Core/AngelscriptEngine.h"
-#include "FunctionBinding/NativeBindingTableBridge.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/Guid.h"
 #include "Misc/ScopeExit.h"
+#include "RuntimeUhtCoverageTestTypes.h"
 
 #include "StartAngelscriptHeaders.h"
 #include "AngelscriptInclude.h"
 #include "EndAngelscriptHeaders.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
-	FNativeBindingTableInDllEngineNonApiTest,
-	"Angelscript.UnitTest.Bindings.NativeBindingTable.EngineNonApiInDllCall",
+	FModuleBindingInDllRuntimeTest,
+	"Angelscript.UnitTest.Bindings.ModuleBinding.InDllAndFixtureCalls",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 
-bool FNativeBindingTableInDllEngineNonApiTest::RunTest(const FString& Parameters)
+bool FModuleBindingInDllRuntimeTest::RunTest(const FString& Parameters)
 {
-	TestTrue(TEXT("Engine/Module NativeBindingTables should be detected at runtime"), GAngelscriptHasLoadedEngineNativeBindingTables());
+	(void)Parameters;
+	const AngelscriptBindingABI::FModuleBindingTable* TestTable = AngelscriptModuleBindingTestFixtures::GetTestModuleBindingTable();
+	Angelscript_RegisterModuleBindingTableForTesting(TestTable);
+	ON_SCOPE_EXIT { Angelscript_UnregisterModuleBindingTableForTesting(TestTable); };
 
 	const char* Script = R"(
-UCLASS()
-class UInDllTestUserWidget : UUserWidget
+int VerifyModuleBindingRuntimeCalls()
 {
-}
-
-int VerifyInDllNonApiEngineCalls()
-{
-#if WITH_ENGINE_NATIVE_API
-	// 1. Engine non-ENGINE_API non-UFUNCTION methods (UnrealEditor-Engine.dll)
-	UGameUserSettings Settings = NewObject(nullptr, UGameUserSettings::StaticClass());
-	if (Settings == nullptr) return 1;
-	int32 MaxSlots = Settings.GetMaxNumWindowPositionSaveSlots();
-	if (MaxSlots <= 0) return 2;
-
-	UForceFeedbackEffect Effect = NewObject(nullptr, UForceFeedbackEffect::StaticClass());
-	if (Effect == nullptr) return 3;
-	if (Effect.GetDuration() < 0.0f) return 4;
-	if (Effect.GetTotalDevicePropertyDuration() < 0.0f) return 5;
-
-	// 2. Newly scanned Engine UActorComponent / USceneComponent native C++ methods
-	USceneComponent SceneComp = NewObject(nullptr, USceneComponent::StaticClass());
-	if (SceneComp == nullptr) return 8;
-	if (SceneComp.HasBeenCreated()) return 9;
-	if (SceneComp.HasBeenInitialized()) return 10;
-	FVector Loc = SceneComp.GetComponentLocation();
-	if (Loc.X != 0.0 || Loc.Y != 0.0 || Loc.Z != 0.0) return 11;
-
-	// 3. Newly scanned UMG UUserWidget native C++ method (UnrealEditor-UMG.dll)
-	UUserWidget Widget = Cast<UUserWidget>(NewObject(nullptr, UInDllTestUserWidget::StaticClass()));
-	if (Widget == nullptr) return 12;
-	UWidget MissingChild = Widget.GetWidgetFromName(FName("NonExistentChild"));
-	if (MissingChild != nullptr) return 13;
-
-	// 4. AngelscriptRuntime value-struct + field-offset pilot table
-	FClangPilotInternalMetrics M = FClangPilotInternalService::MakeMetrics(3, 4.0);
-	M.AddSample(2);
-	if (M.ComputeWeighted(1.0) != 21.0) return 6;
-
-	FEdge E;
-	E.Count = 42;
-	if (E.Count != 42) return 7;
-	return 0;
+#if WITH_UHT_BINDING
+	if (FModBindService::AddInts(7, 8) != 15) return 1;
+	FModBindSimdVec4 V(1.0f, 2.0f, 3.0f, 4.0f);
+	V.ScaleBy(2.0f);
+	if (V.Z != 6.0f) return 2;
+	// Call a real UHT-generated direct-forwarding UFUNCTION compiled inside UnrealEditor-AngelscriptTestTypes.dll
+	UObject Obj = GetTransientPackage();
+	int32 RealDllRet = UAngelscriptUhtCoverageTestLibrary::SafeDuringConstruction(Obj);
+	if (RealDllRet == -999999) return 3;
+	return 42;
 #else
 	return 99;
 #endif
@@ -79,7 +55,7 @@ int VerifyInDllNonApiEngineCalls()
 	Request.bEnableModuleCache = false;
 
 	FAngelscriptInMemorySource MemSource;
-	MemSource.VirtualPath = TEXT("NativeBindingTableInDllTest.as");
+	MemSource.VirtualPath = TEXT("ModuleBindingInDllTest.as");
 	const int32 Len = FCStringAnsi::Strlen(Script);
 	MemSource.SourceBytes.Append(reinterpret_cast<const uint8*>(Script), Len);
 	Request.InMemorySources.Add(MoveTemp(MemSource));
@@ -94,13 +70,28 @@ int VerifyInDllNonApiEngineCalls()
 		return false;
 	}
 
+	TestTrue(TEXT("Module bindings should be detected at runtime"), GAngelscriptHasLoadedModuleBindings());
+	const int32 TablesWithFixture = Angelscript_GetDiscoveredModuleBindingTableCount();
+	TestTrue(TEXT("Discovered real in-DLL AngelscriptTestTypes table plus fixture table"), TablesWithFixture >= 2);
+	if (const FAngelscriptBindState* BindState = Runtime.GetBindState())
+	{
+		const TMap<FString, FAngelscriptFunctionBinding>* LibMap =
+			BindState->ClassFunctionBindings.Find(UAngelscriptUhtCoverageTestLibrary::StaticClass());
+		const FAngelscriptFunctionBinding* SafeFn = LibMap ? LibMap->Find(TEXT("SafeDuringConstruction")) : nullptr;
+		TestNotNull(TEXT("Real in-DLL AngelscriptTestTypes UFUNCTION injected into ClassFunctionBindings"), SafeFn);
+		if (SafeFn != nullptr)
+		{
+			TestFalse(TEXT("Real in-DLL AngelscriptTestTypes UFUNCTION uses direct native call"), SafeFn->bReflectiveFallbackBound);
+		}
+	}
+
 	asIScriptEngine* ScriptEngine = Runtime.GetScriptEngine();
 	asIScriptFunction* EntryFn = nullptr;
 	for (asUINT i = 0; i < ScriptEngine->GetModuleCount(); ++i)
 	{
 		if (asIScriptModule* Mod = ScriptEngine->GetModuleByIndex(i))
 		{
-			if (asIScriptFunction* Fn = Mod->GetFunctionByName("VerifyInDllNonApiEngineCalls"))
+			if (asIScriptFunction* Fn = Mod->GetFunctionByName("VerifyModuleBindingRuntimeCalls"))
 			{
 				EntryFn = Fn;
 				break;
@@ -120,8 +111,11 @@ int VerifyInDllNonApiEngineCalls()
 	const int Status = Ctx->Execute();
 	TestEqual(TEXT("Execute status"), Status, static_cast<int>(asEXECUTION_FINISHED));
 	const int32 RetVal = static_cast<int32>(Ctx->GetReturnDWord());
-	TestEqual(TEXT("VerifyInDllNonApiEngineCalls return code"), RetVal, 0);
-	return RetVal == 0;
+	TestEqual(TEXT("VerifyModuleBindingRuntimeCalls return code"), RetVal, 42);
+	Angelscript_UnregisterModuleBindingTableForTesting(TestTable);
+	TestEqual(TEXT("Unregistering test table prunes cached count cleanly"),
+		Angelscript_GetDiscoveredModuleBindingTableCount(), TablesWithFixture - 1);
+	return RetVal == 42;
 }
 
-#endif // WITH_DEV_AUTOMATION_TESTS && !UE_BUILD_SHIPPING
+#endif // WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS && !UE_BUILD_SHIPPING

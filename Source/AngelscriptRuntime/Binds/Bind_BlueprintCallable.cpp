@@ -138,6 +138,72 @@ namespace
 
 		return false;
 	}
+
+	asECallConvTypes ResolveDirectMethodCallConv(const FAngelscriptFunctionBinding& FunctionBinding)
+	{
+		if (FunctionBinding.bUsesGenericCall || FunctionBinding.CallConv == EAngelscriptFunctionCallConv::Generic)
+		{
+			return asCALL_GENERIC;
+		}
+		switch (FunctionBinding.CallConv)
+		{
+			case EAngelscriptFunctionCallConv::CdeclObjFirst:
+				return asCALL_CDECL_OBJFIRST;
+			case EAngelscriptFunctionCallConv::Cdecl:
+				return asCALL_CDECL;
+			case EAngelscriptFunctionCallConv::ThisCall:
+			case EAngelscriptFunctionCallConv::Default:
+			default:
+				return asCALL_THISCALL;
+		}
+	}
+
+	bool CanUseDirectNativePointer(
+		const FAngelscriptFunctionBinding* FunctionBinding,
+		const UFunction* Function,
+		const FAngelscriptFunctionSignature& Signature)
+	{
+		if (FunctionBinding == nullptr || !FunctionBinding->FunctionPointer.IsBound())
+		{
+			return false;
+		}
+		// For direct C wrappers injected by module binding tables, verify native arg-slot parity
+		// and receiver ABI compatibility before bypassing reflection fallback
+		if (FunctionBinding->CallConv == EAngelscriptFunctionCallConv::Cdecl
+			|| FunctionBinding->CallConv == EAngelscriptFunctionCallConv::CdeclObjFirst)
+		{
+			const int32 ExpectedNativeArgCount = Signature.ArgumentTypes.Num() + (Signature.bStaticInScript ? 0 : 1);
+			if (FunctionBinding->FunctionCaller.ParameterCount >= 0
+				&& FunctionBinding->FunctionCaller.ParameterCount != ExpectedNativeArgCount)
+			{
+				return false;
+			}
+			// Static UFUNCTIONs exposed as methods (ScriptMixin/ScriptMethod) are bound via asCALL_CDECL_OBJFIRST,
+			// which passes the receiver address in arg0. Only allow direct C wrappers when the C++ first parameter
+			// is a UObject* pointer or by-reference parameter (never a by-value struct like FColor/FName/FIntPoint).
+			if (Signature.bStaticInUnreal && !Signature.bStaticInScript && Function != nullptr)
+			{
+				const FProperty* FirstParam = nullptr;
+				for (TFieldIterator<FProperty> It(Function); It; ++It)
+				{
+					const FProperty* Prop = *It;
+					if (Prop->HasAnyPropertyFlags(CPF_Parm) && !Prop->HasAnyPropertyFlags(CPF_ReturnParm))
+					{
+						FirstParam = Prop;
+						break;
+					}
+				}
+				const bool bIsPointerOrRefReceiver = FirstParam != nullptr
+					&& (CastField<FObjectPropertyBase>(FirstParam) != nullptr
+						|| FirstParam->HasAnyPropertyFlags(CPF_ReferenceParm | CPF_OutParm));
+				if (!bIsPointerOrRefReceiver)
+				{
+					return false;
+				}
+			}
+		}
+		return true;
+	}
 }
 
 // Bind a native function to angelscript, provided all
@@ -162,19 +228,25 @@ void BindBlueprintCallable(
 
 	UClass* OwningClass = CastChecked<UClass>(Function->GetOuter());
 	FAngelscriptFunctionBinding* FunctionBinding = nullptr;
+	FString FunctionName;
 
 	if (OwningClass != nullptr)
 	{
-		FString Name = Function->GetFName().ToString();
-		auto* map = Binds.GetTargetBindState().ClassFunctionBindings.Find(OwningClass);
+		FunctionName = Function->GetFName().ToString();
+		auto* Map = Binds.GetTargetBindState().ClassFunctionBindings.Find(OwningClass);
 
-		if (map)
-			FunctionBinding = map->Find(Name);
+		if (Map)
+		{
+			FunctionBinding = Map->Find(FunctionName);
+		}
 	}
 
-	// Don't bind functions without a native pointer
-	if (FunctionBinding == nullptr)
+	// When no direct binding entry is registered (e.g. Reflection mode or unconfigured module),
+	// flow straight into reflection fallback with zero dummy placeholders
+	if (FunctionBinding == nullptr && !ShouldBindBlueprintCallableReflectionFallback(Function))
+	{
 		return;
+	}
 
 #if AS_USE_BIND_DB
 	FAngelscriptFunctionSignature Signature;
@@ -188,17 +260,18 @@ void BindBlueprintCallable(
 		return;
 #endif
 
-	auto* DirectNativePointer = &FunctionBinding->FunctionPointer;
-	const bool bHasDirectNativePointer = DirectNativePointer != nullptr && DirectNativePointer->IsBound();
+	const bool bHasDirectNativePointer = CanUseDirectNativePointer(FunctionBinding, Function, Signature);
 	if (!bHasDirectNativePointer)
 	{
+		FAngelscriptFunctionBinding LocalReflectiveBinding;
+		FAngelscriptFunctionBinding& TargetBinding = (FunctionBinding != nullptr) ? *FunctionBinding : LocalReflectiveBinding;
 		FAngelscriptBoundFunction PrimaryBinding;
 		if (!BindBlueprintCallableReflectionFallback(
 			Binds,
 			InType,
 			Function,
 			Signature,
-			*FunctionBinding,
+			TargetBinding,
 			PrimaryBinding))
 		{
 			return;
@@ -216,6 +289,7 @@ void BindBlueprintCallable(
 		return;
 	}
 
+	auto* DirectNativePointer = &FunctionBinding->FunctionPointer;
 	FunctionBinding->bReflectiveFallbackBound = false;
 	if (IsEquivalentScriptSignatureAlreadyBound(Binds, InType, Signature))
 	{
@@ -228,10 +302,11 @@ void BindBlueprintCallable(
 	FMemory::Memcpy(&ASFuncPtr, DirectNativePointer, sizeof(asSFuncPtr));
 
 	// Actually bind into angelscript engine
-	const asECallConvTypes GlobalBindingCallConv = FunctionBinding->bUsesGenericCall ? asCALL_GENERIC : asCALL_CDECL;
-	const asECallConvTypes BindingCallConv = FunctionBinding->bUsesGenericCall ? asCALL_GENERIC : asCALL_THISCALL;
-	const ASAutoCaller::FunctionCaller BindingCaller = FunctionBinding->bUsesGenericCall ? ASAutoCaller::FunctionCaller::Make() : FunctionBinding->FunctionCaller;
-	void* BindingUserData = FunctionBinding->bUsesGenericCall ? FunctionBinding->UserData : nullptr;
+	const bool bIsGeneric = FunctionBinding->bUsesGenericCall || FunctionBinding->CallConv == EAngelscriptFunctionCallConv::Generic;
+	const asECallConvTypes GlobalBindingCallConv = bIsGeneric ? asCALL_GENERIC : asCALL_CDECL;
+	const asECallConvTypes BindingCallConv = ResolveDirectMethodCallConv(*FunctionBinding);
+	const ASAutoCaller::FunctionCaller BindingCaller = bIsGeneric ? ASAutoCaller::FunctionCaller::Make() : FunctionBinding->FunctionCaller;
+	void* BindingUserData = bIsGeneric ? FunctionBinding->UserData : nullptr;
 	FAngelscriptBoundFunction PrimaryBinding;
 
 	if (Signature.bStaticInScript)
@@ -265,16 +340,13 @@ void BindBlueprintCallable(
 			Signature.ClassName,
 			Signature.Declaration,
 			ASFuncPtr,
-			FunctionBinding->bUsesGenericCall ? asCALL_GENERIC : asCALL_CDECL_OBJFIRST,
+			bIsGeneric ? asCALL_GENERIC : asCALL_CDECL_OBJFIRST,
 			BindingCaller,
 			BindingUserData);
 		Signature.ModifyScriptFunction(PrimaryBinding);
 	}
 	else
 	{
-		//auto caller = ASAutoCaller::FunctionCaller::Make();
-		//caller.MethodPtr = DirectNativePointer;
-		// Member methods should be bound as THISCALL
 		PrimaryBinding = Binds.BindMethodDirectForTarget(
 			InType->GetAngelscriptTypeName(),
 			Signature.Declaration,
@@ -336,9 +408,11 @@ void BindBlueprintCallable_Prepare(
 		FString Name = Function->GetFName().ToString();
 		auto* Map = Binds.GetTargetBindState().ClassFunctionBindings.Find(OwningClass);
 		if (Map)
+		{
 			FunctionBinding = Map->Find(Name);
+		}
 	}
-	if (FunctionBinding == nullptr)
+	if (FunctionBinding == nullptr && !ShouldBindBlueprintCallableReflectionFallback(Function))
 	{
 		return;
 	}
@@ -361,7 +435,7 @@ void BindBlueprintCallable_Prepare(
 // prepare/commit split. The caller is responsible for filling Prep with:
 //   - Function           (UFunction*, non-null, FUNC_Native, not skipped)
 //   - Signature          (already InitFromFunction'd, bAllTypesValid == true)
-//   - CachedBinding      (target BindState ClassFunctionBindings lookup result, non-null)
+//   - CachedBinding      (target BindState ClassFunctionBindings lookup result, nullable for reflection fallback)
 //   - Kind == Callable
 // This function only performs the AS Engine register half (must run on GameThread).
 void BindBlueprintCallable_FromPrep(
@@ -374,22 +448,23 @@ void BindBlueprintCallable_FromPrep(
 	FAngelscriptFunctionBinding* FunctionBinding = Prep.CachedBinding;
 	FAngelscriptFunctionSignature& Signature = Prep.Signature;
 
-	if (Function == nullptr || FunctionBinding == nullptr)
+	if (Function == nullptr)
 	{
 		return;
 	}
 
-	auto* DirectNativePointer = &FunctionBinding->FunctionPointer;
-	const bool bHasDirectNativePointer = DirectNativePointer != nullptr && DirectNativePointer->IsBound();
+	const bool bHasDirectNativePointer = CanUseDirectNativePointer(FunctionBinding, Function, Signature);
 	if (!bHasDirectNativePointer)
 	{
+		FAngelscriptFunctionBinding LocalReflectiveBinding;
+		FAngelscriptFunctionBinding& TargetBinding = (FunctionBinding != nullptr) ? *FunctionBinding : LocalReflectiveBinding;
 		FAngelscriptBoundFunction PrimaryBinding;
 		if (!BindBlueprintCallableReflectionFallback(
 			Binds,
 			InType,
 			Function,
 			Signature,
-			*FunctionBinding,
+			TargetBinding,
 			PrimaryBinding))
 		{
 			return;
@@ -401,6 +476,7 @@ void BindBlueprintCallable_FromPrep(
 		return;
 	}
 
+	auto* DirectNativePointer = &FunctionBinding->FunctionPointer;
 	FunctionBinding->bReflectiveFallbackBound = false;
 	if (IsEquivalentScriptSignatureAlreadyBound(Binds, InType, Signature))
 	{
@@ -411,10 +487,11 @@ void BindBlueprintCallable_FromPrep(
 	static_assert(sizeof(asSFuncPtr) == sizeof(FGenericFuncPtr), "FGenericFuncPtr must be the same struct as asSFuncPtr");
 	FMemory::Memcpy(&ASFuncPtr, DirectNativePointer, sizeof(asSFuncPtr));
 
-	const asECallConvTypes GlobalBindingCallConv = FunctionBinding->bUsesGenericCall ? asCALL_GENERIC : asCALL_CDECL;
-	const asECallConvTypes BindingCallConv = FunctionBinding->bUsesGenericCall ? asCALL_GENERIC : asCALL_THISCALL;
-	const ASAutoCaller::FunctionCaller BindingCaller = FunctionBinding->bUsesGenericCall ? ASAutoCaller::FunctionCaller::Make() : FunctionBinding->FunctionCaller;
-	void* BindingUserData = FunctionBinding->bUsesGenericCall ? FunctionBinding->UserData : nullptr;
+	const bool bIsGeneric = FunctionBinding->bUsesGenericCall || FunctionBinding->CallConv == EAngelscriptFunctionCallConv::Generic;
+	const asECallConvTypes GlobalBindingCallConv = bIsGeneric ? asCALL_GENERIC : asCALL_CDECL;
+	const asECallConvTypes BindingCallConv = ResolveDirectMethodCallConv(*FunctionBinding);
+	const ASAutoCaller::FunctionCaller BindingCaller = bIsGeneric ? ASAutoCaller::FunctionCaller::Make() : FunctionBinding->FunctionCaller;
+	void* BindingUserData = bIsGeneric ? FunctionBinding->UserData : nullptr;
 	FAngelscriptBoundFunction PrimaryBinding;
 
 	if (Signature.bStaticInScript)
@@ -445,7 +522,7 @@ void BindBlueprintCallable_FromPrep(
 			Signature.ClassName,
 			Signature.Declaration,
 			ASFuncPtr,
-			FunctionBinding->bUsesGenericCall ? asCALL_GENERIC : asCALL_CDECL_OBJFIRST,
+			bIsGeneric ? asCALL_GENERIC : asCALL_CDECL_OBJFIRST,
 			BindingCaller,
 			BindingUserData);
 		Signature.ModifyScriptFunction(PrimaryBinding);

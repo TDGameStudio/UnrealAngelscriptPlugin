@@ -1,3 +1,5 @@
+#include "CoreMinimal.h"
+#if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 #include "CQTest.h"
 #include "Core/AngelscriptEngine.h"
 #include "Core/AngelscriptSubsystem.h"
@@ -31,7 +33,6 @@
 #include "UObject/StrongObjectPtr.h"
 #include "UObject/UnrealType.h"
 
-#if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 namespace AngelscriptSubsystemBindingTests
 {
     struct FSubsystemFixture

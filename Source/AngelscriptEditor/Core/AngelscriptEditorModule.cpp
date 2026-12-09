@@ -122,24 +122,21 @@ namespace
 		return EAngelscriptEngineDistribution::Unknown;
 	}
 
-	bool ValidateFunctionBindingMethod()
+	bool ValidateBindingMode()
 	{
-		UAngelscriptCompileOptions* CompileOptions = GetMutableDefault<UAngelscriptCompileOptions>();
-		if (CompileOptions->FunctionBindingMethod != EAngelscriptFunctionBindingMethod::NativeModuleFunctionAddress || ClassifyEngineDistribution() == EAngelscriptEngineDistribution::SourceBuilt)
+		const UAngelscriptCompileOptions* CompileOptions = GetDefault<UAngelscriptCompileOptions>();
+		if (CompileOptions->BindingMode != EAngelscriptBindingMode::UHTGenerated
+			|| ClassifyEngineDistribution() == EAngelscriptEngineDistribution::SourceBuilt)
 		{
 			return true;
 		}
 
-		CompileOptions->FunctionBindingMethod = EAngelscriptFunctionBindingMethod::None;
-		FMessageDialog::Open(
-			EAppMsgType::Ok,
-			FText::Format(
-				NSLOCTEXT(
-					"Angelscript",
-					"AngelscriptNativeModuleFunctionAddressRequiresSourceEngine",
-					"NativeModuleFunctionAddress binding requires a source engine. The current engine cannot compile target-module function binding shards:\n{0}\n\nThe option has been reset to None and your change was not saved."),
-				FText::FromString(FPaths::EngineDir())));
-		return false;
+		UE_LOG(
+			LogTemp,
+			Warning,
+			TEXT("Angelscript UHTGenerated bindings on an Installed Build will skip read-only engine modules and fall back to Reflection; writable project modules remain eligible (%s)."),
+			*FPaths::EngineDir());
+		return true;
 	}
 
 	IDirectoryWatcher* ResolveDirectoryWatcher()
@@ -659,8 +656,14 @@ void FAngelscriptEditorModule::StartupModule()
 	);
 	if (CompileOptionsSection.IsValid())
 	{
-		CompileOptionsSection->OnModified().BindStatic(&ValidateFunctionBindingMethod);
+		CompileOptionsSection->OnModified().BindStatic(&ValidateBindingMode);
 	}
+	SettingsModule.RegisterSettings(
+		"Project", "Plugins", "AngelscriptBindingRules",
+		NSLOCTEXT("Angelscript", "AngelscriptBindingRulesTitle", "Angelscript Binding Rules"),
+		NSLOCTEXT("Angelscript", "AngelscriptBindingRulesDescription", "Module list and 4-layer whitelist/blacklist rules for UHT-generated Angelscript bindings."),
+		GetMutableDefault<UAngelscriptBindingRules>()
+	);
 }
 
 void FAngelscriptEditorModule::ShowCreateBlueprintPopup(UASClass* Class)
@@ -860,6 +863,7 @@ void FAngelscriptEditorModule::ShutdownModule()
 	{
 		SettingsModule->UnregisterSettings("Project", "Plugins", "Angelscript");
 		SettingsModule->UnregisterSettings("Project", "Plugins", "AngelscriptCompileOptions");
+		SettingsModule->UnregisterSettings("Project", "Plugins", "AngelscriptBindingRules");
 	}
 }
 

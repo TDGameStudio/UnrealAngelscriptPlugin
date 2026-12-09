@@ -128,8 +128,8 @@ namespace AngelscriptOfflineContract
 #endif
 			);
 			Manifest.FeatureFlags.Add(
-				TEXT("nativeModuleFunctionAddress"),
-#if WITH_ANGELSCRIPT_NATIVE_MODULE_FUNCTION_ADDRESS
+				TEXT("uhtBinding"),
+#if WITH_UHT_BINDING
 				true
 #else
 				false

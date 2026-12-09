@@ -1,6 +1,9 @@
 #include "BindTestHarness.h"
 
+#include "../../../Source/AngelscriptTest/Bindings/Fixtures/ModuleBindingTestFixtures.h"
+#include "Binds/AngelscriptModuleBindingABI.h"
 #include "Core/AngelscriptEngine.h"
+#include "Core/AngelscriptType.h"
 #include "Misc/Guid.h"
 #include "Misc/ScopeExit.h"
 
@@ -9,22 +12,44 @@
 #include "EndAngelscriptHeaders.h"
 
 #if WITH_ANGELSCRIPT_TESTS && !UE_BUILD_SHIPPING
-namespace ClangNativeBindingPipelineTests_Private
+namespace ModuleBindingPipelineTests_Private
 {
-	static int32 CompileAndRunScript(const char* SourceText, const char* EntryName, FString& OutDiag)
+	static int32 CompileAndRunScript(
+		const char* SourceText,
+		const char* EntryName,
+		bool bRegisterTestTable,
+		FString& OutDiag,
+		bool* OutLoadedDuringRun = nullptr)
 	{
 		OutDiag.Reset();
+		if (OutLoadedDuringRun != nullptr)
+		{
+			*OutLoadedDuringRun = false;
+		}
+		const AngelscriptBindingABI::FModuleBindingTable* TestTable =
+			bRegisterTestTable ? AngelscriptModuleBindingTestFixtures::GetTestModuleBindingTable() : nullptr;
+		if (TestTable != nullptr)
+		{
+			Angelscript_RegisterModuleBindingTableForTesting(TestTable);
+		}
+		ON_SCOPE_EXIT
+		{
+			if (TestTable != nullptr)
+			{
+				Angelscript_UnregisterModuleBindingTableForTesting(TestTable);
+			}
+		};
 
 		FAngelscriptEngineStartupRequest Request;
 		Request.bHostModulesReady = true;
 		Request.bEngineInitialized = true;
 		Request.ScriptPackageName = FString::Printf(
-			TEXT("/Script/AngelscriptClangBindTest_%s"),
+			TEXT("/Script/AngelscriptModBindTest_%s"),
 			*FGuid::NewGuid().ToString(EGuidFormats::Digits));
 		Request.bEnableModuleCache = false;
 
 		FAngelscriptInMemorySource MemSource;
-		MemSource.VirtualPath = TEXT("ClangBindPipelineTest.as");
+		MemSource.VirtualPath = TEXT("ModuleBindingPipelineTest.as");
 		const int32 Len = FCStringAnsi::Strlen(SourceText);
 		MemSource.SourceBytes.Append(reinterpret_cast<const uint8*>(SourceText), Len);
 		Request.InMemorySources.Add(MoveTemp(MemSource));
@@ -37,6 +62,10 @@ namespace ClangNativeBindingPipelineTests_Private
 		{
 			OutDiag = Runtime.GetDiagnostic();
 			return -1000;
+		}
+		if (OutLoadedDuringRun != nullptr)
+		{
+			*OutLoadedDuringRun = GAngelscriptHasLoadedModuleBindings();
 		}
 
 		asIScriptEngine* ScriptEngine = Runtime.GetScriptEngine();
@@ -90,87 +119,110 @@ namespace ClangNativeBindingPipelineTests_Private
 	}
 }
 
-TEST_CASE("AngelscriptBind.ClangNativeBindingPipeline.InternalNonUFunctionStructAndService", "[Bindings][ClangBind]")
+TEST_CASE("AngelscriptBind.ModuleBinding.SoADirectForwardingABIAndGlobals", "[Bindings][ModuleBinding]")
 {
 	const char* Script = R"(
-int TestClangPilot()
+int TestModuleBindingABI()
 {
-	FClangPilotInternalMetrics M = FClangPilotInternalService::MakeMetrics(4, 2.5);
-	if (M.Count != 4 || M.Scale != 2.5 || !M.bActive) return 1;
+	if (FModBindService::AddInts(19, 23) != 42) return 1;
 
-	M.AddSample(6);
-	if (M.Count != 10) return 2;
+	FVector Offset(2.5, 3.5, 7.0);
+	int32 Delta = 10;
+	float64 Mixed = FModBindService::MixNumbers(1.5f, 4.0, Offset, Delta);
+	if (Mixed != 11.5 || Delta != 17) return 2;
 
-	float64 Weighted = M.ComputeWeighted(5.0);
-	if (Weighted != 30.0) return 3;
+	FString Joined = FModBindService::ConcatStrings("Hello", "SoA");
+	if (Joined != "Hello:SoA") return 3;
 
-	FClangPilotInternalMetrics CopyM(M);
-	if (CopyM.Count != 10 || CopyM.Scale != 2.5) return 4;
+	FModBindUniqueHandle Handle;
+	if (Handle.OverloadedTag(FName("TagA")) != 100) return 4;
+	if (Handle.OverloadedTag(15) != 30) return 5;
+	if (Handle.GetId() != 77) return 6;
+	if (Handle.ReadOnlyStamp != 42.5) return 7;
+	if (Handle.GetProtectedScore() != 15) return 8;
+	if (Handle.GetSecretCode() != 9001) return 9;
+	Handle.ResetSecretCode();
+	if (Handle.GetSecretCode() != 0) return 10;
 
-	CopyM.Reset();
-	if (CopyM.Count != 0 || CopyM.Scale != 1.0) return 5;
-
-	int32 Checksum = FClangPilotInternalService::ComputeChecksum(10, 5);
-	if (Checksum != ((10 * 31) ^ (5 + 17))) return 6;
-
-	float64 Clamped = FClangPilotInternalService::ClampRange(42.0, 0.0, 10.0);
-	if (Clamped != 10.0) return 7;
+	if (!ModBind_IsReady()) return 11;
+	if (GFixtureGlobalCounter != 123456789) return 12;
+	if (ModBindConfig::MaxSlots != 64) return 13;
+	if (ModBindConfig::GetMaxRetries() != 7) return 14;
+	if (ModBindMath::ClampF32(-5.0f, 0.0f, 10.0f) != 0.0f) return 15;
 
 	return 0;
 }
 )";
 
 	FString Diag;
-	const int32 Result = ClangNativeBindingPipelineTests_Private::CompileAndRunScript(Script, "TestClangPilot", Diag);
+	bool bLoadedDuringRun = false;
+	const int32 Ret = ModuleBindingPipelineTests_Private::CompileAndRunScript(
+		Script, "TestModuleBindingABI", true, Diag, &bLoadedDuringRun);
 	INFO(TCHAR_TO_UTF8(*Diag));
-	REQUIRE(Result == 0);
+	CHECK(Ret == 0);
+	CHECK(bLoadedDuringRun);
+	CHECK_FALSE(GAngelscriptHasLoadedModuleBindings());
 }
 
-TEST_CASE("AngelscriptBind.ClangNativeBindingPipeline.EngineEdgeNonUStruct", "[Bindings][ClangBind]")
+TEST_CASE("AngelscriptBind.ModuleBinding.PureCppSimdStructAndTArrayLifecycle", "[Bindings][ModuleBinding]")
 {
+	AngelscriptModuleBindingTestFixtures::GScopedCounterLiveInstances.store(0, std::memory_order_relaxed);
+
 	const char* Script = R"(
-int TestEngineEdge()
+int TestStructAndTArray()
 {
-	FEdge Edge;
-	Edge.Count = 7;
-	if (Edge.Count != 7) return 1;
+	FModBindSimdVec4 A(1.0f, 2.0f, 3.0f, 4.0f);
+	FModBindSimdVec4 B(A);
+	if (!(A == B)) return 1;
+	B.ScaleBy(3.0f);
+	if (B.X != 3.0f || B.Y != 6.0f || B.Z != 9.0f || B.W != 12.0f) return 2;
+	if (A.ComputeDot(B) != 90.0f) return 3;
 
-	FEdge CopyEdge(Edge);
-	if (CopyEdge.Count != 7) return 2;
+	A.SetbArmed(true);
+	A.SetModeBits(6);
+	if (!A.GetbArmed() || A.GetModeBits() != 6) return 4;
 
-	FEdge Assigned;
-	Assigned.Count = 99;
-	Assigned = CopyEdge;
-	if (Assigned.Count != 7) return 3;
+	UObject Obj = GetTransientPackage();
+	A.SetOwnerObj(Obj);
+	if (A.GetOwnerObj() != Obj) return 5;
 
-	return 0;
+	{
+		TArray<FModBindScopedCounter> Items;
+		for (int32 i = 0; i < 20; ++i)
+		{
+			Items.Add(FModBindScopedCounter(i + 1));
+		}
+		if (Items.Num() != 20 || Items[19].Tag != 20) return 6;
+		TArray<FModBindScopedCounter> CopyItems = Items;
+		if (CopyItems.Num() != 20 || CopyItems[0].Tag != 1) return 7;
+	}
+	return 42;
 }
 )";
 
 	FString Diag;
-	const int32 Result = ClangNativeBindingPipelineTests_Private::CompileAndRunScript(Script, "TestEngineEdge", Diag);
+	const int32 Ret = ModuleBindingPipelineTests_Private::CompileAndRunScript(Script, "TestStructAndTArray", true, Diag);
 	INFO(TCHAR_TO_UTF8(*Diag));
-	REQUIRE(Result == 0);
+	CHECK(Ret == 42);
+	CHECK(AngelscriptModuleBindingTestFixtures::GScopedCounterLiveInstances.load(std::memory_order_relaxed) == 0);
 }
 
-TEST_CASE("AngelscriptBind.ClangNativeBindingPipeline.WithEngineNativeApiMacroGuard", "[Bindings][ClangBind]")
+TEST_CASE("AngelscriptBind.ModuleBinding.ReflectionFallbackZeroPlaceholders", "[Bindings][ModuleBinding]")
 {
-	// In standalone AngelscriptBindTests (no Engine DLL loaded), WITH_ENGINE_NATIVE_API must evaluate to false
-	// so scripts fall back cleanly to the #else branch (matching Installed/non-source-engine builds).
 	const char* Script = R"(
-int TestWithEngineNativeApiMacro()
+int TestZeroPlaceholderFallback()
 {
-#if WITH_ENGINE_NATIVE_API
-	return 1;
-#else
-	return 0;
-#endif
+	UClass ActorCls = AActor::StaticClass();
+	if (ActorCls == nullptr) return 1;
+	UObject Obj = GetTransientPackage();
+	if (Obj == nullptr) return 2;
+	return 42;
 }
 )";
 
 	FString Diag;
-	const int32 Result = ClangNativeBindingPipelineTests_Private::CompileAndRunScript(Script, "TestWithEngineNativeApiMacro", Diag);
+	const int32 Ret = ModuleBindingPipelineTests_Private::CompileAndRunScript(Script, "TestZeroPlaceholderFallback", false, Diag);
 	INFO(TCHAR_TO_UTF8(*Diag));
-	REQUIRE(Result == 0);
+	CHECK(Ret == 42);
 }
-#endif
+#endif // WITH_ANGELSCRIPT_TESTS && !UE_BUILD_SHIPPING

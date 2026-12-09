@@ -7,7 +7,7 @@
 #include "Components/SceneComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
-#include "FunctionBinding/NativeBindingTableBridge.h"
+#include "Binds/AngelscriptModuleBindingABI.h"
 #include "GameFramework/Actor.h"
 #include "HAL/CriticalSection.h"
 #include "HAL/FileManager.h"
@@ -269,7 +269,7 @@ namespace AngelscriptCodeMode_Private
 
 	static bool CodeModeHasEngineNativeApiImpl()
 	{
-		return GAngelscriptHasLoadedEngineNativeBindingTables();
+		return GAngelscriptHasLoadedModuleBindings();
 	}
 
 	static double CodeModeGetElapsedMsImpl()

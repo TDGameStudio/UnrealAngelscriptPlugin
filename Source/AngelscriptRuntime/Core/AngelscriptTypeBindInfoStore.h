@@ -41,10 +41,6 @@ public:
 		const FAngelscriptTypeBindDeclaration& Declaration, FString& OutDiagnostic);
 	bool RecordPrimitiveDefinition(FAngelscriptPrimitiveBindDefinition Definition, FString& OutDiagnostic);
 	TConstArrayView<FAngelscriptPrimitiveBindDefinition> GetPrimitiveDefinitions() const { return PrimitiveDefinitions; }
-	bool RecordNativeFunctionMap(FAngelscriptNativeFunctionMapRecord Record, FString& OutDiagnostic);
-	bool RecordNativeFunctionMapView(const FAngelscriptNativeModuleFunctionBindingView& View,
-		const FAngelscriptTypeBindSource& Source, FString& OutDiagnostic);
-	TConstArrayView<FAngelscriptNativeFunctionMapRecord> GetNativeFunctionMaps() const { return NativeFunctionMaps; }
 	bool SetReflectedSnapshot(TSharedRef<const FAngelscriptReflectedTypeSnapshot> Snapshot, FString& OutDiagnostic);
 	const TSharedPtr<const FAngelscriptReflectedTypeSnapshot>& GetReflectedSnapshot() const { return ReflectedSnapshot; }
 
@@ -83,7 +79,6 @@ private:
 	TArray<FAngelscriptRecordedProvider> Providers;
 	TArray<FAngelscriptBindEffect> Effects;
 	TArray<FAngelscriptPrimitiveBindDefinition> PrimitiveDefinitions;
-	TArray<FAngelscriptNativeFunctionMapRecord> NativeFunctionMaps;
 	TSharedPtr<const FAngelscriptReflectedTypeSnapshot> ReflectedSnapshot;
 	bool bSealed = false;
 	bool bPublished = false;

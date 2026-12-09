@@ -1,3 +1,5 @@
+#include "CoreMinimal.h"
+#if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 #include "RuntimeWidgetListTestUtils.h"
 #include "Blueprint/UserWidget.h"
 #include "Blueprint/WidgetTree.h"
@@ -21,7 +23,6 @@
 #include "UObject/UnrealType.h"
 #include "UObject/Package.h"
 
-#if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 namespace AngelscriptWidgetListTests
 {
     static const TCHAR* ListSource=TEXT(R"AS(

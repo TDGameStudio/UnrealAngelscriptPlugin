@@ -148,6 +148,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptBind
 	static const UE::Angelscript::Private::FAngelscriptBindCollection& GetRegisteredCollection();
 	static bool EnsureSharedDefinitionsCollection(FString& OutDiagnostic);
 	static const UE::Angelscript::Private::FAngelscriptBindCollection* GetSharedDefinitionsCollection();
+	static void InvalidateSharedDefinitionsCollection();
 	/**
 	 * Build a fresh, self-contained frozen Host Bind snapshot using an isolated
 	 * FAngelscriptBindCollection and asCTypeContext without mutating or reading
@@ -288,6 +289,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptBindState
 	bool bUStructTypeSnapshotCaptured = false;
 	TArray<FToStringType> HostToStringContributions;
 	TMap<UClass*, TSet<FString>> SkipBinds;
+	TSet<FString> ClaimedModuleBindingStructs;
 	TSet<TTuple<FName, FName>> SkipBindNames;
 	TSet<FName> SkipBindClasses;
 	TMap<int32, FAngelscriptRegisteredFunctionProvenance> FunctionProvenance;
@@ -499,6 +501,11 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptBinds
 		return ValueClassForTarget(Name, Flags, static_cast<int32>(Size));
 	}
 
+	FAngelscriptBinds ValueClassWithTraitsForTarget(FBindString Name, FBindFlags Flags, int32 Size)
+	{
+		return ValueClassForTarget(Name, Flags, Size);
+	}
+
 	template<typename Value, typename... Args>
 	FAngelscriptBoundFunction BindGlobalFunctionForTarget(FBindString Signature, Value (*Function)(Args...), void* UserData = nullptr)
 	{
@@ -549,6 +556,45 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptBinds
 		asECallConvTypes CallConv,
 		ASAutoCaller::FunctionCaller Caller,
 		void* UserData = nullptr);
+
+	struct FDirectBindTraits
+	{
+		bool bProtected = false;
+		bool bGeneratedAccessor = false;
+		bool bNoDiscard = false;
+		bool bEditorOnly = false;
+		bool bDeprecated = false;
+	};
+
+	bool TryBindBehaviourDirectForTarget(
+		FBindString ObjectTypeName,
+		asEBehaviours Behaviour,
+		FBindString Signature,
+		asSFuncPtr Function,
+		asECallConvTypes CallConv,
+		ASAutoCaller::FunctionCaller Caller,
+		void* UserData = nullptr);
+	bool TryBindMethodDirectForTarget(
+		FBindString ObjectTypeName,
+		FBindString Signature,
+		asSFuncPtr Function,
+		asECallConvTypes CallConv,
+		ASAutoCaller::FunctionCaller Caller,
+		void* UserData = nullptr,
+		const FDirectBindTraits* Traits = nullptr);
+	bool TryBindGlobalFunctionDirectForTarget(
+		FBindString Signature,
+		asSFuncPtr Function,
+		asECallConvTypes CallConv,
+		ASAutoCaller::FunctionCaller Caller,
+		void* UserData = nullptr,
+		const FDirectBindTraits* Traits = nullptr);
+	bool TryBindGlobalVariableForTarget(FBindString Signature, const void* Address);
+	bool TryBindObjectPropertyForTarget(
+		FBindString ObjectTypeName,
+		FBindString Signature,
+		size_t Offset,
+		const FAngelscriptType::FBindParams* BindParams = nullptr);
 
 	FAngelscriptBoundProperty BindGlobalVariableForTarget(FBindString Signature, const void* Address);
 	FAngelscriptBoundProperty BindOwnedHostGlobalVariable(FBindString Signature, const void* Address,

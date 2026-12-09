@@ -1,7 +1,7 @@
 #include "frontend/Unreal/AngelscriptFrontendContext.h"
 
 #include "AngelscriptSettings.h"
-#include "FunctionBinding/NativeBindingTableBridge.h"
+#include "Binds/AngelscriptModuleBindingABI.h"
 
 FAngelscriptPreprocessorContext FAngelscriptPreprocessorContext::CreateFromEngine(FAngelscriptEngine& InEngine)
 {
@@ -12,11 +12,7 @@ FAngelscriptPreprocessorContext FAngelscriptPreprocessorContext::CreateFromEngin
 	Context.PreprocessorFlags.Add(TEXT("COOK_COMMANDLET"), IsRunningCookCommandlet());
 	Context.PreprocessorFlags.Add(TEXT("RELEASE"), UE_BUILD_SHIPPING || UE_BUILD_TEST);
 	Context.PreprocessorFlags.Add(TEXT("TEST"), !UE_BUILD_SHIPPING);
-#if !UE_BUILD_SHIPPING
-	Context.PreprocessorFlags.Add(TEXT("WITH_ENGINE_NATIVE_API"), GAngelscriptHasLoadedEngineNativeBindingTables());
-#else
-	Context.PreprocessorFlags.Add(TEXT("WITH_ENGINE_NATIVE_API"), false);
-#endif
+	Context.PreprocessorFlags.Add(TEXT("WITH_UHT_BINDING"), GAngelscriptHasLoadedModuleBindings());
 	Context.PreprocessorFlags.Add(TEXT("WITH_SERVER_CODE"), WITH_SERVER_CODE);
 
 	const UAngelscriptSettings* AngelscriptSettings = InEngine.ConfigSettings != nullptr
@@ -63,11 +59,7 @@ FAngelscriptPreprocessorContext FAngelscriptPreprocessorContext::CreateFromCurre
 	Context.PreprocessorFlags.Add(TEXT("COOK_COMMANDLET"), IsRunningCookCommandlet());
 	Context.PreprocessorFlags.Add(TEXT("RELEASE"), UE_BUILD_SHIPPING || UE_BUILD_TEST);
 	Context.PreprocessorFlags.Add(TEXT("TEST"), !UE_BUILD_SHIPPING);
-#if !UE_BUILD_SHIPPING
-	Context.PreprocessorFlags.Add(TEXT("WITH_ENGINE_NATIVE_API"), GAngelscriptHasLoadedEngineNativeBindingTables());
-#else
-	Context.PreprocessorFlags.Add(TEXT("WITH_ENGINE_NATIVE_API"), false);
-#endif
+	Context.PreprocessorFlags.Add(TEXT("WITH_UHT_BINDING"), GAngelscriptHasLoadedModuleBindings());
 	Context.PreprocessorFlags.Add(TEXT("WITH_SERVER_CODE"), WITH_SERVER_CODE);
 
 	const UAngelscriptSettings* AngelscriptSettings = GetDefault<UAngelscriptSettings>();

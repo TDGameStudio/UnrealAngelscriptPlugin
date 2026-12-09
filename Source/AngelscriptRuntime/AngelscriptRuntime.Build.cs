@@ -1,29 +1,45 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using UnrealBuildTool;
 
 namespace UnrealBuildTool.Rules
 {
+	internal enum AngelscriptBindingMode
+	{
+		Reflection,
+		UHTGenerated,
+	}
+
 	internal static class AngelscriptBuildSettings
 	{
-		internal static bool ShouldCompileUnitTests(ReadOnlyTargetRules Target, ModuleRules Rules)
-		{
-			return ReadBooleanCompileOption(
-				Target,
-				Rules,
-				"bCompileAngelscriptUnitTests",
-				false);
-		}
+		private const string CompileOptionsSection = "/Script/AngelscriptRuntime.AngelscriptCompileOptions";
+		private const string CompileOptionsFileName = "DefaultAngelscriptCompileOptions.ini";
 
 		internal static bool ShouldCompileTests(ReadOnlyTargetRules Target, ModuleRules Rules)
 		{
-			return ReadBooleanCompileOption(
-				Target,
-				Rules,
-				"bCompileAngelscriptTests",
-				true);
+			if (!Target.bBuildEditor && Target.Type != TargetType.Program)
+			{
+				return false;
+			}
+
+			return ReadBooleanCompileOption(Target, Rules, "bCompileAngelscriptTests", false);
+		}
+
+		internal static AngelscriptBindingMode ReadBindingMode(ReadOnlyTargetRules Target, ModuleRules Rules)
+		{
+			string ModeValue = ReadStringCompileOption(Target, Rules, "BindingMode", "UHTGenerated");
+			if (ModeValue.Equals("Reflection", StringComparison.OrdinalIgnoreCase))
+			{
+				return AngelscriptBindingMode.Reflection;
+			}
+			if (ModeValue.Equals("UHTGenerated", StringComparison.OrdinalIgnoreCase))
+			{
+				return AngelscriptBindingMode.UHTGenerated;
+			}
+
+			throw new BuildException(
+				"Unknown Angelscript BindingMode '{0}'. Expected Reflection or UHTGenerated.",
+				ModeValue);
 		}
 
 		private static bool ReadBooleanCompileOption(
@@ -32,29 +48,77 @@ namespace UnrealBuildTool.Rules
 			string SettingName,
 			bool DefaultValue)
 		{
-			if (!Target.bBuildEditor || Target.ProjectFile == null)
+			string RawValue = ReadStringCompileOption(Target, Rules, SettingName, DefaultValue ? "true" : "false");
+			return RawValue.Equals("true", StringComparison.OrdinalIgnoreCase)
+				|| RawValue.Equals("1", StringComparison.OrdinalIgnoreCase)
+				|| RawValue.Equals("yes", StringComparison.OrdinalIgnoreCase);
+		}
+
+		private static string ReadStringCompileOption(
+			ReadOnlyTargetRules Target,
+			ModuleRules Rules,
+			string SettingName,
+			string DefaultValue)
+		{
+			string Result = DefaultValue;
+
+			// Layer 1: plugin baseline DefaultAngelscriptCompileOptions.ini
+			string PluginConfigPath = ResolvePluginConfigPath(Rules);
+			if (!string.IsNullOrEmpty(PluginConfigPath))
 			{
-				return false;
+				RegisterExternalDependency(Rules, PluginConfigPath);
+				if (TryReadIniKey(PluginConfigPath, CompileOptionsSection, SettingName, out string PluginValue))
+				{
+					Result = PluginValue;
+				}
 			}
 
-			string ProjectDirectory = Path.GetDirectoryName(Target.ProjectFile.FullName);
-			if (string.IsNullOrEmpty(ProjectDirectory))
+			// Layer 2: project override DefaultAngelscriptCompileOptions.ini
+			if (Target.ProjectFile != null)
 			{
-				return false;
+				string ProjectDirectory = Path.GetDirectoryName(Target.ProjectFile.FullName);
+				if (!string.IsNullOrEmpty(ProjectDirectory))
+				{
+					string ProjectConfigPath = Path.Combine(ProjectDirectory, "Config", CompileOptionsFileName);
+					RegisterExternalDependency(Rules, ProjectConfigPath);
+					if (TryReadIniKey(ProjectConfigPath, CompileOptionsSection, SettingName, out string ProjectValue))
+					{
+						Result = ProjectValue;
+					}
+				}
 			}
 
-			string ConfigPath = Path.Combine(ProjectDirectory, "Config", "DefaultAngelscriptCompileOptions.ini");
-			if (!Rules.ExternalDependencies.Contains(ConfigPath))
+			return Result;
+		}
+
+		private static string ResolvePluginConfigPath(ModuleRules Rules)
+		{
+			if (string.IsNullOrEmpty(Rules.PluginDirectory))
 			{
-				Rules.ExternalDependencies.Add(ConfigPath);
+				return null;
 			}
+
+			return Path.Combine(Rules.PluginDirectory, "Config", CompileOptionsFileName);
+		}
+
+		private static void RegisterExternalDependency(ModuleRules Rules, string PathToTrack)
+		{
+			if (!Rules.ExternalDependencies.Contains(PathToTrack))
+			{
+				Rules.ExternalDependencies.Add(PathToTrack);
+			}
+		}
+
+		private static bool TryReadIniKey(string ConfigPath, string SectionName, string KeyName, out string OutValue)
+		{
+			OutValue = null;
 			if (!File.Exists(ConfigPath))
 			{
-				return DefaultValue;
+				return false;
 			}
 
-			const string SettingSection = "/Script/AngelscriptRuntime.AngelscriptCompileOptions";
 			bool bInSection = false;
+			bool bFound = false;
 			foreach (string RawLine in File.ReadAllLines(ConfigPath))
 			{
 				string Line = RawLine.Trim();
@@ -65,7 +129,9 @@ namespace UnrealBuildTool.Rules
 				if (Line.StartsWith("[") && Line.EndsWith("]"))
 				{
 					bInSection = string.Equals(
-						Line.Substring(1, Line.Length - 2), SettingSection, StringComparison.Ordinal);
+						Line.Substring(1, Line.Length - 2),
+						SectionName,
+						StringComparison.Ordinal);
 					continue;
 				}
 				if (!bInSection)
@@ -74,41 +140,36 @@ namespace UnrealBuildTool.Rules
 				}
 
 				int SeparatorIndex = Line.IndexOf('=');
-				if (SeparatorIndex <= 0
-					|| !string.Equals(Line.Substring(0, SeparatorIndex).Trim(),
-						SettingName, StringComparison.OrdinalIgnoreCase))
+				if (SeparatorIndex <= 0)
 				{
 					continue;
 				}
-				string Value = Line.Substring(SeparatorIndex + 1).Trim();
-				return Value.Equals("true", StringComparison.OrdinalIgnoreCase)
-					|| Value.Equals("1", StringComparison.OrdinalIgnoreCase)
-					|| Value.Equals("yes", StringComparison.OrdinalIgnoreCase);
+
+				string Key = Line.Substring(0, SeparatorIndex).Trim();
+				if (!string.Equals(Key, KeyName, StringComparison.OrdinalIgnoreCase))
+				{
+					continue;
+				}
+
+				OutValue = Line.Substring(SeparatorIndex + 1).Trim();
+				bFound = true;
 			}
-			return DefaultValue;
+
+			return bFound;
 		}
 	}
 
 	public class AngelscriptRuntime : ModuleRules
 	{
-		private const string FunctionBindingSettingsSection = "/Script/AngelscriptRuntime.AngelscriptCompileOptions";
-		private const string FunctionBindingMethodKey = "FunctionBindingMethod";
-		private const string NativeRuntimeLinkedModulesKey = "NativeRuntimeLinkedModules";
-		private const string NativeModuleFunctionAddressModulesKey = "NativeModuleFunctionAddressModules";
-
 		public AngelscriptRuntime(ReadOnlyTargetRules Target) : base(Target)
 		{
 			PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 			NumIncludedBytesPerUnityCPPOverride = 131072;
-			FunctionBindingSettings BindingSettings = ReadFunctionBindingSettings(Target);
+
+			AngelscriptBindingMode BindingMode = AngelscriptBuildSettings.ReadBindingMode(Target, this);
 			PublicDefinitions.Add("WITH_ANGELSCRIPT=1");
 			PublicDefinitions.Add("ANGELSCRIPT_RUNTIME_UNITTEST_POLICY_OWNER=1");
-			PublicDefinitions.Add("WITH_AS_DEBUGSERVER=" + (
-				Target.Configuration != UnrealTargetConfiguration.Test
-				&& Target.Configuration != UnrealTargetConfiguration.Shipping
-					? "1"
-					: "0"));
-			PublicDefinitions.Add("WITH_ANGELSCRIPT_NATIVE_MODULE_FUNCTION_ADDRESS=" + (BindingSettings.Method == FunctionBindingMethod.NativeModuleFunctionAddress ? "1" : "0"));
+			PublicDefinitions.Add("WITH_UHT_BINDING=" + (BindingMode == AngelscriptBindingMode.UHTGenerated ? "1" : "0"));
 
 			PublicIncludePaths.Add(ModuleDirectory);
 			PrivateIncludePaths.Add(ModuleDirectory);
@@ -116,7 +177,6 @@ namespace UnrealBuildTool.Rules
 			PrivateIncludePaths.Add(Path.Combine(ModuleDirectory, "Core"));
 			PublicIncludePaths.Add(Path.Combine(ModuleDirectory, "Core", "Commandlets"));
 			PrivateIncludePaths.Add(Path.Combine(ModuleDirectory, "Core", "Commandlets"));
-
 			PublicIncludePaths.Add(Path.Combine(ModuleDirectory, "angelscript"));
 
 			if (Target.Configuration == UnrealTargetConfiguration.Debug || Target.Configuration == UnrealTargetConfiguration.DebugGame)
@@ -124,7 +184,6 @@ namespace UnrealBuildTool.Rules
 				OptimizeCode = CodeOptimization.Never;
 			}
 
-			/* Link to libraries used in core angelscript code */
 			PublicDependencyModuleNames.AddRange(new string[]
 			{
 				"AngelscriptCore",
@@ -136,9 +195,8 @@ namespace UnrealBuildTool.Rules
 				"DeveloperSettings",
 				"Json",
 				"JsonUtilities",
-            });
+			});
 
-			/* Link to libraries used in bindings */
 			PrivateDependencyModuleNames.AddRange(new string[]
 			{
 				"AIModule",
@@ -157,254 +215,17 @@ namespace UnrealBuildTool.Rules
 				"PhysicsCore",
 				"CoreOnline",
 				"EnhancedInput",
-            });
+			});
 
 			if (Target.bBuildEditor)
 			{
-				PublicDependencyModuleNames.AddRange(new string[] 
+				PrivateDependencyModuleNames.AddRange(new string[]
 				{
 					"UnrealEd",
 					"EditorSubsystem",
-				});
-
-				PrivateDependencyModuleNames.AddRange(new string[]
-				{
 					"UMGEditor",
 				});
 			}
-
-			if (BindingSettings.Method == FunctionBindingMethod.NativeRuntimeLinked)
-			{
-				AddConfiguredRuntimeLinkedDependencies(BindingSettings.RuntimeLinkedModules, Target);
-				// UBT 5.8 compiles the exporter's generated sources directly. Rules
-				// FilesToGenerate are added after its inline-generated-code scan, so
-				// an additional aggregator would compile the same definitions twice.
-			}
-
-            //var PluginPath = "../Plugins/Angelscript";
-            //var PluginPath = "./Plugins/Angelscript";
-            //var PluginPath = "./";
-
-			/* Link to Angelscript */
-			//PublicIncludePaths.Add(PluginPath + "/ThirdParty/include");
-			//PublicIncludePaths.Add(PluginPath + "/ThirdParty/source");
-		}
-
-		private void AddGeneratedFunctionBindingWrappers(HashSet<string> ModuleNames)
-		{
-			foreach (string ModuleName in ModuleNames.OrderBy(static Name => Name, StringComparer.OrdinalIgnoreCase))
-			{
-				AddGeneratedFunctionBindingModuleWrappers(ModuleName);
-			}
-		}
-
-		private void AddGeneratedFunctionBindingModuleWrappers(string ModuleName)
-		{
-			string GeneratedSourceName = $"AS_FunctionBinding_{ModuleName}";
-			string[] AggregatorSource =
-			{
-				$"#if __has_include(\"{GeneratedSourceName}.gen.cpp\")",
-				$"#include UE_INLINE_GENERATED_CPP_BY_NAME({GeneratedSourceName})",
-				"#endif",
-			};
-
-			FilesToGenerate.Add(
-				$"AngelscriptGeneratedFunctionBindingWrappers/AS_FunctionBinding_{ModuleName}_Aggregator.cpp",
-				AggregatorSource);
-		}
-
-		private void AddConfiguredRuntimeLinkedDependencies(HashSet<string> ModuleNames, ReadOnlyTargetRules Target)
-		{
-			HashSet<string> ExistingDependencies = new(StringComparer.OrdinalIgnoreCase);
-			foreach (string Dependency in PublicDependencyModuleNames)
-			{
-				ExistingDependencies.Add(Dependency);
-			}
-			foreach (string Dependency in PrivateDependencyModuleNames)
-			{
-				ExistingDependencies.Add(Dependency);
-			}
-
-			HashSet<string> EditorOnlyModules = new(StringComparer.OrdinalIgnoreCase)
-			{
-				"UMGEditor",
-				"UnrealEd",
-			};
-			foreach (string ModuleName in ModuleNames)
-			{
-				if (ModuleName.Length == 0 || ModuleName.Equals("AngelscriptRuntime", StringComparison.OrdinalIgnoreCase) || (!Target.bBuildEditor && EditorOnlyModules.Contains(ModuleName)))
-				{
-					continue;
-				}
-
-				if (!ExistingDependencies.Contains(ModuleName))
-				{
-					PrivateDependencyModuleNames.Add(ModuleName);
-					ExistingDependencies.Add(ModuleName);
-				}
-			}
-		}
-
-		private sealed record FunctionBindingSettings(
-			FunctionBindingMethod Method,
-			HashSet<string> RuntimeLinkedModules,
-			HashSet<string> NativeModuleFunctionAddressModules);
-
-		private enum FunctionBindingMethod
-		{
-			None,
-			NativeRuntimeLinked,
-			NativeModuleFunctionAddress,
-		}
-
-		private FunctionBindingSettings ReadFunctionBindingSettings(ReadOnlyTargetRules Target)
-		{
-			HashSet<string> RuntimeLinkedModules = new(StringComparer.OrdinalIgnoreCase);
-			HashSet<string> NativeModuleFunctionAddressModules = new(StringComparer.OrdinalIgnoreCase);
-			if (Target.ProjectFile == null)
-			{
-				return new FunctionBindingSettings(FunctionBindingMethod.NativeRuntimeLinked, RuntimeLinkedModules, NativeModuleFunctionAddressModules);
-			}
-
-			string ProjectDirectory = Path.GetDirectoryName(Target.ProjectFile.FullName);
-			if (string.IsNullOrEmpty(ProjectDirectory))
-			{
-				return new FunctionBindingSettings(FunctionBindingMethod.NativeRuntimeLinked, RuntimeLinkedModules, NativeModuleFunctionAddressModules);
-			}
-
-			string ConfigPath = Path.Combine(ProjectDirectory, "Config", "DefaultAngelscriptCompileOptions.ini");
-			ExternalDependencies.Add(ConfigPath);
-
-			const string SettingSection = FunctionBindingSettingsSection;
-			if (!File.Exists(ConfigPath))
-			{
-				return new FunctionBindingSettings(FunctionBindingMethod.NativeRuntimeLinked, RuntimeLinkedModules, NativeModuleFunctionAddressModules);
-			}
-
-			FunctionBindingMethod Method = FunctionBindingMethod.NativeRuntimeLinked;
-			bool bInSection = false;
-			foreach (string RawLine in File.ReadAllLines(ConfigPath))
-			{
-				string Line = RawLine.Trim();
-				if (Line.Length == 0 || Line.StartsWith(";") || Line.StartsWith("#"))
-				{
-					continue;
-				}
-
-				if (Line.StartsWith("[") && Line.EndsWith("]"))
-				{
-					bInSection = string.Equals(Line.Substring(1, Line.Length - 2), SettingSection, StringComparison.Ordinal);
-					continue;
-				}
-
-				if (!bInSection)
-				{
-					continue;
-				}
-
-				int SeparatorIndex = Line.IndexOf('=');
-				if (SeparatorIndex <= 0)
-				{
-					continue;
-				}
-
-				string RawKey = Line.Substring(0, SeparatorIndex).Trim();
-				char Operation = RawKey.Length > 0 && (RawKey[0] == '+' || RawKey[0] == '-' || RawKey[0] == '!') ? RawKey[0] : '\0';
-				string Key = Operation == '\0' ? RawKey : RawKey.Substring(1).Trim();
-				string Value = Line.Substring(SeparatorIndex + 1).Trim();
-				if (Key.Equals(FunctionBindingMethodKey, StringComparison.OrdinalIgnoreCase))
-				{
-					if (Operation != '\0')
-					{
-					throw new BuildException("{0} does not support array operation '{1}' in '{2}'.", FunctionBindingMethodKey, Operation, ConfigPath);
-					}
-					Method = ParseFunctionBindingMethod(Value);
-				}
-				else if (Key.Equals(NativeRuntimeLinkedModulesKey, StringComparison.OrdinalIgnoreCase))
-				{
-					ApplyModuleArrayOperation(RuntimeLinkedModules, Operation, Value, Key, ConfigPath);
-				}
-				else if (Key.Equals(NativeModuleFunctionAddressModulesKey, StringComparison.OrdinalIgnoreCase))
-				{
-					ApplyModuleArrayOperation(NativeModuleFunctionAddressModules, Operation, Value, Key, ConfigPath);
-				}
-			}
-
-			if (Method == FunctionBindingMethod.NativeModuleFunctionAddress && !IsSourceEngine())
-			{
-				throw new BuildException(
-					"NativeModuleFunctionAddress compilation requires a source engine. Engine '{0}' is installed, binary, or unknown; select None or NativeRuntimeLinked, or use a source engine.",
-					EngineDirectory);
-			}
-
-			return new FunctionBindingSettings(Method, RuntimeLinkedModules, NativeModuleFunctionAddressModules);
-		}
-
-		private static void ApplyModuleArrayOperation(HashSet<string> Modules, char Operation, string Value, string Key, string ConfigPath)
-		{
-			if (Operation == '!')
-			{
-				if (Value.Length > 0 && !Value.Equals("ClearArray", StringComparison.OrdinalIgnoreCase))
-				{
-					throw new BuildException("{0} uses '!'; expected an empty value or ClearArray in '{1}'.", Key, ConfigPath);
-				}
-				Modules.Clear();
-				return;
-			}
-
-			if (Value.Length == 0)
-			{
-				throw new BuildException("{0} contains an empty module name in '{1}'.", Key, ConfigPath);
-			}
-
-			switch (Operation)
-			{
-				case '+':
-					Modules.Add(Value);
-					break;
-				case '-':
-					Modules.Remove(Value);
-					break;
-				default:
-					Modules.Clear();
-					Modules.Add(Value);
-					break;
-			}
-		}
-
-		private static FunctionBindingMethod ParseFunctionBindingMethod(string Value)
-		{
-			return Value switch
-			{
-				"None" => FunctionBindingMethod.None,
-				"NativeRuntimeLinked" => FunctionBindingMethod.NativeRuntimeLinked,
-				"NativeModuleFunctionAddress" => FunctionBindingMethod.NativeModuleFunctionAddress,
-				_ => throw new BuildException("Unknown FunctionBindingMethod '{0}'. Expected None, NativeRuntimeLinked, or NativeModuleFunctionAddress.", Value),
-			};
-		}
-
-		private bool IsSourceEngine()
-		{
-			string NormalizedEngineDirectory = EngineDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-			if (File.Exists(Path.Combine(NormalizedEngineDirectory, "Build", "InstalledBuild.txt")))
-			{
-				return false;
-			}
-
-			if (File.Exists(Path.Combine(NormalizedEngineDirectory, "Build", "SourceDistribution.txt")))
-			{
-				return true;
-			}
-
-			for (DirectoryInfo Directory = new DirectoryInfo(NormalizedEngineDirectory); Directory != null; Directory = Directory.Parent)
-			{
-				if (File.Exists(Path.Combine(Directory.FullName, ".git")) || System.IO.Directory.Exists(Path.Combine(Directory.FullName, ".git")))
-				{
-					return true;
-				}
-			}
-
-			return false;
 		}
 	}
 }

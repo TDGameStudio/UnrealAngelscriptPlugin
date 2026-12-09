@@ -1,8 +1,8 @@
 /**
  * @version v1
- * @summary NativeModuleFunctionBinding host API observes merged from Bindings leftovers.
+ * @summary ModuleBinding host API observes verifying UObject/UClass reflective and generated bindings.
  * @topic Unreal
- * @topic NativeModuleFunctionBinding
+ * @topic ModuleBinding
  *
  * aactor-staticclass-stays-callable
  */

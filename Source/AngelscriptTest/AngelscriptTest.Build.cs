@@ -11,7 +11,6 @@ namespace UnrealBuildTool.Rules
 			PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 			bUseUnity = true;
 			PrivateDefinitions.Add("AS_ENABLE_EDITOR_JITTED_CODE=1");
-			bool bCompileReplacementTests = AngelscriptBuildSettings.ShouldCompileTests(Target, this);
 
 			PublicIncludePaths.Add(ModuleDirectory);
 			PublicIncludePaths.Add(Path.Combine(ModuleDirectory, "Bindings", "Support"));
@@ -29,31 +28,27 @@ namespace UnrealBuildTool.Rules
 				"AngelscriptTestTypes",
 			});
 
-			if (bCompileReplacementTests)
+			// Keep private module header dependencies available whenever AngelscriptTest itself is compiled
+			// so test TUs whose #includes precede #if WITH_ANGELSCRIPT_TESTS still compile cleanly when
+			// bCompileAngelscriptTests=false strips all test bodies.
+			PrivateDependencyModuleNames.Add("Projects");
+			PrivateDependencyModuleNames.AddRange(new string[]
 			{
-				PrivateDependencyModuleNames.Add("Projects");
-				// Replacement frontend tests deserialize stage dumps independently.
-				PrivateDependencyModuleNames.AddRange(new string[]
+				"EnhancedInput",
+				"InputCore",
+				"Json",
+				"JsonUtilities",
+				"Slate",
+				"SlateCore",
+				"UMG",
+			});
+
+			if (Target.bBuildEditor)
+			{
+				if (!PrivateDependencyModuleNames.Contains("CQTest"))
 				{
-					"EnhancedInput",
-					"InputCore",
-					"Json",
-					"JsonUtilities",
-					"Slate",
-					"SlateCore",
-					"UMG",
-				});
-			}
-
-			if (Target.bBuildEditor
-				&& bCompileReplacementTests
-				&& !PrivateDependencyModuleNames.Contains("CQTest"))
-			{
-				PrivateDependencyModuleNames.Add("CQTest");
-			}
-
-			if (Target.bBuildEditor && bCompileReplacementTests)
-			{
+					PrivateDependencyModuleNames.Add("CQTest");
+				}
 				PrivateDependencyModuleNames.Add("PropertyBindingUtils");
 				if (!PrivateDependencyModuleNames.Contains("AngelscriptEditor"))
 				{

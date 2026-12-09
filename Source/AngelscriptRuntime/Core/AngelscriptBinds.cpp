@@ -647,6 +647,11 @@ const UE::Angelscript::Private::FAngelscriptBindCollection* FAngelscriptBind::Ge
 	return GSharedDefinitionsCollection.Get();
 }
 
+void FAngelscriptBind::InvalidateSharedDefinitionsCollection()
+{
+	GSharedDefinitionsCollection.Reset();
+}
+
 FAngelscriptIsolatedHostSnapshot::FAngelscriptIsolatedHostSnapshot() = default;
 FAngelscriptIsolatedHostSnapshot::~FAngelscriptIsolatedHostSnapshot() = default;
 
@@ -3931,6 +3936,419 @@ FAngelscriptBoundProperty FAngelscriptBinds::BindGlobalVariableForTarget(FBindSt
 		return FAngelscriptBoundProperty(TargetEngine, Result, true);
 	}
 	return FAngelscriptBoundProperty(TargetEngine, PropertyIndex, true);
+}
+
+bool FAngelscriptBinds::TryBindBehaviourDirectForTarget(
+	FBindString ObjectTypeName,
+	asEBehaviours Behaviour,
+	FBindString Signature,
+	asSFuncPtr Function,
+	asECallConvTypes CallConv,
+	ASAutoCaller::FunctionCaller Caller,
+	void* UserData)
+{
+	if (IsRecording())
+	{
+		ExistingClassForTarget(ObjectTypeName).RecordCallable(Signature, Function, Caller, CallConv, UserData, Behaviour);
+		return true;
+	}
+	if (HostDefinitions)
+	{
+		if (!IsHostExplicitAuthoringEnabled() || HasRegistrationFailure() || !Function.ptr.f.func)
+		{
+			return false;
+		}
+		asCObjectType* Type = CastToObjectType(HostDefinitions->FindType(ObjectTypeName.ToCString()));
+		if (!Type)
+		{
+			return false;
+		}
+		asCDataType ReturnType = HostDefinitions->Primitive(ttVoid);
+		asCString Name;
+		TArray<asSDefinitionParameter> Parameters;
+		if (!ParseHostMethodSignature(*HostDefinitions, Signature.ToCString(), ReturnType, Name, Parameters))
+		{
+			return false;
+		}
+		asSStableKey FunctionKey = MakeHostBindKey("behaviour", Signature.ToCString());
+		if (Behaviour == asBEHAVE_CONSTRUCT && (Type->GetTemplateDefinition() || (Type->flags & asOBJ_TEMPLATE) == 0))
+		{
+			Name = Type->GetName();
+			if (!MakeHostMethodIdentity(*HostDefinitions, Type, Name, ReturnType, Parameters, Signature.ToCString(), FunctionKey,
+				AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::Constructor))
+			{
+				return false;
+			}
+			if (HostDefinitions->FindFunction(FunctionKey) != nullptr)
+			{
+				return false;
+			}
+		}
+		asCScriptFunction* Created = nullptr;
+		if (HostDefinitions->CreateFunction(FunctionKey,
+			Name.AddressOf(), TCHAR_TO_UTF8(*HostNamespace), asFUNC_SYSTEM, Created) != asEDefinitionResult::Succeeded
+			|| HostDefinitions->DefineFunction(*Created, ReturnType, Parameters, Type) != asEDefinitionResult::Succeeded
+			|| ((Behaviour == asBEHAVE_CONSTRUCT || Behaviour == asBEHAVE_DESTRUCT)
+				&& HostDefinitions->SetFunctionDeclarationFacts(*Created, Behaviour == asBEHAVE_CONSTRUCT
+					? AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::Constructor : AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::Destructor, Type) != asEDefinitionResult::Succeeded)
+			|| HostDefinitions->BindNativeFunction(*Created, Function, CallConv, *(asFunctionCaller*)&Caller, UserData) != asEDefinitionResult::Succeeded
+			|| HostDefinitions->AddBehaviour(*Type, Behaviour, *Created) != asEDefinitionResult::Succeeded)
+		{
+			return false;
+		}
+		return true;
+	}
+	if (HasRegistrationFailure())
+	{
+		return false;
+	}
+	asIScriptEngine& ScriptEngine = GetTargetScriptEngine();
+	if (ScriptEngine.GetTypeInfoByName(ObjectTypeName.ToCString()) == nullptr)
+	{
+		return false;
+	}
+	const int32 FunctionId = ScriptEngine.RegisterObjectBehaviour(
+		ObjectTypeName.ToCString(),
+		Behaviour,
+		Signature.ToCString(),
+		Function,
+		CallConv,
+		*(asFunctionCaller*)&Caller);
+	if (FunctionId < 0)
+	{
+		return false;
+	}
+	if (UserData != nullptr)
+	{
+		if (asIScriptFunction* Registered = ScriptEngine.GetFunctionById(FunctionId))
+		{
+			Registered->SetUserData(UserData, 0);
+		}
+	}
+	return true;
+}
+
+bool FAngelscriptBinds::TryBindMethodDirectForTarget(
+	FBindString ObjectTypeName,
+	FBindString Signature,
+	asSFuncPtr Function,
+	asECallConvTypes CallConv,
+	ASAutoCaller::FunctionCaller Caller,
+	void* UserData,
+	const FDirectBindTraits* Traits)
+{
+	if (IsRecording())
+	{
+		ExistingClassForTarget(ObjectTypeName).RecordCallable(Signature, Function, Caller, CallConv, UserData);
+		return true;
+	}
+	if (HostDefinitions)
+	{
+		if (!IsHostExplicitAuthoringEnabled() || HasRegistrationFailure() || !Function.ptr.f.func)
+		{
+			return false;
+		}
+		asCObjectType* Type = CastToObjectType(HostDefinitions->FindType(ObjectTypeName.ToCString()));
+		if (!Type)
+		{
+			return false;
+		}
+		asCDataType ReturnType = HostDefinitions->Primitive(ttVoid);
+		asCString Name;
+		TArray<asSDefinitionParameter> Parameters;
+		asSStableKey Key;
+		if (!ParseHostMethodSignature(*HostDefinitions, Signature.ToCString(), ReturnType, Name, Parameters)
+			|| !MakeHostMethodIdentity(*HostDefinitions, Type, Name, ReturnType, Parameters, Signature.ToCString(), Key))
+		{
+			return false;
+		}
+		if (HostDefinitions->FindFunction(Key) != nullptr)
+		{
+			return false;
+		}
+		asCScriptFunction* Created = nullptr;
+		if (HostDefinitions->CreateFunction(Key, Name.AddressOf(), TCHAR_TO_UTF8(*HostNamespace), asFUNC_SYSTEM, Created) != asEDefinitionResult::Succeeded
+			|| HostDefinitions->DefineFunction(*Created, ReturnType, Parameters, Type) != asEDefinitionResult::Succeeded
+			|| HostDefinitions->BindNativeFunction(*Created, Function, CallConv, *(asFunctionCaller*)&Caller, UserData) != asEDefinitionResult::Succeeded)
+		{
+			return false;
+		}
+		const char* Tail = FCStringAnsi::Strrchr(Signature.ToCString(), ')');
+		if (Tail)
+		{
+			++Tail;
+			SkipHostSpaces(Tail);
+			Created->SetReadOnly(FCStringAnsi::Strncmp(Tail, "const", 5) == 0);
+		}
+		if (Traits != nullptr)
+		{
+			if (Traits->bProtected)
+			{
+				Created->SetProtected(true);
+			}
+			asSFunctionTraits FuncTraits = Created->traits;
+			if (Traits->bGeneratedAccessor) FuncTraits.SetTrait(asEFuncTrait::asTRAIT_GENERATED_FUNCTION, true);
+			if (Traits->bNoDiscard) FuncTraits.SetTrait(asEFuncTrait::asTRAIT_NODISCARD, true);
+			if (Traits->bEditorOnly) FuncTraits.SetTrait(asEFuncTrait::asTRAIT_EDITOR_ONLY, true);
+			if (Traits->bDeprecated) FuncTraits.SetTrait(asEFuncTrait::asTRAIT_DEPRECATED, true);
+			if (FuncTraits.traits != Created->traits.traits)
+			{
+				asSNativeFunctionFacts Facts;
+				Facts.Traits = FuncTraits.traits;
+				Facts.CompileOut = Created->compileOutType;
+				Facts.DeterminesOutputTypeArgument = Created->determinesOutputTypeArgumentIndex;
+				HostDefinitions->SetNativeFunctionFacts(*Created, Facts);
+			}
+		}
+		if (UserData != nullptr)
+		{
+			Created->SetUserData(UserData, 0);
+		}
+		return true;
+	}
+	if (HasRegistrationFailure())
+	{
+		return false;
+	}
+	asIScriptEngine& ScriptEngine = GetTargetScriptEngine();
+	asITypeInfo* TypeInfo = ScriptEngine.GetTypeInfoByName(ObjectTypeName.ToCString());
+	if (TypeInfo == nullptr || TypeInfo->GetMethodByDecl(Signature.ToCString()) != nullptr)
+	{
+		return false;
+	}
+	const int32 FunctionId = ScriptEngine.RegisterObjectMethod(
+		ObjectTypeName.ToCString(),
+		Signature.ToCString(),
+		Function,
+		CallConv,
+		*(asFunctionCaller*)&Caller);
+	if (FunctionId < 0)
+	{
+		return false;
+	}
+	if (asCScriptFunction* Registered = static_cast<asCScriptFunction*>(ScriptEngine.GetFunctionById(FunctionId)))
+	{
+		if (Traits != nullptr)
+		{
+			if (Traits->bProtected) Registered->SetProtected(true);
+			if (Traits->bGeneratedAccessor) Registered->traits.SetTrait(asEFuncTrait::asTRAIT_GENERATED_FUNCTION, true);
+			if (Traits->bNoDiscard) Registered->traits.SetTrait(asEFuncTrait::asTRAIT_NODISCARD, true);
+			if (Traits->bEditorOnly) Registered->traits.SetTrait(asEFuncTrait::asTRAIT_EDITOR_ONLY, true);
+			if (Traits->bDeprecated) Registered->traits.SetTrait(asEFuncTrait::asTRAIT_DEPRECATED, true);
+		}
+		if (UserData != nullptr)
+		{
+			Registered->SetUserData(UserData, 0);
+		}
+	}
+	return true;
+}
+
+bool FAngelscriptBinds::TryBindGlobalFunctionDirectForTarget(
+	FBindString Signature,
+	asSFuncPtr Function,
+	asECallConvTypes CallConv,
+	ASAutoCaller::FunctionCaller Caller,
+	void* UserData,
+	const FDirectBindTraits* Traits)
+{
+	if (IsRecording())
+	{
+		RecordCallable(Signature, Function, Caller, CallConv, UserData, asBEHAVE_MAX, nullptr, true);
+		return true;
+	}
+	if (HostDefinitions)
+	{
+		if (!IsHostExplicitAuthoringEnabled() || HasRegistrationFailure() || !Function.ptr.f.func)
+		{
+			return false;
+		}
+		asCDataType ReturnType = HostDefinitions->Primitive(ttVoid);
+		asCString Name;
+		TArray<asSDefinitionParameter> Parameters;
+		asSStableKey FunctionKey;
+		if (!ParseHostMethodSignature(*HostDefinitions, Signature.ToCString(), ReturnType, Name, Parameters)
+			|| !MakeHostMethodIdentity(*HostDefinitions, nullptr, Name, ReturnType, Parameters, Signature.ToCString(),
+				FunctionKey, AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::Global, HostNamespace))
+		{
+			return false;
+		}
+		if (HostDefinitions->FindFunction(FunctionKey) != nullptr)
+		{
+			return false;
+		}
+		asCScriptFunction* Created = nullptr;
+		if (HostDefinitions->CreateFunction(FunctionKey,
+			Name.AddressOf(), TCHAR_TO_UTF8(*HostNamespace), asFUNC_SYSTEM, Created) != asEDefinitionResult::Succeeded
+			|| HostDefinitions->DefineFunction(*Created, ReturnType, Parameters, nullptr) != asEDefinitionResult::Succeeded
+			|| HostDefinitions->BindNativeFunction(*Created, Function, CallConv, *(asFunctionCaller*)&Caller, UserData) != asEDefinitionResult::Succeeded)
+		{
+			return false;
+		}
+		if (Traits != nullptr)
+		{
+			asSFunctionTraits FuncTraits = Created->traits;
+			if (Traits->bGeneratedAccessor) FuncTraits.SetTrait(asEFuncTrait::asTRAIT_GENERATED_FUNCTION, true);
+			if (Traits->bNoDiscard) FuncTraits.SetTrait(asEFuncTrait::asTRAIT_NODISCARD, true);
+			if (Traits->bEditorOnly) FuncTraits.SetTrait(asEFuncTrait::asTRAIT_EDITOR_ONLY, true);
+			if (Traits->bDeprecated) FuncTraits.SetTrait(asEFuncTrait::asTRAIT_DEPRECATED, true);
+			if (FuncTraits.traits != Created->traits.traits)
+			{
+				asSNativeFunctionFacts Facts;
+				Facts.Traits = FuncTraits.traits;
+				Facts.CompileOut = Created->compileOutType;
+				Facts.DeterminesOutputTypeArgument = Created->determinesOutputTypeArgumentIndex;
+				HostDefinitions->SetNativeFunctionFacts(*Created, Facts);
+			}
+		}
+		if (UserData != nullptr)
+		{
+			Created->SetUserData(UserData, 0);
+		}
+		return true;
+	}
+	if (HasRegistrationFailure())
+	{
+		return false;
+	}
+	asIScriptEngine& ScriptEngine = GetTargetScriptEngine();
+	const int32 FunctionId = ScriptEngine.RegisterGlobalFunction(
+		Signature.ToCString(),
+		Function,
+		CallConv,
+		*(asFunctionCaller*)&Caller);
+	if (FunctionId < 0)
+	{
+		return false;
+	}
+	if (asCScriptFunction* Registered = static_cast<asCScriptFunction*>(ScriptEngine.GetFunctionById(FunctionId)))
+	{
+		if (Traits != nullptr)
+		{
+			if (Traits->bGeneratedAccessor) Registered->traits.SetTrait(asEFuncTrait::asTRAIT_GENERATED_FUNCTION, true);
+			if (Traits->bNoDiscard) Registered->traits.SetTrait(asEFuncTrait::asTRAIT_NODISCARD, true);
+			if (Traits->bEditorOnly) Registered->traits.SetTrait(asEFuncTrait::asTRAIT_EDITOR_ONLY, true);
+			if (Traits->bDeprecated) Registered->traits.SetTrait(asEFuncTrait::asTRAIT_DEPRECATED, true);
+		}
+		if (UserData != nullptr)
+		{
+			Registered->SetUserData(UserData, 0);
+		}
+	}
+	return true;
+}
+
+bool FAngelscriptBinds::TryBindGlobalVariableForTarget(FBindString Signature, const void* Address)
+{
+	if (IsRecording())
+	{
+		RecordProperty(Signature, 0, nullptr, Address, true);
+		return true;
+	}
+	if (!Address || HasRegistrationFailure())
+	{
+		return false;
+	}
+	if (HostDefinitions)
+	{
+		if (!IsHostExplicitAuthoringEnabled())
+		{
+			return false;
+		}
+		const char* Cursor = Signature.ToCString();
+		asCDataType Type;
+		if (!ParseHostDataType(*HostDefinitions, Cursor, Type) || Type.IsReference())
+		{
+			return false;
+		}
+		const asCString Name = TakeHostToken(Cursor);
+		SkipHostSpaces(Cursor);
+		if (!Name.GetLength() || *Cursor)
+		{
+			return false;
+		}
+		const auto Context = HostDefinitions->GetIdentityContext();
+		if (!Context)
+		{
+			return false;
+		}
+		auto MutableContext = ConstCastSharedPtr<AS_NAMESPACE_QUALIFIER asCTypeContext>(Context);
+		AS_NAMESPACE_QUALIFIER asCASTContext Types(AS_NAMESPACE_QUALIFIER asCSourceManager{}, MutableContext.ToSharedRef());
+		auto& Registry = MutableContext->GetIdentityRegistry();
+		AS_NAMESPACE_QUALIFIER asSStableKey Owner, GlobalKey, TypeKey;
+		TArray<FString> Namespaces;
+		HostNamespace.ParseIntoArray(Namespaces, TEXT("::"), true);
+		for (const FString& Namespace : Namespaces)
+		{
+			AS_NAMESPACE_QUALIFIER asSDeclarationIdentityDescriptor Space;
+			Space.StableScope = TEXT("host-process");
+			Space.Kind = AS_NAMESPACE_QUALIFIER asEDeclarationIdentityKind::Namespace;
+			Space.Name = Namespace;
+			Space.Owner = Owner;
+			if (Registry.InternDeclaration(Space, Owner) != AS_NAMESPACE_QUALIFIER asETypeIdentityStatus::Succeeded)
+			{
+				return false;
+			}
+		}
+		AS_NAMESPACE_QUALIFIER asSDeclarationIdentityDescriptor Identity;
+		Identity.StableScope = TEXT("host-process");
+		Identity.Kind = AS_NAMESPACE_QUALIFIER asEDeclarationIdentityKind::GlobalVariable;
+		Identity.Name = UTF8_TO_TCHAR(Name.AddressOf());
+		Identity.Owner = Owner;
+		const auto QualType = AS_NAMESPACE_QUALIFIER asCallAssessment::QualTypeFromHost(Types, Type);
+		asCGlobalProperty* Property = nullptr;
+		if (!QualType.IsValid() || QualType.GetStableIdentity(Registry, TypeKey) != AS_NAMESPACE_QUALIFIER asETypeIdentityStatus::Succeeded
+			|| Registry.InternDeclaration(Identity, GlobalKey) != AS_NAMESPACE_QUALIFIER asETypeIdentityStatus::Succeeded
+			|| HostDefinitions->CreateNativeGlobalProperty(GlobalKey, TypeKey, Name.AddressOf(), TCHAR_TO_UTF8(*HostNamespace), Type, Property) != asEDefinitionResult::Succeeded)
+		{
+			return false;
+		}
+		Property->SetRegisteredAddress(const_cast<void*>(Address));
+		return true;
+	}
+	const int32 Result = GetTargetScriptEngine().RegisterGlobalProperty(Signature.ToCString(), const_cast<void*>(Address));
+	return Result >= 0;
+}
+
+bool FAngelscriptBinds::TryBindObjectPropertyForTarget(
+	FBindString ObjectTypeName,
+	FBindString Signature,
+	size_t Offset,
+	const FAngelscriptType::FBindParams* BindParams)
+{
+	if (IsRecording())
+	{
+		ExistingClassForTarget(ObjectTypeName).RecordProperty(Signature, Offset, BindParams);
+		return true;
+	}
+	if (HasRegistrationFailure())
+	{
+		return false;
+	}
+	if (HostDefinitions)
+	{
+		FAngelscriptBinds OwnerBind = ExistingClassForTarget(ObjectTypeName);
+		return OwnerBind.TryBindSharedProperty(Signature, Offset, BindParams);
+	}
+	asIScriptEngine& ScriptEngine = GetTargetScriptEngine();
+	asITypeInfo* TypeInfo = ScriptEngine.GetTypeInfoByName(ObjectTypeName.ToCString());
+	if (TypeInfo == nullptr)
+	{
+		return false;
+	}
+	const asUINT Access = (BindParams != nullptr)
+		? asCObjectProperty::GenerateExposedType(BindParams->bCanEdit, BindParams->bCanRead, BindParams->bCanWrite)
+		: asCObjectProperty::GenerateExposedType(true, true, true);
+	const bool bProtected = (BindParams != nullptr) && BindParams->bProtected;
+	const int32 Result = ScriptEngine.RegisterObjectProperty(
+		ObjectTypeName.ToCString(),
+		Signature.ToCString(),
+		static_cast<int>(Offset),
+		0,
+		false,
+		Access,
+		bProtected);
+	return Result >= 0;
 }
 
 FAngelscriptBoundFunction FAngelscriptBinds::BindGlobalGenericFunctionForTarget(

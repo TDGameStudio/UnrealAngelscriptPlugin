@@ -1172,10 +1172,6 @@ bool FAngelscriptEngine::DiscardModule(const TCHAR* ModuleName)
 // exit purge that reads it is single-threaded, so a plain bool is sufficient.
 static bool GAngelscriptEnginesReleasedForExit = false;
 
-#if WITH_ANGELSCRIPT_NATIVE_MODULE_FUNCTION_ADDRESS
-void GAngelscriptNativeModuleFunctionBindingUnregisterEngine(FAngelscriptEngine& Engine);
-#endif
-
 bool FAngelscriptEngine::AreEnginesReleasedForExit()
 {
 	return GAngelscriptEnginesReleasedForExit;
@@ -1226,14 +1222,6 @@ void FAngelscriptEngine::Shutdown()
 		this,
 		bHadInitializedEngine ? TEXT("true") : TEXT("false"),
 		bShouldReleaseOwnedEngine ? TEXT("true") : TEXT("false"));
-
-#if WITH_ANGELSCRIPT_NATIVE_MODULE_FUNCTION_ADDRESS
-	// The native-module bridge keeps explicit engine targets so late feature
-	// arrival and unload can update each engine-owned binding table. Detach this
-	// target before BindState is reset; queued replay then observes an invalidated
-	// target record instead of retaining a raw engine pointer past Shutdown().
-	GAngelscriptNativeModuleFunctionBindingUnregisterEngine(*this);
-#endif
 
 	if (!bStaticJITGeneration && bHadInitializedEngine && IsInGameThread())
 	{

@@ -45,8 +45,6 @@ namespace UnrealBuildTool.Rules
 				"JsonUtilities",
 				"ImageWrapper",
 				"NavigationSystem",
-				"CQTest",
-				"AutomationController",
             });
 
 			if (Target.Platform == UnrealTargetPlatform.Win64)

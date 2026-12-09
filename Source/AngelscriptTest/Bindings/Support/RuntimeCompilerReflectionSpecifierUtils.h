@@ -1,4 +1,6 @@
 #pragma once
+#include "CoreMinimal.h"
+#if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 #include "RuntimeScriptClassCoverageUtils.h"
 #include "Misc/ScopeExit.h"
 namespace CompilerReflectionSpecifierUtils
@@ -43,3 +45,4 @@ inline bool CompileModuleWithResult(FCurrentCompilerSpecifierRuntime* Fixture,EC
     Result=ECompileResult::FullyHandled;return true;
 }
 }
+#endif

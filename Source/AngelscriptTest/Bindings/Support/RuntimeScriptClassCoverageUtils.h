@@ -1,4 +1,6 @@
 #pragma once
+#include "CoreMinimal.h"
+#if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 #include "Core/AngelscriptEngine.h"
 #include "RuntimePreprocessorTestUtils.h"
 #include "ClassGenerator/ASClass.h"
@@ -260,3 +262,4 @@ inline bool ExecuteGeneratedIntEventOnGameThread(FAngelscriptEngine* Engine, UOb
 	}
     }
 }
+#endif

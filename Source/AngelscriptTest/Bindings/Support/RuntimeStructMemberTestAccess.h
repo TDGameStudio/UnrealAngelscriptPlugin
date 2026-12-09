@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 #include "Internationalization/Text.h"
 #include "Misc/AutomationTest.h"
 #include "PropertyBindingDataView.h"
@@ -12,7 +13,6 @@
 #include "UObject/UnrealType.h"
 #include "UObject/WeakObjectPtrTemplates.h"
 
-#if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 namespace AngelscriptStructMemberAccess
 {
 inline bool ResolvePathOnObject(

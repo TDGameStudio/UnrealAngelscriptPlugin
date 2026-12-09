@@ -1,4 +1,6 @@
 #pragma once
+#include "CoreMinimal.h"
+#if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 #include "RuntimeScriptClassCoverageUtils.h"
 #include "Misc/ScopeExit.h"
 namespace CompilerStringMetadataUtils
@@ -69,3 +71,4 @@ inline bool CompileModuleWithSummary(FCurrentCompilerStringRuntime* Fixture,ECom
 inline bool ExecuteIntFunction(FCurrentCompilerStringRuntime* Fixture,const FString& Filename,FName ModuleName,const FString& Declaration,int32& Out)
 {return Fixture&&AngelscriptPreprocessorTestUtils::ExecuteIntFunction(&Fixture->Runtime,Filename,ModuleName,Declaration,Out);}
 }
+#endif

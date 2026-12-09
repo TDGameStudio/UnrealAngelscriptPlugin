@@ -3,7 +3,6 @@
 #include "CoreMinimal.h"
 #include "AngelscriptInclude.h"
 #include "FunctionCallers.h"
-#include "FunctionBinding/NativeModuleFunctionBindingBridge.h"
 
 class FAngelscriptTypeBindInfoStore;
 
@@ -129,23 +128,6 @@ struct FAngelscriptBindEffect
 	void (*ToString)(void*, FString&) = nullptr;
 	bool bImplicitConversion = false;
 	bool bHandleType = false;
-	FAngelscriptTypeBindSource Source;
-};
-
-/** One detached manual/generated native-module function-address candidate. */
-struct FAngelscriptNativeFunctionMapRecord
-{
-	FName ModuleName;
-	FString OwnerType;
-	FString FunctionName;
-	FString Signature;
-	void (*Thunk)(UObject*, FAngelscriptNativeModuleFunctionBindingCallFrame*) = nullptr;
-	uint16 ArgCount = 0;
-	uint16 ReturnSize = 0;
-	uint32 Flags = 0;
-	uint32 LayoutVersion = FAngelscriptNativeModuleFunctionBindingBridge::LayoutVersionExpected;
-	EAngelscriptFunctionBindingOrigin Origin = EAngelscriptFunctionBindingOrigin::Unknown;
-	bool bPlaceholder = false;
 	FAngelscriptTypeBindSource Source;
 };
 

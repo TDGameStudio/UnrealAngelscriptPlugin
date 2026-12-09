@@ -394,6 +394,15 @@ enum class EAngelscriptFunctionBindingOrigin : uint8
 	Reflective,
 };
 
+enum class EAngelscriptFunctionCallConv : uint8
+{
+	Default,
+	Cdecl,
+	CdeclObjFirst,
+	ThisCall,
+	Generic,
+};
+
 struct FAngelscriptFunctionBinding
 {
 	FGenericFuncPtr FunctionPointer;
@@ -401,6 +410,7 @@ struct FAngelscriptFunctionBinding
 	void* UserData = nullptr;
 	bool bReflectiveFallbackBound = false;
 	bool bUsesGenericCall = false;
+	EAngelscriptFunctionCallConv CallConv = EAngelscriptFunctionCallConv::Default;
 	EAngelscriptFunctionBindingOrigin Origin =
 		EAngelscriptFunctionBindingOrigin::Unknown;
 };

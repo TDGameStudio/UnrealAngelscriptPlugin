@@ -18,7 +18,7 @@ namespace UnrealBuildTool.Rules
 			PublicDefinitions.Add("AS_REFERENCE_DEBUGGING=" + (Target.bBuildEditor ? "1" : "0"));
 			PublicDefinitions.Add("WITH_AS_DEBUGSERVER=" + (Target.Configuration != UnrealTargetConfiguration.Shipping ? "1" : "0"));
 			PublicDefinitions.Add("WITH_ANGELSCRIPT_UNITTESTS=0");
-			PublicDefinitions.Add("WITH_ANGELSCRIPT_TESTS=" + ((Target.bBuildEditor || Target.Type == TargetType.Program) ? "1" : "0"));
+			PublicDefinitions.Add("WITH_ANGELSCRIPT_TESTS=" + (AngelscriptBuildSettings.ShouldCompileTests(Target, this) ? "1" : "0"));
 
 			PublicIncludePaths.Add(ModuleDirectory);
 			PrivateIncludePaths.Add(ModuleDirectory);

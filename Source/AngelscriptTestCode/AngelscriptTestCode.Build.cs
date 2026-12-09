@@ -8,7 +8,7 @@ namespace UnrealBuildTool.Rules
 		{
 			PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 			bUseUnity = true;
-			PublicDefinitions.Add("WITH_ANGELSCRIPT_TESTS=" + ((Target.bBuildEditor || Target.Type == TargetType.Program) ? "1" : "0"));
+			PublicDefinitions.Add("WITH_ANGELSCRIPT_TESTS=" + (AngelscriptBuildSettings.ShouldCompileTests(Target, this) ? "1" : "0"));
 
 			PublicIncludePaths.Add(ModuleDirectory);
 			PrivateIncludePaths.Add(ModuleDirectory);

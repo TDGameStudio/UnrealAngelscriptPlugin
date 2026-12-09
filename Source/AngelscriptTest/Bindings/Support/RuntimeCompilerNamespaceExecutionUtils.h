@@ -1,4 +1,6 @@
 #pragma once
+#include "CoreMinimal.h"
+#if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 #include "RuntimeCompilerSurfaceContractUtils.h"
 namespace CompilerNamespaceExecutionUtils
 {
@@ -11,3 +13,4 @@ inline bool CompileAnnotatedModuleFromMemory(FCurrentCompilerSurfaceRuntime* Fix
 inline bool ExecuteIntFunction(FCurrentCompilerSurfaceRuntime* Fixture,FName ModuleName,const FString& Declaration,int32& Out)
 {return CompilerSurfaceContractUtils::ExecuteIntFunction(Fixture,FString(),ModuleName,Declaration,Out);}
 }
+#endif

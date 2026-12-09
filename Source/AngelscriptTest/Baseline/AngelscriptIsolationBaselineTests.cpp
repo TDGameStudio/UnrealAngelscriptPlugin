@@ -17,9 +17,9 @@
 #endif
 
 static_assert(WITH_ANGELSCRIPT_UNITTESTS == 0, "The checked-in baseline must exclude legacy AngelScript tests.");
-static_assert(WITH_ANGELSCRIPT_TESTS == 1, "The checked-in baseline must include replacement AngelScript tests.");
 
 #if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
+static_assert(WITH_ANGELSCRIPT_TESTS == 1, "The checked-in baseline must include replacement AngelScript tests.");
 
 namespace
 {

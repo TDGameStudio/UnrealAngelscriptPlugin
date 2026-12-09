@@ -39,7 +39,11 @@
 		{
 			"Name": "AngelscriptTestTypes",
 			"Type": "DeveloperTool",
-			"LoadingPhase": "PreDefault"
+			"LoadingPhase": "PreDefault",
+			"TargetAllowList": [
+				"Editor",
+				"Program"
+			]
 		},
 		{
 			"Name": "AngelscriptTest",
@@ -50,7 +54,10 @@
 	"Plugins": [
 		{
 			"Name": "PropertyBindingUtils",
-			"Enabled": true
+			"Enabled": true,
+			"TargetAllowList": [
+				"Editor"
+			]
 		},
 		{
 			"Name": "EnhancedInput",

@@ -1,3 +1,5 @@
+#include "CoreMinimal.h"
+#if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 #include "CQTest.h"
 #include "RuntimePreprocessorTestUtils.h"
 #include "RuntimeBoundValueTestInvokers.h"
@@ -10,7 +12,6 @@
 #include "UObject/StrongObjectPtr.h"
 #include "UObject/UnrealType.h"
 
-#if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 using namespace AngelscriptPreprocessorTestUtils;
 TEST_CLASS_WITH_FLAGS(EnhancedInputBindingsCoverage, "Angelscript.UnitTest.Bindings",
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)

@@ -1,4 +1,5 @@
 #include "RuntimeWidgetStateTestUtils.h"
+#include "Binds/AngelscriptModuleBindingABI.h"
 
 #if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 namespace AngelscriptWidgetStateTests
@@ -22,9 +23,17 @@ TEST_CLASS_WITH_FLAGS(WidgetState, "Angelscript.UnitTest.Runtime",
 				return Widget.GetWidgetFromName(FName("CoverageLookupText"));
 			}
 			)AS");
-		// UUserWidget::GetWidgetFromName is now bound natively via UMG In-DLL NativeBindingTable.
-		ASSERT_THAT(IsTrue(Engine.LoadFixtureProgram(*TestRunner, ScriptBody, FixtureClassSource),
-			TEXT("UUserWidget.GetWidgetFromName should compile via UMG NativeBindingTable")));
+		// UUserWidget::GetWidgetFromName is bound via UMG module binding table when UMG table is loaded;
+		// on Installed Builds where read-only engine modules fall back to Reflection, it remains an unsupported non-UFUNCTION boundary
+		const bool bLoaded = Engine.LoadFixtureProgram(*TestRunner, ScriptBody, FixtureClassSource);
+		if (GAngelscriptHasLoadedModuleBindings())
+		{
+			ASSERT_THAT(IsTrue(bLoaded, TEXT("UUserWidget.GetWidgetFromName should compile via UMG module binding table")));
+		}
+		else
+		{
+			ASSERT_THAT(IsFalse(bLoaded, TEXT("UUserWidget.GetWidgetFromName stays an unsupported non-UFUNCTION boundary under Reflection fallback")));
+		}
 	}
 
 	TEST_METHOD(WidgetVisibilityEnabledAndFocusQueries)

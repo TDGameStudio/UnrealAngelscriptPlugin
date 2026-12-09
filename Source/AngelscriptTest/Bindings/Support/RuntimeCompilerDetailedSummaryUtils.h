@@ -1,4 +1,6 @@
 #pragma once
+#include "CoreMinimal.h"
+#if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 #include "RuntimeScriptClassCoverageUtils.h"
 #include "Misc/ScopeExit.h"
 namespace CompilerDetailedSummaryUtils
@@ -67,3 +69,4 @@ inline bool CompileModuleWithSummary(FCurrentCompilerDetailedRuntime* Fixture,EC
     return Summary.bCompileSucceeded;
 }
 }
+#endif
