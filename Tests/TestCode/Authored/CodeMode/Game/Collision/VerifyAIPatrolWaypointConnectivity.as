@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verifies AI patrol waypoint chains have unobstructed capsule sweep corridors between consecutive patrol nodes.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * verify-ai-patrol-waypoint-connectivity
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin verify-ai-patrol-waypoint-connectivity
  * @summary Sweeps an AI agent capsule between consecutive PatrolWaypoint tagged actors and reports blocked patrol links.

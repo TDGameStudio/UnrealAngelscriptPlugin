@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UMaterialExpressionCustom HLSL nodes across project materials for unsafe includes, unbounded loops, and opaque clip calls.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MaterialEditing
- *
- * check-custom-hlsl-expr-nodes-sandbox-safety
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MaterialEditing
  */
+
 /**
  * @begin check-custom-hlsl-expr-nodes-sandbox-safety
  * @summary Inspects UMaterialExpressionCustom Code and IncludeFilePaths via Clang-bound internals to flag HLSL sandbox and shader-perf hazards.

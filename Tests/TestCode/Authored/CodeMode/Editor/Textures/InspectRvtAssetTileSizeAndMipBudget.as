@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits RuntimeVirtualTexture assets in /Game for oversized virtual page tables, excessive tile sizes, and unoptimized physical pools.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:TexturePixelInspect
- *
- * inspect-rvt-asset-tile-size-and-mip-budget
+ * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
  */
+
 /**
  * @begin inspect-rvt-asset-tile-size-and-mip-budget
  * @summary Inspects URuntimeVirtualTexture TileCount, TileSize, TileBorderSize, and MaterialType settings against project virtual memory budgets.

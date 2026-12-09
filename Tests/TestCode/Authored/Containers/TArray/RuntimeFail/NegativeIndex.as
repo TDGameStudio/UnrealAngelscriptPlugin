@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Read [-1] throws Array index out of bounds.
- * @topic Containers
- *
- * NegativeIndex
+ * @topic Containers, TArray, GameHost, RuntimeFail
  */
+
 /**
  * @begin NegativeIndex
  * @summary Read [-1] throws Array index out of bounds.
- * @topic Containers
  */
 int NegativeIndex()
 {

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Diagnoses AngelScript hot-reload module revision drift and reports modules with pending compile errors or stale bytecode generations.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ToolsetDiagnostics
- *
- * diagnose-hot-reload-module-revision-drift
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ToolsetDiagnostics
  */
+
 /**
  * @begin diagnose-hot-reload-module-revision-drift
  * @summary Inspects loaded AngelScript module reload generations and last compile status via AngelscriptToolset to surface hot-reload drift.

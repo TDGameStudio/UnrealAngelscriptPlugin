@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects looping SoundWaves with click-prone short durations, unstreamed long durations, or non-conforming naming.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AudioPipeline
- * @topic Cap:ClangAutoBind
- *
- * detect-looping-sound-waves-with-suspicious-duration
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AudioPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin detect-looping-sound-waves-with-suspicious-duration
  * @summary Audits SoundWaves flagged bLooping for sub-250ms buzz hazards, long retained loops, and missing _Loop suffixes.

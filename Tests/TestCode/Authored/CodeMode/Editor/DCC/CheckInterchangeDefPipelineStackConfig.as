@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects UInterchangeManager and UInterchangeProjectSettings pipeline stacks to verify required project import presets are configured.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:InterchangeReimport
- *
- * check-interchange-def-pipeline-stack-config
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:InterchangeReimport
  */
+
 /**
  * @begin check-interchange-def-pipeline-stack-config
  * @summary Validates that Interchange is enabled and that ContentImportSettings pipeline stacks resolve valid UInterchangePipelineBase assets.

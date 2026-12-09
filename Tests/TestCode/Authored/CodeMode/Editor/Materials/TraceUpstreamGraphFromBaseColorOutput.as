@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Traverses backward from MP_BaseColor across project materials to build an upstream expression histogram, depth metric, and sampler count.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * trace-upstream-graph-from-base-color-output
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin trace-upstream-graph-from-base-color-output
  * @summary Walks upstream material expressions from MP_BaseColor using GetMaterialPropertyInputNode and GetInputsForMaterialExpression.

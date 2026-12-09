@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Last(1) on a one-element array throws Array index out of bounds.
- * @topic Containers
- *
- * LastIndexFromEndOutOfBounds
+ * @topic Containers, TArray, GameHost, RuntimeFail
  */
+
 /**
  * @begin LastIndexFromEndOutOfBounds
  * @summary Last(1) on a one-element array throws Array index out of bounds.
- * @topic Containers
  */
 int LastIndexFromEndOutOfBounds()
 {

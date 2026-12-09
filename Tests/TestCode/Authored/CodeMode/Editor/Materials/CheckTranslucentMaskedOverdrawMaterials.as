@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Flags translucent, additive, and masked materials that combine high pixel shader cost with two-sided or surface per-pixel lighting.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-translucent-masked-overdraw-materials
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-translucent-masked-overdraw-materials
  * @summary Inspects non-opaque UMaterial assets for high-cost translucency lighting modes, two-sided rendering, and instruction counts above 180.

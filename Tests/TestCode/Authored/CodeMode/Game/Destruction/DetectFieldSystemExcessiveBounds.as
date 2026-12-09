@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects active FieldSystem actors with excessive world-space bounding extents that inadvertently affect distant Chaos destruction clusters.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detect-field-system-excessive-world-bound-extents
+ * @topic CodeMode, GameHost, Game, Destruction, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detect-field-system-excessive-world-bound-extents
  * @summary Scans UFieldSystemComponent bounding spheres and box extents in the active world to catch oversized or unscaled field volumes.

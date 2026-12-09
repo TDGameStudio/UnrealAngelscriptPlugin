@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Walks AssetRegistry dependencies from /Game/Maps levels to detect hard references leaking into Developers, Test, or NeverCook folders.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-never-cook-dir-ref-leaks-from-cooked-maps
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-never-cook-dir-ref-leaks-from-cooked-maps
  * @summary Inspects hard package dependencies of production /Game/Maps worlds and flags references pointing to excluded developer or test directories.

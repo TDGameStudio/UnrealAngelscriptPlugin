@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verify player wallet currency balances against negative underflow, signed 32-bit overflow danger zones, and per-currency hard caps.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * verify-currency-overflow-and-underflow-guards
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin verify-currency-overflow-and-underflow-guards
  * @summary Audits every player's multi-currency wallet via EconomyDebug to detect negative balances, overflow risk near INT32_MAX, or cap breaches.

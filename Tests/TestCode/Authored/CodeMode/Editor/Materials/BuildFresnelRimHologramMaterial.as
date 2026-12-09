@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Builds a translucent unlit Fresnel rim-light hologram material with animated world-space scanlines.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * build-fresnel-rim-hologram-material
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin build-fresnel-rim-hologram-material
  * @summary Constructs a BLEND_Translucent MSM_Unlit hologram UMaterial combining Fresnel rim falloff and scrolling Z-axis scanlines.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits DataTable localization rows for unbalanced format braces and mixed positional or named placeholders.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- *
- * check-text-format-placeholder-consistency
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-text-format-placeholder-consistency
  * @summary Audits DataTable localization rows for unbalanced format braces and mixed positional or named placeholders.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Configures a cozy interior fireplace lighting rig contrasting warm amber hearth light against cool moonlight window fills.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- * @topic Cap:EditorLevelEditing
- *
- * configure-cozy-interior-fireplace-warmth-rig
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:EditorLevelEditing
  */
+
 /**
  * @begin configure-cozy-interior-fireplace-warmth-rig
  * @summary Spawns a warm 2200K hearth core light and floor bounce fill at HearthAnchor while placing cool 7800K moonlight RectLights at tagged WindowPortal anchors.

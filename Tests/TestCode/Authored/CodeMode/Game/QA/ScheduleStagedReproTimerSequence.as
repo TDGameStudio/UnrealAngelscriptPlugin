@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Schedule a multi-stage timed QA repro sequence via UKismetSystemLibrary::SetTimer on a world target and persist stage progression metadata in CodeMode session state.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:TimerHarness
- *
- * schedule-staged-repro-timer-sequence
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:TimerHarness
  */
+
 /**
  * @begin schedule-staged-repro-timer-sequence
  * @summary Registers staged UKismetSystemLibrary::SetTimer handles against a live GameMode or target actor, validates active timer handles, and records stage state in session storage.

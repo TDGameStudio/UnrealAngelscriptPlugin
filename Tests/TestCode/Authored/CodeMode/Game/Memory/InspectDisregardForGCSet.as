@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit the GUObjectArray DisregardForGC permanent object region to verify startup pool sizing and permanent class composition.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-disregard-for-gc-set
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-disregard-for-gc-set
  * @summary Inspects ObjLastNonGCIndex and permanent GUObjectArray entries, grouping DisregardForGC objects by class and checking pool closure.

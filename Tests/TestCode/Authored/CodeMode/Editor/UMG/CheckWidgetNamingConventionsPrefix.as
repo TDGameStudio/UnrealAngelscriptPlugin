@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validate UWidgetBlueprint asset prefixes and variable widget naming conventions across /Game/UI.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:UMGTreeInspect
- *
- * check-widget-naming-conventions-prefix
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-widget-naming-conventions-prefix
  * @summary Checks that WidgetBlueprint assets use WBP_ prefixes and exposed variable widgets follow BTN_, TXT_, IMG_, PB_, and LV_ naming rules.

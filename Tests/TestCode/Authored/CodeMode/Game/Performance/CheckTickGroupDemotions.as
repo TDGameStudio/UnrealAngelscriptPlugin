@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit FTickFunction entries whose EndTickGroup spans past their starting TickGroup, widening synchronization barriers across physics.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-tick-group-demotions
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-tick-group-demotions
  * @summary Compares TickGroup and EndTickGroup on every enabled FTickFunction in FTickTaskManager and flags multi-phase spans.

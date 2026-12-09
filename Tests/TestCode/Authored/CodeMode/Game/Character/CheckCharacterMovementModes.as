@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit all live ACharacter instances for anomalous EMovementMode states and summarize per-mode distributions.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:CharacterMovement
- *
- * check-character-movement-modes
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CharacterMovement
  */
+
 /**
  * @begin check-character-movement-modes
  * @summary Inspects UCharacterMovementComponent::MovementMode across all characters and flags disabled, stalled-falling, or unexpected flying/swimming states.

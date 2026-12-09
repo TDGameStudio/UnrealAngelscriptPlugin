@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Disables shadow casting on small low-intensity decorative point lights to reclaim GPU shadow map budget.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * disable-shadows-on-small-decorative-lights
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin disable-shadows-on-small-decorative-lights
  * @summary Finds point lights below radius and intensity thresholds that still cast shadows and disables CastShadows with Modify().

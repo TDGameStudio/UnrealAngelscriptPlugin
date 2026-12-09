@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Selectively reimports only assets whose on-disk source file MD5 hash differs from stored FAssetImportInfo using FReimportManager.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:InterchangeReimport
- *
- * smart-selective-reimport-stale-hash-assets
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:InterchangeReimport
  */
+
 /**
  * @begin smart-selective-reimport-stale-hash-assets
  * @summary Scans /Game/Art/Characters for true MD5-stale assets and triggers headless FReimportManager reimports while skipping unchanged assets.

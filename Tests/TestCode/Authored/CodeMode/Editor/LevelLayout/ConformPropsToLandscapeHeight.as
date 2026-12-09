@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Conforms tagged terrain props to the active landscape surface elevation with a configurable embed depth.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * conform-props-to-landscape-height
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin conform-props-to-landscape-height
  * @summary Queries ALandscapeProxy::GetHeightAtLocation for each TerrainProp actor and embeds it slightly into the terrain to prevent floating edges.

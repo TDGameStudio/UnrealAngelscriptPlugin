@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits ECVF_Scalability console variables across major engine prefixes and flags any overridden outside Scalability priority.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-scale-flagged-c-vars-across-subsystems
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-scale-flagged-c-vars-across-subsystems
  * @summary Enumerates ECVF_Scalability CVars across r.*, a.*, fx.*, s.*, and wp.* to detect manual overrides fighting scalability presets.

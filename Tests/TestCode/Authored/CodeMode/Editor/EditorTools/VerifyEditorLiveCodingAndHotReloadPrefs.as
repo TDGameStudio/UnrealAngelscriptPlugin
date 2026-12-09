@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits ULiveCodingSettings for enabled state, startup mode, and precompiled header caching compliance with team C++ iteration guidelines.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:FPropertyBridge
- * @topic Cap:ClangAutoBind
- *
- * verify-editor-live-coding-and-hot-reload-prefs
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:FPropertyBridge, Cap:ClangAutoBind
  */
+
 /**
  * @begin verify-editor-live-coding-and-hot-reload-prefs
  * @summary Inspects ULiveCodingSettings CDO fields and active Live Coding module status to verify workstation C++ patching defaults.

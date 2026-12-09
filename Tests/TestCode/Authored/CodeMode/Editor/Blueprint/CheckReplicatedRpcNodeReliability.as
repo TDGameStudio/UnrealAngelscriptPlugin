@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits Blueprint Reliable RPC calls invoked from ReceiveTick, Timelines, or continuous input events.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-replicated-rpc-node-reliability
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-replicated-rpc-node-reliability
  * @summary Detects Reliable Server, Client, and Multicast RPC K2Nodes triggered on high-frequency Tick or Timeline paths that risk reliable buffer overflow.

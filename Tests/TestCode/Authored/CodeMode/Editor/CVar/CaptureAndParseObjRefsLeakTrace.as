@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Executes obj refs via ExecAndCapture for a target world or asset object and parses GC reference chains keeping it alive.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * capture-and-parse-obj-refs-leak-trace
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin capture-and-parse-obj-refs-leak-trace
  * @summary Runs obj refs on the current persistent world object via Console::ExecAndCapture and parses root-set retention chains.

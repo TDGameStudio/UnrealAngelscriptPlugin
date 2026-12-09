@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit master Materials and MaterialInstanceConstant assets using FARFilter to separate unused masters from unused instances.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-unused-materials-and-instances
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-unused-materials-and-instances
  * @summary Filter Material and MaterialInstanceConstant assets under /Game/Materials and report zero-referencer entries by type.

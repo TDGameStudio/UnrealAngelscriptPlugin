@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit AGameModeBase InactivePlayerArray reconnect matching to detect lost player state or duplicate UniqueNetId spawns.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * validate-reconnect-state-restoration-valid
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin validate-reconnect-state-restoration-valid
  * @summary Inspect server InactivePlayerArray entries and UniqueNetIdRepl uniqueness across active and inactive player states.

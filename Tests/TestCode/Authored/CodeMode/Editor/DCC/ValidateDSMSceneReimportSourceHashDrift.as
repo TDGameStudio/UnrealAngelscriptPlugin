@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates DatasmithScene asset source file paths and MD5 hashes against on-disk CAD files to detect stale reimport drift.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * validate-dsm-scene-reimport-source-hash-drift
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin validate-dsm-scene-reimport-source-hash-drift
  * @summary Compares stored FAssetImportInfo MD5 hashes on UDatasmithScene assets against current source files on disk to flag missing or modified CAD scenes.

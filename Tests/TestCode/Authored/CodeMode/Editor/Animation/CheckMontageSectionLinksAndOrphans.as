@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits AnimMontage composite section links to detect broken NextSectionName references, unflagged self-loops, and orphan sections.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-montage-section-links-and-orphans
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-montage-section-links-and-orphans
  * @summary Inspects UAnimMontage CompositeSections to verify section link integrity and detect accidental infinite loops.

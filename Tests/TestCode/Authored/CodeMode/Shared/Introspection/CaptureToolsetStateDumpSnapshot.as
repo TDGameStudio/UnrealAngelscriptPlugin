@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Captures an engine-level AngelScript StateDump snapshot via UAngelscriptInspectionToolset for world-agnostic health diagnostics.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ToolsetDiagnostics
- *
- * capture-toolset-state-dump-snapshot
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ToolsetDiagnostics
  */
+
 /**
  * @begin capture-toolset-state-dump-snapshot
  * @summary Invokes UAngelscriptInspectionToolset::CaptureStateDump to summarize loaded modules, script classes, VM contexts, and bytecode memory.

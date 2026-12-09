@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Builds a calibrated studio 3-point turntable lighting rig aimed at a hero asset bounding-box center.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:EditorLevelEditing
- *
- * build-studio-three-point-turntable-rig
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:EditorLevelEditing
  */
+
 /**
  * @begin build-studio-three-point-turntable-rig
  * @summary Locates the HeroTurntableAsset bounds and spawns Key, Fill, and Rim studio RectLights oriented toward the subject center with calibrated intensity ratios.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit live UGameInstanceSubsystem instances for hard UObject references pointing to UWorld, ULevel, or AActor instances.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-subsystem-ref-retention
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-subsystem-ref-retention
  * @summary Inspects outgoing GC references from every UGameInstanceSubsystem in GUObjectArray to catch cross-map level or actor leaks.

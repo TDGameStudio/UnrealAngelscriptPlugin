@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects Blueprint CDOs overriding oversized inline array or map properties that should be moved into DataAssets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- *
- * detect-bpcdo-struct-array-override-bloat
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
+
 /**
  * @begin detect-bpcdo-struct-array-override-bloat
  * @summary Inspects serialized CDO property JSON sizes to flag Blueprints storing bloated inline container data directly on the CDO.

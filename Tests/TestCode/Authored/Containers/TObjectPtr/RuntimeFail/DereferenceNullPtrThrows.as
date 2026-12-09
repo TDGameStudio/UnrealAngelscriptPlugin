@@ -1,16 +1,11 @@
 /**
- * @version v1
  * @summary Dereferencing an uninitialized TObjectPtr triggers runtime failure.
- * @topic Containers
- * @topic TObjectPtr
- * @topic RuntimeFail
- *
- * DereferenceNullPtrThrows // runtime failure observation
+ * @topic Containers, TObjectPtr, GameHost, RuntimeFail
  */
+
 /**
  * @begin DereferenceNullPtrThrows
  * @summary Dereferencing an uninitialized TObjectPtr triggers runtime failure.
- * @topic Containers
  */
 bool DereferenceNullPtrThrows()
 {

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Repeatedly create, attach, and destroy runtime USceneComponent instances on a temporary harness actor to detect component registration leaks.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SoakStress
- *
- * measure-dynamic-component-add-remove-churn
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SoakStress
  */
+
 /**
  * @begin measure-dynamic-component-add-remove-churn
  * @summary Cycles dynamic USceneComponent creation and DestroyComponent on a spawned harness actor and asserts final component count returns to baseline.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits movable local lights, dynamic shadow casters, and overlapping light volumes in the current level against Mobile Forward Shading hardware limits.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-mobile-movable-light-dynamic-shadow-caps
+ * @topic CodeMode, EditorHost, Editor, CrossPlatform, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-mobile-movable-light-dynamic-shadow-caps
  * @summary Scans all ULocalLightComponent instances in the level to flag movable shadow-casting lights and spatial clusters exceeding 4 overlapping movable lights.

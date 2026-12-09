@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Computes discrete curvature along pipe and track splines to flag bends tighter than the minimum physical bend radius.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-spline-pipe-bend-radius-clearance
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-spline-pipe-bend-radius-clearance
  * @summary Evaluates osculating circle radius from consecutive tangent samples along PipeSpline actors and flags bends tighter than 85 cm radius.

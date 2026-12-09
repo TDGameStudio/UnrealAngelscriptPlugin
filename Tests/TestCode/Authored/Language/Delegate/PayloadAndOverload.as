@@ -1,15 +1,11 @@
 /**
- * @version v1
  * @summary Ordinary delegate payload binding and overload resolution.
- * @topic Language
- * @topic Delegate
- *
- * overload-resolution-and-payload    // Select matching overload and bind value payloads.
+ * @topic Language, Delegate, CoreHost, Positive, JIT
  */
+
 /**
  * @begin overload-resolution-and-payload
  * @summary Select matching overload and bind value payloads.
- * @topic Delegate
  */
 DECLARE_DELEGATE_RetVal_OneParam(int, FUnaryInt, int);
 

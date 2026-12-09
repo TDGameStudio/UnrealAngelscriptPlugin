@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Chaos Cloth LOD switching against skeletal mesh render LODs to detect distant characters still simulating high-density LOD0 cloth.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosCloth
- *
- * check-chaos-cloth-lod-distance-culling
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosCloth
  */
+
 /**
  * @begin check-chaos-cloth-lod-distance-culling
  * @summary Compares skeletal mesh active render LOD indices with Chaos Cloth simulation LODs and cloth max distance culling thresholds.

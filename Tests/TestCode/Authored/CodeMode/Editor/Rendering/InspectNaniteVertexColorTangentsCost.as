@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Nanite static meshes for unnecessary explicit tangents and uniform vertex colors that inflate streaming cluster payload sizes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * inspect-nanite-vertex-color-tangents-cost
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin inspect-nanite-vertex-color-tangents-cost
  * @summary Checks FMeshNaniteSettings bExplicitTangents and FMeshDescription vertex color variance on Nanite static meshes in /Game.

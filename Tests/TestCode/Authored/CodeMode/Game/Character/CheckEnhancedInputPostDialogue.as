@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits Enhanced Input Mapping Context stacks to verify temporary dialogue or cutscene contexts are removed on exit.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:Input
- * @topic Cap:RuntimeDeepDebug
- *
- * check-enhanced-input-post-dialogue
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:Input, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-enhanced-input-post-dialogue
  * @summary Inspects UEnhancedInputLocalPlayerSubsystem applied UInputMappingContexts and priorities per local player to catch leaked dialogue contexts or missing gameplay mappings.

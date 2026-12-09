@@ -26,7 +26,7 @@ if ([string]::IsNullOrWhiteSpace($ExePath)) {
 }
 
 if ([string]::IsNullOrWhiteSpace($ScriptDir)) {
-    $ScriptDir = Join-Path $PluginRoot "Tests\TestCode\Suites"
+    $ScriptDir = Join-Path $PluginRoot "Tests\TestCode\TestSuite\Game"
 } else {
     if (-not [System.IO.Path]::IsPathRooted($ScriptDir)) {
         $Candidate = Join-Path $WorkspaceRoot $ScriptDir

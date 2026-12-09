@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits PhysicsAsset body setup primitive counts and flags expensive convex hulls on ragdoll rigs.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-physics-asset-body-primitive-budgets
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-physics-asset-body-primitive-budgets
  * @summary Inspects UPhysicsAsset SkeletalBodySetups AggGeom spheres, boxes, capsules, and convex elements against ragdoll simulation budgets.

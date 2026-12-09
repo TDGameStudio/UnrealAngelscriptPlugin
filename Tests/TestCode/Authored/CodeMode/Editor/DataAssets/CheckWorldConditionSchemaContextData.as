@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UWorldConditionSchema subclasses for duplicate context data names, null struct/class types, and empty context descriptors.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldConditionsInspect
- *
- * check-world-condition-schema-context-data
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldConditionsInspect
  */
+
 /**
  * @begin check-world-condition-schema-context-data
  * @summary Inspects ContextDataDescs on every UWorldConditionSchema CDO to catch malformed or colliding FWorldConditionContextDataDesc entries.

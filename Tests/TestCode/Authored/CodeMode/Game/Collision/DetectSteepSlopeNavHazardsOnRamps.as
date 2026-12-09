@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Samples downward traces along tagged ramp actors to flag surface segments exceeding the walkable slope angle.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detect-steep-slope-nav-hazards-on-ramps
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detect-steep-slope-nav-hazards-on-ramps
  * @summary Traces five longitudinal sample points along each RampSurface actor and flags normals steeper than 45 degrees.

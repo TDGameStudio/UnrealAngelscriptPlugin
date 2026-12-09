@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits IPluginManager module LoadingPhase declarations to flag plugins loading in EarliestPossible or PostConfigInit that delay startup.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * check-plugin-module-loading-phase-startup-bloa
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-plugin-module-loading-phase-startup-bloa
  * @summary Enumerates plugin module descriptors across all enabled plugins and counts early-phase modules that block editor splash initialization.

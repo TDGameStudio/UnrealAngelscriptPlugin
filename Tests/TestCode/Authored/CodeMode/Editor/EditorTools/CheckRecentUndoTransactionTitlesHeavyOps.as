@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Walks recent UTransBuffer undo transactions to list transaction titles, modified object counts, and flag disproportionately heavy edits.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * check-recent-undo-transaction-titles-heavy-ops
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-recent-undo-transaction-titles-heavy-ops
  * @summary Enumerates recent Editor undo history entries and flags transactions modifying more than 100 objects or consuming over 10 MB.

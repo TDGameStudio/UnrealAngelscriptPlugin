@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Ensures architectural static meshes have a dedicated second UV channel for baked lightmaps by adding and projecting UV channel 1 when missing.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MeshPipeline
- *
- * generate-lightmap-uv-channel-from-source
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MeshPipeline
  */
+
 /**
  * @begin generate-lightmap-uv-channel-from-source
  * @summary Detects static meshes under /Game/Architecture with only one UV channel, appends channel 1, and generates a box projection via UStaticMeshEditorSubsystem.

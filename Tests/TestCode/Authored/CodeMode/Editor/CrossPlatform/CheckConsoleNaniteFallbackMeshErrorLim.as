@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Checks Nanite-enabled StaticMeshes for compliant fallback mesh relative error and triangle percentage budgets for non-Nanite platforms such as Switch and Mobile.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-console-nanite-fallback-mesh-error-lim
+ * @topic CodeMode, EditorHost, Editor, CrossPlatform, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-console-nanite-fallback-mesh-error-lim
  * @summary Audits Nanite StaticMeshes under /Game/Environment to ensure FallbackTarget, FallbackRelativeError, and FallbackPercentTriangles produce clean non-Nanite fallback geometry.

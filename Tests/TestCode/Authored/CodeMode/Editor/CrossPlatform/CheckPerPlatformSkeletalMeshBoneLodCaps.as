@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits SkeletalMesh per-platform MinLOD and active GPU skinning bone counts per section against Mobile ES3.1 and Switch limits.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-per-platform-skeletal-mesh-bone-lod-caps
+ * @topic CodeMode, EditorHost, Editor, CrossPlatform, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-per-platform-skeletal-mesh-bone-lod-caps
  * @summary Inspects /Game/Characters SkeletalMeshes to verify Mobile MinLOD sections stay within 75 active bones per chunk and 4 max bone influences per vertex.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects invisible or hidden primitive components that retain active physics collision and create unintended invisible walls.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-hidden-primitive-collision
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-hidden-primitive-collision
  * @summary Scans non-volume, non-trigger actors for hidden primitive components with QueryAndPhysics or PhysicsOnly collision enabled.

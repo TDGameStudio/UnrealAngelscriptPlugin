@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits ALandscape non-destructive edit layer stacks for excessive depth, hidden dead layers, and invalid blend alphas.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * inspect-landscape-edit-layer-alpha-blend
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin inspect-landscape-edit-layer-alpha-blend
  * @summary Iterates ALandscape edit layers via ULandscapeInfo and flags hidden unused layers or stacks exceeding six edit layers.

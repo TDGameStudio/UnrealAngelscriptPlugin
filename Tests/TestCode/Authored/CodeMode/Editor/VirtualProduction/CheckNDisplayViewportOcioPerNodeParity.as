@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits nDisplay cluster viewports to ensure every LED wall node shares identical OpenColorIO color management profiles.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:OpenColorIO
- * @topic Cap:VirtualProduction
- *
- * check-n-display-viewport-ocio-per-node-parity
+ * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:OpenColorIO, Cap:VirtualProduction
  */
+
 /**
  * @begin check-n-display-viewport-ocio-per-node-parity
  * @summary Inspects ADisplayClusterRootActor cluster nodes and viewports in the active world to catch per-node OCIO profile drift across LED panels.

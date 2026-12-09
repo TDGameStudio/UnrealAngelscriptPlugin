@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits IK Retargeter assets via UIKRetargeterController for missing source/target IK Rigs and unmapped target chains.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-ik-retargeter-chain-mapping-check
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-ik-retargeter-chain-mapping-check
  * @summary Inspects UIKRetargeter source and target UIKRigDefinition links and verifies every target retarget chain maps to a valid source chain.

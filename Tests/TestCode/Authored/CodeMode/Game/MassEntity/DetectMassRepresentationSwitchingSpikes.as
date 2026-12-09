@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects UMassRepresentationSubsystem ISM-to-Actor switching spikes that cause game-thread spawn/despawn hitches.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MassCrowd
- *
- * detect-mass-representation-switching-spikes
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MassCrowd
  */
+
 /**
  * @begin detect-mass-representation-switching-spikes
  * @summary Reads UMassRepresentationSubsystem per-frame representation transition counters and flags thrashing between Actor and ISM modes.

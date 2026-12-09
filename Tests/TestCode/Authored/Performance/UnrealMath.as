@@ -1,10 +1,8 @@
 /**
- * @version v1
  * @summary Benchmark 3: High-frequency FVector arithmetic, DotProduct, CrossProduct, and Size.
- * @topic Performance
- *
- * UnrealMath // Benchmark 3: High-frequency FVector arithmetic, DotProduct, CrossProduct, and Size.
+ * @topic Performance, GameHost, Benchmark
  */
+
 /**
  * @begin UnrealMath
  * @summary Benchmark 3: High-frequency FVector arithmetic, DotProduct, CrossProduct, and Size.

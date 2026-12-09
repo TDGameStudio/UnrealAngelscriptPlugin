@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits runtime World Partition Data Layer states to report active, loaded, and unloaded layers and flag conflicting mutually exclusive phase layers.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:WorldPartitionStreaming
- *
- * inspect-world-part-runtime-data-layer-states
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin inspect-world-part-runtime-data-layer-states
  * @summary Queries UDataLayerManager at runtime to inspect effective states across all UDataLayerInstance entries and check phase exclusivity.

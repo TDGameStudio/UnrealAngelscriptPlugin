@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Verify AngelScript replicated UPROPERTY declarations, ReplicatedUsing callbacks, replication conditions, and Server/Client/NetMulticast RPC execution.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, Networking, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin replicated-properties-and-conditions
  * @summary Verify Replicated, ReplicatedUsing, and COND_* replication specifiers compile, reflect, and execute cleanly on spawned actors.
@@ -74,6 +73,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin rpc-server-client-and-multicast
  * @summary Verify UFUNCTION(Server), UFUNCTION(Client), and UFUNCTION(NetMulticast) RPCs declare, reflect, and invoke in standalone authority mode.

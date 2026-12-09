@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits landscape visibility mask holes and hole-material assignments to catch missing hole shaders or wasted masked materials.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-landscape-visibility-hole-coverage
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-landscape-visibility-hole-coverage
  * @summary Samples the landscape VisibilityLayer per component and flags components with painted holes lacking a hole material or vice versa.

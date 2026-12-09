@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies fail-closed rejection of a UCLASS UActorComponent subclass declared inside a transient Code Mode module.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic CodeModeNegative
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:GuardReject
- * @topic Cap:TypeDeclarationGuard
- *
- * reject-transient-u-class-component
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, CodeModeNegative, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:GuardReject, Cap:TypeDeclarationGuard
  */
+
 /**
  * @begin reject-transient-u-class-component
  * @summary Attempts to register a UCLASS UActorComponent subclass in FullSource mode so the compiler guard rejects it before UClass creation.

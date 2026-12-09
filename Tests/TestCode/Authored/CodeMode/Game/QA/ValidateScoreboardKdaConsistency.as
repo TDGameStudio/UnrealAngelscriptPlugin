@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit match scoreboard kill, death, assist, and team score consistency across all APlayerState objects and AGameStateBase totals.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:FPropertyBridge
- *
- * validate-scoreboard-kda-consistency
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:FPropertyBridge
  */
+
 /**
  * @begin validate-scoreboard-kda-consistency
  * @summary Cross-checks reflected Kills, Deaths, and Assists on every APlayerState against team scoreboard sums to catch negative counters or team total desyncs.

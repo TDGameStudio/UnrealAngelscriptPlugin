@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects unreferenced orphan Blueprint assets under /Game/Blueprints that have zero incoming referencers.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * detect-unreferenced-orphan-blueprints
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin detect-unreferenced-orphan-blueprints
  * @summary Queries IAssetRegistry::GetReferencers for every Blueprint under /Game/Blueprints to identify unused orphan assets eligible for cleanup.

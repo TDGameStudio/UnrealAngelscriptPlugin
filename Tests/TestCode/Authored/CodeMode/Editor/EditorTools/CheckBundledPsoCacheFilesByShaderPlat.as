@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits bundled PSO cache artifacts across target shader platforms under Build/ and Content/PipelineCaches/ to flag missing platform caches.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- *
- * check-bundled-pso-cache-files-by-shader-plat
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-bundled-pso-cache-files-by-shader-plat
  * @summary Checks expected shader platform bundled PSO manifest files under Project Build and Content PipelineCaches directories.

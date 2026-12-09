@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits runtime ATriggerBase actors to ensure overlap events are enabled, collision is query-only, and bounding scales are non-degenerate.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-trigger-box-overlap-channel-coll-profile
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-trigger-box-overlap-channel-coll-profile
  * @summary Inspects all ATriggerBase actors in the runtime world for disabled overlap generation, physical blocking collision, or zero-axis scale.

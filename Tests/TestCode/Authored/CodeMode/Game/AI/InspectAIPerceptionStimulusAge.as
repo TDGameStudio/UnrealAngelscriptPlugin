@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits AIPerceptionComponent perceived stimuli for expired age, low strength, and stale unforgotten targets via Clang C++ internals.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-ai-perception-stimulus-age
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-ai-perception-stimulus-age
  * @summary Queries PerceptionDebug::GetPerceivedStimuli across all UAIPerceptionComponents to surface stale or expired sensory memories.

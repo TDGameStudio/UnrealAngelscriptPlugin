@@ -1,10 +1,8 @@
 /**
- * @version v1
  * @summary Benchmark 5: FString concatenation, Len, ToUpper, and equality checks.
- * @topic Performance
- *
- * StringOps // Benchmark 5: FString concatenation, Len, ToUpper, and equality checks.
+ * @topic Performance, GameHost, Benchmark
  */
+
 /**
  * @begin StringOps
  * @summary Benchmark 5: FString concatenation, Len, ToUpper, and equality checks.

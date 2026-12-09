@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Constructs a top-center boss encounter health bar WidgetBlueprint with dual delayed-damage ProgressBars, phase notches, and debuff icon tray.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * construct-boss-health-bar-overlay-widget
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin construct-boss-health-bar-overlay-widget
  * @summary Builds WBP_HUD_BossHealthBar with boss title/epithet labels, stacked damage-trail and live HP ProgressBars, phase dividers, and status-effect box.

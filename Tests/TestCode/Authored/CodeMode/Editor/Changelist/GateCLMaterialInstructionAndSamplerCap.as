@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Gates active changelist Material and MaterialInstance assets against base-pass shader instruction and texture sampler ceilings.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:MeshDescription
- * @topic Cap:ClangAutoBind
- *
- * gate-cl-material-instruction-and-sampler-cap
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:MeshDescription, Cap:ClangAutoBind
  */
+
 /**
  * @begin gate-cl-material-instruction-and-sampler-cap
  * @summary Queries FMaterialStatsUtils on changelist materials and blocks submission when pixel shader instructions or samplers exceed budget.

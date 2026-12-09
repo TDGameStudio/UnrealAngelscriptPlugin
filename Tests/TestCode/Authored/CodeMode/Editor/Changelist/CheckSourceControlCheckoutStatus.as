@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits Source Control file states for all currently selected Content Browser assets, classifying checked-out, locked, out-of-date, and untracked files.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- *
- * check-source-control-checkout-status
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-source-control-checkout-status
  * @summary Queries ContentBrowser::GetSelectedAssets and SourceControl::GetFileState to produce a structured revision-control readiness report.

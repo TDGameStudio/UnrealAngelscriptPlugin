@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batch removes unreferenced Blueprint Event Dispatchers whose multicast delegates have zero bind, assign, or call sites across the project.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:ClangAutoBind
- *
- * batch-remove-unreferenced-event-dispatchers
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:ClangAutoBind
  */
+
 /**
  * @begin batch-remove-unreferenced-event-dispatchers
  * @summary Detects unused multicast delegate variables and signature graphs across Blueprints and their AssetRegistry referencers, then deletes them safely.

@@ -1,8 +1,6 @@
 /**
- * @version v1
  * @summary Covers UFieldSystemComponent commands, falloff field nodes, and UPhysicsFieldStatics evaluation queries.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, Physics, GameHost, Positive, UnrealApiGame
  */
 
 /**

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspect the FTickTaskManager registry to histogram all registered FTickFunction entries across ETickingGroup phases.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-tick-task-manager-group-distribution
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-tick-task-manager-group-distribution
  * @summary Queries FTickTaskManager registered tick functions, buckets enabled and disabled counts by ETickingGroup, and flags overloaded groups.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits projectile actors for missing InitialLifeSpan or expired lifetimes that cause permanent world accumulation.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ProjectileMovement
- *
- * check-projectile-lifetime-and-span-leaks
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ProjectileMovement
  */
+
 /**
  * @begin check-projectile-lifetime-and-span-leaks
  * @summary Checks InitialLifeSpan and remaining GetLifeSpan on every actor with UProjectileMovementComponent to catch immortal projectiles.

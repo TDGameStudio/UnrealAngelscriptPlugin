@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits UFont composite font assets for missing fallback and sub-typeface coverage across CJK and Cyrillic cultures.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- *
- * check-missing-composite-font-fallbacks
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-missing-composite-font-fallbacks
  * @summary Audits UFont composite font assets for missing fallback and sub-typeface coverage across CJK and Cyrillic cultures.

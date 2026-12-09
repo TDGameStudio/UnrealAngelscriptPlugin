@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UCurveFloat FRichCurveKey tangent modes and slopes to flag unintentional broken tangents and severe overshoot cliffs.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:CurveAuthoring
- *
- * check-curve-float-tangent-discontinuities
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:CurveAuthoring
  */
+
 /**
  * @begin check-curve-float-tangent-discontinuities
  * @summary Inspects ArriveTangent, LeaveTangent, InterpMode, and TangentMode on cubic UCurveFloat keys to surface steep discontinuities.

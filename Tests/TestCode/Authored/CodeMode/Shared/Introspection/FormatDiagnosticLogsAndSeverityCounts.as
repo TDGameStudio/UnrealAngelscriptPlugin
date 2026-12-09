@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Demonstrates structured Log, Warning, Error, CodeMode::Emit, and CodeMode::SetResultJson severity reporting during a class naming check.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:DiagnosticsAndLogging
- *
- * format-diagnostic-logs-and-severity-counts
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DiagnosticsAndLogging
  */
+
 /**
  * @begin format-diagnostic-logs-and-severity-counts
  * @summary Checks AActor subclass naming prefixes, emits severity-appropriate diagnostic logs, and publishes a structured JSON summary.

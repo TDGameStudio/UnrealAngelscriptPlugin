@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects active UWorldPartitionStreamingSourceComponent instances on hidden or unpossessed actors far from any player controller focal point.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:WorldPartitionStreaming
- *
- * detect-streaming-source-orphaned-player-ctrl
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin detect-streaming-source-orphaned-player-ctrl
  * @summary Cross-references enabled streaming source components against active APlayerController focal locations to flag orphaned streaming budgets.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits teleporter destination markers with capsule overlap sweeps and downward floor traces to prevent players from spawning embedded or falling into void.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-teleporter-dest-clearance-floor-trace
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-teleporter-dest-clearance-floor-trace
  * @summary Sweeps a player-sized capsule and casts a downward floor ray at every TeleporterTarget actor to validate safe landing clearance.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Constructs a title-screen main menu WidgetBlueprint with game logo, vertical navigation button stack, build version footer, and focus wrap rules.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * construct-main-menu-vertical-button-stack
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin construct-main-menu-vertical-button-stack
  * @summary Builds WBP_Screen_MainMenu with a left-aligned vertical menu stack (Continue, New Game, Load, Settings, Credits, Quit) and explicit gamepad wrap navigation.

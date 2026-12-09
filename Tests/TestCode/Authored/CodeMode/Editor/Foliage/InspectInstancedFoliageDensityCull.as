@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits instanced foliage types for excessive instance counts, missing cull distances, and dynamic shadow casting on dense groundcover.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:WorldPartitionStreaming
- *
- * inspect-instanced-foliage-density-cull
+ * @topic CodeMode, EditorHost, Editor, Foliage, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin inspect-instanced-foliage-density-cull
  * @summary Calls FoliageAudit::GetFoliageTypeStats to inspect per-type instance counts, end cull distance, and dynamic shadow settings, flagging unculled high-density foliage.

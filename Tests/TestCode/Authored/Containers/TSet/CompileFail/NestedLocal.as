@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Nested TSet<TSet<int>> as a local is rejected.
- * @topic Containers
- *
- * NestedLocal
+ * @topic Containers, TSet, GameHost, CompileFail
  */
+
 /**
  * @begin NestedLocal
  * @summary Nested TSet<TSet<int>> as a local is rejected.
- * @topic Containers
  */
 void NestedLocal()
 {

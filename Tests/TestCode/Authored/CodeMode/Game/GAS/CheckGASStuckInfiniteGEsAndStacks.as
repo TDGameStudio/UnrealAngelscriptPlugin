@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits active GameplayEffects across all UAbilitySystemComponents to detect stuck infinite effects, runaway stacks, and expired lingering effects.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- * @topic Cap:GAS
- *
- * check-gas-stuck-infinite-g-es-and-stacks
+ * @topic CodeMode, GameHost, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug, Cap:GAS
  */
+
 /**
  * @begin check-gas-stuck-infinite-g-es-and-stacks
  * @summary Uses GASDebug::DumpActiveEffects on every ASC in the current world to flag infinite GE accumulation, stack overflow, and negative remaining durations.

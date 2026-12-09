@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Queries LoadErrors and AssetCheck FMessageLog channels to aggregate missing package imports and data validation failures.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * dump-load-errors-and-asset-check-message-logs
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin dump-load-errors-and-asset-check-message-logs
  * @summary Inspects LoadErrors and AssetCheck message logs to collect broken references and validation errors into a combined report.

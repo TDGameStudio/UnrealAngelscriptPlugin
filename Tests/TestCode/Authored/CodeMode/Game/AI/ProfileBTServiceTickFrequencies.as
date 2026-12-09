@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits active BehaviorTree services for sub-100ms tick intervals or zero random deviation that cause synchronized AI frame spikes.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * profile-bt-service-tick-frequencies
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin profile-bt-service-tick-frequencies
  * @summary Inspects active UBTService intervals and random deviations via BTDebug::GetActiveServices to catch high-frequency service herds.

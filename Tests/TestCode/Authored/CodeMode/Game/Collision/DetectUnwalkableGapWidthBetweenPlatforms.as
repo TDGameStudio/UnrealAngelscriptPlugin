@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Measures unwalkable gap widths ahead of platform edge markers using downward traces to verify jump reachability.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detect-unwalkable-gap-width-between-platforms
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detect-unwalkable-gap-width-between-platforms
  * @summary Casts sequential downward traces forward from PlatformEdge markers to measure gap span and flag jumps exceeding max jump distance.

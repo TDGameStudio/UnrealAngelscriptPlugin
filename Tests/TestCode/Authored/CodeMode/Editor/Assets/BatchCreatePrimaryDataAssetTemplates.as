@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Scaffolds missing biome PrimaryDataAsset packages under /Game/Data/Biomes/ using UAssetToolsStatics::CreateAsset without overwriting existing assets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * batch-create-primary-data-asset-templates
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin batch-create-primary-data-asset-templates
  * @summary Checks a canonical list of biome DataAsset names with DoesAssetExist and creates any missing UDataAsset packages via UAssetToolsStatics::CreateAsset.

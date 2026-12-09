@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates UInterchangeBaseNodeContainer metadata attributes preserved on imported assets to ensure DCC provenance fields survive translation.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ImportPipeline
- *
- * check-ic-custom-node-container-schemas
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ImportPipeline
  */
+
 /**
  * @begin check-ic-custom-node-container-schemas
  * @summary Inspects UInterchangeAssetImportData node containers on /Game/Art/Characters assets for required DCC provenance attributes (CreatorApplication, AxisSystem, UnitScale).

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Paginates a large FAngelscriptApiSearch method catalog for AActor using Offset and Limit until all pages or page cap are consumed.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ApiSearch
- *
- * paginate-large-api-search-catalog-with-offset
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ApiSearch
  */
+
 /**
  * @begin paginate-large-api-search-catalog-with-offset
  * @summary Iterates paged FAngelscriptApiSearch::Search calls on AActor methods while tracking TotalMatches, page boundaries, and truncation flags.

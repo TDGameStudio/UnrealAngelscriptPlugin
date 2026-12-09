@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits ChaosClothAsset simulation meshes across LODs for excessive sim-vertex counts, missing proxy deformers, or unconfigured LOD transitions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:DataflowCloth
- *
- * check-chaos-cloth-sim-mesh-triangle-bgt-and-lods
+ * @topic CodeMode, EditorHost, Editor, PCG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataflowCloth
  */
+
 /**
  * @begin check-chaos-cloth-sim-mesh-triangle-bgt-and-lods
  * @summary Scans UChaosClothAsset assets under /Game/Characters and flags simulation meshes exceeding 4000 sim vertices or missing lower simulation LODs.

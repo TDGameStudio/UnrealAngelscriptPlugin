@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits Actor Blueprint CDO network replication frequency and net cull distance defaults.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-bp-cdo-network-replication-defaults
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-bp-cdo-network-replication-defaults
  * @summary Inspects replicated Actor Blueprint CDOs for excessive NetUpdateFrequency or oversized NetCullDistanceSquared settings.

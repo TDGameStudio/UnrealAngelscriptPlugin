@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UGroomAsset RBF interpolation flags and guide-to-hair influence counts to prevent GPU skinning stalls.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GroomInspect
- *
- * check-groom-interpolation-rbf-guide-settings
+ * @topic CodeMode, EditorHost, Editor, Groom, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GroomInspect
  */
+
 /**
  * @begin check-groom-interpolation-rbf-guide-settings
  * @summary Inspects FHairGroupsInterpolation across project grooms to flag unnecessary RBF global interpolation on non-hero assets or excessive guide weights.

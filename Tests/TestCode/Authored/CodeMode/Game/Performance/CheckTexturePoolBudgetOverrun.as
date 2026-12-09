@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Diagnose texture streaming pool over-budget pressure via IStreamingManager to report pool size, required memory, and dropped mips.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-texture-pool-budget-overrun
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-texture-pool-budget-overrun
  * @summary Queries IStreamingManager::GetTextureStreamingStats and flags over-budget VRAM utilization and mip-drop counts.

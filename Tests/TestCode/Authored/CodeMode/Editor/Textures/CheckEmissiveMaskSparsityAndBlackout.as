@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects emissive textures via FTextureSource::LockMipReadOnly to detect completely black or ultra-sparse high-resolution emissive maps.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:TexturePixelInspect
- *
- * check-emissive-mask-sparsity-and-blackout
+ * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
  */
+
 /**
  * @begin check-emissive-mask-sparsity-and-blackout
  * @summary Scans _E and _Emissive Texture2D assets for 100% black images or < 1% lit coverage at >= 1024px resolution to reclaim VRAM.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UBlueprintFunctionLibrary functions taking a UObject WorldContextObject parameter without WorldContext UFUNCTION metadata.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BPGraph
- *
- * check-bfl-world-context-pin-requirements
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BPGraph
  */
+
 /**
  * @begin check-bfl-world-context-pin-requirements
  * @summary Inspects UBlueprintFunctionLibrary function signatures and metadata to detect exposed WorldContextObject pins missing auto-hide metadata.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies squad leader presence, uniqueness, and follower tether distances across tagged AI squad actors.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:AI
- *
- * check-ai-squad-orphaned-followers
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:AI
  */
+
 /**
  * @begin check-ai-squad-orphaned-followers
  * @summary Groups pawn actors by Squad:* tags to detect leaderless squads, duplicate leaders in one squad, or followers stranded far from their squad leader.

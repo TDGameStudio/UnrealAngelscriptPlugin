@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects Blueprint graph nodes still invoking deprecated AngelScript or C++ functions across the content folder.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-deprecated-as-function-calls-in-bp
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-deprecated-as-function-calls-in-bp
  * @summary Inspects BlueprintAudit::GetAllNodes across /Game/ Blueprints and reports every call node flagged as deprecated.

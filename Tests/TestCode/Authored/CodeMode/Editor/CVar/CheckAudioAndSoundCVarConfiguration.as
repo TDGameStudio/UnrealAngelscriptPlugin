@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits audio and streaming console variables under au.* and s.* namespaces against studio voice-pool and stream-cache baselines.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-audio-and-sound-c-var-configuration
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-audio-and-sound-c-var-configuration
  * @summary Queries au.* and s.* console variables to report active audio thread, stream cache, and async loading overrides.

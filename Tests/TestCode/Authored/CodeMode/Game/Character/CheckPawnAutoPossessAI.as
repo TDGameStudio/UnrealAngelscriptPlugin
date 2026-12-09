@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit APawn AutoPossessPlayer, AutoPossessAI, and AIControllerClass settings to detect conflicting possession rules or null AI controller classes.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:GameplayFramework
- *
- * check-pawn-auto-possess-ai
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:GameplayFramework
  */
+
 /**
  * @begin check-pawn-auto-possess-ai
  * @summary Inspects AutoPossessPlayer, AutoPossessAI, and AIControllerClass on all pawns to catch missing AI controller classes or dual auto-possess conflicts.

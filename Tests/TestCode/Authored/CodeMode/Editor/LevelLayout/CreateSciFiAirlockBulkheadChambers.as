@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Builds an octagonal sci-fi airlock chamber flanked by dual bulkhead frames, decompression console alcove, and beacon mounts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:EditorLevelEditing
- *
- * create-sci-fi-airlock-bulkhead-chambers
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:EditorLevelEditing
  */
+
 /**
  * @begin create-sci-fi-airlock-bulkhead-chambers
  * @summary Constructs an eight-sided pressurized airlock ring with open entry/exit bulkhead portals, overhead cycling lights, and a side control console.

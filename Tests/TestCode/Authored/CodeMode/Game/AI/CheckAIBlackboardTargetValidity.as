@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits active UBlackboardComponent target keys across AI controllers for destroyed actors, zero-vector fallbacks, or extreme ranges.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AI
- * @topic Cap:RuntimeDeepDebug
- *
- * check-ai-blackboard-target-validity
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AI, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-ai-blackboard-target-validity
  * @summary Inspects Blackboard TargetActor, MoveToLocation, and LastKnownTargetLocation keys on all AAIController instances to catch stale combat state.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit runtime Texture Streaming console variable configuration for dangerous shipping overrides such as FullyLoadUsedTextures.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:RuntimeCVar
- *
- * validate-texture-pool-c-var-config
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:RuntimeCVar
  */
+
 /**
  * @begin validate-texture-pool-c-var-config
  * @summary Reads r.Streaming.* console variables via FConsoleVariable to catch misconfigured pool sizes, boost factors, or disabled streaming.

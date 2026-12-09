@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits material texture sampler counts via FMaterialStatsUtils to catch materials exceeding hardware sampler limits or skipping shared samplers.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * inspect-material-texture-sampler-budget
+ * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin inspect-material-texture-sampler-budget
  * @summary Inspects Base Pass texture sampler counts and non-shared sampler nodes across materials to enforce the 16-sampler hardware ceiling.

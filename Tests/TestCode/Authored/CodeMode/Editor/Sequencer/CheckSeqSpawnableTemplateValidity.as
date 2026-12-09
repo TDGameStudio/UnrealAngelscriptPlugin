@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits LevelSequence spawnable actor templates for null objects, transient classes, or invalid multiplayer net-addressable flags.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorHybrid
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * check-seq-spawnable-template-validity
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-seq-spawnable-template-validity
  * @summary Inspects every FMovieSceneSpawnable in /Game/Cinematics sequences to verify non-null ObjectTemplate and valid replication flags.

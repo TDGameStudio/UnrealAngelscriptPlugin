@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Scans __ExternalActors__ OFPA packages on disk and cross-references UWorldPartition descriptors to detect orphaned actor files.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorHybrid
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * detect-orphaned-ofpa-external-actor-files
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin detect-orphaned-ofpa-external-actor-files
  * @summary Compares OFPA package paths under __ExternalActors__ against active FWorldPartitionActorDesc packages to flag orphaned files.

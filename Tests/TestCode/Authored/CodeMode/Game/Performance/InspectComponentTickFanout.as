@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Identify runtime actors with excessive ticking component fan-out that fragment tick dispatch across six or more active components.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * inspect-component-tick-fanout
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin inspect-component-tick-fanout
  * @summary Counts enabled ticking components on each actor and reports actors exceeding the six-component fan-out threshold.

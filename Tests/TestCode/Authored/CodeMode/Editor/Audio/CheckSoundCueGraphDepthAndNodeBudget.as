@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits SoundCue DAG depth and total node counts against runtime evaluation budgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AnimAudioNiagara
- * @topic Cap:ClangAutoBind
- *
- * check-sound-cue-graph-depth-and-node-budget
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-sound-cue-graph-depth-and-node-budget
  * @summary Computes exact maximum graph depth using parallel worklist arrays and flags SoundCues exceeding depth 8 or 24 nodes.

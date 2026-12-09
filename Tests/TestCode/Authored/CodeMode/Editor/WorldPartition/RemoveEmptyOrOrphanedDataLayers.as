@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Checks DataLayer tag occupancy and detaches actors from temporary Temp_ scratch DataLayer tags.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * remove-empty-or-orphaned-data-layer-assignments
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin remove-empty-or-orphaned-data-layer-assignments
  * @summary Scans loaded actors for temporary Temp_ DataLayer tags and removes scratch assignments under transaction safety.

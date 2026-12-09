@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits all project UDataTable assets for empty tables, oversized row budgets, and case-insensitive row key collisions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:DataTableAuthoring
- *
- * profile-data-table-empty-and-row-count-budgets
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DataTableAuthoring
  */
+
 /**
  * @begin profile-data-table-empty-and-row-count-budgets
  * @summary Scans /Game UDataTable assets using GetRowNames to flag empty tables, tables exceeding the row budget, and case-colliding row names.

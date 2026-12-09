@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Inspect live GameInstance and local player controller bindings while persisting cross-run QA telemetry counters in CodeMode session storage.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:TelemetryProbe
- *
- * probe-game-instance-session-telemetry
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:TelemetryProbe
  */
+
 /**
  * @begin probe-game-instance-session-telemetry
  * @summary Reads UGameInstance state, counts local controllers and possessed pawns, increments persistent CodeMode session run counters, and outputs telemetry JSON.

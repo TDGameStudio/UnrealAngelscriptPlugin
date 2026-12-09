@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Synchronizes all open orthographic editor viewports to focus on the current selection centroid with unified zoom scale.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * sync-orthographic-viewports-to-selection
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin sync-orthographic-viewports-to-selection
  * @summary Centers every orthographic FLevelEditorViewportClient onto the selected actors centroid and harmonizes their OrthoZoom values.

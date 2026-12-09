@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Verify InputComponentScriptMixinLibrary, PlayerController input stack, UPlayerInput mixins, and UInputSettings action/axis mappings.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, Input, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin input-component-and-controller-mixins
  * @summary Verify UInputComponent BindAction/BindKey/BindChord/BindAxis/BindAxisKey/BindVectorAxis and APlayerController input stack mixins.
@@ -120,6 +119,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin input-settings-action-and-axis-mappings
  * @summary Verify UInputSettings::GetInputSettings action and axis mapping add/query/remove roundtrip.

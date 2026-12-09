@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Exercises JSON result item-count and output-size capping by emitting a large array of structured audit records.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:OutputTruncation
- *
- * cap-oversized-json-array-result-items
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:OutputTruncation
  */
+
 /**
  * @begin cap-oversized-json-array-result-items
  * @summary Populates an FJsonArray with 2500 synthetic asset audit objects and passes the serialized string to CodeMode::SetResultJson.

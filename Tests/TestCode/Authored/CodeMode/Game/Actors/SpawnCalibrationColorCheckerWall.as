@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Spawns a vertical wall of static mesh swatch actors for lookdev exposure and color-checker calibration.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * spawn-calibration-color-checker-wall
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin spawn-calibration-color-checker-wall
  * @summary Generates a four-row by six-column vertical chart of AStaticMeshActor swatches via UEditorStatics::SpawnStaticMeshActorDirect and tags each cell.

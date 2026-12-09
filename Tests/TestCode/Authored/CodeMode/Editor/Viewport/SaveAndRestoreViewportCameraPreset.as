@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Exports level camera actor vantage presets to a JSON file under Saved and caches the active preset path in the Code Mode session scratchpad.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:ActorScene
- *
- * save-and-restore-viewport-camera-preset
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:ActorScene
  */
+
 /**
  * @begin save-and-restore-viewport-camera-preset
  * @summary Serializes level ACameraActor transforms into a reusable camera preset JSON file and verifies round-trip file persistence.

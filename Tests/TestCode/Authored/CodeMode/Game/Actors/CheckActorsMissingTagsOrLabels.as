@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits gameplay marker actors such as PlayerStarts and TargetPoints for missing tags, empty PlayerStartTags, or duplicate spawn tags.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-actors-missing-tags-or-labels
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-actors-missing-tags-or-labels
  * @summary Validates APlayerStart and ATargetPoint actors in the level for empty or colliding spawn tags and untagged encounter waypoints.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Cross-checks interdependent UE5 Nanite, Lumen, Virtual Shadow Maps, and Hardware Ray Tracing CVars for silent feature incompatibilities.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * probe-nanite-and-lumen-cvar-consistency
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin probe-nanite-and-lumen-cvar-consistency
  * @summary Reads coupled UE5 rendering CVars via IConsoleManager and reports conflicting toggles that silently degrade Lumen or Nanite.

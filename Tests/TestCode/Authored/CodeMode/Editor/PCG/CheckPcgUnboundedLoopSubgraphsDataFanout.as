@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits PCG Loop subgraphs and Attribute Partition nodes for unbounded iteration counts or high-cardinality fan-out bottlenecks.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:PCGGraph
- *
- * check-pcg-unbounded-loop-subgraphs-data-fanout
+ * @topic CodeMode, EditorHost, Editor, PCG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PCGGraph
  */
+
 /**
  * @begin check-pcg-unbounded-loop-subgraphs-data-fanout
  * @summary Scans UPCGLoopNode and UPCGAttributePartitionSettings nodes across PCG graphs to detect unguarded loop fan-out.

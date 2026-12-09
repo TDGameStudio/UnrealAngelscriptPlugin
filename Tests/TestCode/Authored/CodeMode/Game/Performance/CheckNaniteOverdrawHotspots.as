@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detect Nanite visbuffer overdraw spikes and small-triangle density hotspots from runtime GPU telemetry.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-nanite-overdraw-hotspots
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-nanite-overdraw-hotspots
  * @summary Reads Nanite overdraw histogram buckets and sub-pixel triangle ratios to flag runtime camera views exceeding overdraw budgets.

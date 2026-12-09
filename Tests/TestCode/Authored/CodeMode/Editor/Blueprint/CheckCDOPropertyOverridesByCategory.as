@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits Blueprint CDO FProperty dumps filtered to Replication, Rendering, and Physics editor categories.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- *
- * check-cdo-property-overrides-by-category
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-cdo-property-overrides-by-category
  * @summary Dumps Blueprint CDO properties to JSON and summarizes overrides grouped under Replication, Rendering, and Physics categories.

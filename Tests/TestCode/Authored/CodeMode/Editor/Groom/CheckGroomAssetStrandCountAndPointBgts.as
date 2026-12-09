@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UGroomAsset hair groups against hero and crowd strand count and control point budgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GroomInspect
- *
- * check-groom-asset-strand-count-and-point-bgts
+ * @topic CodeMode, EditorHost, Editor, Groom, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GroomInspect
  */
+
 /**
  * @begin check-groom-asset-strand-count-and-point-bgts
  * @summary Inspects each hair group in project UGroomAsset files to flag excessive curve counts or control point totals that strain GPU strand rasterization.

@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Multi-parameter dynamic single-cast and multicast delegates (2, 4, 6, 9 params).
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, Features, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin multi-param-argument-order
  * @summary Verify exact argument ordering and values across 2, 4, 6, and 9 parameter dynamic delegates.

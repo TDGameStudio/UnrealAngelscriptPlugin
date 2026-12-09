@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects abrupt bank, twist, and up-vector flip anomalies between consecutive USplineComponent control points.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-spline-point-twist-roll-anomalies
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-spline-point-twist-roll-anomalies
  * @summary Compares adjacent spline up vectors and roll angles across all level splines to flag sudden twists exceeding 45 degrees per segment.

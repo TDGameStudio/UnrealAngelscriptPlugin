@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Compares FAssetImportInfo MD5 file hashes and timestamps against live on-disk DCC source files to detect stale UE assets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:InterchangeReimport
- *
- * diff-asset-import-info-hash-timestamp-disk
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:InterchangeReimport
  */
+
 /**
  * @begin diff-asset-import-info-hash-timestamp-disk
  * @summary Computes live MD5 hashes and modification timestamps for source files referenced by /Game/Art assets to separate true content changes from timestamp-only touches.

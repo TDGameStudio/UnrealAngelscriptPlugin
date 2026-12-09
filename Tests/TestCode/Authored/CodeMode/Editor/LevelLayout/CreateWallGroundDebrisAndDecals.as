@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Scatters ground debris clusters and dampness puddle decals near room wall perimeters using floor traces.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:PhysicsQuery
- *
- * create-wall-ground-debris-and-decals
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:PhysicsQuery
  */
+
 /**
  * @begin create-wall-ground-debris-and-decals
  * @summary Samples floor strips offset inward from tagged WallPerimeterAnchor actors and spawns ground-snapped debris props and floor-projected decal actors.

@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Enforces power-of-two dimensions, mipmap generation, and LOD-group resolution ceilings on textures in the active changelist.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:TexturePixelInspect
- * @topic Cap:ClangAutoBind
- *
- * gate-cl-texture-max-resolution-and-mips
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:TexturePixelInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin gate-cl-texture-max-resolution-and-mips
  * @summary Audits active changelist textures for non-POT world dimensions, disabled mipmaps, and excessive VRAM resolution caps.

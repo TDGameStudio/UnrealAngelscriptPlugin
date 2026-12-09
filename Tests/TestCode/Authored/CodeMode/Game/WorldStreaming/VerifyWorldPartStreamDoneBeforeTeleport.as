@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies World Partition streaming completion at candidate teleporter destinations before permitting player warps.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * verify-world-part-stream-done-before-teleport
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin verify-world-part-stream-done-before-teleport
  * @summary Queries UWorldPartitionSubsystem streaming readiness at every TeleporterTarget actor location via WorldPartitionRuntimeDebug.

@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Headless verification of ALevelSequenceActor, UMovieSceneSection, ULevelSequenceDirector, and ULevelSequenceShotMetaDataLibrary.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, Cinematics, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin level-sequence-actor-sequence-and-bindings
  * @summary Verifies ALevelSequenceActor SetSequence, GetSequence, PlaybackSettings inspection, SetBinding, SetBindingByTag, and AddBinding.
@@ -50,6 +49,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin movie-scene-section-completion-blend-and-row
  * @summary Verifies UMovieSceneSection GetCompletionMode, SetCompletionMode, GetBlendType, SetBlendType, GetRowIndex, and SetRowIndex.
@@ -95,6 +95,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin level-sequence-director-and-shot-metadata
  * @summary Verifies ULevelSequenceDirector timing and binding queries and ULevelSequenceShotMetaDataLibrary queries on a transient sequence.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Trigger a full garbage collection pass and hunt objects still stuck in BeginDestroyed or Garbage states inside GUObjectArray.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * hunt-pending-kill-objects-surviving-gc
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin hunt-pending-kill-objects-surviving-gc
  * @summary Invokes GCDebug::CollectGarbage(true) and inspects GUObjectArray for objects stalled in RF_BeginDestroyed or Garbage flags.

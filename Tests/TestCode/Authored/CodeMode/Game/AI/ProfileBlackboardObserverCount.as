@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits BlackboardComponent observer delegate counts via Clang C++ internals to detect leaked key-change subscriptions.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * profile-blackboard-observer-count
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin profile-blackboard-observer-count
  * @summary Inspects internal UBlackboardComponent::Observers multimap counts and flags blackboards exceeding observer thresholds.

@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Verify script-authored UPrimaryDataAsset subclasses, primary asset ID resolution, and object duplication.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, Assets, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin primary-data-asset-subclass-and-duplication
  * @summary Verify a script UPrimaryDataAsset subclass exposes properties, returns a primary asset id, and duplicates cleanly.

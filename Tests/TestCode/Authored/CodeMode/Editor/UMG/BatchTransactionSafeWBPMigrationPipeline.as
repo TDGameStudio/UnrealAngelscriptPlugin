@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Runs a source-control-aware transactional UMG migration pipeline with MarkBlueprintAsStructurallyModified, compile verification, and rollback.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:EditorWorkflow
- * @topic Cap:ClangAutoBind
- *
- * batch-transaction-safe-widget-blueprint-migration-pipeline
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:EditorWorkflow, Cap:ClangAutoBind
  */
+
 /**
  * @begin batch-transaction-safe-widget-blueprint-migration-pipeline
  * @summary Verifies source control checkout state, applies scoped UMG accessibility and hit-test migrations, compiles each WidgetBlueprint, and saves clean packages.

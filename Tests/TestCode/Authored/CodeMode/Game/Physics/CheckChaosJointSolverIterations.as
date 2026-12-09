@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Chaos PBD joint constraint container counts, solver iteration settings, and residual projection errors.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosPhysics
- *
- * check-chaos-joint-solver-iterations
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics
  */
+
 /**
  * @begin check-chaos-joint-solver-iterations
  * @summary Inspects Chaos FPBDJointConstraints on the active FPBDRigidsSolver to count active joints, broken states, and linear stretch violations.

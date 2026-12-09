@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Queries GLevelEditorModeTools to inspect active editor modes such as Select, Landscape, Foliage, Modeling, Fracture, or MeshPaint.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * query-active-editor-mode-tools-state
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin query-active-editor-mode-tools-state
  * @summary Enumerates active mode IDs and tool metadata from FEditorModeTools to verify the current viewport editing context.

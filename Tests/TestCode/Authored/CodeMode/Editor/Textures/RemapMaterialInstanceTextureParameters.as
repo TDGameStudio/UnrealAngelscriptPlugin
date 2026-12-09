@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects material instance texture parameters referencing temporary or deprecated folders and remaps them to approved fallback textures.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * remap-material-instance-texture-parameters
+ * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin remap-material-instance-texture-parameters
  * @summary Scans UMaterialInstanceConstant texture parameter slots for /Game/Temp/ references and replaces them with a fallback UTexture.

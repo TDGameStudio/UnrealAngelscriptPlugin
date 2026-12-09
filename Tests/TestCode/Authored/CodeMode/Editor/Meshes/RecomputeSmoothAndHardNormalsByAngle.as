@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Recomputes split smooth and hard vertex normals using a crease angle threshold and flags invalid zero-length normals.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GeometryScript
- *
- * recompute-smooth-and-hard-normals-by-angle
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GeometryScript
  */
+
 /**
  * @begin recompute-smooth-and-hard-normals-by-angle
  * @summary Runs ComputeSplitNormals at 38 degrees on HardSurface dynamic meshes and validates zero NaN or degenerate normal vectors afterward.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects thin architectural wall meshes in the active level whose world-space thickness falls below the Lumen SDF light-leak threshold.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detect-thin-walls-causing-lumen-light-leaks
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detect-thin-walls-causing-lumen-light-leaks
  * @summary Evaluates world-space bounding box extents of level static meshes to flag large planar walls thinner than 15 cm.

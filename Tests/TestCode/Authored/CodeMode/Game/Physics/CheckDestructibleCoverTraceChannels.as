@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Probes visibility trace channels across GeometryCollection bounds to detect invisible residual collision blocking shots on hidden destructibles.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:PhysicsQuery
- *
- * check-destructible-cover-trace-channels
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsQuery
  */
+
 /**
  * @begin check-destructible-cover-trace-channels
  * @summary Casts visibility line traces through UGeometryCollectionComponent bounding centers to flag hidden or zero-scale destructibles still blocking traces.

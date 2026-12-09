@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Validates modified UDataTable assets in the active changelist for missing row structs, invalid row keys, and broken soft asset paths.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:FPropertyBridge
- * @topic Cap:ClangAutoBind
- *
- * gate-cl-data-table-row-schema-integrity
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:FPropertyBridge, Cap:ClangAutoBind
  */
+
 /**
  * @begin gate-cl-data-table-row-schema-integrity
  * @summary Loads DataTables modified in the active changelist and inspects their row struct, row key naming, and serialized soft object references.

@@ -1,8 +1,6 @@
 /**
- * @version v1
  * @summary Covers UPanelWidget child container operations, UContentWidget single-child hosting, and UWidgetSwitcher active indexing.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, UMG, GameHost, Positive, UnrealApiGame
  */
 
 /**

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Scan /Game/Art against SourceControl::GetFileState to find local untracked .uasset files missing from version control.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- *
- * check-source-control-untracked-content-assets
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-source-control-untracked-content-assets
  * @summary Check every on-disk asset under /Game/Art via SourceControl::GetFileState and flag untracked or conflicted files.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UEnvQueryManager active running EQS query counts and flags concurrency spikes saturating the query queue.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EQS
- *
- * query-running-eqs-query-counts
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EQS
  */
+
 /**
  * @begin query-running-eqs-query-counts
  * @summary Inspects UEnvQueryManager RunningQueries queue depth and summarizes active queries by template asset name.

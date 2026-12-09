@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit Iris UNetObjectPrioritizer configurations and per-connection starvation counters to spot bandwidth-starved actors.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-iris-prioritizer-scores-starvation
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-iris-prioritizer-scores-starvation
  * @summary Inspect active Iris prioritizers and report actors that have exceeded the maximum consecutive skipped-update threshold.

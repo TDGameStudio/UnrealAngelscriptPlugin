@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Locate UObjectRedirector assets under /Game/Characters and execute batch referencer fixup and redirector cleanup via UAssetToolsStatics.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * batch-fixup-redirectors-in-target-folder
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin batch-fixup-redirectors-in-target-folder
  * @summary Collect redirector objects under /Game/Characters and invoke UAssetToolsStatics::FixupReferencers to delete fixed-up redirectors.

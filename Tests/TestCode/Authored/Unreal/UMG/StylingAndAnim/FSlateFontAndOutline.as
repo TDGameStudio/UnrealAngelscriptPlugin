@@ -1,8 +1,6 @@
 /**
- * @version v1
  * @summary Covers all ten FSlateFontInfo properties and all six FFontOutlineSettings properties.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, UMG, GameHost, Positive, UnrealApiBind
  */
 
 /**

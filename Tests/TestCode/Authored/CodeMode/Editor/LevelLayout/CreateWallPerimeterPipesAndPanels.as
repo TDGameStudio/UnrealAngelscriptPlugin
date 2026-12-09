@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Traces room interior walls and mounts modular pipes, electrical conduits, and junction panels flush to wall normals.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:PhysicsQuery
- *
- * create-wall-perimeter-pipes-and-panels
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:PhysicsQuery
  */
+
 /**
  * @begin create-wall-perimeter-pipes-and-panels
  * @summary Casts radial horizontal traces from a room center probe to detect surrounding walls and mounts aligned conduit pipes and control boxes flush to each hit normal.

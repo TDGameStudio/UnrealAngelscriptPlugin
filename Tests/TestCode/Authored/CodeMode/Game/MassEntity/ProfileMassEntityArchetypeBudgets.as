@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UMassEntitySubsystem archetype counts and entity distributions to flag archetypes exceeding memory or composition budgets.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MassEntity
- *
- * profile-mass-entity-archetype-budgets
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MassEntity
  */
+
 /**
  * @begin profile-mass-entity-archetype-budgets
  * @summary Inspects FMassEntityManager archetypes and reports total entities, fragment counts, and over-budget archetypes.

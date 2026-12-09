@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UBlackboardData assets for excessive Vector and Rotator key proliferation and estimates per-instance Blackboard memory footprint.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BlackboardInspect
- *
- * check-bb-vector-and-rotator-key-usage-hygiene
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BlackboardInspect
  */
+
 /**
  * @begin check-bb-vector-and-rotator-key-usage-hygiene
  * @summary Counts Vector, Rotator, and total spatial keys per UBlackboardData asset and flags assets exceeding spatial-key or estimated per-AI memory budgets.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates that every ALevelInstance actor references a valid, existing WorldAsset map package in the Asset Registry.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-li-world-asset-missing-or-unloaded
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-li-world-asset-missing-or-unloaded
  * @summary Checks WorldAsset soft references on all ALevelInstance actors against the Asset Registry and flags missing, empty, or unloaded sublevels.

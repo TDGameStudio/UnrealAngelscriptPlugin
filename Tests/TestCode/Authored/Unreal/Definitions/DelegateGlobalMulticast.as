@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Global dynamic multicast delegate declaration, multi-listener broadcast, and RemoveAll/Clear.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, Definitions, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin global-dynamic-multicast-lifecycle
  * @summary AddDynamic, Broadcast, RemoveAll, and Clear on global multicast delegate.

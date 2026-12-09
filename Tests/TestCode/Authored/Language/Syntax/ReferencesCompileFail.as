@@ -1,12 +1,8 @@
 /**
- * @version v1
  * @summary Compile-fail cases for References.
- * @topic Language
- * @topic Syntax
- *
- * invalid-ref-to-literal             // A non-const reference cannot bind a literal.
- * invalid-ref-to-const-then-write    // A const reference cannot be written.
+ * @topic Language, Syntax, CoreHost, CompileFail
  */
+
 /**
  * @begin invalid-ref-to-literal
  * @summary A non-const reference cannot bind a literal.
@@ -22,6 +18,7 @@ void Test()
 	Write(3);
 }
 /** @end */
+
 /**
  * @begin invalid-ref-to-const-then-write
  * @summary A const reference cannot be written.

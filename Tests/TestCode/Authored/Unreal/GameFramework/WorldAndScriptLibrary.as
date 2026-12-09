@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Verify AngelscriptScriptLibrary global initializer introspection, FQualifiedFrameTime::AsSeconds mixin, and UGameMapsSettings queries.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, GameFramework, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin script-library-global-initializer-introspection
  * @summary Verify UAngelscriptScriptLibrary::GetNameOfGlobalVariableBeingInitialized, namespace, and module queries during and outside global initialization.
@@ -49,6 +48,7 @@ int VerifyGroup()
 	return 0;
 }
 /** @end */
+
 /**
  * @begin frame-time-as-seconds-and-game-maps-settings
  * @summary Verify FQualifiedFrameTime::AsSeconds conversion and UGameMapsSettings singleton read queries.

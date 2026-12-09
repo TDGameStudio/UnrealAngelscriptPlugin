@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits EditableText and EditableTextBox widgets for unlocalized HintText and console virtual keyboard readiness.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * check-editable-text-hint-localization
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-editable-text-hint-localization
  * @summary Audits EditableText and EditableTextBox widgets for unlocalized HintText and console virtual keyboard readiness.

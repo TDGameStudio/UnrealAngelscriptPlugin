@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Uses FTextInspector to detect hardcoded unlocalized text literals in WidgetBlueprint text widgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * detect-hardcoded-unlocalized-widget-text
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin detect-hardcoded-unlocalized-widget-text
  * @summary Uses FTextInspector to detect hardcoded unlocalized text literals in WidgetBlueprint text widgets.

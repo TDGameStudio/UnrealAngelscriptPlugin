@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Inspects Blueprint assets implementing project interfaces to flag stubbed interface functions with no executable graph logic.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * validate-bp-interface-compliance-report
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin validate-bp-interface-compliance-report
  * @summary Loads Gameplay Blueprints, inspects BlueprintAudit::GetAllNodes for interface event/function graphs, and flags empty stub implementations.

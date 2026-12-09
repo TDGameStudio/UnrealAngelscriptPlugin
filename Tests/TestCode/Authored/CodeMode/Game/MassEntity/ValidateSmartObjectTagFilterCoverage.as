@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits GameplayTag coverage across registered SmartObject slots to identify untagged slots and tag distribution skew.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:SmartObjects
- *
- * validate-smart-object-tag-filter-coverage
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:SmartObjects
  */
+
 /**
  * @begin validate-smart-object-tag-filter-coverage
  * @summary Aggregates activity tags on all USmartObjectSubsystem slots and flags slots missing activity tags required by AI queries.

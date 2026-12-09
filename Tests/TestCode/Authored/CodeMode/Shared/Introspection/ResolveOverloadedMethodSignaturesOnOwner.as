@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Groups overloaded Location and Rotation methods on USceneComponent via FAngelscriptApiSearch to inspect signature arities before codegen.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ApiSearch
- *
- * resolve-overloaded-method-signatures-on-owner
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ApiSearch
  */
+
 /**
  * @begin resolve-overloaded-method-signatures-on-owner
  * @summary Searches USceneComponent methods matching Location and Rotation and identifies symbols with multiple bound overload declarations.

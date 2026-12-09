@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits WaterBodyRiver flow velocity metadata and landscape edit-layer carving readiness.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WaterSystem
- *
- * check-water-body-river-flow-and-carve
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WaterSystem
  */
+
 /**
  * @begin check-water-body-river-flow-and-carve
  * @summary Inspects AWaterBodyRiver actors for abnormal flow speeds, uphill river segments, and Landscape edit-layer support when bAffectsLandscape is enabled.

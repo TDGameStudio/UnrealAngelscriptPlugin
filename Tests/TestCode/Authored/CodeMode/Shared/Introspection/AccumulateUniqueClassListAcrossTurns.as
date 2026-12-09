@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Accumulates a deduplicated list of discovered UActorComponent subclass names across turns using CodeMode::SessionGet and SessionSet.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SessionScratchpad
- *
- * accumulate-unique-class-list-across-turns
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionScratchpad
  */
+
 /**
  * @begin accumulate-unique-class-list-across-turns
  * @summary Merges newly scanned UActorComponent class names into a comma-separated CodeMode Session store while tracking newly added entries.

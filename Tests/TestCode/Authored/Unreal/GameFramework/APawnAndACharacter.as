@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Verify APawn and ACharacter control, movement input, crouching, jumping, and component queries in a headless world.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, GameFramework, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin pawn-control-and-movement-input
  * @summary Verify APawn controller queries, movement input accumulation, consumption, and base eye height.
@@ -61,6 +60,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin character-components-jump-and-crouch
  * @summary Verify ACharacter capsule/mesh/movement components, jump state, crouch toggles, and launch velocity.

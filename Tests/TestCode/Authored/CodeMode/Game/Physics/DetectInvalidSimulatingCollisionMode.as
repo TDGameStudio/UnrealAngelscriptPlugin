@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects simulating primitive components with incompatible collision modes or non-movable mobility settings.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:PhysicsRuntime
- *
- * detect-static-collision-enabled-on-simulating-actors
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsRuntime
  */
+
 /**
  * @begin detect-static-collision-enabled-on-simulating-actors
  * @summary Audits simulating primitives for NoCollision, QueryOnly, or non-movable mobility configurations that cause fallthrough or solver warnings.

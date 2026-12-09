@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Estimates candidate item counts for SimpleGrid, PathingGrid, and OnCircle EQS generators and flags excessive point-density budgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EQSInspect
- *
- * check-eqs-excessive-grid-point-density
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EQSInspect
  */
+
 /**
  * @begin check-eqs-excessive-grid-point-density
  * @summary Inspects grid size, spacing, and ring point counts on UEnvQuery generators under /Game to flag EQS queries that generate more than 400 candidate items per run.

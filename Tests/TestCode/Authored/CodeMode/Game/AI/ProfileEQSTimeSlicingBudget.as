@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Evaluates UEnvQueryManager MaxAllowedTestingTime budget utilization to detect EQS time-slice overruns and starvation.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EQS
- *
- * profile-eqs-time-slicing-budget
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EQS
  */
+
 /**
  * @begin profile-eqs-time-slicing-budget
  * @summary Compares UEnvQueryManager configured time-slicing budget against actual per-frame execution time and deferred queue count.

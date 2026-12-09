@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Bakes each dynamic mesh vertex pivot to the bottom-center of its local bounding box while preserving world placement.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GeometryScript
- *
- * bake-dynamic-mesh-pivot-to-bottom-center-bounds
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GeometryScript
  */
+
 /**
  * @begin bake-dynamic-mesh-pivot-to-bottom-center-bounds
  * @summary Translates vertices of tagged BakePivotBottom actors so local origin sits at bottom-center bounds and compensates actor world position.

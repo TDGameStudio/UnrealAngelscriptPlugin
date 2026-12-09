@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Transitions the editor into Simulate In Editor mode when idle and audits how many primitive components are actively simulating physics.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * toggle-simulate-in-editor-and-inspect-physics
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin toggle-simulate-in-editor-and-inspect-physics
  * @summary Checks GEditor->IsSimulatingInEditor, requests an SIE session if not running, and counts simulating UPrimitiveComponent instances.

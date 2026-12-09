@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Exercises deterministic MaxSteps execution abort via a tight arithmetic for loop that exceeds the configured step ceiling.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:TimedOut
- * @topic CodeModeNegative
- * @topic Cap:ExecutionSafety
- *
- * abort-tight-deterministic-for-loop-at-max-steps
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:TimedOut, CodeModeNegative, Cap:ExecutionSafety
  */
+
 /**
  * @begin abort-tight-deterministic-for-loop-at-max-steps
  * @summary Runs a deterministic 500-million-iteration XOR accumulation loop after logging a start marker to trigger LineCallback MaxSteps abort.

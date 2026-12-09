@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits AngelScript AActor classes by module to identify which lifecycle hooks are implemented in script.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-script-implemented-functions-by-module
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-script-implemented-functions-by-module
  * @summary Inspects AngelScript actor classes for ReceiveBeginPlay, ReceiveTick, ReceiveEndPlay, and ReceiveAnyDamage implementations.

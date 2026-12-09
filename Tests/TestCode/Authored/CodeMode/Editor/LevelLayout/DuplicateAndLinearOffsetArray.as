@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Duplicates selected level actors into a linear array with fixed step offset to rapidly construct fences or colonnades.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * duplicate-and-linear-offset-array
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin duplicate-and-linear-offset-array
  * @summary Calls UEditorActorSubsystem::DuplicateActors across four steps, shifting each duplicated batch by a cumulative 300 cm X offset.

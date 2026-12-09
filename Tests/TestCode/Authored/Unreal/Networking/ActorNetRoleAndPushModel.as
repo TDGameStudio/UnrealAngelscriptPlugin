@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Verify AActor networking role, dormancy, ownership, tick/tag/lifespan APIs, UNetPushModelHelpers, and UVOIPTalker in a headless world.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, Networking, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin actor-net-role-dormancy-and-ownership
  * @summary Verify AActor replication flags, authority/role checks, dormancy flushing, owner management, tick/lifespan, and tag queries.
@@ -91,6 +90,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin push-model-and-voip-talker
  * @summary Verify UNetPushModelHelpers::MarkPropertyDirty and UVOIPTalker creation and voice level queries.

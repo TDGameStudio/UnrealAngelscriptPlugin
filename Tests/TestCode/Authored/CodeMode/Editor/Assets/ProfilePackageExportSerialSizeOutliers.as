@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Ranks the heaviest individual UObject exports across /Game/ packages by FObjectExport::SerialSize via FPackageReader to expose oversized BodySetup or DataTable blobs.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:PackageReader
- *
- * profile-package-export-serial-size-outliers
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PackageReader
  */
+
 /**
  * @begin profile-package-export-serial-size-outliers
  * @summary Walks FObjectExport::SerialSize across /Game/ package headers without loading objects and reports exports exceeding 8 MB grouped by export class name.

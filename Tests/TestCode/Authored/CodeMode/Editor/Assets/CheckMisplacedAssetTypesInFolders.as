@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Enforce folder-to-asset-class placement policies by flagging assets stored in mismatched content trees (e.g., Textures in Blueprints or Maps outside /Game/Maps).
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-misplaced-asset-types-in-folders
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-misplaced-asset-types-in-folders
  * @summary Scan /Game assets and detect Texture2D, Blueprint, StaticMesh, and World assets stored in disallowed folders.

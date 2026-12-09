@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Generates standardized one-shot MetaSoundSource wrappers from staged SoundWaves via UMetaSoundBuilderSubsystem.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AnimAudioNiagara
- * @topic Cap:ClangAutoBind
- *
- * batch-build-metasound-one-shot-template-from-wave
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara, Cap:ClangAutoBind
  */
+
 /**
  * @begin batch-build-metasound-one-shot-template-from-wave
  * @summary Builds MetaSoundSource assets with WavePlayer and OnFinished trigger wiring for SoundWaves under /Game/Audio/Staging.

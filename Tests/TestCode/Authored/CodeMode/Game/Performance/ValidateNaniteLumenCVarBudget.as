@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit runtime Nanite and Lumen console variables to verify active global illumination and geometry scalability settings.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:Profiling
- *
- * validate-nanite-lumen-c-var-budget
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:Profiling
  */
+
 /**
  * @begin validate-nanite-lumen-c-var-budget
  * @summary Inspects Nanite and Lumen FConsoleVariable flags and highlights expensive high-end rendering modes active at runtime.

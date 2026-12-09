@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Parses Config/DefaultDeviceProfiles.ini to validate BaseProfileName parent inheritance, detect cycles or missing parents, and audit mobile tier hierarchy.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- *
- * validate-device-profiles-ini-tier-hierarchy-consistency
+ * @topic CodeMode, EditorHost, Editor, CrossPlatform, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
+
 /**
  * @begin validate-device-profiles-ini-tier-hierarchy-consistency
  * @summary Loads DefaultDeviceProfiles.ini, builds the profile parent map, and flags missing BaseProfileName targets or cyclic inheritance chains.

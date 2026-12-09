@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Finds stale animation bone tracks in IAnimationDataModel that no longer exist on the owning skeleton.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-anim-sequence-unused-bone-tracks
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-anim-sequence-unused-bone-tracks
  * @summary Compares bone track names in UAnimSequence IAnimationDataModel against FReferenceSkeleton to detect orphaned tracks from renamed rig joints.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batch-exports StaticMesh assets under /Game/Art/ExportQueue to FBX with LOD and collision export options via UAssetExportTask.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:InterchangeReimport
- *
- * batch-export-meshes-to-fbx-with-lod-options
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:InterchangeReimport
  */
+
 /**
  * @begin batch-export-meshes-to-fbx-with-lod-options
  * @summary Configures UFbxExportOption and executes automated headless FBX exports for queued static meshes to Saved/Exports/FBX.

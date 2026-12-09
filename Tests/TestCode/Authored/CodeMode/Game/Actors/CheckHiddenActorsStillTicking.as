@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits hidden level actors that still have primary actor tick enabled, wasting per-frame CPU time on invisible objects.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-hidden-actors-still-ticking
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-hidden-actors-still-ticking
  * @summary Finds actors hidden in game with active primary ticks, breaks down counts by class, and highlights unthrottled zero-interval ticks.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits ForceVolumetric and ForceSurface LightmapType overrides across static mesh actors for misapplied lighting modes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- * @topic Cap:LightingBake
- *
- * check-volumetric-lightmap-probe-overrides
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:LightingBake
  */
+
 /**
  * @begin check-volumetric-lightmap-probe-overrides
  * @summary Checks UPrimitiveComponent LightmapType overrides to catch large architectural meshes forced to volumetric probes or movable props forced to surface lightmaps.

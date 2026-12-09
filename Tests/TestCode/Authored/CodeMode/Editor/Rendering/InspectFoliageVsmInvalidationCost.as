@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits instanced foliage types for excessive Virtual Shadow Map invalidation cost caused by dynamic shadows without WPO disable distances.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * inspect-foliage-vsm-invalidation-cost
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin inspect-foliage-vsm-invalidation-cost
  * @summary Queries FoliageAudit::GetFoliageTypeStats in the active world and flags high-instance shadow-casting foliage missing WPO distance cutoffs.

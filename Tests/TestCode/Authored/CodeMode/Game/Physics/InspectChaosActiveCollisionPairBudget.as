@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects Chaos FPBDRigidsSolver active collision constraint pairs, manifold counts, and deep penetration contacts.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosPhysics
- *
- * inspect-chaos-active-collision-pair-budget
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics
  */
+
 /**
  * @begin inspect-chaos-active-collision-pair-budget
  * @summary Walks Chaos FPBDCollisionConstraints on the active solver to count active contact pairs, manifold points, and deep interpenetrations.

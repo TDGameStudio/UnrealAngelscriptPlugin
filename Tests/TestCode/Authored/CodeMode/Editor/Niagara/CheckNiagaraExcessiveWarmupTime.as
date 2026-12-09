@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Flags Niagara systems with excessive WarmupTime or WarmupTickCount that cause frame hitches when spawned at runtime.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-niagara-excessive-warmup-time
+ * @topic CodeMode, EditorHost, Editor, Niagara, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-niagara-excessive-warmup-time
  * @summary Scans UNiagaraSystem warmup settings and reports systems exceeding 2.0 seconds of warmup or 30 warmup simulation ticks.

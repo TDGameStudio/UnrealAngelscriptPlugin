@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits StateTree per-instance tick duration outliers to pinpoint expensive evaluators or tasks exceeding AI frame budgets.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * profile-state-tree-tick-outliers
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin profile-state-tree-tick-outliers
  * @summary Collects LastTickDurationMs and MaxTickDurationMs from StateTreeDebug::GetActiveStates and flags instances over 0.5ms.

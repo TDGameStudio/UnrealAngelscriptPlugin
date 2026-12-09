@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary TSubclassOf<TSubclassOf<UObject>> is rejected as a nested container.
- * @topic Containers
- *
- * NestedLocal
+ * @topic Containers, TSubclassOf, GameHost, CompileFail
  */
+
 /**
  * @begin NestedLocal
  * @summary TSubclassOf<TSubclassOf<UObject>> is rejected as a nested container.
- * @topic Containers
  */
 void NestedLocal()
 {

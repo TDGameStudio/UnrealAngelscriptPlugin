@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Feeds only modified and added packages from the active changelist into UEditorValidatorSubsystem for fast pre-submit validation.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:ClangAutoBind
- *
- * run-editor-validator-subsystem-on-active-changelist
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:ClangAutoBind
  */
+
 /**
  * @begin run-editor-validator-subsystem-on-active-changelist
  * @summary Resolves active changelist files to FAssetData entries and executes UEditorValidatorSubsystem::ValidateAssetsWithSettings with Changlist usecase.

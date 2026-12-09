@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Nanite-enabled static meshes assigned masked materials that bypass fixed-function rasterization and cause programmable overdraw.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-nanite-masked-material-overdraw-risk
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-nanite-masked-material-overdraw-risk
  * @summary Scans Nanite static meshes in /Game and flags high-density meshes using BLEND_Masked materials outside approved foliage folders.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Enables Nanite with standardized fallback triangle percentage and position precision on high-poly opaque architectural meshes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MeshPipeline
- *
- * batch-enable-nanite-on-high-poly-architecture
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MeshPipeline
  */
+
 /**
  * @begin batch-enable-nanite-on-high-poly-architecture
  * @summary Filters opaque architecture meshes above 5000 vertices and applies standardized FMeshNaniteSettings via UStaticMeshEditorSubsystem.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits the project SoundClass hierarchy for orphan roots, parent-child inconsistencies, and cyclic links.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AudioPipeline
- * @topic Cap:ClangAutoBind
- *
- * check-sound-class-hierarchy-and-orphan-classes
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AudioPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-sound-class-hierarchy-and-orphan-classes
  * @summary Scans all USoundClass assets under /Game/Audio to verify attachment to SC_Master and acyclic parent links.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits LevelSequence possessable object bindings against the active editor world to detect broken red tracks.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorHybrid
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * check-seq-broken-possessable-bindings
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-seq-broken-possessable-bindings
  * @summary Resolves ULevelSequence possessable GUIDs in the current editor world and reports unresolved actor or component bindings.

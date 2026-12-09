@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Evaluates root bone displacement in IAnimationDataModel against bEnableRootMotion and bForceRootLock flags.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-root-motion-displacement-and-lock-flags
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-root-motion-displacement-and-lock-flags
  * @summary Compares start and end root bone transforms on UAnimSequence assets to detect moving root tracks missing root motion flags or static clips with root motion enabled.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits USplineMeshComponent source StaticMesh Nanite enablement and Virtual Shadow Map cache invalidation compatibility.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-spline-mesh-nanite-shadow-compat
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-spline-mesh-nanite-shadow-compat
  * @summary Inspects FMeshNaniteSettings and shadow cache invalidation behavior on USplineMeshComponent assets to flag costly VSM invalidation risks.

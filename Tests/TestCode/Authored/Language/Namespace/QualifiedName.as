@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Qualified namespace names and qualified calls.
- * @topic Language
- * @topic Namespace
- *
- * qualified-name              // A named namespace function invoked through a qualified name.
- * namespace-qualified-call    // A namespaced function is invoked with an argument through a qualifier.
- * namespace-qualified-name    // A namespaced constant is read through a qualified name.
- * multi-segment-qualifier     // A three-segment qualified function call.
- * qualified-enum-member       // An enumerator is selected through a namespace qualifier.
- * qualified-struct-type       // A struct type is named through a namespace qualifier.
+ * @topic Language, Namespace, CoreHost, Positive, JIT
  */
+
 /**
  * @begin qualified-name
  * @summary A named namespace function invoked through a qualified name.
@@ -28,10 +20,10 @@ int QualifiedCall()
 	return Tools::Offset();
 }
 /** @end */
+
 /**
  * @begin namespace-qualified-call
  * @summary A namespaced function is invoked with an argument through a qualifier.
- * @topic Namespace
  */
 namespace Tools
 {
@@ -46,10 +38,10 @@ int CallAdd()
 	return Tools::Add(4);
 }
 /** @end */
+
 /**
  * @begin namespace-qualified-name
  * @summary A namespaced constant is read through a qualified name.
- * @topic Namespace
  */
 namespace Tools
 {
@@ -61,10 +53,10 @@ int ReadOffset()
 	return Tools::Offset;
 }
 /** @end */
+
 /**
  * @begin multi-segment-qualifier
  * @summary A three-segment qualified function call.
- * @topic Namespace
  */
 namespace Game
 {
@@ -82,10 +74,10 @@ int Use()
 	return Game::Combat::Hit();
 }
 /** @end */
+
 /**
  * @begin qualified-enum-member
  * @summary An enumerator is selected through a namespace qualifier.
- * @topic Namespace
  */
 namespace Tools
 {
@@ -101,10 +93,10 @@ int ReadKind()
 	return int(Tools::EKind::High);
 }
 /** @end */
+
 /**
  * @begin qualified-struct-type
  * @summary A struct type is named through a namespace qualifier.
- * @topic Namespace
  */
 namespace Tools
 {

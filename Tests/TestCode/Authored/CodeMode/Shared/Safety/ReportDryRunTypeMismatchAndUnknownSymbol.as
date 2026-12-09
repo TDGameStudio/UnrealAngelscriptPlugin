@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Intentionally triggers type-mismatch and undeclared-identifier compile errors to verify multi-diagnostic dry-run reporting.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic CodeModeNegative
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:CompileFailed
- * @topic Cap:DryRunDiagnostics
- *
- * report-dry-run-type-mismatch-and-unknown-symbol
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, CodeModeNegative, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:CompileFailed, Cap:DryRunDiagnostics
  */
+
 /**
  * @begin report-dry-run-type-mismatch-and-unknown-symbol
  * @summary Assigns an FString to an int32 and invokes an undeclared symbol so dry-run compilation reports structured type and lookup diagnostics.

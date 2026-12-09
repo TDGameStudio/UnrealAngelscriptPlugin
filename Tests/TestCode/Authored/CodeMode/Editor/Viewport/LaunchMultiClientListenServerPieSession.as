@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Configures ULevelEditorPlaySettings for a three-player listen-server PIE topology and requests a multiplayer play session via GEditor.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * launch-multi-client-listen-server-pie-session
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin launch-multi-client-listen-server-pie-session
  * @summary Sets PIE_ListenServer with three players on ULevelEditorPlaySettings and submits FRequestPlaySessionParams to GEditor->RequestPlaySession.

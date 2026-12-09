@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits Blueprint CDOs for object reference properties explicitly overridden to None when the parent CDO supplies a valid asset.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- *
- * check-cdo-null-object-reference-overrides
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-cdo-null-object-reference-overrides
  * @summary Diffs Blueprint CDOs against parent archetypes and flags overridden object properties cleared to None.

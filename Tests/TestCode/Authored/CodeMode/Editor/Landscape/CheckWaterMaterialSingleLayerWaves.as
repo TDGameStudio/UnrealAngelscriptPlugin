@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits WaterBody SingleLayerWater shading models, underwater post-process materials, and Gerstner wave spectrum counts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WaterSystem
- *
- * check-water-material-single-layer-waves
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WaterSystem
  */
+
 /**
  * @begin check-water-material-single-layer-waves
  * @summary Inspects WaterBody surface materials, underwater post-process bindings, and UWaterWavesAsset Gerstner wave counts for GPU budget compliance.

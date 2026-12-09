@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits RayTracingGroupId assignments and static mesh RayTracingMinLOD bias to ensure modular kits cull cleanly in hardware Ray Tracing.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:FPropertyBridge
- *
- * check-ray-tracing-group-id-and-proxy-lod-bias
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-ray-tracing-group-id-and-proxy-lod-bias
  * @summary Inspects UPrimitiveComponent RayTracingGroupId and RayTracingGroupCullingPriority alongside StaticMesh RayTracingMinLOD settings.

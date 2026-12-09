@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Wires UMVVMBlueprintView and FieldNotify one-way ViewModel bindings onto an authored HUD WidgetBlueprint for vitals progress bars and text labels.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:BPGraph
- * @topic Cap:ClangAutoBind
- *
- * wire-mvvm-viewmodel-bindings-on-hud-widget
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:BPGraph, Cap:ClangAutoBind
  */
+
 /**
  * @begin wire-mvvm-viewmodel-bindings-on-hud-widget
  * @summary Loads WBP_HUD_VitalsCluster, attaches a UMVVMBlueprintView extension with a HeroVitalsViewModel context, and registers one-way FieldNotify bindings.

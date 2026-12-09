@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Scan GUObjectArray for unexpected RootSet objects outside core engine classes to expose accidental AddToRoot() memory leaks.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-unexpected-rooted-objects
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-unexpected-rooted-objects
  * @summary Enumerates all RootSet objects in GUObjectArray, filters out expected UClass/UPackage/UEngine roots, and flags suspect gameplay roots.

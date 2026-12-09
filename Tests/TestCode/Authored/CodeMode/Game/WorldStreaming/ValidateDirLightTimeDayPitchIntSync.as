@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits runtime directional light pitch angles against intensity and shadow casting to detect Time-of-Day below-horizon sun lighting leaks.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:LightingAndVolumes
- *
- * validate-dir-light-time-day-pitch-int-sync
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:LightingAndVolumes
  */
+
 /**
  * @begin validate-dir-light-time-day-pitch-int-sync
  * @summary Inspects ADirectionalLight rotation pitch and UDirectionalLightComponent intensity at runtime to catch lit below-horizon sun leaks.

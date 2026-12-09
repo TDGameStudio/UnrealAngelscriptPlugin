@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits active runtime components using UBodySetup Complex-As-Simple triangle mesh collision to quantify narrowphase cost.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosPhysics
- *
- * profile-body-setup-complex-as-simple
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics
  */
+
 /**
  * @begin profile-body-setup-complex-as-simple
  * @summary Inspects UBodySetup::CollisionTraceFlag across all colliding primitives to flag dynamic or high-instance meshes using CTF_UseComplexAsSimple.

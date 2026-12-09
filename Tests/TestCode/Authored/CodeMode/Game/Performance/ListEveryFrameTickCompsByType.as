@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit all runtime actor components ticking every frame with zero tick interval, grouped by component class.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * list-every-frame-tick-comps-by-type
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin list-every-frame-tick-comps-by-type
  * @summary Walks every actor's UActorComponent list, counts every-frame ticking components per class, and flags hot component types.

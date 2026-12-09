@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits DefaultInput.ini for Enhanced Input player input class configuration and flags leftover legacy ActionMappings or AxisMappings.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * check-def-input-ini-axis-enhanced-input-migrati
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-def-input-ini-axis-enhanced-input-migrati
  * @summary Inspects DefaultInput.ini InputSettings to verify EnhancedInput classes are active and detect legacy action or axis mappings.

@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Nested TSet<TSet<int>> as a parameter is rejected.
- * @topic Containers
- *
- * NestedParam
+ * @topic Containers, TSet, GameHost, CompileFail
  */
+
 /**
  * @begin NestedParam
  * @summary Nested TSet<TSet<int>> as a parameter is rejected.
- * @topic Containers
  */
 void NestedParam(TSet<TSet<int>> Values)
 {

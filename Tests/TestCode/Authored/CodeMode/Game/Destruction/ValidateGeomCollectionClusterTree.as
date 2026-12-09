@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Chaos GeometryCollection cluster hierarchies for excessive nesting depth, orphan child nodes, and invalid parent indices.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosDestruction
- *
- * validate-geom-collection-cluster-tree
+ * @topic CodeMode, GameHost, Game, Destruction, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosDestruction
  */
+
 /**
  * @begin validate-geom-collection-cluster-tree
  * @summary Walks UGeometryCollectionComponent dynamic cluster trees to flag deep hierarchies, broken parent links, and unreferenced leaf shards.

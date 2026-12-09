@@ -1,11 +1,8 @@
 /**
- * @version v1
  * @summary Method forms that do not compile.
- * @topic Language
- * @topic Class
- *
- * invalid-unknown-method    // Calling a method that the class does not declare is rejected.
+ * @topic Language, Class, CoreHost, CompileFail
  */
+
 /**
  * @begin invalid-unknown-method
  * @summary Calling a method that the class does not declare is rejected.

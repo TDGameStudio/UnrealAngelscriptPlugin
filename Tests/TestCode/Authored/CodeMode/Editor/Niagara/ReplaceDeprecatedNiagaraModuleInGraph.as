@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batch-replaces a deprecated UNiagaraScript reference on UNiagaraNodeFunctionCall nodes across Niagara systems and marks modified graphs dirty.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * replace-deprecated-niagara-module-in-graph
+ * @topic CodeMode, EditorHost, Editor, Niagara, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin replace-deprecated-niagara-module-in-graph
  * @summary Swaps legacy AddVelocityFromPoint module references to the replacement script across /Game/VFX and requests recompilation.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Queries FWorldBrowserModule streaming sublevel states alongside FContentBrowserModule active folder paths and selected assets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * query-world-browser-sublevels-and-content-browser-paths
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin query-world-browser-sublevels-and-content-browser-paths
  * @summary Reads sublevel visibility and lock flags from FWorldBrowserModule and active Content Browser paths from FContentBrowserModule.

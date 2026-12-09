@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Verify common asset query APIs on transient UTexture2D, UStaticMesh, USkeletalMesh, USoundBase, and UStringTable objects.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, Assets, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin texture-and-mesh-asset-queries
  * @summary Verify UTexture2D size queries, UStaticMesh bounds/section/material queries, and USkeletalMesh bounds/skeleton queries.
@@ -61,6 +60,7 @@ int VerifyGroup()
 	return 0;
 }
 /** @end */
+
 /**
  * @begin sound-base-and-string-table-queries
  * @summary Verify USoundWave duration/looping queries and FText::FromStringTable missing-table fallback behavior.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits all non-Engine plugin content mount points to detect plugins that illegally depend on host project /Game/ assets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-plugin-content-mount-point-isolation
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-plugin-content-mount-point-isolation
  * @summary Scans all registered assets outside /Game/, /Engine/, and /Script/ and flags any plugin package referencing a /Game/ package.

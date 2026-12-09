@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Applies a named rendering quality CVar preset while caching previous values in CodeMode session state for safe rollback.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ConsoleCVar
- *
- * apply-rendering-quality-cvar-preset
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ConsoleCVar
  */
+
 /**
  * @begin apply-rendering-quality-cvar-preset
  * @summary Applies a curated high-clarity rendering CVar preset via FConsoleVariable and saves prior values in session state.

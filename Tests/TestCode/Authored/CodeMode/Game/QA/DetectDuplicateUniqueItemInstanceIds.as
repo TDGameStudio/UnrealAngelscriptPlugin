@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detect duplicate unique item instance GUIDs across all player inventories, stashes, and world pickups to catch item duplication exploits.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * detect-duplicate-unique-item-instance-ids
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin detect-duplicate-unique-item-instance-ids
  * @summary Collects unique item instance GUIDs from all active inventories and pickups into a flat TMap counter and flags any GUID appearing more than once.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Chaos Cloth teleport distance and rotation reset thresholds to prevent stretched garments after fast-travel or root-motion snaps.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosCloth
- *
- * check-chaos-cloth-teleport-thresholds
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosCloth
  */
+
 /**
  * @begin check-chaos-cloth-teleport-thresholds
  * @summary Inspects TeleportDistanceThreshold, TeleportRotationThreshold, and recent teleport spike counts on cloth-enabled skeletal meshes.

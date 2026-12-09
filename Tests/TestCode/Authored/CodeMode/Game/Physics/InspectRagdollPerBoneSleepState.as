@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits per-bone FBodyInstance sleep states on simulating skeletal ragdolls to detect partially-awake jittering limbs.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosPhysics
- *
- * inspect-ragdoll-per-bone-sleep-state
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics
  */
+
 /**
  * @begin inspect-ragdoll-per-bone-sleep-state
  * @summary Iterates USkeletalMeshComponent::Bodies per bone to flag ragdolls where most bones are asleep while isolated limb bones stay awake.

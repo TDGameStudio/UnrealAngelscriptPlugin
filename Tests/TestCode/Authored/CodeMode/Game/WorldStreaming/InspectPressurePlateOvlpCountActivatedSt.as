@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits pressure plate actors by comparing live pawn overlap occupancy against their State:Pressed runtime tag.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * inspect-pressure-plate-ovlp-count-activated-st
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin inspect-pressure-plate-ovlp-count-activated-st
  * @summary Checks each PressurePlate actor bounding box against live APawn positions to detect stuck-pressed or unresponsive plates.

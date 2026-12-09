@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Enforce DT_, DA_, IA_, and IMC_ naming prefixes on DataTable, DataAsset, Enhanced InputAction, and InputMappingContext assets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-data-table-and-input-asset-naming
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-data-table-and-input-asset-naming
  * @summary Filter DataTable, DataAsset, InputAction, and InputMappingContext assets under /Game and check required design prefixes.

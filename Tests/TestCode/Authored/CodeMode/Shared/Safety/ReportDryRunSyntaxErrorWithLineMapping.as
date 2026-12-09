@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Intentionally triggers a syntax error during bCompileOnly dry-run to verify compiler diagnostic line and column mapping.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic CodeModeNegative
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:CompileFailed
- * @topic Cap:DryRunDiagnostics
- *
- * report-dry-run-syntax-error-with-line-mapping
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, CodeModeNegative, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:CompileFailed, Cap:DryRunDiagnostics
  */
+
 /**
  * @begin report-dry-run-syntax-error-with-line-mapping
  * @summary Omits a statement semicolon on a known line so bCompileOnly diagnostics map the syntax error back to the exact user source line.

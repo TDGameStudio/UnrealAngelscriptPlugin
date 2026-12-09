@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits UPrimitiveComponents for degenerate zero-radius bounds or redundant overlap-event flags when collision is disabled.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * inspect-primitive-collision-bounds
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin inspect-primitive-collision-bounds
  * @summary Scans UPrimitiveComponents across all world actors to catch zero-radius bounds and GenerateOverlapEvents enabled alongside NoCollision.

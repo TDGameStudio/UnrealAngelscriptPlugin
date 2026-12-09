@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Inspect linked animation instances and anim layer sub-graphs on live characters to detect unbound or duplicated layers.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AnimAudioNiagara
- *
- * inspect-linked-anim-instances
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin inspect-linked-anim-instances
  * @summary Queries USkeletalMeshComponent linked anim instances and layer bindings to flag uninitialized, orphaned, or duplicate linked anim graphs.

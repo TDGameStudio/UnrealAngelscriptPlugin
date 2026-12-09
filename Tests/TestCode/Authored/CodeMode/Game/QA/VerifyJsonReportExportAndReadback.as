@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Build a structured runtime QA pass/fail report, write it to disk via FFileHelper::SaveStringToFile, read it back, and verify byte-exact integrity.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:TelemetryProbe
- *
- * verify-json-report-export-and-readback
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:TelemetryProbe
  */
+
 /**
  * @begin verify-json-report-export-and-readback
  * @summary Constructs a QA assertion summary JSON, writes it to Saved/QAReports/, reloads it via FFileHelper::LoadFileToString, and asserts exact round-trip parity.

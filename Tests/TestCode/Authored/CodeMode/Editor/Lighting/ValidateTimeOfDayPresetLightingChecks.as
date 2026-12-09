@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates Time-of-Day lighting rig coherence across sun pitch, color temperature, skylight intensity, and auto-exposure bounds.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- * @topic Cap:LightingBake
- *
- * validate-time-of-day-preset-lighting-checks
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:LightingBake
  */
+
 /**
  * @begin validate-time-of-day-preset-lighting-checks
  * @summary Infers the level Time-of-Day phase from primary sun pitch and cross-checks directional Kelvin, skylight intensity, and unbound PostProcess exposure EV100.

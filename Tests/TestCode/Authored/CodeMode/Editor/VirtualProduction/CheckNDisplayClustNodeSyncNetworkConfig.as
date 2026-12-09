@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits ADisplayClusterRootActor cluster nodes for duplicate host endpoints, missing primary nodes, and mismatched sync policies.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:VirtualProduction
- *
- * check-n-display-clust-node-sync-network-config
+ * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:VirtualProduction
  */
+
 /**
  * @begin check-n-display-clust-node-sync-network-config
  * @summary Inspects nDisplay cluster configurations in the active level to validate primary node designation, host/port uniqueness, and swap-sync policy.

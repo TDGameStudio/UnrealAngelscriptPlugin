@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits Nanite-enabled static meshes for misuse on translucent/masked materials or low-vertex geometry where traditional LODs are cheaper.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MeshPipeline
- *
- * check-nanite-misuse-on-translucent-and-low-poly
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:MeshPipeline
  */
+
 /**
  * @begin check-nanite-misuse-on-translucent-and-low-poly
  * @summary Inspects static meshes for Nanite enabled alongside translucent blend modes, masked materials, or sub-1500 vertex counts.

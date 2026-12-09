@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Constructs a fortified courtyard perimeter with corner bastions, crenellated parapets, and a recessed south gatehouse.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:EditorLevelEditing
- *
- * build-courtyard-perimeter-walls-and-gatehouse
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:EditorLevelEditing
  */
+
 /**
  * @begin build-courtyard-perimeter-walls-and-gatehouse
  * @summary Spawns four fortified corner bastions, curtain wall sections with merlon battlements, and a twin-tower gatehouse arch along the south perimeter.

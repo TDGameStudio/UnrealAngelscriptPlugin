@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Scans static mesh assets under /Game/Props and prunes unused material slots to eliminate redundant material table entries.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * prune-unused-static-mesh-material-slots
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin prune-unused-static-mesh-material-slots
  * @summary Uses UStaticMeshEditorSubsystem to remove unreferenced material slots from UStaticMesh assets and records total slots reclaimed.

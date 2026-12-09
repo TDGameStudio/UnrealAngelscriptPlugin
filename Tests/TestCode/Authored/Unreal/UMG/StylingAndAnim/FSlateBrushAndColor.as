@@ -1,8 +1,6 @@
 /**
- * @version v1
  * @summary Covers FSlateBrush constructors and properties, FSlateColor conversions, and UWidgetBlueprintLibrary brush and EventReply helpers.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, UMG, GameHost, Positive, UnrealApiBind
  */
 
 /**

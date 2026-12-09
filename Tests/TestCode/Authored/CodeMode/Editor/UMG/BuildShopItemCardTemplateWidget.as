@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Builds a reusable store item card template WidgetBlueprint with fixed dimensions, rarity border, thumbnail image, price row, and Buy button.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * build-shop-item-card-template-widget
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin build-shop-item-card-template-widget
  * @summary Scaffolds WBP_Shop_ItemCard with a 260x340 USizeBox root, rarity accent border, item thumbnail, currency icon and price text, and interactive Purchase button.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UK2Node_SwitchEnum and Select nodes referencing a UserDefinedEnum for orphaned pins and unwired enumerator cases.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:ClangAutoBind
- *
- * check-enum-switch-nodes-missing-or-renamed
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-enum-switch-nodes-missing-or-renamed
  * @summary Inspects SwitchEnum and Select nodes across consumer Blueprints of a UserDefinedEnum to detect orphaned pins and missing default branches.

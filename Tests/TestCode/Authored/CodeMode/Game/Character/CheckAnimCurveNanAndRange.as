@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit runtime UAnimInstance animation curve values for NaN, infinite, or extreme out-of-range weights across skeletal meshes.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AnimRuntime
- *
- * check-anim-curve-nan-and-range
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimRuntime
  */
+
 /**
  * @begin check-anim-curve-nan-and-range
  * @summary Queries active animation curves on every live USkeletalMeshComponent's UAnimInstance and flags non-finite or runaway curve magnitudes.

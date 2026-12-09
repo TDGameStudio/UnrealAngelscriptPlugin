@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Traverses UPCGGraph assets and counts UPCGNode instances and pin edges to flag overly monolithic PCG graphs.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:PCGGraph
- *
- * check-pcg-graph-excessive-node-count-complexit
+ * @topic CodeMode, EditorHost, Editor, PCG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PCGGraph
  */
+
 /**
  * @begin check-pcg-graph-excessive-node-count-complexit
  * @summary Computes node count, edge count, and maximum fan-out across /Game/PCG graphs to highlight graphs that should be split into subgraphs.

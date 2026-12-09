@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Enforce distance-based Update Rate Optimization and OnlyTickPoseWhenRendered on distant non-player SkeletalMeshComponents.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * enforce-distant-skel-mesh-uro-policy
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin enforce-distant-skel-mesh-uro-policy
  * @summary Measures distance from the local player pawn to every non-player USkeletalMeshComponent and enables URO beyond 3500cm.

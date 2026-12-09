@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects nested bounded PostProcessVolumes where an enclosed inner volume has lower Priority than its enclosing outer volume.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-post-process-volume-bounds-and-nesting
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-post-process-volume-bounds-and-nesting
  * @summary Compares actor bounds of enabled bounded PostProcessVolumes to flag shadowed inner volumes that can never override their parent.

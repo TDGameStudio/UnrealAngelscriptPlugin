@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Snapshots current world lighting and post-process state into CodeMode session storage and supports verified rollback after mood preset trials.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- * @topic Cap:EditorWorkflow
- *
- * snapshot-rollback-mood-lighting-preset
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:EditorWorkflow
  */
+
 /**
  * @begin snapshot-rollback-mood-lighting-preset
  * @summary Saves or restores DirectionalLight, ExponentialHeightFog, and PostProcessVolume parameters via CodeMode session keys so AI lighting experiments can safely roll back.

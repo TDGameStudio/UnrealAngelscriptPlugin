@@ -60,7 +60,7 @@ $AllFiles = [System.IO.Directory]::EnumerateFiles($CorpusRoot, "*.as", [System.I
     Sort-Object -Property RelPath
 
 # Precompiled regexes
-$RxTopic        = [regex]::new('@topic\s+(\S+)', [System.Text.RegularExpressions.RegexOptions]::Compiled)
+$RxTopic        = [regex]::new('@topic[ \t]+([^\r\n]+)', [System.Text.RegularExpressions.RegexOptions]::Compiled)
 $RxBegin        = [regex]::new('@begin\s+(\S+)', [System.Text.RegularExpressions.RegexOptions]::Compiled)
 $RxBlockComment = [regex]::new('/\*[\s\S]*?\*/', [System.Text.RegularExpressions.RegexOptions]::Compiled)
 $RxLineComment  = [regex]::new('//[^\r\n]*', [System.Text.RegularExpressions.RegexOptions]::Compiled)
@@ -179,7 +179,14 @@ foreach ($file in $AllFiles) {
     # Extract @topic tags
     $topics = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
     foreach ($m in $RxTopic.Matches($content)) {
-        [void]$topics.Add($m.Groups[1].Value)
+        $rawTopics = $m.Groups[1].Value.Trim()
+        if ($rawTopics.EndsWith("*/")) { $rawTopics = $rawTopics.Substring(0, $rawTopics.Length - 2).Trim() }
+        foreach ($part in $rawTopics.Split(',')) {
+            $tok = $part.Trim()
+            if ($tok.Length -gt 0) {
+                [void]$topics.Add($tok)
+            }
+        }
     }
 
     $hasSupportedNow = $topics.Contains("Status:SupportedNow")

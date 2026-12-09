@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary UE algorithm aliases (StableSort, Heap, predicate, Bound) are not bound.
- * @topic Containers
- *
- * UnsupportedAlgorithms
+ * @topic Containers, TArray, GameHost, CompileFail
  */
+
 /**
  * @begin UnsupportedAlgorithms
  * @summary UE algorithm aliases (StableSort, Heap, predicate, Bound) are not bound.
- * @topic Containers
  */
 void UnsupportedAlgorithms()
 {

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Assembles a modular corridor network with straight runs, L-turns, T-junctions, and X-crossroads from a flat cell grid.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:EditorLevelEditing
- *
- * assemble-modular-corridor-junction-grid
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:EditorLevelEditing
  */
+
 /**
  * @begin assemble-modular-corridor-junction-grid
  * @summary Evaluates neighbor connectivity on a 5x5 corridor grid and spawns floor, ceiling, and closed-edge walls only where adjacent cells are solid.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Validate season pass and progression milestone DataTable rows for contiguous tier numbering and non-empty reward identifiers.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:DataTables
- *
- * verify-season-pass-milestone-deps
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DataTables
  */
+
 /**
  * @begin verify-season-pass-milestone-deps
  * @summary Loads DT_SeasonPassTiers at runtime and verifies sequential Tier_1..Tier_N row naming with zero gaps or duplicate tier entries.

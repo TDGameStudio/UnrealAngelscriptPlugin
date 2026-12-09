@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary TSubclassOf of a struct is rejected.
- * @topic Containers
- *
- * OfStruct
+ * @topic Containers, TSubclassOf, GameHost, CompileFail
  */
+
 /**
  * @begin OfStruct
  * @summary TSubclassOf of a struct is rejected.
- * @topic Containers
  */
 void OfStruct()
 {

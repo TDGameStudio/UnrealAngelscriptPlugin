@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits live UAbilityTask instances whose owning UGameplayAbility has ended or become pending-kill.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GAS
- * @topic Cap:RuntimeDeepDebug
- *
- * check-orphaned-ability-task-instances
+ * @topic CodeMode, GameHost, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GAS, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-orphaned-ability-task-instances
  * @summary Scans UGameplayTasksComponent and GUObjectArray for active UAbilityTask subclasses (WaitGameplayEvent, WaitDelay, PlayMontageAndWait) leaked past ability end.

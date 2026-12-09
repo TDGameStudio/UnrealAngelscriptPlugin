@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Paginates UClass::GetAllClasses into bounded 100-class slices across turns using a CodeMode Session cursor and clears state at the end.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SessionScratchpad
- *
- * paginate-all-classes-scan-with-session-cursor
+ * @topic CodeMode, GameHost, Shared, Session, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionScratchpad
  */
+
 /**
  * @begin paginate-all-classes-scan-with-session-cursor
  * @summary Reads class_scan_cursor from CodeMode Session, emits one page of UClass entries, advances the cursor, and calls SessionClear when done.

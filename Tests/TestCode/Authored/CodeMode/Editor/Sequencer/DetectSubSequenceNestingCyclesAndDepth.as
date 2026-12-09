@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects circular sub-sequence nesting, missing sub-sequence assets, and excessive hierarchy depth across LevelSequences.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * detect-sub-sequence-nesting-cycles-and-depth
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin detect-sub-sequence-nesting-cycles-and-depth
  * @summary Walks UMovieSceneSubTrack and UMovieSceneSubSection references iteratively to catch cycles, broken sub-sequences, and depth above 4.

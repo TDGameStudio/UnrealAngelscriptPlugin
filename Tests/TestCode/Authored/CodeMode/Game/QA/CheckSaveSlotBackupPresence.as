@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit save slot atomic backup presence and detect lingering temporary write artifacts that indicate interrupted save operations.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FileIO
- *
- * check-save-slot-backup-presence
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FileIO
  */
+
 /**
  * @begin check-save-slot-backup-presence
  * @summary Checks primary save files against their paired .bak rollback copies and flags orphaned .tmp files left behind by crashed atomic writes.

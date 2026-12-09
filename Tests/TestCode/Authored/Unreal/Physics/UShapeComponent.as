@@ -1,8 +1,6 @@
 /**
- * @version v1
  * @summary Covers UBoxComponent, USphereComponent, and UCapsuleComponent dimension mutators and unscaled accessors.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, Physics, GameHost, Positive, UnrealApiGame
  */
 
 /**

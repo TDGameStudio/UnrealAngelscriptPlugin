@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits static mesh lightmap resolution against world-space surface area to detect over-allocated or starved lightmaps.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:LightingBake
- *
- * check-static-mesh-lightmap-resolution-ratios
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:LightingBake
  */
+
 /**
  * @begin check-static-mesh-lightmap-resolution-ratios
  * @summary Computes effective texel density per meter for each static StaticMeshComponent and flags outliers outside target lightmap density bounds.

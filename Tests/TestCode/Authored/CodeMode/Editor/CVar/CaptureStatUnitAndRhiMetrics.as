@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Captures stat unit and stat rhi console output via ExecAndCapture, parses thread timings, and classifies whether the frame is CPU or GPU bound.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorHybrid
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * capture-stat-unit-and-rhi-metrics
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin capture-stat-unit-and-rhi-metrics
  * @summary Executes stat unit and stat rhi via Console::ExecAndCapture, extracts Frame/Game/Draw/GPU metrics, and diagnoses the primary bottleneck.

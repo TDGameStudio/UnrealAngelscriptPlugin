@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Refreshes all Blueprint graph nodes and recompiles Blueprints dependent on a hot-reloaded AngelScript module.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * refresh-all-nodes-after-as-hot-reload
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin refresh-all-nodes-after-as-hot-reload
  * @summary Calls BlueprintAudit::RefreshAllNodes and BlueprintAudit::CompileWithReport on Blueprints tied to a reloaded AS module and reports broken pins.

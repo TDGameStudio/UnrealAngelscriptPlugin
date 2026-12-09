@@ -1,12 +1,8 @@
 /**
- * @version v1
  * @summary Spawning actors, mutating USceneComponent relative transform and visibility, scaling actors, enumerating components, and cleaning up with DestroyActor.
- * @topic CodeMode
- * @topic CodeModeGame
- *
- * spawn-mutate-and-destroy-actor
- * inspect-and-toggle-scene-components
+ * @topic CodeMode, GameHost, Game, CodeModeGame
  */
+
 /**
  * @begin spawn-mutate-and-destroy-actor
  * @summary Statements snippet spawning an AActor, scaling it, enumerating its USceneComponents, and destroying it cleanly.
@@ -41,6 +37,7 @@ Spawned.DestroyActor();
 UE_LOGFMT(LogAngelscript, Log, "Spawned and destroyed transient test actor {}.", SpawnedLabel);
 CodeMode::SetResultJson("{" + FString::Format("\"spawnedLabel\":\"{}\",\"sceneComponentCount\":{},\"destroyed\":true", SpawnedLabel, ComponentCount) + "}");
 /** @end */
+
 /**
  * @begin inspect-and-toggle-scene-components
  * @summary Statements snippet scanning existing actors in the current world, adjusting USceneComponent transform/visibility on tagged actors, and reporting counts.

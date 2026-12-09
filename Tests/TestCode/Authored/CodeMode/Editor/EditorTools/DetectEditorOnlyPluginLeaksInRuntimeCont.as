@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects /Game runtime assets that hold hard or soft AssetRegistry dependencies on content mounted from Editor-only or Developer plugins.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AssetRegistry
- *
- * detect-editor-only-plugin-leaks-in-runtime-content
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AssetRegistry
  */
+
 /**
  * @begin detect-editor-only-plugin-leaks-in-runtime-content
  * @summary Maps Editor-only plugin content roots via IPluginManager and scans /Game asset dependencies to catch shipping cook leaks.

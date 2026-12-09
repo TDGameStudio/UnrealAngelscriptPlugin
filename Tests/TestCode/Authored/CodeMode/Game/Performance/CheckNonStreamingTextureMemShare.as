@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit the share of the texture streaming pool consumed by non-streaming textures and list the largest non-streaming offenders.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-non-streaming-texture-mem-share
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-non-streaming-texture-mem-share
  * @summary Reads non-streaming memory totals and per-texture states from StreamingDebug to identify NeverStream textures starving the pool.

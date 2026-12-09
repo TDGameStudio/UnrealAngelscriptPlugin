@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Combine AssetRegistry referencer queries with package disk size inspection to flag large unreferenced assets above 5 MB.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * check-heavy-disk-orphan-packages
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin check-heavy-disk-orphan-packages
  * @summary Find unreferenced /Game packages whose on-disk footprint exceeds 5 MB and compute total reclaimable bytes.

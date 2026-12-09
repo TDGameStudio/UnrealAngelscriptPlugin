@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits spawned UAttributeSet instances per UAbilitySystemComponent for duplicate set registrations and runaway aggregator modifier chains.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- * @topic Cap:GAS
- *
- * check-gas-attr-set-duplicate-registration-mods
+ * @topic CodeMode, GameHost, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug, Cap:GAS
  */
+
 /**
  * @begin check-gas-attr-set-duplicate-registration-mods
  * @summary Checks UAbilitySystemComponent::GetSpawnedAttributes() for duplicate UAttributeSet classes and flags attributes with extreme modifier counts.

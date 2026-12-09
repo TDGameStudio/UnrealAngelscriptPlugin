@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UGameFeatureAction_AddComponents entries across all UGameFeatureData assets for broken actor targets and component classes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GameFeaturesInspect
- *
- * check-game-feature-add-components-targets
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GameFeaturesInspect
  */
+
 /**
  * @begin check-game-feature-add-components-targets
  * @summary Validates every FGameFeatureComponentEntry in UGameFeatureAction_AddComponents for resolvable ActorClass, ComponentClass, and net flags.

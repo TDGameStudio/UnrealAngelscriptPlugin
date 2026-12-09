@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Wraps translucent material Refraction branches inside a StaticSwitchParameter so instances can disable refraction with an IOR 1.0 fallback.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * wrap-refraction-branch-in-static-switch
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin wrap-refraction-branch-in-static-switch
  * @summary Inspects BLEND_Translucent materials driving MP_Refraction and splices a bEnableRefraction StaticSwitchParameter with 1.0 fallback.

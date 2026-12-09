@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects FMeshDescription polygon groups for empty zero-triangle material sections and compacts them to eliminate dead draw calls.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * compact-and-prune-empty-mesh-polygon-groups
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin compact-and-prune-empty-mesh-polygon-groups
  * @summary Iterates FMeshDescription::PolygonGroups() on LOD0, deletes polygon groups containing zero polygons, and commits the compacted description.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Capture paired before and after FScreenshotRequest frames around a runtime visibility toggle on a VisualToggleSubject actor for offline pixel diffing.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:VisualRegression
- *
- * check-visual-regression-toggle
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:VisualRegression
  */
+
 /**
  * @begin check-visual-regression-toggle
  * @summary Requests paired screenshots before and after toggling visibility on VisualToggleSubject actors and writes paired screenshot metadata to JSON.

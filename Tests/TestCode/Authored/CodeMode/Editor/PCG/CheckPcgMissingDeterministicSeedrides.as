@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UPCGSettings nodes across PCG graphs for disabled seeds or colliding duplicate seeds that create repetitive procedural layouts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:PCGGraph
- *
- * check-pcg-missing-deterministic-seedrides
+ * @topic CodeMode, EditorHost, Editor, PCG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PCGGraph
  */
+
 /**
  * @begin check-pcg-missing-deterministic-seedrides
  * @summary Checks seed-capable PCG nodes for disabled bUseSeed flags and identical seed collisions within the same graph.

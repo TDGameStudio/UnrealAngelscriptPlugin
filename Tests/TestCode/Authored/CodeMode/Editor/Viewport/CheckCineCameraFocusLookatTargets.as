@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits CineCameraActor tracking focus and look-at rig targets to detect missing actors or invalid focus distances.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-cine-camera-focus-lookat-targets
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-cine-camera-focus-lookat-targets
  * @summary Validates FocusSettings manual distances, TrackingFocusSettings actor references, and LookatTrackingSettings targets on all CineCameraActors.

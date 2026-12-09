@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects bUseMaterialAttributes materials driven by a single trivial MakeMaterialAttributes node and rewires channels back to standard outputs.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MaterialEditing
- *
- * rewire-mat-attrs-to-standard-out
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MaterialEditing
  */
+
 /**
  * @begin rewire-mat-attrs-to-standard-out
  * @summary Audits bUseMaterialAttributes graphs where MP_MaterialAttributes terminates directly in a single MakeMaterialAttributes node and flattens them to standard pins.

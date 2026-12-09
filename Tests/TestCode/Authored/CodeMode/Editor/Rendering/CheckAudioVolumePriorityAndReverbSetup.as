@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits AudioVolume actors for duplicate priorities, disabled states, and reverb or ambient zone overrides.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- *
- * check-audio-volume-priority-and-reverb-setup
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-audio-volume-priority-and-reverb-setup
  * @summary Inspects AudioVolume priority, enabled state, and reverb settings via FPropertyBridge to detect competing acoustic zones.

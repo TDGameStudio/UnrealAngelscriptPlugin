@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits per-actor USplineMeshComponent counts, shadow casting, and material draw-call budgets on spline-driven props.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-spline-mesh-draw-call-budgets
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-spline-mesh-draw-call-budgets
  * @summary Tallies USplineMeshComponent counts and material slots per actor, flagging actors exceeding 40 spline mesh segments or 80 draw calls.

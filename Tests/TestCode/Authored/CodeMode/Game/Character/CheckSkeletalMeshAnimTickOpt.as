@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit USkeletalMeshComponent visibility-based anim tick options, update rate optimizations, and paused-animation flags at runtime.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AnimRuntime
- *
- * check-skeletal-mesh-anim-tick-opt
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimRuntime
  */
+
 /**
  * @begin check-skeletal-mesh-anim-tick-opt
  * @summary Flags off-screen characters ticking full bone poses unnecessarily or visible characters with bPauseAnims or bNoSkeletonUpdate enabled.

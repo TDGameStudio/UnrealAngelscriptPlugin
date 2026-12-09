@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Traverses UNiagaraGraph module stacks to detect emitters missing CalculateSizeAndBounds or dynamic bounds updates.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-niagara-no-calculate-size-bounds-module
+ * @topic CodeMode, EditorHost, Editor, Niagara, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-niagara-no-calculate-size-bounds-module
  * @summary Walks UNiagaraNodeFunctionCall nodes in emitter update and particle update stages to verify bounds calculation coverage.

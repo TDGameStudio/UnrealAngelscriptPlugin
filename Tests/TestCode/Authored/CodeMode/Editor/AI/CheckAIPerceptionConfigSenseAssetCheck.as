@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UAIPerceptionComponent templates across AIController and Pawn Blueprints for empty SensesConfig, null sense configs, and blind affiliation filters.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AIPerceptionInspect
- *
- * check-ai-perception-config-sense-asset-check
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AIPerceptionInspect
  */
+
 /**
  * @begin check-ai-perception-config-sense-asset-check
  * @summary Scans SCS and CDO UAIPerceptionComponent templates on all Blueprints under /Game to detect empty sense lists, null UAISenseConfig slots, missing DominantSense, and all-false affiliation masks.

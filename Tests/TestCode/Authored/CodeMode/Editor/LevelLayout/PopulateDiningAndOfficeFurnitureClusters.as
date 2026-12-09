@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Populates dining and office furniture clusters by placing chairs and tabletop centerpiece props around tagged table anchors.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:EditorLevelEditing
- *
- * populate-dining-and-office-furniture-clusters
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:EditorLevelEditing
  */
+
 /**
  * @begin populate-dining-and-office-furniture-clusters
  * @summary Iterates TableAnchor actors, measures each table bounding box, and spawns inward-facing chairs plus tabletop props with deterministic organic yaw jitter.

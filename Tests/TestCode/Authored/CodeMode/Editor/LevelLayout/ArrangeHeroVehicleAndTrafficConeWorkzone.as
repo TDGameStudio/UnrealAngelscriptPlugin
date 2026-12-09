@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Arranges a tapered traffic-cone workzone, warning barrier, and floodlight tripod around a hero maintenance vehicle.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:PhysicsQuery
- *
- * arrange-hero-vehicle-and-traffic-cone-workzone
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:PhysicsQuery
  */
+
 /**
  * @begin arrange-hero-vehicle-and-traffic-cone-workzone
  * @summary Reads the HeroWorkVehicle transform and spawns a ground-snapped approach cone taper, barricade sign, and work floodlight aligned to the lane.

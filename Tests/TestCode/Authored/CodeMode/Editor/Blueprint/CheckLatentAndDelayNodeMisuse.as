@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits Delay, RetriggerableDelay, and MoveComponentTo latent nodes wired inside Tick or loop bodies.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-latent-and-delay-node-misuse
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-latent-and-delay-node-misuse
  * @summary Detects latent K2Nodes placed inside ReceiveTick chains or loop bodies where latent action re-entry causes subtle bugs.

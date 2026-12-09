@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits ULiveLinkComponentController bindings across level actors for empty subject names, role mismatches, and unsafe evaluation modes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:VirtualProduction
- *
- * check-live-link-subject-role-evaluation-mode
+ * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:VirtualProduction
  */
+
 /**
  * @begin check-live-link-subject-role-evaluation-mode
  * @summary Scans actors with ULiveLinkComponentController in the active level to detect unbound subjects, duplicate subject claims, or non-timecode modes.

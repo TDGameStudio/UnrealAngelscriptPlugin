@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verifies bound ECollisionChannel and ECollisionEnabled enumerator symbols via FAngelscriptApiSearch before emitting trace scripts.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ApiSearch
- *
- * verify-enum-constants-before-script-emit
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ApiSearch
  */
+
 /**
  * @begin verify-enum-constants-before-script-emit
  * @summary Queries EAngelscriptApiSearchKind::Enum for collision enums and validates that required enumerator declarations are registered.

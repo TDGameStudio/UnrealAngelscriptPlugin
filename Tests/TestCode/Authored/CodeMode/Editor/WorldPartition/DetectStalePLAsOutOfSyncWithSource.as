@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects stale APackedLevelActor blueprints whose stored packed hash no longer matches their source WorldAsset level contents.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorHybrid
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * detect-stale-packed-level-actors-out-of-sync-with-source
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin detect-stale-packed-level-actors-out-of-sync-with-source
  * @summary Inspects APackedLevelActor actors and 3-arg IAssetRegistry::GetDependencies against source level hashes to flag assemblies needing repack.

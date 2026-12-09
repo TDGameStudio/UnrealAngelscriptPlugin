@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits USkeletalMesh LOD render data for triangle budgets, draw-call section counts, and adequate reduction between LOD0 and LOD1.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * inspect-skeletal-mesh-lod-tri-section-budgets
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin inspect-skeletal-mesh-lod-tri-section-budgets
  * @summary Reads FSkeletalMeshRenderData::LODRenderData across character skeletal meshes to flag excessive LOD0 triangles, too many sections, or weak LOD1 reduction.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Adds a UMovieSceneFadeTrack to a LevelSequence with a 36-frame opening fade-in from black and a 48-frame closing fade-out with audio attenuation.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * add-cinematic-fade-in-and-fade-out-track
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin add-cinematic-fade-in-and-fade-out-track
  * @summary Inserts or replaces the master UMovieSceneFadeTrack on LS_AI_HeroDialogueIntro and keys linear opacity ramps at both ends of the playback range.

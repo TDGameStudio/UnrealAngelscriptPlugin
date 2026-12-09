@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Chaos GeometryCollection implicit collision sample density and particle-implicit budgets to prevent contact-manifold explosions.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosDestruction
- *
- * profile-geom-collection-particle-density
+ * @topic CodeMode, GameHost, Game, Destruction, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosDestruction
  */
+
 /**
  * @begin profile-geom-collection-particle-density
  * @summary Inspects per-piece collision sample counts and implicit shape types on UGeometryCollectionComponent proxies to flag heavy contact generators.

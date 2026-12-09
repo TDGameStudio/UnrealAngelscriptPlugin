@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Profiles Blueprint compilation duration across /Game/ to identify slow-compiling Blueprint hotspots.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-blueprint-compile-time-hotspots
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-blueprint-compile-time-hotspots
  * @summary Compiles project Blueprints with CPU trace scoping and reports assets exceeding the compile latency budget.

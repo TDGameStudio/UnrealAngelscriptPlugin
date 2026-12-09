@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audit runtime Texture Streaming pool wanted versus resident VRAM budgets via IStreamingManager telemetry.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- * @topic Cap:TexturePixelInspect
- *
- * check-texture-wanted-vs-resident-mips
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug, Cap:TexturePixelInspect
  */
+
 /**
  * @begin check-texture-wanted-vs-resident-mips
  * @summary Queries IStreamingManager texture pool counters to quantify over-budget wanted MB, dropped mip pressure, and non-streaming overhead.

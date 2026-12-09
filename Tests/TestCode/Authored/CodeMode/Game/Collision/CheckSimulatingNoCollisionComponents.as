@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits primitive components that simulate physics without physics-enabled collision, preventing silent fall-through bugs.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-simulating-no-collision-components
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-simulating-no-collision-components
  * @summary Inspects all primitive components where IsSimulatingPhysics is true and flags any whose CollisionEnabled mode excludes physics.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates UBTTask_RunBehaviorDynamic injection GameplayTags for empty, unregistered, or duplicated tags within the same UBehaviorTree.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BehaviorTreeInspect
- *
- * check-bt-run-behavior-dynamic-injection-tags
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BehaviorTreeInspect
  */
+
 /**
  * @begin check-bt-run-behavior-dynamic-injection-tags
  * @summary Audits all UBTTask_RunBehaviorDynamic nodes across UBehaviorTree assets to catch empty InjectionTag values, invalid GameplayTags, and duplicate tags in one tree.

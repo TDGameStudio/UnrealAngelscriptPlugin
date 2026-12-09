@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits possessed AIControllers for missing, stopped, or paused BrainComponents that leave bots frozen in place.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AIController
- *
- * check-stopped-or-null-brain-comps
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AIController
  */
+
 /**
  * @begin check-stopped-or-null-brain-comps
  * @summary Inspects GetBrainComponent(), IsRunning(), and IsPaused() on every possessed AAIController in the world.

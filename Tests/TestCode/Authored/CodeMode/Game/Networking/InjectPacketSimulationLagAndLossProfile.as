@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inject an FPacketSimulationSettings lag, jitter, packet loss, and reordering profile onto UNetDriver for QA stress testing.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inject-packet-simulation-lag-and-loss-profile
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inject-packet-simulation-lag-and-loss-profile
  * @summary Save current UNetDriver packet simulation settings into CodeMode session state and apply a degraded WAN QA profile.

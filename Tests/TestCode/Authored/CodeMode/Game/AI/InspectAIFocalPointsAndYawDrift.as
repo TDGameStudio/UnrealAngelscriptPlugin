@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Compares AIController focal points and focus actors against pawn facing direction to detect stale aim locks.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AIController
- *
- * inspect-ai-controller-focal-points-and-yaw-drift
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AIController
  */
+
 /**
  * @begin inspect-ai-controller-focal-points-and-yaw-drift
  * @summary Computes yaw angle error between each AI pawn forward vector and its AAIController focal point to catch stuck aim targets.

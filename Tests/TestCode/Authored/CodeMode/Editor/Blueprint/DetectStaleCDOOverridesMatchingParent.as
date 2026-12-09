@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects redundant Blueprint CDO property overrides whose exported editor text matches the parent class CDO default.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- *
- * detect-stale-cdo-overrides-matching-parent
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
+
 /**
  * @begin detect-stale-cdo-overrides-matching-parent
  * @summary Compares Reflection::GetEditorPropertyText values between child and parent Blueprint CDOs to find zero-delta redundant overrides.

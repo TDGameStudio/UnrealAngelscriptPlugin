@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Populates multi-tier bookshelf and display rack actors with tightly packed book clusters and decorative shelf props.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:EditorLevelEditing
- *
- * populate-bookshelf-and-display-rack-prop-slots
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:EditorLevelEditing
  */
+
 /**
  * @begin populate-bookshelf-and-display-rack-prop-slots
  * @summary Iterates tagged BookshelfUnit actors, computes shelf tier elevations from bounds, and packs varied-height book rows and display ornaments without overflow.

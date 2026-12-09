@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Mirrors selected level actors across a vertical YZ symmetry plane without introducing negative actor scale.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * mirror-selected-layout-across-x-plane
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin mirror-selected-layout-across-x-plane
  * @summary Reflects each selected actor's X coordinate and yaw across a SymmetryPlane marker or world origin X=0.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies that every registered landscape paint layer info object assigns a valid physical material for surface audio and physics.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-landscape-phys-material-coverage
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-landscape-phys-material-coverage
  * @summary Inspects ULandscapeInfo registered ULandscapeLayerInfoObject entries and flags paint layers with missing PhysMaterial references.

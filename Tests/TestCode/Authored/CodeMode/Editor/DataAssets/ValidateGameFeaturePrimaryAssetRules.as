@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UGameFeatureData PrimaryAssetTypesToScan rules for missing directories, null base classes, and overlapping type names.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GameFeaturesInspect
- *
- * validate-game-feature-primary-asset-rules
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GameFeaturesInspect
  */
+
 /**
  * @begin validate-game-feature-primary-asset-rules
  * @summary Inspects FPrimaryAssetTypeInfo rules declared on UGameFeatureData assets to catch invalid base classes and cross-plugin collisions.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Summarizes all registered UClass instances grouped by outer package prefix to inspect engine and project reflection footprint.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EngineIntrospection
- *
- * inventory-all-registered-uclasses-by-module
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EngineIntrospection
  */
+
 /**
  * @begin inventory-all-registered-uclasses-by-module
  * @summary Iterates UClass::GetAllClasses to categorize engine, script, and game package classes into a compact package histogram.

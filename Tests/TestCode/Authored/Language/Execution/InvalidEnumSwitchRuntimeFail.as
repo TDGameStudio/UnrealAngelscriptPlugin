@@ -1,16 +1,11 @@
 /**
- * @version v1
  * @summary Explicit Throw on unhandled out-of-range enum value triggers runtime exception.
- * @topic Language
- * @topic Execution
- * @topic RuntimeFail
- *
- * InvalidEnumSwitchRuntimeFail // Explicit Throw on unhandled out-of-range enum value triggers runtime exception.
+ * @topic Language, Execution, CoreHost, RuntimeFail
  */
+
 /**
  * @begin InvalidEnumSwitchRuntimeFail
  * @summary Explicit Throw on unhandled out-of-range enum value triggers runtime exception.
- * @topic Language
  */
 enum EStage { Init = 0, Run = 1 }
 int32 RunInvalidEnum(int32 Raw)

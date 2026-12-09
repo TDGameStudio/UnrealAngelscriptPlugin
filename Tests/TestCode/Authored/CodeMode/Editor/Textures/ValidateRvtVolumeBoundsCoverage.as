@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits RuntimeVirtualTextureVolume actors in the active level for missing virtual texture assignments, non-axis-aligned rotations, and landscape bounds gaps.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * validate-rvt-volume-bounds-coverage
+ * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin validate-rvt-volume-bounds-coverage
  * @summary Compares ARuntimeVirtualTextureVolume world bounds against ALandscapeProxy extents and reports missing RVT assets or uncovered regions.

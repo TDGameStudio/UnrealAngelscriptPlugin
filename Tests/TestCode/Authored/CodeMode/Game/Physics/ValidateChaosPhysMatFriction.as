@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UPhysicalMaterial friction, restitution, and density values on simulating bodies to catch bouncy or frictionless physics outliers.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosPhysics
- *
- * validate-chaos-phys-mat-friction
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics
  */
+
 /**
  * @begin validate-chaos-phys-mat-friction
  * @summary Inspects FBodyInstance::GetSimplePhysicalMaterial across simulating primitives to flag super-elastic restitution or near-zero friction.

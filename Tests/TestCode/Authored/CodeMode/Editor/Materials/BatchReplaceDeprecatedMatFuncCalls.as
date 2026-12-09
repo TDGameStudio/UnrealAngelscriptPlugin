@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batch replaces deprecated UMaterialFunction call nodes across all project materials with an updated replacement function and recompiles.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MaterialEditing
- *
- * batch-replace-deprecated-mat-func-calls
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MaterialEditing
  */
+
 /**
  * @begin batch-replace-deprecated-mat-func-calls
  * @summary Finds UMaterialExpressionMaterialFunctionCall nodes referencing MF_LegacyTriplanar, swaps to MF_TriplanarV2, and recompiles affected materials.

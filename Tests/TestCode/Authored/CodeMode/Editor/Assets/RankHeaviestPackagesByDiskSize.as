@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Ranks the top-N heaviest .uasset and .umap packages on disk under /Game/ and aggregates total disk footprint by asset class.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * rank-heaviest-packages-by-disk-size
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin rank-heaviest-packages-by-disk-size
  * @summary Queries IAssetRegistry::GetPackageDiskSize across /Game/ packages to produce a top-20 heaviest file leaderboard and class byte totals.

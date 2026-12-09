@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary TWeakObjectPtr of a primitive type is rejected.
- * @topic Containers
- *
- * OfPrimitive
+ * @topic Containers, TWeakObjectPtr, GameHost, CompileFail
  */
+
 /**
  * @begin OfPrimitive
  * @summary TWeakObjectPtr of a primitive type is rejected.
- * @topic Containers
  */
 void OfPrimitive()
 {

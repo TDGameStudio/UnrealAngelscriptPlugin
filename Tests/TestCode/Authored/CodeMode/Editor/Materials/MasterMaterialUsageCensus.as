@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Builds a project-wide census mapping each master material to its direct referencer count and flags orphaned or single-use masters.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * master-material-usage-census
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin master-material-usage-census
  * @summary Enumerates UMaterial assets under /Game, counts AssetRegistry referencers for each master, and reports orphaned or low-reuse masters.

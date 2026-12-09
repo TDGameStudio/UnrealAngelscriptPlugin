@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Searches registered console variables by prefix safely without triggering auto-registration of misspelled CVar names.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * search-cvars-by-prefix-without-auto-register
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin search-cvars-by-prefix-without-auto-register
  * @summary Queries IConsoleManager via Console::ListCVars and Console::FindCVar to match prefixes and reject unregistered typos cleanly.

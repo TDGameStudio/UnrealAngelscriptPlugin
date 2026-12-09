@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits Content/Localization/Game culture packs to verify manifest, archive, and PO files exist and are non-empty for every target locale.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- *
- * check-loc-culture-manifest-completeness
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-loc-culture-manifest-completeness
  * @summary Inspects Game.manifest and per-culture Game.archive and Game.po files under Content/Localization/Game for missing or empty culture packs.

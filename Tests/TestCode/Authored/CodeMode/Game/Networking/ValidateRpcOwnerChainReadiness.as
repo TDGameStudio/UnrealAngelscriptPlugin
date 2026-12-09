@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Walk actor owner chains to verify whether replicated actors have a valid PlayerController owner for RPC routing.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * validate-rpc-owner-chain-readiness
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin validate-rpc-owner-chain-readiness
  * @summary Traverse GetOwner chains on replicated actors to detect missing PlayerController owners or cyclic ownership that silently drops RPCs.

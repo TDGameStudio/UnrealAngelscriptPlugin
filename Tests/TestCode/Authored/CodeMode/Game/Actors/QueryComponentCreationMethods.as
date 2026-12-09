@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Breaks down all world UActorComponents by EComponentCreationMethod to distinguish Native, SCS, UCS, and Instance-added components.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * query-component-creation-methods
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin query-component-creation-methods
  * @summary Tallies Native, SimpleConstructionScript, UserConstructionScript, and Instance components across all actors and highlights instance-overridden actors.

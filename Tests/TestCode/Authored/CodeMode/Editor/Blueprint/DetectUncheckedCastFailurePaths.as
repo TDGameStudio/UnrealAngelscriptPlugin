@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects UK2Node_DynamicCast nodes that leave the Cast Failed exec pin unconnected in gameplay graphs.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * detect-unchecked-cast-failure-paths
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin detect-unchecked-cast-failure-paths
  * @summary Inspects impure DynamicCast nodes across gameplay Blueprints and reports casts with unhandled Cast Failed execution pins.

@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Inspects UGameplayCueManager preallocated cue actor pools for exhaustion, thrashing, or unrecycled actor leaks.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GAS
- * @topic Cap:RuntimeDeepDebug
- *
- * check-g-cue-notify-actor-pool-exhaustion
+ * @topic CodeMode, GameHost, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GAS, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-g-cue-notify-actor-pool-exhaustion
  * @summary Audits UGameplayCueManager recycled pool counts against active instanced AGameplayCueNotify_Actor counts per class to catch pool starvation and unrecycled leaks.

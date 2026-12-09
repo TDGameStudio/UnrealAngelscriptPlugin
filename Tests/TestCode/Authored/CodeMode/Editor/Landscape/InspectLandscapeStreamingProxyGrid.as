@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits all ALandscapeProxy actors for non-uniform XY scale, missing collision, and streaming proxy bounds coverage.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * inspect-landscape-streaming-proxy-grid
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin inspect-landscape-streaming-proxy-grid
  * @summary Enumerates ALandscapeProxy actors in the world, verifies uniform XY scale and primitive collision status, and exports proxy grid diagnostics to JSON.

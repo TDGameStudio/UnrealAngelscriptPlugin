@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits LightmassCharacterIndirectDetailVolume bounds against importance volume coverage and volumetric memory bloat.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-char-indirect-detail-volumes
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-char-indirect-detail-volumes
  * @summary Checks each LightmassCharacterIndirectDetailVolume for placement outside LightmassImportanceVolumes and flags oversized detail footprints.

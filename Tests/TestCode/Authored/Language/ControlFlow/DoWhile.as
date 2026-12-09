@@ -1,15 +1,8 @@
 /**
- * @version v1
  * @summary Do-while loop forms without observation wrappers.
- * @topic Language
- * @topic ControlFlow
- *
- * do-while                       // A do-while that executes the body before testing the condition.
- * do-while-once                  // Do-while body runs once when the condition is already false.
- * do-while-nested                // Inner do-while nested in an outer do-while.
- * do-while-false-after-first     // Do-while stops after the first pass once the flag is cleared.
- * do-while-compound-condition    // Do-while condition uses a conjunctive && test.
+ * @topic Language, ControlFlow, CoreHost, Positive, JIT
  */
+
 /**
  * @begin do-while
  * @summary A do-while that executes the body before testing the condition.
@@ -27,10 +20,10 @@ int DoWhileLoop(int Limit)
 	return Total;
 }
 /** @end */
+
 /**
  * @begin do-while-once
  * @summary Do-while body runs once when the condition is already false.
- * @topic ControlFlow
  */
 int DoWhileOnce()
 {
@@ -43,10 +36,10 @@ int DoWhileOnce()
 	return Value;
 }
 /** @end */
+
 /**
  * @begin do-while-nested
  * @summary Inner do-while nested in an outer do-while.
- * @topic ControlFlow
  */
 int DoWhileNested()
 {
@@ -67,10 +60,10 @@ int DoWhileNested()
 	return Total;
 }
 /** @end */
+
 /**
  * @begin do-while-false-after-first
  * @summary Do-while stops after the first pass once the flag is cleared.
- * @topic ControlFlow
  */
 int DoWhileFalseAfterFirst()
 {
@@ -85,10 +78,10 @@ int DoWhileFalseAfterFirst()
 	return Value;
 }
 /** @end */
+
 /**
  * @begin do-while-compound-condition
  * @summary Do-while condition uses a conjunctive && test.
- * @topic ControlFlow
  */
 int DoWhileCompound()
 {

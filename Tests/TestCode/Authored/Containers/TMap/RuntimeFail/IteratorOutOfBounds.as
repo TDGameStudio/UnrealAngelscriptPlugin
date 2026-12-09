@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Proceed on an empty iterator throws Iterator out of bounds.
- * @topic Containers
- *
- * IteratorOutOfBounds
+ * @topic Containers, TMap, GameHost, RuntimeFail
  */
+
 /**
  * @begin IteratorOutOfBounds
  * @summary Proceed on an empty iterator throws Iterator out of bounds.
- * @topic Containers
  */
 void IteratorOutOfBounds()
 {

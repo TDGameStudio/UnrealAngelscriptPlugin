@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Verifies UEditorLoadingSavingSettings autosave interval, backup retention, and auto-reimport flags against studio baseline preferences.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:FPropertyBridge
- * @topic Cap:ClangAutoBind
- *
- * verify-editor-auto-save-and-backup-preferences
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:FPropertyBridge, Cap:ClangAutoBind
  */
+
 /**
  * @begin verify-editor-auto-save-and-backup-preferences
  * @summary Reads UEditorLoadingSavingSettings CDO properties and flags disabled autosave, excessive intervals, or disabled auto-reimport monitoring.

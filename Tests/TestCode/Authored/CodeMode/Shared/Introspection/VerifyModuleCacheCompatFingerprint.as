@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects ModuleCache.aspack artifact headers to detect format version drift, compression mismatches, and compat fingerprint invalidations.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ModuleCache
- * @topic Cap:ClangAutoBind
- *
- * verify-module-cache-compat-fingerprint
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ModuleCache, Cap:ClangAutoBind
  */
+
 /**
  * @begin verify-module-cache-compat-fingerprint
  * @summary Compares each cached module header's Compat fingerprint and FormatVersion against the active engine compat digest.

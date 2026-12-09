@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Computes downstream AssetRegistry referencer blast radius for MD5-stale art assets before executing a batch reimport.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:InterchangeReimport
- *
- * check-reimport-dependencies-before-batch-sync
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:InterchangeReimport
  */
+
 /**
  * @begin check-reimport-dependencies-before-batch-sync
  * @summary Queries hard and soft package referencers for stale art assets so technical artists can assess level and Blueprint impact prior to reimporting.

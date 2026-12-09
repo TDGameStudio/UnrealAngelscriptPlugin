@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit FTimerManager for stale paused timers and timers bound to invalid, pending-kill, or unbound UObject owners.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-stale-timer-manager-owners
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-stale-timer-manager-owners
  * @summary Walks all live timers in FTimerManager to detect orphaned delegates, invalid UObject bindings, and long-paused timer accumulation.

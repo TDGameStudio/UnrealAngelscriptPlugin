@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batch-switches USD VariantSet selections across matching prim paths on AUsdStageActor instances and records updated versus unsupported prims.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * batch-switch-usd-prim-variant-sets-by-tag
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin batch-switch-usd-prim-variant-sets-by-tag
  * @summary Queries prims under /World/Props on each AUsdStageActor and switches the LOD VariantSet to GameReady when available.

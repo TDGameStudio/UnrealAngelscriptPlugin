@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits Blueprint graphs for K2Node function calls referencing deprecated UFUNCTION symbols.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * detect-deprecated-k2node-function-calls
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin detect-deprecated-k2node-function-calls
  * @summary Scans UK2Node_CallFunction nodes across Blueprints to find calls to deprecated functions and group violations by symbol.

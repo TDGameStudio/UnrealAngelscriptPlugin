@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit runtime gameplay actors for role and replication mismatches that silently drop networked RPC invocations.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detect-rpc-called-on-non-authority-actors
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detect-rpc-called-on-non-authority-actors
  * @summary Scan actors tagged for RPC dispatch against GetIsReplicated, GetLocalRole, and GetRemoteRole to flag non-replicated or simulated-proxy misuse.

@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary TSet with void element type is rejected.
- * @topic Containers
- *
- * VoidType
+ * @topic Containers, TSet, GameHost, CompileFail
  */
+
 /**
  * @begin VoidType
  * @summary TSet with void element type is rejected.
- * @topic Containers
  */
 void VoidType()
 {

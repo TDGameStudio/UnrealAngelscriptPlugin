@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Discovers registered UE Automation tests matching a prefix via FAutomationTestFramework and reports suite inventory and smoke-test coverage.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * run-automation-test-filter-and-collect-results
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin run-automation-test-filter-and-collect-results
  * @summary Queries FAutomationTestFramework for tests matching Angelscript.UnitTest.NativeEngine and summarizes discovered cases and execution readiness.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verify dead and respawning characters properly clean up capsule collision, active gameplay effects, and orphaned weapon attachments.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * verify-death-and-respawn-state-cleanup
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin verify-death-and-respawn-state-cleanup
  * @summary Audits every character tagged State.Dead for lingering pawn-blocking collision, active non-death GAS effects, or playing combat montages.

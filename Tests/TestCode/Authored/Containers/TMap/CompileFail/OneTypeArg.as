@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary TMap with only one template parameter is rejected.
- * @topic Containers
- *
- * OneTypeArg
+ * @topic Containers, TMap, GameHost, CompileFail
  */
+
 /**
  * @begin OneTypeArg
  * @summary TMap with only one template parameter is rejected.
- * @topic Containers
  */
 void OneTypeArg()
 {

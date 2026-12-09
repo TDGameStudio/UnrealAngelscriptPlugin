@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Identifies unreferenced orphan assets under /Game/Art/ and /Game/Audio/ while excluding maps and primary data assets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * find-orphan-unreferenced-assets
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin find-orphan-unreferenced-assets
  * @summary Queries IAssetRegistry::GetReferencers for art and audio packages and lists assets with zero incoming references as cleanup candidates.

@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audit live SkeletalMesh LOD distribution, active bone counts, and ForcedLodModel overrides across spawned characters.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- * @topic Cap:AnimAudioNiagara
- *
- * inspect-skel-mesh-lod-distribution
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin inspect-skel-mesh-lod-distribution
  * @summary Queries predicted LOD levels and active skinning bone counts to flag distant characters stuck at LOD0 or forced LOD overrides.

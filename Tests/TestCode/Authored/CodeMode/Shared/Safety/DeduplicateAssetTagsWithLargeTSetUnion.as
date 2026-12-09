@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Computes deduplicated union, intersection, and symmetric difference across two large TSet tag collections.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ContainerBoundary
- *
- * deduplicate-asset-tags-with-large-tset-union
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ContainerBoundary
  */
+
 /**
  * @begin deduplicate-asset-tags-with-large-tset-union
  * @summary Populates two overlapping TSet<FName> tag sets with duplicate insertions and reports exact set algebra counts.

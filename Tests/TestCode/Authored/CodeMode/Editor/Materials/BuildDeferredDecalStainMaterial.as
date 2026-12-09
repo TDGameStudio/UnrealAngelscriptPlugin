@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Builds a DBuffer deferred decal stain material with opacity edge-softening, decal lifetime fade, roughness override, and normal blend.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * build-deferred-decal-stain-material
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin build-deferred-decal-stain-material
  * @summary Constructs an MD_DeferredDecal UMaterial with DBuffer Color/Normal/Roughness output and DecalLifetimeOpacity fade control.

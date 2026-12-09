@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Foreach over a script iterable using the opFor protocol.
- * @topic Language
- * @topic ControlFlow
- *
- * foreach                       // Complete opForBegin/opForEnd/opForNext/opForValue range and a summing foreach.
- * foreach-break-continue        // Foreach that skips the first value and breaks on a negative sentinel.
- * foreach-container-mutation    // Foreach that writes through opForValue references into stored elements.
- * foreach-value-reference       // Value, reference, and const-reference foreach variables over one range.
- * foreach-empty-range           // Foreach over an empty opFor range visits nothing.
- * foreach-identifier            // foreach is an ordinary identifier, not a reserved keyword.
+ * @topic Language, ControlFlow, CoreHost, Positive, JIT
  */
+
 /**
  * @begin foreach
  * @summary Complete opForBegin/opForEnd/opForNext/opForValue range and a summing foreach.
@@ -54,10 +46,10 @@ int ForeachSum()
 	return Total;
 }
 /** @end */
+
 /**
  * @begin foreach-break-continue
  * @summary Foreach that skips the first value and breaks on a negative sentinel.
- * @topic ControlFlow
  */
 struct FIntRange
 {
@@ -108,10 +100,10 @@ int ForeachBreakContinue()
 	return Total;
 }
 /** @end */
+
 /**
  * @begin foreach-container-mutation
  * @summary Foreach that writes through opForValue references into stored elements.
- * @topic ControlFlow
  */
 struct FMutableRange
 {
@@ -163,10 +155,10 @@ int ForeachMutate()
 	return Total;
 }
 /** @end */
+
 /**
  * @begin foreach-value-reference
  * @summary Value, reference, and const-reference foreach variables over one range.
- * @topic ControlFlow
  */
 struct FMutableRange
 {
@@ -238,10 +230,10 @@ int ForeachByConstReference(FMutableRange Values)
 	return Total;
 }
 /** @end */
+
 /**
  * @begin foreach-empty-range
  * @summary Foreach over an empty opFor range visits nothing.
- * @topic ControlFlow
  */
 struct FEmptyRange
 {
@@ -277,10 +269,10 @@ int ForeachEmpty()
 	return Total;
 }
 /** @end */
+
 /**
  * @begin foreach-identifier
  * @summary foreach is an ordinary identifier, not a reserved keyword.
- * @topic ControlFlow
  */
 int ForeachIdentifier()
 {

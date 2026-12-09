@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit on-disk .uasset path lengths against Windows MAX_PATH limits (260 chars) and detect overly deep folder hierarchies.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-windows-max-path-and-deep-folders
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-windows-max-path-and-deep-folders
  * @summary Combine ProjectContentDir with each /Game package path to flag files exceeding safe Windows path lengths or folder depth limits.

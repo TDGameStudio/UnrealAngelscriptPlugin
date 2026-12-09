@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Verify FInstancedStruct and UBlueprintInstancedStructLibrary value lifecycle, equality, reset, and script struct reflection.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, CoreUObject, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin instanced-struct-lifecycle-and-equality
  * @summary Verify FInstancedStruct default invalid state, reset, and UBlueprintInstancedStructLibrary validity and equality checks.

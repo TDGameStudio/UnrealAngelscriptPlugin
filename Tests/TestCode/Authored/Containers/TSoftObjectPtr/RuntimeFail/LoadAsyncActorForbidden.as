@@ -1,13 +1,11 @@
 /**
- * @version v1
  * @summary LoadAsync of TSoftObjectPtr<AActor> throws Actor soft references cannot be loaded, stream the level in instead.
- * @topic Containers
- * LoadAsyncActorForbidden
+ * @topic Containers, TSoftObjectPtr, GameHost, RuntimeFail
  */
+
 /**
  * @begin LoadAsyncActorForbidden
  * @summary LoadAsync of TSoftObjectPtr<AActor> throws Actor soft references cannot be loaded, stream the level in instead.
- * @topic Containers
  */
 void LoadAsyncActorForbidden()
 {

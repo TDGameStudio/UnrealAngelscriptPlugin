@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects duplicate overlapping level actors of the same class placed at nearly identical transforms to prevent z-fighting and wasted draw calls.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detect-duplicate-overlapping-actors
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detect-duplicate-overlapping-actors
  * @summary Quantizes actor locations into spatial hash cells and compares same-class neighbors for near-identical position, rotation, and scale.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit active status effect stack caps and remaining duration timers across live combatants to detect runaway stacks or unpurged expired effects.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * validate-status-effect-stack-policy
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin validate-status-effect-stack-policy
  * @summary Inspects stacked GameplayEffects via GASDebug on every live character to flag stack counts exceeding declared limits or negative remaining durations.

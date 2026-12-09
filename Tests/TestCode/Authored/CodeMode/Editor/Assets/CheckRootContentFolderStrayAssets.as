@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detect stray assets saved directly in the /Game root folder instead of organized module subdirectories.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-root-content-folder-stray-assets
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-root-content-folder-stray-assets
  * @summary Perform a non-recursive GetAssetsByPath query on /Game to catch assets saved directly at the content root.

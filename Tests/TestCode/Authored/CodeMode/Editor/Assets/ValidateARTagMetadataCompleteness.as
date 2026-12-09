@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit AssetRegistry tag metadata completeness on StaticMesh and Texture2D assets without loading them into memory.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * validate-ar-tag-metadata-completeness
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin validate-ar-tag-metadata-completeness
  * @summary Inspect LODs, Triangles, and Dimensions AssetRegistry tags on StaticMesh and Texture2D assets to flag stale metadata.

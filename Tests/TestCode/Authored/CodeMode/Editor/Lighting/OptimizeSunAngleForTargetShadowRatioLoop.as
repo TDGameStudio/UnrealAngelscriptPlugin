@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Sweeps directional sun pitch and yaw angles against viewport luminance masks to optimize lit-to-shadow contrast ratio.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:FPropertyBridge
- *
- * optimize-sun-angle-for-target-shadow-ratio-loop
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:FPropertyBridge
  */
+
 /**
  * @begin optimize-sun-angle-for-target-shadow-ratio-loop
  * @summary Evaluates candidate sun elevation and azimuth pairs via viewport redraw and luminance readback, selecting the orientation closest to the desired 35% shadow coverage.

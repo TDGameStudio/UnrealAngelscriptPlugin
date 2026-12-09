@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits AnimLayerInterface implementations across AnimBlueprints for empty stub graphs and missing required layer outputs.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- * @topic Cap:BPGraph
- *
- * check-anim-blueprint-linked-layer-interfaces
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara, Cap:BPGraph
  */
+
 /**
  * @begin check-anim-blueprint-linked-layer-interfaces
  * @summary Inspects UAnimBlueprint implemented UAnimLayerInterface graphs to detect disconnected output pose pins or unimplemented weapon/locomotion layers.

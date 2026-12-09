@@ -1,8 +1,6 @@
 /**
- * @version v1
  * @summary Covers all 12 FHitResult ScriptMixin methods from AngelscriptHitResultLibrary and UPhysicsObjectBlueprintLibrary.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, Physics, GameHost, Positive, UnrealApiGame
  */
 
 /**

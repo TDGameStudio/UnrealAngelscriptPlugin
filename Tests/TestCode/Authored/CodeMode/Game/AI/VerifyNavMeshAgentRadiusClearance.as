@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Compares pawn navigation agent radius and height properties against supported NavMesh agent configurations via Clang internals.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * verify-navmesh-agent-radius-clearance
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin verify-navmesh-agent-radius-clearance
  * @summary Inspects FNavAgentProperties on every UNavMovementComponent against UNavigationSystemV1 supported agent descriptors.

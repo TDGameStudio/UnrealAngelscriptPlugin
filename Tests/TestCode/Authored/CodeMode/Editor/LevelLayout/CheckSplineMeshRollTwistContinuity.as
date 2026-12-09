@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits StartRoll and EndRoll continuity across chained USplineMeshComponent segments to detect twisted seams.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-spline-mesh-roll-twist-continuity
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-spline-mesh-roll-twist-continuity
  * @summary Checks internal roll twist per USplineMeshComponent and seam roll deltas between consecutive segments on the same actor.

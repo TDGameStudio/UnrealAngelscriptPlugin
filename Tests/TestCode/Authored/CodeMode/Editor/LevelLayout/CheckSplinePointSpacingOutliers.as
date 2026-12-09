@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits all USplineComponent instances in the level for clustered ultra-short or excessively long control point spans.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-spline-point-spacing-outliers
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-spline-point-spacing-outliers
  * @summary Measures segment lengths between consecutive spline control points and flags spans shorter than 15 cm or longer than 2500 cm.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Sweeps each elevator platform's bounding volume vertically through its shaft to detect protruding trim or beam obstructions.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * verify-elevator-shaft-clearance-sweep
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin verify-elevator-shaft-clearance-sweep
  * @summary Performs vertical SweepMultiByChannel box sweeps matching ElevatorPlatform actors across their vertical travel span.

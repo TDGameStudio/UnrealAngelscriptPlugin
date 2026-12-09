@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits light components for extreme indirect lighting or volumetric scattering intensity multipliers.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-light-indirect-light-intensity-override
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-light-indirect-light-intensity-override
  * @summary Scans all active light components and flags IndirectLightingIntensity or VolumetricScatteringIntensity spikes above safe bounds.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Cross-references active changelist files against unsaved dirty content and world packages in memory before submission.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:ClangAutoBind
- *
- * gate-changelist-unsaved-dirty-packages
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:ClangAutoBind
  */
+
 /**
  * @begin gate-changelist-unsaved-dirty-packages
  * @summary Detects dirty in-memory packages that overlap with or sit outside the active changelist so unsaved edits are never omitted from submit.

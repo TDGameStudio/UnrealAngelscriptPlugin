@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits static mesh UV channel counts and strips excess trailing UV channels beyond the three-channel project budget.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MeshPipeline
- *
- * prune-excess-uv-channels
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MeshPipeline
  */
+
 /**
  * @begin prune-excess-uv-channels
  * @summary Inspects LOD0 UV channel counts via UStaticMeshEditorSubsystem and removes trailing channels above index 2.

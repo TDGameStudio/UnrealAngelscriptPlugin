@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Force two consecutive full GC passes and verify zero surviving UObjects still belong to a previous map package.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * verify-clean-map-travel-gc-collection
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin verify-clean-map-travel-gc-collection
  * @summary Runs dual GCDebug::CollectGarbage(true) cycles, searches GUObjectArray for objects under the prior map package, and reports any leaks.

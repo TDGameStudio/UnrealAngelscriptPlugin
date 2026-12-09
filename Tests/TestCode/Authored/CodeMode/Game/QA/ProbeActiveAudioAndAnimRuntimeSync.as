@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Inspect live characters for active animation montages and playing audio components to flag desynchronized audio on hidden actors or stalled montages.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:TelemetryProbe
- *
- * probe-active-audio-and-anim-runtime-sync
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:TelemetryProbe
  */
+
 /**
  * @begin probe-active-audio-and-anim-runtime-sync
  * @summary Walks live ACharacter skeletal meshes and UAudioComponents to detect playing audio on hidden actors or active montages with invalid state.

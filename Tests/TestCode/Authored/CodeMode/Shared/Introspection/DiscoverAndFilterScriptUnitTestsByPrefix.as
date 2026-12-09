@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Discovers registered AngelScript tests via UAngelscriptTestToolset and categorizes unit versus integration tests by suite prefix.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ScriptTestToolset
- *
- * discover-and-filter-script-unit-tests-by-prefix
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ScriptTestToolset
  */
+
 /**
  * @begin discover-and-filter-script-unit-tests-by-prefix
  * @summary Lists AngelScript test descriptors matching core prefixes and builds a module-grouped inventory without executing test bodies.

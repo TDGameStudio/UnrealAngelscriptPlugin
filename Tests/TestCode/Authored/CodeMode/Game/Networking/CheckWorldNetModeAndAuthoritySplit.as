@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit the current world net mode and classify all actors by authority and network role to flag role anomalies.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-world-net-mode-and-authority-split
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-world-net-mode-and-authority-split
  * @summary Classify every actor in the active runtime world by authority and local or remote network role.

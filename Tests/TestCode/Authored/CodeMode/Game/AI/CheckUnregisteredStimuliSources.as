@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits player and combat pawns for missing AIPerceptionStimuliSourceComponents that prevent AI senses from detecting them.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AIPerception
- *
- * check-unregistered-stimuli-sources
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AIPerception
  */
+
 /**
  * @begin check-unregistered-stimuli-sources
  * @summary Checks all runtime APawn actors for an attached UAIPerceptionStimuliSourceComponent and reports invisible combat targets.

@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits every soft object and soft class reference inside UDataTable rows without loading target assets via Clang C++ FProperty reflection.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:DataTables
- * @topic Cap:FPropertyBridge
- *
- * check-data-table-broken-soft-object-references
+ * @topic CodeMode, GameHost, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataTables, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-data-table-broken-soft-object-references
  * @summary Walks UDataTable::GetRowMap() using FSoftObjectProperty and FSoftClassProperty reflection to detect broken soft references against AssetRegistry.

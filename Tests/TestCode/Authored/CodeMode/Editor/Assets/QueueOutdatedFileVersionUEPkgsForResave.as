@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Reads FPackageFileSummary UE5 package versions via FPackageReader to build a prioritized resave queue for outdated assets below the project baseline.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:PackageReader
- *
- * queue-outdated-file-version-ue-pkgs-for-resave
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PackageReader
  */
+
 /**
  * @begin queue-outdated-file-version-ue-pkgs-for-resave
  * @summary Compares each package's FileVersionUE5 and Licensee version against current engine version constants and groups legacy packages by version bucket.

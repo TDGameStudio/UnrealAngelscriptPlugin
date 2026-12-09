@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Dynamic delegates passing plain and nested USTRUCT payloads by value and const ref.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, Features, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin nested-ustruct-value-and-const-ref
  * @summary Pass nested USTRUCT containing FVector, FString, and TArray<int32> through single and multicast delegates.

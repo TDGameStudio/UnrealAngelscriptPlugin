@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits One File Per Actor external package consistency and runtime grid metadata across World Partition cells.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:WorldPartitionStreaming
- * @topic Cap:FPropertyBridge
- *
- * check-wp-external-actor-packages-ofpa
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:WorldPartitionStreaming, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-wp-external-actor-packages-ofpa
  * @summary Iterates cell actors via WorldPartitionAudit::ForEachCellActor and inspects OFPA package paths and Reflection::GetEditorPropertyText metadata for packaging anomalies.

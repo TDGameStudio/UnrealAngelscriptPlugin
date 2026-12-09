@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates PSO precache initializer pool size, precompile time caps, and pipeline cache memory footprint against platform memory budgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * validate-pso-precache-memory-budget-and-eviction-policy
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin validate-pso-precache-memory-budget-and-eviction-policy
  * @summary Queries ShaderPipelineCache memory bytes and precache pool CVars to verify compliance with console and desktop RAM ceilings.

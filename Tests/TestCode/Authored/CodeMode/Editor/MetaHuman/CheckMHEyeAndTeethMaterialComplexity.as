@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits MetaHuman eye, tearline, eyelash, and teeth material instances for excessive base pass shader instruction counts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MetaHumanRigLogic
- * @topic Cap:MeshDescription
- *
- * check-mh-eye-and-teeth-material-complexity
+ * @topic CodeMode, EditorHost, Editor, MetaHuman, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MetaHumanRigLogic, Cap:MeshDescription
  */
+
 /**
  * @begin check-mh-eye-and-teeth-material-complexity
  * @summary Inspects MetaHuman facial feature MaterialInstances to flag expensive refraction or subsurface shaders exceeding instruction budgets.

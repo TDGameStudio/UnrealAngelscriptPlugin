@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects coplanar or near-stacked floor collision surfaces that cause Z-fighting and redundant physics hits.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detect-double-sided-or-stacked-floor-hits
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detect-double-sided-or-stacked-floor-hits
  * @summary Fires downward multi-traces at FloorAuditPoint markers and flags pairs of consecutive hits separated by less than two centimeters.

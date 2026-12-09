@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Run GCDebug::CollectGarbage and FReferenceChainSearch on live instances of a target class to extract exact root-to-target GC chains.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * trace-root-reference-chain-for-target-class
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin trace-root-reference-chain-for-target-class
  * @summary Forces GC, finds surviving instances of a specified target class in GUObjectArray, and dumps shortest GC root reference chains.

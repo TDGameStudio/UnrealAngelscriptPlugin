@@ -1,13 +1,11 @@
 /**
- * @version v1
  * @summary Component fixture suite part 2 split from Component.as.
- * @topic Unreal
- * @topic World
+ * @topic Unreal, World, GameHost, Positive
  */
+
 /**
  * @begin component-collision-event-dispatch
  * @summary A sphere component whose hit and overlap delegates are bound in BeginPlay, with each handler recording a count and whether the payload matched the values C++ broadcast. The observers cover the local-construct default and.
- * @topic Component
  */
 UCLASS()
 class ACoveragePhysicsComponentCollisionEventActor : AActor
@@ -36,14 +34,7 @@ class ACoveragePhysicsComponentCollisionEventActor : AActor
 	UPROPERTY()
 	bool EndOverlapPayloadMatched = false;
 
-	/**
-	 * WorldStory: enable collision and bind all three delegates on the sphere.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.CollisionEventDispatch
-	 * @Inputs a default-attached USphereComponent
-	 * @Return ComponentDelegatesBound true
-	 */
+	// WorldStory: enable collision and bind all three delegates on the sphere.
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
@@ -58,19 +49,7 @@ class ACoveragePhysicsComponentCollisionEventActor : AActor
 		ComponentDelegatesBound = true;
 	}
 
-	/**
-	 * Record a hit and whether every payload field matched what C++ broadcast.
-	 *
-	 * @Kind EventHandler
-	 * @Covers Component.CollisionEventDispatch
-	 * @Inputs the hit delegate payload
-	 * @Return ComponentHitCount incremented; HitPayloadMatched set from the payload
-	 * @Param HitComponent the component that was hit
-	 * @Param OtherActor the other actor in the hit
-	 * @Param OtherComp the other component in the hit
-	 * @Param NormalImpulse the impulse, expected to be (0, 2, 0)
-	 * @Param Hit the hit result, expected to be blocking at (10, 20, 30)
-	 */
+	// Record a hit and whether every payload field matched what C++ broadcast.
 	UFUNCTION()
 	void OnComponentHitEvent(UPrimitiveComponent HitComponent, AActor OtherActor, UPrimitiveComponent OtherComp, FVector NormalImpulse, const FHitResult& Hit)
 	{
@@ -85,20 +64,7 @@ class ACoveragePhysicsComponentCollisionEventActor : AActor
 			&& Hit.BoneName == FName("CoverageComponentHitBone");
 	}
 
-	/**
-	 * Record a begin overlap and whether every payload field matched.
-	 *
-	 * @Kind EventHandler
-	 * @Covers Component.CollisionEventDispatch
-	 * @Inputs the begin overlap delegate payload
-	 * @Return ComponentBeginOverlapCount incremented; BeginOverlapPayloadMatched set from the payload
-	 * @Param OverlappedComponent the component that was overlapped
-	 * @Param OtherActor the other actor in the overlap
-	 * @Param OtherComp the other component in the overlap
-	 * @Param OtherBodyIndex the body index, expected to be 17
-	 * @Param bFromSweep whether the overlap came from a sweep, expected true
-	 * @Param SweepResult the sweep result, expected blocking at (4, 5, 6)
-	 */
+	// Record a begin overlap and whether every payload field matched.
 	UFUNCTION()
 	void OnComponentBeginOverlapEvent(UPrimitiveComponent OverlappedComponent, AActor OtherActor, UPrimitiveComponent OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 	{
@@ -113,18 +79,7 @@ class ACoveragePhysicsComponentCollisionEventActor : AActor
 			&& SweepResult.Location.Equals(FVector(4.0f, 5.0f, 6.0f), 0.01f);
 	}
 
-	/**
-	 * Record an end overlap and whether every payload field matched.
-	 *
-	 * @Kind EventHandler
-	 * @Covers Component.CollisionEventDispatch
-	 * @Inputs the end overlap delegate payload
-	 * @Return ComponentEndOverlapCount incremented; EndOverlapPayloadMatched set from the payload
-	 * @Param OverlappedComponent the component that was overlapped
-	 * @Param OtherActor the other actor in the overlap
-	 * @Param OtherComp the other component in the overlap
-	 * @Param OtherBodyIndex the body index, expected to be 19
-	 */
+	// Record an end overlap and whether every payload field matched.
 	UFUNCTION()
 	void OnComponentEndOverlapEvent(UPrimitiveComponent OverlappedComponent, AActor OtherActor, UPrimitiveComponent OtherComp, int32 OtherBodyIndex)
 	{
@@ -136,15 +91,7 @@ class ACoveragePhysicsComponentCollisionEventActor : AActor
 			&& OtherBodyIndex == 19;
 	}
 
-	/**
-	 * Observe that a locally constructed actor holds no counts and no matches.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.CollisionEventDispatch
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when all counts are 0, all flags clear and Sphere is null
-	 * @Boundary null default component
-	 */
+	// Observe that a locally constructed actor holds no counts and no matches.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -179,16 +126,7 @@ class ACoveragePhysicsComponentCollisionEventActor : AActor
 		return Sphere == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.CollisionEventDispatch
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this holds one matched hit and the other holds none
-	 * @Param Second the other actor, expected to stay at zero
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoveragePhysicsComponentCollisionEventActor Second)
 	{
@@ -215,10 +153,10 @@ class ACoveragePhysicsComponentCollisionEventActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin component-destruction
  * @summary A component destroyed from the owning actor's Tick. C++ verifies WasDestroyed by path. The observers cover the local-construct default and copy independence.
- * @topic Component
  */
 UCLASS()
 class UCoverageDestructionComponent : UActorComponent
@@ -234,15 +172,7 @@ class ACoverageComponentDestructionActor : AActor
 	UPROPERTY()
 	bool WasDestroyed = false;
 
-	/**
-	 * WorldStory: the first Tick destroys the component and records that it did.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.Destruction
-	 * @Inputs the default-attached component
-	 * @Return WasDestroyed true once the component has been destroyed
-	 * @Param DeltaTime the frame delta, unused
-	 */
+	// WorldStory: the first Tick destroys the component and records that it did.
 	UFUNCTION(BlueprintOverride)
 	void Tick(float DeltaTime)
 	{
@@ -253,15 +183,7 @@ class ACoverageComponentDestructionActor : AActor
 		}
 	}
 
-	/**
-	 * Observe that a locally constructed actor has not destroyed anything.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.Destruction
-	 * @Inputs an actor that has not ticked
-	 * @Return true when the flag is clear and TestComp is null
-	 * @Boundary null default component
-	 */
+	// Observe that a locally constructed actor has not destroyed anything.
 	UFUNCTION()
 	bool DefaultFalse()
 	{
@@ -272,16 +194,7 @@ class ACoverageComponentDestructionActor : AActor
 		return TestComp == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.Destruction
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this is flagged and the other is not
-	 * @Param Second the other actor, expected to stay unflagged
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoverageComponentDestructionActor Second)
 	{
@@ -299,10 +212,10 @@ class ACoverageComponentDestructionActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin component-destruction-callbacks-and-state
  * @summary A component whose EndPlay records the destruction state, driven by an explicit DestroyProbeComponent action on the owning actor. C++ verifies the two flags and the EndPlay count. The observers cover the local-construct.
- * @topic Component
  */
 UCLASS()
 class UCoverageDestroyStateComponent : UActorComponent
@@ -313,15 +226,7 @@ class UCoverageDestroyStateComponent : UActorComponent
 	UPROPERTY()
 	bool DestroyingDuringEndPlay = false;
 
-	/**
-	 * WorldStory: EndPlay records that the component is already being destroyed.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.DestructionCallbacksAndState
-	 * @Inputs the end play reason supplied by the engine
-	 * @Return EndPlayCount incremented and DestroyingDuringEndPlay set from IsBeingDestroyed
-	 * @Param EndPlayReason why the component is ending play
-	 */
+	// WorldStory: EndPlay records that the component is already being destroyed.
 	UFUNCTION(BlueprintOverride)
 	void EndPlay(EEndPlayReason EndPlayReason)
 	{
@@ -342,14 +247,7 @@ class ACoverageComponentDestructionStateActor : AActor
 	UPROPERTY()
 	bool BeingDestroyedAfterCall = false;
 
-	/**
-	 * Destroy the probe component and record the state it entered.
-	 *
-	 * @Kind Action
-	 * @Covers Component.DestructionCallbacksAndState
-	 * @Inputs none
-	 * @Return DestroyCallCompleted and BeingDestroyedAfterCall set; both stay false when the probe is null
-	 */
+	// Destroy the probe component and record the state it entered.
 	UFUNCTION()
 	void DestroyProbeComponent()
 	{
@@ -363,15 +261,7 @@ class ACoverageComponentDestructionStateActor : AActor
 		BeingDestroyedAfterCall = DestroyProbe.IsBeingDestroyed();
 	}
 
-	/**
-	 * Observe that a locally constructed actor has not destroyed anything.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.DestructionCallbacksAndState
-	 * @Inputs an actor that has not run the destroy action
-	 * @Return true when both flags are clear and DestroyProbe is null
-	 * @Boundary null default component
-	 */
+	// Observe that a locally constructed actor has not destroyed anything.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -386,15 +276,7 @@ class ACoverageComponentDestructionStateActor : AActor
 		return DestroyProbe == nullptr;
 	}
 
-	/**
-	 * Observe that the destroy action is a no-op without a probe component.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.DestructionCallbacksAndState
-	 * @Inputs an actor whose probe component is null
-	 * @Return true when both flags stay clear after the call
-	 * @Boundary null probe
-	 */
+	// Observe that the destroy action is a no-op without a probe component.
 	UFUNCTION()
 	bool NullProbeIsNoop()
 	{
@@ -408,10 +290,10 @@ class ACoverageComponentDestructionStateActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin component-finding
  * @summary GetComponentByClass and GetComponentsByClass over a root, two attached scene children and one plain logic component. The CSV NegativeDiagnostic label is a heuristic: C++ compiles this actor and verifies the results by.
- * @topic Component
  */
 UCLASS()
 class UCoverageFindingLogicComponent : UActorComponent
@@ -439,14 +321,9 @@ class ACoverageComponentFindingActor : AActor
 	UPROPERTY()
 	int SceneComponentCount = 0;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay resolves one arbitrary component and counts the scene
 	 * components.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.Finding
-	 * @Inputs four default components
-	 * @Return FoundSingleComponent true and SceneComponentCount == 3
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -459,15 +336,7 @@ class ACoverageComponentFindingActor : AActor
 		SceneComponentCount = SceneComps.Num();
 	}
 
-	/**
-	 * Observe that a locally constructed actor found nothing and has no components.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.Finding
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when the flag is clear, the count is 0 and all four handles are null
-	 * @Boundary null default components
-	 */
+	// Observe that a locally constructed actor found nothing and has no components.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -494,16 +363,7 @@ class ACoverageComponentFindingActor : AActor
 		return LogicComp == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.Finding
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this holds the found state and the other holds nothing
-	 * @Param Second the other actor, expected to stay at zero
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoverageComponentFindingActor Second)
 	{
@@ -530,23 +390,17 @@ class ACoverageComponentFindingActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin component-finding-by-class-and-tag
  * @summary Component lookup by class and by tag across a base/derived component pair. C++ verifies the found flag and the three counts. The observers cover the local-construct default and copy independence.
- * @topic Component
  */
 UCLASS()
 class UCoverageFindBaseComponent : UActorComponent
 {
 }
 
-/**
- * The derived component that the base-class lookup must also resolve.
- *
- * @Covers Component.FindingByClassAndTag
- * @Inputs none
- * @Return a component derived from UCoverageFindBaseComponent
- */
+// The derived component that the base-class lookup must also resolve.
 UCLASS()
 class UCoverageFindDerivedComponent : UCoverageFindBaseComponent
 {
@@ -573,15 +427,10 @@ class ACoverageComponentFindingByClassAndTagActor : AActor
 	UPROPERTY()
 	int DerivedComponentCount = 0;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay tags both derived components, resolves one by the base
 	 * class, then counts tagged components two different ways and counts the
 	 * derived components.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.FindingByClassAndTag
-	 * @Inputs two default-attached derived components
-	 * @Return GetComponentByClassFound true, TaggedComponentCount 2, TaggedQueryCount 2, DerivedComponentCount 2
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -610,15 +459,7 @@ class ACoverageComponentFindingByClassAndTagActor : AActor
 		DerivedComponentCount = DerivedComponents.Num();
 	}
 
-	/**
-	 * Observe that a locally constructed actor found nothing and has no handles.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.FindingByClassAndTag
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when the flag is clear, all counts are 0 and both handles are null
-	 * @Boundary null default components
-	 */
+	// Observe that a locally constructed actor found nothing and has no handles.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -645,16 +486,7 @@ class ACoverageComponentFindingByClassAndTagActor : AActor
 		return DerivedB == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.FindingByClassAndTag
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this holds the found state and the other holds nothing
-	 * @Param Second the other actor, expected to stay at zero
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoverageComponentFindingByClassAndTagActor Second)
 	{
@@ -681,10 +513,10 @@ class ACoverageComponentFindingByClassAndTagActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin component-lifecycle
  * @summary A component walking BeginPlay, Tick and EndPlay. C++ verifies LifecycleStage 2 and TickCount 2 by path. The CSV marks this NegativeDiagnostic, but the method is a lifecycle oracle rather than a compile failure: the.
- * @topic Component
  */
 UCLASS()
 class ULifecycleTestComponent : UActorComponent
@@ -695,29 +527,14 @@ class ULifecycleTestComponent : UActorComponent
 	UPROPERTY()
 	int TickCount = 0;
 
-	/**
-	 * WorldStory: BeginPlay advances the stage from 0 to 2.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.Lifecycle
-	 * @Inputs none
-	 * @Return LifecycleStage == 2
-	 */
+	// WorldStory: BeginPlay advances the stage from 0 to 2.
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
 		LifecycleStage = 2;
 	}
 
-	/**
-	 * WorldStory: each Tick past BeginPlay increments the tick count.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.Lifecycle
-	 * @Inputs the frame delta, unused
-	 * @Return TickCount incremented once per tick while the stage is 2
-	 * @Param DeltaTime the frame delta
-	 */
+	// WorldStory: each Tick past BeginPlay increments the tick count.
 	UFUNCTION(BlueprintOverride)
 	void Tick(float DeltaTime)
 	{
@@ -727,15 +544,7 @@ class ULifecycleTestComponent : UActorComponent
 		}
 	}
 
-	/**
-	 * WorldStory: EndPlay advances the stage from 2 to 3.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.Lifecycle
-	 * @Inputs the end play reason supplied by the engine
-	 * @Return LifecycleStage == 3
-	 * @Param EndPlayReason why the component is ending play
-	 */
+	// WorldStory: EndPlay advances the stage from 2 to 3.
 	UFUNCTION(BlueprintOverride)
 	void EndPlay(EEndPlayReason EndPlayReason)
 	{
@@ -746,13 +555,7 @@ class ULifecycleTestComponent : UActorComponent
 	}
 }
 
-/**
- * The actor that hosts the lifecycle component as a default component.
- *
- * @Covers Component.Lifecycle
- * @Inputs none
- * @Return an actor carrying one ULifecycleTestComponent
- */
+// The actor that hosts the lifecycle component as a default component.
 UCLASS()
 class ACoverageComponentLifecycleActor : AActor
 {
@@ -760,10 +563,10 @@ class ACoverageComponentLifecycleActor : AActor
 	ULifecycleTestComponent TestComp;
 }
 /** @end */
+
 /**
  * @begin component-lifecycle-ordering
  * @summary Component BeginPlay and EndPlay each claim an incrementing order token, so C++ can compare them against the actor BeginPlay. C++ verifies that the owner was visible during BeginPlay and that both orders are greater than.
- * @topic Component
  */
 UCLASS()
 class UCoverageLifecycleOrderComponent : UActorComponent
@@ -780,28 +583,16 @@ class UCoverageLifecycleOrderComponent : UActorComponent
 	UPROPERTY()
 	bool bSawOwnerDuringBeginPlay = false;
 
-	/**
-	 * Claim the next order token.
-	 *
-	 * @Kind Helper
-	 * @Covers Component.LifecycleOrdering
-	 * @Inputs none
-	 * @Return the next order token, starting at 1
-	 */
+	// Claim the next order token.
 	int ClaimOrder()
 	{
 		NextOrder++;
 		return NextOrder;
 	}
 
-	/**
+	/*
 	 * WorldStory: BeginPlay claims an order token and records that the owner was
 	 * already available.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.LifecycleOrdering
-	 * @Inputs none
-	 * @Return BeginPlayOrder > 0 and bSawOwnerDuringBeginPlay true
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -810,15 +601,7 @@ class UCoverageLifecycleOrderComponent : UActorComponent
 		bSawOwnerDuringBeginPlay = GetOwner() != nullptr;
 	}
 
-	/**
-	 * WorldStory: EndPlay claims the following order token.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.LifecycleOrdering
-	 * @Inputs the end play reason supplied by the engine
-	 * @Return EndPlayOrder > 0
-	 * @Param EndPlayReason why the component is ending play
-	 */
+	// WorldStory: EndPlay claims the following order token.
 	UFUNCTION(BlueprintOverride)
 	void EndPlay(EEndPlayReason EndPlayReason)
 	{
@@ -838,14 +621,7 @@ class ACoverageComponentLifecycleOrderingActor : AActor
 	UPROPERTY()
 	int ActorBeginPlayOrder = 0;
 
-	/**
-	 * WorldStory: the actor BeginPlay records its own position in the ordering.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.LifecycleOrdering
-	 * @Inputs none
-	 * @Return ActorBeginPlayOrder == 1 and the "ActorBeginPlayRan" tag appended
-	 */
+	// WorldStory: the actor BeginPlay records its own position in the ordering.
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
@@ -854,10 +630,10 @@ class ACoverageComponentLifecycleOrderingActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin component-manual-new-object-registration
  * @summary A component built with NewObject rather than declared as a default component, then tagged, activated, deactivated and called through a custom method. C++ verifies every flag. The observers cover the local-construct.
- * @topic Component
  */
 UCLASS()
 class UCoverageManualNewObjectComponent : UActorComponent
@@ -865,30 +641,14 @@ class UCoverageManualNewObjectComponent : UActorComponent
 	UPROPERTY()
 	int BaseValue = 29;
 
-	/**
-	 * Add an extra value onto the base value.
-	 *
-	 * @Kind Action
-	 * @Covers Component.ManualNewObjectRegistration
-	 * @Inputs an extra value to add
-	 * @Return BaseValue + ExtraValue
-	 * @Param ExtraValue the amount to add
-	 */
+	// Add an extra value onto the base value.
 	UFUNCTION()
 	int AddValue(int ExtraValue)
 	{
 		return BaseValue + ExtraValue;
 	}
 
-	/**
-	 * Observe that adding zero returns the base value unchanged.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.ManualNewObjectRegistration
-	 * @Inputs a component whose BaseValue is 29
-	 * @Return AddValue(0)
-	 * @Boundary zero extra value
-	 */
+	// Observe that adding zero returns the base value unchanged.
 	UFUNCTION()
 	int AddValueZeroBoundary()
 	{
@@ -923,14 +683,9 @@ class ACoverageComponentManualNewObjectActor : AActor
 	UPROPERTY()
 	int CustomMethodValue = 0;
 
-	/**
+	/*
 	 * WorldStory: build the component with NewObject, then walk tags, activation
 	 * and the custom method.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.ManualNewObjectRegistration
-	 * @Inputs none
-	 * @Return all flags true and CustomMethodValue == 42; all stay false when NewObject fails
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -957,15 +712,7 @@ class ACoverageComponentManualNewObjectActor : AActor
 		CustomMethodValue = ManualComp.AddValue(13);
 	}
 
-	/**
-	 * Observe that a locally constructed actor has no component and no flags set.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.ManualNewObjectRegistration
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when ManualComp is null, all flags are clear and the value is 0
-	 * @Boundary null default component
-	 */
+	// Observe that a locally constructed actor has no component and no flags set.
 	UFUNCTION()
 	bool DefaultNull()
 	{
@@ -1001,10 +748,10 @@ class ACoverageComponentManualNewObjectActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin component-registration-and-activation
  * @summary A component created at runtime with Create, then activated and deactivated. The CSV NegativeDiagnostic label is a heuristic: C++ compiles this actor and verifies the flags by path, so this is a value oracle. The.
- * @topic Component
  */
 UCLASS()
 class UCoverageRuntimeLogicComponent : UActorComponent
@@ -1034,14 +781,9 @@ class ACoverageComponentRegistrationActivationActor : AActor
 	UPROPERTY()
 	bool WorldMatched = false;
 
-	/**
+	/*
 	 * WorldStory: create the component at runtime, walk activation, then confirm
 	 * the owner and world it landed in.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.RegistrationAndActivation
-	 * @Inputs none
-	 * @Return all five flags true
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -1059,15 +801,7 @@ class ACoverageComponentRegistrationActivationActor : AActor
 		WorldMatched = RuntimeComp.GetWorld() == GetWorld();
 	}
 
-	/**
-	 * Observe that a locally constructed actor has no component and no flags set.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.RegistrationAndActivation
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when RuntimeComp is null and all flags are clear
-	 * @Boundary null runtime component
-	 */
+	// Observe that a locally constructed actor has no component and no flags set.
 	UFUNCTION()
 	bool DefaultNull()
 	{
@@ -1094,16 +828,7 @@ class ACoverageComponentRegistrationActivationActor : AActor
 		return !WorldMatched;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.RegistrationAndActivation
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this is flagged and the other stays null and unflagged
-	 * @Param Second the other actor, expected to stay at its defaults
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoverageComponentRegistrationActivationActor Second)
 	{
@@ -1125,10 +850,10 @@ class ACoverageComponentRegistrationActivationActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin component-runtime-tick-interval-control
  * @summary Component tick interval and enable state driven at runtime. C++ verifies the flags and the three intervals. The observers cover the local-construct default and copy independence.
- * @topic Component
  */
 UCLASS()
 class UCoverageRuntimeTickIntervalComponent : UActorComponent
@@ -1136,15 +861,7 @@ class UCoverageRuntimeTickIntervalComponent : UActorComponent
 	UPROPERTY()
 	int TickCount = 0;
 
-	/**
-	 * Count every tick the component receives.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.RuntimeTickIntervalControl
-	 * @Inputs the frame delta, unused
-	 * @Return TickCount incremented once per tick
-	 * @Param DeltaTime the frame delta
-	 */
+	// Count every tick the component receives.
 	UFUNCTION(BlueprintOverride)
 	void Tick(float DeltaTime)
 	{
@@ -1176,14 +893,9 @@ class ACoverageComponentRuntimeTickIntervalActor : AActor
 	UPROPERTY()
 	float SecondUpdatedInterval = 0.0f;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay reads the starting state, moves the interval twice, then
 	 * re-enables ticking.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.RuntimeTickIntervalControl
-	 * @Inputs a default-attached ticking component
-	 * @Return InitiallyDisabled false, EnabledAfterToggle true, intervals ~0.125 then 0.25 then 0.05
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -1201,14 +913,7 @@ class ACoverageComponentRuntimeTickIntervalActor : AActor
 		EnabledAfterToggle = TickComp.IsComponentTickEnabled();
 	}
 
-	/**
-	 * Disable ticking at runtime and record that it took effect.
-	 *
-	 * @Kind Action
-	 * @Covers Component.RuntimeTickIntervalControl
-	 * @Inputs none
-	 * @Return DisabledAfterToggle set from the tick-enabled state after disabling
-	 */
+	// Disable ticking at runtime and record that it took effect.
 	UFUNCTION()
 	void DisableRuntimeTick()
 	{
@@ -1216,15 +921,7 @@ class ACoverageComponentRuntimeTickIntervalActor : AActor
 		DisabledAfterToggle = !TickComp.IsComponentTickEnabled();
 	}
 
-	/**
-	 * Observe that a locally constructed actor has no intervals and no flags set.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.RuntimeTickIntervalControl
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when all flags are clear, all intervals are 0 and TickComp is null
-	 * @Boundary null default component
-	 */
+	// Observe that a locally constructed actor has no intervals and no flags set.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -1255,16 +952,7 @@ class ACoverageComponentRuntimeTickIntervalActor : AActor
 		return TickComp == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.RuntimeTickIntervalControl
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this holds the toggled state and the other stays at zero
-	 * @Param Second the other actor, expected to stay at its defaults
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoverageComponentRuntimeTickIntervalActor Second)
 	{
@@ -1291,10 +979,10 @@ class ACoverageComponentRuntimeTickIntervalActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin component-tags
  * @summary ComponentTags.Add followed by ComponentHasTag and a tag count. C++ verifies the three results by path. The observers cover the local-construct default and copy independence.
- * @topic Component
  */
 UCLASS()
 class UCoverageTagsComponent : UActorComponent
@@ -1316,14 +1004,9 @@ class ACoverageComponentTagsActor : AActor
 	UPROPERTY()
 	int TagCount = 0;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay adds two tags, then queries one present tag, one absent
 	 * tag and the resulting count.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.Tags
-	 * @Inputs a default-attached component
-	 * @Return HasTestTag true, HasOtherTag false, TagCount == 2
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -1336,15 +1019,7 @@ class ACoverageComponentTagsActor : AActor
 		TagCount = TestComp.ComponentTags.Num();
 	}
 
-	/**
-	 * Observe that a locally constructed actor holds no tags and no component.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.Tags
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when both flags are clear, the count is 0 and TestComp is null
-	 * @Boundary null default component
-	 */
+	// Observe that a locally constructed actor holds no tags and no component.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -1363,16 +1038,7 @@ class ACoverageComponentTagsActor : AActor
 		return TestComp == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.Tags
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this holds the tagged state and the other stays at its defaults
-	 * @Param Second the other actor, expected to stay at its defaults
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoverageComponentTagsActor Second)
 	{

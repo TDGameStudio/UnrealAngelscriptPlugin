@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Checkpoints an initial UClass discovery sweep into the Code Mode SessionId scratchpad as pure JSON for multi-turn pipelines.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SessionScratchpad
- *
- * checkpoint-discovery-in-session
+ * @topic CodeMode, GameHost, Shared, Session, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionScratchpad
  */
+
 /**
  * @begin checkpoint-discovery-in-session
  * @summary Scans UActorComponent subclasses, serializes a bounded JSON checkpoint, and stores stage metadata via CodeMode::SessionSet.

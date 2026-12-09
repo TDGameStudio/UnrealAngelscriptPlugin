@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UPrimaryDataAsset instances via FProperty reflection for empty DisplayName FText fields and unassigned icon textures.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:FPropertyBridge
- *
- * check-pda-missing-icons-and-display-names
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-pda-missing-icons-and-display-names
  * @summary Inspects DisplayName and Icon soft texture properties across /Game UPrimaryDataAsset assets to flag incomplete designer entries.

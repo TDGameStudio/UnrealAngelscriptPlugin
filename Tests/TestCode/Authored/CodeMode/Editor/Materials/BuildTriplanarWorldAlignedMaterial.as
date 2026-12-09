@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Builds a triplanar world-aligned projection material using WorldPosition, VertexNormalWS blend weights, and three shared-wrap texture samples.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * build-triplanar-world-aligned-material
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin build-triplanar-world-aligned-material
  * @summary Constructs a triplanar projection UMaterial blending XY, XZ, and YZ world-space UV projections by sharpened VertexNormalWS weights.

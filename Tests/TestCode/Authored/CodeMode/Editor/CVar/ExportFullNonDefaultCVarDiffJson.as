@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Exports a full diff of all non-default console variables currently active in the Editor or PIE session to JSON and disk.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * export-full-non-default-cvar-diff-json
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin export-full-non-default-cvar-diff-json
  * @summary Enumerates all registered CVars, filters entries modified from Constructor defaults, and writes a structured diff file.

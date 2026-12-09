@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects cross-table StringTable key collisions with divergent source strings and flags entries missing localization context metadata.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:StringTables
- *
- * check-string-table-cross-table-key-collisions
+ * @topic CodeMode, GameHost, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:StringTables
  */
+
 /**
  * @begin check-string-table-cross-table-key-collisions
  * @summary Compares keys across registered StringTables to spot conflicting definitions for identical keys and audits Context metadata coverage.

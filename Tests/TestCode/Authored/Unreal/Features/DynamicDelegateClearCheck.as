@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Dynamic delegate IsBound and Clear state machine checks.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, Features, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin clear-and-rebind-cycles
  * @summary Verify default unbound state, BindUFunction, Execute, and Clear().

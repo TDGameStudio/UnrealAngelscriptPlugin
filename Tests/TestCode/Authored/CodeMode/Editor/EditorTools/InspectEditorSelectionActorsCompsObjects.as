@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Queries GEditor selection sets for selected actors, components, and objects to audit selection consistency and class distribution.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * inspect-editor-selection-actors-components-objects
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin inspect-editor-selection-actors-components-objects
  * @summary Reads GEditor GetSelectedActors, GetSelectedComponents, and GetSelectedObjects to verify alignment and summarize selected classes.

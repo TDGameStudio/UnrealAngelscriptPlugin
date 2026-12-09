@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit Iris NetBlob splitting and partial packet reassembly queues for oversized payloads stalling connections.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-iris-blob-splitting-and-partial-packets
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-iris-blob-splitting-and-partial-packets
  * @summary Inspect Iris FNetBlobManager split-blob counts and FNetBlobAssembler pending reassembly depth per connection.

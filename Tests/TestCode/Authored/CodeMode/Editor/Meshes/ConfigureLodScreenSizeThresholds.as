@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Applies monotonic screen-size transition thresholds to multi-LOD static meshes whose current LOD curves are out of order or too aggressive.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MeshPipeline
- *
- * configure-lod-screen-size-thresholds
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MeshPipeline
  */
+
 /**
  * @begin configure-lod-screen-size-thresholds
  * @summary Validates existing LOD screen sizes and enforces a clean descending curve via UStaticMeshEditorSubsystem::SetLodScreenSizes.

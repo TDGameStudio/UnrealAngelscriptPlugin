@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates LevelSequence DisplayRate and TickResolution across /Game/Cinematics against project frame-rate standards.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * check-seq-frame-rate-and-tick-resolution
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-seq-frame-rate-and-tick-resolution
  * @summary Flags UMovieScene assets whose DisplayRate is not 24 or 30 fps or whose TickResolution deviates from 24000 ticks per second.

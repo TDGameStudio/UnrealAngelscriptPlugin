@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Mutating a TSet passed by value is rejected.
- * @topic Containers
- *
- * ByValueMutation
+ * @topic Containers, TSet, GameHost, CompileFail
  */
+
 /**
  * @begin ByValueMutation
  * @summary Mutating a TSet passed by value is rejected.
- * @topic Containers
  */
 int ByValueMutation(TSet<int> Values)
 {

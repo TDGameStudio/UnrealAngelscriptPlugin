@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Sorts tagged zone actors into NE, NW, SE, and SW World Outliner folders based on their XY world quadrant.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * batch-assign-outliner-folders-by-quad
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin batch-assign-outliner-folders-by-quad
  * @summary Evaluates each ZoneProp actor's XY position relative to the world origin and assigns it to its matching compass quadrant folder.

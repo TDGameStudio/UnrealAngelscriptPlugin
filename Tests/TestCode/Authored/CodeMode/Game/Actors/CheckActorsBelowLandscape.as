@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits placed static mesh props against landscape terrain height to detect sunken underground props and floating unattached actors.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-actors-below-landscape
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-actors-below-landscape
  * @summary Samples landscape surface height beneath each unattached StaticMeshActor and flags props deeply buried underground or hovering high above terrain.

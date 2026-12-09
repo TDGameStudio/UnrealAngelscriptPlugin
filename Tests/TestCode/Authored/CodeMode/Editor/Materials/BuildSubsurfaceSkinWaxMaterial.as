@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Builds a subsurface skin and wax material with thickness-modulated subsurface color, cavity specular, and scattering opacity control.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * build-subsurface-skin-wax-material
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin build-subsurface-skin-wax-material
  * @summary Constructs an MSM_Subsurface UMaterial wiring BaseColor, Roughness, Cavity Specular, Normal, Thickness SubsurfaceColor, and ScatterOpacity.

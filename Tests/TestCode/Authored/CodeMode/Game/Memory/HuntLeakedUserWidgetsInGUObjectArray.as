@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Hunt leaked UUserWidget instances in GUObjectArray that are detached from the viewport yet remain alive in memory.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * hunt-leaked-user-widgets-in-gu-object-array
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin hunt-leaked-user-widgets-in-gu-object-array
  * @summary Scans GUObjectArray for live UUserWidget objects not in any viewport, groups them by widget class, and reports suspected UI leaks.

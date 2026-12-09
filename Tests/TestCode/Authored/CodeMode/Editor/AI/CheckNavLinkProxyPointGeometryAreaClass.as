@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits ANavLinkProxy Blueprint CDOs for degenerate zero-length PointLinks, null AreaClass assignments, and tiny SnapRadius defaults.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:NavigationInspect
- *
- * check-nav-link-proxy-point-geometry-area-class
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:NavigationInspect
  */
+
 /**
  * @begin check-nav-link-proxy-point-geometry-area-class
  * @summary Inspects PointLinks and SmartLinkComp defaults on all ANavLinkProxy Blueprints under /Game to flag zero-length links, missing AreaClass, and SnapRadius under 15cm.

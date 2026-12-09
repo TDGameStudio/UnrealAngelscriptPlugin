@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects UInterchangeAssetImportData on imported meshes and textures to verify approved studio Interchange pipeline stacks were applied.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * check-interchange-pipeline-translator-and-ovr
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-interchange-pipeline-translator-and-ovr
  * @summary Checks UInterchangeAssetImportData translator types and pipeline stack names under /Game/Art/Imports to flag ad-hoc default pipeline imports.

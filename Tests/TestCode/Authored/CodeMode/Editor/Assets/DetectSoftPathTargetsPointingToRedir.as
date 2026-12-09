@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Cross-references ObjectRedirector packages against SoftObjectPath tags in /Game/Data/ to flag soft references still pointing at stale redirectors.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * detect-soft-path-targets-pointing-to-redir
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin detect-soft-path-targets-pointing-to-redir
  * @summary Collects all ObjectRedirector package paths in /Game/ and scans DataAsset SoftObjectPaths tags to report any soft links targeting a redirector.

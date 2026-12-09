@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Summarizes AngelScript compile diagnostics from UAngelscriptCompileToolset grouped by severity and failing script module.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ToolsetDiagnostics
- *
- * summarize-compile-diagnostic-severities
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ToolsetDiagnostics
  */
+
 /**
  * @begin summarize-compile-diagnostic-severities
  * @summary Queries UAngelscriptCompileToolset::GetCompileDiagnostics to tally errors, warnings, and notes per module and surface top failures.

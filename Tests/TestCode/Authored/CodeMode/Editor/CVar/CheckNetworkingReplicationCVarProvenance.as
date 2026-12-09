@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits networking console variables under net.* for active packet emulation, Iris replication, or cheat overrides left enabled in Editor.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-networking-replication-c-var-provenance
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-networking-replication-c-var-provenance
  * @summary Scans net.* console variables to detect active packet loss simulation, latency injection, and replication priority overrides.

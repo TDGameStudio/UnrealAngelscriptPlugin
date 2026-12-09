@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Detects duplicate cover reservations and spatial overlap conflicts among tactical AI squad agents.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AI
- * @topic Cap:RuntimeDeepDebug
- *
- * check-ai-squad-cover-conflicts
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AI, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-ai-squad-cover-conflicts
  * @summary Inspects live AI squad cover claims to flag shared cover slot IDs, expired reservations still held by dead agents, and agents stacked inside cover exclusion radii.

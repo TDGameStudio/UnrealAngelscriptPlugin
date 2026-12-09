@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies CrashReportClient endpoint, unattended crash submission, and debug symbol packaging settings for shipping telemetry compliance.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * verify-crash-reporter-and-telemetry-config-for-release
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin verify-crash-reporter-and-telemetry-config-for-release
  * @summary Audits CrashReportClient and PackagingSettings INI sections via GConfig to ensure crash telemetry and symbols are configured for release.

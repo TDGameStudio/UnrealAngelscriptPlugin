@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audit Animation Budget Allocator frame budget utilization, significance throttling, and interpolated component counts.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- * @topic Cap:AnimAudioNiagara
- *
- * inspect-anim-budget-throttling
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin inspect-anim-budget-throttling
  * @summary Inspects IAnimationBudgetAllocator runtime stats to verify animation CPU cost stays within budget and reduced-work throttling activates.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits compressed embedded thumbnail byte payloads inside uasset files to catch oversized thumbnails bloating repository size.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- * @topic Cap:ClangAutoBind
- *
- * check-oversized-embedded-package-thumbnails
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-oversized-embedded-package-thumbnails
  * @summary Reads embedded FThumbnailMap compressed sizes via FPackageReader without loading assets and flags thumbnails exceeding 128 KB.

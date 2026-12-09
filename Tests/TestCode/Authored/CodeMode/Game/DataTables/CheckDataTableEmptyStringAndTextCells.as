@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Inspects UDataTable string, text, and name properties via schema-agnostic reflection to flag empty display fields and placeholder tokens.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:DataTables
- * @topic Cap:FPropertyBridge
- *
- * check-data-table-empty-string-and-text-cells
+ * @topic CodeMode, GameHost, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataTables, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-data-table-empty-string-and-text-cells
  * @summary Walks UDataTable::GetRowMap() text and string properties to detect blank cells, TBD/TODO placeholders, and missing display names.

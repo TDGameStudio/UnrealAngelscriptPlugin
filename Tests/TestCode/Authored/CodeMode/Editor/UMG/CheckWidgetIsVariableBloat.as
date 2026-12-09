@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audit UWidgetBlueprint::WidgetTree for bIsVariable bloat on widgets that are never referenced by any Blueprint graph node.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:UMGTreeInspect
- * @topic Cap:BPGraph
- *
- * check-widget-is-variable-bloat
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect, Cap:BPGraph
  */
+
 /**
  * @begin check-widget-is-variable-bloat
  * @summary Cross-references WidgetTree widgets marked bIsVariable against Blueprint variable references to flag unused UObject property overhead.

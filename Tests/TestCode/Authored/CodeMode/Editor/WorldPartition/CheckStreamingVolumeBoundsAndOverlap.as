@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits ALevelStreamingVolume actors for degenerate zero-size bounds, empty streaming level lists, and excessive volume overlaps.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-streaming-volume-bounds-and-overlap
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-streaming-volume-bounds-and-overlap
  * @summary Inspects all ALevelStreamingVolume bounds and StreamingLevelNames in the active world to report degenerate, unlinked, or heavily overlapping volumes.

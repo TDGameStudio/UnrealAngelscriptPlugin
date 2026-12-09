@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects actors with extreme non-uniform scale ratios that distort lightmap texel density and collision shapes.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detect-extreme-non-uniform-scale-actors
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detect-extreme-non-uniform-scale-actors
  * @summary Computes max-to-min axis scale ratios on level actors and buckets moderate versus severe non-uniform stretching into JSON.

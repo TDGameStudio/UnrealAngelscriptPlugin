@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects multi-hop and circular UObjectRedirector chains via FPackageReader and FLinkerLoad metadata to eliminate cascading package load stalls.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:PackageReader
- *
- * detect-multi-hop-linker-redirector-chains
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PackageReader
  */
+
 /**
  * @begin detect-multi-hop-linker-redirector-chains
  * @summary Walks UObjectRedirector destination imports across /Game/ packages without full asset loads to identify redirector chains of depth 2 or greater and cycles.

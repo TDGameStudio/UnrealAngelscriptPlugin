@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits Actor Blueprint CDOs to find classes with unthrottled every-frame ticking enabled by default.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BlueprintClass
- *
- * check-blueprint-cd-os-can-ever-tick
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BlueprintClass
  */
+
 /**
  * @begin check-blueprint-cd-os-can-ever-tick
  * @summary Scans Actor Blueprint CDOs and reports classes where PrimaryActorTick.bCanEverTick is enabled without a TickInterval throttle.

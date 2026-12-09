@@ -567,6 +567,138 @@ namespace NativeArrayBinding
 			Array.Remove(Index, 1, Size, Alignment);
 			return false;
 		}
+		bool OpEquals(asCScriptEngine& Engine, FScriptArray& Left, FScriptArray& Right) const
+		{
+			if (!CanCompareForEquality()) return Fail(Engine, "Cannot compare element type for equality.");
+			if (Left.Num() != Right.Num()) return false;
+			if (&Left == &Right) return true;
+			EqualityArrays.Add(&Left);
+			EqualityArrays.Add(&Right);
+			ON_SCOPE_EXIT { EqualityArrays.Remove(&Right); EqualityArrays.Remove(&Left); };
+			for (int32 Index = 0; Index < Left.Num(); ++Index)
+			{
+				if (!Equal(Engine, At(Left, Index), At(Right, Index))) return false;
+				if (Failed(Engine)) return false;
+			}
+			return true;
+		}
+		bool CopyRange(asCScriptEngine& Engine, FScriptArray& Dest, FScriptArray& Source, int32 SourceIndex, int32 Count, int32 TargetIndex) const
+		{
+			if (!CanMutate(Engine, Dest)) return false;
+			if (&Source == &Dest) return Fail(Engine, "Cannot copy an array into itself.");
+			if (Count < 0) return Fail(Engine, "Count should not be negative.");
+			if (SourceIndex < 0 || SourceIndex > Source.Num() || Count > Source.Num() - SourceIndex)
+				return Fail(Engine, "Source array out of bounds.");
+			if (TargetIndex < 0 || TargetIndex > Dest.Num() || Count > Dest.Num() - TargetIndex)
+				return Fail(Engine, "Target array out of bounds.");
+			if (Count == 0) return true;
+			if (ElementLifetimeArrays.Contains(&Source)) return Fail(Engine, "Cannot copy an array during element lifetime callbacks.");
+			ElementLifetimeArrays.Add(&Dest);
+			ElementLifetimeArrays.Add(&Source);
+			ON_SCOPE_EXIT { ElementLifetimeArrays.Remove(&Source); ElementLifetimeArrays.Remove(&Dest); };
+			void* Temp = FMemory::Malloc(Size, Alignment);
+			if (!Temp) return Fail(Engine, "Could not allocate temporary array copy slot.");
+			ON_SCOPE_EXIT { FMemory::Free(Temp); };
+			for (int32 Index = 0; Index < Count; ++Index)
+			{
+				if (!CopyElement(Engine, Temp, At(Source, SourceIndex + Index))) return false;
+				DestroyElement(Engine, At(Dest, TargetIndex + Index));
+				FMemory::Memcpy(At(Dest, TargetIndex + Index), Temp, Size);
+				if (Failed(Engine)) return false;
+			}
+			return true;
+		}
+		bool SetNumZeroed(asCScriptEngine& Engine, FScriptArray& Array, int32 NewNum) const
+		{
+			if (!CanMutate(Engine, Array)) return false;
+			if (NewNum < 0) return Fail(Engine, "Invalid negative Num.");
+			if (!bHandle && Object && !(Object->flags & asOBJ_POD))
+				return Fail(Engine, "SetNumZeroed is not valid for arrays of non-primitive types.");
+			const int32 PreviousNum = Array.Num();
+			if (NewNum == PreviousNum) return true;
+			ElementLifetimeArrays.Add(&Array);
+			ON_SCOPE_EXIT { ElementLifetimeArrays.Remove(&Array); };
+			if (NewNum < PreviousNum && bHandle)
+			{
+				for (int32 Index = NewNum; Index < PreviousNum; ++Index) DestroyElement(Engine, At(Array, Index));
+			}
+			Array.SetNumUninitialized(NewNum, Size, Alignment);
+			if (NewNum > PreviousNum)
+			{
+				FMemory::Memzero(At(Array, PreviousNum), SIZE_T(NewNum - PreviousNum) * Size);
+			}
+			return !Failed(Engine);
+		}
+		int32 RemoveSingleSwap(asCScriptEngine& Engine, FScriptArray& Array, void* Value) const
+		{
+			if (!CanMutate(Engine, Array)) return 0;
+			if (!CanCompareForEquality())
+			{ Fail(Engine, "Cannot RemoveSingleSwap, array element type cannot be compared for equality."); return 0; }
+			int32 Found = INDEX_NONE;
+			{
+				EqualityArrays.Add(&Array); ON_SCOPE_EXIT { EqualityArrays.Remove(&Array); };
+				Found = FindIndex(Engine, Array, Value);
+				if (Failed(Engine) || Found == INDEX_NONE) return 0;
+			}
+			ElementLifetimeArrays.Add(&Array); ON_SCOPE_EXIT { ElementLifetimeArrays.Remove(&Array); };
+			DestroyElement(Engine, At(Array, Found));
+			const int32 SwapWith = Array.Num() - 1;
+			if (SwapWith != Found) FMemory::Memcpy(At(Array, Found), At(Array, SwapWith), Size);
+			Array.Remove(SwapWith, 1, Size, Alignment);
+			return 1;
+		}
+		int32 RemoveSwap(asCScriptEngine& Engine, FScriptArray& Array, void* Value) const
+		{
+			if (!CanMutate(Engine, Array)) return 0;
+			if (!CanCompareForEquality())
+			{ Fail(Engine, "Cannot RemoveSwap, array element type cannot be compared for equality."); return 0; }
+			int32 NumRemoved = 0;
+			for (int32 Index = 0; Index < Array.Num(); ++Index)
+			{
+				bool bMatches = false;
+				{
+					EqualityArrays.Add(&Array); ON_SCOPE_EXIT { EqualityArrays.Remove(&Array); };
+					bMatches = Equal(Engine, At(Array, Index), Value);
+					if (Failed(Engine)) return NumRemoved;
+				}
+				if (bMatches)
+				{
+					ElementLifetimeArrays.Add(&Array); ON_SCOPE_EXIT { ElementLifetimeArrays.Remove(&Array); };
+					DestroyElement(Engine, At(Array, Index));
+					const int32 SwapWith = Array.Num() - 1;
+					if (SwapWith != Index) FMemory::Memcpy(At(Array, Index), At(Array, SwapWith), Size);
+					Array.Remove(SwapWith, 1, Size, Alignment);
+					++NumRemoved;
+					--Index;
+				}
+			}
+			return NumRemoved;
+		}
+		void RemoveAtSwap(asCScriptEngine& Engine, FScriptArray& Array, int32 Index) const
+		{
+			if (!CanMutate(Engine, Array)) return;
+			if (!Array.IsValidIndex(Index)) { Fail(Engine, "Array index out of bounds."); return; }
+			ElementLifetimeArrays.Add(&Array); ON_SCOPE_EXIT { ElementLifetimeArrays.Remove(&Array); };
+			DestroyElement(Engine, At(Array, Index));
+			const int32 SwapWith = Array.Num() - 1;
+			if (SwapWith != Index) FMemory::Memcpy(At(Array, Index), At(Array, SwapWith), Size);
+			Array.Remove(SwapWith, 1, Size, Alignment);
+		}
+		void Shuffle(asCScriptEngine& Engine, FScriptArray& Array) const
+		{
+			if (!CanMutate(Engine, Array)) return;
+			const int32 LastIndex = Array.Num() - 1;
+			for (int32 Index = 0; Index <= LastIndex; ++Index)
+			{
+				const int32 SwapIndex = FMath::RandRange(Index, LastIndex);
+				if (Index != SwapIndex) Array.SwapMemory(Index, SwapIndex, Size);
+			}
+		}
+		void Shrink(asCScriptEngine& Engine, FScriptArray& Array) const
+		{
+			if (!CanMutate(Engine, Array)) return;
+			Array.Shrink(Size, Alignment);
+		}
 	};
 	FNativeArrayOperations& Ops(asIScriptGeneric* Call) { return *static_cast<FNativeArrayOperations*>(Call->GetAuxiliary()); }
 	asCScriptEngine& Engine(asIScriptGeneric* Call) { return *static_cast<asCScriptEngine*>(Call->GetEngine()); }
@@ -594,6 +726,14 @@ namespace NativeArrayBinding
 	void RemoveAt(asIScriptGeneric* Call) { Ops(Call).RemoveAt(Engine(Call), Self(Call), static_cast<int32>(Call->GetArgDWord(0))); }
 	void SwapElements(asIScriptGeneric* Call) { Ops(Call).SwapElements(Engine(Call), Self(Call), static_cast<int32>(Call->GetArgDWord(0)), static_cast<int32>(Call->GetArgDWord(1))); }
 	FArrayIterator& IteratorSelf(asIScriptGeneric* Call) { return *static_cast<FArrayIterator*>(Call->GetObject()); }
+	void ConstructIterator(asIScriptGeneric* Call)
+	{
+		FArrayIterator* Result = new (Call->GetObject()) FArrayIterator();
+		Result->Array = nullptr;
+		Result->Stride = 0;
+		Result->Index = 0;
+		Result->bCanProceed = false;
+	}
 	void CreateIterator(asIScriptGeneric* Call)
 	{
 		auto* Result = new (Call->GetAddressOfReturnLocation()) FArrayIterator();
@@ -633,6 +773,21 @@ namespace NativeArrayBinding
 	void Sort(asIScriptGeneric* Call) { Ops(Call).Sort(Engine(Call), Self(Call), Call->GetArgByte(0) != 0); }
 	void Reserve(asIScriptGeneric* Call) { Ops(Call).Reserve(Engine(Call), Self(Call), static_cast<int32>(Call->GetArgDWord(0))); }
 	void SetNum(asIScriptGeneric* Call) { Ops(Call).SetNum(Engine(Call), Self(Call), static_cast<int32>(Call->GetArgDWord(0))); }
+	void SetNumZeroed(asIScriptGeneric* Call) { Ops(Call).SetNumZeroed(Engine(Call), Self(Call), static_cast<int32>(Call->GetArgDWord(0))); }
+	void OpEquals(asIScriptGeneric* Call) { Call->SetReturnByte(Ops(Call).OpEquals(Engine(Call), Self(Call), *static_cast<FScriptArray*>(Call->GetArgAddress(0)))); }
+	void CopyRange(asIScriptGeneric* Call)
+	{
+		Ops(Call).CopyRange(Engine(Call), Self(Call), *static_cast<FScriptArray*>(Call->GetArgAddress(0)),
+			static_cast<int32>(Call->GetArgDWord(1)), static_cast<int32>(Call->GetArgDWord(2)), static_cast<int32>(Call->GetArgDWord(3)));
+	}
+	void RemoveSingleSwap(asIScriptGeneric* Call) { Call->SetReturnDWord(Ops(Call).RemoveSingleSwap(Engine(Call), Self(Call), Call->GetArgAddress(0))); }
+	void RemoveSwap(asIScriptGeneric* Call) { Call->SetReturnDWord(Ops(Call).RemoveSwap(Engine(Call), Self(Call), Call->GetArgAddress(0))); }
+	void RemoveAtSwap(asIScriptGeneric* Call) { Ops(Call).RemoveAtSwap(Engine(Call), Self(Call), static_cast<int32>(Call->GetArgDWord(0))); }
+	void Shuffle(asIScriptGeneric* Call) { Ops(Call).Shuffle(Engine(Call), Self(Call)); }
+	void Shrink(asIScriptGeneric* Call) { Ops(Call).Shrink(Engine(Call), Self(Call)); }
+	void Max(asIScriptGeneric* Call) { Call->SetReturnDWord(Self(Call).Max()); }
+	void GetSlack(asIScriptGeneric* Call) { Call->SetReturnDWord(Self(Call).GetSlack()); }
+	void GetAllocatedSize(asIScriptGeneric* Call) { Call->SetReturnQWord(static_cast<asQWORD>(Self(Call).GetAllocatedSize(Ops(Call).Size))); }
 	void Reset(asIScriptGeneric* Call) { Ops(Call).Reset(Engine(Call), Self(Call), static_cast<int32>(Call->GetArgDWord(0))); }
 	void Empty(asIScriptGeneric* Call)
 	{
@@ -760,10 +915,11 @@ bool DescribeNativeArrayInstance(asCASTContext& Context, const asCDefinitions&, 
 	{
 		asCQualType Result; asCQualType::TryCreate(Type.GetType(), Type.GetQualifiers() | Flags, Result); return Result;
 	};
-	asCQualType Array, Void, Int, Bool;
+	asCQualType Array, Void, Int, Int64, Bool;
 	asCQualType::TryCreate(const_cast<asCGenericType*>(&Generic), asETypeQualifiers::None, Array);
 	asCQualType::TryCreate(Context.GetBuiltinType(asEPrimitiveType::Void), asETypeQualifiers::None, Void);
 	asCQualType::TryCreate(Context.GetBuiltinType(asEPrimitiveType::Int32), asETypeQualifiers::None, Int);
+	asCQualType::TryCreate(Context.GetBuiltinType(asEPrimitiveType::Int64), asETypeQualifiers::None, Int64);
 	asCQualType::TryCreate(Context.GetBuiltinType(asEPrimitiveType::Bool), asETypeQualifiers::None, Bool);
 	const auto Ref = asETypeQualifiers::Reference; const auto ConstRef = Ref | asETypeQualifiers::Const;
 	const auto Element = Generic.GetArguments()[0];
@@ -783,26 +939,37 @@ bool DescribeNativeArrayInstance(asCASTContext& Context, const asCDefinitions&, 
 		&& AddDeclaration("TArray", Kind::Constructor, Void, {Qualify(Array, ConstRef)}, {TEXT("Other")}, {Mode::In})
 		&& AddDeclaration("~TArray", Kind::Destructor, Void, {}, {}, {})
 		&& AddDeclaration("opAssign", Kind::Method, Qualify(Array, Ref), {Qualify(Array, ConstRef)}, {TEXT("Other")}, {Mode::In})
+		&& AddDeclaration("opEquals", Kind::Method, Bool, {Qualify(Array, ConstRef)}, {TEXT("Other")}, {Mode::In}, true)
 		&& AddDeclaration("Add", Kind::Method, Void, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In})
 		&& AddDeclaration("AddUnique", Kind::Method, Bool, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In})
 		&& AddDeclaration("Remove", Kind::Method, Int, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In})
+		&& AddDeclaration("RemoveSwap", Kind::Method, Int, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In})
 		&& AddDeclaration("Append", Kind::Method, Void, {Qualify(Array, ConstRef)}, {TEXT("Other")}, {Mode::In})
+		&& AddDeclaration("Copy", Kind::Method, Void, {Qualify(Array, ConstRef), Int, Int, Int}, {TEXT("SourceArray"), TEXT("SourceIndex"), TEXT("Count"), TEXT("TargetIndex")}, {Mode::In, Mode::Value, Mode::Value, Mode::Value}, false, {false, false, false, true})
 		&& AddDeclaration("Insert", Kind::Method, Void, {Qualify(Element, ConstRef), Int}, {TEXT("Value"), TEXT("Index")}, {Mode::In, Mode::Value}, false, {false, true})
 		&& AddDeclaration("RemoveAt", Kind::Method, Void, {Int}, {TEXT("Index")}, {Mode::Value})
+		&& AddDeclaration("RemoveAtSwap", Kind::Method, Void, {Int}, {TEXT("Index")}, {Mode::Value})
 		&& AddDeclaration("Swap", Kind::Method, Void, {Int, Int}, {TEXT("FirstIndexToSwap"), TEXT("SecondIndexToSwap")}, {Mode::Value, Mode::Value})
+		&& AddDeclaration("Shuffle", Kind::Method, Void, {}, {}, {})
 		&& AddDeclaration("Sort", Kind::Method, Void, {Bool}, {TEXT("bDescendingOrder")}, {Mode::Value}, false, {true})
 		&& AddDeclaration("Reserve", Kind::Method, Void, {Int}, {TEXT("ReservedSize")}, {Mode::Value}, false, {true})
-		&& AddDeclaration("SetNum", Kind::Method, Void, {Int}, {TEXT("NewNum")}, {Mode::Value})
+		&& AddDeclaration("Shrink", Kind::Method, Void, {}, {}, {})
+		&& AddDeclaration("SetNum", Kind::Method, Void, {Int}, {TEXT("NewNum")}, {Mode::Value}, false, {true})
+		&& AddDeclaration("SetNumZeroed", Kind::Method, Void, {Int}, {TEXT("NewNum")}, {Mode::Value}, false, {true})
 		&& AddDeclaration("Reset", Kind::Method, Void, {Int}, {TEXT("ReservedSize")}, {Mode::Value}, false, {true})
 		&& AddDeclaration("Empty", Kind::Method, Void, {Int}, {TEXT("ReservedSize")}, {Mode::Value}, false, {true})
 		&& AddDeclaration("Iterator", Kind::Method, DescribeIteratorType(Context, Generic, false), {}, {}, {})
 		&& AddDeclaration("Iterator", Kind::Method, DescribeIteratorType(Context, Generic, true), {}, {}, {}, true)
 		&& AddDeclaration("MoveAssignFrom", Kind::Method, Void, {Qualify(Array, Ref)}, {TEXT("OtherArray")}, {Mode::InOut})
 		&& AddDeclaration("RemoveSingle", Kind::Method, Int, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In})
+		&& AddDeclaration("RemoveSingleSwap", Kind::Method, Int, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In})
 		&& AddDeclaration("IsEmpty", Kind::Method, Bool, {}, {}, {}, true)
 		&& AddDeclaration("Last", Kind::Method, Qualify(Element, Ref), {Int}, {TEXT("IndexFromEnd")}, {Mode::Value}, false, {true})
 		&& AddDeclaration("Last", Kind::Method, ConstIndexReturn, {Int}, {TEXT("IndexFromEnd")}, {Mode::Value}, true, {true})
 		&& AddDeclaration("Num", Kind::Method, Int, {}, {}, {}, true)
+		&& AddDeclaration("Max", Kind::Method, Int, {}, {}, {}, true)
+		&& AddDeclaration("GetSlack", Kind::Method, Int, {}, {}, {}, true)
+		&& AddDeclaration("GetAllocatedSize", Kind::Method, Int64, {}, {}, {}, true)
 		&& AddDeclaration("IsValidIndex", Kind::Method, Bool, {Int}, {TEXT("Index")}, {Mode::Value}, true)
 		&& AddDeclaration("FindIndex", Kind::Method, Int, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In}, true)
 		&& AddDeclaration("Contains", Kind::Method, Bool, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In}, true)
@@ -860,7 +1027,11 @@ bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instanc
 	asSDefinitionParameter FirstSwap = Offset; FirstSwap.Name = "FirstIndexToSwap";
 	asSDefinitionParameter SecondSwap = Offset; SecondSwap.Name = "SecondIndexToSwap";
 	const asSDefinitionParameter SwapParameters[] = {FirstSwap, SecondSwap};
-	asSDefinitionParameter NewNum; NewNum.Name = "NewNum"; NewNum.Type = Definitions.Primitive(ttInt);
+	asSDefinitionParameter NewNum; NewNum.Name = "NewNum"; NewNum.Type = Definitions.Primitive(ttInt); NewNum.DefaultArgument = "0";
+	asSDefinitionParameter SourceIndexParam = Offset; SourceIndexParam.Name = "SourceIndex";
+	asSDefinitionParameter CountParam = Offset; CountParam.Name = "Count";
+	asSDefinitionParameter TargetIndexParam = Offset; TargetIndexParam.Name = "TargetIndex"; TargetIndexParam.DefaultArgument = "0";
+	const asSDefinitionParameter CopyParameters[] = {Other, SourceIndexParam, CountParam, TargetIndexParam};
 	asSDefinitionParameter InsertionOffset = Offset; InsertionOffset.DefaultArgument = "0";
 	const asSDefinitionParameter InsertionParameters[] = {Value, InsertionOffset};
 	asSDefinitionParameter Descending; Descending.Name = "bDescendingOrder"; Descending.Type = Definitions.Primitive(ttBool); Descending.DefaultArgument = "false";
@@ -885,26 +1056,37 @@ bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instanc
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), Instance.GetName(), EKind::Constructor, Void, MakeArrayView(&Other, 1), false, &CopyConstruct, asBEHAVE_CONSTRUCT)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "~TArray", EKind::Destructor, Void, {}, false, &Destruct, asBEHAVE_DESTRUCT)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "opAssign", EKind::Method, ArrayReference, MakeArrayView(&Other, 1), false, &Assign)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "opEquals", EKind::Method, Definitions.Primitive(ttBool), MakeArrayView(&Other, 1), true, &OpEquals)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Add", EKind::Method, Void, MakeArrayView(&Value, 1), false, &Add)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "AddUnique", EKind::Method, Definitions.Primitive(ttBool), MakeArrayView(&Value, 1), false, &AddUnique)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Remove", EKind::Method, Definitions.Primitive(ttInt), MakeArrayView(&Value, 1), false, &Remove)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "RemoveSwap", EKind::Method, Definitions.Primitive(ttInt), MakeArrayView(&Value, 1), false, &RemoveSwap)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Append", EKind::Method, Void, MakeArrayView(&Other, 1), false, &Append)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Copy", EKind::Method, Void, MakeArrayView(CopyParameters), false, &CopyRange)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Insert", EKind::Method, Void, MakeArrayView(InsertionParameters), false, &Insert)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "RemoveAt", EKind::Method, Void, MakeArrayView(&Offset, 1), false, &RemoveAt)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "RemoveAtSwap", EKind::Method, Void, MakeArrayView(&Offset, 1), false, &RemoveAtSwap)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Swap", EKind::Method, Void, MakeArrayView(SwapParameters), false, &SwapElements)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Shuffle", EKind::Method, Void, {}, false, &Shuffle)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Sort", EKind::Method, Void, MakeArrayView(&Descending, 1), false, &Sort)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Reserve", EKind::Method, Void, MakeArrayView(&Reserved, 1), false, &Reserve)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Shrink", EKind::Method, Void, {}, false, &Shrink)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "SetNum", EKind::Method, Void, MakeArrayView(&NewNum, 1), false, &SetNum)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "SetNumZeroed", EKind::Method, Void, MakeArrayView(&NewNum, 1), false, &SetNumZeroed)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Reset", EKind::Method, Void, MakeArrayView(&Reserved, 1), false, &Reset)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Empty", EKind::Method, Void, MakeArrayView(&Reserved, 1), false, &Empty)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Iterator", EKind::Method, asCDataType::CreateType(MutableIterator, false), {}, false, &CreateIterator)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Iterator", EKind::Method, asCDataType::CreateType(ConstIterator, false), {}, true, &CreateIterator)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "MoveAssignFrom", EKind::Method, Void, MakeArrayView(&MoveSource, 1), false, &MoveAssignFrom)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "RemoveSingle", EKind::Method, Definitions.Primitive(ttInt), MakeArrayView(&Value, 1), false, &RemoveSingle)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "RemoveSingleSwap", EKind::Method, Definitions.Primitive(ttInt), MakeArrayView(&Value, 1), false, &RemoveSingleSwap)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "IsEmpty", EKind::Method, Definitions.Primitive(ttBool), {}, true, &IsEmpty)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Last", EKind::Method, ElementReference, MakeArrayView(&FromEnd, 1), false, &Last)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Last", EKind::Method, ConstIndexReturn, MakeArrayView(&FromEnd, 1), true, Operations->Element.IsObjectHandle() ? &LastHandleValue : &Last)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Num", EKind::Method, Definitions.Primitive(ttInt), {}, true, &Num)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Max", EKind::Method, Definitions.Primitive(ttInt), {}, true, &Max)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "GetSlack", EKind::Method, Definitions.Primitive(ttInt), {}, true, &GetSlack)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "GetAllocatedSize", EKind::Method, Definitions.Primitive(ttInt64), {}, true, &GetAllocatedSize)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "IsValidIndex", EKind::Method, Definitions.Primitive(ttBool), MakeArrayView(&Offset, 1), true, &IsValidIndex)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "FindIndex", EKind::Method, Definitions.Primitive(ttInt), MakeArrayView(&Value, 1), true, &FindIndex)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Contains", EKind::Method, Definitions.Primitive(ttBool), MakeArrayView(&Value, 1), true, &Contains)
@@ -925,7 +1107,8 @@ bool DescribeNativeArrayIteratorInstance(asCASTContext& Context, const asCDefini
 	const auto Add = [&](const FString& Name, asEFunctionIdentityKind Kind, asCQualType Return, TArray<asCQualType> Parameters, TArray<FString> Names, TArray<asEParameterPassingMode> Modes)
 	{ asSExternalCallable Value; if (!DescribeNativeContainerFunction(Context, Template->GetDeclarationIdentity(), Generic.GetStableIdentity(), TCHAR_TO_UTF8(*Name), Kind, Return, MoveTemp(Parameters), MoveTemp(Names), MoveTemp(Modes), false, Value)) return false; Out.Add(MoveTemp(Value)); return true; };
 	using Kind = asEFunctionIdentityKind; using Mode = asEParameterPassingMode;
-	return Add(Descriptor.Name, Kind::Constructor, Void, {Qualify(Iterator, ConstRef)}, {TEXT("Other")}, {Mode::In})
+	return Add(Descriptor.Name, Kind::Constructor, Void, {}, {}, {})
+		&& Add(Descriptor.Name, Kind::Constructor, Void, {Qualify(Iterator, ConstRef)}, {TEXT("Other")}, {Mode::In})
 		&& Add(TEXT("~") + Descriptor.Name, Kind::Destructor, Void, {}, {}, {})
 		&& Add(TEXT("opAssign"), Kind::Method, Qualify(Iterator, Ref), {Qualify(Iterator, ConstRef)}, {TEXT("Other")}, {Mode::In})
 		&& Add(TEXT("Proceed"), Kind::Method, Qualify(Generic.GetArguments()[0], Descriptor.Name == TEXT("TArrayConstIterator") ? ConstRef : Ref), {}, {}, {});
@@ -948,7 +1131,8 @@ bool BindNativeArrayIteratorInstance(asCDefinitions& Definitions, asCObjectType&
 	asCDataType Element = Instance.templateSubTypes[0]; Element.MakeReference(true);
 	const bool bConst = Instance.name == "TArrayConstIterator"; if (bConst) Element.MakeReadOnly(true);
 	using Kind = asEFunctionIdentityKind; const auto Void = Definitions.Primitive(ttVoid);
-	return BindNativeContainerFunction(Definitions, Instance, nullptr, Instance.GetName(), Kind::Constructor, Void, MakeArrayView(&Other, 1), false, &CopyIterator, asBEHAVE_CONSTRUCT)
+	return BindNativeContainerFunction(Definitions, Instance, nullptr, Instance.GetName(), Kind::Constructor, Void, {}, false, &ConstructIterator, asBEHAVE_CONSTRUCT)
+		&& BindNativeContainerFunction(Definitions, Instance, nullptr, Instance.GetName(), Kind::Constructor, Void, MakeArrayView(&Other, 1), false, &CopyIterator, asBEHAVE_CONSTRUCT)
 		&& BindNativeContainerFunction(Definitions, Instance, nullptr, bConst ? "~TArrayConstIterator" : "~TArrayIterator", Kind::Destructor, Void, {}, false, &DestroyIterator, asBEHAVE_DESTRUCT)
 		&& BindNativeContainerFunction(Definitions, Instance, nullptr, "opAssign", Kind::Method, Reference, MakeArrayView(&Other, 1), false, &AssignIterator)
 		&& BindNativeContainerFunction(Definitions, Instance, nullptr, "Proceed", Kind::Method, Element, {}, false, &ProceedIterator);

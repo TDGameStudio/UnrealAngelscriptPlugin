@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary TextRenderComponent, BillboardComponent, and ArrowComponent property and setter bindings.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, LightingAndRendering, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin text-render-component-mutators
  * @summary Setting text, color, alignment, scale, and world size updates TextRenderComponent properties and computes local size.
@@ -45,6 +44,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin billboard-component-sprite-uv-and-opacity
  * @summary Assigning sprite texture, UV bounds, and opacity mask reference value updates BillboardComponent state.
@@ -80,6 +80,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin arrow-component-color-size-and-length
  * @summary Setting arrow color, arrow size, and arrow length updates ArrowComponent state accurately.

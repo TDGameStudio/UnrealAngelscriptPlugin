@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Cross-checks runtime weather state tags against post-process volume blend weights and exponential height fog density to detect desynchronized transitions.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:LightingAndVolumes
- *
- * validate-dyn-wthr-post-process-fog-blend-coher
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:LightingAndVolumes
  */
+
 /**
  * @begin validate-dyn-wthr-post-process-fog-blend-coher
  * @summary Verifies that Weather:Storm and Weather:Clear volumes and fog actors maintain coherent blend weights without stuck mid-transition states.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Generates a bottom-docked gamepad and keyboard action prompt legend bar WidgetBlueprint with paired input glyph icons and action labels.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * generate-gamepad-prompt-legend-bar-widget
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin generate-gamepad-prompt-legend-bar-widget
  * @summary Creates WBP_Common_ActionPromptBar with right-aligned horizontal glyph-plus-label pairs for Confirm, Back, Reset Defaults, and Filter.

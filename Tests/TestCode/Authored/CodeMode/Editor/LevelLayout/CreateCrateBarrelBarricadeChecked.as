@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Assembles defensive crate and barrel barricade clusters with ground-snapping and pairwise non-overlap verification.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:PhysicsQuery
- *
- * create-crate-barrel-barricade-checked
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:PhysicsQuery
  */
+
 /**
  * @begin create-crate-barrel-barricade-checked
  * @summary Spawns staggered crate and barrel cover stacks around ChokepointAnchor markers while rejecting candidates that overlap already-placed props.

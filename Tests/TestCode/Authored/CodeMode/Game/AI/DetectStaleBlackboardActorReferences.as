@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects Blackboard object keys referencing actors that are hidden, pending kill, or being destroyed without cleanup.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * detect-stale-blackboard-actor-references
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin detect-stale-blackboard-actor-references
  * @summary Inspects non-null Object keys across all runtime UBlackboardComponents to surface stale or dying actor references.

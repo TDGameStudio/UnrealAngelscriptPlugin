@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Blocks out a symmetrical multiplayer arena cover layout and verifies spawn-to-spawn sightline occlusion.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:PhysicsQuery
- *
- * blockout-symmetrical-arena-cover-layout
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:PhysicsQuery
  */
+
 /**
  * @begin blockout-symmetrical-arena-cover-layout
  * @summary Mirrors chest-high and full-height cover blocks across an arena axis and traces eye-height sightlines between opposing team spawns.

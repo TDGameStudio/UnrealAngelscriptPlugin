@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Exercises JSON nesting depth limits by constructing a 40-level nested FJsonObject hierarchy and serializing it as the result payload.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:OutputTruncation
- *
- * cap-deeply-nested-json-object-serialization
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:OutputTruncation
  */
+
 /**
  * @begin cap-deeply-nested-json-object-serialization
  * @summary Builds a 40-level nested FJsonObject chain iteratively and emits the serialized payload via CodeMode::SetResultJson to test depth guardrails.

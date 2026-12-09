@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects conflicting physics simulation flags on mounted characters and their mount actors that cause tether impulses or ragdoll launches.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:Physics
- *
- * check-mount-physics-ragdoll-conflict
+ * @topic CodeMode, GameHost, Game, Vehicles, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:Physics
  */
+
 /**
  * @begin check-mount-physics-ragdoll-conflict
  * @summary Inspects attached rider capsules and skeletal meshes on vehicles or mounts to flag active SimulatePhysics or blocking pawn collision while seated.

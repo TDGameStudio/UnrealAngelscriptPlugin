@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit active projectile and damage volume actors for degenerate collision bounds, disabled overlap events, or tunneling velocities.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SpatialQueries
- *
- * check-projectile-damage-overlap
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:SpatialQueries
  */
+
 /**
  * @begin check-projectile-damage-overlap
  * @summary Inspects primitive components on Projectile and DamageVolume tagged actors to detect zero-radius hitboxes, disabled overlaps, or excessive frame displacement.

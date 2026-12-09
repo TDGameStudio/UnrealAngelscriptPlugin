@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Advances a stateful multi-turn reflection discovery pipeline across init, actor scan, component scan, and completion stages via CodeMode Session.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SessionScratchpad
- *
- * advance-reflection-pipeline-in-session
+ * @topic CodeMode, GameHost, Shared, Session, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionScratchpad
  */
+
 /**
  * @begin advance-reflection-pipeline-in-session
  * @summary Reads the current pipeline stage from CodeMode::SessionGet, runs the stage's reflection query, and persists the next stage name.

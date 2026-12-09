@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Computes a weighted Blueprint-to-AngelScript migration complexity score based on graph nodes, branches, timelines, and casts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * score-blueprint-to-angelscript-migration
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin score-blueprint-to-angelscript-migration
  * @summary Scores each Blueprint under /Game/Gameplay by K2Node volume, Tick usage, DynamicCasts, Latent nodes, and Timelines to prioritize AngelScript migration.

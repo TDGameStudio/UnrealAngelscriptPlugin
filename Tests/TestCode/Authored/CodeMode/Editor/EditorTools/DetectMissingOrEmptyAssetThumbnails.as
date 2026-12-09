@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Scans packages under a content folder to detect assets with missing, uncached, or zero-byte embedded thumbnails.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:ClangAutoBind
- *
- * detect-missing-or-empty-asset-thumbnails
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:ClangAutoBind
  */
+
 /**
  * @begin detect-missing-or-empty-asset-thumbnails
  * @summary Uses ThumbnailTools::LoadThumbnailsFromPackage to inspect FObjectThumbnail dimensions and compressed payload bytes across content assets.

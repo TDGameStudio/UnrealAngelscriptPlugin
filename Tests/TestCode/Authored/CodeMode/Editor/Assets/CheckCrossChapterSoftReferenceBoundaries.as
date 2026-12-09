@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits episodic chapter folders under /Game/Chapters/ to detect illegal direct dependencies from earlier chapters into later chapter content.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-cross-chapter-soft-reference-boundaries
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-cross-chapter-soft-reference-boundaries
  * @summary Compares chapter numbers parsed from /Game/Chapters/ChapterXX/ paths and flags forward references from lower chapters into higher chapters.

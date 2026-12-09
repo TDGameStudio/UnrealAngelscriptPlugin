@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Builds a fast, load-free index of Blueprint assets parented to AngelScript classes using AssetRegistry metadata tags.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * check-bp-asset-tags-for-as-parent-mapping
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin check-bp-asset-tags-for-as-parent-mapping
  * @summary Queries ParentClass and NativeParentClass AssetRegistry tags on /Game/ Blueprints without loading packages into memory.

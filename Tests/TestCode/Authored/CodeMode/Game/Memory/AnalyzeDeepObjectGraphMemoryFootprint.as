@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Analyze deep UObject reference graph memory footprints on the active UWorld and UGameInstance using FObjectMemoryAnalyzer.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * analyze-deep-object-graph-memory-footprint
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin analyze-deep-object-graph-memory-footprint
  * @summary Runs FObjectMemoryAnalyzer against the current UWorld, aggregating exclusive and inclusive bytes per referenced object class.

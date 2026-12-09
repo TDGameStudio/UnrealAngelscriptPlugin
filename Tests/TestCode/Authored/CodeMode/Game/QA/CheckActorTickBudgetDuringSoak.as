@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit all ticking actors during an active playtest to flag hidden or distant actors still ticking every frame without a throttle interval.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:TelemetryProbe
- *
- * check-actor-tick-budget-during-soak
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:TelemetryProbe
  */
+
 /**
  * @begin check-actor-tick-budget-during-soak
  * @summary Buckets ticking actors by PrimaryActorTick.TickInterval and flags hidden actors ticking every frame as unnecessary runtime CPU overhead.

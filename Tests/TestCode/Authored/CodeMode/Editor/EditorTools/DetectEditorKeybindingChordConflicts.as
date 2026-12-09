@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Traverses FInputBindingManager command contexts to detect conflicting Editor keyboard shortcut chords within the same context.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:ClangAutoBind
- *
- * detect-editor-keybinding-chord-conflicts
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:ClangAutoBind
  */
+
 /**
  * @begin detect-editor-keybinding-chord-conflicts
  * @summary Inspects FUICommandInfo active input chords across registered editor contexts and flags duplicate chord assignments.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Measures pivot-to-bounds offset distances on ALevelInstance and APackedLevelActor placements to catch far-off pivots that break snapping and culling.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-li-pivot-offset-and-bounds-inflation
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-li-pivot-offset-and-bounds-inflation
  * @summary Compares each ALevelInstance actor origin against its aggregate actor bounds center and flags offsets greater than 1000 cm.

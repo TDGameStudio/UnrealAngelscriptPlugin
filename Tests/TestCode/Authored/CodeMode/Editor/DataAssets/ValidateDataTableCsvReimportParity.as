@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits parity between UDataTable asset contents and their source CSV import files to catch unsynced editor edits.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:DataTableAuthoring
- *
- * validate-data-table-csv-reimport-parity
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataTableAuthoring
  */
+
 /**
  * @begin validate-data-table-csv-reimport-parity
  * @summary Exports each CSV-backed UDataTable via GetTableAsCSV and compares normalized row counts and content hashes against disk CSV sources.

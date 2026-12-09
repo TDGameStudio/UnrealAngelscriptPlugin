@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verify that replicated subobjects attached to actors have valid non-zero FNetworkGUID registrations in FNetGUIDCache.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * verify-replicated-subobject-net-guid-reg
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin verify-replicated-subobject-net-guid-reg
  * @summary Walk replicated actors and their replicated components to verify each subobject resolves to a valid FNetworkGUID on the active NetDriver.

@@ -1,13 +1,8 @@
 /**
- * @version v1
  * @summary FullSource-mode evaluation with FString Main() structured returns, local pure helpers, FTransform/FRotator/FLinearColor, and void Main() with CodeMode::SetResultJson.
- * @topic CodeMode
- * @topic CodeModeBind
- *
- * fullsource-string-main-with-helpers
- * fullsource-transform-rotator-color
- * fullsource-void-main-result-json
+ * @topic CodeMode, GameHost, Shared, CodeModeBind
  */
+
 /**
  * @begin fullsource-string-main-with-helpers
  * @summary FullSource snippet defining local pure helper functions and returning a structured JSON string from FString Main().
@@ -45,6 +40,7 @@ FString Main()
 	return "{" + FString::Format("\"ratio\":{},\"tier\":\"{}\"", Ratio, Tier) + "}";
 }
 /** @end */
+
 /**
  * @begin fullsource-transform-rotator-color
  * @summary FullSource snippet exercising FTransform, FRotator, and FLinearColor math helpers before returning structured JSON.
@@ -77,6 +73,7 @@ FString Main()
 	return "{" + FString::Format("\"locX\":{},\"locY\":{},\"locZ\":{},\"colorR\":{},\"colorG\":{},\"colorB\":{}", Location.X, Location.Y, Location.Z, Accent.R, Accent.G, Accent.B) + "}";
 }
 /** @end */
+
 /**
  * @begin fullsource-void-main-result-json
  * @summary FullSource snippet using void Main() with local helper formatting and explicit CodeMode::SetResultJson output.

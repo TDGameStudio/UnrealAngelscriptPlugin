@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Executes memreport -full via ExecAndCapture and parses allocator, texture pool, and UObject section summaries into structured JSON.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * capture-and-parse-mem-report-full-sections
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin capture-and-parse-mem-report-full-sections
  * @summary Captures memreport -full console output, identifies major memory report sections, and extracts summary lines for memory triage.

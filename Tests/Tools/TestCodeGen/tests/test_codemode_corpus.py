@@ -24,7 +24,10 @@ def _extract_file_topics(text: str) -> set[str]:
     for raw_line in match.group(1).splitlines():
         line = re.sub(r"^\s*\*\s?", "", raw_line).strip()
         if line.startswith("@topic "):
-            topics.add(line[len("@topic "):].strip())
+            for part in line[len("@topic "):].split(","):
+                token = part.strip()
+                if token:
+                    topics.add(token)
     return topics
 
 

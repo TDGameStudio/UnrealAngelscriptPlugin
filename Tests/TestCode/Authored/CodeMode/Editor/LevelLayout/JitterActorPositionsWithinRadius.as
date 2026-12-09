@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Applies deterministic horizontal XY jitter within a bounded disc to tagged clutter props to break up grid regularity.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * jitter-actor-positions-within-radius
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin jitter-actor-positions-within-radius
  * @summary Offsets each ClutterProp actor by a random polar displacement inside a 35 cm radius while keeping elevation fixed.

@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits Control Rig RigVM graph node counts and forward/backward solve event presence against real-time budgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- * @topic Cap:BPGraph
- *
- * check-control-rig-graph-instruction-budget
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara, Cap:BPGraph
  */
+
 /**
  * @begin check-control-rig-graph-instruction-budget
  * @summary Inspects UControlRigBlueprint RigVM graphs to flag over-budget node counts and rigs missing a Backward Solve event for baking.

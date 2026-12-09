@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit UImage widgets across UUserWidget trees for zero-alpha tints, unset brush resources, and raycast-blocking visibility.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- *
- * check-image-missing-brush-and-zero-tint
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-image-missing-brush-and-zero-tint
  * @summary Checks UImage instances in WidgetBlueprint CDOs for missing brush assets, zero alpha tint, and unnecessary Visible raycast flags.

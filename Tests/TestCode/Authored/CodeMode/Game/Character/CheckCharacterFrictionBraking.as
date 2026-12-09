@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit ground friction, braking deceleration, and acceleration settings on live characters to detect icy sliding or stiff stop-start feel.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:CharacterMovement
- *
- * check-character-friction-braking
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CharacterMovement
  */
+
 /**
  * @begin check-character-friction-braking
  * @summary Inspects GroundFriction, BrakingDecelerationWalking, BrakingFrictionFactor, and MaxAcceleration across all characters and flags out-of-band tuning.

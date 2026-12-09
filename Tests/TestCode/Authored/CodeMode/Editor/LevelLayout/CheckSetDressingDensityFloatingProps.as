@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits SetDressing props for floating vertical gaps above floors and excessive local prop crowding density.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:PhysicsQuery
- *
- * check-set-dressing-density-floating-props
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:PhysicsQuery
  */
+
 /**
  * @begin check-set-dressing-density-floating-props
  * @summary Traces downward from each SetDressing actor bounding box bottom to flag floating props and checks pairwise spacing to report overcrowded prop hotspots.

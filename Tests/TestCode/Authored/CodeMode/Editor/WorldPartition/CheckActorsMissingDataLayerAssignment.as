@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Checks loaded scene actors that are not assigned to any DataLayer tag group in an open-world map.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-actors-missing-data-layer
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-actors-missing-data-layer
  * @summary Iterates loaded AStaticMeshActor instances and checks for DataLayer:* tags to report uncategorized actors.

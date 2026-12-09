@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits HUD WidgetBlueprints for missing InvalidationBox caching on large trees and nested RetainerBox overuse.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * check-invalidation-box-and-retainer-box-usage
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-invalidation-box-and-retainer-box-usage
  * @summary Audits HUD WidgetBlueprints for missing InvalidationBox caching on large trees and nested RetainerBox overuse.

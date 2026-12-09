@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Builds a multi-story atrium greybox with perimeter mezzanine walkways, raised viewing platforms, and colonnade pillars.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:EditorLevelEditing
- *
- * build-multi-story-atrium-with-colonnades
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:EditorLevelEditing
  */
+
 /**
  * @begin build-multi-story-atrium-with-colonnades
  * @summary Spawns stacked atrium mezzanine slabs around an open central lightwell and aligns structural colonnade pillars along each bay.

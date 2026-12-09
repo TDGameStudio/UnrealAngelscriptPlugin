@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits active UI input mode and Slate keyboard/gamepad focus restoration after dialogue widgets close.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * verify-dialogue-ui-focus-handback
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin verify-dialogue-ui-focus-handback
  * @summary Inspects FSlateApplication focus targets and UGameViewportClient mouse capture mode to catch UIOnly traps or collapsed widgets holding focus.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Checks out eligible selected Content Browser assets in Source Control while skipping files already checked out, locked by another user, or out of date.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- *
- * checkout-and-sync-selected-content-assets
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
+
 /**
  * @begin checkout-and-sync-selected-content-assets
  * @summary Filters ContentBrowser::GetSelectedAssets using SourceControl::GetFileState and calls SourceControl::CheckOutFiles only on safe, up-to-date packages.

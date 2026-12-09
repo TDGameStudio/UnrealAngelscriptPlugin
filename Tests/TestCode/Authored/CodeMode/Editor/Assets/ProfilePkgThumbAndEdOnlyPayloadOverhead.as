@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Quantifies embedded editor thumbnail and header metadata byte overhead in /Game/ packages using FPackageFileSummary offsets from FPackageReader.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:PackageReader
- *
- * profile-pkg-thumb-and-ed-only-payload-overhead
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PackageReader
  */
+
 /**
  * @begin profile-pkg-thumb-and-ed-only-payload-overhead
  * @summary Computes embedded thumbnail table bytes and header-to-file size ratios across /Game/ packages to identify assets bloated by high-res editor thumbnails.

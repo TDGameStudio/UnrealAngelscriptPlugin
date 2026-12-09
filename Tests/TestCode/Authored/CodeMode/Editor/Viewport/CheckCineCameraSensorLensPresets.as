@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits CineCameraActor filmback sensor aspect ratios, focal length lens clamps, and aperture f-stop bounds.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-cine-camera-sensor-lens-presets
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-cine-camera-sensor-lens-presets
  * @summary Inspects every ACineCameraActor filmback dimensions, lens min/max focal length, and current f-stop to flag non-standard cinematic camera setups.

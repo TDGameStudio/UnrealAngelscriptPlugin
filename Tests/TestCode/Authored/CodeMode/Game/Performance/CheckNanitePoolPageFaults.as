@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detect Nanite streaming pool saturation, cluster page faults, and root page allocation pressure at runtime.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-nanite-pool-page-faults
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-nanite-pool-page-faults
  * @summary Reads Nanite::FStreamingManager residency metrics to identify cluster page thrashing, root page exhaustion, and I/O queue stalls.

@@ -1,12 +1,8 @@
 /**
- * @version v1
  * @summary Timeout and MaxSteps abort guardrails preserving partial logs emitted before runaway loops terminate.
- * @topic CodeMode
- * @topic CodeModeBind
- *
- * infinite-loop-preserves-partial-logs
- * tight-loop-exceeds-max-steps
+ * @topic CodeMode, GameHost, Shared, CodeModeBind
  */
+
 /**
  * @begin infinite-loop-preserves-partial-logs
  * @summary Statements snippet logging progress lines before entering an unbounded while(true) loop so TimedOut abort retains prior logs.
@@ -25,6 +21,7 @@ while (true)
 }
 CodeMode::Emit("unreachable-after-timeout");
 /** @end */
+
 /**
  * @begin tight-loop-exceeds-max-steps
  * @summary Statements snippet running a large deterministic arithmetic loop designed to trip MaxSteps cleanly via LineCallback.

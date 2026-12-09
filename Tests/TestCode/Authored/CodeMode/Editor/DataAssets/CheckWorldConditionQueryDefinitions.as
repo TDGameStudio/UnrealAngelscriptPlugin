@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits FWorldConditionQueryDefinition properties on gameplay assets for missing schemas, invalid expressions, and disallowed condition structs.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldConditionsInspect
- *
- * check-world-condition-query-definitions
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldConditionsInspect
  */
+
 /**
  * @begin check-world-condition-query-definitions
  * @summary Extracts FWorldConditionQueryDefinition instances across /Game/Data assets and validates each condition against its active UWorldConditionSchema.

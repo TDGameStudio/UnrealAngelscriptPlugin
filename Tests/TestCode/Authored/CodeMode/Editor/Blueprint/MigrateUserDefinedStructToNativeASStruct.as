@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Automates migrating Blueprint variables and struct operation nodes from a UserDefinedStruct to a native AngelScript UScriptStruct.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:FPropertyBridge
- * @topic Cap:ClangAutoBind
- *
- * migrate-user-defined-struct-to-native-as-struct
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:FPropertyBridge, Cap:ClangAutoBind
  */
+
 /**
  * @begin migrate-user-defined-struct-to-native-as-struct
  * @summary Rebinds member variables, MakeStruct, and BreakStruct nodes from a legacy UserDefinedStruct to an AngelScript UScriptStruct across consumers.

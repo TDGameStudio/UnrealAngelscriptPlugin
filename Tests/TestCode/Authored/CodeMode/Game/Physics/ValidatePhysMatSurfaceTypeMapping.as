@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits runtime world primitives for assigned PhysicalMaterials and EPhysicalSurface types to detect unmapped default walkable surfaces.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:PhysicalSurface
- *
- * validate-phys-mat-surface-type-mapping
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PhysicalSurface
  */
+
 /**
  * @begin validate-phys-mat-surface-type-mapping
  * @summary Builds a histogram of resolved EPhysicalSurface types across colliding UPrimitiveComponent instances and flags SurfaceType_Default gaps.

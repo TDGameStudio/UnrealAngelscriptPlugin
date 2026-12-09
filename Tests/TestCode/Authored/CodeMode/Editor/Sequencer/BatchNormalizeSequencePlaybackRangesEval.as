@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batch-normalizes generated LevelSequences by tightening playback bounds to CameraCutTrack coverage, enforcing 24fps, and locking evaluation mode.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * batch-normalize-sequence-playback-ranges-and-eval-locks
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin batch-normalize-sequence-playback-ranges-and-eval-locks
  * @summary Scans /Game/Cinematics/Generated LevelSequences to align playback ranges to active camera cuts, set 24fps display rate, and enforce FrameLocked evaluation.

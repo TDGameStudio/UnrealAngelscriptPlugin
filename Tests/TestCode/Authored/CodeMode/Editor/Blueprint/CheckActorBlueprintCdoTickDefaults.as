@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits Actor Blueprint CDOs that start with per-frame tick enabled at zero tick interval.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-actor-blueprint-cdo-tick-defaults
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-actor-blueprint-cdo-tick-defaults
  * @summary Enumerates Actor Blueprint CDOs via IAssetRegistry::GetBlueprintCDOsByParentClass and flags actors with bStartWithTickEnabled and zero TickInterval.

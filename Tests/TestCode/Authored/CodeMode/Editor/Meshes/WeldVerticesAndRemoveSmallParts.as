@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Welds split coincident seam edges and strips stray floating geometry islands from scanned photogrammetry meshes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GeometryScript
- *
- * weld-vertices-and-remove-small-parts
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GeometryScript
  */
+
 /**
  * @begin weld-vertices-and-remove-small-parts
  * @summary Runs WeldMeshEdges and RemoveSmallComponents on photogrammetry DynamicMesh actors to eliminate floating debris and cracked UV seams.

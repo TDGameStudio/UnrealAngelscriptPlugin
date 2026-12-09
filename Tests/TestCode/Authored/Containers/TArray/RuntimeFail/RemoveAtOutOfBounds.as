@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary RemoveAt(1) on a one-element array throws Array index out of bounds.
- * @topic Containers
- *
- * RemoveAtOutOfBounds
+ * @topic Containers, TArray, GameHost, RuntimeFail
  */
+
 /**
  * @begin RemoveAtOutOfBounds
  * @summary RemoveAt(1) on a one-element array throws Array index out of bounds.
- * @topic Containers
  */
 void RemoveAtOutOfBounds()
 {

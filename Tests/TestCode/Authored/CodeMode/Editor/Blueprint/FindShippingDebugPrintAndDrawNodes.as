@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects debug print and DrawDebug K2Nodes left inside shipping gameplay Blueprints.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * find-shipping-debug-print-and-draw-nodes
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin find-shipping-debug-print-and-draw-nodes
  * @summary Scans gameplay Blueprints for PrintString, PrintText, and DrawDebug function nodes that should not ship in production builds.

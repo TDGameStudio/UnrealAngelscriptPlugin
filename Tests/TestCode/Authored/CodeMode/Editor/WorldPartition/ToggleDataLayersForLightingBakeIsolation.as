@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Toggles editor visibility across tagged actors to isolate lighting and architecture while hiding debug, audio, and VFX actors before a build.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * toggle-data-layers-for-lighting-bake-isolation
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin toggle-data-layers-for-lighting-bake-isolation
  * @summary Scans loaded world actors by class/tag to isolate lighting and static architecture while temporarily hiding VFX, audio, and debug actors.

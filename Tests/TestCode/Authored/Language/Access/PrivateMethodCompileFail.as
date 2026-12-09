@@ -1,17 +1,11 @@
 /**
- * @version v1
  * @summary Subclass invoking a private base method is rejected at compile time.
- * @topic Language
- * @topic Access
- * @topic CompileFail
- *
- * PrivateMethodCompileFail // Subclass invoking a private base method is rejected at compile time.
- * PrivateMethodCompileFail_variant // Variant check: Subclass invoking a private base method is rejected at compile time.
+ * @topic Language, Access, CoreHost, CompileFail
  */
+
 /**
  * @begin PrivateMethodCompileFail
  * @summary Subclass invoking a private base method is rejected at compile time.
- * @topic Language
  */
 class FPrivateBase
 {
@@ -22,10 +16,10 @@ class FPrivateChild : FPrivateBase
 	int32 TryCall() const { return Hidden(); }
 }
 /** @end */
+
 /**
  * @begin PrivateMethodCompileFail_variant
  * @summary Variant check: Subclass invoking a private base method is rejected at compile time.
- * @topic Language
  */
 // Variant for PrivateMethodCompileFail
 class FPrivateBase

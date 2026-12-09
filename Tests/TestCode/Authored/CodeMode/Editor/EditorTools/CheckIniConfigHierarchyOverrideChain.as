@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Traces key overrides across BaseEngine.ini, DefaultEngine.ini, and WindowsEngine.ini via GConfig to expose unintended platform overrides.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * check-ini-config-hierarchy-override-chain
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-ini-config-hierarchy-override-chain
  * @summary Compares selected rendering and streaming config keys across Base, Default, and Windows INI layers to highlight override chains.

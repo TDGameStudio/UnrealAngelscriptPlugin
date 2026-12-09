@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits Texture2D assets under /Game/Mobile/ against mobile platform resolution and package size budgets using zero-load AssetRegistry tags.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * profile-mobile-platform-texture-memory-budget
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin profile-mobile-platform-texture-memory-budget
  * @summary Parses Dimensions and CompressionSettings tags plus package disk size on /Game/Mobile/ textures to flag 4K or uncompressed mobile budget violations.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Converts movable or stationary architectural static mesh actors to Static mobility for baked lighting and HLOD eligibility.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * batch-set-mobility-static-on-level-geometry
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin batch-set-mobility-static-on-level-geometry
  * @summary Inspects StaticMeshComponents on LevelArchitecture actors and switches non-static components to EComponentMobility::Static.

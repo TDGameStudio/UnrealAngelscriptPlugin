@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Dumps the active BehaviorTree composite, task, decorator, and service execution stack for every running AI agent.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-behavior-tree-active-node-stacks
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-behavior-tree-active-node-stacks
  * @summary Queries BTDebug::GetActiveState across all UBehaviorTreeComponents to report active tasks, services, and tree distribution.

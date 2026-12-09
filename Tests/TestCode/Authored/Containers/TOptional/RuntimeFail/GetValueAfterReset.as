@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary GetValue after Reset throws GetValue() called on Optional when not set! Check the optional with IsSet() first.
- * @topic Containers
- *
- * GetValueAfterReset
+ * @topic Containers, TOptional, GameHost, RuntimeFail
  */
+
 /**
  * @begin GetValueAfterReset
  * @summary GetValue after Reset throws GetValue() called on Optional when not set! Check the optional with IsSet() first.
- * @topic Containers
  */
 void GetValueAfterReset()
 {

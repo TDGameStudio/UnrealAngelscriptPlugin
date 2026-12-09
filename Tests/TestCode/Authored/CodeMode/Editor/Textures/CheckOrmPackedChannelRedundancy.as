@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits packed ORM textures channel-by-channel via FTextureSource::LockMipReadOnly to detect constant AO, constant Metallic, or duplicated channels.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:TexturePixelInspect
- *
- * check-orm-packed-channel-redundancy
+ * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
  */
+
 /**
  * @begin check-orm-packed-channel-redundancy
  * @summary Inspects R (Occlusion), G (Roughness), and B (Metallic) variance and correlation on _ORM textures to spot wasted packed channels.

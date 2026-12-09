@@ -1,0 +1,1026 @@
+/**
+ * @summary FCollisionQueryParams host API observes merged from Bindings leftovers.
+ * @topic Unreal, Physics, GameHost, Positive
+ */
+
+/**
+ * @begin params
+ * @summary Observe FCollisionQueryParams params behavior.
+ */
+// AS-facing API:
+// FCollisionQueryParams Params();
+// FCollisionQueryParams Params(const FCollisionQueryParams& Other);
+// FCollisionEnabledMask Mask(); FCollisionEnabledMask Mask(ECollisionEnabled CollisionEnabled);
+// int8 FCollisionEnabledMask.Bits; FComponentQueryParams Params();
+// FComponentQueryParams Params(const FComponentQueryParams& Other);
+// FCollisionResponseParams Params(); FCollisionResponseParams Params(ECollisionResponse DefaultResponse);
+// FCollisionResponseParams Params(const FCollisionResponseContainer& ResponseContainer);
+// Inputs: Default construct, copy of TraceTag n"CopiedQuery", QueryOnly mask,
+// ECR_Block response params, and a container with Visibility Block.
+// Expected observations: Copy preserves TraceTag. Empty mask Bits is 0.
+// QueryOnly mask Bits is nonzero. Response params from ECR_Block and from a
+// container are constructible. Visibility on that container is Block.
+// Boundary/ownership: Copy construction copies the parameter object. Bits is
+// the packed collision-enabled mode mask.
+// FCollisionQueryParams/FComponentQueryParams copy plus FCollisionResponseParams from ECR_Block and a Visibility-Block container. Oracle: copied TraceTags and container Visibility is Block. Value copies.
+bool ObserveParamsNominal()
+{
+	FCollisionQueryParams QueryParams;
+	QueryParams.TraceTag = FName("CopiedQuery");
+	FCollisionQueryParams QueryCopy(QueryParams);
+
+	FComponentQueryParams ComponentParams;
+	ComponentParams.TraceTag = FName("CopiedComponent");
+	FComponentQueryParams ComponentCopy(ComponentParams);
+
+	FCollisionResponseParams DefaultResponseParams;
+	FCollisionResponseParams BlockResponseParams(ECollisionResponse::ECR_Block);
+	FCollisionResponseContainer Container(ECollisionResponse::ECR_Ignore);
+	Container.SetResponse(ECollisionChannel::Visibility, ECollisionResponse::ECR_Block);
+	FCollisionResponseParams ContainerResponseParams(Container);
+	FCollisionResponseParams EngineDefault = FCollisionResponseParams::DefaultResponseParam;
+	return QueryCopy.TraceTag == FName("CopiedQuery") && ComponentCopy.TraceTag == FName("CopiedComponent") && Container.GetResponse(ECollisionChannel::Visibility) == ECollisionResponse::ECR_Block;
+}
+/** @end */
+
+/**
+ * @begin mask
+ * @summary FCollisionEnabledMask() vs QueryOnly vs QueryAndPhysics.
+ */
+// AS-facing API:
+
+bool ObserveMaskNominal()
+{
+	FCollisionEnabledMask EmptyMask;
+	FCollisionEnabledMask QueryOnlyMask(ECollisionEnabled::QueryOnly);
+	FCollisionEnabledMask PhysicsMask(ECollisionEnabled::QueryAndPhysics);
+	return EmptyMask.Bits == 0 && QueryOnlyMask.Bits != 0 && PhysicsMask.Bits != 0 && PhysicsMask.Bits != QueryOnlyMask.Bits;
+}
+/** @end */
+
+/**
+ * @begin fcollisionenabledmask-bits-assigned-3
+ * @summary FCollisionEnabledMask.Bits default, assigned 3, and QueryOnly.
+ */
+// AS-facing API:
+
+bool ObserveSurface020Nominal()
+{
+	FCollisionEnabledMask Mask;
+	int8 EmptyBits = Mask.Bits;
+	Mask.Bits = 3;
+	int8 Assigned = Mask.Bits;
+	FCollisionEnabledMask QueryOnlyMask(ECollisionEnabled::QueryOnly);
+	int8 QueryOnlyBits = QueryOnlyMask.Bits;
+	return EmptyBits == 0 && Assigned == 3 && QueryOnlyBits != 0;
+}
+/** @end */
+
+/**
+ * @begin FCollisionQueryParams-Behavior_02-params
+ * @summary Observe FCollisionQueryParams FCollisionQueryParams Behavior 02 params behavior.
+ */
+// AS-facing API:
+// FCollisionObjectQueryParams Params();
+// FCollisionObjectQueryParams Params(ECollisionChannel QueryChannel);
+// FCollisionQueryParams Params(FName InTraceTag, bool bInTraceComplex, const AActor InIgnoreActor);
+// FName FCollisionQueryParams.TraceTag; FName FCollisionQueryParams.OwnerTag;
+// bool FCollisionQueryParams.bTraceComplex; bool FCollisionQueryParams.bFindInitialOverlaps;
+// bool FCollisionQueryParams.bReturnFaceIndex; bool FCollisionQueryParams.bReturnPhysicalMaterial;
+// bool FCollisionQueryParams.bIgnoreBlocks;
+// Inputs: Empty object query, WorldStatic, n"ConstructorQuery", bInTraceComplex
+// true/false, runner-owned IgnoreActor, and null ignore in the diagnostic path.
+// Expected observations: Empty object query IsValid is false. Channel query
+// is valid. Tagged constructor stores TraceTag and bTraceComplex and ignores
+// the live actor. Flag fields round-trip true/false.
+// Boundary/ownership: Null InIgnoreActor is skipped. TraceTag is diagnostic.
+// SetupOwner=Runner. CleanupOwner=Runner.
+// FCollisionObjectQueryParams empty vs WorldStatic, plus tagged FCollisionQueryParams(n"ConstructorQuery", true, IgnoreActor). Oracle: empty invalid, WorldStatic valid, tag stored, ignore Num==1, simple not complex. Runner owns IgnoreActor.
+bool ObserveParamsNominal(AActor IgnoreActor)
+{
+	if (IgnoreActor == nullptr)
+	{
+		throw("TS_FCollisionQueryParams_Behavior_02 setup: required IgnoreActor is null");
+	}
+	FCollisionObjectQueryParams Empty;
+	FCollisionObjectQueryParams WorldStatic(ECollisionChannel::WorldStatic);
+	FCollisionQueryParams Tagged(FName("ConstructorQuery"), true, IgnoreActor);
+	FCollisionQueryParams Simple(FName("SimpleQuery"), false, IgnoreActor);
+	return !Empty.IsValid() && WorldStatic.IsValid() && Tagged.TraceTag == FName("ConstructorQuery") && Tagged.bTraceComplex && Tagged.GetIgnoredActors().Num() == 1 && Simple.bTraceComplex == false;
+}
+/** @end */
+
+/**
+ * @begin fcollisionqueryparams-tracetag-name-none
+ * @summary FCollisionQueryParams.TraceTag default NAME_None, assigned n"TraceTag", then NAME_None.
+ */
+// AS-facing API:
+
+bool ObserveSurface033Nominal()
+{
+	FCollisionQueryParams Params;
+	Params.TraceTag = FName("TraceTag");
+	FName Assigned = Params.TraceTag;
+	Params.TraceTag = NAME_None;
+	return Assigned == FName("TraceTag") && Params.TraceTag == NAME_None;
+}
+/** @end */
+
+/**
+ * @begin fcollisionqueryparams-ownertag-assigned-n
+ * @summary FCollisionQueryParams.OwnerTag assigned n"OwnerTag" then NAME_None.
+ */
+// AS-facing API:
+
+bool ObserveSurface034Nominal()
+{
+	FCollisionQueryParams Params;
+	Params.OwnerTag = FName("OwnerTag");
+	FName Assigned = Params.OwnerTag;
+	Params.OwnerTag = NAME_None;
+	return Assigned == FName("OwnerTag") && Params.OwnerTag == NAME_None;
+}
+/** @end */
+
+/**
+ * @begin fcollisionqueryparams-btracecomplex-true-then
+ * @summary FCollisionQueryParams.bTraceComplex true then false.
+ */
+// AS-facing API:
+
+bool ObserveSurface035Nominal()
+{
+	FCollisionQueryParams Params;
+	Params.bTraceComplex = true;
+	bool bSetTrue = Params.bTraceComplex;
+	Params.bTraceComplex = false;
+	bool bSetFalse = Params.bTraceComplex;
+	return bSetTrue && !bSetFalse;
+}
+/** @end */
+
+/**
+ * @begin fcollisionqueryparams-bfindinitialoverlaps-true-then
+ * @summary FCollisionQueryParams.bFindInitialOverlaps true then false.
+ */
+// AS-facing API:
+
+bool ObserveSurface036Nominal()
+{
+	FCollisionQueryParams Params;
+	Params.bFindInitialOverlaps = true;
+	bool bSetTrue = Params.bFindInitialOverlaps;
+	Params.bFindInitialOverlaps = false;
+	bool bSetFalse = Params.bFindInitialOverlaps;
+	return bSetTrue && !bSetFalse;
+}
+/** @end */
+
+/**
+ * @begin fcollisionqueryparams-breturnfaceindex-true-then
+ * @summary FCollisionQueryParams.bReturnFaceIndex true then false.
+ */
+// AS-facing API:
+
+bool ObserveSurface037Nominal()
+{
+	FCollisionQueryParams Params;
+	Params.bReturnFaceIndex = true;
+	bool bSetTrue = Params.bReturnFaceIndex;
+	Params.bReturnFaceIndex = false;
+	bool bSetFalse = Params.bReturnFaceIndex;
+	return bSetTrue && !bSetFalse;
+}
+/** @end */
+
+/**
+ * @begin fcollisionqueryparams-breturnphysicalmaterial-true-then
+ * @summary FCollisionQueryParams.bReturnPhysicalMaterial true then false.
+ */
+// AS-facing API:
+
+bool ObserveSurface038Nominal()
+{
+	FCollisionQueryParams Params;
+	Params.bReturnPhysicalMaterial = true;
+	bool bSetTrue = Params.bReturnPhysicalMaterial;
+	Params.bReturnPhysicalMaterial = false;
+	bool bSetFalse = Params.bReturnPhysicalMaterial;
+	return bSetTrue && !bSetFalse;
+}
+/** @end */
+
+/**
+ * @begin fcollisionqueryparams-bignoreblocks-true-then
+ * @summary FCollisionQueryParams.bIgnoreBlocks true then false.
+ */
+// AS-facing API:
+
+bool ObserveSurface039Nominal()
+{
+	FCollisionQueryParams Params;
+	Params.bIgnoreBlocks = true;
+	bool bSetTrue = Params.bIgnoreBlocks;
+	Params.bIgnoreBlocks = false;
+	bool bSetFalse = Params.bIgnoreBlocks;
+	return bSetTrue && !bSetFalse;
+}
+/** @end */
+
+/**
+ * @begin container-api
+ * @summary Observe the container API.
+ */
+// FComponentQueryParams Params(FName InTraceTag, const AActor InIgnoreActor, FCollisionEnabledMask CollisionEnabledMask);
+// FName FComponentQueryParams.TraceTag; FName FComponentQueryParams.OwnerTag;
+// bool FComponentQueryParams.bTraceComplex; bool FComponentQueryParams.bFindInitialOverlaps;
+// bool FComponentQueryParams.bReturnFaceIndex;
+// Inputs: true/false flags, EQueryMobilityType::Dynamic, IgnoreMask 17,
+// n"ConstructorComponent", runner-owned IgnoreActor, QueryOnly mask.
+// Expected observations: Flag fields round-trip. MobilityType stores Dynamic.
+// Tagged component constructor stores TraceTag and ShapeCollisionMask.Bits.
+// Boundary/ownership: CollisionEnabledMask restricts allowed collision modes.
+// Null InIgnoreActor is skipped. SetupOwner=Runner. CleanupOwner=Runner.
+// FCollisionQueryParams.bIgnoreTouches true then false. Oracle: true then false. Flag field round-trip.
+bool ObserveSurface040Nominal()
+{
+	FCollisionQueryParams Params;
+	Params.bIgnoreTouches = true;
+	bool bSetTrue = Params.bIgnoreTouches;
+	Params.bIgnoreTouches = false;
+	bool bSetFalse = Params.bIgnoreTouches;
+	return bSetTrue && !bSetFalse;
+}
+/** @end */
+
+/**
+ * @begin fcollisionqueryparams-bskipnarrowphase-true-then
+ * @summary FCollisionQueryParams.bSkipNarrowPhase true then false.
+ */
+//
+
+bool ObserveSurface041Nominal()
+{
+	FCollisionQueryParams Params;
+	Params.bSkipNarrowPhase = true;
+	bool bSetTrue = Params.bSkipNarrowPhase;
+	Params.bSkipNarrowPhase = false;
+	bool bSetFalse = Params.bSkipNarrowPhase;
+	return bSetTrue && !bSetFalse;
+}
+/** @end */
+
+/**
+ * @begin fcollisionqueryparams-mobilitytype-any-assigned
+ * @summary FCollisionQueryParams.MobilityType default Any, assigned Dynamic, then Static.
+ */
+//
+
+bool ObserveSurface042Nominal()
+{
+	FCollisionQueryParams Params;
+	EQueryMobilityType DefaultType = Params.MobilityType;
+	Params.MobilityType = EQueryMobilityType::Dynamic;
+	EQueryMobilityType Assigned = Params.MobilityType;
+	Params.MobilityType = EQueryMobilityType::Static;
+	return Assigned == EQueryMobilityType::Dynamic && Params.MobilityType == EQueryMobilityType::Static && DefaultType == EQueryMobilityType::Any;
+}
+/** @end */
+
+/**
+ * @begin fcollisionqueryparams-ignoremask-0-assigned
+ * @summary FCollisionQueryParams.IgnoreMask default 0, assigned 17, then 0.
+ */
+//
+
+bool ObserveSurface043Nominal()
+{
+	FCollisionQueryParams Params;
+	uint8 DefaultMask = Params.IgnoreMask;
+	Params.IgnoreMask = 17;
+	uint8 Assigned = Params.IgnoreMask;
+	Params.IgnoreMask = 0;
+	return DefaultMask == 0 && Assigned == 17 && Params.IgnoreMask == 0;
+}
+/** @end */
+
+/**
+ * @begin FCollisionQueryParams-Behavior_03-params
+ * @summary FComponentQueryParams(n"ConstructorComponent", IgnoreActor, QueryOnly).
+ */
+//
+
+bool ObserveParamsNominal(AActor IgnoreActor)
+{
+	if (IgnoreActor == nullptr)
+	{
+		throw("TS_FCollisionQueryParams_Behavior_03 setup: required IgnoreActor is null");
+	}
+	FCollisionEnabledMask QueryOnlyMask(ECollisionEnabled::QueryOnly);
+	FComponentQueryParams Params(FName("ConstructorComponent"), IgnoreActor, QueryOnlyMask);
+	AActor NullActor;
+	FCollisionEnabledMask EmptyMask;
+	FComponentQueryParams NullIgnore(FName("NullIgnore"), NullActor, EmptyMask);
+	return Params.TraceTag == FName("ConstructorComponent") && Params.ShapeCollisionMask.Bits == QueryOnlyMask.Bits && Params.GetIgnoredActors().Num() == 1 && NullIgnore.GetIgnoredActors().Num() == 0;
+}
+/** @end */
+
+/**
+ * @begin fcomponentqueryparams-tracetag-assigned-n
+ * @summary FComponentQueryParams.TraceTag assigned n"ComponentTrace" then NAME_None.
+ */
+//
+
+bool ObserveSurface058Nominal()
+{
+	FComponentQueryParams Params;
+	Params.TraceTag = FName("ComponentTrace");
+	FName Assigned = Params.TraceTag;
+	Params.TraceTag = NAME_None;
+	return Assigned == FName("ComponentTrace") && Params.TraceTag == NAME_None;
+}
+/** @end */
+
+/**
+ * @begin fcomponentqueryparams-ownertag-assigned-n
+ * @summary FComponentQueryParams.OwnerTag assigned n"ComponentOwner" then NAME_None.
+ */
+//
+
+bool ObserveSurface059Nominal()
+{
+	FComponentQueryParams Params;
+	Params.OwnerTag = FName("ComponentOwner");
+	FName Assigned = Params.OwnerTag;
+	Params.OwnerTag = NAME_None;
+	return Assigned == FName("ComponentOwner") && Params.OwnerTag == NAME_None;
+}
+/** @end */
+
+/**
+ * @begin fcomponentqueryparams-btracecomplex-true-then
+ * @summary FComponentQueryParams.bTraceComplex true then false.
+ */
+//
+
+bool ObserveSurface060Nominal()
+{
+	FComponentQueryParams Params;
+	Params.bTraceComplex = true;
+	bool bSetTrue = Params.bTraceComplex;
+	Params.bTraceComplex = false;
+	bool bSetFalse = Params.bTraceComplex;
+	return bSetTrue && !bSetFalse;
+}
+/** @end */
+
+/**
+ * @begin fcomponentqueryparams-bfindinitialoverlaps-true-then
+ * @summary FComponentQueryParams.bFindInitialOverlaps true then false.
+ */
+//
+
+bool ObserveSurface061Nominal()
+{
+	FComponentQueryParams Params;
+	Params.bFindInitialOverlaps = true;
+	bool bSetTrue = Params.bFindInitialOverlaps;
+	Params.bFindInitialOverlaps = false;
+	bool bSetFalse = Params.bFindInitialOverlaps;
+	return bSetTrue && !bSetFalse;
+}
+/** @end */
+
+/**
+ * @begin fcomponentqueryparams-breturnfaceindex-true-then
+ * @summary FComponentQueryParams.bReturnFaceIndex true then false.
+ */
+//
+
+bool ObserveSurface062Nominal()
+{
+	FComponentQueryParams Params;
+	Params.bReturnFaceIndex = true;
+	bool bSetTrue = Params.bReturnFaceIndex;
+	Params.bReturnFaceIndex = false;
+	bool bSetFalse = Params.bReturnFaceIndex;
+	return bSetTrue && !bSetFalse;
+}
+/** @end */
+
+/**
+ * @begin FCollisionQueryParams-Behavior_04-container-api
+ * @summary Observe the container API.
+ */
+// FCollisionObjectQueryParams Params(ECollisionObjectQueryInitType QueryType);
+// FCollisionObjectQueryParams Params(int32 InObjectTypesToQuery);
+// int32 FCollisionObjectQueryParams.ObjectTypesToQuery;
+// Inputs: true/false flags, Static mobility, IgnoreMask 23, ShapeCollisionMask
+// Bits 3, AllObjects/AllStaticObjects/AllDynamicObjects, packed bits 1.
+// Expected observations: Flag fields round-trip. Init-type constructors are
+// valid. Packed bits 1 is valid and ObjectTypesToQuery is 1.
+// Boundary/ownership: ShapeCollisionMask restricts collision-enabled state.
+// ObjectTypesToQuery exposes the packed low object-channel bits.
+// FComponentQueryParams.bReturnPhysicalMaterial true then false. Oracle: true then false. Flag field round-trip.
+bool ObserveSurface063Nominal()
+{
+	FComponentQueryParams Params;
+	Params.bReturnPhysicalMaterial = true;
+	bool bSetTrue = Params.bReturnPhysicalMaterial;
+	Params.bReturnPhysicalMaterial = false;
+	bool bSetFalse = Params.bReturnPhysicalMaterial;
+	return bSetTrue && !bSetFalse;
+}
+/** @end */
+
+/**
+ * @begin fcomponentqueryparams-bignoreblocks-true-then
+ * @summary FComponentQueryParams.bIgnoreBlocks true then false.
+ */
+//
+
+bool ObserveSurface064Nominal()
+{
+	FComponentQueryParams Params;
+	Params.bIgnoreBlocks = true;
+	bool bSetTrue = Params.bIgnoreBlocks;
+	Params.bIgnoreBlocks = false;
+	bool bSetFalse = Params.bIgnoreBlocks;
+	return bSetTrue && !bSetFalse;
+}
+/** @end */
+
+/**
+ * @begin fcomponentqueryparams-bignoretouches-true-then
+ * @summary FComponentQueryParams.bIgnoreTouches true then false.
+ */
+//
+
+bool ObserveSurface065Nominal()
+{
+	FComponentQueryParams Params;
+	Params.bIgnoreTouches = true;
+	bool bSetTrue = Params.bIgnoreTouches;
+	Params.bIgnoreTouches = false;
+	bool bSetFalse = Params.bIgnoreTouches;
+	return bSetTrue && !bSetFalse;
+}
+/** @end */
+
+/**
+ * @begin fcomponentqueryparams-bskipnarrowphase-true-then
+ * @summary FComponentQueryParams.bSkipNarrowPhase true then false.
+ */
+//
+
+bool ObserveSurface066Nominal()
+{
+	FComponentQueryParams Params;
+	Params.bSkipNarrowPhase = true;
+	bool bSetTrue = Params.bSkipNarrowPhase;
+	Params.bSkipNarrowPhase = false;
+	bool bSetFalse = Params.bSkipNarrowPhase;
+	return bSetTrue && !bSetFalse;
+}
+/** @end */
+
+/**
+ * @begin fcomponentqueryparams-mobilitytype-assigned-static
+ * @summary FComponentQueryParams.MobilityType assigned Static then Any.
+ */
+//
+
+bool ObserveSurface067Nominal()
+{
+	FComponentQueryParams Params;
+	Params.MobilityType = EQueryMobilityType::Static;
+	EQueryMobilityType Assigned = Params.MobilityType;
+	Params.MobilityType = EQueryMobilityType::Any;
+	return Assigned == EQueryMobilityType::Static && Params.MobilityType == EQueryMobilityType::Any;
+}
+/** @end */
+
+/**
+ * @begin fcomponentqueryparams-ignoremask-assigned-23
+ * @summary FComponentQueryParams.IgnoreMask assigned 23 then 0.
+ */
+//
+
+bool ObserveSurface068Nominal()
+{
+	FComponentQueryParams Params;
+	Params.IgnoreMask = 23;
+	uint8 Assigned = Params.IgnoreMask;
+	Params.IgnoreMask = 0;
+	return Assigned == 23 && Params.IgnoreMask == 0;
+}
+/** @end */
+
+/**
+ * @begin fcomponentqueryparams-shapecollisionmask-bits-assigned
+ * @summary FComponentQueryParams.ShapeCollisionMask.Bits assigned 3.
+ */
+//
+
+bool ObserveSurface069Nominal()
+{
+	FComponentQueryParams Params;
+	FCollisionEnabledMask Mask = Params.ShapeCollisionMask;
+	Mask.Bits = 3;
+	Params.ShapeCollisionMask = Mask;
+	int8 Assigned = Params.ShapeCollisionMask.Bits;
+	return Assigned == 3;
+}
+/** @end */
+
+/**
+ * @begin FCollisionQueryParams-Behavior_04-params
+ * @summary FCollisionObjectQueryParams AllObjects/AllStatic/AllDynamic and packed bits 1.
+ */
+//
+
+bool ObserveParamsNominal()
+{
+	FCollisionObjectQueryParams AllObjects(ECollisionObjectQueryInitType::AllObjects);
+	FCollisionObjectQueryParams AllStaticObjects(ECollisionObjectQueryInitType::AllStaticObjects);
+	FCollisionObjectQueryParams AllDynamicObjects(ECollisionObjectQueryInitType::AllDynamicObjects);
+	FCollisionObjectQueryParams Bitfield(1);
+	return AllObjects.IsValid() && AllStaticObjects.IsValid() && AllDynamicObjects.IsValid() && Bitfield.IsValid() && Bitfield.ObjectTypesToQuery == 1;
+}
+/** @end */
+
+/**
+ * @begin fcollisionobjectqueryparams-objecttypestoquery-0-assigned
+ * @summary FCollisionObjectQueryParams.ObjectTypesToQuery default 0, assigned 1, then 0.
+ */
+//
+
+bool ObserveSurface085Nominal()
+{
+	FCollisionObjectQueryParams Params;
+	int32 DefaultBits = Params.ObjectTypesToQuery;
+	Params.ObjectTypesToQuery = 1;
+	int32 Assigned = Params.ObjectTypesToQuery;
+	Params.ObjectTypesToQuery = 0;
+	return DefaultBits == 0 && Assigned == 1 && Params.ObjectTypesToQuery == 0;
+}
+/** @end */
+
+/**
+ * @begin FCollisionQueryParams-Behavior_05-container-api
+ * @summary Observe the container API.
+ */
+// FCollisionResponseContainer Responses(ECollisionResponse DefaultResponse);
+// bool FCollisionResponseContainer.ReplaceChannels(ECollisionResponse OldResponse, ECollisionResponse NewResponse);
+// Inputs: IgnoreMask 29, a valid WorldStatic object query, ECR_Ignore
+// container, replace Ignore with Block, then Block with Overlap, then a
+// no-op replace of a missing OldResponse.
+// Expected observations: IgnoreMask round-trips. DoVerify returns on a valid
+// bitfield. Constructed Ignore container GetResponse is Ignore. ReplaceChannels
+// returns true when any channel changes and false when none match.
+// Boundary/ownership: DoVerify is an engine debug check. ReplaceChannels
+// mutates matching channels only.
+// FCollisionObjectQueryParams.IgnoreMask default 0, assigned 29, then 0. Oracle: 0 then 29 then 0. Packed extra filter bits.
+bool ObserveSurface086Nominal()
+{
+	FCollisionObjectQueryParams Params;
+	uint8 DefaultMask = Params.IgnoreMask;
+	Params.IgnoreMask = 29;
+	uint8 Assigned = Params.IgnoreMask;
+	Params.IgnoreMask = 0;
+	return DefaultMask == 0 && Assigned == 29 && Params.IgnoreMask == 0;
+}
+/** @end */
+
+/**
+ * @begin do-verify
+ * @summary FCollisionObjectQueryParams.DoVerify on empty, WorldStatic, and AllObjects.
+ */
+//
+
+bool ObserveDoVerifyNominal()
+{
+	FCollisionObjectQueryParams Empty;
+	Empty.DoVerify();
+	FCollisionObjectQueryParams WorldStatic(ECollisionChannel::WorldStatic);
+	WorldStatic.DoVerify();
+	FCollisionObjectQueryParams AllObjects(ECollisionObjectQueryInitType::AllObjects);
+	AllObjects.DoVerify();
+	return !Empty.IsValid() && WorldStatic.IsValid() && AllObjects.IsValid();
+}
+/** @end */
+
+/**
+ * @begin responses
+ * @summary FCollisionResponseContainer(ECR_Ignore/Block/Overlap).
+ */
+//
+
+bool ObserveResponsesNominal()
+{
+	FCollisionResponseContainer IgnoreAll(ECollisionResponse::ECR_Ignore);
+	ECollisionResponse Visibility = IgnoreAll.GetResponse(ECollisionChannel::Visibility);
+	FCollisionResponseContainer BlockAll(ECollisionResponse::ECR_Block);
+	ECollisionResponse WorldStatic = BlockAll.GetResponse(ECollisionChannel::WorldStatic);
+	FCollisionResponseContainer OverlapAll(ECollisionResponse::ECR_Overlap);
+	ECollisionResponse Camera = OverlapAll.GetResponse(ECollisionChannel::Camera);
+	return Visibility == ECollisionResponse::ECR_Ignore && WorldStatic == ECollisionResponse::ECR_Block && Camera == ECollisionResponse::ECR_Overlap;
+}
+/** @end */
+
+/**
+ * @begin replace-channels
+ * @summary ReplaceChannels Ignore->Block then Block->Overlap then missing Block.
+ */
+//
+
+bool ObserveReplaceChannelsNominal()
+{
+	FCollisionResponseContainer Responses(ECollisionResponse::ECR_Ignore);
+	bool bReplacedIgnore = Responses.ReplaceChannels(ECollisionResponse::ECR_Ignore, ECollisionResponse::ECR_Block);
+	ECollisionResponse AfterBlock = Responses.GetResponse(ECollisionChannel::Visibility);
+	bool bReplacedBlock = Responses.ReplaceChannels(ECollisionResponse::ECR_Block, ECollisionResponse::ECR_Overlap);
+	ECollisionResponse AfterOverlap = Responses.GetResponse(ECollisionChannel::WorldStatic);
+	bool bMissingOld = Responses.ReplaceChannels(ECollisionResponse::ECR_Block, ECollisionResponse::ECR_Ignore);
+	return bReplacedIgnore && AfterBlock == ECollisionResponse::ECR_Block && bReplacedBlock && AfterOverlap == ECollisionResponse::ECR_Overlap && !bMissingOld;
+}
+/** @end */
+
+/**
+ * @begin equerymobilitytype-any-static-dynamic
+ * @summary EQueryMobilityType Any/Static/Dynamic copy and assign.
+ */
+bool ObserveSurface001Nominal()
+{
+	EQueryMobilityType Any = EQueryMobilityType::Any;
+	EQueryMobilityType Static = EQueryMobilityType::Static;
+	EQueryMobilityType Dynamic = EQueryMobilityType::Dynamic;
+	EQueryMobilityType Copied = Any;
+	Copied = Dynamic;
+	return Copied == Dynamic && Any != Static && Static != Dynamic && Any == EQueryMobilityType::Any;
+}
+/** @end */
+
+/**
+ * @begin ecollisionobjectqueryinittype-allobjects-allstatic-alldynamic
+ * @summary ECollisionObjectQueryInitType AllObjects/AllStatic/AllDynamic copy and assign.
+ */
+bool ObserveSurface005Nominal()
+{
+	ECollisionObjectQueryInitType AllObjects = ECollisionObjectQueryInitType::AllObjects;
+	ECollisionObjectQueryInitType AllStaticObjects = ECollisionObjectQueryInitType::AllStaticObjects;
+	ECollisionObjectQueryInitType AllDynamicObjects = ECollisionObjectQueryInitType::AllDynamicObjects;
+	ECollisionObjectQueryInitType Copied = AllObjects;
+	Copied = AllDynamicObjects;
+	return Copied == AllDynamicObjects && AllObjects != AllStaticObjects && AllObjects == ECollisionObjectQueryInitType::AllObjects;
+}
+/** @end */
+
+/**
+ * @begin struct-fcollisionqueryparams-construction
+ * @summary struct FCollisionQueryParams default construction.
+ */
+bool ObserveSurface009Nominal()
+{
+	FCollisionQueryParams Params;
+	return Params.TraceTag == NAME_None;
+}
+/** @end */
+
+/**
+ * @begin struct-fcollisionenabledmask-construction
+ * @summary struct FCollisionEnabledMask default construction.
+ */
+bool ObserveSurface010Nominal()
+{
+	FCollisionEnabledMask Mask;
+	return Mask.Bits == 0;
+}
+/** @end */
+
+/**
+ * @begin struct-fcomponentqueryparams-construction
+ * @summary struct FComponentQueryParams default construction.
+ */
+bool ObserveSurface011Nominal()
+{
+	FComponentQueryParams Params;
+	return Params.TraceTag == NAME_None;
+}
+/** @end */
+
+/**
+ * @begin struct-fcollisionresponseparams-construction-vs
+ * @summary struct FCollisionResponseParams default construction vs engine DefaultResponseParam.
+ */
+bool ObserveSurface012Nominal()
+{
+	FCollisionResponseParams Params;
+	FCollisionResponseParams EngineDefault = FCollisionResponseParams::DefaultResponseParam;
+	FCollisionResponseContainer DefaultContainer = FCollisionResponseContainer::GetDefaultResponseContainer();
+	return DefaultContainer.GetResponse(ECollisionChannel::WorldStatic) == ECollisionResponse::ECR_Block;
+}
+/** @end */
+
+/**
+ * @begin struct-fcollisionobjectqueryparams-construction
+ * @summary struct FCollisionObjectQueryParams default construction.
+ */
+bool ObserveSurface013Nominal()
+{
+	FCollisionObjectQueryParams Params;
+	return Params.IsValid() == false;
+}
+/** @end */
+
+/**
+ * @begin assignment
+ * @summary FCollisionQueryParams and FComponentQueryParams assignment from a tagged source.
+ */
+bool ObserveAssignmentNominal()
+{
+	FCollisionQueryParams Source;
+	Source.TraceTag = FName("AssignedQuery");
+	Source.bTraceComplex = true;
+	FCollisionQueryParams Params;
+	Params = Source;
+
+	FComponentQueryParams ComponentSource;
+	ComponentSource.TraceTag = FName("AssignedComponent");
+	FComponentQueryParams ComponentParams;
+	ComponentParams = ComponentSource;
+	return Params.TraceTag == FName("AssignedQuery") && Params.bTraceComplex && Source.TraceTag == FName("AssignedQuery") && ComponentParams.TraceTag == FName("AssignedComponent");
+}
+/** @end */
+
+/**
+ * @begin to-string
+ * @summary parameter object.
+ */
+bool ObserveToStringNominal()
+{
+	FCollisionQueryParams QueryParams;
+	FString DefaultQuery = QueryParams.ToString();
+	QueryParams.TraceTag = FName("QueryTag");
+	QueryParams.bTraceComplex = true;
+	FString NamedQuery = QueryParams.ToString();
+
+	FComponentQueryParams ComponentParams;
+	FString DefaultComponent = ComponentParams.ToString();
+	ComponentParams.TraceTag = FName("ComponentTag");
+	FString NamedComponent = ComponentParams.ToString();
+	return NamedQuery.Len() > 0 && NamedComponent.Len() > 0;
+}
+/** @end */
+
+/**
+ * @begin clear-ignored-components
+ * @summary SetupOwner=Runner.
+ */
+bool ObserveClearIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
+{
+	if (IgnoreComponent == nullptr)
+	{
+		throw("TS_FCollisionQueryParams_MutationAndLifecycle_01 setup: required IgnoreComponent is null");
+	}
+	FCollisionQueryParams Params;
+	Params.AddIgnoredComponent(IgnoreComponent);
+	Params.ClearIgnoredComponents();
+	TArray<uint32> After = Params.GetIgnoredComponents();
+	return After.Num() == 0;
+}
+/** @end */
+
+/**
+ * @begin clear-ignored-actors
+ * @summary SetupOwner=Runner.
+ */
+bool ObserveClearIgnoredActorsNominal(AActor IgnoreActor)
+{
+	if (IgnoreActor == nullptr)
+	{
+		throw("TS_FCollisionQueryParams_MutationAndLifecycle_01 setup: required IgnoreActor is null");
+	}
+	FCollisionQueryParams Params;
+	Params.AddIgnoredActor(IgnoreActor);
+	Params.ClearIgnoredActors();
+	TArray<uint32> After = Params.GetIgnoredActors();
+	return After.Num() == 0;
+}
+/** @end */
+
+/**
+ * @begin set-num-ignored-components
+ * @summary SetupOwner=Runner.
+ */
+bool ObserveSetNumIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
+{
+	if (IgnoreComponent == nullptr)
+	{
+		throw("TS_FCollisionQueryParams_MutationAndLifecycle_01 setup: required IgnoreComponent is null");
+	}
+	FCollisionQueryParams Params;
+	Params.AddIgnoredComponent(IgnoreComponent);
+	Params.SetNumIgnoredComponents(1);
+	int32 One = Params.GetIgnoredComponents().Num();
+	Params.SetNumIgnoredComponents(0);
+	int32 Zero = Params.GetIgnoredComponents().Num();
+	return One == 1 && Zero == 0;
+}
+/** @end */
+
+/**
+ * @begin add-ignored-actor
+ * @summary SetupOwner=Runner.
+ */
+bool ObserveAddIgnoredActorNominal(AActor IgnoreActor)
+{
+	if (IgnoreActor == nullptr)
+	{
+		throw("TS_FCollisionQueryParams_MutationAndLifecycle_01 setup: required IgnoreActor is null");
+	}
+	FCollisionQueryParams Params;
+	AActor NullActor;
+	Params.AddIgnoredActor(NullActor);
+	int32 AfterNull = Params.GetIgnoredActors().Num();
+	Params.AddIgnoredActor(IgnoreActor);
+	int32 AfterActor = Params.GetIgnoredActors().Num();
+	uint32 ActorId = 42;
+	Params.AddIgnoredActor(ActorId);
+	TArray<uint32> Ids = Params.GetIgnoredActors();
+	bool bIdStored = false;
+	for (int32 Index = 0; Index < Ids.Num(); ++Index)
+	{
+		if (Ids[Index] == 42)
+		{
+			bIdStored = true;
+		}
+	}
+	return AfterNull == 0 && AfterActor == 1 && bIdStored;
+}
+/** @end */
+
+/**
+ * @begin add-ignored-actors
+ * @summary SetupOwner=Runner.
+ */
+bool ObserveAddIgnoredActorsNominal(AActor IgnoreActor)
+{
+	if (IgnoreActor == nullptr)
+	{
+		throw("TS_FCollisionQueryParams_MutationAndLifecycle_01 setup: required IgnoreActor is null");
+	}
+	FCollisionQueryParams Params;
+	TArray<AActor> Actors;
+	Actors.Add(IgnoreActor);
+	AActor NullActor;
+	Actors.Add(NullActor);
+	Params.AddIgnoredActors(Actors);
+	int32 AfterActors = Params.GetIgnoredActors().Num();
+
+	TArray<const AActor> ConstActors;
+	ConstActors.Add(IgnoreActor);
+	Params.AddIgnoredActors(ConstActors);
+	int32 AfterConst = Params.GetIgnoredActors().Num();
+	return AfterActors >= 1 && AfterConst >= AfterActors;
+}
+/** @end */
+
+/**
+ * @begin add-ignored-component
+ * @summary SetupOwner=Runner.
+ */
+bool ObserveAddIgnoredComponentNominal(UPrimitiveComponent IgnoreComponent)
+{
+	if (IgnoreComponent == nullptr)
+	{
+		throw("TS_FCollisionQueryParams_MutationAndLifecycle_01 setup: required IgnoreComponent is null");
+	}
+	FCollisionQueryParams Params;
+	UPrimitiveComponent NullComponent;
+	Params.AddIgnoredComponent(NullComponent);
+	int32 AfterNull = Params.GetIgnoredComponents().Num();
+	Params.AddIgnoredComponent(IgnoreComponent);
+	int32 AfterComponent = Params.GetIgnoredComponents().Num();
+	return AfterNull == 0 && AfterComponent == 1;
+}
+/** @end */
+
+/**
+ * @begin add-ignored-components
+ * @summary SetupOwner=Runner.
+ */
+bool ObserveAddIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
+{
+	if (IgnoreComponent == nullptr)
+	{
+		throw("TS_FCollisionQueryParams_MutationAndLifecycle_01 setup: required IgnoreComponent is null");
+	}
+	FCollisionQueryParams Params;
+	TArray<UPrimitiveComponent> Components;
+	Components.Add(IgnoreComponent);
+	UPrimitiveComponent NullComponent;
+	Components.Add(NullComponent);
+	Params.AddIgnoredComponents(Components);
+	int32 After = Params.GetIgnoredComponents().Num();
+	return After == 1;
+}
+/** @end */
+
+/**
+ * @begin add-ignored-component-likely-duplicated-root
+ * @summary SetupOwner=Runner.
+ */
+bool ObserveAddIgnoredComponentLikelyDuplicatedRootNominal(UPrimitiveComponent IgnoreComponent)
+{
+	if (IgnoreComponent == nullptr)
+	{
+		throw("TS_FCollisionQueryParams_MutationAndLifecycle_01 setup: required IgnoreComponent is null");
+	}
+	FCollisionQueryParams Params;
+	UPrimitiveComponent NullComponent;
+	Params.AddIgnoredComponent_LikelyDuplicatedRoot(NullComponent);
+	int32 AfterNull = Params.GetIgnoredComponents().Num();
+	Params.AddIgnoredComponent_LikelyDuplicatedRoot(IgnoreComponent);
+	int32 AfterRoot = Params.GetIgnoredComponents().Num();
+	Params.AddIgnoredComponent_LikelyDuplicatedRoot(IgnoreComponent);
+	int32 AfterDuplicate = Params.GetIgnoredComponents().Num();
+	return AfterNull == 0 && AfterRoot >= 1 && AfterDuplicate >= AfterRoot;
+}
+/** @end */
+
+/**
+ * @begin FCollisionQueryParams-MutationAndLifecycle_02-clear-ignored-components
+ * @summary SetupOwner=Runner.
+ */
+bool ObserveClearIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
+{
+	if (IgnoreComponent == nullptr)
+	{
+		throw("TS_FCollisionQueryParams_MutationAndLifecycle_02 setup: required IgnoreComponent is null");
+	}
+	FComponentQueryParams Params;
+	Params.AddIgnoredComponent(IgnoreComponent);
+	Params.ClearIgnoredComponents();
+	TArray<uint32> After = Params.GetIgnoredComponents();
+	return After.Num() == 0;
+}
+/** @end */
+
+/**
+ * @begin FCollisionQueryParams-MutationAndLifecycle_02-clear-ignored-actors
+ * @summary SetupOwner=Runner.
+ */
+bool ObserveClearIgnoredActorsNominal(AActor Actor)
+{
+	if (Actor == nullptr)
+	{
+		throw("TS_FCollisionQueryParams_MutationAndLifecycle_02 setup: required Actor is null");
+	}
+	FComponentQueryParams Params;
+	Params.AddIgnoredActor(Actor);
+	Params.ClearIgnoredActors();
+	TArray<uint32> After = Params.GetIgnoredActors();
+	return After.Num() == 0;
+}
+/** @end */
+
+/**
+ * @begin FCollisionQueryParams-MutationAndLifecycle_02-set-num-ignored-components
+ * @summary SetupOwner=Runner.
+ */
+bool ObserveSetNumIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
+{
+	if (IgnoreComponent == nullptr)
+	{
+		throw("TS_FCollisionQueryParams_MutationAndLifecycle_02 setup: required IgnoreComponent is null");
+	}
+	FComponentQueryParams Params;
+	Params.AddIgnoredComponent(IgnoreComponent);
+	Params.SetNumIgnoredComponents(1);
+	int32 One = Params.GetIgnoredComponents().Num();
+	Params.SetNumIgnoredComponents(0);
+	int32 Zero = Params.GetIgnoredComponents().Num();
+	return One == 1 && Zero == 0;
+}
+/** @end */
+
+/**
+ * @begin FCollisionQueryParams-MutationAndLifecycle_02-add-ignored-component
+ * @summary SetupOwner=Runner.
+ */
+bool ObserveAddIgnoredComponentNominal(UPrimitiveComponent IgnoreComponent)
+{
+	if (IgnoreComponent == nullptr)
+	{
+		throw("TS_FCollisionQueryParams_MutationAndLifecycle_02 setup: required IgnoreComponent is null");
+	}
+	FComponentQueryParams Params;
+	UPrimitiveComponent NullComponent;
+	Params.AddIgnoredComponent(NullComponent);
+	int32 AfterNull = Params.GetIgnoredComponents().Num();
+	Params.AddIgnoredComponent(IgnoreComponent);
+	int32 AfterComponent = Params.GetIgnoredComponents().Num();
+	return AfterNull == 0 && AfterComponent == 1;
+}
+/** @end */

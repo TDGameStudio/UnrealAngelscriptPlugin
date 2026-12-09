@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batch-exports UI Texture2D assets to PNG via UAssetExportTask while skipping HDR formats and verifying source alpha channels.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:InterchangeReimport
- *
- * batch-export-textures-png-verify-alpha
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:InterchangeReimport
  */
+
 /**
  * @begin batch-export-textures-png-verify-alpha
  * @summary Exports SDR UI icon textures under /Game/UI/Icons to PNG files in Saved/Exports/PNG and reports exported dimensions and file sizes.

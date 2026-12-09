@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Measures longitudinal pitch grade along landscape road splines to detect roads too steep for wheeled vehicles.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-landscape-spline-steep-grade
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-landscape-spline-steep-grade
  * @summary Computes rise-over-run percentage between consecutive ULandscapeSplineSegment centerline points and flags segments exceeding 22 percent grade.

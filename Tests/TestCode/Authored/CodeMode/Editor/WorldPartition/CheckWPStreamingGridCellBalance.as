@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Buckets spatially loaded World Partition actors into streaming grid cells to detect overloaded hotspot cells.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-wp-streaming-grid-cell-balance
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-wp-streaming-grid-cell-balance
  * @summary Maps FWorldPartitionActorDesc centers into 128m spatial hash cells and flags cells exceeding the per-cell actor density budget.

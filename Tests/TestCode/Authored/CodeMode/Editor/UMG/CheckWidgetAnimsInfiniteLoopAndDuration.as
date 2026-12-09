@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit UWidgetAnimation assets inside UWidgetBlueprint for zero-length sequences, excessive durations, and missing MovieScene data.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:UMGTreeInspect
- *
- * check-widget-anims-infinite-loop-and-duration
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-widget-anims-infinite-loop-and-duration
  * @summary Inspects UWidgetBlueprint::Animations to flag zero-duration animations, excessively long timelines, and empty MovieScene tracks.

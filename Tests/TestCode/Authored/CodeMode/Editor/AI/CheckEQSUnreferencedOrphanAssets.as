@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Identifies unreferenced orphan UEnvQuery assets under /Game using hard and soft AssetRegistry referencer lookups.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-eqs-unreferenced-orphan-assets
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-eqs-unreferenced-orphan-assets
  * @summary Queries IAssetRegistry::GetAssetsByClass for UEnvQuery packages, separates hard vs soft external referencers and dev-only references, and reports orphan EQS queries along with their outbound dependency counts.

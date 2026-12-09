@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Enforces standardized SoundWave compression quality targets per audio folder category.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AudioPipeline
- * @topic Cap:ClangAutoBind
- *
- * enforce-sound-wave-compression-quality-by-category
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:AudioPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin enforce-sound-wave-compression-quality-by-category
  * @summary Applies category-based CompressionQuality settings to SoundWaves under Music, Dialogue, UI, and SFX folders.

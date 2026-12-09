@@ -56,7 +56,7 @@ TEST_CASE("AngelscriptCore.FrameworkTests.HostApiFixtureCorpus.CorpusHasTArrayPr
 		bool bHasFMath = false;
 		for (const AngelscriptTest::FAngelscriptTestFileMeta& File : UnrealFiles)
 		{
-			bHasFMath = bHasFMath || File.Tag == TEXT("Unreal/FMath");
+			bHasFMath = bHasFMath || File.Tag == TEXT("Unreal/Core/FMath");
 		}
 		CHECK((bHasTArrayPrefix));
 		CHECK(!(bHasFlatTArray));
@@ -70,7 +70,7 @@ TEST_CASE("AngelscriptCore.FrameworkTests.HostApiFixtureCorpus.CorpusHasTArrayAd
 		CHECK((Code.IsActivated()));
 		CHECK((Code.GetRegistrationErrors().Num()) == (0));
 
-		const auto AddAndOrder = Code.Get(TEXT("Containers/TArray/AddAndOrder"), TEXT("AddAndOrder"));
+		const auto AddAndOrder = Code.Get(TEXT("Containers/TArray/Add"), TEXT("AddAndOrder"));
 		CHECK((AddAndOrder.IsSuccess()));
 		CHECK(!(Code.Get(TEXT("Containers/TArray"), TEXT("AddAndOrder")).IsSuccess()));
 
@@ -87,29 +87,18 @@ TEST_CASE("AngelscriptCore.FrameworkTests.HostApiFixtureCorpus.CorpusHasTArrayTy
 		CHECK((Code.IsActivated()));
 		CHECK((Code.GetRegistrationErrors().Num()) == (0));
 
-		const auto AddAndOrderFString = Code.Get(
-			TEXT("Containers/TArray/AddAndOrderFString"),
-			TEXT("AddAndOrderFString"));
-		CHECK((AddAndOrderFString.IsSuccess()));
-		if (AddAndOrderFString.IsSuccess())
+		const auto AddAndOrder = Code.Get(
+			TEXT("Containers/TArray/Add"),
+			TEXT("AddAndOrder"));
+		CHECK((AddAndOrder.IsSuccess()));
+		if (AddAndOrder.IsSuccess())
 		{
-			const AngelscriptTest::FAngelscriptTestSource Source = AddAndOrderFString.GetCase()->GetSource();
+			const AngelscriptTest::FAngelscriptTestSource Source = AddAndOrder.GetCase()->GetSource();
 			const TConstArrayView<uint8> Bytes = Source.GetBytes();
 			CHECK((ContainsAscii(Bytes, "TArray<FString>")));
 			CHECK((ContainsAscii(Bytes, ".Add(")));
-		}
-
-		const auto FillByAdd = Code.Get(TEXT("Containers/TArray/FillByAdd"), TEXT("FillByAdd"));
-		CHECK((FillByAdd.IsSuccess()));
-		if (FillByAdd.IsSuccess())
-		{
-			const AngelscriptTest::FAngelscriptTestSource Source = FillByAdd.GetCase()->GetSource();
-			const TConstArrayView<uint8> Bytes = Source.GetBytes();
 			CHECK((ContainsAscii(Bytes, "TArray<int32>&")));
 		}
-
-		const auto AddAndOrder = Code.Get(TEXT("Containers/TArray/AddAndOrder"), TEXT("AddAndOrder"));
-		CHECK((AddAndOrder.IsSuccess()));
 	}
 
 TEST_CASE("AngelscriptCore.FrameworkTests.HostApiFixtureCorpus.CorpusHasTMapTSetOptionalTypeAndDirection", "[FrameworkTests][HostApiFixtureCorpus]")
@@ -120,8 +109,8 @@ TEST_CASE("AngelscriptCore.FrameworkTests.HostApiFixtureCorpus.CorpusHasTMapTSet
 		CHECK((Code.GetRegistrationErrors().Num()) == (0));
 
 		const auto AddPairFString = Code.Get(
-			TEXT("Containers/TMap/AddPairInsertsKeyValueFString"),
-			TEXT("AddPairInsertsKeyValueFString"));
+			TEXT("Containers/TMap/Add"),
+			TEXT("AddPairInsertsKeyValue"));
 		CHECK((AddPairFString.IsSuccess()));
 		if (AddPairFString.IsSuccess())
 		{
@@ -129,22 +118,12 @@ TEST_CASE("AngelscriptCore.FrameworkTests.HostApiFixtureCorpus.CorpusHasTMapTSet
 			const TConstArrayView<uint8> Bytes = Source.GetBytes();
 			CHECK((ContainsAscii(Bytes, "TMap<FString, int>")));
 			CHECK((ContainsAscii(Bytes, ".Add(")));
-		}
-
-		const auto FillByAddPair = Code.Get(
-			TEXT("Containers/TMap/FillByAddPairInsertsKeyValue"),
-			TEXT("FillByAddPairInsertsKeyValue"));
-		CHECK((FillByAddPair.IsSuccess()));
-		if (FillByAddPair.IsSuccess())
-		{
-			const AngelscriptTest::FAngelscriptTestSource Source = FillByAddPair.GetCase()->GetSource();
-			const TConstArrayView<uint8> Bytes = Source.GetBytes();
 			CHECK((ContainsAscii(Bytes, "TMap<int, int>&")));
 		}
 
 		const auto AddElementFString = Code.Get(
-			TEXT("Containers/TSet/AddElementIsContainedFString"),
-			TEXT("AddElementIsContainedFString"));
+			TEXT("Containers/TSet/Add"),
+			TEXT("AddElementIsContained"));
 		CHECK((AddElementFString.IsSuccess()));
 		if (AddElementFString.IsSuccess())
 		{
@@ -152,22 +131,12 @@ TEST_CASE("AngelscriptCore.FrameworkTests.HostApiFixtureCorpus.CorpusHasTMapTSet
 			const TConstArrayView<uint8> Bytes = Source.GetBytes();
 			CHECK((ContainsAscii(Bytes, "TSet<FString>")));
 			CHECK((ContainsAscii(Bytes, ".Add(")));
-		}
-
-		const auto FillByAddElement = Code.Get(
-			TEXT("Containers/TSet/FillByAddElementIsContained"),
-			TEXT("FillByAddElementIsContained"));
-		CHECK((FillByAddElement.IsSuccess()));
-		if (FillByAddElement.IsSuccess())
-		{
-			const AngelscriptTest::FAngelscriptTestSource Source = FillByAddElement.GetCase()->GetSource();
-			const TConstArrayView<uint8> Bytes = Source.GetBytes();
 			CHECK((ContainsAscii(Bytes, "TSet<int32>&")));
 		}
 
 		const auto SetValueFString = Code.Get(
-			TEXT("Containers/TOptional/SetValueFString"),
-			TEXT("SetValueFString"));
+			TEXT("Containers/TOptional/SetAndReset"),
+			TEXT("SetValue"));
 		CHECK((SetValueFString.IsSuccess()));
 		if (SetValueFString.IsSuccess())
 		{
@@ -175,24 +144,11 @@ TEST_CASE("AngelscriptCore.FrameworkTests.HostApiFixtureCorpus.CorpusHasTMapTSet
 			const TConstArrayView<uint8> Bytes = Source.GetBytes();
 			CHECK((ContainsAscii(Bytes, "TOptional<FString>")));
 			CHECK((ContainsAscii(Bytes, ".Set(")));
-		}
-
-		const auto FillBySetValue = Code.Get(
-			TEXT("Containers/TOptional/FillBySetValue"),
-			TEXT("FillBySetValue"));
-		CHECK((FillBySetValue.IsSuccess()));
-		if (FillBySetValue.IsSuccess())
-		{
-			const AngelscriptTest::FAngelscriptTestSource Source = FillBySetValue.GetCase()->GetSource();
-			const TConstArrayView<uint8> Bytes = Source.GetBytes();
 			CHECK((ContainsAscii(Bytes, "TOptional<int32>&")));
 		}
 
-		CHECK((Code.Get(TEXT("Containers/TMap/AddPairInsertsKeyValue"), TEXT("AddPairInsertsKeyValue")).IsSuccess()));
-		CHECK((Code.Get(TEXT("Containers/TSet/AddElementIsContained"), TEXT("AddElementIsContained")).IsSuccess()));
-		CHECK((Code.Get(TEXT("Containers/TOptional/SetValue"), TEXT("SetValue")).IsSuccess()));
-		CHECK((Code.Get(TEXT("Containers/TMap/ContainsKeyIn"), TEXT("ContainsKeyIn")).IsSuccess()));
-		CHECK((Code.Get(TEXT("Containers/TArray/AddAndOrderFString"), TEXT("AddAndOrderFString")).IsSuccess()));
+		CHECK((Code.Get(TEXT("Containers/TMap/FindAndContains"), TEXT("ContainsKey")).IsSuccess()));
+		CHECK((Code.Get(TEXT("Containers/TArray/Add"), TEXT("AddAndOrder")).IsSuccess()));
 	}
 
 TEST_CASE("AngelscriptCore.FrameworkTests.HostApiFixtureCorpus.CorpusHasPendingMathFunctionIn", "[FrameworkTests][HostApiFixtureCorpus]")
@@ -202,9 +158,9 @@ TEST_CASE("AngelscriptCore.FrameworkTests.HostApiFixtureCorpus.CorpusHasPendingM
 		CHECK((Code.IsActivated()));
 		CHECK((Code.GetRegistrationErrors().Num()) == (0));
 
-		const auto FunctionIn = Code.Get(TEXT("Unreal/FVector"), TEXT("function-parameters-in"));
+		const auto FunctionIn = Code.Get(TEXT("Unreal/Core/FVector"), TEXT("function-parameters-in"));
 		CHECK((FunctionIn.IsSuccess()));
-		CHECK(!(Code.Get(TEXT("Unreal/FVector"), TEXT("root")).IsSuccess()));
+		CHECK(!(Code.Get(TEXT("Unreal/Core/FVector"), TEXT("root")).IsSuccess()));
 		if (!FunctionIn.IsSuccess())
 		{
 			return;
@@ -212,18 +168,8 @@ TEST_CASE("AngelscriptCore.FrameworkTests.HostApiFixtureCorpus.CorpusHasPendingM
 
 		const AngelscriptTest::FAngelscriptTestSource Source = FunctionIn.GetCase()->GetSource();
 		const TConstArrayView<uint8> Bytes = Source.GetBytes();
-		bool bHasInRef = false;
-		for (int32 Index = 0; Index + 2 < Bytes.Num(); ++Index)
-		{
-			if (Bytes[Index] == static_cast<uint8>('&')
-				&& Bytes[Index + 1] == static_cast<uint8>('i')
-				&& Bytes[Index + 2] == static_cast<uint8>('n'))
-			{
-				bHasInRef = true;
-				break;
-			}
-		}
-		CHECK((bHasInRef));
+		const bool bHasConstRef = ContainsAscii(Bytes, "const FVector&") || ContainsAscii(Bytes, "&in");
+		CHECK((bHasConstRef));
 	}
 
 TEST_CASE("AngelscriptCore.FrameworkTests.HostApiFixtureCorpus.LanguageTopicOmitsHostApi", "[FrameworkTests][HostApiFixtureCorpus]")
@@ -240,7 +186,7 @@ TEST_CASE("AngelscriptCore.FrameworkTests.HostApiFixtureCorpus.LanguageTopicOmit
 		for (const AngelscriptTest::FAngelscriptTestFileMeta& File : LanguageFiles)
 		{
 			CHECK(!(File.Tag.StartsWith(TEXT("Containers/"))));
-			CHECK(!(File.Tag == TEXT("Unreal/FMath")));
+			CHECK(!(File.Tag == TEXT("Unreal/Core/FMath")));
 		}
 	}
 

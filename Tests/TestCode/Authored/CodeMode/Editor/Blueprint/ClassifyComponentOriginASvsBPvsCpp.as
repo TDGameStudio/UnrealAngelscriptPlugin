@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits UActorComponent subclasses to distinguish AngelScript, Blueprint, and C++ components and flag BP migration candidates.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * classify-component-origin-as-vs-bp-vs-cpp
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin classify-component-origin-as-vs-bp-vs-cpp
  * @summary Classifies all UActorComponent subclasses by origin and identifies Blueprint-authored components that tick or belong to gameplay folders.

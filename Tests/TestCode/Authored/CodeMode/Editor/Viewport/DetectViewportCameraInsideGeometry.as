@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Tests whether the active perspective editor viewport camera is currently clipped inside solid world geometry or an enclosed volume.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * detect-viewport-camera-inside-geometry
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin detect-viewport-camera-inside-geometry
  * @summary Probes the active FLevelEditorViewportClient camera position with sphere overlaps and six-axis traces to detect solid geometry clipping.

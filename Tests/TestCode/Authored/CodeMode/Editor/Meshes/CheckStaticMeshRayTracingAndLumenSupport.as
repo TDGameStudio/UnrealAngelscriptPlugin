@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits static meshes for hardware ray tracing support, Lumen mesh card compatibility, and high-section-count render LODs.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-static-mesh-ray-tracing-and-lumen-support
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-static-mesh-ray-tracing-and-lumen-support
  * @summary Inspects UStaticMesh::bSupportRayTracing and FStaticMeshRenderData LODResources section counts to identify Lumen/HWRT performance bottlenecks.

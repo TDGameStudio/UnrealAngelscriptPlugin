@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies that top-level HUD WidgetBlueprints wrap edge-anchored layout panels inside a USafeZone container.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * check-safe-zone-coverage-on-root-hud-widgets
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-safe-zone-coverage-on-root-hud-widgets
  * @summary Verifies that top-level HUD WidgetBlueprints wrap edge-anchored layout panels inside a USafeZone container.

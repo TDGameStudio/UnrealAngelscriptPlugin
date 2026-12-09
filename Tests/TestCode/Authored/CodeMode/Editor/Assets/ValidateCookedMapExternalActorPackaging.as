@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Validates World Partition __ExternalActors__ and __ExternalObjects__ packages under /Game/Maps/ to detect orphaned OFPA files lacking a parent World map.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * validate-cooked-map-external-actor-packaging
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin validate-cooked-map-external-actor-packaging
  * @summary Maps every World package under /Game/Maps/ and checks that every __ExternalActors__ or __ExternalObjects__ package resolves to an existing owning map.

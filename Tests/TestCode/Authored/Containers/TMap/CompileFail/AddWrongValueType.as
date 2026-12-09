@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Add with a value of the wrong type is rejected.
- * @topic Containers
- *
- * AddWrongValueType
+ * @topic Containers, TMap, GameHost, CompileFail
  */
+
 /**
  * @begin AddWrongValueType
  * @summary Add with a value of the wrong type is rejected.
- * @topic Containers
  */
 void AddWrongValueType()
 {

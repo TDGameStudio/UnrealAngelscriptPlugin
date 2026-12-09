@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies graceful Throw error propagation with structured diagnostic prefix and preserved pre-throw context logs.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecutionException
- * @topic CodeModeNegative
- * @topic Cap:ExceptionDiagnostics
- *
- * propagate-guardrail-via-graceful-throw
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecutionException, CodeModeNegative, Cap:ExceptionDiagnostics
  */
+
 /**
  * @begin propagate-guardrail-via-graceful-throw
  * @summary Validates a required session precondition, logs remediation breadcrumbs, and calls Throw with a structured error code.

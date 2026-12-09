@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Instanced static mesh, hierarchical instanced static mesh, and instanced skinned mesh component bindings.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, LightingAndRendering, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin ism-add-update-custom-data-and-remove
  * @summary Adding, batching, transforming, attaching custom data, removing, and clearing instances updates ISM component state.
@@ -82,6 +81,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin hism-subclass-and-lod-distance-scale
  * @summary Hierarchical instanced static mesh preserves instance management parity and updates LOD distance scale.
@@ -130,6 +130,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin instanced-skinned-mesh-lifecycle
  * @summary Adding an instance, updating transform, animation index, and custom data work cleanly on an instanced skinned mesh component.

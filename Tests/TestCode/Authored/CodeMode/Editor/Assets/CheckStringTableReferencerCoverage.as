@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits referencer counts for every StringTable asset under /Game/ to identify unused localization tables and heavily shared localization hubs.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-string-table-referencer-coverage
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-string-table-referencer-coverage
  * @summary Queries all StringTable assets in the AssetRegistry and inspects IAssetRegistry::GetReferencers to flag unreferenced tables and high-fan-in hubs.

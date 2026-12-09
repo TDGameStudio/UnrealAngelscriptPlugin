@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Captures tagged camera bookmark viewpoints and flags blown highlights or crushed shadow blacks with corrective EV recommendations.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * detect-blown-highlights-crushed-blacks
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin detect-blown-highlights-crushed-blacks
  * @summary Moves the editor viewport camera across LightingAuditCamera actors, reads luminance buffers, and reports per-shot highlight/shadow clipping violations.

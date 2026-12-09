@@ -1,16 +1,11 @@
 /**
- * @version v1
  * @summary Writing a member field through a null handle triggers a runtime exception.
- * @topic Language
- * @topic Execution
- * @topic RuntimeFail
- *
- * NullFieldWriteRuntimeFail // Writing a member field through a null handle triggers a runtime exception.
+ * @topic Language, Execution, CoreHost, RuntimeFail
  */
+
 /**
  * @begin NullFieldWriteRuntimeFail
  * @summary Writing a member field through a null handle triggers a runtime exception.
- * @topic Language
  */
 class FFieldTarget { int32 Value = 0; }
 int32 RunNullFieldWrite()

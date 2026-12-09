@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Headless verification of ULevelSequencePlayer creation and UMovieSceneSequencePlayer playback and timing APIs.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, Cinematics, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin level-sequence-player-create-and-timing
  * @summary Verifies ULevelSequencePlayer::CreateLevelSequencePlayer, GetFrameRate, SetFrameRate, GetStartTime, GetDuration, and GetCurrentTime.
@@ -64,6 +63,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin level-sequence-player-transport-controls
  * @summary Verifies Play, PlayReverse, PlayLooping, Pause, Scrub, Stop, and IsPlaying transitions on UMovieSceneSequencePlayer.

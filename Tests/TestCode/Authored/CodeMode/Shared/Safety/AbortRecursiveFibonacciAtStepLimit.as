@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Exercises execution step-limit and recursion abort on an exponential branching recursive function in FullSource mode.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:TimedOut
- * @topic CodeModeNegative
- * @topic Cap:ExecutionSafety
- *
- * abort-recursive-fibonacci-at-step-limit
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:TimedOut, CodeModeNegative, Cap:ExecutionSafety
  */
+
 /**
  * @begin abort-recursive-fibonacci-at-step-limit
  * @summary Defines an unmemoized recursive branching helper in FullSource and invokes it at depth 40 to trigger step-limit abort cleanly.

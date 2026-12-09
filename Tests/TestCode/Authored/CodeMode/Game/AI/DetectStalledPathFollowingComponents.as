@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects AI agents stuck in Moving path-following status while exhibiting near-zero pawn velocity.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AIController
- *
- * detect-stalled-path-following-components
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AIController
  */
+
 /**
  * @begin detect-stalled-path-following-components
  * @summary Inspects UPathFollowingComponent status and pawn velocity across all AAIControllers to flag stalled navigation moves.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Computes the Blueprint, level, and DataAsset blast radius impacted by modifying an AngelScript base class.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * scan-blueprint-impact-for-as-class-change
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin scan-blueprint-impact-for-as-class-change
  * @summary Combines UClass::GetAllSubclassesOf with IAssetRegistry::GetReferencers to map direct subclasses and transitive package referencers of an AngelScript class.

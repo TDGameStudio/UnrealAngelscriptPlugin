@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects ASmartObjectPersistentCollection actors and USmartObjectSubsystem registration parity across streaming levels.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:SmartObjects
- *
- * inspect-smart-object-collection-registration
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:SmartObjects
  */
+
 /**
  * @begin inspect-smart-object-collection-registration
  * @summary Audits persistent SmartObject collections for unbuilt spatial data, empty entry lists, or unregistered runtime state.

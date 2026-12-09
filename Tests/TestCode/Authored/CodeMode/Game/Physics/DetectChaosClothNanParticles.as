@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects NaN or infinite particle positions and extreme vertex velocities in live Chaos Cloth simulation buffers.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosCloth
- *
- * detect-chaos-cloth-simulation-nan-particle-positions
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosCloth
  */
+
 /**
  * @begin detect-chaos-cloth-simulation-nan-particle-positions
  * @summary Scans simulated cloth particle position and velocity arrays across skeletal meshes to catch exploded or corrupted cloth geometry.

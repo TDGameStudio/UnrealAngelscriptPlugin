@@ -1,8 +1,6 @@
 /**
- * @version v1
  * @summary Covers UOverlay child stacking and UOverlaySlot padding and alignment configuration.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, UMG, GameHost, Positive, UnrealApiGame
  */
 
 /**

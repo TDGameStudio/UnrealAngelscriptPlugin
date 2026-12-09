@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits landscape spline mesh components for missing draw distance culling, expensive shadow casting, and unoptimized collision.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-landscape-spline-mesh-shadow-lod
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-landscape-spline-mesh-shadow-lod
  * @summary Inspects ULandscapeSplineSegment rendering flags including LDMaxDrawDistance, CastShadow, and bCastFarShadow against open-world road budgets.

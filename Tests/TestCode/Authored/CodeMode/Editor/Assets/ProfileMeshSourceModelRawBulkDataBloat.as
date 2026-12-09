@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects FStaticMeshSourceModel raw mesh-description bulk-data payloads across environment static meshes to identify oversized multi-LOD source storage bloat.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BulkData
- *
- * profile-mesh-source-model-raw-bulk-data-bloat
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BulkData
  */
+
 /**
  * @begin profile-mesh-source-model-raw-bulk-data-bloat
  * @summary Sums FStaticMeshSourceModel raw mesh bulk-data bytes across all LODs of /Game/Environment static meshes and flags meshes exceeding 24 MB of source geometry.

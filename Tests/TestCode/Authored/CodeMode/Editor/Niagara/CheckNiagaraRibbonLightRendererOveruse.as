@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects Niagara emitter renderers for expensive dynamic light renderers and high-tessellation ribbon renderers.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-niagara-ribbon-light-renderer-overuse
+ * @topic CodeMode, EditorHost, Editor, Niagara, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-niagara-ribbon-light-renderer-overuse
  * @summary Flags UNiagaraLightRendererProperties emitting dynamic lights and UNiagaraRibbonRendererProperties exceeding tessellation factor limits.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batch replaces repeated Blueprint math macro instances with a single compiled AngelScript UFunction call node.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:ClangAutoBind
- *
- * batch-replace-legacy-math-macro-with-as-func
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:ClangAutoBind
  */
+
 /**
  * @begin batch-replace-legacy-math-macro-with-as-func
  * @summary Finds legacy vector angle math UK2Node_MacroInstance nodes in Blueprints and replaces them with a compiled AngelScript helper UFunction.

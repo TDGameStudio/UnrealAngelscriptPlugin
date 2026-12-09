@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits MetaHuman character Blueprints in the AssetRegistry for expected face, body, groom, and DNA dependency completeness.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-mh-character-blueprint-asset-hygiene
+ * @topic CodeMode, EditorHost, Editor, MetaHuman, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-mh-character-blueprint-asset-hygiene
  * @summary Scans Blueprint assets under /Game/MetaHumans and checks their hard package dependencies for skeletal mesh and RigLogic coverage.

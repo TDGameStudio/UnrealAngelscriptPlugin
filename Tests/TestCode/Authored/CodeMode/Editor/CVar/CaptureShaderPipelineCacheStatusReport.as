@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Captures r.ShaderPipelineCache.Report output via ExecAndCapture to audit PSO precache hit rates and runtime hitching misses.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * capture-shader-pipeline-cache-status-report
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin capture-shader-pipeline-cache-status-report
  * @summary Runs r.ShaderPipelineCache.Report via Console::ExecAndCapture and parses precompiled PSO count, remaining jobs, and runtime misses.

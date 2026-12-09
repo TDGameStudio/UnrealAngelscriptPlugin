@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit Blueprint (BP_, BPI_, BFL_, AC_) and WidgetBlueprint (WBP_) naming prefixes under /Game/Blueprints and /Game/UI.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-blueprint-and-widget-naming
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-blueprint-and-widget-naming
  * @summary Verify Blueprint and WidgetBlueprint prefixes in /Game/Blueprints and /Game/UI and report non-conforming assets.

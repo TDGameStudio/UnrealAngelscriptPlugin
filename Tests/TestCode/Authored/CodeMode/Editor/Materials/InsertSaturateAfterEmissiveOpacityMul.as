@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Splices a Saturate node before MP_Opacity and MP_OpacityMask when unclamped Add or Multiply nodes drive transparency outputs.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * insert-saturate-after-emissive-opacity-mul
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin insert-saturate-after-emissive-opacity-mul
  * @summary Inspects MP_Opacity and MP_OpacityMask on translucent/masked materials and inserts UMaterialExpressionSaturate after Add/Multiply math roots.

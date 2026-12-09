@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies fail-closed rejection of an AngelScript interface declaration inside a transient Code Mode module.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic CodeModeNegative
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:GuardReject
- * @topic Cap:TypeDeclarationGuard
- *
- * reject-script-interface-in-transient-mod
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, CodeModeNegative, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:GuardReject, Cap:TypeDeclarationGuard
  */
+
 /**
  * @begin reject-script-interface-in-transient-mod
  * @summary Attempts to declare an AngelScript interface contract in FullSource mode so the type-declaration guard rejects it fail-closed.

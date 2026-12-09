@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits World Partition level actors for missing or multi-layered Data Layer assignments using the DataLayerEditorSubsystem.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-unassigned-data-layer-actors
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-unassigned-data-layer-actors
  * @summary Queries actor Data Layer membership across the current level to flag unassigned actors and actors belonging to multiple layers.

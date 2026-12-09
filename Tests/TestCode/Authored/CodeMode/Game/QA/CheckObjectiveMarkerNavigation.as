@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit all QuestObjective world markers for ground support, ceiling clearance, and KillZ safety to ensure objectives are physically reachable.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SpatialQueries
- *
- * check-objective-marker-navigation
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:SpatialQueries
  */
+
 /**
  * @begin check-objective-marker-navigation
  * @summary Performs downward ground traces and upward capsule clearance checks at every QuestObjective tagged actor to flag floating, buried, or blocked markers.

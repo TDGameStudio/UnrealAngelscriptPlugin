@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Probe character teleportation and walkable slope angle checks across SlopeTest markers to detect steep-surface tunneling or invalid floor normals.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MovementFuzz
- *
- * fuzz-pawn-teleport-and-slope-recovery
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MovementFuzz
  */
+
 /**
  * @begin fuzz-pawn-teleport-and-slope-recovery
  * @summary Teleports a character across SlopeTest actors, traces downward floor normals against walkable floor angle limits, and verifies safe recovery.

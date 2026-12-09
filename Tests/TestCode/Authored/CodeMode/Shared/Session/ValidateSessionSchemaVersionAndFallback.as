@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Validates a stored SessionId schema version tag and performs a safe reset fallback when stale session state is detected.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SessionScratchpad
- *
- * validate-session-schema-version-and-fallback
+ * @topic CodeMode, GameHost, Shared, Session, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionScratchpad
  */
+
 /**
  * @begin validate-session-schema-version-and-fallback
  * @summary Checks SessionGet for an expected schema version token, clears outdated session state on mismatch, and writes fresh defaults.

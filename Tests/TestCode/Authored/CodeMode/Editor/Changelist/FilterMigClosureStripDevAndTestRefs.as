@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Partitions a migration dependency closure into clean exportable packages versus Developer, Test, and Temp references to strip before export.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * filter-mig-closure-strip-dev-and-test-refs
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin filter-mig-closure-strip-dev-and-test-refs
  * @summary Separates clean production packages from /Game/Developers/, /Game/Tests/, and /Game/Temp/ contamination in a migration closure.

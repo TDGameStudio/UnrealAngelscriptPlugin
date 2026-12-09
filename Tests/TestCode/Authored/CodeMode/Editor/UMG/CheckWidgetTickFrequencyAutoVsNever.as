@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audit UWidgetBlueprint assets for EWidgetTickFrequency::Auto on widgets that neither implement Event Tick nor require ticking.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:UMGTreeInspect
- * @topic Cap:BPGraph
- *
- * check-widget-tick-frequency-auto-vs-never
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect, Cap:BPGraph
  */
+
 /**
  * @begin check-widget-tick-frequency-auto-vs-never
  * @summary Inspects UWidgetBlueprint TickFrequency settings alongside Blueprint graph Tick events to flag widgets that can switch to Never.

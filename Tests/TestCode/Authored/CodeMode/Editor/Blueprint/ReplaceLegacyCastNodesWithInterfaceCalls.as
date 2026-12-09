@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Converts heavy UK2Node_DynamicCast chains into decoupled Blueprint interface message calls to eliminate hard asset references.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:ClangAutoBind
- *
- * replace-legacy-cast-nodes-with-interface-calls
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:ClangAutoBind
  */
+
 /**
  * @begin replace-legacy-cast-nodes-with-interface-calls
  * @summary Detects dynamic casts to heavy character Blueprints followed by a single function call and rewrites them into interface message calls.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Validate StaticMesh (SM_) and SkeletalMesh (SK_ / SKM_) naming prefixes across /Game and emit suggested renames for violations.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-static-and-skeletal-mesh-prefixes
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-static-and-skeletal-mesh-prefixes
  * @summary Query StaticMesh and SkeletalMesh assets under /Game and flag assets missing SM_, SK_, or SKM_ prefixes.

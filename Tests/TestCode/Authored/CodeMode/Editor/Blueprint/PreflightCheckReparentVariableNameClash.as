@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Performs pre-flight member name collision checks between Blueprint variables or SCS components and a target AngelScript UClass.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:ClangAutoBind
- *
- * preflight-check-reparent-variable-name-clash
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:ClangAutoBind
  */
+
 /**
  * @begin preflight-check-reparent-variable-name-clash
  * @summary Compares Blueprint variables and SCS component names against target AngelScript UClass properties and functions to generate a rename plan.

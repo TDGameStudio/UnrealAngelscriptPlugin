@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit RHI GPU resource pools for RenderTargets, VertexBuffers, IndexBuffers, and StructuredBuffers to catch VRAM allocation spikes.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-render-target-rhi-pool-spikes
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-render-target-rhi-pool-spikes
  * @summary Queries MemoryDebug::GetRHIAllocatorStats() to inspect GPU resource pool counts and megabyte usage against VRAM budgets.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits level actors with excessive component counts that inflate spawn cost, transform propagation, and garbage collection traversal.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-actors-excessive-components
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-actors-excessive-components
  * @summary Counts total UActorComponent and USceneComponent instances per actor, reporting average counts, maximum count, and bloated outliers.

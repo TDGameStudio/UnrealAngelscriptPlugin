@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Diff live UCharacterMovementComponent runtime properties against their class CDO archetype via Reflection::DiffAgainstArchetype to detect unintended tuning drift.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:FPropertyBridge
- *
- * diff-character-movement-cdo-vs-live-state
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:FPropertyBridge
  */
+
 /**
  * @begin diff-character-movement-cdo-vs-live-state
  * @summary Inspects every ACharacter's UCharacterMovementComponent against its archetype defaults via Reflection::DiffAgainstArchetype and reports drifted properties.

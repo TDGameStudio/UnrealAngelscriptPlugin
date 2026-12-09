@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Batch compiles Gameplay Blueprints with BlueprintAudit::CompileWithReport and exports structured error and warning diagnostics.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * batch-compile-blueprints-with-error-report
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin batch-compile-blueprints-with-error-report
  * @summary Compiles all Blueprints under /Game/Gameplay and aggregates EBlueprintStatus, error counts, warning counts, and failing messages.

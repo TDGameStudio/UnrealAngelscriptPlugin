@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits interactive prop static meshes for off-center pivot offsets and missing required interaction sockets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MeshPipeline
- *
- * check-static-mesh-sockets-and-pivot-offsets
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:MeshPipeline
  */
+
 /**
  * @begin check-static-mesh-sockets-and-pivot-offsets
  * @summary Checks static meshes under /Game/Gameplay/Interactables for bounds origins far from local zero and missing Attach_Interact sockets.

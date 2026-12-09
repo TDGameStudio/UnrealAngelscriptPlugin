@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Sweeps a standard character capsule through tagged doorway markers to verify unobstructed passage clearance.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * verify-doorway-capsule-clearance
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin verify-doorway-capsule-clearance
  * @summary Performs horizontal capsule sweeps across Doorway tagged actors and reports any blocking frame or prop geometry.

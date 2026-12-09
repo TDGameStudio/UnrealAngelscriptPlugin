@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Compiles Blueprints under /Game/Blueprints and reports compile errors, warnings, and failing K2Nodes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-blueprint-compile-errors-and-warnings
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-blueprint-compile-errors-and-warnings
  * @summary Compiles Blueprints under /Game/Blueprints via BlueprintAudit::CompileWithReport and summarizes error and warning counts.

@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits tactical flanking ring slot occupancy around combat targets for duplicate claims, off-navmesh slots, and melee starvation.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AI
- * @topic Cap:RuntimeDeepDebug
- *
- * check-ai-flanking-slot-occupancy
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AI, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-ai-flanking-slot-occupancy
  * @summary Evaluates per-target flanking rings via AISquadDebug to catch multiple agents assigned to one flanking sector or attackers waiting beyond starvation thresholds.

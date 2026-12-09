@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detect production assets outside /Game/Developers that reference packages inside /Game/Developers, preventing sandbox leakage into builds.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-developers-folder-leakage-references
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-developers-folder-leakage-references
  * @summary Inspect referencers of all packages under /Game/Developers and flag any non-developer package depending on them.

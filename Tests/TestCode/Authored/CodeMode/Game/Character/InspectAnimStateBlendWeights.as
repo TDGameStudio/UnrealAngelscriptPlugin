@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspect live FAnimNode_StateMachine active states and transition blend weights via Clang-bound AnimDebug::GetStateMachineStates.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * inspect-anim-state-blend-weights
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin inspect-anim-state-blend-weights
  * @summary Queries active animation state machines on live characters and flags states stuck mid-transition or with non-normalized blend weights.

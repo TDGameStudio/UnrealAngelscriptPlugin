@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Verify AController and APlayerController headless rotation, possession, view target, input, and camera/cheat queries.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, GameFramework, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin controller-possession-and-rotation
  * @summary Verify AController control rotation, possession, view target, line-of-sight, and player controller flags.
@@ -80,6 +79,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin player-controller-headless-subset
  * @summary Verify APlayerController view target blend, rotation input, key state queries, spectator/HUD access, and camera/force-feedback calls.

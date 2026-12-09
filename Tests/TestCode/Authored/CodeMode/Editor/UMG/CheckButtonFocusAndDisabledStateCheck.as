@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit UButton widgets in UUserWidget trees for non-focusable interactive states, empty content slots, and disabled visibility conflicts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- *
- * check-button-focus-and-disabled-state-check
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-button-focus-and-disabled-state-check
  * @summary Inspects UButton instances across WidgetBlueprint CDOs for missing child content, non-focusable flags, and disabled hit-testing.

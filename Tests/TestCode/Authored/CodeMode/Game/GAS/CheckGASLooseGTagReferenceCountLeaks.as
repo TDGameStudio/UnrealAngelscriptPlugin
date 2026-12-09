@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits loose GameplayTag reference counts on UAbilitySystemComponents to detect leaked AddLooseGameplayTag stacks.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- * @topic Cap:GAS
- *
- * check-gas-loose-g-tag-reference-count-leaks
+ * @topic CodeMode, GameHost, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug, Cap:GAS
  */
+
 /**
  * @begin check-gas-loose-g-tag-reference-count-leaks
  * @summary Inspects FGameplayTagCountContainer loose tag counts across live ASCs to flag excessive refcount stacking or negative counts.

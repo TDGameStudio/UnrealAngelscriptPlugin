@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects playback range gaps, overlapping camera cuts, and unbound camera bindings on LevelSequence CameraCutTracks.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * detect-camera-cut-track-gaps-and-overlaps
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin detect-camera-cut-track-gaps-and-overlaps
  * @summary Inspects UMovieSceneCameraCutTrack sections in each LevelSequence to flag black-frame gaps, overlaps, and invalid camera IDs.

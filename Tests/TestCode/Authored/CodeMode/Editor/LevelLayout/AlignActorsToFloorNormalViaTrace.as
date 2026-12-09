@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Tilts tagged surface-aligned actors so their up axis matches the underlying floor normal while preserving heading.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * align-actors-to-floor-normal-via-trace
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin align-actors-to-floor-normal-via-trace
  * @summary Traces downward beneath SurfaceAligned actors and computes a quaternion alignment from world up to the hit normal.

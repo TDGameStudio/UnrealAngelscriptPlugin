@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Identify streaming textures currently showing blurry mips where ResidentMips lags behind WantedMips in IStreamingManager.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-texture-wanted-mips-deficit
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-texture-wanted-mips-deficit
  * @summary Iterates streaming texture states to count resident-versus-wanted mip deficits and report the worst blurry textures.

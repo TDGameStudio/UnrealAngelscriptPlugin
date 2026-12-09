@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits UDataAsset hard package dependencies via IAssetRegistry::GetDependencies to catch unintended hard references to heavy art assets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetManagerInspect
- *
- * profile-data-asset-hard-reference-memory-blobs
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetManagerInspect
  */
+
 /**
  * @begin profile-data-asset-hard-reference-memory-blobs
  * @summary Queries hard package dependencies on /Game/Data UDataAsset packages and flags references into Art, Meshes, or Audio directories.

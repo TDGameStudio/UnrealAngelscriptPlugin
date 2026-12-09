@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Scans FMeshDescription vertex positions, normals, and UVs for NaN, infinite, or extreme outlier coordinates that corrupt BVHs and bounding boxes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * detect-nan-and-infinite-mesh-vertices
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin detect-nan-and-infinite-mesh-vertices
  * @summary Checks every vertex position and UV channel in LOD0 FMeshDescription for non-finite floats or coordinates beyond 1,000,000 cm.

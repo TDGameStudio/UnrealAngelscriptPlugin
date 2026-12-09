@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Identifies paper-thin open shell props and thickens them via voxel solidification for clean Lumen distance fields.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GeometryScript
- *
- * apply-voxelize-solidify-thin-shells
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GeometryScript
  */
+
 /**
  * @begin apply-voxelize-solidify-thin-shells
  * @summary Finds thin open-shell DynamicMesh actors with near-zero enclosed volume and applies ApplyMeshSolidify with a 128-voxel grid to create closed SDF-ready geometry.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies fail-closed rejection of a plain non-reflected script class helper in a transient Code Mode module.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic CodeModeNegative
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:GuardReject
- * @topic Cap:TypeDeclarationGuard
- *
- * reject-transient-plain-script-class-helper
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, CodeModeNegative, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:GuardReject, Cap:TypeDeclarationGuard
  */
+
 /**
  * @begin reject-transient-plain-script-class-helper
  * @summary Declares a pure AngelScript helper class with stateful methods in FullSource mode so transient type guards reject it.

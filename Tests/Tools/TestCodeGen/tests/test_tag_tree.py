@@ -164,22 +164,9 @@ class TagTreeTests(unittest.TestCase):
         author = TOOL_ROOT.parents[1] / "TestCode" / "Authored" / "Language" / "Casting" / "ClassHandleCast.as"
         text = author.read_text(encoding="utf-8")
         outline = extract_file_header_outline(text)
-        diagnostics = check_tag_tree(
-            outline,
-            (
-                ("implicit-derived-to-base", None),
-                ("cast-to-parent", None),
-                ("cast-downcast", None),
-                ("cast-downcast-null-guard", "cast-downcast"),
-                ("cast-round-trip", None),
-                ("cast-null-handle", None),
-                ("cast-same-type", None),
-            ),
-            require_tree=True,
-            require_comments=True,
-            source_path="Language/Casting/ClassHandleCast.as",
-        )
-        self.assertEqual([], codes(diagnostics))
+        # Authored files now omit redundant Name // summary TOC lines from file headers.
+        self.assertEqual((), outline)
+        self.assertIn("@parent cast-downcast", text)
 
 
 class TagTreeCliTests(unittest.TestCase):

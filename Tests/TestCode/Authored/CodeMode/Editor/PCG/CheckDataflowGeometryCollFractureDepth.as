@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Scans GeometryCollection assets driven by Dataflow graphs for excessive fracture hierarchy depth, micro-clusters, or missing damage thresholds.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:DataflowCloth
- *
- * check-dataflow-geometry-coll-fracture-depth
+ * @topic CodeMode, EditorHost, Editor, PCG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataflowCloth
  */
+
 /**
  * @begin check-dataflow-geometry-coll-fracture-depth
  * @summary Audits UGeometryCollection assets under /Game/Destruction for fracture piece count budgets, hierarchy depth, and Dataflow link validity.

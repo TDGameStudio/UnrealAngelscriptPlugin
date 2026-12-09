@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits interactive widget ToolTipText properties via FTextInspector to verify StringTable localization coverage.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * check-widget-tooltip-localization-coverage
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-widget-tooltip-localization-coverage
  * @summary Audits interactive widget ToolTipText properties via FTextInspector to verify StringTable localization coverage.

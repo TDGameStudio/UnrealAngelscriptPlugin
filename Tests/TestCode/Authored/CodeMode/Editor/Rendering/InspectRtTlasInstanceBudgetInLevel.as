@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits total Ray Tracing TLAS instance counts in the active level grouped by primitive class and mobility against hardware RT budgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * inspect-rt-tlas-instance-budget-in-level
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin inspect-rt-tlas-instance-budget-in-level
  * @summary Counts visible UPrimitiveComponents with bVisibleInRayTracing enabled and alerts when total TLAS instances exceed the 40,000 budget.

@@ -1,13 +1,8 @@
 /**
- * @version v1
  * @summary Multi-world isolation verification and repeated-evaluation garbage collection hygiene without lingering UObject references.
- * @topic CodeMode
- * @topic CodeModeGame
- *
- * multiworld-identity-and-actor-count
- * multiworld-spawn-scoped-actor
- * repeated-eval-gc-hygiene-pass
+ * @topic CodeMode, GameHost, Game, CodeModeGame
  */
+
 /**
  * @begin multiworld-identity-and-actor-count
  * @summary Statements snippet reporting the currently bound UWorld identity and actor count to prove isolated multi-world routing.
@@ -25,6 +20,7 @@ GetAllActorsOfClass(Actors);
 UE_LOGFMT(LogAngelscript, Log, "Bound world={} actors={}.", ActiveWorld.GetName(), Actors.Num());
 CodeMode::SetResultJson("{" + FString::Format("\"worldName\":\"{}\",\"actorCount\":{}", ActiveWorld.GetName(), Actors.Num()) + "}");
 /** @end */
+
 /**
  * @begin multiworld-spawn-scoped-actor
  * @summary Statements snippet spawning an actor into the explicitly bound world and verifying it belongs to GetCurrentWorld().
@@ -48,6 +44,7 @@ bool bMatchesBoundWorld = (ActorWorld == ActiveWorld);
 UE_LOGFMT(LogAngelscript, Log, "Spawned {} in world {}.", ScopedActor.GetName(), ActiveWorld.GetName());
 CodeMode::SetResultJson("{" + FString::Format("\"worldName\":\"{}\",\"actorName\":\"{}\",\"matchesBoundWorld\":{}", ActiveWorld.GetName(), ScopedActor.GetName(), bMatchesBoundWorld) + "}");
 /** @end */
+
 /**
  * @begin repeated-eval-gc-hygiene-pass
  * @summary Statements snippet allocating temporary transient UObjects and local containers that must become fully collectible after module teardown.

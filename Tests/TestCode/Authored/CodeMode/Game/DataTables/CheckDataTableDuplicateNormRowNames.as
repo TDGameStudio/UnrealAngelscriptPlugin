@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits UDataTable row names for whitespace padding, invalid characters, and normalized case-insensitive key collisions.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:DataTables
- *
- * check-data-table-duplicate-norm-row-names
+ * @topic CodeMode, GameHost, Game, DataTables, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DataTables
  */
+
 /**
  * @begin check-data-table-duplicate-norm-row-names
  * @summary Scans all UDataTable row keys to detect trimmed-whitespace anomalies, spaces in identifiers, and case-folded collisions.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects hidden actors that still have actor ticking or active ticking components enabled, highlighting wasted per-frame CPU work.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-hidden-actors-ticking-comps
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-hidden-actors-ticking-comps
  * @summary Scans all actors where IsHidden() is true and checks whether IsActorTickEnabled() or any UActorComponent tick remains active.

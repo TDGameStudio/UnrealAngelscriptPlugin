@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Arranges tagged hex-tile actors into a staggered honeycomb grid with exact equilateral row spacing.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * arrange-actors-in-staggered-hex-grid
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin arrange-actors-in-staggered-hex-grid
  * @summary Positions HexTile actors across columns and offset odd rows using horizontal hex width and sqrt(3)/2 row pitch.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit WorldSettings KillZ thresholds against PlayerStart elevations, active pawns, and EdgeProbe drop-offs to detect unsafe out-of-bounds traps.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:PlaytestPatrol
- *
- * check-out-of-bounds-kill-z-recovery
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PlaytestPatrol
  */
+
 /**
  * @begin check-out-of-bounds-kill-z-recovery
  * @summary Compares KillZ against active pawn heights and downward traces at EdgeProbe markers to flag unreachable kill volumes or lethal spawn elevations.

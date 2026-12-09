@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates SoundWave platform compression overrides and sample rate caps across Android, iOS, Switch, and PS5 targets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-cross-plat-audio-codec-sample-rate-ovr
+ * @topic CodeMode, EditorHost, Editor, CrossPlatform, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-cross-plat-audio-codec-sample-rate-ovr
  * @summary Inspects /Game/Audio SoundWave assets to enforce <= 24 kHz mobile SFX sample rates, compressed codecs, and streaming on long dialogue or music clips.

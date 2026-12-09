@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects UInterchangeAssetImportData on imported meshes and textures to flag assets whose stored pipeline settings drifted from studio presets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:InterchangeReimport
- *
- * check-ic-asset-import-data-pipeline-ovr
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:InterchangeReimport
  */
+
 /**
  * @begin check-ic-asset-import-data-pipeline-ovr
  * @summary Compares serialized UInterchangePipelineBase properties stored on imported assets against the baseline project pipeline asset.

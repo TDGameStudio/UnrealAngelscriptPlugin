@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Checks out dirty editor packages in source control while skipping files already locked by teammates or marked read-only out of sync.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * batch-checkout-dirty-packages-in-source-control
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin batch-checkout-dirty-packages-in-source-control
  * @summary Collects dirty packages via FEditorFileUtils, verifies ISourceControlModule lock status, and executes batch checkout for eligible files.

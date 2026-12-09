@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Validate runtime loot table DataTables for empty row sets, duplicate row keys, and malformed loot entry naming before drop rolls occur.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:DataTables
- *
- * validate-loot-table-weight-sum-and-drop-rates
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DataTables
  */
+
 /**
  * @begin validate-loot-table-weight-sum-and-drop-rates
  * @summary Loads configured loot UDataTable assets at runtime and validates non-empty row names, unique normalized keys, and tier prefix structure.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits ECVF_ReadOnly console variables across rendering, GC, streaming, and World Partition domains to identify restart-only settings.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-read-only-c-vars-requiring-restart
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-read-only-c-vars-requiring-restart
  * @summary Lists ECVF_ReadOnly CVars in r.*, gc.*, s.*, and wp.* prefixes and identifies which ones were configured via INI or Commandline.

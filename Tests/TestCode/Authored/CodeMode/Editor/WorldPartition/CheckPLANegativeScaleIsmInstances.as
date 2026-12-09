@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects negative-scale or inverted-winding ISM instances inside APackedLevelActor components.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-pla-negative-scale-ism-instances
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-pla-negative-scale-ism-instances
  * @summary Inspects every per-instance transform inside APackedLevelActor ISM components and flags negative scale axes or negative determinant transforms.

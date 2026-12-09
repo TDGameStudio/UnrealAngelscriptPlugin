@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits URendererSettings Working Color Space against project UOpenColorIOConfiguration source spaces to prevent double transforms.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:OpenColorIO
- *
- * check-ocio-working-color-space-project-cfg
+ * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:OpenColorIO
  */
+
 /**
  * @begin check-ocio-working-color-space-project-cfg
  * @summary Compares the engine Working Color Space choice against all project OCIO configurations to ensure each config declares a matching working space.

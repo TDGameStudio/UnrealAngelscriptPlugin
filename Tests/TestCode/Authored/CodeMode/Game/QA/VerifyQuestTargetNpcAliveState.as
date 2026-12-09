@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verify every active quest's required target NPC exists in the live world and is alive to prevent progression soft-locks from missing actors.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * verify-quest-target-npc-alive-state
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin verify-quest-target-npc-alive-state
  * @summary Resolves required NPC tags from active quest objectives against live world characters and flags missing, hidden, or prematurely killed quest targets.

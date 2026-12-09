@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Blueprint subclasses of UBTTask_BlueprintBase to detect execution graphs that override ReceiveExecuteAI without calling FinishExecute.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BPGraph
- *
- * check-bpbt-task-missing-finish-execute-risk
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BPGraph
  */
+
 /**
  * @begin check-bpbt-task-missing-finish-execute-risk
  * @summary Inspects UEdGraph nodes on every Blueprint inheriting from UBTTask_BlueprintBase to flag tasks with ReceiveExecute/ReceiveExecuteAI events that lack FinishExecute or FinishAbort calls.

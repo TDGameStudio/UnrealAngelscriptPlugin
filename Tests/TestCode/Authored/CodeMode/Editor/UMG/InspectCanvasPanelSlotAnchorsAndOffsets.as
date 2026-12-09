@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Inspect UCanvasPanelSlot anchors, offsets, auto-size flags, and ZOrder across UUserWidget trees to catch invalid layouts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- *
- * inspect-canvas-panel-slot-anchors-and-offsets
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect
  */
+
 /**
  * @begin inspect-canvas-panel-slot-anchors-and-offsets
  * @summary Scans UCanvasPanelSlot instances inside WidgetBlueprint CDOs for negative sizes, off-screen offsets, and inverted anchors.

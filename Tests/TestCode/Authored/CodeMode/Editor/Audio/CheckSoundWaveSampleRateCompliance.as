@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits SoundWave assets under /Game/Audio for non-standard sample rates that violate platform audio budgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AudioPipeline
- * @topic Cap:ClangAutoBind
- *
- * check-sound-wave-sample-rate-compliance
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AudioPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-sound-wave-sample-rate-compliance
  * @summary Checks SoundWave platform sample rates against category limits for Music, Dialogue, and SFX assets.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects StateTree transition loops and high-frequency state oscillations via StateTreeDebug::GetActiveStates.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * detect-state-tree-transition-loops
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin detect-state-tree-transition-loops
  * @summary Analyzes recent transition counts and repeated state-pair bounces across all UStateTreeComponents to surface transition loops.

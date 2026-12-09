@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits GenericTeamId assignments across all AIControllers via Clang C++ interface bindings to catch unassigned NoTeam bots.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * detect-ai-controller-team-id-misconfiguration
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin detect-ai-controller-team-id-misconfiguration
  * @summary Queries IGenericTeamAgentInterface::GetGenericTeamId on every AAIController to report team distribution and NoTeam (255) leaks.

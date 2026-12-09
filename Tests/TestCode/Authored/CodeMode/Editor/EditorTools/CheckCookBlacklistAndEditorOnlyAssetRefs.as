@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verifies that EditorUtilityWidgetBlueprint and EditorUtilityBlueprint assets under /Game have zero runtime referencers before packaging.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-cook-blacklist-and-editor-only-asset-refs
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-cook-blacklist-and-editor-only-asset-refs
  * @summary Finds EditorUtility assets in /Game and queries AssetRegistry referencers to ensure no runtime asset pulls editor utilities into cook.

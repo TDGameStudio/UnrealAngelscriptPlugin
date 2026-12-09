@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verifies the level atmosphere stack for missing prerequisites or duplicate singleton sky actors.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * validate-sky-atmo-and-volumetric-cloud-pairing
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin validate-sky-atmo-and-volumetric-cloud-pairing
  * @summary Counts directional lights, sky lights, sky atmospheres, volumetric clouds, and height fog to detect incomplete or duplicated sky rigs.

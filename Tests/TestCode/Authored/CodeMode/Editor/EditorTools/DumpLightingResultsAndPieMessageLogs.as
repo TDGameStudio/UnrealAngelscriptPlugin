@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Queries LightingResults and PIE FMessageLog channels to surface unbuilt lighting warnings, lightmap UV overlaps, and runtime PIE errors.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * dump-lighting-results-and-pie-message-logs
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin dump-lighting-results-and-pie-message-logs
  * @summary Reads LightingResults and PIE message logs, counts overlapping UV and Accessed None issues, and emits a structured summary.

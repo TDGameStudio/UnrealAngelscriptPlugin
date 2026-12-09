@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Spawns an evenly spaced corridor of navigation waypoint target points between two tagged anchor actors.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * spawn-waypoint-corridor-along-anchor-span
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin spawn-waypoint-corridor-along-anchor-span
  * @summary Locates CorridorStart and CorridorEnd anchor actors and interpolates ATargetPoint waypoints between them.

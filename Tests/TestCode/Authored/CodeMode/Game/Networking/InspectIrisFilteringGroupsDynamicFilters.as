@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspect Iris dynamic filters such as UNetObjectGridFilter and UNetObjectConnectionFilter across replicated actors.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-iris-filtering-groups-dynamic-filters
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-iris-filtering-groups-dynamic-filters
  * @summary Tally Iris filter assignments by filter name and flag spatial actors accidentally left unfiltered as AlwaysRelevant.

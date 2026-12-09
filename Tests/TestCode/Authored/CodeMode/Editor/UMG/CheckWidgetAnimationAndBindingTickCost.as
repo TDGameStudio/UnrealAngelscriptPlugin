@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits WidgetBlueprints for per-frame UMG property delegate bindings that cause Slate tick and paint overhead.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * check-widget-animation-and-binding-tick-cost
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-widget-animation-and-binding-tick-cost
  * @summary Audits WidgetBlueprints for per-frame UMG property delegate bindings that cause Slate tick and paint overhead.

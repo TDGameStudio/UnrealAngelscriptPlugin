@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detect high-frequency Reliable NetMulticast RPCs that stall actor channels on packet-lossy clients.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * detect-reliable-multicast-abuse
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin detect-reliable-multicast-abuse
  * @summary Scan live replicated actor UFunctions and dispatch counters for Reliable NetMulticast RPCs firing repeatedly during gameplay.

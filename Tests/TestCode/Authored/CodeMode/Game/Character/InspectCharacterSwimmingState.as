@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit swimming characters and water physics volume consistency including buoyancy, swim speed, and braking parameters.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:CharacterMovement
- *
- * inspect-character-swimming-state
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CharacterMovement
  */
+
 /**
  * @begin inspect-character-swimming-state
  * @summary Inspects characters in MOVE_Swimming or inside water APhysicsVolumes and flags mismatched water-volume flags or zero buoyancy/swim speed.

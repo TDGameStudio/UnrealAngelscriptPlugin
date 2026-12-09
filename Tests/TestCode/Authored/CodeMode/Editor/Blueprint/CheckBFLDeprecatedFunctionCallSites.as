@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Cross-references deprecated UBlueprintFunctionLibrary functions against UK2Node_CallFunction call sites across project Blueprints.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BPGraph
- *
- * check-bfl-deprecated-function-call-sites
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BPGraph
  */
+
 /**
  * @begin check-bfl-deprecated-function-call-sites
  * @summary Collects UFunction entries carrying DeprecatedFunction metadata on BlueprintFunctionLibrary subclasses and counts active Blueprint callers.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit runtime garbage collection console variables against recommended production memory and hitch-prevention thresholds.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ConsoleCVar
- *
- * validate-gcc-var-configuration
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ConsoleCVar
  */
+
 /**
  * @begin validate-gcc-var-configuration
  * @summary Reads key gc.* FConsoleVariable values at runtime and reports misconfigured clustering, parallel GC, or purge interval settings.

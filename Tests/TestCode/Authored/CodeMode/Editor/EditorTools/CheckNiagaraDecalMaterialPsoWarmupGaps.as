@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Cross-references /Game Niagara systems and deferred decal materials against FShaderPipelineCache to detect first-frame VFX hitch gaps.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-niagara-decal-material-pso-warmup-gaps
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-niagara-decal-material-pso-warmup-gaps
  * @summary Collects materials referenced by NiagaraSystem assets and flags those absent from the bundled PSO cache.

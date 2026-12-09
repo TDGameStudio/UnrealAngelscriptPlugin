@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects interactive widget style brushes configured to draw without a valid texture or material resource.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * detect-broken-or-missing-brush-resources
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin detect-broken-or-missing-brush-resources
  * @summary Detects interactive widget style brushes configured to draw without a valid texture or material resource.

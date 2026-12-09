@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit native heap allocator fragmentation by comparing OS-committed memory against active allocated bytes and internal waste.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-malloc-binned-fragmentation
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-malloc-binned-fragmentation
  * @summary Queries FPlatformMemory::GetAllocatorStats() for Binned/Mimalloc OS committed bytes, used bytes, and waste percentage.

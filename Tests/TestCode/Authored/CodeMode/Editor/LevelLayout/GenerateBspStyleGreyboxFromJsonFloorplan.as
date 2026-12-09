@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Generates watertight BSP-style room shells with boolean doorway and window cutouts from an AI floorplan layout via GeometryScript internals.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- * @topic Cap:EditorLevelEditing
- *
- * generate-bsp-style-greybox-from-json-floorplan
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription, Cap:EditorLevelEditing
  */
+
 /**
  * @begin generate-bsp-style-greybox-from-json-floorplan
  * @summary Uses engine-internal UDynamicMesh boolean subtraction to carve hollow room interiors and portal openings directly from a structured room plan.

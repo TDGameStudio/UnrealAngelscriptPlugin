@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits level actor labels against studio naming conventions, flagging default engine labels, padding spaces, and excessive length.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * validate-actor-naming-conventions
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin validate-actor-naming-conventions
  * @summary Checks GetActorNameOrLabel for default engine prefixes, leading or trailing whitespace, and labels exceeding 64 characters.

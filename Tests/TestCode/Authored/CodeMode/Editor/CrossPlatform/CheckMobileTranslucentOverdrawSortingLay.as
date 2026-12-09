@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects level primitive components using translucent or additive materials to flag large screen-coverage overdraw risks and sort-priority collisions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ActorScene
- *
- * check-mobile-translucent-overdraw-sorting-lay
+ * @topic CodeMode, EditorHost, Editor, CrossPlatform, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ActorScene
  */
+
 /**
  * @begin check-mobile-translucent-overdraw-sorting-lay
  * @summary Evaluates UPrimitiveComponent bounds and material BlendModes in the active level to detect oversized mobile translucent surfaces and unconfigured TranslucencySortPriority.

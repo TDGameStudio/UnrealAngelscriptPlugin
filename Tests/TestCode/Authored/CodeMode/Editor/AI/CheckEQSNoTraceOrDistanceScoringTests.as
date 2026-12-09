@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UEnvQuery options to flag generators that lack any UEnvQueryTest or omit spatial distance, pathfinding, or visibility trace tests.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EQSInspect
- *
- * check-eqs-no-trace-or-distance-scoring-tests
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EQSInspect
  */
+
 /**
  * @begin check-eqs-no-trace-or-distance-scoring-tests
  * @summary Inspects UEnvQueryOption::Tests across all EQS assets under /Game to catch options with zero tests or missing spatial distance, trace, and pathfinding evaluation.

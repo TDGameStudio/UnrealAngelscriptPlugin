@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects PCG hierarchical generation settings and HiGen grid size nodes to catch mismatched cell sizes on open-world graphs.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:PCGGraph
- *
- * check-pcg-runtime-hierarchical-generation-gri
+ * @topic CodeMode, EditorHost, Editor, PCG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PCGGraph
  */
+
 /**
  * @begin check-pcg-runtime-hierarchical-generation-gri
  * @summary Audits UPCGGraph HiGen enablement and UPCGHiGenGridSizeSettings transitions for invalid coarse-to-fine grid ratios.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit live player achievement progress and monotonic lifetime stat counters to detect negative values, regressions, or >100% progress.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-stat-counter-monotonicity
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-stat-counter-monotonicity
  * @summary Compares live monotonic stat counters and achievement percentages via StatsDebug against session watermarks to catch counter rollbacks or NaN progress.

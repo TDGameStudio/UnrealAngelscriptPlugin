@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits all runtime ULevelStreaming instances for illegal state-machine combinations between loaded, visible, and requested flags.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:LevelStreaming
- *
- * validate-stream-level-state-machine-consist
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:LevelStreaming
  */
+
 /**
  * @begin validate-stream-level-state-machine-consist
  * @summary Iterates World.GetStreamingLevels() at runtime to detect inconsistent loaded, visible, and null ULevel states.

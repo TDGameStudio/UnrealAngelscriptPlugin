@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Classifies every AActor subclass by implementation origin across AngelScript, Blueprint, and native C++.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * classify-actor-origin-as-vs-bp-vs-cpp
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin classify-actor-origin-as-vs-bp-vs-cpp
  * @summary Categorizes AActor subclasses into AngelScript, Blueprint, or C++ origins and reports per-module counts.

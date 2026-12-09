@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Dynamic delegate reentrant Broadcast across chained events.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, Features, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin copy-isolation-and-reentrant-broadcast
  * @summary Verify chained reentrant Broadcast and multi-round dispatch.

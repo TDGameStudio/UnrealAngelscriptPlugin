@@ -1,11 +1,8 @@
 /**
- * @version v1
  * @summary Compile-fail cases for DefiniteAssignment.
- * @topic Language
- * @topic Operators
- *
- * invalid-unassigned-read    // Reading a local that is not definitely assigned is invalid.
+ * @topic Language, Operators, CoreHost, CompileFail
  */
+
 /**
  * @begin invalid-unassigned-read
  * @summary Reading a local that is not definitely assigned is invalid.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies fail-closed rejection of a reflected USTRUCT(BlueprintType) declaration in a transient Code Mode module.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic CodeModeNegative
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:GuardReject
- * @topic Cap:TypeDeclarationGuard
- *
- * reject-transient-ustruct-blueprint-type
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, CodeModeNegative, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:GuardReject, Cap:TypeDeclarationGuard
  */
+
 /**
  * @begin reject-transient-ustruct-blueprint-type
  * @summary Declares a reflected USTRUCT record in FullSource mode so transient module type guards block struct registration fail-closed.

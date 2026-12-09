@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits fixed-width SizeBox text containers for German and Russian localization expansion clipping risk.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * check-localization-expansion-headroom
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-localization-expansion-headroom
  * @summary Audits fixed-width SizeBox text containers for German and Russian localization expansion clipping risk.

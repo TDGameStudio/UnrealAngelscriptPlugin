@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Configures a harsh desert midday lighting rig with steep high-lux sun, warm dust haze fog, and high-EV exposure compensation.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- * @topic Cap:EditorLevelEditing
- *
- * configure-desert-harsh-midday-lighting-rig
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:EditorLevelEditing
  */
+
 /**
  * @begin configure-desert-harsh-midday-lighting-rig
  * @summary Sets a razor-sharp 74-degree overhead desert sun with tight shadow cascades, dusty SkyAtmosphere Mie scattering, warm sand-albedo SkyLight bounce, ochre height fog, and sunny-16 exposure clamp.

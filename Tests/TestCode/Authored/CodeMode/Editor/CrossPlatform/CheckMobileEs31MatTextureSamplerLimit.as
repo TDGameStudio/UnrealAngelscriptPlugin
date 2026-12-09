@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Materials under /Game/Mobile for ES3.1 and Vulkan Mobile Forward Shading texture sampler counts exceeding the hardware 8-sampler limit.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-mobile-es31-mat-texture-sampler-limit
+ * @topic CodeMode, EditorHost, Editor, CrossPlatform, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-mobile-es31-mat-texture-sampler-limit
  * @summary Queries MaterialAudit::GetShaderStats for ES3_1 feature level to flag materials exceeding 8 unique texture samplers or lacking shared sampler wrap sources.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Buckets world actors into a 2D spatial grid heatmap to detect over-dense streaming cells.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-wp-spatial-grid-density-heatmap
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-wp-spatial-grid-density-heatmap
  * @summary Quantizes actor locations into 256-meter grid cells and flags hotspot cells exceeding the per-cell actor budget.

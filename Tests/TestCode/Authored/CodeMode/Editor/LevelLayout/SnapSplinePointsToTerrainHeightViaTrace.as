@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Snaps tagged terrain-hugging spline control points vertically onto underlying ground geometry with a configurable clearance offset.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * snap-spline-points-to-terrain-height-via-trace
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin snap-spline-points-to-terrain-height-via-trace
  * @summary Traces downward from each control point on TerrainHugSpline actors, updates point Z height with clearance offset, calls UpdateSpline, and logs max vertical shift.

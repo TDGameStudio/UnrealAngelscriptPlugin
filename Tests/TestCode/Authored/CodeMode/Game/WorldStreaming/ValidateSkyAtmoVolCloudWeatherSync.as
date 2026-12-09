@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits runtime sky atmosphere and volumetric cloud actors against the active WeatherManager preset via property reflection.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- *
- * validate-sky-atmo-vol-cloud-weather-sync
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
+
 /**
  * @begin validate-sky-atmo-vol-cloud-weather-sync
  * @summary Reads active weather preset properties on WeatherManager and compares them against ASkyAtmosphere and AVolumetricCloud runtime parameters.

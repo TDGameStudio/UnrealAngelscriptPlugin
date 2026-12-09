@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Nested TSet<TMap<int, int>> as a UPROPERTY is rejected.
- * @topic Containers
- *
- * OfMapsProperty
+ * @topic Containers, TSet, GameHost, CompileFail
  */
+
 /**
  * @begin OfMapsProperty
  * @summary Nested TSet<TMap<int, int>> as a UPROPERTY is rejected.
- * @topic Containers
  */
 UCLASS()
 class UTSetOfMapsPropertyReject : UObject

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits registered UEnum metadata for bitflag consistency, entry counts, and missing display names via reflection bridge APIs.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- * @topic Cap:ClangAutoBind
- *
- * check-u-enum-bitflag-display-name-coverage
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-u-enum-bitflag-display-name-coverage
  * @summary Enumerates reflected UEnum descriptors to verify bitflag power-of-two values and flag enums missing editor display names.

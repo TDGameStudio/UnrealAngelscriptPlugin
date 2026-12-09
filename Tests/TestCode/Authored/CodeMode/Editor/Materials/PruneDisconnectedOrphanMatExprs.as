@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Prunes disconnected orphan material expressions unreachable from any active material output property while preserving comment boxes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MaterialEditing
- *
- * prune-disconnected-orphan-mat-exprs
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MaterialEditing
  */
+
 /**
  * @begin prune-disconnected-orphan-mat-exprs
  * @summary Performs backward reachability from all active EMaterialProperty pins and deletes unreachable non-comment expressions via DeleteMaterialExpression.

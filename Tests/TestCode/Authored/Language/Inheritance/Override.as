@@ -1,18 +1,11 @@
 /**
- * @version v1
  * @summary Derived methods marked override replace matching base methods.
- * @topic Language
- * @topic Inheritance
- *
- * method-override           // Calling the derived object runs the override.
- * override-with-argument    // A one-argument override matches the base arity and returns 4.
- * three-level-override      // Calling Value on the leaf runs the leaf override and returns 3.
- * middle-override           // Calling Value on a middle instance runs the middle override and returns 2.
+ * @topic Language, Inheritance, CoreHost, Positive, JIT
  */
+
 /**
  * @begin method-override
  * @summary Calling the derived object runs the override.
- * @topic Inheritance
  */
 class ABase
 {
@@ -36,10 +29,10 @@ int UseOverride()
 	return Object.Value();
 }
 /** @end */
+
 /**
  * @begin override-with-argument
  * @summary A one-argument override matches the base arity and returns 4.
- * @topic Inheritance
  */
 class ABase
 {
@@ -63,10 +56,10 @@ int UseMatchingArity()
 	return Object.Value(3);
 }
 /** @end */
+
 /**
  * @begin three-level-override
  * @summary Calling Value on the leaf runs the leaf override and returns 3.
- * @topic Inheritance
  */
 class ARoot
 {
@@ -98,10 +91,10 @@ int UseLeaf()
 	return Object.Value();
 }
 /** @end */
+
 /**
  * @begin middle-override
  * @summary Calling Value on a middle instance runs the middle override and returns 2.
- * @topic Inheritance
  */
 class ARoot
 {

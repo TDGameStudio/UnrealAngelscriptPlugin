@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detect unpossessed and orphaned APawn instances still active or ticking in the current runtime world.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:GameplayFramework
- *
- * detect-unpossessed-and-orphaned-pawns
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:GameplayFramework
  */
+
 /**
  * @begin detect-unpossessed-and-orphaned-pawns
  * @summary Scans all APawn actors to separate possessed pawns from unpossessed pawns that remain visible, ticking, or holding stale player states.

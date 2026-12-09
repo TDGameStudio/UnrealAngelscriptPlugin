@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit active FStreamableManager handles and AsyncLoading objects in GUObjectArray to detect unreleased async load memory pins.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-async-load-and-stream-handles
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-async-load-and-stream-handles
  * @summary Counts objects with Async or AsyncLoading internal flags and queries active FStreamableManager handle counts and retained asset paths.

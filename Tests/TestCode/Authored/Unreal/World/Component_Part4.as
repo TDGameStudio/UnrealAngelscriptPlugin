@@ -1,13 +1,11 @@
 /**
- * @version v1
  * @summary Component fixture suite part 4 split from Component.as.
- * @topic Unreal
- * @topic World
+ * @topic Unreal, World, GameHost, Positive
  */
+
 /**
  * @begin get-all-components
  * @summary GetAllComponents filling and storing arrays by class. C++ calls the entrypoints by name and inspects the stored arrays, so both the entrypoint names and the stored-array property names are part of the contract and are.
- * @topic Component
  */
 UCLASS()
 class UTestCompA : USceneComponent
@@ -19,13 +17,7 @@ class UTestCompB : USceneComponent
 {
 }
 
-/**
- * The derived component that the base-class queries must also resolve.
- *
- * @Covers Component.GetAllComponents
- * @Inputs none
- * @Return a component derived from UTestCompB
- */
+// The derived component that the base-class queries must also resolve.
 UCLASS()
 class UTestCompDerivedB : UTestCompB
 {
@@ -64,148 +56,70 @@ class ATestActorGetAllComponents : AActor
 	UPROPERTY()
 	TArray<UActorComponent> LastBillboardsForCpp;
 
-	/**
-	 * Return the root component to C++.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.GetAllComponents
-	 * @Inputs none
-	 * @Return CompA, or null before the actor is spawned
-	 */
+	// Return the root component to C++.
 	UFUNCTION()
 	UActorComponent ReturnRootForCpp()
 	{
 		return CompA;
 	}
 
-	/**
-	 * Return the derived component to C++.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.GetAllComponents
-	 * @Inputs none
-	 * @Return DerivedB, or null before the actor is spawned
-	 */
+	// Return the derived component to C++.
 	UFUNCTION()
 	UActorComponent ReturnDerivedForCpp()
 	{
 		return DerivedB;
 	}
 
-	/**
-	 * Fill an array with every actor component.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.GetAllComponents
-	 * @Inputs an array to fill
-	 * @Return every UActorComponent in the actor
-	 * @Param OutComponents the array to fill
-	 */
+	// Fill an array with every actor component.
 	UFUNCTION()
 	void FillAllActorComponentsForCpp(TArray<UActorComponent>& OutComponents)
 	{
 		GetAllComponents(UActorComponent::StaticClass(), OutComponents);
 	}
 
-	/**
-	 * Fill an array with every scene component.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.GetAllComponents
-	 * @Inputs an array to fill
-	 * @Return every USceneComponent in the actor
-	 * @Param OutComponents the array to fill
-	 */
+	// Fill an array with every scene component.
 	UFUNCTION()
 	void FillAllSceneComponentsForCpp(TArray<UActorComponent>& OutComponents)
 	{
 		GetAllComponents(USceneComponent::StaticClass(), OutComponents);
 	}
 
-	/**
-	 * Fill an array with every component of the B family, derived ones included.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.GetAllComponents
-	 * @Inputs an array to fill
-	 * @Return every UTestCompB in the actor
-	 * @Param OutComponents the array to fill
-	 */
+	// Fill an array with every component of the B family, derived ones included.
 	UFUNCTION()
 	void FillBFamilyForCpp(TArray<UActorComponent>& OutComponents)
 	{
 		GetAllComponents(UTestCompB::StaticClass(), OutComponents);
 	}
 
-	/**
-	 * Fill an array with only the derived B components.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.GetAllComponents
-	 * @Inputs an array to fill
-	 * @Return every UTestCompDerivedB in the actor
-	 * @Param OutComponents the array to fill
-	 */
+	// Fill an array with only the derived B components.
 	UFUNCTION()
 	void FillDerivedBOnlyForCpp(TArray<UActorComponent>& OutComponents)
 	{
 		GetAllComponents(UTestCompDerivedB::StaticClass(), OutComponents);
 	}
 
-	/**
-	 * Fill an array with the billboard components.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.GetAllComponents
-	 * @Inputs an array to fill
-	 * @Return every UBillboardComponent in the actor
-	 * @Param OutComponents the array to fill
-	 */
+	// Fill an array with the billboard components.
 	UFUNCTION()
 	void FillBillboardsForCpp(TArray<UActorComponent>& OutComponents)
 	{
 		GetAllComponents(UBillboardComponent::StaticClass(), OutComponents);
 	}
 
-	/**
-	 * Fill an array with static mesh components, of which the actor has none.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.GetAllComponents
-	 * @Inputs an array to fill
-	 * @Return an empty array
-	 * @Param OutComponents the array to fill
-	 * @Boundary no matching class
-	 */
+	// Fill an array with static mesh components, of which the actor has none.
 	UFUNCTION()
 	void FillNoStaticMeshMatchesForCpp(TArray<UActorComponent>& OutComponents)
 	{
 		GetAllComponents(UStaticMeshComponent::StaticClass(), OutComponents);
 	}
 
-	/**
-	 * Append the billboard components onto an existing array.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.GetAllComponents
-	 * @Inputs an array to append onto
-	 * @Return the billboards appended to whatever the array already held
-	 * @Param OutComponents the array to append onto
-	 */
+	// Append the billboard components onto an existing array.
 	UFUNCTION()
 	void AppendBillboardsForCpp(TArray<UActorComponent>& OutComponents)
 	{
 		GetAllComponents(UBillboardComponent::StaticClass(), OutComponents);
 	}
 
-	/**
-	 * Store three query results on the actor so C++ can inspect them afterwards.
-	 *
-	 * @Kind Action
-	 * @Covers Component.GetAllComponents
-	 * @Inputs none
-	 * @Return LastBFamilyForCpp, LastAllComponentsForCpp and LastBillboardsForCpp refilled
-	 */
+	// Store three query results on the actor so C++ can inspect them afterwards.
 	UFUNCTION()
 	void StoreArraysForCpp()
 	{
@@ -219,15 +133,7 @@ class ATestActorGetAllComponents : AActor
 		GetAllComponents(UBillboardComponent::StaticClass(), LastBillboardsForCpp);
 	}
 
-	/**
-	 * Observe that a locally constructed actor has stored nothing and holds no components.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.GetAllComponents
-	 * @Inputs an actor that has not been spawned
-	 * @Return true when all three arrays are empty and both lookups return null
-	 * @Boundary null default components
-	 */
+	// Observe that a locally constructed actor has stored nothing and holds no components.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -258,15 +164,7 @@ class ATestActorGetAllComponents : AActor
 		return ReturnDerivedForCpp() == nullptr;
 	}
 
-	/**
-	 * Observe that querying for a class the actor does not have yields nothing.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.GetAllComponents
-	 * @Inputs an actor without any static mesh component
-	 * @Return true when the filled array is empty
-	 * @Boundary no matching class
-	 */
+	// Observe that querying for a class the actor does not have yields nothing.
 	UFUNCTION()
 	bool NoStaticMeshEmpty()
 	{
@@ -276,10 +174,10 @@ class ATestActorGetAllComponents : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin get-component
  * @summary GetComponent by class and by name, including the missing-name, missing-class and wrong-class vectors that must all return null. C++ calls the entrypoints by name, so the names are part of the contract and are kept.
- * @topic Component
  */
 UCLASS()
 class UTestActorGetComponentMissing : UActorComponent
@@ -298,116 +196,56 @@ class ATestActorGetComponent : AActor
 	UPROPERTY(DefaultComponent, Attach = RootScene)
 	UBillboardComponent Billboard;
 
-	/**
-	 * Resolve the first scene component by class for C++.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.GetComponent
-	 * @Inputs none
-	 * @Return the first USceneComponent, or null before the actor is spawned
-	 */
+	// Resolve the first scene component by class for C++.
 	UFUNCTION()
 	UActorComponent FindFirstSceneByClassForCpp()
 	{
 		return GetComponent(USceneComponent::StaticClass());
 	}
 
-	/**
-	 * Resolve the static mesh component by class for C++.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.GetComponent
-	 * @Inputs none
-	 * @Return the UStaticMeshComponent, or null before the actor is spawned
-	 */
+	// Resolve the static mesh component by class for C++.
 	UFUNCTION()
 	UActorComponent FindMeshByClassForCpp()
 	{
 		return GetComponent(UStaticMeshComponent::StaticClass());
 	}
 
-	/**
-	 * Resolve the root by both class and name for C++.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.GetComponent
-	 * @Inputs none
-	 * @Return the component named RootScene, or null before the actor is spawned
-	 */
+	// Resolve the root by both class and name for C++.
 	UFUNCTION()
 	UActorComponent FindRootByClassAndNameForCpp()
 	{
 		return GetComponent(USceneComponent::StaticClass(), FName("RootScene"));
 	}
 
-	/**
-	 * Resolve the mesh through its parent class rather than its own for C++.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.GetComponent
-	 * @Inputs none
-	 * @Return the component named Mesh found as a USceneComponent
-	 */
+	// Resolve the mesh through its parent class rather than its own for C++.
 	UFUNCTION()
 	UActorComponent FindMeshByParentClassAndNameForCpp()
 	{
 		return GetComponent(USceneComponent::StaticClass(), FName("Mesh"));
 	}
 
-	/**
-	 * Resolve the billboard under a type it does not have, which must not resolve.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.GetComponent
-	 * @Inputs none
-	 * @Return null
-	 * @Boundary wrong class
-	 */
+	// Resolve the billboard under a type it does not have, which must not resolve.
 	UFUNCTION()
 	UActorComponent FindBillboardWithWrongClassForCpp()
 	{
 		return GetComponent(UStaticMeshComponent::StaticClass(), FName("Billboard"));
 	}
 
-	/**
-	 * Resolve a name the actor does not carry, which must not resolve.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.GetComponent
-	 * @Inputs none
-	 * @Return null
-	 * @Boundary missing name
-	 */
+	// Resolve a name the actor does not carry, which must not resolve.
 	UFUNCTION()
 	UActorComponent FindMissingSceneByNameForCpp()
 	{
 		return GetComponent(USceneComponent::StaticClass(), FName("MissingScene"));
 	}
 
-	/**
-	 * Resolve a class the actor does not carry, which must not resolve.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.GetComponent
-	 * @Inputs none
-	 * @Return null
-	 * @Boundary missing class
-	 */
+	// Resolve a class the actor does not carry, which must not resolve.
 	UFUNCTION()
 	UActorComponent FindMissingComponentByClassForCpp()
 	{
 		return GetComponent(UTestActorGetComponentMissing::StaticClass());
 	}
 
-	/**
-	 * Observe that a locally constructed actor has none of the three components.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.GetComponent
-	 * @Inputs an actor that has not been spawned
-	 * @Return true when all three handles are null
-	 * @Boundary null default components
-	 */
+	// Observe that a locally constructed actor has none of the three components.
 	UFUNCTION()
 	bool DefaultNull()
 	{
@@ -422,15 +260,7 @@ class ATestActorGetComponent : AActor
 		return Billboard == nullptr;
 	}
 
-	/**
-	 * Observe that the three negative lookups all return null.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.GetComponent
-	 * @Inputs an actor with a billboard but no static mesh and no missing names
-	 * @Return true when all three negative lookups return null
-	 * @Boundary wrong class, missing name, missing class
-	 */
+	// Observe that the three negative lookups all return null.
 	UFUNCTION()
 	bool MissingAndWrongClassNull()
 	{
@@ -446,10 +276,10 @@ class ATestActorGetComponent : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin get-or-create-component
  * @summary GetOrCreateComponent reusing an existing root versus lazily creating named components. C++ calls the entrypoints by name, so the names are part of the contract and are kept verbatim. The observers cover the.
- * @topic Component
  */
 UCLASS()
 class ATestActorGetOrCreateComponent : AActor
@@ -457,115 +287,56 @@ class ATestActorGetOrCreateComponent : AActor
 	UPROPERTY(DefaultComponent, RootComponent)
 	USceneComponent RootScene;
 
-	/**
-	 * Get the existing root by name for C++.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.GetOrCreateComponent
-	 * @Inputs none
-	 * @Return the existing RootScene, reused rather than recreated
-	 */
+	// Get the existing root by name for C++.
 	UFUNCTION()
 	UActorComponent GetExistingRootByNameForCpp()
 	{
 		return GetOrCreateComponent(USceneComponent::StaticClass(), FName("RootScene"));
 	}
 
-	/**
-	 * Get the existing root by class alone for C++.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.GetOrCreateComponent
-	 * @Inputs none
-	 * @Return the existing scene component, reused rather than recreated
-	 */
+	// Get the existing root by class alone for C++.
 	UFUNCTION()
 	UActorComponent GetExistingRootByClassForCpp()
 	{
 		return GetOrCreateComponent(USceneComponent::StaticClass());
 	}
 
-	/**
-	 * Lazily create a named scene component for C++.
-	 *
-	 * @Kind Action
-	 * @Covers Component.GetOrCreateComponent
-	 * @Inputs none
-	 * @Return the newly created LazyScene component
-	 */
+	// Lazily create a named scene component for C++.
 	UFUNCTION()
 	USceneComponent CreateLazySceneForCpp()
 	{
 		return Cast<USceneComponent>(GetOrCreateComponent(USceneComponent::StaticClass(), FName("LazyScene")));
 	}
 
-	/**
-	 * Look up the lazily created scene again, which must reuse it.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.GetOrCreateComponent
-	 * @Inputs none
-	 * @Return the same LazyScene component rather than a second one
-	 */
+	// Look up the lazily created scene again, which must reuse it.
 	UFUNCTION()
 	UActorComponent GetLazySceneAgainForCpp()
 	{
 		return GetOrCreateComponent(USceneComponent::StaticClass(), FName("LazyScene"));
 	}
 
-	/**
-	 * Lazily create a named billboard component for C++.
-	 *
-	 * @Kind Action
-	 * @Covers Component.GetOrCreateComponent
-	 * @Inputs none
-	 * @Return the newly created LazyBillboard component
-	 */
+	// Lazily create a named billboard component for C++.
 	UFUNCTION()
 	UBillboardComponent CreateLazyBillboardForCpp()
 	{
 		return Cast<UBillboardComponent>(GetOrCreateComponent(UBillboardComponent::StaticClass(), FName("LazyBillboard")));
 	}
 
-	/**
-	 * Look up the lazy billboard through a parent class for C++.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.GetOrCreateComponent
-	 * @Inputs none
-	 * @Return the LazyBillboard component found as a USceneComponent
-	 */
+	// Look up the lazy billboard through a parent class for C++.
 	UFUNCTION()
 	UActorComponent GetLazyBillboardBySceneClassForCpp()
 	{
 		return GetOrCreateComponent(USceneComponent::StaticClass(), FName("LazyBillboard"));
 	}
 
-	/**
-	 * Observe that a locally constructed actor has no root component.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.GetOrCreateComponent
-	 * @Inputs an actor that has not been spawned
-	 * @Return true when RootScene is null
-	 * @Boundary null default component
-	 */
+	// Observe that a locally constructed actor has no root component.
 	UFUNCTION()
 	bool DefaultNull()
 	{
 		return RootScene == nullptr;
 	}
 
-	/**
-	 * Observe that a second instance keeps its own independent null root.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.GetOrCreateComponent
-	 * @Inputs this actor plus a second actor
-	 * @Return true when both roots are null
-	 * @Param Second the other actor, also expected to hold a null root
-	 * @Boundary copy independence
-	 */
+	// Observe that a second instance keeps its own independent null root.
 	UFUNCTION()
 	bool CopyIndependence(ATestActorGetOrCreateComponent Second)
 	{
@@ -581,10 +352,10 @@ class ATestActorGetOrCreateComponent : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin has-begun-play-transitions-in-world
  * @summary A component HasBegunPlay transition observed from inside its own BeginPlay override. C++ spawns the actor and reads the recorded flags and owner by path. The observers cover the local-construct defaults.
- * @topic Component
  */
 UCLASS()
 class UTestComponentLifecycleBeginPlayProbe : UActorComponent
@@ -598,14 +369,9 @@ class UTestComponentLifecycleBeginPlayProbe : UActorComponent
 	UPROPERTY()
 	AActor OwnerAtBeginPlay;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay records that HasBegunPlay is still false while the
 	 * override is running, and captures the owner.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.HasBegunPlayTransitionsInWorld
-	 * @Inputs none
-	 * @Return bSawBeginPlay true, bHadNotBegunPlayInsideOverride true, OwnerAtBeginPlay the owning actor
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -615,15 +381,7 @@ class UTestComponentLifecycleBeginPlayProbe : UActorComponent
 		OwnerAtBeginPlay = GetOwner();
 	}
 
-	/**
-	 * Observe that a locally constructed probe has not begun play.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.HasBegunPlayTransitionsInWorld
-	 * @Inputs a probe that has not begun play
-	 * @Return true when both flags are clear and the owner is null
-	 * @Boundary declared defaults
-	 */
+	// Observe that a locally constructed probe has not begun play.
 	UFUNCTION()
 	bool ProbeDefaultNull()
 	{
@@ -645,15 +403,7 @@ class ATestComponentLifecycleHasBegunPlay : AActor
 	UPROPERTY(DefaultComponent)
 	UTestComponentLifecycleBeginPlayProbe Probe;
 
-	/**
-	 * Observe that a locally constructed actor has no probe component.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.HasBegunPlayTransitionsInWorld
-	 * @Inputs an actor that has not been spawned
-	 * @Return true when Probe is null
-	 * @Boundary null default component
-	 */
+	// Observe that a locally constructed actor has no probe component.
 	UFUNCTION()
 	bool DefaultFalse()
 	{
@@ -661,10 +411,10 @@ class ATestComponentLifecycleHasBegunPlay : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin interface-component-and-input
  * @summary GetComponentsByClass alongside GetInputComponent, EnableInput and DisableInput. C++ calls CheckComponentsAndInput with a spawned player controller and expects 1. The observers cover the local-construct default and the.
- * @topic Component
  */
 UCLASS()
 class UTestActorInterfaceRootComponent : USceneComponent
@@ -685,15 +435,7 @@ class ATestActorInterfaceComponentAndInput : AActor
 	UPROPERTY(DefaultComponent, Attach = RootScene)
 	UTestActorInterfaceExtraComponent ExtraScene;
 
-	/**
-	 * Walk the component queries and the input enable/disable round trip.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.InterfaceComponentAndInput
-	 * @Inputs a player controller to enable input against
-	 * @Return 1 on success; 10, 20, 30, 40 or 50 naming the step that failed
-	 * @Param Controller the controller to enable and then disable input for
-	 */
+	// Walk the component queries and the input enable/disable round trip.
 	UFUNCTION()
 	int CheckComponentsAndInput(APlayerController Controller)
 	{
@@ -732,15 +474,7 @@ class ATestActorInterfaceComponentAndInput : AActor
 		return 1;
 	}
 
-	/**
-	 * Observe that a locally constructed actor has no components and no input component.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.InterfaceComponentAndInput
-	 * @Inputs an actor that has not been spawned
-	 * @Return true when both scene components and the input component are null
-	 * @Boundary null default components
-	 */
+	// Observe that a locally constructed actor has no components and no input component.
 	UFUNCTION()
 	bool DefaultNull()
 	{
@@ -755,15 +489,7 @@ class ATestActorInterfaceComponentAndInput : AActor
 		return GetInputComponent() == nullptr;
 	}
 
-	/**
-	 * Observe the entrypoint result when no controller is supplied.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.InterfaceComponentAndInput
-	 * @Inputs a null player controller
-	 * @Return CheckComponentsAndInput(nullptr)
-	 * @Boundary null controller
-	 */
+	// Observe the entrypoint result when no controller is supplied.
 	UFUNCTION()
 	int NullController()
 	{
@@ -771,10 +497,10 @@ class ATestActorInterfaceComponentAndInput : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin member-object-actor-component-references
  * @summary Member handles for a UObject, an AActor and a UActorComponent, assigned from NewObject, SpawnActor and CreateComponent. C++ verifies the four flags by path. The observers cover the local-construct default and copy.
- * @topic Component
  */
 UCLASS()
 class ACoverageHandleMemberReferenceActor : AActor
@@ -800,14 +526,9 @@ class ACoverageHandleMemberReferenceActor : AActor
 	UPROPERTY()
 	bool ComponentOwnerWorked = false;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay assigns all three member handles and records that each
 	 * one landed where it should.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.MemberObjectActorComponentReferences
-	 * @Inputs none
-	 * @Return all four flags true; the object is outer-ed to this, the actor is not this,
 	 * the component is named and owned by this
 	 */
 	UFUNCTION(BlueprintOverride)
@@ -823,15 +544,7 @@ class ACoverageHandleMemberReferenceActor : AActor
 		ComponentOwnerWorked = MemberComponent != nullptr && MemberComponent.GetOwner() == this;
 	}
 
-	/**
-	 * Observe that a locally constructed actor holds no handles and no flags.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.MemberObjectActorComponentReferences
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when all three handles are null and all flags are clear
-	 * @Boundary local construct
-	 */
+	// Observe that a locally constructed actor holds no handles and no flags.
 	UFUNCTION()
 	bool DefaultNull()
 	{
@@ -862,16 +575,7 @@ class ACoverageHandleMemberReferenceActor : AActor
 		return !ComponentOwnerWorked;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.MemberObjectActorComponentReferences
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this holds both flags and the other stays at its defaults
-	 * @Param Second the other actor, expected to stay at its defaults
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoverageHandleMemberReferenceActor Second)
 	{
@@ -902,10 +606,10 @@ class ACoverageHandleMemberReferenceActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin multiple-shape-components
  * @summary Capsule, box and sphere default components, counted through a UShapeComponent query. C++ verifies the validity flag and the count. The observers cover the local-construct default and copy independence.
- * @topic Component
  */
 UCLASS()
 class ACoverageSpecialMultipleShapesActor : AActor
@@ -925,14 +629,9 @@ class ACoverageSpecialMultipleShapesActor : AActor
 	UPROPERTY()
 	int ShapeComponentCount = 0;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay sizes all three shapes, then counts the shape components
 	 * the actor reports.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.MultipleShapeComponents
-	 * @Inputs three default-attached shape components
-	 * @Return AllComponentsValid true and ShapeComponentCount == 3
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -950,15 +649,7 @@ class ACoverageSpecialMultipleShapesActor : AActor
 		ShapeComponentCount = ShapeComps.Num();
 	}
 
-	/**
-	 * Observe that a locally constructed actor has no shapes and no count.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.MultipleShapeComponents
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when the flag is clear, the count is 0 and all three handles are null
-	 * @Boundary null default components
-	 */
+	// Observe that a locally constructed actor has no shapes and no count.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -981,16 +672,7 @@ class ACoverageSpecialMultipleShapesActor : AActor
 		return SphereComp == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.MultipleShapeComponents
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this holds the counted state and the other stays at zero
-	 * @Param Second the other actor, expected to stay at zero
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoverageSpecialMultipleShapesActor Second)
 	{
@@ -1017,10 +699,10 @@ class ACoverageSpecialMultipleShapesActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin name-and-class-filtering-are-strict
  * @summary GetComponent requiring both a class and a name to agree. C++ runs RunNameClassFilterTest and expects 1. The observers cover the local-construct default and copy independence.
- * @topic Component
  */
 UCLASS()
 class ATestActorComponentManagementNameClassFilter : AActor
@@ -1031,14 +713,9 @@ class ATestActorComponentManagementNameClassFilter : AActor
 	UPROPERTY(DefaultComponent, Attach = RootScene)
 	UStaticMeshComponent MeshScene;
 
-	/**
+	/*
 	 * Walk the four filtering vectors: wrong class, missing name, and both exact
 	 * matches.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.NameAndClassFilteringAreStrict
-	 * @Inputs none
-	 * @Return 1 on success; 10, 20, 30 or 40 naming the step that failed
 	 */
 	UFUNCTION()
 	int RunNameClassFilterTest()
@@ -1068,15 +745,7 @@ class ATestActorComponentManagementNameClassFilter : AActor
 		return 1;
 	}
 
-	/**
-	 * Observe that a locally constructed actor has neither component.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.NameAndClassFilteringAreStrict
-	 * @Inputs an actor that has not been spawned
-	 * @Return true when both scene components are null
-	 * @Boundary null default components
-	 */
+	// Observe that a locally constructed actor has neither component.
 	UFUNCTION()
 	bool DefaultNull()
 	{
@@ -1087,16 +756,7 @@ class ATestActorComponentManagementNameClassFilter : AActor
 		return MeshScene == nullptr;
 	}
 
-	/**
-	 * Observe that a second instance keeps its own independent null handles.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.NameAndClassFilteringAreStrict
-	 * @Inputs this actor plus a second actor
-	 * @Return true when all four handles are null
-	 * @Param Second the other actor, also expected to hold null handles
-	 * @Boundary copy independence
-	 */
+	// Observe that a second instance keeps its own independent null handles.
 	UFUNCTION()
 	bool CopyIndependence(ATestActorComponentManagementNameClassFilter Second)
 	{
@@ -1116,10 +776,10 @@ class ATestActorComponentManagementNameClassFilter : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin primitive-collision-channel-matrix-readback
  * @summary The built-in object-type and trace-channel collision matrix read back off a static mesh component. C++ verifies the three flags by path. The observers cover the local-construct default and copy independence.
- * @topic Component
  */
 UCLASS()
 class ACoveragePrimitiveCollisionChannelMatrixActor : AActor
@@ -1136,14 +796,9 @@ class ACoveragePrimitiveCollisionChannelMatrixActor : AActor
 	UPROPERTY()
 	bool AllResponsesRoundTripped = false;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay walks every built-in object type, both built-in trace
 	 * channels, then a blanket response reset and reads all of them back.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.PrimitiveCollisionChannelMatrixReadback
-	 * @Inputs a default-attached UStaticMeshComponent
-	 * @Return all three flags true
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -1186,15 +841,7 @@ class ACoveragePrimitiveCollisionChannelMatrixActor : AActor
 			&& MeshComp.GetCollisionResponseToChannel(ECollisionChannel::ECC_Destructible) == ECollisionResponse::ECR_Ignore;
 	}
 
-	/**
-	 * Observe that a locally constructed actor has no flags and no component.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.PrimitiveCollisionChannelMatrixReadback
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when all flags are clear and MeshComp is null
-	 * @Boundary null default component
-	 */
+	// Observe that a locally constructed actor has no flags and no component.
 	UFUNCTION()
 	bool DefaultFalse()
 	{
@@ -1213,16 +860,7 @@ class ACoveragePrimitiveCollisionChannelMatrixActor : AActor
 		return MeshComp == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.PrimitiveCollisionChannelMatrixReadback
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this is flagged and the other is not
-	 * @Param Second the other actor, expected to stay unflagged
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoveragePrimitiveCollisionChannelMatrixActor Second)
 	{
@@ -1240,10 +878,10 @@ class ACoveragePrimitiveCollisionChannelMatrixActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin primitive-collision-configuration-readback
  * @summary Collision enabled state, object type and channel response all read back off a sphere component. C++ verifies the three flags by path. The observers cover the local-construct default and copy independence.
- * @topic Component
  */
 UCLASS()
 class ACoveragePrimitiveCollisionConfigurationReadbackActor : AActor
@@ -1260,14 +898,9 @@ class ACoveragePrimitiveCollisionConfigurationReadbackActor : AActor
 	UPROPERTY()
 	bool ChannelResponseRoundTripped = false;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay walks every collision-enabled state, both object types
 	 * and all three channel responses, reading each back after it is written.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.PrimitiveCollisionConfigurationReadback
-	 * @Inputs a default-attached USphereComponent
-	 * @Return all three flags true
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -1295,15 +928,7 @@ class ACoveragePrimitiveCollisionConfigurationReadbackActor : AActor
 		ChannelResponseRoundTripped = bPawnBlocks && bVisibilityOverlaps && bCameraIgnores;
 	}
 
-	/**
-	 * Observe that a locally constructed actor has no flags and no component.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.PrimitiveCollisionConfigurationReadback
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when all flags are clear and SphereComp is null
-	 * @Boundary null default component
-	 */
+	// Observe that a locally constructed actor has no flags and no component.
 	UFUNCTION()
 	bool DefaultFalse()
 	{
@@ -1322,16 +947,7 @@ class ACoveragePrimitiveCollisionConfigurationReadbackActor : AActor
 		return SphereComp == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.PrimitiveCollisionConfigurationReadback
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this is flagged and the other is not
-	 * @Param Second the other actor, expected to stay unflagged
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoveragePrimitiveCollisionConfigurationReadbackActor Second)
 	{

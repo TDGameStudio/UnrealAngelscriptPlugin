@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Headless verification of UQuartzSubsystem and UQuartzClockHandle clock lifecycle and transport controls.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, Audio, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin quartz-subsystem-clock-lifecycle
  * @summary Verifies UQuartzSubsystem IsQuartzEnabled, CreateNewClock, DoesClockExist, GetHandleForClock, GetDurationOfQuantizationTypeInSeconds, and DeleteClockByName.
@@ -65,6 +64,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin quartz-clock-handle-transport
  * @summary Verifies UQuartzClockHandle StartClock, PauseClock, ResumeClock, ResetTransport, StopClock, and IsClockRunning under a headless world.

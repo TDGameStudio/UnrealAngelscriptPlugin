@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Inspect streaming sublevel load and visibility readiness alongside floor collision presence at every StreamingProbe anchor.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:StreamingQA
- *
- * probe-streaming-level-poi-load-readiness
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:StreamingQA
  */
+
 /**
  * @begin probe-streaming-level-poi-load-readiness
  * @summary Evaluates ULevelStreaming loaded/visible states and probes floor collision at StreamingProbe anchors to detect missing streamed geometry.

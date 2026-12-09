@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits master materials for shader permutation explosion caused by excessive usage flags combined with static switch parameters.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-material-shader-permutation-explosion
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-material-shader-permutation-explosion
  * @summary Evaluates UMaterial usage flag counts and static switch parameter counts to flag master materials exceeding 512 estimated permutations.

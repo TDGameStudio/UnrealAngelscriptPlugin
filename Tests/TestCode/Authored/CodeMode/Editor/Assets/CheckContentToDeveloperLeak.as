@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits production content packages under /Game/ to catch illegal dependencies pointing into /Game/Developers/ or /Game/Sandbox/.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-content-to-developer-leak
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-content-to-developer-leak
  * @summary Scans shipping /Game/ assets via IAssetRegistry::GetDependencies and flags any package referencing developer or sandbox folders.

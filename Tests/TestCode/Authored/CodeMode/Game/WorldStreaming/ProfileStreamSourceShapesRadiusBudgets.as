@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits custom FStreamingSourceShape radii and sector angles on runtime UWorldPartitionStreamingSourceComponent instances against cell memory budgets.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * profile-stream-source-shapes-radius-budgets
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin profile-stream-source-shapes-radius-budgets
  * @summary Inspects FStreamingSourceShape arrays via WorldPartitionRuntimeDebug to flag oversized radii or invalid zero-angle streaming sectors.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Cross-checks texture naming conventions against CompressionSettings and SRGB flags to catch misconfigured normal, mask, and albedo maps.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:TexturePixelInspect
- *
- * check-texture-compression-and-srgb-mismatch
+ * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
  */
+
 /**
  * @begin check-texture-compression-and-srgb-mismatch
  * @summary Validates _N, _ORM, and _D Texture2D assets for expected TC_Normalmap, TC_Masks, TC_Default compression and sRGB color space flags.

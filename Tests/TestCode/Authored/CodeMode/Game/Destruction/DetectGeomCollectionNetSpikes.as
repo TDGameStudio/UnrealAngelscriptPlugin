@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects replicated Chaos GeometryCollection actors whose active fractured shard counts threaten multiplayer network bandwidth budgets.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosDestruction
- *
- * detect-geometry-collection-replication-bandwidth-spikes
+ * @topic CodeMode, GameHost, Game, Destruction, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosDestruction
  */
+
 /**
  * @begin detect-geometry-collection-replication-bandwidth-spikes
  * @summary Audits replicated UGeometryCollectionComponent instances for high replicated piece counts and oversized net update frequencies.

@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits active gameplay ability combo windows and montage notify states for expired or unreachable chain-input windows.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GAS
- * @topic Cap:RuntimeDeepDebug
- *
- * check-gameplay-ability-combo-window-timing
+ * @topic CodeMode, GameHost, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GAS, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-gameplay-ability-combo-window-timing
  * @summary Inspects live combo-capable UGameplayAbility instances and their active montage combo windows to detect zero-duration, inverted, or stale input buffers.

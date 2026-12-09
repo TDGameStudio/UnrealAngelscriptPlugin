@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Fire directional ballistic trace bursts from QA_Muzzle markers toward target ranges to validate hit registration and burst-cleanup metrics.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SoakStress
- *
- * run-projectile-burst-pooling-soak
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SoakStress
  */
+
 /**
  * @begin run-projectile-burst-pooling-soak
  * @summary Emits spread bursts of ballistic line traces and transient projectile markers from QA_Muzzle actors, recording hit ratio and teardown counts.

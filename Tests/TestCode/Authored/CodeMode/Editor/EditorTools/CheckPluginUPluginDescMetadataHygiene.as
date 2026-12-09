@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits project plugin .uplugin descriptor metadata for beta/experimental flags, missing VersionName, and empty SupportedTargetPlatforms.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- *
- * check-plugin-u-plugin-desc-metadata-hygiene
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-plugin-u-plugin-desc-metadata-hygiene
  * @summary Reads .uplugin descriptors from known project plugin directories via FFileHelper and validates release metadata fields.

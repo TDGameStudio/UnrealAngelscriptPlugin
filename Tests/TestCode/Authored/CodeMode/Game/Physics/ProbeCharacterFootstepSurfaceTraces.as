@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Fires downward footstep line traces beneath all active characters to verify physical material hits and valid ground surface resolution.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:PhysicsQuery
- *
- * probe-footstep-surface-type-traces-under-characters
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsQuery
  */
+
 /**
  * @begin probe-footstep-surface-type-traces-under-characters
  * @summary Executes downward ECC_Visibility line traces with bReturnPhysicalMaterial enabled under each ACharacter to validate footstep hits.

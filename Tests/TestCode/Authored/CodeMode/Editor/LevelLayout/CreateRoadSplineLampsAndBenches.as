@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Places alternating streetlamp poles and sidewalk benches along road spline components aligned to curb tangents.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:EditorLevelEditing
- *
- * create-road-spline-lamps-and-benches
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:EditorLevelEditing
  */
+
 /**
  * @begin create-road-spline-lamps-and-benches
  * @summary Samples USplineComponent curves on RoadSpline actors at fixed curb intervals and spawns streetlamps, spotlights, and sidewalk benches on both sides.

@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Aggregate runtime texture streaming mip drops by TextureGroup using flat arrays to spot blurry LOD groups.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- * @topic Cap:TexturePixelInspect
- *
- * check-texture-mip-drop-by-distance
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug, Cap:TexturePixelInspect
  */
+
 /**
  * @begin check-texture-mip-drop-by-distance
  * @summary Iterates streamed texture residency records and computes per-TextureGroup average dropped mips and maximum mip deficit.

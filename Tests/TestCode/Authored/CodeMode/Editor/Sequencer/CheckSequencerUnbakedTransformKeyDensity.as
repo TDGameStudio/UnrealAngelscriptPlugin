@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Sequencer 3D transform tracks for over-dense unbaked mocap keyframe curves exceeding 120 keys per second.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * check-sequencer-unbaked-transform-key-density
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-sequencer-unbaked-transform-key-density
  * @summary Measures double-channel keyframe density across UMovieScene3DTransformSection curves to flag key-reduction candidates.

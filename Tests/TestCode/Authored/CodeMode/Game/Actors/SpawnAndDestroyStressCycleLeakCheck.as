@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Executes a bounded spawn-and-destroy lifecycle cycle and compares world actor counts before and after teardown.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * spawn-and-destroy-stress-cycle-leak-check
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin spawn-and-destroy-stress-cycle-leak-check
  * @summary Spawns and destroys twenty transient ATargetPoint actors in batches, verifying that no leaked actors remain in the persistent world.

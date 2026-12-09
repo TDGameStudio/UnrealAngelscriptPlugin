@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates greybox level navigability by sweeping a player-sized capsule across floor tiles for headroom and floor continuity.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:PhysicsQuery
- *
- * validate-greybox-ceiling-clearance
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:PhysicsQuery
  */
+
 /**
  * @begin validate-greybox-ceiling-clearance
  * @summary Probes tagged GreyboxCorridor and GreyboxDungeon floor slabs using upward headroom traces and capsule sweeps to flag low ceilings or blocked passages.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Validates tactical cover geometry by firing crouch-height and standing-height traces across each cover marker.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * validate-cover-height-and-sightline
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin validate-cover-height-and-sightline
  * @summary Tests TacticalCover actors with low-crouch and standing eye-height line traces to confirm cover protection and over-cover fire lanes.

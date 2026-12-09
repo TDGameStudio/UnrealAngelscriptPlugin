@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UAssetUserData instances against AssetRegistry tag exports to ensure studio metadata attached to assets is searchable without loading packages.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AssetUserData
- *
- * validate-asset-user-data-ser-tag-consistency
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AssetUserData
  */
+
 /**
  * @begin validate-asset-user-data-ser-tag-consistency
  * @summary Cross-checks attached UAssetUserData classes on /Game/Characters assets against AssetRegistry tag values to catch missing GetAssetRegistryTags overrides.

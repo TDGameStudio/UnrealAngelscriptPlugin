@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary World-free verification of UMediaPlayer and UMediaPlaylist properties and playlist navigation.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, Media, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin media-player-properties-and-queries
  * @summary Verifies UMediaPlayer CanPause, CanPlaySource, CanPlayUrl, Close, GetDesiredPlayerName, PlayOnOpen, Shuffle, and CacheAhead.
@@ -80,6 +79,7 @@ int VerifyGroup()
 	return 0;
 }
 /** @end */
+
 /**
  * @begin media-playlist-add-insert-and-navigation
  * @summary Verifies UMediaPlaylist Add, AddFile, AddUrl, Insert, Get, GetNext, GetPrevious, and GetRandom indexing behavior.

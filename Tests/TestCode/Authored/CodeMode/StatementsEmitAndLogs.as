@@ -1,13 +1,8 @@
 /**
- * @version v1
  * @summary Statements-mode evaluation with structured emit, JSON payload, log/warning separation, math clamping, vectors, arrays, and maps.
- * @topic CodeMode
- * @topic CodeModeBind
- *
- * emit-structured-and-logs
- * set-result-json-with-containers
- * math-vector-and-map-summary
+ * @topic CodeMode, GameHost, Shared, CodeModeBind
  */
+
 /**
  * @begin emit-structured-and-logs
  * @summary Statements snippet emitting structured text via CodeMode::Emit while keeping Log and Warning output separate.
@@ -24,6 +19,7 @@ float64 Distance = Offset.Size();
 CodeMode::Emit(FString::Format("clamped={};distance={}", ClampedTemp, Distance));
 UE_LOGFMT(LogAngelscript, Log, "Finished telemetry normalization pass.");
 /** @end */
+
 /**
  * @begin set-result-json-with-containers
  * @summary Statements snippet aggregating TArray<int32> metrics and serializing a structured JSON payload via CodeMode::SetResultJson.
@@ -51,6 +47,7 @@ for (int32 Index = 0; Index < FrameBudgets.Num(); ++Index)
 UE_LOGFMT(LogAngelscript, Log, "Processed {} frame budget samples.", FrameBudgets.Num());
 CodeMode::SetResultJson("{" + FString::Format("\"sampleCount\":{},\"totalMs\":{},\"overBudgetCount\":{}", FrameBudgets.Num(), TotalMs, OverBudgetCount) + "}");
 /** @end */
+
 /**
  * @begin math-vector-and-map-summary
  * @summary Statements snippet computing vector bounds and TMap<FName, int32> category totals before emitting JSON.

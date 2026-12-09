@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Analyzes inclusive versus exclusive memory footprints of loaded character and environment assets using FObjectMemoryAnalyzer to expose shared subobject double-counting.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:SerializationMemory
- *
- * analyze-loaded-asset-memory-object-memory
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:SerializationMemory
  */
+
 /**
  * @begin analyze-loaded-asset-memory-object-memory
  * @summary Runs FObjectMemoryAnalyzer across loaded assets under /Game/Characters and /Game/Environment and flags assets whose inclusive footprint exceeds 16 MB or 4x their exclusive size.

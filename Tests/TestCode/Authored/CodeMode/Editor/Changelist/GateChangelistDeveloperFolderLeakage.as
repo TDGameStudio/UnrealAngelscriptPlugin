@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Blocks changelist submission if any modified production asset introduces a hard or soft reference to Developer or Test folders.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:ClangAutoBind
- *
- * gate-changelist-developer-folder-leakage
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:ClangAutoBind
  */
+
 /**
  * @begin gate-changelist-developer-folder-leakage
  * @summary Inspects hard and soft dependencies of production packages in the active changelist to forbid references into /Game/Developers/ or /Game/Tests/.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits USoundConcurrency presets for excessive MaxCount voice limits and unsafe resolution rules.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AudioPipeline
- * @topic Cap:ClangAutoBind
- *
- * check-sound-concurrency-limits-and-res-rules
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AudioPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-sound-concurrency-limits-and-res-rules
  * @summary Inspects USoundConcurrency assets under /Game/Audio for MaxCount above 16, PreventNew on critical pools, or zero retrigger throttle.

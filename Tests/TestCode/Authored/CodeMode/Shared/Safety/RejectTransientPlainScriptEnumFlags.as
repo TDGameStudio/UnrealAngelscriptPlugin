@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies fail-closed rejection of a plain non-reflected script enum with explicit discriminants in a transient module.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic CodeModeNegative
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:GuardReject
- * @topic Cap:TypeDeclarationGuard
- *
- * reject-transient-plain-script-enum-flags
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, CodeModeNegative, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:GuardReject, Cap:TypeDeclarationGuard
  */
+
 /**
  * @begin reject-transient-plain-script-enum-flags
  * @summary Declares a plain AngelScript enum with bitmask discriminants in FullSource mode to verify fail-closed rejection.

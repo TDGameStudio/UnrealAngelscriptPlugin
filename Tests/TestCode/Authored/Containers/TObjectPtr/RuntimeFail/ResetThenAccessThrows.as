@@ -1,22 +1,17 @@
 /**
- * @version v1
  * @summary Accessing a TObjectPtr after clearing it triggers runtime failure.
- * @topic Containers
- * @topic TObjectPtr
- * @topic RuntimeFail
- *
- * ResetThenAccessThrows // runtime failure observation
+ * @topic Containers, TObjectPtr, GameHost, RuntimeFail
  */
+
 /**
  * @begin ResetThenAccessThrows
  * @summary Accessing a TObjectPtr after clearing it triggers runtime failure.
- * @topic Containers
  */
 bool ResetThenAccessThrows()
 {
 	TObjectPtr<UObject> Ptr;
 	Ptr = nullptr;
-	if (!Ptr.IsValid())
+	if (Ptr.Get() == nullptr)
 	{
 		Throw("TObjectPtr invalid after reset");
 	}

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Estimates intervening wall thickness between sound emitters and listener probes using bidirectional line traces.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * inspect-audio-occlusion-wall-thickness
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin inspect-audio-occlusion-wall-thickness
  * @summary Casts forward and reverse WorldStatic line traces between SoundEmitter and ListenerProbe actors to compute acoustic wall thickness.

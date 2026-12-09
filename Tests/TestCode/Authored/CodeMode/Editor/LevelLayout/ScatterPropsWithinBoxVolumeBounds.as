@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Procedurally scatters static mesh prop markers inside a tagged scatter volume by sampling deterministic XY points and tracing to ground.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * scatter-props-within-box-volume-bounds
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin scatter-props-within-box-volume-bounds
  * @summary Reads the world bounds of a ScatterZone actor, generates seeded candidate coordinates, traces downward for ground, and spawns actors on valid hits.

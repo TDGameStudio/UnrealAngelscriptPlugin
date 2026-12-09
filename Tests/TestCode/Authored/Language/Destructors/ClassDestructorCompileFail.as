@@ -1,15 +1,8 @@
 /**
- * @version v1
  * @summary Class destructor forms that the live parser rejects.
- * @topic Language
- * @topic Destructors
- *
- * invalid-destructor-return-type       // A destructor cannot declare a return type.
- * invalid-duplicate-destructor         // A class cannot declare two destructors.
- * invalid-global-destructor            // A free-function destructor is rejected.
- * invalid-destructor-wrong-name        // A destructor named for another type is rejected.
- * invalid-destructor-with-parameter    // A destructor parameter list is rejected.
+ * @topic Language, Destructors, CoreHost, CompileFail
  */
+
 /**
  * @begin invalid-destructor-return-type
  * @summary A destructor cannot declare a return type.
@@ -23,6 +16,7 @@ class ANode
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-duplicate-destructor
  * @summary A class cannot declare two destructors.
@@ -39,6 +33,7 @@ class ANode
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-global-destructor
  * @summary A free-function destructor is rejected.
@@ -48,6 +43,7 @@ class ANode
 {
 }
 /** @end */
+
 /**
  * @begin invalid-destructor-wrong-name
  * @summary A destructor named for another type is rejected.
@@ -60,6 +56,7 @@ class ANode
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-destructor-with-parameter
  * @summary A destructor parameter list is rejected.

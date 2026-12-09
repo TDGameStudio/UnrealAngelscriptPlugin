@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verify that MVVM OneWay and TwoWay binding sources declare FieldNotify metadata on their owning ViewModel classes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:UMGTreeInspect
- *
- * check-mvvm-field-notify-missing-declarations
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-mvvm-field-notify-missing-declarations
  * @summary Checks UMVVMBlueprintView dynamic bindings against INotifyFieldValueChanged descriptors to catch silent runtime update failures.

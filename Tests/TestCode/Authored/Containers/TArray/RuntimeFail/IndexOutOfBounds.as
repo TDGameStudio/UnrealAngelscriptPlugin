@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Read [1] on a one-element array throws Array index out of bounds.
- * @topic Containers
- *
- * IndexOutOfBounds
+ * @topic Containers, TArray, GameHost, RuntimeFail
  */
+
 /**
  * @begin IndexOutOfBounds
  * @summary Read [1] on a one-element array throws Array index out of bounds.
- * @topic Containers
  */
 int IndexOutOfBounds()
 {

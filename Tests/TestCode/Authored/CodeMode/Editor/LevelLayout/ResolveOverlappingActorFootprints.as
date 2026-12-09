@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects pairwise horizontal footprint overlaps among tagged props and nudges them apart to satisfy minimum clearance.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * resolve-overlapping-actor-footprints
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin resolve-overlapping-actor-footprints
  * @summary Runs iterative XY separation passes across SpawnableProp actors whenever two actors are closer than their combined bounding radii.

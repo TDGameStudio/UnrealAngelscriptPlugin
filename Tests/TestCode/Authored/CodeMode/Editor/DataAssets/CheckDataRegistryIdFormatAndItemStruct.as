@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates UDataRegistry RegistryType uniqueness, non-null ItemStruct declarations, and GameplayTag IdFormat prefixes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:DataRegistryInspect
- *
- * check-data-registry-id-format-and-item-struct
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataRegistryInspect
  */
+
 /**
  * @begin check-data-registry-id-format-and-item-struct
  * @summary Audits RegistryType, ItemStruct, and FDataRegistryIdFormat across all UDataRegistry assets to catch duplicate types and missing structs.

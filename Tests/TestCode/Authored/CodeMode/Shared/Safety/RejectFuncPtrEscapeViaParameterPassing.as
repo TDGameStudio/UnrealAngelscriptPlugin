@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies fail-closed bytecode rejection when a FullSource helper function pointer is passed as a callback argument.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic CodeModeNegative
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:CompileFailed
- * @topic Cap:FuncPtrEscapeGuard
- *
- * reject-funcptr-escape-via-parameter-passing
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, CodeModeNegative, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:CompileFailed, Cap:FuncPtrEscapeGuard
  */
+
 /**
  * @begin reject-funcptr-escape-via-parameter-passing
  * @summary Passes a transient local helper reference (@FilterByThreshold) as an argument to trigger asBC_FuncPtr escape rejection.

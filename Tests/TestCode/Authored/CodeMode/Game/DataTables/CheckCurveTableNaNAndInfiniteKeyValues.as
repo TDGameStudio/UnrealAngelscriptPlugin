@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits every key in UCurveTable rows for NaN, infinite values, duplicate key times, and extreme rich-curve tangent spikes.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:CurveTables
- *
- * check-curve-table-na-n-and-infinite-key-values
+ * @topic CodeMode, GameHost, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:CurveTables
  */
+
 /**
  * @begin check-curve-table-na-n-and-infinite-key-values
  * @summary Inspects FRealCurve and FRichCurve keys across all UCurveTable assets to flag non-finite coordinates, duplicate timestamps, and tangent spikes.

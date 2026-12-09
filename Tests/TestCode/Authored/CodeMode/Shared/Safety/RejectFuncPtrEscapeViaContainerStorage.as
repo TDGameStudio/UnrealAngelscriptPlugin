@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies fail-closed bytecode rejection when a FullSource helper function pointer is captured for container storage.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic CodeModeNegative
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:CompileFailed
- * @topic Cap:FuncPtrEscapeGuard
- *
- * reject-funcptr-escape-via-container-storage
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, CodeModeNegative, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:CompileFailed, Cap:FuncPtrEscapeGuard
  */
+
 /**
  * @begin reject-funcptr-escape-via-container-storage
  * @summary Attempts to take two transient local helper function handles via @OnAuditEnter and @OnAuditExit for deferred collection storage.

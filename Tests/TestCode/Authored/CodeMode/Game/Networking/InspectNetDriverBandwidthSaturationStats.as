@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspect UNetDriver ingress and egress bandwidth rates and per-connection saturation against MaxInternetClientRate.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-net-driver-bandwidth-saturation-stats
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-net-driver-bandwidth-saturation-stats
  * @summary Read UNetDriver packet and byte throughput counters and flag client connections exceeding 80 percent of configured client rate.

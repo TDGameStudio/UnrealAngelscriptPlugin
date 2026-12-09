@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Queries bound global functions across AssetRegistry and AssetTools namespaces via FAngelscriptApiSearch before authoring asset scripts.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ApiSearch
- *
- * search-global-asset-workflow-apis
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ApiSearch
  */
+
 /**
  * @begin search-global-asset-workflow-apis
  * @summary Enumerates callable global functions in AssetRegistry and EditorAsset namespaces to verify exact bound signatures.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UInterchangeManager registered translators and supported file formats to verify FBX, glTF, USD, and Texture translator coverage.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ImportPipeline
- *
- * check-ic-translator-registration-and-priority
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ImportPipeline
  */
+
 /**
  * @begin check-ic-translator-registration-and-priority
  * @summary Queries UInterchangeManager for registered UInterchangeTranslatorBase classes and validates that required studio formats map to active translators.

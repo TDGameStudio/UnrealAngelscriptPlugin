@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Captures deterministic front, side, back, and three-quarter turntable screenshots around the selected hero actor and writes a visual QA manifest.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * capture-multi-angle-turntable-screenshots
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin capture-multi-angle-turntable-screenshots
  * @summary Orbits the active FLevelEditorViewportClient around the selected actor, queues FScreenshotRequest captures per angle, and saves a JSON manifest.

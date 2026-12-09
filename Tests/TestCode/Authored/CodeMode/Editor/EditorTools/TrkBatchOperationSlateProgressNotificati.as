@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Tracks a multi-step asset validation sweep using a persistent FSlateNotificationManager progress notification item.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * track-batch-operation-with-slate-progress-notification
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin track-batch-operation-with-slate-progress-notification
  * @summary Creates a pending Slate notification handle, updates progress text across AssetRegistry batches, and finalizes its completion state.

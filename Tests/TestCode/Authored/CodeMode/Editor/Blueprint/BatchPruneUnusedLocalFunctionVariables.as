@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batch prunes unused local variables from Blueprint FunctionGraphs to reduce stack frame bloat and graph clutter.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:ClangAutoBind
- *
- * batch-prune-unused-local-function-variables
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:ClangAutoBind
  */
+
 /**
  * @begin batch-prune-unused-local-function-variables
  * @summary Inspects UK2Node_FunctionEntry local variable declarations across Blueprint functions and removes those with zero getter or setter nodes.

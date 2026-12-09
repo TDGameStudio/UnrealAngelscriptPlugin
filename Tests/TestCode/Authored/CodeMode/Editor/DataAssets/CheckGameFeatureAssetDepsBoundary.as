@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits base /Game assets via IAssetRegistry::GetDependencies to enforce zero illegal references into /GameFeatures plugin content.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:GameFeaturesInspect
- *
- * check-game-feature-asset-deps-boundary
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:GameFeaturesInspect
  */
+
 /**
  * @begin check-game-feature-asset-deps-boundary
  * @summary Queries hard and soft package dependencies of /Game assets and flags any cross-boundary reference into a GameFeatures plugin mount.

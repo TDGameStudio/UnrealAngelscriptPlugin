@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Compares resettable interactive environment actors against their archetype defaults after checkpoint resets to catch stale runtime state.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- *
- * validate-inter-actor-reset-baseline-consist
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
+
 /**
  * @begin validate-inter-actor-reset-baseline-consist
  * @summary Calls Reflection::DiffAgainstArchetype on ResettableInteractive actors to detect lingering modified properties that failed to reset.

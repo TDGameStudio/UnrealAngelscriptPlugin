@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects spatially overlapping Chaos FieldSystem actors whose volumes collide and risk conflicting anchor versus strain field evaluation.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detect-overlapping-anchor-and-disable-field-volumes
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detect-overlapping-anchor-and-disable-field-volumes
  * @summary Compares bounding boxes across all active UFieldSystemComponent actors to report pairwise spatial overlaps between field volumes.

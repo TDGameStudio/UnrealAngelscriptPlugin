@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits AnimBlueprint hard package dependencies to flag bloated references to cinematics or oversized montage libraries.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AnimAudioNiagara
- * @topic Cap:AssetPipeline
- *
- * check-anim-blueprint-asset-dependencies
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara, Cap:AssetPipeline
  */
+
 /**
  * @begin check-anim-blueprint-asset-dependencies
  * @summary Queries 3-arg IAssetRegistry::GetDependencies with hard package options on UAnimBlueprint assets to detect unintended cinematic or excessive montage hard references.

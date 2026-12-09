@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary TSet with an unknown element type is rejected.
- * @topic Containers
- *
- * UnknownElementType
+ * @topic Containers, TSet, GameHost, CompileFail
  */
+
 /**
  * @begin UnknownElementType
  * @summary TSet with an unknown element type is rejected.
- * @topic Containers
  */
 void UnknownElementType()
 {

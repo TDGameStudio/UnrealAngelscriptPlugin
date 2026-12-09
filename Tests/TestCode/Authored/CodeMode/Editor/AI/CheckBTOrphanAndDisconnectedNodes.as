@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Walks UBehaviorTree editor graphs to detect disconnected or orphan nodes unreachable from the Root node.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BehaviorTreeInspect
- *
- * check-bt-orphan-and-disconnected-nodes
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BehaviorTreeInspect
  */
+
 /**
  * @begin check-bt-orphan-and-disconnected-nodes
  * @summary Traverses UBehaviorTree::BTGraph from UBehaviorTreeGraphNode_Root and flags unlinked task, composite, decorator, or service nodes.

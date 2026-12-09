@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit Runtime Virtual Texture physical pool residency, feedback buffer overflow, and virtual tile upload throughput.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-rvt-page-table-and-pool
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-rvt-page-table-and-pool
  * @summary Queries RVT physical pool allocation and feedback overflow counters to diagnose blurry landscape or decal virtual textures.

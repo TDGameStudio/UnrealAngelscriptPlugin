@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Applies an underwater caustics and depth-absorption fog lighting preset with teal volumetric shafts and chromatic aberration.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- * @topic Cap:EditorLevelEditing
- *
- * setup-underwater-caustics-and-depth-fog-preset
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:EditorLevelEditing
  */
+
 /**
  * @begin setup-underwater-caustics-and-depth-fog-preset
  * @summary Configures steep cyan-filtered caustic light functions, submerged volumetric depth-extinction fog, and underwater PostProcess volume optics below a target water surface elevation.

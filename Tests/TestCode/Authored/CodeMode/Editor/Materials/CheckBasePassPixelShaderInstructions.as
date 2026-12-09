@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Base Pass pixel shader instruction counts across project materials using FMaterialStatsUtils and flags shaders exceeding platform budgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-base-pass-pixel-shader-instructions
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-base-pass-pixel-shader-instructions
  * @summary Queries FMaterialStatsUtils Base Pass pixel shader instruction counts for all /Game materials and ranks offenders above 250 instructions.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits HLODLayer and bIncludeInHLOD assignments on static mesh actors to catch large architecture missing HLOD or tiny props bloating HLOD builds.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- * @topic Cap:WorldPartitionStreaming
- *
- * check-hlod-layer-assignments-by-actor-class
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-hlod-layer-assignments-by-actor-class
  * @summary Inspects AStaticMeshActor bounds alongside Reflection::GetEditorPropertyText for HLODLayer and bIncludeInHLOD to flag oversized exclusions and tiny prop inclusions.

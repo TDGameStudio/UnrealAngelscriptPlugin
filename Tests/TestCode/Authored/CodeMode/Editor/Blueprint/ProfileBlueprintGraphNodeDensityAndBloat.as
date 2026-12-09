@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Measures node count, pin count, and graph count per Blueprint to flag monolithic spaghetti EventGraphs.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * profile-blueprint-graph-node-density-and-bloat
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin profile-blueprint-graph-node-density-and-bloat
  * @summary Audits Blueprint graph sizes and flags assets whose total node count exceeds 250 or single EventGraph exceeds 150 nodes.

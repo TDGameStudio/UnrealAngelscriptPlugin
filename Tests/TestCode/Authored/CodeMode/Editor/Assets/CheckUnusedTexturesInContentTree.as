@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Identify unreferenced Texture2D assets across the project while excluding developer sandboxes and UI icon atlases.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-unused-textures-in-content-tree
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-unused-textures-in-content-tree
  * @summary Query Texture2D assets via GetAssetsByClass and report unused textures outside exempt folders.

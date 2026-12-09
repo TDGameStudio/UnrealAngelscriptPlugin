@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UCurveTable assets to flag empty tables, curves with zero keys, and single-key constant curves.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:CurveTables
- *
- * check-curve-table-empty-and-missing-curves
+ * @topic CodeMode, GameHost, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:CurveTables
  */
+
 /**
  * @begin check-curve-table-empty-and-missing-curves
  * @summary Iterates UCurveTable::GetRowMap() across project CurveTables to detect empty tables, zero-key curves, and flat constant curves.

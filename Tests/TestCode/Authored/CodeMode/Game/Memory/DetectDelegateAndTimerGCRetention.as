@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detect actors retained in memory by active FTimerManager handles or cross-lifetime multicast delegate bindings.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * detect-delegate-and-timer-gc-retention
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin detect-delegate-and-timer-gc-retention
  * @summary Searches reference chains for pending-destroy or hidden actors to identify FTimerManager or delegate references preventing GC.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits normal map and ORM mask Texture2D AssetRegistry tags to catch linear textures mistakenly saved with sRGB enabled or wrong compression settings.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * check-texture-compression-and-srgb-zero-load
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin check-texture-compression-and-srgb-zero-load
  * @summary Inspects SRGB and CompressionSettings tags on _N and _ORM textures under /Game/ without loading texture assets and reports color-space or compression mismatches.

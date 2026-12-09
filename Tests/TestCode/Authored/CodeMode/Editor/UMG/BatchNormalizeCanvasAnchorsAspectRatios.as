@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Normalizes legacy top-left HUD CanvasPanelSlot anchors into responsive edge or center anchors while recomputing pixel offsets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * batch-normalize-canvas-anchors-for-aspect-ratios
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin batch-normalize-canvas-anchors-for-aspect-ratios
  * @summary Recomputes FAnchors and FMargin offsets for HUD CanvasPanelSlots placed near screen edges on a 1920x1080 reference layout for ultrawide support.

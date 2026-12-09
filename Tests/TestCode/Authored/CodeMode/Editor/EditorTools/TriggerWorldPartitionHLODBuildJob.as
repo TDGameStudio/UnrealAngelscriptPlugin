@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits World Partition HLOD readiness on the active editor world and dispatches a programmatic BuildHLODs editor job when stale.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * trigger-world-partition-hlod-build-job
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin trigger-world-partition-hlod-build-job
  * @summary Verifies World Partition HLOD layer state via EditorBuildUtils and queues a BuildHLODs job if HLOD actors are outdated.

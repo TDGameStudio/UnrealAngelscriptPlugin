@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Spawns a transient actor with explicit Owner and Instigator assigned via FActorSpawnParameters and verifies ownership links.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * spawn-actor-with-explicit-owner-and-instigator
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin spawn-actor-with-explicit-owner-and-instigator
  * @summary Locates a world APawn to serve as Owner and Instigator in FActorSpawnParameters, verifies GetOwner and GetInstigator on the spawned actor, and cleans up.

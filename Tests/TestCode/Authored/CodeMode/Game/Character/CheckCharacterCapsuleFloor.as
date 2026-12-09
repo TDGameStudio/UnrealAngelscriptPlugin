@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit ACharacter capsule dimensions, floor walkability, and ground trace clearance to detect floating or floor-penetrating characters.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:CharacterMovement
- *
- * check-character-capsule-floor
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CharacterMovement
  */
+
 /**
  * @begin check-character-capsule-floor
  * @summary Checks each character's UCapsuleComponent dimensions and downward line-trace ground clearance against CurrentFloor state.

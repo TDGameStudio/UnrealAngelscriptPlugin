@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Batch reparents Actor Blueprints onto an AngelScript base class with CDO property snapshot preservation and compile verification.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:FPropertyBridge
- * @topic Cap:ClangAutoBind
- *
- * batch-reparent-actor-blueprints-to-as-base
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:FPropertyBridge, Cap:ClangAutoBind
  */
+
 /**
  * @begin batch-reparent-actor-blueprints-to-as-base
  * @summary Snapshots CDO overrides, reparents eligible Actor Blueprints to an AngelScript base class, restores overrides, and validates compilation.

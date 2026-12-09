@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Hunt orphaned UMaterialInstanceDynamic instances in GUObjectArray whose outer is transient or belongs to a destroyed object.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * hunt-leaked-material-instance-dynamics
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin hunt-leaked-material-instance-dynamics
  * @summary Iterates GUObjectArray for UMaterialInstanceDynamic objects, checks outer validity and transient ownership, and reports leaked MIDs.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects open boundary loops on static meshes and fills small accidental holes while flagging large intentional openings.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GeometryScript
- *
- * fill-open-boundary-holes-in-dynamic-meshes
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GeometryScript
  */
+
 /**
  * @begin fill-open-boundary-holes-in-dynamic-meshes
  * @summary Copies scanned StaticMesh assets to UDynamicMesh, inspects open border loops, repairs holes below the edge-count cap, and reports remaining intentional openings.

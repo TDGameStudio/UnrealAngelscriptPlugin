@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects routing cycles, excessive nesting depth, and heavy DSP effect chains across USoundSubmix assets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AudioPipeline
- * @topic Cap:ClangAutoBind
- *
- * detect-sound-submix-routing-cycles-and-effect-chains
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AudioPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin detect-sound-submix-routing-cycles-and-effect-chains
  * @summary Walks USoundSubmix parent/child routing graphs and flags cycles, depth above 5, or more than 4 submix DSP effects.

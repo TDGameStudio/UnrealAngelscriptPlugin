@@ -1,8 +1,6 @@
 /**
- * @version v1
  * @summary Covers UPhysicalMaterial explicit read-only properties and UChaosPhysicalMaterial default physical parameters.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, Physics, GameHost, Positive, UnrealApiBind
  */
 
 /**

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Measure FFastArraySerializer dirty-item churn rate per second to catch inventory or buff arrays marked dirty every tick.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * profile-fast-array-dirty-item-churn-rate
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin profile-fast-array-dirty-item-churn-rate
  * @summary Sample ArrayReplicationKey increments and MarkItemDirty deltas across live FFastArraySerializer properties.

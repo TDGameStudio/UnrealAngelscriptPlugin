@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits World Partition runtime spatial hash grids for excessive loading ranges, undersized cells, and active cell count overruns.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-world-part-runtime-grid-loading-ranges
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-world-part-runtime-grid-loading-ranges
  * @summary Inspects UWorldPartitionRuntimeSpatialHash grid metrics via WorldPartitionRuntimeDebug to catch grids exceeding active cell budgets.

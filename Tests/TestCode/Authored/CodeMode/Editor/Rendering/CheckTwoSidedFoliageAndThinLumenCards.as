@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits two-sided foliage and thin cloth static meshes for missing two-sided distance field baking that darkens Lumen Surface Cache cards.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-two-sided-foliage-and-thin-lumen-cards
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-two-sided-foliage-and-thin-lumen-cards
  * @summary Cross-references static meshes using two-sided materials against FMeshBuildSettings bGenerateDistanceFieldAsIfTwoSided.

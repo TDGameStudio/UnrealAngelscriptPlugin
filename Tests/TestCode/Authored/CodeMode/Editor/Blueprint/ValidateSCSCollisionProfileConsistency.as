@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits SCS UPrimitiveComponent templates in /Game/Environment for ad-hoc Custom collision profiles or OverlapAllDynamic defaults.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * validate-scs-collision-profile-consistency
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin validate-scs-collision-profile-consistency
  * @summary Inspects collision profile names on environment Blueprint SCS primitive templates to enforce standardized project collision presets.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects FSlateApplication mouse captor widgets, drag-and-drop operations, and cursor lock states to diagnose stuck input.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-slate-mouse-capture-and-cursor-state
+ * @topic CodeMode, EditorHost, Editor, Slate, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-slate-mouse-capture-and-cursor-state
  * @summary Inspects FSlateApplication mouse captor widgets, drag-and-drop operations, and cursor lock states to diagnose stuck input.

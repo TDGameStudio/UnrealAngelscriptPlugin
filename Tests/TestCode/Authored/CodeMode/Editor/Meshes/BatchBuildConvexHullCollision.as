@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Rebuilds convex hull decomposition collision on rock static meshes using standardized hull count, vertex cap, and precision budgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MeshPipeline
- *
- * batch-build-convex-hull-collision
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MeshPipeline
  */
+
 /**
  * @begin batch-build-convex-hull-collision
  * @summary Applies convex decomposition collision via UStaticMeshEditorSubsystem to rock meshes exceeding the simple primitive budget.

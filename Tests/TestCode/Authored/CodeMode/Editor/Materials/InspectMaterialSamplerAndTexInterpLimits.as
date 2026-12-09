@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Base Pass texture sampler counts and vertex-to-pixel interpolator scalar usage across project materials using FMaterialStatsUtils.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * inspect-material-sampler-and-tex-interp-limits
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin inspect-material-sampler-and-tex-interp-limits
  * @summary Queries FMaterialStatsUtils sampler counts and interpolator counts for /Game materials and flags shaders near hardware limits.

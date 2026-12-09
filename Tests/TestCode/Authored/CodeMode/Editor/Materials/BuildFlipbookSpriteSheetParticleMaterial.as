@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Builds an additive unlit flipbook sprite-sheet particle VFX material with ParticleColor, ParticleSubUV, and DepthFade soft edges.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * build-flipbook-sprite-sheet-particle-material
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin build-flipbook-sprite-sheet-particle-material
  * @summary Constructs a BLEND_Additive MSM_Unlit Niagara sprite UMaterial combining ParticleSubUV, ParticleColor, and DepthFade softness.

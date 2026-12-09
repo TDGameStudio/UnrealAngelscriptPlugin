@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Performs a LiveCodingToolset pre-patch eligibility check verifying Live Coding state, PIE inactivity, and patchable module readiness.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * live-coding-toolset-patch-eligibility-and-module-guard
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-live-coding-patch-eligibility
  * @summary Inspects ILiveCodingModule status, active PIE state, and pending UHT header edits before authorizing a Live Coding patch trigger.

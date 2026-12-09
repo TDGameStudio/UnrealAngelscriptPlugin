@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects filename and relative Content/ path collisions in a target Unreal project before running AssetTools::MigratePackages.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:ClangAutoBind
- *
- * detect-migration-target-path-collisions
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:ClangAutoBind
  */
+
 /**
  * @begin detect-migration-target-path-collisions
  * @summary Maps every package in a migration closure to its destination file path in the target project Content directory and flags existing files that would be overwritten.

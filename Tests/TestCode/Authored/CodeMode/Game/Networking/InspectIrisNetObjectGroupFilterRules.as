@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit Iris FNetObjectGroupHandle filter group rules for leaked empty groups and conflicting inclusion masks.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-iris-net-object-group-filter-rules
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-iris-net-object-group-filter-rules
  * @summary Enumerate Iris net-object filter and exclusion groups to detect orphaned empty groups or conflicting connection filter rules.

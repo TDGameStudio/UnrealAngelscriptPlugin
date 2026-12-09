@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits tiny decorative primitives that still cast dynamic shadows despite having negligible screen-space footprint.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-tiny-prop-shadow-casting
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-tiny-prop-shadow-casting
  * @summary Finds visible shadow-casting UPrimitiveComponent instances whose world bounding radius falls below 25 cm and reports shadow waste metrics.

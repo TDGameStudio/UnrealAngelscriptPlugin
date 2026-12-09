@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits viewport ShowFlag console variables and r.DumpShaderDebugInfo settings to detect accidental debug flags slowing Editor rendering.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * capture-and-parse-show-flags-and-shader-debug-info
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin capture-and-parse-show-flags-and-shader-debug-info
  * @summary Queries ShowFlag.* overrides and r.DumpShaderDebugInfo state via Console::FindCVar and ExecAndCapture to flag debug traps.

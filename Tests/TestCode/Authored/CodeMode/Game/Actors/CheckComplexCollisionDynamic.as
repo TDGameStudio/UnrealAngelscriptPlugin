@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits collision profiles across dynamic and movable primitive components to surface Custom or BlockAll profile anomalies.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-complex-collision-dynamic
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-complex-collision-dynamic
  * @summary Builds a collision profile histogram for Movable primitives and flags Custom or BlockAll profiles on dynamic actors.

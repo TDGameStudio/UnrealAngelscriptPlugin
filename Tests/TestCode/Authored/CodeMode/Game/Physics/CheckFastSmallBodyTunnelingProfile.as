@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits Continuous Collision Detection usage across simulating bodies to catch wasteful CCD on slow large props and missing CCD on fast small objects.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:PhysicsRuntime
- *
- * check-fast-small-body-tunneling-profile
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsRuntime
  */
+
 /**
  * @begin check-fast-small-body-tunneling-profile
  * @summary Classifies simulating primitives with CCD enabled on large slow bodies versus fast small bodies lacking CCD.

@@ -167,7 +167,7 @@ function Get-ObjProp($Obj, [string]$Name, $DefaultValue = $null)
 	return $Prop.Value
 }
 
-$RxTopic = [regex]::new('@topic\s+(\S+)', [System.Text.RegularExpressions.RegexOptions]::Compiled)
+$RxTopic = [regex]::new('@topic[ \t]+([^\r\n]+)', [System.Text.RegularExpressions.RegexOptions]::Compiled)
 $RxMissingSymbol = [regex]::new("(?:No matching signatures to|Identifier|No symbol named|Unable to resolve|Type)\s+'([^']+)'", [System.Text.RegularExpressions.RegexOptions]::Compiled)
 
 function Parse-CorpusFileMeta([string]$FullPath, [string]$RelPath)
@@ -182,31 +182,36 @@ function Parse-CorpusFileMeta([string]$FullPath, [string]$RelPath)
 
 	foreach ($Match in $RxTopic.Matches($Content))
 	{
-		$Token = $Match.Groups[1].Value.Trim()
-		if ($Token.EndsWith("*/")) { $Token = $Token.Substring(0, $Token.Length - 2).Trim() }
-		if ($Token.StartsWith("Status:", [System.StringComparison]::OrdinalIgnoreCase))
+		$RawTopicLine = $Match.Groups[1].Value.Trim()
+		if ($RawTopicLine.EndsWith("*/")) { $RawTopicLine = $RawTopicLine.Substring(0, $RawTopicLine.Length - 2).Trim() }
+		foreach ($Part in $RawTopicLine.Split(','))
 		{
-			$Status = $Token.Substring(7)
-		}
-		elseif ($Token.StartsWith("Fixture:", [System.StringComparison]::OrdinalIgnoreCase))
-		{
-			$Fixture = $Token.Substring(8)
-		}
-		elseif ($Token.StartsWith("Access:", [System.StringComparison]::OrdinalIgnoreCase))
-		{
-			$Access = $Token.Substring(7)
-		}
-		elseif ($Token.StartsWith("ExpectedOutcome:", [System.StringComparison]::OrdinalIgnoreCase))
-		{
-			$ExpectedOutcome = $Token.Substring(16)
-		}
-		elseif ($Token.Equals("CodeModeNegative", [System.StringComparison]::OrdinalIgnoreCase))
-		{
-			$IsNegative = $true
-		}
-		elseif ($Token.StartsWith("Cap:", [System.StringComparison]::OrdinalIgnoreCase))
-		{
-			$Caps.Add($Token.Substring(4))
+			$Token = $Part.Trim()
+			if ($Token.Length -eq 0) { continue }
+			if ($Token.StartsWith("Status:", [System.StringComparison]::OrdinalIgnoreCase))
+			{
+				$Status = $Token.Substring(7)
+			}
+			elseif ($Token.StartsWith("Fixture:", [System.StringComparison]::OrdinalIgnoreCase))
+			{
+				$Fixture = $Token.Substring(8)
+			}
+			elseif ($Token.StartsWith("Access:", [System.StringComparison]::OrdinalIgnoreCase))
+			{
+				$Access = $Token.Substring(7)
+			}
+			elseif ($Token.StartsWith("ExpectedOutcome:", [System.StringComparison]::OrdinalIgnoreCase))
+			{
+				$ExpectedOutcome = $Token.Substring(16)
+			}
+			elseif ($Token.Equals("CodeModeNegative", [System.StringComparison]::OrdinalIgnoreCase))
+			{
+				$IsNegative = $true
+			}
+			elseif ($Token.StartsWith("Cap:", [System.StringComparison]::OrdinalIgnoreCase))
+			{
+				$Caps.Add($Token.Substring(4))
+			}
 		}
 	}
 

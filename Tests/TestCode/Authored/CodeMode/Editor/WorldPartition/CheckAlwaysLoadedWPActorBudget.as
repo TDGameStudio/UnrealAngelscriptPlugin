@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Always-Loaded non-spatial World Partition actors to catch heavy static meshes or lights inflating base open-world memory.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-always-loaded-wp-actor-budget
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-always-loaded-wp-actor-budget
  * @summary Tallies FWorldPartitionActorDesc records with bIsSpatiallyLoaded set to false by class and flags disallowed Always-Loaded asset actors.

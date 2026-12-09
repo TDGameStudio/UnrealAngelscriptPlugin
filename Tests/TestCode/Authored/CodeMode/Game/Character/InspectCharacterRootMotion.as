@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspect active FRootMotionSourceGroup stacks on live characters via Clang auto-bind to detect stuck, expired, or conflicting root motion sources.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:CharacterMovement
- *
- * inspect-character-root-motion
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:CharacterMovement
  */
+
 /**
  * @begin inspect-character-root-motion
  * @summary Queries UCharacterMovementComponent::CurrentRootMotion internals and flags characters with stacked or stalled root motion sources.

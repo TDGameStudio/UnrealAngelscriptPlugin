@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Execute a fixed-delta repro sequence twice from identical JSON property state and assert both runs converge to identical post-run property dumps.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:DeterministicStepping
- *
- * validate-deterministic-replay-state-hash
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DeterministicStepping
  */
+
 /**
  * @begin validate-deterministic-replay-state-hash
  * @summary Runs two fixed-timestep iterations from an identical Reflection JSON snapshot and verifies zero post-run property diffs for determinism proof.

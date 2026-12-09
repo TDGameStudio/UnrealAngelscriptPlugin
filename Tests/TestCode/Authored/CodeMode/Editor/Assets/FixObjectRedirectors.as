@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Finds lingering ObjectRedirector assets under /Game/, measures their incoming referencers, and executes a controlled FixupReferencers batch.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * fix-object-redirectors
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin fix-object-redirectors
  * @summary Queries ObjectRedirector assets via IAssetRegistry::GetAssetsByClass, logs referencer counts, and invokes UAssetToolsStatics::FixupReferencers when enabled.

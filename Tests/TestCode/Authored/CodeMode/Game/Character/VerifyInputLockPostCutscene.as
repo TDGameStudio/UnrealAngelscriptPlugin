@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits PlayerController move/look input-lock refcounts and cursor state to catch input lockouts after cutscene skip or abort.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:Input
- * @topic Cap:RuntimeDeepDebug
- *
- * verify-input-lock-post-cutscene
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:Input, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin verify-input-lock-post-cutscene
  * @summary Inspects APlayerController IgnoreMoveInput, IgnoreLookInput, bCinematicMode, and InputEnabled flags when no cutscene or dialogue is active.

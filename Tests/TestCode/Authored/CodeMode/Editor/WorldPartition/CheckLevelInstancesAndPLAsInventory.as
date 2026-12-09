@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Inventories all LevelInstance and PackedLevelActor placements in the world, checking non-uniform scale and instancing distribution.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-level-instances-and-pl-as-inventory
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-level-instances-and-pl-as-inventory
  * @summary Scans loaded actors for LevelInstance and PackedLevelActor classes, tallies counts per class, and flags non-uniformly scaled instances that can break packed ISM transforms.

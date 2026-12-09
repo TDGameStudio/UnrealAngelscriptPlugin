@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit replicated actors in the live world for valid authority/role pairings, net update frequency bounds, and sane net cull distances.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:NetworkQA
- *
- * verify-replication-role-and-cull-sanity
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:NetworkQA
  */
+
 /**
  * @begin verify-replication-role-and-cull-sanity
  * @summary Inspects live actors' LocalRole, RemoteRole, NetUpdateFrequency, and NetCullDistanceSquared to catch networking misconfigurations during playtests.

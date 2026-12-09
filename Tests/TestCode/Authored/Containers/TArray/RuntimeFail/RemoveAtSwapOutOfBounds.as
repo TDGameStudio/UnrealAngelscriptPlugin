@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary RemoveAtSwap(1) on a one-element array throws Array index out of bounds.
- * @topic Containers
- *
- * RemoveAtSwapOutOfBounds
+ * @topic Containers, TArray, GameHost, RuntimeFail
  */
+
 /**
  * @begin RemoveAtSwapOutOfBounds
  * @summary RemoveAtSwap(1) on a one-element array throws Array index out of bounds.
- * @topic Containers
  */
 void RemoveAtSwapOutOfBounds()
 {

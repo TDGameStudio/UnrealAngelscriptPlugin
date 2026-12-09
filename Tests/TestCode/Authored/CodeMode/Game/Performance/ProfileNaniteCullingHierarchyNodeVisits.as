@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Profile Nanite two-pass HZB culling efficiency, BVH hierarchy node visits, and occluded instance ratios per runtime view.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * profile-nanite-culling-hierarchy-node-visits
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin profile-nanite-culling-hierarchy-node-visits
  * @summary Collects Nanite main-pass and post-pass HZB culling telemetry to evaluate instance occlusion rates and hierarchy traversal depth.

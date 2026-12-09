@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Performs a zero-load AssetRegistry metadata audit of environment StaticMeshes to flag assets exceeding the 100k triangle budget.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * profile-static-mesh-triangle-budget-zero-load
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin profile-static-mesh-triangle-budget-zero-load
  * @summary Reads the Triangles AssetRegistry tag on StaticMesh assets under /Game/Environment/ without loading UStaticMesh packages and reports budget overruns.

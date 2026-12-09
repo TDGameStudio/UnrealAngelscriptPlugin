@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits pre-compile EBlueprintStatus across project Blueprints without recompiling or dirtying packages.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-dirty-and-error-status-blueprints
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-dirty-and-error-status-blueprints
  * @summary Inspects loaded Blueprint status values across /Game/ to report assets currently in BS_Error, BS_Dirty, BS_Unknown, or BS_UpToDateWithWarnings.

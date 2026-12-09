@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Resolves target assets from AssetRegistry, opens them in UAssetEditorSubsystem, and focuses the primary asset editor window.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * open-and-focus-target-assets-in-asset-editor
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin open-and-focus-target-assets-in-asset-editor
  * @summary Loads up to three Blueprint assets under /Game, opens their editors via UAssetEditorSubsystem, and focuses the first opened editor.

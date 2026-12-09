@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits nDisplay LightCard and ChromaCard actors in the active editor world for shadow-casting leaks, scale anomalies, and hierarchy hygiene.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-n-display-cluster-light-card-actor-tree
+ * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-n-display-cluster-light-card-actor-tree
  * @summary Scans level actors named or tagged as LightCard or ChromaCard to verify shadow casting is disabled and parent cluster attachments exist.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Adds a UMovieSceneMaterialParameterCollectionTrack to a LevelSequence and keyframes global wetness and emissive pulse parameters across the shot.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * animate-material-parameter-collection-track-in-sequence
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin animate-material-parameter-collection-track-in-sequence
  * @summary Attaches MPC_GlobalWeather to LS_AI_HeroDialogueIntro via a MaterialParameterCollection track and keys RainWetness and RuneEmissivePulse curves.

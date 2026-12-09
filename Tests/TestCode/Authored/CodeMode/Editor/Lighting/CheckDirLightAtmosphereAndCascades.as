@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits directional lights for competing atmosphere sun indices and excessive dynamic shadow cascade settings.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- *
- * check-dir-light-atmosphere-and-cascades
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-dir-light-atmosphere-and-cascades
  * @summary Reads directional light cascade count, shadow distance, and atmosphere sun index via FPropertyBridge to catch lighting conflicts.

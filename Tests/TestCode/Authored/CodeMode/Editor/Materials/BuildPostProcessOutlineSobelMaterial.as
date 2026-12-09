@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Builds a post-process Sobel edge-outline material sampling PostProcessInput0 and CustomDepth at offset texel coordinates.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * build-post-process-outline-sobel-material
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin build-post-process-outline-sobel-material
  * @summary Constructs an MD_PostProcess UMaterial comparing CustomDepth neighbor samples with SceneTexelSize to composite outline strokes.

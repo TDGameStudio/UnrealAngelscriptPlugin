@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Evaluates horizontal curvature along landscape spline segments to flag hairpin turns that fold spline meshes or block vehicles.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-landscape-spline-sharp-bends
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-landscape-spline-sharp-bends
  * @summary Computes local turning radius across consecutive ULandscapeSplineSegment centerline points and flags bends tighter than 600 cm.

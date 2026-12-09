@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies USD prim purpose flags and payload load states on AUsdStageActor instances so guide or proxy geometry does not leak into shipping renders.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ActorScene
- *
- * check-usd-payloads-and-purpose-vis-rules
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ActorScene
  */
+
 /**
  * @begin check-usd-payloads-and-purpose-vis-rules
  * @summary Audits PurposesToLoad bitmasks and unloaded payload prims on all AUsdStageActor instances in the level.

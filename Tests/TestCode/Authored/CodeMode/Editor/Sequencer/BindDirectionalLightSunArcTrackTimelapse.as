@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Binds the level's DirectionalLight into a timelapse LevelSequence and keyframes sun pitch arc and intensity from sunrise through noon to dusk.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorHybrid
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * bind-directional-light-sun-arc-track-for-timelapse
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin bind-directional-light-sun-arc-track-for-timelapse
  * @summary Creates LS_AI_SunArcTimelapse, binds the first ADirectionalLight and its component, and keys pitch (-8 to -78 to -172 deg) plus intensity curves.

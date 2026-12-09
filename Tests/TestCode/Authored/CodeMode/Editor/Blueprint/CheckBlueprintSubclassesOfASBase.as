@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Maps Blueprint classes inheriting from AngelScript base classes back to their owning AngelScript modules.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-blueprint-subclasses-of-as-base
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-blueprint-subclasses-of-as-base
  * @summary Walks Blueprint generated classes to identify direct and transitive AngelScript ancestor classes and summarize module dependency counts.

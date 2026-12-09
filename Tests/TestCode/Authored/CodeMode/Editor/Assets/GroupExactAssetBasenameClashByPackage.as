@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects duplicate asset basenames residing in different /Game/ folders to prevent ambiguous short-name lookups and merge confusion.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * group-exact-asset-basename-clash-by-package
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin group-exact-asset-basename-clash-by-package
  * @summary Groups /Game/ assets by AssetName via IAssetRegistry::GetAssetsByPath and reports every basename that appears in two or more distinct packages.

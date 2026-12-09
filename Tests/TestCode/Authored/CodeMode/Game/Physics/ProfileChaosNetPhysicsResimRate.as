@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits Chaos networked physics resimulation frequency, rewind history buffer pressure, and replication correction error.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosPhysics
- * @topic Cap:RuntimeDeepDebug
- *
- * profile-chaos-net-physics-resim-rate
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin profile-chaos-net-physics-resim-rate
  * @summary Queries Chaos network physics manager telemetry to detect excessive server-client rewind resimulations and large position snaps.

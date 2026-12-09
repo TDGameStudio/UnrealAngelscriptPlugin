@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit all actors and components in the active world for unexpected RootSet flags that prevent garbage collection after level teardown.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-rooted-actors-and-components
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-rooted-actors-and-components
  * @summary Scans world actors and their components for GetIsRooted() objects and reports every rooted path that could pin the level in memory.

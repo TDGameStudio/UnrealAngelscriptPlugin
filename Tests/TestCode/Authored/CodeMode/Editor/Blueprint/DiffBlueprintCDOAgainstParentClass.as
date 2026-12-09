@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Diffs Actor Blueprint CDO properties against their parent class CDO using Reflection::DiffAgainstArchetype.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- *
- * diff-blueprint-cdo-against-parent-class
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
+
 /**
  * @begin diff-blueprint-cdo-against-parent-class
  * @summary Computes FProperty diffs between each Blueprint CDO under /Game/Gameplay and its direct parent class CDO.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Computes the disk footprint of packages assigned to base pak Chunk 0 and breaks down storage consumption by asset class against the core install budget.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * profile-chunk-zero-core-footprint-budget
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin profile-chunk-zero-core-footprint-budget
  * @summary Aggregates GetPackageDiskSize across all /Game/ packages tagged with ChunkId 0 and checks total footprint against a 512 MB base install budget.

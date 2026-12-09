@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects lingering SKEL_ and REINST_ Blueprint generated classes in memory after compilation or hot reload.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-bp-generated-class-skeleton-leaks
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-bp-generated-class-skeleton-leaks
  * @summary Scans UClass::GetAllClasses for transient REINST_ and SKEL_ classes and reports package-level leak hotspots.

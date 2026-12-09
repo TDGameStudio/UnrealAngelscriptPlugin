@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits normal maps for OpenGL vs DirectX green-channel convention mismatches by checking bFlipGreenChannel consistency and source import tags.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:TexturePixelInspect
- *
- * detect-inverted-green-channel-normal-maps
+ * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
  */
+
 /**
  * @begin detect-inverted-green-channel-normal-maps
  * @summary Inspects TC_Normalmap assets for bFlipGreenChannel outliers and vertical slope-sign anomalies via FTextureSource::LockMipReadOnly.

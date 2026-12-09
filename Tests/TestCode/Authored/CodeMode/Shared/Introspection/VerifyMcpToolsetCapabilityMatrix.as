@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Probes readiness and capability flags across Compile, Inspection, Debug, and Test AngelScript MCP toolsets.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ToolsetDiagnostics
- *
- * verify-mcp-toolset-capability-matrix
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ToolsetDiagnostics
  */
+
 /**
  * @begin verify-mcp-toolset-capability-matrix
  * @summary Queries availability metadata on all four AngelScript MCP toolsets and produces a structured capability readiness matrix.

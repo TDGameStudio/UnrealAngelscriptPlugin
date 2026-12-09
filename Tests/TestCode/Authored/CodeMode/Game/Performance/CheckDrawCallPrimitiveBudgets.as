@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit runtime draw call and primitive counts from frame timings against scene budgets and correlate with visible primitives.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:RuntimeDeepDebug
- *
- * check-draw-call-primitive-budgets
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-draw-call-primitive-budgets
  * @summary Compares PerfDebug::GetFrameTimings DrawCalls and PrimitivesDrawn against budgets alongside visible UPrimitiveComponent counts.

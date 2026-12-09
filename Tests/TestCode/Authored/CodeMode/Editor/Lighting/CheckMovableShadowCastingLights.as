@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits all movable shadow-casting light components in the current world against a level shadow budget.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-movable-shadow-casting-lights
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-movable-shadow-casting-lights
  * @summary Counts movable shadow-casting light components by subtype and flags levels exceeding the shadow budget.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits moving actors with navigation-relevant primitives that trigger excessive dynamic NavMesh dirtying.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-dynamic-nav-obstacle-impact
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-dynamic-nav-obstacle-impact
  * @summary Scans runtime actors whose primitives affect navigation while simulating physics or moving rapidly to spot navmesh rebuild thrash.

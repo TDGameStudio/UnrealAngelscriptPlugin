@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Scan live ACharacter movement components for NaN, infinite, or extreme velocity and acceleration values.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:CharacterMovement
- *
- * detect-nan-and-extreme-character-velocity
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CharacterMovement
  */
+
 /**
  * @begin detect-nan-and-extreme-character-velocity
  * @summary Validates finiteness and physical speed bounds on UCharacterMovementComponent velocity, acceleration, and last update velocity.

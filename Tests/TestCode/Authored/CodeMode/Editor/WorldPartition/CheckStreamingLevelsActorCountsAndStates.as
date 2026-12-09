@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits all streaming levels in the current world, reporting package names, loaded and visible states, and per-level actor counts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-streaming-levels-actor-counts-and-states
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-streaming-levels-actor-counts-and-states
  * @summary Inspects World.GetStreamingLevels() and counts loaded actors per ULevel outer to build a structured streaming level health report.

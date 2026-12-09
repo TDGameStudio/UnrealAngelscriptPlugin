@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Chaos simulation island counts, awake island ratios, and oversized single-island rigid body pileups.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosPhysics
- *
- * inspect-chaos-island-fragmentation
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics
  */
+
 /**
  * @begin inspect-chaos-island-fragmentation
  * @summary Iterates Chaos FPBDIslandManager islands on the active FPBDRigidsSolver to detect giant islands that serialize parallel constraint solving.

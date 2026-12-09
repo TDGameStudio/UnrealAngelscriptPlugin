@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Apply distance-tiered tick interval throttling to non-pawn ambient actors beyond 100 meters and report the applied tick budget savings.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * throttle-distant-ambient-actor-tick-intervals
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin throttle-distant-ambient-actor-tick-intervals
  * @summary Adjusts SetActorTickInterval in mid-range and far-range tiers for distant non-pawn, non-controller actors to relieve GameThread load.

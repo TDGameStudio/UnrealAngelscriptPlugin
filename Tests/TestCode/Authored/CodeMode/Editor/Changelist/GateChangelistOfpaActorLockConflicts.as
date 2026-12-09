@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Detects Perforce exclusive-checkout conflicts and out-of-date OFPA __ExternalActors__ files in the active changelist.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:WorldPartitionStreaming
- * @topic Cap:ClangAutoBind
- *
- * gate-changelist-ofpa-actor-lock-conflicts
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:WorldPartitionStreaming, Cap:ClangAutoBind
  */
+
 /**
  * @begin gate-changelist-ofpa-actor-lock-conflicts
  * @summary Queries source control state for every __ExternalActors__ and __ExternalObjects__ file in the active CL to catch lock conflicts.

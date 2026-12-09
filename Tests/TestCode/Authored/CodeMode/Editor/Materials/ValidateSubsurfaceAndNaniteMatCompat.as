@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Cross-checks Nanite-enabled static meshes against their assigned materials to flag incompatible blend modes or unbounded World Position Offset.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * validate-subsurface-and-nanite-mat-compat
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin validate-subsurface-and-nanite-mat-compat
  * @summary Inspects Nanite UStaticMesh material slots for translucent blend modes, Pixel Depth Offset, or WPO materials missing disable distances.

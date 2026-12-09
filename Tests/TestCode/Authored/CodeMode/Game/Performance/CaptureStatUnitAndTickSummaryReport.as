@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Capture live console dumpticks output alongside frame timing telemetry into a structured runtime profiling snapshot.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:RuntimeDeepDebug
- *
- * capture-stat-unit-and-tick-summary-report
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin capture-stat-unit-and-tick-summary-report
  * @summary Executes dumpticks via Console::ExecAndCapture, counts reported tick lines, and pairs the capture with PerfDebug::GetFrameTimings.

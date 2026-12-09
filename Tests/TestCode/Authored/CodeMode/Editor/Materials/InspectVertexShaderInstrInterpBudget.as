@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Base Pass vertex shader instruction counts and custom UV interpolator usage on materials using World Position Offset.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * inspect-vertex-shader-instr-interp-budget
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin inspect-vertex-shader-instr-interp-budget
  * @summary Inspects FMaterialStatsUtils vertex shader instructions and interpolator counts for WPO-enabled materials and flags vertex-bound offenders.

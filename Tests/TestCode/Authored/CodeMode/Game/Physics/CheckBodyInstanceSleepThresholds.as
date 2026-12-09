@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits FBodyInstance sleep family settings, custom sleep multipliers, and bStartAwake flags on simulating props.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosPhysics
- *
- * check-body-instance-sleep-thresholds
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics
  */
+
 /**
  * @begin check-body-instance-sleep-thresholds
  * @summary Flags simulating FBodyInstance configurations with zero custom sleep thresholds or start-awake flags on quiescent level props.

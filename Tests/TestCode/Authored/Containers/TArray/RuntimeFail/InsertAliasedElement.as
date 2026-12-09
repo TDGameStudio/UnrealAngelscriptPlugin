@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Insert an element by reference from the same array throws Cannot Insert an element from the same array by reference.
- * @topic Containers
- *
- * InsertAliasedElement
+ * @topic Containers, TArray, GameHost, RuntimeFail
  */
+
 /**
  * @begin InsertAliasedElement
  * @summary Insert an element by reference from the same array throws Cannot Insert an element from the same array by reference.
- * @topic Containers
  */
 void InsertAliasedElement()
 {

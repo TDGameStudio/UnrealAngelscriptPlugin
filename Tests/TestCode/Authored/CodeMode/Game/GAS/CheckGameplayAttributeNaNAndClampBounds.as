@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits live GAS UAttributeSet base and current values for NaN, infinity, negative vitals, or current-exceeds-max violations.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GAS
- * @topic Cap:RuntimeDeepDebug
- *
- * check-gameplay-attribute-na-n-and-clamp-bounds
+ * @topic CodeMode, GameHost, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GAS, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-gameplay-attribute-na-n-and-clamp-bounds
  * @summary Iterates spawned UAttributeSet instances across all ASC actors to validate finite numeric ranges and vital attribute clamping invariants.

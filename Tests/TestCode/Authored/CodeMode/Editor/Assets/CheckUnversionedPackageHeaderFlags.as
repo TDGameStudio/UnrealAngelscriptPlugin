@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits FPackageFileSummary package flags via FPackageReader to detect cooked, unversioned, or editor-stripped packages accidentally committed to /Game/.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:PackageReader
- *
- * check-unversioned-package-header-flags
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PackageReader
  */
+
 /**
  * @begin check-unversioned-package-header-flags
  * @summary Checks PackageFlags on every /Game/ package header for PKG_Cooked, PKG_UnversionedProperties, and PKG_FilterEditorOnly anomalies that break editor workflows.

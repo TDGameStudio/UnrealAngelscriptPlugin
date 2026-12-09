@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit nested UUserWidget composition inside UWidgetBlueprint::WidgetTree to detect heavy fan-out and circular dependencies.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:UMGTreeInspect
- *
- * check-user-widget-subtree-circular-deps
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-user-widget-subtree-circular-deps
  * @summary Inspects embedded UUserWidget instances inside WidgetTree and checks AssetRegistry dependencies for mutual UI cycles.

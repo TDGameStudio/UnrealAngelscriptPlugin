@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits PostProcessVolume Lumen quality overrides and SkyLight real-time capture settings in the active level.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-skylight-and-post-process-lumen-override
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-skylight-and-post-process-lumen-override
  * @summary Checks APostProcessVolume actors for expensive Lumen quality multipliers above 2.0 and verifies ASkyLight real-time capture readiness.

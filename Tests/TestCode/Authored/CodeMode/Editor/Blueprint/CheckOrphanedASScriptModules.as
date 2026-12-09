@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Identifies AngelScript classes that have no Blueprint subclasses and no placed instances in the current editor world.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorHybrid
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-orphaned-as-script-modules
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-orphaned-as-script-modules
  * @summary Cross-references AngelScript AActor classes against derived Blueprints and current level actors to spot unused script classes.

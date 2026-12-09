@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit character crouch configuration, crouched capsule half-height validity, and overhead clearance for currently crouched characters.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:CharacterMovement
- *
- * check-character-crouch-capsule
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CharacterMovement
  */
+
 /**
  * @begin check-character-crouch-capsule
  * @summary Validates GetCrouchedHalfHeight against capsule radius and checks whether currently crouched characters are blocked from uncrouching.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Perform near-camera sphere sweeps around active UCameraComponent world positions to detect cameras clipping into world geometry.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:CameraDiagnostics
- *
- * check-camera-clip-geometry-hit
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CameraDiagnostics
  */
+
 /**
  * @begin check-camera-clip-geometry-hit
  * @summary Sweeps a small probe sphere along each active camera's forward vector to detect immediate near-plane intersection with blocking geometry.

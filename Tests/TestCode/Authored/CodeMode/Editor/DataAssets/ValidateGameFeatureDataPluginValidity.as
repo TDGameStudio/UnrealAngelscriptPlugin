@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UGameFeatureData plugin descriptors and action arrays to flag null action entries and misconfigured plugin states.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GameFeaturesInspect
- *
- * validate-game-feature-data-plugin-validity
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GameFeaturesInspect
  */
+
 /**
  * @begin validate-game-feature-data-plugin-validity
  * @summary Scans all UGameFeatureData assets via GetActions and plugin metadata to surface null actions, empty plugins, or invalid initial states.

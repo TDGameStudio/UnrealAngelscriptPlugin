@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit active ACharacter actors for movement replication flags and ground-state versus velocity anomalies.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-movement-mode-transition-mismatch
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-movement-mode-transition-mismatch
  * @summary Check replicated ACharacter movement modes, bIgnoreClientMovementErrorChecksAndCorrection flags, and falling-versus-ground velocity anomalies.

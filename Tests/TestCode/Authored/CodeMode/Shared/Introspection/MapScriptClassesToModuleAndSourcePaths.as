@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Maps AngelScript-backed UClasses to their owning script module and source file paths using GetScriptModuleName and GetClassSourceFilePath.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EngineIntrospection
- *
- * map-script-classes-to-module-and-source-paths
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EngineIntrospection
  */
+
 /**
  * @begin map-script-classes-to-module-and-source-paths
  * @summary Scans UClass::GetAllClasses, extracts script module and source file provenance, and flags script classes missing source paths.

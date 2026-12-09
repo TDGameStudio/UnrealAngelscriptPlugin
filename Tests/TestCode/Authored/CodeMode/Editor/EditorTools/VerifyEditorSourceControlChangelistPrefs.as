@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies ISourceControlModule provider connection, changelist support, and automatic checkout preferences against team workflow standards.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:ClangAutoBind
- *
- * verify-editor-source-control-and-changelist-prefs
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:ClangAutoBind
  */
+
 /**
  * @begin verify-editor-source-control-and-changelist-prefs
  * @summary Checks active source control provider availability, changelist capability, and UEditorLoadingSavingSettings checkout prompts.

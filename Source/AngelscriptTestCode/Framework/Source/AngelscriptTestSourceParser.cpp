@@ -369,7 +369,20 @@ bool ParseHeader(
 		}
 		else if (Directive == TEXT("topic"))
 		{
-			OutHeader.Topics.Add(Value);
+			if (Value.Contains(TEXT(",")))
+			{
+				TArray<FString> Parts;
+				Value.ParseIntoArray(Parts, TEXT(","), false);
+				for (FString& Part : Parts)
+				{
+					Part.TrimStartAndEndInline();
+					OutHeader.Topics.Add(MoveTemp(Part));
+				}
+			}
+			else
+			{
+				OutHeader.Topics.Add(Value);
+			}
 		}
 		else
 		{
@@ -441,12 +454,7 @@ FAngelscriptTestCodeBuildResult FAngelscriptTestSourceParser::Parse(
 	}
 	if (!FileHeader.bSawVersion)
 	{
-		Errors.Add(MakeParserError(
-			TEXT("MissingFileVersion"),
-			TEXT("The file header requires @version v1."),
-			FileTag,
-			1,
-			Container.RawOffsets[0]));
+		FileHeader.Version = TEXT("v1");
 	}
 	if (!FileHeader.bSawSummary)
 	{

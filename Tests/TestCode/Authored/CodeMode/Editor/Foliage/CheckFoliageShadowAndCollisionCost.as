@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits instanced foliage actor components for expensive collision profiles, overlap event generation, and shadow overhead.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-foliage-shadow-and-collision-cost
+ * @topic CodeMode, EditorHost, Editor, Foliage, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-foliage-shadow-and-collision-cost
  * @summary Scans AInstancedFoliageActor primitive components to detect foliage components with GenerateOverlapEvents enabled or full query-and-physics collision enabled.

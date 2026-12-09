@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Capture log entries grouped by category via LogDebug during a live world subsystem probe and enforce per-category warning budget thresholds.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:LogCapture
- *
- * capture-log-categories-for-subsystem-probe
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:LogCapture
  */
+
 /**
  * @begin capture-log-categories-for-subsystem-probe
  * @summary Wraps world telemetry queries in LogDebug capture, aggregates message counts per log category using a TMap, and flags categories exceeding warning budgets.

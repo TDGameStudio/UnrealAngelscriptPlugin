@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits ULiveLinkPreset assets for localhost-only endpoints, oversized buffer settings, and conflicting rebroadcast flags.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:VirtualProduction
- *
- * check-live-link-preset-sources-rebroadcast-pol
+ * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:VirtualProduction
  */
+
 /**
  * @begin check-live-link-preset-sources-rebroadcast-pol
  * @summary Inspects all project ULiveLinkPreset assets to catch 127.0.0.1 stage-breaking endpoints, empty source lists, or excessive frame buffer delays.

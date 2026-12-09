@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Projects tagged landmark actors into active viewport screen coordinates and verifies whether each landmark falls inside title-safe margins.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * verify-world-to-screen-projection-bounds
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin verify-world-to-screen-projection-bounds
  * @summary Uses FSceneView::WorldToPixel on tagged Waypoint actors to flag landmarks clipped off-screen or outside the 10 percent title-safe zone.

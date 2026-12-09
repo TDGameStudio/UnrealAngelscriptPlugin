@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects GeometryCollection components with missing RestCollection assets, zero geometry transforms, or disabled physics simulation.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosDestruction
- *
- * detect-geometry-collection-rest-collection-null-or-empty
+ * @topic CodeMode, GameHost, Game, Destruction, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosDestruction
  */
+
 /**
  * @begin detect-geometry-collection-rest-collection-null-or-empty
  * @summary Scans live UGeometryCollectionComponent instances for null RestCollection references, empty transform arrays, or inactive simulation flags.

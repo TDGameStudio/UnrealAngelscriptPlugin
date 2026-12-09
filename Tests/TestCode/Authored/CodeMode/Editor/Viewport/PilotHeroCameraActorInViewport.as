@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Locks the active perspective editor viewport to pilot the primary level camera actor and audits its lens and sensor settings.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * pilot-hero-camera-actor-in-viewport
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin pilot-hero-camera-actor-in-viewport
  * @summary Finds the first ACameraActor in the level, locks the active FLevelEditorViewportClient to pilot it, and records lens diagnostics.

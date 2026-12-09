@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits USmartObjectSubsystem slot occupancy across Free, Claimed, Occupied, and Disabled states in the active world.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:SmartObjects
- *
- * check-smart-object-slot-occupancy
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:SmartObjects
  */
+
 /**
  * @begin check-smart-object-slot-occupancy
  * @summary Tallies all registered SmartObject slots by runtime state and flags worlds approaching slot saturation.

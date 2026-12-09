@@ -1,12 +1,8 @@
 /**
- * @version v1
  * @summary Read-only world and actor scene inspection filtering by location, hidden state, and actor tags into a structured JSON summary.
- * @topic CodeMode
- * @topic CodeModeGame
- *
- * inspect-world-and-filter-actors
- * inspect-tagged-actors-summary
+ * @topic CodeMode, GameHost, Game, CodeModeGame
  */
+
 /**
  * @begin inspect-world-and-filter-actors
  * @summary Statements snippet inspecting GetCurrentWorld, World.GetWorldType, and GetAllActorsOfClass, filtering visible actors near the origin into JSON.
@@ -50,6 +46,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 UE_LOGFMT(LogAngelscript, Log, "Inspected {} actors in world {}.", AllActors.Num(), World.GetName());
 CodeMode::SetResultJson("{" + FString::Format("\"worldName\":\"{}\",\"isGameWorld\":{},\"totalActors\":{},\"hiddenActors\":{},\"nearOriginVisibleActors\":{}", World.GetName(), WorldType == EWorldType::Game, AllActors.Num(), HiddenCount, NearOriginCount) + "}");
 /** @end */
+
 /**
  * @begin inspect-tagged-actors-summary
  * @summary Statements snippet querying actors with a specific FName tag via GetAllActorsOfClassWithTag and reporting their labels and coordinates.

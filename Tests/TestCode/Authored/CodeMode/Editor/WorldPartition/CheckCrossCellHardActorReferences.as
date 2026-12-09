@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects hard actor-to-actor references crossing distant World Partition streaming cells that force-load unrelated map regions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorHybrid
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-cross-cell-hard-actor-references
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-cross-cell-hard-actor-references
  * @summary Cross-checks OFPA package hard dependencies via 3-arg IAssetRegistry::GetDependencies against actor world positions to flag cross-cell hard references.

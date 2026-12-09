@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Tunes Mesh Distance Field resolution scale and two-sided generation flags on SourceModel(0) for Lumen GI and shadow quality.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * configure-distance-field-resolution-scale
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin configure-distance-field-resolution-scale
  * @summary Adjusts FMeshBuildSettings::DistanceFieldResolutionScale and bGenerateDistanceFieldAsIfTwoSided based on thin-wall geometry bounds and folder conventions.

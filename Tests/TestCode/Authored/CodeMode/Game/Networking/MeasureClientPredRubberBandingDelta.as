@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Measure ClientAdjustPosition positional and velocity rubber-banding deltas to separate minor nudges from severe teleports.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * measure-client-pred-rubber-banding-delta
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin measure-client-pred-rubber-banding-delta
  * @summary Bucket recent client prediction correction events into minor smoothing nudges, moderate snaps, and severe teleports.

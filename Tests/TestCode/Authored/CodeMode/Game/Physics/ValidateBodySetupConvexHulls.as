@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects UBodySetup::AggGeom convex hull vertex counts and bounding volumes to catch degenerate hulls that destabilize GJK narrowphase.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosPhysics
- *
- * validate-body-setup-convex-hulls
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics
  */
+
 /**
  * @begin validate-body-setup-convex-hulls
  * @summary Walks UBodySetup::AggGeom.ConvexElems across active components to flag near-zero volume hulls or hulls exceeding 64 vertices.

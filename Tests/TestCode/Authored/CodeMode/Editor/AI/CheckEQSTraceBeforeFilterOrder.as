@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UEnvQuery test execution order to detect expensive visibility traces or pathfinding tests placed ahead of cheap distance or dot-product filters.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EQSInspect
- *
- * check-eqs-trace-before-filter-order
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EQSInspect
  */
+
 /**
  * @begin check-eqs-trace-before-filter-order
  * @summary Inspects UEnvQueryOption::Tests ordering across all /Game EQS assets and flags options where Trace or Pathfinding tests execute before cheap Distance, Dot, or GameplayTags filter tests.

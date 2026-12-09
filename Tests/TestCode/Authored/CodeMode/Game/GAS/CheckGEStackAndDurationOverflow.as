@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits active GameplayEffect handles across world ASCs for stack overflow, expired remaining durations, or inhibited infinite effects.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GAS
- * @topic Cap:RuntimeDeepDebug
- *
- * check-ge-stack-and-duration-overflow
+ * @topic CodeMode, GameHost, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GAS, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-ge-stack-and-duration-overflow
  * @summary Inspects FActiveGameplayEffectsContainer entries on every ASC actor to detect expired non-removed effects and stack counts exceeding configured StackLimitCount.

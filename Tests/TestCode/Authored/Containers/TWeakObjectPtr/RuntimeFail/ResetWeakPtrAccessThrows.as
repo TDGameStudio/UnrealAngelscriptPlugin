@@ -1,16 +1,11 @@
 /**
- * @version v1
  * @summary Reading a TWeakObjectPtr after Reset triggers runtime failure.
- * @topic Containers
- * @topic TWeakObjectPtr
- * @topic RuntimeFail
- *
- * ResetWeakPtrAccessThrows // runtime failure observation
+ * @topic Containers, TWeakObjectPtr, GameHost, RuntimeFail
  */
+
 /**
  * @begin ResetWeakPtrAccessThrows
  * @summary Reading a TWeakObjectPtr after Reset triggers runtime failure.
- * @topic Containers
  */
 bool ResetWeakPtrAccessThrows()
 {

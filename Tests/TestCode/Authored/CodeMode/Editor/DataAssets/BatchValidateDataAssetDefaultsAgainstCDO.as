@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Diffs every UDataAsset instance against its class CDO via Reflection::DiffAgainstArchetype to detect unconfigured placeholder assets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:FPropertyBridge
- *
- * batch-validate-data-asset-defaults-against-cdo
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:FPropertyBridge
  */
+
 /**
  * @begin batch-validate-data-asset-defaults-against-cdo
  * @summary Compares UDataAsset properties against their archetype CDO to surface assets that have zero customized fields.

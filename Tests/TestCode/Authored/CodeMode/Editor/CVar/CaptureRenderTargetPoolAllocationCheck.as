@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Executes r.DumpRenderTargetPoolMemory via ExecAndCapture to audit transient and persistent GPU render target VRAM allocations.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * capture-render-target-pool-allocation-audit
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin capture-render-target-pool-allocation-audit
  * @summary Captures r.DumpRenderTargetPoolMemory output, tallies total render target pool MB, and flags individual targets larger than 32 MB.

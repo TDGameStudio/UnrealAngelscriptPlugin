@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies multi-frame AngelScript callstack capture when a nested FullSource helper invokes Throw on invariant failure.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecutionException
- * @topic CodeModeNegative
- * @topic Cap:ExceptionDiagnostics
- *
- * format-multi-frame-helper-throw-diagnostics
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecutionException, CodeModeNegative, Cap:ExceptionDiagnostics
  */
+
 /**
  * @begin format-multi-frame-helper-throw-diagnostics
  * @summary Chains three nested FullSource helper functions that emit breadcrumb logs before throwing a structured invariant error.

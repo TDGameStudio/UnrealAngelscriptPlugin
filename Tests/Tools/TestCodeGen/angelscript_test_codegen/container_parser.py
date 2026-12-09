@@ -215,7 +215,11 @@ def _parse_header(
                 header.summary = value
                 header.saw_summary = True
         elif directive == "topic":
-            header.topics.append(value)
+            if "," in value:
+                for part in value.split(","):
+                    header.topics.append(part.strip())
+            else:
+                header.topics.append(value)
         else:
             errors.append(
                 _make_error(
@@ -273,15 +277,7 @@ def parse_source_file(source: SourceInput) -> ParsedFile:
         raise CodegenError("Fixture protocol is invalid.", tuple(errors))
 
     if not file_header.saw_version:
-        errors.append(
-            _make_error(
-                "MissingFileVersion",
-                "The file header requires @version v1.",
-                source_path,
-                1,
-                raw_offsets[0],
-            )
-        )
+        file_header.version = "v1"
     elif file_header.version != "v1":
         errors.append(
             _make_error(

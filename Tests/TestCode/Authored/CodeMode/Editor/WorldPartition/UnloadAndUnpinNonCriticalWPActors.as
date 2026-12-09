@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Identifies non-critical actors outside the active work zone and clears them from editor selection to focus memory and viewport work.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * unload-and-unpin-non-critical-wp-actors
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin unload-and-unpin-non-critical-wp-actors
  * @summary Filters loaded actors outside a keep-loaded safety box and retains only in-zone actors in the active editor selection.

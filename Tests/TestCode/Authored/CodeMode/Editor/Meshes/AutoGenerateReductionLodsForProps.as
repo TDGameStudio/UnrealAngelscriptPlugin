@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Auto-generates a 4-tier triangle-reduction LOD chain for single-LOD hero props that exceed the base vertex budget.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MeshPipeline
- *
- * auto-generate-reduction-lods-for-props
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MeshPipeline
  */
+
 /**
  * @begin auto-generate-reduction-lods-for-props
  * @summary Builds FStaticMeshReductionOptions with four progressive LOD tiers and applies them via UStaticMeshEditorSubsystem::SetLods.

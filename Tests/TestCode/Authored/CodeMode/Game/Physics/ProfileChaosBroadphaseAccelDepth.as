@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Chaos broadphase spatial acceleration AABBTree depth, dirty element queue length, and leaf occupancy.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosPhysics
- *
- * profile-chaos-broadphase-accel-depth
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics
  */
+
 /**
  * @begin profile-chaos-broadphase-accel-depth
  * @summary Inspects Chaos spatial acceleration statistics on the active solver to catch broadphase rebuild stalls caused by mass teleports.

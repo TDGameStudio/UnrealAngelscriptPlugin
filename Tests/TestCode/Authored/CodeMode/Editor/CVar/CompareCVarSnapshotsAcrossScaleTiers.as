@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Compares active rendering and effects console variable values across Low through Cinematic scalability tiers and restores the baseline tier.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * compare-cvar-snapshots-across-scalability-tiers
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin compare-cvar-snapshots-across-scalability-tiers
  * @summary Sweeps sg.* scalability tiers 0 through 4, records watched CVar values at each tier, and restores the original quality level.

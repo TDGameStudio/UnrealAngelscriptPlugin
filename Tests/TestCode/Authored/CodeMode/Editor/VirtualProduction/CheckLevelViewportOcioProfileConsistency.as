@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits active editor level viewports to verify OpenColorIO display profiles are enabled and match the project canonical OCIO asset.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:OpenColorIO
- *
- * check-level-viewport-ocio-profile-consistency
+ * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:OpenColorIO
  */
+
 /**
  * @begin check-level-viewport-ocio-profile-consistency
  * @summary Inspects FOpenColorIODisplayConfiguration on all open LevelEditor viewports to flag disabled color management or divergent OCIO configs.

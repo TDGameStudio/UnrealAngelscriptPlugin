@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits SceneCaptureCube actors for expensive six-face every-frame updates and oversized cubemap render targets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * inspect-scene-capture-cube-rt-budget
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin inspect-scene-capture-cube-rt-budget
  * @summary Inspects all ASceneCaptureCube actors to flag live six-face every-frame cubemap captures and render targets above 512px per face.

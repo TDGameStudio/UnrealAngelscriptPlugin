@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Derived Data Cache hit ratios, shared cache latency, and total fetched megabytes to diagnose slow asset loading and shader stalls.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * check-derived-data-cache-hit-rate-and-latency
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-derived-data-cache-hit-rate-and-latency
  * @summary Reads FDerivedDataCacheInterface telemetry counters and flags low hit rates or degraded shared-cache read latency.

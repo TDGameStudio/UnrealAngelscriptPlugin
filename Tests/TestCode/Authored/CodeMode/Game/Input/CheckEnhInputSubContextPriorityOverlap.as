@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Inspects applied UInputMappingContext stacks on local players to detect priority ties and cross-context key shadowing.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EnhancedInput
- * @topic Cap:RuntimeDeepDebug
- *
- * check-enh-input-sub-context-priority-overlap
+ * @topic CodeMode, GameHost, Game, Input, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EnhancedInput, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-enh-input-sub-context-priority-overlap
  * @summary Queries UEnhancedInputLocalPlayerSubsystem applied contexts and priorities to flag equal-priority ties and shadowed key bindings.

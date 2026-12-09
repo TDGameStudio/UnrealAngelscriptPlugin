@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Exercises MaxOutputChars single-line truncation by constructing and emitting a 64KB diagnostic payload string.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:OutputTruncation
- *
- * truncate-oversized-single-line-log-payload
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:OutputTruncation
  */
+
 /**
  * @begin truncate-oversized-single-line-log-payload
  * @summary Builds a 64KB repeated block string and passes it to Warning and CodeMode::Emit to verify character-limit truncation safety.

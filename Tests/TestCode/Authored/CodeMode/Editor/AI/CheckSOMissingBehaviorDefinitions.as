@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits USmartObjectDefinition assets for slots missing USmartObjectBehaviorDefinition entries and null default behavior definitions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:SmartObjectInspect
- *
- * check-so-missing-behavior-definitions
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:SmartObjectInspect
  */
+
 /**
  * @begin check-so-missing-behavior-definitions
  * @summary Verifies that every enabled slot in all USmartObjectDefinition assets under /Game resolves at least one valid USmartObjectBehaviorDefinition via slot overrides or DefaultBehaviorDefinitions.

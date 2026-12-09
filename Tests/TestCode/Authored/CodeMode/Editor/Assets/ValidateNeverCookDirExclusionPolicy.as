@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Validates that shipping character, environment, and UI assets never depend on packages stored in configured NeverCook directories.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * validate-never-cook-dir-exclusion-policy
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin validate-never-cook-dir-exclusion-policy
  * @summary Checks dependencies across /Game/Characters/, /Game/Environment/, and /Game/UI/ against NeverCook folders (/Game/ArtSource/, /Game/Concept/, /Game/Greybox/).

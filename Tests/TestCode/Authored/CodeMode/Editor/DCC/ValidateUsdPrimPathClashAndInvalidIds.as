@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects USD stage prim hierarchies for duplicate leaf names under flattened export roots, overly deep paths, and non-compliant prim identifiers.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * validate-usd-prim-path-clash-and-invalid-ids
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin validate-usd-prim-path-clash-and-invalid-ids
  * @summary Traverses all prim paths on AUsdStageActor stages to detect leaf-name collisions, depth exceeding 14 levels, and suspicious auto-generated suffixes.

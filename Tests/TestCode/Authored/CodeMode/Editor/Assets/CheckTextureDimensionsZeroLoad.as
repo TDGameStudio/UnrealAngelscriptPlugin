@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Performs a zero-load AssetRegistry audit of Texture2D dimensions to detect oversized textures above 2048px and non-power-of-two resolutions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * check-texture-dimensions-zero-load
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin check-texture-dimensions-zero-load
  * @summary Parses the Dimensions and LODGroup AssetRegistry tags on /Game/ Texture2D assets without loading pixel buffers to flag oversized and non-POT textures.

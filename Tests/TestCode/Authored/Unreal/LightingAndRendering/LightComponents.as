@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Point, spot, directional, and sky light component property setters and state verification.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, LightingAndRendering, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin point-light-component-mutators
  * @summary Configuring falloff, source radius, attenuation, intensity, color, and temperature updates point light properties.
@@ -50,6 +49,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin spot-light-cone-angles
  * @summary Setting inner and outer cone angles on a spot light component updates and clamps cone geometry accurately.
@@ -80,6 +80,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin directional-light-shadow-and-atmosphere
  * @summary Configuring shadow cascades, shadow distance, source angle, shadow amount, and atmosphere sun flag updates directional light state.
@@ -118,6 +119,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin sky-light-intensity-and-capture-flags
  * @summary Configuring intensity, indirect lighting intensity, lower hemisphere color, and real-time capture updates sky light state.

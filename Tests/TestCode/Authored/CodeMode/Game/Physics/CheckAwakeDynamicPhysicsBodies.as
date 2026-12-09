@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects awake simulating rigid bodies that have near-zero velocities and are burning solver CPU due to sleep starvation.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:PhysicsRuntime
- *
- * check-awake-dynamic-physics-bodies
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsRuntime
  */
+
 /**
  * @begin check-awake-dynamic-physics-bodies
  * @summary Counts awake versus sleeping rigid bodies and identifies awake primitives with micro-jitter velocities below sleep thresholds.

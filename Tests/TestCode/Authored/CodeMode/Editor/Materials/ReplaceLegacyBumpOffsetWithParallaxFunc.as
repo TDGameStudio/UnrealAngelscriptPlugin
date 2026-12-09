@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits legacy BumpOffset nodes across project materials, captures HeightRatio and ReferencePlane settings, and flags hero POM upgrade candidates.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MaterialEditing
- *
- * replace-legacy-bump-offset-with-parallax-func
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MaterialEditing
  */
+
 /**
  * @begin replace-legacy-bump-offset-with-parallax-func
  * @summary Scans /Game/Materials for UMaterialExpressionBumpOffset nodes and classifies extreme HeightRatio usages for ParallaxOcclusionMapping migration.

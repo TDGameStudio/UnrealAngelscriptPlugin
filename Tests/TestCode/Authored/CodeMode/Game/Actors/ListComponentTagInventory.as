@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Builds a level-wide inventory of all UActorComponent.ComponentTags and flags singleton tags that may indicate typos.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * list-component-tag-inventory
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin list-component-tag-inventory
  * @summary Collects frequency counts of every component tag across all world actors and highlights tags appearing on only a single component.

@@ -1,8 +1,6 @@
 /**
- * @version v1
  * @summary Covers UUserWidget animation playback and delegate APIs, FWidgetAnimationHandle, UWidgetBlueprintStatics::CreateWidget, and UWidgetLayoutLibrary::SlotAs* casts.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, UMG, GameHost, Positive, UnrealApiGame
  */
 
 /**

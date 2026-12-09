@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Queries FGlobalTabmanager to enumerate all open nomad and major editor tabs, classify docked versus floating state, and detect tab clutter.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * inspect-global-tab-manager-open-nomad-tabs
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin inspect-global-tab-manager-open-nomad-tabs
  * @summary Probes standard UE5 nomad tab IDs through FGlobalTabmanager and reports open, foreground, and floating tab counts.

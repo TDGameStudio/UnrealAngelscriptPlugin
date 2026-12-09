@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Swap with a negative first index throws Array index out of bounds.
- * @topic Containers
- *
- * SwapOutOfBounds
+ * @topic Containers, TArray, GameHost, RuntimeFail
  */
+
 /**
  * @begin SwapOutOfBounds
  * @summary Swap with a negative first index throws Array index out of bounds.
- * @topic Containers
  */
 void SwapOutOfBounds()
 {

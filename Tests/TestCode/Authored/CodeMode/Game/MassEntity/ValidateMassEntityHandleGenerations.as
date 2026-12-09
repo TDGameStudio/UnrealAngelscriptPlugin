@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates FMassEntityHandle serial number exhaustion and free-list slot churn in FMassEntityManager.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MassEntity
- *
- * validate-mass-entity-handle-generations
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MassEntity
  */
+
 /**
  * @begin validate-mass-entity-handle-generations
  * @summary Inspects FMassEntityManager entity table capacity, free-list size, and high-generation serial churn.

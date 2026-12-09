@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Walks actor attachment hierarchies to flag overly deep attachment chains that cause cascading transform update overhead.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-deep-actor-attachment-chains
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-deep-actor-attachment-chains
  * @summary Traces GetAttachParentActor links for every attached actor, measuring maximum chain depth and reporting chains exceeding the depth limit.

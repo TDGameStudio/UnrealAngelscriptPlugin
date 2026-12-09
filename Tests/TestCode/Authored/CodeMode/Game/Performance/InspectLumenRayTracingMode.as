@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit active Lumen GI and Reflections ray-tracing mode (HWRT vs SWRT), Mesh SDF budgets, and scene BVH counts.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-lumen-ray-tracing-mode
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-lumen-ray-tracing-mode
  * @summary Inspects Lumen HWRT vs SWRT console variables and LumenDebug scene telemetry to verify ray-tracing path and trace budget compliance.

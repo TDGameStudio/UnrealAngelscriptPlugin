@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verifies UInterface contract compliance across AActor and UActorComponent subclasses using ImplementsInterface and FindFunctionByName.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * validate-interface-implementation-contracts
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin validate-interface-implementation-contracts
  * @summary Finds all loaded UInterface classes and audits implementing Actor and Component classes for expected interface function bindings.

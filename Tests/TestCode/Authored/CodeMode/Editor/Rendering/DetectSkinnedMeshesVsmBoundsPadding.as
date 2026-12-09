@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits shadow-casting SkeletalMeshComponents in the active level for inflated BoundsScale values that bloat Virtual Shadow Map page coverage.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detect-skinned-meshes-vsm-bounds-padding
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detect-skinned-meshes-vsm-bounds-padding
  * @summary Inspects shadow-casting USkeletalMeshComponents for BoundsScale above 2.5 or missing fixed skeletal bounds on large meshes.

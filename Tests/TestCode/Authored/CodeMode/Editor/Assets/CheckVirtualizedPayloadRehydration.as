@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies remote backend availability and probe latency for virtualized bulk-data payloads before artist sync or cook jobs.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BulkData
- *
- * check-virtualized-payload-rehydration
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BulkData
  */
+
 /**
  * @begin check-virtualized-payload-rehydration
  * @summary Collects virtualized FIoHash payload identifiers under /Game/Art and queries IVirtualizationSystem::DoPayloadsExist to detect missing or slow-rehydrating remote chunks.

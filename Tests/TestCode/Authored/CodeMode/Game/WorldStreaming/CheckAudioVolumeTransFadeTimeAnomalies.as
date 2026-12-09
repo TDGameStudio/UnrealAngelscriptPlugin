@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits runtime AAudioVolume reverb fade times and ambient zone interior transition durations to catch jarring audio pops or sluggish fades.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AudioRuntime
- *
- * check-audio-volume-trans-fade-time-anomalies
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AudioRuntime
  */
+
 /**
  * @begin check-audio-volume-trans-fade-time-anomalies
  * @summary Reads FReverbSettings and FInteriorSettings transition fade durations via AudioVolumeDebug to flag zero-second or excessive fades.

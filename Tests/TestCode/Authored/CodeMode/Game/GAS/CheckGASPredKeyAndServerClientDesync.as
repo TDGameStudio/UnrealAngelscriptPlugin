@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits GAS client prediction keys, stale predicted GameplayEffects, and replicated-versus-local ability activation desyncs.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- * @topic Cap:GAS
- *
- * check-gas-pred-key-and-server-client-desync
+ * @topic CodeMode, GameHost, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug, Cap:GAS
  */
+
 /**
  * @begin check-gas-pred-key-and-server-client-desync
  * @summary Inspects UAbilitySystemComponent scoped prediction state, unconfirmed predicted GameplayEffects, and mismatched replicated ability flags.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Validates item DataAssets under /Game/Data/Items/ for zero redirector dependencies before saving modified packages with UEditorAssetSubsystem::SaveDirectory.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * batch-save-and-verify-validated-data-directory
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin batch-save-and-verify-validated-data-directory
  * @summary Cross-checks /Game/Data/Items/ dependencies against all ObjectRedirectors and invokes SaveDirectory only when the folder is redirector-clean.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits active UProjectileMovementComponent actor counts by class to detect projectile pool or spawn leaks.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ProjectileMovement
- *
- * check-active-projectile-count-leaks
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ProjectileMovement
  */
+
 /**
  * @begin check-active-projectile-count-leaks
  * @summary Scans all live actors owning a UProjectileMovementComponent and flags classes or worlds exceeding active projectile budgets.

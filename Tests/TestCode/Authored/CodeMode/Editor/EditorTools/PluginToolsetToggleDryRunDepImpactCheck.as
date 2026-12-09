@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Performs a PluginToolset dry-run impact audit before disabling a target plugin by checking reverse plugin dependencies and content references.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * plugin-toolset-toggle-dry-run-and-dependency-impact-audit
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin plugin-toolset-toggle-dry-run-and-dependency-impact-audit
  * @summary Evaluates whether a candidate plugin can be safely disabled by inspecting dependent plugins and AssetRegistry referencers to its content root.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Combines actor scale and world bounding-box extent checks to flag zero-scale, inverted-scale, or oversized world actors.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-actor-scale-bounds-anomalies
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-actor-scale-bounds-anomalies
  * @summary Inspects GetActorScale3D and GetActorBounds on every rooted actor to catch degenerate scales and abnormally huge bounding extents.

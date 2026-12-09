@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Resets unauthorized bAlwaysRelevant and InitialLifeSpan CDO overrides on prop Blueprints back to parent defaults.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- *
- * reset-disallowed-cdo-property-overrides
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
+
 /**
  * @begin reset-disallowed-cdo-property-overrides
  * @summary Detects disallowed bAlwaysRelevant or InitialLifeSpan overrides on /Game/Props Blueprint CDOs and restores parent values via Reflection::SetEditorPropertyText.

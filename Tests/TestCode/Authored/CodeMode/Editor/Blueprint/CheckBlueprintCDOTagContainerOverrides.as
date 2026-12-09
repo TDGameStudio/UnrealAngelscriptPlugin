@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits enemy Blueprint CDOs to verify that GameplayTagContainer properties specify valid faction and archetype tags.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- *
- * check-blueprint-cdo-tag-container-overrides
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-blueprint-cdo-tag-container-overrides
  * @summary Inspects DefaultGameplayTags CDO text on /Game/Enemies Blueprints to flag missing faction or archetype GameplayTag assignments.

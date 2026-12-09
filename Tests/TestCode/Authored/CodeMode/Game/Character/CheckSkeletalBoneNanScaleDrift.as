@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit runtime skeletal mesh root and bone transforms for NaN locations, degenerate bone scales, and excessive mesh-to-capsule drift.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AnimRuntime
- *
- * check-skeletal-bone-nan-scale-drift
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimRuntime
  */
+
 /**
  * @begin check-skeletal-bone-nan-scale-drift
  * @summary Evaluates GetBoneTransform across active character skeletons to catch exploded ragdolls, NaN bones, zero scales, or root drift.

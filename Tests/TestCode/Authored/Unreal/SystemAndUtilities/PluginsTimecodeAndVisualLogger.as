@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Verify UPluginBlueprintLibrary, UTimecodeProvider, UVisualLoggerKismetLibrary, UUniversalObjectLocatorScriptingExtensions, and UFieldNotificationLibrary.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, SystemAndUtilities, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin plugin-blueprint-library-queries
  * @summary Verify UPluginBlueprintLibrary enabled plugin enumeration and plugin path queries for the Angelscript plugin.
@@ -33,6 +32,7 @@ int VerifyGroup()
 	return 0;
 }
 /** @end */
+
 /**
  * @begin timecode-visual-logger-and-locator
  * @summary Verify UTimecodeProvider state queries, UVisualLoggerKismetLibrary safe logging, and UUniversalObjectLocatorScriptingExtensions empty checks.

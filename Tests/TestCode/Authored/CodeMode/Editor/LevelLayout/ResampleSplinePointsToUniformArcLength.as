@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Resamples tagged USplineComponent curves into evenly spaced control points at a fixed arc-length interval.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * resample-spline-points-to-uniform-arc-length
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin resample-spline-points-to-uniform-arc-length
  * @summary Samples locations along ResampleTarget splines at 250 cm arc-length steps, rebuilds uniform control points, and updates each spline cleanly.

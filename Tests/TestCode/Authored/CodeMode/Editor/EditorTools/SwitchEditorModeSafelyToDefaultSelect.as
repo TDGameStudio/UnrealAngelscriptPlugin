@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects non-default active modes in GLevelEditorModeTools and safely switches the viewport back to Default Select mode.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * switch-editor-mode-safely-to-default-select
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin switch-editor-mode-safely-to-default-select
  * @summary Deactivates lingering Landscape, Foliage, Modeling, or Fracture modes via FEditorModeTools and activates EM_Default safely.

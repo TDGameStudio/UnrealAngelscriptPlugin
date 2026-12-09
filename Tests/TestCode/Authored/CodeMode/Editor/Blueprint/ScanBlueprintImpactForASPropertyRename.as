@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Scans Blueprint graphs and CDO property overrides for references to an AngelScript property before renaming or removing it.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:FPropertyBridge
- *
- * scan-blueprint-impact-for-as-property-rename
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:FPropertyBridge
  */
+
 /**
  * @begin scan-blueprint-impact-for-as-property-rename
  * @summary Searches BlueprintAudit::GetAllNodes and Reflection::DiffAgainstArchetype across /Game/ Blueprints for usages of a target property name.

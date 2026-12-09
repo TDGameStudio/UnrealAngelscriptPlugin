@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit UCanvasPanel children in UWidgetBlueprint::WidgetTree for extreme ZOrder values and sibling ZOrder collisions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:UMGTreeInspect
- *
- * check-z-order-collisions-and-extremes-in-canvas
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-z-order-collisions-and-extremes-in-canvas
  * @summary Inspects UCanvasPanelSlot ZOrder assignments across WidgetTree canvases to flag extreme ZOrder values and overlapping sibling tiers.

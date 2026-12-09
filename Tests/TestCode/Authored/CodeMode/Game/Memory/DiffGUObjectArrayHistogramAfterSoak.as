@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Compare GUObjectArray class histograms before and after a full GC pass to verify collectible garbage reclamation per UClass.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * diff-gu-object-array-histogram-after-soak
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin diff-gu-object-array-histogram-after-soak
  * @summary Snapshots MemoryDebug::GetUObjectHistogram() before and after GCDebug::CollectGarbage(true) and reports classes freed or retained.

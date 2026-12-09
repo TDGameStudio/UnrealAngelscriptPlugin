@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Diff live CPF_Net replicated properties between PIE Server and PIE Client worlds matched via FNetGUIDCache.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * diff-pie-server-client-replicated-properties
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin diff-pie-server-client-replicated-properties
  * @summary Locate PIE Server and PIE Client worlds from GEngine world contexts, pair actors by FNetworkGUID, and report CPF_Net property desyncs.

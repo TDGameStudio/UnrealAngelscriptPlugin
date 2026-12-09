@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits active Chaos GeometryCollection destruction components for fractured piece counts and non-sleeping debris budget overruns.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosPhysics
- *
- * inspect-chaos-geom-active-fractures
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics
  */
+
 /**
  * @begin inspect-chaos-geom-active-fractures
  * @summary Inspects UGeometryCollectionComponent physics proxies to count active fractured clusters, dynamic debris particles, and unculled shards.

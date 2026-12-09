@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit FTickFunction priority inflation and main-thread pinning by inspecting bHighPriority and bRunOnAnyThread flags.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-high-priority-thread-ticks
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-high-priority-thread-ticks
  * @summary Counts high-priority and worker-thread-eligible tick functions in FTickTaskManager and flags excessive high-priority share.

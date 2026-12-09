@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit UWidgetBlueprint::WidgetTree brushes and Slate sounds for hard references to oversized textures or uncompressed audio assets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:UMGTreeInspect
- *
- * check-wbp-hard-texture-and-sound-refs
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-wbp-hard-texture-and-sound-refs
  * @summary Inspects UImage and UButton hard brush texture references to flag UI textures larger than 1024px or non-UI texture groups.

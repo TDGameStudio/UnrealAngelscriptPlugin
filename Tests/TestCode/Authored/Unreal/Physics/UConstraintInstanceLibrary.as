@@ -1,8 +1,6 @@
 /**
- * @version v1
  * @summary Covers UConstraintInstanceBlueprintLibrary behavior flags, projection, linear and angular limits, and motor drives.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, Physics, GameHost, Positive, UnrealApiBind
  */
 
 /**

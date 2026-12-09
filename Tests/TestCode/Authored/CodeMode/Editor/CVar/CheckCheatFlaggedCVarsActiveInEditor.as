@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits ECVF_Cheat console variables across rendering, animation, physics, networking, and effects domains for active overrides.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-cheat-flagged-c-vars-active-in-editor
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-cheat-flagged-c-vars-active-in-editor
  * @summary Scans major subsystem prefixes for ECVF_Cheat CVars that have been altered from default values and flags shipping risks.

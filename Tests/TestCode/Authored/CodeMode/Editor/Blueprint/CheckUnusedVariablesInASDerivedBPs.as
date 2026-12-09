@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Finds unused Blueprint variables left behind in Blueprints after migrating core logic to an AngelScript base class.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-unused-variables-in-as-derived-b-ps
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-unused-variables-in-as-derived-b-ps
  * @summary Runs BlueprintAudit::GetUnusedVariables on Blueprints inheriting from AngelScript classes to identify stale legacy Blueprint variables.

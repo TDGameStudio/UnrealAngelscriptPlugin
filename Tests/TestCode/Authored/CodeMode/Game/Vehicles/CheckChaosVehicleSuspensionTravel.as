@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Chaos wheeled vehicles for bottomed-out or fully-extended suspension travel and missing wheel raycast ground contacts.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosVehicles
- *
- * check-chaos-vehicle-suspension-travel
+ * @topic CodeMode, GameHost, Game, Vehicles, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosVehicles
  */
+
 /**
  * @begin check-chaos-vehicle-suspension-travel
  * @summary Inspects UChaosWheeledVehicleMovementComponent per-wheel suspension compression ratios and raycast hit states across live vehicles.

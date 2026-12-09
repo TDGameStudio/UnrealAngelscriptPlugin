@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit Lumen Screen Probe Gather and Radiance Cache clipmap probe budgets and temporal reprojection stability.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-lumen-radiance-cache-load
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-lumen-radiance-cache-load
  * @summary Collects Lumen Radiance Cache probe allocation and Screen Probe Gather disocclusion rates to detect GI noise and trace overflow.

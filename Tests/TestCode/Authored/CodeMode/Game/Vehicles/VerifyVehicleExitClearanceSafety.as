@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Sweeps left, right, and rear dismount offsets around active vehicles to detect blocked exit positions that would trap players in geometry.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:CollisionTrace
- *
- * verify-vehicle-exit-clearance-safety
+ * @topic CodeMode, GameHost, Game, Vehicles, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:CollisionTrace
  */
+
 /**
  * @begin verify-vehicle-exit-clearance-safety
  * @summary Runs capsule clearance sweeps at candidate dismount spots around every Vehicle-tagged actor to flag vehicles with zero unobstructed exit points.

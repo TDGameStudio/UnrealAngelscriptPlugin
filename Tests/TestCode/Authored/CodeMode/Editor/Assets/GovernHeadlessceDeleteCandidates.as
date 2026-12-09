@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Evaluates deprecated asset deletion candidates with 3-arg IAssetRegistry::GetReferencers and ObjectTools governance before executing headless ForceDeleteObjects.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ObjectTools
- *
- * govern-headlessce-delete-candidates
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ObjectTools
  */
+
 /**
  * @begin govern-headlessce-delete-candidates
  * @summary Classifies /Game/Deprecated assets into safe-to-delete versus blocked-by-referencers sets and executes a guarded dry-run ObjectTools::ForceDeleteObjects audit.

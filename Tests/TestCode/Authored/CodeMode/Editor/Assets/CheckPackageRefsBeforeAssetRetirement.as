@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Evaluates every asset queued in /Game/RetirementQueue/ using UEditorAssetSubsystem::FindPackageReferencersForAsset to separate safe deletions from blocked assets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-package-refs-before-asset-retirement
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-package-refs-before-asset-retirement
  * @summary Queries disk and memory package referencers for each asset under /Game/RetirementQueue/ and categorizes packages as safeToRetire or blockedByReferencers.

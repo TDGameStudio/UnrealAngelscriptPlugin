@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits MetaHuman face Control Rig curve mappings against RigLogic GUI and raw control names to catch dead facial channels.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MetaHumanRigLogic
- *
- * check-meta-human-control-rig-face-board-curves
+ * @topic CodeMode, EditorHost, Editor, MetaHuman, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MetaHumanRigLogic
  */
+
 /**
  * @begin check-meta-human-control-rig-face-board-curves
  * @summary Compares face Control Rig Blueprint curve channels against the paired UDNAAsset RigLogic control definitions to flag orphaned or misspelled curves.

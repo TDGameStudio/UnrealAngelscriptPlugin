@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates that each UHLODLayer maintains safe LoadingRange-to-CellSize ratios to prevent distant HLOD popping gaps.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-hlod-cell-size-vs-loading-range-ratios
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-hlod-cell-size-vs-loading-range-ratios
  * @summary Checks UHLODLayer LoadingRange against CellSize and parent tier LoadingRange to flag under-buffered HLOD streaming transitions.

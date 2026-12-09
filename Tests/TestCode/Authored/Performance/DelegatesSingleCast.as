@@ -1,10 +1,8 @@
 /**
- * @version v1
  * @summary Performance benchmarks: Single-cast dynamic delegate Execute, ExecuteIfBound, RetVal, and Bind/Clear churn.
- * @topic Performance
- *
- * DelegatesSingleCast // Single-cast delegate dispatch and bind/clear churn benchmarks.
+ * @topic Performance, GameHost, Benchmark
  */
+
 /**
  * @begin DelegatesSingleCast
  * @summary Single-cast delegate dispatch and bind/clear churn benchmarks.

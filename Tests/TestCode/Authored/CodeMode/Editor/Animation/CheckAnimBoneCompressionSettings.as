@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits animation sequences to verify that every clip assigns an approved project bone compression settings asset.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AnimAudioNiagara
- *
- * check-anim-bone-compression-settings
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-anim-bone-compression-settings
  * @summary Scans UAnimSequence assets under /Game/Animations and flags sequences with null or Engine-default BoneCompressionSettings.

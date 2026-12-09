@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Catalogs UClass hierarchies implementing target UInterface types to audit polymorphic contract adoption across modules.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EngineIntrospection
- *
- * inspect-actor-interface-implementers
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EngineIntrospection
  */
+
 /**
  * @begin inspect-actor-interface-implementers
  * @summary Scans all registered classes and inspects UInterface subclasses alongside their outer packages and root-set flags.

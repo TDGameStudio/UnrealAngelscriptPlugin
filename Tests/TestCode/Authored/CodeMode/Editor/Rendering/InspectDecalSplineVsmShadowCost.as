@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits SplineMeshComponents and micro-clutter meshes for unnecessary dynamic shadows and DBuffer decal reception overhead.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * inspect-decal-spline-vsm-shadow-cost
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin inspect-decal-spline-vsm-shadow-cost
  * @summary Scans USplineMeshComponents casting dynamic shadows on small spline segments and UDecalComponents with oversized fade distances.

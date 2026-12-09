@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits USmartObjectDefinition slot transforms for pairwise agent-radius overlaps and negative-Z ground clipping.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:SmartObjectInspect
- *
- * check-so-slot-transform-overlap-and-clipping
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:SmartObjectInspect
  */
+
 /**
  * @begin check-so-slot-transform-overlap-and-clipping
  * @summary Inspects FSmartObjectSlotDefinition offsets across all USmartObjectDefinition assets under /Game to flag slots closer than 65cm or sunken below -5cm Z.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects plugin content and script mount points required by a migration closure that are not enabled in the target project.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:ClangAutoBind
- *
- * detect-migration-missing-plugin-dependencies
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:ClangAutoBind
  */
+
 /**
  * @begin detect-migration-missing-plugin-dependencies
  * @summary Walks transitive dependencies of migration roots, extracts third-party plugin mount points, and compares them against the target uproject plugin list.

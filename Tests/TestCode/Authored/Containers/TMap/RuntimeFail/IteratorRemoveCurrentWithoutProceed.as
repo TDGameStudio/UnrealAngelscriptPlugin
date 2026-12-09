@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary RemoveCurrent before Proceed throws Iterator out of bounds.
- * @topic Containers
- *
- * IteratorRemoveCurrentWithoutProceed
+ * @topic Containers, TMap, GameHost, RuntimeFail
  */
+
 /**
  * @begin IteratorRemoveCurrentWithoutProceed
  * @summary RemoveCurrent before Proceed throws Iterator out of bounds.
- * @topic Containers
  */
 void IteratorRemoveCurrentWithoutProceed()
 {

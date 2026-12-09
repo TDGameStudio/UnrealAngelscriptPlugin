@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits AMediaPlate actors in the level to ensure EXR and log video plates have valid OpenColorIO input transforms assigned.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:OpenColorIO
- * @topic Cap:MediaTakeRecorder
- *
- * check-media-plate-ocio-input-transform-assign
+ * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:OpenColorIO, Cap:MediaTakeRecorder
  */
+
 /**
  * @begin check-media-plate-ocio-input-transform-assign
  * @summary Inspects FOpenColorIOColorConversionSettings on level AMediaPlate actors to catch uncalibrated pass-through plates or missing OCIO assets.

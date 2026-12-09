@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Introspects all registered UEditorValidatorBase subclasses in UEditorValidatorSubsystem to verify critical studio validators are enabled.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:ClangAutoBind
- *
- * check-registered-editor-validator-classes-ord
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-registered-editor-validator-classes-ord
  * @summary Lists every registered UEditorValidatorBase instance, inspects IsEnabled status, and flags disabled or missing mandatory project validators.

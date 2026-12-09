@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit Iris UObjectReplicationBridge subobject bindings for orphaned subobjects or disabled registered subobject lists.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * list-iris-rep-bridge-subobject-list-health
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin list-iris-rep-bridge-subobject-list-health
  * @summary Inspect Iris bridge subobject registrations to detect orphaned subobjects whose root actor is invalid or no longer replicated.

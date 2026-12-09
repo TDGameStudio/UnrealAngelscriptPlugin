@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Generates a live-ops patch chunk manifest summary for packages assigned to ChunkId 100 or higher and checks for unintended base-game referencers.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * verify-patch-chunk-manifest-delta-report
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin verify-patch-chunk-manifest-delta-report
  * @summary Collects packages tagged with ChunkId >= 100, tallies patch disk size, and flags any Chunk 0 base package that directly references a patch-only package.

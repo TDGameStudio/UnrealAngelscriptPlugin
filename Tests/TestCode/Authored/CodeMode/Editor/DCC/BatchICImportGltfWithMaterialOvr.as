@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batch-imports GLTF and GLB files via UInterchangeManager with material pipeline overrides parenting imported materials to project master shaders.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:InterchangeReimport
- *
- * batch-ic-import-gltf-with-material-ovr
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:InterchangeReimport
  */
+
 /**
  * @begin batch-ic-import-gltf-with-material-ovr
  * @summary Runs automated Interchange imports on staged GLB assets with material instance parenting and texture import enabled.

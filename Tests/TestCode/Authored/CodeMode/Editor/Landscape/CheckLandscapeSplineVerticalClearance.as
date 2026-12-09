@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Sweeps vertical clearance probes along landscape road splines to detect low overhangs, bridges, or rocks blocking vehicles.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-landscape-spline-vertical-clearance
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-landscape-spline-vertical-clearance
  * @summary Performs upward box sweeps above ULandscapeSplineSegment centerline points to report world geometry encroaching below 420 cm vehicle clearance.

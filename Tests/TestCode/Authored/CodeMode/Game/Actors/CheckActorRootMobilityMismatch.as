@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects component mobility mismatches where a Static child USceneComponent is attached beneath a Movable or Stationary parent.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-actor-root-mobility-mismatch
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-actor-root-mobility-mismatch
  * @summary Compares each child USceneComponent Mobility enum against its attach parent Mobility to flag invalid static-under-movable hierarchies.

@@ -1,20 +1,11 @@
 /**
- * @version v1
  * @summary Typedef aliases used as struct and class fields.
- * @topic Language
- * @topic Typedef
- *
- * struct-field                 // Index fields store and return the aliased integer.
- * two-aliased-fields           // Two struct fields can share the same typedef alias.
- * aliased-field-zero           // An aliased struct field can be written to 0 and read back.
- * typedef-class-field          // AHolder.Value is Count; writing 5 reads back 5.
- * two-aliased-class-fields     // Two class fields can share one typedef alias.
- * aliased-field-initializer    // An aliased class field may use an in-class initializer.
+ * @topic Language, Typedef, CoreHost, Positive, JIT
  */
+
 /**
  * @begin struct-field
  * @summary Index fields store and return the aliased integer.
- * @topic Typedef
  */
 typedef int Index;
 
@@ -30,10 +21,10 @@ int ReadSlot()
 	return Value.Slot;
 }
 /** @end */
+
 /**
  * @begin two-aliased-fields
  * @summary Two struct fields can share the same typedef alias.
- * @topic Typedef
  */
 typedef int Index;
 
@@ -51,10 +42,10 @@ int ReadPair()
 	return Value.Left + Value.Right;
 }
 /** @end */
+
 /**
  * @begin aliased-field-zero
  * @summary An aliased struct field can be written to 0 and read back.
- * @topic Typedef
  */
 typedef int Index;
 
@@ -70,10 +61,10 @@ int ReadZero()
 	return Value.Slot;
 }
 /** @end */
+
 /**
  * @begin typedef-class-field
  * @summary AHolder.Value is Count; writing 5 reads back 5.
- * @topic Typedef
  */
 typedef int Count;
 
@@ -89,10 +80,10 @@ int ReadField()
 	return Object.Value;
 }
 /** @end */
+
 /**
  * @begin two-aliased-class-fields
  * @summary Two class fields can share one typedef alias.
- * @topic Typedef
  */
 typedef int Count;
 
@@ -110,10 +101,10 @@ int ReadPair()
 	return Object.Left + Object.Right;
 }
 /** @end */
+
 /**
  * @begin aliased-field-initializer
  * @summary An aliased class field may use an in-class initializer.
- * @topic Typedef
  */
 typedef int Count;
 

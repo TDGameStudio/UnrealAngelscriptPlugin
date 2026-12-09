@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detect client SimulatedProxy actors running local physics simulation alongside low-rate replicated movement.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-client-sim-proxy-tick-physics-drift
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-client-sim-proxy-tick-physics-drift
  * @summary Find ROLE_SimulatedProxy actors with active local physics simulation and replicated movement that risk client rubber-banding.

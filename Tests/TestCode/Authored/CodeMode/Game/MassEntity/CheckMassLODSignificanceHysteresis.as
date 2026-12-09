@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Mass LOD significance hysteresis margins to catch entities rapidly oscillating between adjacent LOD tiers.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MassCrowd
- *
- * check-mass-lod-significance-hysteresis
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MassCrowd
  */
+
 /**
  * @begin check-mass-lod-significance-hysteresis
  * @summary Inspects Mass LOD collector transition counts and flags entities bouncing between tiers within a short window.

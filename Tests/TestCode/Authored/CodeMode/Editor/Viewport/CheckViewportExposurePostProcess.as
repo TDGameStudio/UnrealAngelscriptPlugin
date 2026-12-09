@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits active editor viewport exposure override settings against level post-process volumes to catch lighting authored under locked EV100.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * check-viewport-exposure-post-process
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-viewport-exposure-post-process
  * @summary Inspects FLevelEditorViewportClient::ExposureSettings and compares fixed EV100 state against unbounded level APostProcessVolume actors.

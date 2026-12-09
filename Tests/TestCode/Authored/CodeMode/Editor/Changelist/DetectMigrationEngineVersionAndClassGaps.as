@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects package engine versions and native /Script/ C++ module dependencies to flag migration incompatibilities with an older or different target project.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:ClangAutoBind
- *
- * detect-migration-engine-version-and-class-gaps
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:ClangAutoBind
  */
+
 /**
  * @begin detect-migration-engine-version-and-class-gaps
  * @summary Uses FPackageReader and AssetRegistry script dependencies to identify source-project-specific C++ classes and newer UE version saves in a migration set.

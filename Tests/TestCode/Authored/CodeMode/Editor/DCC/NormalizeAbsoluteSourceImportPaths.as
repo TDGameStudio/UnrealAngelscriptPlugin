@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Normalizes hardcoded absolute DCC source paths in UAssetImportData to portable project-relative ArtSource paths.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:InterchangeReimport
- *
- * normalize-absolute-source-import-paths
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:InterchangeReimport
  */
+
 /**
  * @begin normalize-absolute-source-import-paths
  * @summary Rewrites machine-specific ArtSource absolute paths inside UAssetImportData into clean relative paths and marks modified assets dirty.

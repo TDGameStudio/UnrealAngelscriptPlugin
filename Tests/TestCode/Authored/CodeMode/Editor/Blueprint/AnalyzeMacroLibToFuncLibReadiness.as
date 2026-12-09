@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Evaluates every Blueprint MacroLibrary to classify macros as ready for FunctionLibrary migration or blocked by macro-only constructs.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:ClangAutoBind
- *
- * analyze-macro-lib-to-func-lib-readiness
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:ClangAutoBind
  */
+
 /**
  * @begin analyze-macro-lib-to-func-lib-readiness
  * @summary Inspects MacroGraphs in BlueprintMacroLibrary assets for multi-exec outputs, wildcard pins, and latent calls to score BFL migration readiness.

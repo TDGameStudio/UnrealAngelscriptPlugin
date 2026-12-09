@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects deprecated AtmosphericFog actors coexisting with UE5 SkyAtmosphere and recommends migration cleanup.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-atmospheric-fog-legacy-deprecation
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-atmospheric-fog-legacy-deprecation
  * @summary Scans the level for legacy AtmosphericFog actor classes and reports conflicts against modern SkyAtmosphere rigs.

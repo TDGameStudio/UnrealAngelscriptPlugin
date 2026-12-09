@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Constructs a top-right HUD minimap and top-center cardinal compass overlay WidgetBlueprint with retainer masking and directional labels.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * construct-compass-and-minimap-corner-overlay
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin construct-compass-and-minimap-corner-overlay
  * @summary Scaffolds WBP_HUD_CompassMinimap using UCanvasPanel, URetainerBox for circular minimap rendering, and a horizontal compass strip with N/E/S/W markers.

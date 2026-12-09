@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits recent EQS query completions for high failure rates, aborts, or zero surviving items after filtering.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EQS
- *
- * check-eqs-query-empty-results
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EQS
  */
+
 /**
  * @begin check-eqs-query-empty-results
  * @summary Summarizes completed EQS query outcomes by template and flags templates with elevated failure or empty-result rates.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Injects a bDebugTexelDensity StaticSwitchParameter before MP_BaseColor to toggle a procedural UV Frac debug visualization on master materials.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * inject-debug-wireframe-or-mip-viz-switch
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin inject-debug-wireframe-or-mip-viz-switch
  * @summary Wraps MP_BaseColor on /Game/Materials/Master assets with a bDebugTexelDensity StaticSwitchParameter switching to a tiled UV Frac overlay.

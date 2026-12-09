@@ -1,17 +1,11 @@
 /**
- * @version v1
  * @summary External caller accessing a protected field is rejected at compile time.
- * @topic Language
- * @topic Access
- * @topic CompileFail
- *
- * ProtectedMemberCompileFail // External caller accessing a protected field is rejected at compile time.
- * ProtectedMemberCompileFail_variant // Variant check: External caller accessing a protected field is rejected at compile time.
+ * @topic Language, Access, CoreHost, CompileFail
  */
+
 /**
  * @begin ProtectedMemberCompileFail
  * @summary External caller accessing a protected field is rejected at compile time.
- * @topic Language
  */
 class FProtectedHost
 {
@@ -23,10 +17,10 @@ int32 ReadProtected()
 	return H.Secret;
 }
 /** @end */
+
 /**
  * @begin ProtectedMemberCompileFail_variant
  * @summary Variant check: External caller accessing a protected field is rejected at compile time.
- * @topic Language
  */
 // Variant for ProtectedMemberCompileFail
 class FProtectedHost

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UBlueprintMacroLibrary graphs for unlinked output exec pins, latent node misuse, and oversized macro complexity.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BPGraph
- *
- * check-bp-macro-library-latent-and-exec-pins
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BPGraph
  */
+
 /**
  * @begin check-bp-macro-library-latent-and-exec-pins
  * @summary Walks MacroGraphs in BPTYPE_MacroLibrary assets to flag dead output exec tunnels and overly dense macro subgraphs.

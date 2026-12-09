@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits MaxLumenMeshCards budgets on static meshes to prevent Surface Cache atlas waste on tiny props and under-coverage on complex architecture.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-lumen-max-mesh-cards-allocation
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-lumen-max-mesh-cards-allocation
  * @summary Inspects UStaticMesh MaxLumenMeshCards against bounding radius to flag tiny props with excessive card limits and large structures with too few.

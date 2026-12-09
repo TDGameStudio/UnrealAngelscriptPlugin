@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Cross-checks active dialogue voiceover AudioComponents against visible subtitle widgets to detect silent lines or lingering subtitles.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:Audio
- * @topic Cap:UMG
- *
- * check-dialogue-subtitle-sync
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:Audio, Cap:UMG
  */
+
 /**
  * @begin check-dialogue-subtitle-sync
  * @summary Compares playing DialogueVO-tagged UAudioComponents with visible Subtitle-named UUserWidgets to catch subtitle/audio desync during or after conversations.

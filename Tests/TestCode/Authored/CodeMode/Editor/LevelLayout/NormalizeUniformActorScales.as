@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Normalizes non-uniformly scaled static mesh actors to an average uniform scale to avoid skewed collision and lighting.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * normalize-uniform-actor-scales
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin normalize-uniform-actor-scales
  * @summary Scans AStaticMeshActor instances for axis scale ratios exceeding 5 percent and replaces them with a uniform average scale.

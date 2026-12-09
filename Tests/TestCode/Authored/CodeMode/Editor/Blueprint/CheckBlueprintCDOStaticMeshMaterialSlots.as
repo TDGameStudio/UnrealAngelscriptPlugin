@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits UStaticMeshComponent defaults on Actor Blueprint CDOs for missing StaticMesh assets or empty material slot tables.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorHybrid
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BlueprintClass
- *
- * check-blueprint-cdo-static-mesh-material-slots
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BlueprintClass
  */
+
 /**
  * @begin check-blueprint-cdo-static-mesh-material-slots
  * @summary Inspects CDO UStaticMeshComponents on environment Blueprints and flags null meshes or zero-material slot definitions.

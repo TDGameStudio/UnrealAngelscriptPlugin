@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates UBlackboardData key naming conventions and non-empty EntryDescription metadata across all project Blackboards.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BlackboardInspect
- *
- * check-bb-key-naming-and-description-compliance
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BlackboardInspect
  */
+
 /**
  * @begin check-bb-key-naming-and-description-compliance
  * @summary Inspects every FBlackboardEntry under /Game for whitespace or lowercase naming violations and missing EntryDescription documentation strings.

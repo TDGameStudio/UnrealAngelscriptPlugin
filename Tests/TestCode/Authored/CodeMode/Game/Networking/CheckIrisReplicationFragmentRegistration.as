@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspect Iris FReplicationProtocol and FReplicationFragment descriptors to flag classes with oversized replication state.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-iris-replication-fragment-registration
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-iris-replication-fragment-registration
  * @summary Query registered Iris replication protocols to report fragment counts, internal state byte sizes, and unoptimized heavy classes.

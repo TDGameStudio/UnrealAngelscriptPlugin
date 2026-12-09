@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects static meshes carrying uniform all-white vertex color buffers in FMeshDescription and strips the redundant vertex color attribute to save GPU memory.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * strip-unused-vertex-colors-from-source-models
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin strip-unused-vertex-colors-from-source-models
  * @summary Reads FStaticMeshAttributes::GetVertexInstanceColors() from LOD0 FMeshDescription and clears uniform vertex color buffers when all instances match white.

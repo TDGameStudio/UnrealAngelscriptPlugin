@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Headless verification of APlayerCameraManager, UCameraModifier, UCameraShakeBase, and UCameraShakeSourceComponent APIs.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, Camera, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin player-camera-manager-modifiers-and-fade
  * @summary Verifies APlayerCameraManager modifier lifecycle, GetFOVAngle, StartCameraFade, SetManualCameraFade, StopCameraFade, and UCameraModifier enable and disable state.
@@ -85,6 +84,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin camera-shake-base-and-source-component
  * @summary Verifies UCameraShakeBase root shake pattern and ShakeScale along with UCameraShakeSourceComponent Start, StopAllCameraShakes, GetAttenuationFactor, and InnerAttenuationRadius.

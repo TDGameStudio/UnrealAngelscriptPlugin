@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Scan all /Game packages via IAssetRegistry::GetPackageDiskSize to flag oversized .uasset/.umap files exceeding 50 MB and tally bytes by class.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * profile-oversized-package-disk-footprint
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin profile-oversized-package-disk-footprint
  * @summary Compute on-disk package sizes across /Game, report packages exceeding 50 MB, and aggregate total megabytes per asset class.

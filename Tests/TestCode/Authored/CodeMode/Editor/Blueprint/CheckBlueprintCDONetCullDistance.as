@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits replicated Actor Blueprint CDOs for oversized NetCullDistanceSquared values or unexpected bAlwaysRelevant flags.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BlueprintClass
- *
- * check-blueprint-cdo-net-cull-distance
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BlueprintClass
  */
+
 /**
  * @begin check-blueprint-cdo-net-cull-distance
  * @summary Inspects replicated Actor Blueprint CDOs to flag bAlwaysRelevant or NetCullDistanceSquared values exceeding the 250-meter relevancy cap.

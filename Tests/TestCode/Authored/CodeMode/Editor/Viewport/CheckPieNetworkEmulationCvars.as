@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits active network emulation console variables during PIE multiplayer sessions to verify latency, jitter, packet loss, and reordering profiles.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:RuntimeDeepDebug
- *
- * check-pie-network-emulation-cvars
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-pie-network-emulation-cvars
  * @summary Reads Net.PktLag, Net.PktLagVariance, Net.PktLoss, Net.PktOrder, and Net.PktDup via FConsoleVariable to report active PIE network conditions.

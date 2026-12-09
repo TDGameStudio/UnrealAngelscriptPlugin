@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Nanite foliage static meshes to verify bPreserveArea is enabled so distant leaf clusters do not thin out during simplification.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-nanite-preserve-area-on-foliage-meshes
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-nanite-preserve-area-on-foliage-meshes
  * @summary Scans /Game/Foliage static meshes with Nanite enabled and flags assets where FMeshNaniteSettings bPreserveArea is false.

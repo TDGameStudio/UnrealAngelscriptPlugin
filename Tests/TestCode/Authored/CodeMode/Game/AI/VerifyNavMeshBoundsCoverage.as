@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits NavMeshBoundsVolume coverage against active AI pawn locations to detect agents operating outside baked bounds.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:Navigation
- *
- * verify-nav-mesh-bounds-coverage
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:Navigation
  */
+
 /**
  * @begin verify-nav-mesh-bounds-coverage
  * @summary Compares every AI-controlled pawn position against all ANavMeshBoundsVolume axis-aligned bounds in the world.

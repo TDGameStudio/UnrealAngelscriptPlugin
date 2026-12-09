@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Inserts an HDR Clamp safety node before MP_EmissiveColor on materials whose emissive chain lacks an output clamp.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * insert-emissive-clamp-safety-node-before-out
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin insert-emissive-clamp-safety-node-before-out
  * @summary Audits MP_EmissiveColor inputs in /Game/Materials and splices a UMaterialExpressionClamp [0, 50] before unclamped emissive outputs.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects loaded runtime streaming sublevels that are neither linked to an active streaming volume nor near any live player pawn.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:LevelStreaming
- *
- * detect-orphan-unref-streaming-sublevels
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:LevelStreaming
  */
+
 /**
  * @begin detect-orphan-unref-streaming-sublevels
  * @summary Compares loaded ULevelStreaming entries against streaming volume coverage and player proximity to flag forgotten resident sublevels.

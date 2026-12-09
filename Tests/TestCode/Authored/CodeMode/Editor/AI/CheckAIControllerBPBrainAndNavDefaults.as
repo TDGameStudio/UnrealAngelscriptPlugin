@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits AAIController Blueprint CDOs for missing default BehaviorTree or StateTree assets, tick-interval hygiene, and navigation component defaults.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AIPerceptionInspect
- *
- * check-ai-controller-bp-brain-and-nav-defaults
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AIPerceptionInspect
  */
+
 /**
  * @begin check-ai-controller-bp-brain-and-nav-defaults
  * @summary Inspects all concrete AAIController Blueprints under /Game for unassigned brain assets, disabled bStartAILogicOnPossess without manual startup, and missing PathFollowingComponent defaults.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Aims all tagged stage lights or camera actors directly toward a focal target marker actor in the level.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * focus-actors-to-look-at-target-marker
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin focus-actors-to-look-at-target-marker
  * @summary Locates the LookAtTarget marker and rotates every StageAimed actor to face it using a normalized direction vector.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Persists a serialized JSON checkpoint in the CodeMode session store before executing a high-risk inspection pass.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SessionIsolation
- *
- * checkpoint-session-before-inspection
+ * @topic CodeMode, GameHost, Shared, Session, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionIsolation
  */
+
 /**
  * @begin checkpoint-session-before-inspection
  * @summary Writes a JSON checkpoint payload into CodeMode session state, reads it back, and verifies byte-for-byte persistence.

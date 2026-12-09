@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects accidental duplicate overlapping ALevelInstance and APackedLevelActor placements at nearly identical world transforms.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-li-duplicate-overlapping-placements
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-li-duplicate-overlapping-placements
  * @summary Performs pairwise transform comparison across same-class ALevelInstance actors to catch accidental Ctrl+D stacked assemblies.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Validates syntax and formatting of SoftObjectPath and SoftClassPath metadata tags under /Game/Data/ to catch spaces, missing mount prefixes, or truncated object suffixes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * validate-soft-object-path-string-format
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin validate-soft-object-path-string-format
  * @summary Inspects SoftObjectPaths tag strings across /Game/Data/ assets and flags paths containing whitespace, backslashes, or missing .ObjectName suffixes.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verifies last-write-wins replacement semantics when CodeMode::SetResultJson is called multiple times across execution phases.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ResultChannelPrecedence
- *
- * verify-set-result-json-last-write-wins
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ResultChannelPrecedence
  */
+
 /**
  * @begin verify-set-result-json-last-write-wins
  * @summary Publishes an initial draft JSON result and overwrites it with a final verified JSON payload to confirm zero stale fields remain.

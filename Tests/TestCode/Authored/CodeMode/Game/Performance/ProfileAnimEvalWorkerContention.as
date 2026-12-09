@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audit active AnimInstance parallel evaluation worker threads, main-thread fallbacks, and montage blending overhead.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- * @topic Cap:AnimAudioNiagara
- *
- * profile-anim-eval-worker-contention
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin profile-anim-eval-worker-contention
  * @summary Inspects live UAnimInstance parallel update eligibility and active montage slot stacks to catch game-thread animation bottlenecks.

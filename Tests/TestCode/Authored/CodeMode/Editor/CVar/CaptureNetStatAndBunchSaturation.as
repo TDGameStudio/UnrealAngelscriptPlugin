@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Captures stat net and net.ListNetGUIDs console output to detect saturated replication channels and elevated packet loss.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * capture-net-stat-and-bunch-saturation
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin capture-net-stat-and-bunch-saturation
  * @summary Executes stat net and net.ListNetGUIDs via Console::ExecAndCapture and summarizes bandwidth, packet loss, and NetGUID pressure.

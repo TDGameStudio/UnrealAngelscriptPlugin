@@ -1,16 +1,11 @@
 /**
- * @version v1
  * @summary TryLoad on a nonexistent asset path triggers runtime guard.
- * @topic Containers
- * @topic SoftObjectPath
- * @topic RuntimeFail
- *
- * TryLoadMissingAssetThrows // runtime failure observation
+ * @topic Containers, SoftObjectPath, GameHost, RuntimeFail
  */
+
 /**
  * @begin TryLoadMissingAssetThrows
  * @summary TryLoad on a nonexistent asset path triggers runtime guard.
- * @topic Containers
  */
 bool TryLoadMissingAssetThrows()
 {

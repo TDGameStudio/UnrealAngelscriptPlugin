@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits APostProcessVolume actors in the current level for mobile-expensive Convolution Bloom, Depth of Field, Motion Blur, and Lens Flares.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-mobile-pp-bloom-dof-and-tone-mapping
+ * @topic CodeMode, EditorHost, Editor, CrossPlatform, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-mobile-pp-bloom-dof-and-tone-mapping
  * @summary Scans all enabled APostProcessVolume actors in the level to flag mobile-prohibitive post-process overrides and conflicting unbounded volumes.

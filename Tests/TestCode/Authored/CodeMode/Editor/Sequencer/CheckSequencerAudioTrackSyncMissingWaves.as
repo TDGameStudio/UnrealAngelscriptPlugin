@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Sequencer audio tracks for null sound assets, sections spilling past playback end, and invalid start offsets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * check-sequencer-audio-track-sync-missing-waves
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-sequencer-audio-track-sync-missing-waves
  * @summary Inspects UMovieSceneAudioTrack and UMovieSceneAudioSection bounds across /Game/Cinematics LevelSequences.

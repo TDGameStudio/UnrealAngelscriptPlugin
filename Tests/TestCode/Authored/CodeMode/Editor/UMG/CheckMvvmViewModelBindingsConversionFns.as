@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit UMVVMBlueprintView extensions on UWidgetBlueprint assets for disabled bindings, missing ViewModels, and heavy conversion functions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:UMGTreeInspect
- *
- * check-mvvm-view-model-bindings-conversion-fns
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-mvvm-view-model-bindings-conversion-fns
  * @summary Inspects UMVVMBlueprintView bindings and ViewModel contexts across WidgetBlueprints to flag broken bindings and Blueprint conversion overhead.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects unbounded PostProcessVolume actors sharing identical Priority values that cause non-deterministic blending.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-unbounded-pp-priority-conflicts
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-unbounded-pp-priority-conflicts
  * @summary Collects all enabled infinite-extent PostProcessVolumes and flags duplicate priority values across the world.

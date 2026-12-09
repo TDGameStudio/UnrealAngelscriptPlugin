@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit APlayerCameraManager fade state, view pitch bounds, and active FOV overrides across all player controllers.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:GameplayFramework
- *
- * inspect-camera-fade-and-shake
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:GameplayFramework
  */
+
 /**
  * @begin inspect-camera-fade-and-shake
  * @summary Checks PlayerCameraManager for stuck black-screen fades, inverted ViewPitchMin/Max bounds, and extreme FOV values.

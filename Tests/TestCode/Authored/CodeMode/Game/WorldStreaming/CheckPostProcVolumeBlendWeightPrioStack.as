@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits runtime APostProcessVolume actors for enabled state, unbound global overrides, zero blend weight, and priority ties at the active camera position.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:LightingAndVolumes
- *
- * check-post-proc-volume-blend-weight-prio-stack
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:LightingAndVolumes
  */
+
 /**
  * @begin check-post-proc-volume-blend-weight-prio-stack
  * @summary Evaluates APostProcessVolume priority, BlendWeight, and unbound flags across the runtime world to detect ambiguous volume stacking.

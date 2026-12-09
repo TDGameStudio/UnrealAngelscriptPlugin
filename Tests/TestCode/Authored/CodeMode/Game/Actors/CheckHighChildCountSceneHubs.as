@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Identifies USceneComponent hub nodes with high direct child counts that can trigger expensive transform propagation cascades.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-high-child-count-scene-hubs
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-high-child-count-scene-hubs
  * @summary Checks GetNumChildrenComponents on every USceneComponent in the world and lists hub components exceeding six direct children.

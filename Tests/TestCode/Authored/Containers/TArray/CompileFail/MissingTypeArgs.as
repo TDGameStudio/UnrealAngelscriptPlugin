@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary TArray requires a subtype argument.
- * @topic Containers
- *
- * MissingTypeArgs
+ * @topic Containers, TArray, GameHost, CompileFail
  */
+
 /**
  * @begin MissingTypeArgs
  * @summary TArray requires a subtype argument.
- * @topic Containers
  */
 void MissingTypeArgs()
 {

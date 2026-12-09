@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits montage blend-in, blend-out, and auto-blend-out settings to catch zero-frame pops and blends longer than clip duration.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-montage-blend-in-out-and-auto-blend-out
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-montage-blend-in-out-and-auto-blend-out
  * @summary Checks UAnimMontage BlendIn, BlendOut, BlendOutTriggerTime, and bEnableAutoBlendOut against play length to detect visual snapping.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits rect light source dimensions and barn door settings to prevent area-light culling issues and shading artifacts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-rect-light-barn-door-and-source-size
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-rect-light-barn-door-and-source-size
  * @summary Checks rect light components for source dimensions exceeding attenuation radius or extreme barn door parameters.

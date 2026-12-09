@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects Chaos Vehicles wedged against level geometry by correlating sustained throttle input with near-zero forward displacement.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosVehicles
- *
- * detect-stuck-chaos-vehicles-under-throttle
+ * @topic CodeMode, GameHost, Game, Vehicles, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosVehicles
  */
+
 /**
  * @begin detect-stuck-chaos-vehicles-under-throttle
  * @summary Checks sustained throttle demand, forward speed, and chassis contact penetration on UChaosWheeledVehicleMovementComponent actors.

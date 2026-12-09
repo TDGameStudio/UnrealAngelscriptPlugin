@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Scans RGB source pixels via FTextureSource::LockMipReadOnly to detect monochrome textures that can switch to TC_Grayscale for 50% VRAM savings.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:TexturePixelInspect
- *
- * detect-monochrome-rgb-textures-for-grayscale
+ * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
  */
+
 /**
  * @begin detect-monochrome-rgb-textures-for-grayscale
  * @summary Analyzes per-pixel RGB channel divergence on TC_Default and TC_Masks textures to find grayscale candidates eligible for BC4 compression.

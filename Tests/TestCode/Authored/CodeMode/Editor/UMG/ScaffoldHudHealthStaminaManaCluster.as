@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Programmatically scaffolds a HUD vitals WidgetBlueprint containing Health, Stamina, and Mana ProgressBars anchored to the bottom-left corner.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * scaffold-hud-health-stamina-mana-cluster
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin scaffold-hud-health-stamina-mana-cluster
  * @summary Creates WBP_HUD_VitalsCluster with CanvasPanel, VerticalBox, three styled ProgressBars, and numeric overlay TextBlocks, then compiles the blueprint.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects FBodyInstance weld state across attached primitive hierarchies to catch unwelded children fighting simulating parents.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosPhysics
- *
- * inspect-body-instance-weld-and-parent-state
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics
  */
+
 /**
  * @begin inspect-body-instance-weld-and-parent-state
  * @summary Walks attached UPrimitiveComponent hierarchies and reads FBodyInstance bAutoWeld and WeldParent internals to detect unwelded child conflicts.

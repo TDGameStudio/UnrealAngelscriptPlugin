@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Movie Render Queue primary config presets for anti-aliasing sample budgets, output settings, and render passes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * check-mrq-preset-config-anti-aliasing-output-cf
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-mrq-preset-config-anti-aliasing-output-cf
  * @summary Validates UMoviePipelinePrimaryConfig assets under /Game/Cinematics/MRQPresets for sample ceilings, frame padding, and deferred passes.

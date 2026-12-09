@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits active runtime ULevelStreaming instances for synchronous blocking load or unload flags that cause gameplay hitches.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:LevelStreaming
- *
- * check-streaming-level-blocking-load-calls-play
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:LevelStreaming
  */
+
 /**
  * @begin check-streaming-level-blocking-load-calls-play
  * @summary Inspects bShouldBlockOnLoad and bShouldBlockOnUnload on runtime ULevelStreaming entries via LevelStreamingDebug to flag hitch hazards.

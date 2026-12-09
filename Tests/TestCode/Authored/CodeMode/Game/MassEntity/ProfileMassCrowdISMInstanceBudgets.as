@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UMassRepresentationSubsystem InstancedStaticMeshComponent batches for oversized instance counts and excessive draw-call fanout.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MassCrowd
- *
- * profile-mass-crowd-ism-instance-budgets
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MassCrowd
  */
+
 /**
  * @begin profile-mass-crowd-ism-instance-budgets
  * @summary Inspects Mass visualization ISM components for per-batch instance counts, custom data float width, and material slot count.

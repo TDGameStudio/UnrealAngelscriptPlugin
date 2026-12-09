@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits landscape proxy collision mip levels and Chaos heightfield settings across playable and vista streaming proxies.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-landscape-collision-mip-settings
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-landscape-collision-mip-settings
  * @summary Inspects ALandscapeProxy CollisionMipLevel, SimpleCollisionMipLevel, and bGenerateOverlapEvents to catch mismatched physics precision.

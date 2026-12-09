@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Headless verification of USkeletalMeshComponent, USkinnedMeshComponent, and UPoseableMeshComponent APIs.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, Animation, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin skeletal-mesh-asset-mode-morphs-and-physics
  * @summary Verifies USkeletalMeshComponent asset assignment, anim instance class, animation mode, morph targets, pose snapshot, cloth, and physics blend APIs.
@@ -78,6 +77,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin skinned-mesh-bone-queries-and-leader-pose
  * @summary Verifies USkinnedMeshComponent bone count, index, name, parent, hide state, and leader pose component linking.
@@ -141,6 +141,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin poseable-mesh-bone-transforms-and-copy
  * @summary Verifies UPoseableMeshComponent SetBoneTransformByName, GetBoneTransformByName, ResetBoneTransformByName, and CopyPoseFromSkeletalComponent.

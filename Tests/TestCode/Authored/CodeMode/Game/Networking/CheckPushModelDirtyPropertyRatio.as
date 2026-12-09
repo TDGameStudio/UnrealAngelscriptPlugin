@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Compare Push Model dirty property marks against legacy poll-based shadow-state comparisons to find high-cost polling classes.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-push-model-dirty-property-ratio
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-push-model-dirty-property-ratio
  * @summary Inspect Push Model adoption and per-class shadow-state comparison CPU cost across replicated actor classes.

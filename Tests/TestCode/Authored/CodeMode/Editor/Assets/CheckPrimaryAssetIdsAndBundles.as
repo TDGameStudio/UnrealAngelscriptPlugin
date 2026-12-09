@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits PrimaryDataAsset packages under /Game/Data/ using zero-load AssetRegistry tags to verify PrimaryAssetId registration and AssetBundle coverage.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * check-primary-asset-ids-and-bundles
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin check-primary-asset-ids-and-bundles
  * @summary Reads PrimaryAssetType, PrimaryAssetName, and AssetBundles tags on data assets to flag missing primary IDs or unbundled heavy packages.

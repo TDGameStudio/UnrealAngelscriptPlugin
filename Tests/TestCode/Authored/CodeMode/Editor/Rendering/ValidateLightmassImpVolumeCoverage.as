@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits LightmassImportanceVolume presence and counts active lights placed outside all importance volume bounds.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * validate-lightmass-imp-volume-coverage
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin validate-lightmass-imp-volume-coverage
  * @summary Verifies at least one LightmassImportanceVolume exists and tests each active local light position against importance bounds.

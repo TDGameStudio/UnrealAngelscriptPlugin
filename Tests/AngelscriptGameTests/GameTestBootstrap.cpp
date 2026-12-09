@@ -13,6 +13,7 @@
 #include "Misc/AssertionMacros.h"
 #include "Misc/Paths.h"
 #include "RuntimeReloadNativeInterfaceTestTypes.h"
+#include "AngelscriptContainerTestLibrary.h"
 #include "RuntimeUhtCoverageTestTypes.h"
 
 extern CORE_API const TCHAR* GForeignEngineDir;
@@ -84,6 +85,7 @@ GROUP_BEFORE_GLOBAL(Catch::DefaultGroup)
 	UAngelscriptNativeParentInterface::StaticClass();
 	UAngelscriptUhtCoverageTestObject::StaticClass();
 	UAngelscriptUhtCoverageTestLibrary::StaticClass();
+	UAngelscriptContainerTestLibrary::StaticClass();
 	// Keep isolated low-level unit tests independent of cross-run disk cache unless a test explicitly opts in.
 	GetMutableDefault<UAngelscriptSettings>()->bEnableModuleCache = false;
 	// Headless GameTests host runs UAngelscriptTestSuite synchronously without injecting into UE Automation.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verify the runtime progression XP level curve for strict monotonicity, positive per-level deltas, and valid max-level cap thresholds.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * verify-xp-curve-monotonicity-caps
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin verify-xp-curve-monotonicity-caps
  * @summary Fetches cumulative XP thresholds across all levels from StatsDebug and flags non-increasing requirements, zero-XP levels, or overflow risks.

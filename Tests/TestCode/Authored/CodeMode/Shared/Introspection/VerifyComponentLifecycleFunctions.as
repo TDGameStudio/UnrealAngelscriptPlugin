@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits UActorComponent subclasses using FindFunctionByName to report lifecycle function presence across registered component classes.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EngineIntrospection
- *
- * verify-component-lifecycle-functions
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EngineIntrospection
  */
+
 /**
  * @begin verify-component-lifecycle-functions
  * @summary Enumerates UActorComponent subclasses and checks FindFunctionByName for ReceiveBeginPlay, ReceiveTick, and ReceiveEndPlay bindings.

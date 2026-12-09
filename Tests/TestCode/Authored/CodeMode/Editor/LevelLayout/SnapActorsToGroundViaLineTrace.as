@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Drops tagged actors onto the nearest collision surface below them using a downward visibility line trace.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * snap-actors-to-ground-via-line-trace
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin snap-actors-to-ground-via-line-trace
  * @summary Traces downward from each SnapToGround actor and offsets its pivot so the actor's bounding box bottom rests flush on the floor.

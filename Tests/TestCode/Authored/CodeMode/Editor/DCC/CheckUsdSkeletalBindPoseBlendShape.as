@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits USD-imported SkeletalMeshes for root bone scale drift, excessive joint counts, and zero-delta orphaned blendshape morph targets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-usd-skeletal-bind-pose-blend-shape
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-usd-skeletal-bind-pose-blend-shape
  * @summary Scans /Game/USD/Characters SkeletalMeshes to verify reference skeleton root scale, bone count budgets, and empty morph target vertex deltas.

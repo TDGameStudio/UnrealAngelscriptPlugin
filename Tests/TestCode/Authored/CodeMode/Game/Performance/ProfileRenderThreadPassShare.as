@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Break down GPU frame time across BasePass, ShadowDepths, Lumen, Translucency, and PostProcessing passes to flag top GPU consumers.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * profile-render-thread-pass-share
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin profile-render-thread-pass-share
  * @summary Queries PerfDebug::GetGpuPassTimings, computes each pass's percentage of total GPU time, and flags passes exceeding 3.0 ms.

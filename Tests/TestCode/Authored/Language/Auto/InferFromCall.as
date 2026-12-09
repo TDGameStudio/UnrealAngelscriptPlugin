@@ -1,22 +1,11 @@
 /**
- * @version v1
  * @summary Auto infers a local type from a call, member, subscript, ternary, or cast.
- * @topic Language
- * @topic Auto
- *
- * infer-from-constructor        // auto Object = AHost() infers AHost and writes Score.
- * default-score                 // A default-constructed auto host keeps Score at 0.
- * infer-from-function-return    // auto Value = Make() infers the callee return type.
- * infer-from-method-return      // auto Value = Object.Read() infers the method return type.
- * infer-from-member-read        // auto Value = Object.Score infers the field type.
- * infer-from-subscript          // auto Value = Values[0] infers the opIndex result type.
- * infer-from-ternary            // auto Value = Flag ? 1 : 2 infers the common arm type.
- * infer-from-cast               // auto Derived = Cast<ADerived>(Object) infers the cast target.
+ * @topic Language, Auto, CoreHost, Positive, JIT
  */
+
 /**
  * @begin infer-from-constructor
  * @summary auto Object = AHost() infers AHost and writes Score.
- * @topic Auto
  */
 class AHost
 {
@@ -35,10 +24,10 @@ int Constructed()
 	return Object.Score;
 }
 /** @end */
+
 /**
  * @begin default-score
  * @summary A default-constructed auto host keeps Score at 0.
- * @topic Auto
  */
 class AHost
 {
@@ -56,10 +45,10 @@ int DefaultScore()
 	return Object.Score;
 }
 /** @end */
+
 /**
  * @begin infer-from-function-return
  * @summary auto Value = Make() infers the callee return type.
- * @topic Auto
  */
 int Make()
 {
@@ -72,10 +61,10 @@ int FromFunction()
 	return Value;
 }
 /** @end */
+
 /**
  * @begin infer-from-method-return
  * @summary auto Value = Object.Read() infers the method return type.
- * @topic Auto
  */
 class AHost
 {
@@ -95,10 +84,10 @@ int FromMethod()
 	return Value;
 }
 /** @end */
+
 /**
  * @begin infer-from-member-read
  * @summary auto Value = Object.Score infers the field type.
- * @topic Auto
  */
 class AHost
 {
@@ -113,10 +102,10 @@ int FromMember()
 	return Value;
 }
 /** @end */
+
 /**
  * @begin infer-from-subscript
  * @summary auto Value = Values[0] infers the opIndex result type.
- * @topic Auto
  */
 struct FValues
 {
@@ -135,10 +124,10 @@ int FromSubscript()
 	return Value;
 }
 /** @end */
+
 /**
  * @begin infer-from-ternary
  * @summary auto Value = Flag ? 1 : 2 infers the common arm type.
- * @topic Auto
  */
 int FromTernary(bool Flag)
 {
@@ -146,10 +135,10 @@ int FromTernary(bool Flag)
 	return Value;
 }
 /** @end */
+
 /**
  * @begin infer-from-cast
  * @summary auto Derived = Cast<ADerived>(Object) infers the cast target.
- * @topic Auto
  */
 class ABase
 {

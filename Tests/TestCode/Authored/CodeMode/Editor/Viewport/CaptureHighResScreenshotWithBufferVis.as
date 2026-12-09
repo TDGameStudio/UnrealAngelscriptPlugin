@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Configures GHighResScreenshotConfig for a 2x resolution capture with BaseColor and WorldNormal buffer visualization dumps, then resets config.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * capture-high-res-screenshot-with-buffer-vis
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin capture-high-res-screenshot-with-buffer-vis
  * @summary Drives GHighResScreenshotConfig to trigger a high-resolution G-buffer visualization capture from the active viewport and restores defaults.

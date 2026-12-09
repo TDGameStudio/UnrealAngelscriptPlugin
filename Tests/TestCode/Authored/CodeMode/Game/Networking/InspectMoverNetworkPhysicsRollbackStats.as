@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspect UNetworkPhysicsSystem rewind depths, resimulation counts, and input buffer slack on networked physics actors.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-mover-network-physics-rollback-stats
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-mover-network-physics-rollback-stats
  * @summary Query NetworkPhysicsSystem and Chaos resimulation telemetry to detect excessive physics rewind cost on replicated vehicles or pawns.

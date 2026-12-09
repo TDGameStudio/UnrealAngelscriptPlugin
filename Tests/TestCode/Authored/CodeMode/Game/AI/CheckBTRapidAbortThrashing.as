@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects BehaviorTree observer abort thrashing where AI agents oscillate rapidly between branches every few frames.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-bt-rapid-abort-thrashing
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-bt-rapid-abort-thrashing
  * @summary Queries BTDebug::GetActiveState search and abort counters to identify BehaviorTrees suffering from decorator abort loops.

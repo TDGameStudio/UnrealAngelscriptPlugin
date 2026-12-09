@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batch replaces legacy UTextBlock widgets with UCommonTextBlock and assigns matching CommonTextStyle classes by font size.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * batch-replace-utextblock-with-common-text-block
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin batch-replace-utextblock-with-common-text-block
  * @summary Converts UTextBlock instances in WidgetBlueprints into UCommonTextBlock, preserving localized FText and assigning design-system text styles.

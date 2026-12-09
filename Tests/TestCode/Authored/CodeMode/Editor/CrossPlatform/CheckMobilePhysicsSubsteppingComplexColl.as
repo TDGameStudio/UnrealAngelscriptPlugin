@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Scans level PrimitiveComponents for mobile CPU physics hazards including simulating ComplexAsSimple meshes, excessive CCD usage, and query-and-physics overlaps.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-mobile-physics-substepping-complex-coll
+ * @topic CodeMode, EditorHost, Editor, CrossPlatform, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-mobile-physics-substepping-complex-coll
  * @summary Audits simulating and movable UPrimitiveComponents in the current level to flag expensive CCD flags, high simulating body counts, and unnecessary overlap events on static props.

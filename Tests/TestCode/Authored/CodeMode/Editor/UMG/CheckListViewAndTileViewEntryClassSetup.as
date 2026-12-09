@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit UListView and UTileView widgets across UUserWidget trees to verify entry widget class setup and selection configuration.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- *
- * check-list-view-and-tile-view-entry-class-setup
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-list-view-and-tile-view-entry-class-setup
  * @summary Checks UListView and UTileView instances for unset entry widget classes, zero tile dimensions, and selection mode consistency.

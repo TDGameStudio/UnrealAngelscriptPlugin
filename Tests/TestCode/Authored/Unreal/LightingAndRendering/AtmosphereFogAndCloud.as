@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Exponential height fog, sky atmosphere, and volumetric cloud component configuration bindings.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, LightingAndRendering, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin exponential-height-fog-mutators
  * @summary Setting primary and secondary fog density, inscattering color, height falloff, and volumetric toggle updates fog state.
@@ -50,6 +49,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin sky-atmosphere-scattering-mutators
  * @summary Setting planet bottom radius, atmosphere height, multi-scattering, Rayleigh, and Mie scales updates sky atmosphere state.
@@ -87,6 +87,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin volumetric-cloud-layer-mutators
  * @summary Setting cloud layer bottom altitude, layer height, planet radius, and ground albedo updates volumetric cloud state.

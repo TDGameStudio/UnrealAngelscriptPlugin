@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits idle interactive environment actors such as doors, elevators, and switches that waste frame time ticking every frame while inactive.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-interactive-actor-tick-hygiene-when-idle
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-interactive-actor-tick-hygiene-when-idle
  * @summary Scans actors tagged State:Idle across interactive environment categories to flag enabled per-frame actor ticking.

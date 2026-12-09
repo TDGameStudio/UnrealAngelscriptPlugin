@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Sweeps a vehicle-sized collision box along sequential road nodes to catch narrow chokepoints or low overhead signs.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * verify-vehicle-corridor-box-clearance
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin verify-vehicle-corridor-box-clearance
  * @summary Executes box sweeps matching a standard vehicle envelope between consecutive RoadNode actors and reports blocking obstacles.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits current editor grid snap size and world actor alignment against studio modular grid standards.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:ActorScene
- *
- * check-camera-speed-and-grid-snap
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:ActorScene
  */
+
 /**
  * @begin check-camera-speed-and-grid-snap
  * @summary Queries UEditorStatics::GetGridSize and checks how many static mesh actors sit off the active translation grid.

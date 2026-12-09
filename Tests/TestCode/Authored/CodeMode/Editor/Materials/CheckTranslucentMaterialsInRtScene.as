@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits translucent and additive primitives visible in the Ray Tracing scene that trigger expensive ray-traced translucency bounces.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-translucent-materials-in-rt-scene
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-translucent-materials-in-rt-scene
  * @summary Scans level primitive components with bVisibleInRayTracing enabled and reports slots using BLEND_Translucent or BLEND_Additive materials.

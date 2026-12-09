@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Scaffolds a multiplayer chat window WidgetBlueprint with channel filter tabs, scrollable message feed, and EditableTextBox input bar.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * scaffold-chat-window-with-channel-tabs-widget
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin scaffold-chat-window-with-channel-tabs-widget
  * @summary Creates WBP_HUD_ChatPanel anchored to the bottom-left with All/Party/Guild/Whisper channel tabs, UScrollBox feed, and UEditableTextBox commit input.

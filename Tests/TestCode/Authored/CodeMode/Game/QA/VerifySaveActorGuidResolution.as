@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verify serialized actor GUID references inside the active USaveGame resolve cleanly to unique live actors in the persistent level.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:FPropertyBridge
- *
- * verify-save-actor-guid-resolution
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:FPropertyBridge
  */
+
 /**
  * @begin verify-save-actor-guid-resolution
  * @summary Cross-references saved actor GUID keys against live Saveable tagged world actors to detect dangling references or duplicate save GUID collisions.

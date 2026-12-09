@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Scaffolds a tabbed settings menu WidgetBlueprint with Graphics, Audio, and Controls pages hosted inside a UWidgetSwitcher.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * scaffold-tabbed-settings-menu-widget
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin scaffold-tabbed-settings-menu-widget
  * @summary Builds WBP_Menu_Settings with three tab header buttons and a UWidgetSwitcher populated with ComboBoxString, Slider, and CheckBox setting rows.

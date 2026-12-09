@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits PhysicsVolume and PainCausingVolume actors for fluid friction, water volume flags, and damage tick settings.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- *
- * check-physics-and-pain-causing-volumes
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-physics-and-pain-causing-volumes
  * @summary Inspects all PhysicsVolume and PainCausingVolume actors via FPropertyBridge for misconfigured damage intervals or water flags.

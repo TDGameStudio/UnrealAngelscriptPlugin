@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits Blueprint Event Dispatchers for orphan broadcasters with no listeners and listeners with no broadcast sites.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-unused-event-dispatchers
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-unused-event-dispatchers
  * @summary Counts CallDelegate, AddDelegate, and AssignDelegate K2Nodes per Blueprint Event Dispatcher to detect dead or asymmetric bindings.

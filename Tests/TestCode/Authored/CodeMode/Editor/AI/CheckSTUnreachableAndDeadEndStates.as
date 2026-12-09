@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Traverses UStateTreeEditorData SubTrees and transition graphs to detect unreachable states, dead-end leaves, and self-loop traps.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:StateTreeInspect
- *
- * check-st-unreachable-and-dead-end-states
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:StateTreeInspect
  */
+
 /**
  * @begin check-st-unreachable-and-dead-end-states
  * @summary Analyzes UStateTreeState hierarchy and outgoing FStateTreeTransition targets to flag disabled/unreachable states and dead-end leaf traps.

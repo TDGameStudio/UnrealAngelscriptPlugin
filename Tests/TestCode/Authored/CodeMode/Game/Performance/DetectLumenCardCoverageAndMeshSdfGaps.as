@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detect large visible world primitives missing Lumen Mesh Cards or Distance Field coverage that cause GI leaking.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * detect-lumen-card-coverage-and-mesh-sdf-gaps
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin detect-lumen-card-coverage-and-mesh-sdf-gaps
  * @summary Queries LumenDebug primitive coverage records to flag large architectural meshes excluded from Lumen Scene cards or Mesh SDFs.

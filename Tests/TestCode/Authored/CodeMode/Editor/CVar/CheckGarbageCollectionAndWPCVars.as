@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits garbage collection and World Partition console variables under gc.* and wp.* for non-default runtime policies.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-garbage-collection-and-wpc-vars
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-garbage-collection-and-wpc-vars
  * @summary Inspects gc.* and wp.* CVars to flag customized GC clustering, time-slicing, and World Partition streaming grid settings.

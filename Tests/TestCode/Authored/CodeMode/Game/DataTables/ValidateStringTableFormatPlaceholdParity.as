@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates FText format placeholders and pluralization syntax across all registered StringTables to prevent runtime formatting failures.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:StringTables
- *
- * validate-string-table-format-placehold-parity
+ * @topic CodeMode, GameHost, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:StringTables
  */
+
 /**
  * @begin validate-string-table-format-placehold-parity
  * @summary Scans StringTable source strings for unbalanced curly braces, empty argument tokens, and mixed positional/named FText::Format placeholders.

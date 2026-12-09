@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Scaffolds a right-aligned quest tracker sidebar WidgetBlueprint with active quest title, objective checklist rows, and distance indicators.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * scaffold-quest-tracker-sidebar-widget
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin scaffold-quest-tracker-sidebar-widget
  * @summary Creates WBP_HUD_QuestTracker anchored to the mid-right viewport edge with a translucent panel, quest header, and four structured objective rows.

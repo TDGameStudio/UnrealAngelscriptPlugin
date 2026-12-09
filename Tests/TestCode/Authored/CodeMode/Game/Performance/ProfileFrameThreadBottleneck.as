@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Classify the active runtime frame bottleneck across GameThread, RenderThread, RHIThread, and GPU against a 60 FPS target.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:RuntimeDeepDebug
- *
- * profile-frame-thread-bottleneck
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin profile-frame-thread-bottleneck
  * @summary Samples PerfDebug::GetFrameTimings, identifies the dominant pipeline stage, and calculates budget headroom relative to 16.67 ms.

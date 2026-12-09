@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Runs a composite incremental pre-submit audit over the active changelist and writes a Markdown plus JSON PR review report.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:ClangAutoBind
- *
- * generate-changelist-pre-submit-review-report
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:ClangAutoBind
  */
+
 /**
  * @begin generate-changelist-pre-submit-review-report
  * @summary Aggregates active changelist counts by asset class, dirty status, broken refs, and redirectors, then exports a team review summary.

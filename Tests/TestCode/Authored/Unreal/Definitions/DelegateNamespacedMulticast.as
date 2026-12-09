@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Multicast delegate targeting namespaced handler functions.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, Definitions, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin namespaced-multicast-delegate
  * @summary Add, broadcast, and remove a namespaced multicast handler.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Inspects CoreUObject CDO outer chains, root-set status, and transience flags for foundational engine classes.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EngineIntrospection
- *
- * inspect-core-u-object-outer-chains
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EngineIntrospection
  */
+
 /**
  * @begin inspect-core-u-object-outer-chains
  * @summary Walks GetOuter, GetPathName, IsTransient, and GetIsRooted across default objects of core UE classes without requiring a UWorld.

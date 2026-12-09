@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Standalone executable audit covering all 43 Bind_UObject.cpp symbols including root set, outer/package queries, interfaces, casts, UClass/UFunction reflection, ToString, and RuntimeFail guards.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, CoreUObject, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin uobject-lifecycle-flags-and-outer-queries
  * @summary Verify UObject root set, transient/editor-only/transactional/networking flags, outer/typed-outer/package/world queries, naming, config, and CopyScriptPropertiesFrom.
@@ -148,6 +147,7 @@ int VerifyGroup()
 	return 0;
 }
 /** @end */
+
 /**
  * @begin uobject-isa-interfaces-cast-and-tostring
  * @summary Verify UObject IsA, positive and null ImplementsInterface, interface and class Cast, and ToString formatting including null handle output.
@@ -246,6 +246,7 @@ int VerifyGroup()
 	return 0;
 }
 /** @end */
+
 /**
  * @begin uclass-and-ufunction-reflection-audit
  * @summary Verify UClass and UFunction reflection methods including GetAllSubclassesOf(nullptr) and native UFunction fallback values.
@@ -338,6 +339,7 @@ int VerifyGroup()
 	return 0;
 }
 /** @end */
+
 /**
  * @begin runtime-fail-isa-null-class
  * @summary Verify UObject::IsA throws a runtime exception when passed a null UClass handle.
@@ -355,6 +357,7 @@ void RunFault()
 	Instance.IsA(NullClass);
 }
 /** @end */
+
 /**
  * @begin runtime-fail-new-object-null-class
  * @summary Verify NewObject throws a runtime exception when passed a null UClass handle.

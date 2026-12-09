@@ -1,21 +1,8 @@
 /**
- * @version v1
  * @summary Compile-fail cases for Switch.
- * @topic Language
- * @topic ControlFlow
- *
- * invalid-switch-on-float               // A float cannot be the switch selector.
- * invalid-duplicate-case                // Duplicate case labels are invalid.
- * invalid-case-outside-switch           // Compile-rejection form retained from legacy case outside switch.
- * invalid-switch-duplicate-case         // Compile-rejection form retained from legacy switch duplicate case.
- * invalid-switch-duplicate-default      // Compile-rejection form retained from legacy switch duplicate default.
- * invalid-switch-float-case-label       // Compile-rejection form retained from legacy switch float case label.
- * invalid-switch-over-bool              // Compile-rejection form retained from legacy switch over bool.
- * invalid-switch-string-case-label      // Compile-rejection form retained from legacy switch string case label.
- * invalid-switch-variable-case-label    // Compile-rejection form retained from legacy switch variable case label.
- * invalid-switch-without-braces         // Compile-rejection form retained from legacy switch without braces.
- * invalid-bare-fallthrough-undeclared   // Bare fallthrough fails as an undeclared identifier.
+ * @topic Language, ControlFlow, CoreHost, CompileFail
  */
+
 /**
  * @begin invalid-switch-on-float
  * @summary A float cannot be the switch selector.
@@ -31,6 +18,7 @@ void Test()
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-duplicate-case
  * @summary Duplicate case labels are invalid.
@@ -47,6 +35,7 @@ void Test(int Value)
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-case-outside-switch
  * @summary Compile-rejection form retained from legacy case outside switch.
@@ -58,6 +47,7 @@ void Test()
 		int X = 0;
 }
 /** @end */
+
 /**
  * @begin invalid-switch-duplicate-case
  * @summary Compile-rejection form retained from legacy switch duplicate case.
@@ -75,6 +65,7 @@ void Test()
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-switch-duplicate-default
  * @summary Compile-rejection form retained from legacy switch duplicate default.
@@ -92,6 +83,7 @@ void Test()
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-switch-float-case-label
  * @summary Compile-rejection form retained from legacy switch float case label.
@@ -107,6 +99,7 @@ void Test()
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-switch-over-bool
  * @summary Compile-rejection form retained from legacy switch over bool.
@@ -124,6 +117,7 @@ int SwitchBool(bool Value)
 	return -1;
 }
 /** @end */
+
 /**
  * @begin invalid-switch-string-case-label
  * @summary Compile-rejection form retained from legacy switch string case label.
@@ -139,6 +133,7 @@ void Test()
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-switch-variable-case-label
  * @summary Compile-rejection form retained from legacy switch variable case label.
@@ -155,6 +150,7 @@ void Test()
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-switch-without-braces
  * @summary Compile-rejection form retained from legacy switch without braces.
@@ -166,6 +162,7 @@ void Test()
 	switch (X) case 0: break;
 }
 /** @end */
+
 /**
  * @begin invalid-bare-fallthrough-undeclared
  * @summary Bare fallthrough; is no longer a keyword and fails as an undeclared identifier.

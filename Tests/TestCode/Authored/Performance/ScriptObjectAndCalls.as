@@ -1,10 +1,8 @@
 /**
- * @version v1
  * @summary Performance benchmark: Script OOP, properties, globals, virtual/interface dispatch, SRET, assign, alloc churn, dense switch, int64/math.
- * @topic Performance
- *
- * ScriptObjectAndCalls // Performance benchmark: Script OOP, properties, globals, virtual/interface dispatch, SRET, assign, alloc churn, dense switch, int64/math.
+ * @topic Performance, GameHost, Benchmark
  */
+
 /**
  * @begin ScriptObjectAndCalls
  * @summary Performance benchmark: Script OOP, properties, globals, virtual/interface dispatch, SRET, assign, alloc churn, dense switch, int64/math.

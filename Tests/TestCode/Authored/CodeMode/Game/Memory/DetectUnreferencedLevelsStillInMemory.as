@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detect unloaded ULevel instances still alive in GUObjectArray and extract their GC root reference chains.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * detect-unreferenced-levels-still-in-memory
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin detect-unreferenced-levels-still-in-memory
  * @summary Compares all ULevel objects in GUObjectArray against levels owned by Engine::GetAllWorlds() and traces roots for orphaned levels.

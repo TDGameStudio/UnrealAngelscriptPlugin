@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits high-vertex skeletal meshes for missing LOD bone reduction lists and required skin weight profiles.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-skeletal-mesh-no-skin-weight-profiles
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-skeletal-mesh-no-skin-weight-profiles
  * @summary Checks USkeletalMesh LODInfo BonesToRemove and GetSkinWeightProfiles to ensure hero meshes strip finger and facial bones at distant LODs.

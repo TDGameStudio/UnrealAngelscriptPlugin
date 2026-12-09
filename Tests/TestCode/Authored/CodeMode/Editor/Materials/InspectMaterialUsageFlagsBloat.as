@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits material usage flags such as bUsedWithSkeletalMesh and bUsedWithNiagaraSprites to eliminate unnecessary shader permutation sets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * inspect-material-usage-flags-bloat
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin inspect-material-usage-flags-bloat
  * @summary Counts enabled UMaterial usage flags per asset and flags materials with four or more usage flags multiplying shader compile times.

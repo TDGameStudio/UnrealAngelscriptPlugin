@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit runtime PostProcessVolume actors for expensive or conflicting Lumen GI and Reflection quality overrides.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-post-process-lumen-overrides
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-post-process-lumen-overrides
  * @summary Scans active APostProcessVolume actors to detect unbound or high-cost Lumen scene lighting and reflection quality multipliers.

@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary TMap whose value is TArray as a UPROPERTY is rejected.
- * @topic Containers
- *
- * OfArraysProperty
+ * @topic Containers, TMap, GameHost, CompileFail
  */
+
 /**
  * @begin OfArraysProperty
  * @summary TMap whose value is TArray as a UPROPERTY is rejected.
- * @topic Containers
  */
 UCLASS()
 class UTMapOfArraysPropertyReject : UObject

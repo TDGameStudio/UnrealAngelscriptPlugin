@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Refreshes stale Material and MaterialInstanceConstant thumbnails using consistent shader-ball or plane preview primitives.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:ClangAutoBind
- *
- * batch-rerender-material-and-instance-thumbnails
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:ClangAutoBind
  */
+
 /**
  * @begin batch-rerender-material-and-instance-thumbnails
  * @summary Updates USceneThumbnailInfoWithPrimitive preview shape on Material assets and re-caches thumbnails after shader changes.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits runtime NavModifierVolume actors for null area classes, oversized extents, and hidden active modifiers.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:Navigation
- *
- * inspect-nav-modifier-area-classes
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:Navigation
  */
+
 /**
  * @begin inspect-nav-modifier-area-classes
  * @summary Scans all ANavModifierVolume actors in the current world and reports volume dimensions and suspicious configurations.

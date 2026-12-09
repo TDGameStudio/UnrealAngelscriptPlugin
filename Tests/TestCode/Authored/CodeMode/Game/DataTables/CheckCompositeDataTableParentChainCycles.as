@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UCompositeDataTable parent chains for null entries, duplicate parents, cyclic inheritance, and row-override shadowing.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:DataTables
- *
- * check-composite-data-table-parent-chain-cycles
+ * @topic CodeMode, GameHost, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataTables
  */
+
 /**
  * @begin check-composite-data-table-parent-chain-cycles
  * @summary Traverses UCompositeDataTable parent table arrays to flag null parent slots, duplicate references, cycles, and shadowed row counts.

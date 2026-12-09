@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspect runtime audio mixer submix envelope levels, clipping peaks, and send routing via Clang-bound FMixerSubmix diagnostics.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * inspect-audio-submix-routing
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin inspect-audio-submix-routing
  * @summary Queries active audio submix peak envelopes and effect chain counts to flag clipping submixes or excessive DSP effect chains.

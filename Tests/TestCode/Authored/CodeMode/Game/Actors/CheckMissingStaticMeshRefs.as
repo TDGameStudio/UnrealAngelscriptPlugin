@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits all static mesh components in the current level to detect missing StaticMesh asset assignments.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-missing-static-mesh-refs
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-missing-static-mesh-refs
  * @summary Separates empty AStaticMeshActor placeholders from multi-component Blueprint actors containing null StaticMesh slots.

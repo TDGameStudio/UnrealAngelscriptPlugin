@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits level actors for NaN, infinite, or extreme world-space coordinates outside playable bounds and below kill-Z.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-extreme-world-coordinates
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-extreme-world-coordinates
  * @summary Validates every actor world position for non-finite values, distance-from-origin precision drift, and deep negative Z coordinates.

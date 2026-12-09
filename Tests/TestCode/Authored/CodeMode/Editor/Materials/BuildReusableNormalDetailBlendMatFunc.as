@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Authors a reusable UMaterialFunction asset that blends a base normal with a strength-scaled detail normal and exposes it to the library.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * build-reusable-normal-detail-blend-mat-func
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin build-reusable-normal-detail-blend-mat-func
  * @summary Creates MF_BlendDetailNormal with FunctionInput pins, weighted normal combination, Normalize, and FunctionOutput, then updates the function.

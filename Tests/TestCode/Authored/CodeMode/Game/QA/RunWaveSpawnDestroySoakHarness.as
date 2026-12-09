@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Execute a multi-wave actor spawn and destroy soak driver in concentric rings, verify world actor count returns to baseline, and save JSON soak results.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SoakStress
- *
- * run-wave-spawn-destroy-soak-harness
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SoakStress
  */
+
 /**
  * @begin run-wave-spawn-destroy-soak-harness
  * @summary Spawns and destroys waves of ATargetPoint soak actors around a soak anchor, tracking per-wave actor deltas and verifying clean teardown.

@@ -13,6 +13,14 @@ class FAngelscriptTestCodeRegistry;
 struct FAngelscriptTestCodeDatabaseTestAccess;
 struct FAngelscriptTestCodeRegistrationTestAccess;
 
+struct FAngelscriptTestCaseQuery
+{
+	TArray<FString> RequiredTopics;
+	TArray<FString> AnyTopics;
+	TArray<FString> ExcludedTopics;
+	FString FileTagPrefix;
+};
+
 class ANGELSCRIPTTESTCODE_API FAngelscriptTestCode
 {
 public:
@@ -32,6 +40,13 @@ public:
 	FAngelscriptTestStatus FindFiles(
 		TConstArrayView<FString> RequiredFileTopics,
 		TArray<FAngelscriptTestFileMeta>& OutFiles) const;
+	FAngelscriptTestStatus QueryCases(
+		const FAngelscriptTestCaseQuery& Query,
+		TArray<FAngelscriptTestSourceCase>& OutCases) const;
+	FAngelscriptTestStatus GetReloadChain(
+		FStringView FileTag,
+		FStringView LeafVersionTag,
+		TArray<FAngelscriptTestSourceCase>& OutChain) const;
 
 	[[nodiscard]] bool IsActivated() const;
 	TArray<FAngelscriptTestError> GetRegistrationErrors() const;

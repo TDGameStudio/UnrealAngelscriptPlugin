@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Clamps abrupt or overly wide BlendRadius values on bounded PostProcessVolumes with undoable editor transactions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * batch-normalize-post-process-blend-radius
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin batch-normalize-post-process-blend-radius
  * @summary Calls Modify() on bounded PostProcessVolumes outside [50, 2000] cm blend radius and normalizes them for smooth camera transitions.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits actors tagged for cutscene hiding to verify visibility and collision were restored after sequence playback ends.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:CollisionTrace
- *
- * verify-cutscene-hidden-restore
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:CollisionTrace
  */
+
 /**
  * @begin verify-cutscene-hidden-restore
  * @summary Checks all HideDuringCutscene-tagged actors when no player is in a cutscene to detect actors left hidden or with collision disabled.

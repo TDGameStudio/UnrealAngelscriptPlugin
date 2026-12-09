@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Synchronizes NetDormancy and NetUpdateFrequency CDO properties on environment Blueprints to match networking policy targets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- *
- * batch-sync-cdo-property-from-data-spec
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
+
 /**
  * @begin batch-sync-cdo-property-from-data-spec
  * @summary Applies standardized NetDormancy and NetUpdateFrequency values to drifted replicated environment Blueprint CDOs via Reflection::SetEditorPropertyText.

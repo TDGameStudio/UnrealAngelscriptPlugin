@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects ChaosClothAsset MaxDistance and BackstopDistance weight maps to detect completely frozen or completely unpinned cloth vertices.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:DataflowCloth
- *
- * check-chaos-cloth-weight-maps-max-distance-pain
+ * @topic CodeMode, EditorHost, Editor, PCG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataflowCloth
  */
+
 /**
  * @begin check-chaos-cloth-weight-maps-max-distance-pain
  * @summary Evaluates vertex weight map ranges on UChaosClothAsset simulation meshes to catch zeroed MaxDistance maps or missing kinematic anchors.

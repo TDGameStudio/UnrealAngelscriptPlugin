@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Fuzz UCharacterMovementComponent mode transitions across walking, falling, flying, swimming, and crouch states while asserting finite velocity and valid capsule bounds.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MovementFuzz
- *
- * fuzz-character-movement-mode-transitions
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MovementFuzz
  */
+
 /**
  * @begin fuzz-character-movement-mode-transitions
  * @summary Cycles movement modes and crouch toggles on a live ACharacter, checking for NaN velocities and restoring the original movement mode afterward.

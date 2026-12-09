@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Identifies 4K+ textures missing VirtualTextureStreaming and detects Virtual Textures referenced by incompatible regular samplers.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:TexturePixelInspect
- *
- * validate-vt-eligibility-and-mismatches
+ * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
  */
+
 /**
  * @begin validate-vt-eligibility-and-mismatches
  * @summary Audits UTexture2D VirtualTextureStreaming flags against resolution thresholds (>= 4096) and flags VT sampler type mismatches.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Measure NetMulticast RPC egress bandwidth multiplied by recipient fanout to catch quadratic server spikes.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * profile-multicast-rpc-bandwidth-fanout
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin profile-multicast-rpc-bandwidth-fanout
  * @summary Profile NetMulticast RPC recipient counts and total fanout kilobytes per second across dedicated server connections.

@@ -1,23 +1,8 @@
 /**
- * @version v1
  * @summary Compile-fail cases for Overload.
- * @topic Language
- * @topic Operators
- *
- * invalid-unknown-operator                    // An unknown operator name is not a valid overload.
- * invalid-addition-without-op-add             // Compile-rejection form retained from legacy addition without op add.
- * invalid-addition-without-op-add-coverage    // Compile-rejection form retained from legacy addition without op add coverage.
- * invalid-duplicate-op-add                    // Compile-rejection form retained from legacy duplicate op add.
- * invalid-duplicate-op-add-coverage           // Compile-rejection form retained from legacy duplicate op add coverage.
- * invalid-global-operator-overload            // Compile-rejection form retained from legacy global operator overload.
- * invalid-invalid-operator-name               // Compile-rejection form retained from legacy invalid operator name.
- * invalid-op-add-returns-void                 // Compile-rejection form retained from legacy op add returns void.
- * invalid-op-add-without-parameter            // Compile-rejection form retained from legacy op add without parameter.
- * invalid-op-cmp-non-int-return               // Compile-rejection form retained from legacy op cmp non int return.
- * invalid-op-equals-non-bool-return           // Compile-rejection form retained from legacy op equals non bool return.
- * invalid-op-index-returns-void               // Compile-rejection form retained from legacy op index returns void.
- * invalid-op-neg-with-parameter               // Compile-rejection form retained from legacy op neg with parameter.
+ * @topic Language, Operators, CoreHost, CompileFail
  */
+
 /**
  * @begin invalid-unknown-operator
  * @summary An unknown operator name is not a valid overload.
@@ -31,6 +16,7 @@ struct FBad
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-addition-without-op-add
  * @summary Compile-rejection form retained from legacy addition without op add.
@@ -48,6 +34,7 @@ void Test()
 	FMyType C = A + B;
 }
 /** @end */
+
 /**
  * @begin invalid-addition-without-op-add-coverage
  * @summary Compile-rejection form retained from legacy addition without op add coverage.
@@ -65,6 +52,7 @@ void Test()
 	FNoPlus C = A + B;
 }
 /** @end */
+
 /**
  * @begin invalid-duplicate-op-add
  * @summary Compile-rejection form retained from legacy duplicate op add.
@@ -85,6 +73,7 @@ struct FVecDupAdd
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-duplicate-op-add-coverage
  * @summary Compile-rejection form retained from legacy duplicate op add coverage.
@@ -103,6 +92,7 @@ struct FDuplicateOp
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-global-operator-overload
  * @summary Compile-rejection form retained from legacy global operator overload.
@@ -113,6 +103,7 @@ int opAdd(int A, int B)
 	return A + B;
 }
 /** @end */
+
 /**
  * @begin invalid-invalid-operator-name
  * @summary Compile-rejection form retained from legacy invalid operator name.
@@ -128,6 +119,7 @@ struct FVecInvalid
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-op-add-returns-void
  * @summary Compile-rejection form retained from legacy op add returns void.
@@ -142,6 +134,7 @@ struct FVecAddVoid
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-op-add-without-parameter
  * @summary Compile-rejection form retained from legacy op add without parameter.
@@ -157,6 +150,7 @@ struct FVecBadParams
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-op-cmp-non-int-return
  * @summary Compile-rejection form retained from legacy op cmp non int return.
@@ -172,6 +166,7 @@ struct FValCmpWrongRet
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-op-equals-non-bool-return
  * @summary Compile-rejection form retained from legacy op equals non bool return.
@@ -187,6 +182,7 @@ struct FVecEqWrongRet
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-op-index-returns-void
  * @summary Compile-rejection form retained from legacy op index returns void.
@@ -201,6 +197,7 @@ struct FContainerBadRet
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-op-neg-with-parameter
  * @summary Compile-rejection form retained from legacy op neg with parameter.

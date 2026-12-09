@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detect per-frame Virtual Shadow Map cache invalidation hotspot actors thrashing static and dynamic shadow pages.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-vsm-invalidation-hotspots
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-vsm-invalidation-hotspots
  * @summary Aggregates VSMDebug per-primitive page invalidations to pinpoint moving, bounds-changing, or WPO actors invalidating shadow caches.

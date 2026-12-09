@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspect Iris UDataStreamManager send windows, in-flight packet records, and resend ratios per connection.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-iris-data-stream-send-window-health
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-iris-data-stream-send-window-health
  * @summary Query Iris ReplicationDataStream and NetTokenDataStream ack window fill ratios and packet resend counters.

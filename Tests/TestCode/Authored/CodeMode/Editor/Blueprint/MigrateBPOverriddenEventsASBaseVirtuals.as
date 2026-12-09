@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Rebinds legacy Blueprint CustomEvent nodes to AngelScript parent BlueprintEvent overrides after class reparenting.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:ClangAutoBind
- *
- * migrate-bp-overridden-events-as-base-virtuals
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:ClangAutoBind
  */
+
 /**
  * @begin migrate-bp-overridden-events-as-base-virtuals
  * @summary Replaces UK2Node_CustomEvent hooks that shadow newly inherited AngelScript BlueprintEvent methods with proper UK2Node_Event overrides.

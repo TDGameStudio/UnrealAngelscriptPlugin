@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Captures FSlateApplication keyboard and gamepad focus path ancestry to diagnose lost UI focus states.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * debug-slate-keyboard-and-gamepad-focus-path
+ * @topic CodeMode, EditorHost, Editor, Slate, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin debug-slate-keyboard-and-gamepad-focus-path
  * @summary Captures FSlateApplication keyboard and gamepad focus path ancestry to diagnose lost UI focus states.

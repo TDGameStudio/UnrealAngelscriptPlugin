@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Compares actor bounding radii against their World Partition RuntimeGrid assignment to detect grid-tier mismatches.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- * @topic Cap:WorldPartitionStreaming
- *
- * check-world-partition-runtime-grid-mismatches
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-world-partition-runtime-grid-mismatches
  * @summary Reads each loaded AStaticMeshActor's RuntimeGrid property via Reflection::GetEditorPropertyText and flags small props in LargeGrid or huge landmarks in SmallGrid.

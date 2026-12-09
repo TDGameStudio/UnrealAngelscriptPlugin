@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Compares runtime USkeletalMeshComponent::Bodies against assigned UPhysicsAsset body setups to catch missing or invalid bone bodies.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosPhysics
- *
- * validate-ragdoll-physics-asset-bodies
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics
  */
+
 /**
  * @begin validate-ragdoll-physics-asset-bodies
  * @summary Verifies that every simulating skeletal mesh component has an initialized FBodyInstance for each UPhysicsAsset SkeletalBodySetup entry.

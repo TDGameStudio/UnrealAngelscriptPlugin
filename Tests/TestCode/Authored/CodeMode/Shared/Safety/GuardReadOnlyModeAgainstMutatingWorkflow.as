@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Guards a mutating workflow against read-only Code Mode execution policy and returns a structured refusal report when blocked.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AccessPolicyGuard
- *
- * guard-read-only-mode-against-mutating-workflow
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:AccessPolicyGuard
  */
+
 /**
  * @begin guard-read-only-mode-against-mutating-workflow
  * @summary Queries CodeMode::IsReadOnly before performing state mutation so read-only sessions cleanly refuse edits without partial changes.

@@ -4,6 +4,7 @@
 #include "Core/AngelscriptEngine.h"
 #include "Engine/World.h"
 #include "Framework/Catalog/AngelscriptTestCode.h"
+#include "Framework/Runner/AngelscriptTestCaseRunner.h"
 #include "HAL/PlatformMisc.h"
 #include "Misc/Guid.h"
 #include "Misc/ScopeExit.h"
@@ -262,5 +263,33 @@ TEST_CASE("AngelscriptGame.AuthoredUnrealApi.ExecutePositiveSuites", "[Game][Aut
 	}
 
 	CHECK(ExecutedPositiveCases > 0);
+}
+
+TEST_CASE("Authored.Unreal.QueryCases.CatalogCoverage", "[Authored][Unreal][Catalog]")
+{
+	AngelscriptTest::FAngelscriptTestCode& Catalog = AngelscriptTest::FAngelscriptTestCode::GetInstance();
+	if (!Catalog.IsActivated())
+	{
+		REQUIRE(Catalog.ActivateRegistrations().IsSuccess());
+	}
+
+	TArray<AngelscriptTest::FAngelscriptTestSourceCase> CoreStructCases;
+	AngelscriptTest::FAngelscriptTestCaseQuery CoreQuery;
+	CoreQuery.RequiredTopics = { TEXT("Unreal"), TEXT("CoreStructs"), TEXT("GameHost") };
+	REQUIRE(Catalog.QueryCases(CoreQuery, CoreStructCases).IsSuccess());
+	CHECK(CoreStructCases.Num() > 0);
+
+	TArray<AngelscriptTest::FAngelscriptTestSourceCase> CoreJitCases;
+	AngelscriptTest::FAngelscriptTestCaseQuery CoreJitQuery;
+	CoreJitQuery.RequiredTopics = { TEXT("Unreal"), TEXT("CoreStructs"), TEXT("GameHost"), TEXT("JIT") };
+	CoreJitQuery.ExcludedTopics = { TEXT("CompileFail"), TEXT("RuntimeFail") };
+	REQUIRE(Catalog.QueryCases(CoreJitQuery, CoreJitCases).IsSuccess());
+	CHECK(CoreJitCases.Num() > 0);
+
+	TArray<AngelscriptTest::FAngelscriptTestSourceCase> UnrealAllCases;
+	AngelscriptTest::FAngelscriptTestCaseQuery AllQuery;
+	AllQuery.RequiredTopics = { TEXT("Unreal"), TEXT("GameHost") };
+	REQUIRE(Catalog.QueryCases(AllQuery, UnrealAllCases).IsSuccess());
+	CHECK(UnrealAllCases.Num() > CoreStructCases.Num());
 }
 #endif // WITH_ANGELSCRIPT_TESTS

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects orphaned pins and broken split-struct pins left behind after C++ USTRUCT or UFUNCTION refactors.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * detect-broken-or-orphaned-pin-splits
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin detect-broken-or-orphaned-pin-splits
  * @summary Scans all Blueprint K2Node pins for bOrphanedPin flags and invalid split-struct pin types across /Game Blueprints.

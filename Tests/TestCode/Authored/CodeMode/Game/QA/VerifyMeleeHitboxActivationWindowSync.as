@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verify melee weapon hitbox collision activation is synchronized with active attack animation notify windows to catch permanently hot hitboxes.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * verify-melee-hitbox-activation-window-sync
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin verify-melee-hitbox-activation-window-sync
  * @summary Compares live melee weapon collision state against active AnimNotifyState_MeleeWindow intervals on each character's current montage.

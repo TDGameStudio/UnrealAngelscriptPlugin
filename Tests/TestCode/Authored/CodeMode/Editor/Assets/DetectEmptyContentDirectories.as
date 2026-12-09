@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Check curated content directory roots using UEditorAssetSubsystem and IAssetRegistry::HasAssets to identify empty folders ready for pruning.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * detect-empty-content-directories
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin detect-empty-content-directories
  * @summary Inspect standard /Game content subfolders and report existing directories that recursively contain zero assets.

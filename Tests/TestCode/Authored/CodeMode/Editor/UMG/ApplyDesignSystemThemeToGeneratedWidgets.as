@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Applies a unified dark sci-fi design-system palette and button tint styles across all AI-generated WidgetBlueprints under /Game/UI/Generated.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * apply-design-system-theme-to-generated-widgets
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin apply-design-system-theme-to-generated-widgets
  * @summary Iterates WidgetBlueprints in /Game/UI/Generated, standardizes UBorder surface colors, UButton hover/pressed tints, and UTextBlock foreground colors, then recompiles.

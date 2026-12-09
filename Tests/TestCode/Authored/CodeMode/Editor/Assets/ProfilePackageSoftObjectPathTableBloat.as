@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects serialized SoftObjectPath tables via FPackageReader without loading assets to detect bloated soft-reference lists and stale transient paths.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:PackageReader
- *
- * profile-package-soft-object-path-table-bloat
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PackageReader
  */
+
 /**
  * @begin profile-package-soft-object-path-table-bloat
  * @summary Reads FPackageReader::GetSoftObjectPathList across /Game/ packages to flag packages exceeding 256 soft paths or containing /Temp/ and /Engine/Transient entries.

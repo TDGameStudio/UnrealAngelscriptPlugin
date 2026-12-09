@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits IK Rig effector goals and solver bindings to detect orphaned goals or goals targeting nonexistent bones.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-ik-rig-goals-and-solver-bindings
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-ik-rig-goals-and-solver-bindings
  * @summary Uses UIKRigController to verify that every UIKRigEffectorGoal is connected to at least one enabled solver and targets a valid skeleton bone.

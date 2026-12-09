@@ -292,6 +292,65 @@ class SourceParserTests(unittest.TestCase):
         self.assertEqual(b"int Alpha = 1;\n", alpha.clean_source)
         self.assertEqual(b"int Beta = 2;\n", beta.clean_source)
 
+    def test_file_header_without_version_defaults_to_v1(self) -> None:
+        content = (
+            b"/**\n"
+            b" * @summary File header omits @version.\n"
+            b" * @topic Containers, TArray\n"
+            b" */\n"
+            b"\n"
+            b"/**\n"
+            b" * @begin SampleCase\n"
+            b" * @summary Single case without file @version.\n"
+            b" */\n"
+            b"int SampleCase() { return 1; }\n"
+            b"/** @end */\n"
+        )
+        parsed = parse_source_file(make_source("Containers/NoVersion.as", content))
+        self.assertEqual("v1", parsed.format_version)
+        self.assertEqual("File header omits @version.", parsed.summary)
+        self.assertEqual(("Containers", "TArray"), parsed.topics)
+        self.assertEqual(("SampleCase",), tuple(version.tag for version in parsed.versions))
+
+    def test_file_header_with_explicit_version_v1_parses(self) -> None:
+        content = (
+            b"/**\n"
+            b" * @version v1\n"
+            b" * @summary File header keeps explicit @version v1.\n"
+            b" */\n"
+            b"\n"
+            b"/**\n"
+            b" * @begin SampleCase\n"
+            b" * @summary Single case with explicit file @version.\n"
+            b" */\n"
+            b"int SampleCase() { return 2; }\n"
+            b"/** @end */\n"
+        )
+        parsed = parse_source_file(make_source("Containers/ExplicitVersion.as", content))
+        self.assertEqual("v1", parsed.format_version)
+        self.assertEqual("File header keeps explicit @version v1.", parsed.summary)
+        self.assertEqual(("SampleCase",), tuple(version.tag for version in parsed.versions))
+
+    def test_single_line_comma_separated_topics(self) -> None:
+        content = (
+            b"/**\n"
+            b" * @summary Comma-separated topic list.\n"
+            b" * @topic Containers, TArray, GameHost, Positive, JIT\n"
+            b" */\n"
+            b"\n"
+            b"/**\n"
+            b" * @begin TopicCase\n"
+            b" * @summary Case with comma-separated topics.\n"
+            b" * @topic Containers, TArray, GameHost, Positive, JIT\n"
+            b" */\n"
+            b"int TopicCase() { return 3; }\n"
+            b"/** @end */\n"
+        )
+        parsed = parse_source_file(make_source("Containers/CommaTopics.as", content))
+        expected = ("Containers", "TArray", "GameHost", "Positive", "JIT")
+        self.assertEqual(expected, parsed.topics)
+        self.assertEqual(expected, parsed.versions[0].topics)
+
     def test_discovery_identity_remains_path_owned(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             author_root = Path(directory)

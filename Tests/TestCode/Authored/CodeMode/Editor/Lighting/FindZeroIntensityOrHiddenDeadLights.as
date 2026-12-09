@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Identifies zero-intensity, tiny-radius, or hidden dead lights that waste actor and scene proxy overhead.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * find-zero-intensity-or-hidden-dead-lights
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin find-zero-intensity-or-hidden-dead-lights
  * @summary Scans all light actors in the current world and categorizes dead lights by root cause.

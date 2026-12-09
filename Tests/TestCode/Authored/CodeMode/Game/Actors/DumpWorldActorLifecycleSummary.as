@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Generates an executive lifecycle snapshot of the current world covering actors, components, ticking, visibility, attachment, and tags.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * dump-world-actor-lifecycle-summary
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin dump-world-actor-lifecycle-summary
  * @summary Computes high-level world actor and component KPIs including hidden, ticking, attached, owned, and tagged actor totals.

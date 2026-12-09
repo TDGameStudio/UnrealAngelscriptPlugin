@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects broken constraints and excessive joint stretch across USkeletalMeshComponent::Constraints on active ragdolls.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosPhysics
- *
- * detect-skeletal-ragdoll-broken-constraints
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics
  */
+
 /**
  * @begin detect-skeletal-ragdoll-broken-constraints
  * @summary Iterates USkeletalMeshComponent::Constraints FConstraintInstance entries to find broken ragdoll joints and stretched bone pairs exceeding 25 cm.

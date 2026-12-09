@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Copy with a negative Count throws Count should not be negative.
- * @topic Containers
- *
- * CopyNegativeCount
+ * @topic Containers, TArray, GameHost, RuntimeFail
  */
+
 /**
  * @begin CopyNegativeCount
  * @summary Copy with a negative Count throws Count should not be negative.
- * @topic Containers
  */
 void CopyNegativeCount()
 {

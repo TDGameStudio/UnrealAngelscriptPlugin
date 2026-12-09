@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Clamps subnormal floats, negative zero, and extreme finite double magnitudes into canonical JSON-safe bounds.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:NumericSanitization
- *
- * clamp-subnormal-and-extreme-double-metrics
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:NumericSanitization
  */
+
 /**
  * @begin clamp-subnormal-and-extreme-double-metrics
  * @summary Normalizes denormal tiny magnitudes, signed negative zero, and huge finite doubles before emitting structured JSON metrics.

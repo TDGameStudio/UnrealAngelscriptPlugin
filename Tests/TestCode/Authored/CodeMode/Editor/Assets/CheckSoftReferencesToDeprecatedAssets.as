@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits gameplay packages under /Game/Gameplay/ for references pointing into /Game/Deprecated/ or to assets prefixed with DEPRECATED_.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-soft-references-to-deprecated-assets
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-soft-references-to-deprecated-assets
  * @summary Walks direct dependencies of /Game/Gameplay/ packages and flags any reference whose path enters /Game/Deprecated/ or starts with DEPRECATED_.

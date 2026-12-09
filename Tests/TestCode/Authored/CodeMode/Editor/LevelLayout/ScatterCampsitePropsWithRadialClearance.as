@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Scatters campsite props in concentric clearance rings around a firepit anchor with terrain-normal snapping.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:PhysicsQuery
- *
- * scatter-campsite-props-with-radial-clearance
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:PhysicsQuery
  */
+
 /**
  * @begin scatter-campsite-props-with-radial-clearance
  * @summary Places log seating around an inner firepit ring and pitched tents plus supply crates on an outer clearance ring snapped to ground traces.

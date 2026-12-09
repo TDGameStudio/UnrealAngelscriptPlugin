@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits actors assigned to Instanced versus Merged HLOD layers to flag repeated props placed in MeshMerge or unique buildings in Instancing.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-hlod-instd-vs-merged-actor-suitability
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-hlod-instd-vs-merged-actor-suitability
  * @summary Tallies static mesh reuse counts per HLOD layer type and flags high-repetition meshes assigned to MeshMerge or unique meshes assigned to Instancing.

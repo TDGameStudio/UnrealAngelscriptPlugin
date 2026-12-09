@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits BuoyancyComponent pontoon definitions, physics simulation flags, and water zone presence for floating actors.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- * @topic Cap:WaterSystem
- *
- * check-buoyancy-pontoon-water-pairing
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:WaterSystem
  */
+
 /**
  * @begin check-buoyancy-pontoon-water-pairing
  * @summary Scans level actors with UBuoyancyComponent for zero pontoons, disabled root physics simulation, or missing WaterZones in the level.

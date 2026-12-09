@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Merges attached modular kitbash child static meshes into a single watertight dynamic mesh via boolean union and self-union cleanup.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GeometryScript
- *
- * boolean-union-kitbash-parts-into-single-mesh
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GeometryScript
  */
+
 /**
  * @begin boolean-union-kitbash-parts-into-single-mesh
  * @summary Collects StaticMeshComponents under tagged KitbashAssembly roots, appends and unions them into a single UDynamicMesh, and removes hidden interior triangles.

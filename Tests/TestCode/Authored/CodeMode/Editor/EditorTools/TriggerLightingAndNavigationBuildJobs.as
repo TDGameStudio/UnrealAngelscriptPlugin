@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects world lighting and navigation dirty state and triggers BuildLighting or BuildPaths editor jobs programmatically.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * trigger-lighting-and-navigation-build-jobs
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin trigger-lighting-and-navigation-build-jobs
  * @summary Checks unbuilt lighting and navigation flags on the active editor world and dispatches FEditorBuildUtils build jobs when needed.

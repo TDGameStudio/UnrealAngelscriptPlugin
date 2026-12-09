@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Categorize UNetConnection open channels by channel type to compare Control, Actor, and Voice channel counts and traffic.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-voice-and-control-channel-traffic-ratio
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-voice-and-control-channel-traffic-ratio
  * @summary Tally open channels by ChName across all active UNetConnections and compute queued reliable bunch ratios per channel category.

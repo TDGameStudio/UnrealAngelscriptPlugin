@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits active Buoyancy components that continue ticking water surface queries while completely outside any WaterBody bounds.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WaterBuoyancy
- *
- * check-buoyancy-water-body-overlap
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WaterBuoyancy
  */
+
 /**
  * @begin check-buoyancy-water-body-overlap
  * @summary Checks UBuoyancyComponent tick activation against active water body overlaps to catch dry-land props running unnecessary pontoon queries.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects duplicate or shadowed SCS component variable names across Actor Blueprint inheritance hierarchies.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * detect-scs-duplicate-component-variable-names
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin detect-scs-duplicate-component-variable-names
  * @summary Collects SCS node variable names per Blueprint and flags duplicate names or collisions with inherited parent SCS components.

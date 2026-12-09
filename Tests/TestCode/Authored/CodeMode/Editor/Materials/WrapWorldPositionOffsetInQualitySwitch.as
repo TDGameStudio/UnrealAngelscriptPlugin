@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Wraps active WorldPositionOffset graphs in a QualitySwitch so Low quality disables vertex displacement with a zero vector.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * wrap-world-position-offset-in-quality-switch
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin wrap-world-position-offset-in-quality-switch
  * @summary Inspects MP_WorldPositionOffset across /Game/Materials and splices a UMaterialExpressionQualitySwitch disabling WPO on Low quality.

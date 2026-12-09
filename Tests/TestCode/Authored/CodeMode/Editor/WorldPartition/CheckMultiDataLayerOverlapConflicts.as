@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects actors assigned to mutually exclusive DataLayers such as conflicting day/night lighting or multiple quest phases.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-multi-data-layer-conflicts
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-multi-data-layer-conflicts
  * @summary Scans all loaded actors for mutually exclusive Day/Night or multiple QuestPhase DataLayer tags.

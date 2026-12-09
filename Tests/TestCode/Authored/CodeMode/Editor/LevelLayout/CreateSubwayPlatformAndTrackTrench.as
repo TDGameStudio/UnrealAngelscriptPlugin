@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Blocks out a sunken twin-track subway station with central island platform, vaulted roof ribs, and mezzanine concourse.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:EditorLevelEditing
- *
- * create-subway-platform-and-track-trench
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:EditorLevelEditing
  */
+
 /**
  * @begin create-subway-platform-and-track-trench
  * @summary Spawns a sunken rail bed, elevated central island platform, structural tunnel ribs, and an overhead concourse mezzanine for a subway station greybox.

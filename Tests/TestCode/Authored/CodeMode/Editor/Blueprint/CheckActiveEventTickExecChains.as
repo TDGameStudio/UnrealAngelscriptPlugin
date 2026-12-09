@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits Blueprint EventGraph ReceiveTick nodes to separate active tick chains from disconnected ghost tick events.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-active-event-tick-exec-chains
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-active-event-tick-exec-chains
  * @summary Inspects UK2Node_Event ReceiveTick nodes across Blueprints and reports active tick chain depth versus disconnected ghost ticks.

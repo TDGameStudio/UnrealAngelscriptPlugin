@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Scans DefaultDeviceProfiles.ini CVar overrides for deprecated UE4/UE5.0 keys and desktop-only rendering features accidentally enabled on mobile profiles.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- *
- * check-dev-profile-cvar-whitelist-old-keys
+ * @topic CodeMode, EditorHost, Editor, CrossPlatform, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-dev-profile-cvar-whitelist-old-keys
  * @summary Inspects +CVars entries across Android and iOS sections of DefaultDeviceProfiles.ini to flag deprecated CVars and unsupported Lumen or Nanite overrides.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UMassLODSubsystem crowd entity counts across High, Medium, Low, and Off LOD tiers against frame budgets.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MassCrowd
- *
- * inspect-mass-lod-tier-distribution
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MassCrowd
  */
+
 /**
  * @begin inspect-mass-lod-tier-distribution
  * @summary Queries UMassLODSubsystem tier populations and flags worlds exceeding High or Medium crowd LOD caps.

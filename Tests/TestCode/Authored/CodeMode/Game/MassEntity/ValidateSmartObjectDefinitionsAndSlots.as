@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates runtime USmartObjectComponent instances for missing definitions, zero-slot assets, or unregistered handles.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:SmartObjects
- *
- * validate-smart-object-definitions-and-slots
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:SmartObjects
  */
+
 /**
  * @begin validate-smart-object-definitions-and-slots
  * @summary Scans all live actors owning USmartObjectComponent and flags invalid definition assets or empty slot configurations.

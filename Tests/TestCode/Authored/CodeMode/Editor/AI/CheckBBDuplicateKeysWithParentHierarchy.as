@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects duplicate Blackboard key names colliding with ancestor UBlackboardData parent entries and type shadowing mismatches.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BlackboardInspect
- *
- * check-bb-duplicate-keys-with-parent-hierarchy
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BlackboardInspect
  */
+
 /**
  * @begin check-bb-duplicate-keys-with-parent-hierarchy
  * @summary Walks UBlackboardData::Parent chains with cycle protection to catch child keys that duplicate or shadow parent key names and types.

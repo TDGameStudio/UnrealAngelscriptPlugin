@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Inventories Blueprints whose parent class or naming indicates reliance on deprecated or legacy base classes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClassReflection
- *
- * check-deprecated-base-class-bp-subclasses
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClassReflection
  */
+
 /**
  * @begin check-deprecated-base-class-bp-subclasses
  * @summary Walks loaded UObject subclasses via UClass::GetAllClasses to detect Blueprint classes inheriting from Deprecated, Legacy, or Old base classes.

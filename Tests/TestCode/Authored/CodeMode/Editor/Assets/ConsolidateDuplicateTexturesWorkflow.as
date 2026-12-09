@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Consolidates duplicate Texture2D variants under /Game/Art/Shared/ onto a single canonical texture asset using UEditorAssetSubsystem::ConsolidateAssets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * consolidate-duplicate-textures-workflow
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin consolidate-duplicate-textures-workflow
  * @summary Loads a canonical Texture2D and matching legacy duplicate textures, then merges all references onto the canonical asset via ConsolidateAssets.

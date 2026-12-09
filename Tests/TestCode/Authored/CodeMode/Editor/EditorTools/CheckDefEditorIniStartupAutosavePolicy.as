@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits DefaultEditor.ini for startup map validity, autosave cadence, and source control policy compliance across team workstations.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * check-def-editor-ini-startup-autosave-policy
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-def-editor-ini-startup-autosave-policy
  * @summary Reads DefaultEditor.ini startup map, autosave interval, and source control settings via GConfig and checks them against team standards.

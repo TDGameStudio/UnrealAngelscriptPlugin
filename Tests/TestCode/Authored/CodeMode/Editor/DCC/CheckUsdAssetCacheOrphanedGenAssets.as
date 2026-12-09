@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Identifies orphaned USD-generated UE assets inside UUsdAssetCache packages that are no longer referenced by any active AUsdStageActor or level asset.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorHybrid
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AssetRegistryTags
- *
- * check-usd-asset-cache-orphaned-gen-assets
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AssetRegistryTags
  */
+
 /**
  * @begin check-usd-asset-cache-orphaned-gen-assets
  * @summary Cross-references /Game/USD/AssetCache generated packages against AssetRegistry referencers and active stage cache maps to quantify orphan disk bloat.

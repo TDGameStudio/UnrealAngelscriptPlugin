@@ -1,31 +1,8 @@
 /**
- * @version v1
  * @summary Value, reference, in, and inout parameter combinations.
- * @topic Language
- * @topic Syntax
- *
- * parameters                            // By-value, const-in, out, and inout integer parameters.
- * bool-in-out-parameter                 // Positive language form retained from legacy bool in out parameter.
- * bool-out-parameter                    // Positive language form retained from legacy bool out parameter.
- * bool-reference-in-parameter           // Positive language form retained from legacy bool reference in parameter.
- * bool-value-parameters                 // Positive language form retained from legacy bool value parameters.
- * float-in-out-parameters               // Positive language form retained from legacy float in out parameters.
- * float-out-parameters                  // Positive language form retained from legacy float out parameters.
- * float-reference-in-parameters         // Positive language form retained from legacy float reference in parameters.
- * float-value-parameters                // Positive language form retained from legacy float value parameters.
- * function-parameters-multiple-out      // Positive language form retained from legacy function parameters multiple out.
- * int-family-in-out-parameters          // Positive language form retained from legacy int family in out parameters.
- * int-family-out-parameters             // Positive language form retained from legacy int family out parameters.
- * int-family-reference-in-parameters    // Positive language form retained from legacy int family reference in parameters.
- * int-family-value-parameters           // Positive language form retained from legacy int family value parameters.
- * reference-write-parameter             // Positive language form retained from legacy reference write parameter.
- * script-quat-value-parameters          // Authored language form for script quat value parameters.
- * script-quat-out-parameters            // Authored language form for script quat out parameters.
- * string-value-parameters               // A string received by value.
- * string-in-parameter                   // A const-in string parameter.
- * string-out-parameter                  // A string written through an out parameter.
- * string-inout-parameter                // A string updated through an inout parameter.
+ * @topic Language, Syntax, CoreHost, Positive, JIT
  */
+
 /**
  * @begin parameters
  * @summary By-value, const-in, out, and inout integer parameters.
@@ -60,50 +37,50 @@ int UseDirections()
 	return Read + Written;
 }
 /** @end */
+
 /**
  * @begin bool-in-out-parameter
  * @summary Positive language form retained from legacy bool in out parameter.
- * @topic Syntax
  */
 void Toggle(bool& b)
 	{
 		b = !b;
 	}
 /** @end */
+
 /**
  * @begin bool-out-parameter
  * @summary Positive language form retained from legacy bool out parameter.
- * @topic Syntax
  */
 void SetTrue(bool& b)
 	{
 		b = true;
 	}
 /** @end */
+
 /**
  * @begin bool-reference-in-parameter
  * @summary Positive language form retained from legacy bool reference in parameter.
- * @topic Syntax
  */
 bool PassThrough(const bool& b)
 	{
 		return b;
 	}
 /** @end */
+
 /**
  * @begin bool-value-parameters
  * @summary Positive language form retained from legacy bool value parameters.
- * @topic Syntax
  */
 bool Negate(bool b)
 	{
 		return !b;
 	}
 /** @end */
+
 /**
  * @begin float-in-out-parameters
  * @summary Positive language form retained from legacy float in out parameters.
- * @topic Syntax
  */
 void SquareFloat(float& X)
 	{
@@ -115,10 +92,10 @@ void SquareFloat(float& X)
 		X = X * X;
 	}
 /** @end */
+
 /**
  * @begin float-out-parameters
  * @summary Positive language form retained from legacy float out parameters.
- * @topic Syntax
  */
 void WriteFloat(float& X)
 	{
@@ -142,10 +119,10 @@ void WriteFloat(float& X)
 		B = Seed + 2.0;
 	}
 /** @end */
+
 /**
  * @begin float-reference-in-parameters
  * @summary Positive language form retained from legacy float reference in parameters.
- * @topic Syntax
  */
 float AcceptFloatIn(const float& X)
 	{
@@ -157,10 +134,10 @@ float AcceptFloatIn(const float& X)
 		return X * 3.0;
 	}
 /** @end */
+
 /**
  * @begin float-value-parameters
  * @summary Positive language form retained from legacy float value parameters.
- * @topic Syntax
  */
 float AcceptFloat(float X)
 	{
@@ -172,10 +149,10 @@ float AcceptFloat(float X)
 		return X + 2.5;
 	}
 /** @end */
+
 /**
  * @begin function-parameters-multiple-out
  * @summary Positive language form retained from legacy function parameters multiple out.
- * @topic Syntax
  */
 void SetPair(bool& First, bool& Second)
 	{
@@ -183,10 +160,10 @@ void SetPair(bool& First, bool& Second)
 		Second = false;
 	}
 /** @end */
+
 /**
  * @begin int-family-in-out-parameters
  * @summary Positive language form retained from legacy int family in out parameters.
- * @topic Syntax
  */
 void DoubleInt8(int8& x)
 	{
@@ -228,10 +205,10 @@ void DoubleInt8(int8& x)
 		x += 1000;
 	}
 /** @end */
+
 /**
  * @begin int-family-out-parameters
  * @summary Positive language form retained from legacy int family out parameters.
- * @topic Syntax
  */
 void WriteInt8(int8& x)
 	{
@@ -279,10 +256,10 @@ void WriteInt8(int8& x)
 		b = 20;
 	}
 /** @end */
+
 /**
  * @begin int-family-reference-in-parameters
  * @summary Positive language form retained from legacy int family reference in parameters.
- * @topic Syntax
  */
 int8 AcceptInt8In(const int8& x)
 	{
@@ -324,10 +301,10 @@ int8 AcceptInt8In(const int8& x)
 		return x + 1000;
 	}
 /** @end */
+
 /**
  * @begin int-family-value-parameters
  * @summary Positive language form retained from legacy int family value parameters.
- * @topic Syntax
  */
 int8 AcceptInt8(int8 x)
 	{
@@ -369,20 +346,20 @@ int8 AcceptInt8(int8 x)
 		return x + 1000000000000;
 	}
 /** @end */
+
 /**
  * @begin reference-write-parameter
  * @summary Positive language form retained from legacy reference write parameter.
- * @topic Syntax
  */
 void Foo(int& Out)
 	{
 		Out = 42;
 	}
 /** @end */
+
 /**
  * @begin script-quat-value-parameters
  * @summary Authored language form for script quat value parameters.
- * @topic Syntax
  */
 struct FScriptQuat
 {
@@ -401,10 +378,10 @@ FScriptQuat ScaleQuat(FScriptQuat Value)
 	return Value;
 }
 /** @end */
+
 /**
  * @begin script-quat-out-parameters
  * @summary Authored language form for script quat out parameters.
- * @topic Syntax
  */
 struct FScriptQuat
 {
@@ -422,40 +399,40 @@ void Identity(FScriptQuat& Value)
 	Value.W = 1.0f;
 }
 /** @end */
+
 /**
  * @begin string-value-parameters
  * @summary A string received by value.
- * @topic Syntax
  */
 string Prefix(string Text)
 {
 	return "[" + Text + "]";
 }
 /** @end */
+
 /**
  * @begin string-in-parameter
  * @summary A const-in string parameter.
- * @topic Syntax
  */
 int LengthOf(const string& Text)
 {
 	return Text.length();
 }
 /** @end */
+
 /**
  * @begin string-out-parameter
  * @summary A string written through an out parameter.
- * @topic Syntax
  */
 void WriteHello(string& Text)
 {
 	Text = "Hello";
 }
 /** @end */
+
 /**
  * @begin string-inout-parameter
  * @summary A string updated through an inout parameter.
- * @topic Syntax
  */
 void AppendMark(string& Text)
 {

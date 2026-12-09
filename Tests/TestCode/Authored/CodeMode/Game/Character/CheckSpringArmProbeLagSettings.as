@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit USpringArmComponent collision probe configuration and camera lag settings to catch disabled collision probes or sluggish lag parameters.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:CameraDiagnostics
- *
- * check-spring-arm-probe-lag-settings
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CameraDiagnostics
  */
+
 /**
  * @begin check-spring-arm-probe-lag-settings
  * @summary Evaluates bDoCollisionTest, ProbeSize, bEnableCameraLag, CameraLagSpeed, and CameraLagMaxDistance across all spring arms in the world.

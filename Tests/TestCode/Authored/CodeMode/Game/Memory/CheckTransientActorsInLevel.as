@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit actors residing in the persistent level for unexpected transient flags or transient package outers.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-transient-actors-in-level
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-transient-actors-in-level
  * @summary Inspects world actors for IsTransient() status and groups transient runtime spawns by class to detect leaked scratch actors.

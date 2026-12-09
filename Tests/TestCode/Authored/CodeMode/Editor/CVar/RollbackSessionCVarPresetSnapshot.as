@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Restores previously snapshotted console variables from CodeMode session state and verifies every value returned to baseline.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ConsoleCVar
- *
- * rollback-session-cvar-preset-snapshot
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ConsoleCVar
  */
+
 /**
  * @begin rollback-session-cvar-preset-snapshot
  * @summary Reads the cached CVar rollback snapshot from session state, restores each FConsoleVariable, and reports restoration status.

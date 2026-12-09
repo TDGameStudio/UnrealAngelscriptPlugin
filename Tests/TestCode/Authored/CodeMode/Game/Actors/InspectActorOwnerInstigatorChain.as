@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits actor Owner chains and Instigator references across the world to surface deep ownership hierarchies and replication roots.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * inspect-actor-owner-instigator-chain
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin inspect-actor-owner-instigator-chain
  * @summary Walks GetOwner chains for every actor in the current world, records Instigator assignments, and reports maximum ownership chain depth.

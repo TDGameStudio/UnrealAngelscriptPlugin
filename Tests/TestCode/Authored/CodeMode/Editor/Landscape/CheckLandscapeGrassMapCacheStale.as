@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits landscape components for stale or missing procedural grass map caches before cooking or HLOD generation.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-landscape-grass-map-cache-stale
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-landscape-grass-map-cache-stale
  * @summary Checks each ULandscapeComponent grass data validity and outdated hash state to flag tiles needing grass map rebuilds.

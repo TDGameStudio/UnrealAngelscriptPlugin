@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits ULevelStreaming LevelTransform values for non-unit scale, unintended pitch or roll tilt, and extreme world offsets.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:LevelStreaming
- *
- * check-sublevel-world-origin-transform-offsets
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:LevelStreaming
  */
+
 /**
  * @begin check-sublevel-world-origin-transform-offsets
  * @summary Inspects each runtime ULevelStreaming LevelTransform to catch skewed sublevel transforms that break navigation and physics seams.

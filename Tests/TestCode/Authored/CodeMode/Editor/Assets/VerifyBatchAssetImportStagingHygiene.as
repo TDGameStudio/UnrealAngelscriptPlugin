@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits freshly imported meshes and textures in /Game/Staging/Imports/ for missing AssetImportData source traceability tags before promotion.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * verify-batch-asset-import-staging-hygiene
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin verify-batch-asset-import-staging-hygiene
  * @summary Scans /Game/Staging/Imports/ for StaticMesh, SkeletalMesh, and Texture2D assets lacking AssetImportData tags or exceeding single-package size limits.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Computes the full transitive hard and soft package closure for a migration root folder before running MigratePackages.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * compute-transitive-migration-closure-graph
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin compute-transitive-migration-closure-graph
  * @summary Performs iterative breadth-first traversal over 3-arg IAssetRegistry::GetDependencies to enumerate every package required by a migration root.

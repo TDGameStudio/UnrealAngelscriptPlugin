@@ -91,6 +91,8 @@ namespace AngelscriptJITTestCatalog
 			{ TEXT("Performance"), TEXT("Perf_UnrealMath"), TEXT("Performance/UnrealMath"), TEXT("UnrealMath"), TEXT("Perf_UnrealMath.as") },
 			{ TEXT("Performance"), TEXT("Perf_Containers"), TEXT("Performance/Containers"), TEXT("Containers"), TEXT("Perf_Containers.as") },
 			{ TEXT("Performance"), TEXT("Perf_StringOps"), TEXT("Performance/StringOps"), TEXT("StringOps"), TEXT("Perf_StringOps.as") },
+			{ TEXT("Performance"), TEXT("Perf_ScriptSelfCalls"), TEXT("Performance/ScriptSelfCalls"), TEXT("ScriptSelfCalls"), TEXT("Perf_ScriptSelfCalls.as") },
+			{ TEXT("Performance"), TEXT("Perf_UnrealGameplayHotspots"), TEXT("Performance/UnrealGameplayHotspots"), TEXT("UnrealGameplayHotspots"), TEXT("Perf_UnrealGameplayHotspots.as") },
 		};
 		return MakeArrayView(Entries);
 	}
@@ -289,6 +291,81 @@ namespace AngelscriptJITTestCatalog
 			CuratedKeys.Add(FString::Printf(TEXT("%s::%s"), E.FileTag, E.VersionTag));
 		}
 
+		TSet<FString> SeenKeys = CuratedKeys;
+		int32 GlobalIdx = 0;
+
+		auto AppendAutoEntry = [&OutEntries, &GlobalIdx](FAutoCorpusEntry&& Pick)
+		{
+			++GlobalIdx;
+			const FString ShortTag = SanitizeIdentifier(Pick.FileTag + TEXT("_") + Pick.VersionTag);
+			const FString ModBase = FString::Printf(TEXT("JITAuto_%s_%04d"), *Pick.Domain, GlobalIdx);
+			Pick.CaseId = FString::Printf(TEXT("Auto_%s_%04d_%s"), *Pick.Domain, GlobalIdx, *ShortTag);
+			Pick.VirtualFilename = ModBase + TEXT(".as");
+
+			const FString OpenNs = FString::Printf(TEXT("namespace %s\n{\n"), *ModBase);
+			const FString CloseNs = TEXT("\n}\n");
+			FTCHARToUTF8 OpenUtf8(*OpenNs);
+			FTCHARToUTF8 CloseUtf8(*CloseNs);
+			TArray<uint8> Wrapped;
+			Wrapped.Reserve(OpenUtf8.Length() + Pick.SourceBytes.Num() + CloseUtf8.Length());
+			Wrapped.Append(reinterpret_cast<const uint8*>(OpenUtf8.Get()), OpenUtf8.Length());
+			Wrapped.Append(Pick.SourceBytes);
+			Wrapped.Append(reinterpret_cast<const uint8*>(CloseUtf8.Get()), CloseUtf8.Length());
+			Pick.SourceBytes = MoveTemp(Wrapped);
+
+			OutEntries.Add(MoveTemp(Pick));
+		};
+
+		// Stage 1: discover explicit @topic JIT cases directly via QueryCases without source-text guessing
+		if (OutEntries.Num() < MaxCasesOverride)
+		{
+			AngelscriptTest::FAngelscriptTestCaseQuery JitQuery;
+			JitQuery.RequiredTopics = {TEXT("JIT")};
+			JitQuery.ExcludedTopics = {TEXT("CompileFail"), TEXT("RuntimeFail")};
+
+			TArray<AngelscriptTest::FAngelscriptTestSourceCase> JitCases;
+			if (Catalog.QueryCases(JitQuery, JitCases).IsSuccess())
+			{
+				for (const AngelscriptTest::FAngelscriptTestSourceCase& Case : JitCases)
+				{
+					if (OutEntries.Num() >= MaxCasesOverride)
+					{
+						break;
+					}
+
+					const FString& FileTag = Case.GetFileMeta().Tag;
+					const FString& VersionTag = Case.GetVersionMeta().Tag;
+					const FString Key = FString::Printf(TEXT("%s::%s"), *FileTag, *VersionTag);
+					if (SeenKeys.Contains(Key))
+					{
+						continue;
+					}
+
+					FString Domain;
+					if (!FileTag.Split(TEXT("/"), &Domain, nullptr) || Domain.IsEmpty())
+					{
+						Domain = TEXT("JIT");
+					}
+					else
+					{
+						Domain = SanitizeIdentifier(Domain);
+					}
+
+					const AngelscriptTest::FAngelscriptTestSource Source = Case.GetSource();
+					const TConstArrayView<uint8> Bytes = Source.GetBytes();
+
+					FAutoCorpusEntry Entry;
+					Entry.Domain = MoveTemp(Domain);
+					Entry.FileTag = FileTag;
+					Entry.VersionTag = VersionTag;
+					Entry.SourceBytes.Append(Bytes.GetData(), Bytes.Num());
+					SeenKeys.Add(Key);
+					AppendAutoEntry(MoveTemp(Entry));
+				}
+			}
+		}
+
+		// Stage 2: backward-compatible domain fallback for unmigrated legacy files
 		struct FDomainSpec
 		{
 			const TCHAR* Topic;
@@ -301,7 +378,6 @@ namespace AngelscriptJITTestCatalog
 			{ TEXT("Unreal"),     Profile == EJITCorpusProfile::Full ? MAX_int32 : 1100 },
 		};
 
-		int32 GlobalIdx = 0;
 		for (const FDomainSpec& Spec : Domains)
 		{
 			if (OutEntries.Num() >= MaxCasesOverride)
@@ -337,7 +413,7 @@ namespace AngelscriptJITTestCatalog
 				{
 					const FString VersionTag = Case.GetVersionMeta().Tag;
 					const FString Key = FString::Printf(TEXT("%s::%s"), *FileMeta.Tag, *VersionTag);
-					if (CuratedKeys.Contains(Key))
+					if (SeenKeys.Contains(Key))
 					{
 						continue;
 					}
@@ -378,24 +454,8 @@ namespace AngelscriptJITTestCatalog
 					? i
 					: static_cast<int32>((static_cast<int64>(i) * Total) / Target);
 				FAutoCorpusEntry& Pick = DomainCandidates[PickIdx];
-				++GlobalIdx;
-				const FString ShortTag = SanitizeIdentifier(Pick.FileTag + TEXT("_") + Pick.VersionTag);
-				const FString ModBase = FString::Printf(TEXT("JITAuto_%s_%04d"), *Pick.Domain, GlobalIdx);
-				Pick.CaseId = FString::Printf(TEXT("Auto_%s_%04d_%s"), *Pick.Domain, GlobalIdx, *ShortTag);
-				Pick.VirtualFilename = ModBase + TEXT(".as");
-
-				const FString OpenNs = FString::Printf(TEXT("namespace %s\n{\n"), *ModBase);
-				const FString CloseNs = TEXT("\n}\n");
-				FTCHARToUTF8 OpenUtf8(*OpenNs);
-				FTCHARToUTF8 CloseUtf8(*CloseNs);
-				TArray<uint8> Wrapped;
-				Wrapped.Reserve(OpenUtf8.Length() + Pick.SourceBytes.Num() + CloseUtf8.Length());
-				Wrapped.Append(reinterpret_cast<const uint8*>(OpenUtf8.Get()), OpenUtf8.Length());
-				Wrapped.Append(Pick.SourceBytes);
-				Wrapped.Append(reinterpret_cast<const uint8*>(CloseUtf8.Get()), CloseUtf8.Length());
-				Pick.SourceBytes = MoveTemp(Wrapped);
-
-				OutEntries.Add(MoveTemp(Pick));
+				SeenKeys.Add(FString::Printf(TEXT("%s::%s"), *Pick.FileTag, *Pick.VersionTag));
+				AppendAutoEntry(MoveTemp(Pick));
 			}
 		}
 	}

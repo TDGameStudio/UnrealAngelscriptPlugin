@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UDataRegistry DataSources to verify backing DataTable and CurveTable soft pointers resolve and match the registry ItemStruct.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:DataRegistryInspect
- *
- * check-data-registry-source-backing-tables
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataRegistryInspect
  */
+
 /**
  * @begin check-data-registry-source-backing-tables
  * @summary Inspects UDataRegistrySource_DataTable and UDataRegistrySource_CurveTable sources on every UDataRegistry for missing tables or struct mismatches.

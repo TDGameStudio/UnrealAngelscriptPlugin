@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Evaluates progression CurveTable rows across their time domain to flag non-monotonic dips on XP, health, and damage scaling curves.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:CurveTables
- *
- * check-curve-table-monotonic-prog-violations
+ * @topic CodeMode, GameHost, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:CurveTables
  */
+
 /**
  * @begin check-curve-table-monotonic-prog-violations
  * @summary Samples progression-named UCurveTable rows at uniform intervals to detect unintended downward dips or negative slope reversals.

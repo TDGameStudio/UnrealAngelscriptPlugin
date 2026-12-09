@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects ALevelInstance actors left in active Edit mode or carrying uncommitted dirty sublevel packages prior to save or submission.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-li-editing-state-and-uncommitted-changes
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-li-editing-state-and-uncommitted-changes
  * @summary Queries ULevelInstanceSubsystem editing and dirty state across all ALevelInstance actors to gate pre-submit level hygiene.

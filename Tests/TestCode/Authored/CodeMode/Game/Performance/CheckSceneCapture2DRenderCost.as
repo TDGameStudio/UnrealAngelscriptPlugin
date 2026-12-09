@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit active SceneCaptureComponent2D instances capturing every frame to catch unthrottled full-scene re-render costs.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-scene-capture2-d-render-cost
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-scene-capture2-d-render-cost
  * @summary Scans live USceneCaptureComponent2D components in UWorld for bCaptureEveryFrame enabled, target resolution, and view distance limits.

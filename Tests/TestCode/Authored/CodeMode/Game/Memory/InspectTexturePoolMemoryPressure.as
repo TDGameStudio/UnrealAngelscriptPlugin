@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit texture streaming pool allocation, required pool headroom, and over-budget mip pressure during runtime gameplay.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-texture-pool-memory-pressure
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-texture-pool-memory-pressure
  * @summary Queries MemoryDebug::GetTextureStreamingStats() for pool size, allocated bytes, required pool, and non-streaming texture overhead.

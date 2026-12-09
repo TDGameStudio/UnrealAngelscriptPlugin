@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Binds an unbound PostProcessVolume into a LevelSequence and keyframes exposure compensation, bloom intensity, and vignette mood shifts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorHybrid
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * add-post-process-color-grading-track-to-sequence
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin add-post-process-color-grading-track-to-sequence
  * @summary Finds the level's unbound APostProcessVolume, adds it to LS_AI_HeroDialogueIntro, and keys Settings.AutoExposureBias and VignetteIntensity across dramatic beats.

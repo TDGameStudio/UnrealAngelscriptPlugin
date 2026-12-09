@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Normalizes color temperatures on lights using Kelvin temperature mode into a consistent cinematic range.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * batch-normalize-light-color-temperature
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin batch-normalize-light-color-temperature
  * @summary Clamps Temperature on active light components with bUseTemperature enabled into 2700K through 6500K with Modify().

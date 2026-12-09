@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspect UReplicationGraph node memory footprint, spatial grid cell balance, and always-relevant node list sizes.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-rep-graph-node-memory-and-buckets
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-rep-graph-node-memory-and-buckets
  * @summary Query active UReplicationGraph nodes to report per-node actor counts, memory bytes, and imbalanced bucket hotspots.

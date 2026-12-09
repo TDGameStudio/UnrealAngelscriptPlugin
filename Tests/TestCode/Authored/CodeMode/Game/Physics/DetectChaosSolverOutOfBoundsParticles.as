@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Iterates Chaos solver particle handles directly to detect out-of-bounds or denormalized particles orphaned from actors.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosPhysics
- *
- * detect-chaos-solver-out-of-bounds-particles
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics
  */
+
 /**
  * @begin detect-chaos-solver-out-of-bounds-particles
  * @summary Scans active dynamic Chaos particle handles for coordinates beyond 20 km world bounds or non-finite linear momentum.

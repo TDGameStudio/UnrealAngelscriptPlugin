@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Runs a unified pre-cook content governance gatekeeper across /Game/Shipping/ combining redirector zero-tolerance, developer leak checks, and package size caps.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * validate-pre-cook-content-governance-gate
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin validate-pre-cook-content-governance-gate
  * @summary Audits /Game/Shipping/ packages for ObjectRedirectors, /Game/Developers/ leaks, and single-package disk sizes above 64 MB to produce a pass/fail cook verdict.

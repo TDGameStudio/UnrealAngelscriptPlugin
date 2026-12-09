@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects WhileLoop macro instances and backward exec-pin cycles where loop conditions appear invariant.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * detect-infinite-loop-risk-in-while-nodes
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin detect-infinite-loop-risk-in-while-nodes
  * @summary Audits WhileLoop macro instances in Blueprint graphs to flag loops whose condition inputs lack any mutation node inside the loop body.

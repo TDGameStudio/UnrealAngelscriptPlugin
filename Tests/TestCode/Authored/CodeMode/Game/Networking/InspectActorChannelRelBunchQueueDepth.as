@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit per-UActorChannel reliable bunch queue depths to pinpoint actor classes spamming reliable RPCs.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-actor-channel-rel-bunch-queue-depth
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-actor-channel-rel-bunch-queue-depth
  * @summary Inspect NumOutRec and NumInRec on every UActorChannel and aggregate reliable bunch backlog by actor class.

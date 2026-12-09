@@ -1,19 +1,11 @@
 /**
- * @version v1
  * @summary Private, public, and protected member prefixes.
- * @topic Language
- * @topic Class
- *
- * private-access                    // Set stores 5 in a private field; Get reads that 5 back.
- * private-method-from-inside        // A public method may call a private method on the same instance.
- * public-field-from-outside         // A public field can be written and read from a free function.
- * protected-field-from-subclass     // A subclass method may read and write a protected base field.
- * protected-method-from-subclass    // A subclass method may call a protected base method.
+ * @topic Language, Class, CoreHost, Positive, JIT
  */
+
 /**
  * @begin private-access
  * @summary Set stores 5 in a private field; Get reads that 5 back.
- * @topic Class
  */
 class AHolder
 {
@@ -37,10 +29,10 @@ int UsePrivate()
 	return Object.Get();
 }
 /** @end */
+
 /**
  * @begin private-method-from-inside
  * @summary A public method may call a private method on the same instance.
- * @topic Class
  */
 class AHolder
 {
@@ -64,10 +56,10 @@ int UsePrivateMethod()
 	return Object.WriteThenRead(8);
 }
 /** @end */
+
 /**
  * @begin public-field-from-outside
  * @summary A public field can be written and read from a free function.
- * @topic Class
  */
 class AHolder
 {
@@ -81,10 +73,10 @@ int UsePublic()
 	return Object.Value;
 }
 /** @end */
+
 /**
  * @begin protected-field-from-subclass
  * @summary A subclass method may read and write a protected base field.
- * @topic Class
  */
 class ABase
 {
@@ -111,10 +103,10 @@ int UseProtectedField()
 	return Object.Read();
 }
 /** @end */
+
 /**
  * @begin protected-method-from-subclass
  * @summary A subclass method may call a protected base method.
- * @topic Class
  */
 class ABase
 {

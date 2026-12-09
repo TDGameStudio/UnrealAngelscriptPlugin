@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits hard versus soft reference ratios across gameplay Blueprints and DataAssets to identify packages causing synchronous load spikes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-soft-vs-hard-reference-ratio
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-soft-vs-hard-reference-ratio
  * @summary Queries hard and soft package dependencies under /Game/Gameplay/ and flags packages exceeding hard-reference thresholds or high hard-to-total ratios.

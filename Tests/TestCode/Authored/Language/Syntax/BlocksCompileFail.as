@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Compile-fail cases for Blocks.
- * @topic Language
- * @topic Syntax
- *
- * invalid-unmatched-opening-brace                   // A block must close.
- * invalid-extra-closing-brace                       // An extra closing brace is invalid.
- * invalid-garbage-tokens                            // Compile-rejection form retained from legacy garbage tokens.
- * invalid-missing-semicolon-between-declarations    // Compile-rejection form retained from legacy missing semicolon between declarations.
- * invalid-out-of-scope-use                          // Compile-rejection form retained from legacy out of scope use.
- * invalid-top-level-assignment                      // Compile-rejection form retained from legacy top level assignment.
- * invalid-syntax-error-missing-semicolon            // Adjacent declarations require a semicolon.
+ * @topic Language, Syntax, CoreHost, CompileFail
  */
+
 /**
  * @begin invalid-unmatched-opening-brace
  * @summary A block must close.
@@ -23,6 +14,7 @@ int Test()
 		return 1;
 }
 /** @end */
+
 /**
  * @begin invalid-extra-closing-brace
  * @summary An extra closing brace is invalid.
@@ -34,6 +26,7 @@ int Test()
 }
 }
 /** @end */
+
 /**
  * @begin invalid-garbage-tokens
  * @summary Compile-rejection form retained from legacy garbage tokens.
@@ -41,6 +34,7 @@ int Test()
  */
 asdfgh jklmn @#$%
 /** @end */
+
 /**
  * @begin invalid-missing-semicolon-between-declarations
  * @summary Compile-rejection form retained from legacy missing semicolon between declarations.
@@ -51,6 +45,7 @@ void Test()
 	int X = 1 int Y = 2;
 }
 /** @end */
+
 /**
  * @begin invalid-out-of-scope-use
  * @summary Compile-rejection form retained from legacy out of scope use.
@@ -64,6 +59,7 @@ int Entry()
 	return Inner;
 }
 /** @end */
+
 /**
  * @begin invalid-top-level-assignment
  * @summary Compile-rejection form retained from legacy top level assignment.
@@ -72,6 +68,7 @@ int Entry()
 int X = 5;
 X = 10;
 /** @end */
+
 /**
  * @begin invalid-syntax-error-missing-semicolon
  * @summary Adjacent declarations require a semicolon.

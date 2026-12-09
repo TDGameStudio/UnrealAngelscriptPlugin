@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UStateTree assets for missing UStateTreeSchema assignments, disallowed node types, and missing required context data descriptors.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:StateTreeInspect
- *
- * check-st-schema-and-context-data-requirements
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:StateTreeInspect
  */
+
 /**
  * @begin check-st-schema-and-context-data-requirements
  * @summary Inspects UStateTree::GetSchema() and editor data nodes across all /Game UStateTree assets to verify schema presence, node class allowlists, and required context data entries.

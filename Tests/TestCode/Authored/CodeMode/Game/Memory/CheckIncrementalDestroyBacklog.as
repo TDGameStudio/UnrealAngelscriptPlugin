@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit the incremental BeginDestroy and FinishDestroy queue backlog to detect delayed memory reclamation across frames.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-incremental-destroy-backlog
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-incremental-destroy-backlog
  * @summary Queries GCDebug::GetIncrementalPurgeState() for pending destroy queue length, stalled frames, and render-fence wait counts.

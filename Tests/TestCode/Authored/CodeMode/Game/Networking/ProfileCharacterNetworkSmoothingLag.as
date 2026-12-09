@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit CharacterMovementComponent network smoothing modes and interpolation budgets across active characters.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * profile-character-network-smoothing-lag
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin profile-character-network-smoothing-lag
  * @summary Inspect NetworkSmoothingMode, NetworkSimulatedSmoothLocationTime, and NetworkMaxSmoothUpdateDistance on live ACharacter actors.

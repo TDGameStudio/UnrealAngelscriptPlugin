@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits FSlateColor values on text and image widgets against the canonical UI color palette.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * check-hardcoded-slate-colors-off-palette
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-hardcoded-slate-colors-off-palette
  * @summary Audits FSlateColor values on text and image widgets against the canonical UI color palette.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Analyze longest tick prerequisite chain depth across FTickTaskManager to identify deep serial dependency bottlenecks.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * analyze-tick-prerequisite-chain-depth
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin analyze-tick-prerequisite-chain-depth
  * @summary Computes topological longest-path depths over flat tick prerequisite edge lists and flags chains exceeding depth five.

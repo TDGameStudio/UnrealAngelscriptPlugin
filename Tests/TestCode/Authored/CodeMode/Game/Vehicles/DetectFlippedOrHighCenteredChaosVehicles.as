@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects overturned, rolled, or high-centered Chaos Vehicles whose chassis up-vector or wheel contact state prevents normal driving recovery.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosVehicles
- *
- * detect-flipped-or-high-centered-chaos-vehicles
+ * @topic CodeMode, GameHost, Game, Vehicles, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosVehicles
  */
+
 /**
  * @begin detect-flipped-or-high-centered-chaos-vehicles
  * @summary Evaluates chassis up-vector dot product, ground wheel contacts, and linear speed on Chaos Vehicles to flag immobilized flipped vehicles.

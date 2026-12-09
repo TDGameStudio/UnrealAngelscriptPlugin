@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit character gravity scale, jump velocity, analytical jump apex height, and air control parameters across live characters.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:CharacterMovement
- *
- * validate-character-gravity-jump
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CharacterMovement
  */
+
 /**
  * @begin validate-character-gravity-jump
  * @summary Computes analytical jump height from GravityScale and JumpZVelocity and flags zero/inverted gravity or out-of-range air control settings.

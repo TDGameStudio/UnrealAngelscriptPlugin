@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Verify UAssetManagerMixinLibrary methods and UAssetRegistryHelpers asset data creation and metadata queries.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, Assets, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin asset-manager-mixin-queries
  * @summary Verify UAssetManagerMixinLibrary primary asset lookups, id lists, callback registration, and null-safe handling.
@@ -74,6 +73,7 @@ int VerifyGroup()
 	return 0;
 }
 /** @end */
+
 /**
  * @begin asset-registry-helpers-metadata
  * @summary Verify UAssetRegistryHelpers CreateAssetData, IsValid, IsUAsset, IsRedirector, GetFullName, ToSoftObjectPath, and GetClass.

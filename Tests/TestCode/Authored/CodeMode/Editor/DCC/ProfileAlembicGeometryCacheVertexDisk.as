@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Evaluates Alembic UGeometryCache peak per-frame vertex counts, varying-topology track flags, and disk footprint against streaming budgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AssetRegistryTags
- *
- * profile-alembic-geometry-cache-vertex-disk
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AssetRegistryTags
  */
+
 /**
  * @begin profile-alembic-geometry-cache-vertex-disk
  * @summary Audits all UGeometryCache packages in /Game for peak vertex count over 150k and disk size over 64 MB, highlighting expensive varying-topology caches.

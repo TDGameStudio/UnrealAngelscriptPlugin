@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits level light actors for zero-intensity, tiny-radius, or hidden shadow-casting lights that waste light-grid slots.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-zero-contribution-lights
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-zero-contribution-lights
  * @summary Inspects ULightComponent and ULocalLightComponent intensity, visibility, shadow casting, and attenuation radius to flag dead lights.

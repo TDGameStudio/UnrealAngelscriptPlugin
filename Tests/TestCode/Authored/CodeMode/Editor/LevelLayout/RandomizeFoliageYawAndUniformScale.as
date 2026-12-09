@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Applies deterministic random yaw and uniform scale variation to tagged scatter props for organic set dressing.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * randomize-foliage-yaw-and-uniform-scale
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin randomize-foliage-yaw-and-uniform-scale
  * @summary Uses a seeded FRandomStream to assign reproducible yaw angles and uniform scale multipliers to ScatterProp actors.

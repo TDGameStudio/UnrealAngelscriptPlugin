@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Verify UReplaySubsystem state queries and checkpoint requests in a headless world.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, Networking, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin replay-subsystem-state-queries
  * @summary Verify UReplaySubsystem lookup via USubsystemLibrary and idle recording/playback state queries.

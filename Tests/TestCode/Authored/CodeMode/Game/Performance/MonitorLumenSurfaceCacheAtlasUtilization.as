@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Monitor Lumen Surface Cache physical atlas utilization, card page evictions, and unallocated card deficits.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * monitor-lumen-surface-cache-atlas-utilization
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin monitor-lumen-surface-cache-atlas-utilization
  * @summary Queries LumenDebug surface cache metrics to detect physical atlas pressure, high page eviction churn, and dark uncached meshes.

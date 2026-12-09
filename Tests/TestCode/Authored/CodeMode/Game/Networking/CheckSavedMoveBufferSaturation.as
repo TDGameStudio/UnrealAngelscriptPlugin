@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspect client SavedMoves buffer depth, combined-move ratio, and MaxSavedMoveCount pressure under packet loss.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-saved-move-buffer-saturation
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-saved-move-buffer-saturation
  * @summary Query FNetworkPredictionData_Client_Character SavedMoves queue utilization to catch client replay stalls and dropped moves.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Deep-audits ExponentialHeightFog volumetric scattering, extinction scale, view distance, and second-layer density conflicts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-exp-height-fog-volumetric-layer
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-exp-height-fog-volumetric-layer
  * @summary Inspects UExponentialHeightFogComponent volumetric fog parameters and SecondFogData to catch excessive GPU froxel ranges or conflicting fog layers.

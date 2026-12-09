@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit UAnimInstance RootMotionMode and skeletal mesh AnimClass configuration against character movement root-motion expectations.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AnimRuntime
- *
- * inspect-anim-montage-slot-weights
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimRuntime
  */
+
 /**
  * @begin inspect-anim-montage-slot-weights
  * @summary Checks each character's AnimClass, UAnimInstance::RootMotionMode, and active root motion state to flag mismatched root-motion setups.

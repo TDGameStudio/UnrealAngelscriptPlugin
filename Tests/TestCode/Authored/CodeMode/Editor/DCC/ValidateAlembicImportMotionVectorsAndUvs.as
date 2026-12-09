@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates Alembic UGeometryCache tracks for vertex motion vectors, UV0 channel presence, and compressed vertex precision settings.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * validate-alembic-import-motion-vectors-and-uvs
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin validate-alembic-import-motion-vectors-and-uvs
  * @summary Checks UGeometryCache assets under /Game/Cinematics and /Game/VFX for missing TSR velocity buffers, missing UV channels, and uncompressed vertex positions.

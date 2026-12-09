@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Dynamic delegates passing FString, FName, UENUM, TArray, TMap, and UObject parameters.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, Features, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin string-enum-container-object-params
  * @summary Verify FString, FName, UENUM, TArray<int32>, TMap<FName, int32>, and UObject parameters.

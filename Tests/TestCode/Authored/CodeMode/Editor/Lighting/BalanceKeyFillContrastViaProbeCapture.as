@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Balances studio key-to-fill contrast ratio by comparing bright-side and shadow-side viewport luminance regions iteratively.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:FPropertyBridge
- *
- * balance-key-fill-contrast-via-probe-capture
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:FPropertyBridge
  */
+
 /**
  * @begin balance-key-fill-contrast-via-probe-capture
  * @summary Reads left-half vs right-half hero viewport luminance regions and iteratively tunes StudioRig_FillLight intensity to converge on a 4:1 cinema contrast ratio.

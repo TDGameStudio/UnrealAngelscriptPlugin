@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects UDataflow graph assets to detect missing terminal output nodes, broken pin connections, and unreferenced evaluation subgraphs.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:DataflowCloth
- *
- * check-dataflow-graph-invalid-connections-term
+ * @topic CodeMode, EditorHost, Editor, PCG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataflowCloth
  */
+
 /**
  * @begin check-dataflow-graph-invalid-connections-term
  * @summary Audits UDataflow assets across /Game for broken links, orphaned nodes, and absent terminal nodes.

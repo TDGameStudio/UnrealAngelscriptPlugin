@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Spline component point editing, closed-loop topology, distance queries, polyline conversion, and float attribute channels.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, Spline, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin spline-points-segments-and-closed-loop
  * @summary Clearing, adding, inserting, replacing, removing points, and toggling closed loop update spline topology accurately.
@@ -74,6 +73,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin spline-distance-sampling-closest-transform-and-polyline
  * @summary Sampling location and tangent along distance, finding closest world transform, and converting to polyline return valid geometry.
@@ -129,6 +129,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin spline-float-property-channel
  * @summary Creating a float attribute channel and adding or sampling values at spline input keys works cleanly.

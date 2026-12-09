@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Filters dirty content and world packages via FEditorFileUtils, excludes transient or temp paths, and batch-saves eligible packages cleanly.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * batch-save-dirty-packages-with-filter
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin batch-save-dirty-packages-with-filter
  * @summary Gathers dirty content and map packages via FEditorFileUtils, skips /Temp/ or autosave entries, and saves eligible packages in one batch.

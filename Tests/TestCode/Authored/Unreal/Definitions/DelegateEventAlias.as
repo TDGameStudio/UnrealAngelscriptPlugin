@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Dynamic multicast BlueprintAssignable event dispatcher on UObject.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, Definitions, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin blueprint-assignable-event-dispatcher
  * @summary Verify UPROPERTY(BlueprintAssignable) dynamic multicast delegate dispatch and unbind.

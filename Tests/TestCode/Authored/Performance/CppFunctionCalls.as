@@ -1,10 +1,8 @@
 /**
- * @version v1
  * @summary Performance benchmark: Bound C++ static and member function call overhead.
- * @topic Performance
- *
- * CppFunctionCalls // Performance benchmark: Bound C++ static and member function call overhead.
+ * @topic Performance, GameHost, Benchmark
  */
+
 /**
  * @begin CppFunctionCalls
  * @summary Performance benchmark: Bound C++ static and member function call overhead.

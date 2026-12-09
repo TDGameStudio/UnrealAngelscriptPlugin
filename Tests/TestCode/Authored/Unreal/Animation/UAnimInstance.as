@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Headless verification of all nine explicit UAnimInstance bindings on a spawned pawn and standalone instance.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, Animation, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin anim-instance-owner-and-component-queries
  * @summary Verifies TryGetPawnOwner and GetOwningComponent on a UAnimInstance created on a spawned pawn skeletal mesh component.
@@ -53,6 +52,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin anim-instance-montage-and-curve-queries
  * @summary Verifies IsAnyMontagePlaying, GetCurrentActiveMontage, Montage_IsPlaying, Montage_GetIsStopped, Montage_GetPosition, Montage_GetCurrentSection, and GetCurveValueWithDefault.

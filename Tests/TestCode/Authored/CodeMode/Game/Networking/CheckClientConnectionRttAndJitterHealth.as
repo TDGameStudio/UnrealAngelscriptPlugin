@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit client UNetConnection round-trip latency, jitter, and packet loss percentages to flag degraded sessions.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-client-connection-rtt-and-jitter-health
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-client-connection-rtt-and-jitter-health
  * @summary Inspect AvgLag, InLossPercentage, and OutLossPercentage across UNetDriver client connections to surface high-RTT or lossy players.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit NetPriority values across replicated actors to spot non-critical actors starving player replication bandwidth.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * inspect-replicated-actor-priority-dist
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin inspect-replicated-actor-priority-dist
  * @summary Inspect NetPriority across all replicated actors and flag non-player actors configured above the player baseline.

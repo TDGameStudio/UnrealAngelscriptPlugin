@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Cross-checks custom collision profiles defined in DefaultEngine.ini via GConfig against all UPrimitiveComponent profiles in the active world.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * check-coll-channel-ini-against-level-actors
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-coll-channel-ini-against-level-actors
  * @summary Reads [/Script/Engine.CollisionProfile] from DefaultEngine.ini via GConfig and flags level primitive components referencing undefined or Custom profiles.

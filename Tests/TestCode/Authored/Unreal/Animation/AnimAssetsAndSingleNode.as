@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Headless verification of animation assets, sockets, anim bank, and UAnimSingleNodeInstance APIs.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, Animation, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin anim-montage-sequence-skeleton-and-pose-assets
  * @summary Verifies UAnimMontage, UAnimSequence, USkeleton, and UPoseAsset queries and mutators on transient assets.
@@ -83,6 +82,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin anim-single-node-socket-and-anim-bank
  * @summary Verifies UAnimSingleNodeInstance playback controls, USkeletalMeshSocket local transform round-trip, and UAnimBank queries.

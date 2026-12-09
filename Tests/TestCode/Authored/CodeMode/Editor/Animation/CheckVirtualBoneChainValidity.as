@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates virtual bone chains on skeletons for valid source/target bones and consistent naming conventions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-virtual-bone-chain-validity
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-virtual-bone-chain-validity
  * @summary Inspects USkeleton virtual bones against FReferenceSkeleton to detect broken endpoints, identical source/target bones, or missing VB_ prefixes.

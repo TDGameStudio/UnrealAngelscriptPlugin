@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects empty composite nodes and redundant single-child wrapper composites with no decorators or services in UBehaviorTree assets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BehaviorTreeInspect
- *
- * check-bt-composite-empty-or-single-child-waste
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BehaviorTreeInspect
  */
+
 /**
  * @begin check-bt-composite-empty-or-single-child-waste
  * @summary Walks every UBTCompositeNode in all UBehaviorTree assets to flag zero-child dead branches and single-child composites that carry no services or child decorators.

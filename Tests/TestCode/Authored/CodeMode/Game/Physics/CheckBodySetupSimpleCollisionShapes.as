@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects active physics-colliding components whose UBodySetup::AggGeom contains zero simple collision shapes.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosPhysics
- *
- * check-body-setup-simple-collision-shapes
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics
  */
+
 /**
  * @begin check-body-setup-simple-collision-shapes
  * @summary Checks UBodySetup::AggGeom element counts on QueryAndPhysics and PhysicsOnly components that do not use Complex-As-Simple.

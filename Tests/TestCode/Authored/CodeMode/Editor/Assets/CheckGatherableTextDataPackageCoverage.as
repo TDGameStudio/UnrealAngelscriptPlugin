@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects FPackageFileSummary::GatherableTextDataCount via FPackageReader across UI and Dialogue packages to catch assets saved without localization gather headers.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:LocalizationGather
- *
- * check-gatherable-text-data-package-coverage
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:LocalizationGather
  */
+
 /**
  * @begin check-gatherable-text-data-package-coverage
  * @summary Scans /Game/UI and /Game/Dialogue package summaries via FPackageReader to flag WidgetBlueprints and Dialogue assets with zero serialized GatherableTextData entries.

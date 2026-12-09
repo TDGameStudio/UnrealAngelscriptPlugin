@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UStateTreeEditorData EditorBindings, Evaluators, and GlobalTasks for broken property paths and type-mismatched bindings.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:StateTreeInspect
- *
- * check-st-property-bindings-and-evaluators
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:StateTreeInspect
  */
+
 /**
  * @begin check-st-property-bindings-and-evaluators
  * @summary Validates every FStateTreePropertyPathBinding in UStateTreeEditorData::EditorBindings against resolved source and target structs.

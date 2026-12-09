@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Traverses FMeshDescription edges and connected triangle adjacency to flag non-manifold edges and unintended open boundary holes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * detect-non-manifold-and-open-boundary-edges
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin detect-non-manifold-and-open-boundary-edges
  * @summary Counts incident triangles per edge in LOD0 FMeshDescription to identify non-manifold T-junctions and open seams on solid props.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates SoundWave channel counts against Ambisonics flags and restricts surround beds to cinematics folders.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AudioPipeline
- * @topic Cap:ClangAutoBind
- *
- * validate-sound-wave-channel-count-and-ambisonics-flags
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AudioPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin validate-sound-wave-channel-count-and-ambisonics-flags
  * @summary Checks bIsAmbisonics channel legality and flags 5.1 or 7.1 surround SoundWaves outside /Game/Audio/Cinematics.

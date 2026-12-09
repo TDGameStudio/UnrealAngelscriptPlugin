@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Generates non-overlapping lightmap UV charts in UV channel 1 via XAtlas and repacks islands with gutter padding.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GeometryScript
- *
- * auto-unwrap-dynamic-mesh-lightmap-uv-channel
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GeometryScript
  */
+
 /**
  * @begin auto-unwrap-dynamic-mesh-lightmap-uv-channel
  * @summary Runs AutoGenerateXAtlasMeshUVs and RepackMeshUVs on architectural meshes missing a clean UV1 lightmap channel and logs chart packing coverage.

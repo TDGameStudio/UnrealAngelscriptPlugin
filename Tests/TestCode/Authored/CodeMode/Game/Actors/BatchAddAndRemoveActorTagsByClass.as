@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Batch-updates actor tags on all static mesh actors by adding a standardized audit tag and removing deprecated legacy tags.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * batch-add-and-remove-actor-tags-by-class
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin batch-add-and-remove-actor-tags-by-class
  * @summary Iterates all AStaticMeshActor instances, removes LegacyStaticProp tags, ensures EnvStaticAudited is present, and records tag deltas.

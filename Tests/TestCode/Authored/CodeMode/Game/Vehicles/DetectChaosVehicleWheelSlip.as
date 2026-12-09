@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects Chaos wheeled vehicle wheelspin, excessive lateral slip, and conflicting brake-versus-drive torque anomalies at runtime.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosVehicles
- *
- * detect-chaos-vehicle-wheel-slip-and-torque-anomalies
+ * @topic CodeMode, GameHost, Game, Vehicles, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosVehicles
  */
+
 /**
  * @begin detect-chaos-vehicle-wheel-slip-and-torque-anomalies
  * @summary Evaluates per-wheel longitudinal slip, lateral slip angle, drive torque, and brake torque on UChaosWheeledVehicleMovementComponent instances.

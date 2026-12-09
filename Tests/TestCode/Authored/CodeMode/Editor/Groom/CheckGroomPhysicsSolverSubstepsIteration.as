@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UGroomAsset physics solver substeps, constraint iterations, and guide-to-strand ratios on simulated hair groups.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GroomInspect
- *
- * check-groom-physics-solver-substeps-iteration
+ * @topic CodeMode, EditorHost, Editor, Groom, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GroomInspect
  */
+
 /**
  * @begin check-groom-physics-solver-substeps-iteration
  * @summary Inspects FHairSimulationSettings across physics-enabled groom groups to catch excessive Niagara solver substeps or high guide strand counts.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit runtime asynchronous package loader queues and synchronous FlushAsyncLoading hitch durations during gameplay.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * profile-async-loading-flush-hitches
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin profile-async-loading-flush-hitches
  * @summary Inspects AsyncLoadingDebug loader queue depth, sync load counts, and recent FlushAsyncLoading hitch durations to flag streaming stalls.

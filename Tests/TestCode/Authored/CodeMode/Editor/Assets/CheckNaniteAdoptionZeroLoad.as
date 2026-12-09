@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Measures Nanite adoption across environment prop StaticMeshes using zero-load AssetRegistry tags and lists dense non-Nanite holdouts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * check-nanite-adoption-zero-load
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin check-nanite-adoption-zero-load
  * @summary Reads NaniteEnabled and Triangles AssetRegistry tags on /Game/Environment/Props StaticMeshes to compute Nanite adoption rate and list dense non-Nanite props.

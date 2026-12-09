@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detect Hardware Ray Tracing TLAS instance bloat and dynamic BLAS rebuild overhead from skinned and instanced meshes.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-lumen-tlas-instance-bloat
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-lumen-tlas-instance-bloat
  * @summary Queries RHI ray-tracing scene telemetry to flag excessive TLAS instances, per-frame dynamic BLAS rebuilds, and ISM culling gaps.

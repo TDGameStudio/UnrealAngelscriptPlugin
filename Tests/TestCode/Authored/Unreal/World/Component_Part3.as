@@ -1,13 +1,11 @@
 /**
- * @version v1
  * @summary Component fixture suite part 3 split from Component.as.
- * @topic Unreal
- * @topic World
+ * @topic Unreal, World, GameHost, Positive
  */
+
 /**
  * @begin component-tick-configuration-and-prerequisites
  * @summary Tick prerequisites added and removed against both a component and an actor, alongside the starting tick-enabled state. C++ verifies the four flags and then sets the interval and tick group itself. The observers cover the.
- * @topic Component
  */
 UCLASS()
 class UCoverageTickConfigComponent : UActorComponent
@@ -15,15 +13,7 @@ class UCoverageTickConfigComponent : UActorComponent
 	UPROPERTY()
 	int TickCount = 0;
 
-	/**
-	 * Count every tick the component receives.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.TickConfigurationAndPrerequisites
-	 * @Inputs the frame delta, unused
-	 * @Return TickCount incremented once per tick
-	 * @Param DeltaTime the frame delta
-	 */
+	// Count every tick the component receives.
 	UFUNCTION(BlueprintOverride)
 	void Tick(float DeltaTime)
 	{
@@ -57,14 +47,9 @@ class ACoverageComponentTickConfigurationActor : AActor
 	UPROPERTY()
 	bool ComponentPrereqRemoved = false;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay records the starting tick state, adds a component and an
 	 * actor prerequisite, then removes the component prerequisite again.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.TickConfigurationAndPrerequisites
-	 * @Inputs two default components
-	 * @Return all four flags true
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -81,15 +66,7 @@ class ACoverageComponentTickConfigurationActor : AActor
 		ComponentPrereqRemoved = true;
 	}
 
-	/**
-	 * Observe that a locally constructed actor has no flags and no components.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.TickConfigurationAndPrerequisites
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when all flags are clear and both components are null
-	 * @Boundary null default components
-	 */
+	// Observe that a locally constructed actor has no flags and no components.
 	UFUNCTION()
 	bool DefaultFalse()
 	{
@@ -116,16 +93,7 @@ class ACoverageComponentTickConfigurationActor : AActor
 		return DisabledComp == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.TickConfigurationAndPrerequisites
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this holds the flags and the other stays clear
-	 * @Param Second the other actor, expected to stay at its defaults
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoverageComponentTickConfigurationActor Second)
 	{
@@ -152,10 +120,10 @@ class ACoverageComponentTickConfigurationActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin component-tick-control
  * @summary Component ticking disabled once the component has ticked three times. C++ verifies DisableTickCount 2 by path. Nothing is recorded until BeginPlay and Tick have run.
- * @topic Component
  */
 UCLASS()
 class UTickControlComponent : UActorComponent
@@ -166,15 +134,7 @@ class UTickControlComponent : UActorComponent
 	UPROPERTY()
 	float AccumulatedTime = 0.0f;
 
-	/**
-	 * Count every tick and accumulate the elapsed time.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.TickControl
-	 * @Inputs the frame delta
-	 * @Return TickCount incremented and AccumulatedTime grown by the delta
-	 * @Param DeltaTime the frame delta
-	 */
+	// Count every tick and accumulate the elapsed time.
 	UFUNCTION(BlueprintOverride)
 	void Tick(float DeltaTime)
 	{
@@ -192,14 +152,7 @@ class ACoverageComponentTickControlActor : AActor
 	UPROPERTY()
 	int DisableTickCount = 0;
 
-	/**
-	 * WorldStory: BeginPlay records that the component still has ticking enabled.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.TickControl
-	 * @Inputs a default-attached ticking component
-	 * @Return DisableTickCount == 1
-	 */
+	// WorldStory: BeginPlay records that the component still has ticking enabled.
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
@@ -209,15 +162,7 @@ class ACoverageComponentTickControlActor : AActor
 		}
 	}
 
-	/**
-	 * WorldStory: once the component has ticked three times, disable its ticking.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.TickControl
-	 * @Inputs the frame delta, unused
-	 * @Return DisableTickCount == 2 once the component has been switched off
-	 * @Param DeltaTime the frame delta
-	 */
+	// WorldStory: once the component has ticked three times, disable its ticking.
 	UFUNCTION(BlueprintOverride)
 	void Tick(float DeltaTime)
 	{
@@ -229,10 +174,10 @@ class ACoverageComponentTickControlActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin component-tick-dispatch-is-exact
  * @summary A component Tick override counted across an exact number of direct dispatches. C++ dispatches four ticks and compares the count against its expected value. The observers cover the local-construct defaults and copy.
- * @topic Component
  */
 UCLASS()
 class UTestComponentLifecycleExactTickProbe : UActorComponent
@@ -240,46 +185,21 @@ class UTestComponentLifecycleExactTickProbe : UActorComponent
 	UPROPERTY()
 	int TickCount = 0;
 
-	/**
-	 * Count every tick dispatch.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.TickDispatchIsExact
-	 * @Inputs the frame delta, unused
-	 * @Return TickCount incremented once per dispatch
-	 * @Param DeltaSeconds the frame delta
-	 */
+	// Count every tick dispatch.
 	UFUNCTION(BlueprintOverride)
 	void Tick(float DeltaSeconds)
 	{
 		TickCount += 1;
 	}
 
-	/**
-	 * Observe that a locally constructed probe has not ticked.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.TickDispatchIsExact
-	 * @Inputs a probe that has not been dispatched
-	 * @Return true when TickCount is 0
-	 * @Boundary local construct
-	 */
+	// Observe that a locally constructed probe has not ticked.
 	UFUNCTION()
 	bool ProbeDefaultZero()
 	{
 		return TickCount == 0;
 	}
 
-	/**
-	 * Observe that writing this probe leaves another probe untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.TickDispatchIsExact
-	 * @Inputs this probe plus a second probe
-	 * @Return true when this counts 4 and the other stays at 0
-	 * @Param Second the other probe, expected to stay at zero
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this probe leaves another probe untouched.
 	UFUNCTION()
 	bool CopyIndependence(UTestComponentLifecycleExactTickProbe Second)
 	{
@@ -303,15 +223,7 @@ class ATestComponentLifecycleExactTick : AActor
 	UPROPERTY(DefaultComponent)
 	UTestComponentLifecycleExactTickProbe Probe;
 
-	/**
-	 * Observe that a locally constructed actor has no probe component.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.TickDispatchIsExact
-	 * @Inputs an actor that has not been spawned
-	 * @Return true when Probe is null
-	 * @Boundary null default component
-	 */
+	// Observe that a locally constructed actor has no probe component.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -319,107 +231,59 @@ class ATestComponentLifecycleExactTick : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin create-component
  * @summary CreateComponent returning named scene and billboard components to C++. The entrypoint names are part of the C++ contract and are kept verbatim, including the lookup with a deliberately wrong type. The observer covers the.
- * @topic Component
  */
 UCLASS()
 class ATestActorCreateComponent : AActor
 {
-	/**
-	 * Create the dynamic root scene component for C++.
-	 *
-	 * @Kind Action
-	 * @Covers Component.CreateComponent
-	 * @Inputs none
-	 * @Return the new scene component named DynamicRoot
-	 */
+	// Create the dynamic root scene component for C++.
 	UFUNCTION()
 	USceneComponent CreateDynamicRootForCpp()
 	{
 		return Cast<USceneComponent>(CreateComponent(USceneComponent::StaticClass(), FName("DynamicRoot")));
 	}
 
-	/**
-	 * Create the dynamic child scene component for C++.
-	 *
-	 * @Kind Action
-	 * @Covers Component.CreateComponent
-	 * @Inputs none
-	 * @Return the new scene component named DynamicChild
-	 */
+	// Create the dynamic child scene component for C++.
 	UFUNCTION()
 	USceneComponent CreateDynamicChildForCpp()
 	{
 		return Cast<USceneComponent>(CreateComponent(USceneComponent::StaticClass(), FName("DynamicChild")));
 	}
 
-	/**
-	 * Create the dynamic billboard component for C++.
-	 *
-	 * @Kind Action
-	 * @Covers Component.CreateComponent
-	 * @Inputs none
-	 * @Return the new billboard component named DynamicBillboard
-	 */
+	// Create the dynamic billboard component for C++.
 	UFUNCTION()
 	UBillboardComponent CreateDynamicBillboardForCpp()
 	{
 		return Cast<UBillboardComponent>(CreateComponent(UBillboardComponent::StaticClass(), FName("DynamicBillboard")));
 	}
 
-	/**
-	 * Create another named scene component for C++.
-	 *
-	 * @Kind Action
-	 * @Covers Component.CreateComponent
-	 * @Inputs none
-	 * @Return the new scene component named CppReturnedNamedScene
-	 */
+	// Create another named scene component for C++.
 	UFUNCTION()
 	USceneComponent CreateNamedSceneForCpp()
 	{
 		return Cast<USceneComponent>(CreateComponent(USceneComponent::StaticClass(), FName("CppReturnedNamedScene")));
 	}
 
-	/**
-	 * Look up the dynamic root by name for C++.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.CreateComponent
-	 * @Inputs none
-	 * @Return the component named DynamicRoot, or null before it is created
-	 */
+	// Look up the dynamic root by name for C++.
 	UFUNCTION()
 	UActorComponent FindDynamicRootForCpp()
 	{
 		return GetComponent(USceneComponent::StaticClass(), FName("DynamicRoot"));
 	}
 
-	/**
-	 * Look up the dynamic billboard by name for C++.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.CreateComponent
-	 * @Inputs none
-	 * @Return the component named DynamicBillboard, or null before it is created
-	 */
+	// Look up the dynamic billboard by name for C++.
 	UFUNCTION()
 	UActorComponent FindDynamicBillboardForCpp()
 	{
 		return GetComponent(UBillboardComponent::StaticClass(), FName("DynamicBillboard"));
 	}
 
-	/**
+	/*
 	 * Look up the dynamic billboard under a type it does not have, which must not
 	 * resolve.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.CreateComponent
-	 * @Inputs none
-	 * @Return null, even after the billboard has been created
-	 * @Boundary wrong type lookup
 	 */
 	UFUNCTION()
 	UActorComponent FindDynamicBillboardAsWrongTypeForCpp()
@@ -427,15 +291,7 @@ class ATestActorCreateComponent : AActor
 		return GetComponent(UStaticMeshComponent::StaticClass(), FName("DynamicBillboard"));
 	}
 
-	/**
-	 * Observe that nothing resolves before any component has been created.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.CreateComponent
-	 * @Inputs an actor on which no Create* entrypoint has run
-	 * @Return true when all three lookups return null
-	 * @Boundary create not yet called
-	 */
+	// Observe that nothing resolves before any component has been created.
 	UFUNCTION()
 	bool DefaultMissingNull()
 	{
@@ -451,10 +307,10 @@ class ATestActorCreateComponent : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin custom-script-component
  * @summary A script-derived actor component carrying a value, a name and a doubling method. C++ reads the retrieved value, name and doubled value by path. The observers cover the local-construct default and the doubling method at.
- * @topic Component
  */
 UCLASS()
 class UCustomLogicComponent : UActorComponent
@@ -465,43 +321,21 @@ class UCustomLogicComponent : UActorComponent
 	UPROPERTY()
 	FString CustomName = "TestComponent";
 
-	/**
-	 * Double the custom value.
-	 *
-	 * @Kind Action
-	 * @Covers Component.CustomScriptComponent
-	 * @Inputs none
-	 * @Return CustomValue * 2
-	 */
+	// Double the custom value.
 	UFUNCTION()
 	int GetDoubledValue()
 	{
 		return CustomValue * 2;
 	}
 
-	/**
-	 * Observe that the default custom value doubles to 84.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.CustomScriptComponent
-	 * @Inputs a component whose CustomValue is 42
-	 * @Return GetDoubledValue(), expected to be 84
-	 */
+	// Observe that the default custom value doubles to 84.
 	UFUNCTION()
 	int GetDoubledValueDefault()
 	{
 		return GetDoubledValue();
 	}
 
-	/**
-	 * Observe that a zeroed custom value doubles to zero.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.CustomScriptComponent
-	 * @Inputs a component whose CustomValue has been set to 0
-	 * @Return GetDoubledValue(), expected to be 0
-	 * @Boundary zero value
-	 */
+	// Observe that a zeroed custom value doubles to zero.
 	UFUNCTION()
 	int GetDoubledValueZeroBoundary()
 	{
@@ -525,14 +359,9 @@ class ACoverageComponentCustomScriptActor : AActor
 	UPROPERTY()
 	int DoubledValue = 0;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay copies the value and name off the component and calls
 	 * its doubling method.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.CustomScriptComponent
-	 * @Inputs a default-attached UCustomLogicComponent
-	 * @Return RetrievedValue 42, RetrievedName "TestComponent", DoubledValue 84
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -545,15 +374,7 @@ class ACoverageComponentCustomScriptActor : AActor
 		}
 	}
 
-	/**
-	 * Observe that a locally constructed actor has retrieved nothing.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.CustomScriptComponent
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when the value is 0, the name is empty and CustomComp is null
-	 * @Boundary null default component
-	 */
+	// Observe that a locally constructed actor has retrieved nothing.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -573,10 +394,10 @@ class ACoverageComponentCustomScriptActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin custom-script-scene-component
  * @summary A script-derived scene component carrying a radius, a colour and an area method. C++ reads the retrieved radius, colour, calculated area and validity flag by path. The observers cover the local-construct default and the.
- * @topic Component
  */
 UCLASS()
 class UCustomSceneComponent : USceneComponent
@@ -587,29 +408,14 @@ class UCustomSceneComponent : USceneComponent
 	UPROPERTY()
 	FLinearColor CustomColor = FLinearColor::Red;
 
-	/**
-	 * Compute the circular area from the custom radius.
-	 *
-	 * @Kind Action
-	 * @Covers Component.CustomScriptSceneComponent
-	 * @Inputs none
-	 * @Return pi * CustomRadius * CustomRadius
-	 */
+	// Compute the circular area from the custom radius.
 	UFUNCTION()
 	float GetArea()
 	{
 		return 3.14159f * CustomRadius * CustomRadius;
 	}
 
-	/**
-	 * Observe that a zeroed radius yields a zero area.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.CustomScriptSceneComponent
-	 * @Inputs a component whose CustomRadius has been set to 0
-	 * @Return GetArea(), expected to be 0
-	 * @Boundary zero radius
-	 */
+	// Observe that a zeroed radius yields a zero area.
 	UFUNCTION()
 	float GetAreaZeroBoundary()
 	{
@@ -636,14 +442,9 @@ class ACoverageSpecialCustomSceneActor : AActor
 	UPROPERTY()
 	bool CustomComponentValid = false;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay copies the radius and colour off the component and calls
 	 * its area method.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.CustomScriptSceneComponent
-	 * @Inputs a default-attached UCustomSceneComponent
-	 * @Return RetrievedRadius 100, RetrievedColor red, CalculatedArea ~31415.9, CustomComponentValid true
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -657,15 +458,7 @@ class ACoverageSpecialCustomSceneActor : AActor
 		}
 	}
 
-	/**
-	 * Observe that a locally constructed actor has retrieved nothing.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.CustomScriptSceneComponent
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when radius and area are 0, the flag is clear and CustomComp is null
-	 * @Boundary null default component
-	 */
+	// Observe that a locally constructed actor has retrieved nothing.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -685,22 +478,15 @@ class ACoverageSpecialCustomSceneActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin destroy-component-unregisters-runtime-component
  * @summary DestroyComponent on a runtime script component, which must leave it both destroying and unregistered. C++ spawns the actor, calls DestroySelf and then inspects the probe. The observers cover the local-construct default.
- * @topic Component
  */
 UCLASS()
 class UTestComponentLifecycleDestroyProbe : UActorComponent
 {
-	/**
-	 * Destroy this component and report that the call completed.
-	 *
-	 * @Kind Action
-	 * @Covers Component.DestroyComponentUnregisters
-	 * @Inputs none
-	 * @Return 1
-	 */
+	// Destroy this component and report that the call completed.
 	UFUNCTION()
 	int DestroySelf()
 	{
@@ -715,31 +501,14 @@ class ATestComponentLifecycleDestroy : AActor
 	UPROPERTY(DefaultComponent)
 	UTestComponentLifecycleDestroyProbe Probe;
 
-	/**
-	 * Observe that a locally constructed actor has no probe component.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.DestroyComponentUnregisters
-	 * @Inputs an actor that has not been spawned
-	 * @Return true when Probe is null
-	 * @Boundary null default component
-	 */
+	// Observe that a locally constructed actor has no probe component.
 	UFUNCTION()
 	bool DefaultProbeNull()
 	{
 		return Probe == nullptr;
 	}
 
-	/**
-	 * Observe that a second instance keeps its own independent null probe.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.DestroyComponentUnregisters
-	 * @Inputs this actor plus a second actor
-	 * @Return true when both probes are null
-	 * @Param Second the other actor, also expected to hold a null probe
-	 * @Boundary copy independence
-	 */
+	// Observe that a second instance keeps its own independent null probe.
 	UFUNCTION()
 	bool CopyIndependence(ATestComponentLifecycleDestroy Second)
 	{
@@ -755,10 +524,10 @@ class ATestComponentLifecycleDestroy : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin end-play-receives-destroyed-reason
  * @summary A component EndPlay override recording how many times it ran and the reason it last received. C++ destroys the actor and verifies the count and reason by path. The observers cover the local-construct default and copy.
- * @topic Component
  */
 UCLASS()
 class UTestComponentLifecycleEndPlayProbe : UActorComponent
@@ -769,15 +538,7 @@ class UTestComponentLifecycleEndPlayProbe : UActorComponent
 	UPROPERTY()
 	EEndPlayReason LastReason = EEndPlayReason::Quit;
 
-	/**
-	 * WorldStory: EndPlay records how many times it ran and the reason supplied.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.EndPlayReceivesDestroyedReason
-	 * @Inputs the end play reason supplied by the engine
-	 * @Return EndPlayCount incremented and LastReason set to the received reason
-	 * @Param Reason why the component is ending play
-	 */
+	// WorldStory: EndPlay records how many times it ran and the reason supplied.
 	UFUNCTION(BlueprintOverride)
 	void EndPlay(EEndPlayReason Reason)
 	{
@@ -785,15 +546,7 @@ class UTestComponentLifecycleEndPlayProbe : UActorComponent
 		LastReason = Reason;
 	}
 
-	/**
-	 * Observe that a locally constructed probe has not ended play.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.EndPlayReceivesDestroyedReason
-	 * @Inputs a probe that has not ended play
-	 * @Return true when the count is 0 and the reason is still Quit
-	 * @Boundary declared default
-	 */
+	// Observe that a locally constructed probe has not ended play.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -804,16 +557,7 @@ class UTestComponentLifecycleEndPlayProbe : UActorComponent
 		return LastReason == EEndPlayReason::Quit;
 	}
 
-	/**
-	 * Observe that writing this probe leaves another probe untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.EndPlayReceivesDestroyedReason
-	 * @Inputs this probe plus a second probe
-	 * @Return true when this holds one Destroyed end play and the other keeps its defaults
-	 * @Param Second the other probe, expected to stay at its defaults
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this probe leaves another probe untouched.
 	UFUNCTION()
 	bool CopyIndependence(UTestComponentLifecycleEndPlayProbe Second)
 	{
@@ -840,13 +584,7 @@ class UTestComponentLifecycleEndPlayProbe : UActorComponent
 	}
 }
 
-/**
- * The actor that hosts the EndPlay probe as a default component.
- *
- * @Covers Component.EndPlayReceivesDestroyedReason
- * @Inputs none
- * @Return an actor carrying one UTestComponentLifecycleEndPlayProbe
- */
+// The actor that hosts the EndPlay probe as a default component.
 UCLASS()
 class ATestComponentLifecycleEndPlayReason : AActor
 {
@@ -854,10 +592,10 @@ class ATestComponentLifecycleEndPlayReason : AActor
 	UTestComponentLifecycleEndPlayProbe Probe;
 }
 /** @end */
+
 /**
  * @begin enhanced-input-component-binding-events-and-removal
  * @summary Enhanced Input action, action-value and debug-key bindings, followed by the three Clear*Bindings calls. C++ verifies the four flags by path. The observers cover the local-construct default and copy independence.
- * @topic Component
  */
 UCLASS()
 class AEnhancedInputCoverageActor : AActor
@@ -880,47 +618,22 @@ class AEnhancedInputCoverageActor : AActor
 	UPROPERTY()
 	bool bClearRemovedBindings = false;
 
-	/**
-	 * Count each triggered action the bindings deliver.
-	 *
-	 * @Kind EventHandler
-	 * @Covers Component.EnhancedInputComponentBindingEventsAndRemoval
-	 * @Inputs the action value and trigger timings
-	 * @Return StartedCount incremented once per trigger
-	 * @Param ActionValue the value delivered with the action
-	 * @Param ElapsedTime how long the action has been held
-	 * @Param TriggeredTime how long since the trigger fired
-	 * @Param SourceAction the action that fired
-	 */
+	// Count each triggered action the bindings deliver.
 	UFUNCTION()
 	void OnAction(FInputActionValue ActionValue, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction)
 	{
 		StartedCount += 1;
 	}
 
-	/**
-	 * Receive a debug key binding without recording anything.
-	 *
-	 * @Kind EventHandler
-	 * @Covers Component.EnhancedInputComponentBindingEventsAndRemoval
-	 * @Inputs the key and its action value
-	 * @Return nothing; the binding existing is what the test observes
-	 * @Param Key the debug key that was pressed
-	 * @Param ActionValue the value delivered with the key
-	 */
+	// Receive a debug key binding without recording anything.
 	UFUNCTION()
 	void OnDebug(FKey Key, FInputActionValue ActionValue)
 	{
 	}
 
-	/**
+	/*
 	 * WorldStory: build an enhanced input component, install all three binding
 	 * kinds, then clear them again.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.EnhancedInputComponentBindingEventsAndRemoval
-	 * @Inputs none
-	 * @Return all four flags true; all stay false when either NewObject fails
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -955,15 +668,7 @@ class AEnhancedInputCoverageActor : AActor
 		bClearRemovedBindings = !EnhancedComponent.HasBindings();
 	}
 
-	/**
-	 * Observe that a locally constructed actor has no action and no flags set.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.EnhancedInputComponentBindingEventsAndRemoval
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when Action is null, the count is 0 and all flags are clear
-	 * @Boundary local construct
-	 */
+	// Observe that a locally constructed actor has no action and no flags set.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -990,16 +695,7 @@ class AEnhancedInputCoverageActor : AActor
 		return !bClearRemovedBindings;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.EnhancedInputComponentBindingEventsAndRemoval
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this holds the bound state and the other stays at its defaults
-	 * @Param Second the other actor, expected to stay at its defaults
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(AEnhancedInputCoverageActor Second)
 	{
@@ -1030,10 +726,10 @@ class AEnhancedInputCoverageActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin event-built-in-actor-and-component-instances
  * @summary AddUFunction bindings on both the actor-level and the component-level built-in overlap, hit, click and release delegates. C++ broadcasts once and compares the handler counts. The observers cover the local-construct.
- * @topic Component
  */
 UCLASS()
 class ACoverageEventBuiltInActor : AActor
@@ -1065,14 +761,7 @@ class ACoverageEventBuiltInActor : AActor
 	UPROPERTY()
 	int ComponentReleaseCount = 0;
 
-	/**
-	 * WorldStory: bind all four actor delegates and all four sphere delegates.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.BuiltInActorAndComponentEvents
-	 * @Inputs a default-attached USphereComponent
-	 * @Return all eight handlers bound
-	 */
+	// WorldStory: bind all four actor delegates and all four sphere delegates.
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
@@ -1087,152 +776,63 @@ class ACoverageEventBuiltInActor : AActor
 		SphereComp.OnReleased.AddUFunction(this, FName("HandleComponentReleased"));
 	}
 
-	/**
-	 * Count an actor begin overlap broadcast.
-	 *
-	 * @Kind EventHandler
-	 * @Covers Component.BuiltInActorAndComponentEvents
-	 * @Inputs the overlapped actor and the other actor
-	 * @Return ActorBeginOverlapCount incremented
-	 * @Param OverlappedActor the actor that was overlapped
-	 * @Param OtherActor the other actor in the overlap
-	 */
+	// Count an actor begin overlap broadcast.
 	UFUNCTION()
 	void HandleActorBeginOverlap(AActor OverlappedActor, AActor OtherActor)
 	{
 		ActorBeginOverlapCount += 1;
 	}
 
-	/**
-	 * Count an actor hit broadcast.
-	 *
-	 * @Kind EventHandler
-	 * @Covers Component.BuiltInActorAndComponentEvents
-	 * @Inputs both actors, the impulse and the hit result
-	 * @Return ActorHitCount incremented
-	 * @Param SelfActor the actor that was hit
-	 * @Param OtherActor the other actor in the hit
-	 * @Param NormalImpulse the impulse delivered by the hit
-	 * @Param Hit the hit result
-	 */
+	// Count an actor hit broadcast.
 	UFUNCTION()
 	void HandleActorHit(AActor SelfActor, AActor OtherActor, FVector NormalImpulse, const FHitResult& Hit)
 	{
 		ActorHitCount += 1;
 	}
 
-	/**
-	 * Count an actor click broadcast.
-	 *
-	 * @Kind EventHandler
-	 * @Covers Component.BuiltInActorAndComponentEvents
-	 * @Inputs the touched actor and the button used
-	 * @Return ActorClickCount incremented
-	 * @Param TouchedActor the actor that was clicked
-	 * @Param ButtonPressed the key that was used
-	 */
+	// Count an actor click broadcast.
 	UFUNCTION()
 	void HandleActorClicked(AActor TouchedActor, FKey ButtonPressed)
 	{
 		ActorClickCount += 1;
 	}
 
-	/**
-	 * Count an actor release broadcast.
-	 *
-	 * @Kind EventHandler
-	 * @Covers Component.BuiltInActorAndComponentEvents
-	 * @Inputs the touched actor and the button released
-	 * @Return ActorReleaseCount incremented
-	 * @Param TouchedActor the actor that was released
-	 * @Param ButtonReleased the key that was let go
-	 */
+	// Count an actor release broadcast.
 	UFUNCTION()
 	void HandleActorReleased(AActor TouchedActor, FKey ButtonReleased)
 	{
 		ActorReleaseCount += 1;
 	}
 
-	/**
-	 * Count a component hit broadcast.
-	 *
-	 * @Kind EventHandler
-	 * @Covers Component.BuiltInActorAndComponentEvents
-	 * @Inputs both components, both actors, the impulse and the hit result
-	 * @Return ComponentHitCount incremented
-	 * @Param HitComponent the component that was hit
-	 * @Param OtherActor the other actor in the hit
-	 * @Param OtherComp the other component in the hit
-	 * @Param NormalImpulse the impulse delivered by the hit
-	 * @Param Hit the hit result
-	 */
+	// Count a component hit broadcast.
 	UFUNCTION()
 	void HandleComponentHit(UPrimitiveComponent HitComponent, AActor OtherActor, UPrimitiveComponent OtherComp, FVector NormalImpulse, const FHitResult& Hit)
 	{
 		ComponentHitCount += 1;
 	}
 
-	/**
-	 * Count a component begin overlap broadcast.
-	 *
-	 * @Kind EventHandler
-	 * @Covers Component.BuiltInActorAndComponentEvents
-	 * @Inputs both components, both actors, the body index, the sweep flag and the sweep result
-	 * @Return ComponentBeginOverlapCount incremented
-	 * @Param OverlappedComponent the component that was overlapped
-	 * @Param OtherActor the other actor in the overlap
-	 * @Param OtherComp the other component in the overlap
-	 * @Param OtherBodyIndex the body index of the other component
-	 * @Param bFromSweep whether the overlap came from a sweep
-	 * @Param SweepResult the sweep result
-	 */
+	// Count a component begin overlap broadcast.
 	UFUNCTION()
 	void HandleComponentBeginOverlap(UPrimitiveComponent OverlappedComponent, AActor OtherActor, UPrimitiveComponent OtherComp, int OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 	{
 		ComponentBeginOverlapCount += 1;
 	}
 
-	/**
-	 * Count a component click broadcast.
-	 *
-	 * @Kind EventHandler
-	 * @Covers Component.BuiltInActorAndComponentEvents
-	 * @Inputs the touched component and the button used
-	 * @Return ComponentClickCount incremented
-	 * @Param TouchedComponent the component that was clicked
-	 * @Param ButtonPressed the key that was used
-	 */
+	// Count a component click broadcast.
 	UFUNCTION()
 	void HandleComponentClicked(UPrimitiveComponent TouchedComponent, FKey ButtonPressed)
 	{
 		ComponentClickCount += 1;
 	}
 
-	/**
-	 * Count a component release broadcast.
-	 *
-	 * @Kind EventHandler
-	 * @Covers Component.BuiltInActorAndComponentEvents
-	 * @Inputs the touched component and the button released
-	 * @Return ComponentReleaseCount incremented
-	 * @Param TouchedComponent the component that was released
-	 * @Param ButtonReleased the key that was let go
-	 */
+	// Count a component release broadcast.
 	UFUNCTION()
 	void HandleComponentReleased(UPrimitiveComponent TouchedComponent, FKey ButtonReleased)
 	{
 		ComponentReleaseCount += 1;
 	}
 
-	/**
-	 * Observe that a locally constructed actor holds no counts and no component.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.BuiltInActorAndComponentEvents
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when all eight counts are 0 and SphereComp is null
-	 * @Boundary null default component
-	 */
+	// Observe that a locally constructed actor holds no counts and no component.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -1271,16 +871,7 @@ class ACoverageEventBuiltInActor : AActor
 		return SphereComp == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.BuiltInActorAndComponentEvents
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this holds both counts and the other stays at zero
-	 * @Param Second the other actor, expected to stay at zero
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoverageEventBuiltInActor Second)
 	{
@@ -1307,10 +898,10 @@ class ACoverageEventBuiltInActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin four-level-attach-chain-resolves
  * @summary A four-level DefaultComponent attach chain. C++ spawns the actor and walks the parents of Root, Middle, LeafMesh and DeepLight. The observers cover the local-construct default and copy independence.
- * @topic Component
  */
 UCLASS()
 class AFunctionalMultiLevelActor : AActor
@@ -1327,15 +918,7 @@ class AFunctionalMultiLevelActor : AActor
 	UPROPERTY(DefaultComponent, Attach = LeafMesh)
 	UPointLightComponent DeepLight;
 
-	/**
-	 * Observe that a locally constructed actor has none of the four components.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.FourLevelAttachChain
-	 * @Inputs an actor that has not been spawned
-	 * @Return true when all four handles are null
-	 * @Boundary null default components
-	 */
+	// Observe that a locally constructed actor has none of the four components.
 	UFUNCTION()
 	bool DefaultComponentsNull()
 	{
@@ -1354,16 +937,7 @@ class AFunctionalMultiLevelActor : AActor
 		return DeepLight == nullptr;
 	}
 
-	/**
-	 * Observe that a second instance keeps its own independent null handles.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.FourLevelAttachChain
-	 * @Inputs this actor plus a second actor
-	 * @Return true when all eight handles are null
-	 * @Param Second the other actor, also expected to hold null handles
-	 * @Boundary copy independence
-	 */
+	// Observe that a second instance keeps its own independent null handles.
 	UFUNCTION()
 	bool CopyIndependence(AFunctionalMultiLevelActor Second)
 	{

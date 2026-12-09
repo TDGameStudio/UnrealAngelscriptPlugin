@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary GetKey before Proceed throws Iterator out of bounds.
- * @topic Containers
- *
- * IteratorGetKeyWithoutProceed
+ * @topic Containers, TMap, GameHost, RuntimeFail
  */
+
 /**
  * @begin IteratorGetKeyWithoutProceed
  * @summary GetKey before Proceed throws Iterator out of bounds.
- * @topic Containers
  */
 void IteratorGetKeyWithoutProceed()
 {

@@ -1,8 +1,6 @@
 /**
- * @version v1
  * @summary Covers UPrimitiveComponent physics simulation, forces, collision channels, and overlap queries.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, Physics, GameHost, Positive, UnrealApiGame
  */
 
 /**

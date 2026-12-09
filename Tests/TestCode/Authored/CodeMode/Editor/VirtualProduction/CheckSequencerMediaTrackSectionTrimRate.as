@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UMovieSceneMediaTrack sections inside Level Sequences for missing MediaTexture targets, empty sources, or negative start offsets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MediaTakeRecorder
- *
- * check-sequencer-media-track-section-trim-rate
+ * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MediaTakeRecorder
  */
+
 /**
  * @begin check-sequencer-media-track-section-trim-rate
  * @summary Scans project ULevelSequence assets for media track sections with null UMediaSource, unbound UMediaTexture, or invalid frame trims.

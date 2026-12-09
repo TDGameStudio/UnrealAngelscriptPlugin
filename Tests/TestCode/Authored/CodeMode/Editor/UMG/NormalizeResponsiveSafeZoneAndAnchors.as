@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Normalizes AI-generated HUD WidgetBlueprints by snapping drifted fractional CanvasPanel anchors to canonical 9-point anchors and wrapping roots in USafeZone.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * normalize-responsive-safe-zone-and-anchors
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin normalize-responsive-safe-zone-and-anchors
  * @summary Scans /Game/UI/Generated/HUD WidgetBlueprints, wraps unprotected UCanvasPanel roots in USafeZone, and snaps near-edge FAnchors to exact 0.0, 0.5, or 1.0.

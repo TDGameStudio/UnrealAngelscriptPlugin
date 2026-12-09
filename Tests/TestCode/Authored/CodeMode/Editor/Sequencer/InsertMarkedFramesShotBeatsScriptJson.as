@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Parses a structured cinematic beat sheet and inserts color-coded FMovieSceneMarkedFrame markers onto a LevelSequence timeline.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * insert-marked-frames-and-shot-beats-from-script-json
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin insert-marked-frames-and-shot-beats-from-script-json
  * @summary Clears stale timeline markers on LS_AI_HeroDialogueIntro and writes color-coded Act/Beat FMovieSceneMarkedFrame entries for editorial review.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Measures relative translation offsets of child USceneComponents from their actor root to detect stray far-flung subcomponents.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * inspect-relative-root-offsets
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin inspect-relative-root-offsets
  * @summary Flags non-root USceneComponents whose GetRelativeLocation magnitude exceeds 2500 cm, which often bloats culling bounds and shadow cascades.

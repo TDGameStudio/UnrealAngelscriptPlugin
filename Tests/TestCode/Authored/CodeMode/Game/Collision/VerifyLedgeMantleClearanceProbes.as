@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verifies mantleable ledge markers have both a solid vertical face and unobstructed top landing capsule clearance.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * verify-ledge-mantle-clearance-probes
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin verify-ledge-mantle-clearance-probes
  * @summary Runs a two-stage wall trace and top-landing capsule sweep for LedgeMarker actors to validate traversal mantle geometry.

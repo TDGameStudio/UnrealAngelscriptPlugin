@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit APlayerState instances for duplicate or empty player names, high ping outliers, and spectator or bot classification health.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:GameplayFramework
- *
- * check-player-state-replication-ping
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:GameplayFramework
  */
+
 /**
  * @begin check-player-state-replication-ping
  * @summary Inspects all APlayerState actors in the world for latency spikes, missing names, duplicate names, and pawn association mismatches.

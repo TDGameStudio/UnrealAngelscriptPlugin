@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UEnvQuery generators, tests, and UEnvQueryContext references for deprecated classes or expensive Blueprint-based generators.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EQSInspect
- *
- * check-eqs-old-generator-context-classes
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EQSInspect
  */
+
 /**
  * @begin check-eqs-old-generator-context-classes
  * @summary Inspects every UEnvQueryOption generator, test, and context class reference under /Game to flag deprecated classes, Blueprint-authored generators, and null context classes.

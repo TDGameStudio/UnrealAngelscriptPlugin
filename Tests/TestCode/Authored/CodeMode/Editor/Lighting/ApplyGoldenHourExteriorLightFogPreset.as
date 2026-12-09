@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Applies a one-shot Golden Hour exterior mood preset across DirectionalLight, SkyAtmosphere, ExponentialHeightFog, and PostProcessVolume.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- * @topic Cap:EditorLevelEditing
- *
- * apply-golden-hour-exterior-light-fog-preset
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:EditorLevelEditing
  */
+
 /**
  * @begin apply-golden-hour-exterior-light-fog-preset
  * @summary Configures a low-elevation warm sun, golden atmospheric scattering, hazy horizon height fog, and cinematic PostProcess color grading for Golden Hour scenes.

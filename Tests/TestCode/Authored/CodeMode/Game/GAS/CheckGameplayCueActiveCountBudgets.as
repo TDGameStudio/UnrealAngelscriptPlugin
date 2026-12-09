@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits active looping GameplayCue counts per actor and world-wide against VFX and SFX runtime budgets.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GAS
- * @topic Cap:RuntimeDeepDebug
- *
- * check-gameplay-cue-active-count-budgets
+ * @topic CodeMode, GameHost, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GAS, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-gameplay-cue-active-count-budgets
  * @summary Inspects UAbilitySystemComponent active GameplayCue containers and UGameplayCueManager instanced cue actors to enforce per-actor and global cue budgets.

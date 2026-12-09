@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Generates slope-validated staircase or ramp connectors between paired floor elevation markers.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:EditorLevelEditing
- *
- * create-slope-checked-stairs-and-ramps
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:EditorLevelEditing
  */
+
 /**
  * @begin create-slope-checked-stairs-and-ramps
  * @summary Measures rise and run between tagged ConnectorStart and ConnectorEnd markers, spawning a walkable ramp or stepped staircase respecting max slope and riser height.

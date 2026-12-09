@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit carried inventory weight and occupied slot totals against declared capacity limits on all live characters to detect encumbrance drift.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * validate-inventory-capacity-limits
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin validate-inventory-capacity-limits
  * @summary Recomputes summed item weights and occupied slots per character via InventoryDebug and flags mismatches against cached totals or slot limits.

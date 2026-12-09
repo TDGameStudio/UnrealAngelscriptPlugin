@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Distributes selected actors evenly along their dominant spread axis between the two outermost endpoint anchors.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * distribute-actors-evenly-between-anchors
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin distribute-actors-evenly-between-anchors
  * @summary Sorts selected actors along the axis of widest spread and linearly interpolates intermediate positions between the two extreme actors.

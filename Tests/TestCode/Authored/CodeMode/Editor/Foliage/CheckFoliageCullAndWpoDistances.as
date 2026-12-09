@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits foliage types for missing World Position Offset disable distance and unnecessary Lumen distance-field lighting contributions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- * @topic Cap:WorldPartitionStreaming
- *
- * check-foliage-cull-and-wpo-distances
+ * @topic CodeMode, EditorHost, Editor, Foliage, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-foliage-cull-and-wpo-distances
  * @summary Combines FoliageAudit::GetFoliageTypeStats with Reflection::GetEditorPropertyText to flag high-instance foliage lacking WorldPositionOffsetDisableDistance or enabling distance-field lighting.

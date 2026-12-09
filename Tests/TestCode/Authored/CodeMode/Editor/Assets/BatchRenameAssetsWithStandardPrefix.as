@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Batch-renames staged StaticMesh, Texture2D, and MaterialInstanceConstant assets missing standard Unreal prefixes via UEditorAssetSubsystem.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * batch-rename-assets-with-standard-prefix
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin batch-rename-assets-with-standard-prefix
  * @summary Audits /Game/Staging/Imports/ for missing SM_, T_, and MI_ prefixes, verifies destination availability with DoesAssetExist, and renames via RenameAsset.

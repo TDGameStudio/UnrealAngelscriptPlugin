@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UGameInstanceSubsystem live inventory to verify singleton lifetime health and detect unexpected subsystem states.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:Subsystems
- *
- * list-game-instance-subsystem-inventory
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:Subsystems
  */
+
 /**
  * @begin list-game-instance-subsystem-inventory
  * @summary Enumerates all UGameInstanceSubsystem instances owned by the active UGameInstance and checks outer integrity and counts.

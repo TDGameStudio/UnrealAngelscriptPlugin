@@ -1,23 +1,8 @@
 /**
- * @version v1
  * @summary Integer, boolean, float, and void return forms.
- * @topic Language
- * @topic ControlFlow
- *
- * return                                     // Early return, expression return, multiple returns, and a void return.
- * function-return-bool-values                // Positive language form retained from legacy function return bool values.
- * function-return-control-flow               // Positive language form retained from legacy function return control flow.
- * function-return-float-values               // Positive language form retained from legacy function return float values.
- * function-return-integer-widths             // Positive language form retained from legacy function return integer widths.
- * return-early                               // Positive language form retained from legacy return early.
- * return-expression                          // Positive language form retained from legacy return expression.
- * return-float-as-int                        // Positive language form retained from legacy return float as int.
- * return-int                                 // Positive language form retained from legacy return int.
- * return-void                                // Positive language form retained from legacy return void.
- * script-quat-return                         // Authored language form for script quat return.
- * script-matrix-return                       // Authored language form for script matrix return.
- * geometric-struct-parameters-and-returns    // Authored language form for geometric struct parameters and returns.
+ * @topic Language, ControlFlow, CoreHost, Positive, JIT
  */
+
 /**
  * @begin return
  * @summary Early return, expression return, multiple returns, and a void return.
@@ -69,10 +54,10 @@ int ReturnExpression(int Left, int Right)
 	return Left + Right;
 }
 /** @end */
+
 /**
  * @begin function-return-bool-values
  * @summary Positive language form retained from legacy function return bool values.
- * @topic ControlFlow
  */
 bool TrueReturn()
 	{
@@ -84,10 +69,10 @@ bool TrueReturn()
 		return false;
 	}
 /** @end */
+
 /**
  * @begin function-return-control-flow
  * @summary Positive language form retained from legacy function return control flow.
- * @topic ControlFlow
  */
 int AddPair(int A, int B)
 	{
@@ -121,10 +106,10 @@ int AddPair(int A, int B)
 		return Value + 1;
 	}
 /** @end */
+
 /**
  * @begin function-return-float-values
  * @summary Positive language form retained from legacy function return float values.
- * @topic ControlFlow
  */
 float FloatReturn()
 	{
@@ -136,10 +121,10 @@ float FloatReturn()
 		return 84.5;
 	}
 /** @end */
+
 /**
  * @begin function-return-integer-widths
  * @summary Positive language form retained from legacy function return integer widths.
- * @topic ControlFlow
  */
 int8 Int8Return()
 	{
@@ -181,10 +166,10 @@ int8 Int8Return()
 		return 18000000000000000000;
 	}
 /** @end */
+
 /**
  * @begin return-early
  * @summary Positive language form retained from legacy return early.
- * @topic ControlFlow
  */
 int ClampedEarlyReturn(int Value)
 	{
@@ -235,10 +220,10 @@ int ClampedEarlyReturn(int Value)
 		return 3;
 	}
 /** @end */
+
 /**
  * @begin return-expression
  * @summary Positive language form retained from legacy return expression.
- * @topic ControlFlow
  */
 int ComputedReturn()
 	{
@@ -246,40 +231,40 @@ int ComputedReturn()
 		return X * 2 + 1;
 	}
 /** @end */
+
 /**
  * @begin return-float-as-int
  * @summary Positive language form retained from legacy return float as int.
- * @topic ControlFlow
  */
 int TruncatedFloatReturn()
 	{
 		return 3.14f;
 	}
 /** @end */
+
 /**
  * @begin return-int
  * @summary Positive language form retained from legacy return int.
- * @topic ControlFlow
  */
 int FixedIntReturn()
 	{
 		return 42;
 	}
 /** @end */
+
 /**
  * @begin return-void
  * @summary Positive language form retained from legacy return void.
- * @topic ControlFlow
  */
 void BareVoidReturn()
 	{
 		return;
 	}
 /** @end */
+
 /**
  * @begin script-quat-return
  * @summary Authored language form for script quat return.
- * @topic ControlFlow
  */
 struct FScriptQuat
 {
@@ -299,10 +284,10 @@ FScriptQuat IdentityQuat()
 	return Value;
 }
 /** @end */
+
 /**
  * @begin script-matrix-return
  * @summary Authored language form for script matrix return.
- * @topic ControlFlow
  */
 struct FScriptMatrix
 {
@@ -322,10 +307,10 @@ FScriptMatrix IdentityMatrix()
 	return Value;
 }
 /** @end */
+
 /**
  * @begin geometric-struct-parameters-and-returns
  * @summary Authored language form for geometric struct parameters and returns.
- * @topic ControlFlow
  */
 struct FScriptVec
 {

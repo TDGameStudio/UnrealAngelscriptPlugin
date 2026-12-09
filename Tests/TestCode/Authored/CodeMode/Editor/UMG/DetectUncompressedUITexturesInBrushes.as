@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Detects UI textures referenced by FSlateBrush slots that use wrong compression, mipmaps, or LOD group settings.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:TexturePixelInspect
- * @topic Cap:ClangAutoBind
- *
- * detect-uncompressed-ui-textures-in-brushes
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:TexturePixelInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin detect-uncompressed-ui-textures-in-brushes
  * @summary Detects UI textures referenced by FSlateBrush slots that use wrong compression, mipmaps, or LOD group settings.

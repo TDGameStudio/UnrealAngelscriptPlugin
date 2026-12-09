@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects MassEntity chunk fragmentation by comparing allocated chunk capacity against live entity occupancy per archetype.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MassEntity
- *
- * detect-mass-chunk-fragmentation
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MassEntity
  */
+
 /**
  * @begin detect-mass-chunk-fragmentation
  * @summary Computes chunk fill ratios across FMassArchetypeData allocations and flags sparsely populated archetypes wasting memory.

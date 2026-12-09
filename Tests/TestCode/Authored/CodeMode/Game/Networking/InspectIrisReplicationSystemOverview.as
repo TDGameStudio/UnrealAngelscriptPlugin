@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspect Iris UReplicationSystem activation status, max connection capacity, bridge class, and replicated object totals.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-iris-replication-system-overview
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-iris-replication-system-overview
  * @summary Query UNetDriver GetReplicationSystem and UObjectReplicationBridge to summarize live Iris replication state.

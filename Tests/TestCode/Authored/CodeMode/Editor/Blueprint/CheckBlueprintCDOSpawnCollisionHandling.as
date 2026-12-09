@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits Actor Blueprint CDOs for risky SpawnCollisionHandlingMethod defaults on projectile and pickup assets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BlueprintClass
- *
- * check-blueprint-cdo-spawn-collision-handling
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BlueprintClass
  */
+
 /**
  * @begin check-blueprint-cdo-spawn-collision-handling
  * @summary Inspects SpawnCollisionHandlingMethod on Actor Blueprint CDOs under Projectiles and Pickups to flag DontSpawnIfColliding pitfalls.

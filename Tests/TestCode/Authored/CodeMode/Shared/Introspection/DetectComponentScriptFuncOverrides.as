@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects UActorComponent subclasses that override ReceiveTick or ReceiveBeginPlay in AngelScript for tick-budget auditing.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EngineIntrospection
- *
- * detect-component-script-func-overrides
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EngineIntrospection
  */
+
 /**
  * @begin detect-component-script-func-overrides
  * @summary Scans UActorComponent subclasses using IsFunctionImplementedInScript to flag script-side tick and begin-play overrides.

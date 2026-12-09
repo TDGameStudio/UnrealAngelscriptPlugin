@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits live UUserWidget text blocks via FTextInspector to verify StringTable references resolve and flag raw unlocalized strings.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:StringTables
- * @topic Cap:UMGTreeInspect
- *
- * validate-live-widget-string-table-ref-valid
+ * @topic CodeMode, GameHost, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:StringTables, Cap:UMGTreeInspect
  */
+
 /**
  * @begin validate-live-widget-string-table-ref-valid
  * @summary Traverses active UUserWidget trees in the current world, inspecting UTextBlock text provenance for broken StringTable keys and raw hardcoded text.

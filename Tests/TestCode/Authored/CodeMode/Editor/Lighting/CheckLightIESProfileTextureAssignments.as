@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits IES light profile texture assignments, brightness scaling, and package dependency integrity across local lights.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorHybrid
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:LightingBake
- *
- * check-light-ies-profile-texture-assignments
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:LightingBake
  */
+
 /**
  * @begin check-light-ies-profile-texture-assignments
  * @summary Inspects UTextureLightProfile IESTexture assignments on local lights, validates IESBrightnessScale, and checks AssetRegistry dependency counts.

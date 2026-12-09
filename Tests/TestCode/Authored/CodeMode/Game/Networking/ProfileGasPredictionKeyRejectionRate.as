@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit Gameplay Ability System FPredictionKey rejection and catch-up rates across active AbilitySystemComponents.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * profile-gas-prediction-key-rejection-rate
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin profile-gas-prediction-key-rejection-rate
  * @summary Query GAS FScopedPredictionWindow and FPredictionKey telemetry to surface abilities with frequent client-side rollbacks.

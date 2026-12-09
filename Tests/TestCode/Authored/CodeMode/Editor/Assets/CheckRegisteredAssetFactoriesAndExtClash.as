@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits all registered UFactory subclasses to detect ambiguous file-extension ownership conflicts and colliding import priorities.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ImportPipeline
- *
- * check-registered-asset-factories-and-ext-clash
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ImportPipeline
  */
+
 /**
  * @begin check-registered-asset-factories-and-ext-clash
  * @summary Iterates UFactory CDOs, collects supported file extensions and ImportPriority values, and flags extensions claimed by multiple factories at identical priority.

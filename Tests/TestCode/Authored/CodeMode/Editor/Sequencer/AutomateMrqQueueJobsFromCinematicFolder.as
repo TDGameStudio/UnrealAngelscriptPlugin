@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Populates a Movie Render Queue batch from all shot LevelSequences using UMoviePipelineQueueSubsystem.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * automate-mrq-queue-jobs-from-cinematic-folder
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin automate-mrq-queue-jobs-from-cinematic-folder
  * @summary Allocates MRQ executor jobs for every LevelSequence under /Game/Cinematics/Shots with a shared preset config and map.

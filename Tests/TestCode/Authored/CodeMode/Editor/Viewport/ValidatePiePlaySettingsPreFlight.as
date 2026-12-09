@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Performs a pre-flight audit of ULevelEditorPlaySettings before automated multiplayer QA runs, checking window size, net mode, and emulation flags.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * validate-pie-play-settings-pre-flight
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin validate-pie-play-settings-pre-flight
  * @summary Inspects ULevelEditorPlaySettings client count, window dimensions, net mode, audio toggles, and network emulation settings for QA readiness.

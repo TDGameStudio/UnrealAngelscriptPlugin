@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UNiagaraMeshRendererProperties for high-triangle static meshes, excessive material slots, or unnecessary shadow casting.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-niagara-mesh-renderer-nanite-mat-slots
+ * @topic CodeMode, EditorHost, Editor, Niagara, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-niagara-mesh-renderer-nanite-mat-slots
  * @summary Inspects Niagara mesh particle renderers and flags meshes exceeding 2500 triangles or using more than 2 material slots.

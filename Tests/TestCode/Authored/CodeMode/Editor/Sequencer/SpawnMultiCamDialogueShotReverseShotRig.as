@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Spawns a 3-camera dialogue shot/reverse-shot CineCameraActor rig (OTS A, OTS B, Master Two-Shot) framed around two tagged speakers.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:EditorWorkflow
- *
- * spawn-multi-camera-dialogue-shot-reverse-shot-rig
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:EditorWorkflow
  */
+
 /**
  * @begin spawn-multi-camera-dialogue-shot-reverse-shot-rig
  * @summary Locates SpeakerA and SpeakerB actors in the editor world and spawns three ACineCameraActors with 180-degree rule framing, focal length, and aperture settings.

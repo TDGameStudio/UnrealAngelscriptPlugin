@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Runs pairwise synchronous navigation path queries across tagged waypoints to detect disconnected navmesh islands.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:Navigation
- *
- * verify-pairwise-spawn-point-path-reachability
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:Navigation
  */
+
 /**
  * @begin verify-pairwise-spawn-point-path-reachability
  * @summary Checks pairwise navmesh connectivity across PatrolPoint-tagged actors and reports isolated pairs and path detour ratios.

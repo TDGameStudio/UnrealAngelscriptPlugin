@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Scan UTextBlock widgets across UUserWidget trees for placeholder strings, empty defaults, and invisible opacity settings.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- *
- * check-text-block-empty-and-overflow-risk
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-text-block-empty-and-overflow-risk
  * @summary Inspects UTextBlock instances in WidgetBlueprint CDOs to flag unreplaced designer placeholder text and zero-opacity labels.

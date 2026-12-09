@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits a LevelSequence CameraCutTrack for uncovered frame gaps, overlapping camera cuts, and unbound camera references.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * verify-multi-shot-sequence-camera-continuity
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin verify-multi-shot-sequence-camera-continuity
  * @summary Inspects UMovieSceneCameraCutSections across LS_AI_HeroDialogueIntro to report cut gaps, overlaps, invalid camera GUIDs, and total coverage ratio.

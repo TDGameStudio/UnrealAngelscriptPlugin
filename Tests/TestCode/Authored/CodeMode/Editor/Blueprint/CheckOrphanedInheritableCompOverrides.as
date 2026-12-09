@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits UInheritableComponentHandler records in child Blueprints for orphaned overrides referencing deleted parent SCS nodes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-orphaned-inheritable-comp-overrides
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-orphaned-inheritable-comp-overrides
  * @summary Inspects child Blueprint UInheritableComponentHandler tables to detect orphaned component override records with invalid owner keys.

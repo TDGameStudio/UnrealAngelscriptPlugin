@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects StateTreeComponents stuck in Failed, Stopped, or Unset status due to missing assets or failed state selection.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * detect-stopped-or-failed-state-tree-components
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin detect-stopped-or-failed-state-tree-components
  * @summary Scans all runtime UStateTreeComponents via StateTreeDebug::GetActiveStates to report stopped, failed, or assetless components.

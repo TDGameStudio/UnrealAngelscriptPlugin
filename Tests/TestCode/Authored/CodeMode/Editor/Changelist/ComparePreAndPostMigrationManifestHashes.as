@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Compares a saved pre-migration JSON package manifest against the receiving project's AssetRegistry to confirm every expected package arrived intact.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * compare-pre-and-post-migration-manifest-hashes
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin compare-pre-and-post-migration-manifest-hashes
  * @summary Reads the exported pre-migration manifest file and verifies every listed root package exists in the receiving project with matching asset counts.

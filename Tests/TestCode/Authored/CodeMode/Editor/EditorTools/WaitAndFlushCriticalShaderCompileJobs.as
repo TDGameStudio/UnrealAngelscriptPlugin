@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Flushes pending shader compilation jobs inside a cancellable FScopedSlowTask before starting automated visual verification or PIE.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * wait-and-flush-critical-shader-compile-jobs
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin wait-and-flush-critical-shader-compile-jobs
  * @summary Drives FShaderCompilingManager::ProcessAsyncResults under a bounded FScopedSlowTask until the shader queue drains or the user cancels.

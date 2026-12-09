@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits WidgetBlueprint text widgets for unapproved or engine-default font assets in FSlateFontInfo.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * check-unapproved-font-assets-in-widgets
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-unapproved-font-assets-in-widgets
  * @summary Audits WidgetBlueprint text widgets for unapproved or engine-default font assets in FSlateFontInfo.

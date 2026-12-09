@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Converts raw TextureSample nodes feeding BaseColor, Normal, or Roughness in master materials into named TextureSampleParameter2D nodes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * convert-texture-samples-to-tex-sample-params
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin convert-texture-samples-to-tex-sample-params
  * @summary Replaces non-parameterized UMaterialExpressionTextureSample roots on BaseColor, Normal, and Roughness with TextureSampleParameter2D preserving texture and sampler settings.

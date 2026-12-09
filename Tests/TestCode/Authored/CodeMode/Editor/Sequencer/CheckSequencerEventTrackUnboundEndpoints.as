@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Sequencer EventTracks for unbound trigger payloads and missing compiled Director Blueprint functions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * check-sequencer-event-track-unbound-endpoints
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-sequencer-event-track-unbound-endpoints
  * @summary Inspects UMovieSceneEventTriggerSection event channels across /Game/Cinematics for null CompiledFunction pointers.

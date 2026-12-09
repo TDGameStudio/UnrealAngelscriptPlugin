@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UMediaPlayer and UMediaPlaylist assets for empty playlists, unintended looping, and missing playback configuration.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MediaTakeRecorder
- *
- * check-media-player-asset-playlist-loop-config
+ * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MediaTakeRecorder
  */
+
 /**
  * @begin check-media-player-asset-playlist-loop-config
  * @summary Inspects project UMediaPlayer and UMediaPlaylist assets to flag empty playlists, disabled PlayOnOpen, or stray loop flags in linear cinematics.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects IPluginManager dependency descriptors and mounted content roots to detect missing plugin dependencies and unexpected /Game/ cross-references.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * check-plugin-dep-graph-and-content-roots
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-plugin-dep-graph-and-content-roots
  * @summary Walks enabled project plugins via IPluginManager, checks referenced plugin dependencies, and reports broken or disabled dependency links.

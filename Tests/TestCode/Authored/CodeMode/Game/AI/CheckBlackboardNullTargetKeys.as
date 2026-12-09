@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits all runtime BlackboardComponents via Clang C++ DumpAllKeys to detect null TargetActor keys during active combat.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-blackboard-null-target-keys
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-blackboard-null-target-keys
  * @summary Calls Blackboard::DumpAllKeys on each AIController blackboard to find null target object keys while combat flags are enabled.

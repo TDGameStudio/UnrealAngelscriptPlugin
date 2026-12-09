@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Compares Control Rig URigHierarchy bones against the preview SkeletalMesh reference skeleton to detect hierarchy drift.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-control-rig-hierarchy-bone-sync
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-control-rig-hierarchy-bone-sync
  * @summary Cross-checks ERigElementType::Bone entries in UControlRigBlueprint against USkeletalMesh FReferenceSkeleton to flag missing or stale bones.

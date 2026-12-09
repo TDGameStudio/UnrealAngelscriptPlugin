@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies that landscape splines spanning multiple World Partition streaming proxies place spline meshes into streaming levels.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-landscape-spline-proxy-ownership
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-landscape-spline-proxy-ownership
  * @summary Checks ALandscapeSplineActor and ULandscapeSplineSegment bounds against streaming proxy footprints to flag disabled bPlaceSplineMeshesInStreamingLevels.

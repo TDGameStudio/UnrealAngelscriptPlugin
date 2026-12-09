@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits skeletal mesh components in the level that lack an active AnimInstance or still tick pose updates while hidden.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-skeletal-meshes-without-anim
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-skeletal-meshes-without-anim
  * @summary Inspects all USkeletalMeshComponent instances for missing AnimInstance on ticking meshes and invisible bone-ticking configurations.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Extracts pin signatures from convertible Blueprint MacroLibrary graphs and generates AngelScript UFUNCTION stub declarations.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:ClangAutoBind
- *
- * generate-macro-to-as-function-library-stubs
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:ClangAutoBind
  */
+
 /**
  * @begin generate-macro-to-as-function-library-stubs
  * @summary Reads UK2Node_Tunnel input and output pin types from a Blueprint MacroLibrary and synthesizes AngelScript UFUNCTION migration stubs.

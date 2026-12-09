@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Count replicated sub-components per replicated actor to catch high FObjectReplicator fan-out overhead.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * profile-component-rep-overhead-per-actor
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin profile-component-rep-overhead-per-actor
  * @summary Iterate replicated actors and flag those hosting six or more individually replicated UActorComponents.

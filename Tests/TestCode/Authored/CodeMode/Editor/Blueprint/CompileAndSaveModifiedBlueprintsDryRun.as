@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Performs a dry-run compile and source-control readiness check for dirty Blueprints before batch saving.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:EditorWorkflow
- *
- * compile-and-save-modified-blueprints-dry-run
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:EditorWorkflow
  */
+
 /**
  * @begin compile-and-save-modified-blueprints-dry-run
  * @summary Inspects source control lock state and compile results for Blueprints under /Game/Gameplay without writing files to disk.

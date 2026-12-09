@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits gameplay-critical combat montage notifies to ensure they use BranchingPoint tick type instead of Queued.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-montage-branching-point-timing
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-montage-branching-point-timing
  * @summary Inspects UAnimMontage Notifies and MontageTickType so combo window, hitbox, and cancel-frame notifies fire deterministically via BranchingPoint.

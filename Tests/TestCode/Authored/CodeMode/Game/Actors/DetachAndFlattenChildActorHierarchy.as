@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detaches all child actors from tagged container roots while preserving their exact world-space transforms.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detach-and-flatten-child-actor-hierarchy
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detach-and-flatten-child-actor-hierarchy
  * @summary Finds actors tagged FlattenContainer, enumerates direct children via GetAttachedActors, and detaches each child with KeepWorld rules.

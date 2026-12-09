@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits consumer Blueprints of a target UserDefinedStruct for BreakStruct, MakeStruct, SetFieldsInStruct, and split sub-pin nodes before schema edits.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:ClangAutoBind
- *
- * detect-struct-break-make-nodes-for-schema-mig
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:ClangAutoBind
  */
+
 /**
  * @begin detect-struct-break-make-nodes-for-schema-mig
  * @summary Counts MakeStruct, BreakStruct, SetFieldsInStruct, and split struct pins referencing a target UserDefinedStruct to forecast schema breakages.

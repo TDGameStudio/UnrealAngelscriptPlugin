@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Builds a procedural sci-fi pulsing emissive panel material driven by Time, Sine modulation, and scalar/vector parameters.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * build-sci-fi-pulsing-emissive-panel-material
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin build-sci-fi-pulsing-emissive-panel-material
  * @summary Constructs a sci-fi panel UMaterial with a dark metallic chassis and a Sine-pulsed emissive mask circuit.

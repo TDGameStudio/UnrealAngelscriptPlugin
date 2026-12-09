@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits MetaHuman FaceRig UDNAAsset and URigLogic joint, blend shape, and animated map counts per LOD against budgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MetaHumanRigLogic
- *
- * check-face-rig-logic-joint-blend-shape-budgets
+ * @topic CodeMode, EditorHost, Editor, MetaHuman, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MetaHumanRigLogic
  */
+
 /**
  * @begin check-face-rig-logic-joint-blend-shape-budgets
  * @summary Inspects project UDNAAsset assets via RigLogic behavior queries to verify LOD0 and mid-LOD joint and blend shape channel counts stay within budgets.

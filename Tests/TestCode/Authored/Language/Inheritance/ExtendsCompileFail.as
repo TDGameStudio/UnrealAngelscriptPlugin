@@ -1,14 +1,8 @@
 /**
- * @version v1
  * @summary Extends forms that do not compile.
- * @topic Language
- * @topic Inheritance
- *
- * invalid-implicit-base-to-derived    // A base handle cannot convert to a derived handle without a cast.
- * invalid-class-self-inheritance      // Inheriting from the same class name is rejected.
- * invalid-unknown-ancestor-field      // A name not declared on any ancestor cannot be read.
- * invalid-unknown-base                // Deriving from an undeclared base type is rejected.
+ * @topic Language, Inheritance, CoreHost, CompileFail
  */
+
 /**
  * @begin invalid-implicit-base-to-derived
  * @summary A base handle cannot convert to a derived handle without a cast.
@@ -35,6 +29,7 @@ void Test(ABase@ Parent)
 	AChild@ Child = Parent;
 }
 /** @end */
+
 /**
  * @begin invalid-class-self-inheritance
  * @summary Inheriting from the same class name is rejected.
@@ -45,6 +40,7 @@ class ANode : ANode
 	int Value;
 }
 /** @end */
+
 /**
  * @begin invalid-unknown-ancestor-field
  * @summary A name not declared on any ancestor cannot be read.
@@ -71,6 +67,7 @@ int Test()
 	return Object.Missing;
 }
 /** @end */
+
 /**
  * @begin invalid-unknown-base
  * @summary Deriving from an undeclared base type is rejected.

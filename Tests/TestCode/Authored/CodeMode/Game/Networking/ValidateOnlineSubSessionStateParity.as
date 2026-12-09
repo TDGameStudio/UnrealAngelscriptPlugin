@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspect OnlineSubsystem IOnlineSession state, open slot counts, and registered player parity with live GameState.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * validate-online-sub-session-state-parity
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin validate-online-sub-session-state-parity
  * @summary Query FNamedOnlineSession states and registered player lists from OnlineSubsystem and compare against AGameStateBase PlayerArray.

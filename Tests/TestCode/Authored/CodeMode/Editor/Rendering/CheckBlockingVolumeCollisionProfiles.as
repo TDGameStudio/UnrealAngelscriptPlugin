@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits BlockingVolume actors to verify blocking collision is active and flag volumes mistakenly set to NoCollision or Overlap.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-blocking-volume-collision-profiles
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-blocking-volume-collision-profiles
  * @summary Inspects BlockingVolume primitive components for disabled collision or non-blocking collision profiles.

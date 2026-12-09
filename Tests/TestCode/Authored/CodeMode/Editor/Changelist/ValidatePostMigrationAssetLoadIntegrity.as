@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Validates post-migration integrity inside a receiving project by checking asset loadability and unresolved package dependencies.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * validate-post-migration-asset-load-integrity
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin validate-post-migration-asset-load-integrity
  * @summary Scans a freshly migrated destination folder, verifies every hard dependency exists in the receiving AssetRegistry, and test-loads migrated assets.

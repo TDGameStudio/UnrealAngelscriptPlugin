@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits Actor Blueprint class inheritance chains to flag deep hierarchies that risk CDO default propagation drift.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BlueprintClass
- *
- * profile-bpcdo-subclass-hierarchy-depth
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BlueprintClass
  */
+
 /**
  * @begin profile-bpcdo-subclass-hierarchy-depth
  * @summary Walks GetSuperClass chains for all loaded AActor subclasses and flags Blueprint classes deeper than five inheritance levels.

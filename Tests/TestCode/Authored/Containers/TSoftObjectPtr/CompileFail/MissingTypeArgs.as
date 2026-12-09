@@ -1,13 +1,11 @@
 /**
- * @version v1
  * @summary TSoftObjectPtr without a template argument is rejected.
- * @topic Containers
- * MissingTypeArgs
+ * @topic Containers, TSoftObjectPtr, GameHost, CompileFail
  */
+
 /**
  * @begin MissingTypeArgs
  * @summary TSoftObjectPtr without a template argument is rejected.
- * @topic Containers
  */
 void MissingTypeArgs()
 {

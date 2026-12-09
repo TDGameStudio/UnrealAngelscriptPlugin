@@ -1,12 +1,8 @@
 /**
- * @version v1
  * @summary Editor FScopedTransaction Undo/Redo mutation snippet and transaction-free ReadOnly query snippet.
- * @topic CodeMode
- * @topic CodeModeEditor
- *
- * editor-mutate-actor-and-root-component
- * editor-readonly-actor-query
+ * @topic CodeMode, EditorHost, Editor, CodeModeEditor
  */
+
 /**
  * @begin editor-mutate-actor-and-root-component
  * @summary Mutate snippet calling Modify() on tagged actors and their root USceneComponent before changing scale and relative location for one-step FScopedTransaction Undo/Redo.
@@ -44,6 +40,7 @@ for (int32 Index = 0; Index < Targets.Num(); ++Index)
 UE_LOGFMT(LogAngelscript, Log, "Recorded editor transaction changes for {} actors and {} root components.", ModifiedActors, ModifiedRoots);
 CodeMode::SetResultJson("{" + FString::Format("\"modifiedActors\":{},\"modifiedRoots\":{}", ModifiedActors, ModifiedRoots) + "}");
 /** @end */
+
 /**
  * @begin editor-readonly-actor-query
  * @summary ReadOnly snippet inspecting tagged editor actors and their root locations without calling Modify() or creating any editor transaction.

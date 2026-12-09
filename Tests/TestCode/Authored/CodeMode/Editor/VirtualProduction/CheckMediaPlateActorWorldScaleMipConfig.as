@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits AMediaPlate actors in the active editor world for missing playlists, disabled mip generation, and extreme aspect ratios.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MediaTakeRecorder
- *
- * check-media-plate-actor-world-scale-mip-config
+ * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MediaTakeRecorder
  */
+
 /**
  * @begin check-media-plate-actor-world-scale-mip-config
  * @summary Scans level AMediaPlate actors to check UMediaPlateComponent playlist assignments, mipmap flags, and aspect ratio sanity.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Validate that all PlaytestPOI waypoints project onto the navigation mesh and remain reachable along consecutive patrol legs.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:NavigationQA
- *
- * verify-navigable-poi-connectivity-matrix
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:NavigationQA
  */
+
 /**
  * @begin verify-navigable-poi-connectivity-matrix
  * @summary Projects PlaytestPOI locations onto the active NavMesh and verifies consecutive path connectivity to detect broken patrol routes.

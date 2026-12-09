@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Mutating a TMap passed by value is rejected.
- * @topic Containers
- *
- * ByValueMutation
+ * @topic Containers, TMap, GameHost, CompileFail
  */
+
 /**
  * @begin ByValueMutation
  * @summary Mutating a TMap passed by value is rejected.
- * @topic Containers
  */
 int ByValueMutation(TMap<int, FString> Map)
 {

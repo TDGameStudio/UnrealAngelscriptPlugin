@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits UserConstructionScript graphs for expensive or unsafe nodes that stall level editing and map load times.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorHybrid
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-construction-script-expensive-nodes
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-construction-script-expensive-nodes
  * @summary Scans UserConstructionScript K2Nodes for world traces, GetAllActorsOfClass, SpawnActor, and dynamic material creation inside loops.

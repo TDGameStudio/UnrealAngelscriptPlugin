@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits IK Retargeter global settings and retarget pose bone rotation offsets for extreme corrective angles or disabled passes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-ik-retargeter-root-and-pose-offsets
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-ik-retargeter-root-and-pose-offsets
  * @summary Uses UIKRetargeterController to inspect FRetargetGlobalSettings and flag target pose bone rotation offsets exceeding 45 degrees.

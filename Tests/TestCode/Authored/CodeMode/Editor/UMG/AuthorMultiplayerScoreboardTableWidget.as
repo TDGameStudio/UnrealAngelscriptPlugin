@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Authors a multiplayer match scoreboard WidgetBlueprint with team headers, UGridPanel stat columns, and alternating player row borders.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * author-multiplayer-scoreboard-table-widget
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin author-multiplayer-scoreboard-table-widget
  * @summary Creates WBP_HUD_Scoreboard with match timer header, six stat column headers (Player, K, D, A, Ping, Score), and eight pre-formatted player rows.

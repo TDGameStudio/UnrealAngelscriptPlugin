@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Inventories Widget Blueprint CDOs to detect widgets inheriting directly from raw UUserWidget instead of project base classes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-widget-blueprint-cdo-hierarchy-baseline
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-widget-blueprint-cdo-hierarchy-baseline
  * @summary Enumerates Widget Blueprint CDOs via IAssetRegistry::GetWidgetBlueprintCDOsByParentClass and reports parent class distribution.

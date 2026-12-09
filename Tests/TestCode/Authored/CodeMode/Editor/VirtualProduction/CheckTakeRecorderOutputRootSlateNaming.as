@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UTakeRecorderProjectSettings save directories, sub-asset naming templates, and slate token conventions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MediaTakeRecorder
- *
- * check-take-recorder-output-root-slate-naming
+ * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MediaTakeRecorder
  */
+
 /**
  * @begin check-take-recorder-output-root-slate-naming
  * @summary Validates global Take Recorder project settings to ensure root output paths stay under /Game/Cinematics/Takes and include slate and take tokens.

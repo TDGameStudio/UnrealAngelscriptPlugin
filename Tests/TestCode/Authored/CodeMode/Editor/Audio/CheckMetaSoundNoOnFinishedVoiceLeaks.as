@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits one-shot MetaSoundSource graphs for disconnected OnFinished trigger outputs that cause permanent voice leaks.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AnimAudioNiagara
- * @topic Cap:ClangAutoBind
- *
- * check-meta-sound-no-on-finished-voice-leaks
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-meta-sound-no-on-finished-voice-leaks
  * @summary Inspects FMetasoundFrontendDocument edges on non-looping MetaSoundSource assets to verify OnFinished trigger wiring.

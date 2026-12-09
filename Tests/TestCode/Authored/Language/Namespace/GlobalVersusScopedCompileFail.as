@@ -1,11 +1,8 @@
 /**
- * @version v1
  * @summary Compile-fail cases for GlobalVersusScoped.
- * @topic Language
- * @topic Namespace
- *
- * invalid-ambiguous-unqualified-after-using    // An unqualified name is invalid when a using-directive makes it ambiguous.
+ * @topic Language, Namespace, CoreHost, CompileFail
  */
+
 /**
  * @begin invalid-ambiguous-unqualified-after-using
  * @summary An unqualified name is invalid when a using-directive makes it ambiguous.

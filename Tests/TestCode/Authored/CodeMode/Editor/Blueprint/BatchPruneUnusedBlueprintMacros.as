@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batch prunes unused local Blueprint MacroGraphs that are never instantiated by any UK2Node_MacroInstance in the owning Blueprint.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:ClangAutoBind
- *
- * batch-prune-unused-blueprint-macros
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:ClangAutoBind
  */
+
 /**
  * @begin batch-prune-unused-blueprint-macros
  * @summary Scans UBlueprint MacroGraphs for unreferenced local macros, removes dead macro graphs via FBlueprintEditorUtils, and reports freed node counts.

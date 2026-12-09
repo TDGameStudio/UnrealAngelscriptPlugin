@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Inspects DefaultEngine.ini and console platform Engine.ini files for PSO precaching flags and texture/shader memory pool headroom CVars.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- *
- * check-console-pso-cache-shader-mem-pool-head
+ * @topic CodeMode, EditorHost, Editor, CrossPlatform, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-console-pso-cache-shader-mem-pool-head
  * @summary Parses console Engine.ini files (PS5, XSX, Switch) and DefaultEngine.ini to verify r.PSOPrecaching, r.Streaming.PoolSize, and shader pool caps against platform RAM budgets.

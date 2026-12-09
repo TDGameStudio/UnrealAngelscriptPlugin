@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects orphaned MassEntity fragments and conflicting tag combinations in active archetypes.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MassEntity
- *
- * detect-orphaned-mass-fragments-and-tags
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MassEntity
  */
+
 /**
  * @begin detect-orphaned-mass-fragments-and-tags
  * @summary Scans FMassEntityManager archetype compositions for missing prerequisite fragments or stale lifecycle tags.

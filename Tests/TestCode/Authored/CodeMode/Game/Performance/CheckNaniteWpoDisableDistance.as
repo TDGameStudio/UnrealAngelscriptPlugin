@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit runtime StaticMeshComponents with World Position Offset enabled that lack a WPO disable distance cutoff.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-nanite-wpo-disable-distance
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-nanite-wpo-disable-distance
  * @summary Iterates visible UStaticMeshComponent instances to flag components evaluating WPO at unlimited distance, inflating programmable rasterization.

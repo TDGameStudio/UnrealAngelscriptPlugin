@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Queries sphere overlaps along walkable path nodes to flag foliage or small decorative props with blocking collision.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-foliage-collision-walkable-paths
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-foliage-collision-walkable-paths
  * @summary Runs OverlapMultiByChannel around PathNode actors and flags small blocking primitives encroaching on pedestrian walkways.

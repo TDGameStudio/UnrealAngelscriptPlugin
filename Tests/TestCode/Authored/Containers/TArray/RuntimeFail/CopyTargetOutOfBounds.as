@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Copy when dest does not already have enough slots throws Target array out of bounds.
- * @topic Containers
- *
- * CopyTargetOutOfBounds
+ * @topic Containers, TArray, GameHost, RuntimeFail
  */
+
 /**
  * @begin CopyTargetOutOfBounds
  * @summary Copy when dest does not already have enough slots throws Target array out of bounds.
- * @topic Containers
  */
 void CopyTargetOutOfBounds()
 {

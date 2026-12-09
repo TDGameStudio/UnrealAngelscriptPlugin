@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Iterator.Proceed throws Iterator out of bounds. after the last member.
- * @topic Containers
- *
- * IteratorProceedPastEnd
+ * @topic Containers, TSet, GameHost, RuntimeFail
  */
+
 /**
  * @begin IteratorProceedPastEnd
  * @summary Iterator.Proceed throws Iterator out of bounds. after the last member.
- * @topic Containers
  */
 void IteratorProceedPastEnd()
 {

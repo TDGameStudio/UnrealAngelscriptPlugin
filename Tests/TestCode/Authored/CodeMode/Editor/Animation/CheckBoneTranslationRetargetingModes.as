@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits bone translation retargeting modes on character skeletons to catch misconfigured root, pelvis, and limb retargeting.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-bone-translation-retargeting-modes
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-bone-translation-retargeting-modes
  * @summary Inspects EBoneTranslationRetargetingMode per bone in FReferenceSkeleton so root/IK bones use Animation, pelvis uses AnimationScaled, and limbs use Skeleton.

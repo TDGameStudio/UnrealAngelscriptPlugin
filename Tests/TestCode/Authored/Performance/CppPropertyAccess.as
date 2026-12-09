@@ -1,10 +1,8 @@
 /**
- * @version v1
  * @summary Performance benchmark: Bound C++ property get/set across scalars, strings, math, and containers.
- * @topic Performance
- *
- * CppPropertyAccess // Performance benchmark: Bound C++ property get/set across scalars, strings, math, and containers.
+ * @topic Performance, GameHost, Benchmark
  */
+
 /**
  * @begin CppPropertyAccess
  * @summary Performance benchmark: Bound C++ property get/set across scalars, strings, math, and containers.

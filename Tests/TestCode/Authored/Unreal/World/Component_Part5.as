@@ -1,13 +1,11 @@
 /**
- * @version v1
  * @summary Component fixture suite part 5 split from Component.as.
- * @topic Unreal
- * @topic World
+ * @topic Unreal, World, GameHost, Positive
  */
+
 /**
  * @begin primitive-collision-events
  * @summary OnComponentBeginOverlap and OnComponentEndOverlap bound on a sphere component. C++ spawns an overlapping actor and verifies the counts and the recorded name by path. The observers cover the local-construct default and.
- * @topic Component
  */
 UCLASS()
 class ACoveragePrimitiveCollisionEventsActor : AActor
@@ -24,14 +22,9 @@ class ACoveragePrimitiveCollisionEventsActor : AActor
 	UPROPERTY()
 	FString OverlappedActorName;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay configures the sphere for overlaps and binds both
 	 * overlap delegates.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.PrimitiveCollisionEvents
-	 * @Inputs a default-attached USphereComponent
-	 * @Return both delegates bound
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -45,20 +38,7 @@ class ACoveragePrimitiveCollisionEventsActor : AActor
 		SphereComp.OnComponentEndOverlap.AddUFunction(this, FName("HandleEndOverlap"));
 	}
 
-	/**
-	 * Count a begin overlap and record the name of the other actor.
-	 *
-	 * @Kind EventHandler
-	 * @Covers Component.PrimitiveCollisionEvents
-	 * @Inputs both components, the other actor, the body index, the sweep flag and the sweep result
-	 * @Return BeginOverlapCount incremented and OverlappedActorName set from the other actor
-	 * @Param OverlappedComponent the component that was overlapped
-	 * @Param OtherActor the other actor in the overlap
-	 * @Param OtherComp the other component in the overlap
-	 * @Param OtherBodyIndex the body index of the other component
-	 * @Param bFromSweep whether the overlap came from a sweep
-	 * @Param SweepResult the sweep result
-	 */
+	// Count a begin overlap and record the name of the other actor.
 	UFUNCTION()
 	void HandleBeginOverlap(UPrimitiveComponent OverlappedComponent, AActor OtherActor,
 		UPrimitiveComponent OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
@@ -70,18 +50,7 @@ class ACoveragePrimitiveCollisionEventsActor : AActor
 		}
 	}
 
-	/**
-	 * Count an end overlap.
-	 *
-	 * @Kind EventHandler
-	 * @Covers Component.PrimitiveCollisionEvents
-	 * @Inputs both components, the other actor and the body index
-	 * @Return EndOverlapCount incremented
-	 * @Param OverlappedComponent the component that was overlapped
-	 * @Param OtherActor the other actor in the overlap
-	 * @Param OtherComp the other component in the overlap
-	 * @Param OtherBodyIndex the body index of the other component
-	 */
+	// Count an end overlap.
 	UFUNCTION()
 	void HandleEndOverlap(UPrimitiveComponent OverlappedComponent, AActor OtherActor,
 		UPrimitiveComponent OtherComp, int32 OtherBodyIndex)
@@ -89,15 +58,7 @@ class ACoveragePrimitiveCollisionEventsActor : AActor
 		EndOverlapCount++;
 	}
 
-	/**
-	 * Observe that a locally constructed actor holds no counts, no name and no component.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.PrimitiveCollisionEvents
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when both counts are 0, the name is empty and SphereComp is null
-	 * @Boundary null default component
-	 */
+	// Observe that a locally constructed actor holds no counts, no name and no component.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -116,16 +77,7 @@ class ACoveragePrimitiveCollisionEventsActor : AActor
 		return SphereComp == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.PrimitiveCollisionEvents
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this holds the overlapped state and the other stays empty
-	 * @Param Second the other actor, expected to stay at its defaults
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoveragePrimitiveCollisionEventsActor Second)
 	{
@@ -152,10 +104,10 @@ class ACoveragePrimitiveCollisionEventsActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin primitive-collision-response
  * @summary Per-channel and all-channel collision responses plus the object type, all read back off a static mesh component. C++ verifies the six flags by path. The observers cover the local-construct default and copy independence.
- * @topic Component
  */
 UCLASS()
 class ACoveragePrimitiveCollisionResponseActor : AActor
@@ -181,14 +133,9 @@ class ACoveragePrimitiveCollisionResponseActor : AActor
 	UPROPERTY()
 	bool IgnoreResponseSet = false;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay writes a block, an overlap and an ignore response, then a
 	 * blanket all-channel response, then the object type, reading each back.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.PrimitiveCollisionResponse
-	 * @Inputs a default-attached UStaticMeshComponent
-	 * @Return all six flags true
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -216,15 +163,7 @@ class ACoveragePrimitiveCollisionResponseActor : AActor
 		ObjectTypeSet = MeshComp.GetCollisionObjectType() == ECollisionChannel::ECC_WorldDynamic;
 	}
 
-	/**
-	 * Observe that a locally constructed actor has no flags and no component.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.PrimitiveCollisionResponse
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when all six flags are clear and MeshComp is null
-	 * @Boundary null default component
-	 */
+	// Observe that a locally constructed actor has no flags and no component.
 	UFUNCTION()
 	bool DefaultFalse()
 	{
@@ -255,16 +194,7 @@ class ACoveragePrimitiveCollisionResponseActor : AActor
 		return MeshComp == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.PrimitiveCollisionResponse
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this holds both flags and the other stays clear
-	 * @Param Second the other actor, expected to stay at its defaults
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoveragePrimitiveCollisionResponseActor Second)
 	{
@@ -291,10 +221,10 @@ class ACoveragePrimitiveCollisionResponseActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin primitive-hidden-in-game
  * @summary SetHiddenInGame accepted on a static mesh component. C++ verifies the flag and the native bHiddenInGame by path. The observers cover the declared defaults and copy independence.
- * @topic Component
  */
 UCLASS()
 class ACoveragePrimitiveHiddenInGameActor : AActor
@@ -308,14 +238,9 @@ class ACoveragePrimitiveHiddenInGameActor : AActor
 	UPROPERTY()
 	bool SetHiddenInGameAccepted = false;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay hides the mesh in game and records that the call was
 	 * accepted.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.PrimitiveHiddenInGame
-	 * @Inputs a default-attached UStaticMeshComponent
-	 * @Return SetHiddenInGameAccepted true
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -324,15 +249,7 @@ class ACoveragePrimitiveHiddenInGameActor : AActor
 		SetHiddenInGameAccepted = true;
 	}
 
-	/**
-	 * Observe that a locally constructed actor keeps its declared defaults.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.PrimitiveHiddenInGame
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when InitiallyHidden is true, the flag is clear and MeshComp is null
-	 * @Boundary declared defaults
-	 */
+	// Observe that a locally constructed actor keeps its declared defaults.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -347,16 +264,7 @@ class ACoveragePrimitiveHiddenInGameActor : AActor
 		return MeshComp == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.PrimitiveHiddenInGame
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this is flipped and the other keeps its declared defaults
-	 * @Param Second the other actor, expected to stay at its defaults
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoveragePrimitiveHiddenInGameActor Second)
 	{
@@ -383,10 +291,10 @@ class ACoveragePrimitiveHiddenInGameActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin primitive-hit-events
  * @summary An OnComponentHit binding whose handler records the count and the hit normal. The C++ oracle in this method is HitCount == 0, because no hit is dispatched here. The observers cover the local-construct default and copy.
- * @topic Component
  */
 UCLASS()
 class ACoveragePrimitiveHitEventsActor : AActor
@@ -400,14 +308,7 @@ class ACoveragePrimitiveHitEventsActor : AActor
 	UPROPERTY()
 	FVector HitNormal;
 
-	/**
-	 * WorldStory: BeginPlay enables collision and binds the hit delegate.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.PrimitiveHitEvents
-	 * @Inputs a default-attached UStaticMeshComponent
-	 * @Return the hit delegate bound; HitCount stays 0 because nothing is dispatched here
-	 */
+	// WorldStory: BeginPlay enables collision and binds the hit delegate.
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
@@ -417,19 +318,7 @@ class ACoveragePrimitiveHitEventsActor : AActor
 		MeshComp.OnComponentHit.AddUFunction(this, FName("HandleHit"));
 	}
 
-	/**
-	 * Count a hit and record the normal it arrived with.
-	 *
-	 * @Kind EventHandler
-	 * @Covers Component.PrimitiveHitEvents
-	 * @Inputs both components, the other actor, the impulse and the hit result
-	 * @Return HitCount incremented and HitNormal set from the hit result
-	 * @Param HitComponent the component that was hit
-	 * @Param OtherActor the other actor in the hit
-	 * @Param OtherComp the other component in the hit
-	 * @Param NormalImpulse the impulse delivered by the hit
-	 * @Param Hit the hit result
-	 */
+	// Count a hit and record the normal it arrived with.
 	UFUNCTION()
 	void HandleHit(UPrimitiveComponent HitComponent, AActor OtherActor, UPrimitiveComponent OtherComp,
 		FVector NormalImpulse, const FHitResult& Hit)
@@ -438,15 +327,7 @@ class ACoveragePrimitiveHitEventsActor : AActor
 		HitNormal = Hit.Normal;
 	}
 
-	/**
-	 * Observe that a locally constructed actor has no count, no normal and no component.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.PrimitiveHitEvents
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when the count is 0, the normal is zero and MeshComp is null
-	 * @Boundary null default component
-	 */
+	// Observe that a locally constructed actor has no count, no normal and no component.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -469,16 +350,7 @@ class ACoveragePrimitiveHitEventsActor : AActor
 		return MeshComp == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.PrimitiveHitEvents
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this holds the recorded hit and the other stays at zero
-	 * @Param Second the other actor, expected to stay at zero
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoveragePrimitiveHitEventsActor Second)
 	{
@@ -505,10 +377,10 @@ class ACoveragePrimitiveHitEventsActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin primitive-physics
  * @summary Physics simulation, gravity, an impulse and a force applied to a sphere component. C++ verifies the four flags by path. The observers cover the local-construct default and copy independence.
- * @topic Component
  */
 UCLASS()
 class ACoveragePrimitivePhysicsActor : AActor
@@ -528,14 +400,9 @@ class ACoveragePrimitivePhysicsActor : AActor
 	UPROPERTY()
 	bool ForceApplied = false;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay enables simulation and gravity, then applies an impulse
 	 * and a force.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.PrimitivePhysics
-	 * @Inputs a default-attached USphereComponent
-	 * @Return all four flags true
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -559,15 +426,7 @@ class ACoveragePrimitivePhysicsActor : AActor
 		ForceApplied = true;
 	}
 
-	/**
-	 * Observe that a locally constructed actor has no flags and no component.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.PrimitivePhysics
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when all four flags are clear and SphereComp is null
-	 * @Boundary null default component
-	 */
+	// Observe that a locally constructed actor has no flags and no component.
 	UFUNCTION()
 	bool DefaultFalse()
 	{
@@ -590,16 +449,7 @@ class ACoveragePrimitivePhysicsActor : AActor
 		return SphereComp == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.PrimitivePhysics
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this holds both flags and the other stays clear
-	 * @Param Second the other actor, expected to stay at its defaults
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoveragePrimitivePhysicsActor Second)
 	{
@@ -626,10 +476,10 @@ class ACoveragePrimitivePhysicsActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin primitive-physics-state-readback
  * @summary Simulation, gravity, mass and both velocity components read back off a sphere component. C++ verifies the six flags by path. The observers cover the local-construct default and copy independence.
- * @topic Component
  */
 UCLASS()
 class ACoveragePrimitivePhysicsStateReadbackActor : AActor
@@ -655,14 +505,9 @@ class ACoveragePrimitivePhysicsStateReadbackActor : AActor
 	UPROPERTY()
 	bool AngularVelocityRoundTripped = false;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay walks simulation, gravity, the mass override and both
 	 * velocities, reading each back within a tolerance, then switches simulation off.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.PrimitivePhysicsStateReadback
-	 * @Inputs a default-attached USphereComponent
-	 * @Return all six flags true; mass 125, linear (120, 30, 0), angular (0, 45, 90)
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -700,15 +545,7 @@ class ACoveragePrimitivePhysicsStateReadbackActor : AActor
 		SimulatePhysicsDisabled = !SphereComp.IsSimulatingPhysics();
 	}
 
-	/**
-	 * Observe that a locally constructed actor has no flags and no component.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.PrimitivePhysicsStateReadback
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when all six flags are clear and SphereComp is null
-	 * @Boundary null default component
-	 */
+	// Observe that a locally constructed actor has no flags and no component.
 	UFUNCTION()
 	bool DefaultFalse()
 	{
@@ -739,16 +576,7 @@ class ACoveragePrimitivePhysicsStateReadbackActor : AActor
 		return SphereComp == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.PrimitivePhysicsStateReadback
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this holds both flags and the other stays clear
-	 * @Param Second the other actor, expected to stay at its defaults
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoveragePrimitivePhysicsStateReadbackActor Second)
 	{
@@ -775,10 +603,10 @@ class ACoveragePrimitivePhysicsStateReadbackActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin primitive-rendering
  * @summary Visibility, shadow casting and the custom depth setters on a static mesh component. C++ verifies the flags by path. The observers cover the local-construct default and copy independence.
- * @topic Component
  */
 UCLASS()
 class ACoveragePrimitiveRenderingActor : AActor
@@ -801,14 +629,9 @@ class ACoveragePrimitiveRenderingActor : AActor
 	UPROPERTY()
 	bool CustomDepthCallAccepted = false;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay reads the starting visibility, hides the mesh, disables
 	 * its shadow, then turns on custom depth with a stencil value.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.PrimitiveRendering
-	 * @Inputs a default-attached UStaticMeshComponent
-	 * @Return InitiallyVisible true, AfterSetVisible false, AfterSetCastShadow true, CustomDepthCallAccepted true
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -826,15 +649,7 @@ class ACoveragePrimitiveRenderingActor : AActor
 		CustomDepthCallAccepted = true;
 	}
 
-	/**
-	 * Observe that a locally constructed actor has no flags and no component.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.PrimitiveRendering
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when all five flags are clear and MeshComp is null
-	 * @Boundary null default component
-	 */
+	// Observe that a locally constructed actor has no flags and no component.
 	UFUNCTION()
 	bool DefaultFalse()
 	{
@@ -861,16 +676,7 @@ class ACoveragePrimitiveRenderingActor : AActor
 		return MeshComp == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.PrimitiveRendering
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this holds both flags and the other stays clear
-	 * @Param Second the other actor, expected to stay at its defaults
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoveragePrimitiveRenderingActor Second)
 	{
@@ -897,10 +703,10 @@ class ACoveragePrimitiveRenderingActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin primitive-trace-object-query-readback
  * @summary FCollisionObjectQueryParams and FCollisionResponseContainer round-tripped, plus the trace channel enums read. C++ verifies the four flags by path. The observers cover the local-construct default and copy independence.
- * @topic Component
  */
 UCLASS()
 class ACoveragePrimitiveTraceObjectQueryActor : AActor
@@ -920,15 +726,10 @@ class ACoveragePrimitiveTraceObjectQueryActor : AActor
 	UPROPERTY()
 	bool ResponseContainerRoundTripped = false;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay reads both trace channels, validates which channels are
 	 * legal object queries, round-trips an object query bitfield and a response
 	 * container, then resets the sphere's own collision state.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.PrimitiveTraceObjectQueryReadback
-	 * @Inputs a default-attached USphereComponent
-	 * @Return all four flags true
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -975,15 +776,7 @@ class ACoveragePrimitiveTraceObjectQueryActor : AActor
 		SphereComp.SetCollisionResponseToAllChannels(ECollisionResponse::ECR_Ignore);
 	}
 
-	/**
-	 * Observe that a locally constructed actor has no flags and no component.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.PrimitiveTraceObjectQueryReadback
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when all four flags are clear and SphereComp is null
-	 * @Boundary null default component
-	 */
+	// Observe that a locally constructed actor has no flags and no component.
 	UFUNCTION()
 	bool DefaultFalse()
 	{
@@ -1006,16 +799,7 @@ class ACoveragePrimitiveTraceObjectQueryActor : AActor
 		return SphereComp == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.PrimitiveTraceObjectQueryReadback
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this is flagged and the other is not
-	 * @Param Second the other actor, expected to stay unflagged
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoveragePrimitiveTraceObjectQueryActor Second)
 	{
@@ -1033,10 +817,10 @@ class ACoveragePrimitiveTraceObjectQueryActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin receive-end-play
  * @summary A component whose EndPlay sets bCleanedUp. C++ begins play, destroys the host and ticks the world, then verifies bCleanedUp through its path. The observers cover the local-construct default and copy independence.
- * @topic Component
  */
 UCLASS()
 class UTestComponentReceiveEndPlay : UActorComponent
@@ -1044,46 +828,21 @@ class UTestComponentReceiveEndPlay : UActorComponent
 	UPROPERTY()
 	bool bCleanedUp = false;
 
-	/**
-	 * WorldStory: EndPlay flips bCleanedUp to true.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.ReceiveEndPlay
-	 * @Inputs the end play reason supplied by the engine
-	 * @Return bCleanedUp == true once EndPlay has run
-	 * @Param Reason why the component is ending play
-	 */
+	// WorldStory: EndPlay flips bCleanedUp to true.
 	UFUNCTION(BlueprintOverride)
 	void EndPlay(EEndPlayReason Reason)
 	{
 		bCleanedUp = true;
 	}
 
-	/**
-	 * Observe that a locally constructed component has not cleaned up.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.ReceiveEndPlay
-	 * @Inputs a component that has not ended play
-	 * @Return true when bCleanedUp is false
-	 * @Boundary local construct
-	 */
+	// Observe that a locally constructed component has not cleaned up.
 	UFUNCTION()
 	bool DefaultFalse()
 	{
 		return bCleanedUp == false;
 	}
 
-	/**
-	 * Observe that writing this component leaves another component untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.ReceiveEndPlay
-	 * @Inputs this component plus a second component
-	 * @Return true when this is cleaned up and the other is not
-	 * @Param Second the other component, expected to stay unflagged
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this component leaves another component untouched.
 	UFUNCTION()
 	bool CopyIndependence(UTestComponentReceiveEndPlay Second)
 	{
@@ -1101,23 +860,17 @@ class UTestComponentReceiveEndPlay : UActorComponent
 	}
 }
 /** @end */
+
 /**
  * @begin return-components-to-cpp
  * @summary Typed components and component arrays returned to C++. The entrypoint names are part of the C++ contract and are kept verbatim. The observers cover the local-construct default and the empty-name lookup vector.
- * @topic Component
  */
 UCLASS()
 class UReturnComponentBase : USceneComponent
 {
 }
 
-/**
- * The derived component whose identity C++ checks separately from the base.
- *
- * @Covers Component.ReturnComponentsToCpp
- * @Inputs none
- * @Return a component derived from UReturnComponentBase
- */
+// The derived component whose identity C++ checks separately from the base.
 UCLASS()
 class UReturnComponentDerived : UReturnComponentBase
 {
@@ -1156,116 +909,56 @@ class ATestActorReturnComponentsToCpp : AActor
 	UPROPERTY()
 	TArray<UActorComponent> StoredBillboards;
 
-	/**
-	 * Return the first base component to C++.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.ReturnComponentsToCpp
-	 * @Inputs none
-	 * @Return BaseA, or null before the actor is spawned
-	 */
+	// Return the first base component to C++.
 	UFUNCTION()
 	UActorComponent ReturnBaseAForCpp()
 	{
 		return BaseA;
 	}
 
-	/**
-	 * Return the second derived component to C++.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.ReturnComponentsToCpp
-	 * @Inputs none
-	 * @Return DerivedB, or null before the actor is spawned
-	 */
+	// Return the second derived component to C++.
 	UFUNCTION()
 	UActorComponent ReturnDerivedBForCpp()
 	{
 		return DerivedB;
 	}
 
-	/**
-	 * Resolve a component by name for C++.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.ReturnComponentsToCpp
-	 * @Inputs a component name to look up
-	 * @Return the named component, or null when the name does not resolve
-	 * @Param ComponentName the name to look up
-	 */
+	// Resolve a component by name for C++.
 	UFUNCTION()
 	UActorComponent ReturnComponentByNameForCpp(FName ComponentName)
 	{
 		return GetComponent(UActorComponent::StaticClass(), ComponentName);
 	}
 
-	/**
-	 * Create and return an explicitly named scene component for C++.
-	 *
-	 * @Kind Action
-	 * @Covers Component.ReturnComponentsToCpp
-	 * @Inputs none
-	 * @Return the new scene component named CppExplicitNamedScene
-	 */
+	// Create and return an explicitly named scene component for C++.
 	UFUNCTION()
 	USceneComponent ReturnCreatedNamedSceneForCpp()
 	{
 		return Cast<USceneComponent>(CreateComponent(USceneComponent::StaticClass(), FName("CppExplicitNamedScene")));
 	}
 
-	/**
-	 * Fill an array with the base component family for C++.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.ReturnComponentsToCpp
-	 * @Inputs an array to fill
-	 * @Return every UReturnComponentBase in the actor
-	 * @Param OutComponents the array to fill
-	 */
+	// Fill an array with the base component family for C++.
 	UFUNCTION()
 	void ReturnBaseFamilyArrayForCpp(TArray<UActorComponent>& OutComponents)
 	{
 		GetAllComponents(UReturnComponentBase::StaticClass(), OutComponents);
 	}
 
-	/**
-	 * Fill an array with every component for C++.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.ReturnComponentsToCpp
-	 * @Inputs an array to fill
-	 * @Return every UActorComponent in the actor
-	 * @Param OutComponents the array to fill
-	 */
+	// Fill an array with every component for C++.
 	UFUNCTION()
 	void ReturnAllComponentsArrayForCpp(TArray<UActorComponent>& OutComponents)
 	{
 		GetAllComponents(UActorComponent::StaticClass(), OutComponents);
 	}
 
-	/**
-	 * Append the billboard components onto an array for C++.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.ReturnComponentsToCpp
-	 * @Inputs an array to append onto
-	 * @Return the billboards appended to whatever the array already held
-	 * @Param OutComponents the array to append onto
-	 */
+	// Append the billboard components onto an array for C++.
 	UFUNCTION()
 	void AppendBillboardArrayForCpp(TArray<UActorComponent>& OutComponents)
 	{
 		GetAllComponents(UBillboardComponent::StaticClass(), OutComponents);
 	}
 
-	/**
-	 * Store three query results on the actor so C++ can inspect them afterwards.
-	 *
-	 * @Kind Action
-	 * @Covers Component.ReturnComponentsToCpp
-	 * @Inputs none
-	 * @Return StoredBaseFamily, StoredAllComponents and StoredBillboards refilled
-	 */
+	// Store three query results on the actor so C++ can inspect them afterwards.
 	UFUNCTION()
 	void StoreComponentArraysForCpp()
 	{
@@ -1279,15 +972,7 @@ class ATestActorReturnComponentsToCpp : AActor
 		GetAllComponents(UBillboardComponent::StaticClass(), StoredBillboards);
 	}
 
-	/**
-	 * Observe that a locally constructed actor has stored nothing and holds no components.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.ReturnComponentsToCpp
-	 * @Inputs an actor that has not been spawned
-	 * @Return true when all three arrays are empty and all four lookups return null
-	 * @Boundary null default components
-	 */
+	// Observe that a locally constructed actor has stored nothing and holds no components.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -1322,15 +1007,7 @@ class ATestActorReturnComponentsToCpp : AActor
 		return ReturnComponentByNameForCpp(FName("Missing")) == nullptr;
 	}
 
-	/**
-	 * Observe that looking up an empty name does not resolve.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.ReturnComponentsToCpp
-	 * @Inputs an unset component name
-	 * @Return true when the lookup returns null
-	 * @Boundary empty name
-	 */
+	// Observe that looking up an empty name does not resolve.
 	UFUNCTION()
 	bool MissingNameNull()
 	{
@@ -1338,10 +1015,10 @@ class ATestActorReturnComponentsToCpp : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin scene-component-complete-transform
  * @summary A complete world transform set on a scene component and read back through GetComponentTransform. C++ verifies the final location, rotation and scale. The observers cover the local-construct default and copy independence.
- * @topic Component
  */
 UCLASS()
 class ACoverageSceneComponentCompleteTransformActor : AActor
@@ -1358,14 +1035,9 @@ class ACoverageSceneComponentCompleteTransformActor : AActor
 	UPROPERTY()
 	FVector FinalScale;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay builds a complete transform, applies it without sweeping,
 	 * then reads it back and stores the three parts.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.SceneComponentCompleteTransform
-	 * @Inputs a default-attached USceneComponent
-	 * @Return FinalLocation (100, 200, 300), FinalRotation ~(10, 20, 30), FinalScale (1.5, 1.5, 1.5)
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -1388,15 +1060,7 @@ class ACoverageSceneComponentCompleteTransformActor : AActor
 		FinalScale = CurrentTransform.GetScale3D();
 	}
 
-	/**
-	 * Observe that a locally constructed actor holds no transform and no component.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.SceneComponentCompleteTransform
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when location, rotation and scale are zero and Root is null
-	 * @Boundary null default component
-	 */
+	// Observe that a locally constructed actor holds no transform and no component.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -1415,16 +1079,7 @@ class ACoverageSceneComponentCompleteTransformActor : AActor
 		return Root == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.SceneComponentCompleteTransform
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this holds the transform and the other stays at zero
-	 * @Param Second the other actor, expected to stay at zero
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoverageSceneComponentCompleteTransformActor Second)
 	{

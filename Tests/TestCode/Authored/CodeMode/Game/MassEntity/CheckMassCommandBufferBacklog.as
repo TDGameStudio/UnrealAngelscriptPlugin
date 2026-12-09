@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits deferred FMassCommandBuffer queues in FMassEntityManager to detect structural mutation backlogs.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MassEntity
- *
- * check-mass-command-buffer-backlog
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MassEntity
  */
+
 /**
  * @begin check-mass-command-buffer-backlog
  * @summary Inspects pending deferred spawn, destroy, and archetype-transition commands queued on FMassEntityManager.

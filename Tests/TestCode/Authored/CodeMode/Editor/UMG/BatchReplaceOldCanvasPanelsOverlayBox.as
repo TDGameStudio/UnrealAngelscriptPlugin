@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batch replaces single-child or full-stretch leaf UCanvasPanel containers with lightweight UOverlay panels to cut Slate layout cost.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * batch-replace-deprecated-canvas-panels-with-overlay-and-box
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin batch-replace-deprecated-canvas-panels-with-overlay-and-box
  * @summary Finds leaf UCanvasPanel containers whose children are full-stretch and replaces them with UOverlay widgets inside UWidgetBlueprint trees.

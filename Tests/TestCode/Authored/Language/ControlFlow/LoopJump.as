@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Break and continue inside loops.
- * @topic Language
- * @topic ControlFlow
- *
- * loop-jump                  // A while that breaks early and a while that continues on even values.
- * break-in-loop              // Authored language form for break in loop.
- * continue-in-loop           // Authored language form for continue in loop.
- * break-in-nested-loop       // Break leaves only the inner loop.
- * continue-in-nested-loop    // Continue skips the rest of the inner iteration.
- * break-in-while             // Break leaves a while loop before later iterations.
- * continue-in-while          // Continue skips the rest of one while iteration.
- * break-in-do-while          // Break leaves a do-while before the condition is retested.
+ * @topic Language, ControlFlow, CoreHost, Positive, JIT
  */
+
 /**
  * @begin loop-jump
  * @summary A while that breaks early and a while that continues on even values.
@@ -49,10 +39,10 @@ int ContinueInLoop(int Limit)
 	return Total;
 }
 /** @end */
+
 /**
  * @begin break-in-loop
  * @summary Authored language form for break in loop.
- * @topic ControlFlow
  */
 int BreakInLoop()
 {
@@ -68,10 +58,10 @@ int BreakInLoop()
 	return Total;
 }
 /** @end */
+
 /**
  * @begin continue-in-loop
  * @summary Authored language form for continue in loop.
- * @topic ControlFlow
  */
 int ContinueInLoop()
 {
@@ -87,10 +77,10 @@ int ContinueInLoop()
 	return Total;
 }
 /** @end */
+
 /**
  * @begin break-in-nested-loop
  * @summary Break leaves only the inner loop.
- * @topic ControlFlow
  */
 int NestedBreak()
 {
@@ -109,10 +99,10 @@ int NestedBreak()
 	return Total;
 }
 /** @end */
+
 /**
  * @begin continue-in-nested-loop
  * @summary Continue skips the rest of the inner iteration.
- * @topic ControlFlow
  */
 int NestedContinue()
 {
@@ -131,10 +121,10 @@ int NestedContinue()
 	return Total;
 }
 /** @end */
+
 /**
  * @begin break-in-while
  * @summary Break leaves a while loop before later iterations.
- * @topic ControlFlow
  */
 int BreakInWhile()
 {
@@ -152,10 +142,10 @@ int BreakInWhile()
 	return Total;
 }
 /** @end */
+
 /**
  * @begin continue-in-while
  * @summary Continue skips the rest of one while iteration.
- * @topic ControlFlow
  */
 int ContinueInWhile()
 {
@@ -173,10 +163,10 @@ int ContinueInWhile()
 	return Total;
 }
 /** @end */
+
 /**
  * @begin break-in-do-while
  * @summary Break leaves a do-while before the condition is retested.
- * @topic ControlFlow
  */
 int BreakInDoWhile()
 {

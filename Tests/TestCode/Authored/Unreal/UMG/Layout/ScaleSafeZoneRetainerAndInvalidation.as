@@ -1,8 +1,6 @@
 /**
- * @version v1
  * @summary Covers UScaleBox, USafeZone, URetainerBox, and UInvalidationBox container and caching APIs.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, UMG, GameHost, Positive, UnrealApiGame
  */
 
 /**

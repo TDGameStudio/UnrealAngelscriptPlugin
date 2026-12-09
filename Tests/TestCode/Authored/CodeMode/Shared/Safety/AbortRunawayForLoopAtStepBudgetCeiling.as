@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies deterministic MaxSteps termination on an oversized for loop while preserving periodic milestone logs.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic CodeModeNegative
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:TimedOut
- * @topic Cap:ExecutionGuard
- *
- * abort-runaway-for-loop-at-step-budget-ceiling
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, CodeModeNegative, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:TimedOut, Cap:ExecutionGuard
  */
+
 /**
  * @begin abort-runaway-for-loop-at-step-budget-ceiling
  * @summary Runs a one-billion-iteration arithmetic for loop that emits early progress logs before tripping the MaxSteps execution guard.

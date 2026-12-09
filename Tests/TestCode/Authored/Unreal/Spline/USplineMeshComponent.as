@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary SplineMeshComponent endpoint positions, tangents, scale, roll, and mesh update bindings.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, Spline, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin spline-mesh-endpoints-and-tangents
  * @summary Setting start and end positions and tangents individually and in combination updates SplineMeshComponent geometry parameters.
@@ -60,6 +59,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin spline-mesh-scale-roll-and-update
  * @summary Setting start scale, start roll in degrees, and invoking UpdateMesh succeed and persist parameters on SplineMeshComponent.

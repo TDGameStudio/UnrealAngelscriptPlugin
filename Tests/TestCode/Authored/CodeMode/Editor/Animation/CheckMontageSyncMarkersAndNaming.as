@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits authored footstep and pivot sync markers on locomotion animations for canonical naming and chronological ordering.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-montage-sync-markers-and-naming
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-montage-sync-markers-and-naming
  * @summary Validates AuthoredSyncMarkers on UAnimSequence locomotion clips against allowed marker names and flags duplicate or out-of-bounds marker times.

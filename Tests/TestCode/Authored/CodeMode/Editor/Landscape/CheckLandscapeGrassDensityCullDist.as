@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Landscape GrassMap varieties for excessive instance density, missing cull distances, and expensive dynamic shadows.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorHybrid
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-landscape-grass-density-cull-dist
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-landscape-grass-density-cull-dist
  * @summary Scans ULandscapeGrassType assets in /Game and flags FGrassVariety entries violating density, EndCullDistance, or dynamic shadow budgets.

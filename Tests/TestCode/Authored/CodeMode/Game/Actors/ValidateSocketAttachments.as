@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits socket-attached USceneComponents across the level and flags any attachment referencing a missing parent socket.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * validate-socket-attachments
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin validate-socket-attachments
  * @summary Checks every USceneComponent with a non-empty GetAttachSocketName against its attach parent via DoesSocketExist and reports invalid socket references.

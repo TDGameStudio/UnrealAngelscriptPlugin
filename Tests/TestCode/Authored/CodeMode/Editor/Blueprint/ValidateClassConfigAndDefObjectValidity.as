@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits project UClass default objects and config flags to catch missing CDOs or misconfigured config classes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * validate-class-config-and-def-object-validity
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin validate-class-config-and-def-object-validity
  * @summary Inspects loaded project and AngelScript UClasses for CDO availability, CLASS_Config, and CLASS_DefaultConfig consistency.

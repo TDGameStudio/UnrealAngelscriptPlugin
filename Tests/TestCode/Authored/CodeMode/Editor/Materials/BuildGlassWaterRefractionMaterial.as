@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Builds a translucent surface glass and water refraction material with dual-panning ripples and Fresnel-driven IOR refraction.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * build-glass-water-refraction-material
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin build-glass-water-refraction-material
  * @summary Constructs a BLEND_Translucent TLM_Surface UMaterial with dual Panner normal layers and Fresnel-interpolated MP_Refraction.

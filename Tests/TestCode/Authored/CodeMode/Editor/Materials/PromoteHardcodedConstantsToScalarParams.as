@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Auto-promotes hardcoded Constant expressions feeding Roughness, Metallic, Specular, or AmbientOcclusion into named ScalarParameter nodes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * promote-hardcoded-constants-to-scalar-params
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin promote-hardcoded-constants-to-scalar-params
  * @summary Replaces raw UMaterialExpressionConstant nodes wired directly into scalar PBR properties with grouped UMaterialExpressionScalarParameter nodes.

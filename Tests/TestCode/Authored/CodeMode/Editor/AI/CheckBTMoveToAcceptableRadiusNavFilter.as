@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UBTTask_MoveTo nodes across UBehaviorTree assets for invalid AcceptableRadius, null navigation filters, or conflicting partial-path settings.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BehaviorTreeInspect
- *
- * check-bt-move-to-acceptable-radius-nav-filter
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BehaviorTreeInspect
  */
+
 /**
  * @begin check-bt-move-to-acceptable-radius-nav-filter
  * @summary Inspects every UBTTask_MoveTo node under /Game for negative or sub-5cm AcceptableRadius, deprecated FilterClass overrides, and missing goal key bindings.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits BlueprintCallable UBlueprintFunctionLibrary functions for missing Category or ToolTip metadata via UField::GetMetaData.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BPGraph
- *
- * check-bfl-missing-category-and-tooltip-meta
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BPGraph
  */
+
 /**
  * @begin check-bfl-missing-category-and-tooltip-meta
  * @summary Checks Category and ToolTip metadata on project UBlueprintFunctionLibrary UFunctions to enforce Blueprint node discoverability.

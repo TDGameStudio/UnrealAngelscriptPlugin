@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits SCS UStaticMeshComponent templates for unassigned StaticMesh assets or placeholder WorldGridMaterial overrides.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorHybrid
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-scs-missing-static-mesh-and-materials
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-scs-missing-static-mesh-and-materials
  * @summary Walks SCS nodes on environment Blueprints to find UStaticMeshComponent templates missing meshes or referencing WorldGridMaterial.

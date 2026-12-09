@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batch-repacks dirty or out-of-date APackedLevelActor blueprints in the active world and records ISM instance count deltas.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * batch-repack-dirty-packed-level-actors
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin batch-repack-dirty-packed-level-actors
  * @summary Iterates unique out-of-date APackedLevelActor classes, triggers UPackedLevelActorBuilder::UpdateBlueprint, and reports before/after instance totals.

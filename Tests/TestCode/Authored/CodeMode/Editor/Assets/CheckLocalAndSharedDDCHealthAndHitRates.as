@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects Derived Data Cache backend nodes across local, shared, Zen, and cloud tiers to report hit ratios, throughput, and offline caches.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:DerivedDataCache
- *
- * check-local-and-shared-ddc-health-and-hit-rates
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DerivedDataCache
  */
+
 /**
  * @begin check-local-and-shared-ddc-health-and-hit-rates
  * @summary Queries FDerivedDataCacheInterface backend statistics to compute per-node hit rates, read/write MB, and flag degraded or disconnected shared DDC tiers.

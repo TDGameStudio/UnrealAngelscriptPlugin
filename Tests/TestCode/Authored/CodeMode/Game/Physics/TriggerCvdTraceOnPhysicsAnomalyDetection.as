@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Automatically starts or stops FChaosVisualDebuggerTrace recording when runtime Chaos solver anomalies trip safety thresholds.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosPhysics
- * @topic Cap:RuntimeDeepDebug
- *
- * trigger-cvd-trace-on-physics-anomaly-detection
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin trigger-cvd-trace-on-physics-anomaly-detection
  * @summary Evaluates live Chaos solver contact counts and peak rigid body velocities, triggering FChaosVisualDebuggerTrace recording when thresholds are breached.

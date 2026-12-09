@@ -1,16 +1,11 @@
 /**
- * @version v1
  * @summary Explicit host Throw(FString) aborts script execution with message.
- * @topic Language
- * @topic Execution
- * @topic RuntimeFail
- *
- * ExplicitThrowRuntimeFail // Explicit host Throw(FString) aborts script execution with message.
+ * @topic Language, Execution, CoreHost, RuntimeFail
  */
+
 /**
  * @begin ExplicitThrowRuntimeFail
  * @summary Explicit host Throw(FString) aborts script execution with message.
- * @topic Language
  */
 int32 RunExplicitThrow()
 {

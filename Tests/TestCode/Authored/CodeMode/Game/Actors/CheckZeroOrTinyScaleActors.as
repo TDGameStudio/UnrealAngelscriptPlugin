@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits level actors and scene components for zero or near-zero scale axes that break physics cooking and bounds culling.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-zero-or-tiny-scale-actors
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-zero-or-tiny-scale-actors
  * @summary Identifies degenerate zero-scale and flattened tiny-scale actors below a safety epsilon and reports severity metrics.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Exercises runtime Throw propagation from a nested FullSource helper function to verify multi-frame exception line mapping.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecutionException
- * @topic CodeModeNegative
- * @topic Cap:RuntimeExceptions
- *
- * map-nested-helper-throw-callstack
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecutionException, CodeModeNegative, Cap:RuntimeExceptions
  */
+
 /**
  * @begin map-nested-helper-throw-callstack
  * @summary Calls ValidateAuditConfig which delegates to AssertNonEmptyScope and invokes Throw on an empty scope string.

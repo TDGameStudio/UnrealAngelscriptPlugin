@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies that an unbounded while loop aborts cleanly at step or timeout limits while preserving prior checkpoint logs.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic CodeModeNegative
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:TimedOut
- * @topic Cap:ExecutionGuard
- *
- * abort-runaway-while-loop-with-checkpoints
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, CodeModeNegative, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:TimedOut, Cap:ExecutionGuard
  */
+
 /**
  * @begin abort-runaway-while-loop-with-checkpoints
  * @summary Emits structured pre-loop checkpoints before entering an infinite while(true) loop so timeout or step abort retains prior logs.

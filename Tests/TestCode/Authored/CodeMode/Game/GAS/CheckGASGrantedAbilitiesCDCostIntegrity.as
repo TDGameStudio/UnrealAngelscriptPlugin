@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits granted UGameplayAbility specs across active UAbilitySystemComponents for missing cooldown/cost effects and stuck active states.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- * @topic Cap:GAS
- *
- * check-gas-granted-abilities-cd-cost-integrity
+ * @topic CodeMode, GameHost, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug, Cap:GAS
  */
+
 /**
  * @begin check-gas-granted-abilities-cd-cost-integrity
  * @summary Uses GASDebug::DumpAbilities across live ASCs to flag abilities with zero-duration cooldowns, missing cooldown tags, or stuck active durations.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Safely deletes unreferenced deprecated assets in /Game/Staging/Deprecated/ only after verifying zero external referencers in AssetRegistry.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * safe-delete-unreferenced-staging-assets
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin safe-delete-unreferenced-staging-assets
  * @summary Checks IAssetRegistry::GetReferencers for every asset under /Game/Staging/Deprecated/ and deletes only unreferenced packages via UEditorAssetSubsystem::DeleteAsset.

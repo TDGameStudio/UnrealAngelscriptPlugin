@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Validates multi-sun DirectionalLight AtmosphereSunLightIndex assignments and simultaneous shadow-casting conflicts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-dir-light-atmosphere-sun-indices
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-dir-light-atmosphere-sun-indices
  * @summary Scans all active DirectionalLight actors to detect colliding AtmosphereSunLightIndex slots and multiple simultaneous shadow-casting directional lights.

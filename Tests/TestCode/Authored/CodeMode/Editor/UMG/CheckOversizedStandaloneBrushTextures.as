@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Identifies oversized standalone textures used directly in FSlateBrush widgets instead of packed UI atlases.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:TexturePixelInspect
- * @topic Cap:ClangAutoBind
- *
- * check-oversized-standalone-brush-textures
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:TexturePixelInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-oversized-standalone-brush-textures
  * @summary Identifies oversized standalone textures used directly in FSlateBrush widgets instead of packed UI atlases.

@@ -1,11 +1,8 @@
 /**
- * @version v1
  * @summary Compile-fail cases for Interface Handle.
- * @topic Language
- * @topic Interface
- *
- * invalid-unrelated-class-to-interface    // A class that does not implement an interface cannot become that handle.
+ * @topic Language, Interface, CoreHost, CompileFail
  */
+
 /**
  * @begin invalid-unrelated-class-to-interface
  * @summary A class that does not implement an interface cannot become that handle.

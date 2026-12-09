@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary UFXSystemComponent activation, immediate deactivation, parameter setters, and lifecycle flags.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, VFX, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin fx-system-activation-and-deactivate-immediate
  * @summary Activating, deactivating, and calling DeactivateImmediate on a UFXSystemComponent subclass transition active state safely.
@@ -45,6 +44,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin fx-system-parameters-and-auto-destroy-flags
  * @summary Setting typed FX parameters, recycling and reset flags, and auto-manage attachment succeeds on a UFXSystemComponent subclass.

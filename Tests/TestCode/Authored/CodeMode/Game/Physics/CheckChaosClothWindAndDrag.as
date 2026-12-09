@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Chaos Cloth aerodynamic wind velocity, drag, and lift coefficients to detect extreme cloth whipping or zero-drag solver jitter.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosCloth
- *
- * check-chaos-cloth-wind-and-drag
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosCloth
  */
+
 /**
  * @begin check-chaos-cloth-wind-and-drag
  * @summary Inspects Chaos Cloth aerodynamic model parameters across skeletal meshes to flag extreme wind speeds or unstable drag-lift ratios.

@@ -1,8 +1,6 @@
 /**
- * @version v1
  * @summary Verify UAIPerceptionComponent, UAIPerceptionStimuliSourceComponent, UAIPerceptionSystem, UAISenseConfig, UAISense_Blueprint, and UPawnSensingComponent APIs.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, NavigationAndAI, GameHost, Positive, UnrealApiGame
  */
 
 /**

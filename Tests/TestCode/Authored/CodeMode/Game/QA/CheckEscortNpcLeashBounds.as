@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit active EscortNPC actors against their EscortDestination markers and player leash distances to detect stalled or runaway escort quests.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SpatialQueries
- *
- * check-escort-npc-leash-bounds
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:SpatialQueries
  */
+
 /**
  * @begin check-escort-npc-leash-bounds
  * @summary Measures distance from every EscortNPC tagged actor to nearest player and EscortDestination marker, flagging excessive leash separation or stalled velocity.

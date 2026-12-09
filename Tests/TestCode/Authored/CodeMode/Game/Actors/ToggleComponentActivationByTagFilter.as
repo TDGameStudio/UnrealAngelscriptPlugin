@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Batch-toggles activation state on UActorComponents carrying a specific component tag across the active world.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * toggle-component-activation-by-tag-filter
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin toggle-component-activation-by-tag-filter
  * @summary Finds every UActorComponent matching ComponentHasTag(n"ToggleableEffect") and deactivates active ones or activates inactive ones.

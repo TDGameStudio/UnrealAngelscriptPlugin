@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits ALandscapeProxy components for painted layer counts exceeding 4 layers per component and excessive weightmap texture allocations on mobile.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-mobile-landscape-layer-cnt-weightmap-bdg
+ * @topic CodeMode, EditorHost, Editor, CrossPlatform, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-mobile-landscape-layer-cnt-weightmap-bdg
  * @summary Inspects all ALandscapeProxy actors in the level to flag landscape components with more than 4 active weight-blended layers or multiple weightmap textures.

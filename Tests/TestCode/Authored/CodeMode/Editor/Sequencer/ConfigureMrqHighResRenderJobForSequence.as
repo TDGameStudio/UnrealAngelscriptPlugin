@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Configures a Movie Render Queue UMoviePipelineQueue job for a generated LevelSequence with 4K EXR output, anti-aliasing samples, and warmup frames.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * configure-mrq-high-res-render-job-for-sequence
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin configure-mrq-high-res-render-job-for-sequence
  * @summary Allocates a UMoviePipelineExecutorJob on UMoviePipelineQueueSubsystem for LS_Master_Act01 with 3840x2160 EXR output and 8x8 temporal/spatial AA.

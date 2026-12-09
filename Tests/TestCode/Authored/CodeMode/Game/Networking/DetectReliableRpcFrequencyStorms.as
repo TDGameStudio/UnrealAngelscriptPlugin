@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detect reliable RPC frequency storms across active connections that risk overflowing actor channel reliable buffers.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * detect-reliable-rpc-frequency-storms
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin detect-reliable-rpc-frequency-storms
  * @summary Sample per-function reliable Server and Client RPC call rates from UNetDriver telemetry to flag burst storms.

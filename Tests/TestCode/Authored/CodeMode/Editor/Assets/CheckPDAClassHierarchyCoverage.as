@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Inventories all PrimaryDataAsset subclasses discovered in the AssetRegistry and reports instance counts per concrete DataAsset class.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-pda-class-hierarchy-coverage
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-pda-class-hierarchy-coverage
  * @summary Expands derived class names of PrimaryDataAsset via IAssetRegistry::GetDerivedClassNames and counts registered /Game/ assets for each subclass.

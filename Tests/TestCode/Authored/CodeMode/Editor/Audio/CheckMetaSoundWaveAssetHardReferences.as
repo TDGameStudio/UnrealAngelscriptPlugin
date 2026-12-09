@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits MetaSound literal WaveAsset defaults for broken object paths or oversized retained audio references.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AnimAudioNiagara
- * @topic Cap:ClangAutoBind
- *
- * check-meta-sound-wave-asset-hard-references
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-meta-sound-wave-asset-hard-references
  * @summary Inspects WaveAsset input defaults across MetaSoundSource documents to flag missing or oversized embedded waves.

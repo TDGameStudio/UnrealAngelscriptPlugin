@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits Composure ACompositingElement transform passes for missing or inconsistent UCompositingOpenColorIOPass configurations.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:OpenColorIO
- * @topic Cap:VirtualProduction
- *
- * check-composure-element-ocio-color-pass-xforms
+ * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:OpenColorIO, Cap:VirtualProduction
  */
+
 /**
  * @begin check-composure-element-ocio-color-pass-xforms
  * @summary Scans level ACompositingElement actors to ensure CG and media plate layers share consistent OCIO color transform passes.

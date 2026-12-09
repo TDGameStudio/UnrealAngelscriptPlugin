@@ -1,16 +1,11 @@
 /**
- * @version v1
  * @summary Integer division by zero triggers a runtime exception.
- * @topic Language
- * @topic Execution
- * @topic RuntimeFail
- *
- * DivideByZeroIntRuntimeFail // Integer division by zero triggers a runtime exception.
+ * @topic Language, Execution, CoreHost, RuntimeFail
  */
+
 /**
  * @begin DivideByZeroIntRuntimeFail
  * @summary Integer division by zero triggers a runtime exception.
- * @topic Language
  */
 int32 RunIntDivZero(int32 Denominator)
 {

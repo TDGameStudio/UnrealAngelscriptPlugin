@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Inventories all DataLayer assets in AssetRegistry and DataLayer tag groups present in the current world.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorHybrid
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * inventory-data-layer-instances-and-states
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin inventory-data-layer-instances-and-states
  * @summary Enumerates DataLayerAsset packages via AssetRegistry and aggregates DataLayer:* actor tags across the loaded world.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits NavMeshBoundsVolume actors for missing navigation coverage, tiny degenerate extents, or negative scale axes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * validate-nav-mesh-bounds-volume-coverage-scale
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin validate-nav-mesh-bounds-volume-coverage-scale
  * @summary Inspects all NavMeshBoundsVolume actors in the world for valid positive scale, minimum playable extent, and total coverage volume.

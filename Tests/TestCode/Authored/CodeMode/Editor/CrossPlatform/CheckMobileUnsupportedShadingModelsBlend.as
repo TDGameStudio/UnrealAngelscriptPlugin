@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Scans Materials for ShadingModels and BlendModes that are unsupported or prohibitively expensive under Mobile Forward Shading ES3.1 and Metal.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:FPropertyBridge
- *
- * check-mobile-unsupported-shading-models-blend
+ * @topic CodeMode, EditorHost, Editor, CrossPlatform, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-mobile-unsupported-shading-models-blend
  * @summary Inspects Material ShadingModel and BlendMode properties under /Game/Characters and /Game/Environment to flag Hair, SubsurfaceProfile, SingleLayerWater, and ThinTranslucent usage on mobile.

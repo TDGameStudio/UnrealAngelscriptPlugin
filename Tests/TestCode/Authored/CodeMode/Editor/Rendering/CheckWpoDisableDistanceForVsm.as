@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits level static mesh components with World Position Offset disabled distance left at zero, risking continuous Virtual Shadow Map cache invalidations.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-wpo-disable-distance-for-vsm
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-wpo-disable-distance-for-vsm
  * @summary Scans shadow-casting static mesh components in the active world and reports those with WorldPositionOffsetDisableDistance set to zero.

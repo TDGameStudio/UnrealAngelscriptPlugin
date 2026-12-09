@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verifies transform scale uniformity and XY grid alignment across all landscape proxies in the active world.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-landscape-proxy-quad-uniformity
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-landscape-proxy-quad-uniformity
  * @summary Compares ALandscapeProxy actor scales, rotations, and component XY alignment to catch mismatched streaming proxy transforms.

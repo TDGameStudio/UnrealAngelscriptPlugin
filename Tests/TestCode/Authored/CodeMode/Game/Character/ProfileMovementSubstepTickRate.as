@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit character movement substepping budgets, tick enablement, and tick intervals to catch disabled ticks or excessive simulation iterations.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:CharacterMovement
- *
- * profile-movement-substep-tick-rate
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CharacterMovement
  */
+
 /**
  * @begin profile-movement-substep-tick-rate
  * @summary Inspects MaxSimulationTimeStep, MaxSimulationIterations, IsComponentTickEnabled, and PrimaryComponentTick.TickInterval across all characters.

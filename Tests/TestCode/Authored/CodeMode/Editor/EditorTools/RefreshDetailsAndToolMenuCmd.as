@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Forces an FPropertyEditorModule Details panel refresh after batch actor edits and invokes a registered UToolMenus command.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * refresh-property-editor-details-and-execute-tool-menu-command
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin refresh-details-and-tool-menu-cmd
  * @summary Refreshes open FPropertyEditorModule Details views via NotifyCustomizationModuleChanged and executes a UToolMenus menu entry by name.

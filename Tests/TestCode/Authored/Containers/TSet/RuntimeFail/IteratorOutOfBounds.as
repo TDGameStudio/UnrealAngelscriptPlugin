@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Iterator.Proceed throws Iterator out of bounds. when there is no current element.
- * @topic Containers
- *
- * IteratorOutOfBounds
+ * @topic Containers, TSet, GameHost, RuntimeFail
  */
+
 /**
  * @begin IteratorOutOfBounds
  * @summary Iterator.Proceed throws Iterator out of bounds. when there is no current element.
- * @topic Containers
  */
 int IteratorOutOfBounds()
 {

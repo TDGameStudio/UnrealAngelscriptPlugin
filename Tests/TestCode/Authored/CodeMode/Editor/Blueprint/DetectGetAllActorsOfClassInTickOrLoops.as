@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects GetAllActorsOfClass and GetAllActorsWithInterface calls reachable from ReceiveTick or loop bodies.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorHybrid
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * detect-get-all-actors-of-class-in-tick-or-loops
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin detect-get-all-actors-of-class-in-tick-or-loops
  * @summary Traces execution paths from Event Tick and loop macros to expensive world actor iteration K2Nodes.

@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Unbound UE TSet aliases have no matching signatures.
- * @topic Containers
- *
- * UnsupportedApiAliases
+ * @topic Containers, TSet, GameHost, CompileFail
  */
+
 /**
  * @begin UnsupportedApiAliases
  * @summary Unbound UE TSet aliases have no matching signatures.
- * @topic Containers
  */
 void UnsupportedApiAliases()
 {

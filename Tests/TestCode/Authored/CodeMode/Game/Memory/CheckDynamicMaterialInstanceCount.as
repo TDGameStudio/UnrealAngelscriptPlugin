@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit runtime UMaterialInstanceDynamic allocations across primitive components to detect unpooled dynamic material proliferation.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-dynamic-material-instance-count
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-dynamic-material-instance-count
  * @summary Inspects all primitive component material slots, counts UMaterialInstanceDynamic instances per parent material, and flags excessive runtime MID creation.

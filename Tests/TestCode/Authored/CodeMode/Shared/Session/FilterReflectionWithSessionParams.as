@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Reads filter prefix and result cap parameters from CodeMode Session to query UClass::GetAllClasses with bounded JSON output.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SessionScratchpad
- *
- * filter-reflection-with-session-params
+ * @topic CodeMode, GameHost, Shared, Session, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionScratchpad
  */
+
 /**
  * @begin filter-reflection-with-session-params
  * @summary Uses session-configured query_prefix and max_results parameters to filter registered UClasses and records the match count back to session.

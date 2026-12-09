@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits static meshes for excessive or null material slots across environment assets and reports draw-call reduction opportunities.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MeshPipeline
- *
- * remove-unused-static-mesh-material-slots
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:MeshPipeline
  */
+
 /**
  * @begin remove-unused-static-mesh-material-slots
  * @summary Inspects UStaticMesh material slots for null entries or slot counts exceeding the 4-material draw-call budget.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Cross-references StringTable keys against UI WidgetBlueprints to identify orphaned dead localization entries.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * detect-orphaned-string-table-entries
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin detect-orphaned-string-table-entries
  * @summary Cross-references StringTable keys against UI WidgetBlueprints to identify orphaned dead localization entries.

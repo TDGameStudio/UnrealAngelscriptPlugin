@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Cycles the active editor viewport through diagnostic view modes and restores the original EViewModeIndex after verifying transitions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * toggle-viewport-view-mode-check-pass
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin toggle-viewport-view-mode-check-pass
  * @summary Transitions FLevelEditorViewportClient through Lit, Unlit, ShaderComplexity, QuadOverdraw, and CollisionPawn view modes and restores the starting mode.

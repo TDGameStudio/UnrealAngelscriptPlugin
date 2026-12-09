@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Sweeps a third-person camera probe sphere behind tagged camera anchors to detect abrupt spring-arm snap-in obstructions.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-camera-boom-spring-arm-obstructions
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-camera-boom-spring-arm-obstructions
  * @summary Performs backward ECC_Camera sphere sweeps from CameraAnchor actors and flags severe arm-length compression ratios.

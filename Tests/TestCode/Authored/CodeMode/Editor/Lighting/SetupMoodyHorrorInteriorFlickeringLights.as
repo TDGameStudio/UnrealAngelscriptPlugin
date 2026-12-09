@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Configures a moody horror interior lighting rig with sickly fluorescent pools, deep vignette PostProcess, and flicker-profile tags.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- * @topic Cap:EditorLevelEditing
- *
- * setup-moody-horror-interior-flickering-lights
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:EditorLevelEditing
  */
+
 /**
  * @begin setup-moody-horror-interior-flickering-lights
  * @summary Spawns narrow-cone greenish fluorescent ceiling spotlights over HorrorCorridorNode markers, sets dark shadow crush PostProcess, and tags lights for runtime flicker profiles.

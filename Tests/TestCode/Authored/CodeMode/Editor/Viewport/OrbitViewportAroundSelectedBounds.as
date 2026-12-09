@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Computes an 8-point elevated camera orbit around currently selected level actors and tests each vantage point for line-of-sight occlusion.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * orbit-viewport-around-selected-bounds
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin orbit-viewport-around-selected-bounds
  * @summary Calculates combined bounds of selected actors, evaluates 8 orbital viewport camera positions, and checks occlusion to the center.

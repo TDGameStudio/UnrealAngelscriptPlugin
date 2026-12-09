@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits MaterialInstanceConstant static switch combinations to quantify unique live shader permutations per master material.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-mat-static-switch-permutation-bloat
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-mat-static-switch-permutation-bloat
  * @summary Aggregates static switch signature hashes across all /Game MaterialInstanceConstants and flags master materials with over 16 live variants.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detect stuck ACharacter instances whose movement input acceleration is active while world displacement remains near zero across CodeMode session snapshots.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:CharacterMovement
- *
- * detect-stuck-characters-by-displacement
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CharacterMovement
  */
+
 /**
  * @begin detect-stuck-characters-by-displacement
  * @summary Compares live ACharacter locations against cached session positions to flag characters applying acceleration without making spatial progress.

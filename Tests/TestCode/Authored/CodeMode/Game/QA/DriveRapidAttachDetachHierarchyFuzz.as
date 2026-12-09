@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Fuzz rapid AttachToActor and DetachFromActor hierarchy cycles on spawned test actors to verify finite transforms and zero orphaned attachments.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SoakStress
- *
- * drive-rapid-attach-detach-hierarchy-fuzz
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SoakStress
  */
+
 /**
  * @begin drive-rapid-attach-detach-hierarchy-fuzz
  * @summary Spawns a parent-child actor chain, cycles mixed EAttachmentRule attach and detach operations, and asserts finite transforms and clean teardown.

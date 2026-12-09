@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Converts selected editor actors into self-contained LevelSequence spawnable templates and attaches visibility tracks to toggle props on cue.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorHybrid
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * configure-spawnable-hero-and-prop-templates-in-sequence
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin configure-spawnable-hero-and-prop-templates-in-sequence
  * @summary Creates LS_AI_PortableCutscene, clones selected level actors into MovieScene spawnable templates, and keys bHidden visibility switches.

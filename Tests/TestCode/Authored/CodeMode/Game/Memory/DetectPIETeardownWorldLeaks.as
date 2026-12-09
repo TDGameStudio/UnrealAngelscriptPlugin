@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detect leaked PIE or Game UWorld instances surviving teardown by cross-checking GUObjectArray against Engine::GetAllWorlds().
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * detect-pie-teardown-world-leaks
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin detect-pie-teardown-world-leaks
  * @summary Runs full GC, collects active UWorlds from Engine::GetAllWorlds(), finds zombie UWorlds in GUObjectArray, and traces their GC roots.

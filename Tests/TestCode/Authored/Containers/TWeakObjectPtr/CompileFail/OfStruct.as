@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary TWeakObjectPtr of a struct is rejected.
- * @topic Containers
- *
- * OfStruct
+ * @topic Containers, TWeakObjectPtr, GameHost, CompileFail
  */
+
 /**
  * @begin OfStruct
  * @summary TWeakObjectPtr of a struct is rejected.
- * @topic Containers
  */
 void OfStruct()
 {

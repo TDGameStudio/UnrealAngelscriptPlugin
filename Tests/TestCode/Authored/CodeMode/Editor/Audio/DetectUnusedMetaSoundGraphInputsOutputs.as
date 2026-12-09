@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects unused graph inputs and disconnected graph outputs in MetaSoundSource and MetaSoundPatch documents.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AnimAudioNiagara
- * @topic Cap:ClangAutoBind
- *
- * detect-unused-metasound-graph-inputs-and-outputs
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara, Cap:ClangAutoBind
  */
+
 /**
  * @begin detect-unused-metasound-graph-inputs-and-outputs
  * @summary Cross-references FMetasoundFrontendDocument interface vertices against RootGraph edges to find dead parameters.

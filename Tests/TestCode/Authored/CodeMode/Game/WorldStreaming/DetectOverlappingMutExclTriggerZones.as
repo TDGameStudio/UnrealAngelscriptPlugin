@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Performs pairwise AABB intersection checks across trigger volumes tagged as mutually exclusive safe and hazard zones.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detect-overlapping-mut-excl-trigger-zones
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detect-overlapping-mut-excl-trigger-zones
  * @summary Compares bounding boxes of Zone:Safe and Zone:Hazard ATriggerVolume actors to detect contradictory overlapping gameplay regions.

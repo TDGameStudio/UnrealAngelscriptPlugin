@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits registered GameplayTag hierarchies for excessive nesting depth, inconsistent naming casing, and missing developer comments.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GameplayTags
- *
- * check-g-tag-hierarchy-depth-and-naming-hygiene
+ * @topic CodeMode, GameHost, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GameplayTags
  */
+
 /**
  * @begin check-g-tag-hierarchy-depth-and-naming-hygiene
  * @summary Inspects all tags in UGameplayTagsManager to flag tags deeper than six segments, lowercase segment prefixes, and undocumented leaf tags.

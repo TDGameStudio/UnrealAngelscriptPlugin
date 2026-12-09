@@ -1,17 +1,11 @@
 /**
- * @version v1
  * @summary Class-declared destructors that match the enclosing type name.
- * @topic Language
- * @topic Destructors
- *
- * class-destructor               // A class may declare an empty destructor.
- * destructor-reads-field         // ~ANode reads Value into a local; the instance still returns 4 before it dies.
- * destructor-reads-two-fields    // A destructor may read more than one field.
+ * @topic Language, Destructors, CoreHost, Positive, JIT
  */
+
 /**
  * @begin class-destructor
  * @summary A class may declare an empty destructor.
- * @topic Destructors
  */
 class ANode
 {
@@ -29,10 +23,10 @@ int UseDeclared()
 	return Object.Value;
 }
 /** @end */
+
 /**
  * @begin destructor-reads-field
  * @summary ~ANode reads Value into a local; the instance still returns 4 before it dies.
- * @topic Destructors
  */
 class ANode
 {
@@ -51,10 +45,10 @@ int UseDeclared()
 	return Object.Value;
 }
 /** @end */
+
 /**
  * @begin destructor-reads-two-fields
  * @summary A destructor may read more than one field.
- * @topic Destructors
  */
 class ANode
 {

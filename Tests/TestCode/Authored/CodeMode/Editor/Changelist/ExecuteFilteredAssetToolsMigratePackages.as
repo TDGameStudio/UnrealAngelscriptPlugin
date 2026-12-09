@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Executes AssetTools::MigratePackages on a pre-filtered clean package list and writes a structured migration manifest for post-import verification.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:ClangAutoBind
- *
- * execute-filtered-asset-tools-migrate-packages
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:ClangAutoBind
  */
+
 /**
  * @begin execute-filtered-asset-tools-migrate-packages
  * @summary Invokes IAssetTools::MigratePackages with explicit destination directory and non-interactive overwrite policy, then exports a manifest JSON.

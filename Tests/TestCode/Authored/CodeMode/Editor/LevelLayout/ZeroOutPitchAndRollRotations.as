@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Levels tagged upright props such as lampposts and pillars by zeroing out accidental pitch and roll tilt.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * zero-out-pitch-and-roll-rotations
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin zero-out-pitch-and-roll-rotations
  * @summary Finds UprightProp actors tilted beyond 0.5 degrees on pitch or roll and resets them upright while keeping their yaw intact.

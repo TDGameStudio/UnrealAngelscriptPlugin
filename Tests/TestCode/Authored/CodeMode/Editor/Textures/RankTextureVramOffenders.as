@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Ranks all project Texture2D assets by runtime VRAM footprint using CalcTextureMemorySizeEnum to surface the largest memory offenders.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:TexturePixelInspect
- *
- * rank-texture-vram-offenders
+ * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
  */
+
 /**
  * @begin rank-texture-vram-offenders
  * @summary Computes all-mip and resident-mip VRAM bytes via UTexture::CalcTextureMemorySizeEnum and flags textures above 16 MB.

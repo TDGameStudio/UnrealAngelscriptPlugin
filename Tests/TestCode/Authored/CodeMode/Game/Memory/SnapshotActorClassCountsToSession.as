@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Capture a baseline per-class actor and component count snapshot into Code Mode session storage for subsequent leak diffing.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * snapshot-actor-class-counts-to-session
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin snapshot-actor-class-counts-to-session
  * @summary Tallies live actors per UClass and total components in the current world, storing serialized baseline entries in CodeMode session keys.

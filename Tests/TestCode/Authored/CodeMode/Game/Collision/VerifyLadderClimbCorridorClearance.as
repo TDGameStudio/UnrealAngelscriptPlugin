@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Sweeps a climbing capsule along the front face of ladder volumes to verify unobstructed vertical climb corridors.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * verify-ladder-climb-corridor-clearance
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin verify-ladder-climb-corridor-clearance
  * @summary Performs vertical capsule sweeps offset in front of LadderVolume actors from base to top dismount height.

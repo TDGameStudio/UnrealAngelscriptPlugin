@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inserts a UMovieSceneSlomoTrack on an action LevelSequence and keyframes a bullet-time speed ramp from 1.0x down to 0.15x and back.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * add-time-dilation-slomo-ramp-track-to-action-shot
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin add-time-dilation-slomo-ramp-track-to-action-shot
  * @summary Configures a cubic time-dilation ramp on LS_AI_ActionImpact across frames 40 to 136 so the impact beat plays at 15% speed.

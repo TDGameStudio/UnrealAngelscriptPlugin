@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Profile pawn and controller tick budgets, including movement component intervals and total ticking component fan-out per pawn.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-pawn-and-controller-tick-budget
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-pawn-and-controller-tick-budget
  * @summary Summarizes actor tick state, movement component tick intervals, and per-pawn ticking component counts across all runtime pawns and controllers.

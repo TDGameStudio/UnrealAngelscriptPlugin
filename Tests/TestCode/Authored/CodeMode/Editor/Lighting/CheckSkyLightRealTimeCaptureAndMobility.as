@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits sky light actors for duplicate active instances, real-time capture overhead, and lower hemisphere settings.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- *
- * check-sky-light-real-time-capture-and-mobility
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-sky-light-real-time-capture-and-mobility
  * @summary Inspects all sky light components via FPropertyBridge for real-time capture flags, source types, and duplicate active sky lights.

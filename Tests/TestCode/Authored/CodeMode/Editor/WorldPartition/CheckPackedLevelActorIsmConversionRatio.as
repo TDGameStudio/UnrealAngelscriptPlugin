@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits APackedLevelActor instances to measure InstancedStaticMesh batching ratio and flag poorly instanced assemblies.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-packed-level-actor-ism-conversion-ratio
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-packed-level-actor-ism-conversion-ratio
  * @summary Computes average instances per ISM component across all APackedLevelActor actors and flags packs whose ISM batching ratio falls below 2.0.

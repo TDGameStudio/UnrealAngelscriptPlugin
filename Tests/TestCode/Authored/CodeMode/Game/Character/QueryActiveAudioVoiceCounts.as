@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit active UAudioComponent voice counts across the runtime world, grouping playing sounds by asset path and flagging budget spikes.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AudioRuntime
- *
- * query-active-audio-voice-counts
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AudioRuntime
  */
+
 /**
  * @begin query-active-audio-voice-counts
  * @summary Enumerates all UAudioComponents, counts playing and paused voices, aggregates per-sound counts, and flags excessive simultaneous instances.

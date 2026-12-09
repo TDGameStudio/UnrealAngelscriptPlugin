@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits APawn Blueprint CDOs for inconsistent bReplicateMovement, bReplicates, and NetPriority replication defaults.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BlueprintClass
- *
- * check-bpcdo-movement-replication-flags
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BlueprintClass
  */
+
 /**
  * @begin check-bpcdo-movement-replication-flags
  * @summary Inspects APawn Blueprint CDOs to flag classes enabling bReplicateMovement without bReplicates or setting extreme NetPriority values.

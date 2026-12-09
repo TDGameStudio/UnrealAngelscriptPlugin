@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Traverses ALevelInstance and APackedLevelActor parent hierarchies to flag deeply nested level assemblies exceeding depth budgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-level-instance-nesting-depth-limits
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-level-instance-nesting-depth-limits
  * @summary Queries ULevelInstanceSubsystem parent chains for every ALevelInstance in the current world and flags nesting depths above 3.

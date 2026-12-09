@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Runs a three-stage FAngelscriptApiSearch chain from CharacterMovement classes to methods and properties to cross-reference getters.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ApiSearch
- *
- * search-api-class-to-method-to-property-chain
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ApiSearch
  */
+
 /**
  * @begin search-api-class-to-method-to-property-chain
  * @summary Discovers CharacterMovement classes via FAngelscriptApiSearch, inspects bound methods and properties on the top match, and pairs getter overlap.

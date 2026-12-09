@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits PhysicalMaterial density and destruction damage-modifier parameters across destructible and buoyant primitives for realism outliers.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:PhysicalSurface
- *
- * validate-phys-mat-density-mass-sync
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PhysicalSurface
  */
+
 /**
  * @begin validate-phys-mat-density-mass-sync
  * @summary Inspects UPhysicalMaterial density, raise-mass-to-power, and destructible damage threshold scale on simulating world primitives.

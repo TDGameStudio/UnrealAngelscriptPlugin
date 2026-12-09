@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects live decorative UImage and UTextBlock widgets left as Visible instead of HitTestInvisible at runtime.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorHybrid
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- *
- * check-runtime-visibility-and-hit-test-waste
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:SupportedNow, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-runtime-visibility-and-hit-test-waste
  * @summary Detects live decorative UImage and UTextBlock widgets left as Visible instead of HitTestInvisible at runtime.

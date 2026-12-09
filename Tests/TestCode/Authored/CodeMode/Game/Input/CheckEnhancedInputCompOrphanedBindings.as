@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Cross-checks live UEnhancedInputComponent action bindings against active UEnhancedInputLocalPlayerSubsystem contexts to find orphaned bindings.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EnhancedInput
- * @topic Cap:RuntimeDeepDebug
- *
- * check-enhanced-input-comp-orphaned-bindings
+ * @topic CodeMode, GameHost, Game, Input, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EnhancedInput, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-enhanced-input-comp-orphaned-bindings
  * @summary Collects bound UInputAction references from runtime UEnhancedInputComponent instances and flags actions absent from active mapping contexts.

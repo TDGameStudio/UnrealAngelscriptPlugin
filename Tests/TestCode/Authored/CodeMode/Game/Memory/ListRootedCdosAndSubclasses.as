@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit loaded UClass definitions for rooted CDOs, transient generated classes, and excessive runtime Blueprint class proliferation.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:CoreUObject
- *
- * list-rooted-cdos-and-subclasses
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CoreUObject
  */
+
 /**
  * @begin list-rooted-cdos-and-subclasses
  * @summary Iterates UClass::GetAllClasses() to count rooted classes, transient classes, and Blueprint-generated classes resident in memory.

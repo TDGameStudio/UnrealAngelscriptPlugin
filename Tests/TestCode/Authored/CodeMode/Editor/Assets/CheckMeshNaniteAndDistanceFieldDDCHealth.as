@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies DDC key availability for Nanite assemblies and Mesh Distance Field builds on hero static meshes to detect post-upgrade invalidation cascades.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:DerivedDataCache
- *
- * check-mesh-nanite-and-distance-field-ddc-health
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DerivedDataCache
  */
+
 /**
  * @begin check-mesh-nanite-and-distance-field-ddc-health
  * @summary Probes Nanite cluster DDC keys and Mesh Distance Field DDC keys for /Game/Environment static meshes and flags cold builds likely to block level loading.

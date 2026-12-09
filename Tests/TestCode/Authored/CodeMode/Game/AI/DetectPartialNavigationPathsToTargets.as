@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects AI agents whose navigation paths to their active focus actors are partial or exhibit extreme detour ratios.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:Navigation
- *
- * detect-partial-navigation-paths-to-targets
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:Navigation
  */
+
 /**
  * @begin detect-partial-navigation-paths-to-targets
  * @summary Evaluates synchronous paths from each AI pawn to its controller focus actor to flag partial paths and blocked bottlenecks.

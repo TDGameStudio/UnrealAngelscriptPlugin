@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Generates decomposed convex hull simple collision on static meshes missing simple collision using GeometryScript.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GeometryScript
- *
- * generate-convex-hull-collision-dynamic-meshes
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GeometryScript
  */
+
 /**
  * @begin generate-convex-hull-collision-dynamic-meshes
  * @summary Copies StaticMesh assets without simple collision into UDynamicMesh and builds decomposed convex hulls capped at 8 hulls and 24 vertices per hull.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits FStateTreeTransition triggers, event GameplayTags, and delay settings across UStateTree assets to catch misfiring transitions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:StateTreeInspect
- *
- * check-st-transition-triggers-and-conditions
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:StateTreeInspect
  */
+
 /**
  * @begin check-st-transition-triggers-and-conditions
  * @summary Inspects every FStateTreeTransition on UStateTreeState nodes for empty OnEvent tags, missing triggers, and invalid delay ranges.

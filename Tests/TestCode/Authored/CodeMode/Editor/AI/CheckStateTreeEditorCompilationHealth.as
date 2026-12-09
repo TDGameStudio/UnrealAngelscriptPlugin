@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Compiles all project UStateTree assets via FStateTreeCompiler to surface compilation errors, warnings, and stale editor data.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:StateTreeInspect
- *
- * check-state-tree-editor-compilation-health
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:StateTreeInspect
  */
+
 /**
  * @begin check-state-tree-editor-compilation-health
  * @summary Runs FStateTreeCompiler against every UStateTree asset under /Game and captures FStateTreeCompilerLog errors and warnings.

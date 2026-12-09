@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits NavLinkProxy actors to verify that link endpoints project onto valid navigation polygons without obstruction.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:Navigation
- *
- * validate-nav-link-proxy-projection
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:Navigation
  */
+
 /**
  * @begin validate-nav-link-proxy-projection
  * @summary Projects each ANavLinkProxy actor origin and smart-link endpoints onto UNavigationSystemV1 to catch broken jump links.

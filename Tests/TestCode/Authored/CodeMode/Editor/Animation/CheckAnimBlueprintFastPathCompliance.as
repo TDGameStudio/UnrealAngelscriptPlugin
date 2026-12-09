@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits AnimBlueprint AnimGraphs for Fast-Path compliance and reports every node falling back to Blueprint VM evaluation.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- * @topic Cap:BPGraph
- *
- * check-anim-blueprint-fast-path-compliance
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara, Cap:BPGraph
  */
+
 /**
  * @begin check-anim-blueprint-fast-path-compliance
  * @summary Runs AnimAudit::CheckAnimGraphFastPath on UAnimBlueprint assets under /Game/Characters to identify slow non-Fast-Path AnimGraph nodes.

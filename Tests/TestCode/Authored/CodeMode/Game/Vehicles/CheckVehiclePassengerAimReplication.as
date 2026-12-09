@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits multi-seat vehicle turret attachments and passenger weapon replication ownership chains for stale owners or NaN aim offsets.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:Networking
- * @topic Cap:RuntimeDeepDebug
- *
- * check-vehicle-passenger-aim-replication
+ * @topic CodeMode, GameHost, Game, Vehicles, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:Networking, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-vehicle-passenger-aim-replication
  * @summary Inspects mounted turret and passenger weapon actors on multi-seat vehicles to validate NetOwner chain, RPC readiness, and finite replicated aim pitch/yaw.

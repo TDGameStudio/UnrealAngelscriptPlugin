@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UGroomAsset per-LOD curve decimation ratios and screen size thresholds for monotonic progression.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GroomInspect
- *
- * check-groom-lod-curve-decimation-screen-size
+ * @topic CodeMode, EditorHost, Editor, Groom, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GroomInspect
  */
+
 /**
  * @begin check-groom-lod-curve-decimation-screen-size
  * @summary Inspects FHairGroupsLOD entries across all hair groups to verify strictly decreasing screen sizes and non-increasing curve decimation factors.

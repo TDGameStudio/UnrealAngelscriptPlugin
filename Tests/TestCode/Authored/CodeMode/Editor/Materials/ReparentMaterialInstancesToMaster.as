@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Reparents legacy material instances from a deprecated master material to a unified uber-master while logging affected assets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * reparent-material-instances-to-master
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin reparent-material-instances-to-master
  * @summary Finds UMaterialInstanceConstant assets referencing a deprecated master material and reparents them to the new standard master.

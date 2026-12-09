@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Materials for Mobile ES3.1 pixel shader instruction overruns, unguarded Custom HLSL nodes, and unsupported SceneTexture lookups.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-mobile-mat-instruction-count-custom-hlsl
+ * @topic CodeMode, EditorHost, Editor, CrossPlatform, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-mobile-mat-instruction-count-custom-hlsl
  * @summary Checks Materials under /Game/Materials for ES3_1 pixel instructions > 180 and UMaterialExpressionCustom HLSL blocks missing ES3_1_PROFILE preprocessor guards.

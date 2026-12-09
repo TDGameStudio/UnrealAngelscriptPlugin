@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Captures garbage collection cluster statistics via ExecAndCapture to detect fragmented GC clusters and elevated root-set pressure.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * capture-garbage-collection-cluster-summary
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin capture-garbage-collection-cluster-summary
  * @summary Executes gc.ListClusters via Console::ExecAndCapture and extracts cluster totals, average cluster size, and oversized cluster warnings.

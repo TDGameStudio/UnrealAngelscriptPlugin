@@ -1,14 +1,8 @@
 /**
- * @version v1
  * @summary Super forms that do not compile.
- * @topic Language
- * @topic Inheritance
- *
- * invalid-super-outside-class    // Super is invalid at global scope.
- * invalid-super-without-base     // Super is rejected when the class has no base.
- * invalid-super-unknown-field    // Super cannot name a field the base class does not declare.
- * invalid-unknown-super-type     // Super is rejected when the base type is undeclared.
+ * @topic Language, Inheritance, CoreHost, CompileFail
  */
+
 /**
  * @begin invalid-super-outside-class
  * @summary Super is invalid at global scope.
@@ -19,6 +13,7 @@ void Test()
 	super.Value = 1;
 }
 /** @end */
+
 /**
  * @begin invalid-super-without-base
  * @summary Super is rejected when the class has no base.
@@ -32,6 +27,7 @@ class ALone
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-super-unknown-field
  * @summary Super cannot name a field the base class does not declare.
@@ -50,6 +46,7 @@ class AChild : ABase
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-unknown-super-type
  * @summary Super is rejected when the base type is undeclared.

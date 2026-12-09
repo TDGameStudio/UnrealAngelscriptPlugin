@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits Datasmith-imported StaticMeshActors for repeated identical mesh and material signatures that should be consolidated into InstancedStaticMeshComponents.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-datasmith-ism-consolidation
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-datasmith-ism-consolidation
  * @summary Groups Datasmith StaticMeshActors by StaticMesh path and primary material to quantify draw-call savings from ISM consolidation.

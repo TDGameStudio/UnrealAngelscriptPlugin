@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batch-imports staged FBX files into /Game/Art/Imported using UInterchangeManager with a configured UInterchangeGenericMeshPipeline.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:InterchangeReimport
- *
- * batch-ic-import-fbx-with-custom-pipeline
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:InterchangeReimport
  */
+
 /**
  * @begin batch-ic-import-fbx-with-custom-pipeline
  * @summary Discovers staged FBX source files on disk and runs automated headless Interchange imports with Nanite and collision generation settings.

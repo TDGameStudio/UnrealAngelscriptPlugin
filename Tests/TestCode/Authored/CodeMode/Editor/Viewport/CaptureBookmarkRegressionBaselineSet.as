@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Captures deterministic Lit-mode regression baseline screenshots across all configured level camera bookmarks under locked EV100 exposure.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * capture-bookmark-regression-baseline-set
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin capture-bookmark-regression-baseline-set
  * @summary Walks every set camera bookmark in the level with VMI_Lit and fixed EV100 exposure, queueing FScreenshotRequest baselines and restoring state.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Aggregates a large TMap of module memory budgets and extracts top hotspots using flat parallel arrays without nested containers.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ContainerBoundary
- *
- * summarize-large-tmap-metrics-with-flat-arrays
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ContainerBoundary
  */
+
 /**
  * @begin summarize-large-tmap-metrics-with-flat-arrays
  * @summary Populates 256 TMap<FName, int32> entries, iterates key-value pairs cleanly, and extracts the top five memory hotspots.

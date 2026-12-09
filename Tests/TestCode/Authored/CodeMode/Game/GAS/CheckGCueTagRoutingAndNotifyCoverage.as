@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits registered GameplayCue tags against UGameplayCueManager cue sets to detect cue tags with no bound GameplayCueNotify handler.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GameplayTags
- * @topic Cap:RuntimeDeepDebug
- *
- * check-g-cue-tag-routing-and-notify-coverage
+ * @topic CodeMode, GameHost, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GameplayTags, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-g-cue-tag-routing-and-notify-coverage
  * @summary Cross-references all GameplayCue.* tags in UGameplayTagsManager against UGameplayCueManager notify bindings to flag unhandled cues.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits USkeleton compatible skeleton mappings for broken soft references, self-references, and root bone mismatches.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-skeleton-compatible-skeleton-mappings
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-skeleton-compatible-skeleton-mappings
  * @summary Inspects GetCompatibleSkeletons on every USkeleton to ensure shared animation rigs reference valid targets with matching root bones.

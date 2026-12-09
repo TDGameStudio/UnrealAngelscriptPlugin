@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Evaluates UUserInterfaceSettings DPI scale curve across standard, 4K, and ultrawide resolutions for monotonic readability.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- *
- * check-dpi-scale-curve-configuration
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-dpi-scale-curve-configuration
  * @summary Evaluates UUserInterfaceSettings DPI scale curve across standard, 4K, and ultrawide resolutions for monotonic readability.

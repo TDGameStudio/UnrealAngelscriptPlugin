@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit open UActorChannels across UNetConnections to inspect dormancy transitions and detect channels stuck in PendingDormancy.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-open-actor-channels-dormancy-states
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-open-actor-channels-dormancy-states
  * @summary Walk every UActorChannel on active UNetConnections and tally awake, dormant, pending-dormancy, and temporary channels.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits runtime AExponentialHeightFog actors for extreme fog density, negative start distance, and blindout hazards during weather transitions.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:LightingAndVolumes
- *
- * check-exp-height-fog-runtime-density-clamping
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:LightingAndVolumes
  */
+
 /**
  * @begin check-exp-height-fog-runtime-density-clamping
  * @summary Inspects UExponentialHeightFogComponent density, opacity, and start distance at runtime to detect fog blindouts or duplicate fog actors.

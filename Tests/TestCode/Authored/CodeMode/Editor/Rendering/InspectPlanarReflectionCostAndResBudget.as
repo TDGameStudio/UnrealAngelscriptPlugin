@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits PlanarReflection actors for screen percentage, every-frame capture overhead, and active scene pass duplication.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * inspect-planar-reflection-cost-and-res-budget
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin inspect-planar-reflection-cost-and-res-budget
  * @summary Inspects every APlanarReflection actor for high ScreenPercentage, bCaptureEveryFrame enabled, and excessive active planar reflection count.

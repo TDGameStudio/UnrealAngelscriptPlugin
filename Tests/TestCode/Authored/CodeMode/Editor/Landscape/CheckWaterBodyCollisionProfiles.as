@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits WaterBody collision profiles, overlap event generation, and WaterBodyCollisionComponent readiness for swimming and boats.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- * @topic Cap:WaterSystem
- *
- * check-water-body-collision-profiles
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:WaterSystem
  */
+
 /**
  * @begin check-water-body-collision-profiles
  * @summary Inspects WaterBody actors for disabled collision, missing GenerateOverlapEvents, or non-WaterBodyCollision profiles that break swimming detection.

@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Verify AngelscriptActorLibrary ScriptMixin methods for quaternion transforms, construction script flags, and attached actor queries.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, GameFramework, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin actor-library-quaternion-transforms
  * @summary Verify AActor quaternion rotation, location-and-rotation, relative rotation, and local/world rotation delta mixins.
@@ -63,6 +62,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin actor-library-attached-actors
  * @summary Verify AActor::GetAttachedActors and GetAttachedActorsOfClass with direct and recursive child attachments.

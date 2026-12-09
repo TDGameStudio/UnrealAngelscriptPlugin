@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit UWidgetNavigation explicit rules in UWidgetBlueprint::WidgetTree to detect broken target names and self-loop dead ends.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:UMGTreeInspect
- *
- * check-widget-navigation-rules-dead-ends
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-widget-navigation-rules-dead-ends
  * @summary Validates explicit Up, Down, Left, and Right UWidgetNavigation targets against WidgetTree to prevent gamepad focus traps.

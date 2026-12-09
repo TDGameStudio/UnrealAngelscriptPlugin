@@ -1,16 +1,11 @@
 /**
- * @version v1
  * @summary Typedef aliases of class handle types.
- * @topic Language
- * @topic Typedef
- *
- * typedef-handle        // typedef AHolder@ HolderRef can be passed and used to read Value.
- * handle-alias-local    // A HolderRef local can alias a constructed AHolder and read 6.
+ * @topic Language, Typedef, CoreHost, Positive, JIT
  */
+
 /**
  * @begin typedef-handle
  * @summary typedef AHolder@ HolderRef can be passed and used to read Value.
- * @topic Typedef
  */
 class AHolder
 {
@@ -24,10 +19,10 @@ int Read(HolderRef Object)
 	return Object.Value;
 }
 /** @end */
+
 /**
  * @begin handle-alias-local
  * @summary A HolderRef local can alias a constructed AHolder and read 6.
- * @topic Typedef
  */
 class AHolder
 {

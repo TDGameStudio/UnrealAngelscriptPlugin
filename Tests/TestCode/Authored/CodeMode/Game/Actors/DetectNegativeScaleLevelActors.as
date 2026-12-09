@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits all level actors and scene components for negative scale axes that invert winding order and break physics collision.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detect-negative-scale-level-actors
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detect-negative-scale-level-actors
  * @summary Scans actor and scene component scales to classify mirrored, double-negative, and triple-negative scale anomalies into a JSON report.

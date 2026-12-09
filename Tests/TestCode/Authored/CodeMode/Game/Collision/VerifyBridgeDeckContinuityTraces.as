@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Samples a 2D grid of downward traces across bridge spans to detect missing deck collision planks or surface holes.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * verify-bridge-deck-continuity-traces
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin verify-bridge-deck-continuity-traces
  * @summary Probes a 5x3 horizontal grid of downward WorldStatic traces over each BridgeSpan actor to catch deck collision holes.

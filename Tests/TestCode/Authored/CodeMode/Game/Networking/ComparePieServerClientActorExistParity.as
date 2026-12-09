@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Compare replicated actor existence parity between PIE Server and PIE Clients using FNetworkGUID lookups.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * compare-pie-server-client-actor-exist-parity
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin compare-pie-server-client-actor-exist-parity
  * @summary Cross-check Server always-relevant replicated actors against each PIE Client FNetGUIDCache to detect missing or orphaned client actors.

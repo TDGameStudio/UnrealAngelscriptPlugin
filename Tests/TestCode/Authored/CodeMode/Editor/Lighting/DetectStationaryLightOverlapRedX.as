@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects stationary shadow-casting lights exceeding the four-overlap Lightmass red-X channel limit.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detect-stationary-light-overlap-red-x
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detect-stationary-light-overlap-red-x
  * @summary Builds an attenuation-sphere overlap graph across all Stationary shadow-casting local lights and flags any light with four or more overlapping peers.

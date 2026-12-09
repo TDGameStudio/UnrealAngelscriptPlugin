@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Compares UDataTable RowStruct schemas and flags rows that are completely identical to default struct values or use deprecated structs.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:DataTables
- * @topic Cap:FPropertyBridge
- *
- * check-data-table-row-struct-schema-drift
+ * @topic CodeMode, GameHost, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataTables, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-data-table-row-struct-schema-drift
  * @summary Audits UDataTable::GetRowStruct() definitions across tables, counting schema usage and detecting unedited default-initialized rows.

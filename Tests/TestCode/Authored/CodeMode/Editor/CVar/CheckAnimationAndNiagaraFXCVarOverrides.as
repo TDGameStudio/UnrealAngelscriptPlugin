@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits animation and Niagara FX console variables under a.* and fx.* for active overrides, URO settings, and GPU simulation flags.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-animation-and-niagara-fxc-var-overrides
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-animation-and-niagara-fxc-var-overrides
  * @summary Enumerates a.* and fx.* CVars to surface active animation evaluation and Niagara culling or budgeting overrides.

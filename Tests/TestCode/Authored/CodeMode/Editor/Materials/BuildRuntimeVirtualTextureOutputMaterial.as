@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Builds a terrain material writing BaseColor, Roughness, Specular, Normal, and WorldHeight to a RuntimeVirtualTextureOutput expression.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * build-runtime-virtual-texture-output-material
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin build-runtime-virtual-texture-output-material
  * @summary Constructs a landscape UMaterial wired to both standard PBR outputs and a UMaterialExpressionRuntimeVirtualTextureOutput node.

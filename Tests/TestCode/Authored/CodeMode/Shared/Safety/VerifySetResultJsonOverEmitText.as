@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verifies that CodeMode::SetResultJson establishes the canonical structured result alongside interleaved CodeMode::Emit lines.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ResultChannelPrecedence
- *
- * verify-set-result-json-over-emit-text
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ResultChannelPrecedence
  */
+
 /**
  * @begin verify-set-result-json-over-emit-text
  * @summary Emits multiple progress lines via CodeMode::Emit before and after setting structured JSON via CodeMode::SetResultJson.

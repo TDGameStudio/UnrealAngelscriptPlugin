@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits SoundCues with Random variation pools that lack a Modulator node for pitch and volume anti-repetition.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AnimAudioNiagara
- * @topic Cap:ClangAutoBind
- *
- * check-sound-cue-no-modulator-on-random-pools
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-sound-cue-no-modulator-on-random-pools
  * @summary Flags SFX SoundCues containing USoundNodeRandom without a USoundNodeModulator to prevent robotic machine-gunning.

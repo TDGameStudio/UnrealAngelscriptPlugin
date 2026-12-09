@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Measures class family ratios across all registered UClasses by testing IsChildOf against core Actor, Component, Widget, and DataAsset bases.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EngineIntrospection
- *
- * verify-class-family-ratios
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EngineIntrospection
  */
+
 /**
  * @begin verify-class-family-ratios
  * @summary Categorizes every registered UClass into Actor, ActorComponent, UserWidget, DataAsset, Subsystem, or Other families with percentage metrics.

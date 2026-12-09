@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits FTextureSource bit depth and source resolution against cooked MaxTextureSize to flag oversized 16-bit or 8K source art bloating repository storage.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:TexturePixelInspect
- *
- * inspect-texture-source-art-bloat-and-bit-depth
+ * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
  */
+
 /**
  * @begin inspect-texture-source-art-bloat-and-bit-depth
  * @summary Compares FTextureSource raw dimensions and pixel format (TSF_RGBA16/TSF_RGBA16F) against cooked MaxTextureSize to flag repository bloat.

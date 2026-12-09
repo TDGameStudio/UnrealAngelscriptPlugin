@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Evaluates StaticMesh triangle counts and SoundWave durations under /Game/Levels/ConsoleShipping/ against console platform shipping budgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * profile-console-platform-mesh-and-audio-budget
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin profile-console-platform-mesh-and-audio-budget
  * @summary Reads Triangles tags on StaticMeshes and Duration tags on SoundWaves under /Game/Levels/ConsoleShipping/ to flag console budget overruns.

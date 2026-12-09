@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Detects stale or leaked subsystem outer references across PIE world teardown boundaries.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:Subsystems
- * @topic Cap:RuntimeDeepDebug
- *
- * detect-unbound-or-stale-subsystem-references
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:Subsystems, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin detect-unbound-or-stale-subsystem-references
  * @summary Scans UWorldSubsystem and UGameInstanceSubsystem registries for lingering PIE world references and uncleaned delegates.

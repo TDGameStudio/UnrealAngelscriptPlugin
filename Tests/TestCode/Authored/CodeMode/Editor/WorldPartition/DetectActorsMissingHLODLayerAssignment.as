@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects large spatially loaded World Partition actors that are missing HLOD layer assignments or excluded from HLOD generation.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * detect-actors-missing-hlod-layer-assignment
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin detect-actors-missing-hlod-layer-assignment
  * @summary Iterates World Partition actor descriptors and flags large static actors with bounds exceeding 800 cm that lack a valid HLODLayer.

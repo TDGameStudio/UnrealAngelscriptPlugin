@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Queries loaded world actors intersecting a region of interest box and flags actors whose bounds spill far outside the query volume.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * find-intersecting-wp-actors-in-bounds
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin find-intersecting-wp-actors-in-bounds
  * @summary Tests loaded actor bounding boxes against an AABB region of interest and reports intersecting labels and spillover actors.

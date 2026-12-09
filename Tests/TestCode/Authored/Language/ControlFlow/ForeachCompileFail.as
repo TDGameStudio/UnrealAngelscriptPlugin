@@ -1,19 +1,8 @@
 /**
- * @version v1
  * @summary Compile-fail cases for Foreach.
- * @topic Language
- * @topic ControlFlow
- *
- * invalid-foreach-on-int                   // Foreach requires an iterable collection.
- * invalid-foreach-over-integer-literal     // An integer literal is not a foreach range.
- * invalid-foreach-missing-colon            // Foreach header requires a colon before the range.
- * invalid-foreach-element-type-mismatch    // Foreach variable type must accept the range value.
- * invalid-foreach-over-string-literal      // A string literal is not a foreach range.
- * invalid-foreach-missing-next             // An iterable must declare opForNext.
- * invalid-foreach-over-primitive           // Compile-rejection form retained from legacy foreach over primitive.
- * invalid-foreach-missing-begin            // An iterable must declare opForBegin.
- * invalid-foreach-missing-value            // An iterable must declare opForValue.
+ * @topic Language, ControlFlow, CoreHost, CompileFail
  */
+
 /**
  * @begin invalid-foreach-on-int
  * @summary Foreach requires an iterable collection.
@@ -28,6 +17,7 @@ void Test()
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-foreach-over-integer-literal
  * @summary An integer literal is not a foreach range.
@@ -41,6 +31,7 @@ void Test()
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-foreach-missing-colon
  * @summary Foreach header requires a colon before the range.
@@ -55,6 +46,7 @@ void Test()
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-foreach-element-type-mismatch
  * @summary Foreach variable type must accept the range value.
@@ -97,6 +89,7 @@ void Test()
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-foreach-over-string-literal
  * @summary A string literal is not a foreach range.
@@ -110,6 +103,7 @@ void Test()
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-foreach-missing-next
  * @summary An iterable must declare opForNext.
@@ -142,6 +136,7 @@ void Test()
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-foreach-over-primitive
  * @summary Compile-rejection form retained from legacy foreach over primitive.
@@ -155,6 +150,7 @@ void Test()
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-foreach-missing-begin
  * @summary An iterable must declare opForBegin.
@@ -187,6 +183,7 @@ void Test()
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-foreach-missing-value
  * @summary An iterable must declare opForValue.

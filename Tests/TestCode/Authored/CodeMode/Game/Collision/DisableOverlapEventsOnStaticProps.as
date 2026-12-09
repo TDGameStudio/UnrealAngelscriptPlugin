@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Disables unnecessary physics overlap event generation on tagged static decorative props inside an editor transaction.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * disable-overlap-events-on-static-decorative-props
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin disable-overlap-events-on-static-decorative-props
  * @summary Finds DecorativeProp actors with non-trigger primitive components generating overlap events, marks them modified, and disables overlap events.

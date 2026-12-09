@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits AMassSpawner actors in the world to detect oversized spawn counts, missing generators, or overlapping crowd zones.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MassEntity
- *
- * check-mass-spawner-entity-density
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MassEntity
  */
+
 /**
  * @begin check-mass-spawner-entity-density
  * @summary Inspects all AMassSpawner instances for configured entity counts, active spawned totals, and empty entity type lists.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits SoftClassPath references ending in _C across /Game/AI/ and /Game/Abilities/ to detect missing Blueprint class targets before cook.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * detect-missing-soft-class-path-bp-targets
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin detect-missing-soft-class-path-bp-targets
  * @summary Extracts Blueprint generated class soft paths (_C) from AssetRegistry tags under /Game/AI/ and /Game/Abilities/ and validates backing packages exist.

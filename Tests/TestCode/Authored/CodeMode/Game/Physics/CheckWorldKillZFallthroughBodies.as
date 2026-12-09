@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects simulating rigid bodies falling below the playable floor or approaching the world KillZ boundary.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:PhysicsRuntime
- *
- * check-world-kill-z-fallthrough-bodies
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsRuntime
  */
+
 /**
  * @begin check-world-kill-z-fallthrough-bodies
  * @summary Compares every simulating primitive's world Z coordinate and vertical velocity against the world's KillZ threshold to catch level fallthroughs.

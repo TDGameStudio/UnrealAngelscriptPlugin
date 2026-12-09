@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Headless verification of all nineteen explicit UAudioComponent bindings.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, Audio, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin audio-component-playback-and-gain
  * @summary Verifies SetSound, SetAttenuationSettings, Play, Stop, IsPlaying, SetPaused, SetVolumeMultiplier, SetPitchMultiplier, and SetUISound on a spawned actor component.
@@ -76,6 +75,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin audio-component-fades-and-filters
  * @summary Verifies FadeIn, AdjustVolume, FadeOut, and low-pass and high-pass filter controls on UAudioComponent.
@@ -152,6 +152,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin audio-component-typed-parameters
  * @summary Verifies SetBoolParameter, SetFloatParameter, and SetIntParameter on UAudioComponent without crashing under null audio device.

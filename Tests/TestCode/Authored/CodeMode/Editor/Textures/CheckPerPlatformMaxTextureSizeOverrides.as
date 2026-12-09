@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UTexture MaxTextureSize and PerPlatformMaxTextureSize overrides to ensure 4K/8K textures carry proper mobile and console caps.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:TexturePixelInspect
- *
- * check-per-platform-max-texture-size-overrides
+ * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
  */
+
 /**
  * @begin check-per-platform-max-texture-size-overrides
  * @summary Inspects FPerPlatformInt MaxTextureSize overrides for Android and Switch on high-resolution Texture2D assets and flags uncapped assets.

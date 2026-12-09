@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Enforces a Blueprint compiler warning budget across UI and Character folders using BlueprintAudit::CompileWithReport.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * profile-blueprint-compile-warnings-budget
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin profile-blueprint-compile-warnings-budget
  * @summary Compiles Blueprints in /Game/UI and /Game/Characters and flags assets whose warning count exceeds the allowed budget.

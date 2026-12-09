@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Snaps all selected level actors to the active Unreal Editor grid size with undo support.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * snap-selected-actors-to-editor-grid
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin snap-selected-actors-to-editor-grid
  * @summary Reads the current editor grid spacing and quantizes each selected actor's world location to the nearest grid point.

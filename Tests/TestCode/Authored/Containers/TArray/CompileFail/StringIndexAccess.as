@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary String index on TArray is rejected.
- * @topic Containers
- *
- * StringIndexAccess
+ * @topic Containers, TArray, GameHost, CompileFail
  */
+
 /**
  * @begin StringIndexAccess
  * @summary String index on TArray is rejected.
- * @topic Containers
  */
 void StringIndexAccess()
 {

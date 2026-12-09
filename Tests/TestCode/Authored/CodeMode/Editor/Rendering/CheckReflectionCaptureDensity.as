@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits sphere and box reflection capture actor counts and detects redundant captures placed too close together.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-reflection-capture-density
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-reflection-capture-density
  * @summary Counts all reflection captures against a level cubemap budget and flags capture pairs within minimum spacing distance.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits unsaved dirty content and map packages before a cook or submit step and optionally triggers a non-interactive save pass.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- *
- * check-dirty-unsaved-packages-before-build
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-dirty-unsaved-packages-before-build
  * @summary Queries EditorFileUtils::GetDirtyPackages to list unsaved map and content packages and calls EditorFileUtils::SaveDirtyPackages when auto-save is requested.

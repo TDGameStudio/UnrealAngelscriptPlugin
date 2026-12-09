@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies that character USkeletalMesh assets bind valid UPhysicsAssets with non-empty SkeletalBodySetups and bounded ragdoll body counts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * validate-skeletal-mesh-physics-asset-coverage
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin validate-skeletal-mesh-physics-asset-coverage
  * @summary Inspects USkeletalMesh::GetPhysicsAsset() and UPhysicsAsset::SkeletalBodySetups to catch missing physics assets, empty setups, or excessive ragdoll bodies.

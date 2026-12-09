@@ -1,16 +1,11 @@
 /**
- * @version v1
  * @summary Integer modulo by zero triggers a runtime exception.
- * @topic Language
- * @topic Execution
- * @topic RuntimeFail
- *
- * ModuloByZeroIntRuntimeFail // Integer modulo by zero triggers a runtime exception.
+ * @topic Language, Execution, CoreHost, RuntimeFail
  */
+
 /**
  * @begin ModuloByZeroIntRuntimeFail
  * @summary Integer modulo by zero triggers a runtime exception.
- * @topic Language
  */
 int32 RunIntModZero(int32 Denominator)
 {

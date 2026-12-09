@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits exponential height fog actors for duplicate instances and volumetric fog cost parameters.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- *
- * validate-exp-height-fog-configuration
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
+
 /**
  * @begin validate-exp-height-fog-configuration
  * @summary Checks for multiple exponential height fog actors and reads density, start distance, and volumetric fog properties.

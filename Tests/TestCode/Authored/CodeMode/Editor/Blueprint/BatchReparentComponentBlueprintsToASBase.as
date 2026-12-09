@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Batch reparents ActorComponent Blueprints to an AngelScript component base class and recompiles all dependent Actor Blueprints.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:FPropertyBridge
- * @topic Cap:ClangAutoBind
- *
- * batch-reparent-component-blueprints-to-as-base
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:FPropertyBridge, Cap:ClangAutoBind
  */
+
 /**
  * @begin batch-reparent-component-blueprints-to-as-base
  * @summary Reparents component Blueprints under /Game/Components onto an AngelScript base, preserves replication defaults, and recompiles referencers.

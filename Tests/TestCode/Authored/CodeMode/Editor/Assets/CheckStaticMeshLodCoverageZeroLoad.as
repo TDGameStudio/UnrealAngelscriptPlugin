@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Performs a zero-load AssetRegistry tag audit to flag high-polygon StaticMeshes that lack generated LOD levels.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * check-static-mesh-lod-coverage-zero-load
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin check-static-mesh-lod-coverage-zero-load
  * @summary Inspects LODs and Triangles AssetRegistry tags across StaticMesh assets under /Game/ to find dense meshes with only a single LOD.

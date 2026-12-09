@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Inserts a PBR Roughness Clamp [0.04, 0.98] guardrail before MP_Roughness on opaque materials to prevent specular aliasing.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * insert-roughness-min-max-clamp-guardrail
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin insert-roughness-min-max-clamp-guardrail
  * @summary Scans opaque /Game/Materials assets and splices a UMaterialExpressionClamp [0.04, 0.98] before unclamped MP_Roughness inputs.

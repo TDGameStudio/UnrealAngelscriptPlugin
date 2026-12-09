@@ -366,8 +366,10 @@ TEST_CASE("AngelscriptCore.FrameworkTests.LanguageFixtureCorpus.CorpusHasSyntaxC
 		const FString RequiredTags[] = {
 			FString(TEXT("Language/Auto/InferFromLiteral")),
 			FString(TEXT("Language/Class/Constructor")),
+			FString(TEXT("Language/Const/ConstQualifiers")),
 			FString(TEXT("Language/Inheritance/Override")),
 			FString(TEXT("Language/Destructors/ClassDestructor")),
+			FString(TEXT("Language/Properties/VirtualAccessor")),
 			FString(TEXT("Language/Typedef/Alias")),
 			FString(TEXT("Language/Mixin/ClassMixinCompileFail")),
 			FString(TEXT("Language/Interface/Declare")),
@@ -415,6 +417,32 @@ TEST_CASE("AngelscriptCore.FrameworkTests.LanguageFixtureCorpus.CorpusHasSyntaxC
 		CHECK((bHasClassHandleCast));
 		CHECK(!(bHasClassCast));
 	}
+
+TEST_CASE("AngelscriptCore.FrameworkTests.LanguageFixtureCorpus.QueryCasesDiscoversCoreHostTopics", "[FrameworkTests][LanguageFixtureCorpus][Authored][Language]")
+{
+	auto& Code = AngelscriptTest::FAngelscriptTestCode::GetInstance();
+	if (!Code.IsActivated())
+	{
+		Code.ActivateRegistrations();
+	}
+
+	auto CheckNonEmptyQuery = [&Code](std::initializer_list<const TCHAR*> Topics)
+	{
+		AngelscriptTest::FAngelscriptTestCaseQuery Query;
+		for (const TCHAR* Topic : Topics)
+		{
+			Query.RequiredTopics.Add(FString(Topic));
+		}
+		TArray<AngelscriptTest::FAngelscriptTestSourceCase> Cases;
+		REQUIRE(Code.QueryCases(Query, Cases).IsSuccess());
+		CHECK(!Cases.IsEmpty());
+	};
+
+	CheckNonEmptyQuery({ TEXT("Language"), TEXT("CoreHost"), TEXT("Positive") });
+	CheckNonEmptyQuery({ TEXT("Language"), TEXT("CoreHost"), TEXT("CompileFail") });
+	CheckNonEmptyQuery({ TEXT("Language"), TEXT("CoreHost"), TEXT("RuntimeFail") });
+	CheckNonEmptyQuery({ TEXT("Language"), TEXT("CoreHost"), TEXT("Positive"), TEXT("JIT") });
+}
 
 
 #endif // WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS

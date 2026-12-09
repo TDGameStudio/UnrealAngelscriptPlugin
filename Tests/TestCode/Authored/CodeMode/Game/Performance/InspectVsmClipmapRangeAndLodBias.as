@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit Virtual Shadow Map directional clipmap level ranges, resolution bias, and per-clipmap physical page consumption.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-vsm-clipmap-range-and-lod-bias
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-vsm-clipmap-range-and-lod-bias
  * @summary Inspects directional VSM clipmap CVar bounds and per-level page counts to detect oversized clipmap ranges wasting pool capacity.

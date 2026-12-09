@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Hunt leaked UTextureRenderTarget2D and cube render targets in GUObjectArray and total their GPU surface memory footprint.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * hunt-leaked-render-targets-and-canvas
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin hunt-leaked-render-targets-and-canvas
  * @summary Enumerates all live UTextureRenderTarget2D objects in GUObjectArray, estimates uncompressed surface bytes, and flags transient leaks.

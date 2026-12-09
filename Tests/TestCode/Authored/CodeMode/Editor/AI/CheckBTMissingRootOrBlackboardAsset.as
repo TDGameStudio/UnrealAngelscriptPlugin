@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UBehaviorTree assets for missing RootNode, unassigned BlackboardAsset, or incompatible subtree Blackboard hierarchies.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BehaviorTreeInspect
- *
- * check-bt-missing-root-or-blackboard-asset
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BehaviorTreeInspect
  */
+
 /**
  * @begin check-bt-missing-root-or-blackboard-asset
  * @summary Checks every UBehaviorTree under /Game for null RootNode, null BlackboardAsset, and UBTTask_RunBehavior subtrees whose Blackboard is unrelated to the parent tree.

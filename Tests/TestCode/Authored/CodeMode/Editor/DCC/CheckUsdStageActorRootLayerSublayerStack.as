@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits AUsdStageActor instances in the current level for missing root layers, deep sublayer stacks, muted layers, and unresolved external references.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorHybrid
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AssetRegistryTags
- *
- * check-usd-stage-actor-root-layer-sublayer-stack
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AssetRegistryTags
  */
+
 /**
  * @begin check-usd-stage-actor-root-layer-sublayer-stack
  * @summary Inspects every AUsdStageActor root layer and sublayer stack to flag missing files, excessive sublayer depth, and muted layers.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detect replicated actors with high net update frequency despite having static or non-ticking root components.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detect-high-frequency-static-rep-actors
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detect-high-frequency-static-rep-actors
  * @summary Scan replicated actors whose net update frequency is 60 Hz or higher while their root component is static or actor ticking is disabled.

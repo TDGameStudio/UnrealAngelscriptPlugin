@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Recompiles all Blueprints inheriting from classes in a target AngelScript module to verify post-edit compatibility.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * compile-blueprints-dependent-on-as-module
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin compile-blueprints-dependent-on-as-module
  * @summary Reads TargetASModule from CodeMode session state, locates dependent Blueprints, compiles them, and reports any regressions.

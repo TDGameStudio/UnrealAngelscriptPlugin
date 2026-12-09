@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Applies isotropic uniform remeshing to dynamic meshes with sliver triangles to standardize edge lengths for vertex deformation.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GeometryScript
- *
- * remesh-dynamic-mesh-uniform-edge-length
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GeometryScript
  */
+
 /**
  * @begin remesh-dynamic-mesh-uniform-edge-length
  * @summary Evaluates sliver triangle ratios on tagged sculpt meshes and applies ApplyUniformRemesh while preserving sharp feature creases.

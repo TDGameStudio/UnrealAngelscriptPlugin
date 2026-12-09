@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits all primitive components in the level for null material slots that fall back to the default checker material.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-null-primitive-material-slots
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-null-primitive-material-slots
  * @summary Iterates every UPrimitiveComponent material slot and reports actors with unassigned materials and their exact slot indices.

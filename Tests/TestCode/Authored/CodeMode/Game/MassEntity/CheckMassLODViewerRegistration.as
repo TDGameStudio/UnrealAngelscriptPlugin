@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates UMassLODSubsystem registered viewers to detect missing cameras, stale handles, or zero-viewer worlds.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MassCrowd
- *
- * check-mass-lod-viewer-registration
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MassCrowd
  */
+
 /**
  * @begin check-mass-lod-viewer-registration
  * @summary Inspects every FViewerInfo registered in UMassLODSubsystem for valid actor pointers, streaming radii, and FOV sanity.

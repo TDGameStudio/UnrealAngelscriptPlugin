@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Compares current asset DDC key hashes against a saved baseline file to pinpoint which asset classes suffered DDC invalidation churn after a code change.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:DerivedDataCache
- *
- * validate-ddc-key-inval-churn-by-asset-class
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DerivedDataCache
  */
+
 /**
  * @begin validate-ddc-key-inval-churn-by-asset-class
  * @summary Computes current primary DDC keys for sampled /Game/ assets, diffs them against a baseline snapshot on disk, and aggregates invalidation churn per UClass.

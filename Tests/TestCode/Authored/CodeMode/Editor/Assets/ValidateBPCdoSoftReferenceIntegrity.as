@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits Actor Blueprint CDOs using FProperty reflection dumps to verify that serialized /Game/ soft object path properties resolve to existing assets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- *
- * validate-bp-cdo-soft-reference-integrity
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
+
 /**
  * @begin validate-bp-cdo-soft-reference-integrity
  * @summary Queries Actor Blueprint CDOs via AssetRegistry, reads SoftAssetPath editor property text via Reflection, and validates existence with UEditorAssetSubsystem.

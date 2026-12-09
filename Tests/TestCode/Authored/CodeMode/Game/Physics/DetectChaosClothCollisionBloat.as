@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects Chaos Cloth meshes with bloated physics asset collision capsule counts or unnecessary world environment collision enabled.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosCloth
- *
- * detect-chaos-cloth-environment-collision-capsule-bloat
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosCloth
  */
+
 /**
  * @begin detect-chaos-cloth-environment-collision-capsule-bloat
  * @summary Counts collision spheres, tapered capsules, and convexes evaluated per cloth particle alongside bCollideWithEnvironment flags.

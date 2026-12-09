@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit UScrollBox widgets across UUserWidget trees for always-visible scrollbars, wheel lockouts, and heavy child counts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- *
- * check-scroll-box-orientation-and-bar-vis
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-scroll-box-orientation-and-bar-vis
  * @summary Inspects UScrollBox widgets to identify high static child counts that should use UListView virtualization and scrollbar misconfigurations.

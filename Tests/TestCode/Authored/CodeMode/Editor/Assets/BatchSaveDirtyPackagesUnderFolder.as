@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Inspect checked-out packages under /Game/Design via SourceControl and save dirty packages cleanly through EditorFileUtils.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- *
- * batch-save-dirty-packages-under-folder
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
+
 /**
  * @begin batch-save-dirty-packages-under-folder
  * @summary Query /Game/Design packages, inspect SourceControl file state for checked-out assets, and invoke EditorFileUtils::SaveDirtyPackages.

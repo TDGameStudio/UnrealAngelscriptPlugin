@@ -1,11 +1,8 @@
 /**
- * @version v1
  * @summary Class handle casts that compile and fail when executed.
- * @topic Language
- * @topic Casting
- *
- * use-failed-downcast    // write through a null downcast
+ * @topic Language, Casting, CoreHost, RuntimeFail
  */
+
 /**
  * @begin use-failed-downcast
  * @summary A failed downcast is null; writing through it must not succeed.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Duplicates selected actors around a central pivot marker with radial rotational symmetry for circular arenas.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * duplicate-selected-around-radial-symmetry
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin duplicate-selected-around-radial-symmetry
  * @summary Clones the current selection five additional times around a RadialPivot actor, rotating both offset vector and actor yaw by 60-degree increments.

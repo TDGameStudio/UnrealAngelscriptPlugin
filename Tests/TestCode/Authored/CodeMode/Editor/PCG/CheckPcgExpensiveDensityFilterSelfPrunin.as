@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Flags PCG SelfPruning, Distance, and Difference nodes configured with expensive spatial search radii or quadratic pruning modes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:PCGGraph
- *
- * check-pcg-expensive-density-filter-self-prunin
+ * @topic CodeMode, EditorHost, Editor, PCG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PCGGraph
  */
+
 /**
  * @begin check-pcg-expensive-density-filter-self-prunin
  * @summary Inspects UPCGSelfPruningSettings and UPCGDistanceSettings across PCG graphs for oversized radius queries and unoptimized pruning modes.

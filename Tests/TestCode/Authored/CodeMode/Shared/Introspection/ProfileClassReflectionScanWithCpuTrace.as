@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Profiles a full UClass inheritance depth scan inside FCpuProfilerTraceScoped and reports depth histogram metrics.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:DiagnosticsAndLogging
- *
- * profile-class-reflection-scan-with-cpu-trace
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DiagnosticsAndLogging
  */
+
 /**
  * @begin profile-class-reflection-scan-with-cpu-trace
  * @summary Wraps UClass::GetAllClasses hierarchy depth calculation in a CPU profiler trace scope and summarizes deep inheritance chains.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects orphan FSmartObjectClaimHandle entries whose claiming AIController or Pawn is no longer alive in the world.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:SmartObjects
- *
- * detect-orphan-smart-object-claim-handles
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:SmartObjects
  */
+
 /**
  * @begin detect-orphan-smart-object-claim-handles
  * @summary Cross-references USmartObjectSubsystem active claim handles against live world actors to identify unfreed orphan handles.

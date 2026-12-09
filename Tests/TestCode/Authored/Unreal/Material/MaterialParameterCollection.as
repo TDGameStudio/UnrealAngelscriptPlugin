@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Material parameter collection metadata queries and MaterialLibrary runtime parameter safety checks.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, Material, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin mpc-metadata-and-default-queries
  * @summary Querying scalar and vector parameter names, default values, and base collection on an empty transient collection returns expected defaults.
@@ -54,6 +53,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin mpc-kismet-runtime-readwrite-and-isolation
  * @summary MaterialLibrary scalar and vector parameter accessors handle null collections safely without allocating NullRHI collection resources.

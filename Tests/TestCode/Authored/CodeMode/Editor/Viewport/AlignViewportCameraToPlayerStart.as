@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Aligns the active perspective editor viewport camera to the primary PlayerStart eye-height sightline and measures forward visibility clearance.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * align-viewport-camera-to-player-start
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin align-viewport-camera-to-player-start
  * @summary Moves the active perspective viewport to APlayerStart eye height and traces forward to verify initial spawn sightline clearance.

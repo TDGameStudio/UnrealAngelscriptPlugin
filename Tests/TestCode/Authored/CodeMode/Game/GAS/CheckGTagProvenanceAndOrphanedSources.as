@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UGameplayTagsManager tag provenance to categorize INI, DataTable, and Native C++ sources and flag undocumented root namespaces.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GameplayTags
- *
- * check-g-tag-provenance-and-orphaned-sources
+ * @topic CodeMode, GameHost, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GameplayTags
  */
+
 /**
  * @begin check-g-tag-provenance-and-orphaned-sources
  * @summary Queries UGameplayTagsManager::Get() tag source metadata to tally tags by source type and flag tags with missing or orphaned source files.

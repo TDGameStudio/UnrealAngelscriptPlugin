@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Triggers a programmatic Map Check via FEditorDelegates and FMapCheck on the active editor world and harvests resulting MapCheck issues.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * trigger-programmatic-map-check-and-collect-results
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin trigger-programmatic-map-check-and-collect-results
  * @summary Invokes EditorMapCheck::RunMapCheck on the current world, reads resulting MapCheck FMessageLog findings, and summarizes error counts.

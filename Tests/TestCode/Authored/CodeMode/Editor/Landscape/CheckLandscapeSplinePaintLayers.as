@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates that landscape spline segment and control point paint layer names match registered ULandscapeInfo layers.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-landscape-spline-paint-layers
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-landscape-spline-paint-layers
  * @summary Cross-checks ULandscapeSplineSegment and ULandscapeSplineControlPoint LayerName values against ULandscapeInfo registered paint layers.

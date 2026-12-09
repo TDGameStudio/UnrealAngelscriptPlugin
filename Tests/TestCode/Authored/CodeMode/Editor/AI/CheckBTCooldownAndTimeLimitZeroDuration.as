@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UBTDecorator_Cooldown, UBTDecorator_TimeLimit, and UBTTask_Wait nodes for zero, negative, or excessive duration parameters.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BehaviorTreeInspect
- *
- * check-bt-cooldown-and-time-limit-zero-duration
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BehaviorTreeInspect
  */
+
 /**
  * @begin check-bt-cooldown-and-time-limit-zero-duration
  * @summary Scans timing-sensitive decorators and wait tasks across all UBehaviorTree assets to flag non-positive durations or extreme waits above 60 seconds.

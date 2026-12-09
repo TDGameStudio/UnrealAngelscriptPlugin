@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Measure frame synchronization wait and RHI bubble overhead by comparing wall-clock FrameTimeMs against the slowest thread stage.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:RuntimeDeepDebug
- *
- * profile-gpu-sync-and-rhi-bubble
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin profile-gpu-sync-and-rhi-bubble
  * @summary Calculates unexplained sync/present overhead from PerfDebug::GetFrameTimings to flag VSync stalls, swapchain waits, or RHI bubbles.

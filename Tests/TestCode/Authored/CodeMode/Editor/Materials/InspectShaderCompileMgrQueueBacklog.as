@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Queries FShaderCompilingManager to diagnose active shader compilation queue depth, worker utilization, and stalled material jobs.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-shader-compile-mgr-queue-backlog
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-shader-compile-mgr-queue-backlog
  * @summary Snapshots FShaderCompilingManager live pending job counts, worker thread count, and top slow shader map compilations into JSON.

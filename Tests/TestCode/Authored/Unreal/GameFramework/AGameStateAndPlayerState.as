@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Verify APlayerState, AGameStateBase, AGameState, and AGameMode match state APIs in a headless world.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, GameFramework, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin player-state-and-game-state-base
  * @summary Verify APlayerState score/name queries and AGameStateBase player array state.
@@ -45,6 +44,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin game-state-and-game-mode-match-lifecycle
  * @summary Verify AGameState match properties and AGameMode GetMatchState, IsMatchInProgress, StartMatch, and EndMatch.

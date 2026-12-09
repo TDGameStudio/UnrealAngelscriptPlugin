@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit FNamePool block allocation, entry count, and ANSI/Wide string memory consumption to detect dynamic FName leak spam.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-f-name-pool-memory-usage
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-f-name-pool-memory-usage
  * @summary Queries MemoryDebug::GetFNamePoolStats() for total ANSI/Wide entries, block count, and pool MB against runtime thresholds.

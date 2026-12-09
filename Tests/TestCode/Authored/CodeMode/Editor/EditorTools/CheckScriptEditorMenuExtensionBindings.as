@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits all UScriptEditorMenuExtension subclasses to verify valid UToolMenus target anchors, non-empty labels, and callable UFUNCTION bindings.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:ClangAutoBind
- *
- * check-script-editor-menu-extension-bindings
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-script-editor-menu-extension-bindings
  * @summary Enumerates AngelScript UScriptEditorMenuExtension CDOs and checks that each extension targets a registered menu with valid callable functions.

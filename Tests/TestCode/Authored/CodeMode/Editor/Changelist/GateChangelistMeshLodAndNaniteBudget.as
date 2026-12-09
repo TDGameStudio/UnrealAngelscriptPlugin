@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits active changelist StaticMeshes for LOD chain completeness, triangle reduction ratios, and Nanite fallback budgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:MeshDescription
- * @topic Cap:ClangAutoBind
- *
- * gate-changelist-mesh-lod-and-nanite-budget
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:MeshDescription, Cap:ClangAutoBind
  */
+
 /**
  * @begin gate-changelist-mesh-lod-and-nanite-budget
  * @summary Checks LOD0 triangle counts, minimum LOD chain depth, and Nanite fallback relative error on modified changelist StaticMeshes.

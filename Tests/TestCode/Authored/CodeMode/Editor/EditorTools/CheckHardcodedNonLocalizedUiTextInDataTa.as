@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Scans /Game UDataTable assets for FText fields that are CultureInvariant or unbacked by StringTables and therefore bypass localization.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:UMGTreeInspect
- *
- * check-hardcoded-non-localized-ui-text-in-data-ta
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-hardcoded-non-localized-ui-text-in-data-ta
  * @summary Inspects FText columns in /Game DataTables via TextInspector to catch culture-invariant strings and missing localization keys.

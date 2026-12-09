@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Uses FPackageReader on One-File-Per-Actor (__ExternalActors__) packages to verify PKG_ContainsMapData flags and detect orphaned external actor files whose owning map is missing.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:PackageReader
- *
- * validate-pkg-ext-actors-ofpa-header-integrity
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PackageReader
  */
+
 /**
  * @begin validate-pkg-ext-actors-ofpa-header-integrity
  * @summary Scans __ExternalActors__ package files under Content/ via FPackageReader to verify outer world imports exist on disk and package headers carry valid OFPA flags.

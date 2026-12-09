@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UAISenseConfig_Sight and UAISenseConfig_Hearing defaults on Blueprint templates for inverted lose-sight radii, extreme ranges, and unbounded MaxAge.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AIPerceptionInspect
- *
- * check-ai-perception-sight-hearing-budget-def
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AIPerceptionInspect
  */
+
 /**
  * @begin check-ai-perception-sight-hearing-budget-def
  * @summary Inspects SightRadius, LoseSightRadius, PeripheralVisionAngleDegrees, HearingRange, and MaxAge on all Blueprint UAIPerceptionComponent templates under /Game.

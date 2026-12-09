@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UBlackboardData Parent inheritance graphs for circular parent links and inheritance chains exceeding the depth limit.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BlackboardInspect
- *
- * check-bb-parent-chain-depth-and-circular-links
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BlackboardInspect
  */
+
 /**
  * @begin check-bb-parent-chain-depth-and-circular-links
  * @summary Walks UBlackboardData::Parent pointers across all /Game Blackboards to flag circular parent chains and hierarchies deeper than 3 ancestors.

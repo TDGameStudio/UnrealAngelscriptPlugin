@@ -2,6 +2,7 @@
 #include "Framework/Catalog/AngelscriptTestCodeRegistration.h"
 #include "Framework/Source/AngelscriptTestSourceParser.h"
 
+#include "Algo/Reverse.h"
 #include "Async/ParallelFor.h"
 #include "Containers/Map.h"
 #include "Containers/Set.h"
@@ -43,6 +44,69 @@ bool HasAllTopics(TConstArrayView<FString> Topics, TConstArrayView<FString> Requ
 			return false;
 		}
 	}
+	return true;
+}
+
+bool HasEffectiveTopic(
+	TConstArrayView<FString> FileTopics,
+	TConstArrayView<FString> VersionTopics,
+	const FString& TargetTopic)
+{
+	const auto MatchesTarget = [&TargetTopic](const FString& Topic)
+	{
+		return Topic.Equals(TargetTopic, ESearchCase::IgnoreCase);
+	};
+	return FileTopics.ContainsByPredicate(MatchesTarget)
+		|| VersionTopics.ContainsByPredicate(MatchesTarget);
+}
+
+bool MatchesCaseQuery(
+	const FAngelscriptTestSourceCase& SourceCase,
+	const FAngelscriptTestCaseQuery& Query)
+{
+	const FAngelscriptTestFileMeta& FileMeta = SourceCase.GetFileMeta();
+	if (!Query.FileTagPrefix.IsEmpty()
+		&& !FileMeta.Tag.StartsWith(Query.FileTagPrefix, ESearchCase::IgnoreCase))
+	{
+		return false;
+	}
+
+	const TConstArrayView<FString> FileTopics = FileMeta.Topics;
+	const TConstArrayView<FString> VersionTopics = SourceCase.GetVersionMeta().Topics;
+
+	for (const FString& RequiredTopic : Query.RequiredTopics)
+	{
+		if (!HasEffectiveTopic(FileTopics, VersionTopics, RequiredTopic))
+		{
+			return false;
+		}
+	}
+
+	if (!Query.AnyTopics.IsEmpty())
+	{
+		bool bMatchedAny = false;
+		for (const FString& AnyTopic : Query.AnyTopics)
+		{
+			if (HasEffectiveTopic(FileTopics, VersionTopics, AnyTopic))
+			{
+				bMatchedAny = true;
+				break;
+			}
+		}
+		if (!bMatchedAny)
+		{
+			return false;
+		}
+	}
+
+	for (const FString& ExcludedTopic : Query.ExcludedTopics)
+	{
+		if (HasEffectiveTopic(FileTopics, VersionTopics, ExcludedTopic))
+		{
+			return false;
+		}
+	}
+
 	return true;
 }
 }
@@ -217,7 +281,7 @@ FAngelscriptTestStatus FAngelscriptTestCode::ActivateRegistrations(
 					continue;
 				}
 				const FString RelPath = NormPath.Mid(NormalizedRoot.Len());
-				if (RelPath.StartsWith(TEXT("Suites/"), ESearchCase::IgnoreCase))
+				if (RelPath.StartsWith(TEXT("TestSuite/"), ESearchCase::IgnoreCase))
 				{
 					continue;
 				}
@@ -567,6 +631,118 @@ FAngelscriptTestStatus FAngelscriptTestCode::FindFiles(
 		return Left.Tag.Compare(Right.Tag, ESearchCase::CaseSensitive) < 0;
 	});
 	OutFiles = MoveTemp(Matches);
+	return FAngelscriptTestStatus::Success();
+}
+
+FAngelscriptTestStatus FAngelscriptTestCode::QueryCases(
+	const FAngelscriptTestCaseQuery& Query,
+	TArray<FAngelscriptTestSourceCase>& OutCases) const
+{
+	if (!Data->bActivated)
+	{
+		return FAngelscriptTestStatus::Failure(MakeCodeError(
+			TEXT("NotActivated"),
+			TEXT("The code database has not completed activation.")));
+	}
+	if (!Data->RegistrationErrors.IsEmpty())
+	{
+		return FAngelscriptTestStatus::Failure(Data->RegistrationErrors);
+	}
+
+	TArray<FAngelscriptTestSourceCase> Matches;
+	for (const TPair<FString, FData::FFileEntry>& FileEntry : Data->FilesByTag)
+	{
+		if (!Query.FileTagPrefix.IsEmpty()
+			&& !FileEntry.Key.StartsWith(Query.FileTagPrefix, ESearchCase::IgnoreCase))
+		{
+			continue;
+		}
+		for (const TPair<FString, FAngelscriptTestSourceCase>& CaseEntry : FileEntry.Value.CasesByVersion)
+		{
+			if (MatchesCaseQuery(CaseEntry.Value, Query))
+			{
+				Matches.Add(CaseEntry.Value);
+			}
+		}
+	}
+
+	Matches.Sort([](const FAngelscriptTestSourceCase& Left, const FAngelscriptTestSourceCase& Right)
+	{
+		const int32 FileCmp = Left.GetFileMeta().Tag.Compare(
+			Right.GetFileMeta().Tag,
+			ESearchCase::CaseSensitive);
+		if (FileCmp != 0)
+		{
+			return FileCmp < 0;
+		}
+		return Left.GetVersionMeta().Tag.Compare(
+			Right.GetVersionMeta().Tag,
+			ESearchCase::CaseSensitive) < 0;
+	});
+	OutCases = MoveTemp(Matches);
+	return FAngelscriptTestStatus::Success();
+}
+
+FAngelscriptTestStatus FAngelscriptTestCode::GetReloadChain(
+	FStringView FileTag,
+	FStringView LeafVersionTag,
+	TArray<FAngelscriptTestSourceCase>& OutChain) const
+{
+	if (!Data->bActivated)
+	{
+		return FAngelscriptTestStatus::Failure(MakeCodeError(
+			TEXT("NotActivated"),
+			TEXT("The code database has not completed activation."),
+			FileTag,
+			LeafVersionTag));
+	}
+	const FData::FFileEntry* File = Data->FilesByTag.Find(FString(FileTag));
+	if (File == nullptr)
+	{
+		return FAngelscriptTestStatus::Failure(MakeCodeError(
+			TEXT("UnknownFileTag"),
+			TEXT("The requested file Tag is not present in the code database."),
+			FileTag,
+			LeafVersionTag));
+	}
+
+	TArray<FAngelscriptTestSourceCase> Reversed;
+	TSet<FString> Visited;
+	FString CurrentTag(LeafVersionTag);
+	while (!CurrentTag.IsEmpty())
+	{
+		if (Visited.Contains(CurrentTag))
+		{
+			return FAngelscriptTestStatus::Failure(MakeCodeError(
+				TEXT("ReloadChainCycle"),
+				TEXT("Detected a cycle while resolving @parent reload chain."),
+				FileTag,
+				CurrentTag));
+		}
+		Visited.Add(CurrentTag);
+
+		const FAngelscriptTestSourceCase* CurrentCase = File->CasesByVersion.Find(CurrentTag);
+		if (CurrentCase == nullptr)
+		{
+			return FAngelscriptTestStatus::Failure(MakeCodeError(
+				TEXT("UnknownVersionTag"),
+				TEXT("The requested version Tag is not present in the file."),
+				FileTag,
+				CurrentTag));
+		}
+		Reversed.Add(*CurrentCase);
+		if (CurrentCase->GetVersionMeta().Parent.IsSet())
+		{
+			CurrentTag = CurrentCase->GetVersionMeta().Parent.GetValue();
+		}
+		else
+		{
+			CurrentTag.Reset();
+		}
+	}
+
+	Algo::Reverse(Reversed);
+	OutChain = MoveTemp(Reversed);
 	return FAngelscriptTestStatus::Success();
 }
 

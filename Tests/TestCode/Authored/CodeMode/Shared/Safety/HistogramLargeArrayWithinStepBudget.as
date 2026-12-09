@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Aggregates a 4096-entry float TArray into deterministic histogram buckets and anomaly counts within step budgets.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ContainerBoundary
- *
- * histogram-large-array-within-step-budget
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ContainerBoundary
  */
+
 /**
  * @begin histogram-large-array-within-step-budget
  * @summary Generates 4096 deterministic draw-cost samples, classifies them into four latency buckets, and emits summary JSON within step limits.

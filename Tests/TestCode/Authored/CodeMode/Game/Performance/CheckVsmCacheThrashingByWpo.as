@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit Virtual Shadow Map cache thrashing caused by World Position Offset primitives lacking WPO shadow distance cutoffs.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-vsm-cache-thrashing-by-wpo
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-vsm-cache-thrashing-by-wpo
  * @summary Cross-references VSMDebug WPO invalidation counters with component WPO disable distances to quantify shadow cache thrashing.

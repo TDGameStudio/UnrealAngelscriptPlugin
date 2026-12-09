@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verify match phase state-machine health across AGameMode and AGameState to detect stuck lobby waits or runaway overtime timers.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * verify-match-phase-state-machine-transitions
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin verify-match-phase-state-machine-transitions
  * @summary Inspects current match state name, elapsed phase seconds, and ready player count via MatchDebug to flag stalled WaitingToStart or WaitingPostMatch phases.

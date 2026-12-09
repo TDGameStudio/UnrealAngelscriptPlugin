@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Blocks changelist submission if newly created or modified UObjectRedirector assets remain unfixed in the active CL.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:AssetRegistryTags
- *
- * gate-cl-stale-redirector-introduction
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:AssetRegistryTags
  */
+
 /**
  * @begin gate-cl-stale-redirector-introduction
  * @summary Scans active changelist packages for UObjectRedirector entries and counts live referencers blocking cleanup.

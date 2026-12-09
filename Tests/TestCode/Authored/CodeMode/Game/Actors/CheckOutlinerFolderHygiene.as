@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits World Outliner folder organization to detect ungrouped root-level actors, overly deep folder paths, and single-actor folders.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-outliner-folder-hygiene
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-outliner-folder-hygiene
  * @summary Inspects AActor folder paths across the editor world to compute folder depth violations, root-level actor counts, and folder histograms.

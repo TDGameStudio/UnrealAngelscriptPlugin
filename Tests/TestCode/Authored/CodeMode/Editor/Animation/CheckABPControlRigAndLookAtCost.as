@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits expensive skeletal control, ControlRig, IK, and RigidBody AnimGraph nodes for missing LODThreshold culling.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- * @topic Cap:BPGraph
- *
- * check-abp-control-rig-and-look-at-cost
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara, Cap:BPGraph
  */
+
 /**
  * @begin check-abp-control-rig-and-look-at-cost
  * @summary Counts UAnimGraphNode_SkeletalControlBase and UAnimGraphNode_ControlRig nodes in UAnimBlueprint graphs and flags nodes with LODThreshold == INDEX_NONE.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit runtime skeletal mesh components for always-tick-pose settings combined with every-frame ticking on non-player meshes.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AnimRuntime
- *
- * check-skel-mesh-tick-pose-options
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimRuntime
  */
+
 /**
  * @begin check-skel-mesh-tick-pose-options
  * @summary Inspects all USkeletalMeshComponents for AlwaysTickPoseAndRefreshBones and zero tick interval on non-player actors.

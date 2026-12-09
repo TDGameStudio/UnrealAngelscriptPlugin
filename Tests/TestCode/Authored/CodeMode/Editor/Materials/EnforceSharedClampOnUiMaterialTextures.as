@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Enforces Shared:Clamp sampler mode on all TextureSample expressions inside MD_UI materials to prevent UI atlas edge bleeding.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MaterialEditing
- *
- * enforce-shared-clamp-on-ui-material-textures
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MaterialEditing
  */
+
 /**
  * @begin enforce-shared-clamp-on-ui-material-textures
  * @summary Audits MD_UI materials under /Game/UI and updates TextureSample SamplerSource to SSM_Clamp_WorldGroupSettings before recompiling.

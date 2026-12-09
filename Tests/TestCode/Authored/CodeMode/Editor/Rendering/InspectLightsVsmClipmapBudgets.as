@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits shadow-casting local and directional lights in the active level against Virtual Shadow Map physical page pool budgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * inspect-lights-vsm-clipmap-budgets
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin inspect-lights-vsm-clipmap-budgets
  * @summary Evaluates shadow-casting PointLight and SpotLight attenuation radii and counts movable local lights that strain the VSM page pool.

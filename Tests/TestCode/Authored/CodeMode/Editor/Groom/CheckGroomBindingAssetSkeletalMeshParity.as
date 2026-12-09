@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UGroomBindingAsset source and target skeletal mesh references for missing links and LOD count parity.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GroomInspect
- *
- * check-groom-binding-asset-skeletal-mesh-parity
+ * @topic CodeMode, EditorHost, Editor, Groom, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GroomInspect
  */
+
 /**
  * @begin check-groom-binding-asset-skeletal-mesh-parity
  * @summary Inspects all project UGroomBindingAsset files to verify non-null Groom, valid source/target USkeletalMesh references, and matching LOD counts.

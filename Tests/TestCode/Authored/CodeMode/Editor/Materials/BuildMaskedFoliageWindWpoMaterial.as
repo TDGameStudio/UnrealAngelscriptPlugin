@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Builds a two-sided masked foliage material with subsurface leaf tint and vertex-weighted wind World Position Offset animation.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * build-masked-foliage-wind-wpo-material
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin build-masked-foliage-wind-wpo-material
  * @summary Constructs a BLEND_Masked MSM_TwoSidedFoliage UMaterial with opacity mask, subsurface color, and Sine-driven wind WPO masked by VertexColor.

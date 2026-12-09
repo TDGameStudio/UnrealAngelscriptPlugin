@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits field of view and near/far clip plane settings across all open editor viewport clients to detect Z-fighting or distortion risks.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * check-viewport-camera-fov-clip-planes
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-viewport-camera-fov-clip-planes
  * @summary Inspects every FLevelEditorViewportClient in GEditor for extreme FOV values or dangerously small near clip planes.

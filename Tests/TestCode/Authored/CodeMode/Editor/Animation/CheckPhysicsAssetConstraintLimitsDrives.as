@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits PhysicsAsset constraint setups for unlocked linear axes, unrestricted angular swings, and disabled projection.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-physics-asset-constraint-limits-drives
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-physics-asset-constraint-limits-drives
  * @summary Inspects UPhysicsAsset ConstraintSetup FConstraintInstance linear and angular motion limits to prevent unstable or stretching ragdoll joints.

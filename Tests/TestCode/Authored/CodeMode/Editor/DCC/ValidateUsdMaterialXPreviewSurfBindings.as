@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits USD stage mesh prims for unbound material slots, missing UsdPreviewSurface textures, and MaterialX fallback assignments.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * validate-usd-material-x-preview-surf-bindings
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin validate-usd-material-x-preview-surf-bindings
  * @summary Inspects UsdShade material bindings on all AUsdStageActor mesh prims to detect unbound slots, unresolved texture URIs, and default grey fallbacks.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verifies that Actor Blueprint CDOs under the Interactables folder implement the required gameplay UInterface contract.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BlueprintClass
- *
- * check-blueprint-cdo-interface-implementation
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BlueprintClass
  */
+
 /**
  * @begin check-blueprint-cdo-interface-implementation
  * @summary Checks Actor Blueprint CDOs in /Game/Gameplay/Interactables for compliance with UGameplayTagAssetInterface contracts.

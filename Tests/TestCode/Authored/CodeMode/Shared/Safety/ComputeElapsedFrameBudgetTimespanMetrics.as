@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Converts frame budget ceilings into FTimespan intervals and reports exact over-budget frame timing deltas.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:DeterministicReporting
- *
- * compute-elapsed-frame-budget-timespan-metrics
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DeterministicReporting
  */
+
 /**
  * @begin compute-elapsed-frame-budget-timespan-metrics
  * @summary Compares simulated frame durations against a 16.67ms FTimespan ceiling and aggregates overrun totals cleanly.

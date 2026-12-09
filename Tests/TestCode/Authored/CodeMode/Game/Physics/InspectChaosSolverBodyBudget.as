@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects Chaos FPBDRigidsSolver active, sleeping, kinematic, and static particle counts against runtime frame budgets.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosPhysics
- *
- * inspect-chaos-solver-active-and-sleeping-budget
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics
  */
+
 /**
  * @begin inspect-chaos-solver-active-and-sleeping-budget
  * @summary Queries the world's FPhysScene Chaos FPBDRigidsSolver particle pools to report active rigid body ratios and flag budget overruns.

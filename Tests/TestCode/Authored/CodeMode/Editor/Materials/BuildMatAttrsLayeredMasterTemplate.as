@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Builds a layered master material template using MakeMaterialAttributes, BlendMaterialAttributes, and BreakMaterialAttributes into MP_MaterialAttributes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * build-mat-attrs-layered-master-template
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin build-mat-attrs-layered-master-template
  * @summary Constructs a bUseMaterialAttributes UMaterial blending Base and Overlay MakeMaterialAttributes structs with a mask parameter.

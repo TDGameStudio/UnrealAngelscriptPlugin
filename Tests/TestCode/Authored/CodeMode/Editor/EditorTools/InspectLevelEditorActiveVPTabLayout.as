@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Queries FLevelEditorModule for the active level viewport tab, active layout identifier, and viewport hosting integrity.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * inspect-level-editor-active-viewport-tab-and-layout
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin inspect-level-editor-active-viewport-tab-and-layout
  * @summary Inspects FLevelEditorModule to verify the primary level viewport tab, active tab label, and docked panel count.

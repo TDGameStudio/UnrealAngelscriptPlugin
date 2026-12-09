@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits active AGameplayCueNotify_Actor instances for desynchronized Niagara VFX and AudioComponent playback states.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GAS
- * @topic Cap:AnimAudioNiagara
- *
- * check-gameplay-cue-vfx-sfx-desync
+ * @topic CodeMode, GameHost, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GAS, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-gameplay-cue-vfx-sfx-desync
  * @summary Inspects instanced GameplayCue actors to catch silent active VFX, orphaned looping audio after VFX completion, or detached cue actors left at world origin.

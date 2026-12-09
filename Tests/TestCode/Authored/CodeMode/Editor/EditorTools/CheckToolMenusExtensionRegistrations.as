@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UToolMenus menu, section, and entry registrations to detect duplicate entry names, empty labels, and missing tooltips.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:ClangAutoBind
- *
- * check-tool-menus-extension-registrations
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-tool-menus-extension-registrations
  * @summary Inspects UToolMenus::Get() registered menus and sections for duplicate command names, missing tooltips, and broken parent menu links.

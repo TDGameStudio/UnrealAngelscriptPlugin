@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit non-interactive widgets in UWidgetBlueprint::WidgetTree that are misconfigured as Visible and block Slate raycasts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:UMGTreeInspect
- *
- * check-raycast-blocking-visibility-misconfig
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-raycast-blocking-visibility-misconfig
  * @summary Identifies passive display and container widgets set to ESlateVisibility::Visible instead of HitTestInvisible or SelfHitTestInvisible.

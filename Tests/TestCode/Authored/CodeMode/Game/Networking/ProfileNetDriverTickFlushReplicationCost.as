@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Profile UNetDriver server tick flush rate and replication consider-list volume against NetServerMaxTickRate.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * profile-net-driver-tick-flush-replication-cost
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin profile-net-driver-tick-flush-replication-cost
  * @summary Capture UNetDriver server tick budget, elapsed net time, and NetworkObjectList size to diagnose server replication stalls.

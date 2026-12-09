@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Walks USceneComponent parent chains on every world actor to measure attachment nesting depth and flag deep component trees.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-scene-hierarchy-depth
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-scene-hierarchy-depth
  * @summary Computes maximum USceneComponent::GetAttachParent chain depth per actor and reports any actor exceeding a nesting depth of five.

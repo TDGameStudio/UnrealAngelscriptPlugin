@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Flattens single-child empty intermediate actors under Datasmith roots by reparenting leaf mesh actors directly to the root with world transform preservation.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * flatten-datasmith-redundant-transform-nodes
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin flatten-datasmith-redundant-transform-nodes
  * @summary Finds Datasmith leaf StaticMeshActors attached through chains of empty single-child wrappers and reparents them directly to the top Datasmith root actor.

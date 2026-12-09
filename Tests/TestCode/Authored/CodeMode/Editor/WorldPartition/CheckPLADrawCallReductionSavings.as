@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Calculates estimated draw-call savings delivered by APackedLevelActor ISM instancing versus unpacked StaticMeshComponents.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-pla-draw-call-reduction-savings
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-pla-draw-call-reduction-savings
  * @summary Sums unpacked versus packed base-pass draw calls across every APackedLevelActor and highlights assemblies with negligible savings.

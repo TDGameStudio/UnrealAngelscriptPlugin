@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Expand native and Blueprint subclasses of UActorComponent via IAssetRegistry::GetDerivedClassNames while excluding USceneComponent branches.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * expand-derived-class-hierarchy-registry
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin expand-derived-class-hierarchy-registry
  * @summary Query non-scene UActorComponent subclasses using GetDerivedClassNames with an exclusion set and separate native vs Blueprint classes.

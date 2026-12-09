@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Samples UCurveFloat assets across a uniform time grid using GetFloatValue to catch negative gameplay multipliers and flat curves.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:CurveAuthoring
- *
- * check-curve-float-out-of-range-gameplay-values
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CurveAuthoring
  */
+
 /**
  * @begin check-curve-float-out-of-range-gameplay-values
  * @summary Evaluates /Game/Curves/Combat UCurveFloat assets at 21 sample points to detect negative values or degenerate flat zero curves.

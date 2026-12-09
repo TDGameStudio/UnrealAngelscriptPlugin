@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Captures a ConfigSettingsToolset baseline snapshot across core INI files in session memory and diffs subsequent edits for policy drift.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * config-settings-toolset-snapshot-diff-and-policy-gate
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin config-settings-toolset-snapshot-diff-and-policy-gate
  * @summary Stores or compares a session baseline of critical project config keys across DefaultEngine.ini and DefaultGame.ini to gate config drift.

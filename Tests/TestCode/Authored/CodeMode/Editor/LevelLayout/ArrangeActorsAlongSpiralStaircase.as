@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Positions tagged stair-step actors into an ascending spiral staircase with uniform riser height and angular step.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * arrange-actors-along-spiral-staircase
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin arrange-actors-along-spiral-staircase
  * @summary Places each SpiralStep actor at an incremental yaw, constant radial distance from the central column, and fixed riser elevation.

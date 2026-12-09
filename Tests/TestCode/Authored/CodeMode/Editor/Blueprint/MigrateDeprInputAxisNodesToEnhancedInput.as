@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Migrates legacy InputAction event nodes in PlayerController and Pawn Blueprints to Enhanced Input action event nodes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:ClangAutoBind
- *
- * migrate-depr-input-axis-nodes-to-enhanced-input
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:ClangAutoBind
  */
+
 /**
  * @begin migrate-depr-input-axis-nodes-to-enhanced-input
  * @summary Replaces legacy UK2Node_InputAction nodes with UK2Node_EnhancedInputAction mapped to UInputAction assets and reports unmapped actions.

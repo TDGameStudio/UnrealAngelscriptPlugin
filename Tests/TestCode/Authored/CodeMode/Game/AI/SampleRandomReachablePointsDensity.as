@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Samples random reachable navigation points around combat arenas to measure navigable density and spot trapped islands.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:Navigation
- *
- * sample-random-reachable-points-density
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:Navigation
  */
+
 /**
  * @begin sample-random-reachable-points-density
  * @summary Runs repeated GetRandomReachablePointInRadius probes around CombatZone anchors to quantify navigable area spread.

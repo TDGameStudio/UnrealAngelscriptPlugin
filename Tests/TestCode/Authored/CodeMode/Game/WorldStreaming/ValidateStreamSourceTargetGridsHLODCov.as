@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UWorldPartitionStreamingSourceComponent target grids and HLOD layer references against registered runtime spatial hash grids.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * validate-stream-source-target-grids-hlod-cov
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin validate-stream-source-target-grids-hlod-cov
  * @summary Validates TargetGrids and TargetHLODLayers on runtime streaming source components via WorldPartitionRuntimeDebug to catch misspelled grid names.

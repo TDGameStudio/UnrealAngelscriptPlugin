@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects deeply interpenetrating static mesh actors using shrunken bounding-box overlap queries to reduce physics solver waste.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detect-overlapping-static-collision-bounds
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detect-overlapping-static-collision-bounds
  * @summary Runs OverlapMultiByChannel with inset bounding boxes for StaticMeshActor instances to flag heavily overlapping static colliders.

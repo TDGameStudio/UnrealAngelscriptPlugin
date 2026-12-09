@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit active USceneCaptureComponent2D instances and their assigned UTextureRenderTarget2D surfaces for excessive runtime VRAM usage.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * inspect-proc-mesh-and-render-targets
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin inspect-proc-mesh-and-render-targets
  * @summary Enumerates scene capture components in the live world, computes estimated render target pixel footprints, and flags high-cost live captures.

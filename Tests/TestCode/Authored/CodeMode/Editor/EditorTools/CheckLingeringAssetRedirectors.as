@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits lingering UObjectRedirector assets under /Game and classifies them into zero-referencer orphans versus active redirectors.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-lingering-asset-redirectors
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-lingering-asset-redirectors
  * @summary Queries AssetRegistry for ObjectRedirector assets and checks referencers to separate safe-to-delete orphans from active fixup targets.

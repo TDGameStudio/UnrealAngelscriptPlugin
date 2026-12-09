@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Automates migrating Blueprint variables and SwitchEnum nodes from a legacy UserDefinedEnum to a native AngelScript UEnum.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:ClangAutoBind
- *
- * migrate-user-defined-enum-to-native-as-enum
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:ClangAutoBind
  */
+
 /**
  * @begin migrate-user-defined-enum-to-native-as-enum
  * @summary Rebinds member variables and UK2Node_SwitchEnum nodes from a UserDefinedEnum to a native AngelScript UEnum and recompiles consumers.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Texture2D MipGenSettings and LODGroup assignments to flag world textures missing mipmaps or miscategorized as UI textures.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:TexturePixelInspect
- *
- * check-texture-mip-gen-and-lod-group-settings
+ * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
  */
+
 /**
  * @begin check-texture-mip-gen-and-lod-group-settings
  * @summary Scans world and character Texture2D assets for TMGS_NoMipmaps or TEXTUREGROUP_UI assignments that cause aliasing and VRAM spikes.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits arrive and leave tangent magnitudes on USplineComponent points to catch oversized tangents that induce S-loops or kinks.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-spline-tangent-length-outliers
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-spline-tangent-length-outliers
  * @summary Compares arrive and leave tangent vector lengths against adjacent chord lengths and flags tangents exceeding 2.5x segment length or sharp direction kinks.

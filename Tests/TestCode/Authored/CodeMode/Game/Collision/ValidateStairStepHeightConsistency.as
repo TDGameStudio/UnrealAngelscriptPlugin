@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Steps along tagged staircase actors with closely spaced vertical traces to verify step riser heights stay within character step-up limits.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * validate-stair-step-height-consistency
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin validate-stair-step-height-consistency
  * @summary Probes elevation deltas along Staircase actors every 15 cm and flags riser jumps exceeding the 35 cm max step height.

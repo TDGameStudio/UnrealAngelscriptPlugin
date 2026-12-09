@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Builds an 8-slot action hotbar WidgetBlueprint with skill icons, cooldown progress overlays, keybind labels, and stack count badges.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * build-hotbar-skill-cooldown-slots-grid
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin build-hotbar-skill-cooldown-slots-grid
  * @summary Creates WBP_HUD_SkillHotbar anchored at bottom-center with a UUniformGridPanel of eight interactive skill cells and exposes each cooldown widget as a variable.

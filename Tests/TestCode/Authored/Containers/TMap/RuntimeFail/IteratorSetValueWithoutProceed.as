@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary SetValue before Proceed throws Iterator out of bounds.
- * @topic Containers
- *
- * IteratorSetValueWithoutProceed
+ * @topic Containers, TMap, GameHost, RuntimeFail
  */
+
 /**
  * @begin IteratorSetValueWithoutProceed
  * @summary SetValue before Proceed throws Iterator out of bounds.
- * @topic Containers
  */
 void IteratorSetValueWithoutProceed()
 {

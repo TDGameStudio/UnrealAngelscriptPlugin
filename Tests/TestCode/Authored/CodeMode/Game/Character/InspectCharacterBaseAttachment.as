@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit character movement base attachments and dynamic platform velocities to detect stale bases or physics-platform drift.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:CharacterMovement
- *
- * inspect-character-base-attachment
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CharacterMovement
  */
+
 /**
  * @begin inspect-character-base-attachment
  * @summary Inspects GetMovementBase and base actor mobility/velocity for every character standing on dynamic or simulating platforms.

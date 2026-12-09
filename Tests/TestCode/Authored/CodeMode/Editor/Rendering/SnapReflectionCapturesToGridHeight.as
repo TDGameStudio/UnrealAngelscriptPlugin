@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Snaps off-grid reflection capture actor heights to a uniform vertical grid increment with undoable transactions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * snap-reflection-captures-to-grid-height
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin snap-reflection-captures-to-grid-height
  * @summary Rounds reflection capture Z coordinates to the nearest 50 cm grid step using Modify() for clean cubemap alignment.

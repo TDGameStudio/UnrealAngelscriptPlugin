@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Instrument a multi-pass runtime actor and primitive census with Unreal Insights CPU profiler scopes to measure scan overhead.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:Profiling
- *
- * capture-scoped-cpu-profiler-actor-scan
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:Profiling
  */
+
 /**
  * @begin capture-scoped-cpu-profiler-actor-scan
  * @summary Emits nested FCpuProfilerTraceScoped markers around actor enumeration and primitive component inspection while reporting world timing context.

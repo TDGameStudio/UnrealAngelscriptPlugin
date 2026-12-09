@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Classifies opacity mask alpha channels as hard binary vs soft gradient via FTextureSource::LockMipReadOnly to convert misconfigured translucent materials to masked.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:TexturePixelInspect
- *
- * check-alpha-mask-binary-vs-soft-gradient
+ * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
  */
+
 /**
  * @begin check-alpha-mask-binary-vs-soft-gradient
  * @summary Measures intermediate alpha pixel ratios (10 < A < 245) on foliage and decal opacity maps to identify binary masks wasting translucent sorting.

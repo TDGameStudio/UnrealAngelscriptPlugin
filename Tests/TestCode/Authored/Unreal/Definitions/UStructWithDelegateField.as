@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary USTRUCT holding a dynamic single-cast delegate UPROPERTY field.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, Definitions, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin ustruct-single-delegate-field
  * @summary Bind and execute dynamic single-cast delegate fields stored in USTRUCT instances.

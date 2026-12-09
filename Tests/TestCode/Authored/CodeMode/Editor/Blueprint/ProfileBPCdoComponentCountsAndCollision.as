@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits Actor Blueprint CDO primitive components for excessive component counts and unnecessary overlap event generation.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * profile-bp-cdo-component-counts-and-collision
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin profile-bp-cdo-component-counts-and-collision
  * @summary Inspects UPrimitiveComponent subobjects on Actor Blueprint CDOs to flag bloated component counts and widespread GenerateOverlapEvents defaults.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits CameraRig_Rail and CameraRig_Crane actors for attached CineCameras, spline lengths, and arm extensions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- * @topic Cap:LightingBake
- *
- * check-camera-rig-rail-crane-readiness
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:LightingBake
  */
+
 /**
  * @begin check-camera-rig-rail-crane-readiness
  * @summary Validates placed ACameraRig_Rail and ACameraRig_Crane actors for empty rigs with no attached CineCameraActor, zero-length rails, or extreme crane arms.

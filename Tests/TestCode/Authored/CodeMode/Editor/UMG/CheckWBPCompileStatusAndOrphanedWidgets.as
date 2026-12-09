@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit UWidgetBlueprint compile status and detect orphaned UWidget objects stranded outside the RootWidget hierarchy.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:UMGTreeInspect
- *
- * check-wbp-compile-status-and-orphaned-widgets
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-wbp-compile-status-and-orphaned-widgets
  * @summary Compares UWidgetTree::AllWidgets against widgets reachable from RootWidget and flags compile errors or warnings.

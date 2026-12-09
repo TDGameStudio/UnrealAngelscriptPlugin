@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates every FBlackboardKeySelector on UBehaviorTree nodes against the assigned UBlackboardData for missing keys or type mismatches.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BehaviorTreeInspect
- *
- * check-bt-blackboard-key-selector-mismatches
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BehaviorTreeInspect
  */
+
 /**
  * @begin check-bt-blackboard-key-selector-mismatches
  * @summary Inspects FBlackboardKeySelector properties on all tasks, decorators, and services in UBehaviorTree assets and checks key existence and UBlackboardKeyType compatibility.

@@ -1,16 +1,11 @@
 /**
- * @version v1
  * @summary Fields inherited through an intermediate class.
- * @topic Language
- * @topic Inheritance
- *
- * nested                     // A grandchild reads fields declared on each ancestor.
- * middle-reads-root-field    // A middle instance can read a field declared on its base.
+ * @topic Language, Inheritance, CoreHost, Positive, JIT
  */
+
 /**
  * @begin nested
  * @summary A grandchild reads fields declared on each ancestor.
- * @topic Inheritance
  */
 class ARoot
 {
@@ -36,10 +31,10 @@ int UseChain()
 	return Object.Id + Object.Extra + Object.Leaf;
 }
 /** @end */
+
 /**
  * @begin middle-reads-root-field
  * @summary A middle instance can read a field declared on its base.
- * @topic Inheritance
  */
 class ARoot
 {

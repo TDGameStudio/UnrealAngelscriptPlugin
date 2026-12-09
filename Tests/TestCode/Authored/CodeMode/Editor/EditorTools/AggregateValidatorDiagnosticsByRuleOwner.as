@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Aggregates UEditorValidatorSubsystem errors and warnings across content domains grouped by top-level folder owner and validator class.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:ClangAutoBind
- *
- * aggregate-validator-diagnostics-by-rule-and-owner
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:ClangAutoBind
  */
+
 /**
  * @begin aggregate-validator-diagnostics-by-rule-and-owner
  * @summary Runs DataValidation across multiple content folders and tallies FDataValidationContext diagnostics by domain folder and validator rule name.

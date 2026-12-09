@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Performs GeometryScript boolean subtraction of tagged doorway and window cutter volumes from architectural wall meshes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GeometryScript
- *
- * subtract-cutout-volumes-from-geometry
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GeometryScript
  */
+
 /**
  * @begin subtract-cutout-volumes-from-geometry
  * @summary Matches overlapping ArchBase and ArchCutter dynamic mesh actors, executes ApplyMeshBoolean Subtract with hole repair, and verifies watertight results.

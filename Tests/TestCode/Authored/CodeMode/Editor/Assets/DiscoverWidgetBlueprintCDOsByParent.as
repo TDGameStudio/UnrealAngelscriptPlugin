@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Discover all WidgetBlueprint CDOs derived from UUserWidget via IAssetRegistry::GetWidgetBlueprintCDOsByParentClass and audit naming and focusability defaults.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * discover-widget-blueprint-cdos-by-parent
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin discover-widget-blueprint-cdos-by-parent
  * @summary Query UUserWidget WidgetBlueprint CDOs and inspect their generated class paths, WBP_ prefix compliance, and focusable defaults.

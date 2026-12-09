@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects duplicate short UClass names across different packages using flat parallel arrays to prevent ambiguous class resolution.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EngineIntrospection
- *
- * find-duplicate-short-class-names
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EngineIntrospection
  */
+
 /**
  * @begin find-duplicate-short-class-names
  * @summary Scans UClass::GetAllClasses to identify short class names shared by multiple packages without using nested container types.

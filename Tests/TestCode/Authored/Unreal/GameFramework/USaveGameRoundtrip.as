@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Verify script-authored USaveGame subclass memory serialization roundtrip and ULocalPlayerSaveGame state queries without disk I/O.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, GameFramework, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin save-game-memory-roundtrip
  * @summary Verify script USaveGame subclass serializes and deserializes scalar, string, struct, and array fields via memory buffers.
@@ -62,6 +61,7 @@ int VerifyGroup()
 	return 0;
 }
 /** @end */
+
 /**
  * @begin local-player-save-game-state-queries
  * @summary Verify ULocalPlayerSaveGame default state queries and invalid-buffer load failure handling.

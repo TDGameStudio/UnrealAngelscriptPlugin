@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Inspects project content and saved directory paths via FPaths and writes a structured workspace hygiene manifest for automation pipelines.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- *
- * check-project-disk-budget-saved-folder-bloat
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-project-disk-budget-saved-folder-bloat
  * @summary Resolves key project directories via FPaths, counts /Game/ packages via AssetRegistry, and saves a hygiene summary under Saved/AgentTemp.

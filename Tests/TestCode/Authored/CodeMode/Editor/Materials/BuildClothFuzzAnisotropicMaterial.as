@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Builds an MSM_Cloth fabric material with micro-weave tiled detail normal, fuzz tint, and cloth intensity mask.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * build-cloth-fuzz-anisotropic-material
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin build-cloth-fuzz-anisotropic-material
  * @summary Constructs a cloth UMaterial using MSM_Cloth with BaseColor, Roughness, FuzzColor (MP_SubsurfaceColor), ClothMask (MP_Opacity), and micro-weave normal.

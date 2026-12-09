@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits skeleton raw bone counts and maximum hierarchy depth against character and prop rig budgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-skeleton-bone-count-budgets
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-skeleton-bone-count-budgets
  * @summary Walks FReferenceSkeleton parent indices on USkeleton assets under /Game/Characters to flag rigs exceeding bone count or depth budgets.

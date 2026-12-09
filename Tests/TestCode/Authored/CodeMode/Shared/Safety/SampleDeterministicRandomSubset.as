@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Uses a fixed-seed FRandomStream to select a reproducible deterministic audit sample and verify repeatability.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:DeterministicReporting
- *
- * sample-deterministic-random-subset
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DeterministicReporting
  */
+
 /**
  * @begin sample-deterministic-random-subset
  * @summary Runs two identically seeded FRandomStream sequences over a 500-item candidate pool and verifies exact draw parity.

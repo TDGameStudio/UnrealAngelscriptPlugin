@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit walkable floor angle, maximum step height, and perch radius thresholds relative to each character capsule.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:CharacterMovement
- *
- * validate-character-slope-step-limits
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CharacterMovement
  */
+
 /**
  * @begin validate-character-slope-step-limits
  * @summary Evaluates GetWalkableFloorAngle, MaxStepHeight, and PerchRadiusThreshold against capsule geometry to catch stair-snagging or cliff-climbing misconfigurations.

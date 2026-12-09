@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detect Iris subobjects whose filter or group membership diverges from their owning root actor.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * detect-iris-subobject-owner-filter-mismatch
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin detect-iris-subobject-owner-filter-mismatch
  * @summary Cross-check Iris subobject filter handles and group assignments against root actor filter states to uncover orphaned replication entries.

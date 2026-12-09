@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits World Partition grid cells for actor density hotspots and oversized spatially-loaded actor descriptors.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:WorldPartitionStreaming
- *
- * query-world-partition-cell-density
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin query-world-partition-cell-density
  * @summary Queries WorldPartitionAudit cell actor counts and flags grid cells exceeding the density budget alongside non-spatially-loaded actor totals.

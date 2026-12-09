@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Traces forward from turret muzzle markers to verify safe projectile arming clearance free of nearby level geometry.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * verify-projectile-line-of-fire-clearance
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin verify-projectile-line-of-fire-clearance
  * @summary Casts forward line traces along the aim axis of TurretMuzzle tagged actors to flag obstructions inside minimum safe firing distance.

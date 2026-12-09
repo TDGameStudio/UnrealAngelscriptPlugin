@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Captures and parses stat dumpframe and stat group outputs via ExecAndCapture to extract structured game and render timing metrics.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * capture-and-parse-stat-group-metrics-snapshot
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin capture-and-parse-stat-group-metrics-snapshot
  * @summary Runs stat dumpframe -ms=0.5 via Console::ExecAndCapture and parses high-cost thread and scope timings into JSON.

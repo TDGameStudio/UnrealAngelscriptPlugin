@@ -1,12 +1,8 @@
 /**
- * @version v1
  * @summary UMaterialInstanceDynamic parameter round-trip on primitive components plus transient UDataTable and UObject metadata inspection.
- * @topic CodeMode
- * @topic CodeModeGame
- *
- * dynamic-material-parameter-roundtrip
- * transient-datatable-and-object-metadata
+ * @topic CodeMode, GameHost, Game, CodeModeGame
  */
+
 /**
  * @begin dynamic-material-parameter-roundtrip
  * @summary Statements snippet locating primitive components on tagged actors, creating a UMaterialInstanceDynamic, and verifying scalar and vector parameter round-trips.
@@ -56,6 +52,7 @@ for (int32 ActorIndex = 0; ActorIndex < TaggedActors.Num(); ++ActorIndex)
 UE_LOGFMT(LogAngelscript, Log, "Updated {} dynamic material instances.", UpdatedMaterials);
 CodeMode::SetResultJson("{" + FString::Format("\"updatedMaterials\":{},\"roughnessScale\":{},\"tintR\":{}", UpdatedMaterials, ObservedRoughness, ObservedTintR) + "}");
 /** @end */
+
 /**
  * @begin transient-datatable-and-object-metadata
  * @summary Statements snippet creating a transient UDataTable in the transient package and inspecting its row names and UObject metadata.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Assembles a Master LevelSequence with a UMovieSceneCinematicShotTrack stitching discovered shot sub-sequences back-to-back with handle frames.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * assemble-multi-shot-master-sequence-with-sub-sequences
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin assemble-multi-shot-master-sequence-with-sub-sequences
  * @summary Discovers Shot_* ULevelSequence assets under /Game/Cinematics/Shots, creates LS_Master_Act01, and places contiguous UMovieSceneCinematicShotSections.

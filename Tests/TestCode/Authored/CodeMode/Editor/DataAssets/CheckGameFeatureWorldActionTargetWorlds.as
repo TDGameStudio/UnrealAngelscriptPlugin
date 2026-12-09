@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UGameFeatureAction_WorldActionBase subclasses for broken target world soft references and duplicate world bindings.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GameFeaturesInspect
- *
- * check-game-feature-world-action-target-worlds
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GameFeaturesInspect
  */
+
 /**
  * @begin check-game-feature-world-action-target-worlds
  * @summary Inspects TargetWorld soft object references on GameFeature world actions to flag missing maps or duplicate world entries.

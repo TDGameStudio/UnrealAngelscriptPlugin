@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UBlackboardKeyType_Object and UBlackboardKeyType_Class keys for null, deprecated, or overly broad UObject BaseClass settings.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BlackboardInspect
- *
- * check-bb-invalid-object-and-class-base-types
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BlackboardInspect
  */
+
 /**
  * @begin check-bb-invalid-object-and-class-base-types
  * @summary Inspects BaseClass on every Object and Class key entry in all UBlackboardData assets to flag null classes, deprecated classes, and untyped UObject defaults.

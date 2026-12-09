@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Temporarily boosts texture streaming pool CVars for high-resolution capture while caching restore values and guarding against VRAM overcommit.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ConsoleCVar
- *
- * toggle-streaming-pool-size-cvar-for-capture
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ConsoleCVar
  */
+
 /**
  * @begin toggle-streaming-pool-size-cvar-for-capture
  * @summary Raises r.Streaming.PoolSize and clears mip bias via FConsoleVariable, storing original values in session state for post-capture restore.

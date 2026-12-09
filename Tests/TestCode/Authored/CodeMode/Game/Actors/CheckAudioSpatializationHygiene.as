@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits ambient sound actors and audio components for missing attenuation settings, auto-activating null sounds, and hidden audible emitters.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-audio-spatialization-hygiene
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-audio-spatialization-hygiene
  * @summary Checks UAudioComponent instances across the level for missing sound assets on auto-activated emitters, missing spatial attenuation, and zero volume.

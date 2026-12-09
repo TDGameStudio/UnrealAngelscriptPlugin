@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verify vendor buy and sell price spreads across live vendor actors to prevent infinite-currency buyback arbitrage exploits.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * verify-vendor-buy-sell-arbitrage-spread
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin verify-vendor-buy-sell-arbitrage-spread
  * @summary Queries every live Vendor actor's catalog via EconomyDebug and flags any item whose sell-back price exceeds its purchase price or has negative cost.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits ULensComponent attachments on ACineCameraActor instances for missing ULensFile references and filmback sensor parity.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:VirtualProduction
- *
- * check-lens-comp-cine-camera-binding-parity
+ * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:VirtualProduction
  */
+
 /**
  * @begin check-lens-comp-cine-camera-binding-parity
  * @summary Compares ACineCameraActor filmback dimensions against the assigned ULensComponent ULensFile sensor dimensions and checks distortion evaluation.

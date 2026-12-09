@@ -1,8 +1,6 @@
 /**
- * @version v1
  * @summary Covers UImage brush, texture, material, tint, desired size override, and UBorder brush, padding, and alignment APIs.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, UMG, GameHost, Positive, UnrealApiGame
  */
 
 /**

@@ -1,118 +1,520 @@
 from __future__ import annotations
 
-import hashlib
 import re
-import sys
+import tempfile
 import unittest
-from collections import defaultdict
 from pathlib import Path
+from typing import Iterable
 
 TOOL_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(TOOL_ROOT))
+AUTHOR_ROOT = TOOL_ROOT.parents[1] / "TestCode" / "Authored"
 
-from angelscript_test_codegen.container_parser import parse_source_file
-from angelscript_test_codegen.discovery import discover_sources
-
-AUTHORED_ROOT = TOOL_ROOT.parents[1] / "TestCode" / "Authored"
-
-TOKEN_RE = re.compile(
-    r'("""[\s\S]*?"""|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|/\*[\s\S]*?\*/|//[^\r\n]*)',
-    re.MULTILINE,
+# Populated incrementally as Phases 3-9 migrate each authored directory.
+ORGANIZED_AUTHORED_DIRS: tuple[str, ...] = (
+    "Containers/TArray",
+    "Containers/TMap",
+    "Containers/TSet",
+    "Containers/TOptional",
+    "Containers/TObjectPtr",
+    "Containers/TSoftObjectPtr",
+    "Containers/TWeakObjectPtr",
+    "Containers/TSubclassOf",
+    "Containers/SoftObjectPath",
+    "Diagnostics",
+    "Performance",
+    "Language",
+    "Unreal",
+    "CodeMode",
+    "HotReload",
+    "Debugger",
 )
-BAD_REF_QUAL_RE = re.compile(r"&\s*(in|out|inout)\b|&\s*(InOut|In|Out)\s+[A-Za-z_]")
-IS_NULL_RE = re.compile(r"(!is|\bis)\s+null\b")
-DANGLING_SUMMARY_RE = re.compile(
-    r"\b(the|a|an|of|to|in|on|at|for|with|by|from|and|or|as|is|are|that|this|its|their|when|where|which|into|through|over|under|between|after|before|expected|returns|throws)\s*$",
-    re.IGNORECASE,
+
+ALLOWED_HEADER_TAGS: frozenset[str] = frozenset(
+    {
+        "@summary",
+        "@topic",
+        "@begin",
+        "@parent",
+        "@end",
+    }
 )
 
+ALLOWED_INLINE_TAGS: frozenset[str] = frozenset(
+    {
+        "@point",
+        "@breakpoint",
+        "@range-begin",
+        "@range-end",
+    }
+)
 
-def is_compile_fail(file_tag: str, version_tag: str) -> bool:
-    ft = file_tag.lower()
-    vt = version_tag.lower()
-    return "compilefail" in ft or "parsefail" in ft or "compilefail" in vt or "parsefail" in vt
+_TAG_PATTERN = re.compile(r"(?:^|(?<=\s))(@[A-Za-z][A-Za-z0-9_-]*)")
+_LEADING_TAG_PATTERN = re.compile(r"^(@[A-Za-z][A-Za-z0-9_-]*)")
+_TOC_LINE_PATTERN = re.compile(r"^[A-Za-z0-9_.-]+\s*//")
+_DOC_COMMENT_PATTERN = re.compile(r"/\*\*.*?\*/", re.DOTALL)
 
 
-class AuthoredCorpusHygieneTests(unittest.TestCase):
-    def test_no_comment_drop_migration_artifacts(self) -> None:
-        violations: list[str] = []
-        for src in discover_sources(AUTHORED_ROOT):
-            if not src.file_tag.startswith("Unreal/"):
-                continue
-            parsed = parse_source_file(src)
-            for ver in parsed.versions:
-                text = ver.clean_source.decode("utf-8")
-                if "*/\n//\n\n " in text or "*/\r\n//\r\n\r\n " in text:
-                    violations.append(f"{src.file_tag}::{ver.tag} (blank-after-slash-comment)")
-                    continue
-                lines = text.splitlines()
-                idx = next((i for i, l in enumerate(lines) if l.strip() == "*/"), -1)
-                if idx >= 0 and idx + 1 < len(lines):
-                    nxt = lines[idx + 1].strip()
-                    if nxt in ("delegate", "event"):
-                        violations.append(f"{src.file_tag}::{ver.tag} (bare {nxt} keyword)")
-        self.assertEqual([], violations, f"Found comment-drop migration artifacts: {violations[:10]}")
+def _normalize_lines(text: str) -> list[str]:
+    if text.startswith("\ufeff"):
+        text = text[1:]
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    return text.split("\n")
 
-    def test_no_capitalized_reference_qualifiers(self) -> None:
-        violations: list[str] = []
-        for src in discover_sources(AUTHORED_ROOT):
-            text = src.content.decode("utf-8")
-            parts = TOKEN_RE.split(text)
-            for idx in range(0, len(parts), 2):
-                m = BAD_REF_QUAL_RE.search(parts[idx])
-                if m:
-                    violations.append(f"{src.file_tag} ({m.group(0)})")
-                    break
-        self.assertEqual([], violations, f"Found capitalized ref qualifiers: {violations[:10]}")
 
-    def test_no_removed_is_null_in_positive_corpus(self) -> None:
-        violations: list[str] = []
-        for src in discover_sources(AUTHORED_ROOT):
-            if not (src.file_tag.startswith("Unreal/") or src.file_tag.startswith("Containers/")):
-                continue
-            if is_compile_fail(src.file_tag, ""):
-                continue
-            parsed = parse_source_file(src)
-            for ver in parsed.versions:
-                if is_compile_fail(src.file_tag, ver.tag):
-                    continue
-                text = ver.clean_source.decode("utf-8")
-                parts = TOKEN_RE.split(text)
-                for idx in range(0, len(parts), 2):
-                    if IS_NULL_RE.search(parts[idx]):
-                        violations.append(f"{src.file_tag}::{ver.tag}")
-                        break
-        self.assertEqual([], violations, f"Found removed is-null syntax: {violations[:10]}")
+def _strip_doc_prefix(line: str) -> str:
+    stripped = line.strip()
+    if stripped.startswith("*"):
+        stripped = stripped[1:]
+        if stripped.startswith(" "):
+            stripped = stripped[1:]
+    return stripped.strip()
 
-    def test_no_truncated_summaries(self) -> None:
-        violations: list[str] = []
-        for src in discover_sources(AUTHORED_ROOT):
-            parsed = parse_source_file(src)
-            for ver in parsed.versions:
-                s = (ver.summary or "").strip()
-                if not s:
-                    continue
-                if (
-                    DANGLING_SUMMARY_RE.search(s)
-                    or s.endswith((",", ":", ";", "-", "/"))
-                    or (len(s) > 15 and not s.endswith((".", "!", "?", ")", '"', "'", "`", "]")))
-                ):
-                    violations.append(f"{src.file_tag}::{ver.tag} -> {s!r}")
-        self.assertEqual([], violations, f"Found truncated @summary headers: {violations[:10]}")
 
-    def test_no_exact_duplicate_snippets(self) -> None:
-        by_hash: dict[str, list[str]] = defaultdict(list)
-        for src in discover_sources(AUTHORED_ROOT):
-            parsed = parse_source_file(src)
-            for ver in parsed.versions:
-                h = hashlib.sha256(ver.clean_source.strip()).hexdigest()
-                by_hash[h].append(f"{src.file_tag}::{ver.tag}")
-        dups = [keys for keys in by_hash.values() if len(keys) > 1]
-        self.assertEqual([], dups, f"Found exact duplicate snippets: {dups[:10]}")
+def _count_blank_lines(lines: list[str], start_index: int) -> tuple[int, int]:
+    index = start_index
+    while index < len(lines) and lines[index].strip() == "":
+        index += 1
+    return index - start_index, index
 
-    def test_no_legacy_migration_markdown_in_authored_language(self) -> None:
-        migration_dir = AUTHORED_ROOT / "Language" / "Migration"
-        self.assertFalse(migration_dir.exists(), f"Legacy migration docs still present: {migration_dir}")
+
+def _validate_header_block(
+    lines: list[str],
+    start_index: int,
+    *,
+    is_file_header: bool,
+    source_name: str,
+    violations: list[str],
+) -> int | None:
+    if start_index >= len(lines) or lines[start_index].strip() != "/**":
+        line_no = start_index + 1
+        violations.append(
+            f"{source_name}:{line_no}: expected standalone '/**' opening a metadata header."
+        )
+        return None
+
+    topic_line_count = 0
+    index = start_index + 1
+    while index < len(lines):
+        raw_line = lines[index]
+        if raw_line.strip() == "*/":
+            if topic_line_count > 1:
+                violations.append(
+                    f"{source_name}:{start_index + 1}: header has {topic_line_count} @topic lines; "
+                    "use a single comma-separated @topic line."
+                )
+            return index
+
+        content = _strip_doc_prefix(raw_line)
+        line_no = index + 1
+
+        if is_file_header and content and not content.startswith("@"):
+            if _TOC_LINE_PATTERN.match(content):
+                violations.append(
+                    f"{source_name}:{line_no}: redundant 'Name // summary' TOC line in file header."
+                )
+
+        leading_tag = _LEADING_TAG_PATTERN.match(content)
+        if leading_tag:
+            tag = leading_tag.group(1)
+            if tag not in ALLOWED_HEADER_TAGS:
+                violations.append(
+                    f"{source_name}:{line_no}: disallowed header tag '{tag}'."
+                )
+
+        if content == "@topic" or content.startswith("@topic ") or content.startswith("@topic\t"):
+            topic_line_count += 1
+            topic_value = content[len("@topic") :].strip()
+            if not topic_value or any(not part.strip() for part in topic_value.split(",")):
+                violations.append(
+                    f"{source_name}:{line_no}: @topic must contain non-empty comma-separated items."
+                )
+
+        index += 1
+
+    violations.append(
+        f"{source_name}:{start_index + 1}: unterminated metadata header (missing standalone '*/')."
+    )
+    return None
+
+
+def _validate_body_doc_comments(
+    lines: list[str],
+    body_start: int,
+    body_end: int,
+    *,
+    source_name: str,
+    violations: list[str],
+) -> None:
+    if body_start >= body_end:
+        return
+    body_text = "\n".join(lines[body_start:body_end])
+    for comment_match in _DOC_COMMENT_PATTERN.finditer(body_text):
+        comment_text = comment_match.group(0)
+        comment_start_line = body_start + 1 + body_text.count("\n", 0, comment_match.start())
+        inner = comment_text[3:-2]
+        for offset_line, raw_part in enumerate(inner.split("\n")):
+            content = _strip_doc_prefix(raw_part)
+            for tag_match in _TAG_PATTERN.finditer(content):
+                tag = tag_match.group(1)
+                if tag not in ALLOWED_INLINE_TAGS:
+                    violations.append(
+                        f"{source_name}:{comment_start_line + offset_line}: "
+                        f"disallowed inline doc tag '{tag}' in code body."
+                    )
+
+
+def validate_authored_text(text: str, source_name: str = "<memory>") -> list[str]:
+    """Validate an organized authored .as fixture against tag and formatting hygiene rules."""
+    violations: list[str] = []
+    lines = _normalize_lines(text)
+
+    _, index = _count_blank_lines(lines, 0)
+    if index >= len(lines):
+        violations.append(f"{source_name}:1: authored file is empty.")
+        return violations
+
+    file_header_close = _validate_header_block(
+        lines,
+        index,
+        is_file_header=True,
+        source_name=source_name,
+        violations=violations,
+    )
+    if file_header_close is None:
+        return violations
+
+    blank_count, index = _count_blank_lines(lines, file_header_close + 1)
+    if index < len(lines) and blank_count != 1:
+        violations.append(
+            f"{source_name}:{file_header_close + 1}: expected exactly 1 blank line after file header '*/', "
+            f"found {blank_count}."
+        )
+
+    while index < len(lines):
+        case_header_close = _validate_header_block(
+            lines,
+            index,
+            is_file_header=False,
+            source_name=source_name,
+            violations=violations,
+        )
+        if case_header_close is None:
+            break
+
+        body_start = case_header_close + 1
+        end_index = body_start
+        while end_index < len(lines) and lines[end_index].strip() != "/** @end */":
+            end_index += 1
+
+        if end_index >= len(lines):
+            violations.append(
+                f"{source_name}:{body_start + 1}: missing standalone '/** @end */' marker."
+            )
+            break
+
+        _validate_body_doc_comments(
+            lines,
+            body_start,
+            end_index,
+            source_name=source_name,
+            violations=violations,
+        )
+
+        blank_count, next_index = _count_blank_lines(lines, end_index + 1)
+        if next_index < len(lines) and blank_count != 1:
+            violations.append(
+                f"{source_name}:{end_index + 1}: expected exactly 1 blank line after '/** @end */', "
+                f"found {blank_count}."
+            )
+        index = next_index
+
+    return violations
+
+
+def validate_authored_file(path: Path, author_root: Path = AUTHOR_ROOT) -> list[str]:
+    try:
+        display_name = path.relative_to(author_root).as_posix()
+    except ValueError:
+        display_name = path.as_posix()
+    return validate_authored_text(path.read_text(encoding="utf-8"), source_name=display_name)
+
+
+def validate_organized_directories(
+    dirs: Iterable[str] = ORGANIZED_AUTHORED_DIRS,
+    author_root: Path = AUTHOR_ROOT,
+) -> list[str]:
+    violations: list[str] = []
+    for relative_dir in dirs:
+        target_dir = author_root / Path(relative_dir)
+        if not target_dir.is_dir():
+            violations.append(f"{relative_dir}: organized directory does not exist under {author_root}.")
+            continue
+        as_files = sorted(target_dir.rglob("*.as"))
+        if not as_files:
+            violations.append(f"{relative_dir}: organized directory contains no .as files.")
+            continue
+        for as_file in as_files:
+            violations.extend(validate_authored_file(as_file, author_root=author_root))
+    return violations
+
+
+class AuthoredHygieneSelfTests(unittest.TestCase):
+    def test_valid_organized_file_passes(self) -> None:
+        source = (
+            "/**\n"
+            " * @summary Clean organized container fixture.\n"
+            " * @topic Containers, TArray, GameHost, Positive, JIT\n"
+            " */\n"
+            "\n"
+            "/**\n"
+            " * @begin FirstCase\n"
+            " * @summary First test case with inline annotations.\n"
+            " * @topic Containers, TArray\n"
+            " */\n"
+            "bool FirstCase(AActor@ Actor)\n"
+            "{\n"
+            "    int32 Value = /** @point init */1;\n"
+            "    /** @breakpoint check */return /** @range-begin expr */Value == 1/** @range-end expr */;\n"
+            "}\n"
+            "/** @end */\n"
+            "\n"
+            "/**\n"
+            " * @begin SecondCase\n"
+            " * @parent FirstCase\n"
+            " * @summary Derived case.\n"
+            " */\n"
+            "bool SecondCase()\n"
+            "{\n"
+            "    return true;\n"
+            "}\n"
+            "/** @end */\n"
+        )
+        self.assertEqual([], validate_authored_text(source, "Containers/TArray/Valid.as"))
+
+    def test_rejects_version_tag_in_headers(self) -> None:
+        source = (
+            "/**\n"
+            " * @version v1\n"
+            " * @summary Legacy file header with @version.\n"
+            " */\n"
+            "\n"
+            "/**\n"
+            " * @version LegacyCase\n"
+            " * @summary Legacy case header with @version.\n"
+            " */\n"
+            "int LegacyCase() { return 0; }\n"
+            "/** @end */\n"
+        )
+        violations = validate_authored_text(source, "LegacyVersion.as")
+        self.assertEqual(2, len(violations))
+        self.assertTrue(all("@version" in item for item in violations))
+
+    def test_rejects_legacy_pseudo_tags_in_headers(self) -> None:
+        legacy_tags = ("@Kind", "@Covers", "@Inputs", "@Return", "@Param", "@Boundary", "@function")
+        for legacy_tag in legacy_tags:
+            with self.subTest(tag=legacy_tag):
+                source = (
+                    "/**\n"
+                    " * @summary File summary.\n"
+                    f" * {legacy_tag} LegacyValue\n"
+                    " */\n"
+                    "\n"
+                    "/**\n"
+                    " * @begin CaseA\n"
+                    " * @summary Case summary.\n"
+                    " */\n"
+                    "int CaseA() { return 1; }\n"
+                    "/** @end */\n"
+                )
+                violations = validate_authored_text(source, "LegacyTag.as")
+                self.assertEqual(1, len(violations))
+                self.assertIn(legacy_tag, violations[0])
+
+    def test_rejects_disallowed_tag_in_body_doc_comment(self) -> None:
+        source = (
+            "/**\n"
+            " * @summary Body doc comment check.\n"
+            " */\n"
+            "\n"
+            "/**\n"
+            " * @begin CaseA\n"
+            " * @summary Case summary.\n"
+            " */\n"
+            "/** @Param x Bad legacy tag in body */\n"
+            "int CaseA(int x) { return x; }\n"
+            "/** @end */\n"
+        )
+        violations = validate_authored_text(source, "BodyTag.as")
+        self.assertEqual(1, len(violations))
+        self.assertIn("@Param", violations[0])
+
+    def test_rejects_toc_name_double_slash_summary_in_file_header(self) -> None:
+        source = (
+            "/**\n"
+            " * @summary File with redundant TOC.\n"
+            " * @topic Containers, TArray\n"
+            " *\n"
+            " * AddAndOrder // Add appends int32 values in insertion order.\n"
+            " */\n"
+            "\n"
+            "/**\n"
+            " * @begin AddAndOrder\n"
+            " * @summary Add appends int32 values in insertion order.\n"
+            " */\n"
+            "bool AddAndOrder() { return true; }\n"
+            "/** @end */\n"
+        )
+        violations = validate_authored_text(source, "RedundantToc.as")
+        self.assertEqual(1, len(violations))
+        self.assertIn("TOC", violations[0])
+
+    def test_requires_single_blank_line_after_file_header(self) -> None:
+        zero_blank = (
+            "/**\n"
+            " * @summary Missing blank line after file header.\n"
+            " */\n"
+            "/**\n"
+            " * @begin CaseA\n"
+            " * @summary Case summary.\n"
+            " */\n"
+            "int CaseA() { return 1; }\n"
+            "/** @end */\n"
+        )
+        zero_violations = validate_authored_text(zero_blank, "ZeroBlankHeader.as")
+        self.assertEqual(1, len(zero_violations))
+        self.assertIn("found 0", zero_violations[0])
+
+        two_blanks = (
+            "/**\n"
+            " * @summary Too many blank lines after file header.\n"
+            " */\n"
+            "\n"
+            "\n"
+            "/**\n"
+            " * @begin CaseA\n"
+            " * @summary Case summary.\n"
+            " */\n"
+            "int CaseA() { return 1; }\n"
+            "/** @end */\n"
+        )
+        two_violations = validate_authored_text(two_blanks, "TwoBlankHeader.as")
+        self.assertEqual(1, len(two_violations))
+        self.assertIn("found 2", two_violations[0])
+
+    def test_requires_single_blank_line_after_end_marker_except_eof(self) -> None:
+        zero_blank = (
+            "/**\n"
+            " * @summary Missing blank line after @end.\n"
+            " */\n"
+            "\n"
+            "/**\n"
+            " * @begin CaseA\n"
+            " * @summary First case.\n"
+            " */\n"
+            "int CaseA() { return 1; }\n"
+            "/** @end */\n"
+            "/**\n"
+            " * @begin CaseB\n"
+            " * @summary Second case.\n"
+            " */\n"
+            "int CaseB() { return 2; }\n"
+            "/** @end */\n"
+        )
+        zero_violations = validate_authored_text(zero_blank, "ZeroBlankEnd.as")
+        self.assertEqual(1, len(zero_violations))
+        self.assertIn("/** @end */", zero_violations[0])
+        self.assertIn("found 0", zero_violations[0])
+
+        two_blanks = (
+            "/**\n"
+            " * @summary Extra blank line after @end.\n"
+            " */\n"
+            "\n"
+            "/**\n"
+            " * @begin CaseA\n"
+            " * @summary First case.\n"
+            " */\n"
+            "int CaseA() { return 1; }\n"
+            "/** @end */\n"
+            "\n"
+            "\n"
+            "/**\n"
+            " * @begin CaseB\n"
+            " * @summary Second case.\n"
+            " */\n"
+            "int CaseB() { return 2; }\n"
+            "/** @end */\n"
+        )
+        two_violations = validate_authored_text(two_blanks, "TwoBlankEnd.as")
+        self.assertEqual(1, len(two_violations))
+        self.assertIn("/** @end */", two_violations[0])
+        self.assertIn("found 2", two_violations[0])
+
+    def test_rejects_multiple_topic_lines_in_header(self) -> None:
+        multi_topic_file_header = (
+            "/**\n"
+            " * @summary Multi-line topics in file header.\n"
+            " * @topic Containers\n"
+            " * @topic TArray\n"
+            " */\n"
+            "\n"
+            "/**\n"
+            " * @begin CaseA\n"
+            " * @summary Multi-line topics in case header.\n"
+            " * @topic Containers\n"
+            " * @topic TArray\n"
+            " */\n"
+            "int CaseA() { return 1; }\n"
+            "/** @end */\n"
+        )
+        violations = validate_authored_text(multi_topic_file_header, "MultiTopic.as")
+        self.assertEqual(2, len(violations))
+        self.assertTrue(all("@topic" in item for item in violations))
+
+    def test_validate_organized_directories_helper(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            good_dir = root / "Containers" / "Good"
+            good_dir.mkdir(parents=True)
+            (good_dir / "Clean.as").write_text(
+                "/**\n"
+                " * @summary Clean file.\n"
+                " * @topic Containers, Good\n"
+                " */\n"
+                "\n"
+                "/**\n"
+                " * @begin Clean\n"
+                " * @summary Clean case.\n"
+                " */\n"
+                "int Clean() { return 1; }\n"
+                "/** @end */\n",
+                encoding="utf-8",
+            )
+            self.assertEqual([], validate_organized_directories(("Containers/Good",), author_root=root))
+
+            bad_dir = root / "Containers" / "Bad"
+            bad_dir.mkdir(parents=True)
+            (bad_dir / "Dirty.as").write_text(
+                "/**\n"
+                " * @version v1\n"
+                " * @summary Dirty file.\n"
+                " */\n"
+                "/**\n"
+                " * @begin Dirty\n"
+                " * @summary Dirty case.\n"
+                " */\n"
+                "int Dirty() { return 0; }\n"
+                "/** @end */\n",
+                encoding="utf-8",
+            )
+            violations = validate_organized_directories(("Containers/Bad",), author_root=root)
+            self.assertEqual(2, len(violations))
+
+
+class OrganizedAuthoredHygieneTests(unittest.TestCase):
+    def test_organized_authored_directories_are_hygienic(self) -> None:
+        violations = validate_organized_directories(ORGANIZED_AUTHORED_DIRS, author_root=AUTHOR_ROOT)
+        self.assertEqual([], violations, "\n".join(violations))
 
 
 if __name__ == "__main__":

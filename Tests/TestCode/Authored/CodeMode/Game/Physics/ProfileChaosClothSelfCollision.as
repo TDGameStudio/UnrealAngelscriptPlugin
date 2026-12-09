@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Chaos Cloth self-collision enablement, collision thickness, and active pair counts to control garment simulation CPU cost.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosCloth
- *
- * profile-chaos-cloth-self-collision
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosCloth
  */
+
 /**
  * @begin profile-chaos-cloth-self-collision
  * @summary Inspects Chaos Cloth self-collision configuration and active self-contact counts across skeletal meshes to flag expensive garments.

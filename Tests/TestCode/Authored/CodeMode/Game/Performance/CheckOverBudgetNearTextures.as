@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detect close-range primitive components requesting excessive texture VRAM relative to their screen-size contribution.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-over-budget-near-textures
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-over-budget-near-textures
  * @summary Evaluates per-component streamed texture memory loads near the active camera to catch oversized 4K materials on small props.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Nanite enablement, position precision, and LOD fallback settings across all landscape proxies in the level.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * validate-landscape-nanite-fallback
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin validate-landscape-nanite-fallback
  * @summary Inspects ALandscapeProxy Nanite flags, skirts, and build freshness to flag inconsistent Nanite terrain setups across streaming proxies.

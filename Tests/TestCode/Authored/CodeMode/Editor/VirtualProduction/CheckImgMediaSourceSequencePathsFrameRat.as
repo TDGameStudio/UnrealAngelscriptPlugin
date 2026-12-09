@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UImgMediaSource assets for hardcoded absolute sequence paths, missing frame files, and unset frame rate overrides.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MediaTakeRecorder
- *
- * check-img-media-source-sequence-paths-frame-rat
+ * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MediaTakeRecorder
  */
+
 /**
  * @begin check-img-media-source-sequence-paths-frame-rat
  * @summary Inspects all project UImgMediaSource EXR/PNG image sequences to ensure relative Content/Movies paths, valid disk frames, and explicit frame rates.

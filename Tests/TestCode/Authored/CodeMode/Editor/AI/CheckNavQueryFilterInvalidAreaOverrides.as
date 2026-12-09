@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UNavigationQueryFilter Blueprints and subclasses for null AreaClass entries, duplicate area overrides, and negative cost overrides.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:NavigationInspect
- *
- * check-nav-query-filter-invalid-area-overrides
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:NavigationInspect
  */
+
 /**
  * @begin check-nav-query-filter-invalid-area-overrides
  * @summary Inspects FNavigationFilterArea overrides on all UNavigationQueryFilter subclasses to flag null or deprecated UNavArea references, negative costs, and duplicate area entries.

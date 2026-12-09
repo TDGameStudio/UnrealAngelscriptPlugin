@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects shadow-casting StaticMeshActors accidentally set to Movable mobility that force dynamic Virtual Shadow Map page allocation.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detect-movable-static-meshes-invalidating-vsm
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detect-movable-static-meshes-invalidating-vsm
  * @summary Finds Movable AStaticMeshActors with CastShadow enabled that lack physics simulation, actor ticking, and dynamic attachment parents.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batch replaces deprecated UK2Node_CallFunction nodes with modern C++ or AngelScript equivalents while preserving pin connections.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:ClangAutoBind
- *
- * batch-replace-deprecated-k2-function-calls
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:ClangAutoBind
  */
+
 /**
  * @begin batch-replace-deprecated-k2-function-calls
  * @summary Walks Blueprint graphs, swaps deprecated UK2Node_CallFunction nodes for mapped replacement functions, rewires pins, and marks structurally modified.

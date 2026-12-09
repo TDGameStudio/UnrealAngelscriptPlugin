@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits ULODSyncComponent component lists and custom LOD mappings across MetaHuman actors to prevent face, body, and hair LOD desync.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MetaHumanRigLogic
- *
- * check-mh-lod-sync-component-mapping-parity
+ * @topic CodeMode, EditorHost, Editor, MetaHuman, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MetaHumanRigLogic
  */
+
 /**
  * @begin check-mh-lod-sync-component-mapping-parity
  * @summary Scans actors with ULODSyncComponent in the active editor world to verify ComponentsToSync targets exist and CustomLODMapping arrays cover NumLODs.

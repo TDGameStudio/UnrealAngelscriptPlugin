@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Adds aligned body and facial performance UMovieSceneSkeletalAnimationTracks onto a MetaHuman possessable in a LevelSequence.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:AnimAudioNiagara
- * @topic Cap:ClangAutoBind
- *
- * add-skeletal-animation-and-facial-rig-tracks
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:AnimAudioNiagara, Cap:ClangAutoBind
  */
+
 /**
  * @begin add-skeletal-animation-and-facial-rig-tracks
  * @summary Resolves Body and Face skeletal mesh bindings in LS_AI_HeroDialogueIntro and places synchronized body idle/gesture and facial AnimSequence sections.

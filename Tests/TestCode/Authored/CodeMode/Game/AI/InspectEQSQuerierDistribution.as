@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects UEnvQueryManager active querier distribution to identify AI classes flooding the EQS scheduler.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EQS
- *
- * inspect-eqs-querier-distribution
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EQS
  */
+
 /**
  * @begin inspect-eqs-querier-distribution
  * @summary Groups live EQS requests by querier actor class and flags individual actors holding multiple simultaneous queries.

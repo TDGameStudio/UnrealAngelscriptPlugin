@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit live APlayerController instances for missing pawn possession, disabled input, cursor lock state, and camera manager validity.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:GameplayFramework
- *
- * check-controller-possession-input
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:GameplayFramework
  */
+
 /**
  * @begin check-controller-possession-input
  * @summary Inspects every APlayerController in the world for pawn links, input enablement, mouse cursor flags, and PlayerCameraManager health.

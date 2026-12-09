@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Validates checkpoint trigger volumes by tracing downward to walkable floor geometry to catch floating or unreachably buried triggers.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-ckpt-trigger-ground-projection-bounds
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-ckpt-trigger-ground-projection-bounds
  * @summary Projects CheckpointTrigger bounding bottoms downward via line trace to ensure triggers rest cleanly on reachable terrain.

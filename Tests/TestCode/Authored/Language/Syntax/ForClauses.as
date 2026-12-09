@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary For-loop clause shapes including omitted and comma clauses.
- * @topic Language
- * @topic Syntax
- *
- * for-clauses                  // A basic for, omitted clauses, and a comma increment.
- * for-basic-shapes             // Positive language form retained from legacy for basic shapes.
- * for-comma-clauses            // Positive language form retained from legacy for comma clauses.
- * for-omitted-clauses          // Positive language form retained from legacy for omitted clauses.
- * for-positive-syntax-forms    // Positive language form retained from legacy for positive syntax forms.
- * for-infinite-with-break      // A for with omitted clauses that exits by break.
+ * @topic Language, Syntax, CoreHost, Positive, JIT
  */
+
 /**
  * @begin for-clauses
  * @summary A basic for, omitted clauses, and a comma increment.
@@ -46,10 +38,10 @@ int ForCommaClauses()
 	return Total;
 }
 /** @end */
+
 /**
  * @begin for-basic-shapes
  * @summary Positive language form retained from legacy for basic shapes.
- * @topic Syntax
  */
 int ForCountUp()
 	{
@@ -99,10 +91,10 @@ int ForCountUp()
 		return Sum;
 	}
 /** @end */
+
 /**
  * @begin for-comma-clauses
  * @summary Positive language form retained from legacy for comma clauses.
- * @topic Syntax
  */
 int ForCommaClauses()
 	{
@@ -114,10 +106,10 @@ int ForCommaClauses()
 		return Sum;
 	}
 /** @end */
+
 /**
  * @begin for-omitted-clauses
  * @summary Positive language form retained from legacy for omitted clauses.
- * @topic Syntax
  */
 int ForNoInit()
 	{
@@ -179,10 +171,10 @@ int ForNoInit()
 		return Sum;
 	}
 /** @end */
+
 /**
  * @begin for-positive-syntax-forms
  * @summary Positive language form retained from legacy for positive syntax forms.
- * @topic Syntax
  */
 int BasicFor()
 	{
@@ -241,10 +233,10 @@ int BasicFor()
 		return S;
 	}
 /** @end */
+
 /**
  * @begin for-infinite-with-break
  * @summary A for with omitted clauses that exits by break.
- * @topic Syntax
  */
 int UntilThree()
 {

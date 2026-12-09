@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits simulating primitive components that unnecessarily enable overlap event generation and cause broadphase overlap churn.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:PhysicsRuntime
- *
- * check-overlap-events-on-sim-primitives
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsRuntime
  */
+
 /**
  * @begin check-overlap-events-on-sim-primitives
  * @summary Counts simulating primitives with GetGenerateOverlapEvents enabled and groups them by actor class to spotlight dynamic overlap overhead.

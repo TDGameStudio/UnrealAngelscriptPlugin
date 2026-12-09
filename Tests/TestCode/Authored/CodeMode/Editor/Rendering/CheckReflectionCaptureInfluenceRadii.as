@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits sphere reflection capture influence radii and brightness overrides to catch degenerate or oversized probes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- *
- * check-reflection-capture-influence-radii
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-reflection-capture-influence-radii
  * @summary Reads InfluenceRadius and Brightness from sphere reflection capture components via FPropertyBridge and reports outliers.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Formats deterministic UTC FDateTime and FTimespan audit windows into ISO-8601 report metadata.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:DeterministicReporting
- *
- * format-utc-date-time-and-timespan-window
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DeterministicReporting
  */
+
 /**
  * @begin format-utc-date-time-and-timespan-window
  * @summary Constructs deterministic FDateTime boundaries and FTimespan deltas to verify ISO-8601 formatting and duration math.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Tracks multi-turn CodeMode Session step history with a turn counter and automatically resets session state when the max-turn cap is reached.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SessionScratchpad
- *
- * track-multi-turn-session-step-history-and-reset
+ * @topic CodeMode, GameHost, Shared, Session, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionScratchpad
  */
+
 /**
  * @begin track-multi-turn-session-step-history-and-reset
  * @summary Increments a session turn counter, appends step labels to a semicolon-delimited log, and calls CodeMode::SessionClear at the turn limit.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Event-Driven Loader preload dependency counts per export via FPackageReader to detect streaming fan-out hotspots.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:PackageReader
- *
- * profile-linker-preload-dependency-fanout
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PackageReader
  */
+
 /**
  * @begin profile-linker-preload-dependency-fanout
  * @summary Reads SerializationBeforeSerialization and CreateBeforeSerialization dependency counts from FObjectExport headers to flag exports exceeding the EDL fan-out threshold.

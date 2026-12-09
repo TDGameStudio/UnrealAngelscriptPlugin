@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UDataRegistry cache policies and timer update frequencies to flag unbounded caches and aggressive cache thrashing.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:DataRegistryInspect
- *
- * check-data-registry-cache-policies
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataRegistryInspect
  */
+
 /**
  * @begin check-data-registry-cache-policies
  * @summary Inspects FDataRegistryCachePolicy fields and TimerUpdateFrequency on all UDataRegistry assets to surface cache misconfigurations.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits ChaosCacheManager actors and GeometryCollection cache playback states to catch unintended runtime recording or desynced timelines.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosDestruction
- *
- * inspect-geom-collection-cache-playback
+ * @topic CodeMode, GameHost, Game, Destruction, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosDestruction
  */
+
 /**
  * @begin inspect-geom-collection-cache-playback
  * @summary Inspects AChaosCacheManager actors for active Record mode in runtime sessions, missing cache collections, and out-of-range playback times.

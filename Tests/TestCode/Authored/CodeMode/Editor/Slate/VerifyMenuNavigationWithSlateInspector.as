@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Runs a Playwright-style SlateInspector menu flow verifying hover, click, modal transition, and focus handoff.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * verify-menu-navigation-with-slate-inspector
+ * @topic CodeMode, EditorHost, Editor, Slate, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin verify-menu-navigation-with-slate-inspector
  * @summary Runs a Playwright-style SlateInspector menu flow verifying hover, click, modal transition, and focus handoff.

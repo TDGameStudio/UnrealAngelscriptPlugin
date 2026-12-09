@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UBTService tick intervals and random deviations across UBehaviorTree assets to catch sub-100ms CPU spikes and unjittered ticks.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BehaviorTreeInspect
- *
- * check-bt-service-tick-interval-budgets
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BehaviorTreeInspect
  */
+
 /**
  * @begin check-bt-service-tick-interval-budgets
  * @summary Inspects UBTService::Interval and RandomDeviation on every service node under /Game and flags intervals below 0.10s or zero deviation on frequent services.

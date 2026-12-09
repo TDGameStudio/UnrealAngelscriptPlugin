@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Enumerates all live UWorldSubsystem instances in the current UWorld and reports tickability and memory footprint.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:Subsystems
- *
- * list-world-subsystem-live-inventory
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:Subsystems
  */
+
 /**
  * @begin list-world-subsystem-live-inventory
  * @summary Lists every initialized UWorldSubsystem in the active world, classifying tickable vs non-tickable subsystems.

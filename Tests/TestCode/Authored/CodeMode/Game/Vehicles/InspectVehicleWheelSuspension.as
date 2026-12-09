@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Inspects Chaos wheeled vehicle per-wheel ground contact, suspension compression ratios, and wheel-raycast penetration anomalies.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:Physics
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-vehicle-wheel-suspension
+ * @topic CodeMode, GameHost, Game, Vehicles, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:Physics, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-vehicle-wheel-suspension
  * @summary Audits UChaosWheeledVehicleMovementComponent wheel telemetry across active vehicles to detect bottomed-out springs, NaN suspension forces, or airborne stuck wheels.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Assigns distance-culling thresholds to small StaticMeshActor props that currently have infinite draw distance in an open-world level.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * configure-draw-distance-for-small-world-partition-props
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin configure-draw-distance-for-small-world-partition-props
  * @summary Finds visible AStaticMeshActor props with bounds radius under 150cm and zero LDMaxDrawDistance, computes a radius-scaled cull distance, and applies it with Modify().

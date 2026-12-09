@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits LightmassPortal actors for degenerate scale, oversized apertures, and negative scale inversions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-lightmass-portal-placement-orientation
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-lightmass-portal-placement-orientation
  * @summary Scans all ALightmassPortal actors in the level to flag zero-thickness portals, negative scale axes, and excessively large openings.

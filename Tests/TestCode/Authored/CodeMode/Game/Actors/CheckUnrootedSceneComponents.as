@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects USceneComponents that are neither the actor's RootComponent nor attached to any parent scene component.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-unrooted-scene-components
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-unrooted-scene-components
  * @summary Scans all actors in the world for floating non-root USceneComponents with GetAttachParent equal to nullptr.

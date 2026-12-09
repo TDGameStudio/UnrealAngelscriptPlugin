@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Runs UEditorValidatorSubsystem batch validation across a target content folder and aggregates pass, warning, and invalid counts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:ClangAutoBind
- *
- * run-editor-validator-subsystem-on-folder-batch
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:ClangAutoBind
  */
+
 /**
  * @begin run-editor-validator-subsystem-on-folder-batch
  * @summary Invokes UEditorValidatorSubsystem::IsAssetValidWithContext across every asset in /Game/Characters/ and emits structured validation results.

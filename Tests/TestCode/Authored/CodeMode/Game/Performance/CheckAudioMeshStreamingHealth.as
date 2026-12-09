@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit mesh and audio streaming manager pool utilization and cache starvation counts via IStreamingManager diagnostics.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-audio-mesh-streaming-health
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-audio-mesh-streaming-health
  * @summary Queries mesh and audio streaming stats from StreamingDebug to detect pool saturation, pending I/O queues, and audio cache misses.

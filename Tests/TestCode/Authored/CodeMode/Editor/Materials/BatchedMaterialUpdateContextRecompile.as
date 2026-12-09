@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batches bulk material instance static switch and parent updates inside a single FMaterialUpdateContext scope to avoid per-asset shader stalls.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * batched-material-update-context-recompile
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin batched-material-update-context-recompile
  * @summary Opens a single FMaterialUpdateContext via Clang C++ bindings, updates static switches across foliage instances, and triggers one unified recompile.

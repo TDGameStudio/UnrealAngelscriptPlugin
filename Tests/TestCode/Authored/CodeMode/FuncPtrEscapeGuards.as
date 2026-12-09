@@ -1,12 +1,8 @@
 /**
- * @version v1
  * @summary Fail-closed bytecode rejection of transient function pointer escapes (asBC_FuncPtr) in FullSource snippets.
- * @topic CodeMode
- * @topic CodeModeBind
- *
- * reject-local-callback-funcptr
- * allow-direct-local-helper-call
+ * @topic CodeMode, GameHost, Shared, CodeModeBind
  */
+
 /**
  * @begin reject-local-callback-funcptr
  * @summary FullSource snippet defining a local helper and taking its function handle (@LocalCallback) to trigger asBC_FuncPtr escape rejection.
@@ -26,6 +22,7 @@ void Main()
 	}
 }
 /** @end */
+
 /**
  * @begin allow-direct-local-helper-call
  * @summary FullSource control snippet calling a local helper directly without taking a function handle, verifying no false positive.

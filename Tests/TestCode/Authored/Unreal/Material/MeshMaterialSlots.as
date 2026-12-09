@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Static mesh component configuration, material slot management, and custom primitive data bindings.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, Material, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin static-mesh-component-config-flags
  * @summary Configuring forced LOD, reverse culling, Nanite disable, WPO evaluation, and local bounds on a static mesh component updates its state.
@@ -72,6 +71,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin mesh-material-slot-operations
  * @summary Setting materials, creating slot dynamic material instances, and querying slot names and indices work consistently on a mesh component.
@@ -129,6 +129,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin custom-primitive-data-floats-and-vectors
  * @summary Writing custom primitive data float and vector4 values succeeds safely on a registered static mesh component.

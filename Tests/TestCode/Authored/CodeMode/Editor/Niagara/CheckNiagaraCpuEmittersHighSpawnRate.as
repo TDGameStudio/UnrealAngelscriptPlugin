@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Identifies CPU-simulated Niagara emitters with high constant or burst spawn rates that are candidates for GPU simulation.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-niagara-cpu-emitters-high-spawn-rate
+ * @topic CodeMode, EditorHost, Editor, Niagara, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-niagara-cpu-emitters-high-spawn-rate
  * @summary Audits CPUSim Niagara emitter spawn modules for spawn rates above 500 particles per second or bursts above 1000 particles.

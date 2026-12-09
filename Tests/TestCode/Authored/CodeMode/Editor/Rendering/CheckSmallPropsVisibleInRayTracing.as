@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits tiny static mesh props in the active level that remain visible in Ray Tracing and bloat TLAS build and BVH traversal cost.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-small-props-visible-in-ray-tracing
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-small-props-visible-in-ray-tracing
  * @summary Scans level static mesh components with bounding radius under 25 cm that still have bVisibleInRayTracing enabled.

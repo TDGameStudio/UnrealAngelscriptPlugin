@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Compares replicated actor counts across PIE server and PIE client world contexts to detect replication drift or missing client spawns.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-multi-pie-replication-parity
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-multi-pie-replication-parity
  * @summary Iterates all PIE FWorldContext instances in GEngine and compares APawn and APlayerState counts between server and each client world.

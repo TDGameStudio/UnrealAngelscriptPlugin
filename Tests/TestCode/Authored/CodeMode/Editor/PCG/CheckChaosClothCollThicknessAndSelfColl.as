@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits ChaosClothAsset Dataflow collision config nodes for expensive self-collision on secondary garments and unsafe collision thickness values.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:DataflowCloth
- *
- * check-chaos-cloth-coll-thickness-and-self-coll
+ * @topic CodeMode, EditorHost, Editor, PCG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataflowCloth
  */
+
 /**
  * @begin check-chaos-cloth-coll-thickness-and-self-coll
  * @summary Scans ChaosCloth Dataflow simulation config nodes to flag enabled self-collision and out-of-range collision thickness settings.

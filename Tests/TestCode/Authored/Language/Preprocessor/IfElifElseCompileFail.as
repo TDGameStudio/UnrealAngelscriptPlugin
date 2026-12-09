@@ -1,18 +1,12 @@
 /**
- * @version v1
  * @summary Compile-fail cases for IfElifElse.
- * @topic Language
- * @topic Preprocessor
- *
- * invalid-missing-endif       // A #if chain must close with #endif.
- * invalid-elif-without-if     // Elif cannot appear without an open if.
- * invalid-endif-without-if    // Endif cannot appear without an open if.
+ * @topic Language, Preprocessor, CoreHost, CompileFail
  */
+
 /**
  * @begin invalid-missing-endif
  * @summary A #if chain must close with #endif.
- * @topic Negative
- * @topic SourceOnly
+ * @topic Negative, SourceOnly
  */
 int Test()
 {
@@ -22,11 +16,11 @@ int Test()
 	return 0;
 }
 /** @end */
+
 /**
  * @begin invalid-elif-without-if
  * @summary Elif cannot appear without an open if.
- * @topic Negative
- * @topic SourceOnly
+ * @topic Negative, SourceOnly
  */
 int Test()
 {
@@ -36,11 +30,11 @@ int Test()
 	return 0;
 }
 /** @end */
+
 /**
  * @begin invalid-endif-without-if
  * @summary Endif cannot appear without an open if.
- * @topic Negative
- * @topic SourceOnly
+ * @topic Negative, SourceOnly
  */
 int Test()
 {

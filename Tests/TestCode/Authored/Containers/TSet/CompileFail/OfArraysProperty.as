@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Nested TSet<TArray<int>> as a UPROPERTY is rejected.
- * @topic Containers
- *
- * OfArraysProperty
+ * @topic Containers, TSet, GameHost, CompileFail
  */
+
 /**
  * @begin OfArraysProperty
  * @summary Nested TSet<TArray<int>> as a UPROPERTY is rejected.
- * @topic Containers
  */
 UCLASS()
 class UTSetOfArraysPropertyReject : UObject

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects UBodySetup::AggGeom box, sphere, and capsule primitives for degenerate zero dimensions or collision shapes wildly outside render bounds.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-collision-primitive-overlap-degeneracy
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-collision-primitive-overlap-degeneracy
  * @summary Validates AggGeom BoxElems, SphereElems, and SphylElems against minimum extent thresholds and the static mesh render bounding sphere.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits World Partition runtime cell activation states to count unloaded, loaded, and activated cells and detect stalled activation transitions.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * inspect-world-part-runtime-cell-activ-states
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin inspect-world-part-runtime-cell-activ-states
  * @summary Queries UWorldPartitionRuntimeHash cell states via WorldPartitionRuntimeDebug to flag cells stuck in Loaded without activating.

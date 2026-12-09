@@ -1,8 +1,6 @@
 /**
- * @version v1
  * @summary Covers UButton appearance setters, WidgetStyle property round-trip, and all five dynamic button event delegates.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, UMG, GameHost, Positive, UnrealApiGame
  */
 
 /**

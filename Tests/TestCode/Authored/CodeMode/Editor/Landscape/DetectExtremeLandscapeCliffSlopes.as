@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Analyzes landscape heightmap quads to detect extreme cliff slopes that cause severe texture stretching or traversal dead-ends.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * detect-extreme-landscape-cliff-slopes
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin detect-extreme-landscape-cliff-slopes
  * @summary Reads 16-bit landscape height samples via FLandscapeEditDataInterface and flags quads whose slope angle exceeds 65 degrees.

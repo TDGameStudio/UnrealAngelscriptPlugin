@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detect non-replicated actors that own replicated components whose properties and RPCs will never replicate.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detect-non-rep-actors-replicated-components
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detect-non-rep-actors-replicated-components
  * @summary Scan actors with bReplicates disabled to find child UActorComponents that have component replication enabled.

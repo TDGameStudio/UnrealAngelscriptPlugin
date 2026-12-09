@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Traces room ceiling height and places a flush interior grid of recessed ceiling light fixtures and rect lights.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:PhysicsQuery
- *
- * place-ceiling-light-grid-by-height
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:PhysicsQuery
  */
+
 /**
  * @begin place-ceiling-light-grid-by-height
  * @summary Measures ceiling elevation above a RoomFloorBounds actor via upward line traces and spawns a uniform grid of flush panel fixtures and downward rect lights.

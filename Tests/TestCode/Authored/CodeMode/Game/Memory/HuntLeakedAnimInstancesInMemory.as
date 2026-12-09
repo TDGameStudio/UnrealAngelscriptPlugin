@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Hunt leaked UAnimInstance objects in GUObjectArray whose owning skeletal mesh component is unregistered or absent.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * hunt-leaked-anim-instances-in-memory
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin hunt-leaked-anim-instances-in-memory
  * @summary Scans GUObjectArray for live UAnimInstance objects, validates their owning USkeletalMeshComponent registration, and reports orphaned instances.

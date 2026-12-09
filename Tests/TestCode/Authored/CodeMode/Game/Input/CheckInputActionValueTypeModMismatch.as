@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UInputAction value types against attached UInputModifier stacks to flag missing gamepad deadzones and mismatched swizzles.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EnhancedInput
- *
- * check-input-action-value-type-mod-mismatch
+ * @topic CodeMode, GameHost, Game, Input, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EnhancedInput
  */
+
 /**
  * @begin check-input-action-value-type-mod-mismatch
  * @summary Inspects UInputMappingContext mappings and UInputAction::ValueType to flag boolean actions with swizzle modifiers and stick axes missing deadzones.

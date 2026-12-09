@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UCurveLinearColor RGBA channels for negative RGB values, out-of-range alpha keys, and excessive HDR luminance spikes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:CurveAuthoring
- *
- * check-curve-linear-color-hdr-and-alpha-bounds
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:CurveAuthoring
  */
+
 /**
  * @begin check-curve-linear-color-hdr-and-alpha-bounds
  * @summary Evaluates UCurveLinearColor RGBA FloatCurves to catch invalid negative colors, alpha outside [0, 1], and extreme HDR intensities.

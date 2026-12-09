@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits active projectile collision channels and responses against GeometryCollection destructibles to prevent shots passing through cover.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:PhysicsQuery
- *
- * check-projectile-destructible-channel
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsQuery
  */
+
 /**
  * @begin check-projectile-destructible-channel
  * @summary Compares collision enabled states and profile names on projectile movement actors versus UGeometryCollectionComponent actors in the world.

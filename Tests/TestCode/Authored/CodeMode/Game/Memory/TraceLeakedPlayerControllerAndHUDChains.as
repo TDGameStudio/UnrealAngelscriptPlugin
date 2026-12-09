@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Trace GC root chains for orphaned APlayerController and AHUD instances belonging to inactive or torn-down worlds.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * trace-leaked-player-controller-and-hud-chains
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin trace-leaked-player-controller-and-hud-chains
  * @summary Scans GUObjectArray for APlayerController and AHUD objects outside the active world and extracts their shortest GC root chains.

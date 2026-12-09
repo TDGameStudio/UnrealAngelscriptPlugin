@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Scans all UserDefinedStruct assets to map their blast radius across referencing Blueprints, WidgetBlueprints, AnimBlueprints, and DataTables.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * scan-uds-impact-across-b-ps-and-tables
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin scan-uds-impact-across-b-ps-and-tables
  * @summary Resolves AssetRegistry referencers for every UserDefinedStruct under /Game and categorizes consumers into Blueprints, Widgets, and DataTables.

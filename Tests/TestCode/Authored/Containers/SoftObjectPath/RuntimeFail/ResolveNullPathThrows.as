@@ -1,16 +1,11 @@
 /**
- * @version v1
  * @summary Resolving an empty FSoftObjectPath returns nullptr and fails strict check.
- * @topic Containers
- * @topic SoftObjectPath
- * @topic RuntimeFail
- *
- * ResolveNullPathThrows // runtime failure observation
+ * @topic Containers, SoftObjectPath, GameHost, RuntimeFail
  */
+
 /**
  * @begin ResolveNullPathThrows
  * @summary Resolving an empty FSoftObjectPath returns nullptr and fails strict check.
- * @topic Containers
  */
 bool ResolveNullPathThrows()
 {

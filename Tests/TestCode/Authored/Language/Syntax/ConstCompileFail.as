@@ -1,15 +1,8 @@
 /**
- * @version v1
  * @summary Compile-fail cases for Const.
- * @topic Language
- * @topic Syntax
- *
- * invalid-assign-const-local                // A const local cannot be reassigned.
- * invalid-const-without-initializer         // A const local requires an initializer.
- * invalid-const-local-mutation              // Compile-rejection form retained from legacy const local mutation.
- * invalid-const-method-member-mutation      // Compile-rejection form retained from legacy const method member mutation.
- * invalid-const-value-parameter-mutation    // Compile-rejection form retained from legacy const value parameter mutation.
+ * @topic Language, Syntax, CoreHost, CompileFail
  */
+
 /**
  * @begin invalid-assign-const-local
  * @summary A const local cannot be reassigned.
@@ -21,6 +14,7 @@ void Test()
 	Limit = 4;
 }
 /** @end */
+
 /**
  * @begin invalid-const-without-initializer
  * @summary A const local requires an initializer.
@@ -31,6 +25,7 @@ void Test()
 	const int Limit;
 }
 /** @end */
+
 /**
  * @begin invalid-const-local-mutation
  * @summary Compile-rejection form retained from legacy const local mutation.
@@ -42,6 +37,7 @@ void Test()
 	Value = 2;
 }
 /** @end */
+
 /**
  * @begin invalid-const-method-member-mutation
  * @summary Compile-rejection form retained from legacy const method member mutation.
@@ -57,6 +53,7 @@ void Mutate() const
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-const-value-parameter-mutation
  * @summary Compile-rejection form retained from legacy const value parameter mutation.

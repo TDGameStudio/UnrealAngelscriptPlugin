@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UGroomAsset material slots for unassigned references and materials missing hair strand usage flags.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GroomInspect
- *
- * check-groom-mat-slot-and-hair-shading-models
+ * @topic CodeMode, EditorHost, Editor, Groom, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GroomInspect
  */
+
 /**
  * @begin check-groom-mat-slot-and-hair-shading-models
  * @summary Checks every material slot on project UGroomAsset files to verify non-null assignments, Hair shading model usage, and bUsedWithHairStrands flags.

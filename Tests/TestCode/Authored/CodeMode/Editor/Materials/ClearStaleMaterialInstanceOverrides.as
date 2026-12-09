@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects redundant scalar overrides on material instances that match their parent defaults and clears them to restore inheritance.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * clear-stale-material-instance-overrides
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin clear-stale-material-instance-overrides
  * @summary Compares scalar parameter values on UMaterialInstanceConstant assets against their parent defaults and clears near-identical overrides.

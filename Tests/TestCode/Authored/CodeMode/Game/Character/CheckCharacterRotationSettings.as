@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit conflicting character rotation flags between APawn controller rotation and UCharacterMovementComponent orientation settings.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:CharacterMovement
- *
- * check-character-rotation-settings
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CharacterMovement
  */
+
 /**
  * @begin check-character-rotation-settings
  * @summary Detects dual-rotation conflicts (e.g. bUseControllerRotationYaw combined with bOrientRotationToMovement) and zero yaw rotation rates.

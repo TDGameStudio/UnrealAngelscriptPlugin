@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspect server RPC _Validate rejection counts and disconnect triggers to diagnose malformed client bursts.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * detect-server-rpc-validation-failures
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin detect-server-rpc-validation-failures
  * @summary Query UNetDriver Server RPC validation failure telemetry to distinguish false-positive rejections from malicious client payloads.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits active physics constraints for extreme swing or twist angles approaching gimbal singularities.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:PhysicsRuntime
- *
- * check-physics-constraint-motion-limits
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsRuntime
  */
+
 /**
  * @begin check-physics-constraint-motion-limits
  * @summary Samples current swing and twist angles on all unbroken UPhysicsConstraintComponent instances to flag joints near 175-degree inversion.

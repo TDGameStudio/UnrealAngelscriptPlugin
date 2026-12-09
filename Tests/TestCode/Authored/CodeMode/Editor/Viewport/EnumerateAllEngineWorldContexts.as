@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Enumerates every active FWorldContext in GEngine to audit Editor, PIE Server, PIE Client, and Preview worlds simultaneously.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * enumerate-all-engine-world-contexts
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin enumerate-all-engine-world-contexts
  * @summary Iterates GEngine->GetWorldContexts() and reports PIEInstance, WorldType, NetMode, RunAsDedicated flag, and actor count per context.

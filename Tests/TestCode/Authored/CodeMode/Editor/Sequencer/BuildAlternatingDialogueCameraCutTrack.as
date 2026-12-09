@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Builds a UMovieSceneCameraCutTrack in a dialogue LevelSequence with alternating Master, OTS-A, and OTS-B camera cuts aligned to beat frames.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorHybrid
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * build-alternating-dialogue-camera-cut-track
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin build-alternating-dialogue-camera-cut-track
  * @summary Loads LS_AI_HeroDialogueIntro, resolves three DialogueCameraRig bindings, and populates contiguous alternating UMovieSceneCameraCutSections.

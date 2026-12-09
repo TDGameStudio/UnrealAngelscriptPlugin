@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Cross-references active FShaderCompilingManager material jobs with AssetRegistry materials to identify assets driving shader permutation explosions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-mat-shader-complexity-compile-backlog
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-mat-shader-complexity-compile-backlog
  * @summary Inspects pending material shader jobs in FShaderCompilingManager and flags master materials with unusually high queued permutation counts.

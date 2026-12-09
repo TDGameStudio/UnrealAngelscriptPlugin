@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Capture live engine logs via LogDebug::BeginCapture and EndCapture during a gameplay sweep and assert zero Error or Ensure log entries occur.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:LogCapture
- *
- * assert-zero-errors-during-playtest-action
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:LogCapture
  */
+
 /**
  * @begin assert-zero-errors-during-playtest-action
  * @summary Wraps a live pawn visibility and teleport action with LogDebug capture, counting Error, Ensure, and Warning entries to enforce zero-error QA gates.

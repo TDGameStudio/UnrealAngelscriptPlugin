@@ -1,15 +1,8 @@
 /**
- * @version v1
  * @summary Global and scoped names that share a spelling.
- * @topic Language
- * @topic Namespace
- *
- * global-versus-scoped              // A global helper and a same-named scoped helper selected by qualification.
- * namespace-global-versus-scoped    // Distinct namespaces and a global function are selected by qualification.
- * namespace-scoped-global           // A namespace function reads the global through a leading scope qualifier.
- * unqualified-finds-global          // An inner namespace without a hiding name finds the global function.
- * scoped-hides-global               // An unqualified call inside a namespace finds the scoped function, not the global.
+ * @topic Language, Namespace, CoreHost, Positive, JIT
  */
+
 /**
  * @begin global-versus-scoped
  * @summary A global helper and a same-named scoped helper selected by qualification.
@@ -37,10 +30,10 @@ int PickScoped()
 	return Game::Amount();
 }
 /** @end */
+
 /**
  * @begin namespace-global-versus-scoped
  * @summary Distinct namespaces and a global function are selected by qualification.
- * @topic Namespace
  */
 int GlobalFunction()
 {
@@ -83,10 +76,10 @@ namespace AccessGlobal
 	}
 }
 /** @end */
+
 /**
  * @begin namespace-scoped-global
  * @summary A namespace function reads the global through a leading scope qualifier.
- * @topic Namespace
  */
 int Amount()
 {
@@ -106,10 +99,10 @@ int UseScopedGlobal()
 	return Game::ReadGlobal();
 }
 /** @end */
+
 /**
  * @begin unqualified-finds-global
  * @summary An inner namespace without a hiding name finds the global function.
- * @topic Namespace
  */
 int Amount()
 {
@@ -129,10 +122,10 @@ int UseUnqualified()
 	return Game::Read();
 }
 /** @end */
+
 /**
  * @begin scoped-hides-global
  * @summary An unqualified call inside a namespace finds the scoped function, not the global.
- * @topic Namespace
  */
 int Amount()
 {

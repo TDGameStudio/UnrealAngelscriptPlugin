@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary SetNumZeroed with a negative size throws Invalid negative Num.
- * @topic Containers
- *
- * SetNumZeroedNegative
+ * @topic Containers, TArray, GameHost, RuntimeFail
  */
+
 /**
  * @begin SetNumZeroedNegative
  * @summary SetNumZeroed with a negative size throws Invalid negative Num.
- * @topic Containers
  */
 void SetNumZeroedNegative()
 {

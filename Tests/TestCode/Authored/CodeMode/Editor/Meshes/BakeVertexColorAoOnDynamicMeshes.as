@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Bakes raycast per-vertex ambient occlusion into the red vertex color channel of dynamic meshes for dirt-mask shaders.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GeometryScript
- *
- * bake-vertex-color-ao-on-dynamic-meshes
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GeometryScript
  */
+
 /**
  * @begin bake-vertex-color-ao-on-dynamic-meshes
  * @summary Computes hemispherical vertex ambient occlusion on VertexAOTarget dynamic meshes, writes values into vertex color R, and reports average occlusion.

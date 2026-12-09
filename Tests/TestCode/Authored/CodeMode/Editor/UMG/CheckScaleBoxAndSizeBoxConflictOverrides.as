@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit USizeBox and UScaleBox widgets in UWidgetBlueprint::WidgetTree for invalid dimension overrides and conflicting min/max bounds.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:UMGTreeInspect
- *
- * check-scale-box-and-size-box-conflict-overrides
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-scale-box-and-size-box-conflict-overrides
  * @summary Checks USizeBox width/height overrides and min/max constraints alongside UScaleBox stretch settings to catch layout collapse.

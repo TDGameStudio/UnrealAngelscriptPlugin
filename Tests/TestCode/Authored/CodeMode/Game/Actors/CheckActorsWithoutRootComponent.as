@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Scans the active world for actors missing a RootComponent and categorizes them by class to spot misconfigured spatial actors.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-actors-without-root-component
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-actors-without-root-component
  * @summary Checks GetRootComponent() == nullptr on every world actor, separates AInfo managers from spatial actors, and emits a class breakdown.

@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audit loaded NeverStream and non-streaming textures consuming disproportionate runtime VRAM outside mip streaming.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- * @topic Cap:TexturePixelInspect
- *
- * check-never-stream-texture-vram-share
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug, Cap:TexturePixelInspect
  */
+
 /**
  * @begin check-never-stream-texture-vram-share
  * @summary Scans live non-streaming UTexture resources and categorizes their VRAM footprint by texture group and resolution tier.

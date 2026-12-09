@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects Blueprint subclasses of AngelScript actors that override ReceiveBeginPlay or ReceiveEndPlay without calling the parent event.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-unbound-super-call-risks-in-bp
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-unbound-super-call-risks-in-bp
  * @summary Scans Blueprint graphs inheriting from AngelScript classes via BlueprintAudit::GetAllNodes to flag missing parent Super calls.

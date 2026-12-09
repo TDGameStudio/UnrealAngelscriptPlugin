@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Unbound UE TMap aliases have no matching signatures.
- * @topic Containers
- *
- * UnsupportedApiAliases
+ * @topic Containers, TMap, GameHost, CompileFail
  */
+
 /**
  * @begin UnsupportedApiAliases
  * @summary Unbound UE TMap aliases have no matching signatures.
- * @topic Containers
  */
 UCLASS()
 class UTMapUnsupportedApiAliasesReject : UObject

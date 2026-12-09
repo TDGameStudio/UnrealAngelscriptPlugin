@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspect active Gameplay Ability System effects via GASDebug::DumpActiveEffects across live characters to verify mutually exclusive state invariants.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * exercise-ability-and-tag-state-transitions
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin exercise-ability-and-tag-state-transitions
  * @summary Dumps active GAS effects on every ACharacter via GASDebug::DumpActiveEffects and flags contradictory or runaway stacked gameplay effects.

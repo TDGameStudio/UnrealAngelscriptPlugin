@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Scan actor registered subobject lists for stale or pending-kill subobject handles wasting replication cycles.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * detect-rep-subobject-pending-kill-leaks
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin detect-rep-subobject-pending-kill-leaks
  * @summary Inspect FSubObjectRegistry weak pointers on replicated actors to detect invalid or unremoved destroyed subobjects.

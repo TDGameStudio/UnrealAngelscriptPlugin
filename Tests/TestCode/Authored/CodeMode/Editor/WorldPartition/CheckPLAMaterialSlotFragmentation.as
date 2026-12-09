@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects StaticMesh assets split into multiple separate ISM components inside a single APackedLevelActor due to material override fragmentation.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-pla-material-slot-fragmentation
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-pla-material-slot-fragmentation
  * @summary Counts how many ISM components share the same UStaticMesh inside each APackedLevelActor to expose batch-splitting material overrides.

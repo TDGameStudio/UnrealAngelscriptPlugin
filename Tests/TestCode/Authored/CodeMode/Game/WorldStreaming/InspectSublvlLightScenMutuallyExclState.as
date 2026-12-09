@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies that at most one lighting scenario sublevel is loaded and visible at runtime to prevent double-baked lightmap corruption.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:LevelStreaming
- *
- * inspect-sublvl-light-scen-mutually-excl-state
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:LevelStreaming
  */
+
 /**
  * @begin inspect-sublvl-light-scen-mutually-excl-state
  * @summary Inspects ULevel::bIsLightingScenario on loaded runtime streaming levels via LevelStreamingDebug to enforce single-scenario exclusivity.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Captures memreport output via ExecAndCapture, extracts allocator totals, and diffs current physical memory against a saved baseline.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * capture-memreport-and-diff-baseline
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin capture-memreport-and-diff-baseline
  * @summary Runs memreport via Console::ExecAndCapture, parses used physical/virtual MB lines, and flags regressions against the stored baseline.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits high-resolution 2K and 4K Texture2D assets for missing PerPlatform MaxTextureSize downscale overrides on Mobile and Switch targets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:FPropertyBridge
- *
- * enforce-per-platform-max-texture-size-overrides
+ * @topic CodeMode, EditorHost, Editor, CrossPlatform, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:FPropertyBridge
  */
+
 /**
  * @begin enforce-per-platform-max-texture-size-overrides
  * @summary Inspects MaxTextureSize per-platform overrides on Texture2D assets >= 2048px under /Game/Art and reports assets exceeding 1024px on Mobile or Switch.

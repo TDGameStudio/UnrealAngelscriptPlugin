@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects unreachable orphan USoundNode instances disconnected from the SoundCue output root.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AnimAudioNiagara
- * @topic Cap:ClangAutoBind
- *
- * detect-unreachable-orphan-sound-cue-nodes
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara, Cap:ClangAutoBind
  */
+
 /**
  * @begin detect-unreachable-orphan-sound-cue-nodes
  * @summary Traverses SoundCue ChildNodes from FirstNode and compares reachable nodes against AllNodes to find dead graph clutter.

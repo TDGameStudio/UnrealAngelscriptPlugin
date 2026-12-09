@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Inventories all loaded world actors to report class distribution, persistent versus streaming split, and streaming level counts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * query-wp-actor-descs-inventory
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin query-wp-actor-descs-inventory
  * @summary Enumerates loaded world actors and summarizes persistent versus streamed level membership and class distribution.

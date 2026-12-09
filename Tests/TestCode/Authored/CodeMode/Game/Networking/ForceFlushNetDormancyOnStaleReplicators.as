@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Flush net dormancy on tagged actors whose UActorChannels remain dormant despite pending gameplay state updates.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * force-flush-net-dormancy-on-stale-replicators
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin force-flush-net-dormancy-on-stale-replicators
  * @summary Find actors tagged NeedsNetFlush that have dormant UActorChannels and invoke FlushNetDormancy to force immediate replication.

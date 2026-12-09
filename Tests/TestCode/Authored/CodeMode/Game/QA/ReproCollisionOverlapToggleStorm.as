@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Repro rapid collision and overlap-event toggling on overlapping actors inside a ReproZone to assert deterministic overlap convergence.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BugRepro
- *
- * repro-collision-overlap-toggle-storm
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BugRepro
  */
+
 /**
  * @begin repro-collision-overlap-toggle-storm
  * @summary Cycles SetActorEnableCollision and SetGenerateOverlapEvents on ReproZone actors and checks final overlap count consistency.

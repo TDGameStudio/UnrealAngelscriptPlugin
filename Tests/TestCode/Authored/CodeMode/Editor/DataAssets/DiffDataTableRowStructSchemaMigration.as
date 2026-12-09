@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Diffs a UDataTable row UScriptStruct against a target migrated struct to identify added, removed, and retyped schema fields.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:FPropertyBridge
- *
- * diff-data-table-row-struct-schema-migration
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:FPropertyBridge
  */
+
 /**
  * @begin diff-data-table-row-struct-schema-migration
  * @summary Compares FProperty schemas of a source DataTable row struct and a replacement UScriptStruct before executing a table migration.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detect non-moving static mesh actors configured as Movable while casting shadows, forcing dynamic VSM cache paths.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-static-prims-vsm-invalidation
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-static-prims-vsm-invalidation
  * @summary Scans visible shadow-casting UStaticMeshComponents with Movable mobility and zero velocity or physics to identify VSM cache waste.

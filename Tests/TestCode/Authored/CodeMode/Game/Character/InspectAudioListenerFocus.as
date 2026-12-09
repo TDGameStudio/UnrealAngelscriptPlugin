@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit each APlayerController audio listener transform relative to its possessed pawn and camera to detect detached or NaN listeners.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AudioRuntime
- *
- * inspect-audio-listener-focus
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AudioRuntime
  */
+
 /**
  * @begin inspect-audio-listener-focus
  * @summary Queries GetAudioListenerPosition on every local APlayerController and validates finiteness and proximity to the active pawn and camera.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits UInputMappingContext assets to verify keyboard-and-mouse versus gamepad binding parity across all mapped UInputAction assets.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EnhancedInput
- *
- * validate-input-mapping-gamepad-kb-parity
+ * @topic CodeMode, GameHost, Game, Input, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EnhancedInput
  */
+
 /**
  * @begin validate-input-mapping-gamepad-kb-parity
  * @summary Inspects every UInputMappingContext to check whether each mapped UInputAction has both a Gamepad key and a Keyboard or Mouse key.

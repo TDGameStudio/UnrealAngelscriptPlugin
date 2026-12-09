@@ -1,16 +1,11 @@
 /**
- * @version v1
  * @summary Resolving a malformed FSoftClassPath triggers runtime guard.
- * @topic Containers
- * @topic SoftObjectPath
- * @topic RuntimeFail
- *
- * ResolveClassInvalidPathThrows // runtime failure observation
+ * @topic Containers, SoftObjectPath, GameHost, RuntimeFail
  */
+
 /**
  * @begin ResolveClassInvalidPathThrows
  * @summary Resolving a malformed FSoftClassPath triggers runtime guard.
- * @topic Containers
  */
 bool ResolveClassInvalidPathThrows()
 {

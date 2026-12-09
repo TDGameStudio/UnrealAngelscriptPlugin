@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits bundled PrimaryDataAssets under /Game/Data/ to detect heavy texture or mesh hard dependencies that bypass AssetBundle lazy loading.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * check-primary-asset-bundle-reference-leaks
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin check-primary-asset-bundle-reference-leaks
  * @summary Checks PrimaryDataAssets carrying AssetBundles tags and flags direct hard dependencies on heavy media packages exceeding 2 MB on disk.

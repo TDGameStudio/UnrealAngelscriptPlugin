@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verify USaveGame binary serialization round-trip integrity by saving a live snapshot, reloading it, and diffing property hashes.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * verify-save-game-binary-round-trip-integrity
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin verify-save-game-binary-round-trip-integrity
  * @summary Captures the active USaveGame object, serializes it to memory bytes, deserializes a fresh instance, and compares JSON property dumps for exact parity.

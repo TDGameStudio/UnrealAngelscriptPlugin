@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Nested TSet<TSet<int>> as a UPROPERTY is rejected.
- * @topic Containers
- *
- * NestedProperty
+ * @topic Containers, TSet, GameHost, CompileFail
  */
+
 /**
  * @begin NestedProperty
  * @summary Nested TSet<TSet<int>> as a UPROPERTY is rejected.
- * @topic Containers
  */
 UCLASS()
 class UTSetNestedPropertyReject : UObject

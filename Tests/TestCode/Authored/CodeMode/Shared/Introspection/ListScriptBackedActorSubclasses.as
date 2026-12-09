@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Inventories all AngelScript-authored AActor subclasses and groups them by script module and source file path.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EngineIntrospection
- *
- * list-script-backed-actor-subclasses
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EngineIntrospection
  */
+
 /**
  * @begin list-script-backed-actor-subclasses
  * @summary Queries UClass::GetAllSubclassesOf for AActor and inspects script module names and source paths to summarize script-owned actors.

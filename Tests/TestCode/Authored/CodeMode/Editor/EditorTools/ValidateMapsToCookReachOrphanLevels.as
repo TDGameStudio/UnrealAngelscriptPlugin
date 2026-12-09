@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Cross-checks all /Game World assets in AssetRegistry against MapsToCook in DefaultGame.ini to flag unscheduled levels and leaked test maps.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * validate-maps-to-cook-reachability-and-orphan-levels
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin validate-maps-to-cook-reachability-and-orphan-levels
  * @summary Parses MapsToCook entries from DefaultGame.ini and compares them with /Game World assets to detect test map leaks or missing levels.

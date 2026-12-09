@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies hover tooltip localization and synthetic drag-and-drop inventory equipping using SlateInspector.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * verify-drag-drop-hover-tooltip-slate-inspector
+ * @topic CodeMode, EditorHost, Editor, Slate, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin verify-drag-drop-hover-tooltip-slate-inspector
  * @summary Verifies hover tooltip localization and synthetic drag-and-drop inventory equipping using SlateInspector.

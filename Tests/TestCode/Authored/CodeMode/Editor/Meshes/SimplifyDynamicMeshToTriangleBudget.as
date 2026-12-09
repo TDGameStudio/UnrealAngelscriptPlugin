@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Simplifies high-poly static mesh assets via GeometryScript to meet a target triangle budget and reports Hausdorff deviation.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GeometryScript
- *
- * simplify-dynamic-mesh-to-triangle-budget
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GeometryScript
  */
+
 /**
  * @begin simplify-dynamic-mesh-to-triangle-budget
  * @summary Copies candidate StaticMesh LOD0 assets into a UDynamicMesh, runs ApplySimplifyToTriangleCount, and writes back simplified geometry within error tolerance.

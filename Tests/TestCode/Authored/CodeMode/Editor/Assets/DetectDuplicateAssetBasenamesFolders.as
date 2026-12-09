@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detect colliding asset basenames (case-insensitive) across different /Game folders that cause ambiguous search and soft-path confusion.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * detect-duplicate-asset-basenames-folders
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin detect-duplicate-asset-basenames-folders
  * @summary Group /Game assets by lowercase AssetName and report every basename occurring in more than one package path.

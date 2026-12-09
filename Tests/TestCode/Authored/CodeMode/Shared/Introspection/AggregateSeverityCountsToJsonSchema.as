@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits registered UClass naming prefixes and transient compilation artifacts (SKEL_, REINST_) into a normalized severity-counted JSON schema.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EngineIntrospection
- *
- * aggregate-severity-counts-to-json-schema
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EngineIntrospection
  */
+
 /**
  * @begin aggregate-severity-counts-to-json-schema
  * @summary Checks UClass::GetAllClasses for SKEL_, REINST_, and TRASHCLASS_ artifacts and emits a versioned schema with severity buckets.

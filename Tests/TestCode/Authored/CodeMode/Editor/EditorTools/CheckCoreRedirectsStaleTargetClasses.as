@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits CoreRedirects ClassRedirects and StructRedirects entries against loaded UClass and UScriptStruct registries to flag stale targets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * check-core-redirects-stale-target-classes
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-core-redirects-stale-target-classes
  * @summary Enumerates FCoreRedirects class and struct entries and verifies each NewName target resolves to a valid loaded reflection type.

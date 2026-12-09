@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects stale compiled .locres binaries whose timestamps or entry counts lag behind source .po translation files across localization targets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * detect-localization-po-and-locres-timestamp-drift
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin detect-localization-po-and-locres-timestamp-drift
  * @summary Queries LocalizationAudit for per-culture PO and LocRes timestamps and entry counts to flag uncompiled translation drift.

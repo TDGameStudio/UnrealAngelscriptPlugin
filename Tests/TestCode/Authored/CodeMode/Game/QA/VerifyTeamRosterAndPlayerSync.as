@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verify team roster balance and player state synchronization across active APlayerState instances to catch uneven teams or duplicate IDs.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * verify-team-roster-and-player-sync
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin verify-team-roster-and-player-sync
  * @summary Tallies active non-spectator APlayerState actors by team tag and checks player ID uniqueness and maximum team size skew.

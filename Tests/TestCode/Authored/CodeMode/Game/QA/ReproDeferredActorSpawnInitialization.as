@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Repro deferred actor spawn initialization by configuring tags, scale, and tick settings before FinishSpawningActor and asserting post-finish state.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BugRepro
- *
- * repro-deferred-actor-spawn-initialization
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BugRepro
  */
+
 /**
  * @begin repro-deferred-actor-spawn-initialization
  * @summary Spawns a deferred AStaticMeshActor, configures pre-finish properties and tags, completes FinishSpawningActor, and verifies initialized state.

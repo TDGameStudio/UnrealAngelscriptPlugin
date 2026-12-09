@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Parses FObjectExport tables via FPackageReader to detect unreferenced non-asset orphan exports left inside saved packages.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:PackageReader
- *
- * check-unreferenced-package-exports
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PackageReader
  */
+
 /**
  * @begin check-unreferenced-package-exports
  * @summary Inspects export outer indices and preload dependency links via FPackageReader to identify non-public orphan exports wasting package disk space.

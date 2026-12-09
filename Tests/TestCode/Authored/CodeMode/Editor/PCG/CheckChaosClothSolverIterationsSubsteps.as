@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits ChaosClothAsset Dataflow solver config nodes for excessive substeps or constraint iterations exceeding character CPU budgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:DataflowCloth
- *
- * check-chaos-cloth-solver-iterations-substeps
+ * @topic CodeMode, EditorHost, Editor, PCG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataflowCloth
  */
+
 /**
  * @begin check-chaos-cloth-solver-iterations-substeps
  * @summary Checks FChaosClothAssetSimulationSolverConfigNode parameters across cloth assets and flags NumSubsteps above 2 or NumIterations above 4.

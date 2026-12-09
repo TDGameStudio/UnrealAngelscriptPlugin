@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Compare current runtime ticking actor and component counts against a session-stored baseline to detect tick budget regressions.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:Profiling
- *
- * compare-tick-budget-against-session-baseline
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:Profiling
  */
+
 /**
  * @begin compare-tick-budget-against-session-baseline
  * @summary Records or loads ticking actor and zero-interval component baselines via CodeMode session state and reports count deltas.

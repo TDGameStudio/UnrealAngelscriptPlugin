@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit all FTickFunction entries in FTickTaskManager configured with bTickEvenWhenPaused to catch gameplay ticks leaking through pause.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-tick-functions-when-paused
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-tick-functions-when-paused
  * @summary Enumerates FTickTaskManager tick functions with bTickEvenWhenPaused set and separates UI/player-controller ticks from gameplay actors.

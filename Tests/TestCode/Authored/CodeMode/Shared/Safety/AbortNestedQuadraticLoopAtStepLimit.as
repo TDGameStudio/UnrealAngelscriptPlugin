@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Exercises step-limit abort inside a quadratic nested loop while verifying outer-loop progress logs are retained.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:TimedOut
- * @topic CodeModeNegative
- * @topic Cap:ExecutionSafety
- *
- * abort-nested-quadratic-loop-at-step-limit
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:TimedOut, CodeModeNegative, Cap:ExecutionSafety
  */
+
 /**
  * @begin abort-nested-quadratic-loop-at-step-limit
  * @summary Executes a large nested row-by-column matrix scan that logs periodic outer checkpoints before tripping the execution step guardrail.

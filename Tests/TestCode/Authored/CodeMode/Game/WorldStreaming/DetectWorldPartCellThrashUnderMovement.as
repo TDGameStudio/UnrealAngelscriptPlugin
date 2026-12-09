@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects World Partition runtime cells oscillating rapidly between Loaded and Unloaded states along grid cell boundaries.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * detect-world-part-cell-thrash-under-movement
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin detect-world-part-cell-thrash-under-movement
  * @summary Reads recent per-cell state transition counts via WorldPartitionRuntimeDebug to flag streaming hysteresis failures and boundary thrashing.

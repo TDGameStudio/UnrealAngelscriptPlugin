@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Composure ACompositingElement actor hierarchies for missing target cameras, broken input links, and invalid output passes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:VirtualProduction
- *
- * check-composure-element-tree-and-input-links
+ * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:VirtualProduction
  */
+
 /**
  * @begin check-composure-element-tree-and-input-links
  * @summary Scans all ACompositingElement actors in the active editor world to validate camera bindings, input pass validity, and non-circular comp trees.

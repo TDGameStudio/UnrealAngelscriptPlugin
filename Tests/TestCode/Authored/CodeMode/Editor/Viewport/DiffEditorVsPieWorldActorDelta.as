@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Diffs the Editor world context against the primary PIE world context to measure runtime-spawned actors and editor-only stripped actors.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * diff-editor-vs-pie-world-actor-delta
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin diff-editor-vs-pie-world-actor-delta
  * @summary Compares actor counts and class breakdowns between the Editor FWorldContext and primary PIE FWorldContext via GEngine->GetWorldContexts().

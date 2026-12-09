@@ -1,17 +1,11 @@
 /**
- * @version v1
  * @summary This writes, compound writes, and this as an argument.
- * @topic Language
- * @topic Class
- *
- * this-keyword           // A method writes a field through this and reads it back.
- * this-compound-write    // This can be the target of a compound assignment.
- * this-as-argument       // A method may pass this to another method.
+ * @topic Language, Class, CoreHost, Positive, JIT
  */
+
 /**
  * @begin this-keyword
  * @summary A method writes a field through this and reads it back.
- * @topic Class
  */
 class AHolder
 {
@@ -35,10 +29,10 @@ int UseThis()
 	return Object.Get();
 }
 /** @end */
+
 /**
  * @begin this-compound-write
  * @summary This can be the target of a compound assignment.
- * @topic Class
  */
 class ACounter
 {
@@ -57,10 +51,10 @@ int Tick()
 	return Object.Count;
 }
 /** @end */
+
 /**
  * @begin this-as-argument
  * @summary A method may pass this to another method.
- * @topic Class
  */
 class AHolder
 {

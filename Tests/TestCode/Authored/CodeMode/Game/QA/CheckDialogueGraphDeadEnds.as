@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Traverse loaded runtime dialogue graphs to detect non-terminal dead-end nodes, dangling next-node references, and unreachable branches.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-dialogue-graph-dead-ends
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-dialogue-graph-dead-ends
  * @summary Audits dialogue node transitions via QuestDebug using flat node index maps to catch broken response links and non-terminal dialogue dead-ends.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Cross-check AGameStateBase PlayerArray, APlayerController count, and AGameSession capacity parity at runtime.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * validate-player-state-and-game-session-parity
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin validate-player-state-and-game-session-parity
  * @summary Verify that GameState PlayerArray entries match active APlayerController instances and remain within AGameSession player limits.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Creates a 24fps ULevelSequence asset and binds tagged Hero and MetaHuman actors plus their SkeletalMeshComponents as possessables.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorHybrid
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * create-level-sequence-and-bind-hero-possessables
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin create-level-sequence-and-bind-hero-possessables
  * @summary Creates LS_AI_HeroDialogueIntro at 24fps over 240 frames and registers world actors tagged CinematicHero as MovieScene possessables.

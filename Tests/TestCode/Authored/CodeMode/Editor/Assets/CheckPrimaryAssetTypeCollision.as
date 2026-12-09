@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects duplicate PrimaryAssetId registrations across all PrimaryDataAsset packages under /Game/ using zero-load AssetRegistry tags.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * check-primary-asset-type-collision
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin check-primary-asset-type-collision
  * @summary Scans PrimaryAssetType and PrimaryAssetName tags across /Game/ to report any colliding Type:Name identifiers shared by multiple packages.

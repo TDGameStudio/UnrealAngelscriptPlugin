@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits active AI move goals where the pawn is closer than its capsule diameter yet still moving without completing.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AIController
- *
- * check-path-acceptance-radius-mismatch
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AIController
  */
+
 /**
  * @begin check-path-acceptance-radius-mismatch
  * @summary Compares pawn capsule radius against remaining distance to UPathFollowingComponent goal to spot oscillating move requests.

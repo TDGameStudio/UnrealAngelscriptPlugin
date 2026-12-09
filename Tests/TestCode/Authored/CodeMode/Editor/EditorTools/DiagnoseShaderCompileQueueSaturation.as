@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Queries FShaderCompilingManager queue depth, local worker count, and active compilation state to diagnose editor shader compile saturation.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * diagnose-shader-compile-queue-saturation
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin diagnose-shader-compile-queue-saturation
  * @summary Inspects FShaderCompilingManager remaining jobs, pending jobs, and local worker pool utilization to flag compile bottlenecks.

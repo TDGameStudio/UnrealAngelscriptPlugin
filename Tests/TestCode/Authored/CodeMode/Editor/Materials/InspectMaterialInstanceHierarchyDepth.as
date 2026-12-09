@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Walks material instance parent chains to detect excessively deep inheritance hierarchies that hinder shader maintenance.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * inspect-material-instance-hierarchy-depth
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin inspect-material-instance-hierarchy-depth
  * @summary Traverses UMaterialInstanceConstant parent pointers and flags instances deeper than three inheritance levels.

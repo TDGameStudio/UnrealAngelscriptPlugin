@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Persists FAngelscriptApiSearch owner discovery results into CodeMode Session state to avoid redundant API scans across multi-turn workflows.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ApiSearch
- * @topic Cap:SessionScratchpad
- *
- * build-api-discovery-summary-in-session
+ * @topic CodeMode, GameHost, Shared, Session, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ApiSearch, Cap:SessionScratchpad
  */
+
 /**
  * @begin build-api-discovery-summary-in-session
  * @summary Checks CodeMode::SessionHas for a cached API owner type, runs FAngelscriptApiSearch on cache miss, and drills into member declarations.

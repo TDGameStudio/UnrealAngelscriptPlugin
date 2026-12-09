@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batch-exports StaticMesh assets to binary GLB via UGLTFExporter for web and external DCC lookdev review with output size telemetry.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:InterchangeReimport
- *
- * batch-export-assets-to-gltf-for-web-dcc-review
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:InterchangeReimport
  */
+
 /**
  * @begin batch-export-assets-to-gltf-for-web-dcc-review
  * @summary Exports /Game/Art/LookdevReview static meshes to .glb with baked material textures and records exported file sizes and warnings.

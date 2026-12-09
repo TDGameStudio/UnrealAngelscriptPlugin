@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Chaos Vehicle aerodynamics, downforce coefficients, and center-of-mass offsets to catch unstable high-speed lift or nose-diving.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosVehicles
- *
- * check-chaos-vehicle-aerodynamics
+ * @topic CodeMode, GameHost, Game, Vehicles, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosVehicles
  */
+
 /**
  * @begin check-chaos-vehicle-aerodynamics
  * @summary Inspects drag coefficient, chassis frontal area, downforce coefficient, and COM height across active Chaos Vehicle components.

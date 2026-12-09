@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Monitor runtime frame delta time against hitch thresholds and maintain rolling peak hitch telemetry in CodeMode session state.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:Profiling
- *
- * monitor-frame-delta-hitch-watchdog
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:Profiling
  */
+
 /**
  * @begin monitor-frame-delta-hitch-watchdog
  * @summary Samples World.GetDeltaSeconds(), tracks session-persistent peak frame delta and hitch count, and captures active ticking context on spikes.

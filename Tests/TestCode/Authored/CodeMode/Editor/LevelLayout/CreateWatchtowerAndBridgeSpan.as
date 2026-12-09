@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Constructs twin multi-tier watchtowers connected by a cambered suspension bridge span and guardrails.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:EditorLevelEditing
- *
- * create-watchtower-and-bridge-span
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:EditorLevelEditing
  */
+
 /**
  * @begin create-watchtower-and-bridge-span
  * @summary Spawns two elevated lookout towers with parapet walls and builds a segmented catenary-sagged walkway bridge spanning the gap.

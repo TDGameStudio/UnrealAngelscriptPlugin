@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Nested TSet of TSet of TSet as a local is rejected.
- * @topic Containers
- *
- * NestedLocalDeep
+ * @topic Containers, TSet, GameHost, CompileFail
  */
+
 /**
  * @begin NestedLocalDeep
  * @summary Nested TSet of TSet of TSet as a local is rejected.
- * @topic Containers
  */
 void NestedLocalDeep()
 {

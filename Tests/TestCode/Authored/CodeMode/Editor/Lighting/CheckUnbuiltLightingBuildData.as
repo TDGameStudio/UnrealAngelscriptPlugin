@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits ULevel MapBuildDataRegistry entries to detect unbuilt static meshes and stale lighting GUIDs.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:LightingBake
- *
- * check-unbuilt-lighting-build-data
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:LightingBake
  */
+
 /**
  * @begin check-unbuilt-lighting-build-data
  * @summary Cross-checks static primitive MapBuildDataId GUIDs against the persistent level UMapBuildDataRegistry to locate unbuilt lighting objects.

@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Nested TSet of TSet of TSet as a UPROPERTY is rejected.
- * @topic Containers
- *
- * NestedPropertyDeep
+ * @topic Containers, TSet, GameHost, CompileFail
  */
+
 /**
  * @begin NestedPropertyDeep
  * @summary Nested TSet of TSet of TSet as a UPROPERTY is rejected.
- * @topic Containers
  */
 UCLASS()
 class UTSetNestedPropertyDeepReject : UObject

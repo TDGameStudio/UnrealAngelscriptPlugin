@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Batch-disables bVisibleInRayTracing on untagged micro-clutter static mesh actors under 20 cm radius to shrink TLAS overhead.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * disable-rt-visibility-on-micro-clutter
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin disable-rt-visibility-on-micro-clutter
  * @summary Clears bVisibleInRayTracing with Undo support on level static mesh components under 20 cm radius unless tagged KeepInRayTracing.

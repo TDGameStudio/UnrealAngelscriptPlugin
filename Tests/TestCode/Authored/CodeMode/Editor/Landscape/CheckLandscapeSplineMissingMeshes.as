@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits landscape spline segments for missing static mesh references, zero mesh scales, or invalid road collision profiles.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-landscape-spline-missing-meshes
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-landscape-spline-missing-meshes
  * @summary Inspects ULandscapeSplineSegment SplineMeshes entries and flags null meshes, degenerate scales, or NoCollision road decks.

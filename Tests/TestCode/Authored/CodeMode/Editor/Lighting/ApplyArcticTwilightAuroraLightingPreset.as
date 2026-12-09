@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Applies an arctic blue-hour twilight preset with grazing horizon light, crisp frost fog, and overhead emerald-violet aurora area lights.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- * @topic Cap:EditorLevelEditing
- *
- * apply-arctic-twilight-aurora-lighting-preset
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:EditorLevelEditing
  */
+
 /**
  * @begin apply-arctic-twilight-aurora-lighting-preset
  * @summary Configures a sub-horizon polar sun, deep sapphire SkyLight fill, icy blue fog, and overhead aurora RectLights casting subtle green and violet snow tints.

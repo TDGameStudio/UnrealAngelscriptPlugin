@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UMaterialFunction assets across the project to measure nested MaterialFunctionCall depth and detect excessive call-chain nesting.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MaterialEditing
- *
- * inspect-mat-func-nesting-depth-and-cycles
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MaterialEditing
  */
+
 /**
  * @begin inspect-mat-func-nesting-depth-and-cycles
  * @summary Iteratively traverses nested UMaterialExpressionMaterialFunctionCall graphs in /Game MaterialFunctions and flags nesting deeper than 4 levels.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verifies sibling USplineMeshComponent components on each actor share a consistent ForwardAxis and valid non-zero SplineUpDir.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-spline-mesh-axis-up-consistency
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-spline-mesh-axis-up-consistency
  * @summary Compares ForwardAxis and SplineUpDir across sibling USplineMeshComponent chains to catch inverted axes or degenerate up vectors.

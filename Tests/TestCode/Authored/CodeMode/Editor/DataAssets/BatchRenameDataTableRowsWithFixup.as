@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Renames legacy prefixed UDataTable rows via FDataTableEditorUtils::RenameRow and reports referencing assets needing handle fixup.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:DataTableAuthoring
- *
- * batch-rename-data-table-rows-with-fixup
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataTableAuthoring
  */
+
 /**
  * @begin batch-rename-data-table-rows-with-fixup
  * @summary Strips a deprecated prefix from DataTable row keys inside a transaction and lists package referencers requiring FDataTableRowHandle updates.

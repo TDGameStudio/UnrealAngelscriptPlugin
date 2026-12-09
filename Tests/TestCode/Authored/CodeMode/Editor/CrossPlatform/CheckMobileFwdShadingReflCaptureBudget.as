@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits AReflectionCapture actors in the current level for total capture count and overlapping influence clusters exceeding Mobile Forward Shading budgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-mobile-fwd-shading-refl-capture-budget
+ * @topic CodeMode, EditorHost, Editor, CrossPlatform, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-mobile-fwd-shading-refl-capture-budget
  * @summary Counts SphereReflectionCapture and BoxReflectionCapture actors and flags spatial zones where more than 3 reflection captures overlap on Mobile Forward Shading.

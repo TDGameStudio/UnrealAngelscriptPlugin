@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits ALevelInstance and APackedLevelActor placement in World Partition for broken WorldAsset paths and excessive nesting depth.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-li-nested-ofpa-streaming-health
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-li-nested-ofpa-streaming-health
  * @summary Inspects ALevelInstance actors in the active world for null WorldAsset links, non-packed dense instances, and nesting depth above three.

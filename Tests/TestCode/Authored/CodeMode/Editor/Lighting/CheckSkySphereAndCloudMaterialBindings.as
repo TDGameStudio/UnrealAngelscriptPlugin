@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies VolumetricCloud material domain usage flags and detects legacy SkySphere meshes occluding SkyAtmosphere.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-sky-sphere-and-cloud-material-bindings
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-sky-sphere-and-cloud-material-bindings
  * @summary Checks VolumetricCloud materials for MD_Volume domain and flags legacy BP_Sky_Sphere actors coexisting with UE5 SkyAtmosphere.

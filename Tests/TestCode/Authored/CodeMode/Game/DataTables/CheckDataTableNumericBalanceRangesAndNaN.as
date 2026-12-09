@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits numeric columns across UDataTable rows for NaN, infinity, negative balance costs, and extreme statistical outliers.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:DataTables
- * @topic Cap:FPropertyBridge
- *
- * check-data-table-numeric-balance-ranges-and-na-n
+ * @topic CodeMode, GameHost, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataTables, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-data-table-numeric-balance-ranges-and-na-n
  * @summary Walks numeric FProperty cells in UDataTable::GetRowMap() to flag non-finite floats, negative cost/health/damage values, and extreme outliers.

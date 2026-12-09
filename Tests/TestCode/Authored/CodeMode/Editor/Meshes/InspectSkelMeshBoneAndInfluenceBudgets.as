@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits USkeletalMesh reference skeleton bone counts and per-vertex max bone influence budgets across character assets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * inspect-skel-mesh-bone-and-influence-budgets
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin inspect-skel-mesh-bone-and-influence-budgets
  * @summary Inspects USkeletalMesh::GetRefSkeleton() bone counts and FSkeletalMeshLODRenderData max bone influences against 120-bone and 4-influence limits.

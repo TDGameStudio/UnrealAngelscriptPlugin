@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Alembic UGeometryCache assets for non-standard frame rates, excessive playback durations, and misaligned start-frame offsets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-alembic-geometry-cache-frame-rate
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-alembic-geometry-cache-frame-rate
  * @summary Inspects UGeometryCache assets under /Game/VFX/Alembic to enforce 24/30/60 fps frame rates and cap simulation duration under 15 seconds.

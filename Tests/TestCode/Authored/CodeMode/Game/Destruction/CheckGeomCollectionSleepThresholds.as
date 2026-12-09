@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Chaos GeometryCollection components for aggressive or disabled sleep and removal thresholds that keep micro-debris awake indefinitely.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosDestruction
- *
- * check-geom-collection-sleep-thresholds
+ * @topic CodeMode, GameHost, Game, Destruction, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosDestruction
  */
+
 /**
  * @begin check-geom-collection-sleep-thresholds
  * @summary Inspects UGeometryCollectionComponent sleep velocity thresholds and removal-on-sleep settings to detect persistent awake debris risks.

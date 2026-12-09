@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits AWorldPartitionHLOD actors against per-cell triangle count, draw call, and texture VRAM memory budgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-hlod-memory-and-triangle-budgets
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-hlod-memory-and-triangle-budgets
  * @summary Sums StaticMesh LOD0 triangles, material sections, and texture VRAM on each AWorldPartitionHLOD actor and flags budget overruns.

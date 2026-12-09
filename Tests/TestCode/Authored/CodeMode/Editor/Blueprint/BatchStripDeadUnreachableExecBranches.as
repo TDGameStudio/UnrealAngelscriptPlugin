@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Performs forward execution reachability traversal in Blueprint EventGraphs to prune unreachable dead node islands.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:ClangAutoBind
- *
- * batch-strip-dead-unreachable-exec-branches
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:ClangAutoBind
  */
+
 /**
  * @begin batch-strip-dead-unreachable-exec-branches
  * @summary Traverses reachable execution chains from event entry nodes in UbergraphPages and removes disconnected dead exec nodes.

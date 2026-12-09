@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batch reparents AnimBlueprint assets onto a shared AngelScript UAnimInstance base class and verifies AnimGraph Fast-Path health.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:ClangAutoBind
- *
- * batch-reparent-anim-b-ps-to-as-anim-instance
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:ClangAutoBind
  */
+
 /**
  * @begin batch-reparent-anim-b-ps-to-as-anim-instance
  * @summary Reparents locomotion AnimBlueprints to an AngelScript UAnimInstance subclass, recompiles, and checks for AnimGraph Fast-Path regressions.

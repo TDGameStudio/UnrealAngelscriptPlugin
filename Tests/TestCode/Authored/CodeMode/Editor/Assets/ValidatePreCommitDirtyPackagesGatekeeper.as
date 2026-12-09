@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Enforces a pre-commit cleanliness gatekeeper by saving dirty packages and inspecting source control status across selected Content Browser assets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- *
- * validate-pre-commit-dirty-packages-gatekeeper
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
+
 /**
  * @begin validate-pre-commit-dirty-packages-gatekeeper
  * @summary Saves pending dirty packages via EditorFileUtils::SaveDirtyPackages and verifies every selected Content Browser asset is cleanly checked out or added.

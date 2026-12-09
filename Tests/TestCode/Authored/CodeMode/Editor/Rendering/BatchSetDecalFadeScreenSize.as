@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Batch assigns a distance-appropriate FadeScreenSize to DecalActors lacking screen-size culling to reduce overdraw.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * batch-set-decal-fade-screen-size
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin batch-set-decal-fade-screen-size
  * @summary Calls Modify() on DecalComponents with FadeScreenSize <= 0.001 and applies a conservative default fade threshold.

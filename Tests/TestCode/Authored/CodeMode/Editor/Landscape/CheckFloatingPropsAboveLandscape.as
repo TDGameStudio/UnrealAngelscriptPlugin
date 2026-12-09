@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Samples landscape terrain height beneath placed static mesh props to detect floating or deeply buried level dressing assets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-floating-props-above-landscape
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-floating-props-above-landscape
  * @summary Queries ALandscapeProxy::GetHeightAtLocation beneath each visible AStaticMeshActor bounding bottom and flags actors floating above 15cm or buried below 80cm.

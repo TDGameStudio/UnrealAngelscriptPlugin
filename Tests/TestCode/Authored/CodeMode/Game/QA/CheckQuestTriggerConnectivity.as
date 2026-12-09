@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit QuestTrigger actors and volumes in the active world to verify overlap collision is enabled and paired target actors are present.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-quest-trigger-connectivity
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-quest-trigger-connectivity
  * @summary Inspects all QuestTrigger tagged actors for active overlap primitives and validates that any NextStep:<Tag> links resolve to live world actors.

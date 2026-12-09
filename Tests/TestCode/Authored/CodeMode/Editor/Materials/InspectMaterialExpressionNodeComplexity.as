@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Traverses material expression collections via Clang bindings to flag expensive SceneTexture, Noise, and unguarded HLSL Custom nodes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * inspect-material-expression-node-complexity
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin inspect-material-expression-node-complexity
  * @summary Inspects UMaterial EditorOnlyData expression graphs for SceneTexture lookups, procedural Noise nodes, and custom HLSL expressions.

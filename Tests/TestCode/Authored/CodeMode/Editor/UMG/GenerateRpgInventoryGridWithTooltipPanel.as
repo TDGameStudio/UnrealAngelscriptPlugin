@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Generates a split-pane RPG inventory WidgetBlueprint with category filter tabs, a scrollable item grid, and a right-hand item tooltip inspector.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * generate-rpg-inventory-grid-with-tooltip-panel
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin generate-rpg-inventory-grid-with-tooltip-panel
  * @summary Constructs WBP_Menu_RpgInventory containing category filter buttons, a 6x5 UScrollBox item UniformGridPanel, and a detailed tooltip border panel.

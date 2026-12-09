@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Detour UCrowdManager active agent slots, avoidance quality tiers, and velocity-clamped agents via Clang C++ internals.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-detour-crowd-agent-slots
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-detour-crowd-agent-slots
  * @summary Queries CrowdDebug::GetCrowdStats on the active world UCrowdManager to detect slot exhaustion and stalled crowd agents.

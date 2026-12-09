@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Substrate material expression graphs for deeply nested vertical layering and horizontal mixing topologies that spike VGPR pressure.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-substrate-vertical-horizontal-blend
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-substrate-vertical-horizontal-blend
  * @summary Walks UMaterial Substrate operator trees via MaterialAudit::AnalyzeSubstrateTopology and flags nesting depths greater than 3.

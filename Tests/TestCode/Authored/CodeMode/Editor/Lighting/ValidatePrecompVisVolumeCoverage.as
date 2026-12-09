@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits PrecomputedVisibilityVolume placement and cell sizing against playable NavMesh bounds.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- * @topic Cap:LightingBake
- *
- * validate-precomp-vis-volume-coverage
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:LightingBake
  */
+
 /**
  * @begin validate-precomp-vis-volume-coverage
  * @summary Checks WorldSettings bPrecomputeVisibility and VisibilityCellSize, then measures how many NavMeshBoundsVolumes overlap PrecomputedVisibilityVolumes.

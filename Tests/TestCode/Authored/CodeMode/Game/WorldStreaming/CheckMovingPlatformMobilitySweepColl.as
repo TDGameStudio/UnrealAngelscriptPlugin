@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits moving platform actors to verify movable root mobility, blocking pawn collision, and disabled unintended physics simulation.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-moving-platform-mobility-sweep-coll
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-moving-platform-mobility-sweep-coll
  * @summary Inspects MovingPlatform actors and their UPrimitiveComponent hierarchy for static mobility, missing collision, or rogue physics simulation.

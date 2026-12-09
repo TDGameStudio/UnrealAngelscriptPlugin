@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Measures runtime sublevel visibility toggle latencies and incremental component registration costs across loaded ULevelStreaming entries.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:LevelStreaming
- *
- * measure-sublevel-visibility-toggle-latency
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:LevelStreaming
  */
+
 /**
  * @begin measure-sublevel-visibility-toggle-latency
  * @summary Captures MakingVisible and MakingInvisible frame latencies and actor registration counts via LevelStreamingDebug.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Cross-check AGameStateBase lifecycle, PlayerArray registration, server world time, and network authority consistency.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:GameplayFramework
- *
- * validate-game-state-match-lifecycle
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:GameplayFramework
  */
+
 /**
  * @begin validate-game-state-match-lifecycle
  * @summary Compares AGameStateBase::PlayerArray against live APlayerState and APlayerController actors and checks world time and authority alignment.

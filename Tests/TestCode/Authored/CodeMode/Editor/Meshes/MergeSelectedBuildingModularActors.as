@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Merges selected modular building static mesh actors into a single combined static mesh asset with baked pivot and lightmap UVs.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MeshPipeline
- *
- * merge-selected-building-modular-actors
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:MeshPipeline
  */
+
 /**
  * @begin merge-selected-building-modular-actors
  * @summary Collects selected AStaticMeshActor instances from UEditorActorSubsystem and merges them via UStaticMeshEditorSubsystem::MergeStaticMeshActors.

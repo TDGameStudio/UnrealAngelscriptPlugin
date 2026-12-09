@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects Actor Blueprints retaining DefaultSceneRoot above a single movable child component, creating redundant transform updates.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-scs-default-scene-root-replacement
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-scs-default-scene-root-replacement
  * @summary Scans Blueprint SCS trees for DefaultSceneRoot nodes that wrap only a single child scene component and can be flattened.

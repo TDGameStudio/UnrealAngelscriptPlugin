@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies exact source line-number mapping when dry-run compilation encounters a missing semicolon and unclosed block.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic CodeModeNegative
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:CompileFailed
- * @topic Cap:DryRunDiagnostics
- *
- * diagnose-dry-run-syntax-brace-error
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, CodeModeNegative, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:CompileFailed, Cap:DryRunDiagnostics
  */
+
 /**
  * @begin diagnose-dry-run-syntax-brace-error
  * @summary Contains valid preamble statements followed by a deliberate missing semicolon and unclosed brace for diagnostic line mapping.

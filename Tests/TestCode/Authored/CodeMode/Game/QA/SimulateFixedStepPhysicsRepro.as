@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Configure FApp::SetFixedDeltaTime deterministic stepping for a physics repro actor, sample deterministic trajectory state, and restore original timestep settings.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:DeterministicStepping
- *
- * simulate-fixed-step-physics-repro
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DeterministicStepping
  */
+
 /**
  * @begin simulate-fixed-step-physics-repro
  * @summary Locks FApp fixed timestep to 60Hz, steps a PhysicsRepro actor across fixed frames, records position and velocity telemetry, and restores engine timestep.

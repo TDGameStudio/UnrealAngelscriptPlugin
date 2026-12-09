@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detect Iris delta compression baseline cache churn and low hit-rate classes wasting serialization bandwidth.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * detect-iris-delta-compression-baseline-churn
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin detect-iris-delta-compression-baseline-churn
  * @summary Inspect Iris FDeltaCompressionBaselineManager stats per class to flag low delta hit ratios and excessive baseline invalidations.

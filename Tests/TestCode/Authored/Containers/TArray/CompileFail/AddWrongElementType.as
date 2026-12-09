@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Add of FString into TArray<int> is rejected.
- * @topic Containers
- *
- * AddWrongElementType
+ * @topic Containers, TArray, GameHost, CompileFail
  */
+
 /**
  * @begin AddWrongElementType
  * @summary Add of FString into TArray<int> is rejected.
- * @topic Containers
  */
 void AddWrongElementType()
 {

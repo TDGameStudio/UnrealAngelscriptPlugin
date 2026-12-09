@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Replaces tagged blockout placeholder actors with production AStaticMeshActor instances while preserving transforms, tags, and folders.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * replace-placeholder-actors-with-target-class
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin replace-placeholder-actors-with-target-class
  * @summary Spawns replacement actors at each BlockoutProxy actor's exact transform, copies its Outliner folder and tags, and removes the placeholder.

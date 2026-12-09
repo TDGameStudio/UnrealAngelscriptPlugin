@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits TriggerVolume actors for disabled overlap events, missing collision, or degenerate brush bounds.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * validate-trigger-volume-bounds-overlap
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin validate-trigger-volume-bounds-overlap
  * @summary Inspects all TriggerVolume brush components to ensure overlap events and valid collision queries are enabled.

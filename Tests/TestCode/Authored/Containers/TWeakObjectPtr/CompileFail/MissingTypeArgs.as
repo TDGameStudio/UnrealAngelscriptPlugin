@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary TWeakObjectPtr without a template argument is rejected.
- * @topic Containers
- *
- * MissingTypeArgs
+ * @topic Containers, TWeakObjectPtr, GameHost, CompileFail
  */
+
 /**
  * @begin MissingTypeArgs
  * @summary TWeakObjectPtr without a template argument is rejected.
- * @topic Containers
  */
 void MissingTypeArgs()
 {

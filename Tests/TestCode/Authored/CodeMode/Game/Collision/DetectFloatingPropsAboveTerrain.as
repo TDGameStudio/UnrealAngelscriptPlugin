@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects ground-bound props floating above terrain or floor geometry beyond a visual gap tolerance.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detect-floating-props-above-terrain
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detect-floating-props-above-terrain
  * @summary Casts downward line traces from the bottom bounds of GroundProp tagged actors to quantify floating air gaps.

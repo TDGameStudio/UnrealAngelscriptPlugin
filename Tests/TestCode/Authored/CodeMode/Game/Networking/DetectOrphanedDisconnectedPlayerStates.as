@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detect orphaned or stale inactive APlayerState actors lacking a valid PlayerController owner after client disconnects.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detect-orphaned-disconnected-player-states
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detect-orphaned-disconnected-player-states
  * @summary Enumerate all APlayerState actors in the world to flag unowned active states or lingering inactive states outside GameState PlayerArray.

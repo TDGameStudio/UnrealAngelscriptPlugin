@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Runs a single-click artist pre-submit gatekeeper across selected Content Browser assets combining source control status and illegal dependency checks.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- *
- * validate-selected-folder-pre-submit-gate
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
+
 /**
  * @begin validate-selected-folder-pre-submit-gate
  * @summary Checks selected Content Browser assets for untracked source control state and dependencies into /Game/Developers/ or /Game/Temp/ before changelist submission.

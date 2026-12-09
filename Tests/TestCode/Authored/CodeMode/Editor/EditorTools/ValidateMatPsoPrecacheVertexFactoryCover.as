@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits /Game materials for PSO precache vertex factory coverage across Nanite, SkeletalMesh, Landscape, and Niagara sprite permutations.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * validate-material-pso-precache-vertex-factory-coverage
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin validate-material-pso-precache-vertex-factory-coverage
  * @summary Queries MaterialAudit PSO precache coverage per material asset and flags materials missing required vertex factory PSO initializers.

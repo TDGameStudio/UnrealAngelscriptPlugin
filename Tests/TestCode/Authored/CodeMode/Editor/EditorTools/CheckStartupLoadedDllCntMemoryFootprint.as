@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits loaded editor DLL modules via FModuleManager for binary size, load duration, and total startup DLL memory footprint.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-startup-loaded-dll-cnt-memory-footprint
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-startup-loaded-dll-cnt-memory-footprint
  * @summary Collects loaded module DLL size and load time metrics from ModuleManager and flags oversized or slow-loading startup binaries.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batch rewrites Kismet PrintString nodes into structured project logging calls while preserving message and execution wiring.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:ClangAutoBind
- *
- * rewrite-legacy-print-string-to-structured-log
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:ClangAutoBind
  */
+
 /**
  * @begin rewrite-legacy-print-string-to-structured-log
  * @summary Replaces UKismetSystemLibrary PrintString nodes across gameplay Blueprints with structured logging calls that respect shipping log categories.

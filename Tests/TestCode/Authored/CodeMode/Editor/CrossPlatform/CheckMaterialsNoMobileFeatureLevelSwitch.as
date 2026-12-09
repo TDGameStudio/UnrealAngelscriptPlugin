@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects complex master Materials exceeding mobile instruction budgets that lack a FeatureLevelSwitch or QualitySwitch fallback node.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-materials-no-mobile-feature-level-switch
+ * @topic CodeMode, EditorHost, Editor, CrossPlatform, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-materials-no-mobile-feature-level-switch
  * @summary Checks master Materials under /Game/Materials with over 120 SM5 base-pass instructions to verify presence of UMaterialExpressionFeatureLevelSwitch.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits level actors for missing root components and unattached orphan scene components floating outside the actor hierarchy.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-orphan-scene-components
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-orphan-scene-components
  * @summary Inspects every actor root component and scene component attach parent to identify broken component trees.

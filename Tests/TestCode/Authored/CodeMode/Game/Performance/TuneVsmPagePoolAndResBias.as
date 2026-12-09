@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Apply a reversible runtime Virtual Shadow Map GPU relief profile by adjusting resolution LOD bias and SMRT ray count CVars.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:RuntimeCVar
- *
- * tune-vsm-page-pool-and-res-bias
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:RuntimeCVar
  */
+
 /**
  * @begin tune-vsm-page-pool-and-res-bias
  * @summary Snapshots original VSM console variables into CodeMode session state and applies a lower-cost bias and SMRT ray profile.

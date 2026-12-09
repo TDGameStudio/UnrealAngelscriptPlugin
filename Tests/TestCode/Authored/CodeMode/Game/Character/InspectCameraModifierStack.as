@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspect APlayerCameraManager::ModifierList via Clang auto-bind to detect duplicate, disabled-with-alpha, or stuck camera modifiers.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:CameraDiagnostics
- *
- * inspect-camera-modifier-stack
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:CameraDiagnostics
  */
+
 /**
  * @begin inspect-camera-modifier-stack
  * @summary Audits active UCameraModifier instances per APlayerCameraManager, flagging duplicate modifier classes and lingering blend alphas.

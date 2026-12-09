@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Filters the active GEditor actor selection to retain only movable static mesh actors and updates the selection set cleanly.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorActor
- *
- * synchronize-and-filter-editor-actor-selection
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:EditorActor
  */
+
 /**
  * @begin synchronize-and-filter-editor-actor-selection
  * @summary Reads UEditorActorSubsystem selected level actors, filters for movable AStaticMeshActor instances, and reapplies the filtered selection.

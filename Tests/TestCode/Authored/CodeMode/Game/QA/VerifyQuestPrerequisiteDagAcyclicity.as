@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verify the quest prerequisite dependency graph is a valid DAG with zero circular unlock cycles using flat-array topological sort.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * verify-quest-prerequisite-dag-acyclicity
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin verify-quest-prerequisite-dag-acyclicity
  * @summary Runs Kahn's topological sort over flat quest prerequisite edge arrays from QuestDebug to detect circular quest unlock dependencies.

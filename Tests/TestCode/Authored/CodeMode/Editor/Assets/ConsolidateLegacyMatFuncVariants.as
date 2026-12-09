@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Consolidates deprecated MF_Legacy_RimLight MaterialFunction variants onto the canonical MF_Core_RimLight asset via UEditorAssetSubsystem::ConsolidateAssets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * consolidate-legacy-mat-func-variants
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin consolidate-legacy-mat-func-variants
  * @summary Locates legacy MaterialFunction copies under /Game/Materials/Functions/, merges all graph references onto MF_Core_RimLight, and saves the canonical package.

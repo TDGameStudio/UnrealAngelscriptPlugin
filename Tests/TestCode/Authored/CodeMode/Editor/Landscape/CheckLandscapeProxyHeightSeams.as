@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Compares shared border vertices between adjacent landscape components to detect height seam cracks across streaming proxy boundaries.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-landscape-proxy-height-seams
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-landscape-proxy-height-seams
  * @summary Samples edge height vertices of neighboring ULandscapeComponent tiles via FLandscapeEditDataInterface and flags discontinuities exceeding 2 cm.

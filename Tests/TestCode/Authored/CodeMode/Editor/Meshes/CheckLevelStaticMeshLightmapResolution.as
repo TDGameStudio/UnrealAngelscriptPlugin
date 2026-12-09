@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits placed static mesh components in the current level for excessive lightmap resolution overrides relative to world-space bounds.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MeshPipeline
- *
- * check-level-static-mesh-lightmap-resolution
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:MeshPipeline
  */
+
 /**
  * @begin check-level-static-mesh-lightmap-resolution
  * @summary Scans UStaticMeshComponent instances in the active world and flags oversized OverriddenLightMapRes values on small actors.

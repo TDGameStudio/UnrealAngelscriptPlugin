@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit USpringArmComponent probe occlusion compression by comparing TargetArmLength against live SpringEndpoint distance.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:CameraDiagnostics
- *
- * inspect-spring-arm-probe-occlusion
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CameraDiagnostics
  */
+
 /**
  * @begin inspect-spring-arm-probe-occlusion
  * @summary Measures real-time spring arm compression ratios across all actors and flags cameras collapsed into the character due to collision occlusion.

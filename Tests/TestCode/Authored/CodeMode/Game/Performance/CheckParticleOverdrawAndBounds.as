@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audit active Niagara and Cascade particle emitters for translucent overdraw spikes, live particle counts, and dynamic bounds.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- * @topic Cap:AnimAudioNiagara
- *
- * check-particle-overdraw-and-bounds
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-particle-overdraw-and-bounds
  * @summary Queries live particle emitter telemetry to identify high-overdraw translucent VFX and systems recalculating dynamic bounds every frame.

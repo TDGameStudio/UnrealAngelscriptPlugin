@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Validate naming prefixes for assets currently selected in the Content Browser and report per-selection compliance.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- *
- * check-selected-content-browser-asset-naming
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-selected-content-browser-asset-naming
  * @summary Read ContentBrowser::GetSelectedAssets and validate each selected asset's prefix against its Unreal asset class.

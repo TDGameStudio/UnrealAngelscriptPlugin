@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Computes transitive dependency closures for two level packages and reports shared resident packages versus map-exclusive dependencies.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * find-shared-dependencies-between-maps
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin find-shared-dependencies-between-maps
  * @summary Compares transitive /Game/ dependency sets of MainMenu and GameplayArena maps using IAssetRegistry::GetDependencies to measure shared memory residency.

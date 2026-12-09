@@ -1,11 +1,8 @@
 /**
- * @version v1
  * @summary const auto forms that do not compile.
- * @topic Language
- * @topic Auto
- *
- * invalid-const-auto-reassign    // A const auto local cannot be reassigned.
+ * @topic Language, Auto, CoreHost, CompileFail
  */
+
 /**
  * @begin invalid-const-auto-reassign
  * @summary A const auto local cannot be reassigned.

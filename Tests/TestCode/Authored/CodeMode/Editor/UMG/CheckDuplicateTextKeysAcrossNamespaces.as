@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects localization namespace and key collisions with conflicting source text across WidgetBlueprints.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * check-duplicate-text-keys-across-namespaces
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-duplicate-text-keys-across-namespaces
  * @summary Detects localization namespace and key collisions with conflicting source text across WidgetBlueprints.

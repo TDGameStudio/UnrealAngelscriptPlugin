@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits static meshes under /Game/Environment for LOD count budgets relative to LOD0 vertex density and material slot count.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MeshPipeline
- *
- * inspect-static-mesh-lod-count-budgets
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:MeshPipeline
  */
+
 /**
  * @begin inspect-static-mesh-lod-count-budgets
  * @summary Reports high-vertex non-Nanite static meshes that have fewer LODs than required by their vertex tier.

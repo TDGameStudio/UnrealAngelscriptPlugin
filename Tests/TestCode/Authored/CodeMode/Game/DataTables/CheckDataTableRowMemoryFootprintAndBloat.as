@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Estimates runtime memory footprint of loaded UDataTable assets using RowStruct size and dynamic container allocations.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:DataTables
- *
- * check-data-table-row-memory-footprint-and-bloat
+ * @topic CodeMode, GameHost, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataTables
  */
+
 /**
  * @begin check-data-table-row-memory-footprint-and-bloat
  * @summary Computes per-table struct byte sizes and total resident memory across UDataTable assets to flag bloated runtime tables.

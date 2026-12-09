@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Ranks the top-N highest fan-in hub packages across /Game/ by incoming referencer count to highlight high blast-radius shared assets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * rank-high-fan-in-hub-packages
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin rank-high-fan-in-hub-packages
  * @summary Computes incoming referencer counts via IAssetRegistry::GetReferencers and ranks the top 15 most-referenced hub packages under /Game/.

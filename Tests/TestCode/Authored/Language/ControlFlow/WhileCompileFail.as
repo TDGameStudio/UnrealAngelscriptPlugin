@@ -1,15 +1,8 @@
 /**
- * @version v1
  * @summary Compile-fail cases for While.
- * @topic Language
- * @topic ControlFlow
- *
- * invalid-while-non-bool                     // A while condition must be boolean.
- * invalid-while-empty-condition              // Compile-rejection form retained from legacy while empty condition.
- * invalid-while-integer-condition            // Compile-rejection form retained from legacy while integer condition.
- * invalid-while-unparenthesized-condition    // Compile-rejection form retained from legacy while unparenthesized condition.
- * invalid-while-variable-condition           // Compile-rejection form retained from legacy while variable condition.
+ * @topic Language, ControlFlow, CoreHost, CompileFail
  */
+
 /**
  * @begin invalid-while-non-bool
  * @summary A while condition must be boolean.
@@ -23,6 +16,7 @@ void Test()
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-while-empty-condition
  * @summary Compile-rejection form retained from legacy while empty condition.
@@ -35,6 +29,7 @@ void Test()
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-while-integer-condition
  * @summary Compile-rejection form retained from legacy while integer condition.
@@ -47,6 +42,7 @@ void Test()
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-while-unparenthesized-condition
  * @summary Compile-rejection form retained from legacy while unparenthesized condition.
@@ -59,6 +55,7 @@ void Test()
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-while-variable-condition
  * @summary Compile-rejection form retained from legacy while variable condition.

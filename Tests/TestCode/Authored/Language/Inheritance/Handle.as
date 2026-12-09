@@ -1,15 +1,11 @@
 /**
- * @version v1
  * @summary A derived handle can be viewed as its base handle.
- * @topic Language
- * @topic Inheritance
- *
- * derived-handle-as-base    // Assigning a derived handle to a base handle exposes base fields.
+ * @topic Language, Inheritance, CoreHost, Positive, JIT
  */
+
 /**
  * @begin derived-handle-as-base
  * @summary Assigning a derived handle to a base handle exposes base fields.
- * @topic Inheritance
  */
 class ABase
 {

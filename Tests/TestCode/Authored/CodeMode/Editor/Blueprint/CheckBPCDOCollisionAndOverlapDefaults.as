@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits UPrimitiveComponent defaults on Actor Blueprint CDOs for wasteful overlap events paired with NoCollision profiles.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BlueprintClass
- *
- * check-bpcdo-collision-and-overlap-defaults
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BlueprintClass
  */
+
 /**
  * @begin check-bpcdo-collision-and-overlap-defaults
  * @summary Inspects CDO-owned UPrimitiveComponents across Actor Blueprints to detect GenerateOverlapEvents mismatches against CollisionEnabled settings.

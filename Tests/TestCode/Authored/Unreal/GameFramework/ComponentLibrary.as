@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Verify AngelscriptComponentLibrary ScriptMixin methods for USceneComponent relative/world quaternion transforms, attachment, and bounds.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, GameFramework, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin component-library-transforms-and-quaternions
  * @summary Verify USceneComponent relative getters, quaternion setters, rotation deltas, socket quaternion, and bounds mixins.
@@ -89,6 +88,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin component-library-attachment-hierarchy
  * @summary Verify USceneComponent::AttachToComponent, GetNumChildrenComponents, and IsAttachedTo overloads for component and actor targets.

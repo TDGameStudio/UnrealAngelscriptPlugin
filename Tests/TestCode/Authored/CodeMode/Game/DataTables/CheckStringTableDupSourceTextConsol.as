@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Identifies duplicate source strings across UStringTable entries that inflate localization translation costs.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:StringTables
- *
- * check-string-table-dup-source-text-consol
+ * @topic CodeMode, GameHost, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:StringTables
  */
+
 /**
  * @begin check-string-table-dup-source-text-consol
  * @summary Aggregates identical non-trivial source strings across registered StringTables and reports consolidation candidates.

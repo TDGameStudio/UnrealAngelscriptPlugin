@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Authors a cubic-interpolated dolly push-in UMovieScene3DTransformTrack on a bound CineCameraActor inside a LevelSequence.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorHybrid
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * keyframe-dolly-push-in-camera-transform-track
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin keyframe-dolly-push-in-camera-transform-track
  * @summary Adds a 3D transform track to the first camera possessable in LS_AI_HeroDialogueIntro and keys a 180cm forward dolly push-in with ease-in/out tangents.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Scans all UBehaviorTree assets for deprecated UBTTaskNode, UBTDecorator, and UBTService classes or legacy folder references.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BehaviorTreeInspect
- *
- * check-bt-deprecated-node-classes
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BehaviorTreeInspect
  */
+
 /**
  * @begin check-bt-deprecated-node-classes
  * @summary Enumerates runtime UBTNode instances inside every UBehaviorTree and flags classes marked CLASS_Deprecated, named _DEPRECATED, or residing under /Game/Deprecated.

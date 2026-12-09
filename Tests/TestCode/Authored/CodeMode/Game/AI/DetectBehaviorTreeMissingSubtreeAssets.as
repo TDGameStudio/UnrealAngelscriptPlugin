@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits BehaviorTree dynamic subtree injection slots to detect missing or unset RunBehaviorDynamic assets stalling AI branches.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * detect-behavior-tree-missing-subtree-assets
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin detect-behavior-tree-missing-subtree-assets
  * @summary Queries BTDebug::GetDynamicSubtrees on running UBehaviorTreeComponents to flag unbound dynamic gameplay-tag injection slots.

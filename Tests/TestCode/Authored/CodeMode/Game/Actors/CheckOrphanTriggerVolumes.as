@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits trigger actors in the level for disabled overlap events, NoCollision settings, or degenerate zero-extent trigger shapes.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-orphan-trigger-volumes
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-orphan-trigger-volumes
  * @summary Inspects all ATriggerBase instances to verify their collision components generate overlaps, have active query collision, and possess non-zero bounds.

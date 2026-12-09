@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Batch toggles editor viewport visibility and in-game hidden state on tagged greybox helper actors.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * batch-toggle-actor-editor-visibility-by-tag
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin batch-toggle-actor-editor-visibility-by-tag
  * @summary Inverts the current hidden state of GreyboxHelper actors in both editor viewport and runtime game view.

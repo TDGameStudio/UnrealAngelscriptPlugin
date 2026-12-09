@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batch-convert decorative UTextBlock and UImage widgets in UWidgetBlueprint::WidgetTree from Visible to HitTestInvisible with undo support.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:UMGTreeInspect
- *
- * batch-set-decorative-widgets-hit-test-invisible
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect
  */
+
 /**
  * @begin batch-set-decorative-widgets-hit-test-invisible
  * @summary Performs an undo-safe structural mutation on decorative leaf widgets in WidgetTree to eliminate unnecessary Slate hit-test overhead.

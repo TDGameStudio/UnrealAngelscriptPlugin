@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits AssetBundles metadata tags on Character and Weapon DataAssets to ensure every bundle name matches the project's approved bundle vocabulary.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * validate-asset-bundle-state-consistency
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin validate-asset-bundle-state-consistency
  * @summary Parses AssetBundles tag values under /Game/Characters/ and /Game/Weapons/ and flags unknown or mistyped bundle state names.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits networked vehicle and mount actors for replication ownership, NetRole, and NetUpdateFrequency consistency during boarding and exit.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:Networking
- *
- * check-vehicle-net-ownership-transfer
+ * @topic CodeMode, GameHost, Game, Vehicles, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:Networking
  */
+
 /**
  * @begin check-vehicle-net-ownership-transfer
  * @summary Inspects occupied and unoccupied Vehicle-tagged pawns to verify that driver boarding transfers GetOwner() cleanly and exit clears stale ownership.

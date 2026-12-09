@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects UPCGSurfaceSamplerSettings nodes across PCG graphs for excessive PointsPerSquaredMeter or unbounded sampling that can exhaust memory.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:PCGGraph
- *
- * check-pcg-surface-sampler-high-point-density
+ * @topic CodeMode, EditorHost, Editor, PCG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PCGGraph
  */
+
 /**
  * @begin check-pcg-surface-sampler-high-point-density
  * @summary Audits surface sampler nodes in /Game/PCG for point density above 2.5 points per square meter or unbounded execution flags.

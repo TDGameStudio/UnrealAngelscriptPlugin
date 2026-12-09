@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Validates that every PlayerStart actor projects cleanly onto the navigation mesh with safe vertical clearance.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:Navigation
- *
- * validate-player-start-navmesh-projection
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:Navigation
  */
+
 /**
  * @begin validate-player-start-navmesh-projection
  * @summary Audits all APlayerStart actors for navmesh projection and overhead capsule clearance to prevent invalid spawns.

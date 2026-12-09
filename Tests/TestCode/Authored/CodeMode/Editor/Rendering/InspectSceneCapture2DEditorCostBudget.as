@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits SceneCapture2D actors for every-frame capture cost, oversized render targets, and expensive HDR capture sources.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * inspect-scene-capture2-d-editor-cost-budget
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin inspect-scene-capture2-d-editor-cost-budget
  * @summary Scans all ASceneCapture2D actors to tally TextureTarget megapixels, every-frame captures, HDR capture modes, and missing MaxViewDistanceOverride caps.

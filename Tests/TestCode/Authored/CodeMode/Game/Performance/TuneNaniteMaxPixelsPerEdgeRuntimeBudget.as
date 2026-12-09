@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Dynamically tune Nanite MaxPixelsPerEdge and visible cluster budget console variables based on current runtime frame delta.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:RuntimeCVar
- *
- * tune-nanite-max-pixels-per-edge-runtime-budget
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:RuntimeCVar
  */
+
 /**
  * @begin tune-nanite-max-pixels-per-edge-runtime-budget
  * @summary Evaluates live UWorld frame time and adjusts r.Nanite.MaxPixelsPerEdge with reversible session snapshots for GPU relief.

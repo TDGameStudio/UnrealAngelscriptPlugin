@@ -1,8 +1,6 @@
 /**
- * @version v1
  * @summary Covers UTextBlock, UTextLayoutWidget justification, and URichTextBlock styling, layout, and decorator APIs.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, UMG, GameHost, Positive, UnrealApiGame
  */
 
 /**

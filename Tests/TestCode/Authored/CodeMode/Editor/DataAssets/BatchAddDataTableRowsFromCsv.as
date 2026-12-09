@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batch-inserts missing rows from a staging CSV file into a target UDataTable using FDataTableEditorUtils inside a scoped transaction.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:DataTableAuthoring
- *
- * batch-add-data-table-rows-from-csv
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataTableAuthoring
  */
+
 /**
  * @begin batch-add-data-table-rows-from-csv
  * @summary Parses a staging CSV file and appends new rows to a UDataTable via FDataTableEditorUtils::AddRow with change notifications.

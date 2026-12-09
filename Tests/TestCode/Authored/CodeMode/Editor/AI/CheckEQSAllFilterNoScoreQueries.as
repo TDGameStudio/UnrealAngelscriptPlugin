@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects UEnvQuery options where every UEnvQueryTest uses Filter-only purpose, resulting in tied scores across all surviving candidates.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EQSInspect
- *
- * check-eqs-all-filter-no-score-queries
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EQSInspect
  */
+
 /**
  * @begin check-eqs-all-filter-no-score-queries
  * @summary Inspects UEnvQueryTest::TestPurpose across all EQS options under /Game to identify all-filter queries that perform no candidate scoring.

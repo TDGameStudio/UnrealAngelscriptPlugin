@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits FScalableFloat properties on active world actors to verify CurveTable handles resolve and evaluate to finite gameplay values.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:CurveTables
- * @topic Cap:RuntimeDeepDebug
- *
- * check-scalable-float-curve-table-handle-res
+ * @topic CodeMode, GameHost, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:CurveTables, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-scalable-float-curve-table-handle-res
  * @summary Extracts FScalableFloat fields from world actors and components, verifying each referenced CurveTable row exists and evaluates cleanly at levels 1, 10, and 50.

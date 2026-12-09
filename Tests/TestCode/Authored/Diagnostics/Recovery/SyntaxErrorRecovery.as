@@ -1,21 +1,12 @@
 /**
- * @version v1
  * @summary Hand-authored syntax error recovery corpus verifying bounded diagnostics without runaway cascades.
- * @topic Diagnostics
- * @topic DiagnosticsRecovery
- *
- * missing-local-semicolon-recovery
- * missing-return-semicolon-recovery
- * unclosed-paren-expression-recovery
- * unclosed-compound-brace-recovery
- * for-header-missing-close-paren
+ * @topic Diagnostics, DiagnosticsRecovery, CoreHost
  */
+
 /**
  * @begin missing-local-semicolon-recovery
  * @summary Missing semicolon after a local declaration emits AS3221 and recovers cleanly for subsequent statements.
- * @topic Diagnostics
- * @topic DiagnosticsRecovery
- * @topic AS3221
+ * @topic Diagnostics, DiagnosticsRecovery, AS3221
  */
 int32 RecoverAfterMissingLocalSemicolon()
 {
@@ -24,12 +15,11 @@ int32 RecoverAfterMissingLocalSemicolon()
     return FirstValue + SecondValue;
 }
 /** @end */
+
 /**
  * @begin missing-return-semicolon-recovery
  * @summary Missing semicolon after a return statement emits AS3235 without poisoning the following function declaration.
- * @topic Diagnostics
- * @topic DiagnosticsRecovery
- * @topic AS3235
+ * @topic Diagnostics, DiagnosticsRecovery, AS3235
  */
 int32 BrokenReturnHelper()
 {
@@ -41,12 +31,11 @@ int32 HealthySiblingFunction(int32 Input)
     return Input + 1;
 }
 /** @end */
+
 /**
  * @begin unclosed-paren-expression-recovery
  * @summary Missing closing parenthesis in a grouped expression emits AS3139 and recovers at statement boundary.
- * @topic Diagnostics
- * @topic DiagnosticsRecovery
- * @topic AS3139
+ * @topic Diagnostics, DiagnosticsRecovery, AS3139
  */
 int32 RecoverFromUnclosedParen(int32 Left, int32 Right)
 {
@@ -54,12 +43,11 @@ int32 RecoverFromUnclosedParen(int32 Left, int32 Right)
     return Sum * 2;
 }
 /** @end */
+
 /**
  * @begin unclosed-compound-brace-recovery
  * @summary Missing closing brace at the end of a compound block emits AS3241 without infinite recovery loops.
- * @topic Diagnostics
- * @topic DiagnosticsRecovery
- * @topic AS3241
+ * @topic Diagnostics, DiagnosticsRecovery, AS3241
  */
 void UnclosedBlockBody(bool bEnabled)
 {
@@ -69,12 +57,11 @@ void UnclosedBlockBody(bool bEnabled)
     // expected-error[AS3241] {{unterminated compound statement}}
 }
 /** @end */
+
 /**
  * @begin for-header-missing-close-paren
  * @summary Missing closing parenthesis in a for-loop header emits AS3209 and recovers to parse the loop body.
- * @topic Diagnostics
- * @topic DiagnosticsRecovery
- * @topic AS3209
+ * @topic Diagnostics, DiagnosticsRecovery, AS3209
  */
 int32 SumLoopWithBrokenHeader(int32 Limit)
 {

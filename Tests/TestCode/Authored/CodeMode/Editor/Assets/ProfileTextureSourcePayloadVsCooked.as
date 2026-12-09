@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Compares FTextureSource uncompressed source bulk-data bytes against runtime GPU mip footprints to catch bloated high-bit-depth source textures wasting repository storage.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BulkData
- *
- * profile-texture-source-payload-vs-cooked
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BulkData
  */
+
 /**
  * @begin profile-texture-source-payload-vs-cooked
  * @summary Inspects UTexture2D::Source bulk payload sizes against CalcTextureMemorySizeEnum to flag textures whose raw source payload is over 16x larger than cooked VRAM.

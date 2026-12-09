@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits source control states for /Game/Maps and /Game/Characters to flag remote locks, stale revisions, and unresolved merge conflicts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * check-source-control-lock-and-conflict-states
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-source-control-lock-and-conflict-states
  * @summary Queries ISourceControlModule states across high-contention map and character folders to surface teammate locks and out-of-date assets.

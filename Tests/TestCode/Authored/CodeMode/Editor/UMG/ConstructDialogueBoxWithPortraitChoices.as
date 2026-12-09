@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Constructs a narrative dialogue box WidgetBlueprint with speaker portrait, RichTextBlock transcript, and branching choice button list.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * construct-dialogue-box-with-portrait-and-choices
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin construct-dialogue-box-with-portrait-and-choices
  * @summary Creates WBP_HUD_DialogueBox anchored to the lower screen band with speaker portrait image, rich dialogue line, and four pre-wired response buttons.

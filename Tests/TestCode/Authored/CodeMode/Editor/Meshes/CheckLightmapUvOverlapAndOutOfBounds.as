@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits lightmap UV channel coordinates in FMeshDescription for out-of-bounds values outside [0,1], inverted UV winding, and overlapping triangle footprints.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-lightmap-uv-overlap-and-out-of-bounds
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-lightmap-uv-overlap-and-out-of-bounds
  * @summary Inspects the static mesh LightMapCoordinateIndex UV channel via FStaticMeshAttributes for out-of-range coordinates, flipped charts, and high UV coverage overlap.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Traverses PCG subgraph and loop references via iterative DFS with flat arrays to detect recursion cycles and excessive nesting depth.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:PCGGraph
- *
- * check-pcg-subgraph-cycles-and-nesting-depth
+ * @topic CodeMode, EditorHost, Editor, PCG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PCGGraph
  */
+
 /**
  * @begin check-pcg-subgraph-cycles-and-nesting-depth
  * @summary Walks UPCGSubgraphNode dependencies across /Game/PCG using flat stacks to flag cyclic subgraph references and depth above 5.

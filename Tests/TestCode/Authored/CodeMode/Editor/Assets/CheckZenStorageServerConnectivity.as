@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Queries UE::Zen::FZenServiceInstance connectivity, disk quota utilization, and active project store namespaces to catch misconfigured Zen caches.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:DerivedDataCache
- *
- * check-zen-storage-server-connectivity
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DerivedDataCache
  */
+
 /**
  * @begin check-zen-storage-server-connectivity
  * @summary Inspects local and remote Zen storage server health, cache utilization percentage, and project store namespaces to flag quota exhaustion or offline Zen services.

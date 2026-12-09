@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Strips collision and overlap event overhead from all primitive components on tagged decorative props.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * batch-disable-collision-on-decorative-props
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin batch-disable-collision-on-decorative-props
  * @summary Iterates every UPrimitiveComponent on DecorativeProp actors, disabling collision queries and overlap generation with undo support.

@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Global dynamic single-cast delegate declaration, binding, execution, inspection, and clearing.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, Definitions, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin global-dynamic-single-lifecycle
  * @summary Bind, execute, inspect, and clear global DECLARE_DYNAMIC_DELEGATE variants.

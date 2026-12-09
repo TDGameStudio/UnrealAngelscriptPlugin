@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit APlayerController view targets and control-rotation drift against possessed pawns to catch unintended view hijacks or roll anomalies.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:GameplayFramework
- *
- * check-controller-view-target-drift
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:GameplayFramework
  */
+
 /**
  * @begin check-controller-view-target-drift
  * @summary Compares each APlayerController's GetViewTarget and GetControlRotation against its possessed pawn to flag detached cameras or roll skew.

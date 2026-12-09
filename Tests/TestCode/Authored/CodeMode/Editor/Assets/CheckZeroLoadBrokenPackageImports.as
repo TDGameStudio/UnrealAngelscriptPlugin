@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects package import tables without loading UObjects via FPackageReader to detect broken external package references and missing outer chains on disk.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:PackageReader
- *
- * check-zero-load-broken-package-imports
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PackageReader
  */
+
 /**
  * @begin check-zero-load-broken-package-imports
  * @summary Opens /Game/ package headers with FPackageReader and validates every FObjectImport package root against known on-disk packages and native script modules.

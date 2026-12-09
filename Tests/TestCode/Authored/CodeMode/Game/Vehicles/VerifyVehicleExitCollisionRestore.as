@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies that dismounted characters have capsule collision and CharacterMovement properly re-enabled after exiting a vehicle or mount.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:CollisionTrace
- *
- * verify-vehicle-exit-collision-restore
+ * @topic CodeMode, GameHost, Game, Vehicles, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:CollisionTrace
  */
+
 /**
  * @begin verify-vehicle-exit-collision-restore
  * @summary Audits unattached, visible ACharacter actors to catch capsules left with NoCollision or movement left in MOVE_None after vehicle exit.

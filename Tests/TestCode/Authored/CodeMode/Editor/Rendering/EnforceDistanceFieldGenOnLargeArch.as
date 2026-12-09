@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Enables Mesh Distance Field generation on large architectural static meshes in the active level that currently omit SDF data.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * enforce-distance-field-gen-on-large-arch
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin enforce-distance-field-gen-on-large-arch
  * @summary Scans placed static meshes with bounds radius above 300 cm, enables bGenerateMeshDistanceField on missing assets, and triggers mesh rebuild.

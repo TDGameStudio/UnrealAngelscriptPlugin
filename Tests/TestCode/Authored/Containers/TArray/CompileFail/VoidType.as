@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary TArray<void> is not a valid instantiation.
- * @topic Containers
- *
- * VoidType
+ * @topic Containers, TArray, GameHost, CompileFail
  */
+
 /**
  * @begin VoidType
  * @summary TArray<void> is not a valid instantiation.
- * @topic Containers
  */
 void VoidType()
 {

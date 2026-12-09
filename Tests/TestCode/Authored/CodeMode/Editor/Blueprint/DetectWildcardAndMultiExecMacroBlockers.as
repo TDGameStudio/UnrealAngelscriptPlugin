@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Deep-inspects MacroLibrary UK2Node_Tunnel pins to flag wildcard types, multi-exec branches, and latent blockers before BFL conversion.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:ClangAutoBind
- *
- * detect-wildcard-and-multi-exec-macro-blockers
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:ClangAutoBind
  */
+
 /**
  * @begin detect-wildcard-and-multi-exec-macro-blockers
  * @summary Classifies macro conversion blockers such as CustomThunk wildcard pins, ExpandEnumAsExecs branches, and latent nodes.

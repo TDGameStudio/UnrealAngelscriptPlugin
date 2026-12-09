@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates 9-slice FSlateBrush margin bounds on Box and Border draw modes to prevent stretched corner distortion.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * validate-nine-slice-brush-margins
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin validate-nine-slice-brush-margins
  * @summary Validates 9-slice FSlateBrush margin bounds on Box and Border draw modes to prevent stretched corner distortion.

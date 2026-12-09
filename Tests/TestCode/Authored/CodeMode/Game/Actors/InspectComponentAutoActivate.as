@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits UActorComponent activation states versus bAutoActivate flags to find inactive components or auto-activate mismatches.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * inspect-component-auto-activate
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin inspect-component-auto-activate
  * @summary Compares IsActive() and bAutoActivate across all runtime UActorComponents in the world and reports mismatches.

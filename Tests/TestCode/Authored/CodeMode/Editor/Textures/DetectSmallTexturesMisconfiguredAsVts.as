@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects small or UI Texture2D assets misconfigured with VirtualTextureStreaming enabled where VT indirection overhead hurts performance.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:TexturePixelInspect
- *
- * detect-small-textures-misconfigured-as-vts
+ * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
  */
+
 /**
  * @begin detect-small-textures-misconfigured-as-vts
  * @summary Flags VirtualTextureStreaming textures at or below 512 pixels or assigned to UI and ColorLookupTable LOD groups.

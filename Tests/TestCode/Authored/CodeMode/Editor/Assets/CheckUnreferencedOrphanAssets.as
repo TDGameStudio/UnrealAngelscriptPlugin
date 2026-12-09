@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Scan a content folder via AssetRegistry and detect unreferenced orphan assets that have no incoming package referencers.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-unreferenced-orphan-assets
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-unreferenced-orphan-assets
  * @summary Query assets under /Game/Art and flag any package with zero hard or soft referencers outside itself.

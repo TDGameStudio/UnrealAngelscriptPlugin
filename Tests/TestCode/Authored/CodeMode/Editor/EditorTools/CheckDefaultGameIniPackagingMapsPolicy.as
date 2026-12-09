@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits DefaultGame.ini ProjectPackagingSettings for IoStore, Pak, shared shader code, build configuration, and non-empty MapsToCook policy.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * check-default-game-ini-packaging-maps-policy
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-default-game-ini-packaging-maps-policy
  * @summary Reads DefaultGame.ini packaging flags and MapsToCook entries via GConfig to enforce shipping release invariants.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Builds a 30fps 360-degree product turntable LevelSequence with linear yaw rotation on a hero showcase mesh and a locked studio CineCamera cut.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorHybrid
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * build-product-turntable-showcase-sequence
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin build-product-turntable-showcase-sequence
  * @summary Creates LS_AI_ProductTurntable, binds the ShowcaseSubject actor, keys linear 0-to-360 yaw over 300 frames, and frames a studio 85mm CineCameraActor.

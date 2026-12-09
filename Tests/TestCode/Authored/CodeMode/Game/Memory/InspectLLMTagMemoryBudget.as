@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit Low-Level Memory (LLM) tracker tag allocations across major engine subsystems against per-tag megabyte budgets.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-llm-tag-memory-budget
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-llm-tag-memory-budget
  * @summary Queries MemoryDebug::GetLLMTagStats() for subsystem memory tags and flags any tag exceeding its configured megabyte threshold.

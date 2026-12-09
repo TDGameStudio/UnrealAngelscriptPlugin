@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Detects ActivationOwnedTags left stranded in an actor's GameplayTag count container after the owning ability has ended.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GAS
- * @topic Cap:RuntimeDeepDebug
- *
- * check-ability-activation-owned-tag-leaks
+ * @topic CodeMode, GameHost, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GAS, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-ability-activation-owned-tag-leaks
  * @summary Compares loose and replicated GameplayTag reference counts against active abilities and active GameplayEffects to flag leaked ActivationOwnedTags.

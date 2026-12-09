@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary TOptional without a template argument is rejected.
- * @topic Containers
- *
- * MissingTypeArgs
+ * @topic Containers, TOptional, GameHost, CompileFail
  */
+
 /**
  * @begin MissingTypeArgs
  * @summary TOptional without a template argument is rejected.
- * @topic Containers
  */
 void MissingTypeArgs()
 {

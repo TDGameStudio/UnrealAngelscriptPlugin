@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Add with an element of the wrong type is rejected.
- * @topic Containers
- *
- * AddWrongElementType
+ * @topic Containers, TSet, GameHost, CompileFail
  */
+
 /**
  * @begin AddWrongElementType
  * @summary Add with an element of the wrong type is rejected.
- * @topic Containers
  */
 void AddWrongElementType()
 {

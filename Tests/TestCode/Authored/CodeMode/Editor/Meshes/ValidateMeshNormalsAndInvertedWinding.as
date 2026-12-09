@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates FMeshDescription vertex instance normals against geometric triangle face normals to flag inverted winding and unnormalized vectors.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * validate-mesh-normals-and-inverted-winding
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin validate-mesh-normals-and-inverted-winding
  * @summary Compares FStaticMeshAttributes vertex instance normals against computed triangle face normals to catch inside-out faces and zero-length normals.

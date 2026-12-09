@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Cross-references every UBlackboardData asset against all referencing UBehaviorTree assets to detect unused Blackboard keys.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BlackboardInspect
- *
- * check-bb-unused-keys-across-referencing-b-ts
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BlackboardInspect
  */
+
 /**
  * @begin check-bb-unused-keys-across-referencing-b-ts
  * @summary Finds all UBehaviorTree referencers for each UBlackboardData via IAssetRegistry::GetReferencers and reports keys never selected by any BT node.

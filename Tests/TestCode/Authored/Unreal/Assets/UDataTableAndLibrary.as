@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Verify UDataTable in-memory CSV/JSON roundtrip via UDataTableFunctionLibrary and UCurveTable evaluation without file I/O.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, Assets, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin data-table-memory-csv-and-json-roundtrip
  * @summary Verify UDataTableFunctionLibrary in-memory CSV/JSON import, row queries, and export roundtrip on a script row struct.
@@ -68,6 +67,7 @@ int VerifyGroup()
 	return 0;
 }
 /** @end */
+
 /**
  * @begin curve-table-lookup-and-evaluation
  * @summary Verify UDataTableFunctionLibrary::EvaluateCurveTableRow on an empty transient UCurveTable returns RowNotFound safely.

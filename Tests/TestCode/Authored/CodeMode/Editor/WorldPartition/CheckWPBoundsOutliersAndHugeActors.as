@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Identifies world actors whose world-space bounding box exceeds 100 meters on any axis and therefore straddles excessive streaming cells.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-wp-bounds-outliers-huge-actors
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-wp-bounds-outliers-huge-actors
  * @summary Scans loaded actors whose AABB dimensions exceed 10000cm, flagging candidates for splitting or runtime grid promotion.

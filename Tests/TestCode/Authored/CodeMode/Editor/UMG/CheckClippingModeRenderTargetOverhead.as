@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit EWidgetClipping settings across UWidgetBlueprint::WidgetTree to flag excessive clipping states that break Slate draw batching.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:UMGTreeInspect
- *
- * check-clipping-mode-render-target-overhead
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-clipping-mode-render-target-overhead
  * @summary Scans UWidget::Clipping modes in WidgetTree to identify leaf widgets using ClipToBoundsAlways or OnDemand clipping unnecessarily.

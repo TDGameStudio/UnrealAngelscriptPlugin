@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Queries FReimportManager registered handlers against project imported asset classes to ensure every importable asset type supports lossless reimport.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ImportPipeline
- *
- * check-reimport-manager-handler-coverage
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ImportPipeline
  */
+
 /**
  * @begin check-reimport-manager-handler-coverage
  * @summary Checks FReimportManager::CanReimport support across representative /Game/ assets of each UClass to expose asset types missing an active FReimportHandler.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit actors carrying purely visual components that still tick on a dedicated server or have dedicated-server ticking enabled.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-server-visual-actor-ticks
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-server-visual-actor-ticks
  * @summary Checks net mode and inspects actors with UDecalComponent or UAudioComponent whose actor or component tick remains enabled.

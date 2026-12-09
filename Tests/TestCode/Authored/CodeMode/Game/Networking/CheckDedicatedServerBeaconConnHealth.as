@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspect AOnlineBeaconHost and AOnlineBeaconClient connection states, reservation slots, and heartbeat timeouts.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-dedicated-server-beacon-conn-health
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-dedicated-server-beacon-conn-health
  * @summary Query active OnlineBeaconHost net drivers and beacon client states to detect stale matchmaking reservations or timed-out beacons.

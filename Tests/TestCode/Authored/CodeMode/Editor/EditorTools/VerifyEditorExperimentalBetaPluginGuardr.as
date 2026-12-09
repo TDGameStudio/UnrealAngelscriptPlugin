@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits UEditorExperimentalSettings to flag unapproved experimental UE5 editor features enabled on a developer workstation.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:FPropertyBridge
- * @topic Cap:ClangAutoBind
- *
- * verify-editor-experimental-and-beta-plugin-guardrails
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:FPropertyBridge, Cap:ClangAutoBind
  */
+
 /**
  * @begin verify-editor-experimental-and-beta-plugin-guardrails
  * @summary Diffs UEditorExperimentalSettings boolean flags against an approved studio allowlist to prevent experimental serialization drift.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits static switch parameter overrides on distant prop material instances and disables expensive parallax occlusion mapping.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * toggle-material-static-switches
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin toggle-material-static-switches
  * @summary Inspects bEnableParallaxOcclusion static switch parameters on LOD/background material instances and disables unnecessary overrides.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Measures UBehaviorTree nesting depth and total node complexity using an iterative DFS stack against team budgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BehaviorTreeInspect
- *
- * check-bt-excessive-tree-depth-and-node-count
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BehaviorTreeInspect
  */
+
 /**
  * @begin check-bt-excessive-tree-depth-and-node-count
  * @summary Walks every UBehaviorTree composite hierarchy iteratively to compute max depth, composite count, task count, decorator count, and service count.

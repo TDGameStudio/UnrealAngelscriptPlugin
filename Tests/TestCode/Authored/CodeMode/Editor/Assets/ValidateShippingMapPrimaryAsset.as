@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Validates that every shipping World map under /Game/Maps/Shipping/ carries a valid Map PrimaryAssetType registration in the AssetRegistry.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * validate-shipping-map-primary-asset
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin validate-shipping-map-primary-asset
  * @summary Filters World assets in /Game/Maps/Shipping/ and verifies PrimaryAssetType equals Map with a non-empty PrimaryAssetName tag.

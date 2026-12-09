@@ -1,12 +1,8 @@
 /**
- * @version v1
  * @summary Compile-fail cases for StructConst.
- * @topic Language
- * @topic Syntax
- *
- * invalid-mutate-in-const-method           // A const method cannot assign a member.
- * invalid-mutate-member-in-const-method    // Compile-rejection form retained from legacy mutate member in const method.
+ * @topic Language, Syntax, CoreHost, CompileFail
  */
+
 /**
  * @begin invalid-mutate-in-const-method
  * @summary A const method cannot assign a member.
@@ -22,6 +18,7 @@ struct FSize
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-mutate-member-in-const-method
  * @summary Compile-rejection form retained from legacy mutate member in const method.

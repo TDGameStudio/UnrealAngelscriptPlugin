@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Validates texture compression settings and sRGB flags against asset naming suffixes for textures in the active changelist.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:TexturePixelInspect
- * @topic Cap:ClangAutoBind
- *
- * gate-changelist-texture-compression-and-srgb
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:TexturePixelInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin gate-changelist-texture-compression-and-srgb
  * @summary Checks active changelist UTexture2D assets for _N normal-map, _ORM mask, and _D/_BC albedo compression and sRGB compliance.

@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary TOptional<void> is not a valid instantiation.
- * @topic Containers
- *
- * VoidType
+ * @topic Containers, TOptional, GameHost, CompileFail
  */
+
 /**
  * @begin VoidType
  * @summary TOptional<void> is not a valid instantiation.
- * @topic Containers
  */
 void VoidType()
 {

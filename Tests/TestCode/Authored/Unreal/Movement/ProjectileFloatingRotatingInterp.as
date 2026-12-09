@@ -1,8 +1,6 @@
 /**
- * @version v1
  * @summary Covers UProjectileMovementComponent, UFloatingPawnMovement, URotatingMovementComponent, and UInterpToMovementComponent.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, Movement, GameHost, Positive, UnrealApiGame
  */
 
 /**

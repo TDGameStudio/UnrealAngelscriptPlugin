@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Extracts DatasmithAssetUserData BIM and CAD metadata key-value tags from level actors and validates required schema fields.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:FPropertyBridge
- *
- * extract-dsm-user-data-metadata-tags-to-json
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:FPropertyBridge
  */
+
 /**
  * @begin extract-dsm-user-data-metadata-tags-to-json
  * @summary Iterates level StaticMeshActors carrying UDatasmithAssetUserData to extract BIM_Category, IFC_Guid, and CAD_Material tags and flag incomplete records.

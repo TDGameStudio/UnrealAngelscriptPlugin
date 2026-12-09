@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Validates that humanoid character skeletons define all required gameplay attachment sockets with valid scale transforms.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AnimAudioNiagara
- *
- * validate-required-character-sockets
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin validate-required-character-sockets
  * @summary Checks USkeleton assets under /Game/Characters/Humanoid for mandatory weapon, shield, head, and root sockets.

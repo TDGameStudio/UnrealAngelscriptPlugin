@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits runtime AWindDirectionalSource components to ensure wind speed, strength, and gust bounds align with active storm or calm weather tags.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:LightingAndVolumes
- *
- * inspect-wind-dir-source-strength-weather-state
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:LightingAndVolumes
  */
+
 /**
  * @begin inspect-wind-dir-source-strength-weather-state
  * @summary Checks UWindDirectionalSourceComponent speed and gust range against world Weather:Storm and Weather:Calm actors for coherence.

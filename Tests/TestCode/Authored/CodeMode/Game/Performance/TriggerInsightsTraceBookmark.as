@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Programmatically start or verify an Unreal Insights trace session via FTraceAuxiliary and emit a named diagnostic bookmark.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * trigger-insights-trace-bookmark
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin trigger-insights-trace-bookmark
  * @summary Ensures FTraceAuxiliary is connected with cpu, frame, and counters channels, emits a world-scoped bookmark, and reports trace state.

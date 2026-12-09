@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Analyzes CAD and Datasmith StaticMesh LOD0 MeshDescriptions to detect degenerate zero-area triangles, high-aspect sliver triangles, and unmerged vertices.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-cad-tessellation-degenerate-sliver
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-cad-tessellation-degenerate-sliver
  * @summary Runs MeshAudit::AnalyzeMeshDescription on /Game/CAD/Imported StaticMeshes to quantify CAD NURBS tessellation artifacts and recommend vertex welding.

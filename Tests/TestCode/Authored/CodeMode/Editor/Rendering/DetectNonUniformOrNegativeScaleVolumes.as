@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects level volumes with negative scale axes or extreme non-uniform scale distortion that invert brush normals.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detect-non-uniform-or-negative-scale-volumes
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detect-non-uniform-or-negative-scale-volumes
  * @summary Scans all AVolume actors in the world for negative scale components or axis scale ratios above 50x.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Enforces architectural folder boundaries by detecting Core or Shared Blueprints that depend on Maps or Prototypes packages.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-bp-cross-folder-boundary-violations
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-bp-cross-folder-boundary-violations
  * @summary Queries IAssetRegistry::GetDependencies for Blueprints under /Game/Core and flags illegal upward dependencies into /Game/Maps, /Game/Prototypes, or /Game/Developers.

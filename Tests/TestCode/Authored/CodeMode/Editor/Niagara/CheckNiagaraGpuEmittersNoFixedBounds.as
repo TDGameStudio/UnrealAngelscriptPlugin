@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Niagara systems for GPU-simulated emitters missing fixed bounds or using degenerate zero-volume bounds.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-niagara-gpu-emitters-no-fixed-bounds
+ * @topic CodeMode, EditorHost, Editor, Niagara, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-niagara-gpu-emitters-no-fixed-bounds
  * @summary Scans UNiagaraSystem assets under /Game/VFX and flags GPUComputeSim emitters lacking valid fixed bounding boxes.

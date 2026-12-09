@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inject synthetic mouse hover and click events via InputDebug::SimulateMouseClick across HUD viewport coordinates and verify UI interaction responsiveness.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:SyntheticInput
- *
- * inject-synthetic-mouse-click-ui-interaction
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:SyntheticInput
  */
+
 /**
  * @begin inject-synthetic-mouse-click-ui-interaction
  * @summary Dispatches synthetic pointer moves and left/right mouse clicks to normalized viewport targets and verifies click dispatch success and cursor state.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Walks FMeshDescription triangles and vertex positions to detect zero-area degenerate triangles and extreme needle-sliver faces.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * detect-degenerate-zero-area-triangles
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin detect-degenerate-zero-area-triangles
  * @summary Computes triangle cross-product area and aspect ratios via FStaticMeshAttributes on LOD0 FMeshDescription to flag degenerate geometry.

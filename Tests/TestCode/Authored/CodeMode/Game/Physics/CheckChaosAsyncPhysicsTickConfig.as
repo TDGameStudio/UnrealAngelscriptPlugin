@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits UPhysicsSettings async physics tick and substepping parameters against live frame delta times to detect substep starvation.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosPhysics
- * @topic Cap:RuntimeDeepDebug
- *
- * check-chaos-async-physics-tick-config
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-chaos-async-physics-tick-config
  * @summary Reads UPhysicsSettings::Get() substepping and async fixed-step configuration and compares them against the active world's frame delta time.

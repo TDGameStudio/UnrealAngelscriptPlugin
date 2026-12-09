@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects static mesh components attached under movable parent components that break Lightmass baking.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-static-light-mobility-on-movable-bps
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-static-light-mobility-on-movable-bps
  * @summary Walks scene component hierarchies across all level actors to find Static children parented beneath Movable or Stationary ancestors.

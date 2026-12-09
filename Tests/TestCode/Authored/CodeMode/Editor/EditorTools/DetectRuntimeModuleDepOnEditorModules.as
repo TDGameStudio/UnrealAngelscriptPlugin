@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects Runtime plugin modules that declare build or load dependencies on Editor, UncookedOnly, or DeveloperTool modules.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * detect-runtime-module-dependency-on-editor-modules
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin detect-runtime-module-dependency-on-editor-modules
  * @summary Inspects plugin module dependency edges via PluginManager and flags illegal Runtime-to-Editor module references that break shipping builds.

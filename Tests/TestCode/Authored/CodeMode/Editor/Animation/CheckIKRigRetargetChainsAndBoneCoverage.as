@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits IK Rig retarget chains via UIKRigController for required humanoid chain coverage and valid bone hierarchy order.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-ik-rig-retarget-chains-and-bone-coverage
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-ik-rig-retarget-chains-and-bone-coverage
  * @summary Uses UIKRigController::GetController on UIKRigDefinition assets to verify Spine, Arm, Leg, and Head chains plus valid retarget root bones.

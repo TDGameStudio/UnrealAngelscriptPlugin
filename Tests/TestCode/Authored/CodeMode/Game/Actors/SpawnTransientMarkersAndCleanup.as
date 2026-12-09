@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Spawns temporary bounding-box corner markers around a tagged actor, validates their placement, and destroys them cleanly.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * spawn-transient-markers-and-cleanup
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin spawn-transient-markers-and-cleanup
  * @summary Spawns eight ATargetPoint markers at the AABB corners of the first QAValidationTarget actor, records distances, and calls DestroyActor on each marker.

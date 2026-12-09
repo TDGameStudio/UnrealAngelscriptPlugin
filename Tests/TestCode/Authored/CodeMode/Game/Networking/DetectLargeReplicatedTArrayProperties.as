@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detect large replicated raw TArray properties that should migrate to FFastArraySerializer to avoid O(N) delta spikes.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * detect-large-replicated-tarray-properties
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin detect-large-replicated-tarray-properties
  * @summary Walk replicated actor and component FArrayProperty instances to flag raw TArrays exceeding element or byte budget thresholds.

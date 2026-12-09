@@ -79,45 +79,51 @@ namespace CodeMode
 
 				if (!bReachedFirstBegin && Clean.StartsWith("@topic ", ESearchCase::CaseSensitive))
 				{
-					FString Tag = Clean.Mid(7).TrimStartAndEnd();
-					if (Tag.IsEmpty())
+					FString RawTopics = Clean.Mid(7).TrimStartAndEnd();
+					TArray<FString> Parts;
+					RawTopics.ParseIntoArray(Parts, ",", true);
+					for (int32 PartIdx = 0; PartIdx < Parts.Num(); ++PartIdx)
 					{
-						continue;
-					}
+						FString Tag = Parts[PartIdx].TrimStartAndEnd();
+						if (Tag.IsEmpty())
+						{
+							continue;
+						}
 
-					Info.AllTopics.Add(Tag);
+						Info.AllTopics.Add(Tag);
 
-					if (Tag.StartsWith("Status:", ESearchCase::CaseSensitive))
-					{
-						Info.Status = Tag.Mid(7).TrimStartAndEnd();
-					}
-					else if (Tag.StartsWith("Fixture:", ESearchCase::CaseSensitive))
-					{
-						Info.Fixture = Tag.Mid(8).TrimStartAndEnd();
-					}
-					else if (Tag.StartsWith("Access:", ESearchCase::CaseSensitive))
-					{
-						Info.Access = Tag.Mid(7).TrimStartAndEnd();
-					}
-					else if (Tag.StartsWith("ExpectedOutcome:", ESearchCase::CaseSensitive))
-					{
-						Info.ExpectedOutcome = Tag.Mid(16).TrimStartAndEnd();
-					}
-					else if (Tag.StartsWith("Cap:", ESearchCase::CaseSensitive))
-					{
-						Info.CapTags.Add(Tag.Mid(4).TrimStartAndEnd());
-					}
-					else if (Tag.Equals("CodeModeNegative", ESearchCase::CaseSensitive))
-					{
-						Info.bIsNegative = true;
-					}
-					else if (Tag.Equals("CodeModeEditor", ESearchCase::CaseSensitive))
-					{
-						Info.bIsEditor = true;
-					}
-					else if (Tag.Equals("CodeModeGame", ESearchCase::CaseSensitive))
-					{
-						Info.bIsGame = true;
+						if (Tag.StartsWith("Status:", ESearchCase::CaseSensitive))
+						{
+							Info.Status = Tag.Mid(7).TrimStartAndEnd();
+						}
+						else if (Tag.StartsWith("Fixture:", ESearchCase::CaseSensitive))
+						{
+							Info.Fixture = Tag.Mid(8).TrimStartAndEnd();
+						}
+						else if (Tag.StartsWith("Access:", ESearchCase::CaseSensitive))
+						{
+							Info.Access = Tag.Mid(7).TrimStartAndEnd();
+						}
+						else if (Tag.StartsWith("ExpectedOutcome:", ESearchCase::CaseSensitive))
+						{
+							Info.ExpectedOutcome = Tag.Mid(16).TrimStartAndEnd();
+						}
+						else if (Tag.StartsWith("Cap:", ESearchCase::CaseSensitive))
+						{
+							Info.CapTags.Add(Tag.Mid(4).TrimStartAndEnd());
+						}
+						else if (Tag.Equals("CodeModeNegative", ESearchCase::CaseSensitive))
+						{
+							Info.bIsNegative = true;
+						}
+						else if (Tag.Equals("CodeModeEditor", ESearchCase::CaseSensitive))
+						{
+							Info.bIsEditor = true;
+						}
+						else if (Tag.Equals("CodeModeGame", ESearchCase::CaseSensitive))
+						{
+							Info.bIsGame = true;
+						}
 					}
 				}
 			}

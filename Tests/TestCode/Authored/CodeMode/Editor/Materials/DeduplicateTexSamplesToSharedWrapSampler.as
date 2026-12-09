@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects duplicate TextureSample nodes referencing the same texture asset and switches them to Shared:Wrap samplers to save sampler slots.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MaterialEditing
- *
- * deduplicate-tex-samples-to-shared-wrap-sampler
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MaterialEditing
  */
+
 /**
  * @begin deduplicate-tex-samples-to-shared-wrap-sampler
  * @summary Audits all TextureSample nodes per material for duplicate UTexture references and converts non-shared samplers to SSM_Wrap_WorldGroupSettings.

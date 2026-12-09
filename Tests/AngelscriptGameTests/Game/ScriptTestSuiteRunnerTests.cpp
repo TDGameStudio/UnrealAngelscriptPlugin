@@ -97,8 +97,8 @@ namespace AngelscriptBindTests::ScriptSuiteRunner
 	static FString ResolveDefaultSuitesDir()
 	{
 		const TArray<FString> Candidates = {
-			FPaths::ConvertRelativePathToFull(FPaths::ProjectPluginsDir() / TEXT("Angelscript/Tests/TestCode/Suites")),
-			FPaths::ConvertRelativePathToFull(FPaths::ProjectDir() / TEXT("Plugins/Angelscript/Tests/TestCode/Suites")),
+			FPaths::ConvertRelativePathToFull(FPaths::ProjectPluginsDir() / TEXT("Angelscript/Tests/TestCode/TestSuite/Game")),
+			FPaths::ConvertRelativePathToFull(FPaths::ProjectDir() / TEXT("Plugins/Angelscript/Tests/TestCode/TestSuite/Game")),
 		};
 		for (const FString& Candidate : Candidates)
 		{

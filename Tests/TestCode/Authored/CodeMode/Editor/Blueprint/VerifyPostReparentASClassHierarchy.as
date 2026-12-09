@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verifies that migrated gameplay Blueprints inherit from their expected AngelScript base classes and expose valid default objects.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * verify-post-reparent-as-class-hierarchy
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin verify-post-reparent-as-class-hierarchy
  * @summary Inspects Blueprint assets under /Game/Gameplay to confirm parent class migration onto /Script/AngelscriptCode bases and valid CDOs.

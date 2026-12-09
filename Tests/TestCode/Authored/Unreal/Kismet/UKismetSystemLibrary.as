@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Verify UKismetSystemLibrary object reflection, outer/duplication, engine metadata, path normalization, interface checks, and soft path helpers.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, Kismet, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin object-validity-names-and-duplication
  * @summary Verify UKismetSystemLibrary::IsValid, IsValidClass, object naming, GetOuterObject, and DuplicateObject.
@@ -65,6 +64,7 @@ int VerifyGroup()
 	return 0;
 }
 /** @end */
+
 /**
  * @begin engine-metadata-and-path-utilities
  * @summary Verify UKismetSystemLibrary engine version, build configuration, game name, and filename normalization utilities.
@@ -100,6 +100,7 @@ int VerifyGroup()
 	return 0;
 }
 /** @end */
+
 /**
  * @begin interfaces-and-soft-paths
  * @summary Verify UKismetSystemLibrary interface implementation checks and soft object/class path conversions.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits runtime ALevelStreamingVolume actors for disabled states, degenerate brush bounds, and active pawn overlap coverage.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:LevelStreaming
- *
- * validate-level-stream-volume-overlap-coverage
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:LevelStreaming
  */
+
 /**
  * @begin validate-level-stream-volume-overlap-coverage
  * @summary Checks every ALevelStreamingVolume against live APawn locations to detect disabled volumes, zero extents, or uncovered players.

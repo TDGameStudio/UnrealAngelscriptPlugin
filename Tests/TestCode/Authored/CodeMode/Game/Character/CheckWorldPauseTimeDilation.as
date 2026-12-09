@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits world pause state, global time dilation, and per-actor CustomTimeDilation for stuck freeze side effects after cutscene resume.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:WorldTime
- *
- * check-world-pause-time-dilation
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:WorldTime
  */
+
 /**
  * @begin check-world-pause-time-dilation
  * @summary Checks UWorld pause state, global time dilation, and every actor's CustomTimeDilation to catch characters or AI left frozen after dialogue or cutscene pause.

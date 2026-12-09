@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits UPrimaryDataAsset GetPrimaryAssetId values across /Game to catch invalid IDs and duplicate PrimaryAssetId collisions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetManagerInspect
- *
- * check-primary-data-asset-id-collisions
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetManagerInspect
  */
+
 /**
  * @begin check-primary-data-asset-id-collisions
  * @summary Evaluates GetPrimaryAssetId on every scanned UPrimaryDataAsset and reports invalid IDs or duplicate Type:Name keys.

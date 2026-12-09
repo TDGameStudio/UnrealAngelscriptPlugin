@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits all UNavArea native and Blueprint subclasses for duplicate DrawColor values, non-positive DefaultCost, and AreaFlags conflicts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:NavigationInspect
- *
- * check-nav-area-cost-color-and-flag-conflicts
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:NavigationInspect
  */
+
 /**
  * @begin check-nav-area-cost-color-and-flag-conflicts
  * @summary Enumerates all UNavArea subclasses and inspects CDO DefaultCost, FixedAreaEnteringCost, DrawColor, and AreaFlags to surface invalid costs and visual/flag collisions.

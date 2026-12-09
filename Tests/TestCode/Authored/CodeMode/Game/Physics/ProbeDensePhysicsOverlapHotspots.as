@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Probes around awake simulating rigid bodies to locate dense spatial pileup hotspots that spike narrowphase contact generation.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:PhysicsRuntime
- *
- * probe-dense-physics-overlap-hotspots
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsRuntime
  */
+
 /**
  * @begin probe-dense-physics-overlap-hotspots
  * @summary Runs sphere overlap queries around awake simulating primitives to detect clusters exceeding 16 dynamic bodies within a 150 cm radius.

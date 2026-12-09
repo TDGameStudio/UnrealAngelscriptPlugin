@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UInputAction consumption and paused-execution flags to catch pause-menu actions blocked during pause or combat actions firing while paused.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EnhancedInput
- *
- * check-input-action-consume-paused-behavior
+ * @topic CodeMode, GameHost, Game, Input, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EnhancedInput
  */
+
 /**
  * @begin check-input-action-consume-paused-behavior
  * @summary Inspects bTriggerWhenPaused, bConsumeInput, and bReserveAllMappings on every UInputAction asset against naming conventions for UI versus gameplay actions.

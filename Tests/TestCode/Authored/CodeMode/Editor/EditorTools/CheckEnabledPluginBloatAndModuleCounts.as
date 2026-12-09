@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Enumerates all enabled plugins via IPluginManager to audit total plugin count, module DLL footprint, and non-essential engine plugin bloat.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * check-enabled-plugin-bloat-and-module-counts
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-enabled-plugin-bloat-and-module-counts
  * @summary Inspects IPluginManager enabled plugins, counts runtime and editor modules per plugin, and flags heavy multi-module plugins.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Performs a zero-load audit of SoundWave AssetRegistry tags to flag long multi-channel audio assets and high sample-rate cues.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * check-sound-wave-duration-streaming-zero-load
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin check-sound-wave-duration-streaming-zero-load
  * @summary Inspects Duration, NumChannels, and SampleRate AssetRegistry tags on /Game/Audio/ SoundWaves to detect long stereo files needing streaming review.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Cross-checks PhysicsAsset body bone bindings against the preview SkeletalMesh and flags invalid mass scale overrides.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-physics-asset-bone-binding-and-mass-scale
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-physics-asset-bone-binding-and-mass-scale
  * @summary Verifies every USkeletalBodySetup::BoneName exists in the preview USkeletalMesh FReferenceSkeleton and checks mass scale bounds.

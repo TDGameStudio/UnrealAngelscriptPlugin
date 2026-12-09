@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects UPCGStaticMeshSpawnerSettings entries for high-poly non-Nanite meshes or missing cull distance overrides on scattered props.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:PCGGraph
- *
- * check-pcg-static-mesh-spawner-missing-nanite-cu
+ * @topic CodeMode, EditorHost, Editor, PCG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PCGGraph
  */
+
 /**
  * @begin check-pcg-static-mesh-spawner-missing-nanite-cu
  * @summary Audits static mesh spawner nodes in /Game/PCG to verify Nanite enablement on heavy meshes and explicit ISM cull distances.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspect FSeamlessTravelHandler state and persisted travel actors to catch leaked or duplicated actors across map transitions.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-seamless-travel-actor-persistence
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-seamless-travel-actor-persistence
  * @summary Query world SeamlessTravelHandler status, transition map state, and GetSeamlessTravelActorList persistence counts.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits environment Texture2D Filter modes and LODBias overrides to flag unintended nearest-neighbor filtering or negative LOD bias.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:TexturePixelInspect
- *
- * check-texture-filter-and-anisotropy-settings
+ * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
  */
+
 /**
  * @begin check-texture-filter-and-anisotropy-settings
  * @summary Scans environment UTexture2D assets for TF_Nearest filtering on PBR maps or negative LODBias overrides that bypass texture group budgets.

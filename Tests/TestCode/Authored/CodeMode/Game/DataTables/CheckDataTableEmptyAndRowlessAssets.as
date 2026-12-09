@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits all UDataTable assets in the project to flag empty tables, missing row structs, and extreme row-count outliers.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:DataTables
- *
- * check-data-table-empty-and-rowless-assets
+ * @topic CodeMode, GameHost, Game, DataTables, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DataTables
  */
+
 /**
  * @begin check-data-table-empty-and-rowless-assets
  * @summary Discovers UDataTable assets via AssetRegistry, inspects row counts and row struct validity, and reports empty or oversized tables.

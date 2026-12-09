@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Validates a FullSource actor transform mutation script under bCompileOnly dry-run mode without executing side effects.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:DryRunValidation
- *
- * validate-dry-run-compile-only-mutation-guard
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DryRunValidation
  */
+
 /**
  * @begin validate-dry-run-compile-only-mutation-guard
  * @summary Type-checks world actor snapping and JSON reporting logic in FullSource mode so bCompileOnly verifies symbols with zero mutation.

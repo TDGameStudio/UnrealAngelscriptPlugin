@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits baked HLOD proxy texture atlases for oversized 4K resolutions, uncompressed formats, or disabled mipmap streaming.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-hlod-material-texture-atlas-resolution
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-hlod-material-texture-atlas-resolution
  * @summary Inspects UTexture2D assets bound to AWorldPartitionHLOD proxy materials and flags atlases exceeding 2048 px or lacking mipmaps.

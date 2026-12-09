@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects orphan impure K2Nodes with disconnected incoming execution pins across Blueprint EventGraphs and Functions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * detect-orphan-and-unconnected-exec-nodes
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin detect-orphan-and-unconnected-exec-nodes
  * @summary Scans Blueprint graphs for non-entry impure K2Nodes whose input exec pin has zero links, identifying dead code islands.

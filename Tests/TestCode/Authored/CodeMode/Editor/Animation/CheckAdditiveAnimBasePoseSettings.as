@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits additive animation sequences for missing base pose sequences, invalid reference frames, and skeleton mismatches.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-additive-anim-base-pose-settings
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-additive-anim-base-pose-settings
  * @summary Inspects AdditiveAnimType, RefPoseType, RefPoseSeq, and RefFrameIndex on UAnimSequence assets to prevent runtime additive pose corruption.

@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Strips per-frame UMG property polling bindings from WidgetBlueprints and emits MVVM FieldNotify migration descriptors.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:BPGraph
- * @topic Cap:ClangAutoBind
- *
- * batch-migrate-legacy-umg-bindings-to-field-notify
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:BPGraph, Cap:ClangAutoBind
  */
+
 /**
  * @begin batch-migrate-legacy-umg-bindings-to-field-notify
  * @summary Identifies polling FDelegateEditorBinding entries on HUD widgets, removes them from WidgetBP Bindings, and records FieldNotify targets.

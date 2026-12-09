@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Captures a formatted AngelScript callstack across nested helper frames in FullSource mode to verify stack trace attribution.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:CallstackDiagnostics
- *
- * capture-callstack-across-nested-helpers
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CallstackDiagnostics
  */
+
 /**
  * @begin capture-callstack-across-nested-helpers
  * @summary Invokes three nested FullSource helper functions and calls FormatAngelscriptCallstack at the leaf frame.

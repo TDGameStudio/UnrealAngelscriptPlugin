@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits replicated level actors for excessive NetUpdateFrequency, missing NetCullDistanceSquared, and accidentally replicated static props.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-actor-net-cull-replication
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-actor-net-cull-replication
  * @summary Evaluates GetIsReplicated, GetNetUpdateFrequency, and GetNetCullDistanceSquared across world actors to flag network bandwidth waste.

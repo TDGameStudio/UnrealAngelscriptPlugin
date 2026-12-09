@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Inserts a gamma Power(2.2) correction node before MP_BaseColor on materials driven directly by VertexColor without linear conversion.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * insert-gamma-power-correction-to-base-color
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin insert-gamma-power-correction-to-base-color
  * @summary Finds materials where UMaterialExpressionVertexColor feeds MP_BaseColor directly and splices a Power(2.2) linear-space correction node.

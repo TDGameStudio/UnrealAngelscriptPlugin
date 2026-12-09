@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Pushes structured Code Mode level audit findings directly into FMessageLog with clickable FUObjectToken actor links.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * push-code-mode-audit-findings-to-message-log
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin push-code-mode-audit-findings-to-message-log
  * @summary Scans level StaticMeshActors for missing mesh assignments and publishes clickable warning tokens into the MapCheck FMessageLog.

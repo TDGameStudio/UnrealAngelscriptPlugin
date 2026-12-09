@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Builds a Parallax Occlusion Mapping brick material invoking the engine ParallaxOcclusionMapping function and driving PixelDepthOffset.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * build-pom-brick-material
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin build-pom-brick-material
  * @summary Constructs a POM UMaterial binding TextureObjectParameter heightmap, step budgets, offset UVs, and MP_PixelDepthOffset.

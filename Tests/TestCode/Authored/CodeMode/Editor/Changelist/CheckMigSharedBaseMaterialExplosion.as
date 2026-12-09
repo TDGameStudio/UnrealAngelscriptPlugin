@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects shared master material, material parameter collection, or mega-atlas dependency fan-out explosions during asset migration.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-mig-shared-base-material-explosion
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-mig-shared-base-material-explosion
  * @summary Measures how many external packages outside the migration root folder are pulled in through shared materials and flags high-fanout bridge nodes.

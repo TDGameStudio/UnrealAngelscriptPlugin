@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Validates safe zero-element aggregation over empty TArray, TMap, and TSet containers without division by zero.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ContainerBoundary
- *
- * aggregate-empty-container-edge-case-metrics
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ContainerBoundary
  */
+
 /**
  * @begin aggregate-empty-container-edge-case-metrics
  * @summary Iterates empty TArray, TMap, and TSet instances and guards min, max, and average calculations when counts are zero.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Identifies checked-out /Game/ packages with zero local modifications and invokes Source Control revert-unchanged to keep changelists clean.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- *
- * revert-unchanged-checked-out-packages
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
+
 /**
  * @begin revert-unchanged-checked-out-packages
  * @summary Scans /Game/ packages via SourceControl::GetFileState to gather checked-out files and executes SourceControl::RevertUnchangedFiles to drop no-op edits.

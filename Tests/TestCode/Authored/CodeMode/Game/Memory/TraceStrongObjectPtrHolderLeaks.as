@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Trace native FGCObject and TStrongObjectPtr reference chains pinning gameplay UObjects alive past level teardown.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * trace-strong-object-ptr-holder-leaks
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin trace-strong-object-ptr-holder-leaks
  * @summary Queries GCDebug::FindReferenceChains with external-only filtering on transient gameplay objects to isolate FGCObject and TStrongObjectPtr roots.

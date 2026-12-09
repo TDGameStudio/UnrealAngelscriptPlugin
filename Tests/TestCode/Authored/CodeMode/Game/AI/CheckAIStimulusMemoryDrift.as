@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits UAIPerceptionComponent perceived actor stimulus memories for expired entries that failed to age out.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AI
- * @topic Cap:RuntimeDeepDebug
- *
- * check-ai-stimulus-memory-drift
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AI, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-ai-stimulus-memory-drift
  * @summary Inspects FActorPerceptionInfo last-sensed stimulus ages against each sense's MaxAge to catch memory retention leaks in UAIPerceptionComponent.

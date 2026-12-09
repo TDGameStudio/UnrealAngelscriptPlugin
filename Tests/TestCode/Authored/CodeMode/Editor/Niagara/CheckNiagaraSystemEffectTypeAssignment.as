@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Niagara systems missing a UNiagaraEffectType assignment required for distance culling and instance-count scalability.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-niagara-system-effect-type-assignment
+ * @topic CodeMode, EditorHost, Editor, Niagara, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-niagara-system-effect-type-assignment
  * @summary Lists UNiagaraSystem assets without an assigned UNiagaraEffectType and groups counts by VFX folder.

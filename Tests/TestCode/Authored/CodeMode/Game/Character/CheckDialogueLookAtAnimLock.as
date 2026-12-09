@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits dialogue participant characters for lingering movement-mode locks or stuck talk montages after conversation exit.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:Animation
- *
- * check-dialogue-look-at-anim-lock
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:Animation
  */
+
 /**
  * @begin check-dialogue-look-at-anim-lock
  * @summary Checks characters tagged DialogueParticipant when no dialogue is active to detect MOVE_None movement locks or lingering dialogue montages.

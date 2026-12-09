@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Spawns an actor using FActorSpawnParameters with collision adjustment fallback and measures spawn displacement.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * spawn-actor-with-collision-handling-fallback
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin spawn-actor-with-collision-handling-fallback
  * @summary Configures FActorSpawnParameters with AdjustIfPossibleButAlwaysSpawn and compares requested versus resolved world coordinates.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Checks persistent-level actors to catch props and decorative meshes accidentally kept always resident in memory.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-non-spatially-loaded-wp-outliers
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-non-spatially-loaded-wp-outliers
  * @summary Filters persistent-level actors and flags StaticMeshActor or prop outliers while whitelisting lighting, atmosphere, and manager classes.

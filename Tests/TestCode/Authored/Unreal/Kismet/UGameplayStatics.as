@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Verify UGameplayStatics actor spawning, world queries, time dilation, URL options, memory save games, and damage APIs in a headless world.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, Kismet, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin spawn-object-and-deferred-actor
  * @summary Verify UGameplayStatics::SpawnObject, BeginDeferredActorSpawnFromClass, and FinishSpawningActor lifecycle.
@@ -68,6 +67,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin actor-queries-and-spatial-helpers
  * @summary Verify UGameplayStatics actor lookup by class, tag filtering, average location, and nearest actor selection.
@@ -143,6 +143,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin world-state-time-options-and-damage
  * @summary Verify UGameplayStatics game mode/state queries, global time dilation, URL option parsing, memory save roundtrip, and ApplyDamage.

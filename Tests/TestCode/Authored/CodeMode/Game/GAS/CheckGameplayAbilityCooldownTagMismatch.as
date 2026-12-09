@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Verifies that gameplay ability cooldown tags stay synchronized with active cooldown GameplayEffect handles.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GAS
- * @topic Cap:RuntimeDeepDebug
- *
- * check-gameplay-ability-cooldown-tag-mismatch
+ * @topic CodeMode, GameHost, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GAS, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-gameplay-ability-cooldown-tag-mismatch
  * @summary Cross-checks every granted ability's CooldownTags against active cooldown GameplayEffect remaining durations to catch stuck or bypassed cooldowns.

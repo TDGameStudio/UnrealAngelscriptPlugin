@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects uncompressed RGBA pixel buffers of cached asset thumbnails to flag all-black, uniform-color, or corrupted previews.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:TexturePixelInspect
- * @topic Cap:ClangAutoBind
- *
- * detect-all-black-or-corrupted-asset-thumbnails
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:TexturePixelInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin detect-all-black-or-corrupted-asset-thumbnails
  * @summary Analyzes luminance variance and peak brightness of FObjectThumbnail pixel buffers under /Game/Art/ to catch broken black renders.

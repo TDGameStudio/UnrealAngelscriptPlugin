@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits Stationary DirectionalLight cascaded shadow map settings for baked-to-dynamic shadow handoff quality.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-stationary-dir-light-cascade-dist
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-stationary-dir-light-cascade-dist
  * @summary Inspects DynamicShadowDistanceStationaryLight, cascade count, distribution exponent, and inset shadows on every stationary DirectionalLight.

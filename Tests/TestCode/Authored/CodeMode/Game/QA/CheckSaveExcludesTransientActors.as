@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Check that checkpoint save-marked actors exclude transient, editor-only, or pending-kill objects before serialization runs.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:FPropertyBridge
- *
- * check-save-excludes-transient-actors
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-save-excludes-transient-actors
  * @summary Audits all Saveable tagged actors in the active world to catch RF_Transient or hidden-destroyed objects accidentally registered for save capture.

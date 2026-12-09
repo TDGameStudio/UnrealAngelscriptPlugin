@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies PlayerController possession consistency when driving vehicles so seated driver pawns are not simultaneously possessed or ticking movement.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:Gameplay
- *
- * verify-vehicle-driver-possession-sync
+ * @topic CodeMode, GameHost, Game, Vehicles, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:Gameplay
  */
+
 /**
  * @begin verify-vehicle-driver-possession-sync
  * @summary Cross-checks every PlayerController possessing a Vehicle or Mount pawn against attached ACharacter riders to catch dual possession or active walking movement inside seats.

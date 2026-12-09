@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Nanite PositionPrecision and TrimRelativeError settings to prevent streaming cluster bloat and quantization cracks.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-nanite-pos-precision-trim-error
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-nanite-pos-precision-trim-error
  * @summary Inspects FMeshNaniteSettings PositionPrecision and TrimRelativeError across /Game Nanite meshes and flags extreme manual overrides.

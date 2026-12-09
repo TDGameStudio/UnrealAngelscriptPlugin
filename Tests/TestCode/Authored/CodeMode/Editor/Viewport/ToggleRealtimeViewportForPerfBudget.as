@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Disables realtime rendering on unfocused background editor viewports to reclaim GPU frame budget while keeping the active pane responsive.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * toggle-realtime-viewport-for-perf-budget
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin toggle-realtime-viewport-for-perf-budget
  * @summary Iterates all level viewport clients and disables realtime updates on non-focused panes to reduce redundant scene rendering overhead.

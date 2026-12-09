@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects fractured Chaos GeometryCollection debris shards that exceed maximum lifetime budgets and leak solver particles over long sessions.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosDestruction
- *
- * detect-geometry-collection-debris-lifetime-leaks
+ * @topic CodeMode, GameHost, Game, Destruction, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosDestruction
  */
+
 /**
  * @begin detect-geometry-collection-debris-lifetime-leaks
  * @summary Evaluates live debris ages and removal timers on fractured UGeometryCollectionComponent proxies to catch unculled shards.

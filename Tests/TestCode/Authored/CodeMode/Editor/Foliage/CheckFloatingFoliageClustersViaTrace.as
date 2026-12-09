@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Compares instanced foliage component bounds against sampled landscape terrain elevation to detect foliage clusters detached after terrain sculpting.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-floating-foliage-clusters-via-trace
+ * @topic CodeMode, EditorHost, Editor, Foliage, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-floating-foliage-clusters-via-trace
  * @summary Samples ALandscapeProxy::GetHeightAtLocation at each InstancedFoliageActor component bounds center and flags clusters whose bottom Z floats over 60cm above terrain.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits inheritance chain depth across all AActor subclasses to flag overly deep Blueprint and AngelScript hierarchies.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * profile-actor-inheritance-depth
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin profile-actor-inheritance-depth
  * @summary Computes UClass inheritance depth for every AActor subclass and flags chains exceeding the depth threshold.

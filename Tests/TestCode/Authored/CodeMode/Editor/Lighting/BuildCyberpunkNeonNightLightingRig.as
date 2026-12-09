@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Builds a cyberpunk neon night lighting rig with dark indigo skyfill, volumetric mist, and alternating magenta-cyan neon rect lights.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- * @topic Cap:EditorLevelEditing
- *
- * build-cyberpunk-neon-night-lighting-rig
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:EditorLevelEditing
  */
+
 /**
  * @begin build-cyberpunk-neon-night-lighting-rig
  * @summary Configures a dark moonlight baseline with dense volumetric fog, high-bloom PostProcess, and alternating magenta/cyan facade neon RectLights along street anchors.

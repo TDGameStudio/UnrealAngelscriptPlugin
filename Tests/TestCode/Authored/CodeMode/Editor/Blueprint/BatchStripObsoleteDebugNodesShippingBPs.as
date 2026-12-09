@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Safely removes obsolete debug draw nodes from shipping Blueprints by stitching upstream and downstream execution pins together.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:ClangAutoBind
- *
- * batch-strip-obsolete-debug-nodes-shipping-b-ps
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:ClangAutoBind
  */
+
 /**
  * @begin batch-strip-obsolete-debug-nodes-shipping-b-ps
  * @summary Bypasses DrawDebugSphere, DrawDebugLine, and DrawDebugString nodes by reconnecting exec wires directly before deleting the debug node.

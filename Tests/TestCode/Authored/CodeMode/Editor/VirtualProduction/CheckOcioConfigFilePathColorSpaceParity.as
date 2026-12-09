@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UOpenColorIOConfiguration assets for valid relative .ocio config paths, disk file presence, and populated DesiredColorSpaces.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:OpenColorIO
- *
- * check-ocio-config-file-path-color-space-parity
+ * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:OpenColorIO
  */
+
 /**
  * @begin check-ocio-config-file-path-color-space-parity
  * @summary Inspects all project UOpenColorIOConfiguration assets to catch missing .ocio files, hardcoded absolute drive paths, or empty color space tables.

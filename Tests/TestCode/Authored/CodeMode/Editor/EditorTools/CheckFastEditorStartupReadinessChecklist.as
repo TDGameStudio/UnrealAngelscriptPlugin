@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Evaluates fast-editor-startup readiness by scoring startup map complexity, enabled plugin count, loaded DLL count, and DDC warmth.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * check-fast-editor-startup-readiness-checklist
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-fast-editor-startup-readiness-checklist
  * @summary Aggregates startup map actor count, loaded module count, enabled plugins, and local DDC hit rate into a fast-startup readiness score.

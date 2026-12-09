@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detect leaked, stopped UAudioComponents with bAutoDestroy disabled or null Sound assets accumulating on runtime actors.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AudioRuntime
- *
- * check-audio-auto-destroy-leakage
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AudioRuntime
  */
+
 /**
  * @begin check-audio-auto-destroy-leakage
  * @summary Scans all actors for high counts of idle UAudioComponents with bAutoDestroy false or missing Sound references.

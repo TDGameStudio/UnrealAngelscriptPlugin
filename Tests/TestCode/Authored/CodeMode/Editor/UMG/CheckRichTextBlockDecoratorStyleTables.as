@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit URichTextBlock widgets in UWidgetBlueprint::WidgetTree for missing TextStyleSet DataTables, missing Default row styles, and null decorators.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:UMGTreeInspect
- *
- * check-rich-text-block-decorator-style-tables
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-rich-text-block-decorator-style-tables
  * @summary Validates URichTextBlock TextStyleSet DataTables and DecoratorClasses across all WidgetBlueprints under /Game/UI.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits ISM versus HISM usage and instance end cull distances inside APackedLevelActor assemblies to prevent uncapped distant rendering.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-pla-cull-distance-and-hism-usage
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-pla-cull-distance-and-hism-usage
  * @summary Flags high-instance ISM clusters inside APackedLevelActor actors that lack HISM LOD clustering or have zero InstanceEndCullDistance.

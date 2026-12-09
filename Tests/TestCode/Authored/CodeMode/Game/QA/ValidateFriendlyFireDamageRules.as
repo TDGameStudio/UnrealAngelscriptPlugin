@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verify friendly-fire and team-affinity damage rules across active characters to ensure same-team damage policies are consistently enforced.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * validate-friendly-fire-damage-rules
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin validate-friendly-fire-damage-rules
  * @summary Evaluates pairwise team damage permissions among live combatants against the active game mode friendly-fire policy and flags rule mismatches.

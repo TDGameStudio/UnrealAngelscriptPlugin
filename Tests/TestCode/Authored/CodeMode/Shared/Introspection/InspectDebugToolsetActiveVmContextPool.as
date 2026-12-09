@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Inspects active and pooled AngelScript VM execution contexts via UAngelscriptDebugToolset to detect deep stacks or leaked contexts.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ToolsetDiagnostics
- *
- * inspect-debug-toolset-active-vm-context-pool
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ToolsetDiagnostics
  */
+
 /**
  * @begin inspect-debug-toolset-active-vm-context-pool
  * @summary Queries UAngelscriptDebugToolset::GetVmContextSnapshots to audit active callstack depths, states, and pooled context counts.

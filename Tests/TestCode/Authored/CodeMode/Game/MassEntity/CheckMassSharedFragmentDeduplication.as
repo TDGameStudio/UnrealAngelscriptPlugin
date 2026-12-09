@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits FMassEntityManager shared fragment registries to detect excessive unique instances splitting archetypes.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MassEntity
- *
- * check-mass-shared-fragment-deduplication
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MassEntity
  */
+
 /**
  * @begin check-mass-shared-fragment-deduplication
  * @summary Measures unique shared and const-shared fragment entries per struct type and flags explosion in variant counts.

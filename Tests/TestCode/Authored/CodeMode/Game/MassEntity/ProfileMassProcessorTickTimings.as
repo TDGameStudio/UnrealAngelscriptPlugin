@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Profiles UMassProcessor execution timings across simulation phases and identifies processors exceeding frame time budgets.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MassEntity
- * @topic Cap:RuntimeDeepDebug
- *
- * profile-mass-processor-tick-timings
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MassEntity, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin profile-mass-processor-tick-timings
  * @summary Queries UMassSimulationSubsystem phase execution metrics and reports slow Mass processors exceeding the millisecond budget.

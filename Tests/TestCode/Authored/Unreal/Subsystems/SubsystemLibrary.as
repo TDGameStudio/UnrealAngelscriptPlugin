@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Verify all six USubsystemLibrary lookup functions and script-authored UScriptWorldSubsystem and UScriptGameInstanceSubsystem classes.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, Subsystems, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin subsystem-library-lookups
  * @summary Verify USubsystemLibrary engine, world, game-instance, and local-player subsystem lookup functions with valid and null arguments.
@@ -73,6 +72,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin script-world-and-game-instance-subsystems
  * @summary Verify script subclasses of UScriptWorldSubsystem and UScriptGameInstanceSubsystem reflect and instantiate cleanly.

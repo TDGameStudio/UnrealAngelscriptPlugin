@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit UBackgroundBlur widgets in UWidgetBlueprint::WidgetTree for excessive blur strength and multiple overlapping blur passes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:UMGTreeInspect
- *
- * check-border-and-background-blur-perf-cost
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-border-and-background-blur-perf-cost
  * @summary Scans WidgetBlueprints for UBackgroundBlur instances exceeding GPU blur radius budgets or stacking multiple blurs in a single tree.

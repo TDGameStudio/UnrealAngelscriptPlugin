@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Captures a diagnostic screenshot comparison matrix across Lit, LightingOnly, LightComplexity, and ShaderComplexity from the current camera pose.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * capture-view-mode-comparison-matrix
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin capture-view-mode-comparison-matrix
  * @summary Switches the active viewport across four diagnostic view modes, triggers FScreenshotRequest for each mode, and restores the initial view mode.

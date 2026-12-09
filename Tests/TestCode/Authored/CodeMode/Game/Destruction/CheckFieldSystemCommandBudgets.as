@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits active Chaos FieldSystem components to enforce per-frame transient, construction, and persistent buffer field command budgets.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosFieldSystem
- *
- * check-field-system-command-budgets
+ * @topic CodeMode, GameHost, Game, Destruction, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosFieldSystem
  */
+
 /**
  * @begin check-field-system-command-budgets
  * @summary Counts UFieldSystemComponent instances and sums queued Chaos transient and persistent field commands against solver limits.

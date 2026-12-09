@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Scans UNiagaraGraph module call nodes for deprecated or experimental Niagara scripts and lists recommended replacements.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-niagara-old-experimental-modules
+ * @topic CodeMode, EditorHost, Editor, Niagara, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-niagara-old-experimental-modules
  * @summary Collects all deprecated or experimental UNiagaraScript references in active emitter stacks across /Game/VFX.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Translates an entire selected group of actors so their collective bounding centroid sits at the world origin.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * center-selection-group-around-world-origin
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin center-selection-group-around-world-origin
  * @summary Calculates the average world position of all selected actors and shifts every member by the negated centroid while preserving relative layout.

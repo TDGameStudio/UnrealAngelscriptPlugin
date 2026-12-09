@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Builds a structured reflection summary JSON report, writes it to a scratch file via FFileHelper, and verifies readback byte length.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EngineIntrospection
- *
- * export-diagnostic-report-to-scratch
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:EngineIntrospection
  */
+
 /**
  * @begin export-diagnostic-report-to-scratch
  * @summary Serializes a UClass reflection snapshot with FJsonObject, saves it under ProjectContentDir scratch output, and verifies round-trip readback.

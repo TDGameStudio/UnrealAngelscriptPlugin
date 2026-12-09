@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits configured UInterchangeProjectSettings pipeline stacks across asset categories to verify required studio validation pipelines are attached.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ImportPipeline
- *
- * check-interchange-pipeline-stack-assignments
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ImportPipeline
  */
+
 /**
  * @begin check-interchange-pipeline-stack-assignments
  * @summary Inspects Interchange ContentImportSettings pipeline stacks for Assets, Textures, Meshes, and Animations to detect broken soft references or missing studio validators.

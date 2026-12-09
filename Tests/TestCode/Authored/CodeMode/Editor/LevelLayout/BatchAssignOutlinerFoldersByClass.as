@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Organizes all level actors into standardized World Outliner folders based on their Unreal Engine actor class.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * batch-assign-outliner-folders-by-class
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin batch-assign-outliner-folders-by-class
  * @summary Categorizes static meshes, lights, cameras, and trigger volumes into structured Outliner folder paths using SetFolderPath.

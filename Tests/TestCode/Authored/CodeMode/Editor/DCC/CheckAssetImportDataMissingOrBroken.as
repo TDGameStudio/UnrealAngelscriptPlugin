@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Scans UAssetImportData and FAssetImportInfo source file records across /Game/Art to report missing, broken, or user-local DCC source paths.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:InterchangeReimport
- *
- * check-asset-import-data-missing-or-broken
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:InterchangeReimport
  */
+
 /**
  * @begin check-asset-import-data-missing-or-broken
  * @summary Checks resolved source file paths on StaticMesh, SkeletalMesh, and Texture2D assets for nonexistent or non-portable local user paths.

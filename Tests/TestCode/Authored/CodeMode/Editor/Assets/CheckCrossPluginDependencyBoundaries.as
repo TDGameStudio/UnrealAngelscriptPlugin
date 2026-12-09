@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits plugin content mounts to detect unauthorized cross-plugin dependency boundary violations outside an approved core plugin whitelist.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-cross-plugin-dependency-boundaries
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-cross-plugin-dependency-boundaries
  * @summary Extracts mount roots for all non-/Game and non-/Engine packages and flags cross-plugin dependencies targeting non-whitelisted plugins.

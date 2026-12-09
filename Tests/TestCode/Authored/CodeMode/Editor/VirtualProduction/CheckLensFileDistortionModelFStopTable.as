@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Camera Calibration ULensFile assets for missing lens metadata, sparse calibration tables, and unbounded distortion coefficients.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:VirtualProduction
- *
- * check-lens-file-distortion-model-f-stop-table
+ * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:VirtualProduction
  */
+
 /**
  * @begin check-lens-file-distortion-model-f-stop-table
  * @summary Inspects all project ULensFile assets to verify valid sensor dimensions, minimum focus/zoom distortion samples, and finite Brown-Conrady terms.

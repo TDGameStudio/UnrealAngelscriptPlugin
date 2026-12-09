@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit runtime Nanite tessellation and displacement dicing overhead against active console variable budgets.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * profile-nanite-tessellation-cost
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin profile-nanite-tessellation-cost
  * @summary Inspects Nanite tessellation CVars and live split-patch GPU counters to catch excessive micro-triangle dicing on displaced surfaces.

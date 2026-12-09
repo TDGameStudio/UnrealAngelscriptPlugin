@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects circular hard-reference dependency cycles among project Blueprints using IAssetRegistry::GetDependencies.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-cyclic-blueprint-dependencies
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-cyclic-blueprint-dependencies
  * @summary Builds a directed Blueprint dependency graph from AssetRegistry and detects mutual two-node and multi-hop reference cycles.

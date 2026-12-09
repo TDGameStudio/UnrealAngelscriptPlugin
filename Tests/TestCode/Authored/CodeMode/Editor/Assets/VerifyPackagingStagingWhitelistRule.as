@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits top-level /Game/ content directories against the approved shipping staging whitelist to prevent stray root folders from entering packaged builds.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * verify-packaging-staging-whitelist-rule
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin verify-packaging-staging-whitelist-rule
  * @summary Extracts top-level /Game/<Folder>/ segments across all registered game assets and reports any unapproved directories with their asset counts.

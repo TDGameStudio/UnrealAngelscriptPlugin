@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects duplicate or near-duplicate timestamps in UCurveFloat FRichCurve key arrays that cause unstable cubic evaluation.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:CurveAuthoring
- *
- * check-curve-float-duplicate-timestamps
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:CurveAuthoring
  */
+
 /**
  * @begin check-curve-float-duplicate-timestamps
  * @summary Compares adjacent sorted FRichCurveKey timestamps on UCurveFloat assets against a tight epsilon to flag stacked keys.

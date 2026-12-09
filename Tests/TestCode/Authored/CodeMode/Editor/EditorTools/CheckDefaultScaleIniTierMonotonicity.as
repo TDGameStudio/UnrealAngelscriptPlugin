@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits DefaultScalability.ini quality tiers from Low to Epic to verify numeric CVar budgets increase monotonically without tier inversions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * check-default-scale-ini-tier-monotonicity
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-default-scale-ini-tier-monotonicity
  * @summary Compares scalar CVar thresholds across scalability tiers 0 through 3 in DefaultScalability.ini and reports inverted quality steps.

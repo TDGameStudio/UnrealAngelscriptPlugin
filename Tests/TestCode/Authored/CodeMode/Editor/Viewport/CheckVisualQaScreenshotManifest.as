@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits a saved Visual QA screenshot manifest on disk against the active level name and required camera angle tokens.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- *
- * check-visual-qa-screenshot-manifest
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-visual-qa-screenshot-manifest
  * @summary Reads the baseline manifest file under Saved/VisualQA via FFileHelper and verifies required angle coverage for the current world.

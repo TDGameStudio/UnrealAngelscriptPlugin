@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Enforces per-class binary disk size ceilings on added and modified uasset and umap files in the active changelist.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:AssetRegistryTags
- * @topic Cap:ClangAutoBind
- *
- * gate-changelist-binary-asset-file-size-ceiling
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:AssetRegistryTags, Cap:ClangAutoBind
  */
+
 /**
  * @begin gate-changelist-binary-asset-file-size-ceiling
  * @summary Measures disk sizes of changelist packages and rejects oversized binary commits exceeding per-asset-class MB thresholds.

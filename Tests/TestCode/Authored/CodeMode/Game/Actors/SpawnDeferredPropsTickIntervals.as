@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Deferred-spawns a ring of ambient prop actors with staggered tick intervals to prevent synchronized frame spikes.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * spawn-deferred-props-tick-intervals
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin spawn-deferred-props-tick-intervals
  * @summary Spawns eight ATargetPoint actors in a circle using deferred spawning, assigns staggered tick intervals before FinishSpawningActor, and reports their schedules.

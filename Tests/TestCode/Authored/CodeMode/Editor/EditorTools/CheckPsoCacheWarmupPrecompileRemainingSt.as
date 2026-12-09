@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Queries FShaderPipelineCache precompile backlog, cached PSO totals, and missed-PSO hitch counters for release warm-up verification.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-pso-cache-warmup-precompile-remaining-st
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-pso-cache-warmup-precompile-remaining-st
  * @summary Reads live FShaderPipelineCache warm-up metrics and flags remaining precompile queues or runtime PSO cache misses.

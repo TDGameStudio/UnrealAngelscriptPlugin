@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Builds a view frustum from the active perspective editor viewport and runs a visibility census across all level actors.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * census-visible-actors-in-viewport-frustum
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin census-visible-actors-in-viewport-frustum
  * @summary Tests every level actor bounding sphere against the active FLevelEditorViewportClient frustum and summarizes visible versus culled actors.

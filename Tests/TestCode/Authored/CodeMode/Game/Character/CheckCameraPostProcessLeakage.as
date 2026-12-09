@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspect camera and APlayerCameraManager post-process blend caches via Clang auto-bind to detect leaked vignette, exposure, or DOF overrides.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:CameraDiagnostics
- *
- * check-camera-post-process-leakage
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:CameraDiagnostics
  */
+
 /**
  * @begin check-camera-post-process-leakage
  * @summary Queries APlayerCameraManager::PostProcessBlendCache internals to detect lingering post-process overrides that degrade scene clarity.

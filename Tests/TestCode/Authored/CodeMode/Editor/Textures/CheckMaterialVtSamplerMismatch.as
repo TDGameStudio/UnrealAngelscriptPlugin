@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits MaterialInstanceConstant texture parameter overrides for Virtual Texture versus standard sampler type mismatches that break cooking.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-material-vt-sampler-mismatch
+ * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-material-vt-sampler-mismatch
  * @summary Cross-checks MaterialInstanceConstant texture parameters against parent UMaterial sampler types to detect VT vs non-VT mismatches.

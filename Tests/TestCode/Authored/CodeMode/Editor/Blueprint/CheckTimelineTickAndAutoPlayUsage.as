@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits UK2Node_Timeline nodes for AutoPlay, Looping, IgnoreTimeDilation, and excessive per-Blueprint timeline counts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-timeline-tick-and-auto-play-usage
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-timeline-tick-and-auto-play-usage
  * @summary Inspects Timeline templates in Blueprints to surface always-ticking AutoPlay/Loop timelines and actors with high timeline density.

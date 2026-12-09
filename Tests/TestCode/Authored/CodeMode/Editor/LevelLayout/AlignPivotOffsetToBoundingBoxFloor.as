@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Compensates for off-center static mesh pivots by shifting tagged props so their visual bounding-box floor sits on a target elevation.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * align-pivot-offset-to-bounding-box-floor
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin align-pivot-offset-to-bounding-box-floor
  * @summary Measures the vertical gap between each FloorSeated actor's pivot and its visual bounds bottom, then aligns the bottom to Z=0.

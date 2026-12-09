@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Authors a crafting workbench WidgetBlueprint with a scrollable recipe browser, ingredient requirement list, quantity SpinBox, and craft progress bar.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * author-craft-recipe-inspector-panel-widget
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin author-craft-recipe-inspector-panel-widget
  * @summary Builds WBP_Menu_CraftingWorkbench with a left recipe UScrollBox, right ingredient checklist, USpinBox batch quantity control, and Craft UButton.

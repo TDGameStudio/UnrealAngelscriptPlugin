@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Texture2D assets for mobile ASTC, ETC2, and PVRTC compression readiness including power-of-two alignment and uncompressed format leaks.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:TexturePixelInspect
- *
- * check-mobile-astc-etc2-texture-compression-cfg
+ * @topic CodeMode, EditorHost, Editor, CrossPlatform, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
  */
+
 /**
  * @begin check-mobile-astc-etc2-texture-compression-cfg
  * @summary Scans /Game/Mobile and /Game/UI Texture2D assets for non-power-of-two dimensions, uncompressed HDR/VectorDisplacement formats, and missing mipmaps on streaming textures.

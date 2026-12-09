@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits SkyLight cubemap source validity, resolution budget, and lower-hemisphere occlusion settings.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * validate-sky-light-cubemap-lower-hemisphere
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin validate-sky-light-cubemap-lower-hemisphere
  * @summary Inspects every ASkyLight for missing specified cubemap assets, oversized cubemap resolution, and lower-hemisphere black leak settings.

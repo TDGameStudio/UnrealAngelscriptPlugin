@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects persistent and streaming sublevels in the current world to verify which sublevels are loaded and visible during PIE or Editor preview.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:RuntimeDeepDebug
- *
- * check-streaming-levels-loaded-in-pie-world
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-streaming-levels-loaded-in-pie-world
  * @summary Queries UWorld::GetPersistentLevel and GetStreamingLevels to report loaded, visible, and unloaded streaming sublevel counts.

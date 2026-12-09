@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Profiles per-UEnvQueryTest scoring durations in UEnvQueryManager to pinpoint expensive trace and pathfinding tests.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EQS
- * @topic Cap:RuntimeDeepDebug
- *
- * profile-eqs-test-scoring-timings
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EQS, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin profile-eqs-test-scoring-timings
  * @summary Aggregates UEnvQueryTest evaluation timings and flags scoring tests exceeding per-test CPU thresholds.

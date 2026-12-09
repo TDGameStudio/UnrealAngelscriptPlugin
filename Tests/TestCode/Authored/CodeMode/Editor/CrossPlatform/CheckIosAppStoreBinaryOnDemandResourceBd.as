@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits iOS shipping asset bundle sizes against the 200 MB cellular download advisory threshold and the 4 GB App Store IPA ceiling.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * check-ios-app-store-binary-on-demand-resource-bd
+ * @topic CodeMode, EditorHost, Editor, CrossPlatform, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin check-ios-app-store-binary-on-demand-resource-bd
  * @summary Evaluates /Game/IOS and /Game/Startup package sizes and On-Demand Resource chunk tags against Apple App Store distribution limits.

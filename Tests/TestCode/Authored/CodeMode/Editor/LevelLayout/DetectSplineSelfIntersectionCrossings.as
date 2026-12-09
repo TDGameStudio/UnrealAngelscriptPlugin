@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Samples road, fence, and pipe splines into polylines and detects non-adjacent segment self-intersections in world space.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detect-spline-self-intersection-crossings
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detect-spline-self-intersection-crossings
  * @summary Discretizes each USplineComponent at 100 cm intervals and tests non-adjacent segment pairs for horizontal crossings within vertical clearance.

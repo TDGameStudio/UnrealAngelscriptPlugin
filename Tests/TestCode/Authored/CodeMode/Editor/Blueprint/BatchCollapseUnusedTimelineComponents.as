@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batch removes unused Blueprint Timeline templates whose UK2Node_Timeline nodes are missing or completely unwired.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:ClangAutoBind
- *
- * batch-collapse-unused-timeline-components
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:ClangAutoBind
  */
+
 /**
  * @begin batch-collapse-unused-timeline-components
  * @summary Audits UBlueprint Timelines for orphaned or unwired UK2Node_Timeline entries and strips them via FBlueprintEditorUtils RemoveTimeline.

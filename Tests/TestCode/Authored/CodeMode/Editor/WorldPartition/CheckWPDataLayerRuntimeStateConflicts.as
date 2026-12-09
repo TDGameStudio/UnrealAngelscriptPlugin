@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits World Partition Data Layer assignments across actor descriptors to catch editor-only leaks and conflicting runtime layers.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-wp-data-layer-runtime-state-conflicts
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-wp-data-layer-runtime-state-conflicts
  * @summary Inspects FWorldPartitionActorDesc DataLayerAsset assignments to flag actors mixing Editor-only and Runtime layers or exceeding layer count limits.

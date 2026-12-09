@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Builds a hard package import graph directly from FPackageReader import maps and runs iterative DFS to detect cyclic package load dependencies.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:PackageReader
- *
- * detect-cyclic-package-import-graphs
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PackageReader
  */
+
 /**
  * @begin detect-cyclic-package-import-graphs
  * @summary Uses flat intrusive adjacency arrays over FPackageReader::GetImportMap results to detect hard circular import cycles across /Game/ packages.

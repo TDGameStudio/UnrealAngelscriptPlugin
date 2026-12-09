@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Validates SCS node AttachToName sockets against parent mesh component templates to catch missing or renamed sockets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * validate-scs-socket-and-parent-attachments
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin validate-scs-socket-and-parent-attachments
  * @summary Verifies that every SCS node specifying an AttachToName socket matches an existing socket on its parent USceneComponent template.

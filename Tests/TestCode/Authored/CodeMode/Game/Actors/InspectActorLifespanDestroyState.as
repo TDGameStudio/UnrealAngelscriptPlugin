@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Inspects actor lifespans and destruction states across the active world to identify timed-expiry or pending-destroy actors.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * inspect-actor-lifespan-destroy-state
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin inspect-actor-lifespan-destroy-state
  * @summary Queries GetLifeSpan and IsActorBeingDestroyed on every world actor to report expiring actors and actors currently mid-teardown.

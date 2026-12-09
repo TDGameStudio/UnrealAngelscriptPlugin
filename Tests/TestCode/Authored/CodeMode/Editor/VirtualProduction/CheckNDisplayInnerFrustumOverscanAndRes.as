@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UDisplayClusterICVFXCameraComponent inner frustum buffer ratios, overscan margins, and GPU assignments against frame budgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:VirtualProduction
- *
- * check-n-display-inner-frustum-overscan-and-res
+ * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:VirtualProduction
  */
+
 /**
  * @begin check-n-display-inner-frustum-overscan-and-res
  * @summary Inspects ICVFX camera components in the active world to catch excessive inner frustum buffer scales, high overscan, or missing CineCamera links.

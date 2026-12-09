@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Validates homing UProjectileMovementComponent targets to detect null, hidden, or extreme-distance HomingTargetComponent references.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ProjectileMovement
- *
- * validate-projectile-homing-targets
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ProjectileMovement
  */
+
 /**
  * @begin validate-projectile-homing-targets
  * @summary Inspects every homing projectile for valid HomingTargetComponent pointers, target owner visibility, and reasonable acceleration.

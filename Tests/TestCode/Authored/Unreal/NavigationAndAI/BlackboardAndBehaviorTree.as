@@ -1,8 +1,6 @@
 /**
- * @version v1
  * @summary Verify UBlackboardComponent, UBehaviorTreeComponent, UBrainComponent, UBTFunctionLibrary, and UValueOrBBKeyBlueprintUtility APIs.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, NavigationAndAI, GameHost, Positive, UnrealApiGame
  */
 
 /**

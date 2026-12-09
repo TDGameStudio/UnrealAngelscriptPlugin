@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detect actors with multiple simultaneously active UCameraComponents or ViewTarget actors with zero active cameras.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:CameraDiagnostics
- *
- * check-duplicate-active-cameras
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CameraDiagnostics
  */
+
 /**
  * @begin check-duplicate-active-cameras
  * @summary Scans all actors carrying UCameraComponent instances and flags ambiguous multi-active camera setups or inactive ViewTarget cameras.

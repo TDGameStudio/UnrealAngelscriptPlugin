@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Samples points along active pawn forward trajectories to detect streaming volume dead-zone gaps that trigger sublevel unload thrashing.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:LevelStreaming
- *
- * validate-stream-volume-overlap-gap-player-path
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:LevelStreaming
  */
+
 /**
  * @begin validate-stream-volume-overlap-gap-player-path
  * @summary Steps ahead of each live APawn along its forward vector and verifies continuous ALevelStreamingVolume coverage across sample stations.

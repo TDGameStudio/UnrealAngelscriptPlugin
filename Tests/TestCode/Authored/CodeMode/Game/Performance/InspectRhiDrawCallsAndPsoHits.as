@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit live RHI draw-call counts, rendered triangles, dynamic mesh draw commands, and PSO precache miss hitches.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-rhi-draw-calls-and-pso-hits
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-rhi-draw-calls-and-pso-hits
  * @summary Queries RHIDebug frame draw counters and PSO precache telemetry to flag draw-call spikes and runtime shader compilation stutters.

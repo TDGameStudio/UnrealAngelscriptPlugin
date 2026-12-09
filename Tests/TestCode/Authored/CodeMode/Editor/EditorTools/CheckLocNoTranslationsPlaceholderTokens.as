@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Parses Game.po files across non-native cultures to count untranslated empty msgstr entries and detect broken format placeholder tokens.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- *
- * check-loc-no-translations-placeholder-tokens
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-loc-no-translations-placeholder-tokens
  * @summary Scans PO translation files for empty msgstr strings and mismatched brace placeholder counts between msgid and msgstr lines.

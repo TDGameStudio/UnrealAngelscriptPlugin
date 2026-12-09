@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits loaded World Partition HLOD proxy actors for degenerate bounds, zero-component shells, or unexpected hidden flags.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-hlod-proxy-bounds-and-triangle-density
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-hlod-proxy-bounds-and-triangle-density
  * @summary Scans loaded actors whose class name indicates WorldPartitionHLOD, validates primitive components and bounds extents, and flags broken or hidden HLOD proxies.

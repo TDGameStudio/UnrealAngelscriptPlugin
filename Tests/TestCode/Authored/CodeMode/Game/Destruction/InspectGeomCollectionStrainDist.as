@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects live internal and external Chaos strain distributions on GeometryCollections to detect pre-stressed clusters near spontaneous collapse.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosDestruction
- *
- * inspect-geometry-collection-internal-strain-distribution
+ * @topic CodeMode, GameHost, Game, Destruction, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosDestruction
  */
+
 /**
  * @begin inspect-geometry-collection-internal-strain-distribution
  * @summary Reads per-cluster strain ratios from UGeometryCollectionComponent Chaos proxies to flag structures exceeding eighty percent fracture capacity.

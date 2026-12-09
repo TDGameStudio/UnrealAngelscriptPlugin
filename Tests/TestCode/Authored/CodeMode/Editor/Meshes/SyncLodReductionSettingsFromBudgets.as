@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Synchronizes FStaticMeshSourceModel::ReductionSettings across LOD1 through LOD3 to enforce silhouette importance, welding threshold, and triangle budgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * sync-lod-reduction-settings-from-budgets
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin sync-lod-reduction-settings-from-budgets
  * @summary Updates FMeshReductionSettings on SourceModels 1..3 for hero props so automated mesh reduction preserves silhouettes and shading seams.

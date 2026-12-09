@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Asserts mutually exclusive GameplayTag state invariants across all world actors owning GameplayTags or AbilitySystemComponents.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GameplayTags
- * @topic Cap:RuntimeDeepDebug
- *
- * check-actor-g-tag-mutex-invariants
+ * @topic CodeMode, GameHost, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GameplayTags, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-actor-g-tag-mutex-invariants
  * @summary Evaluates live owned GameplayTags on world actors against mutually exclusive state pairs such as Dead/Alive, Stunned/Dashing, and Grounded/Airborne.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UGroomAsset voxelization flags, hair width scales, and deep shadow density overrides for GPU rasterization cost.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GroomInspect
- *
- * check-groom-voxelization-deep-shadow-settings
+ * @topic CodeMode, EditorHost, Editor, Groom, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GroomInspect
  */
+
 /**
  * @begin check-groom-voxelization-deep-shadow-settings
  * @summary Inspects FHairGroupRendering geometry and shadow settings on project grooms to catch extreme hair widths or excessive shadow density multipliers.

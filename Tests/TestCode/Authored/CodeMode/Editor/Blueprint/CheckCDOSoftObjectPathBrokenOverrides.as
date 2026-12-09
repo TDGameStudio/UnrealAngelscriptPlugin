@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits Blueprint CDO soft object and soft class path overrides for references to deprecated or missing packages.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- *
- * check-cdo-soft-object-path-broken-overrides
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-cdo-soft-object-path-broken-overrides
  * @summary Scans Blueprint CDO property text for soft references pointing to deprecated folders or nonexistent packages in AssetRegistry.

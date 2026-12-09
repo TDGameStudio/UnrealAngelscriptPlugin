@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits FText fields on UPrimaryDataAsset instances via FTextInspector for missing namespaces, culture-invariant text, and key collisions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:UMGTreeInspect
- *
- * check-primary-data-asset-localization-keys
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-primary-data-asset-localization-keys
  * @summary Extracts FText localization metadata from UPrimaryDataAsset properties to enforce unique Namespace and Key pairs for translation.

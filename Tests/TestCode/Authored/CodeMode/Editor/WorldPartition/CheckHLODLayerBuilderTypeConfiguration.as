@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits all UHLODLayer assets in the project for builder type, cell size, loading range, and spatial loading configuration errors.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-hlod-layer-builder-type-configuration
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-hlod-layer-builder-type-configuration
  * @summary Inspects UHLODLayer assets via AssetRegistry and flags invalid Instanced, Merged, Simplified, or Approximate builder settings.

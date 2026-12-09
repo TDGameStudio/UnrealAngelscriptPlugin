@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits USkeletalMesh morph target counts and LOD0 morph delta vertex budgets to control character memory and GPU skinning overhead.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * inspect-skel-mesh-morph-target-vertex-counts
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin inspect-skel-mesh-morph-target-vertex-counts
  * @summary Iterates USkeletalMesh::GetMorphTargets() and sums LOD0 morph delta counts to flag bloated facial or cloth morph libraries.

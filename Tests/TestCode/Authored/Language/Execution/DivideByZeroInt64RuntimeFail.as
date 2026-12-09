@@ -1,16 +1,11 @@
 /**
- * @version v1
  * @summary 64-bit integer division by zero triggers a runtime exception.
- * @topic Language
- * @topic Execution
- * @topic RuntimeFail
- *
- * DivideByZeroInt64RuntimeFail // 64-bit integer division by zero triggers a runtime exception.
+ * @topic Language, Execution, CoreHost, RuntimeFail
  */
+
 /**
  * @begin DivideByZeroInt64RuntimeFail
  * @summary 64-bit integer division by zero triggers a runtime exception.
- * @topic Language
  */
 int64 RunInt64DivZero(int64 Denominator)
 {

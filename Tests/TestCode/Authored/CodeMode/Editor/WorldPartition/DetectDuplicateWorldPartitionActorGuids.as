@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects duplicate or invalid zeroed FGuid collisions across World Partition OFPA actor descriptors.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * detect-duplicate-world-partition-actor-guids
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin detect-duplicate-world-partition-actor-guids
  * @summary Scans all FWorldPartitionActorDesc records to flag zeroed GUIDs and duplicate GUID collisions caused by manual file copies or bad merges.

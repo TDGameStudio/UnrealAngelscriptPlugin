@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspect UWidgetAnimation MovieScene tracks to flag layout-thrashing slot geometry animations instead of RenderTransform tracks.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:UMGTreeInspect
- *
- * check-widget-anim-layout-thrashing-tracks
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-widget-anim-layout-thrashing-tracks
  * @summary Scans UMovieScene property tracks inside UWidgetAnimation assets for LayoutData, Offsets, Padding, or Size animations that trigger full Slate layout passes.

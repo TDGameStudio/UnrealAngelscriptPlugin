@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Upcast, downcast, and round-trip class handle casts.
- * @topic Language
- * @topic Casting
- *
- * implicit-derived-to-base      // derived handle converts to base
- * cast-to-parent                // explicit Cast to the parent class
- * cast-downcast                 // explicit downcast from a base handle
- *   cast-downcast-null-guard    // same downcast, reject a nullptr result
- * cast-round-trip               // upcast then downcast, with a nullptr check
- * cast-null-handle              // Cast a nullptr base handle to derived
- * cast-same-type                // Cast a handle to its own class
+ * @topic Language, Casting, CoreHost, Positive, JIT
  */
+
 /**
  * @begin implicit-derived-to-base
  * @summary Implicit derived handle converts to base.
@@ -32,6 +23,7 @@ ABase@ ImplicitDerivedToBase(ADerived@ Child)
 	return Parent;
 }
 /** @end */
+
 /**
  * @begin cast-to-parent
  * @summary Explicit Cast to the parent class.
@@ -51,12 +43,10 @@ ABase@ CastToParent(ADerived@ Child)
 	return Cast<ABase>(Child);
 }
 /** @end */
+
 /**
  * @begin cast-downcast
  * @summary Explicit downcast from a base handle.
- *
- * cast-downcast                // explicit downcast from a base handle
- *   cast-downcast-null-guard   // same downcast, reject a nullptr result
  */
 class ABase
 {
@@ -73,6 +63,7 @@ ADerived@ CastDowncast(ABase@ Parent)
 	return Cast<ADerived>(Parent);
 }
 /** @end */
+
 /**
  * @begin cast-downcast-null-guard
  * @parent cast-downcast
@@ -98,6 +89,7 @@ ADerived@ CastDowncast(ABase@ Parent)
 	return Child;
 }
 /** @end */
+
 /**
  * @begin cast-round-trip
  * @summary Upcast then downcast, with a nullptr check.
@@ -123,6 +115,7 @@ ADerived@ CastRoundTrip(ADerived@ Child)
 	return Again;
 }
 /** @end */
+
 /**
  * @begin cast-null-handle
  * @summary Cast a nullptr base handle to derived.
@@ -143,6 +136,7 @@ ADerived@ CastNullHandle()
 	return Cast<ADerived>(Parent);
 }
 /** @end */
+
 /**
  * @begin cast-same-type
  * @summary Cast a handle to its own class.

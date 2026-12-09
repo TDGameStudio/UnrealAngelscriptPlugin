@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects ILiveCodingModule session availability, checks whether a patch build is already running, and optionally triggers an incremental Live Coding compile.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * trigger-live-coding-patch-and-report-status
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin trigger-live-coding-patch-and-report-status
  * @summary Queries ILiveCodingModule readiness, guards against PIE or concurrent compiles, and triggers a non-blocking Live Coding build when requested.

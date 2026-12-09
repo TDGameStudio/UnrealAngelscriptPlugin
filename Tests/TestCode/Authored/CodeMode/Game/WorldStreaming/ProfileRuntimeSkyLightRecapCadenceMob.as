@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits runtime ASkyLight actors during dynamic Time-of-Day play to verify movable mobility, real-time capture setup, and non-zero intensity scale.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:LightingAndVolumes
- *
- * profile-runtime-sky-light-recap-cadence-mob
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:LightingAndVolumes
  */
+
 /**
  * @begin profile-runtime-sky-light-recap-cadence-mob
  * @summary Inspects USkyLightComponent mobility, bRealTimeCapture, and Intensity across runtime ASkyLight actors for dynamic Time-of-Day readiness.

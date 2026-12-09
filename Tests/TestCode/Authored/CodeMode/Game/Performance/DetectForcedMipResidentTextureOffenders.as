@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Detect live Texture2D assets locked at full resolution by ForceMipLevelsToBeResident or permanent residency flags.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- * @topic Cap:TexturePixelInspect
- *
- * detect-forced-mip-resident-texture-offenders
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug, Cap:TexturePixelInspect
  */
+
 /**
  * @begin detect-forced-mip-resident-texture-offenders
  * @summary Enumerates streamed textures via StreamingDebug to identify assets with active forced-mip locks pinning VRAM out of the pool.

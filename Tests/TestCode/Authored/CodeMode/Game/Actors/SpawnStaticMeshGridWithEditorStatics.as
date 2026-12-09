@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Spawns a rectangular calibration grid of static mesh actors using UEditorStatics with tagged coordinates.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * spawn-static-mesh-grid-with-editor-statics
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin spawn-static-mesh-grid-with-editor-statics
  * @summary Creates a three-by-four grid of AStaticMeshActor instances via UEditorStatics::SpawnStaticMeshActorDirect and records their world positions.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Quantize active pawns and characters into a 2D spatial heatmap grid to identify playtest density hotspots and export JSON occupancy telemetry.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:TelemetryProbe
- *
- * capture-playtest-heatmap-occupancy-grid
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:TelemetryProbe
  */
+
 /**
  * @begin capture-playtest-heatmap-occupancy-grid
  * @summary Buckets live APawn positions into coarse 2D world cells using flat parallel arrays and exports occupancy hotspot telemetry as JSON.

@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Validates Control Rig bake readiness across character rigs and emits a structured animation bake manifest.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- * @topic Cap:EditorWorkflow
- *
- * batch-bake-control-rig-to-anim-sequence-report
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara, Cap:EditorWorkflow
  */
+
 /**
  * @begin batch-bake-control-rig-to-anim-sequence-report
  * @summary Verifies preview skeletal mesh, target skeleton, and Backwards Solve readiness on UControlRigBlueprint assets before batch baking sequences.

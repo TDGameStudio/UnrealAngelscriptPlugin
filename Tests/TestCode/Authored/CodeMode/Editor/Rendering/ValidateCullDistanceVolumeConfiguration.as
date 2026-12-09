@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits CullDistanceVolume actors for disabled states or empty CullDistances pair tables.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- *
- * validate-cull-distance-volume-configuration
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
+
 /**
  * @begin validate-cull-distance-volume-configuration
  * @summary Inspects CullDistanceVolume bEnabled and CullDistances table text via FPropertyBridge to detect inert culling volumes.

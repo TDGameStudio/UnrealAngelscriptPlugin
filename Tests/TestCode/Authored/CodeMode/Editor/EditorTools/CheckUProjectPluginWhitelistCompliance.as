@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Parses the project .uproject descriptor to audit enabled plugins against an approved release whitelist and flag unapproved additions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- *
- * check-u-project-plugin-whitelist-compliance
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-u-project-plugin-whitelist-compliance
  * @summary Reads the .uproject JSON file via FFileHelper, extracts enabled Plugins entries, and flags any plugin outside the approved whitelist.

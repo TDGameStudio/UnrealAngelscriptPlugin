@@ -1,18 +1,11 @@
 /**
- * @version v1
  * @summary Class constructors, two-argument calls, and overload sets.
- * @topic Language
- * @topic Class
- *
- * constructor                 // A one-argument constructor stores the given size.
- * constructor-two-args        // A two-argument constructor stores both coordinates.
- * constructor-overload-set    // Default and two-argument constructors coexist on one class.
- * default-construct           // A default constructor runs when a local is declared without arguments.
+ * @topic Language, Class, CoreHost, Positive, JIT
  */
+
 /**
  * @begin constructor
  * @summary A one-argument constructor stores the given size.
- * @topic Class
  */
 class ABox
 {
@@ -30,10 +23,10 @@ int Constructed()
 	return Object.Size;
 }
 /** @end */
+
 /**
  * @begin constructor-two-args
  * @summary A two-argument constructor stores both coordinates.
- * @topic Class
  */
 class APoint
 {
@@ -53,10 +46,10 @@ int ConstructedTwoArgs()
 	return Offset.X + Offset.Y;
 }
 /** @end */
+
 /**
  * @begin constructor-overload-set
  * @summary Default and two-argument constructors coexist on one class.
- * @topic Class
  */
 class APoint
 {
@@ -83,10 +76,10 @@ int ConstructedOverloadSet()
 	return Origin.X + Offset.Y;
 }
 /** @end */
+
 /**
  * @begin default-construct
  * @summary A default constructor runs when a local is declared without arguments.
- * @topic Class
  */
 class AOrigin
 {

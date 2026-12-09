@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits IInterface_AssetUserData attachments across meshes, textures, and animations to detect null entries, duplicate UAssetUserData classes, or missing studio metadata.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AssetUserData
- *
- * check-asset-user-data-attach-and-broken-subs
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AssetUserData
  */
+
 /**
  * @begin check-asset-user-data-attach-and-broken-subs
  * @summary Inspects GetAssetUserDataArray on /Game/Art assets to flag null slots, duplicate UAssetUserData subclass instances on the same asset, and transient user-data leaks.

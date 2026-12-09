@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Chaos FieldSystem persistent solver command queues to detect stale strain or disable fields that were never cleaned up.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosFieldSystem
- *
- * check-field-system-persistent-leaks
+ * @topic CodeMode, GameHost, Game, Destruction, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosFieldSystem
  */
+
 /**
  * @begin check-field-system-persistent-leaks
  * @summary Inspects persistent Chaos field commands registered in the world physics solver to flag commands alive longer than expected durations.

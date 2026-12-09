@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Sweeps shadow resolution and cascade count CVars across a benchmark matrix, measures frame delta impact, and restores original values.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ConsoleCVar
- *
- * sweep-shadow-resolution-cvar-benchmarks
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ConsoleCVar
  */
+
 /**
  * @begin sweep-shadow-resolution-cvar-benchmarks
  * @summary Evaluates r.Shadow.MaxResolution and r.Shadow.CSM.MaxCascades steps with profiler scopes and restores baseline settings afterward.

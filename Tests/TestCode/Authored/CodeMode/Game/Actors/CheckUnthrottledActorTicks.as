@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits non-gameplay prop and environment actors that tick every single frame with a zero tick interval.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-unthrottled-actor-ticks
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-unthrottled-actor-ticks
  * @summary Filters out pawns, controllers, and game framework managers to flag static or decorative actors running unthrottled per-frame ticks.

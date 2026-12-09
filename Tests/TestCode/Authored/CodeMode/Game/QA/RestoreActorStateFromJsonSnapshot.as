@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Snapshot a repro actor to JSON, apply destructive state mutations, restore via Reflection::ApplyJsonToObjectProperties, and verify round-trip parity.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:FPropertyBridge
- *
- * restore-actor-state-from-json-snapshot
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:FPropertyBridge
  */
+
 /**
  * @begin restore-actor-state-from-json-snapshot
  * @summary Validates Reflection::DumpObjectPropertiesToJson and ApplyJsonToObjectProperties round-trip restoration on a live repro actor.

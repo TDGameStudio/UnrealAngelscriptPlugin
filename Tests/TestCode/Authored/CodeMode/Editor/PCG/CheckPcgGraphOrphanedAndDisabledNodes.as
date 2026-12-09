@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Walks PCG graph reachability from Output nodes to identify orphaned dead branches, disabled nodes, and left-on debug overlays.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:PCGGraph
- *
- * check-pcg-graph-orphaned-and-disabled-nodes
+ * @topic CodeMode, EditorHost, Editor, PCG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PCGGraph
  */
+
 /**
  * @begin check-pcg-graph-orphaned-and-disabled-nodes
  * @summary Reports unreachable nodes, disabled nodes, and active bDebug visualization flags across all /Game/PCG graphs.

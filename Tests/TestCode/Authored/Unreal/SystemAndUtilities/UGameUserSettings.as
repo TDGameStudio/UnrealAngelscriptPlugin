@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Verify UGameUserSettings in-memory scalability, resolution, VSync, frame rate limit, and default reset APIs without writing to disk.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, SystemAndUtilities, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin game-user-settings-in-memory-roundtrip
  * @summary Verify UGameUserSettings in-memory getters and setters for quality, VSync, frame rate, resolution, and fullscreen mode without calling ApplySettings or SaveSettings.

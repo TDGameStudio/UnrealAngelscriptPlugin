@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspect FObjectReplicator FRepLayout property counts and shadow-state memory footprint by actor class.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-object-rep-changed-property-footprint
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-object-rep-changed-property-footprint
  * @summary Query FObjectReplicator shadow-state sizes and replicated property counts across active actor channels to rank class overhead.

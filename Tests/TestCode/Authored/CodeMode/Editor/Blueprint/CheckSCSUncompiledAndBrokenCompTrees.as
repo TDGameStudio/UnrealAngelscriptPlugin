@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits Actor Blueprints for uncompiled status, missing SCS component templates, or broken parent node references.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-scs-uncompiled-and-broken-comp-trees
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-scs-uncompiled-and-broken-comp-trees
  * @summary Inspects Blueprint SCS nodes to detect null ComponentTemplate entries, unresolved parent links, or dirty compilation states.

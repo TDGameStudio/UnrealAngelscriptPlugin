@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Authors a UMovieSceneCameraShakeTrack on a bound CineCameraActor with staggered explosion camera shake sections synced to detonation frames.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorHybrid
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * author-camera-shake-and-impact-impulse-tracks
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin author-camera-shake-and-impact-impulse-tracks
  * @summary Adds a UMovieSceneCameraShakeTrack to the primary camera in LS_AI_ActionImpact and schedules three scaled UCameraShakeBase impact bursts.

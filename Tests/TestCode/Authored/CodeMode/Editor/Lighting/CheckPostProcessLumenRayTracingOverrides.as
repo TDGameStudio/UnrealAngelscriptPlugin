@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits PostProcessVolume Lumen global illumination and reflection quality overrides that can impact GPU frame time.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- *
- * check-post-process-lumen-ray-tracing-overrides
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-post-process-lumen-ray-tracing-overrides
  * @summary Inspects PostProcessVolume Settings via FPropertyBridge for Lumen GI, Lumen Reflection, and Translucency type overrides.

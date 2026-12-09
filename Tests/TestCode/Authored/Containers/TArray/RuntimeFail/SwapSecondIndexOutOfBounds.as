@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Swap whose second index is past Num throws Array index out of bounds.
- * @topic Containers
- *
- * SwapSecondIndexOutOfBounds
+ * @topic Containers, TArray, GameHost, RuntimeFail
  */
+
 /**
  * @begin SwapSecondIndexOutOfBounds
  * @summary Swap whose second index is past Num throws Array index out of bounds.
- * @topic Containers
  */
 void SwapSecondIndexOutOfBounds()
 {

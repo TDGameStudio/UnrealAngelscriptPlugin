@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit UOverlaySlot padding values, alignment settings, and single-child redundant UOverlay wrappers across widget trees.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- *
- * check-overlay-slot-padding-and-alignment
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-overlay-slot-padding-and-alignment
  * @summary Traverses UOverlay and UOverlaySlot instances to flag negative padding, excessive margins, and redundant single-child overlays.

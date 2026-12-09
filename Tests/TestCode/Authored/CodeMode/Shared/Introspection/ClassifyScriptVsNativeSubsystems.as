@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Classifies all registered USubsystem subclasses into engine native, AngelScript, and game asset packages by outer path inspection.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EngineIntrospection
- *
- * classify-script-vs-native-subsystems
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EngineIntrospection
  */
+
 /**
  * @begin classify-script-vs-native-subsystems
  * @summary Enumerates USubsystem subclasses via UClass::GetAllSubclassesOf and groups them by outer package origin and subsystem family.

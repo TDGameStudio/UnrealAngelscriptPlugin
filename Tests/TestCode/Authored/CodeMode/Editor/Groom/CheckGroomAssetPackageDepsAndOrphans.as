@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits UGroomAsset packages in the AssetRegistry to detect unreferenced orphan grooms and missing binding asset referencers.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-groom-asset-package-deps-and-orphans
+ * @topic CodeMode, EditorHost, Editor, Groom, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-groom-asset-package-deps-and-orphans
  * @summary Queries AssetRegistry referencers and dependencies for all project UGroomAsset files to locate unused grooms and count binding asset coverage.

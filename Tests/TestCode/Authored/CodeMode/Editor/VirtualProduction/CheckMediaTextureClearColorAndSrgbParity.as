@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits UMediaTexture assets for AutoClear, mipmap generation, and SRGB settings matching linear EXR versus video inputs.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MediaTakeRecorder
- * @topic Cap:TexturePixelInspect
- *
- * check-media-texture-clear-color-and-srgb-parity
+ * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MediaTakeRecorder, Cap:TexturePixelInspect
  */
+
 /**
  * @begin check-media-texture-clear-color-and-srgb-parity
  * @summary Inspects project UMediaTexture assets to verify AutoClear is enabled, mipmaps are configured, and SRGB matches linear vs sRGB naming conventions.

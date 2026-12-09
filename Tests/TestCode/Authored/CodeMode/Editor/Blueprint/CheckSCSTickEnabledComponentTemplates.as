@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits SCS cosmetic component templates for PrimaryComponentTick left enabled on static meshes, decals, and billboards.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorHybrid
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-scs-tick-enabled-component-templates
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-scs-tick-enabled-component-templates
  * @summary Inspects SCS ComponentTemplates across Actor Blueprints to flag cosmetic mesh, decal, and billboard components with ticking enabled.

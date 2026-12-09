@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits SoundCue node graphs for WavePlayer nodes with null or unresolved SoundWave references.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AnimAudioNiagara
- * @topic Cap:ClangAutoBind
- *
- * check-sound-cue-broken-wave-player-nodes
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-sound-cue-broken-wave-player-nodes
  * @summary Walks USoundCue AllNodes arrays and reports USoundNodeWavePlayer instances missing a valid SoundWave asset.

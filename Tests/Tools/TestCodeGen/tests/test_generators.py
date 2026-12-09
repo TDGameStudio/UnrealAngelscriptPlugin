@@ -269,6 +269,35 @@ class GeneratedLanguageCorpusTests(unittest.TestCase):
             f"Unregistered VersionTreeFile(s) without known C++ consumer: {unknown_orphans}",
         )
 
+    def test_on_disk_generated_corpus_uses_unified_topic_format(self) -> None:
+        generated_root = TOOL_ROOT.parents[1] / "TestCode" / "Generated"
+        sources = discover_sources(generated_root)
+        self.assertEqual(len(sources), 148)
+        for src in sources:
+            text = src.content.decode("utf-8")
+            parsed = parse_source_file(src)
+            self.assertIn("Generated", parsed.topics, src.relative_path)
+            self.assertNotIn(" * @version ", text, f"Unexpected @version in {src.relative_path}")
+            for version in parsed.versions:
+                self.assertIn("Generated", version.topics, f"{src.relative_path}::{version.tag}")
+            # Verify every metadata header uses at most one comma-separated @topic line.
+            lines = text.splitlines()
+            i = 0
+            while i < len(lines):
+                if lines[i].strip() == "/**":
+                    topic_lines = 0
+                    i += 1
+                    while i < len(lines) and lines[i].strip() != "*/":
+                        if lines[i].strip().startswith("* @topic"):
+                            topic_lines += 1
+                        i += 1
+                    self.assertLessEqual(
+                        topic_lines,
+                        1,
+                        f"Multiple @topic lines in header of {src.relative_path}",
+                    )
+                i += 1
+
 
 if __name__ == "__main__":
     unittest.main()

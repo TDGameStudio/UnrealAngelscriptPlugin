@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary TMap with void value type is rejected.
- * @topic Containers
- *
- * VoidValueType
+ * @topic Containers, TMap, GameHost, CompileFail
  */
+
 /**
  * @begin VoidValueType
  * @summary TMap with void value type is rejected.
- * @topic Containers
  */
 void VoidValueType()
 {

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UBodySetup::CollisionTraceFlag for expensive CTF_UseComplexAsSimple misuse on high-triangle static meshes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-complex-as-simple-collision-misuse
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-complex-as-simple-collision-misuse
  * @summary Scans static meshes for ECollisionTraceFlag::CTF_UseComplexAsSimple paired with high LOD0 triangle counts or missing simple primitives.

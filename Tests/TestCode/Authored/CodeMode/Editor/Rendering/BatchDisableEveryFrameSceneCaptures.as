@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Batch-disables every-frame capture on non-whitelisted SceneCapture2D and PlanarReflection actors to recover editor frame rate.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * batch-disable-every-frame-scene-captures
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin batch-disable-every-frame-scene-captures
  * @summary Turns off bCaptureEveryFrame on SceneCapture2D and PlanarReflection actors lacking the LiveCapture tag and records saved render passes.

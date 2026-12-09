@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits static mesh distance field resolution scales across project assets to detect SDF atlas memory waste and underscaled architecture.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * inspect-mesh-distance-field-resolution-budget
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin inspect-mesh-distance-field-resolution-budget
  * @summary Inspects UStaticMesh LOD0 BuildSettings DistanceFieldResolutionScale and flags meshes above 2.0 or zero-scaled large architectural assets.

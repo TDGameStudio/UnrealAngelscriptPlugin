@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies clean execution-guard abort on unbounded recursion while preserving periodic call-depth diagnostic logs.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic CodeModeNegative
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecutionException
- * @topic Cap:ExecutionGuard
- *
- * abort-unbounded-recursion-at-stack-limit
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, CodeModeNegative, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecutionException, Cap:ExecutionGuard
  */
+
 /**
  * @begin abort-unbounded-recursion-at-stack-limit
  * @summary Invokes a non-terminating recursive FullSource helper that logs every 16 frames until aborted by stack or step guards.

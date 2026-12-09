@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Identifies unreferenced orphan UBehaviorTree assets across /Game using hard and soft AssetRegistry referencer queries.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-bt-unreferenced-orphan-behavior-trees
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-bt-unreferenced-orphan-behavior-trees
  * @summary Queries IAssetRegistry::GetReferencers for every UBehaviorTree package under /Game to detect orphan trees not referenced by any AIController, DataAsset, DataTable, or parent BehaviorTree.

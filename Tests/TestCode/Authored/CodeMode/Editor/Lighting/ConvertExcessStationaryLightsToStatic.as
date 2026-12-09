@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Converts non-hero stationary fill lights inside red-X overlap clusters to Static mobility to restore baked shadow channels.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * convert-excess-stationary-lights-to-static
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin convert-excess-stationary-lights-to-static
  * @summary Identifies stationary shadow-casting lights overlapping four or more peers without a HeroLight tag and demotes them to Static mobility via Modify.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Snaps tagged ground-dressing actors onto the landscape terrain surface using sampled ALandscapeProxy height with undo support.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * snap-floating-props-to-landscape-surface
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin snap-floating-props-to-landscape-surface
  * @summary Finds actors tagged GroundSnap, samples ALandscapeProxy::GetHeightAtLocation at their XY location, and shifts their Z coordinate with Modify() to seat their bounds bottom on the terrain.

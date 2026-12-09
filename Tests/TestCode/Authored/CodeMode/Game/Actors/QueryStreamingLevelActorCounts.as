@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits actor distribution across the Persistent Level and all streaming sublevels to catch Persistent Level bloat.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * query-streaming-level-actor-counts
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin query-streaming-level-actor-counts
  * @summary Maps every world actor to its owning ULevel outer and reports streaming level loaded state alongside Persistent Level share.

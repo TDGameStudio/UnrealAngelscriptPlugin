@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Parses raw CoreRedirects sections in DefaultEngine.ini to validate rule syntax, matching parentheses, and duplicate OldName declarations.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- *
- * check-core-redirects-ini-rules
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-core-redirects-ini-rules
  * @summary Inspects CoreRedirects lines in DefaultEngine.ini via FFileHelper to flag malformed OldName or NewName pairs and duplicate rules.

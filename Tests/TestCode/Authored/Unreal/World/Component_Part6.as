@@ -1,13 +1,11 @@
 /**
- * @version v1
  * @summary Component fixture suite part 6 split from Component.as.
- * @topic Unreal
- * @topic World
+ * @topic Unreal, World, GameHost, Positive
  */
+
 /**
  * @begin scene-component-hierarchy
  * @summary GetAttachParent and GetChildrenComponents across a root with two children and one grandchild. C++ verifies both parent links and both child counts. The observers cover the local-construct default and copy independence.
- * @topic Component
  */
 UCLASS()
 class ACoverageSceneComponentHierarchyActor : AActor
@@ -36,14 +34,9 @@ class ACoverageSceneComponentHierarchyActor : AActor
 	UPROPERTY()
 	int Child1ChildrenCount = 0;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay walks both attach parents and counts the children at two
 	 * levels of the hierarchy.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.SceneComponentHierarchy
-	 * @Inputs four default-attached scene components
-	 * @Return both parent flags true, RootChildrenCount 2, Child1ChildrenCount 1
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -63,15 +56,7 @@ class ACoverageSceneComponentHierarchyActor : AActor
 		Child1ChildrenCount = Child1Children.Num();
 	}
 
-	/**
-	 * Observe that a locally constructed actor has no counts, no flags and no handles.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.SceneComponentHierarchy
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when both flags are clear, both counts are 0 and all four handles are null
-	 * @Boundary null default components
-	 */
+	// Observe that a locally constructed actor has no counts, no flags and no handles.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -106,16 +91,7 @@ class ACoverageSceneComponentHierarchyActor : AActor
 		return GrandChild == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.SceneComponentHierarchy
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this holds the walked state and the other stays at zero
-	 * @Param Second the other actor, expected to stay at zero
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoverageSceneComponentHierarchyActor Second)
 	{
@@ -142,10 +118,10 @@ class ACoverageSceneComponentHierarchyActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin scene-component-relative-transform
  * @summary A child component's relative location and rotation versus the world location it resolves to. C++ verifies all three. The observers cover the local-construct default and copy independence.
- * @topic Component
  */
 UCLASS()
 class ACoverageSceneComponentRelativeTransformActor : AActor
@@ -165,15 +141,10 @@ class ACoverageSceneComponentRelativeTransformActor : AActor
 	UPROPERTY()
 	FVector ChildWorldLocation;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay moves the root to a known position, sets the child's
 	 * relative transform, then reads both back along with the resolved world
 	 * location.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.SceneComponentRelativeTransform
-	 * @Inputs a root and an attached child scene component
-	 * @Return ChildRelativeLocation (50, 0, 0), ChildRelativeRotation yaw 45, ChildWorldLocation (150, 0, 0)
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -192,15 +163,7 @@ class ACoverageSceneComponentRelativeTransformActor : AActor
 		ChildWorldLocation = Child.GetWorldLocation();
 	}
 
-	/**
-	 * Observe that a locally constructed actor holds no transform and no components.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.SceneComponentRelativeTransform
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when all three transforms are zero and both handles are null
-	 * @Boundary null default components
-	 */
+	// Observe that a locally constructed actor holds no transform and no components.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -223,16 +186,7 @@ class ACoverageSceneComponentRelativeTransformActor : AActor
 		return Child == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.SceneComponentRelativeTransform
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this holds the relative location and the other stays at zero
-	 * @Param Second the other actor, expected to stay at zero
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoverageSceneComponentRelativeTransformActor Second)
 	{
@@ -250,10 +204,10 @@ class ACoverageSceneComponentRelativeTransformActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin scene-component-tags
  * @summary Component tags added to a root and a child scene component, then queried and counted. The CSV NegativeDiagnostic label is a heuristic: C++ compiles this actor and verifies the results by path, so this is a value oracle.
- * @topic Component
  */
 UCLASS()
 class ACoverageSceneComponentTagsActor : AActor
@@ -279,14 +233,9 @@ class ACoverageSceneComponentTagsActor : AActor
 	UPROPERTY()
 	int ChildTagCount = 0;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay tags the root once and the child twice, then queries both
 	 * plus a tag that was never added.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.SceneComponentTags
-	 * @Inputs a root and an attached child scene component
-	 * @Return both present tags found, the missing tag rejected, RootTagCount 1, ChildTagCount 2
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -302,15 +251,7 @@ class ACoverageSceneComponentTagsActor : AActor
 		ChildTagCount = Child.ComponentTags.Num();
 	}
 
-	/**
-	 * Observe that a locally constructed actor holds no tags and no components.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.SceneComponentTags
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when all flags are clear, both counts are 0 and both handles are null
-	 * @Boundary null default components
-	 */
+	// Observe that a locally constructed actor holds no tags and no components.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -341,16 +282,7 @@ class ACoverageSceneComponentTagsActor : AActor
 		return Child == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.SceneComponentTags
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this holds the tagged state and the other stays at zero
-	 * @Param Second the other actor, expected to stay at zero
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoverageSceneComponentTagsActor Second)
 	{
@@ -377,10 +309,10 @@ class ACoverageSceneComponentTagsActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin scene-component-world-transform
  * @summary World location, rotation and scale set with explicit sweep arguments, then read back. SetWorldLocation and SetWorldRotation are reflective K2_ binds whose FHitResult& sweep parameter has no script default, so all four.
- * @topic Component
  */
 UCLASS()
 class ACoverageSceneComponentWorldTransformActor : AActor
@@ -400,14 +332,9 @@ class ACoverageSceneComponentWorldTransformActor : AActor
 	UPROPERTY()
 	FVector NewScale;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay reads the starting location, writes all three world
 	 * transform parts, then reads them back.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.SceneComponentWorldTransform
-	 * @Inputs a default-attached USceneComponent
-	 * @Return NewLocation (100, 200, 300), NewRotation (0, 90, 0), NewScale (2, 2, 2)
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -429,15 +356,7 @@ class ACoverageSceneComponentWorldTransformActor : AActor
 		NewScale = Root.GetComponentTransform().GetScale3D();
 	}
 
-	/**
-	 * Observe that a locally constructed actor holds no transform and no component.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.SceneComponentWorldTransform
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when location, rotation and scale are all zero and Root is null
-	 * @Boundary null default component
-	 */
+	// Observe that a locally constructed actor holds no transform and no component.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -464,16 +383,7 @@ class ACoverageSceneComponentWorldTransformActor : AActor
 		return Root == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.SceneComponentWorldTransform
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this holds the new location and the other stays at zero
-	 * @Param Second the other actor, expected to stay at zero
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoverageSceneComponentWorldTransformActor Second)
 	{
@@ -495,10 +405,10 @@ class ACoverageSceneComponentWorldTransformActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin special-component-operations
  * @summary Arrow, audio and input components tagged and looked up by class, plus a runtime arrow built with NewObject that is attached, activated, deactivated and destroyed. C++ verifies the flags and the tagged count. The.
- * @topic Component
  */
 UCLASS()
 class ACoverageSpecialComponentOperationsActor : AActor
@@ -548,15 +458,10 @@ class ACoverageSpecialComponentOperationsActor : AActor
 	UPROPERTY()
 	bool RuntimeArrowDestroyed = false;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay tags all three special components, resolves the audio one
 	 * by class, counts the tagged components, then walks a runtime arrow through its
 	 * whole lifecycle.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.SpecialComponentOperations
-	 * @Inputs three default components plus a NewObject arrow
-	 * @Return all flags true and TaggedSpecialComponentCount == 3
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -606,15 +511,7 @@ class ACoverageSpecialComponentOperationsActor : AActor
 		RuntimeArrowDestroyed = RuntimeArrow.IsBeingDestroyed();
 	}
 
-	/**
-	 * Observe that a locally constructed actor has no flags, no count and no components.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.SpecialComponentOperations
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when all flags are clear, the count is 0 and all five handles are null
-	 * @Boundary null default components
-	 */
+	// Observe that a locally constructed actor has no flags, no count and no components.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -677,16 +574,7 @@ class ACoverageSpecialComponentOperationsActor : AActor
 		return Input == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.SpecialComponentOperations
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this holds the found state and the other stays at zero
-	 * @Param Second the other actor, expected to stay at zero
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoverageSpecialComponentOperationsActor Second)
 	{
@@ -713,10 +601,10 @@ class ACoverageSpecialComponentOperationsActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin sphere-component
  * @summary SetSphereRadius and GetUnscaledSphereRadius on a sphere component. C++ verifies the new radius. The observers cover the local-construct default and copy independence.
- * @topic Component
  */
 UCLASS()
 class ACoverageSpecialSphereActor : AActor
@@ -730,14 +618,9 @@ class ACoverageSpecialSphereActor : AActor
 	UPROPERTY()
 	float NewRadius = 0.0f;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay reads the starting radius, resizes the sphere, then reads
 	 * it back.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.SphereComponent
-	 * @Inputs a default-attached USphereComponent
-	 * @Return NewRadius == 150
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -749,15 +632,7 @@ class ACoverageSpecialSphereActor : AActor
 		NewRadius = SphereComp.GetUnscaledSphereRadius();
 	}
 
-	/**
-	 * Observe that a locally constructed actor has no radii and no component.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.SphereComponent
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when both radii are 0 and SphereComp is null
-	 * @Boundary null default component
-	 */
+	// Observe that a locally constructed actor has no radii and no component.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -772,16 +647,7 @@ class ACoverageSpecialSphereActor : AActor
 		return SphereComp == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.SphereComponent
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this holds the new radius and the other stays at zero
-	 * @Param Second the other actor, expected to stay at zero
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoverageSpecialSphereActor Second)
 	{
@@ -799,10 +665,10 @@ class ACoverageSpecialSphereActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin spring-arm-component
  * @summary TargetArmLength and CameraLagSpeed written and read on a spring arm component. C++ verifies both. The observers cover the local-construct default and copy independence.
- * @topic Component
  */
 UCLASS()
 class ACoverageSpecialSpringArmActor : AActor
@@ -822,14 +688,9 @@ class ACoverageSpecialSpringArmActor : AActor
 	UPROPERTY()
 	float CameraLagSpeed = 0.0f;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay reads the starting arm length, writes both properties,
 	 * then reads them back.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.SpringArmComponent
-	 * @Inputs an attached USpringArmComponent
-	 * @Return NewArmLength == 500 and CameraLagSpeed == 8
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -846,15 +707,7 @@ class ACoverageSpecialSpringArmActor : AActor
 		}
 	}
 
-	/**
-	 * Observe that a locally constructed actor has no values and no components.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.SpringArmComponent
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when all three values are 0 and both handles are null
-	 * @Boundary null default components
-	 */
+	// Observe that a locally constructed actor has no values and no components.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -877,16 +730,7 @@ class ACoverageSpecialSpringArmActor : AActor
 		return Root == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.SpringArmComponent
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this holds both values and the other stays at zero
-	 * @Param Second the other actor, expected to stay at zero
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoverageSpecialSpringArmActor Second)
 	{
@@ -913,10 +757,10 @@ class ACoverageSpecialSpringArmActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin static-mesh-component
  * @summary GetNumMaterials on a static mesh component that has no asset assigned. C++ verifies the count and the native null mesh. The observers cover the declared defaults and copy independence.
- * @topic Component
  */
 UCLASS()
 class ACoverageSpecialStaticMeshActor : AActor
@@ -930,15 +774,9 @@ class ACoverageSpecialStaticMeshActor : AActor
 	UPROPERTY()
 	int MaterialCount = 0;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay reads the material count off a component with no mesh
 	 * assigned.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.StaticMeshComponent
-	 * @Inputs a default-attached UStaticMeshComponent with no asset
-	 * @Return MaterialCount == 0
-	 * @Boundary no asset assigned
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -947,15 +785,7 @@ class ACoverageSpecialStaticMeshActor : AActor
 		MaterialCount = MeshComp.GetNumMaterials();
 	}
 
-	/**
-	 * Observe that a locally constructed actor keeps its declared defaults.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.StaticMeshComponent
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when MeshWasNull is true, the count is 0 and MeshComp is null
-	 * @Boundary declared defaults
-	 */
+	// Observe that a locally constructed actor keeps its declared defaults.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -970,16 +800,7 @@ class ACoverageSpecialStaticMeshActor : AActor
 		return MeshComp == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.StaticMeshComponent
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this is flipped and the other keeps its declared defaults
-	 * @Param Second the other actor, expected to stay at its defaults
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoverageSpecialStaticMeshActor Second)
 	{
@@ -1006,10 +827,10 @@ class ACoverageSpecialStaticMeshActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin static-typed-accessors-create-get-and-reuse
  * @summary Typed Create, Get and GetOrCreate accessors, where the latter two must return the same object the first one made. C++ runs the entrypoint and expects 1. The observers cover the local-construct default and copy.
- * @topic Component
  */
 UCLASS()
 class UTestActorComponentManagementTypedScene : USceneComponent
@@ -1028,14 +849,9 @@ class ATestActorComponentManagementTypedAccessors : AActor
 	UPROPERTY()
 	UTestActorComponentManagementTypedScene Reused;
 
-	/**
+	/*
 	 * Create a typed component, then resolve it twice more and confirm all three
 	 * handles are the same object.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.StaticTypedAccessorsCreateGetAndReuse
-	 * @Inputs none
-	 * @Return 1 on success; 10, 20 or 30 naming the step that failed
 	 */
 	UFUNCTION()
 	int RunTypedAccessorTest()
@@ -1061,15 +877,7 @@ class ATestActorComponentManagementTypedAccessors : AActor
 		return 1;
 	}
 
-	/**
-	 * Observe that a locally constructed actor holds none of the three handles.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.StaticTypedAccessorsCreateGetAndReuse
-	 * @Inputs an actor that has not run the entrypoint
-	 * @Return true when all three handles are null
-	 * @Boundary local construct
-	 */
+	// Observe that a locally constructed actor holds none of the three handles.
 	UFUNCTION()
 	bool DefaultNull()
 	{
@@ -1084,16 +892,7 @@ class ATestActorComponentManagementTypedAccessors : AActor
 		return Reused == nullptr;
 	}
 
-	/**
-	 * Observe that a second instance keeps its own independent null handles.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.StaticTypedAccessorsCreateGetAndReuse
-	 * @Inputs this actor plus a second actor
-	 * @Return true when all six handles are null
-	 * @Param Second the other actor, also expected to hold null handles
-	 * @Boundary copy independence
-	 */
+	// Observe that a second instance keeps its own independent null handles.
 	UFUNCTION()
 	bool CopyIndependence(ATestActorComponentManagementTypedAccessors Second)
 	{
@@ -1119,10 +918,10 @@ class ATestActorComponentManagementTypedAccessors : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin tick
  * @summary A component Tick override incrementing a counter. C++ enables ticking, ticks the world five times and verifies the count by path. The observers cover the local-construct default and copy independence.
- * @topic Component
  */
 UCLASS()
 class UTestComponentTick : UActorComponent
@@ -1130,46 +929,21 @@ class UTestComponentTick : UActorComponent
 	UPROPERTY()
 	int TickCount = 0;
 
-	/**
-	 * WorldStory: Tick increments the counter once per dispatch.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.Tick
-	 * @Inputs the frame delta, unused
-	 * @Return TickCount incremented once per tick
-	 * @Param DeltaSeconds the frame delta
-	 */
+	// WorldStory: Tick increments the counter once per dispatch.
 	UFUNCTION(BlueprintOverride)
 	void Tick(float DeltaSeconds)
 	{
 		TickCount += 1;
 	}
 
-	/**
-	 * Observe that a locally constructed component has not ticked.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.Tick
-	 * @Inputs a component that has not been ticked
-	 * @Return true when TickCount is 0
-	 * @Boundary local construct
-	 */
+	// Observe that a locally constructed component has not ticked.
 	UFUNCTION()
 	bool DefaultZero()
 	{
 		return TickCount == 0;
 	}
 
-	/**
-	 * Observe that writing this component leaves another component untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.Tick
-	 * @Inputs this component plus a second component
-	 * @Return true when this counts 5 and the other stays at 0
-	 * @Param Second the other component, expected to stay at zero
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this component leaves another component untouched.
 	UFUNCTION()
 	bool CopyIndependence(UTestComponentTick Second)
 	{
@@ -1187,37 +961,25 @@ class UTestComponentTick : UActorComponent
 	}
 }
 /** @end */
+
 /**
  * @begin timer-compile-stable-actor-and-component-call-sites
  * @summary UKismetSystemLibrary::SetTimer call sites on both a component and an actor, compiled and run to confirm the call shapes stay stable. The CSV NegativeDiagnostic label is a heuristic: C++ compiles these and verifies the flags by path.
- * @topic Component
  */
 UCLASS()
 class UCoverageTimerComponentCallSite : UActorComponent
 {
 	FTimerHandle ComponentHandle;
 
-	/**
-	 * The callback the component timer fires into.
-	 *
-	 * @Kind EventHandler
-	 * @Covers Component.TimerCompileStableCallSites
-	 * @Inputs none
-	 * @Return nothing; the timer reaching it is what the test observes
-	 */
+	// The callback the component timer fires into.
 	UFUNCTION()
 	void ComponentCallback()
 	{
 	}
 
-	/**
+	/*
 	 * Set up the component timer, walk the pause and clear calls, and confirm the
 	 * reported state at each step.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.TimerCompileStableCallSites
-	 * @Inputs none
-	 * @Return true when the timer was active, paused on request, reported sane
 	 * remaining and elapsed times, and no longer exists after being cleared
 	 */
 	UFUNCTION()
@@ -1265,40 +1027,21 @@ class ACoverageTimerCompileStableActor : AActor
 	UPROPERTY()
 	bool bFunctionNameCallSiteCompiled = false;
 
-	/**
-	 * The callback the zero-delay timer fires into.
-	 *
-	 * @Kind EventHandler
-	 * @Covers Component.TimerCompileStableCallSites
-	 * @Inputs none
-	 * @Return nothing; the call site compiling is what the test observes
-	 */
+	// The callback the zero-delay timer fires into.
 	UFUNCTION()
 	void NextTickCallback()
 	{
 	}
 
-	/**
-	 * The callback the repeating timer fires into.
-	 *
-	 * @Kind EventHandler
-	 * @Covers Component.TimerCompileStableCallSites
-	 * @Inputs none
-	 * @Return nothing; the call site compiling is what the test observes
-	 */
+	// The callback the repeating timer fires into.
 	UFUNCTION()
 	void FunctionNameCallback()
 	{
 	}
 
-	/**
+	/*
 	 * WorldStory: BeginPlay sets a zero-delay timer and a repeating timer, records
 	 * that each call site compiled, then clears both.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.TimerCompileStableCallSites
-	 * @Inputs none
-	 * @Return both flags true
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -1314,15 +1057,7 @@ class ACoverageTimerCompileStableActor : AActor
 		UKismetSystemLibrary::ClearAndInvalidateTimerHandle(FunctionNameHandle);
 	}
 
-	/**
-	 * Observe that a locally constructed actor has neither flag set.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.TimerCompileStableCallSites
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when both flags are clear
-	 * @Boundary local construct
-	 */
+	// Observe that a locally constructed actor has neither flag set.
 	UFUNCTION()
 	bool DefaultFalse()
 	{
@@ -1333,16 +1068,7 @@ class ACoverageTimerCompileStableActor : AActor
 		return !bFunctionNameCallSiteCompiled;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.TimerCompileStableCallSites
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this is flagged and the other is not
-	 * @Param Second the other actor, expected to stay unflagged
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoverageTimerCompileStableActor Second)
 	{

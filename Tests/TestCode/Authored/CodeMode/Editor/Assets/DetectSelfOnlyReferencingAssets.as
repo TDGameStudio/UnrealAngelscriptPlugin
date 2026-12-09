@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detect gameplay packages whose only referencers are themselves or developer sandbox packages, exposing dead content islands.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * detect-self-only-referencing-assets
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin detect-self-only-referencing-assets
  * @summary Inspect referencers of /Game/Gameplay packages and flag assets referenced only by themselves or /Game/Developers.

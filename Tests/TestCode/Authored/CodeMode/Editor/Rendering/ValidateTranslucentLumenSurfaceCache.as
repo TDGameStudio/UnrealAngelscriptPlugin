@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits translucent and additive meshes in the active level that still enable distance field lighting and waste Lumen Surface Cache resources.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * validate-translucent-lumen-surface-cache
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin validate-translucent-lumen-surface-cache
  * @summary Inspects level static mesh components with bAffectDistanceFieldLighting enabled whose materials are exclusively translucent or additive.

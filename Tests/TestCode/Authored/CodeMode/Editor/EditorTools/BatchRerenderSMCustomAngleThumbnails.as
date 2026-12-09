@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batch re-renders StaticMesh asset thumbnails with standardized 3/4 isometric camera pitch, yaw, and zoom overrides via ThumbnailTools.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:ClangAutoBind
- *
- * batch-rerender-static-mesh-custom-angle-thumbnails
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:ClangAutoBind
  */
+
 /**
  * @begin batch-rerender-static-mesh-custom-angle-thumbnails
  * @summary Configures USceneThumbnailInfo orbit angles on StaticMeshes under /Game/Art/Props/ and regenerates 256x256 package thumbnails.

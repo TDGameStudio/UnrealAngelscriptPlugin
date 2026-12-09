@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Builds a Blueprint call-frequency index of AngelScript-exposed UFUNCTION nodes across project Blueprint graphs.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-as-exposed-function-usage-in-blueprints
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-as-exposed-function-usage-in-blueprints
  * @summary Scans Blueprint K2Node_CallFunction nodes via BlueprintAudit::GetAllNodes to rank most-called AngelScript functions.

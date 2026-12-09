@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspect UGameInstance local players, viewport bindings, and active UGameInstanceSubsystem registrations via Clang auto-bind.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * list-game-instance-local-players
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin list-game-instance-local-players
  * @summary Audits UGameInstance::GetLocalPlayers and subsystem collections to detect detached local players or missing subsystem bindings.

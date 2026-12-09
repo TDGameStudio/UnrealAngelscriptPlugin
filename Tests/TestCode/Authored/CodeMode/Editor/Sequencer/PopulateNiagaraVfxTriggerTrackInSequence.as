@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Binds tagged Niagara VFX actors into a LevelSequence and inserts timed Niagara system activation and reset sections at spell impact frames.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorHybrid
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:AnimAudioNiagara
- * @topic Cap:ClangAutoBind
- *
- * populate-niagara-vfx-trigger-track-in-sequence
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:AnimAudioNiagara, Cap:ClangAutoBind
  */
+
 /**
  * @begin populate-niagara-vfx-trigger-track-in-sequence
  * @summary Discovers level ANiagaraActors tagged SequenceVfx, binds their UNiagaraComponents to LS_AI_ActionImpact, and places staggered life-cycle sections.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validate every FDelegateEditorBinding in UWidgetBlueprint assets for missing target widgets, invalid source paths, or missing getter functions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:UMGTreeInspect
- *
- * check-prop-binding-target-and-source-validity
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-prop-binding-target-and-source-validity
  * @summary Checks UWidgetBlueprint::Bindings against WidgetTree objects and generated class functions to catch broken legacy UMG bindings.

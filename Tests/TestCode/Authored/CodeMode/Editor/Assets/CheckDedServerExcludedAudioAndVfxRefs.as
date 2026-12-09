@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits server-side gameplay assets under /Game/Gameplay/Server/ to prevent hard dependencies on client-only Audio and Niagara VFX assets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-ded-server-excluded-audio-and-vfx-refs
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-ded-server-excluded-audio-and-vfx-refs
  * @summary Resolves direct dependencies of /Game/Gameplay/Server/ packages and flags links to SoundWave, SoundCue, MetaSoundSource, or NiagaraSystem assets.

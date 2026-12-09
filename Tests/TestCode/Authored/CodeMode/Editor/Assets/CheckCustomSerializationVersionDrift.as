@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects FCustomVersionContainer entries in package summaries via FPackageReader to detect stale custom serialization versions across /Game/ content.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:PackageReader
- *
- * check-custom-serialization-version-drift
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PackageReader
  */
+
 /**
  * @begin check-custom-serialization-version-drift
  * @summary Compares per-package FCustomVersion GUID versions against the live registered FCurrentCustomVersions registry to flag outdated or unknown custom serializers.

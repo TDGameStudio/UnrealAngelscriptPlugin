@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Exercises CodeMode session scratchpad key creation, overwrite, existence checks, and full clear lifecycle.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SessionIsolation
- *
- * overwrite-and-delete-session-scratchpad-keys
+ * @topic CodeMode, GameHost, Shared, Session, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionIsolation
  */
+
 /**
  * @begin overwrite-and-delete-session-scratchpad-keys
  * @summary Sets a session scratchpad key, overwrites its value, clears the session store, and reports each observed state transition.

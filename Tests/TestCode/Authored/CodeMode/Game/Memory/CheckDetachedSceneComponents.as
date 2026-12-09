@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit actors for detached USceneComponent instances that remain allocated without an attach parent or hierarchy participation.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-detached-scene-components
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-detached-scene-components
  * @summary Finds non-root USceneComponents with null attach parents across all world actors to identify forgotten dynamically created components.

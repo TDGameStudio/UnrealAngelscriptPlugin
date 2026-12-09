@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Assigns all world actors carrying a quest phase tag into the corresponding DataLayer tag group with transaction safety.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorHybrid
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * assign-tagged-actors-to-data-layer
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorHybrid, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin assign-tagged-actors-to-data-layer
  * @summary Queries actors tagged QuestPhase_Boss, resolves matching DataLayer assets in AssetRegistry, and tags actors under transaction safety.

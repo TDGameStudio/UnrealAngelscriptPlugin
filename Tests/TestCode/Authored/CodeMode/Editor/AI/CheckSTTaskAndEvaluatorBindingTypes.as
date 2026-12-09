@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates FStateTreePropertyBindings on evaluators, global tasks, and state tasks for broken property paths and type mismatches.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:StateTreeInspect
- *
- * check-st-task-and-evaluator-binding-types
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:StateTreeInspect
  */
+
 /**
  * @begin check-st-task-and-evaluator-binding-types
  * @summary Inspects UStateTreeEditorData property bindings across all /Game UStateTree assets to catch unresolved source/target paths, incompatible property types, and unbound required inputs.

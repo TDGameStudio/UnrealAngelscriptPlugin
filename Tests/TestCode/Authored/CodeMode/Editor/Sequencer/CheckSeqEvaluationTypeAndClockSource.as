@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits LevelSequence EvaluationType and ClockSource to keep dialogue shots audio-locked and master cuts frame-locked.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * check-seq-evaluation-type-and-clock-source
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-seq-evaluation-type-and-clock-source
  * @summary Checks UMovieScene EvaluationType and ClockSource across /Game/Cinematics against dialogue lip-sync and master cutscene rules.

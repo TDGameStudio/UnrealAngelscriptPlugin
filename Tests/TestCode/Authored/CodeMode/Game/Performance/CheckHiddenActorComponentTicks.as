@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit ticking UActorComponents attached to hidden runtime actors to pinpoint invisible component tick waste by component class.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-hidden-actor-component-ticks
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-hidden-actor-component-ticks
  * @summary Scans hidden AActors in the active world, aggregates active component ticks by component class, and samples top offending actors.

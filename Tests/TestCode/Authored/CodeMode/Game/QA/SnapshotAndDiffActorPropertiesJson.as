@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Capture before and after JSON property snapshots of a target actor via Reflection::DumpObjectPropertiesToJson and diff mutated fields.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:FPropertyBridge
- *
- * snapshot-and-diff-actor-properties-json
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:FPropertyBridge
  */
+
 /**
  * @begin snapshot-and-diff-actor-properties-json
  * @summary Dumps actor properties to JSON before and after a controlled runtime mutation, diffs the JSON states, and reports exact changed property keys.

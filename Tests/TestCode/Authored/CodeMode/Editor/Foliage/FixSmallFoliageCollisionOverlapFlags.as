@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Disables unnecessary overlap event generation on InstancedFoliageActor primitive components with editor transaction support.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * fix-small-foliage-collision-overlap-flags
+ * @topic CodeMode, EditorHost, Editor, Foliage, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin fix-small-foliage-collision-overlap-flags
  * @summary Finds InstancedFoliageActor primitive components with GenerateOverlapEvents enabled, calls Modify() and SetGenerateOverlapEvents(false), and logs optimized components.

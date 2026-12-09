@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UBodySetup::AggGeom simple collision primitive counts across active runtime components to flag excessive convex hull budgets.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosPhysics
- *
- * profile-body-setup-agg-geom-complexity
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics
  */
+
 /**
  * @begin profile-body-setup-agg-geom-complexity
  * @summary Inspects SphereElems, BoxElems, SphylElems, and ConvexElems counts on active UBodySetup::AggGeom instances to catch overly complex hulls.

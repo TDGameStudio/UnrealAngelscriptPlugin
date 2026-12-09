@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits component tick enablement and tick intervals across the world to surface unthrottled per-frame ticking components.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * profile-component-tick-intervals
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin profile-component-tick-intervals
  * @summary Scans all UActorComponents for IsComponentTickEnabled and PrimaryComponentTick.TickInterval to separate every-frame tickers from throttled tickers.

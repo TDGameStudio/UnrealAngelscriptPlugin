@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Scans all runtime AIControllers to detect orphaned unpossessed controllers leaked after pawn destruction.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AIController
- *
- * check-orphan-ai-controllers
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AIController
  */
+
 /**
  * @begin check-orphan-ai-controllers
  * @summary Lists every AAIController in the current world whose GetPawn() is nullptr and checks whether its brain is still running.

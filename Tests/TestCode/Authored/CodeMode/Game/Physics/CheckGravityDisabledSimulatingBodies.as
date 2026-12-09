@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects simulating rigid bodies with gravity disabled while suspended in mid-air without an intentional zero-gravity tag.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:PhysicsRuntime
- *
- * check-gravity-disabled-simulating-bodies
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsRuntime
  */
+
 /**
  * @begin check-gravity-disabled-simulating-bodies
  * @summary Finds simulating primitives with gravity disabled and probes downward via line trace to measure suspension height above ground.

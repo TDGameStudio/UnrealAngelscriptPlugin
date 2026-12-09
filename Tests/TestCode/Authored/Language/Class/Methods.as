@@ -1,22 +1,11 @@
 /**
- * @version v1
  * @summary Class methods, const methods, and ordinary get_Value accessors.
- * @topic Language
- * @topic Class
- *
- * method-call                     // Double calls Add on this and returns 8 for input 4.
- * method-calls-field-writer       // One method stores a field; another method reads that store.
- * const-method                    // Read() const returns the field written before the call.
- * const-method-on-const-handle    // A const method can be called on a const handle.
- * const-method-adds-locals        // A const method may compute from a field and a local.
- * method-with-argument            // A method accepts one argument and returns it plus a field.
- * method-returns-field            // A method returns the stored field.
- * get-value-accessor              // Ordinary get_Value() reads the stored field without a property decorator.
+ * @topic Language, Class, CoreHost, Positive, JIT
  */
+
 /**
  * @begin method-call
  * @summary Double calls Add on this and returns 8 for input 4.
- * @topic Class
  */
 class AAdder
 {
@@ -37,10 +26,10 @@ int UseCall()
 	return Object.Double(4);
 }
 /** @end */
+
 /**
  * @begin method-calls-field-writer
  * @summary One method stores a field; another method reads that store.
- * @topic Class
  */
 class AHolder
 {
@@ -69,10 +58,10 @@ int UseWriteThenRead()
 	return Object.WriteThenRead(6);
 }
 /** @end */
+
 /**
  * @begin const-method
  * @summary Read() const returns the field written before the call.
- * @topic Class
  */
 class AHolder
 {
@@ -91,10 +80,10 @@ int UseConst()
 	return Object.Read();
 }
 /** @end */
+
 /**
  * @begin const-method-on-const-handle
  * @summary A const method can be called on a const handle.
- * @topic Class
  */
 class AHolder
 {
@@ -111,10 +100,10 @@ int UseConstHandle(const AHolder@ Object)
 	return Object.Read();
 }
 /** @end */
+
 /**
  * @begin const-method-adds-locals
  * @summary A const method may compute from a field and a local.
- * @topic Class
  */
 class AHolder
 {
@@ -134,10 +123,10 @@ int UsePlus()
 	return Object.Plus(2);
 }
 /** @end */
+
 /**
  * @begin method-with-argument
  * @summary A method accepts one argument and returns it plus a field.
- * @topic Class
  */
 class AHolder
 {
@@ -156,10 +145,10 @@ int UseArgument()
 	return Object.Add(4);
 }
 /** @end */
+
 /**
  * @begin method-returns-field
  * @summary A method returns the stored field.
- * @topic Class
  */
 class AHolder
 {
@@ -178,10 +167,10 @@ int UseReturn()
 	return Object.Load();
 }
 /** @end */
+
 /**
  * @begin get-value-accessor
  * @summary Ordinary get_Value() reads the stored field without a property decorator.
- * @topic Class
  */
 class AHolder
 {

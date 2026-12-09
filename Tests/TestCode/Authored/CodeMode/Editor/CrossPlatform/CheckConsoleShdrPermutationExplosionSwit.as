@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Evaluates Master Materials and MaterialInstances for static switch parameter counts that cause exponential console shader permutation and PSO cache bloat.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-console-shdr-permutation-explosion-swit
+ * @topic CodeMode, EditorHost, Editor, CrossPlatform, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-console-shdr-permutation-explosion-swit
  * @summary Audits /Game/Materials Master Materials for > 6 StaticSwitchParameters and measures unique static switch combinations actually used by child MaterialInstances.

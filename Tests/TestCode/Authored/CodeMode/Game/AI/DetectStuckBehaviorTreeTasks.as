@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects BehaviorTree latent tasks stuck in InProgress beyond expected duration thresholds via BTDebug::GetActiveState.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * detect-stuck-behavior-tree-tasks
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin detect-stuck-behavior-tree-tasks
  * @summary Flags UBehaviorTreeComponent instances whose active latent task has exceeded 15 seconds without finishing or aborting.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits ShadowCacheInvalidationBehavior overrides across level primitive components to catch Always invalidations on static geometry.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:FPropertyBridge
- *
- * check-shadow-cache-invalidation-overrides
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-shadow-cache-invalidation-overrides
  * @summary Inspects ShadowCacheInvalidationBehavior via Reflection::GetEditorPropertyText and flags Always overrides on non-animated primitives.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Identify legacy content folders that appear empty to artists but still contain hidden UObjectRedirector packages blocking folder deletion.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-redirectors-blocking-folder-deletion
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-redirectors-blocking-folder-deletion
  * @summary Inspect /Game/Legacy subdirectories to find folders containing only UObjectRedirector assets and zero normal assets.

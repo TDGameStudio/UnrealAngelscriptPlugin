@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Detects orphaned SaveCachedPose nodes in AnimBlueprints that are never referenced by any UseCachedPose node.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- * @topic Cap:BPGraph
- *
- * detect-unused-anim-graph-cached-poses
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara, Cap:BPGraph
  */
+
 /**
  * @begin detect-unused-anim-graph-cached-poses
  * @summary Traverses UAnimBlueprint graph nodes to cross-reference UAnimGraphNode_SaveCachedPose definitions against UAnimGraphNode_UseCachedPose consumers.

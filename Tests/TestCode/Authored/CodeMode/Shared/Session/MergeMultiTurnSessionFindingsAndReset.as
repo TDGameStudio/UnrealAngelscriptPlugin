@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Merges accumulated multi-turn findings from the SessionId scratchpad into a final JSON report and clears session keys cleanly.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SessionScratchpad
- *
- * merge-multi-turn-session-findings-and-reset
+ * @topic CodeMode, GameHost, Shared, Session, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionScratchpad
  */
+
 /**
  * @begin merge-multi-turn-session-findings-and-reset
  * @summary Consolidates stage summaries stored across previous turns, emits a final structured report, and verifies SessionClear removes all keys.

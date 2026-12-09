@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Mirrors symmetrical hero prop meshes across their local symmetry plane with centerline seam welding and watertight verification.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GeometryScript
- *
- * mirror-and-weld-symmetrical-meshes
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GeometryScript
  */
+
 /**
  * @begin mirror-and-weld-symmetrical-meshes
  * @summary Applies ApplyMeshMirror along the local Y=0 plane on tagged SymmetricalProp actors, welds centerline vertices, and checks open border counts.

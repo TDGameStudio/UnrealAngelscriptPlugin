@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Nudges every selected actor forward along its own local forward vector by a fixed distance.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * offset-actors-along-local-forward-vector
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin offset-actors-along-local-forward-vector
  * @summary Computes each selected actor's local GetActorForwardVector() and translates it forward by 50 cm while preserving rotation.

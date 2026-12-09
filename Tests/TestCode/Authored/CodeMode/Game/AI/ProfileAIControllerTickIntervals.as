@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits AIController tick intervals relative to player distance to catch distant agents ticking every frame.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AIController
- *
- * profile-ai-controller-tick-intervals
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AIController
  */
+
 /**
  * @begin profile-ai-controller-tick-intervals
  * @summary Measures distance from each AAIController pawn to the nearest player pawn and flags far AI ticking with zero TickInterval.

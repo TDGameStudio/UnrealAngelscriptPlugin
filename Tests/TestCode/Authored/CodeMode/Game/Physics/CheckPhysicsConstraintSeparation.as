@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits physics constraint components for excessive force or torque magnitudes on non-breakable joints.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:PhysicsRuntime
- *
- * check-physics-constraint-separation
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsRuntime
  */
+
 /**
  * @begin check-physics-constraint-separation
  * @summary Queries live linear and angular constraint reaction forces on UPhysicsConstraintComponent instances to identify overloaded joints.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verifies BlueprintEvent override coverage for core lifecycle events across APawn subclasses.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-blueprint-event-override-coverage
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-blueprint-event-override-coverage
  * @summary Checks APawn subclasses using FindFunctionByName and IsFunctionImplementedInScript to map ReceiveBeginPlay and ReceivePossessed overrides.

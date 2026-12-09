@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Execute a runtime spawn and destroy soak cycle to verify actors cleanly detach and leave zero lingering actor count delta.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * verify-actor-spawn-destroy-churn-soak
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin verify-actor-spawn-destroy-churn-soak
  * @summary Spawns and immediately destroys multiple waves of AActor instances, tracking baseline, peak, and post-teardown actor counts for leaks.

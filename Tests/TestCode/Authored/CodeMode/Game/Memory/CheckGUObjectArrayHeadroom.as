@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit GUObjectArray live slot consumption against MaxUObjects capacity to warn before fatal UObject exhaustion crashes.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-gu-object-array-headroom
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-gu-object-array-headroom
  * @summary Queries GUObjectArray capacity, active count, permanent objects, and free indices, computing utilization ratio and headroom warnings.

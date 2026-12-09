@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects non-player pawns lacking an AIController possession after spawn or level streaming.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AIController
- *
- * detect-uncontrolled-ai-pawns
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AIController
  */
+
 /**
  * @begin detect-uncontrolled-ai-pawns
  * @summary Scans all runtime APawn actors that are not player-controlled and flags those with a null controller or missing AIController.

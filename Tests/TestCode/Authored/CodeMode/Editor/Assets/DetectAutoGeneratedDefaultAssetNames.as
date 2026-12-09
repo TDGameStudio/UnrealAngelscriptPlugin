@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detect temporary, unrenamed, or copy-suffixed assets such as NewBlueprint, NewMaterial, Untitled, Temp_, or _Copy left in production folders.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * detect-auto-generated-default-asset-names
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin detect-auto-generated-default-asset-names
  * @summary Scan /Game outside /Game/Developers for default Unreal creation names and temporary scratch prefixes.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Inserts a Normalize expression before MP_Normal when math nodes feed the normal output directly without re-normalization.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * insert-normal-map-normalize-safety-wrapper
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin insert-normal-map-normalize-safety-wrapper
  * @summary Inspects MP_Normal upstream nodes and splices UMaterialExpressionNormalize after Add, Multiply, or LinearInterpolate math outputs.

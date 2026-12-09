@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Wraps active PixelDepthOffset branches in a FeatureLevelSwitch so ES3_1 mobile bypasses expensive parallax depth offsets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * wrap-parallax-occlusion-in-feature-switch
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin wrap-parallax-occlusion-in-feature-switch
  * @summary Audits MP_PixelDepthOffset across /Game/Materials and inserts a FeatureLevelSwitch routing ES3_1 to zero while keeping SM5/SM6 active.

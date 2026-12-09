@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verifies vertical vehicle clearance above tagged road markers using downward line traces and landscape height comparisons.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-landscape-road-clearance-traces
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-landscape-road-clearance-traces
  * @summary Runs vertical UWorld::LineTraceSingleByChannel checks above RoadWayPoint actors to flag overhanging geometry below 450cm vehicle clearance or terrain poking above road level.

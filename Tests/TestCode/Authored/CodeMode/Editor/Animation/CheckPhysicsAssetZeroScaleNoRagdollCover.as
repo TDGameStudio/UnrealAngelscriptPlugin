@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits humanoid PhysicsAssets for missing core anatomical ragdoll bodies and empty or zero-primitive simulated setups.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-physics-asset-zero-scale-no-ragdoll-cover
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-physics-asset-zero-scale-no-ragdoll-cover
  * @summary Verifies core pelvis, spine, head, thigh, calf, and arm bodies exist on humanoid UPhysicsAsset rigs and contain at least one collision shape.

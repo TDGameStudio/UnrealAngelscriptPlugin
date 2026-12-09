@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Captures and parses DumpConsoleCommands output to compute namespace histograms across registered console commands and variables.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * capture-and-parse-dump-console-commands-output
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin capture-and-parse-dump-console-commands-output
  * @summary Invokes DumpConsoleCommands via Console::ExecAndCapture and parses prefix distributions and total registered symbol counts.

@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Nested TMap of TMap of TMap as a UPROPERTY is rejected.
- * @topic Containers
- *
- * NestedPropertyDeep
+ * @topic Containers, TMap, GameHost, CompileFail
  */
+
 /**
  * @begin NestedPropertyDeep
  * @summary Nested TMap of TMap of TMap as a UPROPERTY is rejected.
- * @topic Containers
  */
 UCLASS()
 class UTMapNestedPropertyDeepReject : UObject

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Assigns standardized static mesh LOD groups based on bounding sphere radius and LOD0 vertex count.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MeshPipeline
- *
- * apply-standard-static-mesh-lod-groups
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MeshPipeline
  */
+
 /**
  * @begin apply-standard-static-mesh-lod-groups
  * @summary Categorizes meshes under /Game/Environment into SmallProp, LargeProp, or LevelArchitecture LOD groups via UStaticMeshEditorSubsystem.

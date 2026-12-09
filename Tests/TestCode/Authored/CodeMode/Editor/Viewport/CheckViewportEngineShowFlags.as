@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits FEngineShowFlags on the active editor viewport to catch diagnostic overlays accidentally left enabled before art review or capture.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * check-viewport-engine-show-flags
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-viewport-engine-show-flags
  * @summary Inspects key rendering and debug flags in FLevelEditorViewportClient::EngineShowFlags and reports unexpected debug overlays or disabled lighting features.

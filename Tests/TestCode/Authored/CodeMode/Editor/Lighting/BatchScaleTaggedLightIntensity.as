@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Batch scales intensity on tagged interior fill lights with undoable editor transactions and clamping.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * batch-scale-tagged-light-intensity
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin batch-scale-tagged-light-intensity
  * @summary Calls Modify() on InteriorFill tagged lights and scales component intensity by a multiplier within safe bounds.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Quantify the percentage of GameThread time consumed by TickGraph execution versus Slate UI updates using engine stat groups.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * profile-slate-and-game-thread-share
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin profile-slate-and-game-thread-share
  * @summary Combines PerfDebug::GetFrameTimings with STATGROUP_Tickables and STATGROUP_Slate timings to break down GameThread utilization.

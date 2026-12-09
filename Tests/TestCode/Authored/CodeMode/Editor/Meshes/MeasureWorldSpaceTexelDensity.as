@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Measures world-space texel density in pixels per centimeter from FMeshDescription triangle areas and UV0 areas against a 10.24 px/cm art target.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * measure-world-space-texel-density
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin measure-world-space-texel-density
  * @summary Computes average texel density (px/cm) assuming a 2048px reference texture on UV0 and flags meshes outside the 5.12 to 20.48 px/cm band.

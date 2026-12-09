@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Single-parameter dynamic delegates across int32, float32, bool, FName, and FVector.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, Features, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin single-param-type-matrix
  * @summary Verify int32, float32, bool, FName, and FVector single-parameter dynamic delegates.

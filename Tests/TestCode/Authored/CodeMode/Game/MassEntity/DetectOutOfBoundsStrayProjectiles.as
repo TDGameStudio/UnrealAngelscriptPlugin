@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects runaway stray projectiles that have escaped playable world bounds or drifted far from active players.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ProjectileMovement
- *
- * detect-out-of-bounds-stray-projectiles
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ProjectileMovement
  */
+
 /**
  * @begin detect-out-of-bounds-stray-projectiles
  * @summary Evaluates world coordinates of all active projectile actors against world origin and player centroid distance thresholds.

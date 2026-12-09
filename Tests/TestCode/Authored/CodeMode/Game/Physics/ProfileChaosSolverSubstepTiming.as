@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Profiles Chaos FPBDRigidsSolver substep counts, async physics tick lag, and per-stage evolution timings.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosPhysics
- * @topic Cap:RuntimeDeepDebug
- *
- * profile-chaos-solver-substep-and-advance-timing
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin profile-chaos-solver-substep-and-advance-timing
  * @summary Reads Chaos solver substep delta times, async mode flags, and evolution stage timings to diagnose physics frame spikes.

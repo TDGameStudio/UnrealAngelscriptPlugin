@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Iterator.Proceed on an empty array throws Iterator out of bounds.
- * @topic Containers
- *
- * IteratorOutOfBounds
+ * @topic Containers, TArray, GameHost, RuntimeFail
  */
+
 /**
  * @begin IteratorOutOfBounds
  * @summary Iterator.Proceed on an empty array throws Iterator out of bounds.
- * @topic Containers
  */
 int IteratorOutOfBounds()
 {

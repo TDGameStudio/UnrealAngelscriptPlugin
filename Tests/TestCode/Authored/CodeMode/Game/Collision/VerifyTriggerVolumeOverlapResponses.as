@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verifies trigger volumes have overlap generation enabled, use QueryOnly collision, and reports any pre-overlapping actors.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * verify-trigger-volume-overlap-responses
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin verify-trigger-volume-overlap-responses
  * @summary Audits Trigger tagged actors for proper overlap configuration and runs OverlapMultiByChannel inside their bounds to detect initial overlaps.

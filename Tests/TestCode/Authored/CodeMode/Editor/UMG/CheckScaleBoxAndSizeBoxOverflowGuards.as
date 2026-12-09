@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits ScaleBox and SizeBox constraints around dynamic player labels to prevent unbounded UI layout expansion.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * check-scale-box-and-size-box-overflow-guards
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-scale-box-and-size-box-overflow-guards
  * @summary Audits ScaleBox and SizeBox constraints around dynamic player labels to prevent unbounded UI layout expansion.

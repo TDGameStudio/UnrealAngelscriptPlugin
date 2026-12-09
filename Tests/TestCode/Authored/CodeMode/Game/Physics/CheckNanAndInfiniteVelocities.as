@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits simulating rigid bodies for NaN or non-finite linear velocities, angular velocities, and world positions.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:PhysicsRuntime
- *
- * check-nan-and-infinite-velocities
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsRuntime
  */
+
 /**
  * @begin check-nan-and-infinite-velocities
  * @summary Inspects all simulating primitive components for NaN or infinite velocity and transform vectors before they corrupt the Chaos broadphase.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UGroomAsset LODs configured for Hair Cards or Meshes fallback geometry to ensure valid card and mesh assets exist.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GroomInspect
- *
- * check-groom-cards-and-meshes-fallback-coverage
+ * @topic CodeMode, EditorHost, Editor, Groom, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GroomInspect
  */
+
 /**
  * @begin check-groom-cards-and-meshes-fallback-coverage
  * @summary Checks hair groups that transition to Cards or Meshes at lower LODs for missing card geometry, empty mesh slots, or zero-triangle fallbacks.

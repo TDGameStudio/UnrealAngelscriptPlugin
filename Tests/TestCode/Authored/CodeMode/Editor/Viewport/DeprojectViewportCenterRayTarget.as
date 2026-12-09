@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Deprojects the viewport center and rule-of-thirds focal points into world rays and reports the hit actors and distances along each ray.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * deproject-viewport-center-ray-target
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin deproject-viewport-center-ray-target
  * @summary Converts five normalized screen coordinates on the active viewport into world-space rays via FSceneView::DeprojectFVector2D and raycasts into the scene.

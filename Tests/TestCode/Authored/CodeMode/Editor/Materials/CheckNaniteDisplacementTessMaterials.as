@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Nanite tessellation and displacement materials for unbounded displacement magnitudes and assignment to non-Nanite meshes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-nanite-displacement-tess-materials
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-nanite-displacement-tess-materials
  * @summary Inspects UMaterial tessellation settings and cross-checks AssetRegistry referencers to flag displacement materials on non-Nanite meshes.

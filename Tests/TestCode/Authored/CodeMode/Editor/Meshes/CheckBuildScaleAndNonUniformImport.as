@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects static meshes with baked negative or non-uniform BuildScale3D transforms in SourceModel(0) that corrupt physics cooking and Lumen surface cards.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-build-scale-and-non-uniform-import
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-build-scale-and-non-uniform-import
  * @summary Inspects FMeshBuildSettings::BuildScale3D across static meshes for negative axes, extreme scale multipliers, or non-uniform axis ratios.

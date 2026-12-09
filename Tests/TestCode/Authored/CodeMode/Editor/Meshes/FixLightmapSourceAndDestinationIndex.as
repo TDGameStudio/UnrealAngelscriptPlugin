@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Repairs static mesh SourceModel lightmap UV generation indices so auto-packed lightmap UVs never overwrite primary texture UV channel 0.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * fix-lightmap-source-and-destination-index
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin fix-lightmap-source-and-destination-index
  * @summary Mutates FMeshBuildSettings::SrcLightmapIndex, DstLightmapIndex, and MinLightmapResolution on GetSourceModel(0) and triggers a mesh rebuild.

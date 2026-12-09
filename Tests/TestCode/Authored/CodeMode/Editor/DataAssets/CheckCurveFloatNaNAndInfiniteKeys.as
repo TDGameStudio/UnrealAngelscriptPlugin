@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UCurveFloat FRichCurve keys for NaN, infinite, or extreme outlier timestamps and values that destabilize gameplay scaling.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:CurveAuthoring
- *
- * check-curve-float-na-n-and-infinite-keys
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:CurveAuthoring
  */
+
 /**
  * @begin check-curve-float-na-n-and-infinite-keys
  * @summary Inspects FRichCurve::GetConstRefOfKeys on every UCurveFloat asset to flag non-finite numbers and extreme magnitude keys.

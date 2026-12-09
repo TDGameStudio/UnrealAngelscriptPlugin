@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Measures direct hard dependency fan-out per Blueprint and flags hub assets exceeding forty dependencies.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * profile-blueprint-hard-dependency-fanout
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin profile-blueprint-hard-dependency-fanout
  * @summary Queries IAssetRegistry::GetDependencies for Blueprint packages under /Game and reports high fan-out dependency hubs.

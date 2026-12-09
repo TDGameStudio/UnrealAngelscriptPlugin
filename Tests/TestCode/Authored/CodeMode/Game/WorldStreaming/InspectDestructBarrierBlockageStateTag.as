@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits breakable barrier actors to confirm destroyed barriers disable pawn collision while intact barriers maintain solid blockage.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * inspect-destruct-barrier-blockage-state-tag
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin inspect-destruct-barrier-blockage-state-tag
  * @summary Cross-checks BreakableBarrier actors tagged State:Destroyed or State:Intact against primitive component collision and visibility flags.

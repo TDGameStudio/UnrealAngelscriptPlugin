@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Inspects custom UAnimNotify and UAnimNotifyState FProperty payloads on montages for null asset references and invalid scalar bounds.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- * @topic Cap:FPropertyBridge
- *
- * check-anim-notify-custom-property-payloads
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-anim-notify-custom-property-payloads
  * @summary Uses AnimAudit::GetMontageNotifyPayloads and Reflection property inspection to validate custom sound, Niagara, and damage payload fields on montage notifies.

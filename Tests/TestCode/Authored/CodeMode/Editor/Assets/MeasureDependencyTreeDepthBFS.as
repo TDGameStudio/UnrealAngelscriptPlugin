@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Traverses the transitive dependency graph of a root map package using breadth-first search to measure maximum tree depth and per-level fanout.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * measure-dependency-tree-depth-bfs
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin measure-dependency-tree-depth-bfs
  * @summary Performs an iterative BFS traversal via IAssetRegistry::GetDependencies to report maximum dependency depth, transitive package count, and level fanout histogram.

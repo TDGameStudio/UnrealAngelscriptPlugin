@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Evaluates simulating primitives whose per-frame displacement exceeds half their thinnest bounding extent without CCD enabled.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:PhysicsRuntime
- *
- * detect-high-velocity-thin-geometry-tunneling-risk
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsRuntime
  */
+
 /**
  * @begin detect-high-velocity-thin-geometry-tunneling-risk
  * @summary Compares each awake simulating primitive's frame travel distance against its minimum box extent to flag collision tunneling risks.

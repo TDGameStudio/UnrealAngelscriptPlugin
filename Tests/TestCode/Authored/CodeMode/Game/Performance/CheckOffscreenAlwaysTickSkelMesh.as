@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detect offscreen SkeletalMeshComponents configured with AlwaysTickPoseAndRefreshBones wasting CPU skinning work.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-offscreen-always-tick-skel-mesh
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-offscreen-always-tick-skel-mesh
  * @summary Finds live USkeletalMeshComponents refreshing bones every frame despite not being recently rendered on screen.

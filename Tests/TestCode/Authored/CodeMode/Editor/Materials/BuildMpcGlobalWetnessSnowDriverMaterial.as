@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Builds a weather-reactive material driven by a Material Parameter Collection for global wetness darkening and top-facing snow accumulation.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * build-mpc-global-wetness-snow-driver-material
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin build-mpc-global-wetness-snow-driver-material
  * @summary Constructs a UMaterial sampling UMaterialExpressionCollectionParameter WetnessAmount and SnowCoverage to modulate BaseColor and Roughness.

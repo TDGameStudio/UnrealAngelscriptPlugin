@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Copy when the source slice runs past Source.Num throws Source array out of bounds.
- * @topic Containers
- *
- * CopySourceOutOfBounds
+ * @topic Containers, TArray, GameHost, RuntimeFail
  */
+
 /**
  * @begin CopySourceOutOfBounds
  * @summary Copy when the source slice runs past Source.Num throws Source array out of bounds.
- * @topic Containers
  */
 void CopySourceOutOfBounds()
 {

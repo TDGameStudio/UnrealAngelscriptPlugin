@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Texture2D assets marked NeverStream and sums their permanently locked VRAM footprint to protect the texture streaming pool.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:TexturePixelInspect
- *
- * inspect-never-stream-texture-vram-budget
+ * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
  */
+
 /**
  * @begin inspect-never-stream-texture-vram-budget
  * @summary Finds non-UI UTexture2D assets with NeverStream enabled and calculates total non-streamable VRAM via CalcTextureMemorySizeEnum.

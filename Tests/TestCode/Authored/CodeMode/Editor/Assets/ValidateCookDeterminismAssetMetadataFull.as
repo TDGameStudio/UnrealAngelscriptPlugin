@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verifies that Blueprints and MaterialInstances under /Game/Shipping/ contain required AssetRegistry cook metadata tags before nightly cook starts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * validate-cook-determinism-asset-metadata-full
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin validate-cook-determinism-asset-metadata-full
  * @summary Checks GeneratedClass and ParentClass tags on Blueprints and Parent tag on MaterialInstanceConstants to detect stale or unresaved packages before cooking.

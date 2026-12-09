@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits active Water Buoyancy components for pontoon count budgets, submersion depths, and permanently sunk floating actors.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WaterBuoyancy
- *
- * check-buoyancy-pontoon-submersion
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WaterBuoyancy
  */
+
 /**
  * @begin check-buoyancy-pontoon-submersion
  * @summary Inspects UBuoyancyComponent pontoon arrays, active submersion counts, and water depth readings to catch over-sampled or sunken actors.

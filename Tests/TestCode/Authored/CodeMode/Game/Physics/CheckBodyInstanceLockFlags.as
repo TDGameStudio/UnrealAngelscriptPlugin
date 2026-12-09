@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits FBodyInstance DOF lock flags and rigid-body hit notification flags to catch redundant hit-event callback spam.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosPhysics
- *
- * check-body-instance-lock-flags
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics
  */
+
 /**
  * @begin check-body-instance-lock-flags
  * @summary Scans simulating FBodyInstance structs for fully-locked 6-DOF bodies still simulating and excessive bNotifyRigidBodyCollision callback budgets.

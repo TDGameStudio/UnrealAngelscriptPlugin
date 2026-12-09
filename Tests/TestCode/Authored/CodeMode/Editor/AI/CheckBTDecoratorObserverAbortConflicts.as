@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UBTDecorator FlowAbortMode configurations for conflicting observer aborts and ineffective LowerPriority aborts on trailing children.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BehaviorTreeInspect
- *
- * check-bt-decorator-observer-abort-conflicts
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BehaviorTreeInspect
  */
+
 /**
  * @begin check-bt-decorator-observer-abort-conflicts
  * @summary Scans composite child decorators in UBehaviorTree assets to detect LowerPriority aborts on the last child, redundant Both aborts, and opposing Blackboard key conditions on sibling branches.

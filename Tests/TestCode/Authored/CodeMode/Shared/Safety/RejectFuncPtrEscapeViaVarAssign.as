@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies fail-closed bytecode rejection when a FullSource helper function pointer is assigned directly to a local handle.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic CodeModeNegative
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:CompileFailed
- * @topic Cap:FuncPtrEscapeGuard
- *
- * reject-func-ptr-escape-via-var-assign
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, CodeModeNegative, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:CompileFailed, Cap:FuncPtrEscapeGuard
  */
+
 /**
  * @begin reject-func-ptr-escape-via-var-assign
  * @summary Captures a transient local helper via @ComputeGuardScore direct assignment to trigger asBC_FuncPtr bytecode rejection.

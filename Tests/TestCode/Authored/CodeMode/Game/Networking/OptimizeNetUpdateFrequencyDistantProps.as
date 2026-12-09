@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Clamp net update frequency and minimum net update frequency on tagged ambient replicated props based on bounds radius.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * optimize-net-update-frequency-distant-props
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin optimize-net-update-frequency-distant-props
  * @summary Adjust NetUpdateFrequency and MinNetUpdateFrequency on replicated actors tagged AmbientProp according to their root bounds radius.

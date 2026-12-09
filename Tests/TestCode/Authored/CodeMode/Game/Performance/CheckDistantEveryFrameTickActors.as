@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Identify distant runtime actors beyond 150 meters from the active player pawn that still tick every frame without throttling.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-distant-every-frame-tick-actors
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-distant-every-frame-tick-actors
  * @summary Measures distance from the local player pawn or world origin and flags every-frame ticking actors outside the near relevance radius.

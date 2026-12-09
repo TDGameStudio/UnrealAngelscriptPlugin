@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits ChaosCacheCollection destruction recordings for excessive rigid-body particle counts, high sample tick rates, and oversized package footprints.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AssetRegistryTags
- *
- * profile-chaos-cache-collection-recording
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AssetRegistryTags
  */
+
 /**
  * @begin profile-chaos-cache-collection-recording
  * @summary Evaluates UChaosCacheCollection assets under /Game/Destruction against max recorded body count, duration, and 32 MB package size budgets.

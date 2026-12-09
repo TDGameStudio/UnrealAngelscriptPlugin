@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Migrates a Blueprint-added SCS component onto an inherited AngelScript default subobject while preserving template overrides and graph getters.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:FPropertyBridge
- * @topic Cap:ClangAutoBind
- *
- * migrate-bp-component-to-inherited-as-component
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:FPropertyBridge, Cap:ClangAutoBind
  */
+
 /**
  * @begin migrate-bp-component-to-inherited-as-component
  * @summary Copies property overrides from a redundant Blueprint USCS_Node onto the inherited AngelScript component, rewires graph getters, and removes the SCS node.

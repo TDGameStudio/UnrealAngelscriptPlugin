@@ -1,14 +1,8 @@
 /**
- * @version v1
  * @summary Implicit conversions that must not compile.
- * @topic Language
- * @topic Casting
- *
- * invalid-implicit-struct-to-int    // A struct cannot convert implicitly to int.
- * invalid-implicit-array-to-int     // Compile-rejection form retained from legacy implicit array to int.
- * invalid-implicit-int-to-bool      // Compile-rejection form retained from legacy implicit int to bool.
- * invalid-implicit-string-to-int    // Compile-rejection form retained from legacy implicit string to int.
+ * @topic Language, Casting, CoreHost, CompileFail
  */
+
 /**
  * @begin invalid-implicit-struct-to-int
  * @summary A struct cannot convert implicitly to int.
@@ -25,6 +19,7 @@ void Test()
 	int X = Value;
 }
 /** @end */
+
 /**
  * @begin invalid-implicit-array-to-int
  * @summary Compile-rejection form retained from legacy implicit array to int.
@@ -36,6 +31,7 @@ void Test()
 	int X = Arr;
 }
 /** @end */
+
 /**
  * @begin invalid-implicit-int-to-bool
  * @summary Compile-rejection form retained from legacy implicit int to bool.
@@ -47,6 +43,7 @@ void Test()
 	bool B = X;
 }
 /** @end */
+
 /**
  * @begin invalid-implicit-string-to-int
  * @summary Compile-rejection form retained from legacy implicit string to int.

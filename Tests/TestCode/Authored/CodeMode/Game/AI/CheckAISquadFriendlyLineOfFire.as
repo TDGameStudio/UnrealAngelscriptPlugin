@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Performs runtime line traces from ranged AI squadmates toward enemy targets to detect friendly-fire line-of-fire obstructions.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:CollisionTrace
- * @topic Cap:AI
- *
- * check-ai-squad-friendly-line-of-fire
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:CollisionTrace, Cap:AI
  */
+
 /**
  * @begin check-ai-squad-friendly-line-of-fire
  * @summary Traces from each RangedAI pawn's eye height toward the nearest player pawn to detect friendly squadmates blocking firing lanes.

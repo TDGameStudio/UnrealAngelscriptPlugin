@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits plugin content mount points to detect stray assets placed directly at the plugin content root instead of organized subfolders.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * verify-plugin-asset-naming-and-root-structure
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin verify-plugin-asset-naming-and-root-structure
  * @summary Inspects package paths under every non-Engine plugin mount point and flags assets lacking at least one subfolder below /<PluginMount>/.

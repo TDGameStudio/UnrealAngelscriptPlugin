@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Dispatches a structured Slate toast notification via FSlateNotificationManager with explicit severity, fade duration, and completion state.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * dispatch-editor-slate-toast-notification
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin dispatch-editor-slate-toast-notification
  * @summary Audits current level actor count and posts a non-blocking editor toast notification through FSlateNotificationManager.

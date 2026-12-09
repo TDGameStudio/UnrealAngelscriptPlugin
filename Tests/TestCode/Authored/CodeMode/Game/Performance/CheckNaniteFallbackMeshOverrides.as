@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit runtime StaticMeshComponents forced onto Nanite fallback proxies due to unsupported materials or runtime overrides.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-nanite-fallback-mesh-overrides
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-nanite-fallback-mesh-overrides
  * @summary Scans live UStaticMeshComponent instances to detect Nanite-authored meshes currently rendering via fallback proxy geometry.

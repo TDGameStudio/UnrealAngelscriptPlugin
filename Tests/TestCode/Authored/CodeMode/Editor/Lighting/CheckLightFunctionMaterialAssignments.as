@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits LightFunction material assignments across level lights for domain validity, fade distance, and shader cost.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:LightingBake
- *
- * check-light-function-material-assignments
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:LightingBake
  */
+
 /**
  * @begin check-light-function-material-assignments
  * @summary Scans all ALight actors with LightFunctionMaterial set to verify MD_LightFunction domain, non-zero fade distances, and instruction budgets.

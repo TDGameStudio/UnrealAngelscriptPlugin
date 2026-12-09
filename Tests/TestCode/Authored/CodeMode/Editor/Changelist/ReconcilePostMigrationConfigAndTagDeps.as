@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Reconciles GameplayTag and custom collision profile references inside freshly migrated assets against the receiving project's config definitions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- * @topic Cap:ClangAutoBind
- *
- * reconcile-post-migration-config-and-tag-deps
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:ClangAutoBind
  */
+
 /**
  * @begin reconcile-post-migration-config-and-tag-deps
  * @summary Inspects serialized GameplayTag and CollisionProfileName properties on migrated assets and flags entries absent from DefaultGameplayTags.ini or DefaultEngine.ini.

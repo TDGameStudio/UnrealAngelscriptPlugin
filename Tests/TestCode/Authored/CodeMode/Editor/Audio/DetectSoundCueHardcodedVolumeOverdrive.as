@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects SoundCues with excessive gain multipliers that risk digital clipping or muted zero-volume outputs.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AnimAudioNiagara
- * @topic Cap:ClangAutoBind
- *
- * detect-sound-cue-hardcoded-volume-overdrive
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara, Cap:ClangAutoBind
  */
+
 /**
  * @begin detect-sound-cue-hardcoded-volume-overdrive
  * @summary Inspects SoundCue VolumeMultiplier, Modulator VolumeMax, and Mixer InputVolume arrays for clipping or silent gain staging.

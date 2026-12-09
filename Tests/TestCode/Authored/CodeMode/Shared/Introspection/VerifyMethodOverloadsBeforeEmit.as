@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verifies bound method overload signatures for trace and actor spawning APIs using FAngelscriptApiSearch to prevent call ambiguity.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ApiSearch
- *
- * verify-method-overloads-before-emit
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ApiSearch
  */
+
 /**
  * @begin verify-method-overloads-before-emit
  * @summary Searches for LineTraceSingleByChannel and GetAllActorsOfClass overloads and reports parameter signatures in structured JSON.

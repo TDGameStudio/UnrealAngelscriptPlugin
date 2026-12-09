@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Uses sphere overlap queries around pickup spawn points to detect crowded or intersecting blocking geometry.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detect-overlap-crowding-around-pickups
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detect-overlap-crowding-around-pickups
  * @summary Runs OverlapMultiByChannel with an interaction sphere around PickupSpawn actors and flags excessive nearby colliders.

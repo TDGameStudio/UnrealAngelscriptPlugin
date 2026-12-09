@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Compares deformed USplineMeshComponent span lengths against source StaticMesh native lengths to flag texture stretching or squashing.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-spline-mesh-deformation-stretch
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-spline-mesh-deformation-stretch
  * @summary Calculates chord-to-mesh-length ratios across all USplineMeshComponent instances and flags stretches above 1.6x or compressions below 0.5x.

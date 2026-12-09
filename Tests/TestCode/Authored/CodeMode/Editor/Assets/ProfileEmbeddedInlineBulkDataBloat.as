@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits embedded inline bulk-data payloads via FPackageReader to identify assets whose ForceInlinePayload blocks bloat main .uasset sequential reads.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BulkData
- *
- * profile-embedded-inline-bulk-data-bloat
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BulkData
  */
+
 /**
  * @begin profile-embedded-inline-bulk-data-bloat
  * @summary Inspects FBulkDataInfo entries and EBulkDataFlags across /Game/ packages to flag inline bulk payloads exceeding 2 MB that should be moved to external .ubulk storage.

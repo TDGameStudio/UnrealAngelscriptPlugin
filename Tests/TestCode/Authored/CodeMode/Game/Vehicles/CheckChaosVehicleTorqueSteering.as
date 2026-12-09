@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Chaos Vehicle steering curves, Ackermann geometry, and differential torque splits to catch zero-steering or inverted drivetrain setups.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosVehicles
- *
- * check-chaos-vehicle-torque-steering
+ * @topic CodeMode, GameHost, Game, Vehicles, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosVehicles
  */
+
 /**
  * @begin check-chaos-vehicle-torque-steering
  * @summary Validates steering angle curve key ranges, front-rear torque split bounds, and differential types on active Chaos Vehicles.

@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Incrementally compiles only modified Blueprint assets in the active changelist and gates submission on compile errors.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:BPGraph
- * @topic Cap:ClangAutoBind
- *
- * gate-changelist-blueprint-clean-compile
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:BPGraph, Cap:ClangAutoBind
  */
+
 /**
  * @begin gate-changelist-blueprint-clean-compile
  * @summary Loads Blueprints touched by the active changelist, compiles each with FKismetEditorUtilities, and records error or warning diagnostics.

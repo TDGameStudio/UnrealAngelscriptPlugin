@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Projects every runtime pawn onto the active navigation mesh and flags stranded or vertically drifted pawns.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:Navigation
- *
- * check-off-nav-mesh-pawns
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:Navigation
  */
+
 /**
  * @begin check-off-nav-mesh-pawns
  * @summary Projects all APawn actors onto UNavigationSystemV1 to detect pawns off the navmesh or exceeding vertical drift tolerances.

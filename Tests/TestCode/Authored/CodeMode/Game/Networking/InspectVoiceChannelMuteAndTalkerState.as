@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspect UVoiceChannel active talker packets, remote mute lists, and per-connection voice bandwidth for stuck talkers.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-voice-channel-mute-and-talker-state
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-voice-channel-mute-and-talker-state
  * @summary Query UVoiceChannel and IOnlineVoice talker diagnostics to detect stuck open-mic streams or mute-list synchronization mismatches.

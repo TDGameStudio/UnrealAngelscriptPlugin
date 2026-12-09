@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits MetaSoundSource output channel format against 3D spatialization attenuation settings.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AnimAudioNiagara
- * @topic Cap:ClangAutoBind
- *
- * check-meta-sound-outputmat-vs-spatialization
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-meta-sound-outputmat-vs-spatialization
  * @summary Flags Stereo or multi-channel MetaSoundSource assets that use 3D spatialized attenuation under /Game/Audio/SFX.

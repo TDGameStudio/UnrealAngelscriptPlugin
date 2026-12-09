@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits Blueprint packages under /Game/Blueprints/ to ensure none hold direct hard dependencies on world map packages under /Game/Maps/.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-blueprint-to-map-illegal-references
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-blueprint-to-map-illegal-references
  * @summary Cross-references /Game/Blueprints/ dependencies against the set of World map packages to catch unintended level cook pull-ins.

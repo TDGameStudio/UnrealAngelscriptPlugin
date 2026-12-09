@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Scaffolds an RPG character stats sheet WidgetBlueprint with a 3D paper-doll preview slot, equipment sockets, primary attributes, and resistances.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * scaffold-character-stats-sheet-widget
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin scaffold-character-stats-sheet-widget
  * @summary Builds WBP_Menu_CharacterStats with a left character render-target doll, six gear slot borders, and a right attribute and resistance panel.

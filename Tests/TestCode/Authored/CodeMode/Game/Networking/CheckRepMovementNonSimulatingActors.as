@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit actors with bReplicateMovement enabled despite having non-simulating, static, and non-ticking roots.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-rep-movement-non-simulating-actors
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-rep-movement-non-simulating-actors
  * @summary Find replicated actors with bReplicateMovement enabled whose root component cannot move at runtime.

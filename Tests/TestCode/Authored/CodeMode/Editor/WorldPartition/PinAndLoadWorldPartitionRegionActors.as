@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Selects and pins world actors inside a target working volume for focused level editing.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * pin-and-load-wp-region-actors
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin pin-and-load-wp-region-actors
  * @summary Queries loaded actors in a landmark working region, selects them in the editor, and records the pinned region in session state.

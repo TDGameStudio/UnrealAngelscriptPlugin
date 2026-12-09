@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects leaked or stuck USmartObjectSubsystem slot reservations held beyond timeout without transitioning to occupied.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:SmartObjects
- *
- * detect-leaked-smart-object-reservations
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:SmartObjects
  */
+
 /**
  * @begin detect-leaked-smart-object-reservations
  * @summary Inspects active Claimed SmartObject slots and flags reservations exceeding maximum hold duration or lacking valid claimants.

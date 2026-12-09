@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit all runtime actors with ticking enabled and a zero tick interval, grouping counts by class and flagging over-budget classes.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * list-every-frame-tick-actors-by-class
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin list-every-frame-tick-actors-by-class
  * @summary Enumerates all AActors in the active world, filters every-frame tickers, aggregates counts per class, and reports classes exceeding the per-class threshold.

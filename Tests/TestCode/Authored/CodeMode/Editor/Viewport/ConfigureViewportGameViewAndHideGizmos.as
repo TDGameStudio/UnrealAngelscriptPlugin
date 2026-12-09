@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Switches the active editor viewport into clean Game View with editor gizmos and selection outlines hidden for unobstructed visual review.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * configure-viewport-game-view-and-hide-gizmos
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin configure-viewport-game-view-and-hide-gizmos
  * @summary Enables Game View and hides transform widgets and selection outlines on FLevelEditorViewportClient while storing prior state in session memory.

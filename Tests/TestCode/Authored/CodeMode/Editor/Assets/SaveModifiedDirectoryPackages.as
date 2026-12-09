@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Saves modified packages in /Game/Data/Balance/ using UEditorAssetSubsystem with dirty-only filtering and reports per-asset save outcomes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * save-modified-directory-packages
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin save-modified-directory-packages
  * @summary Iterates /Game/Data/Balance/ packages and invokes UEditorAssetSubsystem::SaveAsset with bOnlyIfIsDirty enabled, then validates directory save completion.

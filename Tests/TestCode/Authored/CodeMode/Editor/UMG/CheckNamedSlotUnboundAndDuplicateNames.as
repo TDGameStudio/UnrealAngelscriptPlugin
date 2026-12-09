@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit UNamedSlot widgets across UWidgetBlueprint inheritance chains to detect shadowed slot names and empty unexposed slots.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:UMGTreeInspect
- *
- * check-named-slot-unbound-and-duplicate-names
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-named-slot-unbound-and-duplicate-names
  * @summary Inspects UNamedSlot declarations in WidgetTree and parent WidgetBlueprints to flag shadowed slot names and unexposed slot configurations.

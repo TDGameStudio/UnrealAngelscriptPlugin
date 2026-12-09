@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits physics-simulating primitives for tiny tunneling-prone bounds, non-movable mobility, or disabled collision states.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-tiny-physics-simulating-meshes
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-tiny-physics-simulating-meshes
  * @summary Inspects every UPrimitiveComponent with IsSimulatingPhysics enabled and flags hazardous bounds radius, mobility, or collision mismatches.

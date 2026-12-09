@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Three-level nested TArray as a UPROPERTY is rejected.
- * @topic Containers
- *
- * NestedPropertyDeep
+ * @topic Containers, TArray, GameHost, CompileFail
  */
+
 /**
  * @begin NestedPropertyDeep
  * @summary Three-level nested TArray as a UPROPERTY is rejected.
- * @topic Containers
  */
 UCLASS()
 class UTArrayNestedPropertyDeepReject : UObject

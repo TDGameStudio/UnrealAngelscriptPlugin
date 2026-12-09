@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits FieldSystem actors for unnecessary per-frame ticking after one-shot impulses or anchor initialization have completed.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-field-system-tick-dormancy
+ * @topic CodeMode, GameHost, Game, Destruction, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-field-system-tick-dormancy
  * @summary Inspects tick enablement and tick intervals on actors owning UFieldSystemComponent instances to catch idle ticking field volumes.

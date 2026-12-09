@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects deep macro nesting and circular cross-references across Blueprint Macro Libraries.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * detect-macro-library-cross-dependency-cycles
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin detect-macro-library-cross-dependency-cycles
  * @summary Inspects UK2Node_MacroInstance graphs in Blueprint Macro Libraries to flag deep nesting chains and mutual library cycles.

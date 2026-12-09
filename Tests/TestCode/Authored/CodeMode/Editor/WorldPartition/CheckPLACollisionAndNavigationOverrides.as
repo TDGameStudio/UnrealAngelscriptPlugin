@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits collision profiles, overlap events, and navigation-affecting flags on ISM components inside APackedLevelActor assemblies.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-pla-collision-and-navigation-overrides
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-pla-collision-and-navigation-overrides
  * @summary Scans APackedLevelActor ISM components for unnecessary overlap events, physics simulation flags, or missing navigation flags on walkable architecture.

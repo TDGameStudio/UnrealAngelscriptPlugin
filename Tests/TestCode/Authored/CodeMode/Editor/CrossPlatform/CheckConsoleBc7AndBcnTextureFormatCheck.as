@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits console Texture2D compression formats for BC7, BC5, and BC1 efficiency, detecting wasteful RGBA8 or BC7 usage on opaque low-frequency masks.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:TexturePixelInspect
- *
- * check-console-bc7-and-bcn-texture-format-check
+ * @topic CodeMode, EditorHost, Editor, CrossPlatform, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
  */
+
 /**
  * @begin check-console-bc7-and-bcn-texture-format-check
  * @summary Evaluates /Game/Environment Texture2D assets for BC7 overuse on constant-alpha textures, non-BC5 normal maps, and 4K textures lacking virtual texturing.

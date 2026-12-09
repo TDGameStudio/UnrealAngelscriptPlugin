@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits and normalizes character material instance albedo tint vector parameters to stay within physically based luminance limits.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * batch-update-mat-inst-vector-parameter
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin batch-update-mat-inst-vector-parameter
  * @summary Reads BaseColorTint vector parameters on character material instances and clamps out-of-range PBR luminance values.

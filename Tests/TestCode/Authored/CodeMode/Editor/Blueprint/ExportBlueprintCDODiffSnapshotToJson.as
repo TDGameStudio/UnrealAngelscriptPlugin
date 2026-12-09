@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Exports a deterministic JSON snapshot of Blueprint CDO property diffs under /Game/Gameplay for CI regression tracking.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- *
- * export-blueprint-cdo-diff-snapshot-to-json
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
+
 /**
  * @begin export-blueprint-cdo-diff-snapshot-to-json
  * @summary Collects parent-relative CDO diffs across /Game/Gameplay Blueprints and saves a JSON baseline file under Saved/Reports.

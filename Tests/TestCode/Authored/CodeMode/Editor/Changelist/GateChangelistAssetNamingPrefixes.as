@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates asset naming prefixes for all added and modified packages in the active source control changelist.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:ClangAutoBind
- *
- * gate-changelist-asset-naming-prefixes
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:ClangAutoBind
  */
+
 /**
  * @begin gate-changelist-asset-naming-prefixes
  * @summary Queries the active changelist and checks each modified or added asset name against studio class-to-prefix naming rules.

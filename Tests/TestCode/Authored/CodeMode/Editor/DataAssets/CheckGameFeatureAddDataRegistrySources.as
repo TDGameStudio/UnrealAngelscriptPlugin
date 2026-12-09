@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UGameFeatureAction_DataRegistry and DataRegistrySource actions for broken registry references and mismatched backing tables.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GameFeaturesInspect
- *
- * check-game-feature-add-data-registry-sources
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GameFeaturesInspect
  */
+
 /**
  * @begin check-game-feature-add-data-registry-sources
  * @summary Validates UDataRegistry and UDataTable/UCurveTable soft references registered by GameFeature DataRegistry actions.

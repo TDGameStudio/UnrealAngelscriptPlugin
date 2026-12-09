@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UEnvQuery assets under /Game for empty Options arrays, null UEnvQueryGenerator entries, or generators missing an ItemType class.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EQSInspect
- *
- * check-eqs-missing-item-generators
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EQSInspect
  */
+
 /**
  * @begin check-eqs-missing-item-generators
  * @summary Inspects UEnvQuery::GetOptions() across all EQS assets to catch queries with zero options, null generators, or invalid generator ItemType classes.

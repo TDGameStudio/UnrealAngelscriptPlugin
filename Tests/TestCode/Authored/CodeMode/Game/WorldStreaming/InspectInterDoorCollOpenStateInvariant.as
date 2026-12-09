@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits interactive door actors to ensure their open or closed state tag agrees with their primitive mesh collision enabled state.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * inspect-inter-door-coll-open-state-invariant
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin inspect-inter-door-coll-open-state-invariant
  * @summary Checks InteractiveDoor actors tagged State:Open or State:Closed against UPrimitiveComponent collision enabled flags to catch invisible wall bugs.

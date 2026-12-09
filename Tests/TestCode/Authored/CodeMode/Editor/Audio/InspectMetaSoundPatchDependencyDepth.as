@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Traces MetaSoundPatch dependency chains from MetaSoundSource assets to detect deep nesting or circular references.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AnimAudioNiagara
- * @topic Cap:ClangAutoBind
- *
- * inspect-metasound-patch-dependency-depth
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara, Cap:ClangAutoBind
  */
+
 /**
  * @begin inspect-metasound-patch-dependency-depth
  * @summary Walks AssetRegistry package dependencies iteratively for MetaSound assets and flags patch nesting exceeding depth 4.

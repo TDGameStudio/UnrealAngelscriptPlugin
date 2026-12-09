@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Computes projected screen-space radius of static mesh props around the active viewport camera to identify distant tiny meshes lacking cull distances.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * measure-screen-space-size-of-hero-props
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin measure-screen-space-size-of-hero-props
  * @summary Evaluates ComputeBoundsScreenSize for nearby AStaticMeshActor instances from the active viewport camera and flags sub-pixel props without cull distance.

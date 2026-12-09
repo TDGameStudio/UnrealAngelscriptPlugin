@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Clamps extreme pitch variation bounds on SoundNodeModulator nodes across SFX SoundCues to prevent resampling artifacts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AnimAudioNiagara
- * @topic Cap:ClangAutoBind
- *
- * batch-normalize-sound-cue-subtitles-and-pitch-limits
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara, Cap:ClangAutoBind
  */
+
 /**
  * @begin batch-normalize-sound-cue-subtitles-and-pitch-limits
  * @summary Clamps USoundNodeModulator PitchMin and PitchMax to [0.5, 2.0] and fixes inverted pitch ranges on /Game/Audio/SFX SoundCues.

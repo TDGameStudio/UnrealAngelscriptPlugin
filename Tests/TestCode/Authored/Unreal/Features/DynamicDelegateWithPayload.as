@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary FAngelscriptDelegateWithPayload bind, payload forwarding, rebind, and ExecuteIfBound.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, Features, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin payload-delegate-lifecycle
  * @summary Verify FAngelscriptDelegateWithPayload with no payload, int32 payload, rebind replacement, and reset.

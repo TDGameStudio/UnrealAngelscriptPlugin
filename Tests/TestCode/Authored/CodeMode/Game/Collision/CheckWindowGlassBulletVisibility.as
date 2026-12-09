@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits window pane actors by comparing visibility and dynamic projectile channel trace responses across each pane.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-window-glass-bullet-visibility
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-window-glass-bullet-visibility
  * @summary Fires both ECC_Visibility and ECC_WorldDynamic traces through WindowPane actors to verify glazing collision rules.

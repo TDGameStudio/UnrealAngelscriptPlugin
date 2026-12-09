@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Enumerates bound UE enum symbols and numeric values via FAngelscriptApiSearch for schema-safe query construction.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ApiSearch
- *
- * inspect-enum-values-and-flags-via-api-search
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ApiSearch
  */
+
 /**
  * @begin inspect-enum-values-and-flags-via-api-search
  * @summary Queries EWorldType, ENetMode, and ECollisionChannel enumerators from AngelScript bindings and emits a structured symbol table.

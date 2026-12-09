@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Finds orphaned SoundWave assets under /Game/Audio that have zero hard or soft package referencers.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * find-orphaned-unreferenced-sound-waves
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin find-orphaned-unreferenced-sound-waves
  * @summary Queries AssetRegistry referencers for SoundWave packages and reports unreferenced cleanup candidates.

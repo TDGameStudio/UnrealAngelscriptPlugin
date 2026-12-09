@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Post-process component volume settings, blendables, and decal component configuration bindings.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, LightingAndRendering, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin post-process-component-properties-and-blendable
  * @summary Configuring priority, blend weight, blend radius, enabled and unbound flags, and blendables updates post-process state.
@@ -66,6 +65,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin post-process-settings-override-fields
  * @summary Assigning white temperature, bloom, auto exposure, vignette, depth of field, and motion blur settings persists on post-process settings.
@@ -130,6 +130,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin decal-component-fade-sort-color-and-material
  * @summary Configuring fade-in, fade-out, sort order, decal color, and decal material updates decal component state accurately.

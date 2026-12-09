@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verify player checkpoint state parity across save-and-reload steps using CodeMode session state storage for transform and tag comparison.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SessionState
- *
- * verify-save-cross-session-parity
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionState
  */
+
 /**
  * @begin verify-save-cross-session-parity
  * @summary Captures the local player pawn transform and tag signature into CodeMode::SessionSet on first run and verifies exact reload parity on second run.

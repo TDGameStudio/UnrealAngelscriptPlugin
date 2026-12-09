@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits WaterBodyIsland and WaterBodyExclusionVolume placement against owning ocean or lake bounds.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- * @topic Cap:WaterSystem
- *
- * check-water-body-island-exclusion-overlap
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:WaterSystem
  */
+
 /**
  * @begin check-water-body-island-exclusion-overlap
  * @summary Verifies that WaterBodyIsland and WaterBodyExclusionVolume actors overlap an Ocean or Lake WaterBody and contain non-degenerate closed spline shapes.

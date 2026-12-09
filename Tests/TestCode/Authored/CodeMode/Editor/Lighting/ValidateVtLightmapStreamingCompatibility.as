@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Virtual Texture Lightmap CVar alignment and built lightmap texture streaming pools in the active level.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:LightingBake
- *
- * validate-vt-lightmap-streaming-compatibility
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:LightingBake
  */
+
 /**
  * @begin validate-vt-lightmap-streaming-compatibility
  * @summary Compares r.VirtualTexturedLightmaps against baked UMapBuildDataRegistry lightmap texture virtual-streaming flags to detect mismatched bakes.

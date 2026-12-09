@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Verify UKismetStringTableLibrary read-only queries and UKismetInternationalizationLibrary culture inspection without disk I/O or global culture mutation.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, SystemAndUtilities, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin string-table-library-queries
  * @summary Verify UKismetStringTableLibrary registered table enumeration and missing-table/entry lookup behavior.
@@ -52,6 +51,7 @@ int VerifyGroup()
 	return 0;
 }
 /** @end */
+
 /**
  * @begin internationalization-library-read-only-queries
  * @summary Verify UKismetInternationalizationLibrary read-only culture, language, locale, native culture, and display name queries.

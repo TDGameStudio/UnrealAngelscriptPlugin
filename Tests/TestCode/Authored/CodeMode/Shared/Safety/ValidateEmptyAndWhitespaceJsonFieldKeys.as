@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Validates JSON serialization of empty strings, whitespace-only values, punctuation keys, and zero-length arrays.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:JsonUnicodeRoundTrip
- *
- * validate-empty-and-whitespace-json-field-keys
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:JsonUnicodeRoundTrip
  */
+
 /**
  * @begin validate-empty-and-whitespace-json-field-keys
  * @summary Populates an FJsonObject with empty strings, whitespace variants, and empty arrays to verify schema stability.

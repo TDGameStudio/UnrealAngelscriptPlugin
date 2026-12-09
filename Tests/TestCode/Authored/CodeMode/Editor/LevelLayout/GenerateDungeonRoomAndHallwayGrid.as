@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Generates a deterministic dungeon room-and-hallway blockout grid with carved L-shaped connecting corridors.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:EditorLevelEditing
- *
- * generate-dungeon-room-and-hallway-grid
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:EditorLevelEditing
  */
+
 /**
  * @begin generate-dungeon-room-and-hallway-grid
  * @summary Carves four non-overlapping rectangular rooms and connecting L-shaped hallways into a 16x16 dungeon tilemap and spawns floor and perimeter wall actors.

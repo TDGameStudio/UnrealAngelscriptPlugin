@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Discover all Blueprint CDOs derived from APawn via IAssetRegistry::GetBlueprintCDOsByParentClass and audit default tick and replication settings.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * discover-blueprint-cdos-by-actor-parent
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin discover-blueprint-cdos-by-actor-parent
  * @summary Query APawn Blueprint CDOs and report their class paths, replication flags, and PrimaryActorTick enabled defaults.

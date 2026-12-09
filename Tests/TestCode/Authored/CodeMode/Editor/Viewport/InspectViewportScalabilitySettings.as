@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Reads active rendering scalability and screen percentage console variables to verify viewport preview parity against target quality tiers.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-viewport-scalability-settings
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-viewport-scalability-settings
  * @summary Queries r.ScreenPercentage and scalability group CVars via FConsoleVariable to flag non-100 percent preview scaling or mismatched quality tiers.

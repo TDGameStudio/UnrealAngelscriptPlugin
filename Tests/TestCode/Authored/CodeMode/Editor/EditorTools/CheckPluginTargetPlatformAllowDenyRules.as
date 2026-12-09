@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits enabled plugin PlatformAllowList and PlatformDenyList rules against target shipping platforms to prevent unintended platform exposure.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * check-plugin-target-platform-allow-deny-rules
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-plugin-target-platform-allow-deny-rules
  * @summary Verifies that desktop-only and experimental plugins exclude console and mobile targets via PlatformAllowList or PlatformDenyList.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates queued Chaos FieldSystem strain and force magnitudes to detect NaN, infinite, or runaway impulse values before solver instability.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosFieldSystem
- *
- * validate-field-system-strain-and-force-magnitudes
+ * @topic CodeMode, GameHost, Game, Destruction, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosFieldSystem
  */
+
 /**
  * @begin validate-field-system-strain-and-force-magnitudes
  * @summary Evaluates pending Chaos field node outputs across active UFieldSystemComponent instances for non-finite or extreme impulse magnitudes.

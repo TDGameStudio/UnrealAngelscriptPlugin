@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Evaluates the live blended post-process volume stack at the active player camera location to detect unexpected exposure or color overrides.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:LightingAndVolumes
- *
- * check-active-post-proc-volume-blend-res-camera
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:LightingAndVolumes
  */
+
 /**
  * @begin check-active-post-proc-volume-blend-res-camera
  * @summary Calls PostProcessDebug::EvaluateBlendedVolumesAtLocation at each player camera position to verify winning priority and final exposure bias.

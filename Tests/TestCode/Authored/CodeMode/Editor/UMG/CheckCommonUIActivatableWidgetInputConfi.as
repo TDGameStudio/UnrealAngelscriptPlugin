@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit CommonUI activatable widget blueprints for activation focus support, back-handler flags, and input configuration consistency.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:UMGTreeInspect
- *
- * check-common-ui-activatable-widget-input-confi
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-common-ui-activatable-widget-input-confi
  * @summary Inspects UCommonActivatableWidget CDOs and Blueprints to verify activation focus flags and back-action handling consistency.

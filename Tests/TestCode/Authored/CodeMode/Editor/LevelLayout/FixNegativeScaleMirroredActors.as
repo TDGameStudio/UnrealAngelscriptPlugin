@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects and repairs level actors with negative scale axes that invert triangle winding and physics hulls.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * fix-negative-scale-mirrored-actors
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin fix-negative-scale-mirrored-actors
  * @summary Scans all actors in the world for negative X, Y, or Z scale components, restores positive magnitudes, and flags inverted handedness.

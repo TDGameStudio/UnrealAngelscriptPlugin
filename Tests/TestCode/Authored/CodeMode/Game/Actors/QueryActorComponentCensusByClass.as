@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Builds a world-wide census of every UActorComponent grouped by class name and flags actors with heavy component counts.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * query-actor-component-census-by-class
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin query-actor-component-census-by-class
  * @summary Enumerates all UActorComponent instances across every actor in the current world and emits per-class counts plus heavy-actor alerts.

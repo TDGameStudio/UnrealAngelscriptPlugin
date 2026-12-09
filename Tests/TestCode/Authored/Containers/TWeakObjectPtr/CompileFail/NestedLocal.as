@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary TWeakObjectPtr of another TWeakObjectPtr is rejected as a nested container.
- * @topic Containers
- *
- * NestedLocal
+ * @topic Containers, TWeakObjectPtr, GameHost, CompileFail
  */
+
 /**
  * @begin NestedLocal
  * @summary TWeakObjectPtr of another TWeakObjectPtr is rejected as a nested container.
- * @topic Containers
  */
 void NestedLocal()
 {

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits the persistent level for actor bloat, primitive component counts, and tick-enabled actors that stay permanently resident across streaming transitions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-stream-bounds-always-loaded-level-budget
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-stream-bounds-always-loaded-level-budget
  * @summary Isolates actors owned by World.GetPersistentLevel() and measures actor count, primitive component count, and ticking actor count against persistent-level budgets.

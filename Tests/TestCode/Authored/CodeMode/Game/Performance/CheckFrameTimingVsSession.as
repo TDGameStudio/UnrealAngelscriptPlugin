@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detect multi-thread frame timing regressions by comparing current GameThread, RenderThread, RHIThread, and GPU times against session baselines.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:RuntimeDeepDebug
- *
- * check-frame-timing-vs-session
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-frame-timing-vs-session
  * @summary Persists or compares PerfDebug::GetFrameTimings metrics in CodeMode session storage and flags any pipeline stage regressing over 15 percent.

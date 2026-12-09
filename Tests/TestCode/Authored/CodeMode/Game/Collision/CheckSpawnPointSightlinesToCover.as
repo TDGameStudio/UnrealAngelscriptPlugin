@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Traces eye-height sightlines from spawn points to tactical cover nodes to expose unobstructed spawn-camping lanes.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-spawn-point-sightlines-to-cover
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-spawn-point-sightlines-to-cover
  * @summary Casts visibility line traces between PlayerStart actors and CoverNode tagged actors at eye height to flag exposed sightlines.

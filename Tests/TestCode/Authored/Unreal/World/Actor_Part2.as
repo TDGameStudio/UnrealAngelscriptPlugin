@@ -1,13 +1,11 @@
 /**
- * @version v1
  * @summary Actor fixture suite part 2 split from Actor.as.
- * @topic Unreal
- * @topic World
+ * @topic Unreal, World, GameHost, Positive
  */
+
 /**
  * @begin cross-call
  * @summary Two script actors where one calls a UFUNCTION on the other from its Tick. C++ assigns the target and ticks, then verifies the callee's count. Nothing happens until the target has been assigned.
- * @topic Actor
  */
 UCLASS()
 class ATestActorCrossCallB : AActor
@@ -15,29 +13,14 @@ class ATestActorCrossCallB : AActor
 	UPROPERTY()
 	int EventCallCount = 0;
 
-	/**
-	 * Count each call received from the other actor.
-	 *
-	 * @Kind Action
-	 * @Covers Actor.CrossCall
-	 * @Inputs none
-	 * @Return EventCallCount incremented once per call
-	 */
+	// Count each call received from the other actor.
 	UFUNCTION()
 	void ReceiveCallFromA()
 	{
 		EventCallCount += 1;
 	}
 
-	/**
-	 * Observe that a locally constructed callee has received no calls.
-	 *
-	 * @Kind Observe
-	 * @Covers Actor.CrossCall
-	 * @Inputs a callee that has not been called
-	 * @Return true when EventCallCount is 0
-	 * @Boundary local construct
-	 */
+	// Observe that a locally constructed callee has received no calls.
 	UFUNCTION()
 	bool DefaultZero()
 	{
@@ -51,15 +34,7 @@ class ATestActorCrossCallA : AActor
 	UPROPERTY()
 	ATestActorCrossCallB TargetActor;
 
-	/**
-	 * WorldStory: each Tick calls into the target actor.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Actor.CrossCall
-	 * @Inputs the frame delta and the assigned target actor
-	 * @Return one ReceiveCallFromA call per tick once the target is set
-	 * @Param DeltaTime the frame delta
-	 */
+	// WorldStory: each Tick calls into the target actor.
 	UFUNCTION(BlueprintOverride)
 	void Tick(float DeltaTime)
 	{
@@ -69,15 +44,7 @@ class ATestActorCrossCallA : AActor
 		}
 	}
 
-	/**
-	 * Observe that a locally constructed caller has no target assigned.
-	 *
-	 * @Kind Observe
-	 * @Covers Actor.CrossCall
-	 * @Inputs a caller whose target has not been assigned
-	 * @Return true when TargetActor is null
-	 * @Boundary null target
-	 */
+	// Observe that a locally constructed caller has no target assigned.
 	UFUNCTION()
 	bool DefaultNullTarget()
 	{
@@ -85,10 +52,10 @@ class ATestActorCrossCallA : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin default-values
  * @summary A default tick interval applied at instance construction. C++ spawns the actor and verifies the interval. The sibling keeps the engine default interval, so the two together separate "the default was applied" from "the.
- * @topic Actor
  */
 UCLASS()
 class ATestActorDefaultValues : AActor
@@ -99,14 +66,9 @@ class ATestActorDefaultValues : AActor
 	}
 }
 
-/**
+/*
  * The sibling that keeps the engine default interval, which is the boundary C++
  * compares the overridden interval against.
- *
- * @Covers Actor.DefaultValues
- * @Inputs none
- * @Return an actor with no tick interval override
- * @Boundary engine default interval
  */
 UCLASS()
 class ATestActorDefaultValuesUnreplicated : AActor
@@ -117,10 +79,10 @@ class ATestActorDefaultValuesUnreplicated : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin destroy-lifecycle-order
  * @summary The EndPlay and Destroyed overrides recording the order in which the engine ran them when the actor was destroyed. C++ verifies both counts and the relative order. Nothing is recorded until the actor is destroyed.
- * @topic Actor
  */
 UCLASS()
 class ATestActorDestroyLifecycleOrder : AActor
@@ -140,15 +102,7 @@ class ATestActorDestroyLifecycleOrder : AActor
 	UPROPERTY()
 	int DestroyedOrder = 0;
 
-	/**
-	 * WorldStory: EndPlay counts the call and claims the next order token.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Actor.DestroyLifecycleOrder
-	 * @Inputs the end play reason supplied by the engine
-	 * @Return EndPlayCallCount incremented and EndPlayOrder set to the claimed token
-	 * @Param Reason why the actor is ending play
-	 */
+	// WorldStory: EndPlay counts the call and claims the next order token.
 	UFUNCTION(BlueprintOverride)
 	void EndPlay(EEndPlayReason Reason)
 	{
@@ -157,14 +111,7 @@ class ATestActorDestroyLifecycleOrder : AActor
 		EndPlayOrder = NextOrder;
 	}
 
-	/**
-	 * WorldStory: Destroyed counts the call and claims the next order token.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Actor.DestroyLifecycleOrder
-	 * @Inputs none
-	 * @Return DestroyedCallCount incremented and DestroyedOrder set to the claimed token
-	 */
+	// WorldStory: Destroyed counts the call and claims the next order token.
 	UFUNCTION(BlueprintOverride)
 	void Destroyed()
 	{
@@ -173,15 +120,7 @@ class ATestActorDestroyLifecycleOrder : AActor
 		DestroyedOrder = NextOrder;
 	}
 
-	/**
-	 * Observe that a locally constructed actor has recorded nothing.
-	 *
-	 * @Kind Observe
-	 * @Covers Actor.DestroyLifecycleOrder
-	 * @Inputs an actor that has not been destroyed
-	 * @Return true when both counts and all three order fields are 0
-	 * @Boundary local construct
-	 */
+	// Observe that a locally constructed actor has recorded nothing.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -205,10 +144,10 @@ class ATestActorDestroyLifecycleOrder : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin handle-destroy-actor-invalidates-reference
  * @summary An actor handle invalidated by DestroyActor. C++ verifies DestroyCalled and InvalidAfterDestroy by path. The CSV NegativeDiagnostic label is a heuristic: the method is a lifecycle oracle, not a compile failure. A missing.
- * @topic Actor
  */
 UCLASS()
 class ACoverageHandleDestroyActor : AActor
@@ -222,14 +161,9 @@ class ACoverageHandleDestroyActor : AActor
 	UPROPERTY()
 	bool InvalidAfterDestroy = false;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay spawns a victim, destroys it, then records that the handle
 	 * went invalid.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Actor.HandleDestroyActorInvalidatesReference
-	 * @Inputs none
-	 * @Return DestroyCalled true once the victim was destroyed; InvalidAfterDestroy true once
 	 * the handle no longer resolves
 	 */
 	UFUNCTION(BlueprintOverride)
@@ -244,15 +178,7 @@ class ACoverageHandleDestroyActor : AActor
 		InvalidAfterDestroy = !IsValid(Victim);
 	}
 
-	/**
-	 * Observe that a locally constructed actor has destroyed nothing.
-	 *
-	 * @Kind Observe
-	 * @Covers Actor.HandleDestroyActorInvalidatesReference
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when the victim is null, DestroyCalled is clear and InvalidAfterDestroy is clear
-	 * @Boundary local construct
-	 */
+	// Observe that a locally constructed actor has destroyed nothing.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -268,10 +194,10 @@ class ACoverageHandleDestroyActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin interface-bound-methods
  * @summary AActor bound methods exercised before and after BeginPlay, plus the instigator pair. C++ runs the three entrypoints on the spawned actor and expects 1 from each. The null instigator pair is the empty vector that still.
- * @topic Actor
  */
 UCLASS()
 class ATestActorInterfaceBoundMethods : AActor
@@ -279,14 +205,9 @@ class ATestActorInterfaceBoundMethods : AActor
 	UPROPERTY(DefaultComponent, RootComponent)
 	USceneComponent RootScene;
 
-	/**
+	/*
 	 * Exercise the bound methods that must already work before BeginPlay has run, then
 	 * mutate the scale and tick interval.
-	 *
-	 * @Kind Observe
-	 * @Covers Actor.InterfaceBoundMethods
-	 * @Inputs none
-	 * @Return 1 on success; 10 through 70 naming the step that failed
 	 */
 	UFUNCTION()
 	int CheckBeforeBeginPlay()
@@ -327,17 +248,7 @@ class ATestActorInterfaceBoundMethods : AActor
 		return 1;
 	}
 
-	/**
-	 * Confirm that the instigator pair matches what the caller supplies.
-	 *
-	 * @Kind Observe
-	 * @Covers Actor.InterfaceBoundMethods
-	 * @Inputs the expected instigator pawn and controller
-	 * @Return 1 on success; 100 or 110 naming the step that failed
-	 * @Param BaselinePawn the pawn the instigator is expected to be, or null for unset
-	 * @Param BaselineController the controller expected, or null for unset
-	 * @Boundary null instigator pair
-	 */
+	// Confirm that the instigator pair matches what the caller supplies.
 	UFUNCTION()
 	int CheckInstigator(APawn BaselinePawn, AController BaselineController)
 	{
@@ -353,14 +264,7 @@ class ATestActorInterfaceBoundMethods : AActor
 		return 1;
 	}
 
-	/**
-	 * Exercise the bound methods that only hold once BeginPlay has run.
-	 *
-	 * @Kind Observe
-	 * @Covers Actor.InterfaceBoundMethods
-	 * @Inputs none
-	 * @Return 1 on success; 80 or 90 naming the step that failed
-	 */
+	// Exercise the bound methods that only hold once BeginPlay has run.
 	UFUNCTION()
 	int CheckAfterBeginPlay()
 	{
@@ -376,15 +280,7 @@ class ATestActorInterfaceBoundMethods : AActor
 		return 1;
 	}
 
-	/**
-	 * Observe that the instigator check passes when both native instigators are unset.
-	 *
-	 * @Kind Observe
-	 * @Covers Actor.InterfaceBoundMethods
-	 * @Inputs no instigator pawn and no instigator controller
-	 * @Return CheckInstigator(nullptr, nullptr), expected to be 1
-	 * @Boundary null instigator pair
-	 */
+	// Observe that the instigator check passes when both native instigators are unset.
 	UFUNCTION()
 	int NullInstigatorReturnsOne()
 	{
@@ -392,10 +288,10 @@ class ATestActorInterfaceBoundMethods : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin interface-spawn-and-query
  * @summary Every spawn syntax followed by the three GetAllActorsOfClass query shapes. C++ runs the entrypoint and expects 1. The spawned class carries a tag and a default marker so both the class and tag queries can resolve it.
- * @topic Actor
  */
 UCLASS()
 class ATestActorInterfaceSpawned : AActor
@@ -415,14 +311,7 @@ class ATestActorInterfaceSpawned : AActor
 UCLASS()
 class ATestActorInterfaceSpawnAndQuery : AActor
 {
-	/**
-	 * Spawn through every supported syntax, then query the results by class and by tag.
-	 *
-	 * @Kind Observe
-	 * @Covers Actor.InterfaceSpawnAndQuery
-	 * @Inputs none
-	 * @Return 1 on success; 10 through 80 naming the step that failed
-	 */
+	// Spawn through every supported syntax, then query the results by class and by tag.
 	UFUNCTION()
 	int RunSpawnAndQuery()
 	{
@@ -502,10 +391,10 @@ class ATestActorInterfaceSpawnAndQuery : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin multiple-spawn-syntaxes-produce-valid-actors
  * @summary Positional, named-argument, deferred and TSubclassOf SpawnActor calls, each counted separately. C++ verifies all four counts by path. The deferred spawn also writes a tag onto the actor before finishing it.
- * @topic Actor
  */
 UCLASS()
 class AFunctionalSpawnTargetActor : AActor
@@ -529,14 +418,9 @@ class AFunctionalSpawnSourceActor : AActor
 	UPROPERTY()
 	int32 CastSpawnedCount = 0;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay spawns one target through each of the four supported
 	 * syntaxes and counts the ones that resolved.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Actor.MultipleSpawnSyntaxesProduceValidActors
-	 * @Inputs none
-	 * @Return all four counts == 1
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -583,15 +467,7 @@ class AFunctionalSpawnSourceActor : AActor
 		}
 	}
 
-	/**
-	 * Observe that a locally constructed source has spawned nothing.
-	 *
-	 * @Kind Observe
-	 * @Covers Actor.MultipleSpawnSyntaxesProduceValidActors
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when all four counts are 0
-	 * @Boundary local construct
-	 */
+	// Observe that a locally constructed source has spawned nothing.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -611,10 +487,10 @@ class AFunctionalSpawnSourceActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin multi-spawn
  * @summary A BeginPlay override counted on every spawned instance. C++ spawns three instances and verifies each count reaches 1. The spawn is the C++ fixture oracle rather than a script-side SpawnActor.
- * @topic Actor
  */
 UCLASS()
 class ATestActorMultiSpawn : AActor
@@ -622,29 +498,14 @@ class ATestActorMultiSpawn : AActor
 	UPROPERTY()
 	int EventCallCount = 0;
 
-	/**
-	 * WorldStory: BeginPlay counts each dispatch on this instance.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Actor.MultiSpawn
-	 * @Inputs none
-	 * @Return EventCallCount == 1 on every spawned instance
-	 */
+	// WorldStory: BeginPlay counts each dispatch on this instance.
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
 		EventCallCount += 1;
 	}
 
-	/**
-	 * Observe that a locally constructed instance has not begun play.
-	 *
-	 * @Kind Observe
-	 * @Covers Actor.MultiSpawn
-	 * @Inputs an instance that has not begun play
-	 * @Return true when EventCallCount is 0
-	 * @Boundary local construct
-	 */
+	// Observe that a locally constructed instance has not begun play.
 	UFUNCTION()
 	bool DefaultZero()
 	{
@@ -652,10 +513,10 @@ class ATestActorMultiSpawn : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin pause-unpause-and-clear-transitions-are-observable
  * @summary A looping timer walked through set, pause, unpause and clear, with the paused state recorded after each transition. The CSV NegativeDiagnostic label is a heuristic: the method is a timer state-machine oracle, not a.
- * @topic Actor
  */
 UCLASS()
 class AFunctionalTimerActor : AActor
@@ -675,27 +536,15 @@ class AFunctionalTimerActor : AActor
 	UPROPERTY()
 	bool bAfterClearIsPaused = false;
 
-	/**
-	 * The callback the looping timer fires into.
-	 *
-	 * @Kind EventHandler
-	 * @Covers Actor.PauseUnpauseAndClearTransitionsAreObservable
-	 * @Inputs none
-	 * @Return nothing; the timer state machine is what the test observes
-	 */
+	// The callback the looping timer fires into.
 	UFUNCTION()
 	void NoopTimerCallback()
 	{
 	}
 
-	/**
+	/*
 	 * WorldStory: BeginPlay starts a looping timer, then records the paused state
 	 * after each of the pause, unpause and clear transitions.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Actor.PauseUnpauseAndClearTransitionsAreObservable
-	 * @Inputs none
-	 * @Return false, true, false, false in that order
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -713,15 +562,7 @@ class AFunctionalTimerActor : AActor
 		bAfterClearIsPaused = UKismetSystemLibrary::IsTimerPausedHandle(LoopingHandle);
 	}
 
-	/**
-	 * Observe that a locally constructed actor has recorded no timer state.
-	 *
-	 * @Kind Observe
-	 * @Covers Actor.PauseUnpauseAndClearTransitionsAreObservable
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when all four flags are clear
-	 * @Boundary local construct
-	 */
+	// Observe that a locally constructed actor has recorded no timer state.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -741,10 +582,10 @@ class AFunctionalTimerActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin pawn-controller-and-local-control-queries
  * @summary Controller and local-control queries on an unpossessed pawn, collected into one bitmask. C++ spawns the pawn and compares the mask with the native query results. Nothing is recorded until the query runs.
- * @topic Actor
  */
 UCLASS()
 class ACoverageNetworkingPawnControllerQueries : APawn
@@ -752,14 +593,9 @@ class ACoverageNetworkingPawnControllerQueries : APawn
 	UPROPERTY()
 	int LastQueriedMask = 0;
 
-	/**
+	/*
 	 * Collect the six controller and local-control states of an unpossessed pawn into
 	 * one bitmask.
-	 *
-	 * @Kind Observe
-	 * @Covers Actor.PawnControllerAndLocalControlQueries
-	 * @Inputs none
-	 * @Return the mask, with a bit per query that reports the unpossessed value
 	 */
 	UFUNCTION()
 	int QueryUnpossessedPawnControllerState()
@@ -795,15 +631,7 @@ class ACoverageNetworkingPawnControllerQueries : APawn
 		return Mask;
 	}
 
-	/**
-	 * Observe that a locally constructed pawn has not been queried.
-	 *
-	 * @Kind Observe
-	 * @Covers Actor.PawnControllerAndLocalControlQueries
-	 * @Inputs a pawn whose query has not run
-	 * @Return true when LastQueriedMask is 0
-	 * @Boundary local construct
-	 */
+	// Observe that a locally constructed pawn has not been queried.
 	UFUNCTION()
 	bool DefaultZero()
 	{
@@ -811,10 +639,10 @@ class ACoverageNetworkingPawnControllerQueries : APawn
 	}
 }
 /** @end */
+
 /**
  * @begin point-damage
  * @summary The PointDamage BlueprintOverride recording the amount, hit location and bone name. C++ applies point damage and verifies all four recorded values by path.
- * @topic Actor
  */
 UCLASS()
 class ATestActorPointDamage : AActor
@@ -831,24 +659,9 @@ class ATestActorPointDamage : AActor
 	UPROPERTY()
 	FName LastNameValue;
 
-	/**
+	/*
 	 * WorldStory: the point damage override records the amount, location and bone.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Actor.PointDamage
-	 * @Inputs the damage amount, its type, the hit geometry, the bone, the shot
 	 * direction, the instigator, the causer and the full hit result
-	 * @Return LastFloatValue 42, LastVectorValue (100, 200, 300), LastNameValue spine_01, EventCallCount 1
-	 * @Param Damage the amount of damage applied
-	 * @Param DamageType the type of damage applied
-	 * @Param HitLocation where the hit landed
-	 * @Param HitNormal the surface normal at the hit
-	 * @Param HitComponent the component that was hit
-	 * @Param BoneName the bone that was hit
-	 * @Param ShotFromDirection the direction the shot came from
-	 * @Param InstigatedBy the controller that instigated the damage
-	 * @Param DamageCauser the actor that caused the damage
-	 * @Param HitInfo the full hit result
 	 */
 	UFUNCTION(BlueprintOverride)
 	void PointDamage(float Damage, const UDamageType DamageType, FVector HitLocation,
@@ -862,15 +675,7 @@ class ATestActorPointDamage : AActor
 		EventCallCount += 1;
 	}
 
-	/**
-	 * Observe that a locally constructed actor has received no damage.
-	 *
-	 * @Kind Observe
-	 * @Covers Actor.PointDamage
-	 * @Inputs an actor that has not been damaged
-	 * @Return true when the count is 0, the value is 0, the vector is zero and the name is empty
-	 * @Boundary local construct
-	 */
+	// Observe that a locally constructed actor has received no damage.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -890,10 +695,10 @@ class ATestActorPointDamage : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin radial-damage
  * @summary The RadialDamage BlueprintOverride recording the amount and the blast origin. C++ applies radial damage and verifies the recorded values by path. The sphere root is sized in the class defaults.
- * @topic Actor
  */
 UCLASS()
 class UTestActorRadialDamageSphere : USphereComponent
@@ -920,20 +725,9 @@ class ATestActorRadialDamage : AActor
 		DamageSphere.SetSphereRadius(64.0f);
 	}
 
-	/**
+	/*
 	 * WorldStory: the radial damage override records the amount and the blast origin.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Actor.RadialDamage
-	 * @Inputs the damage amount, its type, the blast origin, the hit result, the
 	 * instigator and the causer
-	 * @Return LastFloatValue 24, LastVectorValue the actor location, EventCallCount 1
-	 * @Param DamageReceived the amount of damage applied
-	 * @Param DamageType the type of damage applied
-	 * @Param Origin where the blast originated
-	 * @Param HitInfo the full hit result
-	 * @Param InstigatedBy the controller that instigated the damage
-	 * @Param DamageCauser the actor that caused the damage
 	 */
 	UFUNCTION(BlueprintOverride)
 	void RadialDamage(float DamageReceived, const UDamageType DamageType, FVector Origin,
@@ -944,15 +738,7 @@ class ATestActorRadialDamage : AActor
 		EventCallCount += 1;
 	}
 
-	/**
-	 * Observe that a locally constructed actor has received no damage.
-	 *
-	 * @Kind Observe
-	 * @Covers Actor.RadialDamage
-	 * @Inputs an actor that has not been damaged
-	 * @Return true when the count is 0, the value is 0, the vector is zero and the sphere is null
-	 * @Boundary local construct
-	 */
+	// Observe that a locally constructed actor has received no damage.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -972,10 +758,10 @@ class ATestActorRadialDamage : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin receive-destroyed
  * @summary The Destroyed BlueprintOverride counting how many times the engine dispatched it. C++ verifies the count is 1 after the actor is destroyed.
- * @topic Actor
  */
 UCLASS()
 class ATestActorReceiveDestroyed : AActor
@@ -983,29 +769,14 @@ class ATestActorReceiveDestroyed : AActor
 	UPROPERTY()
 	int EventCallCount = 0;
 
-	/**
-	 * WorldStory: Destroyed counts each dispatch.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Actor.ReceiveDestroyed
-	 * @Inputs none
-	 * @Return EventCallCount == 1 after the actor is destroyed
-	 */
+	// WorldStory: Destroyed counts each dispatch.
 	UFUNCTION(BlueprintOverride)
 	void Destroyed()
 	{
 		EventCallCount += 1;
 	}
 
-	/**
-	 * Observe that a locally constructed actor has not been destroyed.
-	 *
-	 * @Kind Observe
-	 * @Covers Actor.ReceiveDestroyed
-	 * @Inputs an actor that has not been destroyed
-	 * @Return true when EventCallCount is 0
-	 * @Boundary local construct
-	 */
+	// Observe that a locally constructed actor has not been destroyed.
 	UFUNCTION()
 	bool DefaultZero()
 	{
@@ -1013,10 +784,10 @@ class ATestActorReceiveDestroyed : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin receive-end-play
  * @summary The EndPlay BlueprintOverride counting how many times the engine dispatched it. C++ verifies the count is 1 after a destroy or end of play.
- * @topic Actor
  */
 UCLASS()
 class ATestActorReceiveEndPlay : AActor
@@ -1024,30 +795,14 @@ class ATestActorReceiveEndPlay : AActor
 	UPROPERTY()
 	int EventCallCount = 0;
 
-	/**
-	 * WorldStory: EndPlay counts each dispatch.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Actor.ReceiveEndPlay
-	 * @Inputs the end play reason supplied by the engine
-	 * @Return EventCallCount == 1 after a destroy or end of play
-	 * @Param Reason why the actor is ending play
-	 */
+	// WorldStory: EndPlay counts each dispatch.
 	UFUNCTION(BlueprintOverride)
 	void EndPlay(EEndPlayReason Reason)
 	{
 		EventCallCount += 1;
 	}
 
-	/**
-	 * Observe that a locally constructed actor has not ended play.
-	 *
-	 * @Kind Observe
-	 * @Covers Actor.ReceiveEndPlay
-	 * @Inputs an actor that has not ended play
-	 * @Return true when EventCallCount is 0
-	 * @Boundary local construct
-	 */
+	// Observe that a locally constructed actor has not ended play.
 	UFUNCTION()
 	bool DefaultZero()
 	{
@@ -1055,10 +810,10 @@ class ATestActorReceiveEndPlay : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin receive-end-play-reason
  * @summary The EndPlay BlueprintOverride recording the reason it was given. C++ verifies the count and that the reason came through as Destroyed.
- * @topic Actor
  */
 UCLASS()
 class ATestActorReceiveEndPlayReason : AActor
@@ -1069,15 +824,7 @@ class ATestActorReceiveEndPlayReason : AActor
 	UPROPERTY()
 	EEndPlayReason LastReason = EEndPlayReason::Quit;
 
-	/**
-	 * WorldStory: EndPlay records the reason and counts the dispatch.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Actor.ReceiveEndPlayReason
-	 * @Inputs the end play reason supplied by the engine
-	 * @Return EventCallCount 1 and LastReason set to Destroyed
-	 * @Param Reason why the actor is ending play
-	 */
+	// WorldStory: EndPlay records the reason and counts the dispatch.
 	UFUNCTION(BlueprintOverride)
 	void EndPlay(EEndPlayReason Reason)
 	{
@@ -1085,15 +832,7 @@ class ATestActorReceiveEndPlayReason : AActor
 		EventCallCount += 1;
 	}
 
-	/**
-	 * Observe that a locally constructed actor keeps its declared defaults.
-	 *
-	 * @Kind Observe
-	 * @Covers Actor.ReceiveEndPlayReason
-	 * @Inputs an actor that has not ended play
-	 * @Return true when the count is 0 and the reason is still Quit
-	 * @Boundary declared defaults
-	 */
+	// Observe that a locally constructed actor keeps its declared defaults.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -1105,10 +844,10 @@ class ATestActorReceiveEndPlayReason : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin reset
  * @summary The OnReset override writing a new value and counting the dispatch. C++ verifies both by path. Nothing changes until the reset is requested.
- * @topic Actor
  */
 UCLASS()
 class ATestActorReset : AActor
@@ -1119,14 +858,7 @@ class ATestActorReset : AActor
 	UPROPERTY()
 	int ResetValue = 3;
 
-	/**
-	 * WorldStory: the reset override rewrites the value and counts the dispatch.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Actor.Reset
-	 * @Inputs none
-	 * @Return EventCallCount 1 and ResetValue 7
-	 */
+	// WorldStory: the reset override rewrites the value and counts the dispatch.
 	UFUNCTION(BlueprintOverride)
 	void OnReset()
 	{
@@ -1134,15 +866,7 @@ class ATestActorReset : AActor
 		EventCallCount += 1;
 	}
 
-	/**
-	 * Observe that a locally constructed actor keeps its declared defaults.
-	 *
-	 * @Kind Observe
-	 * @Covers Actor.Reset
-	 * @Inputs an actor that has not been reset
-	 * @Return true when the count is 0 and the value is still 3
-	 * @Boundary declared defaults
-	 */
+	// Observe that a locally constructed actor keeps its declared defaults.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -1154,22 +878,17 @@ class ATestActorReset : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin spawn-actor-invalid-class-throws-exception
  * @summary SpawnActor called with a null class, which must raise a script exception at runtime. C++ compiles this actor and then invokes the entrypoint expecting the exception, so this is a runtime exception oracle rather than a.
- * @topic Actor
  */
 UCLASS()
 class ATestActorSpawnInvalidClass : AActor
 {
-	/**
+	/*
 	 * The throwing entrypoint: SpawnActor with a null class raises at runtime. C++
 	 * invokes this and expects the exception; no observer calls it.
-	 *
-	 * @Kind Action
-	 * @Covers Actor.SpawnActorInvalidClassThrowsException
-	 * @Inputs none
-	 * @Return nothing; throws before it can return
 	 */
 	UFUNCTION()
 	void RunSpawnInvalidClassTest()
@@ -1178,10 +897,10 @@ class ATestActorSpawnInvalidClass : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin spawn-parameters-drive-transform-typed-and-deferred-spawns
  * @summary FActorSpawnParameters driving typed, deferred, world and persistent spawns. C++ verifies the result code is 1 after the owner, transform and tag checks. The deferred spawn writes a tag onto the actor before it is.
- * @topic Actor
  */
 UCLASS()
 class ASpawnParametersTargetActor : AActor
@@ -1199,14 +918,9 @@ class ASpawnParametersSourceActor : AActor
 	UPROPERTY()
 	int32 SpawnParametersResult = 0;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay spawns a target through each parameter-driven syntax,
 	 * checking the owner, the transform and the deferred tag write as it goes.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Actor.SpawnParametersDriveTransform
-	 * @Inputs none
-	 * @Return SpawnParametersResult 1 on success; 10 through 70 naming the step that failed
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -1270,15 +984,7 @@ class ASpawnParametersSourceActor : AActor
 		SpawnParametersResult = PersistentSpawned != nullptr && PersistentSpawned.GetOwner() == this ? 1 : 70;
 	}
 
-	/**
-	 * Observe that a locally constructed source has no result recorded.
-	 *
-	 * @Kind Observe
-	 * @Covers Actor.SpawnParametersDriveTransform
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when SpawnParametersResult is 0
-	 * @Boundary local construct
-	 */
+	// Observe that a locally constructed source has no result recorded.
 	UFUNCTION()
 	bool DefaultZero()
 	{
@@ -1286,10 +992,10 @@ class ASpawnParametersSourceActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin tick
  * @summary A Tick override counting dispatches and storing the last frame delta. C++ ticks the world manually and verifies the count and the delta.
- * @topic Actor
  */
 UCLASS()
 class ATestActorTick : AActor
@@ -1300,15 +1006,7 @@ class ATestActorTick : AActor
 	UPROPERTY()
 	float LastDeltaTime = 0.0f;
 
-	/**
-	 * WorldStory: Tick counts each dispatch and keeps the delta it was given.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Actor.Tick
-	 * @Inputs the frame delta
-	 * @Return EventCallCount at least 5 and LastDeltaTime greater than 0 after manual ticks
-	 * @Param DeltaTime the frame delta
-	 */
+	// WorldStory: Tick counts each dispatch and keeps the delta it was given.
 	UFUNCTION(BlueprintOverride)
 	void Tick(float DeltaTime)
 	{
@@ -1316,15 +1014,7 @@ class ATestActorTick : AActor
 		LastDeltaTime = DeltaTime;
 	}
 
-	/**
-	 * Observe that a locally constructed actor has not ticked.
-	 *
-	 * @Kind Observe
-	 * @Covers Actor.Tick
-	 * @Inputs an actor that has not been ticked
-	 * @Return true when the count is 0 and the delta is 0
-	 * @Boundary local construct
-	 */
+	// Observe that a locally constructed actor has not ticked.
 	UFUNCTION()
 	bool DefaultZero()
 	{
@@ -1336,10 +1026,10 @@ class ATestActorTick : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin tick-registered-dispatch
  * @summary A Tick override reached through the world tick manager rather than a manual tick. C++ dispatches a world tick and verifies the count and the delta.
- * @topic Actor
  */
 UCLASS()
 class ATestActorTickRegisteredDispatch : AActor
@@ -1350,15 +1040,9 @@ class ATestActorTickRegisteredDispatch : AActor
 	UPROPERTY()
 	float LastDeltaTime = 0.0f;
 
-	/**
+	/*
 	 * WorldStory: a world tick dispatch reaches this override, which counts it and
 	 * keeps the delta.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Actor.TickRegisteredDispatch
-	 * @Inputs the frame delta
-	 * @Return EventCallCount at least 1 and LastDeltaTime greater than 0 after a dispatch
-	 * @Param DeltaTime the frame delta
 	 */
 	UFUNCTION(BlueprintOverride)
 	void Tick(float DeltaTime)
@@ -1367,15 +1051,7 @@ class ATestActorTickRegisteredDispatch : AActor
 		LastDeltaTime = DeltaTime;
 	}
 
-	/**
-	 * Observe that a locally constructed actor has not ticked.
-	 *
-	 * @Kind Observe
-	 * @Covers Actor.TickRegisteredDispatch
-	 * @Inputs an actor that has not been ticked
-	 * @Return true when the count is 0 and the delta is 0
-	 * @Boundary local construct
-	 */
+	// Observe that a locally constructed actor has not ticked.
 	UFUNCTION()
 	bool DefaultZero()
 	{
@@ -1387,10 +1063,10 @@ class ATestActorTickRegisteredDispatch : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin timer-actor-destroy-stops-callbacks
  * @summary A looping timer on an actor, whose callbacks must stop once the actor is destroyed. C++ verifies the timer was active before the destroy and that the callback count stayed at zero throughout.
- * @topic Actor
  */
 UCLASS()
 class ACoverageTimerDestroyCleanupActor : AActor
@@ -1403,14 +1079,7 @@ class ACoverageTimerDestroyCleanupActor : AActor
 
 	FTimerHandle DestroyCleanupHandle;
 
-	/**
-	 * Count each timer callback and print the running total.
-	 *
-	 * @Kind EventHandler
-	 * @Covers Actor.TimerActorDestroyStopsCallbacks
-	 * @Inputs none
-	 * @Return CallbackCount incremented once per callback
-	 */
+	// Count each timer callback and print the running total.
 	UFUNCTION()
 	void CleanupCallback()
 	{
@@ -1418,14 +1087,7 @@ class ACoverageTimerDestroyCleanupActor : AActor
 		UKismetSystemLibrary::PrintString("CleanupCallback executed, count: " + CallbackCount, true, true, FLinearColor::LucBlue, 2.0f);
 	}
 
-	/**
-	 * WorldStory: BeginPlay starts the looping timer and records that it went active.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Actor.TimerActorDestroyStopsCallbacks
-	 * @Inputs none
-	 * @Return bTimerActiveBeforeDestroy true
-	 */
+	// WorldStory: BeginPlay starts the looping timer and records that it went active.
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
@@ -1433,15 +1095,7 @@ class ACoverageTimerDestroyCleanupActor : AActor
 		bTimerActiveBeforeDestroy = UKismetSystemLibrary::IsTimerActiveHandle(DestroyCleanupHandle);
 	}
 
-	/**
-	 * Observe that a locally constructed actor has no count and no timer state.
-	 *
-	 * @Kind Observe
-	 * @Covers Actor.TimerActorDestroyStopsCallbacks
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when the count is 0 and the flag is clear
-	 * @Boundary local construct
-	 */
+	// Observe that a locally constructed actor has no count and no timer state.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{

@@ -1,8 +1,6 @@
 /**
- * @version v1
  * @summary Covers UCheckBox state and delegate, UComboBoxString option management, and UComboBoxKey FName options.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, UMG, GameHost, Positive, UnrealApiGame
  */
 
 /**

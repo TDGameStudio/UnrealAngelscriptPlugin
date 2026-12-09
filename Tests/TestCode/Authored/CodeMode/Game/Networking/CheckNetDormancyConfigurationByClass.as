@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit NetDormancy settings across replicated actors and flag static actors left on DORM_Never.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-net-dormancy-configuration-by-class
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-net-dormancy-configuration-by-class
  * @summary Tally NetDormancy modes across all replicated actors and report non-moving actors that never go dormant.

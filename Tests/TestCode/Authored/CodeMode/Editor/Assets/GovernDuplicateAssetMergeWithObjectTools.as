@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects duplicate-named same-class assets across /Game/ and prepares a validated ObjectTools::ConsolidateObjects governance plan checking referencers and locks.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ObjectTools
- *
- * govern-duplicate-asset-merge-with-object-tools
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ObjectTools
  */
+
 /**
  * @begin govern-duplicate-asset-merge-with-object-tools
  * @summary Groups same-class duplicate asset names across /Game/, scores canonical survivors by 3-arg referencer count, and validates consolidation readiness for ObjectTools::ConsolidateObjects.

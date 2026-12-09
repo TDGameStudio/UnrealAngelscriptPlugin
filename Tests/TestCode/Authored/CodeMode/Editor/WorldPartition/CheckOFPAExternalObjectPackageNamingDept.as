@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits OFPA __ExternalActors__ and __ExternalObjects__ package paths for Windows MAX_PATH risk and oversized actor files.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AssetRegistryTags
- * @topic Cap:WorldPartitionStreaming
- *
- * check-ofpa-external-object-package-naming-dept
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AssetRegistryTags, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-ofpa-external-object-package-naming-dept
  * @summary Inspects OFPA external actor package path lengths and on-disk byte sizes to flag paths exceeding 210 characters or 2 MB per actor.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits UK2Node_DynamicCast nodes targeting heavy Blueprint classes that inflate hard-reference memory chains.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-heavy-dynamic-cast-hard-references
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-heavy-dynamic-cast-hard-references
  * @summary Scans Blueprint graphs for DynamicCast nodes targeting non-native Blueprint classes and measures their transitive dependency footprint.

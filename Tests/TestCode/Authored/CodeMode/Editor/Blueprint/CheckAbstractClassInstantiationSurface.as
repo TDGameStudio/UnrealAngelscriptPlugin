@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits abstract UClass definitions to detect orphaned abstract bases with zero concrete subclasses.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-abstract-class-instantiation-surface
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-abstract-class-instantiation-surface
  * @summary Scans loaded UClasses for abstract bases and verifies whether each has at least one concrete subclass.

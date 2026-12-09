@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits linear and angular damping values on simulating primitives to identify jitter-prone or over-damped rigid bodies.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:PhysicsRuntime
- *
- * check-linear-and-angular-damping
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsRuntime
  */
+
 /**
  * @begin check-linear-and-angular-damping
  * @summary Scans simulating primitive components for negative, zero, or excessively high linear and angular damping settings grouped by collision profile.

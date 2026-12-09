@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Inspect /Game package dependencies to detect unexpected cross-mount references into non-approved plugins or /Engine/Transient paths.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-plugin-cross-mount-references
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-plugin-cross-mount-references
  * @summary Check all /Game package dependencies and report external mount points outside /Game, /Engine, and /Script.

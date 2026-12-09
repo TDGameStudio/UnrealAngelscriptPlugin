@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates CoreRedirects PackageRedirects and PropertyRedirects targets against AssetRegistry packages and UClass FProperty definitions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:FPropertyBridge
- *
- * validate-core-redirects-package-and-property-targets
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:FPropertyBridge
  */
+
 /**
  * @begin validate-core-redirects-package-and-property-targets
  * @summary Checks that every PackageRedirect resolves to an existing package or script module and every PropertyRedirect target exists on its class.

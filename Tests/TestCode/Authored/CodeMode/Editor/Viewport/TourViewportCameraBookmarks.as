@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Tours all saved editor viewport camera bookmarks, measures travel distances between consecutive stops, and restores the original camera pose.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * tour-viewport-camera-bookmarks
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin tour-viewport-camera-bookmarks
  * @summary Iterates saved bookmarks on the active perspective FLevelEditorViewportClient, logs pose deltas, and restores the starting camera transform.

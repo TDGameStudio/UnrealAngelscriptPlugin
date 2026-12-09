@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits AAmbientSound actors in the current editor level for missing sound assets and duplicate overlapping placements.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-level-ambient-sound-actors-rad-overlap
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-level-ambient-sound-actors-rad-overlap
  * @summary Inspects all AAmbientSound actors in the active world to report null sound assignments and identical emitters within 200 cm.

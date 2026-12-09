@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary SetNum with a negative size throws Invalid negative Num.
- * @topic Containers
- *
- * SetNumNegative
+ * @topic Containers, TArray, GameHost, RuntimeFail
  */
+
 /**
  * @begin SetNumNegative
  * @summary SetNum with a negative size throws Invalid negative Num.
- * @topic Containers
  */
 void SetNumNegative()
 {

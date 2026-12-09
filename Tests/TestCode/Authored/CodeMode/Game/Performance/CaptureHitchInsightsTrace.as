@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Trigger an Unreal Insights ring-buffer trace snapshot automatically when frame timing exceeds the runtime hitch threshold.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * capture-hitch-insights-trace
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin capture-hitch-insights-trace
  * @summary Checks PerfDebug::GetFrameTimings against a 40 ms hitch threshold and calls TraceAuxiliary::WriteSnapshot when a hitch occurs.

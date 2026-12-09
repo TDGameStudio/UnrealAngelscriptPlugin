@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Parses DefaultEngine.ini for GameInstance, GameMode, and default map paths and verifies every referenced asset resolves in AssetRegistry.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- *
- * validate-default-game-ini-game-instance-and-modes
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
+
 /**
  * @begin validate-default-game-ini-game-instance-and-modes
  * @summary Extracts GameInstanceClass, GlobalDefaultGameMode, GameDefaultMap, and ServerDefaultMap from DefaultEngine.ini and validates asset existence.

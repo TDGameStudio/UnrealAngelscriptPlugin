@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects UI and icon RGBA textures via FTextureSource::LockMipReadOnly to detect unbled black or white transparent edge pixels causing alpha halos.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:TexturePixelInspect
- *
- * detect-premul-alpha-halos-ui-tex
+ * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
  */
+
 /**
  * @begin detect-premul-alpha-halos-ui-tex
  * @summary Checks transparent border pixels adjacent to opaque regions on /Game/UI textures for black or white color fringes during bilinear filtering.

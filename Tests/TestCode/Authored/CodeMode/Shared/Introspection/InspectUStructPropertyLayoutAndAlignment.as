@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects reflected UStruct sizes, alignment requirements, and property counts to surface oversized gameplay structs and padding waste.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- * @topic Cap:ClangAutoBind
- *
- * inspect-ustruct-property-layout-and-alignment
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:ClangAutoBind
  */
+
 /**
  * @begin inspect-ustruct-property-layout-and-alignment
  * @summary Queries registered UStruct layout metadata via Reflection::GetAllScriptStructs to measure structure size, alignment, and padding ratios.

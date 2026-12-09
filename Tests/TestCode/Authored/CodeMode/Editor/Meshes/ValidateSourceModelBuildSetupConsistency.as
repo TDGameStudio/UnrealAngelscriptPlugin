@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UStaticMesh source model build settings across environment assets for inconsistent normal, tangent, MikkTSpace, and degenerate-removal flags.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * validate-source-model-build-setup-consistency
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin validate-source-model-build-setup-consistency
  * @summary Inspects UStaticMesh::GetSourceModel(0).BuildSettings via Clang-bound C++ access and reports assets deviating from MikkTSpace and degenerate cleanup standards.

@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary UE aliases Find, FindLast, Reverse, and RemoveAll are not bound.
- * @topic Containers
- *
- * UnsupportedApiAliases
+ * @topic Containers, TArray, GameHost, CompileFail
  */
+
 /**
  * @begin UnsupportedApiAliases
  * @summary UE aliases Find, FindLast, Reverse, and RemoveAll are not bound.
- * @topic Containers
  */
 void UnsupportedApiAliases()
 {

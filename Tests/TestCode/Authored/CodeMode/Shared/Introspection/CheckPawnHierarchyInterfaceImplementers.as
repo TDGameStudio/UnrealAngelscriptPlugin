@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits registered APawn subclasses via ImplementsInterface to map which pawn classes implement engine navigation and gameplay interfaces.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EngineIntrospection
- *
- * check-pawn-hierarchy-interface-implementers
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EngineIntrospection
  */
+
 /**
  * @begin check-pawn-hierarchy-interface-implementers
  * @summary Iterates APawn subclasses and checks ImplementsInterface on each class default object against INavAgentInterface.

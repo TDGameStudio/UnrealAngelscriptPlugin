@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Aggregates on-disk package sizes across major content domain folders and flags any folder exceeding its megabyte budget.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * profile-directory-disk-size-budgets
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin profile-directory-disk-size-budgets
  * @summary Sums IAssetRegistry::GetPackageDiskSize for Characters, Environments, Cinematics, and Audio folders and compares each against its MB budget.

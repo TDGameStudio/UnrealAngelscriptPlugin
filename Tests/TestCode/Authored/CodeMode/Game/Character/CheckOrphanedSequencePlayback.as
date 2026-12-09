@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits ALevelSequenceActor players in the world for sequences stuck paused at end frame or retaining RestoreState locks.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:Sequencer
- * @topic Cap:RuntimeDeepDebug
- *
- * check-orphaned-sequence-playback
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:Sequencer, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-orphaned-sequence-playback
  * @summary Inspects all live ULevelSequencePlayer instances via SequencerDebug to catch paused-at-end cutscenes, leaked camera cuts, or active RestoreState overrides.

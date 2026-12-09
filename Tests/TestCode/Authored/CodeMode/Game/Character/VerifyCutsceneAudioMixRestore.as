@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits active USoundMix and submix dialogue-ducking overrides to catch permanently muffled audio buses after cutscene abort.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- * @topic Cap:RuntimeDeepDebug
- *
- * verify-cutscene-audio-mix-restore
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin verify-cutscene-audio-mix-restore
  * @summary Inspects FAudioDevice active SoundMix modifiers and submix volume overrides when no cutscene or dialogue is active.

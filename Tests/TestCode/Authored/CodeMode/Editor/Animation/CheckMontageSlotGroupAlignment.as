@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies AnimMontage slot tracks belong to registered skeleton slot groups and flags cross-group conflicts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-montage-slot-group-alignment
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-montage-slot-group-alignment
  * @summary Checks UAnimMontage SlotAnimTracks against USkeleton::GetSlotGroupName to catch unregistered slot names or mixed-group montages.

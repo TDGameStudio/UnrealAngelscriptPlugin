@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits SimpleConstructionScript component trees for excessive attachment depth, empty scene wrappers, and ticking SCS components.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * profile-simple-construction-script-tree-depth
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin profile-simple-construction-script-tree-depth
  * @summary Inspects SCS nodes via BlueprintAudit::GetSCSNodes to flag deep attachment chains and redundant SceneComponent nesting.

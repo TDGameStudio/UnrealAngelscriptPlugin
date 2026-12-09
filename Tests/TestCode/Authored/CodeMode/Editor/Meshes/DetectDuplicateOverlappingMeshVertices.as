@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects unwelded coincident vertices in FMeshDescription by hashing quantized millimeter-grid positions to flag vertex cache waste.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * detect-duplicate-overlapping-mesh-vertices
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin detect-duplicate-overlapping-mesh-vertices
  * @summary Quantizes vertex positions in LOD0 FMeshDescription to 0.1 cm buckets and reports meshes with a high ratio of coincident unwelded vertices.

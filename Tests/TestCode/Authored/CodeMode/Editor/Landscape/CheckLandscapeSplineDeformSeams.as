@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Samples landscape spline centerlines against actual terrain elevation to detect floating roads or buried deformation seams.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-landscape-spline-deform-seams
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-landscape-spline-deform-seams
  * @summary Compares ULandscapeSplineSegment interpolated centerline heights against ALandscapeProxy::GetHeightAtLocation to flag vertical gaps exceeding 15 cm.

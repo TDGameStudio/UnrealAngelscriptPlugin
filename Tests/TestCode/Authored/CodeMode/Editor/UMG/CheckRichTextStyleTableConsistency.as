@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Cross-checks RichTextBlock markup tags against their assigned FRichTextStyleRow DataTable for broken styles.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * check-rich-text-style-table-consistency
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-rich-text-style-table-consistency
  * @summary Cross-checks RichTextBlock markup tags against their assigned FRichTextStyleRow DataTable for broken styles.

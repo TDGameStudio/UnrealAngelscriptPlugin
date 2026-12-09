@@ -1,16 +1,11 @@
 /**
- * @version v1
  * @summary Method final is a live function modifier; class-level final is not.
- * @topic Language
- * @topic Inheritance
- *
- * final-method             // A method marked final can be called on its declaring class.
- * override-final-method    // An override may itself be marked final.
+ * @topic Language, Inheritance, CoreHost, Positive, JIT
  */
+
 /**
  * @begin final-method
  * @summary A method marked final can be called on its declaring class.
- * @topic Inheritance
  */
 class ABase
 {
@@ -26,10 +21,10 @@ int UseFinal()
 	return Object.Value();
 }
 /** @end */
+
 /**
  * @begin override-final-method
  * @summary An override may itself be marked final.
- * @topic Inheritance
  */
 class ABase
 {

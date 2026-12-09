@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Registers a batch of conditional non-blocking logpoints via UAngelscriptDebugToolset, polls their buffers, and cleans up every probe.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ToolsetDiagnostics
- *
- * register-and-poll-conditional-logpoint-batch
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ToolsetDiagnostics
  */
+
 /**
  * @begin register-and-poll-conditional-logpoint-batch
  * @summary Adds multiple conditional logpoints with UAngelscriptDebugToolset, collects buffered hit records per probe, and unregisters all IDs.

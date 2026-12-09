@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits WaterZone coverage over all WaterBody actors, render target VRAM resolution, and overlapping zone priority conflicts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WaterSystem
- *
- * check-water-zone-extent-tile-resolution
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WaterSystem
  */
+
 /**
  * @begin check-water-zone-extent-tile-resolution
  * @summary Validates that every WaterBody lies inside an AWaterZone, checks WaterInfoTexture render target resolution budgets, and detects tied OverlapPriority pairs.

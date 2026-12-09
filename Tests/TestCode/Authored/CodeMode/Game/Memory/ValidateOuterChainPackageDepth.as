@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Walk UObject outer chains on world actors and components to detect excessive outer depth or cross-world package ownership mismatches.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:CoreUObject
- *
- * validate-outer-chain-package-depth
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CoreUObject
  */
+
 /**
  * @begin validate-outer-chain-package-depth
  * @summary Traverses GetOuter() links from every actor and component, recording maximum chain depth and flagging outers outside the active world path.

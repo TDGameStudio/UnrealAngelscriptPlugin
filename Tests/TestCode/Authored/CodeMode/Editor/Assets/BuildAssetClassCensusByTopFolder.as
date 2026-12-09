@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Generate an asset class census across /Game grouped by top-level content module and asset class name for technical art dashboards.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * build-asset-class-census-by-top-folder
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin build-asset-class-census-by-top-folder
  * @summary Scan /Game via IAssetRegistry::GetAssetsByPath and tally asset counts by top-level folder and by AssetClassPath.

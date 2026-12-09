@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Walks UNiagaraGraph module stacks to flag emitters using expensive Grid2D, Grid3D, or NeighborGrid3D simulation stages without scalability gating.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-niagara-expensive-grid-simulation-modul
+ * @topic CodeMode, EditorHost, Editor, Niagara, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-niagara-expensive-grid-simulation-modul
  * @summary Detects Niagara emitters invoking fluid or neighbor grid data interfaces and reports grid resolution and scalability status.

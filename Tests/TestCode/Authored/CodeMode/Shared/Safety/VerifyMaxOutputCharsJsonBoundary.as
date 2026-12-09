@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Measures output payload growth near the MaxOutputChars boundary and reports exact character totals in structured JSON.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:OutputTruncation
- *
- * verify-max-output-chars-json-boundary
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:OutputTruncation
  */
+
 /**
  * @begin verify-max-output-chars-json-boundary
  * @summary Builds a deterministic 4096-character summary block for CodeMode::Emit while preserving compact metadata in SetResultJson.

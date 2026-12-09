@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits BlendSpace sample grids for missing animations, duplicate coordinates, and invalid axis bounds.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-blend-space-sample-grid-and-axis-ranges
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-blend-space-sample-grid-and-axis-ranges
  * @summary Inspects UBlendSpace sample entries and blend parameters to catch overlapping sample points, null sequences, and inverted axis ranges.

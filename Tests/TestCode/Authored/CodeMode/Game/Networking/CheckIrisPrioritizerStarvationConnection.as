@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Profile per-connection Iris prioritizer starvation queues to identify actors delayed beyond acceptable frame budgets.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-iris-prioritizer-starvation-connection
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-iris-prioritizer-starvation-connection
  * @summary Query per-connection UNetObjectPrioritizer wait-frame counters to pinpoint bandwidth-starved clients and neglected actors.

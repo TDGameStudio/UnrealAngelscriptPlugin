@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits GeometryCollection break, collision, removal, and crumbling notification flags to eliminate unnecessary event dispatch overhead.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosDestruction
- *
- * check-geom-collection-break-callbacks
+ * @topic CodeMode, GameHost, Game, Destruction, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosDestruction
  */
+
 /**
  * @begin check-geom-collection-break-callbacks
  * @summary Checks UGeometryCollectionComponent chaos event notification flags against actual delegate bindings to find wasted physics event dispatch.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Traverses UHLODLayer parent chains to detect circular parent references and non-monotonic cell size hierarchies.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-hlod-hierarchy-parent-chain-cycles
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-hlod-hierarchy-parent-chain-cycles
  * @summary Walks UHLODLayer::GetParentLayer() chains across all project HLOD layers to flag cycles, deep chains, or shrinking parent cell sizes.

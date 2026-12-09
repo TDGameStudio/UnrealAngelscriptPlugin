@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Diffs SCS ComponentTemplate instances against their native component class CDOs to measure per-component override density.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- * @topic Cap:BPGraph
- *
- * check-comp-template-prop-diff-against-class
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:BPGraph
  */
+
 /**
  * @begin check-comp-template-prop-diff-against-class
  * @summary Walks SCS nodes on Actor Blueprints and diffs each ComponentTemplate against its component class CDO to flag heavily customized templates.

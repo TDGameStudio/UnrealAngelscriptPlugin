@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary SetNumZeroed is not valid for FString.
- * @topic Containers
- *
- * SetNumZeroedNonPrimitive
+ * @topic Containers, TArray, GameHost, RuntimeFail
  */
+
 /**
  * @begin SetNumZeroedNonPrimitive
  * @summary SetNumZeroed is not valid for FString.
- * @topic Containers
  */
 void SetNumZeroedNonPrimitive()
 {

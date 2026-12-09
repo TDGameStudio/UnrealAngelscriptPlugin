@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Computes surface area, enclosed volume, and triangle-per-square-meter density to flag over-tessellated small clutter props.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GeometryScript
- *
- * compute-dynamic-mesh-area-and-density
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GeometryScript
  */
+
 /**
  * @begin compute-dynamic-mesh-area-and-density
  * @summary Evaluates GetMeshVolumeArea across clutter StaticMesh assets and flags meshes whose triangle density exceeds 25000 triangles per square meter.

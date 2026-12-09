@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits UInputMappingContext assets for null actions, invalid keys, empty contexts, and duplicate action-key pairs.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EnhancedInput
- *
- * check-input-map-context-unbound-invalid-keys
+ * @topic CodeMode, GameHost, Game, Input, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EnhancedInput
  */
+
 /**
  * @begin check-input-map-context-unbound-invalid-keys
  * @summary Iterates all UInputMappingContext assets using GetMappingCount and GetMapping to flag null actions, invalid keys, and exact duplicate mappings.

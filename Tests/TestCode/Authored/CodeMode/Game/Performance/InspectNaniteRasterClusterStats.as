@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit runtime Nanite hardware and software rasterization bin counts, visible clusters, and programmable rasterizer overhead.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-nanite-raster-cluster-stats
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-nanite-raster-cluster-stats
  * @summary Queries Nanite rasterizer stats from NaniteDebug to quantify HW vs SW cluster split and programmable WPO or masked bin pressure.

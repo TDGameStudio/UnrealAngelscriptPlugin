@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits engine TimecodeProvider, Genlock CustomTimeStep, and stage CineCamera alignment for Virtual Production sync readiness.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:VirtualProduction
- *
- * check-vp-stage-timecode-genlock-sync-readiness
+ * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:VirtualProduction
  */
+
 /**
  * @begin check-vp-stage-timecode-genlock-sync-readiness
  * @summary Inspects active engine TimecodeProvider and CustomTimeStep classes, verifies sync state, and checks frame rate parity with stage CineCameras.

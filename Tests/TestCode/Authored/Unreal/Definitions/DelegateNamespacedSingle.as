@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Single-cast delegate invoked from namespaced helper functions.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, Definitions, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin namespaced-single-delegate
  * @summary Bind and invoke a single-cast delegate targeting a namespaced function.

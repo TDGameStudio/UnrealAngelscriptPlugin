@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits USmartObjectDefinition slot entrance and exit annotations for missing entry points or excessive entrance offset distances.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:SmartObjectInspect
- *
- * check-so-slot-annotation-entrance-clearance
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:SmartObjectInspect
  */
+
 /**
  * @begin check-so-slot-annotation-entrance-clearance
  * @summary Inspects FSmartObjectSlotEntranceAnnotation entries across all USmartObjectDefinition slots to flag missing entry/exit annotations or offsets exceeding 300cm.

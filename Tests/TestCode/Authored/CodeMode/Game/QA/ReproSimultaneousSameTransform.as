@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Spawn multiple actors simultaneously at an identical world transform to verify valid transform initialization and absence of NaN corruption.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BugRepro
- *
- * repro-simultaneous-same-transform
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BugRepro
  */
+
 /**
  * @begin repro-simultaneous-same-transform
  * @summary Spawns a cluster of actors at an identical transform, measures resulting transforms for NaN or zero-scale corruption, and cleans up all spawned instances.

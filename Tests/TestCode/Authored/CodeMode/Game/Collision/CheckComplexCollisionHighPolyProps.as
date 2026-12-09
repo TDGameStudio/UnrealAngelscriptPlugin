@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Compares simple versus complex downward trace distances on hero props to flag overly coarse simple-collision hulls.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-complex-collision-high-poly-props
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-complex-collision-high-poly-props
  * @summary Runs paired bTraceComplex false and true line traces onto HeroProp actors and reports large simple-vs-complex hit divergence.

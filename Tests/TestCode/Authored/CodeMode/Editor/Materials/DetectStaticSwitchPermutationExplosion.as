@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects shader permutation explosions by counting static switch parameters on master materials and active switch combinations across instances.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * detect-static-switch-permutation-explosion
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin detect-static-switch-permutation-explosion
  * @summary Counts static switch and static component mask nodes per UMaterial to compute theoretical 2^N permutation counts and flag bloated masters.

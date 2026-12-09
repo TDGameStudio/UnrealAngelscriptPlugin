@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Searches bound global utility functions across Math, System, and Gameplay namespaces and aggregates hit counts per namespace.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ApiSearch
- *
- * discover-global-namespace-utility-functions
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ApiSearch
  */
+
 /**
  * @begin discover-global-namespace-utility-functions
  * @summary Queries EAngelscriptApiSearchKind::GlobalFunction for common trace, math, and gameplay helpers and builds a namespace histogram.

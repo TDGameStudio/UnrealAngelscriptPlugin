@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits Blueprint SCS UChildActorComponent templates for null ChildActorClass references or self-recursive nesting.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-scs-child-actor-component-nesting
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-scs-child-actor-component-nesting
  * @summary Scans SCS UChildActorComponent templates across project Blueprints to flag empty ChildActorClass slots and recursive nesting hazards.

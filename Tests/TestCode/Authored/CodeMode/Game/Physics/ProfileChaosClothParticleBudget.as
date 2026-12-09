@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits active Chaos Cloth simulation particle budgets and flags off-screen skeletal meshes still stepping cloth solvers.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosPhysics
- *
- * profile-chaos-cloth-particle-budget
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics
  */
+
 /**
  * @begin profile-chaos-cloth-particle-budget
  * @summary Inspects Chaos clothing simulation proxies across skeletal meshes to sum simulated cloth particles and detect unculled off-screen cloth.

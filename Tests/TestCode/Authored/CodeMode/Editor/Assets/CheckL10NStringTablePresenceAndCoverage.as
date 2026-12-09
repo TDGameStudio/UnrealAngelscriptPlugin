@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verifies that all mandatory localization StringTable assets exist under /Game/Localization/ and inventories all registered StringTable packages.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-l10-n-string-table-presence-and-coverage
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-l10-n-string-table-presence-and-coverage
  * @summary Checks required core StringTable paths via UEditorAssetSubsystem::DoesAssetExist and counts all StringTable assets in /Game/Localization/.

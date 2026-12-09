@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Detects severe skeletal ragdoll limb separation and triggers a focused FChaosVisualDebuggerTrace capture with joint channels enabled.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosPhysics
- * @topic Cap:RuntimeDeepDebug
- *
- * capture-cvd-snapshot-on-ragdoll-explosion
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin capture-cvd-snapshot-on-ragdoll-explosion
  * @summary Scans active ragdoll constraints for bone separations exceeding 120 cm and enables CVD joint and collision channels to record the explosion.

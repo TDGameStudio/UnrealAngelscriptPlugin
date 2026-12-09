@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Benchmark async tick dispatch and cleanup console variables against GameThread frame timing and restore original CVar state.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:RuntimeDeepDebug
- *
- * sweep-async-tick-dispatch-c-var-benchmark
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin sweep-async-tick-dispatch-c-var-benchmark
  * @summary Toggles tick.AllowAsyncTickDispatch and tick.AllowAsyncTickCleanup while comparing GameThreadMs from PerfDebug::GetFrameTimings.

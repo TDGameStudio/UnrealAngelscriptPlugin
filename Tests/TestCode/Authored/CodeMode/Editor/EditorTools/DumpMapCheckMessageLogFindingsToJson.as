@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Queries the MapCheck FMessageLog channel to export structured errors, performance warnings, and linked actor object tokens to JSON.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * dump-map-check-message-log-findings-to-json
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin dump-map-check-message-log-findings-to-json
  * @summary Reads all messages from FMessageLog MapCheck, aggregates severity counts, and extracts linked actor/asset paths.

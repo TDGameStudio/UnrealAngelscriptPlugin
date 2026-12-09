@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits HotReload class layout patch outcomes via UAngelscriptCompileToolset to surface classes blocked from in-place instance migration.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ToolsetDiagnostics
- * @topic Cap:ClangAutoBind
- *
- * check-hot-reload-class-layout-migrations
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ToolsetDiagnostics, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-hot-reload-class-layout-migrations
  * @summary Inspects UAngelscriptCompileToolset::GetHotReloadLayoutPatches to distinguish clean in-place patches from incompatible property layout changes.

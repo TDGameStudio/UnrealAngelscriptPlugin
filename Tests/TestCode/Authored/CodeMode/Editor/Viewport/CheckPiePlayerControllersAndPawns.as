@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits all active PlayerControllers and Pawns in the current PIE or game world, checking possession links, network authority, and spawn positions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:RuntimeDeepDebug
- *
- * check-pie-player-controllers-and-pawns
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-pie-player-controllers-and-pawns
  * @summary Enumerates APlayerController and APawn actors in the active world to detect unpossessed pawns or controllers missing a controlled pawn.

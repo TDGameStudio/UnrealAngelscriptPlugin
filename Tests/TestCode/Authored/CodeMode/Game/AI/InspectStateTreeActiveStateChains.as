@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects active StateTree state hierarchies and schema bindings across all runtime StateTreeComponents via StateTreeDebug.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-state-tree-active-state-chains
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-state-tree-active-state-chains
  * @summary Calls StateTreeDebug::GetActiveStates on all actors hosting UStateTreeComponent to build a leaf-state histogram and trace dump.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects zero-weight paint layer allocations on landscape components that waste texture samplers and weightmap memory.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * prune-zero-weight-landscape-paint-layers
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin prune-zero-weight-landscape-paint-layers
  * @summary Inspects each ULandscapeComponent weightmap allocation via FLandscapeEditDataInterface and flags allocated layers whose maximum pixel weight is zero.

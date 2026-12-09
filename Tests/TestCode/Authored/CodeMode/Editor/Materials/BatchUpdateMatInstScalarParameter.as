@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Batch-updates a scalar parameter across environment material instances with clamping and optional dry-run preview.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * batch-update-mat-inst-scalar-parameter
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin batch-update-mat-inst-scalar-parameter
  * @summary Updates RoughnessMultiplier on environment UMaterialInstanceConstant assets within safe PBR bounds and emits a JSON summary.

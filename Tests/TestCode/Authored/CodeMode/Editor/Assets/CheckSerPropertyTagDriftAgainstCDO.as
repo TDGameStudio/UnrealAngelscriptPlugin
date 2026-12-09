@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits serialized property tags against class default objects to identify DataAssets and Blueprints storing redundant default-equal property overrides.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:SerializationMemory
- *
- * check-ser-property-tag-drift-against-cdo
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:SerializationMemory
  */
+
 /**
  * @begin check-ser-property-tag-drift-against-cdo
  * @summary Uses FArchive property-tag capture and TFieldIterator reflection diffing against class default objects to flag assets with excessive redundant serialized properties.

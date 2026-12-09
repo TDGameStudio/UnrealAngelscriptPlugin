@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Queries UE::Virtualization::IVirtualizationSystem across /Game/ packages to audit virtualized versus local-resident bulk-data payload counts and byte savings.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BulkData
- *
- * check-virtualized-bulk-data-residency-status
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BulkData
  */
+
 /**
  * @begin check-virtualized-bulk-data-residency-status
  * @summary Inspects FPackageTrailer records across /Game/ packages to tally virtualized payloads, local payloads, and trailer validation errors.

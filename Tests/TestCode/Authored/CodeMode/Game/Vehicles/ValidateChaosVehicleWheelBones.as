@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Chaos Vehicle wheel radii and suspension drop limits against wheel bone heights to detect floating tires or sunken hubs.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosVehicles
- *
- * validate-chaos-vehicle-wheel-bones
+ * @topic CodeMode, GameHost, Game, Vehicles, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosVehicles
  */
+
 /**
  * @begin validate-chaos-vehicle-wheel-bones
  * @summary Compares UChaosVehicleWheel radius, suspension max drop/raise, and skeletal wheel bone Z-offsets to flag geometry mismatches.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Const methods on structs.
- * @topic Language
- * @topic Syntax
- *
- * struct-const                  // A const reader method that does not mutate members.
- * struct-const-method           // Positive language form retained from legacy struct const method.
- * struct-const-reader-method    // Positive language form retained from legacy struct const reader method.
- * const-method-on-struct        // A const method that only reads members.
- * const-struct-local            // A const struct local is constructed and only read.
- * const-method-returns-field    // A const method returns one member.
+ * @topic Language, Syntax, CoreHost, Positive, JIT
  */
+
 /**
  * @begin struct-const
  * @summary A const reader method that does not mutate members.
@@ -34,10 +26,10 @@ int ReadArea()
 	return Value.Area();
 }
 /** @end */
+
 /**
  * @begin struct-const-method
  * @summary Positive language form retained from legacy struct const method.
- * @topic Syntax
  */
 struct FStructFuncConst
 	{
@@ -49,10 +41,10 @@ struct FStructFuncConst
 		}
 	}
 /** @end */
+
 /**
  * @begin struct-const-reader-method
  * @summary Positive language form retained from legacy struct const reader method.
- * @topic Syntax
  */
 struct FStructMethods
 {
@@ -64,10 +56,10 @@ struct FStructMethods
 	}
 }
 /** @end */
+
 /**
  * @begin const-method-on-struct
  * @summary A const method that only reads members.
- * @topic Syntax
  */
 struct FPoint
 {
@@ -80,10 +72,10 @@ struct FPoint
 	}
 }
 /** @end */
+
 /**
  * @begin const-struct-local
  * @summary A const struct local is constructed and only read.
- * @topic Syntax
  */
 struct FSize
 {
@@ -96,10 +88,10 @@ int UseConstLocal()
 	return Value.Width;
 }
 /** @end */
+
 /**
  * @begin const-method-returns-field
  * @summary A const method returns one member.
- * @topic Syntax
  */
 struct FBox
 {

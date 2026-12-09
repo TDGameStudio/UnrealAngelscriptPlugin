@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects Niagara system scalability overrides and effect type culling settings to find VFX that never cull by distance or visibility.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-niagara-scale-overrides-and-culling
+ * @topic CodeMode, EditorHost, Editor, Niagara, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-niagara-scale-overrides-and-culling
  * @summary Audits FNiagaraSystemScalabilityOverrides and effective cull distances on Niagara systems to catch uncapped background effects.

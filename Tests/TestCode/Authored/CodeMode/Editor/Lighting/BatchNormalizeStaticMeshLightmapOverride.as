@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Normalizes excessive static mesh lightmap resolution overrides into power-of-two tiers based on actor bounds.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- * @topic Cap:LightingBake
- *
- * batch-normalize-static-mesh-lightmap-override
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:LightingBake
  */
+
 /**
  * @begin batch-normalize-static-mesh-lightmap-override
  * @summary Clamps OverriddenLightMapRes on static actors to bounded power-of-two tiers and records every modified actor.

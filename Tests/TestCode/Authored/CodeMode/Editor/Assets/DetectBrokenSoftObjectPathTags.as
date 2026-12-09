@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects broken soft object path references stored in AssetRegistry metadata tags by verifying target existence through UEditorAssetSubsystem.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * detect-broken-soft-object-path-tags
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin detect-broken-soft-object-path-tags
  * @summary Inspects soft package dependencies and SoftObjectPath metadata tags under /Game/Data/ and reports targets where DoesAssetExist returns false.

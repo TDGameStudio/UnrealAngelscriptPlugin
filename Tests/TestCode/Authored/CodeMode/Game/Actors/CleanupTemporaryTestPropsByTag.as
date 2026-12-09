@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Cleans up temporary QA and test-rig actors matching known disposable tags while skipping actors tagged as protected.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * cleanup-temporary-test-props-by-tag
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin cleanup-temporary-test-props-by-tag
  * @summary Destroys actors carrying TempProp, QAPlaceholder, or TestRig tags unless they also carry KeepInLevel, and logs every removed actor.

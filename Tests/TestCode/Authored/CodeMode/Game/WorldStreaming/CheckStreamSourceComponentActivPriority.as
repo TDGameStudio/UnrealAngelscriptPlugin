@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits all runtime UWorldPartitionStreamingSourceComponent instances for activation state, priority settings, and duplicate components on the same actor.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:WorldPartitionStreaming
- *
- * check-stream-source-component-activ-priority
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-stream-source-component-activ-priority
  * @summary Scans runtime actors for UWorldPartitionStreamingSourceComponent instances to flag disabled, redundant, or misconfigured streaming sources.

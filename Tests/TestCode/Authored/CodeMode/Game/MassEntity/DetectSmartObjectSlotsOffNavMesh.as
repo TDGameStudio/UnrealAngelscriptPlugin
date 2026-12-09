@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects active SmartObject slots whose entrance transforms fail to project onto the runtime NavMesh.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:SmartObjects
- *
- * detect-smart-object-slots-off-nav-mesh
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:SmartObjects
  */
+
 /**
  * @begin detect-smart-object-slots-off-nav-mesh
  * @summary Projects every registered SmartObject slot world location onto UNavigationSystemV1 and flags unreachable slots.

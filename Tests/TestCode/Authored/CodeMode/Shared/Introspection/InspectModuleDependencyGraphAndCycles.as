@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Analyzes the AngelScript module import graph via UAngelscriptInspectionToolset to detect high-fanout hubs and mutual dependency pairs.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ToolsetDiagnostics
- *
- * inspect-module-dependency-graph-and-cycles
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ToolsetDiagnostics
  */
+
 /**
  * @begin inspect-module-dependency-graph-and-cycles
  * @summary Collects directed module dependency edges from UAngelscriptInspectionToolset, computes fan-in and fan-out degrees, and flags mutual cycles.

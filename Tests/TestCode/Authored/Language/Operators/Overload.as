@@ -1,24 +1,8 @@
 /**
- * @version v1
  * @summary Value-type operator overload declarations without observation wrappers.
- * @topic Language
- * @topic Operators
- *
- * overload                      // A two-axis value type with add, subtract, multiply, negate, and equality overloads.
- * compare-overload              // A comparable value type with a dedicated less-than overload.
- * container-op-index            // Positive language form retained from legacy container op index.
- * f-val-cmp-overload            // Positive language form retained from legacy f val cmp overload.
- * f-vec-add-assign-overload     // Positive language form retained from legacy f vec add assign overload.
- * f-vec-add-overload            // Positive language form retained from legacy f vec add overload.
- * f-vec-equals-overload         // Positive language form retained from legacy f vec equals overload.
- * f-vec-mul-overload            // Positive language form retained from legacy f vec mul overload.
- * f-vec-neg-overload            // Positive language form retained from legacy f vec neg overload.
- * f-vec-sub-overload            // Positive language form retained from legacy f vec sub overload.
- * f-vec-usage-overload          // Positive language form retained from legacy f vec usage overload.
- * score-operator-suite          // Positive language form retained from legacy score operator suite.
- * op-index-read-write           // A value type with opIndex used on both sides of assignment.
- * unary-index-and-conversion    // Positive language form retained from legacy unary index and conversion operators.
+ * @topic Language, Operators, CoreHost, Positive, JIT
  */
+
 /**
  * @begin overload
  * @summary A two-axis value type with add, subtract, multiply, negate, and equality overloads.
@@ -89,10 +73,10 @@ int UseOverloads()
 	return (Sum.X + Diff.Y + Scaled.X + Negated.Y + (A == B ? 1 : 0));
 }
 /** @end */
+
 /**
  * @begin compare-overload
  * @summary A comparable value type with a dedicated less-than overload.
- * @topic Operators
  */
 struct FVal
 {
@@ -108,10 +92,10 @@ struct FVal
 	}
 }
 /** @end */
+
 /**
  * @begin container-op-index
  * @summary Positive language form retained from legacy container op index.
- * @topic Operators
  */
 struct FMyContainer
 	{
@@ -123,10 +107,10 @@ struct FMyContainer
 		}
 	}
 /** @end */
+
 /**
  * @begin f-val-cmp-overload
  * @summary Positive language form retained from legacy f val cmp overload.
- * @topic Operators
  */
 struct FValCmp
 	{
@@ -138,10 +122,10 @@ struct FValCmp
 		}
 	}
 /** @end */
+
 /**
  * @begin f-vec-add-assign-overload
  * @summary Positive language form retained from legacy f vec add assign overload.
- * @topic Operators
  */
 struct FVecAddAssign
 	{
@@ -156,10 +140,10 @@ struct FVecAddAssign
 		}
 	}
 /** @end */
+
 /**
  * @begin f-vec-add-overload
  * @summary Positive language form retained from legacy f vec add overload.
- * @topic Operators
  */
 struct FVecAdd
 	{
@@ -175,10 +159,10 @@ struct FVecAdd
 		}
 	}
 /** @end */
+
 /**
  * @begin f-vec-equals-overload
  * @summary Positive language form retained from legacy f vec equals overload.
- * @topic Operators
  */
 struct FVecEquals
 	{
@@ -195,10 +179,10 @@ struct FVecEquals
 		}
 	}
 /** @end */
+
 /**
  * @begin f-vec-mul-overload
  * @summary Positive language form retained from legacy f vec mul overload.
- * @topic Operators
  */
 struct FVecMul
 	{
@@ -214,10 +198,10 @@ struct FVecMul
 		}
 	}
 /** @end */
+
 /**
  * @begin f-vec-neg-overload
  * @summary Positive language form retained from legacy f vec neg overload.
- * @topic Operators
  */
 struct FVecNeg
 	{
@@ -233,10 +217,10 @@ struct FVecNeg
 		}
 	}
 /** @end */
+
 /**
  * @begin f-vec-sub-overload
  * @summary Positive language form retained from legacy f vec sub overload.
- * @topic Operators
  */
 struct FVecSub
 	{
@@ -252,10 +236,10 @@ struct FVecSub
 		}
 	}
 /** @end */
+
 /**
  * @begin f-vec-usage-overload
  * @summary Positive language form retained from legacy f vec usage overload.
- * @topic Operators
  */
 struct FVecUsage
 	{
@@ -280,10 +264,10 @@ struct FVecUsage
 		}
 	}
 /** @end */
+
 /**
  * @begin score-operator-suite
  * @summary Positive language form retained from legacy score operator suite.
- * @topic Operators
  */
 struct FScoreValue
 	{
@@ -385,10 +369,10 @@ struct FScoreValue
 		return High >= MakeScore(4);
 	}
 /** @end */
+
 /**
  * @begin op-index-read-write
  * @summary A value type with opIndex used on both sides of assignment.
- * @topic Operators
  */
 struct FCells
 {
@@ -413,10 +397,10 @@ int UseIndex()
 	return Cells[0] + Cells[1];
 }
 /** @end */
+
 /**
  * @begin unary-index-and-conversion
  * @summary Positive language form retained from legacy unary index and conversion operators.
- * @topic Operators
  */
 struct FIndexedScores
 {

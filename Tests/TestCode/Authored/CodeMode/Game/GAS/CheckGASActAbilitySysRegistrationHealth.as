@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits every live UAbilitySystemComponent in the current world for valid OwnerActor, AvatarActor, and replication mode configuration.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- * @topic Cap:GAS
- *
- * check-gas-act-ability-sys-registration-health
+ * @topic CodeMode, GameHost, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug, Cap:GAS
  */
+
 /**
  * @begin check-gas-act-ability-sys-registration-health
  * @summary Scans all world actors owning a UAbilitySystemComponent to verify InitAbilityActorInfo health, non-null AvatarActor, and replication settings.

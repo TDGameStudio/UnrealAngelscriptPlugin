@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits SkeletalMeshComponents visible in Ray Tracing to detect off-screen dynamic BLAS refit spikes caused by always-ticking pose updates.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * inspect-skeletal-mesh-rt-dynamic-geo-cost
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin inspect-skeletal-mesh-rt-dynamic-geo-cost
  * @summary Scans USkeletalMeshComponents with bVisibleInRayTracing enabled and flags components using AlwaysTickPoseAndRefreshBones.

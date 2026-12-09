@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits base Material assets via zero-load AssetRegistry tags to detect materials approaching the hardware texture sampler limit.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * check-materialstruction-sampler-tags-zero
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin check-materialstruction-sampler-tags-zero
  * @summary Reads NumTextureSamples and ShadingModel AssetRegistry tags on /Game/ Material assets and flags shaders using 12 or more texture samplers.

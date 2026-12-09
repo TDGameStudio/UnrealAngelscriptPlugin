@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verifies that data-only Blueprints contain no executable graph nodes and compile cleanly with zero warnings or errors.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * verify-data-only-blueprints-compile-clean
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin verify-data-only-blueprints-compile-clean
  * @summary Identifies data-only Blueprints via BlueprintAudit::GetAllNodes, compiles them, and reports any unexpected compiler issues.

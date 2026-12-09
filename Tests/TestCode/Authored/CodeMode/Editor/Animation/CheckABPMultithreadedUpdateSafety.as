@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits AnimBlueprints for multithreaded update enablement and legacy GameThread BlueprintUpdateAnimation event usage.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- * @topic Cap:BPGraph
- *
- * check-abp-multithreaded-update-safety
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara, Cap:BPGraph
  */
+
 /**
  * @begin check-abp-multithreaded-update-safety
  * @summary Checks UAnimBlueprint bUseMultiThreadedAnimationUpdate and flags EventGraph BlueprintUpdateAnimation nodes that should migrate to BlueprintThreadSafeUpdateAnimation.

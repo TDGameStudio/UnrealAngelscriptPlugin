@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary USTRUCT holding a dynamic multicast delegate UPROPERTY field with copy isolation.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, Definitions, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin ustruct-multicast-delegate-field
  * @summary Copy USTRUCT containing a dynamic multicast delegate and verify independent broadcasts.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects static and skeletal mesh components in the current level with leftover ForcedLodModel or MinLOD overrides.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MeshPipeline
- *
- * check-level-forced-lod-overrides
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:MeshPipeline
  */
+
 /**
  * @begin check-level-forced-lod-overrides
  * @summary Scans all actors in the current world for UStaticMeshComponent and USkeletalMeshComponent instances with forced or clamped LOD locks.

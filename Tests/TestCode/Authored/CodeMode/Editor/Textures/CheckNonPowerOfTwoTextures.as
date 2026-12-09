@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects non-power-of-two Texture2D assets outside UI folders that break mipmap chain generation and GPU block compression.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:TexturePixelInspect
- *
- * check-non-power-of-two-textures
+ * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
  */
+
 /**
  * @begin check-non-power-of-two-textures
  * @summary Checks imported dimensions of non-UI UTexture2D assets with bitwise power-of-two tests and reports NPOT textures.

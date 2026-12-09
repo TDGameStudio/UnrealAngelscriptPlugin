@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UEnvQueryTest scoring factors, clamp bounds, and normalization settings for zero-weight scores and inverted clamp ranges.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EQSInspect
- *
- * check-eqs-test-score-clamp-and-weight-anomalies
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EQSInspect
  */
+
 /**
  * @begin check-eqs-test-score-clamp-and-weight-anomalies
  * @summary Inspects ScoringFactor, ScoreClampMin, and ScoreClampMax on all scoring UEnvQueryTest instances under /Game to catch zero-weight tests and inverted min/max clamp bounds.

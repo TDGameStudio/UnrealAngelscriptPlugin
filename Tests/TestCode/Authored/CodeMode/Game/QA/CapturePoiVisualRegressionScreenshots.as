@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Stabilize fixed delta time, teleport the player view across VisualBaseline POIs, and trigger deterministic FScreenshotRequest visual regression captures.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:VisualRegression
- *
- * capture-poi-visual-regression-screenshots
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:VisualRegression
  */
+
 /**
  * @begin capture-poi-visual-regression-screenshots
  * @summary Locks FApp fixed delta time, positions the camera across VisualBaseline markers, requests deterministic screenshots, and writes a manifest JSON.

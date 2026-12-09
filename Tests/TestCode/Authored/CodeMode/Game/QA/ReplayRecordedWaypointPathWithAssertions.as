@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Replay a recorded waypoint path from ReplayNode actors or saved script metadata, assert positional tolerance at each pose, and export a pass/fail JSON report.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:PlaytestPatrol
- *
- * replay-recorded-waypoint-path-with-assertions
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:PlaytestPatrol
  */
+
 /**
  * @begin replay-recorded-waypoint-path-with-assertions
  * @summary Steps the local pawn through ordered ReplayNode markers, validates achieved transform tolerance, and writes a JSON replay assertion summary.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detect multi-hop redirector chains where one UObjectRedirector package depends on another UObjectRedirector package.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * detect-chained-redirector-targets
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin detect-chained-redirector-targets
  * @summary Build a set of all redirector package names and check each redirector's hard dependencies for redirect-to-redirect chains.

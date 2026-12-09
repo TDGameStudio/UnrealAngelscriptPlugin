@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits DataTable assets under /Game/Data/Tables/ to verify that all referenced SoftObjectPath targets exist on disk via UEditorAssetSubsystem.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * check-data-table-soft-object-path-targets
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin check-data-table-soft-object-path-targets
  * @summary Iterates DataTable assets in /Game/Data/Tables/, extracts SoftObjectPaths tag entries, and validates each target package with DoesAssetExist.

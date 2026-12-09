@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Resumes a paginated UClass reflection audit using a stored cursor in CodeMode::SessionGet and advances the page offset.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SessionScratchpad
- *
- * resume-paginated-scan-from-session-cursor
+ * @topic CodeMode, GameHost, Shared, Session, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionScratchpad
  */
+
 /**
  * @begin resume-paginated-scan-from-session-cursor
  * @summary Reads the last processed class index from SessionGet, inspects the next fixed-size slice, and persists the updated cursor.

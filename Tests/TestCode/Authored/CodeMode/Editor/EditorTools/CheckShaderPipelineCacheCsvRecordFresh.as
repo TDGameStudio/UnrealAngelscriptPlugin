@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Parses collected stable PSO CSV dumps under Saved/CollectedPSOs/ to audit record volume, shader format distribution, and empty captures.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- *
- * check-shader-pipeline-cache-csv-record-fresh
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-shader-pipeline-cache-csv-record-fresh
  * @summary Reads collected PSO CSV summary files in Saved/CollectedPSOs and tallies graphics versus compute PSO entries per shader format.

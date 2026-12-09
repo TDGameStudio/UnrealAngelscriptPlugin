@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects physics constraint components that accidentally bind an actor and component to itself or lock two non-simulating static bodies.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:PhysicsRuntime
- *
- * detect-self-constrained-physics-joints
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsRuntime
  */
+
 /**
  * @begin detect-self-constrained-physics-joints
  * @summary Inspects UPhysicsConstraintComponent target actor and component names to flag self-constrained joints and redundant static-to-static joints.

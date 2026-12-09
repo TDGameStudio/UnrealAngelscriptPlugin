@@ -1,32 +1,12 @@
 /**
- * @version v1
  * @summary Auto infers a local type from a literal or other non-call initializer.
- * @topic Language
- * @topic Auto
- *
- * infer-from-bool               // auto Flag = true infers bool and returns that value.
- * infer-from-false              // auto Flag = false infers bool and returns that value.
- * infer-from-int                // auto Value = 3 infers int from a decimal literal.
- * infer-from-int-hex            // A hex literal infers unsigned; auto Value = 0x2A is uint.
- * infer-from-uint               // A based binary literal infers unsigned without a u suffix.
- * infer-from-float              // auto Value = 1.5f infers float and returns that value.
- * infer-from-double             // A fractional literal without f infers double.
- * infer-from-string             // auto Text = "hello" infers the string literal type.
- * infer-from-name               // auto Name = n"Ready" infers the name literal type.
- * infer-from-enum               // auto Color = EColor::Green infers the enum type.
- * infer-from-handle             // auto Copy = Object infers the handle type of the initializer.
- * infer-multiple-declarators    // One auto declaration can introduce two initialized locals.
- * reassign-same-type-bool       // An auto bool local can be reassigned another bool.
- * reassign-same-type-int        // An auto int local can be reassigned another int.
- * reassign-same-type-float      // An auto float local can be reassigned another float.
- * auto-int-in-expression        // An inferred int participates in arithmetic.
- * auto-as-argument              // An inferred local can be passed as a function argument.
- * auto-as-return                // An inferred local can be returned from the function that owns it.
+ * @topic Language, Auto, CoreHost, Positive
  */
+
 /**
  * @begin infer-from-bool
  * @summary auto Flag = true infers bool and returns that value.
- * @topic Auto
+ * @topic JIT
  */
 bool InferredTrue()
 {
@@ -34,10 +14,11 @@ bool InferredTrue()
 	return Flag;
 }
 /** @end */
+
 /**
  * @begin infer-from-false
  * @summary auto Flag = false infers bool and returns that value.
- * @topic Auto
+ * @topic JIT
  */
 bool InferredFalse()
 {
@@ -45,10 +26,11 @@ bool InferredFalse()
 	return Flag;
 }
 /** @end */
+
 /**
  * @begin infer-from-int
  * @summary auto Value = 3 infers int from a decimal literal.
- * @topic Auto
+ * @topic JIT
  */
 int InferredInt()
 {
@@ -56,10 +38,11 @@ int InferredInt()
 	return Value;
 }
 /** @end */
+
 /**
  * @begin infer-from-int-hex
  * @summary A hex literal infers unsigned; auto Value = 0x2A is uint.
- * @topic Auto
+ * @topic JIT
  */
 uint InferredHex()
 {
@@ -67,10 +50,11 @@ uint InferredHex()
 	return Value;
 }
 /** @end */
+
 /**
  * @begin infer-from-uint
  * @summary A based binary literal infers unsigned without a u suffix.
- * @topic Auto
+ * @topic JIT
  */
 uint InferredUint()
 {
@@ -78,10 +62,11 @@ uint InferredUint()
 	return Value;
 }
 /** @end */
+
 /**
  * @begin infer-from-float
  * @summary auto Value = 1.5f infers float and returns that value.
- * @topic Auto
+ * @topic JIT
  */
 float InferredFloat()
 {
@@ -89,10 +74,11 @@ float InferredFloat()
 	return Value;
 }
 /** @end */
+
 /**
  * @begin infer-from-double
  * @summary A fractional literal without f infers double.
- * @topic Auto
+ * @topic JIT
  */
 double InferredDouble()
 {
@@ -100,10 +86,11 @@ double InferredDouble()
 	return Value;
 }
 /** @end */
+
 /**
  * @begin infer-from-string
  * @summary auto Text = "hello" infers the string literal type.
- * @topic Auto
+ * @topic JIT
  */
 string InferredString()
 {
@@ -111,10 +98,10 @@ string InferredString()
 	return Text;
 }
 /** @end */
+
 /**
  * @begin infer-from-name
  * @summary auto Name = n"Ready" infers the name literal type.
- * @topic Auto
  */
 FName InferredName()
 {
@@ -122,10 +109,11 @@ FName InferredName()
 	return Name;
 }
 /** @end */
+
 /**
  * @begin infer-from-enum
  * @summary auto Color = EColor::Green infers the enum type.
- * @topic Auto
+ * @topic JIT
  */
 enum EColor
 {
@@ -144,10 +132,11 @@ int InferredEnum()
 	return 0;
 }
 /** @end */
+
 /**
  * @begin infer-from-handle
  * @summary auto Copy = Object infers the handle type of the initializer.
- * @topic Auto
+ * @topic JIT
  */
 class AHost
 {
@@ -160,10 +149,11 @@ int InferredHandle(AHost@ Object)
 	return Copy.Score;
 }
 /** @end */
+
 /**
  * @begin infer-multiple-declarators
  * @summary One auto declaration can introduce two initialized locals.
- * @topic Auto
+ * @topic JIT
  */
 int MultipleDeclarators()
 {
@@ -171,10 +161,11 @@ int MultipleDeclarators()
 	return Left + Right;
 }
 /** @end */
+
 /**
  * @begin reassign-same-type-bool
  * @summary An auto bool local can be reassigned another bool.
- * @topic Auto
+ * @topic JIT
  */
 bool ReassignedBool()
 {
@@ -183,10 +174,11 @@ bool ReassignedBool()
 	return Flag;
 }
 /** @end */
+
 /**
  * @begin reassign-same-type-int
  * @summary An auto int local can be reassigned another int.
- * @topic Auto
+ * @topic JIT
  */
 int ReassignedInt()
 {
@@ -195,10 +187,11 @@ int ReassignedInt()
 	return Value;
 }
 /** @end */
+
 /**
  * @begin reassign-same-type-float
  * @summary An auto float local can be reassigned another float.
- * @topic Auto
+ * @topic JIT
  */
 float ReassignedFloat()
 {
@@ -207,10 +200,11 @@ float ReassignedFloat()
 	return Value;
 }
 /** @end */
+
 /**
  * @begin auto-int-in-expression
  * @summary An inferred int participates in arithmetic.
- * @topic Auto
+ * @topic JIT
  */
 int Added()
 {
@@ -218,10 +212,11 @@ int Added()
 	return Value + 1;
 }
 /** @end */
+
 /**
  * @begin auto-as-argument
  * @summary An inferred local can be passed as a function argument.
- * @topic Auto
+ * @topic JIT
  */
 int Add(int Left, int Right)
 {
@@ -234,10 +229,11 @@ int AsArgument()
 	return Add(Value, 1);
 }
 /** @end */
+
 /**
  * @begin auto-as-return
  * @summary An inferred local can be returned from the function that owns it.
- * @topic Auto
+ * @topic JIT
  */
 int AsReturn()
 {

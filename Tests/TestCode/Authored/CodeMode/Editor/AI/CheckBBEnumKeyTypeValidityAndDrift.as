@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates UBlackboardKeyType_Enum entries across UBlackboardData assets for null EnumType pointers or stale EnumName drift.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BlackboardInspect
- *
- * check-bb-enum-key-type-validity-and-drift
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BlackboardInspect
  */
+
 /**
  * @begin check-bb-enum-key-type-validity-and-drift
  * @summary Checks every UBlackboardKeyType_Enum entry in /Game Blackboards for unresolved EnumType, bIsEnumNameValid == false, or mismatched EnumName strings.

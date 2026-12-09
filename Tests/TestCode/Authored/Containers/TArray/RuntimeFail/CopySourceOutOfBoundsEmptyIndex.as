@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Copy one element from an empty source throws Source array out of bounds.
- * @topic Containers
- *
- * CopySourceOutOfBoundsEmptyIndex
+ * @topic Containers, TArray, GameHost, RuntimeFail
  */
+
 /**
  * @begin CopySourceOutOfBoundsEmptyIndex
  * @summary Copy one element from an empty source throws Source array out of bounds.
- * @topic Containers
  */
 void CopySourceOutOfBoundsEmptyIndex()
 {

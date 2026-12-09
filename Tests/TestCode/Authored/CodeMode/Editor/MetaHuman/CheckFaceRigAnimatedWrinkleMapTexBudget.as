@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits MetaHuman facial animated wrinkle and cavity map texture resolutions, streaming flags, and VRAM footprint.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MetaHumanRigLogic
- * @topic Cap:TexturePixelInspect
- *
- * check-face-rig-animated-wrinkle-map-tex-budget
+ * @topic CodeMode, EditorHost, Editor, MetaHuman, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MetaHumanRigLogic, Cap:TexturePixelInspect
  */
+
 /**
  * @begin check-face-rig-animated-wrinkle-map-tex-budget
  * @summary Scans MetaHuman face texture folders to catch oversized 8K wrinkle maps, NeverStream flags, or excessive cumulative VRAM budgets.

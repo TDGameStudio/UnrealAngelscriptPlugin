@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit runtime DecalComponents for missing FadeScreenSize thresholds and oversized projection volumes causing GBuffer overdraw.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-decal-overdraw-and-fade-size
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-decal-overdraw-and-fade-size
  * @summary Scans active UDecalComponents in UWorld to flag zero FadeScreenSize decals and oversized decal boxes inflating deferred shading cost.

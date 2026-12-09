@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verify equipped gear slot exclusivity and live attribute modifier synchronization across active characters to catch double-equip stat stacking.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * verify-equipment-slot-stat-sync
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin verify-equipment-slot-stat-sync
  * @summary Inspects equipped item GUIDs per character via InventoryDebug to detect one item occupying multiple slots or armor bonus desync against GAS attributes.

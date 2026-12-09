@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batch replaces legacy UButton widgets with UCommonButtonBase across WidgetBlueprints while preserving slot layout, children, and click bindings.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * batch-replace-ubutton-with-common-button-base
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin batch-replace-ubutton-with-common-button-base
  * @summary Scans WidgetBlueprints under /Game/UI, swaps legacy UButton instances for UCommonButtonBase in WidgetTree, migrates children, and recompiles.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Probe live combatant health and damage clamping via CombatDebug to ensure overkill, negative damage, and NaN payloads are safely bounded.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * probe-damage-clamping-and-overkill-math
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin probe-damage-clamping-and-overkill-math
  * @summary Evaluates live damage clamping invariants across active ACharacter combatants to catch health underflow, overkill NaN propagation, or max-health breaches.

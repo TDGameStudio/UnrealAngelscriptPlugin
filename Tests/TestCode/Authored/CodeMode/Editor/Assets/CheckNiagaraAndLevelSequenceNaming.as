@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Validate NS_, NE_, and LS_ naming prefixes for NiagaraSystem, NiagaraEmitter, and LevelSequence assets across VFX and Cinematics folders.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-niagara-and-level-sequence-naming
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-niagara-and-level-sequence-naming
  * @summary Query NiagaraSystem, NiagaraEmitter, and LevelSequence assets and report any missing NS_, NE_, or LS_ prefixes.

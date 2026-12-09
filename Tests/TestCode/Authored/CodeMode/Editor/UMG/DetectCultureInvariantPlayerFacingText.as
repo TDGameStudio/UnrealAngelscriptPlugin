@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Flags player-facing widget texts mistakenly marked as culture-invariant despite containing alphabetic prose.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * detect-culture-invariant-player-facing-text
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin detect-culture-invariant-player-facing-text
  * @summary Flags player-facing widget texts mistakenly marked as culture-invariant despite containing alphabetic prose.

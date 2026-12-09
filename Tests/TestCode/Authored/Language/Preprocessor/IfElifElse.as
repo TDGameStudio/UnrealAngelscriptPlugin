@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Preprocessor if, elif, else, and endif branch skeletons.
- * @topic Language
- * @topic Preprocessor
- *
- * if-elif-else                        // A three-arm directive chain selecting among integer returns.
- * editor-flag-branch                  // A single #if/#else pair guarded by an editor configuration flag.
- * editor-configuration-flag-branch    // Positive language form retained from legacy editor configuration flag branch.
- * if-elif-endif-no-else               // If/elif/endif chain without an else arm.
- * nested-if-directives                // An inner #if nested inside an outer #if/#endif.
- * if-zero-dead-branch                 // A #if 0 branch is source text that is not selected.
+ * @topic Language, Preprocessor, CoreHost, Positive
  */
+
 /**
  * @begin if-elif-else
  * @summary A three-arm directive chain selecting among integer returns.
@@ -27,10 +19,10 @@ int Entry()
 #endif
 }
 /** @end */
+
 /**
  * @begin editor-flag-branch
  * @summary A single #if/#else pair guarded by an editor configuration flag.
- * @topic Preprocessor
  * @topic SourceOnly
  */
 int EditorBranch()
@@ -42,10 +34,10 @@ int EditorBranch()
 #endif
 }
 /** @end */
+
 /**
  * @begin editor-configuration-flag-branch
  * @summary Positive language form retained from legacy editor configuration flag branch.
- * @topic Preprocessor
  * @topic SourceOnly
  */
 int Entry()
@@ -57,10 +49,10 @@ int Entry()
 #endif
 	}
 /** @end */
+
 /**
  * @begin if-elif-endif-no-else
  * @summary If/elif/endif chain without an else arm.
- * @topic Preprocessor
  * @topic SourceOnly
  */
 int Entry()
@@ -73,10 +65,10 @@ int Entry()
 	return 0;
 }
 /** @end */
+
 /**
  * @begin nested-if-directives
  * @summary An inner #if nested inside an outer #if/#endif.
- * @topic Preprocessor
  * @topic SourceOnly
  */
 int Entry()
@@ -91,10 +83,10 @@ int Entry()
 #endif
 }
 /** @end */
+
 /**
  * @begin if-zero-dead-branch
  * @summary A #if 0 branch is source text that is not selected.
- * @topic Preprocessor
  * @topic SourceOnly
  */
 int Entry()

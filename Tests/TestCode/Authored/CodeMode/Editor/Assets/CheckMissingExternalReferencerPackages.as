@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verify that every /Game package dependency referenced by level assets still resolves to a valid package in AssetRegistry.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-missing-external-referencer-packages
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-missing-external-referencer-packages
  * @summary Traverse dependencies of /Game/Maps assets and report any /Game dependency package that returns no AssetData.

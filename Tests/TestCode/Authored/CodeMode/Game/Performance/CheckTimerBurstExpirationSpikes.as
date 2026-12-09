@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Bucket FTimerManager remaining expiration times into 100 ms windows to detect synchronized timer burst hitches.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-timer-burst-expiration-spikes
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-timer-burst-expiration-spikes
  * @summary Histograms active timer RemainingSeconds over the next two seconds in 100 ms bins to flag thundering-herd timer spikes.

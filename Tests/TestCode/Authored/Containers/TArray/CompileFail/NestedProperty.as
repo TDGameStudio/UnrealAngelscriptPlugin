@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Nested TArray<TArray<int>> as a UPROPERTY is rejected.
- * @topic Containers
- *
- * NestedProperty
+ * @topic Containers, TArray, GameHost, CompileFail
  */
+
 /**
  * @begin NestedProperty
  * @summary Nested TArray<TArray<int>> as a UPROPERTY is rejected.
- * @topic Containers
  */
 UCLASS()
 class UTArrayNestedPropertyReject : UObject

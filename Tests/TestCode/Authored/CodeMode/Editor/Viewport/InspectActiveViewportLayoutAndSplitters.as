@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Enumerates all active level editor viewport panes, reporting viewport type, pixel dimensions, DPI scale, and keyboard focus state.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * inspect-active-viewport-layout-and-splitters
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin inspect-active-viewport-layout-and-splitters
  * @summary Queries GEditor level viewport clients to inspect multi-pane viewport geometry, aspect ratios, and active focus ownership.

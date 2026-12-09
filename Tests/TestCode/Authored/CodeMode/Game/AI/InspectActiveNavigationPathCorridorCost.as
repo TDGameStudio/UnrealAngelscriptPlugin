@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects active FNavigationPath corridor points, custom nav-area flags, and off-mesh link segments via Clang C++ internals.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-active-navigation-path-corridor-cost
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-active-navigation-path-corridor-cost
  * @summary Reads internal FNavigationPath point arrays from active UPathFollowingComponents to profile off-mesh links and area cost spikes.

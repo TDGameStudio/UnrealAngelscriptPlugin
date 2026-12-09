@@ -558,3 +558,36 @@ TEST_CASE("AngelscriptCore.FrameworkTests.Parser.StarRootStillParsesUntilAuthors
 	CHECK(BytesEqual(RootSource.GetBytes(), "int Root = 0;\n"));
 	CHECK(BytesEqual(ChildSource.GetBytes(), "int Child = 1;\n"));
 }
+
+TEST_CASE("AngelscriptCore.FrameworkTests.Parser.OptionalVersionAndCommaTopics", "[FrameworkTests][Parser]")
+{
+	const ANSICHAR* Container =
+		"/**\n"
+		" * @summary Clean file omitting @version with comma topics.\n"
+		" * @topic Containers, TArray, GameHost\n"
+		" */\n"
+		"\n"
+		"/**\n"
+		" * @begin AddPure\n"
+		" * @summary Pure value add.\n"
+		" * @topic Positive, JIT, Add\n"
+		" */\n"
+		"bool Verify_AddPure() { return true; }\n"
+		"/** @end */\n";
+
+	auto Result = AngelscriptTest::FAngelscriptTestSourceParser::Parse(
+		TEXT("Containers/TArray/Add"), AsBytes(Container));
+	REQUIRE(Result.IsSuccess());
+
+	const auto* Case = FindCase(Result, TEXT("AddPure"));
+	REQUIRE(Case != nullptr);
+	CHECK(Case->GetFileMeta().Version == FString(TEXT("v1")));
+	REQUIRE(Case->GetFileMeta().Topics.Num() == 3);
+	CHECK(Case->GetFileMeta().Topics[0] == FString(TEXT("Containers")));
+	CHECK(Case->GetFileMeta().Topics[1] == FString(TEXT("TArray")));
+	CHECK(Case->GetFileMeta().Topics[2] == FString(TEXT("GameHost")));
+	REQUIRE(Case->GetVersionMeta().Topics.Num() == 3);
+	CHECK(Case->GetVersionMeta().Topics[0] == FString(TEXT("Positive")));
+	CHECK(Case->GetVersionMeta().Topics[1] == FString(TEXT("JIT")));
+	CHECK(Case->GetVersionMeta().Topics[2] == FString(TEXT("Add")));
+}

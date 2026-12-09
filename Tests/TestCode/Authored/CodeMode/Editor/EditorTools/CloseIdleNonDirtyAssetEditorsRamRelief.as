@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Closes non-dirty Blueprint, Material, and Texture asset editors via UAssetEditorSubsystem to reclaim Editor RAM without losing unsaved edits.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * close-idle-non-dirty-asset-editors-for-ram-relief
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin close-idle-non-dirty-asset-editors-for-ram-relief
  * @summary Iterates open edited assets, skips dirty packages, and closes clean asset editor tabs via CloseAllEditorsForAsset.

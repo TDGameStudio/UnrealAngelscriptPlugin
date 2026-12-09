@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Captures all Unreal scalability group CVars and exports a portable JSON baseline snapshot under the project saved directory.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ConsoleCVar
- *
- * export-active-scalability-group-cvar-snapshot
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ConsoleCVar
  */
+
 /**
  * @begin export-active-scalability-group-cvar-snapshot
  * @summary Reads every sg.* scalability level via FConsoleVariable, computes aggregate tier stats, and writes a JSON baseline file.

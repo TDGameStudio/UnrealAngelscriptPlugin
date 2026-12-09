@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Runs a cancellable FScopedSlowTask sweep across /Game/ assets with progress dialog updates and clean partial-result reporting on user cancel.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * run-cancellable-slow-task-asset-sweep
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin run-cancellable-slow-task-asset-sweep
  * @summary Sweeps /Game/ assets inside an FScopedSlowTask dialog, polls ShouldCancel every step, and emits accurate partial or complete totals.

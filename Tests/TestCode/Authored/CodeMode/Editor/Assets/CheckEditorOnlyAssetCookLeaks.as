@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits dependencies of shipping maps under /Game/Maps/Shipping/ to catch accidental cook leaks into EditorOnly folders or Blutility assets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-editor-only-asset-cook-leaks
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-editor-only-asset-cook-leaks
  * @summary Performs a breadth-first dependency walk from shipping maps and flags any reachable package under /Game/EditorOnly/ or typed as EditorUtilityBlueprint.

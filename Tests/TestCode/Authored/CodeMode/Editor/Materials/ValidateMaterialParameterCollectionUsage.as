@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits all MaterialParameterCollection assets for unused collections and excessive scalar or vector parameter counts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * validate-material-parameter-collection-usage
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin validate-material-parameter-collection-usage
  * @summary Scans UMaterialParameterCollection assets, checks referencer counts and parameter array budgets, and emits a compliance report.

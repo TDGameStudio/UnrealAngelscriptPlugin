@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits tagged blocking volumes to detect unintended occlusion of visibility or camera trace channels.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-blocking-volume-visibility-leak
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-blocking-volume-visibility-leak
  * @summary Fires visibility and camera line traces through each BlockingVolume actor bounds center to detect unintended trace interception.

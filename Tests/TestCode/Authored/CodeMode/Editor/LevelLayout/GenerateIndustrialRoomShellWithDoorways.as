@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Generates an industrial room greybox shell with floor, ceiling, lintels, and opposite doorway cutouts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:EditorLevelEditing
- *
- * generate-industrial-room-shell-with-doorways
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:EditorLevelEditing
  */
+
 /**
  * @begin generate-industrial-room-shell-with-doorways
  * @summary Spawns scaled greybox wall, floor, ceiling, and lintel actors around a room origin while leaving clean doorway openings.

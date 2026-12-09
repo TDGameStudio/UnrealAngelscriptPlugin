@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batches multi-material graph layout and recompilation inside a single FMaterialUpdateContext to avoid redundant render-state rebuilds.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MaterialEditing
- *
- * batch-layout-and-recompile-mats-update-context
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MaterialEditing
  */
+
 /**
  * @begin batch-layout-and-recompile-mats-update-context
  * @summary Opens a Clang-bound FMaterialUpdateContext scope to layout and recompile all /Game/Materials/Master assets in one deferred render-state flush.

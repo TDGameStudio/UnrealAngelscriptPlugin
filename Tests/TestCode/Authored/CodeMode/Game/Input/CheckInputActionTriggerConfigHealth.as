@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UInputTrigger stacks on UInputAction assets and mapping overrides for invalid thresholds, zero hold durations, and null chord targets.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EnhancedInput
- *
- * check-input-action-trigger-config-health
+ * @topic CodeMode, GameHost, Game, Input, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EnhancedInput
  */
+
 /**
  * @begin check-input-action-trigger-config-health
  * @summary Inspects UInputTrigger instances on UInputAction assets to detect out-of-range ActuationThreshold values, zero HoldTimeThreshold, and unbound ChordAction pointers.

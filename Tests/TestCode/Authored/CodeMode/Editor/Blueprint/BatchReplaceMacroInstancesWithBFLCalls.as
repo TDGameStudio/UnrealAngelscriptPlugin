@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batch replaces UK2Node_MacroInstance nodes across consumer Blueprints with equivalent BlueprintFunctionLibrary call nodes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:ClangAutoBind
- *
- * batch-replace-macro-instances-with-bfl-calls
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:ClangAutoBind
  */
+
 /**
  * @begin batch-replace-macro-instances-with-bfl-calls
  * @summary Finds consumers of a deprecated Blueprint MacroLibrary, swaps mapped UK2Node_MacroInstance nodes for BFL UK2Node_CallFunction nodes, and recompiles.

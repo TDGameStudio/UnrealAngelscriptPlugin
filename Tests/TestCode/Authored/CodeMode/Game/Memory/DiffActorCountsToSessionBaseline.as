@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Compare current runtime actor class counts against a previously stored Code Mode session baseline to flag positive object growth.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * diff-actor-counts-to-session-baseline
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin diff-actor-counts-to-session-baseline
  * @summary Reads the session actor baseline, computes per-class positive deltas in the live world, and reports suspected gameplay leak classes.

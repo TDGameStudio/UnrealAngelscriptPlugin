@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects BehaviorTreeComponent pending execution requests and lock flags via Clang C++ internals to detect stalled tree restarts.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-bt-execution-request-queue
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-bt-execution-request-queue
  * @summary Checks UBehaviorTreeComponent pending restart flags, lock counts, and instance stack depth via BTDebug::GetActiveState.

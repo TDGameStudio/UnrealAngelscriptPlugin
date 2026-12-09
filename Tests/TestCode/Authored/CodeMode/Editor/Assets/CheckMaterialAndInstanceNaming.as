@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Enforce M_, MI_, MF_, and MPC_ naming prefixes across Material, MaterialInstanceConstant, MaterialFunction, and MaterialParameterCollection assets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-material-and-instance-naming
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-material-and-instance-naming
  * @summary Query material-family assets under /Game and verify each class uses its corresponding M_, MI_, MF_, or MPC_ prefix.

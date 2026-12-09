@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verifies AssetManager pak chunk assignments on shipping maps and DLC data assets using zero-load AssetRegistry metadata tags.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * verify-asset-manager-chunk-assignment
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin verify-asset-manager-chunk-assignment
  * @summary Checks ChunkId AssetRegistry tags across /Game/DLC/ packages to detect unassigned or invalid negative chunk IDs and summarize chunk distribution.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UAIPerceptionStimuliSourceComponent Blueprint templates for bAutoRegisterAsSource enabled with empty or duplicate sense arrays.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AIPerceptionInspect
- *
- * check-ai-percept-stimuli-auto-reg
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AIPerceptionInspect
  */
+
 /**
  * @begin check-ai-percept-stimuli-auto-reg
  * @summary Scans all Actor Blueprints under /Game containing UAIPerceptionStimuliSourceComponent templates to flag empty RegisterAsSourceForSenses arrays, null entries, or duplicate senses.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects overlapping attenuation spheres among local point and spot lights to catch stationary light overlap fallbacks.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detect-overlapping-point-light-radii
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detect-overlapping-point-light-radii
  * @summary Computes pairwise attenuation sphere intersections for active local lights and flags lights exceeding four overlaps.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits landscape spline road widths and side falloffs across connected control points to catch abrupt road width kinks.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-landscape-spline-road-width
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-landscape-spline-road-width
  * @summary Traverses ULandscapeSplinesComponent segments and compares start and end ULandscapeSplineControlPoint widths for discontinuities exceeding 35 percent.

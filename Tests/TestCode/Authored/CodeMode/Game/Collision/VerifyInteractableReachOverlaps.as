@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verifies interactable actors are reachable from nearby player anchor positions without blocking glass or counter collision.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * verify-interactable-reach-overlaps
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin verify-interactable-reach-overlaps
  * @summary Queries reach-radius overlaps around Interactable actors and verifies unobstructed visibility traces from PlayerAnchor positions.

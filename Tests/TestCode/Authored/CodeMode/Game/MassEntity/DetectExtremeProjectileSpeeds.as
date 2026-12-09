@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects UProjectileMovementComponent instances with tunneling-risk extreme velocities or stalled zero-speed motion.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ProjectileMovement
- *
- * detect-extreme-projectile-speeds
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ProjectileMovement
  */
+
 /**
  * @begin detect-extreme-projectile-speeds
  * @summary Measures live speed, InitialSpeed, and MaxSpeed on active projectile components to flag hyper-velocity or frozen projectiles.

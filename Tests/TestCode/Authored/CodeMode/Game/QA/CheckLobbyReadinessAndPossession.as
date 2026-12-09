@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit active APlayerController instances for valid PlayerState bindings, possessed pawns, and active camera view targets during gameplay.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-lobby-readiness-and-possession
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-lobby-readiness-and-possession
  * @summary Iterates over all live APlayerController actors and flags missing APlayerState, unpossessed non-spectator controllers, or null view targets.

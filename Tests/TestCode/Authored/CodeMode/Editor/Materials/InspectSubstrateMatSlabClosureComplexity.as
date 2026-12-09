@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Substrate materials across /Game for BSDF slab count, closure complexity, and bytes-per-pixel GBuffer footprint budgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * inspect-substrate-mat-slab-closure-complexity
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin inspect-substrate-mat-slab-closure-complexity
  * @summary Queries Substrate compilation metrics via MaterialAudit::GetSubstrateStats and flags materials exceeding 2 slabs or 64 bytes per pixel.

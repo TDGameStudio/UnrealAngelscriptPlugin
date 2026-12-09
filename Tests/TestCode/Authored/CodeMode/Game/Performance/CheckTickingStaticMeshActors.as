@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detect static mesh actors whose actor tick or static mesh component tick was accidentally left enabled at runtime.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-ticking-static-mesh-actors
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-ticking-static-mesh-actors
  * @summary Enumerates all AStaticMeshActor instances and flags any with enabled actor ticks or enabled UStaticMeshComponent ticks.

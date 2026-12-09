@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits modified USoundWave assets in the active changelist for sample rate ceilings, SoundClass assignment, and streaming flags.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:AnimAudioNiagara
- * @topic Cap:ClangAutoBind
- *
- * gate-cl-audio-sound-wave-compression-gate
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:AnimAudioNiagara, Cap:ClangAutoBind
  */
+
 /**
  * @begin gate-cl-audio-sound-wave-compression-gate
  * @summary Inspects active changelist USoundWave assets to enforce 48kHz sample rate limits, SoundClass routing, and long-clip streaming.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits bulk-data compression flags across /Game/ packages via FPackageReader to detect large uncompressed bulk chunks inflating disk and cook footprints.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BulkData
- *
- * check-comp-vs-uncompressed-bulk-data-chunks
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BulkData
  */
+
 /**
  * @begin check-comp-vs-uncompressed-bulk-data-chunks
  * @summary Inspects FBulkDataInfo flags for BULKDATA_SerializeCompressed across /Game/ packages and flags uncompressed payloads over 1 MB.

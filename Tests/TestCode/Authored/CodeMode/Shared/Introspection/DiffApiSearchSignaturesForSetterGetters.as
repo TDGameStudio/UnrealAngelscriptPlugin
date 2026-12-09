@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Compares Get and Set method pairs on UPrimitiveComponent via FAngelscriptApiSearch to classify read-only versus read-write bound APIs.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ApiSearch
- *
- * diff-api-search-signatures-for-setter-getters
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ApiSearch
  */
+
 /**
  * @begin diff-api-search-signatures-for-setter-getters
  * @summary Fetches Get* and Set* methods on UPrimitiveComponent and partitions property stems into read-write, read-only, and write-only sets.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits replicated Actor Blueprint CDOs for excessive NetUpdateFrequency or unconfigured MinNetUpdateFrequency budgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BlueprintClass
- *
- * check-blueprint-cdo-net-update-frequency
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BlueprintClass
  */
+
 /**
  * @begin check-blueprint-cdo-net-update-frequency
  * @summary Checks replicated Actor Blueprint CDOs against a 60 Hz maximum NetUpdateFrequency budget and flags misconfigured classes.

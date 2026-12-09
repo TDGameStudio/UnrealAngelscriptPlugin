@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits all USoundBase assets under /Game/Audio for missing SoundClassObject assignments.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AudioPipeline
- * @topic Cap:ClangAutoBind
- *
- * check-sound-assets-missing-sound-class-assign
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AudioPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-sound-assets-missing-sound-class-assign
  * @summary Reports SoundWave, SoundCue, and MetaSoundSource assets with null SoundClassObject that bypass user volume sliders.

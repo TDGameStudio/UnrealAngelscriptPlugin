@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies that runtime sublevels marked for unload do not leak ULevel objects due to lingering strong GC references.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:LevelStreaming
- *
- * verify-sublevel-unload-cleanup-and-leakage
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:LevelStreaming
  */
+
 /**
  * @begin verify-sublevel-unload-cleanup-and-leakage
  * @summary Inspects ULevelStreaming entries requested unloaded and traces lingering GC referencers via LevelStreamingDebug.

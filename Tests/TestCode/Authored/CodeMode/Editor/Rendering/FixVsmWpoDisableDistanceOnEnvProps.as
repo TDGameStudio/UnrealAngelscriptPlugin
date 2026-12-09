@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Batch-assigns a safe WorldPositionOffsetDisableDistance on shadow-casting environment meshes to curb Virtual Shadow Map page invalidations.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * fix-vsm-wpo-disable-distance-on-env-props
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin fix-vsm-wpo-disable-distance-on-env-props
  * @summary Sets WorldPositionOffsetDisableDistance to 3500 cm on tagged foliage or WPO static mesh components currently set to zero.

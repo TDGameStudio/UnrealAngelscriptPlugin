@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Probes FMaterialResource shader-map DDC keys via CachedDataProbablyExists to predict cold shader-compile storms before opening levels or launching cooks.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:DerivedDataCache
- *
- * check-shader-map-ddc-key-cold-misses
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DerivedDataCache
  */
+
 /**
  * @begin check-shader-map-ddc-key-cold-misses
  * @summary Evaluates shader-map DDC key residency for /Game/Materials assets on the active shader platform and reports materials with cold DDC misses.

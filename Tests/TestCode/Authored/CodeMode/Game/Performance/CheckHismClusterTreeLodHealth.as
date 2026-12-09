@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit HISM internal ClusterTree depth, leaf density, and LOD transition health via engine-internal instancing telemetry.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-hism-cluster-tree-lod-health
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-hism-cluster-tree-lod-health
  * @summary Inspects UHierarchicalInstancedStaticMeshComponent ClusterTree nodes, async rebuild counts, and per-instance custom data bloat.

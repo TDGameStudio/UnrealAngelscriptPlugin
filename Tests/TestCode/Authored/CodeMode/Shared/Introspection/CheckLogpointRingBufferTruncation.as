@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits active non-blocking logpoints in UAngelscriptDebugToolset for ring-buffer overflow, dropped hit counts, and payload truncation.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ToolsetDiagnostics
- *
- * check-logpoint-ring-buffer-truncation
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ToolsetDiagnostics
  */
+
 /**
  * @begin check-logpoint-ring-buffer-truncation
  * @summary Queries UAngelscriptDebugToolset::GetActiveLogpointStats to flag probes experiencing buffer saturation or excessive hit volume.

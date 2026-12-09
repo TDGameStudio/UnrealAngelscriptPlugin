@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects runtime ULevelStreaming sublevels stuck in Loading, MakingVisible, or Unloading states beyond a wall-clock budget.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:LevelStreaming
- *
- * detect-stuck-loading-sublvls-over-time-budget
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:LevelStreaming
  */
+
 /**
  * @begin detect-stuck-loading-sublvls-over-time-budget
  * @summary Queries internal ULevelStreaming state transition durations via LevelStreamingDebug to flag stalled async sublevel loads.

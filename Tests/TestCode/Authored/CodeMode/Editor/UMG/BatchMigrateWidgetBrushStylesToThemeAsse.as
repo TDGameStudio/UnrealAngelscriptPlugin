@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batch replaces deprecated inline SlateBrush textures on UImage and UBorder widgets with standardized UI theme atlas textures.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * batch-migrate-widget-brush-styles-to-theme-assets
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin batch-migrate-widget-brush-styles-to-theme-assets
  * @summary Remaps legacy UI brush texture references on UImage and UBorder widgets to approved theme textures and updates nine-slice margins.

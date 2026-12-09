@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits SkyAtmosphere Rayleigh, Mie, multi-scattering, and planetary radius parameters for physical plausibility.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-sky-atmo-rayleigh-mie-albedo
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-sky-atmo-rayleigh-mie-albedo
  * @summary Inspects every ASkyAtmosphere component for extreme Mie anisotropy, unrealistic planet radius, or disabled multi-scattering.

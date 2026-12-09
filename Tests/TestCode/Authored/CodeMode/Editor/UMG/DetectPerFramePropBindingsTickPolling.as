@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detect per-frame Tick-polling FDelegateEditorBinding property bindings in UWidgetBlueprint assets under /Game/UI.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:UMGTreeInspect
- *
- * detect-per-frame-property-bindings-tick-polling
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect
  */
+
 /**
  * @begin detect-per-frame-property-bindings-tick-polling
  * @summary Scans UWidgetBlueprint::Bindings for FDelegateEditorBinding entries that poll properties every Slate Tick instead of using event-driven updates.

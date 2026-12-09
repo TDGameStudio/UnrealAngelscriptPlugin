@@ -1,19 +1,11 @@
 /**
- * @version v1
  * @summary Derived classes inherit methods and fields from a declared base.
- * @topic Language
- * @topic Inheritance
- *
- * derived-as-base-handle            // Assigning a derived handle to a base handle keeps the object.
- * derived-local-as-base-handle      // A derived local can be viewed through a base handle.
- * inherited-method                  // AChild declares no Value; Object.Value() runs ABase.Value and returns 7.
- * inherited-method-with-argument    // An inherited one-argument method can be called on the derived instance.
- * inherited-field-read              // A derived instance can read a field declared only on its base.
+ * @topic Language, Inheritance, CoreHost, Positive, JIT
  */
+
 /**
  * @begin derived-as-base-handle
  * @summary Assigning a derived handle to a base handle keeps the object.
- * @topic Inheritance
  */
 class ABase
 {
@@ -37,10 +29,10 @@ int UseBaseView(AChild@ Child)
 	return Parent.Value();
 }
 /** @end */
+
 /**
  * @begin derived-local-as-base-handle
  * @summary A derived local can be viewed through a base handle.
- * @topic Inheritance
  */
 class ABase
 {
@@ -65,10 +57,10 @@ int UseLocal()
 	return Parent.Value();
 }
 /** @end */
+
 /**
  * @begin inherited-method
  * @summary AChild declares no Value; Object.Value() runs ABase.Value and returns 7.
- * @topic Inheritance
  */
 class ABase
 {
@@ -89,10 +81,10 @@ int UseInherited()
 	return Object.Value();
 }
 /** @end */
+
 /**
  * @begin inherited-method-with-argument
  * @summary An inherited one-argument method can be called on the derived instance.
- * @topic Inheritance
  */
 class ABase
 {
@@ -112,10 +104,10 @@ int UseScale()
 	return Object.Scale(4);
 }
 /** @end */
+
 /**
  * @begin inherited-field-read
  * @summary A derived instance can read a field declared only on its base.
- * @topic Inheritance
  */
 class ABase
 {

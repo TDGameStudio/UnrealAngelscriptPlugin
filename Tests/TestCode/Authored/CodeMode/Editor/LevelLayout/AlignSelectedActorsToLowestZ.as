@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Aligns the bounding-box bottom of all selected level actors to match the lowest actor's floor plane.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * align-selected-actors-to-lowest-z
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin align-selected-actors-to-lowest-z
  * @summary Computes each selected actor's world bounds bottom Z, determines the minimum elevation, and shifts higher actors downward cleanly.

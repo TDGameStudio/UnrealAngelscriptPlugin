@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batch removes unreferenced member variables from Blueprints using FBlueprintEditorUtils after checking child Blueprint safety.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:ClangAutoBind
- *
- * batch-remove-unused-member-variables
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:ClangAutoBind
  */
+
 /**
  * @begin batch-remove-unused-member-variables
  * @summary Finds Blueprint member variables with zero graph references and no external referencers, then deletes them cleanly via FBlueprintEditorUtils.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Profiles FMassEntityQuery archetype cache rebuilds and empty-query overhead across active Mass processors.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MassEntity
- *
- * inspect-mass-entity-query-cache-invalidations
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MassEntity
  */
+
 /**
  * @begin inspect-mass-entity-query-cache-invalidations
  * @summary Tracks FMassEntityQuery matched archetype counts and cache invalidation frequencies across registered processors.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits skeletal mesh LOD active bone counts and maximum vertex bone influences against mobile and console skinning budgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-skeletal-mesh-lod-bone-influence-budgets
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-skeletal-mesh-lod-bone-influence-budgets
  * @summary Inspects FSkeletalMeshRenderData LOD sections on USkeletalMesh assets to flag excessive active bones or >4 bone influences on lower LODs.

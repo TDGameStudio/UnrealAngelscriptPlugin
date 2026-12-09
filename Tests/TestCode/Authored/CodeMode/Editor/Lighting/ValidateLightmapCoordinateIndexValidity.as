@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates lightmap UV channel indices and detects overlapping or out-of-bounds lightmap UVs on level static meshes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * validate-lightmap-coordinate-index-validity
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin validate-lightmap-coordinate-index-validity
  * @summary Inspects each unique static UStaticMesh placed in the level via FMeshDescription for missing UV channels, out-of-range UVs, and chart overlaps.

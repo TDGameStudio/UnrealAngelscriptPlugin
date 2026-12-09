@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Validates deterministic FGuid construction, validity checks, string formatting, and equality deduplication.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:DeterministicReporting
- *
- * generate-compare-deterministic-f-guids
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DeterministicReporting
  */
+
 /**
  * @begin generate-compare-deterministic-f-guids
  * @summary Creates deterministic and default-invalid FGuid tokens, formats them as strings, and verifies set deduplication behavior.

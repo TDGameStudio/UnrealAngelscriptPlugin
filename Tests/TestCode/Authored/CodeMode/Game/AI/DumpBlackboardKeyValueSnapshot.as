@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Captures a complete structured Blackboard key-value snapshot across tagged AI agents via Clang C++ Blackboard::DumpAllKeys.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * dump-blackboard-key-value-snapshot
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin dump-blackboard-key-value-snapshot
  * @summary Iterates DebugAI-tagged pawns, dumps every UBlackboardComponent key type and value, and emits a JSON diagnostic snapshot.

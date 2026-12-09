@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Batch-generates auto-fitted box simple collision primitives for static mesh props that currently have no simple collision geometry.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MeshPipeline
- *
- * batch-generate-box-simple-collision
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MeshPipeline
  */
+
 /**
  * @begin batch-generate-box-simple-collision
  * @summary Scans static meshes under /Game/Environment/Props and adds box simple collision via UStaticMeshEditorSubsystem when missing.

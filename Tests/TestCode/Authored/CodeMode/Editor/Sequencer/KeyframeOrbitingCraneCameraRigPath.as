@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Samples a 180-degree ascending helical crane orbit around a focal actor and writes dense transform keyframes to a LevelSequence camera track.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorHybrid
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * keyframe-orbiting-crane-camera-rig-path
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin keyframe-orbiting-crane-camera-rig-path
  * @summary Creates LS_AI_CraneOrbitReveal, spawns and binds a crane ACineCameraActor, and writes 25 sampled helical orbit location and look-at rotation keyframes.

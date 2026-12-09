@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Reads compiled UNiagaraScript VM bytecode instruction counts and GPU compute shader register counts against VFX budgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-niagara-vm-gpu-shader-instruction-budget
+ * @topic CodeMode, EditorHost, Editor, Niagara, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-niagara-vm-gpu-shader-instruction-budget
  * @summary Evaluates compiled Niagara emitter scripts for excessive VM opcodes or GPU compute instruction counts.

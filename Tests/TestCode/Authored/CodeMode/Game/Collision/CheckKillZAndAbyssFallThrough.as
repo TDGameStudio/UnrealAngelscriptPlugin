@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Casts deep downward probes off cliff edge markers to verify whether falling players hit a catch surface or reach KillZ.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-kill-z-and-abyss-fall-through
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-kill-z-and-abyss-fall-through
  * @summary Fires long downward traces ahead of CliffEdgeProbe actors and flags unprotected drops reaching below the level KillZ threshold.

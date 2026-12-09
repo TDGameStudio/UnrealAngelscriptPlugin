@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Chaos FieldSystem metadata filters to catch broad Field_Object_All targets that needlessly evaluate static world geometry.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosFieldSystem
- *
- * validate-field-system-meta-data-filters
+ * @topic CodeMode, GameHost, Game, Destruction, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosFieldSystem
  */
+
 /**
  * @begin validate-field-system-meta-data-filters
  * @summary Inspects UFieldSystemMetaDataFilter settings on active field commands to flag overly broad state and object type masks.

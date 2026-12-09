@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Procedurally builds a multi-tier talent and skill tree WidgetBlueprint on a UCanvasPanel with tier node buttons and connector bar images.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * build-skill-tree-node-canvas-and-links-widget
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin build-skill-tree-node-canvas-and-links-widget
  * @summary Creates WBP_Menu_SkillTree containing three progression tiers (1-2-3 branching nodes) with node buttons, rank text, and visual link connector strips.

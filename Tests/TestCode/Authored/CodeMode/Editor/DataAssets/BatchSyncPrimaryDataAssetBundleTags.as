@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Rebuilds AssetBundle metadata on UPrimaryDataAsset packages and refreshes the UAssetManager primary asset directory.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AssetManagerInspect
- *
- * batch-sync-primary-data-asset-bundle-tags
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AssetManagerInspect
  */
+
 /**
  * @begin batch-sync-primary-data-asset-bundle-tags
  * @summary Updates stale AssetBundleData entries on /Game/Data/Items PrimaryDataAssets inside a transaction and calls RefreshPrimaryAssetDirectory.

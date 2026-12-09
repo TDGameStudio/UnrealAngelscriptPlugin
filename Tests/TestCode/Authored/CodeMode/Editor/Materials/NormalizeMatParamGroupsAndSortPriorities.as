@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Normalizes material parameter Group names and SortPriority values across master materials using deterministic naming conventions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MaterialEditing
- *
- * normalize-mat-param-groups-and-sort-priorities
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MaterialEditing
  */
+
 /**
  * @begin normalize-mat-param-groups-and-sort-priorities
  * @summary Scans UMaterialExpressionParameter and TextureSampleParameter2D nodes in master materials and standardizes Group and SortPriority fields.

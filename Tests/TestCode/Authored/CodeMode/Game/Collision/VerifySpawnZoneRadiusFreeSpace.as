@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Checks spherical spawn zones around squad spawn points via overlap queries to ensure clear formation space.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * verify-spawn-zone-radius-free-space
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin verify-spawn-zone-radius-free-space
  * @summary Executes OverlapMultiByChannel using a 250 cm squad formation sphere around SquadSpawn actors to detect blocking obstructions.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspect Iris UNetObjectConnectionFilter per-connection allow and deny masks for visibility anomalies.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-iris-connection-filter-exclusions
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-iris-connection-filter-exclusions
  * @summary Query Iris connection-specific filter bitmasks to detect connections missing required gameplay actors or leaking restricted objects.

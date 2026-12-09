@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits replicated AActor subclasses to verify whether replication callbacks and server RPCs resolve consistently across AngelScript and Blueprint.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-replication-event-interop-mismatch
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-replication-event-interop-mismatch
  * @summary Inspects replicated project AActor CDOs and checks FindFunctionByName for standard replication hooks and script implementation status.

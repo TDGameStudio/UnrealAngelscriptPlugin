@@ -1,17 +1,11 @@
 /**
- * @version v1
  * @summary Ordinary single-cast and multicast DECLARE_* delegate declarations across arities 0..9.
- * @topic Language
- * @topic Delegate
- *
- * declare-single-void-arity-0-to-9      // Ordinary void DECLARE_DELEGATE across 0..9 parameters.
- * declare-single-retval-arity-0-to-9    // Ordinary RetVal DECLARE_DELEGATE_RetVal across 0..9 parameters.
- * declare-multicast-arity-0-to-9        // Ordinary DECLARE_MULTICAST_DELEGATE across 0..9 parameters.
+ * @topic Language, Delegate, CoreHost, Positive, JIT
  */
+
 /**
  * @begin declare-single-void-arity-0-to-9
  * @summary Ordinary void DECLARE_DELEGATE across 0..9 parameters.
- * @topic Delegate
  */
 DECLARE_DELEGATE(FVoid0);
 DECLARE_DELEGATE_OneParam(FVoid1, int);
@@ -24,10 +18,10 @@ DECLARE_DELEGATE_SevenParams(FVoid7, int, int, int, int, int, int, int);
 DECLARE_DELEGATE_EightParams(FVoid8, int, int, int, int, int, int, int, int);
 DECLARE_DELEGATE_NineParams(FVoid9, int, int, int, int, int, int, int, int, int);
 /** @end */
+
 /**
  * @begin declare-single-retval-arity-0-to-9
  * @summary Ordinary RetVal DECLARE_DELEGATE_RetVal across 0..9 parameters.
- * @topic Delegate
  */
 DECLARE_DELEGATE_RetVal(int, FRet0);
 DECLARE_DELEGATE_RetVal_OneParam(int, FRet1, int);
@@ -40,10 +34,10 @@ DECLARE_DELEGATE_RetVal_SevenParams(int, FRet7, int, int, int, int, int, int, in
 DECLARE_DELEGATE_RetVal_EightParams(int, FRet8, int, int, int, int, int, int, int, int);
 DECLARE_DELEGATE_RetVal_NineParams(int, FRet9, int, int, int, int, int, int, int, int, int);
 /** @end */
+
 /**
  * @begin declare-multicast-arity-0-to-9
  * @summary Ordinary DECLARE_MULTICAST_DELEGATE across 0..9 parameters.
- * @topic Delegate
  */
 DECLARE_MULTICAST_DELEGATE(FMulti0);
 DECLARE_MULTICAST_DELEGATE_OneParam(FMulti1, int);

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects UMassSimulationSubsystem processor dependency graphs for unscheduled processors or unresolved execution groups.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MassEntity
- *
- * inspect-mass-processor-dependency-cycles
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MassEntity
  */
+
 /**
  * @begin inspect-mass-processor-dependency-cycles
  * @summary Audits registered Mass processors for disabled execution flags, missing prerequisite groups, and phase registration errors.

@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits AI threat tables and aggro decay timers for dead targets, NaN threat values, or stalled decay states.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AI
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-ai-threat-table-aggro-decay
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AI, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-ai-threat-table-aggro-decay
  * @summary Inspects every AAIController threat list to detect non-finite scores, negative threat, stale dead-actor entries, and frozen aggro decay timers.

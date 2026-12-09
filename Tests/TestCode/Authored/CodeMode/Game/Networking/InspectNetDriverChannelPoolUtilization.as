@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspect UNetConnection channel table utilization against MaxChannels to prevent channel-index exhaustion.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-net-driver-channel-pool-utilization
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-net-driver-channel-pool-utilization
  * @summary Check OpenChannels count against MaxChannels on every UNetConnection and flag clients exceeding 70 percent channel occupancy.

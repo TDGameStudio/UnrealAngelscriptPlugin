@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits FGameplayTag and FGameplayTagContainer properties on active world actors for unregistered or stale tag references.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GameplayTags
- * @topic Cap:FPropertyBridge
- *
- * check-g-tag-cont-empty-and-duplicate-entries
+ * @topic CodeMode, GameHost, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GameplayTags, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-g-tag-cont-empty-and-duplicate-entries
  * @summary Reflects FGameplayTag and FGameplayTagContainer fields on live world actors and components to flag invalid or unregistered tags.

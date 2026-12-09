@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies that all landscape proxies in an RVT-enabled open world bind consistent Runtime Virtual Texture assets and pass types.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-landscape-rvt-texture-bindings
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-landscape-rvt-texture-bindings
  * @summary Compares ALandscapeProxy RuntimeVirtualTextures arrays and VirtualTextureRenderPassType against active RVT volumes in the world.

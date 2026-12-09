@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Enables full-precision UVs and high-precision tangent basis across all LOD source models for large architectural meshes exceeding ten meters.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * enable-full-precision-uvs-on-large-arch
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin enable-full-precision-uvs-on-large-arch
  * @summary Iterates every FStaticMeshSourceModel on large architecture assets and enables bUseFullPrecisionUVs and bUseHighPrecisionTangentBasis to prevent half-float UV jitter.

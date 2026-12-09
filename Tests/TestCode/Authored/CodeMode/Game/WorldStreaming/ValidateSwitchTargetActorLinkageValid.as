@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits interactive switch actors via property reflection to verify that linked target actor references resolve to live actors in the runtime world.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- *
- * validate-switch-target-actor-linkage-valid
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
+
 /**
  * @begin validate-switch-target-actor-linkage-valid
  * @summary Reads TargetActor property values on InteractiveSwitch actors via Reflection::GetEditorPropertyText to detect broken or unloaded switch links.

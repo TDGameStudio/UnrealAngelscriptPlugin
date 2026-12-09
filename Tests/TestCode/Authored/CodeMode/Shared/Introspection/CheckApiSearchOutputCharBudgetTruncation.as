@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Compares tight versus wide MaxOutputChars budgets in FAngelscriptApiSearch to verify deterministic text truncation behavior.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ApiSearch
- *
- * check-api-search-output-char-budget-truncation
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ApiSearch
  */
+
 /**
  * @begin check-api-search-output-char-budget-truncation
  * @summary Runs identical AActor method searches with 2048-char and 16384-char output budgets and compares formatted text lengths and truncation flags.

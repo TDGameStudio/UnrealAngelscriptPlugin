@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects mutual circular package dependencies between Blueprint assets under /Game.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * detect-bp-circular-package-dependencies
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin detect-bp-circular-package-dependencies
  * @summary Scans Blueprint package dependency edges via IAssetRegistry::GetDependencies to find mutual two-package Blueprint cycles.

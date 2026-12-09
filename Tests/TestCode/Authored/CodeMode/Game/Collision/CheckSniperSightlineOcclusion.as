@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits long-range sniper sightlines between vantage points and objective markers using multi-hit visibility traces.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-sniper-sightline-occlusion
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-sniper-sightline-occlusion
  * @summary Casts LineTraceMultiByChannel rays from VantagePoint actors to ObjectiveMarker actors and tallies intervening occluders.

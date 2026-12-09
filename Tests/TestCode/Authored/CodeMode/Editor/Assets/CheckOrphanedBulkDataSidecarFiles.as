@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Scans the project Content directory for orphaned .ubulk, .m.ubulk, and .uptnl sidecar files whose owning .uasset or .umap no longer exists on disk.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BulkData
- *
- * check-orphaned-bulk-data-sidecar-files
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BulkData
  */
+
 /**
  * @begin check-orphaned-bulk-data-sidecar-files
  * @summary Enumerates bulk-data sidecar files under Content/ and verifies each against matching .uasset/.umap files and FPackageFileSummary payload flags.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits WaterBody spline control points for abrupt depth jumps, zero-width river segments, and degenerate loops.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WaterSystem
- *
- * check-water-body-spline-depth-width
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WaterSystem
  */
+
 /**
  * @begin check-water-body-spline-depth-width
  * @summary Evaluates UWaterSplineComponent metadata across Ocean, River, and Lake WaterBodies to flag negative depths, zero river widths, and steep depth gradients.

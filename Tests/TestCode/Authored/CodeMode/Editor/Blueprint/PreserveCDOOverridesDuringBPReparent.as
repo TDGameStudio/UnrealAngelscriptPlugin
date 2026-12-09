@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Captures all non-default Blueprint CDO property overrides before reparenting and verifies value parity after replaying them onto the new parent CDO.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- * @topic Cap:ClangAutoBind
- *
- * preserve-cdo-overrides-during-bp-reparent
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:ClangAutoBind
  */
+
 /**
  * @begin preserve-cdo-overrides-during-bp-reparent
  * @summary Diffs Blueprint CDO properties against their archetype prior to reparenting, replays compatible overrides afterward, and flags dropped fields.

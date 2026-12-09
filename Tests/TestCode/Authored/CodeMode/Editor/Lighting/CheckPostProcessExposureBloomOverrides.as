@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits PostProcessVolume exposure and bloom override settings to detect conflicting metering modes or blown-out bloom.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- *
- * check-post-process-exposure-bloom-overrides
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-post-process-exposure-bloom-overrides
  * @summary Inspects PostProcessVolume Settings text via FPropertyBridge for auto-exposure and bloom override flags.

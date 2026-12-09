@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Reads FPackageFileSummary::GetPersistentGuid via FPackageReader across /Game/ packages to detect duplicate package GUIDs caused by raw filesystem copies.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:PackageReader
- *
- * check-package-persistent-guid-collisions
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PackageReader
  */
+
 /**
  * @begin check-package-persistent-guid-collisions
  * @summary Maps every /Game/ package's PersistentGuid from FPackageFileSummary without loading assets and reports all packages sharing an identical GUID.

@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits FPredictionKey scoped prediction windows and unacknowledged client keys on active AbilitySystemComponents.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GAS
- * @topic Cap:RuntimeDeepDebug
- *
- * check-ability-pred-key-stale-pending-chain
+ * @topic CodeMode, GameHost, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GAS, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-ability-pred-key-stale-pending-chain
  * @summary Inspects ScopedPredictionKey depth, pending rejected/caught-up delegates, and oldest unacknowledged prediction key age on networked ASCs.

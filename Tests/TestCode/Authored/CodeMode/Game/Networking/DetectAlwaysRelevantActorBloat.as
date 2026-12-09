@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detect bAlwaysRelevant actor bloat by grouping always-relevant actors by class and flagging unexpected world props.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detect-always-relevant-actor-bloat
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detect-always-relevant-actor-bloat
  * @summary Count actors marked bAlwaysRelevant and bOnlyRelevantToOwner across the world to catch accidental always-relevant bloat.

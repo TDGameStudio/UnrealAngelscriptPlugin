@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verifies JSON escaping of quotes, backslashes, newlines, tabs, and embedded JSON fragments in FJsonObject fields.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:JsonUnicodeRoundTrip
- *
- * sanitize-json-control-chars-and-escaped-quotes
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:JsonUnicodeRoundTrip
  */
+
 /**
  * @begin sanitize-json-control-chars-and-escaped-quotes
  * @summary Embeds Windows paths, quoted strings, multiline logs, and raw JSON fragments into FJsonObject fields and verifies valid serialization.

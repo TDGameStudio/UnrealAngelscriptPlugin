@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits all persistent level actors for extreme world coordinates outside safe playable bounds and clamps flagged actors back inside.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * clamp-out-of-bounds-world-actors
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin clamp-out-of-bounds-world-actors
  * @summary Scans world actors exceeding 500000 cm from the origin, reports offenders, and clamps actors tagged AutoClamp into safe margins.

@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Headless verification of USoundSubmix, UAudioMixerBlueprintLibrary, USynthComponent, and USoundEffectSourcePresetChain APIs.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, Audio, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin sound-submix-recording-and-envelope
  * @summary Verifies USoundSubmix background mute inspection, recording start and stop, and envelope following calls under a headless world.
@@ -35,6 +34,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin audio-mixer-library-submix-effects
  * @summary Verifies UAudioMixerBlueprintLibrary device info string conversion and submix effect chain add, remove, and clear calls.
@@ -71,6 +71,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin synth-component-and-source-effect-chain
  * @summary Verifies concrete USynthComponent subclass configuration and UAudioMixerBlueprintLibrary source effect preset chain mutations.

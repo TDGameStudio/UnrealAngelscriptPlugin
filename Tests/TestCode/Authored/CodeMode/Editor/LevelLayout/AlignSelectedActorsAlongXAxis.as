@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Aligns all selected level actors onto a common line parallel to the world X axis using the first selected actor as anchor.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * align-selected-actors-along-x-axis
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin align-selected-actors-along-x-axis
  * @summary Locks the Y and Z world coordinates of every selected actor to the anchor actor while preserving each actor's X position.

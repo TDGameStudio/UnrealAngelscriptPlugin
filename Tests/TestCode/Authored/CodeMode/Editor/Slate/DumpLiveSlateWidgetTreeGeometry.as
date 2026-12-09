@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Traverses the live FSlateApplication SWindow hierarchy and dumps SWidget paint geometry, clipping, and opacity.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * dump-live-slate-widget-tree-geometry
+ * @topic CodeMode, EditorHost, Editor, Slate, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin dump-live-slate-widget-tree-geometry
  * @summary Traverses the live FSlateApplication SWindow hierarchy and dumps SWidget paint geometry, clipping, and opacity.

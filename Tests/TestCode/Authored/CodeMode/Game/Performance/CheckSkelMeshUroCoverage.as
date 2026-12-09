@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit runtime SkeletalMeshComponents for missing Update Rate Optimization (URO) on non-player characters.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-skel-mesh-uro-coverage
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-skel-mesh-uro-coverage
  * @summary Scans active USkeletalMeshComponents in UWorld to report URO enablement coverage and flag unthrottled distant characters.

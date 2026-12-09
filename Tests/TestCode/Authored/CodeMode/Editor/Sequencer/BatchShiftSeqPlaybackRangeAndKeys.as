@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Re-bases LevelSequences starting at negative frames by shifting playback range and all track sections to frame zero.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * batch-shift-level-sequence-playback-range-and-keys
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin batch-shift-level-sequence-playback-range-and-keys
  * @summary Detects negative start frames on /Game/Cinematics/Shots sequences and shifts playback ranges and sections forward to zero.

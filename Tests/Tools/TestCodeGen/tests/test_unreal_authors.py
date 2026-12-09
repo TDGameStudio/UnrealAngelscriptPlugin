@@ -14,13 +14,13 @@ from angelscript_test_codegen.model import SourceInput
 
 AUTHOR_ROOT = TOOL_ROOT.parents[1] / "TestCode" / "Authored"
 GLOSSARY_LEAVES = (
-    "Unreal/Casting",
-    "Unreal/Strings",
-    "Unreal/GarbageCollection",
-    "Unreal/Input",
-    "Unreal/Reflection",
-    "Unreal/ActorClass",
-    "Unreal/Hooks",
+    "Unreal/CoreUObject/Casting",
+    "Unreal/Core/Strings",
+    "Unreal/CoreUObject/GarbageCollection",
+    "Unreal/Input/Input",
+    "Unreal/CoreUObject/Reflection",
+    "Unreal/GameFramework/ActorClass",
+    "Unreal/Features/Hooks",
     "Unreal/World/Actor",
     "Unreal/World/Component",
     "Unreal/World/Blueprint",
@@ -80,11 +80,11 @@ class UnrealAuthorTests(unittest.TestCase):
                 self.assertIn("Unreal", parsed.topics)
 
     def test_casting_is_not_language(self) -> None:
-        unreal = author_path("Unreal/Casting")
+        unreal = author_path("Unreal/CoreUObject/Casting")
         language = AUTHOR_ROOT / "Language" / "Casting" / "ClassHandleCast.as"
         self.assertTrue(unreal.is_file(), f"missing {unreal.as_posix()}")
         self.assertTrue(language.is_file())
-        unreal_parsed = parse_tag("Unreal/Casting")
+        unreal_parsed = parse_tag("Unreal/CoreUObject/Casting")
         language_parsed = parse_source_file(
             make_source(
                 "Language/Casting/ClassHandleCast.as",
@@ -92,7 +92,7 @@ class UnrealAuthorTests(unittest.TestCase):
                 language,
             )
         )
-        self.assertEqual("Unreal/Casting", unreal_parsed.source.file_tag)
+        self.assertEqual("Unreal/CoreUObject/Casting", unreal_parsed.source.file_tag)
         self.assertEqual("Language/Casting/ClassHandleCast", language_parsed.source.file_tag)
         unreal_bodies = b"".join(version.clean_source for version in unreal_parsed.versions)
         language_bodies = b"".join(version.clean_source for version in language_parsed.versions)
@@ -106,8 +106,8 @@ class UnrealAuthorTests(unittest.TestCase):
         sources = discover_sources(AUTHOR_ROOT)
         relative_paths = [source.relative_path.replace("\\", "/") for source in sources]
         file_tags = [source.file_tag.replace("\\", "/") for source in sources]
-        self.assertIn("Unreal/Casting.as", relative_paths)
-        self.assertIn("Unreal/Casting", file_tags)
+        self.assertIn("Unreal/CoreUObject/Casting.as", relative_paths)
+        self.assertIn("Unreal/CoreUObject/Casting", file_tags)
         self.assertFalse(
             any(path.startswith("Pending/") for path in relative_paths)
         )

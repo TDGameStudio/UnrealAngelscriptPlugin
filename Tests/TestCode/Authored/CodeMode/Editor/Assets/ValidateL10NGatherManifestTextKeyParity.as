@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Compares package GatherableTextData entries against the localization gather manifest to detect missing keys, orphaned entries, and source-text collisions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:LocalizationGather
- *
- * validate-l10-n-gather-manifest-text-key-parity
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:LocalizationGather
  */
+
 /**
  * @begin validate-l10-n-gather-manifest-text-key-parity
  * @summary Reads FGatherableTextData via FPackageReader across /Game/UI and /Game/Data and cross-checks namespace+key pairs against Content/Localization/Game/Game.manifest.

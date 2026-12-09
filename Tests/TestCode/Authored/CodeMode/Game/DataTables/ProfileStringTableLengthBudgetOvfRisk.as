@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits StringTable source lengths with a 1.35x localization expansion factor against HUD and tooltip character budgets.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:StringTables
- *
- * profile-string-table-length-budget-ovf-risk
+ * @topic CodeMode, GameHost, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:StringTables
  */
+
 /**
  * @begin profile-string-table-length-budget-ovf-risk
  * @summary Evaluates StringTable entries against MaxLength metadata or HUD/Button prefix budgets using a 1.35x expansion multiplier.

@@ -1,15 +1,8 @@
 /**
- * @version v1
  * @summary Null handle assignment, comparison, and cast forms.
- * @topic Language
- * @topic Casting
- *
- * handle-null-assignment             // A reference class handle assigned nullptr and compared with nullptr.
- * handle-null-comparison             // Equality and inequality against nullptr on a handle.
- * cast-null-is-null                  // Casting a nullptr handle yields nullptr.
- * handle-null-then-is-null           // Assign nullptr to a handle, then compare with nullptr.
- * handle-assign-null-after-object    // Replace a constructed handle with nullptr.
+ * @topic Language, Casting, CoreHost, Positive, JIT
  */
+
 /**
  * @begin handle-null-assignment
  * @summary A reference class handle assigned nullptr and compared with nullptr.
@@ -25,6 +18,7 @@ bool Assigned()
 	return Node == nullptr;
 }
 /** @end */
+
 /**
  * @begin handle-null-comparison
  * @summary Equality and inequality against nullptr on a handle.
@@ -43,6 +37,7 @@ bool Compare(ANode@ Node)
 	return Node != nullptr;
 }
 /** @end */
+
 /**
  * @begin cast-null-is-null
  * @summary Casting a nullptr handle yields nullptr.
@@ -58,6 +53,7 @@ bool CastNull()
 	return Cast<ANode>(Node) == nullptr;
 }
 /** @end */
+
 /**
  * @begin handle-null-then-is-null
  * @summary Assign nullptr to a handle, then compare with nullptr.
@@ -74,6 +70,7 @@ bool AssignedThenCompared()
 	return Node == nullptr;
 }
 /** @end */
+
 /**
  * @begin handle-assign-null-after-object
  * @summary Replace a constructed handle with nullptr.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Separates visualization and editor-only components from runtime components to measure true runtime component overhead per actor.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * list-editor-only-components
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin list-editor-only-components
  * @summary Filters USceneComponent::IsVisualizationComponent and UActorComponent::IsEditorOnly across the level to report runtime versus editor-only budgets.

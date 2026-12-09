@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Performs a deferred actor spawn so tags, scale, and tick interval are configured before FinishSpawningActor runs.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * spawn-deferred-actor-with-pre-finish-setup
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin spawn-deferred-actor-with-pre-finish-setup
  * @summary Spawns an ATargetPoint in deferred mode, applies initial tags and tick throttling, and commits it with FinishSpawningActor.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits USmartObjectDefinition ActivityTags, UserTagFilter, and ObjectTagFilter for unregistered GameplayTags and empty tag configurations.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:SmartObjectInspect
- *
- * check-so-invalid-tag-filters-and-activity-tags
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:SmartObjectInspect
  */
+
 /**
  * @begin check-so-invalid-tag-filters-and-activity-tags
  * @summary Validates ActivityTags, UserTagFilter, and per-slot tag filters on all USmartObjectDefinition assets under /Game against registered GameplayTags.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits primitive components across the active world to detect non-standard or drifted Custom collision profiles.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-custom-collision-profile-drift
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-custom-collision-profile-drift
  * @summary Compares every primitive component collision profile against the approved baseline list and reports drifted or Custom overrides.

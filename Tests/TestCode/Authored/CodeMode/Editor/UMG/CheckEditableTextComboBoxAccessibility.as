@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit UEditableTextBox and UComboBoxString widgets in UUserWidget trees for missing hint text and empty option lists.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- *
- * check-editable-text-combo-box-accessibility
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-editable-text-combo-box-accessibility
  * @summary Inspects UEditableTextBox and UComboBoxString instances across WidgetBlueprint CDOs for missing hint prompts and unpopulated options.

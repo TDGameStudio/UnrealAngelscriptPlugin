@@ -1,10 +1,8 @@
 /**
- * @version v1
  * @summary Benchmark 1: Tight integer/float scalar loop with branching.
- * @topic Performance
- *
- * ScalarLoop // Benchmark 1: Tight integer/float scalar loop with branching.
+ * @topic Performance, GameHost, Benchmark
  */
+
 /**
  * @begin ScalarLoop
  * @summary Benchmark 1: Tight integer/float scalar loop with branching.

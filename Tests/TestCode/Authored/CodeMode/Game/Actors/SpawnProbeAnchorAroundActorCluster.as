@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Computes the aggregate bounding box of a tagged actor cluster and spawns a centered framing anchor sized to enclose it.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * spawn-probe-anchor-around-actor-cluster
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin spawn-probe-anchor-around-actor-cluster
  * @summary Aggregates world bounds across all LightingCluster tagged actors and spawns a centered ATargetPoint scaled to the cluster half-extents.

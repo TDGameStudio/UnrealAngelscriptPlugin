@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Standardizes KeepState completion mode on character animation and transform sections in gameplay transition sequences.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * batch-set-sequencer-keep-state-on-character-tracks
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin batch-set-sequencer-keep-state-on-character-tracks
  * @summary Updates EMovieSceneCompletionMode to KeepState on transform and skeletal animation sections under /Game/Cinematics/Transitions.

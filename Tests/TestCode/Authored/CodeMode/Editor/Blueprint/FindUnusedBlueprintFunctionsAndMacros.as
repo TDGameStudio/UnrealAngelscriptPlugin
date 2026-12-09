@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects unused local Blueprint functions and macro graphs that have zero internal or external call sites.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * find-unused-blueprint-functions-and-macros
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin find-unused-blueprint-functions-and-macros
  * @summary Inspects function and macro graphs per Blueprint and flags private or local graphs with zero call references.

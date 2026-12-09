@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits closed-loop splines for C1 tangent continuity and smooth up-vector alignment across the closing seam.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-closed-loop-spline-seam-continuity
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-closed-loop-spline-seam-continuity
  * @summary Evaluates tangent and up-vector angles just before and after the wrap-around seam on closed-loop USplineComponent instances.

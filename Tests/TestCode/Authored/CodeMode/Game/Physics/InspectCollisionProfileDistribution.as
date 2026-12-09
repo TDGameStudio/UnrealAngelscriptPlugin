@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Aggregates runtime collision profile usage across simulating versus non-simulating primitives to spot broadphase channel bloat.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:PhysicsRuntime
- *
- * inspect-collision-profile-distribution
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsRuntime
  */
+
 /**
  * @begin inspect-collision-profile-distribution
  * @summary Builds flat histogram counts of UPrimitiveComponent collision profiles split by simulating physics state across the active world.

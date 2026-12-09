@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits SCS UPrimitiveComponent templates for physics simulation enabled on non-movable Static or Stationary components.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-scs-physics-and-mobility-mismatch
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-scs-physics-and-mobility-mismatch
  * @summary Inspects SCS primitive templates across Actor Blueprints to catch IsSimulatingPhysics conflicts with Static or Stationary mobility.

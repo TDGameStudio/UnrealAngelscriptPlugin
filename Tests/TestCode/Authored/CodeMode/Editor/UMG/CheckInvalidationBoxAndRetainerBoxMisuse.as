@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit UInvalidationBox and URetainerBox subtrees in UWidgetBlueprint::WidgetTree for volatile children and nested render targets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:UMGTreeInspect
- *
- * check-invalidation-box-and-retainer-box-misuse
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-invalidation-box-and-retainer-box-misuse
  * @summary Detects nested URetainerBox render targets, disabled cache flags on UInvalidationBox, and volatile children inside cached subtrees.

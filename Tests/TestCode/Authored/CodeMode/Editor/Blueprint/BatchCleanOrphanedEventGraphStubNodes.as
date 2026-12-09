@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batch cleans disconnected ghost event stub nodes like empty ReceiveTick and ReceiveBeginPlay from Blueprint EventGraphs.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:ClangAutoBind
- *
- * batch-clean-orphaned-event-graph-stub-nodes
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:ClangAutoBind
  */
+
 /**
  * @begin batch-clean-orphaned-event-graph-stub-nodes
  * @summary Removes unwired UK2Node_Event stubs from UbergraphPages to stop Blueprints from registering unnecessary tick and overlap callbacks.

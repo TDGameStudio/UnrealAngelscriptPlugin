@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits EQS item-generator budgets in UEnvQueryManager to flag queries generating excessive candidate items.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EQS
- *
- * profile-eqs-item-generator-budgets
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EQS
  */
+
 /**
  * @begin profile-eqs-item-generator-budgets
  * @summary Inspects recent EQS query execution logs for generator item counts exceeding candidate budgets.

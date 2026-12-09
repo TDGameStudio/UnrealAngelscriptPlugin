@@ -1,15 +1,11 @@
 /**
- * @version v1
  * @summary Ordinary single-cast delegate binding, execution, copy semantics, and higher-order usage.
- * @topic Language
- * @topic Delegate
- *
- * single-cast-free-and-higher-order    // Bind free functions, rebind, copy, pass by const ref, and return delegate.
+ * @topic Language, Delegate, CoreHost, Positive, JIT
  */
+
 /**
  * @begin single-cast-free-and-higher-order
  * @summary Bind free functions, rebind, copy, pass by const ref, and return delegate.
- * @topic Delegate
  */
 DECLARE_DELEGATE(FSimpleAction);
 DECLARE_DELEGATE_RetVal_OneParam(int, FIntTransform, int);

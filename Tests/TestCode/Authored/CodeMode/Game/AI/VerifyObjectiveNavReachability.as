@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verifies that mission objective actors project onto the navmesh and are reachable by pathfinding from player starts.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:Navigation
- *
- * verify-objective-nav-reachability
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:Navigation
  */
+
 /**
  * @begin verify-objective-nav-reachability
  * @summary Tests navmesh projection and synchronous pathfinding reachability from the primary PlayerStart to all Objective-tagged actors.

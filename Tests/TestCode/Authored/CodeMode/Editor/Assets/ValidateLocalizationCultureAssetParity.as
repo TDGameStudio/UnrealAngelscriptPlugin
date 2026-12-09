@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Compares localized asset folders under /Game/L10N/ against the English source baseline to detect missing Japanese and Simplified Chinese asset counterparts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * validate-localization-culture-asset-parity
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin validate-localization-culture-asset-parity
  * @summary Inventories relative asset paths under /Game/L10N/en/ and verifies matching localized packages exist under /Game/L10N/ja/ and /Game/L10N/zh-Hans/.

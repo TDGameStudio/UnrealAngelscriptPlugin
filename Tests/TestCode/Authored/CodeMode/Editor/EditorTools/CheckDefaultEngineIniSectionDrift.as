@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits critical RendererSettings and GarbageCollectionSettings keys in DefaultEngine.ini via GConfig against project baseline invariants.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * check-default-engine-ini-section-drift
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-default-engine-ini-section-drift
  * @summary Reads DefaultEngine.ini renderer and GC configuration keys via GConfig and flags missing or out-of-policy settings.

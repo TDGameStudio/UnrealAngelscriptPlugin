@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Measures ModuleCache early-cutoff savings by inspecting ExportedInterfaceHash stability across cached AngelScript modules.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ModuleCache
- *
- * compare-module-cache-early-cutoff-savings
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ModuleCache
  */
+
 /**
  * @begin compare-module-cache-early-cutoff-savings
  * @summary Iterates ModuleCache per-module entries from UAngelscriptCompileToolset to quantify early-cutoff hits versus full invalidations.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Check runtime crafting recipes for self-referential dependency cycles, zero output yields, or negative ingredient requirements.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-crafting-recipe-cycle-and-negative-cost
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-crafting-recipe-cycle-and-negative-cost
  * @summary Audits registered crafting recipes via EconomyDebug using flat edge arrays to detect negative input costs, zero outputs, or direct conversion loops.

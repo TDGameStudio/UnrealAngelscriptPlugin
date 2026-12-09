@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects unstable Water Buoyancy bobbing oscillation caused by under-damped drag coefficients or excessive buoyant force-to-mass ratios.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WaterBuoyancy
- *
- * detect-buoyancy-oscillation-and-drag-damping-instability
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WaterBuoyancy
  */
+
 /**
  * @begin detect-buoyancy-oscillation-and-drag-damping-instability
  * @summary Evaluates UBuoyancyComponent damping, buoyancy coefficient, and vertical velocity oscillation amplitude on floating physics bodies.

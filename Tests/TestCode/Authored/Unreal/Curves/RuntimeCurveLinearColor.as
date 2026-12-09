@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary RuntimeCurveLinearColor mixin key insertion and UCurveFloat, UCurveVector, and UCurveLinearColor evaluation and range queries.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, Curves, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin runtime-curve-linear-color-add-default-key
  * @summary Adding default RGBA keys to a runtime linear color curve succeeds across multiple time stamps.
@@ -21,6 +20,7 @@ int VerifyGroup()
 	return 0;
 }
 /** @end */
+
 /**
  * @begin curve-float-asset-evaluation-and-ranges
  * @summary Evaluating a populated transient UCurveFloat returns expected values and accurate time and value ranges.
@@ -61,6 +61,7 @@ int VerifyGroup()
 	return 0;
 }
 /** @end */
+
 /**
  * @begin curve-vector-and-linear-color-assets
  * @summary Querying evaluation and range methods on transient UCurveVector and UCurveLinearColor assets returns safe default values.

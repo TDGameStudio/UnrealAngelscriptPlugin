@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits core runtime gameplay framework actors (GameMode, GameState, PlayerControllers) and world tick state health.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:WorldSubsystems
- *
- * check-game-instance-and-world-actors-health
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:WorldSubsystems
  */
+
 /**
  * @begin check-game-instance-and-world-actors-health
  * @summary Verifies presence, authority role, and tick configuration of AGameModeBase, AGameStateBase, and APlayerController actors.

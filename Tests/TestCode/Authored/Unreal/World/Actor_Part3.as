@@ -1,13 +1,11 @@
 /**
- * @version v1
  * @summary Actor fixture suite part 3 split from Actor.as.
- * @topic Unreal
- * @topic World
+ * @topic Unreal, World, GameHost, Positive
  */
+
 /**
  * @begin timer-delayed-spawn-use-case-runs-from-world-timer
  * @summary A delayed world timer that spawns an actor when it fires. C++ verifies the timer went active, that nothing had spawned yet immediately after setup, and that the remaining time fell inside the requested delay.
- * @topic Actor
  */
 UCLASS()
 class ACoverageTimerDelayedSpawnActor : AActor
@@ -35,14 +33,7 @@ class ACoverageTimerDelayedSpawnActor : AActor
 
 	FTimerHandle SpawnHandle;
 
-	/**
-	 * Spawn an actor, record the attempt, and mark that the delayed callback ran.
-	 *
-	 * @Kind Action
-	 * @Covers Actor.TimerDelayedSpawnUseCase
-	 * @Inputs none
-	 * @Return SpawnCount incremented, bSpawnedAfterDelay set, bSpawnedActorValid set from the spawn
-	 */
+	// Spawn an actor, record the attempt, and mark that the delayed callback ran.
 	UFUNCTION()
 	void SpawnDelayedActor()
 	{
@@ -52,14 +43,9 @@ class ACoverageTimerDelayedSpawnActor : AActor
 		bSpawnedActorValid = (SpawnedActor != nullptr);
 	}
 
-	/**
+	/*
 	 * WorldStory: BeginPlay arms the delayed spawn timer, then records that it went
 	 * active and how much time was left on it.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Actor.TimerDelayedSpawnUseCase
-	 * @Inputs none
-	 * @Return bSpawnTimerActiveAfterSetup true, bSpawnedAfterDelay false, bSpawnRemainingWithinDelay true
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -70,15 +56,9 @@ class ACoverageTimerDelayedSpawnActor : AActor
 		bSpawnRemainingWithinDelay = SpawnRemainingAfterSetup > 0.0f && SpawnRemainingAfterSetup <= 0.25f;
 	}
 
-	/**
+	/*
 	 * Observe that a locally constructed actor has spawned nothing and armed no timer.
-	 *
-	 * @Kind Observe
-	 * @Covers Actor.TimerDelayedSpawnUseCase
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when all flags are clear, the count is 0, the remaining time is 0 and
 	 * the spawned handle is null
-	 * @Boundary local construct
 	 */
 	UFUNCTION()
 	bool DefaultEmpty()
@@ -111,17 +91,10 @@ class ACoverageTimerDelayedSpawnActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin set-actor-scale-3-d
  * @summary Observe Actor set actor scale 3 d behavior.
- * @topic Unreal
- */
-/**
- * @function ObserveSetActorScale3DNominal
- * @summary Observe Actor set actor scale 3 d behavior.
- * @covers AActor.set-actor-scale-3-d
- * @inputs AActor values exercised by this observe
- * @return true when the observe comparison holds
  */
 // Expected observations:
 // Scale becomes (2,3,4). Tick interval becomes 0.25
@@ -143,17 +116,10 @@ bool ObserveSetActorScale3DNominal(AActor Actor)
 	return After.Equals(FVector(2.0, 3.0, 4.0));
 }
 /** @end */
+
 /**
  * @begin set-actor-tick-interval
  * @summary Source via DestroyActor.
- * @topic Unreal
- */
-/**
- * @function ObserveSetActorTickIntervalNominal
- * @summary Source via DestroyActor.
- * @covers AActor.set-actor-tick-interval
- * @inputs AActor values exercised by this observe
- * @return true when the observe comparison holds
  */
 // Expected observations:
 
@@ -172,17 +138,10 @@ bool ObserveSetActorTickIntervalNominal(AActor Actor)
 	return After == 0.25 && Restored == 0.0;
 }
 /** @end */
+
 /**
  * @begin enable-input
  * @summary Source via DestroyActor.
- * @topic Unreal
- */
-/**
- * @function ObserveEnableInputNominal
- * @summary Source via DestroyActor.
- * @covers AActor.enable-input
- * @inputs AActor values exercised by this observe
- * @return true when the observe comparison holds
  */
 // Expected observations:
 
@@ -202,17 +161,10 @@ bool ObserveEnableInputNominal(AActor Actor, APlayerController Controller)
 	return After != nullptr;
 }
 /** @end */
+
 /**
  * @begin disable-input
  * @summary Source via DestroyActor.
- * @topic Unreal
- */
-/**
- * @function ObserveDisableInputNominal
- * @summary Source via DestroyActor.
- * @covers AActor.disable-input
- * @inputs AActor values exercised by this observe
- * @return true when the observe comparison holds
  */
 // Expected observations:
 
@@ -233,17 +185,10 @@ bool ObserveDisableInputNominal(AActor Actor, APlayerController Controller)
 	return Before != nullptr && After == Before;
 }
 /** @end */
+
 /**
  * @begin set-replicates
  * @summary Source via DestroyActor.
- * @topic Unreal
- */
-/**
- * @function ObserveSetReplicatesNominal
- * @summary Source via DestroyActor.
- * @covers AActor.set-replicates
- * @inputs AActor values exercised by this observe
- * @return true when the observe comparison holds
  */
 // Expected observations:
 
@@ -260,17 +205,10 @@ bool ObserveSetReplicatesNominal(AActor Actor)
 	return bEnabled && !bDisabled;
 }
 /** @end */
+
 /**
  * @begin spawn-actor
  * @summary Source via DestroyActor.
- * @topic Unreal
- */
-/**
- * @function ObserveSpawnActorNominal
- * @summary Source via DestroyActor.
- * @covers AActor.spawn-actor
- * @inputs AActor values exercised by this observe
- * @return true when the observe comparison holds
  */
 // Expected observations:
 
@@ -340,17 +278,10 @@ bool ObserveSpawnActorNominal()
 	return bParamsLocation && bLocation && bDeferredLocation;
 }
 /** @end */
+
 /**
  * @begin spawn-persistent-actor
  * @summary Source via DestroyActor.
- * @topic Unreal
- */
-/**
- * @function ObserveSpawnPersistentActorNominal
- * @summary Source via DestroyActor.
- * @covers AActor.spawn-persistent-actor
- * @inputs AActor values exercised by this observe
- * @return true when the observe comparison holds
  */
 // Expected observations:
 
@@ -395,17 +326,10 @@ bool ObserveSpawnPersistentActorNominal()
 	return bParamsLocation && bLocation;
 }
 /** @end */
+
 /**
  * @begin spawn
  * @summary Observe Actor spawn behavior.
- * @topic Unreal
- */
-/**
- * @function ObserveSpawnNominal
- * @summary Observe Actor spawn behavior.
- * @covers AActor.spawn
- * @inputs AActor values exercised by this observe
- * @return true when the observe comparison holds
  */
 // Inputs:
 // Default Spawn(), location (100,0,0), NAME_None, explicit name
@@ -471,17 +395,10 @@ bool ObserveSpawnNominal()
 	return bLocation && bParamsLocation && bPawnLocation;
 }
 /** @end */
+
 /**
  * @begin finish-spawning-actor
  * @summary Observe Actor finish spawning actor behavior.
- * @topic Unreal
- */
-/**
- * @function ObserveFinishSpawningActorNominal
- * @summary Observe Actor finish spawning actor behavior.
- * @covers AActor.finish-spawning-actor
- * @inputs AActor values exercised by this observe
- * @return true when the observe comparison holds
  */
 // handle, current actor transform, and
 // FTransform at (350,0,0).
@@ -531,17 +448,10 @@ bool ObserveFinishSpawningActorNominal()
 	return bNullIgnored && bCurrentTransformUsed && bExplicitTransformUsed && bPersistentFinished;
 }
 /** @end */
+
 /**
  * @begin is-actor-initialized
  * @summary Observe Actor is actor initialized behavior.
- * @topic Unreal
- */
-/**
- * @function ObserveIsActorInitializedNominal
- * @summary Observe Actor is actor initialized behavior.
- * @covers AActor.is-actor-initialized
- * @inputs AActor values exercised by this observe
- * @return true when the observe comparison holds
  */
 // keeps a sentinel at
 // index 0 (append-without-clear).
@@ -555,17 +465,10 @@ bool ObserveIsActorInitializedNominal(AActor Actor, bool bExpectInitialized)
 	return Actor.IsActorInitialized() == bExpectInitialized;
 }
 /** @end */
+
 /**
  * @begin has-actor-begun-play
  * @summary Boundary/ownership: SetupOwner=Runner.
- * @topic Unreal
- */
-/**
- * @function ObserveHasActorBegunPlayNominal
- * @summary Boundary/ownership: SetupOwner=Runner.
- * @covers AActor.has-actor-begun-play
- * @inputs AActor values exercised by this observe
- * @return true when the observe comparison holds
  */
 // keeps a sentinel at
 
@@ -578,17 +481,10 @@ bool ObserveHasActorBegunPlayNominal(AActor Actor, bool bExpectBegunPlay)
 	return Actor.HasActorBegunPlay() == bExpectBegunPlay;
 }
 /** @end */
+
 /**
  * @begin is-hidden
  * @summary Boundary/ownership: SetupOwner=Runner.
- * @topic Unreal
- */
-/**
- * @function ObserveIsHiddenNominal
- * @summary Boundary/ownership: SetupOwner=Runner.
- * @covers AActor.is-hidden
- * @inputs AActor values exercised by this observe
- * @return true when the observe comparison holds
  */
 // keeps a sentinel at
 
@@ -601,17 +497,10 @@ bool ObserveIsHiddenNominal(AActor Actor, bool bExpectHidden)
 	return Actor.IsHidden() == bExpectHidden;
 }
 /** @end */
+
 /**
  * @begin get-actor-location
  * @summary Boundary/ownership: SetupOwner=Runner.
- * @topic Unreal
- */
-/**
- * @function ObserveGetActorLocationNominal
- * @summary Boundary/ownership: SetupOwner=Runner.
- * @covers AActor.get-actor-location
- * @inputs AActor values exercised by this observe
- * @return true when the observe comparison holds
  */
 // keeps a sentinel at
 
@@ -624,17 +513,10 @@ bool ObserveGetActorLocationNominal(AActor Actor, const FVector& Expected)
 	return Actor.GetActorLocation().Equals(Expected);
 }
 /** @end */
+
 /**
  * @begin get-actor-rotation
  * @summary Boundary/ownership: SetupOwner=Runner.
- * @topic Unreal
- */
-/**
- * @function ObserveGetActorRotationNominal
- * @summary Boundary/ownership: SetupOwner=Runner.
- * @covers AActor.get-actor-rotation
- * @inputs AActor values exercised by this observe
- * @return true when the observe comparison holds
  */
 // keeps a sentinel at
 
@@ -647,17 +529,10 @@ bool ObserveGetActorRotationNominal(AActor Actor, const FRotator& Expected)
 	return Actor.GetActorRotation().Equals(Expected, 0.01);
 }
 /** @end */
+
 /**
  * @begin get-actor-name-or-label
  * @summary Boundary/ownership: SetupOwner=Runner.
- * @topic Unreal
- */
-/**
- * @function ObserveGetActorNameOrLabelNominal
- * @summary Boundary/ownership: SetupOwner=Runner.
- * @covers AActor.get-actor-name-or-label
- * @inputs AActor values exercised by this observe
- * @return true when the observe comparison holds
  */
 // keeps a sentinel at
 
@@ -670,17 +545,10 @@ bool ObserveGetActorNameOrLabelNominal(AActor Actor)
 	return Actor.GetActorNameOrLabel().Len() > 0;
 }
 /** @end */
+
 /**
  * @begin get-game-instance
  * @summary Boundary/ownership: SetupOwner=Runner.
- * @topic Unreal
- */
-/**
- * @function ObserveGetGameInstanceNominal
- * @summary Boundary/ownership: SetupOwner=Runner.
- * @covers AActor.get-game-instance
- * @inputs AActor values exercised by this observe
- * @return true when the observe comparison holds
  */
 // keeps a sentinel at
 
@@ -698,17 +566,10 @@ bool ObserveGetGameInstanceNominal(AActor Actor, bool bExpectInstance)
 	return Instance == nullptr;
 }
 /** @end */
+
 /**
  * @begin get-components-by-class
  * @summary Boundary/ownership: SetupOwner=Runner.
- * @topic Unreal
- */
-/**
- * @function ObserveGetComponentsByClassNominal
- * @summary Boundary/ownership: SetupOwner=Runner.
- * @covers AActor.get-components-by-class
- * @inputs AActor values exercised by this observe
- * @return true when the observe comparison holds
  */
 // keeps a sentinel at
 
@@ -729,17 +590,10 @@ bool ObserveGetComponentsByClassNominal(AActor Actor, UActorComponent Sentinel)
 	return Inferred.Num() >= InferredBefore && Inferred[0] == Sentinel && Explicit.Num() >= ExplicitBefore && Explicit[0] == Sentinel;
 }
 /** @end */
+
 /**
  * @begin get-instigator
  * @summary Boundary/ownership: SetupOwner=Runner.
- * @topic Unreal
- */
-/**
- * @function ObserveGetInstigatorNominal
- * @summary Boundary/ownership: SetupOwner=Runner.
- * @covers AActor.get-instigator
- * @inputs AActor values exercised by this observe
- * @return true when the observe comparison holds
  */
 // keeps a sentinel at
 
@@ -752,17 +606,10 @@ bool ObserveGetInstigatorNominal(AActor Actor, APawn Expected)
 	return Actor.GetInstigator() == Expected;
 }
 /** @end */
+
 /**
  * @begin get-instigator-controller
  * @summary Null required fixtures throw.
- * @topic Unreal
- */
-/**
- * @function ObserveGetInstigatorControllerNominal
- * @summary Null required fixtures throw.
- * @covers AActor.get-instigator-controller
- * @inputs AActor values exercised by this observe
- * @return true when the observe comparison holds
  */
 bool ObserveGetInstigatorControllerNominal(AActor Actor, AController Expected)
 {
@@ -776,17 +623,10 @@ bool ObserveGetInstigatorControllerNominal(AActor Actor, AController Expected)
 	return CdoController == nullptr && Actor.GetInstigatorController() == Expected;
 }
 /** @end */
+
 /**
  * @begin get-input-component
  * @summary Null required fixtures throw.
- * @topic Unreal
- */
-/**
- * @function ObserveGetInputComponentNominal
- * @summary Null required fixtures throw.
- * @covers AActor.get-input-component
- * @inputs AActor values exercised by this observe
- * @return true when the observe comparison holds
  */
 bool ObserveGetInputComponentNominal(AActor Actor, APlayerController Controller)
 {
@@ -808,17 +648,10 @@ bool ObserveGetInputComponentNominal(AActor Actor, APlayerController Controller)
 	return CdoInput == nullptr && Before == nullptr && After != nullptr;
 }
 /** @end */
+
 /**
  * @begin get-all-actors-of-class
  * @summary Null required fixtures throw.
- * @topic Unreal
- */
-/**
- * @function ObserveGetAllActorsOfClassNominal
- * @summary Null required fixtures throw.
- * @covers AActor.get-all-actors-of-class
- * @inputs AActor values exercised by this observe
- * @return true when the observe comparison holds
  */
 bool ObserveGetAllActorsOfClassNominal(AActor Actor)
 {
@@ -857,17 +690,10 @@ bool ObserveGetAllActorsOfClassNominal(AActor Actor)
 	return bInferred && bExplicit && bPawnSentinel && bFoundActor;
 }
 /** @end */
+
 /**
  * @begin get-all-actors-of-class-with-tag
  * @summary Null required fixtures throw.
- * @topic Unreal
- */
-/**
- * @function ObserveGetAllActorsOfClassWithTagNominal
- * @summary Null required fixtures throw.
- * @covers AActor.get-all-actors-of-class-with-tag
- * @inputs AActor values exercised by this observe
- * @return true when the observe comparison holds
  */
 bool ObserveGetAllActorsOfClassWithTagNominal(AActor Actor)
 {
@@ -901,17 +727,10 @@ bool ObserveGetAllActorsOfClassWithTagNominal(AActor Actor)
 	return bPreserved && bFound && bMissingKeepsSentinel;
 }
 /** @end */
+
 /**
  * @begin world-context
  * @summary Observe Actor world context behavior.
- * @topic Unreal
- */
-/**
- * @function ObserveWorldContextNominal
- * @summary Observe Actor world context behavior.
- * @covers UWorld.world-context
- * @inputs UWorld values exercised by this observe
- * @return true when the observe comparison holds
  */
 // Boundary/ownership: ServerTravel can change the
 // running map (SubprocessOnly).
@@ -928,17 +747,10 @@ bool ObserveWorldContextNominal(bool bExpectContext)
 	return Context == nullptr;
 }
 /** @end */
+
 /**
  * @begin server-travel
  * @summary ServerTravel changes the running map.
- * @topic Unreal
- */
-/**
- * @function ObserveServerTravelNominal
- * @summary ServerTravel changes the running map.
- * @covers UWorld.server-travel
- * @inputs UWorld values exercised by this observe
- * @return true when the observe comparison holds
  */
 // Boundary/ownership: ServerTravel can change the
 
@@ -955,17 +767,10 @@ bool ObserveServerTravelNominal(UWorld World, bool bAllowTravel, const FString& 
 	return World.ServerTravel(Url, bAbsolute, bShouldSkipGameNotify) == bExpectTravel;
 }
 /** @end */
+
 /**
  * @begin world-worldtype-published-eworldtype
  * @summary World.WorldType is the published EWorldType field.
- * @topic Unreal
- */
-/**
- * @function ObserveSurface035Nominal
- * @summary World.WorldType is the published EWorldType field.
- * @covers UWorld.world-worldtype-published-eworldtype
- * @inputs UWorld values exercised by this observe
- * @return true when the observe comparison holds
  */
 // Boundary/ownership: ServerTravel can change the
 
@@ -978,17 +783,10 @@ bool ObserveSurface035Nominal(UWorld World, EWorldType Expected)
 	return World.WorldType == Expected;
 }
 /** @end */
+
 /**
  * @begin gframenumber-process-global-unsigned
  * @summary GFrameNumber is the process-global unsigned frame counter.
- * @topic Unreal
- */
-/**
- * @function ObserveSurface036Nominal
- * @summary GFrameNumber is the process-global unsigned frame counter.
- * @covers UWorld.gframenumber-process-global-unsigned
- * @inputs UWorld values exercised by this observe
- * @return true when the observe comparison holds
  */
 // Boundary/ownership: ServerTravel can change the
 
@@ -997,17 +795,10 @@ bool ObserveSurface036Nominal(uint ExpectedMinimum)
 	return GFrameNumber >= ExpectedMinimum;
 }
 /** @end */
+
 /**
  * @begin eworldtype-copy-equals-source
  * @summary EWorldType copy equals the source.
- * @topic Unreal
- */
-/**
- * @function ObserveSurface001Nominal
- * @summary EWorldType copy equals the source.
- * @covers UWorld.eworldtype-copy-equals-source
- * @inputs UWorld values exercised by this observe
- * @return true when the observe comparison holds
  */
 bool ObserveSurface001Nominal()
 {
@@ -1017,17 +808,10 @@ bool ObserveSurface001Nominal()
 	return Copied == EWorldType::Editor && Game == EWorldType::Game && Game != EWorldType::None;
 }
 /** @end */
+
 /**
  * @begin enetmode-copy-equals-source
  * @summary ENetMode copy equals the source.
- * @topic Unreal
- */
-/**
- * @function ObserveSurface010Nominal
- * @summary ENetMode copy equals the source.
- * @covers UWorld.enetmode-copy-equals-source
- * @inputs UWorld values exercised by this observe
- * @return true when the observe comparison holds
  */
 bool ObserveSurface010Nominal()
 {
@@ -1037,17 +821,10 @@ bool ObserveSurface010Nominal()
 	return Copied == ENetMode::NM_Client && Standalone == ENetMode::NM_Standalone && Standalone != ENetMode::NM_MAX;
 }
 /** @end */
+
 /**
  * @begin set-game-instance
  * @summary Missing World or GameInstance is setup failure.
- * @topic Unreal
- */
-/**
- * @function ObserveSetGameInstanceNominal
- * @summary Missing World or GameInstance is setup failure.
- * @covers UWorld.set-game-instance
- * @inputs UWorld values exercised by this observe
- * @return true when the observe comparison holds
  */
 bool ObserveSetGameInstanceNominal(UWorld World, UGameInstance GameInstance)
 {
@@ -1067,17 +844,10 @@ bool ObserveSetGameInstanceNominal(UWorld World, UGameInstance GameInstance)
 	return After == GameInstance && Restored == Original;
 }
 /** @end */
+
 /**
  * @begin eworldtype-none-copies-equal
  * @summary EWorldType::None copies equal to None and differs from Game.
- * @topic Unreal
- */
-/**
- * @function ObserveSurface002Nominal
- * @summary EWorldType::None copies equal to None and differs from Game.
- * @covers UWorld.eworldtype-none-copies-equal
- * @inputs UWorld values exercised by this observe
- * @return true when the observe comparison holds
  */
 bool ObserveSurface002Nominal()
 {
@@ -1086,17 +856,10 @@ bool ObserveSurface002Nominal()
 	return Copied == EWorldType::None && Value != EWorldType::Game;
 }
 /** @end */
+
 /**
  * @begin eworldtype-game-equals-game
  * @summary EWorldType::Game equals Game and differs from None.
- * @topic Unreal
- */
-/**
- * @function ObserveSurface003Nominal
- * @summary EWorldType::Game equals Game and differs from None.
- * @covers UWorld.eworldtype-game-equals-game
- * @inputs UWorld values exercised by this observe
- * @return true when the observe comparison holds
  */
 bool ObserveSurface003Nominal()
 {
@@ -1104,17 +867,10 @@ bool ObserveSurface003Nominal()
 	return Value == EWorldType::Game && Value != EWorldType::None;
 }
 /** @end */
+
 /**
  * @begin eworldtype-editor-equals-editor
  * @summary EWorldType::Editor equals Editor and differs from Game.
- * @topic Unreal
- */
-/**
- * @function ObserveSurface004Nominal
- * @summary EWorldType::Editor equals Editor and differs from Game.
- * @covers UWorld.eworldtype-editor-equals-editor
- * @inputs UWorld values exercised by this observe
- * @return true when the observe comparison holds
  */
 bool ObserveSurface004Nominal()
 {
@@ -1122,17 +878,10 @@ bool ObserveSurface004Nominal()
 	return Value == EWorldType::Editor && Value != EWorldType::Game;
 }
 /** @end */
+
 /**
  * @begin eworldtype-pie-equals-pie
  * @summary EWorldType::PIE equals PIE and differs from Editor.
- * @topic Unreal
- */
-/**
- * @function ObserveSurface005Nominal
- * @summary EWorldType::PIE equals PIE and differs from Editor.
- * @covers UWorld.eworldtype-pie-equals-pie
- * @inputs UWorld values exercised by this observe
- * @return true when the observe comparison holds
  */
 bool ObserveSurface005Nominal()
 {
@@ -1140,17 +889,10 @@ bool ObserveSurface005Nominal()
 	return Value == EWorldType::PIE && Value != EWorldType::Editor;
 }
 /** @end */
+
 /**
  * @begin eworldtype-editorpreview-equals-editorpreview
  * @summary EWorldType::EditorPreview equals EditorPreview and differs from PIE.
- * @topic Unreal
- */
-/**
- * @function ObserveSurface006Nominal
- * @summary EWorldType::EditorPreview equals EditorPreview and differs from PIE.
- * @covers UWorld.eworldtype-editorpreview-equals-editorpreview
- * @inputs UWorld values exercised by this observe
- * @return true when the observe comparison holds
  */
 bool ObserveSurface006Nominal()
 {
@@ -1158,17 +900,10 @@ bool ObserveSurface006Nominal()
 	return Value == EWorldType::EditorPreview && Value != EWorldType::PIE;
 }
 /** @end */
+
 /**
  * @begin eworldtype-gamepreview-equals-gamepreview
  * @summary EWorldType::GamePreview equals GamePreview and differs from EditorPreview.
- * @topic Unreal
- */
-/**
- * @function ObserveSurface007Nominal
- * @summary EWorldType::GamePreview equals GamePreview and differs from EditorPreview.
- * @covers UWorld.eworldtype-gamepreview-equals-gamepreview
- * @inputs UWorld values exercised by this observe
- * @return true when the observe comparison holds
  */
 bool ObserveSurface007Nominal()
 {
@@ -1176,17 +911,10 @@ bool ObserveSurface007Nominal()
 	return Value == EWorldType::GamePreview && Value != EWorldType::EditorPreview;
 }
 /** @end */
+
 /**
  * @begin eworldtype-gamerpc-equals-gamerpc
  * @summary EWorldType::GameRPC equals GameRPC and differs from GamePreview.
- * @topic Unreal
- */
-/**
- * @function ObserveSurface008Nominal
- * @summary EWorldType::GameRPC equals GameRPC and differs from GamePreview.
- * @covers UWorld.eworldtype-gamerpc-equals-gamerpc
- * @inputs UWorld values exercised by this observe
- * @return true when the observe comparison holds
  */
 bool ObserveSurface008Nominal()
 {
@@ -1194,17 +922,10 @@ bool ObserveSurface008Nominal()
 	return Value == EWorldType::GameRPC && Value != EWorldType::GamePreview;
 }
 /** @end */
+
 /**
  * @begin eworldtype-inactive-equals-inactive
  * @summary EWorldType::Inactive equals Inactive and differs from GameRPC.
- * @topic Unreal
- */
-/**
- * @function ObserveSurface009Nominal
- * @summary EWorldType::Inactive equals Inactive and differs from GameRPC.
- * @covers UWorld.eworldtype-inactive-equals-inactive
- * @inputs UWorld values exercised by this observe
- * @return true when the observe comparison holds
  */
 bool ObserveSurface009Nominal()
 {
@@ -1212,17 +933,10 @@ bool ObserveSurface009Nominal()
 	return Value == EWorldType::Inactive && Value != EWorldType::GameRPC;
 }
 /** @end */
+
 /**
  * @begin enetmode-nm-client-equals
  * @summary ENetMode::NM_Client equals NM_Client and differs from NM_DedicatedServer.
- * @topic Unreal
- */
-/**
- * @function ObserveSurface011Nominal
- * @summary ENetMode::NM_Client equals NM_Client and differs from NM_DedicatedServer.
- * @covers UWorld.enetmode-nm-client-equals
- * @inputs UWorld values exercised by this observe
- * @return true when the observe comparison holds
  */
 bool ObserveSurface011Nominal()
 {
@@ -1230,17 +944,10 @@ bool ObserveSurface011Nominal()
 	return Value == ENetMode::NM_Client && Value != ENetMode::NM_DedicatedServer;
 }
 /** @end */
+
 /**
  * @begin enetmode-nm-dedicatedserver-equals
  * @summary ENetMode::NM_DedicatedServer equals NM_DedicatedServer and differs from NM_Client.
- * @topic Unreal
- */
-/**
- * @function ObserveSurface012Nominal
- * @summary ENetMode::NM_DedicatedServer equals NM_DedicatedServer and differs from NM_Client.
- * @covers UWorld.enetmode-nm-dedicatedserver-equals
- * @inputs UWorld values exercised by this observe
- * @return true when the observe comparison holds
  */
 bool ObserveSurface012Nominal()
 {
@@ -1248,17 +955,10 @@ bool ObserveSurface012Nominal()
 	return Value == ENetMode::NM_DedicatedServer && Value != ENetMode::NM_Client;
 }
 /** @end */
+
 /**
  * @begin enetmode-nm-listenserver-equals
  * @summary ENetMode::NM_ListenServer equals NM_ListenServer and differs from NM_Client.
- * @topic Unreal
- */
-/**
- * @function ObserveSurface013Nominal
- * @summary ENetMode::NM_ListenServer equals NM_ListenServer and differs from NM_Client.
- * @covers UWorld.enetmode-nm-listenserver-equals
- * @inputs UWorld values exercised by this observe
- * @return true when the observe comparison holds
  */
 bool ObserveSurface013Nominal()
 {
@@ -1266,17 +966,10 @@ bool ObserveSurface013Nominal()
 	return Value == ENetMode::NM_ListenServer && Value != ENetMode::NM_Client;
 }
 /** @end */
+
 /**
  * @begin enetmode-nm-standalone-equals
  * @summary ENetMode::NM_Standalone equals NM_Standalone and differs from NM_ListenServer.
- * @topic Unreal
- */
-/**
- * @function ObserveSurface014Nominal
- * @summary ENetMode::NM_Standalone equals NM_Standalone and differs from NM_ListenServer.
- * @covers UWorld.enetmode-nm-standalone-equals
- * @inputs UWorld values exercised by this observe
- * @return true when the observe comparison holds
  */
 bool ObserveSurface014Nominal()
 {
@@ -1284,17 +977,10 @@ bool ObserveSurface014Nominal()
 	return Value == ENetMode::NM_Standalone && Value != ENetMode::NM_ListenServer;
 }
 /** @end */
+
 /**
  * @begin enetmode-nm-max-equals
  * @summary ENetMode::NM_MAX equals NM_MAX and differs from NM_Standalone.
- * @topic Unreal
- */
-/**
- * @function ObserveSurface015Nominal
- * @summary ENetMode::NM_MAX equals NM_MAX and differs from NM_Standalone.
- * @covers UWorld.enetmode-nm-max-equals
- * @inputs UWorld values exercised by this observe
- * @return true when the observe comparison holds
  */
 bool ObserveSurface015Nominal()
 {
@@ -1302,17 +988,10 @@ bool ObserveSurface015Nominal()
 	return Value == ENetMode::NM_MAX && Value != ENetMode::NM_Standalone;
 }
 /** @end */
+
 /**
  * @begin get-current-world
  * @summary Observe Actor get current world behavior.
- * @topic Unreal
- */
-/**
- * @function ObserveGetCurrentWorldNominal
- * @summary Observe Actor get current world behavior.
- * @covers UWorld.get-current-world
- * @inputs UWorld values exercised by this observe
- * @return true when the observe comparison holds
  */
 // AS-facing API:
 // UWorld GetCurrentWorld();
@@ -1339,17 +1018,10 @@ bool ObserveGetCurrentWorldNominal(UWorld World)
 	return GetCurrentWorld() == World;
 }
 /** @end */
+
 /**
  * @begin is-game-world
  * @summary Clock values are copies.
- * @topic Unreal
- */
-/**
- * @function ObserveIsGameWorldNominal
- * @summary Clock values are copies.
- * @covers UWorld.is-game-world
- * @inputs UWorld values exercised by this observe
- * @return true when the observe comparison holds
  */
 // AS-facing API:
 
@@ -1362,17 +1034,10 @@ bool ObserveIsGameWorldNominal(UWorld World, bool bExpectGameWorld)
 	return World.IsGameWorld() == bExpectGameWorld;
 }
 /** @end */
+
 /**
  * @begin is-editor-world
  * @summary Clock values are copies.
- * @topic Unreal
- */
-/**
- * @function ObserveIsEditorWorldNominal
- * @summary Clock values are copies.
- * @covers UWorld.is-editor-world
- * @inputs UWorld values exercised by this observe
- * @return true when the observe comparison holds
  */
 // AS-facing API:
 
@@ -1385,17 +1050,10 @@ bool ObserveIsEditorWorldNominal(UWorld World, bool bExpectEditorWorld)
 	return World.IsEditorWorld() == bExpectEditorWorld;
 }
 /** @end */
+
 /**
  * @begin is-preview-world
  * @summary Clock values are copies.
- * @topic Unreal
- */
-/**
- * @function ObserveIsPreviewWorldNominal
- * @summary Clock values are copies.
- * @covers UWorld.is-preview-world
- * @inputs UWorld values exercised by this observe
- * @return true when the observe comparison holds
  */
 // AS-facing API:
 
@@ -1408,17 +1066,10 @@ bool ObserveIsPreviewWorldNominal(UWorld World, bool bExpectPreviewWorld)
 	return World.IsPreviewWorld() == bExpectPreviewWorld;
 }
 /** @end */
+
 /**
  * @begin get-net-mode
  * @summary Clock values are copies.
- * @topic Unreal
- */
-/**
- * @function ObserveGetNetModeNominal
- * @summary Clock values are copies.
- * @covers UWorld.get-net-mode
- * @inputs UWorld values exercised by this observe
- * @return true when the observe comparison holds
  */
 // AS-facing API:
 
@@ -1431,17 +1082,10 @@ bool ObserveGetNetModeNominal(UWorld World, ENetMode Expected)
 	return World.GetNetMode() == Expected;
 }
 /** @end */
+
 /**
  * @begin get-game-state
  * @summary Clock values are copies.
- * @topic Unreal
- */
-/**
- * @function ObserveGetGameStateNominal
- * @summary Clock values are copies.
- * @covers UWorld.get-game-state
- * @inputs UWorld values exercised by this observe
- * @return true when the observe comparison holds
  */
 // AS-facing API:
 
@@ -1459,17 +1103,10 @@ bool ObserveGetGameStateNominal(UWorld World, bool bExpectGameState)
 	return GameState == nullptr;
 }
 /** @end */
+
 /**
  * @begin get-time-seconds
  * @summary Clock values are copies.
- * @topic Unreal
- */
-/**
- * @function ObserveGetTimeSecondsNominal
- * @summary Clock values are copies.
- * @covers UWorld.get-time-seconds
- * @inputs UWorld values exercised by this observe
- * @return true when the observe comparison holds
  */
 // AS-facing API:
 

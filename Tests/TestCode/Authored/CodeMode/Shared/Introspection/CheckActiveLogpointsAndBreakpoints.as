@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits active AngelscriptToolset logpoints across loaded modules to flag stale or orphaned probes targeting unloaded files.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ToolsetDiagnostics
- *
- * check-active-logpoints-and-breakpoints
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ToolsetDiagnostics
  */
+
 /**
  * @begin check-active-logpoints-and-breakpoints
  * @summary Lists all active AngelscriptToolset logpoints and verifies each target script file still exists and belongs to a loaded module.

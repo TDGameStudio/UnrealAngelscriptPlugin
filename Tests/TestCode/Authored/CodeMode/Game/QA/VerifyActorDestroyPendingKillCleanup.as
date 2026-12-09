@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Spawn tagged parent-child repro actors, invoke DestroyActor, and verify immediate pending-destroy state and absence of dangling attached orphans.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BugRepro
- *
- * verify-actor-destroy-pending-kill-cleanup
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BugRepro
  */
+
 /**
  * @begin verify-actor-destroy-pending-kill-cleanup
  * @summary Tests DestroyActor lifecycle cleanup on tagged parent-child actors, asserting IsActorBeingDestroyed and clean tag-query removal.

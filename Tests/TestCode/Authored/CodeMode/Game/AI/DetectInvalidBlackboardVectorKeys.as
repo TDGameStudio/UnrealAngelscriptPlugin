@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects Blackboard vector keys holding FAISystem::InvalidLocation or extreme out-of-world coordinates via Clang C++ DumpAllKeys.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * detect-invalid-blackboard-vector-keys
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin detect-invalid-blackboard-vector-keys
  * @summary Scans all UBlackboardComponent vector keys across active AIControllers to flag invalid, NaN, or out-of-bounds move locations.

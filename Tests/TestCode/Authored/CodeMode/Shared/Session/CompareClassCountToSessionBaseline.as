@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Captures or compares current UClass and AActor subclass counts against a prior CodeMode Session baseline to detect post-reload class drift.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SessionScratchpad
- *
- * compare-class-count-to-session-baseline
+ * @topic CodeMode, GameHost, Shared, Session, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionScratchpad
  */
+
 /**
  * @begin compare-class-count-to-session-baseline
  * @summary Stores initial reflection counts in CodeMode Session on turn one and reports exact class count deltas on subsequent turns.

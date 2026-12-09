@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Complete coverage of FRuntimeFloatCurve and UCurveFloat script mixin methods.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, Curves, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin runtime-float-curve-keys-ranges-and-equality
  * @summary Adding default keys, evaluating float values, querying float and double ranges, and comparing runtime float curves work accurately.
@@ -87,6 +86,7 @@ int VerifyGroup()
 	return 0;
 }
 /** @end */
+
 /**
  * @begin curve-float-default-extrapolation-and-key-modes
  * @summary Configuring default value, pre and post extrapolation, interp mode, tangent mode, and tangent weights updates UCurveFloat evaluation.
@@ -130,6 +130,7 @@ int VerifyGroup()
 	return 0;
 }
 /** @end */
+
 /**
  * @begin curve-float-typed-key-factories-and-weighted-tangents
  * @summary Adding constant, linear, auto, smart-auto, tangent, broken-tangent, and weighted-tangent keys builds valid evaluable curves.

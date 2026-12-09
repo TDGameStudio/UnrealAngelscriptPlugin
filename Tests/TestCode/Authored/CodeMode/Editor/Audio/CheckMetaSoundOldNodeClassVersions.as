@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits MetaSound documents for deprecated node class versions or unregistered node dependencies.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AnimAudioNiagara
- * @topic Cap:ClangAutoBind
- *
- * check-meta-sound-old-node-class-versions
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-meta-sound-old-node-class-versions
  * @summary Inspects FMetasoundFrontendDocument Dependencies for deprecated major versions and missing node registry entries.

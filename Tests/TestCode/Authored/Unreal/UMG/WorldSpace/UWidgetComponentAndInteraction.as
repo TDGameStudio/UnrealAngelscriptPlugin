@@ -1,8 +1,6 @@
 /**
- * @version v1
  * @summary Covers UWidgetComponent 3D UI configuration and UWidgetInteractionComponent headless input and hit queries.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, UMG, GameHost, Positive, UnrealApiGame
  */
 
 /**

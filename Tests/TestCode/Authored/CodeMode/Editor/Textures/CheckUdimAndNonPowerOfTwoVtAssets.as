@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Streaming Virtual Texture assets for non-power-of-two source dimensions and incomplete UDIM tile grids via FTextureSource metadata.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:TexturePixelInspect
- *
- * check-udim-and-non-power-of-two-vt-assets
+ * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
  */
+
 /**
  * @begin check-udim-and-non-power-of-two-vt-assets
  * @summary Inspects FTextureSource block layouts on VirtualTextureStreaming Texture2D assets to flag NPOT blocks and malformed UDIM sequences.

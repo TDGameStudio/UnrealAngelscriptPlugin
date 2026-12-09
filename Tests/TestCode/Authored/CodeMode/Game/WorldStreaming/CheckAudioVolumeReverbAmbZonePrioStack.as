@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits runtime AAudioVolume actors for overlapping priority collisions, disabled volumes, and active reverb volume resolution around the player listener.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AudioRuntime
- *
- * check-audio-volume-reverb-amb-zone-prio-stack
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AudioRuntime
  */
+
 /**
  * @begin check-audio-volume-reverb-amb-zone-prio-stack
  * @summary Evaluates enabled AAudioVolume bounds and priorities at runtime to detect ambiguous overlapping audio reverb zones.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Builds a three-layer vertex-color blend material blending Base, LayerA, and LayerB albedo and roughness maps via R and G vertex channels.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * build-vertex-color-three-layer-blend-material
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin build-vertex-color-three-layer-blend-material
  * @summary Constructs a vertex-painted 3-layer surface blend UMaterial with contrast-boosted R/G mask blending for BaseColor and Roughness.

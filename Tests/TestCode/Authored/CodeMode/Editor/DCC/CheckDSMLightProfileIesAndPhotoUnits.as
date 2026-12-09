@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates Datasmith-imported architectural lights for missing IES photometric profiles, mismatched intensity units, and oversized attenuation radii.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:FPropertyBridge
- *
- * check-dsm-light-profile-ies-and-photo-units
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-dsm-light-profile-ies-and-photo-units
  * @summary Inspects Datasmith local lights for bUseIESBrightness, valid IESTexture assignment, physical intensity units, and attenuation radius caps.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits animation sequence sample frame rates via IAnimationDataModel to enforce 30fps or 60fps project standards.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-anim-sequence-frame-rate-compliance
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-anim-sequence-frame-rate-compliance
  * @summary Reads IAnimationDataModel::GetFrameRate on UAnimSequence assets to flag non-standard rates such as 24fps, 29.97fps, or 120fps mocap imports.

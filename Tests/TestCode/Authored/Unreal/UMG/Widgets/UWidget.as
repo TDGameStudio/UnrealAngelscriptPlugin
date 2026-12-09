@@ -1,8 +1,6 @@
 /**
- * @version v1
  * @summary Covers UWidget visibility, enablement, focus, parenting, render transform mixin, and UWidgetNavigation rules.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, UMG, GameHost, Positive, UnrealApiGame
  */
 
 /**

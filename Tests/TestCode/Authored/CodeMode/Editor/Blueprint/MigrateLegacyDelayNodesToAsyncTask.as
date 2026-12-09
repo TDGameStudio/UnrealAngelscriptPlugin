@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Migrates legacy Kismet Delay nodes in Gameplay Ability Blueprints to cancellable async timer task nodes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:ClangAutoBind
- *
- * migrate-legacy-delay-nodes-to-async-task
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:ClangAutoBind
  */
+
 /**
  * @begin migrate-legacy-delay-nodes-to-async-task
  * @summary Replaces Kismet Delay calls in ability Blueprints with WaitDelay async task nodes, remapping Duration and Completed pins.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Executes a scoped AngelScript unit test filter via UAngelscriptTestToolset and returns pass, fail, skip, and timing telemetry.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ScriptTestToolset
- *
- * execute-scoped-script-test-suite-and-summarize
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ScriptTestToolset
  */
+
 /**
  * @begin execute-scoped-script-test-suite-and-summarize
  * @summary Runs a bounded AngelScript test filter through UAngelscriptTestToolset::RunTests and aggregates failed assertions and slowest cases.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verifies solid physics-enabled floor collision beneath enemy spawn points so ragdolls do not fall through the floor.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-ragdoll-drop-floor-support-spawns
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-ragdoll-drop-floor-support-spawns
  * @summary Traces downward beneath EnemySpawn actors and verifies the supporting hit component has physics collision enabled.

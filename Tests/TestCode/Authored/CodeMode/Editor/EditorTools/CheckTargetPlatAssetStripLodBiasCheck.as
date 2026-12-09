@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits high-resolution /Game Texture2D assets for per-platform MaxTextureSize and LODBias strip overrides required for mobile and console targets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:TexturePixelInspect
- *
- * check-target-plat-asset-strip-lod-bias-check
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
  */
+
 /**
  * @begin check-target-plat-asset-strip-lod-bias-check
  * @summary Inspects 4K and 2K Texture2D assets via PlatformStripAudit to verify Android and console LOD bias or resolution caps are configured.

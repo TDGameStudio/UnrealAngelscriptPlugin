@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Computes inheritance depth distribution for all registered AActor subclasses using UClass::GetAllSubclassesOf and GetSuperClass traversal.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EngineIntrospection
- *
- * enumerate-actor-subclass-tree-depths
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EngineIntrospection
  */
+
 /**
  * @begin enumerate-actor-subclass-tree-depths
  * @summary Walks GetSuperClass chains from every AActor subclass back to AActor to build a depth histogram and identify the deepest actor classes.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits all runtime physics constraint components for broken joints, missing actor targets, or null component references.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:PhysicsRuntime
- *
- * check-physics-constraint-null-bodies
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsRuntime
  */
+
 /**
  * @begin check-physics-constraint-null-bodies
  * @summary Scans UPhysicsConstraintComponent instances across the world to report broken constraints and unresolved constrained actors or component names.

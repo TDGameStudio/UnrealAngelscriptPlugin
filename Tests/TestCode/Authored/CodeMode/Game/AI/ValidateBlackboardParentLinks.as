@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits BlackboardData parent inheritance chains and instance-synced key definitions for shadowed names via Clang C++ internals.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * validate-blackboard-parent-links
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin validate-blackboard-parent-links
  * @summary Inspects UBlackboardData assets bound to runtime AIControllers for duplicate shadowed key names and synced-key mismatches.

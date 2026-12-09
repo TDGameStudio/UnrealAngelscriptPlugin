@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Arranges tagged ring-member actors evenly around a circular perimeter and rotates each actor to face the center.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * arrange-actors-in-circular-ring
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin arrange-actors-in-circular-ring
  * @summary Computes the ring center from an optional RingCenter anchor or actor centroid, places RingMember actors at uniform angular intervals, and faces them inward.

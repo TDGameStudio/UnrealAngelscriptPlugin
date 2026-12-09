@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Builds a spatial breakdown of all level volumes by class name and flags volumes placed outside world bounds.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-level-volume-distribution-bounds
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-level-volume-distribution-bounds
  * @summary Classifies every AVolume actor in the current world, tracks the largest bounding extent, and flags out-of-world outliers.

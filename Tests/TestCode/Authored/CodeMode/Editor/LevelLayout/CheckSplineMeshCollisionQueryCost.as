@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits USplineMeshComponent collision enabled states and overlap event flags to curb Chaos physics broadphase overhead.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-spline-mesh-collision-query-cost
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-spline-mesh-collision-query-cost
  * @summary Inspects collision profiles, physics flags, and overlap event generation across decorative and structural USplineMeshComponent instances.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits vehicle and mount boarding interaction trigger volumes for disabled overlap events, missing Pawn responses, or zero-extent bounds.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:CollisionTrace
- *
- * check-vehicle-boarding-trigger-overlap
+ * @topic CodeMode, GameHost, Game, Vehicles, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:CollisionTrace
  */
+
 /**
  * @begin check-vehicle-boarding-trigger-overlap
  * @summary Inspects UPrimitiveComponent boarding triggers on Vehicle and Mount actors to ensure players can reliably trigger enter-vehicle prompts.

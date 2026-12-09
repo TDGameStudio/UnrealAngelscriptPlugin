@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UCompositeDataTable parent stacks to detect duplicate row keys silently shadowed by higher-priority parent tables.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:DataTableAuthoring
- *
- * check-composite-data-table-shadowed-rows
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataTableAuthoring
  */
+
 /**
  * @begin check-composite-data-table-shadowed-rows
  * @summary Walks UCompositeDataTable parent table order and reports every row key overridden across multiple parent tables.

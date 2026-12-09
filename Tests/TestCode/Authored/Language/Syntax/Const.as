@@ -1,15 +1,8 @@
 /**
- * @version v1
  * @summary Const locals and a const method that only reads.
- * @topic Language
- * @topic Syntax
- *
- * const                     // A const local and a const method that only reads.
- * const-method-on-struct    // Positive language form retained from legacy const method on struct.
- * const-int-local           // A const int local cannot be rebound.
- * const-float-local         // A const float local cannot be rebound.
- * const-string-local        // A const string local cannot be rebound.
+ * @topic Language, Syntax, CoreHost, Positive, JIT
  */
+
 /**
  * @begin const
  * @summary A const local and a const method that only reads.
@@ -32,10 +25,10 @@ int ConstLocal()
 	return Holder.Read();
 }
 /** @end */
+
 /**
  * @begin const-method-on-struct
  * @summary Positive language form retained from legacy const method on struct.
- * @topic Syntax
  */
 struct FStructConst
 	{
@@ -47,10 +40,10 @@ struct FStructConst
 		}
 	}
 /** @end */
+
 /**
  * @begin const-int-local
  * @summary A const int local cannot be rebound.
- * @topic Syntax
  */
 int ReadInt()
 {
@@ -58,10 +51,10 @@ int ReadInt()
 	return Limit;
 }
 /** @end */
+
 /**
  * @begin const-float-local
  * @summary A const float local cannot be rebound.
- * @topic Syntax
  */
 float ReadFloat()
 {
@@ -69,10 +62,10 @@ float ReadFloat()
 	return Scale;
 }
 /** @end */
+
 /**
  * @begin const-string-local
  * @summary A const string local cannot be rebound.
- * @topic Syntax
  */
 string Read()
 {

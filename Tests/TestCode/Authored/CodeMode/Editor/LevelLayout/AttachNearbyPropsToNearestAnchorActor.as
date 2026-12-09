@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Attaches loose level props to their nearest anchor actor within a maximum search radius while preserving world transforms.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * attach-nearby-props-to-nearest-anchor-actor
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin attach-nearby-props-to-nearest-anchor-actor
  * @summary Matches each LooseProp actor to the closest SocketAnchor actor within 800 cm and binds the parent-child hierarchy via AttachToActor.

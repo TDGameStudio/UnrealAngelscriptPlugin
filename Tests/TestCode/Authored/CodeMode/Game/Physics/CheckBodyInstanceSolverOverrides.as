@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits FBodyInstance per-body solver iteration overrides that silently multiply Chaos island solve cost.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosPhysics
- *
- * check-body-instance-solver-overrides
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics
  */
+
 /**
  * @begin check-body-instance-solver-overrides
  * @summary Inspects PositionSolverIterationCount, VelocitySolverIterationCount, and ProjectionSolverIterationCount on simulating FBodyInstance structs.

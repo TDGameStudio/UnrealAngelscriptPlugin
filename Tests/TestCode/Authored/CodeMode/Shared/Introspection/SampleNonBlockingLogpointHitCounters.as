@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Registers, samples, and tears down a non-blocking AngelscriptToolset Logpoint with bounded hit telemetry.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ToolsetDiagnostics
- *
- * sample-non-blocking-logpoint-hit-counters
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ToolsetDiagnostics
  */
+
 /**
  * @begin sample-non-blocking-logpoint-hit-counters
  * @summary Configures a bounded non-blocking logpoint via AngelscriptToolset, reads sampled hit records, and removes the probe cleanly.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Runs navigation raycasts between sequential patrol waypoints to detect thin navmesh gaps or unwalkable seams.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:Navigation
- *
- * validate-navigation-raycast-line-of-sight
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:Navigation
  */
+
 /**
  * @begin validate-navigation-raycast-line-of-sight
  * @summary Executes UNavigationSystemV1::NavigationRaycast between consecutive NavCorridor-tagged markers to catch broken walkways.

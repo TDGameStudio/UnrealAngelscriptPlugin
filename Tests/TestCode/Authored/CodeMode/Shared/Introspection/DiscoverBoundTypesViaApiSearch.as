@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Performs progressive API discovery with FAngelscriptApiSearch by querying StaticMesh types and drilling into their bound methods.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ApiSearch
- *
- * discover-bound-types-via-api-search
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ApiSearch
  */
+
 /**
  * @begin discover-bound-types-via-api-search
  * @summary Runs a two-stage FAngelscriptApiSearch lookup to locate StaticMesh-related bound classes and inspect callable methods on the top match.

@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits AI combat attack-token pools for tokens leaked by dead, stunned, or out-of-range holders.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AI
- * @topic Cap:RuntimeDeepDebug
- *
- * check-ai-combat-token-leakage
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AI, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-ai-combat-token-leakage
  * @summary Inspects live attack-token reservations across all combat targets to detect dead holders, expired leases, or over-allocated token budgets.

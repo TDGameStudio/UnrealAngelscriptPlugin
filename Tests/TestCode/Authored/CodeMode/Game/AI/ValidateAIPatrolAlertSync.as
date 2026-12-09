@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies alert-state propagation among nearby AI squadmates so idle patrolling units are not left unalerted beside active combat.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:AI
- *
- * validate-ai-patrol-alert-sync
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:AI
  */
+
 /**
  * @begin validate-ai-patrol-alert-sync
  * @summary Compares spatial distances between CombatAlert-tagged and IdlePatrol-tagged AI pawns to detect broken squad callout propagation within radio radius.

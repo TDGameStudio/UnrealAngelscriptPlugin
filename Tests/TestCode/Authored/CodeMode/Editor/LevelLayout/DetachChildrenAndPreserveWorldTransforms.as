@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Flattens actor attachment hierarchies on selected parent actors by detaching all direct children while keeping world transforms.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detach-children-and-preserve-world-transforms
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detach-children-and-preserve-world-transforms
  * @summary Enumerates GetAttachedActors on each selected actor and calls DetachFromActor with KeepWorld rules for safe hierarchy flattening.

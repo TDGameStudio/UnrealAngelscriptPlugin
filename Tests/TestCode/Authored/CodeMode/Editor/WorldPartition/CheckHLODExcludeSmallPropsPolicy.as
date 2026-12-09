@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Flags tiny static mesh clutter props that remain included in HLOD generation and bloat proxy meshes without distant visibility.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-hlod-exclude-small-props-policy
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-hlod-exclude-small-props-policy
  * @summary Scans AStaticMeshActor instances with bounding sphere radius under 75 cm that still have bIncludeInHLOD enabled.

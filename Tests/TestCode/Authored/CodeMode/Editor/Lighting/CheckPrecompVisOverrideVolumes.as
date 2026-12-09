@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits PrecomputedVisibilityOverrideVolume actors for empty override lists, stale null references, and conflicting visibility rules.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- * @topic Cap:LightingBake
- *
- * check-precomp-vis-override-volumes
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:LightingBake
  */
+
 /**
  * @begin check-precomp-vis-override-volumes
  * @summary Inspects OverrideVisibleActors and OverrideInvisibleActors arrays on every PrecomputedVisibilityOverrideVolume to detect dead or contradictory rules.

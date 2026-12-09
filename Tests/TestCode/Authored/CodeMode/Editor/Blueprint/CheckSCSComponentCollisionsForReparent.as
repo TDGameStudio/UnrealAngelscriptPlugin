@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects SCS component name collisions against AngelScript DefaultComponent properties before reparenting Blueprints.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-scs-component-collisions-for-reparent
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-scs-component-collisions-for-reparent
  * @summary Inspects BlueprintAudit::GetSCSNodes across /Game/Gameplay and compares SCS variable names against a target AngelScript class CDO's components.

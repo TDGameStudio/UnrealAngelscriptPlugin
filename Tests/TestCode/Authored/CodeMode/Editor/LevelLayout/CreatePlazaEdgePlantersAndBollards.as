@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Borders urban plaza edges with rhythmic stone planters, protective bollards, and crosswalk entrance clearances.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:EditorLevelEditing
- *
- * create-plaza-edge-planters-and-bollards
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:EditorLevelEditing
  */
+
 /**
  * @begin create-plaza-edge-planters-and-bollards
  * @summary Walks the four perimeter sides of a PlazaBounds actor, alternating stone planters and pedestrian bollards while keeping central crosswalk entrances unobstructed.

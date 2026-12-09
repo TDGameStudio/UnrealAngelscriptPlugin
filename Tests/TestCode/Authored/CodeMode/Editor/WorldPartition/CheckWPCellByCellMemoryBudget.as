@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits per-cell World Partition streaming memory budgets by aggregating actor counts and asset references cell by cell.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:WorldPartitionStreaming
- *
- * check-wp-cell-by-cell-memory-budget
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-wp-cell-by-cell-memory-budget
  * @summary Calls WorldPartitionAudit::ForEachCellActor to group actors by streaming cell name and flag cells exceeding actor count or estimated streaming memory thresholds.

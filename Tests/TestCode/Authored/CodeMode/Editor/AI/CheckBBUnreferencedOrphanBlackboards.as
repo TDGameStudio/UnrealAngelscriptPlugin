@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Locates unreferenced orphan UBlackboardData assets under /Game that have zero hard or soft AssetRegistry referencers.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-bb-unreferenced-orphan-blackboards
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-bb-unreferenced-orphan-blackboards
  * @summary Queries IAssetRegistry::GetReferencers for every UBlackboardData package under /Game to identify unused Blackboards not assigned to any BehaviorTree, child Blackboard, or AIController.

@@ -2,6 +2,7 @@
 
 #include "Framework/Catalog/AngelscriptTestCode.h"
 #include "Framework/Source/AngelscriptTestCodeBuilder.h"
+#include "Framework/Source/AngelscriptTestSourceParser.h"
 
 namespace AngelscriptTest
 {
@@ -253,4 +254,149 @@ TEST_CASE("AngelscriptCore.FrameworkTests.Database.DetachedOwners", "[FrameworkT
 	RetainedCase.Reset();
 	REQUIRE(RetainedSource->GetBytes().Num() > 0);
 	CHECK(RetainedSource->GetBytes()[0] == static_cast<uint8>('D'));
+}
+
+TEST_CASE("AngelscriptCore.FrameworkTests.Database.QueryCasesAndReloadChain", "[FrameworkTests][Database][QueryCases]")
+{
+	auto Code = FAccess::CreateDetached();
+
+	// File 1: Containers/TArray/Add (parsed directly from clean @version-less .as with comma @topic)
+	const ANSICHAR* ArraySource =
+		"/**\n"
+		" * @summary TArray add cases.\n"
+		" * @topic Containers, TArray, GameHost\n"
+		" */\n"
+		"\n"
+		"/**\n"
+		" * @begin AddPure\n"
+		" * @summary Pure value add.\n"
+		" * @topic Positive, JIT, Add\n"
+		" */\n"
+		"void Verify_AddPure() {}\n"
+		"/** @end */\n"
+		"\n"
+		"/**\n"
+		" * @begin AddUObject\n"
+		" * @summary UObject add.\n"
+		" * @topic Positive, UObject, Add\n"
+		" */\n"
+		"void Verify_AddUObject() {}\n"
+		"/** @end */\n"
+		"\n"
+		"/**\n"
+		" * @begin AddRoundTrip\n"
+		" * @summary RoundTrip add.\n"
+		" * @topic RoundTrip, UObject\n"
+		" */\n"
+		"void Verify_AddRoundTrip() {}\n"
+		"/** @end */\n";
+	auto ArrayBuild = AngelscriptTest::FAngelscriptTestSourceParser::Parse(
+		TEXT("Containers/TArray/Add"),
+		MakeArrayView(reinterpret_cast<const uint8*>(ArraySource), FCStringAnsi::Strlen(ArraySource)));
+	REQUIRE(ArrayBuild.IsSuccess());
+
+	// File 2: Containers/TArray/CompileFail/BadType
+	const ANSICHAR* FailSource =
+		"/**\n"
+		" * @summary Compile fail.\n"
+		" * @topic Containers, TArray, GameHost, CompileFail\n"
+		" */\n"
+		"\n"
+		"/**\n"
+		" * @begin BadType\n"
+		" * @summary Bad type.\n"
+		" */\n"
+		"bad\n"
+		"/** @end */\n";
+	auto FailBuild = AngelscriptTest::FAngelscriptTestSourceParser::Parse(
+		TEXT("Containers/TArray/CompileFail/BadType"),
+		MakeArrayView(reinterpret_cast<const uint8*>(FailSource), FCStringAnsi::Strlen(FailSource)));
+	REQUIRE(FailBuild.IsSuccess());
+
+	// File 3: HotReload chain (v1 -> v2 -> v3)
+	const ANSICHAR* ReloadSource =
+		"/**\n"
+		" * @summary Reload chain.\n"
+		" * @topic HotReload, GameHost\n"
+		" */\n"
+		"\n"
+		"/**\n"
+		" * @begin rev1\n"
+		" * @summary Base revision.\n"
+		" */\n"
+		"int A = 1;\n"
+		"/** @end */\n"
+		"\n"
+		"/**\n"
+		" * @begin rev2\n"
+		" * @parent rev1\n"
+		" * @summary Second revision.\n"
+		" */\n"
+		"int A = 2;\n"
+		"/** @end */\n"
+		"\n"
+		"/**\n"
+		" * @begin rev3\n"
+		" * @parent rev2\n"
+		" * @summary Third revision.\n"
+		" */\n"
+		"int A = 3;\n"
+		"/** @end */\n";
+	auto ReloadBuild = AngelscriptTest::FAngelscriptTestSourceParser::Parse(
+		TEXT("Unreal/HotReload/Chain"),
+		MakeArrayView(reinterpret_cast<const uint8*>(ReloadSource), FCStringAnsi::Strlen(ReloadSource)));
+	REQUIRE(ReloadBuild.IsSuccess());
+
+	TArray<FAccess::FBatch> Batches;
+	Batches.Add(MakeBatch(TEXT("Owner"), MoveTemp(ArrayBuild)));
+	Batches.Add(MakeBatch(TEXT("Owner2"), MoveTemp(FailBuild)));
+	Batches.Add(MakeBatch(TEXT("Owner3"), MoveTemp(ReloadBuild)));
+	const auto AdmitStatus = FAccess::Admit(*Code, MoveTemp(Batches));
+	if (!AdmitStatus.IsSuccess())
+	{
+		for (const auto& Err : AdmitStatus.GetErrors())
+		{
+			UNSCOPED_INFO(TCHAR_TO_UTF8(*FString::Printf(TEXT("%s: %s (%s / %s)"), *Err.Code, *Err.Message, *Err.FileTag, *Err.VersionTag)));
+		}
+	}
+	REQUIRE(AdmitStatus.IsSuccess());
+
+	// 1. File union Block inheritance + case-insensitive RequiredTopics (AND)
+	TArray<AngelscriptTest::FAngelscriptTestSourceCase> Matches;
+	AngelscriptTest::FAngelscriptTestCaseQuery JitQuery;
+	JitQuery.RequiredTopics = {TEXT("containers"), TEXT("tarray"), TEXT("jit")};
+	REQUIRE(Code->QueryCases(JitQuery, Matches).IsSuccess());
+	REQUIRE(Matches.Num() == 1);
+	CHECK(Matches[0].GetVersionMeta().Tag == FString(TEXT("AddPure")));
+
+	// 2. AnyTopics (OR) + ExcludedTopics (NOT)
+	AngelscriptTest::FAngelscriptTestCaseQuery OrNotQuery;
+	OrNotQuery.RequiredTopics = {TEXT("Containers"), TEXT("TArray")};
+	OrNotQuery.AnyTopics = {TEXT("Positive"), TEXT("RoundTrip")};
+	OrNotQuery.ExcludedTopics = {TEXT("UObject")};
+	REQUIRE(Code->QueryCases(OrNotQuery, Matches).IsSuccess());
+	REQUIRE(Matches.Num() == 1);
+	CHECK(Matches[0].GetVersionMeta().Tag == FString(TEXT("AddPure")));
+
+	// 3. ExcludedTopics excludes CompileFail across files
+	AngelscriptTest::FAngelscriptTestCaseQuery NonFailQuery;
+	NonFailQuery.RequiredTopics = {TEXT("Containers"), TEXT("TArray")};
+	NonFailQuery.ExcludedTopics = {TEXT("CompileFail")};
+	REQUIRE(Code->QueryCases(NonFailQuery, Matches).IsSuccess());
+	CHECK(Matches.Num() == 3);
+
+	// 4. FileTagPrefix narrows scope
+	AngelscriptTest::FAngelscriptTestCaseQuery PrefixQuery;
+	PrefixQuery.FileTagPrefix = TEXT("Containers/TArray/CompileFail/");
+	REQUIRE(Code->QueryCases(PrefixQuery, Matches).IsSuccess());
+	REQUIRE(Matches.Num() == 1);
+	CHECK(Matches[0].GetVersionMeta().Tag == FString(TEXT("BadType")));
+
+	// 5. GetReloadChain returns base -> child -> grandchild order
+	TArray<AngelscriptTest::FAngelscriptTestSourceCase> Chain;
+	REQUIRE(Code->GetReloadChain(TEXT("Unreal/HotReload/Chain"), TEXT("rev3"), Chain).IsSuccess());
+	REQUIRE(Chain.Num() == 3);
+	CHECK(Chain[0].GetVersionMeta().Tag == FString(TEXT("rev1")));
+	CHECK(Chain[1].GetVersionMeta().Tag == FString(TEXT("rev2")));
+	CHECK(Chain[2].GetVersionMeta().Tag == FString(TEXT("rev3")));
 }

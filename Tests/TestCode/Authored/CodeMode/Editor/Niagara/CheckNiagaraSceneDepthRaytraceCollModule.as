@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects UNiagaraNodeFunctionCall stacks for expensive raytrace, distance-field, or depth-buffer collision modules on ambient VFX.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-niagara-scene-depth-raytrace-coll-module
+ * @topic CodeMode, EditorHost, Editor, Niagara, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-niagara-scene-depth-raytrace-coll-module
  * @summary Scans Niagara emitters for active Collision modules and classifies whether they use CPU raycasts, GPU depth buffer, or distance fields.

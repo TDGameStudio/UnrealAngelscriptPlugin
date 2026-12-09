@@ -1,8 +1,6 @@
 /**
- * @version v1
  * @summary Covers UTileView entry dimensions and item storage alongside UTreeView item expansion controls.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, UMG, GameHost, Positive, UnrealApiGame
  */
 
 /**

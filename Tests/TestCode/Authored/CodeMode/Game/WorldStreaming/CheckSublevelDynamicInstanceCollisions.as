@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects duplicate sublevel package registrations and overlapping world origins among dynamically instanced ULevelStreamingDynamic levels.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:LevelStreaming
- *
- * check-sublevel-dynamic-instance-collisions
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:LevelStreaming
  */
+
 /**
  * @begin check-sublevel-dynamic-instance-collisions
  * @summary Counts package occurrences and checks pairwise LevelTransform proximity across World.GetStreamingLevels() to detect colliding instances.

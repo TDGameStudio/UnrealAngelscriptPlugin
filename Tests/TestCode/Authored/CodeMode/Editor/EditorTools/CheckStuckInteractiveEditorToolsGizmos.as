@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits FEditorModeTools and UInteractiveToolsContext for lingering modal interactive tools or uncommitted tool changes blocking editing.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * check-stuck-interactive-editor-tools-gizmos
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-stuck-interactive-editor-tools-gizmos
  * @summary Inspects interactive tool context state, active gizmo count, and pending accept/cancel prompts across active editor modes.

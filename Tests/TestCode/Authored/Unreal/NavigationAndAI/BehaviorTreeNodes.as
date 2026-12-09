@@ -1,8 +1,6 @@
 /**
- * @version v1
  * @summary Verify AngelScript subclasses of UBTDecorator_BlueprintBase, UBTTask_BlueprintBase, and UBTService_BlueprintBase.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, NavigationAndAI, GameHost, Positive, UnrealApiGame
  */
 
 /**

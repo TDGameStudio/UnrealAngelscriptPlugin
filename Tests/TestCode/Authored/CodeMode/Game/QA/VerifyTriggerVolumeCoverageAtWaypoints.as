@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Sweep PlaytestPOI waypoints against world trigger volumes to verify progression triggers generate overlaps and cover intended patrol points.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:PlaytestPatrol
- *
- * verify-trigger-volume-coverage-at-waypoints
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PlaytestPatrol
  */
+
 /**
  * @begin verify-trigger-volume-coverage-at-waypoints
  * @summary Audits ATriggerBase actors for valid overlap generation and checks whether ProgressionPOI waypoints intersect active trigger volumes.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits Actor subclass inheritance chains to flag overly deep Blueprint class hierarchies.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClassReflection
- *
- * profile-blueprint-inheritance-chain-depth
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClassReflection
  */
+
 /**
  * @begin profile-blueprint-inheritance-chain-depth
  * @summary Walks super-class chains for loaded AActor subclasses via UClass::GetAllSubclassesOf and flags Blueprint hierarchies deeper than five levels.

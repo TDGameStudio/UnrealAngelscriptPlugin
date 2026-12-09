@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Evaluates terrain slope under placed building footprints by sampling four landscape corners to flag steep slope violations.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-landscape-slope-under-structures
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-landscape-slope-under-structures
  * @summary Samples ALandscapeProxy::GetHeightAtLocation at four footprint corners around actors tagged StructureFootprint and flags locations exceeding 20 degrees of terrain slope.

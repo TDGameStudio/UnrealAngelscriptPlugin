@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects actors attached to a parent actor residing in a different ULevel, which causes broken streaming and unloading behavior.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-cross-level-actor-attachments-and-refs
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-cross-level-actor-attachments-and-refs
  * @summary Compares each actor's GetOuter() level against its GetAttachParentActor()'s GetOuter() level to flag cross-level attachment violations.

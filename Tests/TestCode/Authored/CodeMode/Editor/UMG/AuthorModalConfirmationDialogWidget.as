@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Authors a centered modal confirmation dialog WidgetBlueprint with full-screen BackgroundBlur scrim, message text, and OK/Cancel buttons.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * author-modal-confirmation-dialog-widget
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin author-modal-confirmation-dialog-widget
  * @summary Creates WBP_Modal_ConfirmDialog with a blur backdrop, centered card container, title/body text blocks, and horizontally spaced Confirm/Cancel buttons.

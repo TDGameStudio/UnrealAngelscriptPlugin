@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UNiagaraSystem assets for GPU Simulation Stages, distance-field collision modules, and excessive particle budgets incompatible with Mobile ES3.1.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-mobile-niagara-gpu-sim-stage-particle-cap
+ * @topic CodeMode, EditorHost, Editor, CrossPlatform, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-mobile-niagara-gpu-sim-stage-particle-cap
  * @summary Inspects UNiagaraSystem emitters under /Game/VFX for GPU SimStages, mesh distance field queries, and emitter MaxParticles caps exceeding 500 on mobile.

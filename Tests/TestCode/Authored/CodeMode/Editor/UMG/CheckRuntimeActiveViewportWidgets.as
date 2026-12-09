@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Inspects live UUserWidget instances in the active world and reports widget tree size, visibility, and nesting depth.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorHybrid
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- *
- * check-runtime-active-viewport-widgets
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:SupportedNow, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-runtime-active-viewport-widgets
  * @summary Inspects live UUserWidget instances in the active world and reports widget tree size, visibility, and nesting depth.

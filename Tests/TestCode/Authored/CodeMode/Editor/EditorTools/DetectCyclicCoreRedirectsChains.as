@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Builds a flat redirect graph from FCoreRedirects entries to detect cyclic redirector loops and multi-hop redirect chains.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * detect-cyclic-core-redirects-chains
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin detect-cyclic-core-redirects-chains
  * @summary Traverses OldName-to-NewName CoreRedirects mappings to flag cycles and multi-hop chains that degrade package load performance.

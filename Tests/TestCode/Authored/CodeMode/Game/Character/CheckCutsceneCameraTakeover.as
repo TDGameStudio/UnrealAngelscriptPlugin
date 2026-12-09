@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits local PlayerCameraManager view targets to detect players stuck on cutscene or dialogue cameras after playback stops.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:Camera
- *
- * check-cutscene-camera-takeover
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:Camera
  */
+
 /**
  * @begin check-cutscene-camera-takeover
  * @summary Inspects every APlayerController's current ViewTarget against its controlled pawn to flag hijacked CineCameraActor or dialogue camera rigs.

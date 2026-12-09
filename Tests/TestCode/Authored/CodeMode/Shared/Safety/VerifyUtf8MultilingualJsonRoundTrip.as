@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verifies lossless UTF-8 multilingual string serialization through FJsonObject and FJsonArray round-trip output.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:JsonUnicodeRoundTrip
- *
- * verify-utf8-multilingual-json-round-trip
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:JsonUnicodeRoundTrip
  */
+
 /**
  * @begin verify-utf8-multilingual-json-round-trip
  * @summary Serializes CJK, Cyrillic, Arabic, and accented Latin labels into FJsonObject and emits byte-length verification metrics.

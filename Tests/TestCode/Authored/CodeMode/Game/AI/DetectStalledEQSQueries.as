@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects stalled EQS FEnvQueryInstance entries lingering in UEnvQueryManager beyond maximum frame-age limits.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EQS
- *
- * detect-stalled-eqs-queries
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EQS
  */
+
 /**
  * @begin detect-stalled-eqs-queries
  * @summary Checks elapsed execution time and step index of every running EQS query to identify time-sliced queries stuck across frames.

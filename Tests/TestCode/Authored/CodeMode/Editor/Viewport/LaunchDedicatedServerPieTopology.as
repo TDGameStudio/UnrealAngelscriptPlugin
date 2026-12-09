@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Configures ULevelEditorPlaySettings for a dedicated server plus two connected PIE clients on port 17777 and launches the session.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * launch-dedicated-server-pie-topology
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin launch-dedicated-server-pie-topology
  * @summary Configures PIE_Client with bLaunchSeparateServer enabled on port 17777 and invokes GEditor->RequestPlaySession for dedicated server testing.

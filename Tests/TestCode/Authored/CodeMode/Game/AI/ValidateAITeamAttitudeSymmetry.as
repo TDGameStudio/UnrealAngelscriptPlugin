@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits IGenericTeamAgentInterface team IDs and ETeamAttitude resolution for asymmetric hostility or unassigned combatants.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AI
- * @topic Cap:RuntimeDeepDebug
- *
- * validate-ai-team-attitude-symmetry
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AI, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin validate-ai-team-attitude-symmetry
  * @summary Evaluates pairwise FGenericTeamId attitude matrices across all AI controllers and player pawns to catch one-way hostility or NoTeam defaults.

@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Dynamic delegates with const-ref and mutable inout reference parameters.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, Features, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin inout-and-const-ref-writeback
  * @summary Verify mutable int32& and FVector& writeback across single-cast and multicast dynamic delegates.

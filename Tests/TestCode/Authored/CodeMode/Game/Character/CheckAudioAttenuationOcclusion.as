@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit playing UAudioComponent attenuation settings, spatialization flags, and listener distance to catch unattenuated 3D world sounds.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AudioRuntime
- *
- * check-audio-attenuation-occlusion
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AudioRuntime
  */
+
 /**
  * @begin check-audio-attenuation-occlusion
  * @summary Inspects playing UAudioComponents for missing AttenuationSettings, disabled spatialization on 3D actors, and out-of-range active voices.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit WidgetBlueprint CDOs under /Game/UI to report class inheritance depth, rootability, and transient flags.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- *
- * check-widget-blueprint-cdo-hierarchy
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-widget-blueprint-cdo-hierarchy
  * @summary Enumerates WidgetBlueprint CDOs derived from UUserWidget and analyzes their class hierarchy and root widget presence.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Authors a full-screen loading screen WidgetBlueprint with backdrop artwork, Throbber spinner, bottom progress bar, and rotating tip text.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * author-loading-screen-with-progress-and-tips
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin author-loading-screen-with-progress-and-tips
  * @summary Scaffolds WBP_Screen_Loading containing a stretched key-art UImage, bottom footer bar with UProgressBar, UThrobber, percent label, and auto-wrapped tip block.

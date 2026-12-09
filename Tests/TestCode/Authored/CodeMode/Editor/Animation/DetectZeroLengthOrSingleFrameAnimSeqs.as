@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects corrupted zero-length or unintended single-frame animation sequences outside pose asset folders.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * detect-zero-length-or-single-frame-anim-sequences
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin detect-zero-length-or-single-frame-anim-sequences
  * @summary Queries IAnimationDataModel frame counts and play length on UAnimSequence assets to catch truncated FBX imports.

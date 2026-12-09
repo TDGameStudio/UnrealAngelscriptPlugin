@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates PerPlatform StaticMesh MinLOD overrides so Mobile and Switch platforms skip dense LOD0 geometry on meshes exceeding 25,000 triangles.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-per-platform-static-mesh-min-lod-check
+ * @topic CodeMode, EditorHost, Editor, CrossPlatform, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-per-platform-static-mesh-min-lod-check
  * @summary Checks high-poly StaticMeshes under /Game/Environment for MinLOD >= 1 on Mobile and Switch platform groups and sufficient LOD chain depth.

@@ -19,7 +19,7 @@ TEST_CASE("AngelscriptCore.FrameworkTests.UnrealFixtureCorpus.CorpusHasCastingAn
 		const bool bHasCasting = Files.ContainsByPredicate(
 			[](const AngelscriptTest::FAngelscriptTestFileMeta& File)
 			{
-				return File.Tag == TEXT("Unreal/Casting");
+				return File.Tag == TEXT("Unreal/CoreUObject/Casting");
 			});
 		const bool bHasWorldActor = Files.ContainsByPredicate(
 			[](const AngelscriptTest::FAngelscriptTestFileMeta& File)

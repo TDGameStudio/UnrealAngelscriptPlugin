@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits UOpenColorIOConfiguration assets via AssetRegistry to flag duplicate config assets and unreferenced orphans.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-ocio-config-asset-refs-and-duplicates
+ * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-ocio-config-asset-refs-and-duplicates
  * @summary Queries all project UOpenColorIOConfiguration assets and their AssetRegistry referencers to enforce a single canonical OCIO config policy.

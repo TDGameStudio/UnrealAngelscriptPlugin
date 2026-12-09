@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UOpenColorIOConfiguration DesiredDisplayViews and verifies ACEScg-to-Rec709 color transforms compile cleanly.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:OpenColorIO
- *
- * check-ocio-desired-display-views-xform-pairs
+ * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:OpenColorIO
  */
+
 /**
  * @begin check-ocio-desired-display-views-xform-pairs
  * @summary Validates every project UOpenColorIOConfiguration asset for populated DisplayViews and valid GPU LUT transform creation between working and output spaces.

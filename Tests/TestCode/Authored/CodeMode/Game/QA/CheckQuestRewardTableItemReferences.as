@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Cross-check quest reward DataTable row identifiers against the master item DataTable to ensure all quest rewards reference valid items.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:DataTables
- *
- * check-quest-reward-table-item-references
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DataTables
  */
+
 /**
  * @begin check-quest-reward-table-item-references
  * @summary Loads DT_QuestRewards and DT_MasterItems at runtime and verifies every reward row key maps cleanly into the master item table without missing entries.

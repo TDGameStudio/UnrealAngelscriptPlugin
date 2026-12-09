@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits ProjectPackagingSettings DirectoriesToAlwaysCook and DirectoriesToNeverCook for overlapping path prefixes and missing directories.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * check-always-cook-and-never-cook-dir-conflicts
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-always-cook-and-never-cook-dir-conflicts
  * @summary Compares DirectoriesToAlwaysCook against DirectoriesToNeverCook in DefaultGame.ini to detect conflicting or non-existent content paths.

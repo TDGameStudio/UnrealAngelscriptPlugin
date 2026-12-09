@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits Blueprint MacroLibraries for heavy cross-domain asset dependencies that bloat every consumer Blueprint cook graph.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-macro-library-cross-package-coupling
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-macro-library-cross-package-coupling
  * @summary Inspects hard dependencies and referencers of Blueprint MacroLibraries to identify libraries pulling heavy UI or character assets into consumers.

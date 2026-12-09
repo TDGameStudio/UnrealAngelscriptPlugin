@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verifies DLC pak chunk isolation by detecting direct dependencies from one positive DLC ChunkId into a different positive DLC ChunkId.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * verify-dlc-chunk-isolation-dependencies
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin verify-dlc-chunk-isolation-dependencies
  * @summary Builds a package-to-ChunkId lookup across /Game/DLC/ and flags any DLC package referencing an asset belonging to another DLC chunk.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits APackedLevelActor Blueprint packages for disallowed dependencies on Developers, Temp, or external feature plugins.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorHybrid
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AssetRegistryTags
- *
- * check-pla-cross-plugin-asset-dependencies
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AssetRegistryTags
  */
+
 /**
  * @begin check-pla-cross-plugin-asset-dependencies
  * @summary Queries 3-arg IAssetRegistry::GetDependencies on PackedLevelActor Blueprint packages to catch forbidden /Developers/ or cross-plugin references.

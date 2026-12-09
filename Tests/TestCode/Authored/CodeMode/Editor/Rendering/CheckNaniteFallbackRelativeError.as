@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Nanite fallback mesh settings across static meshes to catch bloated 100-percent proxies and overly coarse fallback errors.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-nanite-fallback-relative-error
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-nanite-fallback-relative-error
  * @summary Inspects FMeshNaniteSettings FallbackTarget, FallbackPercentTriangles, and FallbackRelativeError on all /Game Nanite static meshes.

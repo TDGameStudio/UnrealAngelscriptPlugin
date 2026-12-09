@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits VolumetricCloud altitude, layer thickness, and ray-marching sample scales against real-time GPU budgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * inspect-volumetric-cloud-tracing-budget
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin inspect-volumetric-cloud-tracing-budget
  * @summary Inspects UVolumetricCloudComponent tracing distances and view, reflection, and shadow sample count scales to catch frame-time spikes.

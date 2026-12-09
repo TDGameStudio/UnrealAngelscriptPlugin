@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Builds stepped cliffside outpost terraces with deep retaining walls grounded to sloped terrain via downward line traces.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:PhysicsQuery
- *
- * create-cliffside-outpost-terraces
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:PhysicsQuery
  */
+
 /**
  * @begin create-cliffside-outpost-terraces
  * @summary Samples cliff terrain elevations at progressive horizontal offsets and spawns anchored terrace decks with skirt foundations extending into the slope.

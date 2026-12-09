@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Dynamic RetVal delegates returning int32, float32, bool, and UObject.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, Features, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin retval-types-and-unbound-default
  * @summary Verify RetVal execution for int32, float32, bool, and UObject.

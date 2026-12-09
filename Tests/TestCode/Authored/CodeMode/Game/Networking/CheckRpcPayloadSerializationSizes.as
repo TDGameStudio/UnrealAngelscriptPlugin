@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Profile serialized RPC payload bit sizes to flag functions transmitting oversized strings or unquantized arrays.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-rpc-payload-serialization-sizes
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-rpc-payload-serialization-sizes
  * @summary Inspect recent FOutBunch RPC serialization bit counts to identify bloated parameter payloads exceeding single-MTU budgets.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits light components for non-default lighting channel assignments used by character or cinematic light rigs.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- *
- * check-light-channel-assignments
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-light-channel-assignments
  * @summary Reads LightingChannels on every light component via FPropertyBridge and lists lights assigned to non-default channels.

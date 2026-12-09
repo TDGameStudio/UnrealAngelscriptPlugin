@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects actor pool exhaustion and leaked active actors in UMassRepresentationSubsystem actor management.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MassCrowd
- *
- * detect-mass-actor-pool-exhaustion
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MassCrowd
  */
+
 /**
  * @begin detect-mass-actor-pool-exhaustion
  * @summary Evaluates pooled vs active crowd actor counts and deferred spawn queue failures per template class.

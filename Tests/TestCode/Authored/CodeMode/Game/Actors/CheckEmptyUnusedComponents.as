@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits actors across the level for empty or unassigned asset references on skeletal mesh, audio, and decal components.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-empty-unused-components
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-empty-unused-components
  * @summary Inspects USkeletalMeshComponent, UAudioComponent, and UDecalComponent instances across all actors to detect null asset slots.

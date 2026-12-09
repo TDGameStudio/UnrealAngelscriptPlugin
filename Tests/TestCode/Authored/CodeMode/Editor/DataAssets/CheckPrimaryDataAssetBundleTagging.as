@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UPrimaryDataAsset AssetBundle metadata to flag heavy soft references that lack explicit AssetBundles tags.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AssetManagerInspect
- *
- * check-primary-data-asset-bundle-tagging
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AssetManagerInspect
  */
+
 /**
  * @begin check-primary-data-asset-bundle-tagging
  * @summary Extracts FAssetBundleData via UAssetManager::ExtractAssetBundleData and flags UPrimaryDataAsset assets with untagged soft references.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verifies four-byte UTF-8 emoji and surrogate-pair markers serialize cleanly through FJsonObject and CodeMode::Emit.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:JsonUnicodeRoundTrip
- *
- * emit-emoji-and-surrogate-pair-report-payload
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:JsonUnicodeRoundTrip
  */
+
 /**
  * @begin emit-emoji-and-surrogate-pair-report-payload
  * @summary Emits diagnostic status annotations containing emoji markers and checks JSON serialization length stability.

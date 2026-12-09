@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Validates all placed level camera actors for valid field of view, aspect ratio constraints, and immediate foreground clipping obstacles.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * validate-cine-camera-focus-and-aperture
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin validate-cine-camera-focus-and-aperture
  * @summary Audits placed ACameraActor instances for lens sanity and tests a short forward raycast for immediate foreground clipping.

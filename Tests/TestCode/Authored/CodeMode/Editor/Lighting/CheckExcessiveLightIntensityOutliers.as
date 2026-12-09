@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits light intensity outliers against physical sanity limits per light type to prevent exposure and Lumen GI blowouts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-excessive-light-intensity-outliers
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-excessive-light-intensity-outliers
  * @summary Flags directional and local lights whose intensity exceeds physical thresholds for their class.

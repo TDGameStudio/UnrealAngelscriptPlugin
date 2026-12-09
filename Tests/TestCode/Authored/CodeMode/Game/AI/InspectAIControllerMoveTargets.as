@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Summarizes AIController move status distribution and flags controllers moving without a valid focal point or path.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AIController
- *
- * inspect-ai-controller-move-targets
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AIController
  */
+
 /**
  * @begin inspect-ai-controller-move-targets
  * @summary Categorizes every AAIController by EPathFollowingStatus and identifies inconsistent moving states lacking valid paths.

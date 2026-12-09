@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits non-volume actors with abnormally large world bounding boxes that degrade occlusion culling and World Partition grid placement.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-huge-bounding-box-outliers
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-huge-bounding-box-outliers
  * @summary Measures actor bounds half-extents across the level, excluding volumes and landscapes, and flags actors exceeding the extent budget.

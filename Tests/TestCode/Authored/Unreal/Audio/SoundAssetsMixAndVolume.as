@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Headless verification of sound assets, sound mixes, and audio volume APIs.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, Audio, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin sound-wave-and-asset-types
  * @summary Verifies transient USoundWave compression type round-trip, cue points, loop regions, and creation of USoundCue, USoundAttenuation, USoundConcurrency, and USoundClass.
@@ -66,6 +65,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin sound-mix-and-gameplay-statics
  * @summary Verifies USoundMix SoundClassEffects inspection and UGameplayStatics SetBaseSoundMix, PushSoundMixModifier, and PopSoundMixModifier.
@@ -97,6 +97,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin audio-volume-settings-roundtrip
  * @summary Verifies AAudioVolume priority, enabled state, reverb settings, and interior settings getters and setters.

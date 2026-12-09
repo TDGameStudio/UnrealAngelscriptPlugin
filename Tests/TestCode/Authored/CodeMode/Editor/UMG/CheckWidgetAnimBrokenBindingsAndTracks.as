@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Cross-reference UWidgetAnimation bindings against UWidgetBlueprint::WidgetTree to detect broken tracks targeting deleted widgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:UMGTreeInspect
- *
- * check-widget-anim-broken-bindings-and-tracks
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-widget-anim-broken-bindings-and-tracks
  * @summary Validates every FWidgetAnimationBinding in UWidgetBlueprint::Animations against live WidgetTree widget names.

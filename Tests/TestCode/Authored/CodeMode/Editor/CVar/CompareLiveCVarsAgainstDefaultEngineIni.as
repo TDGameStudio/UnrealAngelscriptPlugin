@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Compares live IConsoleManager CVar values against SystemSettings and ConsoleVariables sections in DefaultEngine.ini to detect runtime drift.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * compare-live-cvars-against-default-engine-ini
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin compare-live-cvars-against-default-engine-ini
  * @summary Reads DefaultEngine.ini CVar sections through GConfig and reports every key whose live runtime value diverges from config.

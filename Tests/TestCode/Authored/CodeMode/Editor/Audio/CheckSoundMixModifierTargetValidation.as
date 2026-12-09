@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates USoundMix modifier entries for null SoundClass targets, duplicate class rules, and extreme volume or pitch values.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AudioPipeline
- * @topic Cap:ClangAutoBind
- *
- * check-sound-mix-modifier-target-validation
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AudioPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-sound-mix-modifier-target-validation
  * @summary Inspects SoundClassEffects arrays across all USoundMix assets under /Game/Audio for invalid adjusters or duplicate targets.

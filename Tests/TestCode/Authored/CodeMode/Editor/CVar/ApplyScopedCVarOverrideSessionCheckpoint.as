@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Applies a scoped set of diagnostic console variable overrides while storing a session checkpoint and verifying automatic restoration.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ConsoleCVar
- *
- * apply-scoped-cvar-override-with-session-checkpoint
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ConsoleCVar
  */
+
 /**
  * @begin apply-scoped-cvar-override-with-session-checkpoint
  * @summary Checkpoints current CVar values in CodeMode session storage, applies temporary diagnostic overrides, validates them, and restores baseline values.

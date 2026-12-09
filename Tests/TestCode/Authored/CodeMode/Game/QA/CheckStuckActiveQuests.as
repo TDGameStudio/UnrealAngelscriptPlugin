@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detect stuck active quests in runtime quest subsystems that have zero remaining active objectives or lack a valid completion transition.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-stuck-active-quests
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-stuck-active-quests
  * @summary Audits all active quests via QuestDebug to flag InProgress quests with zero active objectives, unsatisfied impossible counts, or missing next-stage transitions.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Measure GUObjectArray slot fragmentation by comparing allocated high-water mark against active objects and free list holes.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-gu-object-array-free-list
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-gu-object-array-free-list
  * @summary Inspects GUObjectArray high-water mark, null/free holes, and permanent region size to quantify object table sparsity.

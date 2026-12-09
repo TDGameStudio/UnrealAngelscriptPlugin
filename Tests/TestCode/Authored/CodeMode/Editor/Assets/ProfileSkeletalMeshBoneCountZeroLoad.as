@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Performs a zero-load audit of SkeletalMesh bone counts and morph target counts to catch character rigs exceeding skinning budgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * profile-skeletal-mesh-bone-count-zero-load
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin profile-skeletal-mesh-bone-count-zero-load
  * @summary Reads Bones and MorphTargets AssetRegistry tags on /Game/Characters/ SkeletalMeshes and reports assets exceeding 120 bones or 40 morph targets.

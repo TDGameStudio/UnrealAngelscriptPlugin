@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Validates USD-imported light intensities and CineCamera focal/sensor dimensions for meters-versus-centimeters unit scale conversion errors.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * validate-usd-light-inten-and-camera-unit-scale
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin validate-usd-light-inten-and-camera-unit-scale
  * @summary Scans level lights and CineCamera actors tagged or prefixed for USD import to flag 100x unit-scale anomalies in intensity, attenuation, and sensor size.

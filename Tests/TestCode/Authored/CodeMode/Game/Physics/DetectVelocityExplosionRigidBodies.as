@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects simulating rigid bodies with extreme linear or angular velocities that indicate a physics explosion.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:PhysicsRuntime
- *
- * detect-velocity-explosion-rigid-bodies
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsRuntime
  */
+
 /**
  * @begin detect-velocity-explosion-rigid-bodies
  * @summary Scans all simulating primitive components for linear speeds above 5000 cm/s or angular speeds above 50 rad/s and reports the worst offenders.

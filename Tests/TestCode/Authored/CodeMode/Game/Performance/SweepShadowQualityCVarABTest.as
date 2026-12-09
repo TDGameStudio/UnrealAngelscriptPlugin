@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Run a reversible shadow quality CVar A/B sweep while sampling frame timings to measure GPU and RenderThread savings.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:RuntimeDeepDebug
- *
- * sweep-shadow-quality-c-var-ab-test
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin sweep-shadow-quality-c-var-ab-test
  * @summary Samples PerfDebug::GetFrameTimings across baseline and low sg.ShadowQuality levels, restores the original value, and emits timing deltas.

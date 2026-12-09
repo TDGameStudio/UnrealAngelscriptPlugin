@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Capture MemoryDebug::GetUObjectHistogram before and after a repro spawn/destroy cycle plus GC pass to detect per-class UObject retention leaks.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * detect-u-object-leak-across-repro-cycles
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin detect-u-object-leak-across-repro-cycles
  * @summary Diffs UObject class histograms before and after spawning and destroying temporary repro actors and forcing garbage collection to catch leaks.

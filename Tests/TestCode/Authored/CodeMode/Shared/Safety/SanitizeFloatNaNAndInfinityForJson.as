@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Sanitizes floating-point NaN and positive or negative infinity values into RFC-8259 safe JSON fields before emit.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:NumericSanitization
- *
- * sanitize-float-na-n-and-infinity-for-json
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:NumericSanitization
  */
+
 /**
  * @begin sanitize-float-na-n-and-infinity-for-json
  * @summary Generates NaN, +Inf, -Inf, and finite samples, detects non-finite floats, and serializes clean fallback tags into FJsonObject.

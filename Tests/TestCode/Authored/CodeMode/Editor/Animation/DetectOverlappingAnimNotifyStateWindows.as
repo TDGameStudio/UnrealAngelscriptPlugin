@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects overlapping UAnimNotifyState windows of the same class and notify spans extending past montage length.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * detect-overlapping-anim-notify-state-windows
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin detect-overlapping-anim-notify-state-windows
  * @summary Compares start and end times of UAnimNotifyState events on UAnimMontage assets to flag overlapping state windows and out-of-bounds durations.

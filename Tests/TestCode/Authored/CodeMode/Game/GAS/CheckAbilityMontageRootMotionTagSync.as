@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Cross-checks playing root-motion UAnimMontages against active GAS abilities to detect animation desync after ability cancellation.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GAS
- * @topic Cap:AnimAudioNiagara
- *
- * check-ability-montage-root-motion-tag-sync
+ * @topic CodeMode, GameHost, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GAS, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-ability-montage-root-motion-tag-sync
  * @summary Compares each character's USkeletalMeshComponent active montage and root-motion state with ASC CurrentMontage and active ability specs.

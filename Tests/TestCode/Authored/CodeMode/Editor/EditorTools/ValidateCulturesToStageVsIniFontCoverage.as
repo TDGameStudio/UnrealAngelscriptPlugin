@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Cross-checks CulturesToStage in DefaultGame.ini against compiled LocRes packs and verifies CJK fallback font coverage for East Asian locales.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:UMGTreeInspect
- *
- * validate-cultures-to-stage-against-ini-and-font-coverage
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect
  */
+
 /**
  * @begin validate-cultures-to-stage-against-ini-and-font-coverage
  * @summary Compares ProjectPackagingSettings CulturesToStage with available LocRes cultures and checks for CJK composite font assets when needed.

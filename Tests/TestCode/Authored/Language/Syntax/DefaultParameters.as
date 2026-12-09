@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Defaulted function parameters for bool, int, and float.
- * @topic Language
- * @topic Syntax
- *
- * default-parameters                  // Trailing defaults on mixed primitive parameters.
- * bool-default-parameters             // Positive language form retained from legacy bool default parameters.
- * default-parameter-function          // Positive language form retained from legacy default parameter function.
- * float-default-parameters            // Positive language form retained from legacy float default parameters.
- * function-default-parameter-edges    // Positive language form retained from legacy function default parameter edges.
- * int-family-default-parameters       // Positive language form retained from legacy int family default parameters.
- * string-default-parameter            // A trailing string parameter with a default literal.
+ * @topic Language, Syntax, CoreHost, Positive, JIT
  */
+
 /**
  * @begin default-parameters
  * @summary Trailing defaults on mixed primitive parameters.
@@ -32,10 +23,10 @@ int CallPartialDefaults()
 	return WithDefaults(3);
 }
 /** @end */
+
 /**
  * @begin bool-default-parameters
  * @summary Positive language form retained from legacy bool default parameters.
- * @topic Syntax
  */
 bool EchoDefaultTrue(bool b = true)
 	{
@@ -57,20 +48,20 @@ bool EchoDefaultTrue(bool b = true)
 		return EchoDefaultFalse();
 	}
 /** @end */
+
 /**
  * @begin default-parameter-function
  * @summary Positive language form retained from legacy default parameter function.
- * @topic Syntax
  */
 int Foo(int X = 5, float Y = 1.0f)
 	{
 		return X;
 	}
 /** @end */
+
 /**
  * @begin float-default-parameters
  * @summary Positive language form retained from legacy float default parameters.
- * @topic Syntax
  */
 float AddFloatDefault(float X, float Y = 1.5f)
 	{
@@ -92,10 +83,10 @@ float AddFloatDefault(float X, float Y = 1.5f)
 		return AddDoubleDefault(X);
 	}
 /** @end */
+
 /**
  * @begin function-default-parameter-edges
  * @summary Positive language form retained from legacy function default parameter edges.
- * @topic Syntax
  */
 int MultipleDefaults(int A, int B = 10, int C = 20)
 	{
@@ -132,10 +123,10 @@ int MultipleDefaults(int A, int B = 10, int C = 20)
 		return BoundaryDefault();
 	}
 /** @end */
+
 /**
  * @begin int-family-default-parameters
  * @summary Positive language form retained from legacy int family default parameters.
- * @topic Syntax
  */
 int AddWithDefault(int a, int b = 10)
 	{
@@ -167,10 +158,10 @@ int AddWithDefault(int a, int b = 10)
 		return ChainDefaults();
 	}
 /** @end */
+
 /**
  * @begin string-default-parameter
  * @summary A trailing string parameter with a default literal.
- * @topic Syntax
  */
 string Label(string Text = "none")
 {

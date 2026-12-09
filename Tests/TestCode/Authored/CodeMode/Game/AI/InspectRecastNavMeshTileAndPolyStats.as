@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects RecastNavMesh tile counts, polygon budgets, dirty rebuild queues, and navmesh memory footprint via Clang C++ internals.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-recast-navmesh-tile-and-poly-stats
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-recast-navmesh-tile-and-poly-stats
  * @summary Queries RecastNavMesh internal tile, polygon, off-mesh connection, and dirty rebuild statistics for runtime memory auditing.

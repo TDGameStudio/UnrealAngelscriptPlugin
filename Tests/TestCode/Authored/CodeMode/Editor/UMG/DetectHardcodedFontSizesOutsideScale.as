@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects hardcoded FSlateFontInfo point sizes that deviate from the approved UI typographic scale.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * detect-hardcoded-font-sizes-outside-scale
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin detect-hardcoded-font-sizes-outside-scale
  * @summary Detects hardcoded FSlateFontInfo point sizes that deviate from the approved UI typographic scale.

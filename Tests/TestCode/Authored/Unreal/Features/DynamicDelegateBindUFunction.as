@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Dynamic delegate BindUFunction, constructor bind, rebind, and target inspection.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, Features, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin bind-ufunction-and-rebind
  * @summary Verify BindUFunction, constructor binding, rebinding across receivers, and target getters.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Executes a composite release pre-flight governance gate combining packaging config, plugin beta status, PSO readiness, LocRes drift, and smoke tests.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * run-release-preflight-governance-composite-gate
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin run-release-preflight-governance-composite-gate
  * @summary Aggregates five release governance domains into a single pass/fail pre-flight gate report for shipping sign-off.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits parity between JSON-backed UDataTable assets and their external source JSON files to flag schema or row drift.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:DataTableAuthoring
- *
- * validate-data-table-json-reimport-parity
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataTableAuthoring
  */
+
 /**
  * @begin validate-data-table-json-reimport-parity
  * @summary Compares GetTableAsJSON output against on-disk JSON import files for row key parity and unapplied reimport changes.

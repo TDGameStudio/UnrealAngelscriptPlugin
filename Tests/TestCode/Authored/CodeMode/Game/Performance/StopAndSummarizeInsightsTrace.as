@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Emit a closing bookmark, stop an active Unreal Insights trace via FTraceAuxiliary, and summarize captured trace statistics.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * stop-and-summarize-insights-trace
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin stop-and-summarize-insights-trace
  * @summary Reads FTraceAuxiliary trace statistics, emits an end-of-session bookmark, stops tracing, and outputs destination and volume metrics.

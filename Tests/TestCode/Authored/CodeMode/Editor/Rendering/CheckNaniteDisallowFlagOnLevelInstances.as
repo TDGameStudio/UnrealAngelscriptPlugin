@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits placed static mesh components in the active level that set bDisallowNanite to true and force fallback mesh rendering.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-nanite-disallow-flag-on-level-instances
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-nanite-disallow-flag-on-level-instances
  * @summary Scans UStaticMeshComponents in the active world for bDisallowNanite overrides and reports affected actors and asset paths.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits gameplay-critical Niagara combat systems for determinism flags and fixed tick delta consistency across emitters.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-niagara-determinism-and-fixed-tick-delta
+ * @topic CodeMode, EditorHost, Editor, Niagara, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-niagara-determinism-and-fixed-tick-delta
  * @summary Verifies that combat VFX systems under /Game/VFX/Combat enforce deterministic RNG and consistent fixed tick deltas.

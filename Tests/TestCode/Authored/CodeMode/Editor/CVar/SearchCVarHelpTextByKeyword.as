@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Searches console variable help text descriptions across rendering, physics, and effects subsystems using case-insensitive keywords.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * search-cvar-help-text-by-keyword
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin search-cvar-help-text-by-keyword
  * @summary Enumerates IConsoleManager entries and filters CVar help text for diagnostic keywords such as latency, budget, and memory.

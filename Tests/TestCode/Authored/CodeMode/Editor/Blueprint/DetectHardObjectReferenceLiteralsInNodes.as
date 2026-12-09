@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects heavy asset literals baked directly into K2Node default object pins instead of soft object references.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * detect-hard-object-reference-literals-in-nodes
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin detect-hard-object-reference-literals-in-nodes
  * @summary Scans K2Node default object pin literals for StaticMesh, SkeletalMesh, SoundWave, and NiagaraSystem hard references.

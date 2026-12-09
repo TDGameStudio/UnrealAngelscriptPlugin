@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects simulating rigid bodies with extreme mass or inertia tensor outliers that destabilize Chaos constraint solving.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:PhysicsRuntime
- *
- * detect-physics-mass-and-inertia-outliers
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsRuntime
  */
+
 /**
  * @begin detect-physics-mass-and-inertia-outliers
  * @summary Measures mass and inertia tensor ranges across all simulating primitive components to flag near-zero masses and extreme heavy-to-light ratios.

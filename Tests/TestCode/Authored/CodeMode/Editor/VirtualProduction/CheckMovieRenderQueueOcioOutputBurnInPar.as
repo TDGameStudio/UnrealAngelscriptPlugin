@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Movie Render Queue primary config assets for consistent UMoviePipelineColorSetting OCIO output transforms.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:OpenColorIO
- *
- * check-movie-render-queue-ocio-output-burn-in-par
+ * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:OpenColorIO
  */
+
 /**
  * @begin check-movie-render-queue-ocio-output-burn-in-par
  * @summary Scans project UMoviePipelinePrimaryConfig assets to verify OCIO color settings are enabled, tone curve is disabled when OCIO runs, and configs match.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UBodySetup::AggGeom convex hull counts and per-hull vertex counts across static meshes to prevent Chaos physics cooking bloat.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * validate-body-setup-convex-hull-vertex-budgets
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin validate-body-setup-convex-hull-vertex-budgets
  * @summary Inspects UStaticMesh::GetBodySetup().AggGeom.ConvexElems for meshes exceeding 16 convex hulls or 32 vertices per convex hull.

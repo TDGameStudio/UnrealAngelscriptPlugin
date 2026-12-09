@@ -1,16 +1,11 @@
 /**
- * @version v1
  * @summary Reading an unset TWeakObjectPtr triggers runtime failure.
- * @topic Containers
- * @topic TWeakObjectPtr
- * @topic RuntimeFail
- *
- * GetExpiredWeakPtrThrows // runtime failure observation
+ * @topic Containers, TWeakObjectPtr, GameHost, RuntimeFail
  */
+
 /**
  * @begin GetExpiredWeakPtrThrows
  * @summary Reading an unset TWeakObjectPtr triggers runtime failure.
- * @topic Containers
  */
 bool GetExpiredWeakPtrThrows()
 {

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects animation sequences with extreme or negative playback rate scales and normalizes out-of-policy combat clips to 1.0.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AnimAudioNiagara
- *
- * batch-normalize-anim-sequence-rate-scale
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin batch-normalize-anim-sequence-rate-scale
  * @summary Audits UAnimSequence RateScale values under /Game/Animations/Combat and resets values outside [0.25, 3.0] back to 1.0 with Modify().

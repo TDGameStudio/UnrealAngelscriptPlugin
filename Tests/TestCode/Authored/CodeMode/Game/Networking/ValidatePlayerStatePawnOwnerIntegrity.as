@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Cross-reference PlayerController, Pawn, and PlayerState actors to detect orphaned states or unpossessed pawns.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * validate-player-state-pawn-owner-integrity
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin validate-player-state-pawn-owner-integrity
  * @summary Verify consistency between APlayerController, APawn, and APlayerState references in the active runtime world.

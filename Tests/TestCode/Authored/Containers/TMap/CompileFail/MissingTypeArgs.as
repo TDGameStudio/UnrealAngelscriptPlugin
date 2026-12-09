@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary TMap without template parameters is rejected.
- * @topic Containers
- *
- * MissingTypeArgs
+ * @topic Containers, TMap, GameHost, CompileFail
  */
+
 /**
  * @begin MissingTypeArgs
  * @summary TMap without template parameters is rejected.
- * @topic Containers
  */
 void MissingTypeArgs()
 {

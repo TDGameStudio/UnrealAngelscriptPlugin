@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit respawn invulnerability and spawn protection windows across live characters to verify grace-period activation and timely expiration.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * validate-respawn-spawn-protection
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin validate-respawn-spawn-protection
  * @summary Compares each character's life span since spawn against State.SpawnProtected tag presence to detect unprotected fresh spawns or expired-shield leaks.

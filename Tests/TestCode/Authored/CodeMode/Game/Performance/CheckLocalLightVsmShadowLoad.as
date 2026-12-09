@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit runtime shadow-casting local lights for missing MaxDrawDistance and excessive attenuation radii inflating VSM load.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-local-light-vsm-shadow-load
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-local-light-vsm-shadow-load
  * @summary Iterates active point, spot, and rect light components to flag unbounded shadow-casting local lights competing for VSM pages.

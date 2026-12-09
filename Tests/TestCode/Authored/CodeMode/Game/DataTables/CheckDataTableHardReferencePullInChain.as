@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UDataTable hard package dependencies via AssetRegistry to catch tables pulling heavy art or blueprint chains into memory.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:DataTables
- * @topic Cap:AssetRegistry
- *
- * check-data-table-hard-reference-pull-in-chain
+ * @topic CodeMode, GameHost, Game, DataTables, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DataTables, Cap:AssetRegistry
  */
+
 /**
  * @begin check-data-table-hard-reference-pull-in-chain
  * @summary Queries hard package dependencies of every UDataTable asset and flags tables with excessive hard-referenced art or actor packages.

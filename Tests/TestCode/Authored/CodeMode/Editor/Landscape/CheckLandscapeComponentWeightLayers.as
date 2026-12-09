@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits every landscape component via FLandscapeEditDataInterface to flag tiles exceeding the maximum weight-blended paint layer budget.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-landscape-component-weight-layers
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-landscape-component-weight-layers
  * @summary Counts non-zero weight-blended paint layers per ULandscapeComponent and reports tiles exceeding four active layers.

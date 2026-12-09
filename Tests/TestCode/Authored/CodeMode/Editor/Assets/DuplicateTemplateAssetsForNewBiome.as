@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Duplicates a set of biome template materials and data assets into a new Volcanic biome folder while skipping already-existing destination assets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * duplicate-template-assets-for-new-biome
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin duplicate-template-assets-for-new-biome
  * @summary Clones assets from /Game/Biomes/Template/ into /Game/Biomes/Volcanic/ using UEditorAssetSubsystem::DuplicateAsset and saves newly created packages.

@@ -1,8 +1,6 @@
 /**
- * @version v1
  * @summary Covers UEditableText, UEditableTextBox, UMultiLineEditableText, and UMultiLineEditableTextBox APIs.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, UMG, GameHost, Positive, UnrealApiGame
  */
 
 /**

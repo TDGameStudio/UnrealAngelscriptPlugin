@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UBlueprintFunctionLibrary BlueprintPure graphs to detect hidden side effects from non-pure calls or state mutations.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BPGraph
- *
- * check-bfl-pure-function-side-effects
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BPGraph
  */
+
 /**
  * @begin check-bfl-pure-function-side-effects
  * @summary Inspects UK2Node_FunctionEntry pure flags and internal K2Node_CallFunction nodes inside BlueprintFunctionLibrary assets.

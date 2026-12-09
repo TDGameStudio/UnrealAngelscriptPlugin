@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects spatially loaded World Partition actors whose inflated runtime bounding boxes span too many streaming cells.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-wp-bounds-inflation-outliers
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-wp-bounds-inflation-outliers
  * @summary Computes how many 128m spatial cells each FWorldPartitionActorDesc bounding box overlaps and flags outliers spanning more than four cells.

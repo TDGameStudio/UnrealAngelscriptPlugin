@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Exercises wall-clock timeout abort on an unbounded while loop while preserving diagnostic logs emitted prior to stalling.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:TimedOut
- * @topic CodeModeNegative
- * @topic Cap:ExecutionSafety
- *
- * abort-unbounded-while-loop-partial-logs
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:TimedOut, CodeModeNegative, Cap:ExecutionSafety
  */
+
 /**
  * @begin abort-unbounded-while-loop-partial-logs
  * @summary Logs initial progress milestones and then enters a non-terminating rolling-hash while loop to verify timeout abort preserves partial logs.

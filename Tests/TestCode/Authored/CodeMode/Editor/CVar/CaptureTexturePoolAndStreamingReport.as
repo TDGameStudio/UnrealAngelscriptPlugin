@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Captures ListTextures output via ExecAndCapture to identify oversized non-streaming textures and streaming pool overcommit.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * capture-texture-pool-and-streaming-report
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin capture-texture-pool-and-streaming-report
  * @summary Runs ListTextures via Console::ExecAndCapture and flags non-streaming textures consuming more than 4 MB of VRAM.

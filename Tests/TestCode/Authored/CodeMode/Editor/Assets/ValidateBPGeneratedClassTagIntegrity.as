@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verify that every Blueprint asset under /Game exposes a valid GeneratedClass AssetRegistry tag via IAssetRegistry::GetGeneratedClassName.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * validate-bp-generated-class-tag-integrity
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin validate-bp-generated-class-tag-integrity
  * @summary Iterate all UBlueprint assets under /Game and detect broken or stale Blueprints lacking a valid GeneratedClass tag.

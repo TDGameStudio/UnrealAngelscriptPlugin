@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits static environment mesh actors that unnecessarily enable GenerateOverlapEvents and bloat broadphase queries.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-static-mesh-overlap-events
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-static-mesh-overlap-events
  * @summary Scans Static mobility AStaticMeshActor instances with active overlap event generation and aggregates offending mesh assets.

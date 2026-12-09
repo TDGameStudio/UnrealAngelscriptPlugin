@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Nested TArray of TMap as a UPROPERTY is rejected.
- * @topic Containers
- *
- * OfMapsProperty
+ * @topic Containers, TArray, GameHost, CompileFail
  */
+
 /**
  * @begin OfMapsProperty
  * @summary Nested TArray of TMap as a UPROPERTY is rejected.
- * @topic Containers
  */
 UCLASS()
 class UTArrayOfMapsPropertyReject : UObject

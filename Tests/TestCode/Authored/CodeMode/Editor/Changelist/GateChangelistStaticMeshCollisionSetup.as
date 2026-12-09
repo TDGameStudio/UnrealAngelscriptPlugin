@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Verifies that modified StaticMesh assets in the active changelist have valid simple collision hulls or intentional complex collision flags.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:MeshDescription
- * @topic Cap:ClangAutoBind
- *
- * gate-changelist-static-mesh-collision-setup
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:MeshDescription, Cap:ClangAutoBind
  */
+
 /**
  * @begin gate-changelist-static-mesh-collision-setup
  * @summary Inspects UBodySetup and FKAggregateGeom on changelist StaticMeshes to catch missing collision primitives or excessive convex hulls.

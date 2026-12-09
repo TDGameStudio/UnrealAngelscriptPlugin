@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Last on an empty array throws Array index out of bounds.
- * @topic Containers
- *
- * LastOutOfBounds
+ * @topic Containers, TArray, GameHost, RuntimeFail
  */
+
 /**
  * @begin LastOutOfBounds
  * @summary Last on an empty array throws Array index out of bounds.
- * @topic Containers
  */
 int LastOutOfBounds()
 {

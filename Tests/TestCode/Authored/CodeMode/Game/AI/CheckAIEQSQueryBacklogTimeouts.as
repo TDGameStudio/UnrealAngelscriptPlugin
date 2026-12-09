@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Inspects UEnvQueryManager running EQS queries for queue backlogs, frame-budget overruns, or repeated querier timeouts.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AI
- * @topic Cap:RuntimeDeepDebug
- *
- * check-aieqs-query-backlog-timeouts
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AI, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-aieqs-query-backlog-timeouts
  * @summary Audits active UEnvQueryManager instances to catch stalled tactical cover/flanking EQS queries exceeding time slicing budgets or flooding the queue.

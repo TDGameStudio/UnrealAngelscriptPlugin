@@ -1,15 +1,8 @@
 /**
- * @version v1
  * @summary Compile-fail cases for LoopJump.
- * @topic Language
- * @topic ControlFlow
- *
- * invalid-break-outside-loop                    // Break is invalid outside a loop or switch.
- * invalid-continue-outside-loop                 // Continue is invalid outside a loop.
- * invalid-break-in-function-called-from-loop    // Compile-rejection form retained from legacy break in function called from loop.
- * invalid-break-inside-if-without-loop          // Compile-rejection form retained from legacy break inside if without loop.
- * invalid-continue-inside-if-without-loop       // Compile-rejection form retained from legacy continue inside if without loop.
+ * @topic Language, ControlFlow, CoreHost, CompileFail
  */
+
 /**
  * @begin invalid-break-outside-loop
  * @summary Break is invalid outside a loop or switch.
@@ -20,6 +13,7 @@ void Test()
 	break;
 }
 /** @end */
+
 /**
  * @begin invalid-continue-outside-loop
  * @summary Continue is invalid outside a loop.
@@ -30,6 +24,7 @@ void Test()
 	continue;
 }
 /** @end */
+
 /**
  * @begin invalid-break-in-function-called-from-loop
  * @summary Compile-rejection form retained from legacy break in function called from loop.
@@ -48,6 +43,7 @@ void Test()
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-break-inside-if-without-loop
  * @summary Compile-rejection form retained from legacy break inside if without loop.
@@ -61,6 +57,7 @@ void Test()
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-continue-inside-if-without-loop
  * @summary Compile-rejection form retained from legacy continue inside if without loop.

@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits FGameplayTag and FGameplayTagContainer cells across all UDataTable rows against UGameplayTagsManager registration.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:DataTables
- * @topic Cap:GameplayTags
- *
- * validate-data-table-gameplay-tag-cell-validity
+ * @topic CodeMode, GameHost, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataTables, Cap:GameplayTags
  */
+
 /**
  * @begin validate-data-table-gameplay-tag-cell-validity
  * @summary Walks UDataTable::GetRowMap() to extract FGameplayTag values and flag unregistered, malformed, or empty required gameplay tags.

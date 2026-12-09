@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Aggregates SoundWave exclusive memory footprint per top-level audio folder and flags folders exceeding budget.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AudioPipeline
- * @topic Cap:ClangAutoBind
- *
- * check-sound-wave-memory-budget-by-folder
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AudioPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-sound-wave-memory-budget-by-folder
  * @summary Sums SoundWave resource bytes by /Game/Audio subfolder and flags categories above the 64 MB budget.

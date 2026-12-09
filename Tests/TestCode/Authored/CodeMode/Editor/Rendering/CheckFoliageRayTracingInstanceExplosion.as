@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits instanced foliage types visible in Ray Tracing to prevent dense grass and groundcover from exploding TLAS instance counts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-foliage-ray-tracing-instance-explosion
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-foliage-ray-tracing-instance-explosion
  * @summary Queries FoliageAudit::GetFoliageTypeStats and flags foliage types with bVisibleInRayTracing enabled above 5,000 instances.

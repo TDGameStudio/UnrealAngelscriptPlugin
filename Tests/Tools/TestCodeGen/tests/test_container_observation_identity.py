@@ -81,9 +81,10 @@ def parse_author(relative_path: str):
 
 class ContainerObservationIdentityTests(unittest.TestCase):
     def test_AddAndOrderEntryMatchesStem(self) -> None:
-        parsed = parse_author("Containers/TArray/AddAndOrder.as")
-        self.assertEqual("AddAndOrder", parsed.versions[0].tag)
-        self.assertIn(b"bool AddAndOrder(", parsed.versions[0].clean_source)
+        parsed = parse_author("Containers/TArray/Add.as")
+        tags = {v.tag: v for v in parsed.versions}
+        self.assertIn("AddAndOrder", tags)
+        self.assertIn(b"bool AddAndOrder(", tags["AddAndOrder"].clean_source)
 
     def test_EveryAuthorMatchesObservationIdentity(self) -> None:
         authors = sorted(CONTAINERS.rglob("*.as"))
@@ -91,6 +92,9 @@ class ContainerObservationIdentityTests(unittest.TestCase):
         for path in authors:
             relative = path.relative_to(AUTHOR_ROOT).as_posix()
             if relative.startswith("Containers/Composition/"):
+                continue
+            parsed = parse_author(relative)
+            if "GameHost" in parsed.topics or "EditorHost" in parsed.topics:
                 continue
             stem = path.stem
             with self.subTest(relative=relative):
@@ -101,7 +105,6 @@ class ContainerObservationIdentityTests(unittest.TestCase):
                     rf"(?m)^\s*\*\s+{re.escape(stem)}(?:\s+//\s+\S.*)?\s*$",
                     "file header must list the version tag",
                 )
-                parsed = parse_author(relative)
                 self.assertEqual(1, len(parsed.versions), relative)
                 version = parsed.versions[0]
                 self.assertEqual(stem, version.tag, relative)

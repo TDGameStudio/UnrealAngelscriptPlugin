@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates MetaHuman UDNAAsset file versions, RigLogic behavior layer completeness, and source DNA path hygiene.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MetaHumanRigLogic
- *
- * check-mh-dna-asset-calibration-and-version
+ * @topic CodeMode, EditorHost, Editor, MetaHuman, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MetaHumanRigLogic
  */
+
 /**
  * @begin check-mh-dna-asset-calibration-and-version
  * @summary Inspects all project UDNAAsset files for outdated DNA schema versions, missing behavior layers, or empty source file provenance.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Prunes deprecated or scratch rows from project UDataTables using FDataTableEditorUtils::RemoveRow while preserving referenced tables.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:DataTableAuthoring
- *
- * prune-orphaned-data-table-rows
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataTableAuthoring
  */
+
 /**
  * @begin prune-orphaned-data-table-rows
  * @summary Removes rows prefixed with TEST_ or DEPRECATED_ from UDataTables under /Game/Data and logs per-table deletion counts.

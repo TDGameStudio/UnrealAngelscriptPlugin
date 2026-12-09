@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Signature-erased _FScriptDelegate / _FMulticastScriptDelegate and __DelegateSignature coverage.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, Features, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin erased-single-and-multicast
  * @summary Validate _FScriptDelegate and _FMulticastScriptDelegate using __DelegateSignature.

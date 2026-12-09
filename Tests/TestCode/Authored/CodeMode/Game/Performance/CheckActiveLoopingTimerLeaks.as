@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Enumerate live FTimerManager active and looping timers to detect high-frequency polling timers and per-class looping timer leaks.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-active-looping-timer-leaks
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-active-looping-timer-leaks
  * @summary Inspects FTimerManager::GetActiveTimers, groups looping timers by owner class, and flags timers firing faster than 20 Hz or accumulating leaks.

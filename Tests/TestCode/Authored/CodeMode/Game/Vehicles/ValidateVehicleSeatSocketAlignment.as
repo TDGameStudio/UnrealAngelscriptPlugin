@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits seated character attachments to vehicles or mounts for seat socket drift, missing attach parents, or duplicate seat occupancy.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:Attachment
- *
- * validate-vehicle-seat-socket-alignment
+ * @topic CodeMode, GameHost, Game, Vehicles, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:Attachment
  */
+
 /**
  * @begin validate-vehicle-seat-socket-alignment
  * @summary Inspects SeatedOccupant-tagged characters to verify valid vehicle/mount parent attachment, bounded relative offset, and unique seat socket usage.

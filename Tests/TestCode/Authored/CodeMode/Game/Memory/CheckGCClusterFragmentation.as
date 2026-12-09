@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit GUObjectClusters health, cluster object density, and cluster dissolution rates to diagnose GC reachability slowdown.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-gc-cluster-fragmentation
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-gc-cluster-fragmentation
  * @summary Queries GUObjectClusters stats for active clusters, clustered object count, referenced clusters, and dissolved cluster count.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects 8-bit heightmap quantization terracing artifacts in 16-bit landscape height data.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-landscape-heightmap-terracing
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-landscape-heightmap-terracing
  * @summary Inspects low-byte distribution of 16-bit FLandscapeEditDataInterface height samples to detect quantized 8-bit imports.

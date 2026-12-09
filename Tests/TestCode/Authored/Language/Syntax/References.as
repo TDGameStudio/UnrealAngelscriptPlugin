@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Reference parameters and reference locals.
- * @topic Language
- * @topic Syntax
- *
- * references                                   // In, out, and inout references plus a local alias.
- * function-reference-parameter-combinations    // Positive language form retained from legacy function reference parameter combinations.
- * ref-to-local                                 // A reference parameter writes through a local.
- * ref-inout-chain                              // Two inout references update the same local in sequence.
- * ref-out-parameter                            // An & parameter writes back into the caller's local.
- * ref-to-member                                // A local reference aliases a struct member.
+ * @topic Language, Syntax, CoreHost, Positive, JIT
  */
+
 /**
  * @begin references
  * @summary In, out, and inout references plus a local alias.
@@ -40,10 +32,10 @@ int UseReferences()
 	return ReadRef(Value);
 }
 /** @end */
+
 /**
  * @begin function-reference-parameter-combinations
  * @summary Positive language form retained from legacy function reference parameter combinations.
- * @topic Syntax
  */
 void DefaultAndOut(int& Result, int Value = 10)
 	{
@@ -73,10 +65,10 @@ void DefaultAndOut(int& Result, int Value = 10)
 		return Value + 1;
 	}
 /** @end */
+
 /**
  * @begin ref-to-local
  * @summary A reference parameter writes through a local.
- * @topic Syntax
  */
 void Write(int& Amount)
 {
@@ -90,10 +82,10 @@ int UseRef()
 	return Value;
 }
 /** @end */
+
 /**
  * @begin ref-inout-chain
  * @summary Two inout references update the same local in sequence.
- * @topic Syntax
  */
 void AddOne(int& Amount)
 {
@@ -113,10 +105,10 @@ int UseChain()
 	return Value;
 }
 /** @end */
+
 /**
  * @begin ref-out-parameter
  * @summary An & parameter writes back into the caller's local.
- * @topic Syntax
  */
 void Write(int& Result)
 {
@@ -130,10 +122,10 @@ int UseOut()
 	return Value;
 }
 /** @end */
+
 /**
  * @begin ref-to-member
  * @summary A local reference aliases a struct member.
- * @topic Syntax
  */
 struct FHolder
 {

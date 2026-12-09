@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Traces ECVF_SetByMask provenance across critical console variables to determine which engine layer overrode each setting.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * trace-cvar-set-by-mask-provenance
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin trace-cvar-set-by-mask-provenance
  * @summary Decodes ECVF_SetByMask priority layers from Constructor through Code and reports provenance counts for contested CVars.

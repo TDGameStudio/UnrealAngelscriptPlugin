@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits static mesh topology via GeometryScript to detect non-manifold edges, bowtie vertices, and degenerate zero-area triangles.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GeometryScript
- *
- * detect-non-manifold-edges-and-degenerate-tris
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GeometryScript
  */
+
 /**
  * @begin detect-non-manifold-edges-and-degenerate-tris
  * @summary Copies candidate StaticMesh assets into UDynamicMesh and inspects FDynamicMesh3 topology metrics for non-manifold edges, bowtie vertices, and tiny degenerate triangles.

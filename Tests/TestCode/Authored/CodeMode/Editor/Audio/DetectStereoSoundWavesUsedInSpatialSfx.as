@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects multi-channel stereo SoundWaves referenced by 3D spatialized SoundCues under /Game/Audio/SFX.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AudioPipeline
- * @topic Cap:ClangAutoBind
- *
- * detect-stereo-sound-waves-used-in-spatial-sfx
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AudioPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin detect-stereo-sound-waves-used-in-spatial-sfx
  * @summary Finds stereo or surround SoundWave assets that are consumed by spatialized 3D SoundCues and flags wasted channels.

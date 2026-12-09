@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits placed level actors for excessive per-instance property overrides drifted away from their Blueprint archetype defaults.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- *
- * check-actor-archetype-property-drift
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-actor-archetype-property-drift
  * @summary Calls Reflection::DiffAgainstArchetype on placed level actors to quantify property drift and flag brittle heavily overridden instances.

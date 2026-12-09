@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Scans all UserDefinedEnum assets to quantify consumer fanout across Blueprints, DataTables, and DataAssets prior to C++ or AngelScript promotion.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * scan-ude-impact-across-b-ps-and-tables
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin scan-ude-impact-across-b-ps-and-tables
  * @summary Resolves AssetRegistry referencers for every UserDefinedEnum under /Game to identify high-fanout Blueprint enums for native UENUM promotion.

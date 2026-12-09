@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Inspects source control lock and revision status on selected Content Browser assets before running automated batch asset mutations.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- *
- * verify-selected-assets-sc-lock-status
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
+
 /**
  * @begin verify-selected-assets-sc-lock-status
  * @summary Queries SourceControl::GetFileState on all selected Content Browser assets to separate editable packages from locked or stale files.

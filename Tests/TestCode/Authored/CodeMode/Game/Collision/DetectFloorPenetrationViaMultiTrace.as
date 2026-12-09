@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects static props whose bounding bottoms penetrate below supporting floor surfaces using multi-hit vertical traces.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detect-floor-penetration-via-multi-trace
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detect-floor-penetration-via-multi-trace
  * @summary Casts downward multi-traces through Prop tagged actors and compares their lowest bound Z against the supporting floor hit Z.

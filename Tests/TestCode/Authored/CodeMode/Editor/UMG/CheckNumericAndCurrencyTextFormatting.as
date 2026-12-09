@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects hardcoded currency symbols and locale-rigid numeric punctuation inside StringTable localization strings.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * check-numeric-and-currency-text-formatting
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-numeric-and-currency-text-formatting
  * @summary Detects hardcoded currency symbols and locale-rigid numeric punctuation inside StringTable localization strings.

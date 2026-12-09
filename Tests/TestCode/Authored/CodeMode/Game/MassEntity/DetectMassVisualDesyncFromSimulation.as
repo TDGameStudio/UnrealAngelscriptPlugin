@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects visual-to-simulation coordinate desync between Mass FTransformFragment data and spawned Actor representations.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MassCrowd
- *
- * detect-mass-visual-desync-from-simulation
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MassCrowd
  */
+
 /**
  * @begin detect-mass-visual-desync-from-simulation
  * @summary Compares FTransformFragment locations against linked AActor world transforms to catch stalled translation sync processors.

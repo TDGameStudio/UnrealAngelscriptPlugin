@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit UNetDriver FNetGUIDCache for unmapped, broken, or orphaned network GUID entries causing unresolved references.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-net-guid-cache-unmapped-broken-guids
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-net-guid-cache-unmapped-broken-guids
  * @summary Inspect UNetDriver GuidCache lookup tables to count static, dynamic, unmapped, and broken FNetworkGUID entries.

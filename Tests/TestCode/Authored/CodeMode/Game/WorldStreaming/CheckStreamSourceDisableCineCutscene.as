@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits active cinematic camera actors far from player pawns to verify World Partition streaming source coverage during cutscenes.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:WorldPartitionStreaming
- *
- * check-stream-source-disable-cine-cutscene
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-stream-source-disable-cine-cutscene
  * @summary Checks ACameraActor view targets displaced far from the player pawn for an enabled UWorldPartitionStreamingSourceComponent.

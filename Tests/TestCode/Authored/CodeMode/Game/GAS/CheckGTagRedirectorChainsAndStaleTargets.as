@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits GameplayTag redirect tables in UGameplayTagsManager for chained redirects, circular loops, and stale unregistered targets.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:GameplayTags
- *
- * check-g-tag-redirector-chains-and-stale-targets
+ * @topic CodeMode, GameHost, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GameplayTags
  */
+
 /**
  * @begin check-g-tag-redirector-chains-and-stale-targets
  * @summary Inspects registered GameplayTag redirects to detect multi-hop redirect chains, cycles, and redirects pointing to nonexistent tags.

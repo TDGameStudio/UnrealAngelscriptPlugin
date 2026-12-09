@@ -1,15 +1,8 @@
 /**
- * @version v1
  * @summary Enumerations declared inside a namespace.
- * @topic Language
- * @topic Namespace
- *
- * enum                                    // A namespaced enum selected through a qualified enumerator.
- * namespace-with-enum                     // An enum declared in a namespace is used unqualified inside that namespace.
- * enum-qualified-from-nested-namespace    // Enum enumerator accessed through a nested qualifier.
- * two-enums-same-namespace                // Two enumerations live in one namespace and are selected by qualification.
- * enum-as-function-argument               // A namespaced enum type is used as a function parameter.
+ * @topic Language, Namespace, CoreHost, Positive, JIT
  */
+
 /**
  * @begin enum
  * @summary A namespaced enum selected through a qualified enumerator.
@@ -34,10 +27,10 @@ int PhaseValue()
 	return 0;
 }
 /** @end */
+
 /**
  * @begin namespace-with-enum
  * @summary An enum declared in a namespace is used unqualified inside that namespace.
- * @topic Namespace
  */
 namespace Game
 {
@@ -64,10 +57,10 @@ int Outside()
 	return Game::Inside();
 }
 /** @end */
+
 /**
  * @begin enum-qualified-from-nested-namespace
  * @summary Enum enumerator accessed through a nested qualifier.
- * @topic Namespace
  */
 namespace Game
 {
@@ -87,10 +80,10 @@ int UseLane()
 	return int(Lane);
 }
 /** @end */
+
 /**
  * @begin two-enums-same-namespace
  * @summary Two enumerations live in one namespace and are selected by qualification.
- * @topic Namespace
  */
 namespace Game
 {
@@ -114,10 +107,10 @@ int UseBoth()
 	return int(Phase) + int(Lane);
 }
 /** @end */
+
 /**
  * @begin enum-as-function-argument
  * @summary A namespaced enum type is used as a function parameter.
- * @topic Namespace
  */
 namespace Game
 {

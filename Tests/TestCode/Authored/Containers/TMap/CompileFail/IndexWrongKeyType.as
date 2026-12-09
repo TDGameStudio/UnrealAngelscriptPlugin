@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Bracket access with a key of the wrong type is rejected.
- * @topic Containers
- *
- * IndexWrongKeyType
+ * @topic Containers, TMap, GameHost, CompileFail
  */
+
 /**
  * @begin IndexWrongKeyType
  * @summary Bracket access with a key of the wrong type is rejected.
- * @topic Containers
  */
 void IndexWrongKeyType()
 {

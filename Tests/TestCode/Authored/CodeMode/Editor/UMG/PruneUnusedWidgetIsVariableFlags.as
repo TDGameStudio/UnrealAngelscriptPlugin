@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Batch-prune unused bIsVariable flags on static leaf widgets in UWidgetBlueprint::WidgetTree and mark blueprints structurally modified.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:UMGTreeInspect
- * @topic Cap:BPGraph
- *
- * batch-prune-unused-is-variable-flags-in-widget-tree
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect, Cap:BPGraph
  */
+
 /**
  * @begin prune-unused-widget-is-variable-flags
  * @summary Clears bIsVariable on unreferenced leaf widgets inside WidgetTree with dry-run protection, undo tracking, and blueprint recompilation.

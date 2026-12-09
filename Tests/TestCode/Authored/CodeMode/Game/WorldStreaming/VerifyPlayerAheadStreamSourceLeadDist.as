@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verifies that fast-moving pawns have sufficient World Partition player-ahead streaming lead distance relative to their travel velocity.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:WorldPartitionStreaming
- *
- * verify-player-ahead-stream-source-lead-dist
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin verify-player-ahead-stream-source-lead-dist
  * @summary Compares fast APawn velocities against attached UWorldPartitionStreamingSourceComponent world offsets to flag insufficient look-ahead budgets.

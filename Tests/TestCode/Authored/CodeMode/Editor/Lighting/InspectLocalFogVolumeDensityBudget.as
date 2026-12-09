@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits LocalFogVolume overlap stacks, radial extinction density, and oversized volume footprints.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- * @topic Cap:LightingBake
- *
- * inspect-local-fog-volume-density-budget
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:LightingBake
  */
+
 /**
  * @begin inspect-local-fog-volume-density-budget
  * @summary Scans all ALocalFogVolume actors for overlapping clusters exceeding four volumes and extreme radial or height fog extinction values.

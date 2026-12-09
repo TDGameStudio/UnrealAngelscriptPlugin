@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Sample PerfDebug::GetFrameTimings across PlaytestPOI patrol checkpoints and flag locations exceeding the 16.67ms 60fps frame budget.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * monitor-frame-time-budget-during-patrol
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin monitor-frame-time-budget-during-patrol
  * @summary Teleports the local pawn across PlaytestPOI checkpoints, records GameThread, RenderThread, and GPU frame timings, and flags budget overruns.

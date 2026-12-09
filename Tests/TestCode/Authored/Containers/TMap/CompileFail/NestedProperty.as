@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Nested TMap<int, TMap<int, int>> as a UPROPERTY is rejected.
- * @topic Containers
- *
- * NestedProperty
+ * @topic Containers, TMap, GameHost, CompileFail
  */
+
 /**
  * @begin NestedProperty
  * @summary Nested TMap<int, TMap<int, int>> as a UPROPERTY is rejected.
- * @topic Containers
  */
 UCLASS()
 class UTMapNestedPropertyReject : UObject

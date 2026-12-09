@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Quantizes modular architectural wall actors to exact 90-degree rotational increments to close seam gaps.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * snap-rotations-to-right-angle-increments
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin snap-rotations-to-right-angle-increments
  * @summary Rounds pitch, yaw, and roll of ModularWall actors to the nearest 90-degree step and records total angular correction.

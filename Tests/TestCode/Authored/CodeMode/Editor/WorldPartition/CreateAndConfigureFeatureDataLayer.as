@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Ensures a named feature DataLayer configuration entry exists in session state and verifies matching DataLayer assets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * create-and-configure-feature-data-layer
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin create-and-configure-feature-data-layer
  * @summary Checks AssetRegistry for a target DataLayer asset name, records feature DataLayer visibility config in session state, and reports status.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Nanite fallback error, preserve-area, and keep-triangle settings across foliage and architecture static meshes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * check-nanite-fallback-preserve-area
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin check-nanite-fallback-preserve-area
  * @summary Inspects UStaticMesh::NaniteSettings via Clang-bound C++ fields to flag foliage lacking bPreserveArea and architecture with heavy fallback proxies.

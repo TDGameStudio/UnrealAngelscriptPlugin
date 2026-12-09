@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit live WorldPickup loot actors against downward world traces and KillZ bounds to detect floating, buried, or unreachable drops.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SpatialQueries
- *
- * check-world-pickup-ground-snap
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:SpatialQueries
  */
+
 /**
  * @begin check-world-pickup-ground-snap
  * @summary Traces downward from every WorldPickup tagged actor to flag loot drops hovering too high above terrain, sunk below floors, or falling toward KillZ.

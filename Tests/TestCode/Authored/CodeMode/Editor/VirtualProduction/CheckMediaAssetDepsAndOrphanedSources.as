@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits FileMediaSource and ImgMediaSource assets via AssetRegistry referencers to identify orphaned media sources.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-media-asset-deps-and-orphaned-sources
+ * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-media-asset-deps-and-orphaned-sources
  * @summary Queries AssetRegistry referencers for all project FileMediaSource and ImgMediaSource assets to surface unused video and image sequence assets.

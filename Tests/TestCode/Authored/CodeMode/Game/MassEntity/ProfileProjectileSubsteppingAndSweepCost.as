@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits UProjectileMovementComponent substepping budgets and sweep settings to flag expensive per-frame physics costs.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ProjectileMovement
- *
- * profile-projectile-substepping-and-sweep-cost
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ProjectileMovement
  */
+
 /**
  * @begin profile-projectile-substepping-and-sweep-cost
  * @summary Inspects bForceSubStepping, MaxSimulationTimeStep, and MaxSimulationIterations across live projectile components.

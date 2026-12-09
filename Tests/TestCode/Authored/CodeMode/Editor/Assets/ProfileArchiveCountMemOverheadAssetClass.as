@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Profiles serialized memory footprint and container slack per UClass using FArchiveCountMem across loaded /Game/ assets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:SerializationMemory
- *
- * profile-archive-count-mem-overhead-asset-class
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:SerializationMemory
  */
+
 /**
  * @begin profile-archive-count-mem-overhead-asset-class
  * @summary Runs FArchiveCountMem on loaded /Game/ assets to aggregate GetNum and GetMax bytes per asset class and flag classes with excessive container slack.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit all live UCameraComponent instances for invalid FOV, aspect ratio constraints, orthographic width, and post-process blend weight.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:CameraDiagnostics
- *
- * validate-camera-fov-and-aspect
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CameraDiagnostics
  */
+
 /**
  * @begin validate-camera-fov-and-aspect
  * @summary Scans all UCameraComponent instances in the world and flags extreme FOV, invalid aspect ratios, degenerate OrthoWidth, or out-of-range blend weights.

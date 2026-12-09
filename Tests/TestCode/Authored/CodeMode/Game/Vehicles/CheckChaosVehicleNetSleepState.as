@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits parked or unoccupied Chaos Vehicles for active sleep state and replication frequency to prevent idle vehicle fleets from draining CPU.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosVehicles
- *
- * check-chaos-vehicle-net-sleep-state
+ * @topic CodeMode, GameHost, Game, Vehicles, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosVehicles
  */
+
 /**
  * @begin check-chaos-vehicle-net-sleep-state
  * @summary Inspects parked Chaos Vehicle awake status, speed, and net update frequency to catch idle vehicles that fail to enter physics sleep.

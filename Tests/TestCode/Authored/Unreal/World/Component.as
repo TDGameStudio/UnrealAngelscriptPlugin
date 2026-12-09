@@ -1,25 +1,15 @@
 /**
- * @version v1
  * @summary World component attach, tick, collision, and accessors.
- * @topic Unreal
- * @topic World
+ * @topic Unreal, World, GameHost, Positive
  */
+
 /**
  * @begin component-query-entrypoint-smoke
  * @summary Sweep and overlap entrypoints driven from a world collision function library. C++ builds the blocking, overlap and query boxes, then calls both entrypoints by name through ExpectGlobalReturn. The names are part of the.
- * @topic Component
  */
 namespace ComponentTest
 {
-	/**
-	 * Run both query entrypoints against a real query component.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.QueryEntrypointSmoke
-	 * @Inputs a query component swept across and overlapped with the built boxes
-	 * @Return 1 when both queries report hits and overlaps, otherwise 0
-	 * @Param QueryComponent the component to query with
-	 */
+	// Run both query entrypoints against a real query component.
 	UFUNCTION()
 	int VerifyComponentQueryEntrypointSmoke(UPrimitiveComponent QueryComponent)
 	{
@@ -69,15 +59,7 @@ namespace ComponentTest
 		return 1;
 	}
 
-	/**
-	 * Run both query entrypoints with a null component, which must be refused.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.QueryEntrypointSmoke
-	 * @Inputs a null query component
-	 * @Return 1 when both queries refuse and both arrays stay empty, otherwise 0
-	 * @Boundary null query component
-	 */
+	// Run both query entrypoints with a null component, which must be refused.
 	UFUNCTION()
 	int VerifyNullComponentQueryGuards()
 	{
@@ -125,15 +107,7 @@ namespace ComponentTest
 		return 1;
 	}
 
-	/**
-	 * Observe that freshly declared result arrays are empty.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.QueryEntrypointSmoke
-	 * @Inputs newly declared hit and overlap arrays
-	 * @Return 1 when both are empty, otherwise 0
-	 * @Boundary empty arrays
-	 */
+	// Observe that freshly declared result arrays are empty.
 	UFUNCTION()
 	int EmptyArrays()
 	{
@@ -152,10 +126,10 @@ namespace ComponentTest
 	}
 }
 /** @end */
+
 /**
  * @begin actor-owner
  * @summary A component whose BeginPlay reads a value off its owning script actor. C++ spawns the owner, attaches the component and verifies ReadOwnerValue through its path. The observers cover the local-construct default and copy.
- * @topic Component
  */
 UCLASS()
 class ATestComponentOwnerActor : AActor
@@ -170,14 +144,7 @@ class UTestComponentActorOwner : UActorComponent
 	UPROPERTY()
 	int ReadOwnerValue = 0;
 
-	/**
-	 * WorldStory: BeginPlay reads OwnerValue off the owning script actor.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.ActorOwner
-	 * @Inputs owning ATestComponentOwnerActor with OwnerValue 42
-	 * @Return ReadOwnerValue == 42; stays 0 when the owner is not an ATestComponentOwnerActor
-	 */
+	// WorldStory: BeginPlay reads OwnerValue off the owning script actor.
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
@@ -188,31 +155,14 @@ class UTestComponentActorOwner : UActorComponent
 		}
 	}
 
-	/**
-	 * Observe that a locally constructed component leaves the value at zero.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.ActorOwner
-	 * @Inputs a component that has not run BeginPlay against an owner
-	 * @Return true when ReadOwnerValue is 0
-	 * @Boundary null owner path
-	 */
+	// Observe that a locally constructed component leaves the value at zero.
 	UFUNCTION()
 	bool DefaultReadZero()
 	{
 		return ReadOwnerValue == 0;
 	}
 
-	/**
-	 * Observe that writing this instance leaves another instance untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.ActorOwner
-	 * @Inputs this component plus a second component
-	 * @Return true when this reads 42 and the other still reads 0
-	 * @Param Second the other component, expected to stay at 0
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this instance leaves another instance untouched.
 	UFUNCTION()
 	bool CopyIndependence(UTestComponentActorOwner Second)
 	{
@@ -229,10 +179,10 @@ class UTestComponentActorOwner : UActorComponent
 	}
 }
 /** @end */
+
 /**
  * @begin advanced-input-component-binding-collections
  * @summary A pawn whose SetupInput binds a chord, an axis key and a vector axis. C++ runs SetupInput once and counts one binding of each kind. The observers cover the local-construct default and copy independence.
- * @topic Component
  */
 UCLASS()
 class AAdvancedInputBindingPawn : APawn
@@ -240,15 +190,9 @@ class AAdvancedInputBindingPawn : APawn
 	UPROPERTY()
 	int SetupCallCount = 0;
 
-	/**
+	/*
 	 * WorldStory: SetupInput runs once and installs one chord, one axis key and
 	 * one vector axis binding.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.AdvancedInputComponentBindingCollections
-	 * @Inputs a player input component
-	 * @Return SetupCallCount == 1; C++ counts Key/AxisKey/VectorAxis bindings = 1
-	 * @Param PlayerInputComponent the component to bind against
 	 */
 	UFUNCTION()
 	void SetupInput(UInputComponent PlayerInputComponent)
@@ -265,31 +209,14 @@ class AAdvancedInputBindingPawn : APawn
 		PlayerInputComponent.BindVectorAxis(EKeys::Tilt, VectorAxisDelegate);
 	}
 
-	/**
-	 * Observe that a locally constructed pawn has not run SetupInput.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.AdvancedInputComponentBindingCollections
-	 * @Inputs a pawn that has not been set up
-	 * @Return the setup call count, expected to be 0
-	 * @Boundary local construct
-	 */
+	// Observe that a locally constructed pawn has not run SetupInput.
 	UFUNCTION()
 	int DefaultCallCount()
 	{
 		return SetupCallCount;
 	}
 
-	/**
-	 * Observe that writing this pawn leaves another pawn untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.AdvancedInputComponentBindingCollections
-	 * @Inputs this pawn plus a second pawn
-	 * @Return true when this counts 1 and the other still counts 0
-	 * @Param Second the other pawn, expected to stay at 0
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this pawn leaves another pawn untouched.
 	UFUNCTION()
 	bool CopyIndependence(AAdvancedInputBindingPawn Second)
 	{
@@ -306,10 +233,10 @@ class AAdvancedInputBindingPawn : APawn
 	}
 }
 /** @end */
+
 /**
  * @begin audio-component-declaration-and-controls
  * @summary An actor whose UAudioComponent BeginPlay exercises the playback and parameter controls. C++ verifies the four outcome flags. A null audio component is the early-out vector: only the validity flag is written and the rest.
- * @topic Component
  */
 UCLASS()
 class ACoverageAudioComponentActor : AActor
@@ -332,14 +259,9 @@ class ACoverageAudioComponentActor : AActor
 	UPROPERTY()
 	bool bAudioRemainsStoppedWithoutSound = false;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay drives volume, pitch, UI sound, pause, play, stop and
 	 * the three typed parameters, then records that playback stayed stopped.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.AudioComponentDeclarationAndControls
-	 * @Inputs a default-attached UAudioComponent
-	 * @Return all four flags true; with a null component only bAudioComponentValid is written
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -368,10 +290,10 @@ class ACoverageAudioComponentActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin audio-component-fade-and-filter-controls
  * @summary An actor whose UAudioComponent BeginPlay exercises the fade and filter controls. C++ verifies both outcome flags by path. A null audio component is the early-out vector that leaves both flags false.
- * @topic Component
  */
 UCLASS()
 class ACoverageAudioFadeActor : AActor
@@ -388,14 +310,9 @@ class ACoverageAudioFadeActor : AActor
 	UPROPERTY()
 	bool bFilterControlsCallable = false;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay fades in, adjusts volume and fades out, then enables
 	 * both the low pass and the high pass filter.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.AudioComponentFadeAndFilterControls
-	 * @Inputs a default-attached UAudioComponent
-	 * @Return both flags true; with a null component both stay false
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -418,10 +335,10 @@ class ACoverageAudioFadeActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin audio-component-routing-and-reflection-surface
  * @summary An actor whose UAudioComponent BeginPlay clears the sound and attenuation routing. C++ verifies the flag and reads the reflected Sound / Attenuation / Concurrency properties. A null audio component leaves the flag false.
- * @topic Component
  */
 UCLASS()
 class ACoverageAudioRoutingActor : AActor
@@ -435,14 +352,7 @@ class ACoverageAudioRoutingActor : AActor
 	UPROPERTY()
 	bool bRoutingSurfaceCallable = false;
 
-	/**
-	 * WorldStory: BeginPlay clears both routing slots to nullptr.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.AudioComponentRoutingAndReflectionSurface
-	 * @Inputs a default-attached UAudioComponent
-	 * @Return bRoutingSurfaceCallable true; with a null component it stays false
-	 */
+	// WorldStory: BeginPlay clears both routing slots to nullptr.
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
@@ -457,10 +367,10 @@ class ACoverageAudioRoutingActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin begin-play
  * @summary A component whose BeginPlay sets bReady. C++ creates the component, runs BeginPlay and verifies bReady through its path. The observers cover the local-construct default and copy independence.
- * @topic Component
  */
 UCLASS()
 class UTestComponentBeginPlay : UActorComponent
@@ -468,45 +378,21 @@ class UTestComponentBeginPlay : UActorComponent
 	UPROPERTY()
 	bool bReady = false;
 
-	/**
-	 * WorldStory: BeginPlay flips bReady to true.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.BeginPlay
-	 * @Inputs none
-	 * @Return bReady == true once BeginPlay has run
-	 */
+	// WorldStory: BeginPlay flips bReady to true.
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
 		bReady = true;
 	}
 
-	/**
-	 * Observe that a locally constructed component is not ready.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.BeginPlay
-	 * @Inputs a component that has not run BeginPlay
-	 * @Return true when bReady is false
-	 * @Boundary local construct
-	 */
+	// Observe that a locally constructed component is not ready.
 	UFUNCTION()
 	bool DefaultFalse()
 	{
 		return bReady == false;
 	}
 
-	/**
-	 * Observe that writing this component leaves another component untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.BeginPlay
-	 * @Inputs this component plus a second component
-	 * @Return true when this is ready and the other is not
-	 * @Param Second the other component, expected to stay false
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this component leaves another component untouched.
 	UFUNCTION()
 	bool CopyIndependence(UTestComponentBeginPlay Second)
 	{
@@ -523,10 +409,10 @@ class UTestComponentBeginPlay : UActorComponent
 	}
 }
 /** @end */
+
 /**
  * @begin box-component
  * @summary An actor whose UBoxComponent BeginPlay records the extent before and after SetBoxExtent. The observers cover the local-construct default and copy independence.
- * @topic Component
  */
 UCLASS()
 class ACoverageSpecialBoxActor : AActor
@@ -540,14 +426,9 @@ class ACoverageSpecialBoxActor : AActor
 	UPROPERTY()
 	FVector NewExtent;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay reads the unscaled extent, resizes the box, then reads
 	 * it again.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.BoxComponent
-	 * @Inputs a default-attached UBoxComponent
-	 * @Return NewExtent == (100, 200, 300) after SetBoxExtent
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -559,15 +440,7 @@ class ACoverageSpecialBoxActor : AActor
 		NewExtent = BoxComp.GetUnscaledBoxExtent();
 	}
 
-	/**
-	 * Observe that a locally constructed actor has no extents and no component.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.BoxComponent
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when both extents are empty and BoxComp is null
-	 * @Boundary null default component
-	 */
+	// Observe that a locally constructed actor has no extents and no component.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -590,16 +463,7 @@ class ACoverageSpecialBoxActor : AActor
 		return BoxComp == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.BoxComponent
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this holds the new extent and the other stays empty
-	 * @Param Second the other actor, expected to stay at zero
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoverageSpecialBoxActor Second)
 	{
@@ -625,10 +489,10 @@ class ACoverageSpecialBoxActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin camera-component
  * @summary An actor whose UCameraComponent BeginPlay writes and reads FieldOfView. The observers cover the local-construct default and copy independence.
- * @topic Component
  */
 UCLASS()
 class ACoverageSpecialCameraActor : AActor
@@ -648,14 +512,9 @@ class ACoverageSpecialCameraActor : AActor
 	UPROPERTY()
 	bool FieldOfViewSet = false;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay reads the field of view, widens it to 120, then reads
 	 * it back and records that the write took.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.CameraComponent
-	 * @Inputs a default-attached UCameraComponent
-	 * @Return NewFOV == 120 and FieldOfViewSet true
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -671,15 +530,7 @@ class ACoverageSpecialCameraActor : AActor
 		}
 	}
 
-	/**
-	 * Observe that a locally constructed actor has no field of view and no component.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.CameraComponent
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when both fields of view are 0, the flag is clear and both components are null
-	 * @Boundary null default component
-	 */
+	// Observe that a locally constructed actor has no field of view and no component.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -702,16 +553,7 @@ class ACoverageSpecialCameraActor : AActor
 		return Root == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.CameraComponent
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this holds 120 with the flag set and the other stays at 0
-	 * @Param Second the other actor, expected to stay at zero
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoverageSpecialCameraActor Second)
 	{
@@ -738,10 +580,10 @@ class ACoverageSpecialCameraActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin capsule-component
  * @summary An actor whose UCapsuleComponent BeginPlay records radius and half-height before and after SetCapsuleSize. The observers cover the local-construct default and copy independence.
- * @topic Component
  */
 UCLASS()
 class ACoverageSpecialCapsuleActor : AActor
@@ -761,14 +603,9 @@ class ACoverageSpecialCapsuleActor : AActor
 	UPROPERTY()
 	float NewHalfHeight = 0.0f;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay reads both capsule dimensions, resizes the capsule,
 	 * then reads them back.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.CapsuleComponent
-	 * @Inputs a default-attached UCapsuleComponent
-	 * @Return NewRadius == 50 and NewHalfHeight == 100
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -782,15 +619,7 @@ class ACoverageSpecialCapsuleActor : AActor
 		NewHalfHeight = CapsuleComp.GetUnscaledCapsuleHalfHeight();
 	}
 
-	/**
-	 * Observe that a locally constructed actor has all four dimensions at zero.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.CapsuleComponent
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when all four are 0 and CapsuleComp is null
-	 * @Boundary null default component
-	 */
+	// Observe that a locally constructed actor has all four dimensions at zero.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -813,16 +642,7 @@ class ACoverageSpecialCapsuleActor : AActor
 		return CapsuleComp == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.CapsuleComponent
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this holds 50/100 and the other stays at zero
-	 * @Param Second the other actor, expected to stay at zero
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoverageSpecialCapsuleActor Second)
 	{
@@ -849,10 +669,10 @@ class ACoverageSpecialCapsuleActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin character-movement-component
  * @summary An actor whose UCharacterMovementComponent BeginPlay writes and reads MaxWalkSpeed, JumpZVelocity and GravityScale. The observers cover the local-construct default and copy independence.
- * @topic Component
  */
 UCLASS()
 class ACoverageSpecialCharacterMovementActor : AActor
@@ -878,14 +698,9 @@ class ACoverageSpecialCharacterMovementActor : AActor
 	UPROPERTY()
 	float NewGravityScale = 0.0f;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay reads all three movement values, writes new ones, then
 	 * reads them back.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.CharacterMovementComponent
-	 * @Inputs a default-attached UCharacterMovementComponent
-	 * @Return NewMaxWalkSpeed == 800, NewJumpVelocity == 500, NewGravityScale == 1.5
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -909,15 +724,7 @@ class ACoverageSpecialCharacterMovementActor : AActor
 		}
 	}
 
-	/**
-	 * Observe that a locally constructed actor has all three new values at zero.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.CharacterMovementComponent
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when all three new values are 0 and MovementComp is null
-	 * @Boundary null default component
-	 */
+	// Observe that a locally constructed actor has all three new values at zero.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -936,16 +743,7 @@ class ACoverageSpecialCharacterMovementActor : AActor
 		return MovementComp == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.CharacterMovementComponent
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this holds 800/500 and the other stays at zero
-	 * @Param Second the other actor, expected to stay at zero
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoverageSpecialCharacterMovementActor Second)
 	{
@@ -972,10 +770,10 @@ class ACoverageSpecialCharacterMovementActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin component-activation
  * @summary A component whose BeginPlay walks IsActive through Deactivate and Activate. C++ verifies the three outcome flags by path. The observers cover the local-construct defaults and copy independence.
- * @topic Component
  */
 UCLASS()
 class UCoverageActivationComponent : UActorComponent
@@ -997,14 +795,7 @@ class ACoverageComponentActivationActor : AActor
 	UPROPERTY()
 	bool AfterReactivate = false;
 
-	/**
-	 * WorldStory: BeginPlay records the active state, deactivates, then reactivates.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.ComponentActivation
-	 * @Inputs a default-attached UCoverageActivationComponent
-	 * @Return InitiallyActive false, AfterDeactivate false, AfterReactivate true
-	 */
+	// WorldStory: BeginPlay records the active state, deactivates, then reactivates.
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
@@ -1017,15 +808,7 @@ class ACoverageComponentActivationActor : AActor
 		AfterReactivate = TestComp.IsActive();
 	}
 
-	/**
-	 * Observe that a locally constructed actor keeps its declared defaults.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.ComponentActivation
-	 * @Inputs an actor that has not run BeginPlay
-	 * @Return true when the declared defaults hold and TestComp is null
-	 * @Boundary declared defaults
-	 */
+	// Observe that a locally constructed actor keeps its declared defaults.
 	UFUNCTION()
 	bool DefaultEmpty()
 	{
@@ -1044,16 +827,7 @@ class ACoverageComponentActivationActor : AActor
 		return TestComp == nullptr;
 	}
 
-	/**
-	 * Observe that writing this actor leaves another actor untouched.
-	 *
-	 * @Kind Observe
-	 * @Covers Component.ComponentActivation
-	 * @Inputs this actor plus a second actor
-	 * @Return true when this is reactivated and the other keeps its defaults
-	 * @Param Second the other actor, expected to keep the declared defaults
-	 * @Boundary copy independence
-	 */
+	// Observe that writing this actor leaves another actor untouched.
 	UFUNCTION()
 	bool CopyIndependence(ACoverageComponentActivationActor Second)
 	{
@@ -1080,18 +854,14 @@ class ACoverageComponentActivationActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin component-actor-multi-and-dynamic-lifecycle-ordering
  * @summary Root, child and later default components plus one runtime-created component, each recording the position at which its BeginPlay ran. C++ captures the default orders and creates the runtime probe, then compares the.
- * @topic Component
  */
-/**
+/*
  * The root scene component, which records its BeginPlay position in the owner tag
  * order.
- *
- * @Covers Component.LifecycleOrdering
- * @Inputs none
- * @Return a scene component tagging "RootBeginPlay" on its owner
  */
 UCLASS()
 class UCoverageRootLifecycleComponent : USceneComponent
@@ -1099,14 +869,7 @@ class UCoverageRootLifecycleComponent : USceneComponent
 	UPROPERTY()
 	int BeginPlayOrder = 0;
 
-	/**
-	 * WorldStory: tag the owner and record the position this BeginPlay took.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.LifecycleOrdering
-	 * @Inputs the owning actor
-	 * @Return BeginPlayOrder set to the owner tag count after appending
-	 */
+	// WorldStory: tag the owner and record the position this BeginPlay took.
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
@@ -1119,27 +882,14 @@ class UCoverageRootLifecycleComponent : USceneComponent
 	}
 }
 
-/**
- * The child scene component, attached under the root.
- *
- * @Covers Component.LifecycleOrdering
- * @Inputs none
- * @Return a scene component tagging "ChildBeginPlay" on its owner
- */
+// The child scene component, attached under the root.
 UCLASS()
 class UCoverageChildLifecycleComponent : USceneComponent
 {
 	UPROPERTY()
 	int BeginPlayOrder = 0;
 
-	/**
-	 * WorldStory: tag the owner and record the position this BeginPlay took.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.LifecycleOrdering
-	 * @Inputs the owning actor
-	 * @Return BeginPlayOrder set to the owner tag count after appending
-	 */
+	// WorldStory: tag the owner and record the position this BeginPlay took.
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
@@ -1152,27 +902,14 @@ class UCoverageChildLifecycleComponent : USceneComponent
 	}
 }
 
-/**
- * A non-scene default component declared after the scene components.
- *
- * @Covers Component.LifecycleOrdering
- * @Inputs none
- * @Return an actor component tagging "LaterBeginPlay" on its owner
- */
+// A non-scene default component declared after the scene components.
 UCLASS()
 class UCoverageLaterLifecycleComponent : UActorComponent
 {
 	UPROPERTY()
 	int BeginPlayOrder = 0;
 
-	/**
-	 * WorldStory: tag the owner and record the position this BeginPlay took.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.LifecycleOrdering
-	 * @Inputs the owning actor
-	 * @Return BeginPlayOrder set to the owner tag count after appending
-	 */
+	// WorldStory: tag the owner and record the position this BeginPlay took.
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
@@ -1185,27 +922,14 @@ class UCoverageLaterLifecycleComponent : UActorComponent
 	}
 }
 
-/**
- * The component created at runtime rather than declared as a default component.
- *
- * @Covers Component.LifecycleOrdering
- * @Inputs none
- * @Return an actor component tagging "DynamicBeginPlay" on its owner
- */
+// The component created at runtime rather than declared as a default component.
 UCLASS()
 class UCoverageDynamicLifecycleComponent : UActorComponent
 {
 	UPROPERTY()
 	int BeginPlayOrder = 0;
 
-	/**
-	 * WorldStory: tag the owner and record the position this BeginPlay took.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.LifecycleOrdering
-	 * @Inputs the owning actor
-	 * @Return BeginPlayOrder set to the owner tag count after appending
-	 */
+	// WorldStory: tag the owner and record the position this BeginPlay took.
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
@@ -1251,14 +975,7 @@ class ACoverageComponentMultiDynamicLifecycleActor : AActor
 	UPROPERTY()
 	bool DynamicCreated = false;
 
-	/**
-	 * WorldStory: the actor tags itself last and records its own position.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.LifecycleOrdering
-	 * @Inputs none
-	 * @Return ActorBeginPlayOrder greater than 0
-	 */
+	// WorldStory: the actor tags itself last and records its own position.
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
@@ -1266,14 +983,7 @@ class ACoverageComponentMultiDynamicLifecycleActor : AActor
 		ActorBeginPlayOrder = Tags.Num();
 	}
 
-	/**
-	 * Create the runtime probe component and record the BeginPlay position it took.
-	 *
-	 * @Kind Action
-	 * @Covers Component.LifecycleOrdering
-	 * @Inputs none
-	 * @Return DynamicCreated set and DynamicBeginPlayOrder copied off the new probe
-	 */
+	// Create the runtime probe component and record the BeginPlay position it took.
 	UFUNCTION()
 	void CreateRuntimeProbe()
 	{
@@ -1287,14 +997,7 @@ class ACoverageComponentMultiDynamicLifecycleActor : AActor
 		DynamicBeginPlayOrder = DynamicProbe.BeginPlayOrder;
 	}
 
-	/**
-	 * Copy the BeginPlay positions recorded by the three default components.
-	 *
-	 * @Kind Action
-	 * @Covers Component.LifecycleOrdering
-	 * @Inputs none
-	 * @Return Root/Child/LaterBeginPlayOrder copied off their components
-	 */
+	// Copy the BeginPlay positions recorded by the three default components.
 	UFUNCTION()
 	void CaptureDefaultOrders()
 	{
@@ -1304,10 +1007,10 @@ class ACoverageComponentMultiDynamicLifecycleActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin component-basic-declaration
  * @summary DefaultComponent declaration of a root, an attached child and a plain logic component. C++ verifies the four outcome flags by path. All flags stay false until BeginPlay runs.
- * @topic Component
  */
 UCLASS()
 class UCoverageBasicLogicComponent : UActorComponent
@@ -1338,14 +1041,9 @@ class ACoverageComponentBasicActor : AActor
 	UPROPERTY()
 	bool LogicComponentIsValid = false;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay records that all three components exist and that the
 	 * child really is attached to the root.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.BasicDeclaration
-	 * @Inputs three default components
-	 * @Return all four flags true
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
@@ -1361,10 +1059,10 @@ class ACoverageComponentBasicActor : AActor
 	}
 }
 /** @end */
+
 /**
  * @begin component-special-type-declarations
  * @summary Arrow, audio and input components declared as default components. C++ reads the validity flags by path. All flags stay false until BeginPlay runs.
- * @topic Component
  */
 UCLASS()
 class ACoverageComponentSpecialTypeActor : AActor
@@ -1393,14 +1091,9 @@ class ACoverageComponentSpecialTypeActor : AActor
 	UPROPERTY()
 	bool SceneTypesAttached = false;
 
-	/**
+	/*
 	 * WorldStory: BeginPlay records which default components resolved and whether
 	 * both scene types ended up attached to the root.
-	 *
-	 * @Kind WorldStory
-	 * @Covers Component.SpecialTypeDeclarations
-	 * @Inputs four default components
-	 * @Return all four flags true
 	 */
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()

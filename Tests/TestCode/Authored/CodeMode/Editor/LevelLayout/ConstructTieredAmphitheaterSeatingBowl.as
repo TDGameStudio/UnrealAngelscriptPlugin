@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Constructs a semicircular tiered amphitheater seating bowl split by radial aisles with sightline elevation checks.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:EditorLevelEditing
- *
- * construct-tiered-amphitheater-seating-bowl
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:EditorLevelEditing
  */
+
 /**
  * @begin construct-tiered-amphitheater-seating-bowl
  * @summary Generates concentric rising seating arcs around a central performance stage while carving radial pedestrian aisles and verifying sightline angles.

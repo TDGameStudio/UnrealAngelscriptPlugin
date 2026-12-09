@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit level-placed startup actors for bNetLoadOnClient mismatches that cause missing actors on clients.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-net-load-on-client-map-actors
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-net-load-on-client-map-actors
  * @summary Check startup level actors for bNetLoadOnClient disabled alongside bReplicates disabled or unexpected server-only flags.

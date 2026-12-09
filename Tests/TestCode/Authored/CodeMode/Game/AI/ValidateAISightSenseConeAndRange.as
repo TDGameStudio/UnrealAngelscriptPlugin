@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates AI sight sense configurations for inverted LoseSightRadius, zero vision cone angles, or missing affiliation flags.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * validate-ai-sight-sense-cone-and-range
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin validate-ai-sight-sense-cone-and-range
  * @summary Inspects UAISenseConfig_Sight parameters on every UAIPerceptionComponent via PerceptionDebug::GetSightConfig.

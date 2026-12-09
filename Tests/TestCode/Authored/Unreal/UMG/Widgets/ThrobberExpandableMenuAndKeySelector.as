@@ -1,8 +1,6 @@
 /**
- * @version v1
  * @summary Covers UThrobber, UCircularThrobber, UExpandableArea, UMenuAnchor, UBackgroundBlur, and UInputKeySelector APIs.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, UMG, GameHost, Positive, UnrealApiGame
  */
 
 /**

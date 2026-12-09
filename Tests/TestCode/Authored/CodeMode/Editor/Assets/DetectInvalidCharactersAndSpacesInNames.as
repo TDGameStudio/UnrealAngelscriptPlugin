@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Scan /Game asset names and folder paths for illegal spaces, hyphens, double underscores, or punctuation that break scripts and cook pipelines.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * detect-invalid-characters-and-spaces-in-names
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin detect-invalid-characters-and-spaces-in-names
  * @summary Inspect all /Game assets for whitespace, hyphens, double underscores, or leading/trailing underscores in asset and folder names.

@@ -1,8 +1,6 @@
 /**
- * @version v1
  * @summary Covers all six bound FButtonStyle brush and padding properties and value-copy semantics.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, UMG, GameHost, Positive, UnrealApiBind
  */
 
 /**

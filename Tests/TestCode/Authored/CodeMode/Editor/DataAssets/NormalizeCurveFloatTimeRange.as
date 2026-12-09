@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Normalizes UCurveFloat key timestamps into the unit [0.0, 1.0] domain and recomputes smooth auto-tangents inside a transaction.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:CurveAuthoring
- *
- * normalize-curve-float-time-range
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:CurveAuthoring
  */
+
 /**
  * @begin normalize-curve-float-time-range
  * @summary Remaps out-of-domain UCurveFloat keys under /Game/Curves/Normalized into [0.0, 1.0] and invokes FRichCurve::AutoSetTangents.

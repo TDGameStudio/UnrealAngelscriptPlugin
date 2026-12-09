@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits high-frequency combat and foley sound assets for missing SoundConcurrency group assignments.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AudioPipeline
- * @topic Cap:ClangAutoBind
- *
- * check-high-frequency-sfx-no-concurrency-groups
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AudioPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-high-frequency-sfx-no-concurrency-groups
  * @summary Flags USoundBase assets under Combat and Foley folders with empty ConcurrencySet arrays that risk voice starvation.

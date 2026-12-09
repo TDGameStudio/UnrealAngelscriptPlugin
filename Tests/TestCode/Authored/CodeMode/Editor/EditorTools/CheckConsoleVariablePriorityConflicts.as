@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects console variables locked by SetByCode or SetByCommandline priority flags that silently block console or scalability tuning.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-console-variable-priority-conflicts
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-console-variable-priority-conflicts
  * @summary Inspects IConsoleVariable priority flags on critical rendering and streaming CVars to expose high-priority locks blocking runtime tuning.

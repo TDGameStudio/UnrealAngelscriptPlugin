@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits USubsystem subclasses to inventory AngelScript-implemented world, game instance, and editor subsystems.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-subsystem-angel-script-implementations
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-subsystem-angel-script-implementations
  * @summary Enumerates USubsystem subclasses and reports which ones are implemented in AngelScript along with their source paths.

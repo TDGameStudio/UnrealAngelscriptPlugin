@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UCurveVector X, Y, and Z FRichCurve channels for mismatched key counts, unsynchronized domains, and extreme magnitudes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:CurveAuthoring
- *
- * check-curve-vector-channel-alignment
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:CurveAuthoring
  */
+
 /**
  * @begin check-curve-vector-channel-alignment
  * @summary Compares key counts and start/end times across the three FloatCurves of each UCurveVector asset to flag desynchronized channels.

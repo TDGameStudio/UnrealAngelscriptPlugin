@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Computes direct and transitive Blueprint consumer blast radius for every Blueprint MacroLibrary using AssetRegistry referencers.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * scan-macro-library-call-site-blast-radius
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin scan-macro-library-call-site-blast-radius
  * @summary Uses AssetRegistry GetReferencers recursively to rank Blueprint MacroLibraries by how many downstream Blueprints depend on them.

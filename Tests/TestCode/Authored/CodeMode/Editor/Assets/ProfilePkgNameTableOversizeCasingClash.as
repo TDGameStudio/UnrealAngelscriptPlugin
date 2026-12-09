@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects package FName tables via FPackageReader to flag oversized name maps and case-insensitive collisions that risk IOStore hash mismatches.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:PackageReader
- *
- * profile-pkg-name-table-oversize-casing-clash
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PackageReader
  */
+
 /**
  * @begin profile-pkg-name-table-oversize-casing-clash
  * @summary Reads FPackageReader::GetNameMap across /Game/ packages to detect packages with over 4096 FName entries or multiple entries differing only by ASCII letter casing.

@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Traverses AnimBlueprint state machines to detect unreachable orphan states and dead-end states with no exit transitions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- * @topic Cap:BPGraph
- *
- * check-anim-state-machine-unlinked-states
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara, Cap:BPGraph
  */
+
 /**
  * @begin check-anim-state-machine-unlinked-states
  * @summary Inspects UAnimationStateMachineGraph state nodes and transition edges using flat traversal arrays to catch unreachable or trapped states.

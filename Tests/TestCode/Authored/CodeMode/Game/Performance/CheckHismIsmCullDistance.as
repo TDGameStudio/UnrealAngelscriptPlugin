@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit runtime HISM and ISM components for instance counts, missing cull distances, and under-utilized instancing batches.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-hism-ism-cull-distance
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-hism-ism-cull-distance
  * @summary Iterates live UInstancedStaticMeshComponent and HISM instances to flag zero-cull-distance offenders and tiny instance batches.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits Actor Blueprints for excessive SCS component counts or deep scene attachment hierarchies that degrade spawn cost.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * profile-scs-comp-hierarchy-depth-and-count
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin profile-scs-comp-hierarchy-depth-and-count
  * @summary Computes total SCS node count and maximum attachment depth per Blueprint to flag prefabs exceeding complexity budgets.

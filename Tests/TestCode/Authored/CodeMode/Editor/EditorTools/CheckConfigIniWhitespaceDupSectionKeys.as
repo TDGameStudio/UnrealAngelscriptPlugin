@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits core project INI files under Config/ for duplicate scalar keys within the same section that silently shadow earlier assignments.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- *
- * check-config-ini-whitespace-dup-section-keys
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-config-ini-whitespace-dup-section-keys
  * @summary Scans DefaultEngine, DefaultGame, DefaultEditor, DefaultInput, and DefaultScalability INI files for duplicate non-array keys per section.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Estimates Volumetric Lightmap brick density and memory truncation risk across importance volumes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:LightingBake
- *
- * inspect-volumetric-lightmap-brick-budget
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:LightingBake
  */
+
 /**
  * @begin inspect-volumetric-lightmap-brick-budget
  * @summary Evaluates VolumetricLightmapDetailCellSize and VolumetricLightmapMaximumBrickMemoryMb against LightmassImportanceVolume volume to forecast brick cap truncation.

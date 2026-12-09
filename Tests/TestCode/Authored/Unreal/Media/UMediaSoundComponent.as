@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Headless verification of UMediaSoundComponent media player binding, spectral analysis, and envelope following.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, Media, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin media-sound-component-player-binding
  * @summary Verifies SetMediaPlayer and GetMediaPlayer round-trip including null reset on a spawned actor component.
@@ -59,6 +58,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin media-sound-component-spectral-and-envelope
  * @summary Verifies SetEnableSpectralAnalysis, SetSpectralAnalysisSettings, GetSpectralData, and SetEnableEnvelopeFollowing under null audio device.

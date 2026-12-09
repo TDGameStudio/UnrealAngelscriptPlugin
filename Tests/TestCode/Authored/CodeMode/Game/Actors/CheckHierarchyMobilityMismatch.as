@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits scene component hierarchies for mobility mismatches such as Static children attached under Movable parents or idle Movable props.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-hierarchy-mobility-mismatch
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-hierarchy-mobility-mismatch
  * @summary Compares parent-child EComponentMobility states across all actors and identifies idle Movable static mesh actors that never tick or simulate physics.

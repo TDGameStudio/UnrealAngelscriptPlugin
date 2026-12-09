@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Inventories all native and Blueprint UBlueprintFunctionLibrary subclasses and detects duplicate short library names.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-blueprint-function-library-inventory
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-blueprint-function-library-inventory
  * @summary Enumerates UBlueprintFunctionLibrary subclasses via UClass::GetAllSubclassesOf and flags duplicate short names across modules.

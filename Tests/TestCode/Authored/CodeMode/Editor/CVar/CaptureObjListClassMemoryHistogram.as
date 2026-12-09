@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Captures obj list output via ExecAndCapture to rank top UObject classes by instance count and memory footprint.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * capture-obj-list-class-memory-histogram
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin capture-obj-list-class-memory-histogram
  * @summary Runs obj list via Console::ExecAndCapture, parses per-class counts and KB totals, and flags classes exceeding the object budget.

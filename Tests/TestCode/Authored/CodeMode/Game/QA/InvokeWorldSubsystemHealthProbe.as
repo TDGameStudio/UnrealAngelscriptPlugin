@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Probe live UWorld, GameModeBase, GameStateBase, and PlayerState telemetry to assert core runtime match-loop invariants.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:TelemetryProbe
- *
- * invoke-world-subsystem-health-probe
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:TelemetryProbe
  */
+
 /**
  * @begin invoke-world-subsystem-health-probe
  * @summary Inspects active GameMode, GameState, PlayerState counts, world time, and NetMode to verify healthy gameplay session initialization.

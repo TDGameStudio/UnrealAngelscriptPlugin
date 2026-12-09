@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Query ChaosDebug::GetSceneStats before and after waking simulating primitives in a PhysicsStress zone to assert solver island and contact stability.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * assert-chaos-solver-stability-under-stress
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin assert-chaos-solver-stability-under-stress
  * @summary Captures Chaos solver awake body, island, and contact counts before and after waking physics primitives and enforces QA stability ceilings.

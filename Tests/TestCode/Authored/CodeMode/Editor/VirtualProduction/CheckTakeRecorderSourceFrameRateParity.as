@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UTakeRecorder preset sources and UTakeMetaData frame rates against target project cinematic frame rates.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MediaTakeRecorder
- *
- * check-take-recorder-source-frame-rate-parity
+ * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MediaTakeRecorder
  */
+
 /**
  * @begin check-take-recorder-source-frame-rate-parity
  * @summary Inspects UTakePreset assets in the project to detect frame rate mismatches between UTakeMetaData and source recording tracks.

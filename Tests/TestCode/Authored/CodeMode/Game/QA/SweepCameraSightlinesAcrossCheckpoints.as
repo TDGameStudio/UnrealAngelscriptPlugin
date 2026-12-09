@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Visit all PlayerStart and CheckPoint actors to probe eye-height forward and lateral camera sightlines for spawn obstructions.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:PlaytestPatrol
- *
- * sweep-camera-sightlines-across-checkpoints
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PlaytestPatrol
  */
+
 /**
  * @begin sweep-camera-sightlines-across-checkpoints
  * @summary Sweeps eye-height camera rays in four horizontal directions from every PlayerStart and CheckPoint actor to detect obstructed spawn views.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Enforces spatial attenuation assignment, falloff distance ceilings, and occlusion flags on SFX sound assets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AudioPipeline
- * @topic Cap:ClangAutoBind
- *
- * enforce-spatial-sfx-attenuation-policy
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AudioPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin enforce-spatial-sfx-attenuation-policy
  * @summary Audits SoundBase assets under /Game/Audio/SFX for missing attenuation presets or falloff distances exceeding 15000 cm.

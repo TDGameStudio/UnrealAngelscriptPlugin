@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits ModuleCache.aspack hit rate, early-cutoff savings, fallback count, and stage timings from UAngelscriptCompileToolset.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ModuleCache
- *
- * inspect-module-cache-aspack-hit-miss-stats
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ModuleCache
  */
+
 /**
  * @begin inspect-module-cache-aspack-hit-miss-stats
  * @summary Reads FModuleCacheStats via UAngelscriptCompileToolset to compute overlay/cooked cache hit ratios and identify compile bottlenecks.

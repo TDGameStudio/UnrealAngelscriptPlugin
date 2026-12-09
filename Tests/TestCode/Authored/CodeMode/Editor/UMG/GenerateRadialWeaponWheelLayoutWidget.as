@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Generates an 8-sector radial weapon wheel WidgetBlueprint by placing icon and ammo slots at polar coordinates around a center reticle.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * generate-radial-weapon-wheel-layout-widget
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin generate-radial-weapon-wheel-layout-widget
  * @summary Scaffolds WBP_HUD_WeaponWheel on a centered UCanvasPanel using trigonometric polar offsets for eight weapon sectors and a central selection readout.

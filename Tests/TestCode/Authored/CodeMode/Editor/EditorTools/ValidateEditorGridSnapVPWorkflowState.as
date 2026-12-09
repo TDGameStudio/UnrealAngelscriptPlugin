@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Verifies editor workflow preconditions including non-PIE state, power-of-two grid snap size, and active LevelEditorSubsystem readiness before automated edits.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- *
- * validate-editor-grid-snap-and-viewport-workflow-state
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
+
 /**
  * @begin validate-editor-grid-snap-and-viewport-workflow-state
  * @summary Checks UEditorStatics grid size and PIE state alongside ULevelEditorSubsystem and UEditorActorSubsystem availability before level mutations.

@@ -1,13 +1,11 @@
 /**
- * @version v1
  * @summary TSoftObjectPtr<TSoftObjectPtr<UObject>> is rejected as a nested container.
- * @topic Containers
- * NestedLocal
+ * @topic Containers, TSoftObjectPtr, GameHost, CompileFail
  */
+
 /**
  * @begin NestedLocal
  * @summary TSoftObjectPtr<TSoftObjectPtr<UObject>> is rejected as a nested container.
- * @topic Containers
  */
 void NestedLocal()
 {

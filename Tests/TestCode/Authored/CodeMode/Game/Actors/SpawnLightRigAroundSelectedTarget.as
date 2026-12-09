@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Spawns a three-point lookdev light rig oriented around the first selected actor in the editor viewport.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * spawn-light-rig-around-selected-target
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin spawn-light-rig-around-selected-target
  * @summary Places key, fill, and rim spot lights around a selected focal actor using UEditorStatics::SpawnActorDirect and aims each light at the target.

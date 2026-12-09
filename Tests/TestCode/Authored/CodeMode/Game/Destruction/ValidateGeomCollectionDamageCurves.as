@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Chaos GeometryCollection per-level damage thresholds and damage propagation settings to catch fragile or indestructible clusters.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosDestruction
- *
- * validate-geom-collection-damage-curves
+ * @topic CodeMode, GameHost, Game, Destruction, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosDestruction
  */
+
 /**
  * @begin validate-geom-collection-damage-curves
  * @summary Validates DamageThreshold arrays and propagation multipliers on UGeometryCollectionComponent instances for zero or runaway values.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Locates AngelScript-backed UClasses whose backing source file path is empty or missing on disk after hot reloads.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EngineIntrospection
- *
- * locate-orphaned-script-classes
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EngineIntrospection
  */
+
 /**
  * @begin locate-orphaned-script-classes
  * @summary Checks every class with a non-empty AngelScript module name to ensure its recorded source file path exists on disk.

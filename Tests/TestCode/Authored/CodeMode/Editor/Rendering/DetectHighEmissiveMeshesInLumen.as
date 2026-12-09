@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects small bright emissive meshes in the active level that inject noisy fireflies into the Lumen global illumination scene.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorHybrid
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detect-high-emissive-meshes-in-lumen
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detect-high-emissive-meshes-in-lumen
  * @summary Scans small static mesh components with bAffectDistanceFieldLighting enabled whose material instances exceed an emissive intensity of 5.0.

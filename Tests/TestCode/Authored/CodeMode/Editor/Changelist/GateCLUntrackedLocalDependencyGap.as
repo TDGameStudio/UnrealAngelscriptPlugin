@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies that every local newly created asset referenced by active changelist files is marked for add in source control.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:ClangAutoBind
- *
- * gate-cl-untracked-local-dependency-gap
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:ClangAutoBind
  */
+
 /**
  * @begin gate-cl-untracked-local-dependency-gap
  * @summary Traverses direct dependencies of active changelist packages and flags any dependency file that exists locally but is not tracked in source control.

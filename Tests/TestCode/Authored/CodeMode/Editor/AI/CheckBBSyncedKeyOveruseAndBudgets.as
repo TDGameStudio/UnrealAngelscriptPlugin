@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits FBlackboardEntry::bInstanceSynced usage across UBlackboardData assets to prevent unintended cross-AI state sharing and enforce per-asset budgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:BlackboardInspect
- *
- * check-bb-synced-key-overuse-and-budgets
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BlackboardInspect
  */
+
 /**
  * @begin check-bb-synced-key-overuse-and-budgets
  * @summary Scans all UBlackboardData keys for bInstanceSynced flags, flagging assets exceeding the synced-key budget or syncing per-agent target keys.

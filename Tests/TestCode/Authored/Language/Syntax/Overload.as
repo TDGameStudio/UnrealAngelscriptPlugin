@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Function overload sets resolved by arity and numeric type.
- * @topic Language
- * @topic Syntax
- *
- * overload                                          // Overloads distinguished by arity and by int versus float.
- * bool-int-overload-resolution                      // Positive language form retained from legacy bool int overload resolution.
- * float-double-overload-resolution                  // Positive language form retained from legacy float double overload resolution.
- * function-overload-arity-and-numeric-resolution    // Positive language form retained from legacy function overload arity and numeric resolution.
- * int-width-overload-resolution                     // Positive language form retained from legacy int width overload resolution.
- * void-overload-set                                 // Positive language form retained from legacy void overload set.
- * string-function-overloading                       // Overloads distinguished by string versus int.
+ * @topic Language, Syntax, CoreHost, Positive, JIT
  */
+
 /**
  * @begin overload
  * @summary Overloads distinguished by arity and by int versus float.
@@ -41,10 +32,10 @@ int PickNumeric()
 	return Combine(1.5f);
 }
 /** @end */
+
 /**
  * @begin bool-int-overload-resolution
  * @summary Positive language form retained from legacy bool int overload resolution.
- * @topic Syntax
  */
 int Pick(bool b)
 	{
@@ -66,10 +57,10 @@ int Pick(bool b)
 		return Pick(5);
 	}
 /** @end */
+
 /**
  * @begin float-double-overload-resolution
  * @summary Positive language form retained from legacy float double overload resolution.
- * @topic Syntax
  */
 int ProcessFloat(float X, bool bUseFloatPath)
 	{
@@ -91,10 +82,10 @@ int ProcessFloat(float X, bool bUseFloatPath)
 		return X + double(Bias);
 	}
 /** @end */
+
 /**
  * @begin function-overload-arity-and-numeric-resolution
  * @summary Positive language form retained from legacy function overload arity and numeric resolution.
- * @topic Syntax
  */
 int Choose(int A)
 	{
@@ -146,10 +137,10 @@ int Choose(int A)
 		return Numeric(22.5);
 	}
 /** @end */
+
 /**
  * @begin int-width-overload-resolution
  * @summary Positive language form retained from legacy int width overload resolution.
- * @topic Syntax
  */
 int Process(int x)
 	{
@@ -181,10 +172,10 @@ int Process(int x)
 		return Process(uint(3000000000));
 	}
 /** @end */
+
 /**
  * @begin void-overload-set
  * @summary Positive language form retained from legacy void overload set.
- * @topic Syntax
  */
 void Foo(int X)
 	{
@@ -198,10 +189,10 @@ void Foo(int X)
 	{
 	}
 /** @end */
+
 /**
  * @begin string-function-overloading
  * @summary Overloads distinguished by string versus int.
- * @topic Syntax
  */
 int Describe(string Text)
 {

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects orphaned landscape spline control points with zero connected segments and degenerate zero-length spline segments.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-landscape-spline-orphan-points
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-landscape-spline-orphan-points
  * @summary Inspects ULandscapeSplinesComponent control points and segments to flag disconnected orphan points and zero-length degenerate segments.

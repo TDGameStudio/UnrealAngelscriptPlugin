@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit UNetConnection socket states and LastReceiveTime silence duration against configured timeout thresholds.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-net-conn-state-timeout-countdown
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-net-conn-state-timeout-countdown
  * @summary Measure time since LastReceiveTime on every UNetConnection and flag clients nearing ConnectionTimeout or stuck pending.

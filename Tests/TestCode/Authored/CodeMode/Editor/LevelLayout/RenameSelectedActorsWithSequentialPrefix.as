@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Sorts selected level actors spatially from west to east and renames their editor labels with a clean sequential prefix.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * rename-selected-actors-with-sequential-prefix
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin rename-selected-actors-with-sequential-prefix
  * @summary Orders selected actors by ascending world X coordinate and assigns consistent courtyard pillar labels with undo support.

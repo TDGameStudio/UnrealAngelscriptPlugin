@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Headless verification of UCameraComponent, USpringArmComponent, and UCineCameraComponent APIs.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, Camera, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin camera-and-spring-arm-components
  * @summary Verifies UCameraComponent FieldOfView, OrthoWidth, AspectRatio, and ProjectionMode along with USpringArmComponent properties.
@@ -97,6 +96,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin cine-camera-lens-and-filmback-presets
  * @summary Verifies UCineCameraComponent focal length, horizontal and vertical FOV, custom near clipping plane, and filmback and lens presets.

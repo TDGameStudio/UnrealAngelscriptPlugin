@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Multicast RemoveAll and Clear checks.
- * @topic Unreal
- * @topic UnrealApiBind
+ * @topic Unreal, Features, GameHost, Positive, UnrealApiBind
  */
+
 /**
  * @begin multicast-dedup-unbind-and-unbind-object
  * @summary Verify AddDynamic multi-listener broadcast, RemoveAll, and re-adding a single receiver.

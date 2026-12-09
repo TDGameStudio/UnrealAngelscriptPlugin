@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits serialized FSoftObjectPath references in /Game DataAssets and Maps to detect broken paths or stale CoreRedirects hops.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AssetRegistry
- *
- * check-broken-soft-obj-redirects
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AssetRegistry
  */
+
 /**
  * @begin check-broken-soft-obj-redirects
  * @summary Uses zero-load package soft-reference inspection and CoreRedirects resolution to flag broken or un-resaved soft object references.

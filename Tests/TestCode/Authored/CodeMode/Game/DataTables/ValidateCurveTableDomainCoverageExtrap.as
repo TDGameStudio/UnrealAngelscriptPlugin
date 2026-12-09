@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UCurveTable time-domain coverage against expected gameplay level ranges and checks pre/post-infinity extrapolation modes.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:CurveTables
- *
- * validate-curve-table-domain-coverage-extrap
+ * @topic CodeMode, GameHost, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:CurveTables
  */
+
 /**
  * @begin validate-curve-table-domain-coverage-extrap
  * @summary Inspects GetTimeRange and PreInfinityExtrap/PostInfinityExtrap on UCurveTable rows to flag truncated level ranges or runaway extrapolation.

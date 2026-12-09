@@ -1,15 +1,8 @@
 /**
- * @version v1
  * @summary Override forms that do not compile.
- * @topic Language
- * @topic Inheritance
- *
- * invalid-override-without-parent-method    // Override requires a matching parent method.
- * invalid-override-wrong-return-type        // An override must use the same return type as the base method.
- * invalid-override-wrong-arity              // An override with fewer parameters than the base method is rejected.
- * invalid-override-extra-parameter          // An override with more parameters than the base method is rejected.
- * invalid-unknown-inherited-method          // A method name absent from the derived class and its base is rejected.
+ * @topic Language, Inheritance, CoreHost, CompileFail
  */
+
 /**
  * @begin invalid-override-without-parent-method
  * @summary Override requires a matching parent method.
@@ -31,6 +24,7 @@ class AChild : ABase
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-override-wrong-return-type
  * @summary An override must use the same return type as the base method.
@@ -52,6 +46,7 @@ class AChild : ABase
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-override-wrong-arity
  * @summary An override with fewer parameters than the base method is rejected.
@@ -73,6 +68,7 @@ class AChild : ABase
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-override-extra-parameter
  * @summary An override with more parameters than the base method is rejected.
@@ -94,6 +90,7 @@ class AChild : ABase
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-unknown-inherited-method
  * @summary A method name absent from the derived class and its base is rejected.

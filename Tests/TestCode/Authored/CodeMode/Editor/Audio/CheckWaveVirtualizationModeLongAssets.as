@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits SoundWave virtualization mode so looping music and ambiences stay synchronized while short SFX avoid virtual voice leaks.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AudioPipeline
- * @topic Cap:ClangAutoBind
- *
- * check-wave-virtualization-mode-long-assets
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AudioPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-wave-virtualization-mode-long-assets
  * @summary Checks EVirtualizationMode across SoundWaves to ensure Music and long loops use PlayWhenSilent while short one-shots disable virtualization.

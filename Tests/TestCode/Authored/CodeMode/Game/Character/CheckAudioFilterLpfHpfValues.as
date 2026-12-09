@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit UAudioComponent low-pass filter, high-pass filter, volume, and pitch multiplier anomalies on live world audio components.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AudioRuntime
- *
- * check-audio-filter-lpf-hpf-values
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AudioRuntime
  */
+
 /**
  * @begin check-audio-filter-lpf-hpf-values
  * @summary Detects inverted HPF/LPF frequency cutoffs, muted playing voices with zero volume multiplier, and extreme pitch shifts.

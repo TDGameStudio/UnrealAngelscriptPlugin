@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits SoundWave duration against LoadingBehavior to prevent memory bloat on long tracks and latency spikes on short cues.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AudioPipeline
- * @topic Cap:ClangAutoBind
- *
- * check-sound-wave-duration-and-streaming-policy
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AudioPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-sound-wave-duration-and-streaming-policy
  * @summary Flags long SoundWaves retained in memory and ultra-short SoundWaves configured as LoadOnDemand.

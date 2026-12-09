@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Reads the active Content Browser asset selection and reports class breakdown, hard dependency counts, and reverse referencer counts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * check-content-browser-selected-assets-meta
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-content-browser-selected-assets-meta
  * @summary Queries ContentBrowser::GetSelectedAssets and computes dependency and referencer counts via AssetRegistry for each selected asset.

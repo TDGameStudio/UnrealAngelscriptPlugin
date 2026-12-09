@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Scores SoundCue assets by graph complexity to prioritize and estimate SoundCue-to-MetaSound migration effort.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AnimAudioNiagara
- * @topic Cap:ClangAutoBind
- *
- * score-sound-cue-to-metasound-migration-complexity
+ * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara, Cap:ClangAutoBind
  */
+
 /**
  * @begin score-sound-cue-to-metasound-migration-complexity
  * @summary Evaluates SoundCue node types and graph size to classify migration complexity into Trivial, Moderate, or Complex tiers.

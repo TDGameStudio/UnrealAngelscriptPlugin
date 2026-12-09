@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Compares CDO FProperty values across sibling weapon Blueprints sharing a common base class to detect balance outliers.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- *
- * compare-sibling-blueprint-cdo-divergence
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
+
 /**
  * @begin compare-sibling-blueprint-cdo-divergence
  * @summary Inspects sibling weapon Blueprint CDOs under /Game/Weapons and reports pairwise property divergence against the first baseline sibling.

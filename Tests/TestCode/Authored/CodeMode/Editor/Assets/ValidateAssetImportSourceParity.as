@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UAssetImportData source file paths and stored MD5 hashes across /Game/Art to detect stale assets whose DCC sources changed on disk without reimport.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ImportPipeline
- *
- * validate-asset-import-source-parity
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ImportPipeline
  */
+
 /**
  * @begin validate-asset-import-source-parity
  * @summary Compares FAssetImportInfo stored file hashes against current disk MD5 hashes for /Game/Art assets and flags missing, out-of-date, or personal-drive source paths.

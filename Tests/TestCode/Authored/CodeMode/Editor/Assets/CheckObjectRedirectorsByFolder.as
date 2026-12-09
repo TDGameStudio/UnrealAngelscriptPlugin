@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Inventory all UObjectRedirector assets under /Game, group counts by top-level folder, and flag redirectors still holding referencers.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-object-redirectors-by-folder
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-object-redirectors-by-folder
  * @summary Query UObjectRedirector assets via GetAssetsByClass and report per-module counts and active referencer totals.

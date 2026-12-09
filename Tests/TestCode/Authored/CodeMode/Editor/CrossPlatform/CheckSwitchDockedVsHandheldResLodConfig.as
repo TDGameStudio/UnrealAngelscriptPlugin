@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Validates Switch handheld versus docked DeviceProfile CVars for dynamic resolution bounds, view distance scaling, and shadow quality parity.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- *
- * check-switch-docked-vs-handheld-res-lod-config
+ * @topic CodeMode, EditorHost, Editor, CrossPlatform, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-switch-docked-vs-handheld-res-lod-config
  * @summary Parses SwitchDeviceProfiles.ini or DefaultDeviceProfiles.ini to verify Switch handheld screen percentage and shadow scalability do not exceed SwitchConsole docked budgets.

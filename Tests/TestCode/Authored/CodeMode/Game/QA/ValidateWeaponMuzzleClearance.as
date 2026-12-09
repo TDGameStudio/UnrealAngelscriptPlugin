@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Validate weapon muzzle clearance by tracing from each live character eye position to its attached weapon muzzle to catch wall-clipping exploits.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * validate-weapon-muzzle-clearance
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin validate-weapon-muzzle-clearance
  * @summary Runs world-static line traces between character viewpoints and attached Weapon tagged actors to detect obstructed muzzles poking through geometry.

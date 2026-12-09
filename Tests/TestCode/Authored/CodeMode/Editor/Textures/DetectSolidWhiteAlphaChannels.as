@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects source mip pixels via FTextureSource::LockMipReadOnly to detect solid-white alpha channels wasting VRAM and enables CompressionNoAlpha.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:TexturePixelInspect
- *
- * detect-solid-white-alpha-channels
+ * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
  */
+
 /**
  * @begin detect-solid-white-alpha-channels
  * @summary Locks mip 0 pixels on RGBA Texture2D assets where CompressionNoAlpha is false, finds 100% opaque alpha channels, and estimates BC3-to-BC1 savings.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Disables unnecessary actor and component ticking on static AStaticMeshActors that do not require per-frame updates.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * disable-tick-on-static-mesh-actors-batch
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin disable-tick-on-static-mesh-actors-batch
  * @summary Finds Static-mobility AStaticMeshActor instances without KeepTickEnabled tags and disables actor and component ticking cleanly.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit active UUserWidget instances in the live playtest world to flag null root widgets or visible child widgets nested under disabled parents.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UiRuntimeQA
- *
- * check-active-widget-tree-health
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UiRuntimeQA
  */
+
 /**
  * @begin check-active-widget-tree-health
  * @summary Inspects live UUserWidget trees via GetRootWidget and GetAllWidgets to detect broken HUD hierarchies and unreachable enabled controls.

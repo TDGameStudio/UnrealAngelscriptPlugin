@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects skeleton curve metadata bloat and flags uncategorized or excessive animation curves.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * detect-skeleton-curve-and-smartname-bloat
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin detect-skeleton-curve-and-smartname-bloat
  * @summary Queries USkeleton curve metadata tables to count morph target, material, and unflagged curves against per-skeleton budgets.

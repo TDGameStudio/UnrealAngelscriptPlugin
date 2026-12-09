@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Identifies unused Blueprint member variables while separating editor-exposed configuration properties from dead state.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * find-unused-blueprint-variables
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin find-unused-blueprint-variables
  * @summary Calls BlueprintAudit::GetUnusedVariables on project Blueprints and classifies unused variables into removable dead state versus instance-editable properties.

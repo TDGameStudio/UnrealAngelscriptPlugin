@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits small prop Blueprint SCS mesh templates that leave dynamic shadow casting enabled despite tiny bounding radii.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorHybrid
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-scs-shadow-casting-on-small-props
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-scs-shadow-casting-on-small-props
  * @summary Inspects SCS UStaticMeshComponent templates under /Game/Props and flags meshes under 25 cm bounds radius casting dynamic shadows.

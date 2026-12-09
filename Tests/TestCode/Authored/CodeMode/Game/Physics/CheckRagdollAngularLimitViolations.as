@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits skeletal ragdoll constraints for angular swing and twist violations exceeding configured PhysicsAsset cone limits.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosPhysics
- *
- * check-ragdoll-angular-limit-violations
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics
  */
+
 /**
  * @begin check-ragdoll-angular-limit-violations
  * @summary Compares live GetCurrentSwing1, GetCurrentSwing2, and GetCurrentTwist angles against configured cone limits on USkeletalMeshComponent::Constraints.

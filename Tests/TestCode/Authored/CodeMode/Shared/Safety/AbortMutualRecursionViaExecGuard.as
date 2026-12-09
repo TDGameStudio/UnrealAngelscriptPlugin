@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Exercises execution guardrails against unbounded mutual recursion between two FullSource helper functions.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecutionException
- * @topic CodeModeNegative
- * @topic Cap:ExecutionSafety
- *
- * abort-mutual-recursion-via-exec-guard
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecutionException, CodeModeNegative, Cap:ExecutionSafety
  */
+
 /**
  * @begin abort-mutual-recursion-via-exec-guard
  * @summary Declares mutually recursive PingStep and PongStep functions that never terminate so the runtime aborts safely on stack or step limit.

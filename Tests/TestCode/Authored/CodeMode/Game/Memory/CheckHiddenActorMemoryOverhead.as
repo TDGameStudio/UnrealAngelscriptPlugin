@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit hidden runtime actors that retain mesh and primitive components in memory while remaining invisible.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-hidden-actor-memory-overhead
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-hidden-actor-memory-overhead
  * @summary Groups hidden actors by class and tallies their primitive and skeletal mesh components to surface invisible memory hoarders.

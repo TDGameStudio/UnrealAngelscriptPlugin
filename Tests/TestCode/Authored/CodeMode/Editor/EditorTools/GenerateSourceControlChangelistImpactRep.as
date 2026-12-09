@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Calculates the reverse-referencer blast radius for all locally modified source control assets before submitting a changelist.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * generate-source-control-changelist-impact-report
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin generate-source-control-changelist-impact-report
  * @summary Collects locally modified, added, or deleted packages from ISourceControlModule and traces reverse AssetRegistry referencers for impact analysis.

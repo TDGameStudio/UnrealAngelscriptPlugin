@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects RuntimeJIT compilation coverage, interpreter fallback counts, and deoptimization bailout reasons via UAngelscriptInspectionToolset.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:RuntimeJit
- * @topic Cap:ClangAutoBind
- *
- * inspect-runtime-jit-deoptimization-status
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:RuntimeJit, Cap:ClangAutoBind
  */
+
 /**
  * @begin inspect-runtime-jit-deoptimization-status
  * @summary Queries UAngelscriptInspectionToolset::GetRuntimeJitStats to compute JIT tier-up coverage and list functions deoptimized to interpreter.

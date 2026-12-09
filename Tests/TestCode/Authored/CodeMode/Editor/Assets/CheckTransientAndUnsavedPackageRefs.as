@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Checks gameplay assets under /Game/Gameplay/ via UEditorAssetSubsystem to detect missing on-disk backing files or transient object states before packaging.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-transient-and-unsaved-package-refs
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-transient-and-unsaved-package-refs
  * @summary Verifies each registered asset in /Game/Gameplay/ exists via UEditorAssetSubsystem::DoesAssetExist and flags any transient or unresolved package entries.

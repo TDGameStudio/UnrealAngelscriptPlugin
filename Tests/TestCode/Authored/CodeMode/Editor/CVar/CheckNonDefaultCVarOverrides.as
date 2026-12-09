@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Enumerates all live console variables overridden above default priority via IConsoleManager and groups them by setter source.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-non-default-c-var-overrides
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-non-default-c-var-overrides
  * @summary Scans IConsoleManager for every CVar whose priority exceeds ECVF_Default and exports a grouped override audit.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects unintended seams and light-leak gaps along the edges of modular wall segments using perpendicular traces.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detect-wall-gaps-between-modular-segments
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detect-wall-gaps-between-modular-segments
  * @summary Fires perpendicular visibility rays just past both horizontal edges of ModularWall actors to detect missing adjacent wall coverage.

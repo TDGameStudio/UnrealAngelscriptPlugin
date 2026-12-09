@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits vehicle and rider camera booms and active CameraComponents to catch dual-active cameras or broken boom handoffs.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:Camera
- *
- * check-vehicle-camera-boom-handoff
+ * @topic CodeMode, GameHost, Game, Vehicles, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:Camera
  */
+
 /**
  * @begin check-vehicle-camera-boom-handoff
  * @summary Checks Vehicle-tagged actors and their attached riders for multiple simultaneously active UCameraComponents or collapsed USpringArmComponents.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit performance-critical frame rate, sync, streaming pool, and async tick dispatch console variables against production defaults.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:Profiling
- *
- * validate-perf-critical-c-var-baseline
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:Profiling
  */
+
 /**
  * @begin validate-perf-critical-c-var-baseline
  * @summary Reads core runtime performance FConsoleVariable settings and flags non-production overrides that skew frame profiling.

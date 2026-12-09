@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit UTextBlock and URichTextBlock FText properties in UWidgetBlueprint::WidgetTree for missing localization keys and culture-invariant strings.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:UMGTreeInspect
- *
- * check-widget-blueprint-text-localization-keys
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-widget-blueprint-text-localization-keys
  * @summary Uses FTextInspector localization metadata to flag unlocalized culture-invariant strings and non-StringTable UI text in WidgetTree.

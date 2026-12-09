@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Generates staggered industrial canyon catwalk ledges connected by diagonal truss bridges and vertical ladder shafts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:EditorLevelEditing
- *
- * generate-bridged-canyon-caverns-and-catwalks
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:EditorLevelEditing
  */
+
 /**
  * @begin generate-bridged-canyon-caverns-and-catwalks
  * @summary Alternates wall-mounted catwalk decks across opposite canyon faces and spans consecutive ledges with sloped cross-canyon bridges.

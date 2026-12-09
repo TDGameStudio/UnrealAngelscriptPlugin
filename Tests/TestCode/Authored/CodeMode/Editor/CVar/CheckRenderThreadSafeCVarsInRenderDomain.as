@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Classifies rendering console variables by ECVF_RenderThreadSafe to highlight variables unsafe for direct render-thread polling.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-render-thread-safe-c-vars-in-render-domain
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-render-thread-safe-c-vars-in-render-domain
  * @summary Inspects r.* console variables for the ECVF_RenderThreadSafe flag and reports safe versus game-thread-only rendering CVars.

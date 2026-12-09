@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Verify AGameModeBase configuration/queries and AHUD headless properties and hit box registration without Canvas draw calls.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, GameFramework, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin game-mode-base-headless-queries
  * @summary Verify AGameModeBase default class configuration, player/spectator counts, and start spot lookup.
@@ -48,6 +47,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin hud-headless-properties-and-hitbox
  * @summary Verify AHUD bShowHUD, bShowDebugInfo, GetOwningPlayerController, and AddHitBox without invoking Canvas draw APIs.

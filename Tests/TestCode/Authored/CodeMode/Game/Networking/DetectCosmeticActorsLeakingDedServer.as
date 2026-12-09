@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detect cosmetic-only actors such as decals, audio emitters, and point lights leaking onto a Dedicated Server world.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detect-cosmetic-actors-leaking-ded-server
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detect-cosmetic-actors-leaking-ded-server
  * @summary Scan the active world for purely cosmetic actors with no collision or gameplay components that should not spawn on a Dedicated Server.

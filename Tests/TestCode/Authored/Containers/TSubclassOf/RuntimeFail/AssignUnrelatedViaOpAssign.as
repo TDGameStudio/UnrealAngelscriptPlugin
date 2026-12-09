@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary opAssign of an unrelated class throws Class set to TSubclassOf<> was not a child of templated class.
- * @topic Containers
- *
- * AssignUnrelatedViaOpAssign
+ * @topic Containers, TSubclassOf, GameHost, RuntimeFail
  */
+
 /**
  * @begin AssignUnrelatedViaOpAssign
  * @summary opAssign of an unrelated class throws Class set to TSubclassOf<> was not a child of templated class.
- * @topic Containers
  */
 UCLASS()
 class UAssignUnrelatedBase : UObject
@@ -22,7 +19,7 @@ class UAssignUnrelatedOther : UObject
 
 void AssignUnrelatedViaOpAssign()
 {
-	TSubclassOf<UAssignUnrelatedBase> Class;
+	TSubclassOf<AActor> Class;
 	Class = UAssignUnrelatedOther::StaticClass();
 }
 /** @end */

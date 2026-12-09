@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batch deletes unreferenced private Blueprint helper functions that have zero internal call sites and are not interface or event overrides.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:ClangAutoBind
- *
- * batch-delete-unreferenced-private-functions
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:ClangAutoBind
  */
+
 /**
  * @begin batch-delete-unreferenced-private-functions
  * @summary Scans private Blueprint FunctionGraphs for zero internal UK2Node_CallFunction references and removes dead graphs via FBlueprintEditorUtils.

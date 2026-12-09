@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Generates a simplified HLOD proxy mesh actor for distant background static mesh actors tagged ProxyCluster.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MeshPipeline
- *
- * generate-proxy-hlods-for-distant-clusters
+ * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MeshPipeline
  */
+
 /**
  * @begin generate-proxy-hlods-for-distant-clusters
  * @summary Gathers ProxyCluster-tagged AStaticMeshActor instances and invokes UStaticMeshEditorSubsystem::CreateProxyMeshActor with target screen-size reduction.

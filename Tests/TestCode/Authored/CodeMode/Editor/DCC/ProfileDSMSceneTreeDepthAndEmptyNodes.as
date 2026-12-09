@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Walks Datasmith-imported actor attachment hierarchies to detect excessive nesting depth and empty intermediate scene nodes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * profile-dsm-scene-tree-depth-and-empty-nodes
+ * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin profile-dsm-scene-tree-depth-and-empty-nodes
  * @summary Measures parent-chain depth and empty USceneComponent wrappers on actors tagged Datasmith or prefixed DSM_ to identify hierarchy bloat.

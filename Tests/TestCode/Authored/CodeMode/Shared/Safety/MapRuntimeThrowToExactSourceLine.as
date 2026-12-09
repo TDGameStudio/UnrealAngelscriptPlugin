@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Exercises runtime Throw exception reporting and verifies exact source line mapping alongside pre-throw diagnostic logs.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecutionException
- * @topic CodeModeNegative
- * @topic Cap:RuntimeExceptions
- *
- * map-runtime-throw-to-exact-source-line
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecutionException, CodeModeNegative, Cap:RuntimeExceptions
  */
+
 /**
  * @begin map-runtime-throw-to-exact-source-line
  * @summary Validates a threshold invariant, logs checkpoints, and invokes Throw on a deterministic line to verify runtime exception attribution.

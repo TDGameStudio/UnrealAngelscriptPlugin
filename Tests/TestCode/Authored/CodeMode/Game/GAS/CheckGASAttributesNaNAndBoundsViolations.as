@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits all GAS attributes across live UAbilitySystemComponent instances for NaN, infinity, negative vital stats, and Current exceeding Max.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- * @topic Cap:GAS
- *
- * check-gas-attributes-na-n-and-bounds-violations
+ * @topic CodeMode, GameHost, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug, Cap:GAS
  */
+
 /**
  * @begin check-gas-attributes-na-n-and-bounds-violations
  * @summary Uses GASDebug::DumpAllAttributes across every UAbilitySystemComponent in the world to catch non-finite values, negative vitals, and unclamped current-vs-max pairs.

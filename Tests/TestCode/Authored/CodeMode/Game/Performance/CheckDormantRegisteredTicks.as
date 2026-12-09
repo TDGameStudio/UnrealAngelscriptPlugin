@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Measure FTickTaskManager registry bloat from registered tick functions that remain disabled or permanently cooling down.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-dormant-registered-ticks
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-dormant-registered-ticks
  * @summary Aggregates disabled registered FTickFunction counts per owner class to highlight unnecessary bCanEverTick registrations.

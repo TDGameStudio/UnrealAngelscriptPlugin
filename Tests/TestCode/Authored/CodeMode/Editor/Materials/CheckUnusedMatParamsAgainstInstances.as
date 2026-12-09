@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Compares scalar parameters declared on a master material against all child MaterialInstanceConstant referencers to find never-overridden parameters.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * check-unused-mat-params-against-instances
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin check-unused-mat-params-against-instances
  * @summary Queries IAssetRegistry::GetReferencers for a master UMaterial and identifies declared scalar parameters never overridden by any child instance.

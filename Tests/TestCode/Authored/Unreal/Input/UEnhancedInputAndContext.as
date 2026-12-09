@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Verify Enhanced Input component bindings, input mapping contexts, action values, and binding handle lifecycle in a headless world.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, Input, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin input-action-value-operations
  * @summary Verify FInputActionValue constructors, type conversions, axis accessors, and key type queries.
@@ -58,6 +57,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin input-mapping-context-and-action
  * @summary Verify UInputAction settings and UInputMappingContext MapKey, UnmapKey, modifiers, triggers, and counts.
@@ -157,6 +157,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin enhanced-input-component-bindings
  * @summary Verify UEnhancedInputComponent action event/value bindings, handles, removal, and clearing.

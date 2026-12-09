@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Builds a multi-deck parking garage greybox with structural column bays, perimeter barriers, and inter-deck vehicle ramps.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:EditorLevelEditing
- *
- * create-multi-deck-parking-garage-ramps
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:EditorLevelEditing
  */
+
 /**
  * @begin create-multi-deck-parking-garage-ramps
  * @summary Spawns stacked concrete parking decks with grid-aligned support columns, perimeter curbs, and sloped vehicle access ramps between levels.

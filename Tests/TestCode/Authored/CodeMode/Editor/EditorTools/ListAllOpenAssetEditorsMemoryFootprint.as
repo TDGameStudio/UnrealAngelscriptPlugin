@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Lists all currently open asset editors via UAssetEditorSubsystem, classifies them by asset type, and flags Blueprint or Material RAM bloat.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * list-all-open-asset-editors-and-memory-footprint
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin list-all-open-asset-editors-and-memory-footprint
  * @summary Queries UAssetEditorSubsystem::GetAllEditedAssets to enumerate open editors, count dirty packages, and warn on heavy editor counts.

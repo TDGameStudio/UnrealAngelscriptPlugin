@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit replicated actor net cull distances to identify pop-in risks and overly large relevance radii.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-net-cull-distance-outliers
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-net-cull-distance-outliers
  * @summary Bucket replicated actors by net cull radius and flag actors with extreme short or long cull distances.

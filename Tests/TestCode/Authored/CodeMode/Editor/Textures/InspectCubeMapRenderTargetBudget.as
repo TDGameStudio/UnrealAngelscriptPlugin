@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits TextureCube and TextureRenderTarget2D assets for uncompressed HDR formats and excessive GPU memory allocation.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:TexturePixelInspect
- *
- * inspect-cube-map-render-target-budget
+ * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
  */
+
 /**
  * @begin inspect-cube-map-render-target-budget
  * @summary Measures VRAM of UTextureCube and UTextureRenderTarget2D assets via CalcTextureMemorySizeEnum and flags RTF_RGBA32f or > 2048px targets.

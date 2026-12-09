@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit UWidgetBlueprint::WidgetTree nesting depth across /Game/UI to flag deep hierarchies exceeding twelve Slate layout levels.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:UMGTreeInspect
- *
- * check-excessive-widget-tree-nesting-depth
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-excessive-widget-tree-nesting-depth
  * @summary Computes parent-chain depth for every widget in UWidgetBlueprint::WidgetTree and reports assets exceeding recommended nesting limits.

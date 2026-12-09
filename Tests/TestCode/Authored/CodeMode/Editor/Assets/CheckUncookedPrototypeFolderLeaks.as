@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects references from shipping content under /Game/Levels/ into non-shipping prototype, sandbox, or temporary directories before packaging.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * check-uncooked-prototype-folder-leaks
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin check-uncooked-prototype-folder-leaks
  * @summary Inspects direct dependencies of /Game/Levels/ packages and flags links pointing into /Game/Prototype/, /Game/Sandbox/, or /Game/Temp/.

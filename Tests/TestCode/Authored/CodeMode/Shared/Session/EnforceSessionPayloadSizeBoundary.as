@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Tests the SessionId scratchpad payload size boundary by writing a large serialized JSON blob and verifying storage behavior.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SessionScratchpad
- *
- * enforce-session-payload-size-boundary
+ * @topic CodeMode, GameHost, Shared, Session, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionScratchpad
  */
+
 /**
  * @begin enforce-session-payload-size-boundary
  * @summary Constructs a large repeated string payload, attempts CodeMode::SessionSet, and reports whether the value was stored or bounded cleanly.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits legacy Subsurface, ClearCoat, and Cloth shading-model materials for UE5 Substrate Slab BSDF migration readiness.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MaterialEditing
- *
- * migrate-legacy-subsurface-to-substrate-slab
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MaterialEditing
  */
+
 /**
  * @begin migrate-legacy-subsurface-to-substrate-slab
  * @summary Inspects non-DefaultLit materials and checks connected legacy pins (SubsurfaceColor, CustomData0, Specular) to generate a Substrate conversion report.

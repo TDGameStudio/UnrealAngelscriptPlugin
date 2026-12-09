@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audit active SkeletalMesh morph target counts, live cloth simulation meshes, and vertex skinning hotspots at runtime.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- * @topic Cap:AnimAudioNiagara
- *
- * check-skel-mesh-morph-and-cloth-cost
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-skel-mesh-morph-and-cloth-cost
  * @summary Inspects live skeletal skinning vertex counts, non-zero morph targets, and active Chaos cloth assets to surface GPU/CPU skinning spikes.

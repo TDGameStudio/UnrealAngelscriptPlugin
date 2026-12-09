@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits high-resolution 2K and 4K Texture2D assets for Streaming Virtual Texture eligibility and estimates VRAM savings.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:TexturePixelInspect
- *
- * validate-svt-eligibility-by-resolution
+ * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
  */
+
 /**
  * @begin validate-svt-eligibility-by-resolution
  * @summary Scans Texture2D assets at or above 2048 pixels without VirtualTextureStreaming enabled and sums their VRAM footprint via TextureAudit.

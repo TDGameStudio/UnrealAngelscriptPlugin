@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Captures the active editor viewport buffer and computes luminance histogram percentiles and clipping metrics for AI lighting critique.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * capture-viewport-exposure-histogram
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin capture-viewport-exposure-histogram
  * @summary Reads pixels from the active FViewport via ClangAutoBind, builds a 16-bin luma histogram, and reports p5/p50/p95 luminance plus shadow/highlight clipping ratios.

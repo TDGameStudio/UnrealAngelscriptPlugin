@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UStateTree linked-asset states for null LinkedAsset references, schema mismatches, and recursive linked-tree cycles.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:StateTreeInspect
- *
- * check-st-global-tasks-and-linked-subtrees
+ * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:StateTreeInspect
  */
+
 /**
  * @begin check-st-global-tasks-and-linked-subtrees
  * @summary Inspects LinkedAsset states across all UStateTree assets under /Game to flag missing targets, incompatible schemas, and circular linked-asset graphs.

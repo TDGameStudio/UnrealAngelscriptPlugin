@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits Blueprint CDO property overrides against their AngelScript base class defaults using Reflection::DiffAgainstArchetype.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- *
- * check-cdo-property-overrides-against-as-base
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-cdo-property-overrides-against-as-base
  * @summary Enumerates Blueprint CDOs derived from AngelScript AActor classes and diffs their serialized property values against archetype defaults.

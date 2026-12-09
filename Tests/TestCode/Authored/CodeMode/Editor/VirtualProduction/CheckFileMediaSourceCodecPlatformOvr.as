@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UFileMediaSource assets for codec readiness, relative Movies paths, precache flags, and Electra player compatibility.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MediaTakeRecorder
- *
- * check-file-media-source-codec-platform-ovr
+ * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MediaTakeRecorder
  */
+
 /**
  * @begin check-file-media-source-codec-platform-ovr
  * @summary Inspects project UFileMediaSource assets to catch unsupported container extensions, missing Content/Movies files, or risky full-file precache flags.

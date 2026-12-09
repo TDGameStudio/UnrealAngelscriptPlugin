@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits bouncing UProjectileMovementComponent configurations for energy-gaining Bounciness or missing stop thresholds.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ProjectileMovement
- *
- * check-projectile-bounce-and-friction-configs
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ProjectileMovement
  */
+
 /**
  * @begin check-projectile-bounce-and-friction-configs
  * @summary Flags bouncing projectiles with Bounciness >= 1.0, zero stop-simulating threshold, or zero friction causing perpetual bounces.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Flags nullable gameplay getters wired directly into member calls without an intervening IsValid check.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-null-unsafe-object-pin-access
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-null-unsafe-object-pin-access
  * @summary Scans Blueprint graphs for GetPlayerController, GetPlayerPawn, GetOwner, and GetInstigator outputs wired directly to Target pins without IsValid guards.

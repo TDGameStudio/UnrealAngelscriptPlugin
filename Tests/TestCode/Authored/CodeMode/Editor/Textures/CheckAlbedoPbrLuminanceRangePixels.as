@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Linearizes sRGB BaseColor texture pixels via FTextureSource::LockMipReadOnly to flag albedo maps violating physical PBR luminance ceilings or floors.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:TexturePixelInspect
- *
- * check-albedo-pbr-luminance-range-pixels
+ * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
  */
+
 /**
  * @begin check-albedo-pbr-luminance-range-pixels
  * @summary Computes linearized pixel luminance histograms on _D and _BaseColor textures and flags assets exceeding 10% out-of-range PBR pixels.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects high-poly opaque static meshes placed in the active level that have Nanite disabled and should be evaluated for Nanite conversion.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MeshDescription
- *
- * detect-non-nanite-high-poly-meshes-in-level
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
+
 /**
  * @begin detect-non-nanite-high-poly-meshes-in-level
  * @summary Scans level static mesh actors for non-Nanite assets exceeding 15,000 LOD0 triangles with purely opaque materials.

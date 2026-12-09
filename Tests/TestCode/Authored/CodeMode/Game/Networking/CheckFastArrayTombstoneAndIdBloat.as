@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit FFastArraySerializer IDCounter growth, ItemMap slack, and replication key drift over long server sessions.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-fast-array-tombstone-and-id-bloat
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-fast-array-tombstone-and-id-bloat
  * @summary Inspect internal FastArraySerializer ItemMap capacity versus active Items count and IDCounter magnitude on long-lived actors.

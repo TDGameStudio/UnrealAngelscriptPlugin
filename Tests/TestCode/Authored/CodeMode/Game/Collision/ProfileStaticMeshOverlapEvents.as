@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits static world primitives that still enable overlap events under blocking profiles, wasting physics broadphase performance.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * profile-static-mesh-overlap-events
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin profile-static-mesh-overlap-events
  * @summary Scans all actors for static primitive components with GenerateOverlapEvents enabled alongside BlockAll collision profiles.

@@ -1,18 +1,11 @@
 /**
- * @version v1
  * @summary Auto infers loop locals in for initializers and foreach variables.
- * @topic Language
- * @topic Auto
- *
- * infer-for-initializer      // for (auto Index = 0; ...) infers the loop index from its initializer.
- * infer-for-increment-use    // An inferred for-index is used in the increment and the body.
- * infer-foreach-value        // for (auto Value : Values) infers the opForValue type.
- * infer-foreach-reference    // for (auto& Value : Values) infers a reference to each element.
+ * @topic Language, Auto, CoreHost, Positive, JIT
  */
+
 /**
  * @begin infer-for-initializer
  * @summary for (auto Index = 0; ...) infers the loop index from its initializer.
- * @topic Auto
  */
 int ForInitializer()
 {
@@ -24,10 +17,10 @@ int ForInitializer()
 	return Total;
 }
 /** @end */
+
 /**
  * @begin infer-for-increment-use
  * @summary An inferred for-index is used in the increment and the body.
- * @topic Auto
  */
 int ForIncrementUse()
 {
@@ -39,10 +32,10 @@ int ForIncrementUse()
 	return Total;
 }
 /** @end */
+
 /**
  * @begin infer-foreach-value
  * @summary for (auto Value : Values) infers the opForValue type.
- * @topic Auto
  */
 struct FIntRange
 {
@@ -83,10 +76,10 @@ int ForeachValue()
 	return Total;
 }
 /** @end */
+
 /**
  * @begin infer-foreach-reference
  * @summary for (auto& Value : Values) infers a reference to each element.
- * @topic Auto
  */
 struct FMutableRange
 {

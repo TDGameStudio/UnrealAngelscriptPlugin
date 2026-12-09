@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects stale, empty, or orphaned AWorldPartitionHLOD proxy actors whose source cells changed or whose HLOD layer was deleted.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * detect-stale-or-orphaned-hlod-proxy-actors
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin detect-stale-or-orphaned-hlod-proxy-actors
  * @summary Inspects AWorldPartitionHLOD actors for outdated source hashes, zero source actor counts, or invalid HLODLayer references.

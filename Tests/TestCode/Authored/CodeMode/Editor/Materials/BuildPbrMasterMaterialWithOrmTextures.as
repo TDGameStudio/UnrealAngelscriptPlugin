@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Builds a reusable PBR master material with BaseColor, packed ORM, and Normal texture parameters wired to standard material outputs.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * build-pbr-master-material-with-orm-textures
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin build-pbr-master-material-with-orm-textures
  * @summary Creates a PBR master UMaterial with UV tiling, tinted BaseColor, packed ORM channel splits, and FlattenNormal intensity control.

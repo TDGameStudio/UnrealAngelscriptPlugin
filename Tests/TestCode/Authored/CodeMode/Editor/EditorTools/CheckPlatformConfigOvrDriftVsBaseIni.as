@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Scans platform-specific Engine INI override files under Config/ for banned shipping debug flags or conflicting static lighting toggles.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- *
- * check-platform-config-ovr-drift-vs-base-ini
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
+
 /**
  * @begin check-platform-config-ovr-drift-vs-base-ini
  * @summary Loads platform Engine INI files from Config subdirectories and flags disallowed debug assertions or renderer policy drift.

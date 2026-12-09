@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits World Partition runtime spatial hash grid definitions and flags actors assigned to nonexistent RuntimeGrid names.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-wp-runtime-grid-cell-size-config
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-wp-runtime-grid-cell-size-config
  * @summary Validates FSpatialHashRuntimeGrid cell sizes, loading ranges, and actor RuntimeGrid assignments against the active UWorldPartition.

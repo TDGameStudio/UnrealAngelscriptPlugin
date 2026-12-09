@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Nested if statements without observation wrappers.
- * @topic Language
- * @topic ControlFlow
- *
- * if-nested                   // An inner if nested in both arms of an outer if.
- * if-nested-three-deep        // Three nested ifs all taking the true arm.
- * if-nested-in-else           // Inner if lives only in the outer else arm.
- * if-nested-unbraced-inner    // Outer if contains an unbraced inner if.
- * if-nested-false-outer       // A false outer if skips the nested inner if.
- * if-nested-false-inner       // A true outer if still skips a false inner if.
+ * @topic Language, ControlFlow, CoreHost, Positive, JIT
  */
+
 /**
  * @begin if-nested
  * @summary An inner if nested in both arms of an outer if.
@@ -43,10 +35,10 @@ int IfNested(bool Outer, bool Inner)
 	return X;
 }
 /** @end */
+
 /**
  * @begin if-nested-three-deep
  * @summary Three nested ifs all taking the true arm.
- * @topic ControlFlow
  */
 int NestedThree(bool A, bool B, bool C)
 {
@@ -72,10 +64,10 @@ int NestedThree(bool A, bool B, bool C)
 	return Value;
 }
 /** @end */
+
 /**
  * @begin if-nested-in-else
  * @summary Inner if lives only in the outer else arm.
- * @topic ControlFlow
  */
 int NestedInElse(bool Outer, bool Inner)
 {
@@ -98,10 +90,10 @@ int NestedInElse(bool Outer, bool Inner)
 	return Value;
 }
 /** @end */
+
 /**
  * @begin if-nested-unbraced-inner
  * @summary Outer if contains an unbraced inner if.
- * @topic ControlFlow
  */
 int NestedUnbraced(bool Outer, bool Inner)
 {
@@ -114,10 +106,10 @@ int NestedUnbraced(bool Outer, bool Inner)
 	return Value;
 }
 /** @end */
+
 /**
  * @begin if-nested-false-outer
  * @summary A false outer if skips the nested inner if.
- * @topic ControlFlow
  */
 int NestedFalseOuter()
 {
@@ -132,10 +124,10 @@ int NestedFalseOuter()
 	return Value;
 }
 /** @end */
+
 /**
  * @begin if-nested-false-inner
  * @summary A true outer if still skips a false inner if.
- * @topic ControlFlow
  */
 int NestedFalseInner()
 {

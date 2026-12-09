@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UDataTable rows via FProperty reflection to detect broken or unresolvable TSoftObjectPtr and TSoftClassPtr references.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:FPropertyBridge
- *
- * check-data-table-null-soft-references
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-data-table-null-soft-references
  * @summary Walks every FSoftObjectProperty and FSoftClassProperty across UDataTable rows and validates target paths against the AssetRegistry.

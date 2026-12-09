@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits animation curve compression settings and detects zero-variance constant float curves in IAnimationDataModel.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-anim-curve-compression-constant-tracks
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-anim-curve-compression-constant-tracks
  * @summary Inspects UAnimSequence CurveCompressionSettings and float curve key min/max variance to flag redundant constant curves wasting runtime evaluation.

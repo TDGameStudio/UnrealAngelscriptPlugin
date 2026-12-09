@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit active quest completion flags against live world gate and switch actors to detect world-state desyncs after checkpoint reloads.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * validate-quest-state-vs-world-flags
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin validate-quest-state-vs-world-flags
  * @summary Compares completed quest flags in QuestDebug against QuestGate actors in the level to flag locked doors that should already be unlocked.

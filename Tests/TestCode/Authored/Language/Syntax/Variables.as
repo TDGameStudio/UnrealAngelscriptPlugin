@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Primitive locals, a module-level int, and width-specific declarators.
- * @topic Language
- * @topic Syntax
- *
- * variables               // Typed locals, a reference alias, and an inner-block variable.
- * global-int              // A module-level integer read from a function.
- * multi-declarator-int    // One int declaration names two initialized locals.
- * int8-local              // A local declared with the live int8 keyword.
- * uint16-local            // A local declared with the live uint16 keyword.
- * float64-local           // A local declared with the live float64 keyword.
+ * @topic Language, Syntax, CoreHost, Positive, JIT
  */
+
 /**
  * @begin variables
  * @summary Typed locals, a reference alias, and an inner-block variable.
@@ -37,10 +29,10 @@ int ReferenceLocal()
 	return Value;
 }
 /** @end */
+
 /**
  * @begin global-int
  * @summary A module-level integer read from a function.
- * @topic Syntax
  */
 int GlobalCount = 1;
 
@@ -49,10 +41,10 @@ int ReadGlobal()
 	return GlobalCount;
 }
 /** @end */
+
 /**
  * @begin multi-declarator-int
  * @summary One int declaration names two initialized locals.
- * @topic Syntax
  */
 int MultiDeclarator()
 {
@@ -60,10 +52,10 @@ int MultiDeclarator()
 	return Left + Right;
 }
 /** @end */
+
 /**
  * @begin int8-local
  * @summary A local declared with the live int8 keyword.
- * @topic Syntax
  */
 int8 Narrow()
 {
@@ -71,10 +63,10 @@ int8 Narrow()
 	return Value;
 }
 /** @end */
+
 /**
  * @begin uint16-local
  * @summary A local declared with the live uint16 keyword.
- * @topic Syntax
  */
 uint16 WideUnsigned()
 {
@@ -82,10 +74,10 @@ uint16 WideUnsigned()
 	return Value;
 }
 /** @end */
+
 /**
  * @begin float64-local
  * @summary A local declared with the live float64 keyword.
- * @topic Syntax
  */
 float64 WideFloat()
 {

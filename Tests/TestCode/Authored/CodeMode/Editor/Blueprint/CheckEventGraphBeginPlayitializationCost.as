@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits ReceiveBeginPlay execution chains for synchronous blocking asset loads and heavy spawn bursts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorHybrid
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-event-graph-begin-playitialization-cost
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-event-graph-begin-playitialization-cost
  * @summary Traces ReceiveBeginPlay chains in Actor Blueprints to detect LoadAssetBlocking, LoadClassAssetBlocking, and high SpawnActor counts that cause streaming hitches.

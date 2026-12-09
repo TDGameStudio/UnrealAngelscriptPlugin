@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspect FAudioDevice active sound channels, virtualized voices, and sound concurrency group saturation via Clang auto-bind.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * query-audio-device-sound-channels
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin query-audio-device-sound-channels
  * @summary Queries FAudioDevice active sound and concurrency internals to detect voice starvation, excessive virtualization, or saturated concurrency groups.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Requests termination of any active PIE session and audits GEngine world contexts for lingering PIE world references.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * stop-active-pie-session-and-verify-cleanup
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin stop-active-pie-session-and-verify-cleanup
  * @summary Checks GEditor->IsPlaySessionInProgress, invokes RequestEndPlayMap when active, and counts remaining PIE contexts in GEngine.

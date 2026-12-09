@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects circular dependency cycles among project packages under /Game/ using iterative three-color depth-first search.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * detect-circular-asset-dependencies
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin detect-circular-asset-dependencies
  * @summary Walks /Game/ package dependencies via IAssetRegistry::GetDependencies and records back-edges representing circular dependency cycles.

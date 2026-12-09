@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Detects GAS ability activation tag deadlocks where ActivationRequiredTags and ActivationBlockedTags conflict or self-block.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- * @topic Cap:GAS
- *
- * check-gas-ability-activation-tag-deadlocks
+ * @topic CodeMode, GameHost, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug, Cap:GAS
  */
+
 /**
  * @begin check-gas-ability-activation-tag-deadlocks
  * @summary Inspects granted UGameplayAbility tag containers on live ASCs to catch overlapping required/blocked tags and self-canceling tag rules.

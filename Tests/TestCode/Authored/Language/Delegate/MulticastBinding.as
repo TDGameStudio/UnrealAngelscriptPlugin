@@ -1,15 +1,11 @@
 /**
- * @version v1
  * @summary Ordinary multicast delegate Add, Remove, Broadcast, Clear, copy isolation, and reentrancy.
- * @topic Language
- * @topic Delegate
- *
- * multicast-lifecycle-and-copy    // Multicast add, handle removal, copy isolation, and clear.
+ * @topic Language, Delegate, CoreHost, Positive, JIT
  */
+
 /**
  * @begin multicast-lifecycle-and-copy
  * @summary Multicast add, handle removal, copy isolation, and clear.
- * @topic Delegate
  */
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnStep, int);
 

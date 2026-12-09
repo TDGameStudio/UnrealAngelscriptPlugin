@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits active point lights for excessive sphere-of-influence overlap that causes shadow-caster overdraw and stationary light invalidation.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-overlapping-point-lights
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-overlapping-point-lights
  * @summary Computes pairwise attenuation sphere intersections among visible point lights and reports hotspot clusters exceeding the overlap budget.

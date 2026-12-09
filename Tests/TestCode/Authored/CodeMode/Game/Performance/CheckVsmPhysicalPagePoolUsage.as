@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit Virtual Shadow Map physical page pool utilization, page overflow counts, and clipmap vs local light page share.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-vsm-physical-page-pool-usage
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-vsm-physical-page-pool-usage
  * @summary Queries FVirtualShadowMapArray page pool counters via VSMDebug to detect physical page exhaustion and shadow clipping artifacts.

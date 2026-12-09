@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits CommonUI buttons, text blocks, and borders for missing or unapproved CommonUI style class assignments.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * check-common-ui-style-class-compliance
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin check-common-ui-style-class-compliance
  * @summary Audits CommonUI buttons, text blocks, and borders for missing or unapproved CommonUI style class assignments.

@@ -1,8 +1,6 @@
 /**
- * @version v1
  * @summary Covers all 11 explicit UPhysicsConstraintComponent bindings for constrained pairs, limits, drives, and breaking.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, Physics, GameHost, Positive, UnrealApiGame
  */
 
 /**

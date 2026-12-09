@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects collapsed or zero-length USplineMeshComponent segments with coincident endpoints or zero tangents that cause degenerate bounds.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-zero-length-spline-mesh-segments
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-zero-length-spline-mesh-segments
  * @summary Scans all USplineMeshComponent instances for near-zero start-to-end distance or zero-length tangents that produce NaN deformation matrices.

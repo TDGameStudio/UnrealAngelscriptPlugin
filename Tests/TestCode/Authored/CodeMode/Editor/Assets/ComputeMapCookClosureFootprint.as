@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Computes the full transitive cook closure of a target map and attributes pulled-in package counts by top-level /Game/ content domain folder.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistry
- *
- * compute-map-cook-closure-footprint
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
+
 /**
  * @begin compute-map-cook-closure-footprint
  * @summary Traverses IAssetRegistry::GetDependencies from a target level and buckets all transitive /Game/ packages by their first subfolder under /Game/.

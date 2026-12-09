@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Exercises exact MaxLogLines boundary markers across mixed Log, Warning, and Error severities while preserving JSON output.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:OutputTruncation
- *
- * verify-max-log-lines-boundary
+ * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:OutputTruncation
  */
+
 /**
  * @begin verify-max-log-lines-boundary
  * @summary Emits indexed log lines across boundary markers (first, midpoint, cap, overflow) and reports exact counts in SetResultJson.

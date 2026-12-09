@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects duplicate key bindings assigned to different UInputAction assets within the same UInputMappingContext.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EnhancedInput
- *
- * check-input-mapping-context-dup-key-conflicts
+ * @topic CodeMode, GameHost, Game, Input, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EnhancedInput
  */
+
 /**
  * @begin check-input-mapping-context-dup-key-conflicts
  * @summary Scans each UInputMappingContext for physical keys bound to multiple distinct UInputAction assets and reports conflicting pairs.

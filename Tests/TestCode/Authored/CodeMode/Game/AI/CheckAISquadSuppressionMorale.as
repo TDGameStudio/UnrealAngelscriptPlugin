@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits AI squad suppression meters and morale states for clamped-stuck values or fleeing units running aggressive combat tasks.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AI
- * @topic Cap:RuntimeDeepDebug
- *
- * check-ai-squad-suppression-morale
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AI, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-ai-squad-suppression-morale
  * @summary Compares live squad morale and per-agent suppression ratios against active BehaviorTree/StateTree combat stances to detect contradictory tactical states.

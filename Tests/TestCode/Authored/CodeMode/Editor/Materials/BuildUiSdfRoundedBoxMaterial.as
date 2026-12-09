@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Builds a procedural UI SDF rounded-box material with configurable corner radius, anti-aliased edge softness, fill color, and border tint.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * build-ui-sdf-rounded-box-material
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin build-ui-sdf-rounded-box-material
  * @summary Constructs an MD_UI BLEND_Translucent UMaterial computing a 2D signed distance field rounded rectangle with smooth border blending.

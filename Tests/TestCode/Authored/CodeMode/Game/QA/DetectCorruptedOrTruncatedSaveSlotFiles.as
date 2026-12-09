@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detect corrupted, zero-byte, or truncated save slot files inside the project SaveGames directory during runtime QA checks.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FileIO
- *
- * detect-corrupted-or-truncated-save-slot-files
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FileIO
  */
+
 /**
  * @begin detect-corrupted-or-truncated-save-slot-files
  * @summary Inspects known save slot JSON manifest and metadata files in Saved/SaveGames for empty payloads, missing braces, or unreadable files.

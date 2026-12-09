@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects source actors inside ALevelInstance sublevels targeted for packing to flag Movable, light, or ticking gameplay actors that cannot pack into ISMs.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:WorldPartitionStreaming
- *
- * check-li-dyn-movable-actors-inside-static-pack
+ * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
+
 /**
  * @begin check-li-dyn-movable-actors-inside-static-pack
  * @summary Iterates loaded sublevel actors via ULevelInstanceSubsystem::ForEachActorInLevelInstance and reports Movable or dynamic actors blocking static ISM packing.

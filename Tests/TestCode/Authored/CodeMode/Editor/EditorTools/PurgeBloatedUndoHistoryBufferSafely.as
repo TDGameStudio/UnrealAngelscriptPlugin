@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Safely clears bloated UTransBuffer undo history when memory exceeds threshold while guarding against active nested transactions.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * purge-bloated-undo-history-buffer-safely
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin purge-bloated-undo-history-buffer-safely
  * @summary Checks UTransBuffer memory against a 256 MB threshold and calls EditorTransactions::ResetBuffer only when no transaction is active.

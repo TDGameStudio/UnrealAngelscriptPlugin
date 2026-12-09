@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects collision-enabled primitive components with near-zero bounds extent or negative scale that break Chaos collision cooking.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-degenerate-collision-components
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-degenerate-collision-components
  * @summary Inspects all collision-enabled primitive components for near-zero bounding box axes or negative actor scale factors.

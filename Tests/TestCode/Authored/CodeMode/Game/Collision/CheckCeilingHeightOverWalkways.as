@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Probes ceiling height above tagged walkway markers to identify low-clearance overhead hazards.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-ceiling-height-over-walkways
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-ceiling-height-over-walkways
  * @summary Casts upward visibility traces from WalkwayProbe actors and flags overhead ceilings below minimum standing clearance.

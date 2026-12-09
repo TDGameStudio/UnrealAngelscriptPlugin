@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits deprecated and hidden UClass definitions that still have active Blueprint subclasses in the project.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-deprecated-and-hidden-classes
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-deprecated-and-hidden-classes
  * @summary Finds deprecated or HideDropDown UClasses and checks AssetRegistry for derived Blueprint classes still referencing them.

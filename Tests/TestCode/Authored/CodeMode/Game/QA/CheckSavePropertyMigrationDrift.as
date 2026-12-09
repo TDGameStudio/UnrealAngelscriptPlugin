@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit USaveGame subclass FProperty fields via reflection dump to flag NaN numbers, empty required profile IDs, or uninitialized defaults.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:FPropertyBridge
- *
- * check-save-property-migration-drift
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-save-property-migration-drift
  * @summary Reflects over the active USaveGame object using Reflection::DiffAgainstArchetype and Reflection::GetEditorPropertyText to detect NaN or blank required fields.

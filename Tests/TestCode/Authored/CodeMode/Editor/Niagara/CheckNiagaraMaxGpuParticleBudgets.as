@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Niagara GPU emitters whose fixed particle allocation count or per-frame spawn budget exceeds platform VRAM limits.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-niagara-max-gpu-particle-budgets
+ * @topic CodeMode, EditorHost, Editor, Niagara, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-niagara-max-gpu-particle-budgets
  * @summary Evaluates GPU particle pool allocations and per-frame spawn caps across Niagara emitters against memory ceilings.

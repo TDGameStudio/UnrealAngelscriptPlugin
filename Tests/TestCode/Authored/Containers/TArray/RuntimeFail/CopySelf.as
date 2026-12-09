@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Copy from the same array into itself throws Cannot copy an array into itself.
- * @topic Containers
- *
- * CopySelf
+ * @topic Containers, TArray, GameHost, RuntimeFail
  */
+
 /**
  * @begin CopySelf
  * @summary Copy from the same array into itself throws Cannot copy an array into itself.
- * @topic Containers
  */
 void CopySelf()
 {

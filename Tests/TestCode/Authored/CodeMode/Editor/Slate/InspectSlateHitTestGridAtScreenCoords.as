@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Probes FSlateApplication hit-test grid across viewport sample points to detect invisible click-blocking overlays.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-slate-hit-test-grid-at-screen-coords
+ * @topic CodeMode, EditorHost, Editor, Slate, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-slate-hit-test-grid-at-screen-coords
  * @summary Probes FSlateApplication hit-test grid across viewport sample points to detect invisible click-blocking overlays.

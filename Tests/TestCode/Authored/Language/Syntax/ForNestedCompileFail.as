@@ -1,12 +1,8 @@
 /**
- * @version v1
  * @summary Compile-fail cases for ForNested.
- * @topic Language
- * @topic Syntax
- *
- * invalid-inner-index-escape                 // A for-declared index is not visible after the loop.
- * invalid-for-loop-variable-escapes-scope    // Compile-rejection form retained from legacy for loop variable escapes scope.
+ * @topic Language, Syntax, CoreHost, CompileFail
  */
+
 /**
  * @begin invalid-inner-index-escape
  * @summary A for-declared index is not visible after the loop.
@@ -20,6 +16,7 @@ int Test()
 	return Index;
 }
 /** @end */
+
 /**
  * @begin invalid-for-loop-variable-escapes-scope
  * @summary Compile-rejection form retained from legacy for loop variable escapes scope.

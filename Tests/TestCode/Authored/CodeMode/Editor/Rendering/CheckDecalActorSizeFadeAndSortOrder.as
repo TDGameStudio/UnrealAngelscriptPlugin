@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits DecalActor projection box sizes, missing fade screen sizes, and overlapping decals with identical sort orders.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-decal-actor-size-fade-and-sort-order
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-decal-actor-size-fade-and-sort-order
  * @summary Inspects all DecalComponents for oversized projection extents, zero FadeScreenSize, and same-SortOrder spatial overlaps.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Stress PlayerController input enable/disable and pawn possess/unpossess transitions to verify input state and pawn ownership recover cleanly.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:InputQA
- *
- * drive-input-mapping-context-switch-stress
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:InputQA
  */
+
 /**
  * @begin drive-input-mapping-context-switch-stress
  * @summary Cycles DisableInput/EnableInput and UnPossess/Possess transitions on the local PlayerController and asserts final pawn ownership and input readiness.

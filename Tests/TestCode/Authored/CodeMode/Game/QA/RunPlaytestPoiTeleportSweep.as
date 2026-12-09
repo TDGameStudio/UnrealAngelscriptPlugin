@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Teleport the local player pawn across tagged PlaytestPOI waypoints, verify ground clearance and overlap safety, and export a JSON pass/fail report.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:PlaytestPatrol
- *
- * run-playtest-poi-teleport-sweep
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:PlaytestPatrol
  */
+
 /**
  * @begin run-playtest-poi-teleport-sweep
  * @summary Iterates PlaytestPOI actors, teleports the local pawn to each waypoint, validates downward floor traces and capsule overlaps, and writes a JSON report.

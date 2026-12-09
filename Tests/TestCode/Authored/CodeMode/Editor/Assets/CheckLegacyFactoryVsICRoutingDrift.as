@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Compares Interchange feature-flag CVars against legacy UFactory registrations to detect routing drift between Interchange and legacy asset importers.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ImportPipeline
- *
- * check-legacy-factory-vs-ic-routing-drift
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ImportPipeline
  */
+
 /**
  * @begin check-legacy-factory-vs-ic-routing-drift
  * @summary Inspects Interchange.FeatureFlags.Import.* console variables alongside active UInterchangeTranslatorBase and UFactory handlers to flag ambiguous format routing.

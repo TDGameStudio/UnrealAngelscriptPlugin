@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects current PIE play state, active world type, net mode, simulation clock, and delta time for runtime session telemetry.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:RuntimeDeepDebug
- * @topic Cap:EditorWorkflow
- *
- * inspect-pie-session-state-and-world-type
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:RuntimeDeepDebug, Cap:EditorWorkflow
  */
+
 /**
  * @begin inspect-pie-session-state-and-world-type
  * @summary Queries UEditorStatics::IsPlaying, UWorld::GetWorldType, GetNetMode, GetTimeSeconds, and GetDeltaSeconds to summarize active session state.

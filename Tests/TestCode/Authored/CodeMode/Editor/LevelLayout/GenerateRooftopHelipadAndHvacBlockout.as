@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Generates a rooftop helipad deck with perimeter safety beacons, stairwell bulkhead, and clustered HVAC mechanical units.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:EditorLevelEditing
- *
- * generate-rooftop-helipad-and-hvac-blockout
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:EditorLevelEditing
  */
+
 /**
  * @begin generate-rooftop-helipad-and-hvac-blockout
  * @summary Populates a rooftop slab with a raised circular helipad, radial perimeter lights, access stairwell structure, and HVAC chiller bank.

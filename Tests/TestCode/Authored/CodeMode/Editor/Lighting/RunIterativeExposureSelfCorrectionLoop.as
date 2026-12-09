@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Runs a closed-loop AI exposure self-correction cycle adjusting PostProcess EV100 bias until viewport luminance converges.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:FPropertyBridge
- *
- * run-iterative-exposure-self-correction-loop
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:FPropertyBridge
  */
+
 /**
  * @begin run-iterative-exposure-self-correction-loop
  * @summary Captures viewport mean luminance across up to 6 iterations, computes proportional EV100 delta toward 0.38 mid-grey target, updates PostProcessVolume, and redraws.

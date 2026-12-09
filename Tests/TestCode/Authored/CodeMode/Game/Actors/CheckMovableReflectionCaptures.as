@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits sphere reflection capture actors for zero brightness, overlapping capture volumes, and tiny degenerate influence radii.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-movable-reflection-captures
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-movable-reflection-captures
  * @summary Inspects ASphereReflectionCapture instances for zero brightness, tiny influence radius, and excessive spatial overlap clusters.

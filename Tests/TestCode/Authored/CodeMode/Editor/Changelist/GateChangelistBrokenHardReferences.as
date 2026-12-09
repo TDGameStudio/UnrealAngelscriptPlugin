@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects broken or missing hard package dependencies introduced by assets in the active source control changelist.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:ClangAutoBind
- *
- * gate-changelist-broken-hard-references
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:ClangAutoBind
  */
+
 /**
  * @begin gate-changelist-broken-hard-references
  * @summary Inspects hard package dependencies for active changelist packages and reports any target package missing on disk.

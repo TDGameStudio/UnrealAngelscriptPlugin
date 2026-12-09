@@ -1,20 +1,8 @@
 /**
- * @version v1
  * @summary Integer and enum switch forms with break.
- * @topic Language
- * @topic ControlFlow
- *
- * switch                           // A defaulted integer switch, an explicit-break switch, and an enum switch.
- * switch-enum                      // Positive language form retained from legacy switch enum.
- * switch-basic                     // Authored language form for switch basic.
- * switch-break                     // Authored language form for switch break.
- * switch-integer-types             // Authored language form for switch integer types.
- * switch-fallthrough-to-default    // A case without break falls into default.
- * switch-default-only              // A switch with only default still selects that clause.
- * switch-no-default                // A switch with only cases leaves unmatched values to the following return.
- * switch-empty-case-fallthrough    // An empty case falls into the next case body.
- * switch-fallthrough-identifier    // fallthrough is a normal identifier after keyword removal.
+ * @topic Language, ControlFlow, CoreHost, Positive, JIT
  */
+
 /**
  * @begin switch
  * @summary A defaulted integer switch, an explicit-break switch, and an enum switch.
@@ -71,10 +59,10 @@ int SwitchEnum(EKind Kind)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin switch-enum
  * @summary Positive language form retained from legacy switch enum.
- * @topic ControlFlow
  */
 enum ECoverageSwitchState
 {
@@ -83,10 +71,10 @@ enum ECoverageSwitchState
 	Done = 2
 }
 /** @end */
+
 /**
  * @begin switch-basic
  * @summary Authored language form for switch basic.
- * @topic ControlFlow
  */
 int SwitchBasic(int Value)
 {
@@ -101,10 +89,10 @@ int SwitchBasic(int Value)
 	}
 }
 /** @end */
+
 /**
  * @begin switch-break
  * @summary Authored language form for switch break.
- * @topic ControlFlow
  */
 int SwitchBreak(int Value)
 {
@@ -124,10 +112,10 @@ int SwitchBreak(int Value)
 	return Result;
 }
 /** @end */
+
 /**
  * @begin switch-integer-types
  * @summary Authored language form for switch integer types.
- * @topic ControlFlow
  */
 int SwitchInt8(int8 Value)
 {
@@ -151,10 +139,10 @@ int SwitchInt64(int64 Value)
 	}
 }
 /** @end */
+
 /**
  * @begin switch-fallthrough-to-default
  * @summary A case without break falls into default.
- * @topic ControlFlow
  */
 int Fall(int Value)
 {
@@ -170,10 +158,10 @@ int Fall(int Value)
 	return Result;
 }
 /** @end */
+
 /**
  * @begin switch-default-only
  * @summary A switch with only default still selects that clause.
- * @topic ControlFlow
  */
 int SwitchDefaultOnly(int Value)
 {
@@ -184,10 +172,10 @@ int SwitchDefaultOnly(int Value)
 	}
 }
 /** @end */
+
 /**
  * @begin switch-no-default
  * @summary A switch with only cases leaves unmatched values to the following return.
- * @topic ControlFlow
  */
 int SwitchNoDefault(int Value)
 {
@@ -201,10 +189,10 @@ int SwitchNoDefault(int Value)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin switch-empty-case-fallthrough
  * @summary An empty case falls into the next case body.
- * @topic ControlFlow
  */
 int SwitchEmptyCaseFallthrough(int Value)
 {
@@ -222,10 +210,10 @@ int SwitchEmptyCaseFallthrough(int Value)
 	return Result;
 }
 /** @end */
+
 /**
  * @begin switch-fallthrough-identifier
  * @summary fallthrough is a normal identifier after removing the fallthrough keyword.
- * @topic ControlFlow
  */
 int SwitchFallthroughIdentifier(int fallthrough)
 {

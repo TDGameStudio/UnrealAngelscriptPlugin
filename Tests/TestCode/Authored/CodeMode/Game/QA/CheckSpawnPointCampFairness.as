@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit all APlayerStart spawn points for enemy proximity and unobstructed enemy line-of-sight to detect spawn-camping vulnerabilities.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SpatialQueries
- *
- * check-spawn-point-camp-fairness
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:SpatialQueries
  */
+
 /**
  * @begin check-spawn-point-camp-fairness
  * @summary Evaluates nearest hostile pawn distance and sightline exposure for every APlayerStart to flag unsafe or spawn-campable respawn locations.

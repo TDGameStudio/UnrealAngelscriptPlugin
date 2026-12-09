@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits USceneComponents for non-uniform, negative, or near-zero relative scale vectors that distort child transforms or physics.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-non-uniform-component-scale
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-non-uniform-component-scale
  * @summary Inspects GetRelativeScale3D on every USceneComponent in the world and categorizes non-uniform, inverted, and degenerate scales.

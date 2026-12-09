@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits live and INI PSO precaching and ShaderPipelineCache CVars to ensure shipping hitch-mitigation flags are consistently enabled.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-pso-precaching-c-vars-bundled-cache-mode
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-pso-precaching-c-vars-bundled-cache-mode
  * @summary Inspects r.PSOPrecaching, proxy creation deferral, and r.ShaderPipelineCache startup CVars against UE5 shipping PSO guidelines.

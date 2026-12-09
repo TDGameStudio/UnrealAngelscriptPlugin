@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Generate an executive runtime memory and garbage collection health report combining platform RAM, GUObjectArray, GC pauses, clusters, and world leak checks.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * run-comprehensive-memory-and-gc-health-report
+ * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin run-comprehensive-memory-and-gc-health-report
  * @summary Aggregates FPlatformMemory, GUObjectArray headroom, last GC timing, cluster stats, and active world counts into a single health JSON payload.

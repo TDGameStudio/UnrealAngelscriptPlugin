@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits bound struct property declarations on FHitResult, FTransform, and FVector via FAngelscriptApiSearch before emitting spatial math code.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ApiSearch
- *
- * inspect-bound-struct-fields-via-api-search
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ApiSearch
  */
+
 /**
  * @begin inspect-bound-struct-fields-via-api-search
  * @summary Queries EAngelscriptApiSearchKind::Property for core geometry structs and verifies expected field availability in AngelScript bindings.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects hidden actors that still retain active physics or query collision, preventing accidental invisible walls.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * detect-hidden-actors-still-blocking-collision
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin detect-hidden-actors-still-blocking-collision
  * @summary Iterates all actors where IsHidden is true and flags primitive components whose CollisionEnabled mode is not NoCollision.

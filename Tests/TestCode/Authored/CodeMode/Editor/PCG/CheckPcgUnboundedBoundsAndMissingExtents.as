@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects PCG graph generator and spatial query nodes configured as unbounded without downstream bounds clamping.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:PCGGraph
- *
- * check-pcg-unbounded-bounds-and-missing-extents
+ * @topic CodeMode, EditorHost, Editor, PCG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PCGGraph
  */
+
 /**
  * @begin check-pcg-unbounded-bounds-and-missing-extents
  * @summary Scans UPCGGraph nodes for unbounded grids, landscape queries, or world ray hits lacking a downstream bounds modifier.

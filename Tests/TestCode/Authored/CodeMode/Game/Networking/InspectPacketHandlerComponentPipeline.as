@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit PacketHandler component pipelines on active UNetConnections to verify encryption, handshake, and compression overhead.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-packet-handler-component-pipeline
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-packet-handler-component-pipeline
  * @summary Inspect each UNetConnection PacketHandler state, active handler components, and reserved overhead bits per packet.

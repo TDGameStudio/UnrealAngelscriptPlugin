@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Track FNetGUIDCache entry growth against a CodeMode session baseline to detect unbounded GUID leaks over long matches.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-net-guid-cache-memory-growth-over
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-net-guid-cache-memory-growth-over
  * @summary Compare current FNetGUIDCache lookup size and dynamic GUID count against the stored session baseline and update the snapshot.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Batch migrates deprecated UFont references and off-scale font sizes across UMG text widgets onto approved design-system fonts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * batch-migrate-widget-fonts-to-design-system-styles
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin batch-migrate-widget-fonts-to-design-system-styles
  * @summary Replaces legacy font assets and snaps non-standard font sizes on UTextBlock widgets to the approved typographic scale.

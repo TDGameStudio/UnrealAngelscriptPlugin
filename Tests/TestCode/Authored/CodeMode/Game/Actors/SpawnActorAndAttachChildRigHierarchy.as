@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Spawns a parent root actor and attaches child marker actors at local relative offsets to assemble a test rig hierarchy.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * spawn-actor-and-attach-child-rig-hierarchy
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin spawn-actor-and-attach-child-rig-hierarchy
  * @summary Creates a parent ATargetPoint rig root, spawns four child markers attached with KeepRelativeTransform, verifies GetAttachedActors, and reports hierarchy transforms.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Stress dynamic material instance creation and scalar parameter mutation across tagged StressTarget primitive components to detect null material regressions.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SoakStress
- *
- * stress-dynamic-material-instance-churn
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SoakStress
  */
+
 /**
  * @begin stress-dynamic-material-instance-churn
  * @summary Repeatedly creates UMaterialInstanceDynamic instances on StressTarget primitives, updates scalar parameters, and asserts valid material slot readback.

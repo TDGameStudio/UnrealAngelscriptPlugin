@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detect duplicated non-instanced StaticMeshComponents sharing identical mesh and material signatures for HISM/ISM batching.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * list-static-mesh-batch-candidates
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin list-static-mesh-batch-candidates
  * @summary Groups visible non-instanced UStaticMeshComponents by mesh path and primary material to surface high-draw-call instancing candidates.

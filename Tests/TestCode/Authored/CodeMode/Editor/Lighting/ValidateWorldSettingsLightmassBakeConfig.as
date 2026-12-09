@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits WorldSettings Lightmass bake parameters against production quality and bounce budgets.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- * @topic Cap:ClangAutoBind
- *
- * validate-world-settings-lightmass-bake-config
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:ClangAutoBind
  */
+
 /**
  * @begin validate-world-settings-lightmass-bake-config
  * @summary Reads LightmassSettings fields on AWorldSettings and flags extreme scale, bounce, quality, or uncompressed lightmap configurations.

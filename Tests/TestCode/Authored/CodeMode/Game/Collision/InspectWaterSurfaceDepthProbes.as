@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Measures water depth beneath tagged water surface probes using multi-traces to identify shallow swimming zones.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * inspect-water-surface-depth-probes
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin inspect-water-surface-depth-probes
  * @summary Casts downward LineTraceMultiByChannel rays from WaterProbe actors to measure distance from surface to seabed geometry.

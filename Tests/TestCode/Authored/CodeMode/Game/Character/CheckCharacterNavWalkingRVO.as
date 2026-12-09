@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit RVO avoidance radii, weights, and navmesh walking projection flags on live characters to prevent crowd deadlocks.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:CharacterMovement
- *
- * check-character-nav-walking-rvo
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CharacterMovement
  */
+
 /**
  * @begin check-character-nav-walking-rvo
  * @summary Evaluates bUseRVOAvoidance, AvoidanceConsiderationRadius, AvoidanceWeight, and NavWalking mode across all characters.

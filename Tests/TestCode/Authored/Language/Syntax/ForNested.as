@@ -1,15 +1,8 @@
 /**
- * @version v1
  * @summary Nested for loops without observation wrappers.
- * @topic Language
- * @topic Syntax
- *
- * for-nested                        // An inner for nested inside an outer for.
- * for-nested-three-deep             // Three nested for loops accumulate a product of trip counts.
- * for-nested-with-break             // Inner for break leaves the outer loop running.
- * for-nested-continue-inner         // Inner for continue skips one inner trip and leaves the outer loop running.
- * for-nested-independent-indices    // Nested fors use independent index names and trip counts.
+ * @topic Language, Syntax, CoreHost, Positive, JIT
  */
+
 /**
  * @begin for-nested
  * @summary An inner for nested inside an outer for.
@@ -27,10 +20,10 @@ int NestedFors()
 	return Total;
 }
 /** @end */
+
 /**
  * @begin for-nested-three-deep
  * @summary Three nested for loops accumulate a product of trip counts.
- * @topic Syntax
  */
 int NestedThree()
 {
@@ -48,10 +41,10 @@ int NestedThree()
 	return Total;
 }
 /** @end */
+
 /**
  * @begin for-nested-with-break
  * @summary Inner for break leaves the outer loop running.
- * @topic Syntax
  */
 int NestedBreak()
 {
@@ -70,10 +63,10 @@ int NestedBreak()
 	return Total;
 }
 /** @end */
+
 /**
  * @begin for-nested-continue-inner
  * @summary Inner for continue skips one inner trip and leaves the outer loop running.
- * @topic Syntax
  */
 int NestedContinue()
 {
@@ -92,10 +85,10 @@ int NestedContinue()
 	return Total;
 }
 /** @end */
+
 /**
  * @begin for-nested-independent-indices
  * @summary Nested fors use independent index names and trip counts.
- * @topic Syntax
  */
 int Independent()
 {

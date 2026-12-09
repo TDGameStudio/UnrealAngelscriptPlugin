@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspect client-side character movement prediction buffers and network smoothing parameters via Clang-bound engine internals.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-movement-net-smoothing
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-movement-net-smoothing
  * @summary Audits FNetworkPredictionData_Client_Character saved-move backlog, pending moves, and smoothing lag times on networked characters.

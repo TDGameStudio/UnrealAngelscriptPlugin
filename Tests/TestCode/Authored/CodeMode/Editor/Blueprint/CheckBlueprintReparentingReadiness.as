@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Evaluates whether Character Blueprints are ready to reparent to an AngelScript base class without variable, SCS, or CDO conflicts.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:FPropertyBridge
- *
- * check-blueprint-reparenting-readiness
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-blueprint-reparenting-readiness
  * @summary Audits Character Blueprints for unused variables, SCS component collisions, and archetype diffs prior to reparenting onto an AngelScript base.

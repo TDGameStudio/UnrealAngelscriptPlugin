@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Scans placed Niagara actors and components in the current editor level for always-active ticking VFX with missing assets or excessive bounds.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-level-niagara-comps-auto-activate-tick
+ * @topic CodeMode, EditorHost, Editor, Niagara, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-level-niagara-comps-auto-activate-tick
  * @summary Inspects all actors with UNiagaraComponent in the open editor world and flags auto-activating components with null assets or zero tick interval.

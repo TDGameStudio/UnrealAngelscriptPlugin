@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits CDO-owned UActorComponent defaults across Actor Blueprints for components with PrimaryComponentTick enabled by default.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BlueprintClass
- *
- * check-blueprint-cdo-component-tick-enabled
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BlueprintClass
  */
+
 /**
  * @begin check-blueprint-cdo-component-tick-enabled
  * @summary Enumerates UActorComponent instances on Actor Blueprint CDOs and reports components starting with tick enabled.

@@ -1,13 +1,8 @@
 /**
- * @version v1
  * @summary Compile-fail cases for Interface Implement.
- * @topic Language
- * @topic Interface
- *
- * invalid-missing-interface-method     // A class that lists an interface but omits its method is rejected.
- * invalid-wrong-interface-signature    // A class method that does not match the interface signature is rejected.
- * invalid-multiple-object-bases        // A class may not list two class types as bases.
+ * @topic Language, Interface, CoreHost, CompileFail
  */
+
 /**
  * @begin invalid-missing-interface-method
  * @summary A class that lists an interface but omits its method is rejected.
@@ -22,6 +17,7 @@ class APerson : INamed
 {
 }
 /** @end */
+
 /**
  * @begin invalid-wrong-interface-signature
  * @summary A class method that does not match the interface signature is rejected.
@@ -40,6 +36,7 @@ class APerson : INamed
 	}
 }
 /** @end */
+
 /**
  * @begin invalid-multiple-object-bases
  * @summary A class may not list two class types as bases.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Enumerate non-actor FTickableGameObject instances registered in the active world to expose hidden subsystem and debug tick overhead.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * list-non-actor-tickable-game-objects
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin list-non-actor-tickable-game-objects
  * @summary Inspects FTickableGameObject entries via TickGraph::GetTickableGameObjects, classifying always-ticking and pause-enabled objects.

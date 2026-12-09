@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits primitive components using Runtime Virtual Texture output materials that have an empty RuntimeVirtualTextures array.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:FPropertyBridge
- *
- * check-rvt-writer-components-missing-vt-slot
+ * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:FPropertyBridge
  */
+
 /**
  * @begin check-rvt-writer-components-missing-vt-slot
  * @summary Scans level primitive components for materials containing RVT output nodes where the component RuntimeVirtualTextures list is empty.

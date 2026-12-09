@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Validates capsule fit and floor support at every PlayerStart actor to prevent spawn encroachment or fall-through.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * validate-capsule-fit-at-player-starts
+ * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin validate-capsule-fit-at-player-starts
  * @summary Sweeps a player capsule downward onto each PlayerStart location to detect initial penetration, missing floor, or tight wall encroachment.

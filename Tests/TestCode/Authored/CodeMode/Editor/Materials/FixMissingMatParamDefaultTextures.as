@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits TextureSampleParameter2D nodes across project materials for missing default textures and assigns matching engine fallback textures.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MaterialEditing
- *
- * fix-missing-mat-param-default-textures
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MaterialEditing
  */
+
 /**
  * @begin fix-missing-mat-param-default-textures
  * @summary Finds TextureSampleParameter2D nodes with null Texture defaults and binds DefaultDiffuse, DefaultNormal, or WhiteSquareTexture by SamplerType.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Blocks out warehouse pallet shelving aisles with forklift turning clearance and a raised rear loading bay.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- * @topic Cap:EditorLevelEditing
- *
- * create-warehouse-aisles-and-loading-bay
+ * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:EditorLevelEditing
  */
+
 /**
  * @begin create-warehouse-aisles-and-loading-bay
  * @summary Lays out parallel multi-tier warehouse racking rows split by a central cross-aisle and appends an elevated loading dock platform.

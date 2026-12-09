@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Profiles live SWindow widget tree nesting depth, SOverlay fan-out, and active SRetainerWidget render target count.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-live-slate-paint-layer-and-z-order-depth
+ * @topic CodeMode, EditorHost, Editor, Slate, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-live-slate-paint-layer-and-z-order-depth
  * @summary Profiles live SWindow widget tree nesting depth, SOverlay fan-out, and active SRetainerWidget render target count.

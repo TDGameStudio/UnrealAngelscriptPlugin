@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Enumerate Iris FNetObjectGroupHandle groups and member counts to detect leaked group handles or oversized filter groups.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * inspect-iris-net-object-groups-member-bloat
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin inspect-iris-net-object-groups-member-bloat
  * @summary Query active Iris net object groups, count empty versus oversized groups, and report groups exceeding 256 members.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits placed PCG volumes and components in the current editor level for partitioning flags, generation triggers, and oversized unpartitioned bounds.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:PCGGraph
- *
- * check-lvl-pcg-volumes-parted-generation-trigge
+ * @topic CodeMode, EditorHost, Editor, PCG, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PCGGraph
  */
+
 /**
  * @begin check-lvl-pcg-volumes-parted-generation-trigge
  * @summary Scans UPCGComponent instances in the open world and flags large unpartitioned volumes or GenerateAtRuntime mismatches.

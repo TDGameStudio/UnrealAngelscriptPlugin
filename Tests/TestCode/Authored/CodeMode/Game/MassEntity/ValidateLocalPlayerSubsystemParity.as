@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies ULocalPlayerSubsystem parity across all active ULocalPlayer instances for split-screen and local co-op health.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:Subsystems
- *
- * validate-local-player-subsystem-parity
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:Subsystems
  */
+
 /**
  * @begin validate-local-player-subsystem-parity
  * @summary Compares initialized ULocalPlayerSubsystem counts and class sets across every active ULocalPlayer in the GameInstance.

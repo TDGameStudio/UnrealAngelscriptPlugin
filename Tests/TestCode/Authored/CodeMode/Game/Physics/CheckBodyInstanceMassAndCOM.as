@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits FBodyInstance center-of-mass nudges, mass overrides, and inertia scales for physically implausible configurations.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosPhysics
- *
- * check-body-instance-mass-and-com
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics
  */
+
 /**
  * @begin check-body-instance-mass-and-com
  * @summary Detects simulating FBodyInstance setups whose COMNudge pushes the center of mass outside the component bounds or whose inertia scale is non-positive.

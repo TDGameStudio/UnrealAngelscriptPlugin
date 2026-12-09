@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Frames the selected actor with a low-distortion 35-degree telephoto FOV in Game View, queues a thumbnail preview capture, and restores viewport state.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:EditorWorkflow
- *
- * capture-asset-thumbnail-angle-preview
+ * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
+
 /**
  * @begin capture-asset-thumbnail-angle-preview
  * @summary Computes tight bounding-sphere telephoto framing for the selected actor, queues FScreenshotRequest in Game View, and restores original camera settings.

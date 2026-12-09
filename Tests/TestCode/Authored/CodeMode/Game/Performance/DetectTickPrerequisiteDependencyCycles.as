@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Traverse FTickTaskManager prerequisite edges with iterative three-color DFS to detect circular tick dependency cycles.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * detect-tick-prerequisite-dependency-cycles
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin detect-tick-prerequisite-dependency-cycles
  * @summary Builds a flat CSR adjacency representation of FTickFunction prerequisites and detects back-edges indicating tick prerequisite cycles.

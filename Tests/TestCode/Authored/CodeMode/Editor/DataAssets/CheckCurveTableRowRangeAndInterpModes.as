@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits UCurveTable rows via GetRowMap for empty curves, inconsistent interpolation modes, and missing progression milestones.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:CurveAuthoring
- *
- * check-curve-table-row-range-and-interp-modes
+ * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:CurveAuthoring
  */
+
 /**
  * @begin check-curve-table-row-range-and-interp-modes
  * @summary Inspects every FRealCurve row in project UCurveTable assets to flag empty rows and unexpected step-vs-linear mode mixes.

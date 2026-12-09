@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits MetaHuman face skeletal mesh morph target counts, LOD retention, and degenerate near-zero vertex deltas.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MetaHumanRigLogic
- *
- * check-mh-face-morph-target-vertex-deltas
+ * @topic CodeMode, EditorHost, Editor, MetaHuman, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MetaHumanRigLogic
  */
+
 /**
  * @begin check-mh-face-morph-target-vertex-deltas
  * @summary Inspects MetaHuman face USkeletalMesh assets to detect excessive morph target counts, unstripped low-LOD morphs, and empty delta channels.

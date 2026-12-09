@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Dynamic material instance creation, parameter read-write round-trips, and override copying.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, Material, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin mid-create-and-base-material
  * @summary Creating a dynamic material instance from a parent material preserves its base material reference.
@@ -36,6 +35,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin mid-scalar-and-vector-parameters
  * @summary Setting and getting scalar and vector parameters on a dynamic material instance round-trips values accurately.
@@ -82,6 +82,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin mid-texture-parameter-roundtrip
  * @summary Setting a texture parameter on a dynamic material instance stores and retrieves the transient texture handle.
@@ -119,6 +120,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin mid-copy-overrides-and-parameters
  * @summary Copying parameter overrides and material instance parameters transfers scalar, vector, and texture values between instances.

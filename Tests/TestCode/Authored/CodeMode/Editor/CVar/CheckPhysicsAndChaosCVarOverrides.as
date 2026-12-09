@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Chaos physics console variables under the p.* namespace for non-default solver, sub-stepping, and collision overrides.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-physics-and-chaos-c-var-overrides
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-physics-and-chaos-c-var-overrides
  * @summary Scans p.* console variables to report non-default Chaos solver tuning, cheat flags, and provenance layers.

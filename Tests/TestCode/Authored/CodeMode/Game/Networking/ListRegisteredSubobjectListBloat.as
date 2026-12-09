@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audit actors using RegisteredSubObjectList versus legacy ReplicateSubobjects overrides and flag subobject list bloat.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * list-registered-subobject-list-bloat
+ * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin list-registered-subobject-list-bloat
  * @summary Inspect AActor FSubObjectRegistry entries and IsUsingRegisteredSubObjectList flags to find bloated lists and legacy overrides.

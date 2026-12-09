@@ -1,9 +1,8 @@
 /**
- * @version v1
  * @summary Headless-safe SceneCaptureComponent2D configuration and TextureRenderTarget2D lifecycle bindings.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, LightingAndRendering, GameHost, Positive, UnrealApiGame
  */
+
 /**
  * @begin render-target-create-resize-and-release
  * @summary Creating, inspecting properties, resizing, and releasing a 2D render target succeed safely under NullRHI.
@@ -55,6 +54,7 @@ int VerifyGroup(UWorld World)
 	return 0;
 }
 /** @end */
+
 /**
  * @begin scene-capture-2d-config-and-component-lists
  * @summary Configuring FOV, ortho width, capture flags, texture target, sort priority, and component filters updates SceneCaptureComponent2D state.

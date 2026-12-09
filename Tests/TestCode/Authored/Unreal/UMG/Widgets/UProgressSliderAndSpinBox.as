@@ -1,8 +1,6 @@
 /**
- * @version v1
  * @summary Covers UProgressBar, USlider range/value/delegate, and USpinBox numeric formatting, clamping, and slider bounds.
- * @topic Unreal
- * @topic UnrealApiGame
+ * @topic Unreal, UMG, GameHost, Positive, UnrealApiGame
  */
 
 /**

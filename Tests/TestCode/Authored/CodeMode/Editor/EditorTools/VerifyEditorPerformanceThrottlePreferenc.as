@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Audits UEditorPerformanceSettings CPU throttling, DDC notifications, and viewport scaling settings against studio workstation standards.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:FPropertyBridge
- * @topic Cap:ClangAutoBind
- *
- * verify-editor-performance-and-throttle-preferences
+ * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:FPropertyBridge, Cap:ClangAutoBind
  */
+
 /**
  * @begin verify-editor-performance-and-throttle-preferences
  * @summary Inspects UEditorPerformanceSettings CDO properties to flag background CPU throttling or disabled DDC health notifications.

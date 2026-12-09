@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits Class Default Objects across all registered UClasses for unexpected transient flags, rooted lifetimes, or missing outer chains.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EngineIntrospection
- *
- * check-transient-and-rooted-default-objects
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EngineIntrospection
  */
+
 /**
  * @begin check-transient-and-rooted-default-objects
  * @summary Iterates UClass::GetAllClasses to inspect each CDO via IsTransient, GetIsRooted, and GetOuter for reflection lifecycle hygiene.

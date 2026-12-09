@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits active bone counts and maximum vertex skinning influences per LOD on MetaHuman face and body skeletal meshes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:MetaHumanRigLogic
- *
- * check-meta-human-skeletal-mesh-lod-bone-counts
+ * @topic CodeMode, EditorHost, Editor, MetaHuman, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MetaHumanRigLogic
  */
+
 /**
  * @begin check-meta-human-skeletal-mesh-lod-bone-counts
  * @summary Checks MetaHuman skeletal mesh LOD sections to ensure bone counts drop across LODs and max influences do not exceed 8 on LOD0 or 4 on LOD3+.

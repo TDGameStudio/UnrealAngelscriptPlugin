@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Aggregates package disk footprints per ChunkId against Android Google Play 200 MB base AAB/APK and 1 GB install-time Play Asset Delivery limits.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AssetRegistryTags
- *
- * check-android-apk-obb-and-pak-chunk-size-budgets
+ * @topic CodeMode, EditorHost, Editor, CrossPlatform, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
+
 /**
  * @begin check-android-apk-obb-and-pak-chunk-size-budgets
  * @summary Tallies GetPackageDiskSize across Android pak chunks to detect base Chunk 0 overruns (> 200 MB) and individual OBB/PAD chunk overruns (> 512 MB).

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects duplicate human-readable actor labels across the current world to prevent outliner ambiguity and broken label lookups.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-actor-label-name-collisions
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-actor-label-name-collisions
  * @summary Groups all actors by GetActorNameOrLabel and reports every label shared by two or more actors in the level.

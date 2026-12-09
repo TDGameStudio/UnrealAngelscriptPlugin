@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Chaos Vehicle engine RPM, redline saturation, and transmission gear selection to detect vehicles stuck in neutral or failing to shift.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ChaosVehicles
- *
- * inspect-chaos-vehicle-engine-gear-state
+ * @topic CodeMode, GameHost, Game, Vehicles, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosVehicles
  */
+
 /**
  * @begin inspect-chaos-vehicle-engine-gear-state
  * @summary Inspects engine RPM, max RPM, current gear, target gear, and throttle input on active UChaosWheeledVehicleMovementComponent instances.

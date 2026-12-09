@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects CanvasPanelSlot anchor and offset misconfigurations that drift off-screen on ultrawide aspect ratios.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * detect-canvas-panel-anchor-misconfiguration
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin detect-canvas-panel-anchor-misconfiguration
  * @summary Detects CanvasPanelSlot anchor and offset misconfigurations that drift off-screen on ultrawide aspect ratios.

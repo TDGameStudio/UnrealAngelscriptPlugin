@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Runs owner-scoped FAngelscriptApiSearch queries on UWorld and UGameplayStatics to confirm runtime spawn, trace, and timer API availability.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:PendingBind
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ApiSearch
- *
- * filter-api-search-by-owner-and-namespace
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ApiSearch
  */
+
 /**
  * @begin filter-api-search-by-owner-and-namespace
  * @summary Verifies key runtime orchestration APIs on UWorld and UGameplayStatics using OwnerType-filtered FAngelscriptApiSearch requests.

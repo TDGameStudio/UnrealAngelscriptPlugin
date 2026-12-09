@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits runtime elevator platform actors against upward and downward shaft line traces to detect platforms drifted outside valid travel envelopes.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-elev-plat-height-bounds-travel-limits
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-elev-plat-height-bounds-travel-limits
  * @summary Traces upward and downward from each Elevator actor to verify shaft clearance and detect platforms clipped into ceilings or floors.

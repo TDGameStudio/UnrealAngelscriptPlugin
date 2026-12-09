@@ -1,18 +1,8 @@
 /**
- * @version v1
  * @summary Populates a LevelSequence audio track with sequential dialogue SoundWaves and creates a synchronized subtitle event track at clip boundaries.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:AnimAudioNiagara
- * @topic Cap:ClangAutoBind
- *
- * sync-dialogue-audio-and-subtitle-event-tracks
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:AnimAudioNiagara, Cap:ClangAutoBind
  */
+
 /**
  * @begin sync-dialogue-audio-and-subtitle-event-tracks
  * @summary Appends dialogue USoundWave clips back-to-back on a master UMovieSceneAudioTrack and places matching subtitle trigger keys on a UMovieSceneEventTrack.

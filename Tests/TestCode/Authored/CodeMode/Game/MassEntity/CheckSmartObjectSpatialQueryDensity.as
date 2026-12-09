@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits USmartObjectSubsystem spatial partition cell densities to detect hotspot clusters slowing FindSmartObjects queries.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:SmartObjects
- *
- * check-smart-object-spatial-query-density
+ * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:SmartObjects
  */
+
 /**
  * @begin check-smart-object-spatial-query-density
  * @summary Inspects SmartObject hash-grid or octree cell counts and flags overcrowded cells exceeding query density budgets.

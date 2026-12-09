@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Rewires orphaned UEdGraphPin connections on UK2Node_CallFunction nodes after C++ or AngelScript parameter renames.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- * @topic Cap:ClangAutoBind
- *
- * rewire-renamed-function-pin-names-in-graphs
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:ClangAutoBind
  */
+
 /**
  * @begin rewire-renamed-function-pin-names-in-graphs
  * @summary Finds orphaned pins on renamed function call nodes, transfers their links and defaults to the new pin names, and reconstructs each node.

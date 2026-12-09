@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validate serialized USaveGame payload byte size against platform cloud-save budgets and break down largest serialized sections.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * validate-save-payload-size-budget
+ * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin validate-save-payload-size-budget
  * @summary Measures uncompressed and compressed USaveGame byte sizes via SaveGameDebug and flags any payload exceeding the 4 MB platform cloud-save budget.

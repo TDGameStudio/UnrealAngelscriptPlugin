@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detects AActor subclasses whose CDO enables PrimaryActorTick even though ReceiveTick is not implemented in script or Blueprint.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * check-native-vs-script-tick-overrides
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin check-native-vs-script-tick-overrides
  * @summary Compares AActor CDO PrimaryActorTick.bCanEverTick against IsFunctionImplementedInScript for ReceiveTick to flag wasted tick overhead.

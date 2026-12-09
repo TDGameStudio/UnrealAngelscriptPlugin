@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits PostProcessVolume actors for disabled state, zero blend weight, or degenerate bounded blend radii.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-disabled-zero-weight-pp-volumes
+ * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-disabled-zero-weight-pp-volumes
  * @summary Scans all PostProcessVolumes and flags inert volumes with bEnabled=false, BlendWeight<=0, or negative BlendRadius.

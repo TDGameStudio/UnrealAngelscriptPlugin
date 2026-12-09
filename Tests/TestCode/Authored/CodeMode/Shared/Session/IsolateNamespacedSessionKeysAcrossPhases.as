@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Isolates multi-phase workflow state inside a shared CodeMode session using strict namespace key prefixes.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SessionIsolation
- *
- * isolate-namespaced-session-keys-across-phases
+ * @topic CodeMode, GameHost, Shared, Session, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionIsolation
  */
+
 /**
  * @begin isolate-namespaced-session-keys-across-phases
  * @summary Writes distinct cursor and digest values under two workflow prefixes and verifies zero cross-namespace leakage.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Validates live rendering, physics, and profiling CVars against a shipping-safety checklist to catch leftover debug overrides.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * validate-shipping-cvar-blacklist-compliance
+ * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin validate-shipping-cvar-blacklist-compliance
  * @summary Audits live CVar flags and debug switches via IConsoleManager to detect cheat flags or GPU dump switches left enabled before packaging.

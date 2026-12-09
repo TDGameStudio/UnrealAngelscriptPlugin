@@ -1,20 +1,12 @@
 /**
- * @version v1
  * @summary Hand-authored tooling corpus with @point and @range markers for Hover, Complete, SignatureHelp, and FindDefinition on valid and partially-incomplete code.
- * @topic Diagnostics
- * @topic DiagnosticsTooling
- *
- * valid-hover-and-definition
- * valid-member-completion-and-signature
- * partial-member-completion-after-dot
- * partial-signature-help-unclosed-call
- * partial-hover-before-syntax-error
+ * @topic Diagnostics, DiagnosticsTooling, CoreHost
  */
+
 /**
  * @begin valid-hover-and-definition
  * @summary Valid code with @point and @range markers for Hover and FindDefinition on a struct type and method call.
- * @topic Diagnostics
- * @topic DiagnosticsTooling
+ * @topic Diagnostics, DiagnosticsTooling
  */
 // expected-no-diagnostics
 struct /** @range-begin def-weapon-struct */FWeaponSpec/** @range-end def-weapon-struct */
@@ -33,11 +25,11 @@ int32 EvaluateLoadout()
     return /** @point goto-calc */CalculateWeaponDamage(Rifle, 3);
 }
 /** @end */
+
 /**
  * @begin valid-member-completion-and-signature
  * @summary Valid code with @point markers inside a member access and inside a call argument list for completion and signature help.
- * @topic Diagnostics
- * @topic DiagnosticsTooling
+ * @topic Diagnostics, DiagnosticsTooling
  */
 // expected-no-diagnostics
 struct FInventorySlot
@@ -58,12 +50,11 @@ int32 UpdateSlot(FInventorySlot& Slot)
     return Slot.AddItems(Count, /** @point sig-second-arg */16);
 }
 /** @end */
+
 /**
  * @begin partial-member-completion-after-dot
  * @summary Partially-incomplete member expression with a trailing dot preserves type context for member completion while reporting syntax error.
- * @topic Diagnostics
- * @topic DiagnosticsTooling
- * @topic AS3131
+ * @topic Diagnostics, DiagnosticsTooling, AS3131
  */
 struct FTelemetryCursor
 {
@@ -76,12 +67,11 @@ void InspectTelemetry(const FTelemetryCursor& Cursor)
     int32 Captured = Cursor./** @point complete-after-dot */; // expected-error[AS3131] {{malformed member call}}
 }
 /** @end */
+
 /**
  * @begin partial-signature-help-unclosed-call
  * @summary Unclosed call argument list retains active callee context for SignatureHelp at the cursor point.
- * @topic Diagnostics
- * @topic DiagnosticsTooling
- * @topic AS3123
+ * @topic Diagnostics, DiagnosticsTooling, AS3123
  */
 float /** @range-begin def-lerp-damage */ComputeFalloffDamage/** @range-end def-lerp-damage */(float BaseDamage, float Distance, float MaxRange)
 {
@@ -94,12 +84,11 @@ float PreviewFalloff(float Base)
     return ComputeFalloffDamage(Base, /** @point sig-partial-arg */ // expected-error[AS3123] {{malformed call argument}}
 }
 /** @end */
+
 /**
  * @begin partial-hover-before-syntax-error
  * @summary Hover and FindDefinition on valid symbols earlier in the function remain available despite a trailing syntax error.
- * @topic Diagnostics
- * @topic DiagnosticsTooling
- * @topic AS3221
+ * @topic Diagnostics, DiagnosticsTooling, AS3221
  */
 struct /** @range-begin def-shield-state */FShieldState/** @range-end def-shield-state */
 {

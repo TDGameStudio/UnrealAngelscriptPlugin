@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Normalizes and deduplicates actor Tags arrays across the level by trimming whitespace and collapsing duplicate entries.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * normalize-and-deduplicate-actor-tags
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin normalize-and-deduplicate-actor-tags
  * @summary Scans every actor's Tags array, strips leading/trailing spaces and empty tags, removes duplicates, and calls Modify before updating changed actors.

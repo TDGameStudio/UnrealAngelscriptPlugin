@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Builds a non-hit-testable top-right notification toast stack WidgetBlueprint with severity-tinted cards and a slide-in WidgetAnimation.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- * @topic Cap:ClangAutoBind
- *
- * build-notification-toast-stack-widget
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
+
 /**
  * @begin build-notification-toast-stack-widget
  * @summary Creates WBP_HUD_ToastStack with a HitTestInvisible VerticalBox container, three reusable severity toast slots, and a compiled UWidgetAnimation entry.

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits CharacterMovementComponent RVO avoidance configuration and detects overcrowded AI clusters prone to deadlock.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:AIController
- *
- * inspect-crowd-rvo-avoidance-density
+ * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AIController
  */
+
 /**
  * @begin inspect-crowd-rvo-avoidance-density
  * @summary Evaluates bUseRVOAvoidance settings and counts nearby AI neighbors within avoidance radius to identify congested bottlenecks.

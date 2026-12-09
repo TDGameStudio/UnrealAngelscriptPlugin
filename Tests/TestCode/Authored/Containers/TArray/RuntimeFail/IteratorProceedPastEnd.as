@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Proceed after the last element throws Iterator out of bounds.
- * @topic Containers
- *
- * IteratorProceedPastEnd
+ * @topic Containers, TArray, GameHost, RuntimeFail
  */
+
 /**
  * @begin IteratorProceedPastEnd
  * @summary Proceed after the last element throws Iterator out of bounds.
- * @topic Containers
  */
 int IteratorProceedPastEnd()
 {

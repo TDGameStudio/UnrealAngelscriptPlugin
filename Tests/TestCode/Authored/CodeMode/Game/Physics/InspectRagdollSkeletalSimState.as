@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audits active skeletal mesh ragdolls for awake state, bone count cost, and off-screen physics budget waste.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:PhysicsRuntime
- *
- * inspect-ragdoll-skeletal-sim-state
+ * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsRuntime
  */
+
 /**
  * @begin inspect-ragdoll-skeletal-sim-state
  * @summary Scans all USkeletalMeshComponent instances simulating physics to report awake counts, render visibility, and root velocity.

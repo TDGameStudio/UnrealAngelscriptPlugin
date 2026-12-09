@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Identifies expensive pure K2Nodes whose output pins fan out to three or more impure consumers, causing redundant re-evaluation.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:BPGraph
- *
- * detect-pure-node-fanout-anti-pattern
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
+
 /**
  * @begin detect-pure-node-fanout-anti-pattern
  * @summary Audits pure UK2Node_CallFunction nodes with high outgoing pin fan-out to catch repeated execution of uncached pure expressions.

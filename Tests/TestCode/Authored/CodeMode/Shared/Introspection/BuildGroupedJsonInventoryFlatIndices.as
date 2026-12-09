@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Groups registered UClass entries by outer package using flat intrusive index arrays (no nested containers) to build a structured JSON inventory.
- * @topic CodeMode
- * @topic CodeModeBind
- * @topic Status:SupportedNow
- * @topic Fixture:SharedOnly
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EngineIntrospection
- *
- * build-grouped-json-inventory-flat-indices
+ * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EngineIntrospection
  */
+
 /**
  * @begin build-grouped-json-inventory-flat-indices
  * @summary Uses head and next index arrays to group UClass names under their outer package without nested TArray or TMap containers.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits loaded runtime streaming sublevels for actor count spikes, tickable actor density, and resident package memory hotspots.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:LevelStreaming
- *
- * check-sublevel-actor-count-and-memory-hotspots
+ * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:LevelStreaming
  */
+
 /**
  * @begin check-sublevel-actor-count-and-memory-hotspots
  * @summary Queries ULevel internal actor arrays and memory budgets via LevelStreamingDebug to rank heaviest loaded runtime sublevels.

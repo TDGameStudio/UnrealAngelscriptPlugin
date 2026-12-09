@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits Control Rig Blueprint URigHierarchy controls for naming suffix conventions, gizmo shapes, and non-zero default scale.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-c-rig-control-naming-shape-conventions
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-c-rig-control-naming-shape-conventions
  * @summary Iterates ERigElementType::Control elements in UControlRigBlueprint URigHierarchy to enforce _ctrl naming and valid shape settings.

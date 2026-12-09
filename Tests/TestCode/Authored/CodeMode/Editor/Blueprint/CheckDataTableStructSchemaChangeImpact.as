@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits DataTables bound to a UserDefinedStruct before schema edits and exports pre-migration JSON backups of affected rows.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- * @topic Cap:AssetRegistry
- *
- * check-data-table-struct-schema-change-impact
+ * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:AssetRegistry
  */
+
 /**
  * @begin check-data-table-struct-schema-change-impact
  * @summary Locates all DataTables referencing a target UserDefinedStruct, counts populated rows on deprecated columns, and writes pre-migration backups.

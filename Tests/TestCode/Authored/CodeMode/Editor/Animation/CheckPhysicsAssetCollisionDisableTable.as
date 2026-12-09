@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Audits PhysicsAsset collision disable tables to ensure constrained adjacent rigid bodies disable self-collision.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:AnimAudioNiagara
- *
- * check-physics-asset-collision-disable-table
+ * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
+
 /**
  * @begin check-physics-asset-collision-disable-table
  * @summary Cross-checks every UPhysicsConstraintTemplate body pair against UPhysicsAsset::IsCollisionEnabled to catch ragdoll self-collision explosions.

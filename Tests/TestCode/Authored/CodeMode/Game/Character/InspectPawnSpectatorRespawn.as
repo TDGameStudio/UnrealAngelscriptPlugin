@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Detect players stuck in spectator limbo or possessing hidden/collision-disabled pawns during respawn transitions.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:GameplayFramework
- *
- * inspect-pawn-spectator-respawn
+ * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:GameplayFramework
  */
+
 /**
  * @begin inspect-pawn-spectator-respawn
  * @summary Cross-checks APlayerController, APlayerState spectator flags, and possessed pawn visibility/collision to catch broken respawn transitions.

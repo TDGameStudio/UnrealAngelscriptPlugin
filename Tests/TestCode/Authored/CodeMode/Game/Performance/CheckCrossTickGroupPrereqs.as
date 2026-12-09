@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detect FTickFunction prerequisites that cross ETickingGroup boundaries and force tick group demotion across physics barriers.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:PendingBind
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:RuntimeDeepDebug
- *
- * check-cross-tick-group-prereqs
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
+
 /**
  * @begin check-cross-tick-group-prereqs
  * @summary Inspects prerequisite edges in FTickTaskManager and flags dependent functions whose prerequisite lives in a later ETickingGroup.

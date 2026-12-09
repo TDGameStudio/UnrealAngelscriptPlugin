@@ -1,14 +1,11 @@
 /**
- * @version v1
  * @summary Nested TArray of TSet as a UPROPERTY is rejected.
- * @topic Containers
- *
- * OfSetsProperty
+ * @topic Containers, TArray, GameHost, CompileFail
  */
+
 /**
  * @begin OfSetsProperty
  * @summary Nested TArray of TSet as a UPROPERTY is rejected.
- * @topic Containers
  */
 UCLASS()
 class UTArrayOfSetsPropertyReject : UObject

@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Traverses attached actor hierarchies via GetAttachedActors to report top-level parent actors, total descendants, and tree depth.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * inspect-attached-actor-trees
+ * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin inspect-attached-actor-trees
  * @summary Finds root actors that own attached child actors, measures direct and recursive descendant counts via GetAttachedActors, and logs top hierarchies.

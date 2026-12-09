@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Verifies consistency between ForceNoPrecomputedLighting and placed static lights or lightmass volumes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:FPropertyBridge
- * @topic Cap:LightingBake
- *
- * validate-force-no-precomp-lighting-checks
+ * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:LightingBake
  */
+
 /**
  * @begin validate-force-no-precomp-lighting-checks
  * @summary Detects contradictory lighting setups where bForceNoPrecomputedLighting is enabled alongside static lights or LightmassImportanceVolumes.

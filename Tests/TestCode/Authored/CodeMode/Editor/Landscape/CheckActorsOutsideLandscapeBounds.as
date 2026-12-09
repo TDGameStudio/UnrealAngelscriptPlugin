@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Computes the combined XY footprint of all landscape proxies and flags placed actors sitting outside the playable terrain envelope.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ActorScene
- *
- * check-actors-outside-landscape-bounds
+ * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
+
 /**
  * @begin check-actors-outside-landscape-bounds
  * @summary Aggregates ALandscapeProxy component bounds into a world XY rectangle with a safety margin and reports AStaticMeshActor instances located outside the playable envelope.

@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects high-resolution textures filled with a single uniform color via FTextureSource::LockMipReadOnly that should be replaced by material parameters.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:TexturePixelInspect
- *
- * detect-constant-color-dummy-textures
+ * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
  */
+
 /**
  * @begin detect-constant-color-dummy-textures
  * @summary Locks mip 0 on Texture2D assets >= 256px and flags uniform single-color textures wasting texture samplers and VRAM.

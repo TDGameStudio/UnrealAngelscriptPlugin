@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Inspects UFactory and custom scriptable factory CDOs to catch factories with null or abstract SupportedClass definitions or broken create/import flags.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorSceneLevel
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:ImportPipeline
- *
- * check-script-factory-def-settings-auto-flags
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ImportPipeline
  */
+
 /**
  * @begin check-script-factory-def-settings-auto-flags
  * @summary Iterates all concrete UFactory subclasses and validates SupportedClass, bCreateNew, bEditorImport, and bEditAfterNew invariants on each factory CDO.

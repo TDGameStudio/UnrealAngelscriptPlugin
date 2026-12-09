@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Animates CineCameraComponent focal length and manual focus distance tracks in a LevelSequence to perform a foreground-to-background rack focus.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorHybrid
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:SequencerPipeline
- * @topic Cap:ClangAutoBind
- *
- * animate-cine-camera-focal-length-and-rack-focus
+ * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
+
 /**
  * @begin animate-cine-camera-focal-length-and-rack-focus
  * @summary Adds CurrentFocalLength and FocusSettings.ManualFocusDistance float tracks on a bound UCineCameraComponent and keyframes a 50mm-to-85mm rack focus pull.

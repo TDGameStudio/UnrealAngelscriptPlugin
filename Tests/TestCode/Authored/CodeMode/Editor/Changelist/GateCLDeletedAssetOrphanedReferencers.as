@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Detects surviving non-deleted assets that still reference packages marked for deletion in the active changelist.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:EditorWorkflow
- * @topic Cap:ClangAutoBind
- *
- * gate-cl-deleted-asset-orphaned-referencers
+ * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:ClangAutoBind
  */
+
 /**
  * @begin gate-cl-deleted-asset-orphaned-referencers
  * @summary Collects files marked for delete in the active changelist and queries 3-arg IAssetRegistry::GetReferencers to catch dangling consumers.

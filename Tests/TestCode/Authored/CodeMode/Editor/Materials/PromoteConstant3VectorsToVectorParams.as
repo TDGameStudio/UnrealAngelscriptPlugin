@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Auto-promotes hardcoded Constant3Vector nodes wired into BaseColor or EmissiveColor into named VectorParameter nodes.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:Mutate
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:MaterialEditing
- *
- * promote-constant3-vectors-to-vector-params
+ * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
+
 /**
  * @begin promote-constant3-vectors-to-vector-params
  * @summary Replaces UMaterialExpressionConstant3Vector nodes directly driving MP_BaseColor or MP_EmissiveColor with grouped VectorParameter nodes.

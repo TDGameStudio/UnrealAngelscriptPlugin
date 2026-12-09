@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Dynamically scale Lumen Reflections and Screen Probe Gather downsample factors based on runtime frame budget.
- * @topic CodeMode
- * @topic CodeModeGame
- * @topic Status:SupportedNow
- * @topic Fixture:RuntimeGameWorld
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:RuntimeCVar
- *
- * scale-lumen-reflections-quality-by-frame-time
+ * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:RuntimeCVar
  */
+
 /**
  * @begin scale-lumen-reflections-quality-by-frame-time
  * @summary Adjusts Lumen reflection roughness cutoffs and probe gather downsampling console variables when frame time exceeds 16.67ms.

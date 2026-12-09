@@ -1,16 +1,8 @@
 /**
- * @version v1
  * @summary Audit UWidgetSwitcher instances across UUserWidget trees for empty switchers, out-of-range active indices, and collapsed default pages.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:SupportedNow
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:UMGTreeInspect
- *
- * check-widget-switcher-active-index-bounds
+ * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect
  */
+
 /**
  * @begin check-widget-switcher-active-index-bounds
  * @summary Validates UWidgetSwitcher child counts and active index defaults across WidgetBlueprint CDOs.

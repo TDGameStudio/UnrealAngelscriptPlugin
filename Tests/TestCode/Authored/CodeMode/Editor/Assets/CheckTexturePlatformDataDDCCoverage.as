@@ -1,17 +1,8 @@
 /**
- * @version v1
  * @summary Checks UTexture platform-data DDC key residency across target cook platforms to identify textures that will stall cook with expensive compression.
- * @topic CodeMode
- * @topic CodeModeEditor
- * @topic Status:PendingBind
- * @topic Fixture:EditorAssetSandbox
- * @topic Access:ReadOnly
- * @topic ExpectedOutcome:ExecPassed
- * @topic Cap:ClangAutoBind
- * @topic Cap:DerivedDataCache
- *
- * check-texture-platform-data-ddc-coverage
+ * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DerivedDataCache
  */
+
 /**
  * @begin check-texture-platform-data-ddc-coverage
  * @summary Queries texture derived-data keys for Windows, PS5, and Android_ASTC across /Game/Textures to report cold cook compression candidates per platform.
