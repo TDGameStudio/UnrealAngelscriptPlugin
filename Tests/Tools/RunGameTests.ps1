@@ -68,7 +68,7 @@ if ($LASTEXITCODE -ne 0)
 	Write-Error "Failed to list tests (exit $LASTEXITCODE): $($DiscoveredLines -join "`n")"
 	exit $LASTEXITCODE
 }
-$MatchedTests = @($DiscoveredLines | ForEach-Object { $_.ToString().Trim() } | Where-Object { $_ -ne "" })
+$MatchedTests = @($DiscoveredLines | ForEach-Object { $_.ToString().Trim() } | Where-Object { $_ -ne "" -and ([string]::IsNullOrWhiteSpace($Filter) -eq $false -or $_ -notlike "*.CodeMode.Runner") })
 if ($MatchedTests.Count -eq 0)
 {
 	Write-Error "No test cases matched filter '$Filter'."

@@ -150,7 +150,7 @@ UCLASS() class UTickFlagBoundary:UActorComponent
   PrimaryComponentTick.bCanEverTick=true;
  }
 }
-)AS"),{TEXT("unresolved-reference:PrimaryComponentTick"),TEXT("unresolved-member:bCanEverTick")},false);
+)AS"),{TEXT("unresolved-member:bCanEverTick")},false);
         return Original&&Flag;
     }
     bool ExpectUnsupportedNativeComponentCallbacks(FAutomationTestBase& Test,const TCHAR* ModuleName)

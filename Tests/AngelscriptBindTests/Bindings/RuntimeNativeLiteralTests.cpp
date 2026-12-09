@@ -65,8 +65,11 @@ struct FNativeLiteralFixture
 
 namespace PreprocessorTestHelpers
 {
-    static constexpr const TCHAR* RetiredLiteralAssetDiagnostic =
-        TEXT("Literal asset syntax ('asset <Name> of <Class>') has been retired; use UDataAsset assets instead.");
+    static bool HasRetiredLiteralAssetDiagnostic(const FString& Diagnostic)
+    {
+        return Diagnostic.Contains(TEXT("asset-syntax-removed"))
+            || Diagnostic.Contains(TEXT("'asset' syntax was removed"));
+    }
 
     struct FFixtureFile
     {
@@ -110,14 +113,16 @@ namespace PreprocessorTestHelpers
     FAngelscriptModuleDesc* AssertModuleExists(FAutomationTestBase& Test, const FResult& R, const FString& Name)
     { auto* M = R.FindModule(Name); Test.TestNotNull(*FString::Printf(TEXT("Module '%s' should exist"), *Name), M); return M; }
 
-    bool AssertNoLiteralExpansion(FAutomationTestBase& Test, const FString& Source, const FString& FileName, const FString& AssetName)
+    bool AssertNoLiteralExpansion(FAutomationTestBase& Test, const FString& Source, const FString& FileName, const FString& AssetName, bool bExpectPreprocessSuccess = true)
     {
         FNativeLiteralFixture Owner(Test);
         if (!Test.TestTrue(TEXT("Boundary preprocessing has a real Runtime owner"), Owner.Bootstrap())) return false;
         FAngelscriptEngineScope Scope(*Owner.Context());
         FFixtureFile File(FileName, Source);
         const auto Session = RunPreprocessSession(*Owner.Context(), File);
-        bool Good = Test.TestTrue(TEXT("Unsupported literal syntax survives preprocessing for compiler rejection"), Session.Result.bSuccess);
+        bool Good = bExpectPreprocessSuccess
+            ? Test.TestTrue(TEXT("Function-body literal syntax survives declaration pass for body-stage rejection"), Session.Result.bSuccess)
+            : Test.TestFalse(TEXT("Declaration-scope retired literal syntax is rejected during single-pass declaration collection"), Session.Result.bSuccess);
         Good &= Test.TestEqual(TEXT("Boundary preprocessing has one module"), Session.Result.Modules.Num(), 1);
         if (Session.Result.Modules.Num() != 1) return false;
         const auto& Module = Session.Result.Modules[0].Get();
@@ -139,7 +144,7 @@ struct FBindFixture_RuntimeNativeLiteralTests_NativeLiterals_0 : ::AngelscriptBi
             const bool bCompiled = Fixture.Load(TEXT("asset MyAsset of UObject {}\n"), TEXT("ASRetiredSingleLine.as"));
             ASSERT_THAT(IsFalse(bCompiled, TEXT("Single-line retired literal asset declaration must fail compilation")));
             ASSERT_THAT(AreEqual(EAngelscriptEngineState::Failed, Fixture.Runtime.GetState()));
-            ASSERT_THAT(IsTrue(Fixture.Runtime.GetDiagnostic().Contains(RetiredLiteralAssetDiagnostic),
+            ASSERT_THAT(IsTrue(HasRetiredLiteralAssetDiagnostic(Fixture.Runtime.GetDiagnostic()),
                 TEXT("Diagnostic must report literal asset retirement")));
             ASSERT_THAT(AreEqual(0, Fixture.Runtime.GetPublishedModuleCount()));
         }
@@ -150,7 +155,7 @@ struct FBindFixture_RuntimeNativeLiteralTests_NativeLiterals_0 : ::AngelscriptBi
             const bool bCompiled = Fixture.Load(TEXT("asset PreviewAsset of UObject\n{\n}\n"), TEXT("ASRetiredMultiLine.as"));
             ASSERT_THAT(IsFalse(bCompiled, TEXT("Multi-line retired literal asset declaration must fail compilation")));
             ASSERT_THAT(AreEqual(EAngelscriptEngineState::Failed, Fixture.Runtime.GetState()));
-            ASSERT_THAT(IsTrue(Fixture.Runtime.GetDiagnostic().Contains(RetiredLiteralAssetDiagnostic),
+            ASSERT_THAT(IsTrue(HasRetiredLiteralAssetDiagnostic(Fixture.Runtime.GetDiagnostic()),
                 TEXT("Diagnostic must report literal asset retirement")));
             ASSERT_THAT(AreEqual(0, Fixture.Runtime.GetPublishedModuleCount()));
         }
@@ -161,7 +166,7 @@ struct FBindFixture_RuntimeNativeLiteralTests_NativeLiterals_0 : ::AngelscriptBi
             const bool bCompiled = Fixture.Load(TEXT("namespace Foo\n{\n\tasset NsAsset of UObject {}\n}\n"), TEXT("ASRetiredNamespace.as"));
             ASSERT_THAT(IsFalse(bCompiled, TEXT("Namespace-scoped retired literal asset declaration must fail compilation")));
             ASSERT_THAT(AreEqual(EAngelscriptEngineState::Failed, Fixture.Runtime.GetState()));
-            ASSERT_THAT(IsTrue(Fixture.Runtime.GetDiagnostic().Contains(RetiredLiteralAssetDiagnostic),
+            ASSERT_THAT(IsTrue(HasRetiredLiteralAssetDiagnostic(Fixture.Runtime.GetDiagnostic()),
                 TEXT("Diagnostic must report literal asset retirement")));
             ASSERT_THAT(AreEqual(0, Fixture.Runtime.GetPublishedModuleCount()));
         }
@@ -306,7 +311,7 @@ int Entry()
         using namespace PreprocessorTestHelpers;
         const FString Source = TEXT("UCLASS()\nclass UMissingTypeAssetOwner : UObject\n{\n\tasset BrokenAsset of\n}\n");
 
-        const bool NoExpansion = AssertNoLiteralExpansion(*TestRunner, Source, TEXT("ASLiteralAssetMissingType.as"), TEXT("BrokenAsset"));
+        const bool NoExpansion = AssertNoLiteralExpansion(*TestRunner, Source, TEXT("ASLiteralAssetMissingType.as"), TEXT("BrokenAsset"), /*bExpectPreprocessSuccess=*/ false);
 
         FNativeLiteralFixture Fixture(*TestRunner);
         const bool bCompiled = Fixture.Load(Source, TEXT("ASLiteralAssetMissingType.as"));

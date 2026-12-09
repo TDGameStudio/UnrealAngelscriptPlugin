@@ -168,6 +168,10 @@ TEST_CASE("AngelscriptBind.AuthoredUnrealApi.ExecutePositiveSuites", "[Bindings]
 	int32 ExecutedPositiveCases = 0;
 	for (const AngelscriptTest::FAngelscriptTestFileMeta& FileMeta : Files)
 	{
+		if (FileMeta.Topics.Contains(TEXT("CompileFail")) || FileMeta.Topics.Contains(TEXT("RuntimeFail")))
+		{
+			continue;
+		}
 		if (!FileFilter.IsEmpty() && !FileMeta.Tag.Contains(FileFilter))
 		{
 			continue;

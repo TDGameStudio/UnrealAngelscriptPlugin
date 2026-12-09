@@ -88,37 +88,29 @@ struct FBindFixture_RuntimeContainerAdvancedTests_ContainerAdvanced_0 : ::Angels
 				// Pass by value (copy)
 				int SumByValue(TArray<int> Arr)
 				{
-					Print("=== SumByValue ===");
 					int Sum = 0;
 					for (int Val : Arr)
 						Sum += Val;
-					Print("Sum: " + Sum);
 					return Sum;
 				}
 
 				// Pass by reference (can modify)
 				void ModifyByRef(TArray<int>& Arr)
 				{
-					Print("=== ModifyByRef ===");
-					Print("Before: " + Arr.Num());
 					Arr.Add(999);
-					Print("After: " + Arr.Num());
 				}
 
 				// Out parameter
 				void FillOut(TArray<int>& Result)
 				{
-					Print("=== FillOut ===");
 					Result.Add(100);
 					Result.Add(200);
 					Result.Add(300);
-					Print("Filled with " + Result.Num() + " elements");
 				}
 
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("=== Container as Parameter Test ===");
 
 					// Test by value
 					TArray<int> Values;
@@ -126,7 +118,6 @@ struct FBindFixture_RuntimeContainerAdvancedTests_ContainerAdvanced_0 : ::Angels
 					Values.Add(2);
 					Values.Add(3);
 					ResultByValue = SumByValue(Values);
-					Print("Original array still: " + Values.Num());
 
 					// Test by reference
 					TArray<int> RefArray;
@@ -164,38 +155,31 @@ struct FBindFixture_RuntimeContainerAdvancedTests_ContainerAdvanced_0 : ::Angels
 				// Return TArray
 				TArray<int> MakeArray()
 				{
-					Print("=== MakeArray ===");
 					TArray<int> Result;
 					Result.Add(10);
 					Result.Add(20);
 					Result.Add(30);
-					Print("Created array with " + Result.Num() + " elements");
 					return Result;
 				}
 
 				// Return TMap
 				TMap<int, FString> MakeMap()
 				{
-					Print("=== MakeMap ===");
 					TMap<int, FString> Result;
 					Result.Add(1, "One");
 					Result.Add(2, "Two");
-					Print("Created map with " + Result.Num() + " entries");
 					return Result;
 				}
 
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("=== Container as Return Value Test ===");
 
 					TArray<int> MyArray = MakeArray();
 					ArraySize = MyArray.Num();
-					Print("Received array size: " + ArraySize);
 
 					TMap<int, FString> MyMap = MakeMap();
 					MapSize = MyMap.Num();
-					Print("Received map size: " + MapSize);
 				}
 			}
 			)AS");
@@ -540,32 +524,27 @@ struct FBindFixture_RuntimeContainerAdvancedTests_ContainerAdvanced_0 : ::Angels
 
 				void ProcessLocalArray()
 				{
-					Print("=== ProcessLocalArray ===");
 					// Local container (not UPROPERTY)
 					TArray<int> LocalArray;
 					LocalArray.Add(100);
 					LocalArray.Add(200);
 					LocalArray.Add(300);
-					Print("Local array size: " + LocalArray.Num());
 					LocalArrayResult = LocalArray.Num();
 				}
 
 				void UseTempMap()
 				{
-					Print("=== UseTempMap ===");
 					// Temporary container
 					TMap<int, int> TempMap;
 					TempMap.Add(1, 10);
 					TempMap.Add(2, 20);
 					TempMapResult = TempMap.Num();
-					Print("Temp map size: " + TempMapResult);
 					// Map goes out of scope here
 				}
 
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("=== Non-UPROPERTY Containers Test ===");
 					ProcessLocalArray();
 					UseTempMap();
 				}

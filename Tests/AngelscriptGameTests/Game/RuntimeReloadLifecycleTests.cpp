@@ -270,13 +270,13 @@ public:
 				void BeginPlay()
 				{
 					BeginPlayCount += 1;
-					Log(FName("HotReloadLifecycleTests"), "V1 BeginPlay Count=" + BeginPlayCount + " PersistentCounter=" + PersistentCounter);
+					UE_LOGFMT(HotReloadLifecycleTests, Log, "V1 BeginPlay Count={0} PersistentCounter={1}", BeginPlayCount, PersistentCounter);
 				}
 
 				UFUNCTION()
 				int GetValue()
 				{
-					Log(FName("HotReloadLifecycleTests"), "V1 GetValue PersistentCounter=" + PersistentCounter);
+					UE_LOGFMT(HotReloadLifecycleTests, Log, "V1 GetValue PersistentCounter={0}", PersistentCounter);
 					return PersistentCounter;
 				}
 			}
@@ -296,14 +296,14 @@ public:
 				void BeginPlay()
 				{
 					BeginPlayCount += 1;
-					Log(FName("HotReloadLifecycleTests"), "V2 BeginPlay Count=" + BeginPlayCount + " PersistentCounter=" + PersistentCounter);
+					UE_LOGFMT(HotReloadLifecycleTests, Log, "V2 BeginPlay Count={0} PersistentCounter={1}", BeginPlayCount, PersistentCounter);
 				}
 
 				UFUNCTION()
 				int GetValue()
 				{
 					int Result = PersistentCounter + 1;
-					Log(FName("HotReloadLifecycleTests"), "V2 GetValue PersistentCounter=" + PersistentCounter + " Result=" + Result);
+					UE_LOGFMT(HotReloadLifecycleTests, Log, "V2 GetValue PersistentCounter={0} Result={1}", PersistentCounter, Result);
 					return Result;
 				}
 			}

@@ -162,7 +162,7 @@ public:
 				}
 
 				UWorld CurrentWorld = GetCurrentWorld();
-				if (CurrentWorld == null)
+				if (CurrentWorld == nullptr)
 				{
 					return MismatchMask | 2 | 4 | 8 | 16 | 32 | 64;
 				}

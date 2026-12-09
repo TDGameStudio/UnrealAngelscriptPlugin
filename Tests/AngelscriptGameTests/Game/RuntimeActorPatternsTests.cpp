@@ -60,7 +60,7 @@ namespace AngelscriptGameTests_Game_RuntimeActorPatternsTests
 		};
 
 		const FString Script = TEXT(
-			"mixin void ScaleActorUniform(AActor Actor, float64 Factor) {\n"
+			"void ScaleActorUniform(AActor Actor, float64 Factor) {\n"
 			"    Actor.SetActorScale3D(FVector(Factor, Factor, Factor));\n"
 			"}\n"
 			"class ABasePatternActor : AActor {\n"
@@ -78,7 +78,7 @@ namespace AngelscriptGameTests_Game_RuntimeActorPatternsTests
 			"    UFUNCTION(BlueprintOverride) void BeginPlay() {\n"
 			"        Super::BeginPlay();\n"
 			"        DerivedReady = BaseReady + 25;\n"
-			"        ScaleActorUniform(3.0);\n"
+			"        ScaleActorUniform(this, 3.0);\n"
 			"    }\n"
 			"    UFUNCTION() int VerifyAll() {\n"
 			"        if (RootScene == nullptr || ChildScene == nullptr) return -1;\n"
@@ -109,7 +109,7 @@ namespace AngelscriptGameTests_Game_RuntimeActorPatternsTests
 
 		ASSERT_THAT(AreEqual(10, ReadIntProp(Actor, TEXT("BaseReady"))));
 		ASSERT_THAT(AreEqual(35, ReadIntProp(Actor, TEXT("DerivedReady"))));
-		// Verify the script mixin mutated the real UE AActor scale
+		// Verify the script helper mutated the real UE AActor scale
 		const FVector Scale = Actor->GetActorScale3D();
 		ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(Scale.X, 3.0, 0.01)));
 		ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(Scale.Z, 3.0, 0.01)));

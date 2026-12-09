@@ -777,25 +777,25 @@ struct FBindFixture_RuntimeOptionalBindingTests_OptionalBindings_0 : ::Angelscri
 			{
 				TOptional<int> OInt;
 				OInt.Set(42);
-				Log("OptLog TOptional<int> set: " + OInt.GetValue());
+				UE_LOGFMT(LogAngelscript, Log, "{}", "OptLog TOptional<int> set: " + OInt.GetValue());
 
 				TOptional<int> OEmpty;
-				Log("OptLog TOptional<int> empty IsSet: " + OEmpty.IsSet());
+				UE_LOGFMT(LogAngelscript, Log, "{}", "OptLog TOptional<int> empty IsSet: " + OEmpty.IsSet());
 
 				TOptional<FString> OStr(FString("Hello"));
-				Log("OptLog TOptional<FString>: " + OStr.GetValue());
+				UE_LOGFMT(LogAngelscript, Log, "{}", "OptLog TOptional<FString>: " + OStr.GetValue());
 
 				TOptional<FName> OName(FName("TestName"));
-				Log("OptLog TOptional<FName>: " + OName.GetValue());
+				UE_LOGFMT(LogAngelscript, Log, "{}", "OptLog TOptional<FName>: " + OName.GetValue());
 
 				TOptional<float> OFloat(3.14f);
-				Log("OptLog TOptional<float>: " + OFloat.GetValue());
+				UE_LOGFMT(LogAngelscript, Log, "{}", "OptLog TOptional<float>: " + OFloat.GetValue());
 
 				TOptional<bool> OBool(true);
-				Log("OptLog TOptional<bool>: " + OBool.GetValue());
+				UE_LOGFMT(LogAngelscript, Log, "{}", "OptLog TOptional<bool>: " + OBool.GetValue());
 
 				TOptional<FVector> OVec(FVector(1, 2, 3));
-				Log("OptLog TOptional<FVector>: " + OVec.GetValue());
+				UE_LOGFMT(LogAngelscript, Log, "{}", "OptLog TOptional<FVector>: " + OVec.GetValue());
 
 				return 1;
 			}

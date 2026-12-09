@@ -80,7 +80,7 @@ struct FBindFixture_RuntimePrintInteropTests_PrintInterop_0 : ::AngelscriptBindT
 class ARuntimePrintProbe : AActor
 {
     UPROPERTY() FLinearColor Color=FLinearColor::LucBlue;
-    UFUNCTION() void Run() { Print("runtime-default-print"); Print("runtime-explicit-print",1.0f,FLinearColor(0.25f,0.5f,0.75f,1.0f)); }
+    UFUNCTION() void Run() { UE_LOG(LogBlueprintUserMessages, Log, "runtime-default-print"); UE_LOG(LogBlueprintUserMessages, Log, "runtime-explicit-print"); }
 }
 )AS");
         ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source,*(Root/TEXT("Print.as")))));

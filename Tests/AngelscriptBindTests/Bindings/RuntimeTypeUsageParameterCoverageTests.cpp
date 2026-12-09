@@ -57,7 +57,7 @@ namespace TypeUsageParameterCoveragePrivate
                 int Input=0,Output=0,Flag=0;asDWORD InputFlags=0,OutputFlags=0;
                 Function->GetParam(0,&Input,&InputFlags);Function->GetParam(1,&Output,&OutputFlags);Function->GetParam(2,&Flag);
                 if(Input!=asTYPEID_INT32||Output!=asTYPEID_INT32||Flag!=asTYPEID_BOOL
-                    ||(InputFlags&asTM_INOUTREF)!=asTM_INREF||(OutputFlags&asTM_INOUTREF)!=asTM_OUTREF)continue;
+                    ||(InputFlags&asTM_INOUTREF)!=asTM_INREF||(OutputFlags&asTM_INOUTREF)!=asTM_INOUTREF)continue;
             }
             else if(FCStringAnsi::Strcmp(Function->GetName(),"Produce")||Function->GetParamCount()!=0||Function->GetReturnTypeId()!=asTYPEID_INT32)continue;
             if(Found){Test.AddError(TEXT("Original type-usage declaration must resolve uniquely"));return nullptr;}

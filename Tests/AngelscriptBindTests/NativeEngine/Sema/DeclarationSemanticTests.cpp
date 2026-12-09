@@ -344,7 +344,7 @@ TEST_CASE("AngelscriptBind.NativeEngine.DeclarationsMaintainedSyntax.PrimitiveAl
 
 		void CallableTypeSyntaxRetainsQualificationModifiersAndExactLocations()
 		{
-			FSessionRun Run({{TEXT("Syntax.as"), TEXT("DECLARE_DELEGATE_RetVal_TwoParams(const ::Game::Payload@, Convert, const Game::Payload&in, int&out);")}});
+			FSessionRun Run({{TEXT("Syntax.as"), TEXT("DECLARE_DELEGATE_RetVal_TwoParams(const ::Game::Payload@, Convert, const Game::Payload&, int&);")}});
 			Run.Session->CloseDeclarationBarrier();
 			const auto* Decl = AS_NAMESPACE_QUALIFIER dyn_cast<AS_NAMESPACE_QUALIFIER asCDelegateDecl>(Run.Session->GetTranslationUnit()->GetDecls()[0]);
 			ASSERT_THAT(IsNotNull(Decl));
@@ -356,14 +356,14 @@ TEST_CASE("AngelscriptBind.NativeEngine.DeclarationsMaintainedSyntax.PrimitiveAl
 			ASSERT_THAT(AreEqual(FString(TEXT("const ::Game::Payload@")), Run.SourceText(Return.Range)));
 			ASSERT_THAT(AreEqual(2, Decl->GetParameters().Num()));
 			ASSERT_THAT(AreEqual(AS_NAMESPACE_QUALIFIER asETypeReferenceDirection::In, Decl->GetParameters()[0]->GetTypeSyntax().Reference));
-			ASSERT_THAT(AreEqual(AS_NAMESPACE_QUALIFIER asETypeReferenceDirection::Out, Decl->GetParameters()[1]->GetTypeSyntax().Reference));
-			ASSERT_THAT(AreEqual(FString(TEXT("int&out")), Run.SourceText(Decl->GetParameters()[1]->GetTypeSyntax().Range)));
+			ASSERT_THAT(AreEqual(AS_NAMESPACE_QUALIFIER asETypeReferenceDirection::InOut, Decl->GetParameters()[1]->GetTypeSyntax().Reference));
+			ASSERT_THAT(AreEqual(FString(TEXT("int&")), Run.SourceText(Decl->GetParameters()[1]->GetTypeSyntax().Range)));
 		}
 
 		void CallableForwardTypesResolveToQualifiedSignatureWithoutEngine()
 		{
 			FSessionRun Run({
-				{TEXT("A.as"), TEXT("namespace Game { DECLARE_DELEGATE_RetVal_TwoParams(const Payload@, Make, const Payload&in, int&out); }")},
+				{TEXT("A.as"), TEXT("namespace Game { DECLARE_DELEGATE_RetVal_TwoParams(const Payload@, Make, const Payload&, int&); }")},
 				{TEXT("Z.as"), TEXT("namespace Game { class Payload {}; }")}});
 			Run.Session->CloseDeclarationBarrier();
 			ASSERT_THAT(IsTrue(Run.Session->ResolveDeclarations(1)));
@@ -637,7 +637,7 @@ TEST_CASE("AngelscriptBind.NativeEngine.DeclarationsMaintainedSyntax.PrimitiveAl
 		{
 			TArray<AS_NAMESPACE_QUALIFIER asSCollectedDeclarationDescription> Collected;
 			{
-				FSessionRun Run({{TEXT("Host.as"), TEXT("DECLARE_DYNAMIC_DELEGATE_RetVal_OneParam(Payload@, Build, const Payload&in, Input); class Payload {};")}});
+				FSessionRun Run({{TEXT("Host.as"), TEXT("DECLARE_DYNAMIC_DELEGATE_RetVal_OneParam(Payload@, Build, const Payload&, Input); class Payload {};")}});
 				AS_NAMESPACE_QUALIFIER FAngelscriptDescriptorConsumer Consumer;
 				ASSERT_THAT(IsFalse(Consumer.Collect(*Run.Session, Run.SourceManager, Collected)));
 				Run.Session->CloseDeclarationBarrier();
@@ -821,8 +821,8 @@ TEST_CASE("AngelscriptBind.NativeEngine.DeclarationsLanguageForms.CallableTraver
 		void EquivalentNamesAndSourceMovesReuseFunctionIdentity()
 		{
 			auto Owner = MakeShared<AS_NAMESPACE_QUALIFIER asCTypeContext, ESPMode::ThreadSafe>();
-			FSessionRun First({{TEXT("Old.as"), TEXT("namespace Game { class Payload {}; int Read(const Payload&in Value) { return 1; } }")}}, {}, Owner);
-			FSessionRun Second({{TEXT("Moved.as"), TEXT("namespace Game { int Read(const ::Game::Payload&in Renamed) { return 99; } class Payload {}; }")}}, {}, Owner);
+			FSessionRun First({{TEXT("Old.as"), TEXT("namespace Game { class Payload {}; int Read(const Payload& Value) { return 1; } }")}}, {}, Owner);
+			FSessionRun Second({{TEXT("Moved.as"), TEXT("namespace Game { int Read(const ::Game::Payload& Renamed) { return 99; } class Payload {}; }")}}, {}, Owner);
 			First.Session->CloseDeclarationBarrier(); Second.Session->CloseDeclarationBarrier();
 			ASSERT_THAT(IsTrue(First.Session->ResolveDeclarations(1)));
 			ASSERT_THAT(IsTrue(Second.Session->ResolveDeclarations(4)));
@@ -838,24 +838,24 @@ TEST_CASE("AngelscriptBind.NativeEngine.DeclarationsLanguageForms.CallableTraver
 
 		void OrdinaryDeclarationsRetainStructuredQualifiedTypeLocations()
 		{
-			FSessionRun Run({{TEXT("Qualified.as"), TEXT("class Payload {}; const ::Payload@ Fetch(const Payload&in Input, int&out Count); const Payload@ Cached;")}});
+			FSessionRun Run({{TEXT("Qualified.as"), TEXT("class Payload {}; const ::Payload@ Fetch(const Payload& Input, int& Count); const Payload@ Cached;")}});
 			Run.Session->CloseDeclarationBarrier();
 			ASSERT_THAT(IsTrue(Run.Session->ResolveDeclarations(1)));
 			const auto* Function = AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCFunctionDecl>(Run.Session->Lookup(TEXT("Fetch"))[0]);
 			ASSERT_THAT(AreEqual(FString(TEXT("const ::Payload@")), Run.SourceText(Function->GetReturnTypeSyntax().Range)));
 			ASSERT_THAT(IsTrue(Function->GetResolvedSignature()->GetReturnType().IsConst()));
 			ASSERT_THAT(IsTrue(Function->GetResolvedSignature()->GetReturnType().IsHandle()));
-			ASSERT_THAT(AreEqual(AS_NAMESPACE_QUALIFIER asETypeReferenceDirection::Out, Function->GetParameters()[1]->GetTypeSyntax().Reference));
+			ASSERT_THAT(AreEqual(AS_NAMESPACE_QUALIFIER asETypeReferenceDirection::InOut, Function->GetParameters()[1]->GetTypeSyntax().Reference));
 			const auto* Variable = AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCVarDecl>(Run.Session->Lookup(TEXT("Cached"))[0]);
 			ASSERT_THAT(IsTrue(Variable->GetResolvedQualType().IsConst() && Variable->GetResolvedQualType().IsHandle()));
 		}
 
 		void PassingModesCreateDistinctOverloadsAndCallableTypeUses()
 		{
-			FSessionRun Run({{TEXT("Modes.as"), TEXT("void F(int Value); void F(int&in Input); void F(int&out Output); void F(int&inout Both);")}});
+			FSessionRun Run({{TEXT("Modes.as"), TEXT("void F(int Value); void F(const int& Input); void F(int& Both);")}});
 			Run.Session->CloseDeclarationBarrier(); ASSERT_THAT(IsTrue(Run.Session->ResolveDeclarations(1)));
 			const auto Found = Run.Session->Lookup(TEXT("F"));
-			ASSERT_THAT(AreEqual(4, Found.Num()));
+			ASSERT_THAT(AreEqual(3, Found.Num()));
 			TSet<AS_NAMESPACE_QUALIFIER asSStableKey> Functions, Signatures;
 			TSet<uint8> Modes;
 			auto& Registry = Run.Session->GetASTContext().GetTypeContext()->GetIdentityRegistry();
@@ -868,7 +868,7 @@ TEST_CASE("AngelscriptBind.NativeEngine.DeclarationsLanguageForms.CallableTraver
 				Functions.Add(Function->GetStableIdentity()); Signatures.Add(Function->GetResolvedSignature()->GetStableIdentity());
 				Modes.Add(static_cast<uint8>(Descriptor.Parameters[0].PassingMode));
 			}
-			ASSERT_THAT(AreEqual(4, Functions.Num())); ASSERT_THAT(AreEqual(4, Signatures.Num())); ASSERT_THAT(AreEqual(4, Modes.Num()));
+			ASSERT_THAT(AreEqual(3, Functions.Num())); ASSERT_THAT(AreEqual(3, Signatures.Num())); ASSERT_THAT(AreEqual(3, Modes.Num()));
 		}
 
 		void ConstAndHandleQualifiersRemainCanonicalTypeEdges()

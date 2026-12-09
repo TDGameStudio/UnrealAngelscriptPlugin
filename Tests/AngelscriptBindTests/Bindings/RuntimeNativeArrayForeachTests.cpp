@@ -106,7 +106,7 @@ struct FBindFixture_RuntimeNativeArrayForeachTests_NativeArrayForeach_0 : ::Ange
     void EmptyRangeDoesNotEnterBody()
     { ExpectRun(TEXT("int Run() { TArray<int> Values; int Count=0; for (int Value : Values) { Count++; } return Count; }"),0); }
     void KeysBreakAndContinueUseTheActualIndex()
-    { ExpectRun(TEXT("int Run() { TArray<int> Values; Values.Add(4); Values.Add(8); Values.Add(12); Values.Add(16); int Sum=0; for (int Value, int Key : Values) { if(Key==0) continue; Sum += Value+Key; if(Key==2) break; } return Sum; }"),23); }
+    { ExpectRun(TEXT("int Run() { TArray<int> Values; Values.Add(4); Values.Add(8); Values.Add(12); Values.Add(16); int Sum=0; int Index=0; for (int Value : Values) { int Key=Index; Index++; if(Key==0) continue; Sum += Value+Key; if(Key==2) break; } return Sum; }"),23); }
     void MutableReferencesUpdateTheOriginalArray()
     { ExpectRun(TEXT("int Run() { TArray<int> Values; Values.Add(2); Values.Add(4); for (int& Value : Values) { Value += 3; } return Values[0]+Values[1]; }"),12); }
     void ReferenceHandlesPreserveIdentityAndNull()

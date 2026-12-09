@@ -587,9 +587,9 @@ struct FBindFixture_RuntimeClassBindingsBasicCoverageTests_ClassBindingsBasicCov
 				TSubclassOf<AActor> S = AActor::StaticClass();
 				TSoftClassPtr<AActor> Soft(AActor::StaticClass());
 
-				Log("UClass: " + C);
-				Log("TSubclassOf: " + S);
-				Log("TSoftClassPtr: " + Soft.ToString());
+				UE_LOGFMT(LogAngelscript, Log, "{}", "UClass: " + C);
+				UE_LOGFMT(LogAngelscript, Log, "{}", "TSubclassOf: " + S);
+				UE_LOGFMT(LogAngelscript, Log, "{}", "TSoftClassPtr: " + Soft.ToString());
 
 				return 1;
 			}

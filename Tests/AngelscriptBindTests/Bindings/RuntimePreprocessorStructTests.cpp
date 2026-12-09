@@ -74,10 +74,10 @@ USTRUCT() struct FDerivedStruct : FBaseStruct
 		AssertPreprocessFailed(*TestRunner, Result);
 		AssertErrorCount(*TestRunner, Result, 1);
 		AssertDiagnosticContains(*TestRunner, Result, ExpectedMessage);
-		AssertDiagnosticAt(*TestRunner, Result, ExpectedMessage, 1);
+		AssertDiagnosticAt(*TestRunner, Result, ExpectedMessage, 1, 11);
 		AssertModuleCount(*TestRunner, Result, 1);
 
-        TestRunner->AddInfo(TEXT("PreprocessorStructInheritance Rejected=1 ErrorCount=1 Diagnostic=1:1"));
+        TestRunner->AddInfo(TEXT("PreprocessorStructInheritance Rejected=1 ErrorCount=1 Diagnostic=1:11"));
 		}
 	}
 

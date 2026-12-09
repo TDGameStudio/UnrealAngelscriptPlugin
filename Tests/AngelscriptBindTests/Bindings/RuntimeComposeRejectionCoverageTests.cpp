@@ -254,16 +254,23 @@ private:
 			return false;
 		}
 
-		const FAngelscriptSource Source = FAngelscriptSource::FromGameFile(
-			RelativeFilename, OutPreparedModules.AbsoluteFilename);
-		const FAngelscriptRawModuleBuildInput Inputs[] = { {&Source, false} };
-		FString BuildError;
-		if (!FAngelscriptSinglePassASTLowering::BuildRawModuleShells(
-			Inputs, nullptr, OutPreparedModules.Modules, BuildError))
+		const FAngelscriptSource Sources[] = {
+			FAngelscriptSource::FromGameFile(RelativeFilename, OutPreparedModules.AbsoluteFilename),
+		};
+		const AngelscriptPreprocessorTestUtils::PreprocessorTestHelpers::FSession Lowered =
+			AngelscriptPreprocessorTestUtils::PreprocessorTestHelpers::RunSinglePassLowering(
+				Engine,
+				Sources,
+				FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
+		if (!Lowered.Result.bSuccess)
 		{
-			Test.AddInfo(BuildError);
-			Test.AddError(TEXT("ComposeOntoClass missing-target test failed to build raw module shell for the prepared annotated module."));
+			Test.AddError(TEXT("ComposeOntoClass test failed to run single-pass AST lowering for the prepared annotated module."));
 			return false;
+		}
+		OutPreparedModules.Modules = Lowered.Result.Modules;
+		for (const TSharedRef<FAngelscriptModuleDesc>& Module : OutPreparedModules.Modules)
+		{
+			Module->bNeedsSinglePassLowering = true;
 		}
 		FNoDiscardAsserter LocalAssert(Test);
 		if (!LocalAssert.AreEqual(
@@ -282,30 +289,48 @@ private:
 		const FString& Section,
 		const TArray<FString>& ExpectedFragments)
 	{
-		const FAngelscriptEngine::FDiagnostics* FileDiagnostics = Engine.Diagnostics.Find(Section);
-		if (FileDiagnostics == nullptr)
+		auto MatchesInList = [&](const TArray<FAngelscriptEngine::FDiagnostic>& List) -> bool
 		{
-			return false;
-		}
-
-		for (const FAngelscriptEngine::FDiagnostic& Diagnostic : FileDiagnostics->Diagnostics)
-		{
-			bool bMatchedAllFragments = Diagnostic.bIsError;
-			for (const FString& Fragment : ExpectedFragments)
+			for (const FAngelscriptEngine::FDiagnostic& Diagnostic : List)
 			{
-				if (!Diagnostic.Message.Contains(Fragment))
+				bool bMatchedAllFragments = Diagnostic.bIsError;
+				for (const FString& Fragment : ExpectedFragments)
 				{
-					bMatchedAllFragments = false;
-					break;
+					if (!Diagnostic.Message.Contains(Fragment))
+					{
+						bMatchedAllFragments = false;
+						break;
+					}
+				}
+				if (bMatchedAllFragments)
+				{
+					return true;
 				}
 			}
+			return false;
+		};
 
-			if (bMatchedAllFragments)
+		if (const FAngelscriptEngine::FDiagnostics* FileDiagnostics = Engine.Diagnostics.Find(Section))
+		{
+			if (MatchesInList(FileDiagnostics->Diagnostics))
 			{
 				return true;
 			}
 		}
-
+		for (const TPair<FString, FAngelscriptEngine::FDiagnostics>& Pair : Engine.Diagnostics)
+		{
+			if (MatchesInList(Pair.Value.Diagnostics))
+			{
+				return true;
+			}
+		}
+		for (const TPair<FString, FAngelscriptEngine::FDiagnostics>& Pair : Engine.LastEmittedDiagnostics)
+		{
+			if (MatchesInList(Pair.Value.Diagnostics))
+			{
+				return true;
+			}
+		}
 		return false;
 	}
 

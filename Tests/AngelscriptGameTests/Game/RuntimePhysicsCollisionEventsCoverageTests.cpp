@@ -112,13 +112,13 @@ struct FBindFixture_RuntimePhysicsCollisionEventsCoverageTests_PhysicsCollisionE
 				}
 
 				UFUNCTION()
-				void OnHit(UPrimitiveComponent HitComp, AActor OtherActor, UPrimitiveComponent OtherComp, FVector NormalImpulse, FHitResult& Hit)
+				void OnHit(UPrimitiveComponent HitComp, AActor OtherActor, UPrimitiveComponent OtherComp, FVector NormalImpulse, const FHitResult& Hit)
 				{
 					HitCount++;
 				}
 
 				UFUNCTION()
-				void OnBeginOverlap(UPrimitiveComponent OverlappedComp, AActor OtherActor, UPrimitiveComponent OtherComp, int32 OtherBodyIndex, bool bFromSweep, FHitResult& SweepResult)
+				void OnBeginOverlap(UPrimitiveComponent OverlappedComp, AActor OtherActor, UPrimitiveComponent OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 				{
 					OverlapBeginCount++;
 				}

@@ -188,10 +188,10 @@ public:
 
 				int ForeachSum = 0;
 				int ForeachCount = 0;
-				for (int Value, FName Key : Values)
+				for (auto& Elem : Values)
 				{
-					ForeachSum += Value;
-					if (Key != NAME_None)
+					ForeachSum += Elem.Value;
+					if (Elem.Key != NAME_None)
 					{
 						ForeachCount++;
 					}

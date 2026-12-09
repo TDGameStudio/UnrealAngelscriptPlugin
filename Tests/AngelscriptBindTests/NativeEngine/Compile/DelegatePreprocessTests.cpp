@@ -102,11 +102,11 @@ struct FBindFixture_DelegatePreprocessTests_DelegatePreprocess_0 : ::Angelscript
 		const auto Result = DelegatePreprocessTestsPrivate::LowerMemorySource(
 			TEXT("/Angelscript/Memory/DelegatePreprocess/Keyword.as"),
 			TEXT("delegate int FOnDone();\n"));
-		ASSERT_THAT(IsTrue(Result.bSucceeded));
-		ASSERT_THAT(AreEqual(1, Result.Modules.Num()));
+		// Legacy `delegate` keyword is retired and rejected with RemovedDelegateEventKeyword,
+		// without being wrapped by any preprocessor struct/helper.
+		ASSERT_THAT(IsFalse(Result.bSucceeded));
 		ASSERT_THAT(IsFalse(Result.RawSource.Contains(TEXT("_Inner"))));
 		ASSERT_THAT(IsFalse(Result.RawSource.Contains(TEXT("struct FOnDone"))));
-		ASSERT_THAT(AreEqual(0, Result.Modules[0]->Delegates.Num()));
 		ASSERT_THAT(IsFalse(Result.SyntheticSource.Contains(TEXT("DelegateHelper"))));
 	}
 

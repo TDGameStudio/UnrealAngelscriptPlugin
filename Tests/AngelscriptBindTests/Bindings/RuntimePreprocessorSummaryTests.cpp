@@ -95,8 +95,6 @@ enum ESummaryState
     Active
 }
 
-delegate float FSummaryDelegate();
-
 UCLASS()
 class USummaryShared : UObject
 {

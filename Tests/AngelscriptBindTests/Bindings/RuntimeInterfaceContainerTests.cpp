@@ -687,7 +687,7 @@ class URuntimeInterfaceMapHolder
         int Sum = 0;
         for (auto It : Entries)
         {
-            if (It.GetValue() != nullptr) Sum += It.GetValue().QueryValue(1);
+            if (It.Value != nullptr) Sum += It.Value.QueryValue(1);
         }
         return Sum;
     }

@@ -10,8 +10,11 @@
 #if WITH_ANGELSCRIPT_TESTS
 namespace AngelscriptLiteralFailureFile
 {
-    static constexpr const TCHAR* RetiredLiteralAssetDiagnostic =
-        TEXT("Literal asset syntax ('asset <Name> of <Class>') has been retired; use UDataAsset assets instead.");
+    static bool HasRetiredLiteralAssetDiagnostic(const FString& Diagnostic)
+    {
+        return Diagnostic.Contains(TEXT("asset-syntax-removed"))
+            || Diagnostic.Contains(TEXT("'asset' syntax was removed"));
+    }
 
     struct FFixture
     {
@@ -79,7 +82,7 @@ struct FBindFixture_RuntimeLiteralAssetFailureTests_LiteralAssetFailure_0 : ::An
         ASSERT_THAT(AreEqual(uint32(1), Fixture.Runtime.GetNativeEngineReleaseCount()));
         ASSERT_THAT(AreEqual(0, Fixture.Runtime.GetPublishedModuleCount()));
         ASSERT_THAT(IsNull(FindPackage(nullptr, *Fixture.PackageName)));
-        ASSERT_THAT(IsTrue(Fixture.Runtime.GetDiagnostic().Contains(RetiredLiteralAssetDiagnostic),
+        ASSERT_THAT(IsTrue(HasRetiredLiteralAssetDiagnostic(Fixture.Runtime.GetDiagnostic()),
             TEXT("Startup diagnostic must report literal asset retirement")));
 
         Fixture.Stop();

@@ -62,7 +62,7 @@ struct FBindFixture_RuntimeSnippetExecutionCoverageTests_SnippetExecutionCoverag
 		{ FAngelscriptEngineScope _AutoEngineScope(Engine);
 
 		FAngelscriptCodeModeRequest Request;
-		Request.SourceText = TEXT("Log(\"Repeated snippet run\");");
+		Request.SourceText = TEXT("UE_LOG(LogAngelscript, Log, \"Repeated snippet run\");");
 		Request.Label = TEXT("Editor");
 
 		const FAngelscriptCodeModeResult FirstResult = FAngelscriptCodeModeRunner::Execute(Engine, Request);
@@ -122,7 +122,7 @@ void Main()
 		Request.SourceText = TEXT(R"(
 void Main()
 {
-	Log("Repeated full-source snippet run");
+	UE_LOG(LogAngelscript, Log, "Repeated full-source snippet run");
 }
 )");
 

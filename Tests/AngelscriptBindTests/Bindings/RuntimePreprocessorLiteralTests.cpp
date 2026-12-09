@@ -22,9 +22,9 @@ struct FBindFixture_RuntimePreprocessorLiteralTests_SourceLiterals_0 : ::Angelsc
 		const FString ScriptSource = TEXT(R"AS(
 int Entry()
 {
-	FName A = n"Alpha";
-	FName B = n"Alpha";
-	FName C = n"Beta";
+	FName A = FName("Alpha");
+	FName B = FName("Alpha");
+	FName C = FName("Beta");
 	return A == B && A != C ? 42 : 0;
 }
 )AS");
@@ -42,24 +42,9 @@ int Entry()
 		if (Module != nullptr)
 		{
 			const FString Code = Result.JoinedCode(*Module);
-			ASSERT_THAT(IsFalse(Code.Contains(TEXT("n\"Alpha\"")), TEXT("Should remove n\"Alpha\" text")));
-			ASSERT_THAT(IsFalse(Code.Contains(TEXT("n\"Beta\"")), TEXT("Should remove n\"Beta\" text")));
-			ASSERT_THAT(IsTrue(Code.Contains(TEXT("__STATIC_NAME(")), TEXT("Should contain __STATIC_NAME references")));
-			ASSERT_THAT(IsTrue(
-				Code.Contains(TEXT(", \"Alpha\")")),
-				TEXT("Static-name lowering should carry canonical Alpha text")));
-			ASSERT_THAT(IsTrue(
-				Code.Contains(TEXT(", \"Beta\")")),
-				TEXT("Static-name lowering should carry canonical Beta text")));
-
-			// Count __STATIC_NAME occurrences
-			TArray<int32> Indices = ExtractStaticNameIndices(Code);
-			ASSERT_THAT(AreEqual(3, Indices.Num(), TEXT("Should have 3 static name refs")));
-			if (Indices.Num() == 3)
-			{
-				ASSERT_THAT(AreEqual(Indices[1], Indices[0], TEXT("Duplicate Alpha refs share index")));
-				ASSERT_THAT(IsTrue(Indices[2] != Indices[0], TEXT("Beta has different index")));
-			}
+			ASSERT_THAT(IsTrue(Code.Contains(TEXT("FName(\"Alpha\")")), TEXT("Single-pass AST preserves raw FName(\"Alpha\") text")));
+			ASSERT_THAT(IsTrue(Code.Contains(TEXT("FName(\"Beta\")")), TEXT("Single-pass AST preserves raw FName(\"Beta\") text")));
+			ASSERT_THAT(IsFalse(Code.Contains(TEXT("__STATIC_NAME(")), TEXT("Single-pass AST does not rewrite FName literals in source text")));
 		}
 
 		// Compile and execute
@@ -178,7 +163,7 @@ int Entry()
 		const FString ScriptSource = TEXT(R"AS(
 FString BuildGreeting(FString Name)
 {
-	return f"Hello {Name}!";
+	return FString::Format("Hello {0}!", Name);
 }
 int Entry()
 {
@@ -199,13 +184,8 @@ int Entry()
 		if (Module != nullptr)
 		{
 			const FString Code = Result.JoinedCode(*Module);
-			// The f"..." syntax should be rewritten — original text removed
-			ASSERT_THAT(IsFalse(Code.Contains(TEXT("f\"Hello {Name}!\"")), TEXT("Should remove f\"...\" text")));
-			// Should contain string concatenation or FString construction
-			ASSERT_THAT(IsTrue(
-				Code.Contains(TEXT("FString()")) || Code.Contains(TEXT("\"Hello \""))
-				|| Code.Contains(TEXT("Name")),
-				TEXT("Should contain rewritten string code")));
+			// Single-pass AST preserves raw FString::Format syntax without text rewrite
+			ASSERT_THAT(IsTrue(Code.Contains(TEXT("FString::Format(\"Hello {0}!\", Name)")), TEXT("Single-pass AST preserves raw FString::Format text")));
 		}
 
 		// Compile and execute

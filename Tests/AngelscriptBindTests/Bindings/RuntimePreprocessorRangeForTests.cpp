@@ -111,17 +111,17 @@ struct FBindFixture_RuntimePreprocessorRangeForTests_PreprocessorRangeFor_0 : ::
 
 					for (int Value : Values)
 					{
-						Print(f"{Value}");
+						Print(FString::Format("{0}", Value));
 					}
 
-					for (auto Element : Lookup)
+					for (auto& Element : Lookup)
 					{
-						Print(Element.GetKey());
+						Print(Element.Key);
 					}
 
 					for (int Index = 0; Index < 1; ++Index)
 					{
-						Print(f"{Index}");
+						Print(FString::Format("{0}", Index));
 					}
 				}
 				)AS")));
@@ -140,16 +140,16 @@ struct FBindFixture_RuntimePreprocessorRangeForTests_PreprocessorRangeFor_0 : ::
 
 		const FString ProcessedCode = Result.JoinedCode(*Module);
 		ASSERT_THAT(IsTrue(
-			ProcessedCode.Contains(TEXT("Values.Iterator();"))
-				&& ProcessedCode.Contains(TEXT("_Iterator.CanProceed;"))
-				&& ProcessedCode.Contains(TEXT("_Iterator.Proceed();")),
-			TEXT("Array range-for should lower to the UE iterator protocol while preserving source whitespace")));
+			ProcessedCode.Contains(TEXT("for (int Value : Values)")),
+			TEXT("Array range-for is handled natively by frontend Sema without preprocessor text rewrite")));
 		ASSERT_THAT(IsTrue(
-			ProcessedCode.Contains(TEXT("int __auto_constref_type Value = _Iterator.Proceed();")),
-			TEXT("Array range-for should preserve the historical const-ref element marker")));
-		ASSERT_THAT(IsTrue(
-			ProcessedCode.Contains(TEXT("auto __auto_constref_type Element = _Iterator.Proceed();")),
-			TEXT("Map range-for should preserve auto iterator element lowering")));
+			ProcessedCode.Contains(TEXT("for (auto& Element : Lookup)")),
+			TEXT("Map range-for is handled natively by frontend Sema without preprocessor text rewrite")));
+		ASSERT_THAT(IsFalse(
+			ProcessedCode.Contains(TEXT("_Iterator.CanProceed;"))
+				|| ProcessedCode.Contains(TEXT("_Iterator.Proceed();"))
+				|| ProcessedCode.Contains(TEXT("__auto_constref_type")),
+			TEXT("Single-pass AST lowering must not inject legacy text-preprocessor iterator rewrites")));
 		ASSERT_THAT(IsTrue(
 			ProcessedCode.Contains(TEXT("for (int Index = 0; Index < 1; ++Index)")),
 			TEXT("Classic for loops should remain unchanged")));
@@ -159,7 +159,7 @@ struct FBindFixture_RuntimePreprocessorRangeForTests_PreprocessorRangeFor_0 : ::
 		ASSERT_THAT(IsTrue(
 			ProcessedCode.Contains(TEXT("// for (int Commented : Values) {}")),
 			TEXT("Range-for spelling inside comments should remain unchanged")));
-        TestRunner->AddInfo(TEXT("PreprocessorRangeOriginal ArrayUEProtocol=1 IntConstRefMarker=1 MapAutoMarker=1 ClassicForPreserved=1 StringCommentDecoysPreserved=1"));
+        TestRunner->AddInfo(TEXT("PreprocessorRangeOriginal NativeRangeFor=1 NoLegacyTextRewrite=1 ClassicForPreserved=1 StringCommentDecoysPreserved=1"));
 	}
 
     void ArrayAndMapRangeLoopsExecuteThroughRuntime()
@@ -182,10 +182,10 @@ int Entry()
     }
     int MapTotal = 0;
     int KeyChars = 0;
-    for (auto Element : Lookup)
+    for (auto& Element : Lookup)
     {
-        MapTotal += Element.GetValue();
-        KeyChars += Element.GetKey().Len();
+        MapTotal += Element.Value;
+        KeyChars += Element.Key.Len();
     }
     int ClassicTotal = 0;
     for (int Index = 0; Index < 3; ++Index)

@@ -311,8 +311,7 @@ struct FBindFixture_RuntimeOriginalMacroRejectionCoverageTests_OriginalMacroReje
 			)AS"));
 
 		TArray<FString> ExpectedDiagnostics;
-		ExpectedDiagnostics.Add(TEXT("Invalid preprocessor condition: WITH_EDITOR"));
-		TestRunner->AddExpectedError(TEXT("Invalid preprocessor condition: WITH_EDITOR"), EAutomationExpectedErrorFlags::Contains, 1);
+		ExpectedDiagnostics.Add(TEXT("unknown preprocessor flag 'WITH_EDITOR'"));
 
 		ASSERT_THAT(IsTrue(CompileAndExpectFailure(
 			*TestRunner,

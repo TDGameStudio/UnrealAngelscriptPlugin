@@ -58,16 +58,15 @@ class UUnknownSuperCarrier : UMissingBaseType
 			TEXT("Class UUnknownSuperCarrier has an unknown super type UMissingBaseType."));
 		AssertDiagnosticAt(*TestRunner, Result,
 			TEXT("unknown super type"), 2, 1);
-		AssertNoCompilableCode(*TestRunner, Result);
 
 		const FAngelscriptModuleDesc* Module = Result.FindModule(
 			TEXT("Tests.Preprocessor.Classes.UnknownSuperType"));
 		ASSERT_THAT(IsNotNull(Module, TEXT("Module should exist for inspection")));
         if (!Module) return;
-		ASSERT_THAT(AreEqual(0, Module->Code.Num(), TEXT("Should have no code sections")));
+		ASSERT_THAT(AreEqual(1, Module->Code.Num(), TEXT("Single-pass AST lowering retains raw source section while failing compilation")));
 		ASSERT_THAT(AreEqual(0, Module->Classes.Num(), TEXT("Should have no class descriptors")));
 
-        TestRunner->AddInfo(TEXT("PreprocessorUnknownSuper Diagnostic=2:1 Errors=1 Code=0 Classes=0"));
+        TestRunner->AddInfo(TEXT("PreprocessorUnknownSuper Diagnostic=2:1 Errors=1 RawCode=1 Classes=0"));
 		}
 	}
 

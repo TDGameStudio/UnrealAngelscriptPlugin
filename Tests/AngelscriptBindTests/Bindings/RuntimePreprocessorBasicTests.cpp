@@ -112,15 +112,17 @@ int UseShared()
 		//   -LogCmds="LogPreprocessorDump Verbose"
 		LogProcessedCode(Result, TEXT("ImportParsing"));
 
-		AssertPreprocessSucceeded(*TestRunner, Result);
+		AssertPreprocessFailed(*TestRunner, Result);
 		AssertModuleCount(*TestRunner, Result, 2);
+		AssertErrorCount(*TestRunner, Result, 1);
+		AssertDiagnosticContains(*TestRunner, Result, TEXT("import"));
 
 		const FAngelscriptModuleDesc* ImportingModule = AssertModuleExists(
 			*TestRunner, Result, TEXT("Tests.Preprocessor.UsesImport"));
 		if (ImportingModule != nullptr)
 		{
 			ASSERT_THAT(AreEqual(0, ImportingModule->ImportedModules.Num(),
-				TEXT("Preprocessor no longer extracts manual import declarations")));
+				TEXT("Single-pass AST lowering no longer extracts manual import declarations")));
 			AssertModuleCodeContains(*TestRunner, Result, *ImportingModule,
 				TEXT("import Tests.Preprocessor.Shared;"));
 		}

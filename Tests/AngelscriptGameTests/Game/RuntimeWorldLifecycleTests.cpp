@@ -153,12 +153,12 @@ class AFunctionalStringInterpolationActor : AActor
 	void BeginPlay()
 	{
 		FString WhoName = "World";
-		Greeting = f"Hello {WhoName}!";
+		Greeting = FString::Format("Hello {0}!", WhoName);
 
 		int32 A = 1;
 		int32 B = 2;
 		int32 C = 3;
-		Composite = f"{A} {B} in {C}s";
+		Composite = FString::Format("{0} {1} in {2}s", A, B, C);
 
 		bFNameLiteralEqualsConstructor = (FName("Tag") == FName("Tag"));
 		bFNameLiteralIsCaseInsensitive = (FName("tag") == FName("TAG"));

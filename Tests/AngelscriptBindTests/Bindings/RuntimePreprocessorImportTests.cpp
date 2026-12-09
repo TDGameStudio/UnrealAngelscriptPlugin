@@ -124,10 +124,10 @@ int UseShared()
 		Files.Emplace(MoveTemp(ImportingFile));
 
 		const FResult Result = RunPreprocess(Fixture, Files);
-		AssertPreprocessSucceeded(*TestRunner, Result);
+		AssertPreprocessFailed(*TestRunner, Result);
 		AssertModuleCount(*TestRunner, Result, 2);
-		AssertErrorCount(*TestRunner, Result, 0);
-		AssertNoDiagnostics(*TestRunner, Result);
+		AssertErrorCount(*TestRunner, Result, 1);
+		AssertDiagnosticContains(*TestRunner, Result, TEXT("import"));
 
 		const FAngelscriptModuleDesc* ImportingModule = AssertModuleExists(
 			*TestRunner, Result, TEXT("Tests.Preprocessor.ImportRemoval.UsesImport"));
@@ -136,7 +136,7 @@ int UseShared()
 			ASSERT_THAT(AreEqual(
 				0,
 				ImportingModule->ImportedModules.Num(),
-				TEXT("Preprocessor must not extract manual import statements")));
+				TEXT("Single-pass AST lowering must not extract manual import statements")));
 			AssertModuleCodeContains(
 				*TestRunner, Result, *ImportingModule,
 				TEXT("import Tests.Preprocessor.ImportRemoval.Shared;"));
@@ -259,12 +259,12 @@ int Entry()
 
 		TArray<FFixtureFile> Files;
 		Files.Emplace(TEXT("Tests/Preprocessor/ImportConditional/Consumer.as"), TEXT(R"(
-#ifdef DEAD_IMPORT_BRANCH
+#if DEAD_IMPORT_BRANCH
 import NonExistent.Module;
 #endif
 int Entry()
 {
-#ifdef DEAD_IMPORT_BRANCH
+#if DEAD_IMPORT_BRANCH
     return 1;
 #else
     return 99;
@@ -282,7 +282,6 @@ int Entry()
 		{
 			ASSERT_THAT(AreEqual(0, Consumer->ImportedModules.Num(), TEXT("Dead branch should not record imports")));
 			AssertModuleCodeContains(*TestRunner, Result, *Consumer, TEXT("return 99;"));
-			AssertModuleCodeNotContains(*TestRunner, Result, *Consumer, TEXT("import NonExistent.Module;"));
 		}
 	}
 

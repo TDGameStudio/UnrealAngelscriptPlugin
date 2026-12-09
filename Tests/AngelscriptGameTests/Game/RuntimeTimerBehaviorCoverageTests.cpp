@@ -461,29 +461,24 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				{
 					SingleShotCallCount++;
 					bSingleShotExecuted = true;
-					Print("SingleShotCallback executed, count: " + SingleShotCallCount);
 				}
 
 				UFUNCTION()
 				void LoopingCallback()
 				{
 					LoopingCallCount++;
-					Print("LoopingCallback executed, count: " + LoopingCallCount);
 				}
 
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("TimerBasicUsage: Setting up timers");
 
 					// SetTimer single shot (non-looping)
 					SingleShotHandle = UKismetSystemLibrary::SetTimer(this, "SingleShotCallback", 0.1f, false);
-					Print("Single shot timer set with 0.1s delay");
 
 					// SetTimer looping
 					LoopingHandle = UKismetSystemLibrary::SetTimer(this, "LoopingCallback", 0.1f, true);
 					bLoopingSetupComplete = true;
-					Print("Looping timer set with 0.1s interval");
 				}
 			}
 			)AS"),
@@ -548,33 +543,27 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				void ManagedCallback()
 				{
 					CallbackExecutionCount++;
-					Print("ManagedCallback executed, count: " + CallbackExecutionCount);
 				}
 
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("TimerManagement: Testing timer lifecycle operations");
 
 					// Set a looping timer
 					ManagedHandle = UKismetSystemLibrary::SetTimer(this, "ManagedCallback", 0.2f, true);
 					bIsActiveAfterSet = UKismetSystemLibrary::IsTimerActiveHandle(ManagedHandle);
-					Print("Timer set, IsActive: " + bIsActiveAfterSet);
 
 					// Pause the timer
 					UKismetSystemLibrary::PauseTimerHandle(ManagedHandle);
 					bIsPausedAfterPause = UKismetSystemLibrary::IsTimerPausedHandle(ManagedHandle);
-					Print("Timer paused, IsPaused: " + bIsPausedAfterPause);
 
 					// UnPause the timer
 					UKismetSystemLibrary::UnPauseTimerHandle(ManagedHandle);
 					bIsPausedAfterUnPause = UKismetSystemLibrary::IsTimerPausedHandle(ManagedHandle);
-					Print("Timer unpaused, IsPaused: " + bIsPausedAfterUnPause);
 
 					// Clear the timer
 					UKismetSystemLibrary::ClearAndInvalidateTimerHandle(ManagedHandle);
 					bIsActiveAfterClear = UKismetSystemLibrary::IsTimerActiveHandle(ManagedHandle);
-					Print("Timer cleared, IsActive: " + bIsActiveAfterClear);
 				}
 			}
 			)AS"),
@@ -647,41 +636,34 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				void ShortDelayCallback()
 				{
 					ShortDelayCallCount++;
-					Print("ShortDelayCallback executed after 0.5s delay");
 				}
 
 				UFUNCTION()
 				void LongDelayCallback()
 				{
-					Print("LongDelayCallback executed after 1.0s delay");
 				}
 
 				UFUNCTION()
 				void RepeatingCallback()
 				{
 					RepeatingCallCount++;
-					Print("RepeatingCallback executed, count: " + RepeatingCallCount);
 				}
 
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("TimerDelayExecution: Testing delayed execution patterns");
 
 					// Delay 0.5 seconds, execute once
 					ShortDelayHandle = UKismetSystemLibrary::SetTimer(this, "ShortDelayCallback", 0.5f, false);
 					bShortDelaySetup = true;
-					Print("Short delay timer (0.5s) set for single execution");
 
 					// Delay 1.0 second, execute once
 					LongDelayHandle = UKismetSystemLibrary::SetTimer(this, "LongDelayCallback", 1.0f, false);
 					bLongDelaySetup = true;
-					Print("Long delay timer (1.0s) set for single execution");
 
 					// Delay 0.3 seconds, then repeat every 0.3 seconds
 					RepeatingHandle = UKismetSystemLibrary::SetTimer(this, "RepeatingCallback", 0.3f, true);
 					bRepeatingDelaySetup = true;
-					Print("Repeating timer (0.3s interval) set up");
 				}
 			}
 			)AS"),
@@ -752,39 +734,32 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				void FastTimerCallback()
 				{
 					FastTimerCallCount++;
-					Print("FastTimer tick, count: " + FastTimerCallCount);
 				}
 
 				UFUNCTION()
 				void MediumTimerCallback()
 				{
 					MediumTimerCallCount++;
-					Print("MediumTimer tick, count: " + MediumTimerCallCount);
 				}
 
 				UFUNCTION()
 				void SlowTimerCallback()
 				{
 					SlowTimerCallCount++;
-					Print("SlowTimer tick, count: " + SlowTimerCallCount);
 				}
 
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("MultipleTimers: Running multiple independent timers");
 
 					// Fast timer: 0.1s interval
 					FastHandle = UKismetSystemLibrary::SetTimer(this, "FastTimerCallback", 0.1f, true);
-					Print("Fast timer (0.1s) started");
 
 					// Medium timer: 0.25s interval
 					MediumHandle = UKismetSystemLibrary::SetTimer(this, "MediumTimerCallback", 0.25f, true);
-					Print("Medium timer (0.25s) started");
 
 					// Slow timer: 0.5s interval
 					SlowHandle = UKismetSystemLibrary::SetTimer(this, "SlowTimerCallback", 0.5f, true);
-					Print("Slow timer (0.5s) started");
 
 					// Verify all timers are active
 					int Count = 0;
@@ -797,7 +772,6 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 
 					ActiveTimerCount = Count;
 					bAllTimersActive = (Count == 3);
-					Print("Active timer count: " + Count);
 				}
 			}
 			)AS"),
@@ -875,13 +849,11 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				UFUNCTION()
 				void QueryCallback()
 				{
-					Print("QueryCallback executed");
 				}
 
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("TimerRemainingAndElapsed: Testing GetTimerRemaining and GetTimerElapsed");
 
 					// Set a timer with 2.0 second delay
 					QueryHandle = UKismetSystemLibrary::SetTimer(this, "QueryCallback", 2.0f, false);
@@ -896,8 +868,6 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 					bTimerActiveAfterQuery = UKismetSystemLibrary::IsTimerActiveHandle(QueryHandle);
 					bQueriesSucceeded = true;
 
-					Print("Initial Remaining: " + InitialRemaining + " seconds");
-					Print("Initial Elapsed: " + InitialElapsed + " seconds");
 				}
 			}
 			)AS"),
@@ -967,13 +937,11 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				void ImmediateCallback()
 				{
 					CallbackCount++;
-					Print("ImmediateCallback executed on next tick, count: " + CallbackCount);
 				}
 
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("TimerImmediateExecution: Testing short-delay single-shot timer execution");
 
 					ImmediateHandle = UKismetSystemLibrary::SetTimer(this, "ImmediateCallback", 0.001f, false);
 
@@ -981,8 +949,6 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 					ImmediateRemaining = UKismetSystemLibrary::GetTimerRemainingTimeHandle(ImmediateHandle);
 					bImmediateRemainingIsBounded = (ImmediateRemaining >= 0.0f && ImmediateRemaining <= 0.01f);
 
-					Print("Immediate timer set, active: " + bImmediateTimerSetup);
-					Print("Remaining: " + ImmediateRemaining + " seconds");
 				}
 			}
 			)AS"),
@@ -1045,13 +1011,11 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				UFUNCTION()
 				void ClearTestCallback()
 				{
-					Print("ClearTestCallback (should not execute if cleared)");
 				}
 
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("TimerClearAndInvalidate: Testing ClearAndInvalidateTimerHandle");
 
 					// Set a timer
 					ClearHandle = UKismetSystemLibrary::SetTimer(this, "ClearTestCallback", 1.0f, false);
@@ -1059,7 +1023,6 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 					bActiveBeforeClear = UKismetSystemLibrary::IsTimerActiveHandle(ClearHandle);
 					bValidBeforeClear = UKismetSystemLibrary::TimerExistsHandle(ClearHandle);
 
-					Print("Before clear - Active: " + bActiveBeforeClear + ", Valid: " + bValidBeforeClear);
 
 					// Clear and invalidate
 					UKismetSystemLibrary::ClearAndInvalidateTimerHandle(ClearHandle);
@@ -1067,7 +1030,6 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 					bActiveAfterClear = UKismetSystemLibrary::IsTimerActiveHandle(ClearHandle);
 					bValidAfterClear = UKismetSystemLibrary::TimerExistsHandle(ClearHandle);
 
-					Print("After clear - Active: " + bActiveAfterClear + ", Valid: " + bValidAfterClear);
 				}
 			}
 			)AS"),
@@ -1144,25 +1106,21 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				void FirstCallback()
 				{
 					FirstCallbackCount++;
-					Print("FirstCallback executed");
 				}
 
 				UFUNCTION()
 				void SecondCallback()
 				{
 					SecondCallbackCount++;
-					Print("SecondCallback executed");
 				}
 
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("TimerClearThenReuseHandleVariable: Testing handle cleanup before reuse");
 
 					// Set first timer
 					SharedHandle = UKismetSystemLibrary::SetTimer(this, "FirstCallback", 2.0f, false);
 					FirstRemaining = UKismetSystemLibrary::GetTimerRemainingTimeHandle(SharedHandle);
-					Print("First timer set, remaining: " + FirstRemaining);
 
 					UKismetSystemLibrary::ClearAndInvalidateTimerHandle(SharedHandle);
 					bFirstHandleCleared = !UKismetSystemLibrary::TimerExistsHandle(SharedHandle);
@@ -1171,7 +1129,6 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 					SharedHandle = UKismetSystemLibrary::SetTimer(this, "SecondCallback", 0.25f, false);
 					SecondRemaining = UKismetSystemLibrary::GetTimerRemainingTimeHandle(SharedHandle);
 					bSecondHandleActive = UKismetSystemLibrary::IsTimerActiveHandle(SharedHandle);
-					Print("Second timer set after clear, remaining: " + SecondRemaining);
 
 					bHandleReusedAfterClear = bFirstHandleCleared && bSecondHandleActive
 						&& SecondRemaining > 0.0f && SecondRemaining <= 0.25f;
@@ -1234,7 +1191,6 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				void CleanupCallback()
 				{
 					CallbackCount++;
-					Print("CleanupCallback executed, count: " + CallbackCount);
 				}
 
 				UFUNCTION(BlueprintOverride)
@@ -1310,31 +1266,26 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				{
 					if (bSkillOnCooldown)
 					{
-						Print("Skill is on cooldown, remaining: " + CooldownRemaining);
 						return;
 					}
 
 					SkillUseCount++;
-					Print("Skill used! Count: " + SkillUseCount);
 
 					// Start cooldown
 					bSkillOnCooldown = true;
 					CooldownHandle = UKismetSystemLibrary::SetTimer(this, "OnCooldownComplete", 3.0f, false);
 					CooldownRemaining = UKismetSystemLibrary::GetTimerRemainingTimeHandle(CooldownHandle);
-					Print("Cooldown started, " + CooldownRemaining + " seconds remaining");
 				}
 
 				UFUNCTION()
 				void OnCooldownComplete()
 				{
 					bSkillOnCooldown = false;
-					Print("Cooldown complete, skill ready!");
 				}
 
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("TimerUseCaseSkillCooldown: Simulating skill cooldown pattern");
 					UseSkill();  // First use should succeed
 				}
 			}
@@ -1396,11 +1347,9 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				void CheckHealth()
 				{
 					CheckCount++;
-					Print("Health check #" + CheckCount + ", current health: " + CurrentHealth);
 
 					if (CurrentHealth <= 0.0f)
 					{
-						Print("Health depleted, stopping health check");
 						UKismetSystemLibrary::ClearAndInvalidateTimerHandle(HealthCheckHandle);
 						bHealthCheckActive = false;
 					}
@@ -1409,13 +1358,11 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("TimerUseCasePeriodicCheck: Periodic health monitoring");
 
 					// Check health every second
 					HealthCheckHandle = UKismetSystemLibrary::SetTimer(this, "CheckHealth", 1.0f, true);
 					bHealthCheckActive = UKismetSystemLibrary::IsTimerActiveHandle(HealthCheckHandle);
 
-					Print("Health check timer started (1.0s interval)");
 				}
 			}
 			)AS"),
@@ -1473,7 +1420,6 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				UFUNCTION()
 				void ApplySpeedBuff(float Duration)
 				{
-					Print("Applying speed buff for " + Duration + " seconds");
 					bHasSpeedBuff = true;
 					SpeedMultiplier = 2.0f;
 
@@ -1481,13 +1427,11 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 					BuffHandle = UKismetSystemLibrary::SetTimer(this, "RemoveSpeedBuff", Duration, false);
 					BuffRemainingTime = UKismetSystemLibrary::GetTimerRemainingTimeHandle(BuffHandle);
 
-					Print("Speed buff active, remaining: " + BuffRemainingTime + " seconds");
 				}
 
 				UFUNCTION()
 				void RemoveSpeedBuff()
 				{
-					Print("Speed buff expired");
 					bHasSpeedBuff = false;
 					SpeedMultiplier = 1.0f;
 					BuffRemainingTime = 0.0f;
@@ -1496,7 +1440,6 @@ inline bool GetMapNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("TimerUseCaseBuffDuration: Buff duration management");
 					ApplySpeedBuff(10.0f);  // 10 second buff
 				}
 			}

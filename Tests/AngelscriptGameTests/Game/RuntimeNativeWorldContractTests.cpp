@@ -151,7 +151,7 @@ struct FBindFixture_RuntimeNativeWorldContractTests_NativeWorldContracts_0 : ::A
 				}
 
 				UWorld CurrentWorld = GetCurrentWorld();
-				if (CurrentWorld == null)
+				if (CurrentWorld == nullptr)
 				{
 					return MismatchMask | 2 | 4 | 8 | 16 | 32 | 64;
 				}

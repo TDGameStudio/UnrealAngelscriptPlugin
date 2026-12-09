@@ -100,45 +100,35 @@ struct FBindFixture_RuntimeContainerParameterTests_ContainerParameters_0 : ::Ang
 				// Pass by value (copy)
 				int CountByValue(TMap<int, FString> Map)
 				{
-					Print("=== CountByValue ===");
 					int Count = Map.Num();
-					Print("Local map count: " + Count);
 					return Count;
 				}
 
 				// Pass by const reference (&in) - read-only
 				int CountByIn(const TMap<int, FString>& Map)
 				{
-					Print("=== CountByIn ===");
 					int Count = Map.Num();
 					// Cannot modify (const)
-					Print("Count: " + Count);
 					return Count;
 				}
 
 				// Out parameter - function fills it
 				void FillOut(TMap<int, FString>& Result)
 				{
-					Print("=== FillOut ===");
 					Result.Add(100, "Hundred");
 					Result.Add(200, "TwoHundred");
 					Result.Add(300, "ThreeHundred");
-					Print("Filled with " + Result.Num() + " entries");
 				}
 
 				// Pass by reference (can modify)
 				void ModifyByInout(TMap<int, FString>& Map)
 				{
-					Print("=== ModifyByInout ===");
-					Print("Before: " + Map.Num());
 					Map.Add(888, "Modified");
-					Print("After: " + Map.Num());
 				}
 
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("=== TMap as Parameter Test ===");
 
 					// Test by value
 					TMap<int, FString> Values;
@@ -148,7 +138,6 @@ struct FBindFixture_RuntimeContainerParameterTests_ContainerParameters_0 : ::Ang
 					OriginalSize = Values.Num();
 					ResultByValue = CountByValue(Values);
 					// Original should be unchanged
-					Print("Original map after by-value call: " + Values.Num());
 
 					// Test by const reference (&in)
 					ResultByIn = CountByIn(Values);
@@ -215,44 +204,34 @@ struct FBindFixture_RuntimeContainerParameterTests_ContainerParameters_0 : ::Ang
 				// Pass by value (copy)
 				int CountByValue(TSet<int> Set)
 				{
-					Print("=== CountByValue ===");
 					int Count = Set.Num();
-					Print("Local set count: " + Count);
 					return Count;
 				}
 
 				// Pass by const reference (&in) - read-only
 				int CountByIn(const TSet<int>& Set)
 				{
-					Print("=== CountByIn ===");
 					int Count = Set.Num();
-					Print("Count: " + Count);
 					return Count;
 				}
 
 				// Out parameter - function fills it
 				void FillOut(TSet<int>& Result)
 				{
-					Print("=== FillOut ===");
 					Result.Add(100);
 					Result.Add(200);
 					Result.Add(300);
-					Print("Filled with " + Result.Num() + " elements");
 				}
 
 				// Pass by reference (can modify)
 				void ModifyByInout(TSet<int>& Set)
 				{
-					Print("=== ModifyByInout ===");
-					Print("Before: " + Set.Num());
 					Set.Add(888);
-					Print("After: " + Set.Num());
 				}
 
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("=== TSet as Parameter Test ===");
 
 					// Test by value
 					TSet<int> Values;
@@ -262,7 +241,6 @@ struct FBindFixture_RuntimeContainerParameterTests_ContainerParameters_0 : ::Ang
 					OriginalSize = Values.Num();
 					ResultByValue = CountByValue(Values);
 					// Original should be unchanged
-					Print("Original set after by-value call: " + Values.Num());
 
 					// Test by const reference (&in)
 					ResultByIn = CountByIn(Values);
@@ -323,28 +301,22 @@ struct FBindFixture_RuntimeContainerParameterTests_ContainerParameters_0 : ::Ang
 				// Return TSet
 				TSet<int> MakeSet()
 				{
-					Print("=== MakeSet ===");
 					TSet<int> Result;
 					Result.Add(100);
 					Result.Add(200);
 					Result.Add(300);
-					Print("Created set with " + Result.Num() + " elements");
 					return Result;
 				}
 
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("=== TSet as Return Value Test ===");
 
 					TSet<int> MySet = MakeSet();
 					SetSize = MySet.Num();
 					bContains100 = MySet.Contains(100);
 					bContains200 = MySet.Contains(200);
 
-					Print("Received set size: " + SetSize);
-					Print("Contains 100: " + bContains100);
-					Print("Contains 200: " + bContains200);
 				}
 			}
 			)AS");
@@ -370,30 +342,23 @@ struct FBindFixture_RuntimeContainerParameterTests_ContainerParameters_0 : ::Ang
 					const TMap<int, FString>& Map,
 					const TSet<int>& Set)
 				{
-					Print("=== ProcessMultipleContainers ===");
-					Print("Array size: " + Arr.Num());
-					Print("Map size: " + Map.Num());
-					Print("Set size: " + Set.Num());
 					return Arr.Num() + Map.Num() + Set.Num();
 				}
 
 				// Function returning different containers based on input
 				TArray<int> SetToArray(const TSet<int>& InputSet)
 				{
-					Print("=== SetToArray ===");
 					TArray<int> Result;
 					for (int Val : InputSet)
 					{
 						Result.Add(Val);
 					}
-					Print("Converted " + InputSet.Num() + " elements to array");
 					return Result;
 				}
 
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("=== Mixed Container Parameters Test ===");
 
 					TArray<int> MyArray;
 					MyArray.Add(1);
@@ -415,7 +380,6 @@ struct FBindFixture_RuntimeContainerParameterTests_ContainerParameters_0 : ::Ang
 					ConvertSet.Add(100);
 					ConvertSet.Add(200);
 					TArray<int> ConvertedArray = SetToArray(ConvertSet);
-					Print("Converted array size: " + ConvertedArray.Num());
 				}
 			}
 			)AS");

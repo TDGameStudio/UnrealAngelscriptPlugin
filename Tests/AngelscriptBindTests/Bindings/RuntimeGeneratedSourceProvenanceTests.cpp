@@ -14,6 +14,30 @@ FPreprocessSession RunPreprocessSession(FAngelscriptEngine& Engine, const Prepro
 		FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
 }
 
+FString CollectSyntheticCompanionCode(const asCSourceManager* SourceManager)
+{
+	FString SyntheticCombined;
+	if (SourceManager == nullptr || SourceManager->GetFileCount() <= 1u)
+	{
+		return SyntheticCombined;
+	}
+	// File IDs are 1-based: File 1 is raw authored UTF-8, File 2..N are synthetic companions.
+	for (asUINT FileId = 2u; FileId <= SourceManager->GetFileCount(); ++FileId)
+	{
+		TConstArrayView<uint8> Bytes;
+		if (SourceManager->TryGetBytes(asCSourceFileID(FileId), Bytes) && !Bytes.IsEmpty())
+		{
+			if (!SyntheticCombined.IsEmpty())
+			{
+				SyntheticCombined += TEXT("\n");
+			}
+			FUTF8ToTCHAR Converter(reinterpret_cast<const ANSICHAR*>(Bytes.GetData()), Bytes.Num());
+			SyntheticCombined.AppendChars(Converter.Get(), Converter.Length());
+		}
+	}
+	return SyntheticCombined;
+}
+
 bool ExecuteOriginalAnswer(FRuntimeLiteralFixture& Owner)
 {
 	auto Module = Owner.GetModule(TEXT("Tests.Preprocessor.SourceFidelity.RuntimeHelpers"));
@@ -96,7 +120,7 @@ class USourceFidelitySubsystem : UEngineSubsystem
 			ASSERT_THAT(IsNotNull(SourceManager));
 			if (SourceManager == nullptr) return;
 
-			// File 0 is raw authored UTF-8; File 1+ are synthetic helpers appended via AppendSyntheticSource.
+			// File 1 is raw authored UTF-8 (1-based asCSourceFileID); File 2+ are synthetic helpers appended via AppendSyntheticSource.
 			ASSERT_THAT(IsTrue(SourceManager->GetFileCount() >= 2u));
 
 			const int32 AuthoredClassOffset = AuthoredSource.Find(TEXT("class USourceFidelitySubsystem"));
@@ -106,19 +130,16 @@ class USourceFidelitySubsystem : UEngineSubsystem
 			const uint32 Utf8ByteOffset = static_cast<uint32>(AuthoredPrefixUtf8.Length());
 			ASSERT_THAT(IsTrue(Utf8ByteOffset > static_cast<uint32>(AuthoredClassOffset)));
 
-			const asCSourceLocation ClassLoc = SourceManager->MakeLocation(asCSourceFileID(0), Utf8ByteOffset);
+			const asCSourceLocation ClassLoc = SourceManager->MakeLocation(asCSourceFileID(1), Utf8ByteOffset);
 			asSPresumedLocation Presumed;
 			ASSERT_THAT(IsTrue(SourceManager->TryGetPresumedLocation(ClassLoc, Presumed)));
 			ASSERT_THAT(AreEqual(3u, Presumed.Line));
 			ASSERT_THAT(AreEqual(1u, Presumed.Column));
 
-			const FString* Synthetic = Session.Result.SyntheticCodeByModule.Find(Module->ModuleName);
-			ASSERT_THAT(IsNotNull(Synthetic));
-			if (Synthetic != nullptr)
-			{
-				ASSERT_THAT(IsTrue(Synthetic->Contains(TEXT("Get()"))));
-				ASSERT_THAT(IsTrue(Synthetic->Contains(TEXT("StaticClass()"))));
-			}
+			const FString Synthetic = CollectSyntheticCompanionCode(SourceManager);
+			ASSERT_THAT(IsFalse(Synthetic.IsEmpty()));
+			ASSERT_THAT(IsTrue(Synthetic.Contains(TEXT("Get()"))));
+			ASSERT_THAT(IsTrue(Synthetic.Contains(TEXT("StaticClass()"))));
 
 			TestRunner->AddInfo(TEXT("SinglePassSourceFidelity SubsystemRow3=1 Utf8BytesDistinctFromTChar=1 SyntheticSourceEmitted=1"));
 		}
@@ -172,12 +193,13 @@ class UProvenanceEventCarrier : UObject
 				ASSERT_THAT(IsTrue(EventFunc.IsValid() && EventFunc->bBlueprintEvent));
 			}
 
-			const FString* Synthetic = Session.Result.SyntheticCodeByModule.Find(Module->ModuleName);
-			ASSERT_THAT(IsNotNull(Synthetic));
-			if (Synthetic != nullptr)
+			ASSERT_THAT(AreEqual(1, Session.Builders.Num()));
+			if (Session.Builders.Num() == 1)
 			{
-				ASSERT_THAT(IsTrue(Synthetic->Contains(TEXT("StaticClass"))));
-				ASSERT_THAT(IsTrue(Synthetic->Contains(TEXT("FCachePayload"))));
+				const FString Synthetic = CollectSyntheticCompanionCode(Session.Builders[0]->GetSourceManager());
+				ASSERT_THAT(IsFalse(Synthetic.IsEmpty()));
+				ASSERT_THAT(IsTrue(Synthetic.Contains(TEXT("StaticClass"))));
+				ASSERT_THAT(IsTrue(Synthetic.Contains(TEXT("UProvenanceEventCarrier"))));
 			}
 
 			// Raw authored source remains unmodified in Module->Code[0].

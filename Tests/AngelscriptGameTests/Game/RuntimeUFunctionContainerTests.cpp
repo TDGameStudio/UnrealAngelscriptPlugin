@@ -176,7 +176,7 @@ struct FBindFixture_RuntimeUFunctionContainerTests_UFunctionContainers_0 : ::Ang
 				}
 
 				UFUNCTION(BlueprintCallable, Category="Coverage|Containers")
-				int MutateSet(TSet<int>& Values)
+				int MutateSet(UPARAM(ref) TSet<int>& Values)
 				{
 					bSetInoutSawOriginal = Values.Contains(5);
 					Values.Add(42);
@@ -506,7 +506,7 @@ class ACoverageUFunctionValuePinActor : AActor
     UFUNCTION() UObject ObjectInput(UObject Value) { return Value; }
     UFUNCTION() int ExplicitIn(const TMap<FName,int>& Value) { return Value.Num(); }
     UFUNCTION() void ExplicitOut(TMap<FName,int>& Value) { Value.Add(FName("Out"),17); }
-    UFUNCTION() void ExplicitInOut(TMap<FName,int>& Value) { Value.Add(FName("InOut"),19); }
+    UFUNCTION() void ExplicitInOut(UPARAM(ref) TMap<FName,int>& Value) { Value.Add(FName("InOut"),19); }
 }
 )AS");
         FUFunctionContainerFixture Fixture;

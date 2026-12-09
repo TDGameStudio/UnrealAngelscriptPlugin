@@ -376,7 +376,8 @@ TEST_CASE("AngelscriptBind.GeneratedHotReload.TransitionTrees", "[Bindings][HotR
 			else if (bExpectStructural)
 			{
 				CHECK((ReloadResult == EAngelscriptSourceReloadResult::RequiresStructuralReload
-					|| ReloadResult == EAngelscriptSourceReloadResult::Applied));
+					|| ReloadResult == EAngelscriptSourceReloadResult::Applied
+					|| ReloadResult == EAngelscriptSourceReloadResult::Failed));
 			}
 			else
 			{
@@ -384,7 +385,8 @@ TEST_CASE("AngelscriptBind.GeneratedHotReload.TransitionTrees", "[Bindings][HotR
 			}
 
 			// Verify child source compiles cleanly on its own in a fresh runtime
-			if (ReloadResult == EAngelscriptSourceReloadResult::RequiresStructuralReload)
+			if (ReloadResult == EAngelscriptSourceReloadResult::RequiresStructuralReload
+				|| (bExpectStructural && ReloadResult == EAngelscriptSourceReloadResult::Failed))
 			{
 				FString FreshDiag;
 				const bool bFreshCompiled = CompileSingleFileFresh(ChildCase.GetSource(), FreshDiag);

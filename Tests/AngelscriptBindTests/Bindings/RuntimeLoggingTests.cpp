@@ -253,15 +253,15 @@ public:
 		FScopedAngelscriptModule Module(*TestRunner, Engine, TEXT("ASCoverageLogging_LogVerbosityFunctions"), ASTEST_AS(R"AS(
 			int EmitLogVerbosityMessages()
 			{
-				Log("CoverageLogLevel_Log");
-				LogInfo("CoverageLogLevel_Info");
-				LogDisplay("CoverageLogLevel_Display");
-				Warning("CoverageLogLevel_Warning");
-				Error("CoverageLogLevel_Error");
+				UE_LOG(LogAngelscript, Log, "CoverageLogLevel_Log");
+				UE_LOGFMT(LogAngelscript, Log, "CoverageLogLevel_Info");
+				UE_LOG(LogAngelscript, Display, "CoverageLogLevel_Display");
+				UE_LOG(LogAngelscript, Warning, "CoverageLogLevel_Warning");
+				UE_LOG(LogAngelscript, Error, "CoverageLogLevel_Error");
 
-				Log(FName("CoverageCustomCategory"), "CoverageCategory_Log");
-				Warning(FName("CoverageCustomCategory"), "CoverageCategory_Warning");
-				Error(FName("CoverageCustomCategory"), "CoverageCategory_Error");
+				UE_LOG(CoverageCustomCategory, Log, "CoverageCategory_Log");
+				UE_LOG(CoverageCustomCategory, Warning, "CoverageCategory_Warning");
+				UE_LOG(CoverageCustomCategory, Error, "CoverageCategory_Error");
 
 				return 1;
 			}
@@ -283,22 +283,22 @@ public:
 			TEXT("AS logging functions should execute"), 1)));
 		GLog->FlushThreadedLogs();
 
-		ASSERT_THAT(IsTrue(LogCapture.Contains(TEXT("CoverageLogLevel_Log"), ELogVerbosity::Log, FName(TEXT("Angelscript"))),
-			TEXT("Log should emit Log verbosity in the Angelscript category")));
+		ASSERT_THAT(IsTrue(LogCapture.Contains(TEXT("CoverageLogLevel_Log"), ELogVerbosity::Log, FName(TEXT("LogAngelscript"))),
+			TEXT("UE_LOG Log should emit Log verbosity in the LogAngelscript category")));
 		ASSERT_THAT(IsTrue(LogCapture.ContainsText(TEXT("CoverageLogLevel_Info")),
-			TEXT("LogInfo should emit its message")));
-		ASSERT_THAT(IsTrue(LogCapture.Contains(TEXT("[Display] CoverageLogLevel_Display"), ELogVerbosity::Display, FName(TEXT("Angelscript"))),
-			TEXT("LogDisplay should emit Display verbosity in the Angelscript category")));
-		ASSERT_THAT(IsTrue(LogCapture.Contains(TEXT("CoverageLogLevel_Warning"), ELogVerbosity::Warning, FName(TEXT("Angelscript"))),
-			TEXT("Warning should emit Warning verbosity in the Angelscript category")));
-		ASSERT_THAT(IsTrue(LogCapture.ContainsTextInCategory(TEXT("CoverageLogLevel_Error"), FName(TEXT("Angelscript"))),
-			TEXT("Error should emit its message in the Angelscript category")));
+			TEXT("UE_LOGFMT should emit its message")));
+		ASSERT_THAT(IsTrue(LogCapture.Contains(TEXT("CoverageLogLevel_Display"), ELogVerbosity::Display, FName(TEXT("LogAngelscript"))),
+			TEXT("UE_LOG Display should emit Display verbosity in the LogAngelscript category")));
+		ASSERT_THAT(IsTrue(LogCapture.Contains(TEXT("CoverageLogLevel_Warning"), ELogVerbosity::Warning, FName(TEXT("LogAngelscript"))),
+			TEXT("UE_LOG Warning should emit Warning verbosity in the LogAngelscript category")));
+		ASSERT_THAT(IsTrue(LogCapture.ContainsTextInCategory(TEXT("CoverageLogLevel_Error"), FName(TEXT("LogAngelscript"))),
+			TEXT("UE_LOG Error should emit its message in the LogAngelscript category")));
 		ASSERT_THAT(IsTrue(LogCapture.Contains(TEXT("CoverageCategory_Log"), ELogVerbosity::Log, FName(TEXT("CoverageCustomCategory"))),
-			TEXT("category Log overload should preserve category and Log verbosity")));
+			TEXT("custom category UE_LOG Log should preserve category and Log verbosity")));
 		ASSERT_THAT(IsTrue(LogCapture.Contains(TEXT("CoverageCategory_Warning"), ELogVerbosity::Warning, FName(TEXT("CoverageCustomCategory"))),
-			TEXT("category Warning overload should preserve category and Warning verbosity")));
+			TEXT("custom category UE_LOG Warning should preserve category and Warning verbosity")));
 		ASSERT_THAT(IsTrue(LogCapture.ContainsTextInCategory(TEXT("CoverageCategory_Error"), FName(TEXT("CoverageCustomCategory"))),
-			TEXT("category Error overload should preserve category and emit its message")));
+			TEXT("custom category UE_LOG Error should preserve category and emit its message")));
 		TestRunner->AddInfo(TEXT("Retained logging: LogVerbosityFunctionsEmitExpectedCategories originalAssertions=10 originalScripts=1 actualOutputCaptured=1"));
 	}
 
@@ -312,25 +312,25 @@ public:
 		FScopedAngelscriptModule Module(*TestRunner, Engine, TEXT("ASCoverageLogging_ConditionalLogFunctions"), ASTEST_AS(R"AS(
 			int EmitConditionalLogs()
 			{
-				LogIf(true, "CoverageConditional_LogTrue");
-				LogIf(false, "CoverageConditional_LogFalse");
-				LogInfoIf(true, "CoverageConditional_InfoTrue");
-				LogInfoIf(false, "CoverageConditional_InfoFalse");
-				WarningIf(true, "CoverageConditional_WarningTrue");
-				WarningIf(false, "CoverageConditional_WarningFalse");
-				ErrorIf(true, "CoverageConditional_Error");
-				ErrorIf(false, "CoverageConditional_ErrorFalse");
+				UE_CLOG(true, LogAngelscript, Log, "CoverageConditional_LogTrue");
+				UE_CLOG(false, LogAngelscript, Log, "CoverageConditional_LogFalse");
+				UE_CLOGFMT(true, LogAngelscript, Log, "CoverageConditional_InfoTrue");
+				UE_CLOGFMT(false, LogAngelscript, Log, "CoverageConditional_InfoFalse");
+				UE_CLOG(true, LogAngelscript, Warning, "CoverageConditional_WarningTrue");
+				UE_CLOG(false, LogAngelscript, Warning, "CoverageConditional_WarningFalse");
+				UE_CLOG(true, LogAngelscript, Error, "CoverageConditional_Error");
+				UE_CLOG(false, LogAngelscript, Error, "CoverageConditional_ErrorFalse");
 
-				LogIf(true, FName("CoverageConditionalCategory"), "CoverageConditional_CategoryLogTrue");
-				LogIf(false, FName("CoverageConditionalCategory"), "CoverageConditional_CategoryLogFalse");
-				LogInfoIf(true, FName("CoverageConditionalCategory"), "CoverageConditional_CategoryInfoTrue");
-				LogInfoIf(false, FName("CoverageConditionalCategory"), "CoverageConditional_CategoryInfoFalse");
-				LogDisplayIf(true, FName("CoverageConditionalCategory"), "CoverageConditional_DisplayTrue");
-				LogDisplayIf(false, FName("CoverageConditionalCategory"), "CoverageConditional_DisplayFalse");
-				WarningIf(true, FName("CoverageConditionalCategory"), "CoverageConditional_CategoryWarningTrue");
-				WarningIf(false, FName("CoverageConditionalCategory"), "CoverageConditional_CategoryWarningFalse");
-				ErrorIf(true, FName("CoverageConditionalCategory"), "CoverageConditional_CategoryErrorTrue");
-				ErrorIf(false, FName("CoverageConditionalCategory"), "CoverageConditional_CategoryErrorFalse");
+				UE_CLOG(true, CoverageConditionalCategory, Log, "CoverageConditional_CategoryLogTrue");
+				UE_CLOG(false, CoverageConditionalCategory, Log, "CoverageConditional_CategoryLogFalse");
+				UE_CLOGFMT(true, CoverageConditionalCategory, Log, "CoverageConditional_CategoryInfoTrue");
+				UE_CLOGFMT(false, CoverageConditionalCategory, Log, "CoverageConditional_CategoryInfoFalse");
+				UE_CLOG(true, CoverageConditionalCategory, Display, "CoverageConditional_DisplayTrue");
+				UE_CLOG(false, CoverageConditionalCategory, Display, "CoverageConditional_DisplayFalse");
+				UE_CLOG(true, CoverageConditionalCategory, Warning, "CoverageConditional_CategoryWarningTrue");
+				UE_CLOG(false, CoverageConditionalCategory, Warning, "CoverageConditional_CategoryWarningFalse");
+				UE_CLOG(true, CoverageConditionalCategory, Error, "CoverageConditional_CategoryErrorTrue");
+				UE_CLOG(false, CoverageConditionalCategory, Error, "CoverageConditional_CategoryErrorFalse");
 
 				return 1;
 			}
@@ -353,41 +353,41 @@ public:
 		GLog->FlushThreadedLogs();
 
 		ASSERT_THAT(IsTrue(LogCapture.ContainsText(TEXT("CoverageConditional_LogTrue")),
-			TEXT("LogIf(true) should emit")));
+			TEXT("UE_CLOG(true) should emit")));
 		ASSERT_THAT(IsFalse(LogCapture.ContainsText(TEXT("CoverageConditional_LogFalse")),
-			TEXT("LogIf(false) should not emit")));
+			TEXT("UE_CLOG(false) should not emit")));
 		ASSERT_THAT(IsTrue(LogCapture.ContainsText(TEXT("CoverageConditional_InfoTrue")),
-			TEXT("LogInfoIf(true) should emit")));
+			TEXT("UE_CLOGFMT(true) should emit")));
 		ASSERT_THAT(IsFalse(LogCapture.ContainsText(TEXT("CoverageConditional_InfoFalse")),
-			TEXT("LogInfoIf(false) should not emit")));
+			TEXT("UE_CLOGFMT(false) should not emit")));
 		ASSERT_THAT(IsTrue(LogCapture.ContainsText(TEXT("CoverageConditional_WarningTrue")),
-			TEXT("WarningIf(true) should emit")));
+			TEXT("UE_CLOG Warning(true) should emit")));
 		ASSERT_THAT(IsFalse(LogCapture.ContainsText(TEXT("CoverageConditional_WarningFalse")),
-			TEXT("WarningIf(false) should not emit")));
+			TEXT("UE_CLOG Warning(false) should not emit")));
 		ASSERT_THAT(IsTrue(LogCapture.ContainsText(TEXT("CoverageConditional_Error")),
-			TEXT("ErrorIf(true) should emit")));
+			TEXT("UE_CLOG Error(true) should emit")));
 		ASSERT_THAT(IsFalse(LogCapture.ContainsText(TEXT("CoverageConditional_ErrorFalse")),
-			TEXT("ErrorIf(false) should not emit")));
+			TEXT("UE_CLOG Error(false) should not emit")));
 		ASSERT_THAT(IsTrue(LogCapture.Contains(TEXT("CoverageConditional_CategoryLogTrue"), ELogVerbosity::Log, FName(TEXT("CoverageConditionalCategory"))),
-			TEXT("LogIf(true, category) should preserve category and Log verbosity")));
+			TEXT("UE_CLOG(true, category, Log) should preserve category and Log verbosity")));
 		ASSERT_THAT(IsFalse(LogCapture.ContainsText(TEXT("CoverageConditional_CategoryLogFalse")),
-			TEXT("LogIf(false, category) should not emit")));
-		ASSERT_THAT(IsTrue(LogCapture.Contains(TEXT("[Information] CoverageConditional_CategoryInfoTrue"), ELogVerbosity::Log, FName(TEXT("CoverageConditionalCategory"))),
-			TEXT("LogInfoIf(true, category) should preserve category and information prefix")));
+			TEXT("UE_CLOG(false, category, Log) should not emit")));
+		ASSERT_THAT(IsTrue(LogCapture.Contains(TEXT("CoverageConditional_CategoryInfoTrue"), ELogVerbosity::Log, FName(TEXT("CoverageConditionalCategory"))),
+			TEXT("UE_CLOGFMT(true, category, Log) should preserve category and Log verbosity")));
 		ASSERT_THAT(IsFalse(LogCapture.ContainsText(TEXT("CoverageConditional_CategoryInfoFalse")),
-			TEXT("LogInfoIf(false, category) should not emit")));
-		ASSERT_THAT(IsTrue(LogCapture.Contains(TEXT("[Display] CoverageConditional_DisplayTrue"), ELogVerbosity::Display, FName(TEXT("CoverageConditionalCategory"))),
-			TEXT("LogDisplayIf(true, category) should preserve category and Display verbosity")));
+			TEXT("UE_CLOGFMT(false, category, Log) should not emit")));
+		ASSERT_THAT(IsTrue(LogCapture.Contains(TEXT("CoverageConditional_DisplayTrue"), ELogVerbosity::Display, FName(TEXT("CoverageConditionalCategory"))),
+			TEXT("UE_CLOG(true, category, Display) should preserve category and Display verbosity")));
 		ASSERT_THAT(IsFalse(LogCapture.ContainsText(TEXT("CoverageConditional_DisplayFalse")),
-			TEXT("LogDisplayIf(false, category) should not emit")));
+			TEXT("UE_CLOG(false, category, Display) should not emit")));
 		ASSERT_THAT(IsTrue(LogCapture.Contains(TEXT("CoverageConditional_CategoryWarningTrue"), ELogVerbosity::Warning, FName(TEXT("CoverageConditionalCategory"))),
-			TEXT("WarningIf(true, category) should preserve category and Warning verbosity")));
+			TEXT("UE_CLOG(true, category, Warning) should preserve category and Warning verbosity")));
 		ASSERT_THAT(IsFalse(LogCapture.ContainsText(TEXT("CoverageConditional_CategoryWarningFalse")),
-			TEXT("WarningIf(false, category) should not emit")));
+			TEXT("UE_CLOG(false, category, Warning) should not emit")));
 		ASSERT_THAT(IsTrue(LogCapture.ContainsTextInCategory(TEXT("CoverageConditional_CategoryErrorTrue"), FName(TEXT("CoverageConditionalCategory"))),
-			TEXT("ErrorIf(true, category) should preserve category and emit its message")));
+			TEXT("UE_CLOG(true, category, Error) should preserve category and emit its message")));
 		ASSERT_THAT(IsFalse(LogCapture.ContainsText(TEXT("CoverageConditional_CategoryErrorFalse")),
-			TEXT("ErrorIf(false, category) should not emit")));
+			TEXT("UE_CLOG(false, category, Error) should not emit")));
 		TestRunner->AddInfo(TEXT("Retained logging: ConditionalLogFunctionsGateOutput originalAssertions=20 originalScripts=1 actualOutputCaptured=1"));
 	}
 
@@ -400,17 +400,17 @@ public:
 		FScopedAngelscriptModule Module(*TestRunner, Engine, TEXT("ASCoverageLogging_SupportedLogLevels"), ASTEST_AS(R"AS(
 			int EmitSupportedLogLevels()
 			{
-				Log("CoverageSeverity_Log");
-				LogInfo("CoverageSeverity_Info");
-				LogDisplay("CoverageSeverity_Display");
-				Warning("CoverageSeverity_Warning");
-				Error("CoverageLogLevel_Error");
+				UE_LOG(LogAngelscript, Log, "CoverageSeverity_Log");
+				UE_LOGFMT(LogAngelscript, Log, "CoverageSeverity_Info");
+				UE_LOG(LogAngelscript, Display, "CoverageSeverity_Display");
+				UE_LOG(LogAngelscript, Warning, "CoverageSeverity_Warning");
+				UE_LOG(LogAngelscript, Error, "CoverageLogLevel_Error");
 
-				Log(FName("CoverageSeverityCategory"), "CoverageSeverity_CategoryLog");
-				LogInfo(FName("CoverageSeverityCategory"), "CoverageSeverity_CategoryInfo");
-				LogDisplay(FName("CoverageSeverityCategory"), "CoverageSeverity_CategoryDisplay");
-				Warning(FName("CoverageSeverityCategory"), "CoverageSeverity_CategoryWarning");
-				Error(FName("CoverageCustomCategory"), "CoverageCategory_Error");
+				UE_LOG(CoverageSeverityCategory, Log, "CoverageSeverity_CategoryLog");
+				UE_LOGFMT(CoverageSeverityCategory, Log, "CoverageSeverity_CategoryInfo");
+				UE_LOG(CoverageSeverityCategory, Display, "CoverageSeverity_CategoryDisplay");
+				UE_LOG(CoverageSeverityCategory, Warning, "CoverageSeverity_CategoryWarning");
+				UE_LOG(CoverageCustomCategory, Error, "CoverageCategory_Error");
 
 				return 1;
 			}
@@ -433,25 +433,25 @@ public:
 		GLog->FlushThreadedLogs();
 
 		ASSERT_THAT(AreEqual(1, LogCapture.CountText(TEXT("CoverageSeverity_Log")),
-			TEXT("Log wrapper should emit exactly once")));
-		ASSERT_THAT(IsTrue(LogCapture.Contains(TEXT("[Information] CoverageSeverity_Info"), ELogVerbosity::Log, FName(TEXT("Angelscript"))),
-			TEXT("LogInfo should use Log verbosity with an information prefix")));
-		ASSERT_THAT(IsTrue(LogCapture.Contains(TEXT("[Display] CoverageSeverity_Display"), ELogVerbosity::Display, FName(TEXT("Angelscript"))),
-			TEXT("LogDisplay should use Display verbosity")));
-		ASSERT_THAT(IsTrue(LogCapture.Contains(TEXT("CoverageSeverity_Warning"), ELogVerbosity::Warning, FName(TEXT("Angelscript"))),
-			TEXT("Warning should use Warning verbosity")));
-		ASSERT_THAT(IsTrue(LogCapture.ContainsTextInCategory(TEXT("CoverageLogLevel_Error"), FName(TEXT("Angelscript"))),
-			TEXT("Error should emit its message in the Angelscript category")));
+			TEXT("UE_LOG Log should emit exactly once")));
+		ASSERT_THAT(IsTrue(LogCapture.Contains(TEXT("CoverageSeverity_Info"), ELogVerbosity::Log, FName(TEXT("LogAngelscript"))),
+			TEXT("UE_LOGFMT Log should use Log verbosity")));
+		ASSERT_THAT(IsTrue(LogCapture.Contains(TEXT("CoverageSeverity_Display"), ELogVerbosity::Display, FName(TEXT("LogAngelscript"))),
+			TEXT("UE_LOG Display should use Display verbosity")));
+		ASSERT_THAT(IsTrue(LogCapture.Contains(TEXT("CoverageSeverity_Warning"), ELogVerbosity::Warning, FName(TEXT("LogAngelscript"))),
+			TEXT("UE_LOG Warning should use Warning verbosity")));
+		ASSERT_THAT(IsTrue(LogCapture.ContainsTextInCategory(TEXT("CoverageLogLevel_Error"), FName(TEXT("LogAngelscript"))),
+			TEXT("UE_LOG Error should emit its message in the LogAngelscript category")));
 		ASSERT_THAT(IsTrue(LogCapture.Contains(TEXT("CoverageSeverity_CategoryLog"), ELogVerbosity::Log, FName(TEXT("CoverageSeverityCategory"))),
-			TEXT("category Log should preserve the supplied category")));
-		ASSERT_THAT(IsTrue(LogCapture.Contains(TEXT("[Information] CoverageSeverity_CategoryInfo"), ELogVerbosity::Log, FName(TEXT("CoverageSeverityCategory"))),
-			TEXT("category LogInfo should preserve category and information prefix")));
-		ASSERT_THAT(IsTrue(LogCapture.Contains(TEXT("[Display] CoverageSeverity_CategoryDisplay"), ELogVerbosity::Display, FName(TEXT("CoverageSeverityCategory"))),
-			TEXT("category LogDisplay should preserve category and Display verbosity")));
+			TEXT("category UE_LOG Log should preserve the supplied category")));
+		ASSERT_THAT(IsTrue(LogCapture.Contains(TEXT("CoverageSeverity_CategoryInfo"), ELogVerbosity::Log, FName(TEXT("CoverageSeverityCategory"))),
+			TEXT("category UE_LOGFMT Log should preserve category and Log verbosity")));
+		ASSERT_THAT(IsTrue(LogCapture.Contains(TEXT("CoverageSeverity_CategoryDisplay"), ELogVerbosity::Display, FName(TEXT("CoverageSeverityCategory"))),
+			TEXT("category UE_LOG Display should preserve category and Display verbosity")));
 		ASSERT_THAT(IsTrue(LogCapture.Contains(TEXT("CoverageSeverity_CategoryWarning"), ELogVerbosity::Warning, FName(TEXT("CoverageSeverityCategory"))),
-			TEXT("category Warning should preserve category and Warning verbosity")));
+			TEXT("category UE_LOG Warning should preserve category and Warning verbosity")));
 		ASSERT_THAT(IsTrue(LogCapture.ContainsTextInCategory(TEXT("CoverageCategory_Error"), FName(TEXT("CoverageCustomCategory"))),
-			TEXT("category Error should preserve category and emit its message")));
+			TEXT("category UE_LOG Error should preserve category and emit its message")));
 		TestRunner->AddInfo(TEXT("Retained logging: SupportedLogLevelsMapToAutomationSafeVerbosity originalAssertions=12 originalScripts=1 actualOutputCaptured=1"));
 	}
 
@@ -459,8 +459,8 @@ public:
     {
         FRuntimeLoggingFixture Engine;
         FScopedAngelscriptModule Module(*TestRunner, Engine, TEXT("ASRuntimeLoggingDisplayCondition"), TEXT(
-            "int EmitDisplayCondition() { LogDisplayIf(true, \"RuntimeDisplayConditionTrue\");"
-            " LogDisplayIf(false, \"RuntimeDisplayConditionFalse\"); return 42; }"));
+            "int EmitDisplayCondition() { UE_CLOG(true, LogAngelscript, Display, \"RuntimeDisplayConditionTrue\");"
+            " UE_CLOG(false, LogAngelscript, Display, \"RuntimeDisplayConditionFalse\"); return 42; }"));
         ASSERT_THAT(IsTrue(Module.IsValid(), *Engine.Runtime.GetDiagnostic()));
         if (!Module.IsValid()) return;
         FCapturedLogDevice LogCapture;
@@ -470,7 +470,7 @@ public:
             TEXT("conditional display logging executes"), 42)));
         GLog->FlushThreadedLogs();
         ASSERT_THAT(AreEqual(1, LogCapture.CountText(TEXT("RuntimeDisplayConditionTrue"))));
-        ASSERT_THAT(IsTrue(LogCapture.Contains(TEXT("[Display] RuntimeDisplayConditionTrue"), ELogVerbosity::Display, FName(TEXT("Angelscript")))));
+        ASSERT_THAT(IsTrue(LogCapture.Contains(TEXT("RuntimeDisplayConditionTrue"), ELogVerbosity::Display, FName(TEXT("LogAngelscript")))));
         ASSERT_THAT(IsFalse(LogCapture.ContainsText(TEXT("RuntimeDisplayConditionFalse"))));
         TestRunner->AddInfo(TEXT("Runtime logging display control: trueExactlyOnce=1 falseSuppressed=1 defaultCategory=1 displayVerbosity=1"));
     }

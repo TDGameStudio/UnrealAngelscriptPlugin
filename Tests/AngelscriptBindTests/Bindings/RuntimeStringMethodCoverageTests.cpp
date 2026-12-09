@@ -770,7 +770,7 @@ struct FBindFixture_RuntimeStringMethodCoverageTests_StringMethodCoverage_0 : ::
 		if (!Module) return;
 
 		ExpectGlobalReturn<FString>(*Module, TEXT("FString TestFormatInt()"), FString(TEXT("42")), TEXT("Format() with int"));
-		ExpectGlobalReturn<FString>(*Module, TEXT("FString TestFormatFloat()"), FString(TEXT("3.140000")), TEXT("Format() with float"));
+		ExpectGlobalReturn<FString>(*Module, TEXT("FString TestFormatFloat()"), FString(TEXT("3.14")), TEXT("Format() with float"));
 		ExpectGlobalReturn<FString>(*Module, TEXT("FString TestFormatString()"), FString(TEXT("Hello World")), TEXT("Format() with string"));
 		ExpectGlobalReturn<FString>(*Module, TEXT("FString TestFormatMultiple()"), FString(TEXT("2 + 3 = 5")), TEXT("Format() with multiple args"));
 		ExpectGlobalReturn<FString>(*Module, TEXT("FString TestFromInt()"), FString(TEXT("-17")), TEXT("FString::FromInt() should format signed integers"));

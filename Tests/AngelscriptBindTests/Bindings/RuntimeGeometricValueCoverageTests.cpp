@@ -670,22 +670,16 @@ struct FBindFixture_RuntimeGeometricValueCoverageTests_GeometricValueCoverage_0 
 
 	void FBox2DUnsupportedBoundary()
 	{
-
-		const FString UnsupportedSource = TEXT(R"AS(
-		bool TriggerUnsupportedFBox2D()
+		FScopedAngelscriptModule ScopedModule(*TestRunner, TEXT("ASCovMathGeom_FBox2D"), TEXT(R"AS(
+		bool TestFBox2DIsInside()
 		{
 			FBox2D Box = FBox2D(FVector2D(0, 0), FVector2D(100, 100));
-			return Box.IsInside(FVector2D(50, 50));
+			return Box.IsInside(FVector2D(50, 50)) && !Box.IsInside(FVector2D(150, 50));
 		}
-		)AS");
-		TArray<FString> ExpectedDiagnostics;
-		ExpectedDiagnostics.Add(TEXT("FBox2D"));
-		ASSERT_THAT(IsTrue(CompileAndExpectFailure(
-			*TestRunner,
-			TEXT("ASCovMathGeom_FBox2DUnsupported"),
-			UnsupportedSource,
-			TEXT("FBox2D should remain an explicit compile-failure boundary until a runtime bind exists"),
-			MakeArrayView(ExpectedDiagnostics))));
+		)AS"));
+		ASSERT_THAT(IsTrue(ScopedModule.IsValid(), TEXT("FBox2D runtime bind should compile")));
+		if (!ScopedModule.IsValid()) return;
+		ExpectGlobalReturn<bool>(ScopedModule.Get(), TEXT("bool TestFBox2DIsInside()"), true, TEXT("FBox2D.IsInside() should work via runtime bind"));
 	}
 
 	void FPlaneOperations()

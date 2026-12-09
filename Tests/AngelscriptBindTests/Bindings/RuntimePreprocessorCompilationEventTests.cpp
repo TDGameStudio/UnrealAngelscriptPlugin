@@ -122,7 +122,9 @@ class UClassAnalyzeHookCarrier : UObject
 }
 )"));
 
-	PreprocessorTestHelpers::FResult Result = RunPreprocess(Engine, File);
+	PreprocessorTestHelpers::FSession Session = PreprocessorTestHelpers::RunPreprocessSession(
+		Engine, File, FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
+	const PreprocessorTestHelpers::FResult& Result = Session.Result;
 
 	AssertPreprocessSucceeded(*TestRunner, Result);
 	AssertNoDiagnostics(*TestRunner, Result);
@@ -134,8 +136,25 @@ class UClassAnalyzeHookCarrier : UObject
 		TEXT("Tests.Preprocessor.CompilationEvents.ClassAnalyzeHook"));
 	if (Module != nullptr)
 	{
-		AssertModuleCodeContains(*TestRunner, Result, *Module, TEXT("EngineHookValue"));
-		AssertModuleCodeContains(*TestRunner, Result, *Module, TEXT("return 31;"));
+		FString SyntheticCombined;
+		if (Session.Builders.Num() == 1 && Session.Builders[0].IsValid())
+		{
+			const asCSourceManager* SourceManager = Session.Builders[0]->GetSourceManager();
+			if (SourceManager != nullptr)
+			{
+				for (asUINT FileId = 2u; FileId <= SourceManager->GetFileCount(); ++FileId)
+				{
+					TConstArrayView<uint8> Bytes;
+					if (SourceManager->TryGetBytes(asCSourceFileID(FileId), Bytes) && !Bytes.IsEmpty())
+					{
+						FUTF8ToTCHAR Converter(reinterpret_cast<const ANSICHAR*>(Bytes.GetData()), Bytes.Num());
+						SyntheticCombined.AppendChars(Converter.Get(), Converter.Length());
+					}
+				}
+			}
+		}
+		ASSERT_THAT(IsTrue(SyntheticCombined.Contains(TEXT("EngineHookValue")), TEXT("Synthetic companion code retains EngineHookValue from ClassAnalyze hook")));
+		ASSERT_THAT(IsTrue(SyntheticCombined.Contains(TEXT("return 31;")), TEXT("Synthetic companion code retains hook body from ClassAnalyze hook")));
 	}
 
     if (Module) TestRunner->AddInfo(TEXT("PreprocessorClassAnalyze Count=1 GeneratedEngineHookValue=1 GeneratedReturn31=1"));

@@ -762,7 +762,6 @@ class AMapEnumExportActor : AActor
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("=== TMap Remove Operations Test ===");
 
 					TMap<int, FString> Items;
 					Items.Add(1, "One");
@@ -771,24 +770,19 @@ class AMapEnumExportActor : AActor
 					Items.Add(4, "Four");
 					Items.Add(5, "Five");
 
-					Print("Initial map size: " + Items.Num());
 					InitialSize = Items.Num();
 
 					// Test Remove - returns whether the key was removed.
 					bool bRemoved = Items.Remove(3);
-					Print("Removed key 3: " + bRemoved);
-					Print("Size after Remove: " + Items.Num());
 					bRemovedExisting = bRemoved;
 					AfterRemoveSize = Items.Num();
 
 					// Verify key no longer exists
 					bool HasThree = Items.Contains(3);
-					Print("Contains(3) after Remove: " + HasThree);
 					bContainsRemovedKey = HasThree;
 
 					// Test Empty
 					Items.Empty();
-					Print("Size after Empty: " + Items.Num());
 					AfterEmptySize = Items.Num();
 				}
 			}
@@ -843,31 +837,25 @@ class AMapEnumExportActor : AActor
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					Print("=== TMap Edge Cases Test ===");
 
 					// Test empty map operations
 					TMap<int, FString> EmptyMap;
-					Print("Empty map size: " + EmptyMap.Num());
 					EmptySize = EmptyMap.Num();
 
 					bool HasKey = EmptyMap.Contains(5);
-					Print("Contains(5) in empty map: " + HasKey);
 					ContainsResult = HasKey ? 1 : 0;
 
 					// Remove from empty map (should not crash)
 					bool bRemoved = EmptyMap.Remove(5);
-					Print("Remove(5) from empty map returned: " + bRemoved);
 					bRemovedFromEmpty = bRemoved;
 
 					// Test single entry map
 					TMap<int, FString> SingleMap;
 					SingleMap.Add(42, "Answer");
-					Print("Single entry map size: " + SingleMap.Num());
 					SingleEntrySize = SingleMap.Num();
 
 					// Remove the only entry
 					SingleMap.Remove(42);
-					Print("After removing only entry: " + SingleMap.Num());
 					AfterSingleRemoveSize = SingleMap.Num();
 				}
 			}

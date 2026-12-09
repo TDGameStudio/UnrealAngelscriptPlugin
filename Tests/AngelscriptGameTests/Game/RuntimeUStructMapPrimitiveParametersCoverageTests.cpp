@@ -1322,10 +1322,12 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				int CountObjectStructValue(TMap<UCoverageStructMapPrimitiveKeyObject, FMapPrimitiveValue> Items)
 				{
 					ObjectStructValueCount = Items.Num();
-					for (auto Element : Items)
+					auto It = Items.Iterator();
+					while (It.CanProceed)
 					{
-						UCoverageStructMapPrimitiveKeyObject Key = Element.GetKey();
-						FMapPrimitiveValue Value = Element.GetValue();
+						It.Proceed();
+						UCoverageStructMapPrimitiveKeyObject Key = It.GetKey();
+						FMapPrimitiveValue Value = It.GetValue();
 						if (Key != nullptr && Key.Value == 202 && Value.Score == 202 && Value.Label == "ObjectValueB")
 						{
 							ObjectStructValuePreserved = true;
@@ -1338,10 +1340,12 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				int CountObjectStructIn(const TMap<UCoverageStructMapPrimitiveKeyObject, FMapPrimitiveValue>& Items)
 				{
 					ObjectStructInCount = Items.Num();
-					for (auto Element : Items)
+					auto It = Items.Iterator();
+					while (It.CanProceed)
 					{
-						UCoverageStructMapPrimitiveKeyObject Key = Element.GetKey();
-						FMapPrimitiveValue Value = Element.GetValue();
+						It.Proceed();
+						UCoverageStructMapPrimitiveKeyObject Key = It.GetKey();
+						FMapPrimitiveValue Value = It.GetValue();
 						if (Key != nullptr && Key.Value == 212 && Value.Score == 212 && Value.Label == "ObjectInB")
 						{
 							ObjectStructInPreserved = true;
@@ -1358,25 +1362,31 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 				}
 
 				UFUNCTION(BlueprintCallable)
-				void MutateObjectStructInout(TMap<UCoverageStructMapPrimitiveKeyObject, FMapPrimitiveValue>& Items)
+				void MutateObjectStructInout(UPARAM(ref) TMap<UCoverageStructMapPrimitiveKeyObject, FMapPrimitiveValue>& Items)
 				{
-					for (auto Element : Items)
 					{
-						UCoverageStructMapPrimitiveKeyObject Key = Element.GetKey();
-						FMapPrimitiveValue Value = Element.GetValue();
-						if (Key != nullptr && Key.Value == 231 && Value.Score == 231 && Value.Label == "ObjectInoutA")
+						auto It = Items.Iterator();
+						while (It.CanProceed)
 						{
-							ObjectStructInoutSawOriginal = true;
-							Element.SetValue(MakeValue(331, "ObjectInoutMutated"));
+							It.Proceed();
+							UCoverageStructMapPrimitiveKeyObject Key = It.GetKey();
+							FMapPrimitiveValue Value = It.GetValue();
+							if (Key != nullptr && Key.Value == 231 && Value.Score == 231 && Value.Label == "ObjectInoutA")
+							{
+								ObjectStructInoutSawOriginal = true;
+								It.SetValue(MakeValue(331, "ObjectInoutMutated"));
+							}
 						}
 					}
 					Items.Add(MakeObjectKey(232), MakeValue(332, "ObjectInoutAdded"));
 					ObjectStructInout = Items;
 
-					for (auto Element : ObjectStructInout)
+					auto CheckIt = ObjectStructInout.Iterator();
+					while (CheckIt.CanProceed)
 					{
-						UCoverageStructMapPrimitiveKeyObject Key = Element.GetKey();
-						FMapPrimitiveValue Value = Element.GetValue();
+						CheckIt.Proceed();
+						UCoverageStructMapPrimitiveKeyObject Key = CheckIt.GetKey();
+						FMapPrimitiveValue Value = CheckIt.GetValue();
 						if (Key != nullptr && Key.Value == 231 && Value.Score == 331 && Value.Label == "ObjectInoutMutated")
 						{
 							ObjectStructInoutMutated = true;
@@ -1391,10 +1401,12 @@ inline bool GetSetNumByPath(FAutomationTestBase& Test, UObject* Object, FStringV
 					Items.Add(MakeObjectKey(241), MakeValue(241, "ObjectReturnA"));
 					Items.Add(MakeObjectKey(242), MakeValue(242, "ObjectReturnB"));
 
-					for (auto Element : Items)
+					auto It = Items.Iterator();
+					while (It.CanProceed)
 					{
-						UCoverageStructMapPrimitiveKeyObject Key = Element.GetKey();
-						FMapPrimitiveValue Value = Element.GetValue();
+						It.Proceed();
+						UCoverageStructMapPrimitiveKeyObject Key = It.GetKey();
+						FMapPrimitiveValue Value = It.GetValue();
 						if (Key != nullptr && Key.Value == 242 && Value.Score == 242 && Value.Label == "ObjectReturnB")
 						{
 					ObjectStructReturnPreserved = true;
