@@ -1,6 +1,6 @@
 /**
  * @summary Audits legacy BumpOffset nodes across project materials, captures HeightRatio and ReferencePlane settings, and flags hero POM upgrade candidates.
- * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MaterialEditing
+ * @topic CodeMode, EditorTest, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MaterialEditing
  */
 
 /**

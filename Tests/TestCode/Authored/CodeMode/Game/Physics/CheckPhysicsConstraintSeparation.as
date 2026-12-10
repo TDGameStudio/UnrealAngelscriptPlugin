@@ -1,6 +1,6 @@
 /**
  * @summary Audits physics constraint components for excessive force or torque magnitudes on non-breakable joints.
- * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsRuntime
+ * @topic CodeMode, GameTest, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsRuntime
  */
 
 /**

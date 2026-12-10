@@ -1,6 +1,6 @@
 /**
  * @summary FVector4 host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, Vectors, GameTest, JIT
  */
 
 /**
@@ -126,6 +126,7 @@ bool ObserveMultiplyAssignNominal()
 /**
  * @begin index
  * @summary diagnostic path.
+ * @topic Deferred
  */
 bool ObserveIndexNominal()
 {

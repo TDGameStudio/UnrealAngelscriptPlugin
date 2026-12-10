@@ -1,6 +1,6 @@
 /**
  * @summary Generates a bottom-docked gamepad and keyboard action prompt legend bar WidgetBlueprint with paired input glyph icons and action labels.
- * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
 
 /**

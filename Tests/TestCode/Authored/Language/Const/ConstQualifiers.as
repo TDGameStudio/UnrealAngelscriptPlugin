@@ -1,11 +1,12 @@
 /**
  * @summary Const locals, const methods (including this access), and const value parameters.
- * @topic Language, Const, CoreHost, Positive, JIT
+ * @topic Language, Const, JIT
  */
 
 /**
  * @begin const-local
  * @summary const int X = 3 is readable and returns 3.
+ * @topic CoreTest
  */
 int ReadConst()
 {
@@ -17,6 +18,7 @@ int ReadConst()
 /**
  * @begin const-in-expression
  * @summary A const local can be used in an arithmetic expression.
+ * @topic CoreTest
  */
 int Added()
 {
@@ -28,6 +30,7 @@ int Added()
 /**
  * @begin const-zero
  * @summary A const local may be initialized to zero.
+ * @topic CoreTest
  */
 int Zero()
 {
@@ -39,6 +42,7 @@ int Zero()
 /**
  * @begin const-method
  * @summary Get returns Score from a const method.
+ * @topic RuntimeTest, Deferred
  */
 class AHost
 {
@@ -61,6 +65,7 @@ int ReadScore()
 /**
  * @begin const-method-zero
  * @summary A const method returns a default-zero field.
+ * @topic RuntimeTest, Deferred
  */
 class AHost
 {
@@ -82,6 +87,7 @@ int ReadZero()
 /**
  * @begin const-method-this
  * @summary A const method may read the field through this.
+ * @topic RuntimeTest, Deferred
  */
 class AHost
 {
@@ -104,6 +110,7 @@ int ReadThroughThis()
 /**
  * @begin const-parameter
  * @summary Identity returns the const int parameter unchanged.
+ * @topic CoreTest
  */
 int Identity(const int Value)
 {
@@ -119,6 +126,7 @@ int UseParam()
 /**
  * @begin const-param-zero
  * @summary A const parameter may be zero.
+ * @topic CoreTest
  */
 int Identity(const int Value)
 {
@@ -134,6 +142,7 @@ int UseZero()
 /**
  * @begin const-param-in-expression
  * @summary A const parameter can be used in an arithmetic expression.
+ * @topic CoreTest
  */
 int PlusOne(const int Value)
 {

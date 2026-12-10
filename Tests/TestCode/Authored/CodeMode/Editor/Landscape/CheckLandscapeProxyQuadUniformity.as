@@ -1,6 +1,6 @@
 /**
  * @summary Verifies transform scale uniformity and XY grid alignment across all landscape proxies in the active world.
- * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, EditorTest, Editor, Landscape, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

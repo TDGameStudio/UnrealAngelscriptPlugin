@@ -1,6 +1,6 @@
 /**
  * @summary Evaluates simulating primitives whose per-frame displacement exceeds half their thinnest bounding extent without CCD enabled.
- * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsRuntime
+ * @topic CodeMode, GameTest, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsRuntime
  */
 
 /**

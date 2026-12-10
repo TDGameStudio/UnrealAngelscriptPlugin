@@ -1,6 +1,6 @@
 /**
  * @summary Audits active Buoyancy components that continue ticking water surface queries while completely outside any WaterBody bounds.
- * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WaterBuoyancy
+ * @topic CodeMode, GameTest, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WaterBuoyancy
  */
 
 /**

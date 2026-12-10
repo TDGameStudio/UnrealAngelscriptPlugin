@@ -1,6 +1,6 @@
 /**
  * @summary FSoftObjectPath and FSoftClassPath predicates, equality, and path component access tests.
- * @topic Containers, SoftObjectPath, GameHost, Positive, UObject, BasicAndAccess
+ * @topic Containers, SoftObjectPath, GameTest, UObject, BasicAndAccess
  */
 
 /**

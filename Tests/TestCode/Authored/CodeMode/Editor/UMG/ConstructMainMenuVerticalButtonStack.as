@@ -1,6 +1,6 @@
 /**
  * @summary Constructs a title-screen main menu WidgetBlueprint with game logo, vertical navigation button stack, build version footer, and focus wrap rules.
- * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:ClangAutoBind
  */
 
 /**

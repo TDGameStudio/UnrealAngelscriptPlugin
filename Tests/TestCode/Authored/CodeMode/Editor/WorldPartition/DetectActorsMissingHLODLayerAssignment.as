@@ -1,6 +1,6 @@
 /**
  * @summary Detects large spatially loaded World Partition actors that are missing HLOD layer assignments or excluded from HLOD generation.
- * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
+ * @topic CodeMode, EditorTest, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
 
 /**

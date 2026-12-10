@@ -1,6 +1,6 @@
 /**
  * @summary While-loop forms without observation wrappers.
- * @topic Language, ControlFlow, CoreHost, Positive, JIT
+ * @topic Language, ControlFlow, CoreTest, JIT
  */
 
 /**

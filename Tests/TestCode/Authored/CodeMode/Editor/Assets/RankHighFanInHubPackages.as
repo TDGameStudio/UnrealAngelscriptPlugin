@@ -1,6 +1,6 @@
 /**
  * @summary Ranks the top-N highest fan-in hub packages across /Game/ by incoming referencer count to highlight high blast-radius shared assets.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
 
 /**

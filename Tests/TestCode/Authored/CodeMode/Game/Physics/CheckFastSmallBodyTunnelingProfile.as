@@ -1,6 +1,6 @@
 /**
  * @summary Audits Continuous Collision Detection usage across simulating bodies to catch wasteful CCD on slow large props and missing CCD on fast small objects.
- * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsRuntime
+ * @topic CodeMode, GameTest, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsRuntime
  */
 
 /**

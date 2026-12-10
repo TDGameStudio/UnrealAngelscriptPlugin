@@ -1,6 +1,6 @@
 /**
  * @summary Hand-authored control-flow, switch fallthrough, unused, uninitialized, and shadowed variable warnings.
- * @topic Diagnostics, DiagnosticsWarnings, CoreHost
+ * @topic Diagnostics, DiagnosticsWarnings, CoreTest
  */
 
 /**

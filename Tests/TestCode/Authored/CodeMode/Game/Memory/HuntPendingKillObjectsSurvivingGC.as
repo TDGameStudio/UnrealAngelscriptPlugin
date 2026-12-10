@@ -1,6 +1,6 @@
 /**
  * @summary Trigger a full garbage collection pass and hunt objects still stuck in BeginDestroyed or Garbage states inside GUObjectArray.
- * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
+ * @topic CodeMode, GameTest, Game, Memory, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
 
 /**

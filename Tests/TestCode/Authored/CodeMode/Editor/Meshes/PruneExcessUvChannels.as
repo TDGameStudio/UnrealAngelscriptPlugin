@@ -1,6 +1,6 @@
 /**
  * @summary Audits static mesh UV channel counts and strips excess trailing UV channels beyond the three-channel project budget.
- * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MeshPipeline
+ * @topic CodeMode, EditorTest, Editor, Meshes, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MeshPipeline
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Evaluates progression CurveTable rows across their time domain to flag non-monotonic dips on XP, health, and damage scaling curves.
- * @topic CodeMode, GameHost, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:CurveTables
+ * @topic CodeMode, GameTest, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:CurveTables
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Audits PCG Loop subgraphs and Attribute Partition nodes for unbounded iteration counts or high-cardinality fan-out bottlenecks.
- * @topic CodeMode, EditorHost, Editor, PCG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PCGGraph
+ * @topic CodeMode, EditorTest, Editor, PCG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PCGGraph
  */
 
 /**

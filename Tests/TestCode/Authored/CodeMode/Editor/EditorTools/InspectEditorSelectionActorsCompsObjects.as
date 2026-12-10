@@ -1,6 +1,6 @@
 /**
  * @summary Queries GEditor selection sets for selected actors, components, and objects to audit selection consistency and class distribution.
- * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
+ * @topic CodeMode, EditorTest, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
 
 /**

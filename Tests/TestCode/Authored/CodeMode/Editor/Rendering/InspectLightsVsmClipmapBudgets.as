@@ -1,6 +1,6 @@
 /**
  * @summary Audits shadow-casting local and directional lights in the active level against Virtual Shadow Map physical page pool budgets.
- * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, EditorTest, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

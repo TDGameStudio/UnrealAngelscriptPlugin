@@ -1,6 +1,6 @@
 /**
  * @summary Deep parentheses, long chains, and assignment-in-expression forms.
- * @topic Language, Operators, CoreHost, Positive, JIT
+ * @topic Language, Operators, CoreTest, JIT
  */
 
 /**

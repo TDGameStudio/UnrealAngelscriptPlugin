@@ -1,6 +1,6 @@
 /**
  * @summary Audits UCurveFloat FRichCurve keys for NaN, infinite, or extreme outlier timestamps and values that destabilize gameplay scaling.
- * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:CurveAuthoring
+ * @topic CodeMode, EditorTest, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:CurveAuthoring
  */
 
 /**

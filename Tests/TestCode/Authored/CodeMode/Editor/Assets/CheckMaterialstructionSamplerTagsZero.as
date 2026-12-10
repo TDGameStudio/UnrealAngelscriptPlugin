@@ -1,6 +1,6 @@
 /**
  * @summary Audits base Material assets via zero-load AssetRegistry tags to detect materials approaching the hardware texture sampler limit.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
 
 /**

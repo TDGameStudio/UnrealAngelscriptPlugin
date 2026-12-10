@@ -1,6 +1,6 @@
 /**
  * @summary Audits AMassSpawner actors in the world to detect oversized spawn counts, missing generators, or overlapping crowd zones.
- * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MassEntity
+ * @topic CodeMode, GameTest, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MassEntity
  */
 
 /**

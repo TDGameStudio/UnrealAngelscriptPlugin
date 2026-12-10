@@ -1,6 +1,6 @@
 /**
  * @summary Locks the active perspective editor viewport to pilot the primary level camera actor and audits its lens and sensor settings.
- * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
+ * @topic CodeMode, EditorTest, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Audits normal map mip 0 pixels via FTextureSource::LockMipReadOnly to detect flat placeholder maps and unnormalized or inverted-Z vectors.
- * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
+ * @topic CodeMode, EditorTest, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
  */
 
 /**

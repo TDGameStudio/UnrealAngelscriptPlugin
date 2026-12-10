@@ -1,6 +1,6 @@
 /**
  * @summary Audits compressed embedded thumbnail byte payloads inside uasset files to catch oversized thumbnails bloating repository size.
- * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags, Cap:ClangAutoBind
  */
 
 /**

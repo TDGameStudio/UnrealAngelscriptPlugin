@@ -1,6 +1,6 @@
 /**
  * @summary FBoxSphereBounds host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, Geometry, GameTest, JIT
  */
 
 /**
@@ -90,6 +90,7 @@ bool ObserveExpandByNominal()
 /**
  * @begin transform-by
  * @summary unchanged.
+ * @topic Deferred
  */
 bool ObserveTransformByNominal()
 {

@@ -1,6 +1,6 @@
 /**
  * @summary TSubclassOf of a struct is rejected.
- * @topic Containers, TSubclassOf, GameHost, CompileFail
+ * @topic Containers, TSubclassOf, GameTest, CompileFail
  */
 
 /**

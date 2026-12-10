@@ -1,6 +1,6 @@
 /**
  * @summary Audits all runtime ULevelStreaming instances for illegal state-machine combinations between loaded, visible, and requested flags.
- * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:LevelStreaming
+ * @topic CodeMode, GameTest, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:LevelStreaming
  */
 
 /**

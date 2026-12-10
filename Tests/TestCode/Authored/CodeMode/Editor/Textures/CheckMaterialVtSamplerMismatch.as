@@ -1,6 +1,6 @@
 /**
  * @summary Audits MaterialInstanceConstant texture parameter overrides for Virtual Texture versus standard sampler type mismatches that break cooking.
- * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
+ * @topic CodeMode, EditorTest, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
 
 /**

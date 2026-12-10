@@ -1,6 +1,6 @@
 /**
  * @summary Generates a live-ops patch chunk manifest summary for packages assigned to ChunkId 100 or higher and checks for unintended base-game referencers.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
 
 /**

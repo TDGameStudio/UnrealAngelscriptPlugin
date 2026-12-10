@@ -1,6 +1,6 @@
 /**
  * @summary Audits UBTDecorator_Cooldown, UBTDecorator_TimeLimit, and UBTTask_Wait nodes for zero, negative, or excessive duration parameters.
- * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BehaviorTreeInspect
+ * @topic CodeMode, EditorTest, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BehaviorTreeInspect
  */
 
 /**

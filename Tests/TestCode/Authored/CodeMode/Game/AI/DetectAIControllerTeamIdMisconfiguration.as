@@ -1,6 +1,6 @@
 /**
  * @summary Audits GenericTeamId assignments across all AIControllers via Clang C++ interface bindings to catch unassigned NoTeam bots.
- * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
+ * @topic CodeMode, GameTest, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
 
 /**

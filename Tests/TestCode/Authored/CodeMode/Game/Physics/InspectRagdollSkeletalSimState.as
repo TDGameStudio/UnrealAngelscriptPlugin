@@ -1,6 +1,6 @@
 /**
  * @summary Audits active skeletal mesh ragdolls for awake state, bone count cost, and off-screen physics budget waste.
- * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsRuntime
+ * @topic CodeMode, GameTest, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsRuntime
  */
 
 /**

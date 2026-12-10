@@ -1,6 +1,6 @@
 /**
  * @summary Audits AnimBlueprint AnimGraphs for Fast-Path compliance and reports every node falling back to Blueprint VM evaluation.
- * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara, Cap:BPGraph
+ * @topic CodeMode, EditorTest, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara, Cap:BPGraph
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Audits GameplayTag coverage across registered SmartObject slots to identify untagged slots and tag distribution skew.
- * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:SmartObjects
+ * @topic CodeMode, GameTest, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:SmartObjects
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Audits PrimaryDataAsset packages under /Game/Data/ using zero-load AssetRegistry tags to verify PrimaryAssetId registration and AssetBundle coverage.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
 
 /**

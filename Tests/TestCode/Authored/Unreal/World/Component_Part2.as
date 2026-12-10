@@ -1,11 +1,12 @@
 /**
  * @summary Component fixture suite part 2 split from Component.as.
- * @topic Unreal, World, GameHost, Positive
+ * @topic Unreal, World, GameTest
  */
 
 /**
  * @begin component-collision-event-dispatch
  * @summary A sphere component whose hit and overlap delegates are bound in BeginPlay, with each handler recording a count and whether the payload matched the values C++ broadcast. The observers cover the local-construct default and.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoveragePhysicsComponentCollisionEventActor : AActor
@@ -157,6 +158,7 @@ class ACoveragePhysicsComponentCollisionEventActor : AActor
 /**
  * @begin component-destruction
  * @summary A component destroyed from the owning actor's Tick. C++ verifies WasDestroyed by path. The observers cover the local-construct default and copy independence.
+ * @topic Deferred
  */
 UCLASS()
 class UCoverageDestructionComponent : UActorComponent
@@ -294,6 +296,7 @@ class ACoverageComponentDestructionStateActor : AActor
 /**
  * @begin component-finding
  * @summary GetComponentByClass and GetComponentsByClass over a root, two attached scene children and one plain logic component. The CSV NegativeDiagnostic label is a heuristic: C++ compiles this actor and verifies the results by.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class UCoverageFindingLogicComponent : UActorComponent
@@ -394,6 +397,7 @@ class ACoverageComponentFindingActor : AActor
 /**
  * @begin component-finding-by-class-and-tag
  * @summary Component lookup by class and by tag across a base/derived component pair. C++ verifies the found flag and the three counts. The observers cover the local-construct default and copy independence.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class UCoverageFindBaseComponent : UActorComponent
@@ -517,6 +521,7 @@ class ACoverageComponentFindingByClassAndTagActor : AActor
 /**
  * @begin component-lifecycle
  * @summary A component walking BeginPlay, Tick and EndPlay. C++ verifies LifecycleStage 2 and TickCount 2 by path. The CSV marks this NegativeDiagnostic, but the method is a lifecycle oracle rather than a compile failure: the.
+ * @topic BeginPlay
  */
 UCLASS()
 class ULifecycleTestComponent : UActorComponent
@@ -567,6 +572,7 @@ class ACoverageComponentLifecycleActor : AActor
 /**
  * @begin component-lifecycle-ordering
  * @summary Component BeginPlay and EndPlay each claim an incrementing order token, so C++ can compare them against the actor BeginPlay. C++ verifies that the owner was visible during BeginPlay and that both orders are greater than.
+ * @topic BeginPlay
  */
 UCLASS()
 class UCoverageLifecycleOrderComponent : UActorComponent
@@ -634,6 +640,7 @@ class ACoverageComponentLifecycleOrderingActor : AActor
 /**
  * @begin component-manual-new-object-registration
  * @summary A component built with NewObject rather than declared as a default component, then tagged, activated, deactivated and called through a custom method. C++ verifies every flag. The observers cover the local-construct.
+ * @topic BeginPlay
  */
 UCLASS()
 class UCoverageManualNewObjectComponent : UActorComponent
@@ -752,6 +759,7 @@ class ACoverageComponentManualNewObjectActor : AActor
 /**
  * @begin component-registration-and-activation
  * @summary A component created at runtime with Create, then activated and deactivated. The CSV NegativeDiagnostic label is a heuristic: C++ compiles this actor and verifies the flags by path, so this is a value oracle. The.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class UCoverageRuntimeLogicComponent : UActorComponent
@@ -854,6 +862,7 @@ class ACoverageComponentRegistrationActivationActor : AActor
 /**
  * @begin component-runtime-tick-interval-control
  * @summary Component tick interval and enable state driven at runtime. C++ verifies the flags and the three intervals. The observers cover the local-construct default and copy independence.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class UCoverageRuntimeTickIntervalComponent : UActorComponent
@@ -983,6 +992,7 @@ class ACoverageComponentRuntimeTickIntervalActor : AActor
 /**
  * @begin component-tags
  * @summary ComponentTags.Add followed by ComponentHasTag and a tag count. C++ verifies the three results by path. The observers cover the local-construct default and copy independence.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class UCoverageTagsComponent : UActorComponent

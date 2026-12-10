@@ -1,6 +1,6 @@
 /**
  * @summary Cross-check AGameStateBase lifecycle, PlayerArray registration, server world time, and network authority consistency.
- * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:GameplayFramework
+ * @topic CodeMode, GameTest, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:GameplayFramework
  */
 
 /**

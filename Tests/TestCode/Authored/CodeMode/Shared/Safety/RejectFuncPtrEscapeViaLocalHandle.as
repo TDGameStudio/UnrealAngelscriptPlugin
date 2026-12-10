@@ -1,6 +1,6 @@
 /**
  * @summary Verifies fail-closed bytecode rejection when a FullSource snippet captures a transient local function pointer via asBC_FuncPtr.
- * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, CodeModeNegative, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:CompileFailed, Cap:FuncPtrEscapeGuard
+ * @topic CodeMode, GameTest, Shared, Safety, CodeModeBind, CodeModeNegative, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:CompileFailed, Cap:FuncPtrEscapeGuard
  */
 
 /**

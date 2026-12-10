@@ -1,6 +1,6 @@
 /**
  * @summary Tracks a multi-step asset validation sweep using a persistent FSlateNotificationManager progress notification item.
- * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
+ * @topic CodeMode, EditorTest, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
 
 /**

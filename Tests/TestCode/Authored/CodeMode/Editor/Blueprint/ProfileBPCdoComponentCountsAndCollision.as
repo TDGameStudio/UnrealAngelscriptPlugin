@@ -1,6 +1,6 @@
 /**
  * @summary Audits Actor Blueprint CDO primitive components for excessive component counts and unnecessary overlap event generation.
- * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
+ * @topic CodeMode, EditorTest, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
 
 /**

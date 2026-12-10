@@ -1,11 +1,12 @@
 /**
  * @summary Covers UImage brush, texture, material, tint, desired size override, and UBorder brush, padding, and alignment APIs.
- * @topic Unreal, UMG, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, UMG, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**
  * @begin image-brush-texture-and-material
  * @summary Verifies UImage texture brush, material brush, color opacity, tint, desired size override, and brush setter.
+ * @topic Deferred
  */
 int VerifyGroup(UWorld World)
 {
@@ -54,6 +55,7 @@ int VerifyGroup(UWorld World)
 /**
  * @begin border-brush-padding-and-alignment
  * @summary Verifies UBorder brush, brush color, content color, padding, and horizontal/vertical alignment setters.
+ * @topic Deferred
  */
 int VerifyGroup(UWorld World)
 {

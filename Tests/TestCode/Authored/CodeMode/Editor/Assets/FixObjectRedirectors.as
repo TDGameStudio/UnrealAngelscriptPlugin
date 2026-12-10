@@ -1,6 +1,6 @@
 /**
  * @summary Finds lingering ObjectRedirector assets under /Game/, measures their incoming referencers, and executes a controlled FixupReferencers batch.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
 
 /**

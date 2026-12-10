@@ -1,6 +1,6 @@
 /**
  * @summary Reads FPackageFileSummary UE5 package versions via FPackageReader to build a prioritized resave queue for outdated assets below the project baseline.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PackageReader
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PackageReader
  */
 
 /**

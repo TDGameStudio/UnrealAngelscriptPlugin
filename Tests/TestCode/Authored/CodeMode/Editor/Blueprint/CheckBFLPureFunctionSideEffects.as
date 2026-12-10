@@ -1,6 +1,6 @@
 /**
  * @summary Audits UBlueprintFunctionLibrary BlueprintPure graphs to detect hidden side effects from non-pure calls or state mutations.
- * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BPGraph
+ * @topic CodeMode, EditorTest, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BPGraph
  */
 
 /**

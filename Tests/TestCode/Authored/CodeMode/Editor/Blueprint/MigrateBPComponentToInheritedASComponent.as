@@ -1,6 +1,6 @@
 /**
  * @summary Migrates a Blueprint-added SCS component onto an inherited AngelScript default subobject while preserving template overrides and graph getters.
- * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:FPropertyBridge, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:FPropertyBridge, Cap:ClangAutoBind
  */
 
 /**

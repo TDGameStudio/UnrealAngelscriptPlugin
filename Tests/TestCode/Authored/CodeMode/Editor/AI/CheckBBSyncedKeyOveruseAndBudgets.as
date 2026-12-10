@@ -1,6 +1,6 @@
 /**
  * @summary Audits FBlackboardEntry::bInstanceSynced usage across UBlackboardData assets to prevent unintended cross-AI state sharing and enforce per-asset budgets.
- * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BlackboardInspect
+ * @topic CodeMode, EditorTest, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BlackboardInspect
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Enforces per-class binary disk size ceilings on added and modified uasset and umap files in the active changelist.
- * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:AssetRegistryTags, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:AssetRegistryTags, Cap:ClangAutoBind
  */
 
 /**

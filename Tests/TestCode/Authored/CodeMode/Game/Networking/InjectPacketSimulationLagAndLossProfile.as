@@ -1,6 +1,6 @@
 /**
  * @summary Inject an FPacketSimulationSettings lag, jitter, packet loss, and reordering profile onto UNetDriver for QA stress testing.
- * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
+ * @topic CodeMode, GameTest, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
 
 /**

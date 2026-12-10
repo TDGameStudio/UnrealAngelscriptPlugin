@@ -1,6 +1,6 @@
 /**
  * @summary Converts frame budget ceilings into FTimespan intervals and reports exact over-budget frame timing deltas.
- * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DeterministicReporting
+ * @topic CodeMode, GameTest, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DeterministicReporting
  */
 
 /**

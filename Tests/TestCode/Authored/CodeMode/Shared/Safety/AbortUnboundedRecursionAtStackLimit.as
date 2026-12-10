@@ -1,6 +1,6 @@
 /**
  * @summary Verifies clean execution-guard abort on unbounded recursion while preserving periodic call-depth diagnostic logs.
- * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, CodeModeNegative, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecutionException, Cap:ExecutionGuard
+ * @topic CodeMode, GameTest, Shared, Safety, CodeModeBind, CodeModeNegative, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecutionException, Cap:ExecutionGuard
  */
 
 /**

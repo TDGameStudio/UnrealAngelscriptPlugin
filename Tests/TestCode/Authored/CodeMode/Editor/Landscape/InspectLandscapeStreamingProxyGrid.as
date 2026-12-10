@@ -1,6 +1,6 @@
 /**
  * @summary Audits all ALandscapeProxy actors for non-uniform XY scale, missing collision, and streaming proxy bounds coverage.
- * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, EditorTest, Editor, Landscape, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Audit live armor and elemental resistance mitigation math across characters to ensure effective reduction stays within valid diminishing-returns bounds.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Categorize UNetConnection open channels by channel type to compare Control, Actor, and Voice channel counts and traffic.
- * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
+ * @topic CodeMode, GameTest, Game, Networking, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug
  */
 
 /**

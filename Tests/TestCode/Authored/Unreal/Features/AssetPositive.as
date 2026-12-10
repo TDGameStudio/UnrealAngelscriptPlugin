@@ -1,11 +1,12 @@
 /**
  * @summary Migrated Features AssetPositive scenarios (11 cases).
- * @topic Unreal, Features, GameHost, Positive
+ * @topic Unreal, Features, GameTest
  */
 
 /**
  * @begin literal-asset-generate-getter-and-post-init-registration
  * @summary Positive preprocessor expansion of `asset PreviewAsset of UObject`: the original declaration is stripped and a getter plus PostInit registration are generated. C++ keeps Entry as a surviving function, so that name is.
+ * @topic Deferred
  */
 asset PreviewAsset of UObject
 {
@@ -41,6 +42,7 @@ namespace AssetTest
 /**
  * @begin literal-asset-skip-string-and-comment-decoys
  * @summary Positive preprocessor: `asset` inside a string or a comment is not expanded, while the real top-level declaration is. C++ keeps BuildAssetText and Entry, and the no-brace `asset RealAsset of UObject` form, so those names.
+ * @topic Deferred
  */
 namespace AssetTest
 {
@@ -81,6 +83,7 @@ asset RealAsset of UObject
 /**
  * @begin asset-compile-time-materialization
  * @summary Compile-time materialization of a literal asset: after the module compiles, the named asset exists and its initialization block has already run. C++ finds MyMaterializedAsset and reads bInitialized, so that UPROPERTY.
+ * @topic Deferred
  */
 UCLASS()
 class UMaterializedAssetCarrier : UObject
@@ -128,6 +131,7 @@ asset MyMaterializedAsset of UMaterializedAssetCarrier
 /**
  * @begin asset-complex-initialization
  * @summary Complex expressions inside a literal asset block: arithmetic, a comparison that reads a property written earlier in the same block, and an FVector constructor. C++ executes TestComplexInitialization and expects 1, so.
+ * @topic Deferred
  */
 UCLASS()
 class UComplexAssetCarrier : UObject
@@ -231,6 +235,7 @@ asset MyComplexAsset of UComplexAssetCarrier
 /**
  * @begin asset-declaration-basics
  * @summary Literal asset property initialization: an int and an FString written in the asset block are visible through the generated getter. C++ executes GetAssetValue and CheckAssetName, so those names are part of the contract and.
+ * @topic Deferred
  */
 UCLASS()
 class UBasicAssetCarrier : UObject
@@ -320,6 +325,7 @@ asset MyBasicAsset of UBasicAssetCarrier
 /**
  * @begin asset-empty-declaration
  * @summary An empty literal asset block still materializes an instance that uses the class defaults. C++ executes GetEmptyAssetDefaultValue and expects 123, so that name is part of the contract and is kept verbatim. The observers.
+ * @topic Deferred
  */
 UCLASS()
 class UEmptyAssetCarrier : UObject
@@ -372,6 +378,7 @@ asset MyEmptyAsset of UEmptyAssetCarrier
 /**
  * @begin asset-incremental-initialization
  * @summary Incremental += assignments inside a literal asset block accumulate on the class default. C++ executes GetIncrementalCounter and expects 60, so that name is part of the contract and is kept verbatim. The observers cover.
+ * @topic Deferred
  */
 UCLASS()
 class UIncrementalAssetCarrier : UObject
@@ -427,6 +434,7 @@ asset MyIncrementalAsset of UIncrementalAssetCarrier
 /**
  * @begin asset-null-safety
  * @summary A successfully compiled literal asset getter is never null and still exposes the class default. C++ executes TestAssetNullCheck and expects 1, so that name is part of the contract and is kept verbatim. The observers.
+ * @topic Deferred
  */
 UCLASS()
 class UNullSafeAssetCarrier : UObject
@@ -494,6 +502,7 @@ asset MyNullSafeAsset of UNullSafeAssetCarrier
 /**
  * @begin asset-singleton-behavior
  * @summary Literal asset singleton identity: two getter calls return the same object, and a write through one handle is visible through the other. C++ executes TestSingletonIdentity and expects 1, so that name is part of the.
+ * @topic Deferred
  */
 UCLASS()
 class USingletonAssetCarrier : UObject
@@ -555,6 +564,7 @@ asset MySingletonAsset of USingletonAssetCarrier
 /**
  * @begin literal-asset-and-subsystem-generated-ranges-retain-honest-anchors
  * @summary Preprocessor provenance for a literal asset and a subsystem accessor: the generated ranges keep honest TCHAR/UTF-8 authored anchors. C++ compiles the empty USourceProvenanceSubsystem together with SourceProvenanceAsset.
+ * @topic Deferred
  */
 // 非 ASCII 前缀验证 TCHAR/UTF-8 offset 不会混用。
 UCLASS()
@@ -585,6 +595,7 @@ asset SourceProvenanceAsset of UObject
 /**
  * @begin multiple-assets-in-same-class-coexist
  * @summary Two literal assets of the same class coexist as independent objects. C++ compiles the module and finds FirstAsset and SecondAsset, so those asset names and the UPROPERTY name Marker are part of the contract and are kept.
+ * @topic Deferred
  */
 UCLASS()
 class UMultiAssetOwner : UObject

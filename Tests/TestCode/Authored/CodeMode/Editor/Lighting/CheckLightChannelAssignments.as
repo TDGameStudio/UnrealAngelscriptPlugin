@@ -1,6 +1,6 @@
 /**
  * @summary Audits light components for non-default lighting channel assignments used by character or cinematic light rigs.
- * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
+ * @topic CodeMode, EditorTest, Editor, Lighting, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
 
 /**

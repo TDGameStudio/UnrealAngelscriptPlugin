@@ -1,6 +1,6 @@
 /**
  * @summary Batch-updates actor tags on all static mesh actors by adding a standardized audit tag and removing deprecated legacy tags.
- * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, GameTest, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

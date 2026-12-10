@@ -1,6 +1,6 @@
 /**
  * @summary Global dynamic multicast delegate declaration, multi-listener broadcast, and RemoveAll/Clear.
- * @topic Unreal, Definitions, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, Definitions, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

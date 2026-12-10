@@ -1,6 +1,6 @@
 /**
  * @summary Audits base /Game assets via IAssetRegistry::GetDependencies to enforce zero illegal references into /GameFeatures plugin content.
- * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:GameFeaturesInspect
+ * @topic CodeMode, EditorTest, Editor, DataAssets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:GameFeaturesInspect
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Inspects UEnvQueryManager running EQS queries for queue backlogs, frame-budget overruns, or repeated querier timeouts.
- * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AI, Cap:RuntimeDeepDebug
+ * @topic CodeMode, GameTest, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AI, Cap:RuntimeDeepDebug
  */
 
 /**

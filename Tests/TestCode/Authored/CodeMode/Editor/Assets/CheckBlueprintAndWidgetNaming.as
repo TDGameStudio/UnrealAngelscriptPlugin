@@ -1,6 +1,6 @@
 /**
  * @summary Audit Blueprint (BP_, BPI_, BFL_, AC_) and WidgetBlueprint (WBP_) naming prefixes under /Game/Blueprints and /Game/UI.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
 
 /**

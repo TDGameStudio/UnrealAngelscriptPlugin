@@ -1,6 +1,6 @@
 /**
  * @summary Audits simulating primitive components that unnecessarily enable overlap event generation and cause broadphase overlap churn.
- * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsRuntime
+ * @topic CodeMode, GameTest, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsRuntime
  */
 
 /**

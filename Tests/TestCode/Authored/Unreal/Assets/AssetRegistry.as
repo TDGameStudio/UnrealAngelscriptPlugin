@@ -1,6 +1,6 @@
 /**
  * @summary AssetRegistry host API observes merged from Bindings leftovers.
- * @topic Unreal, Assets, GameHost, Positive
+ * @topic Unreal, Assets, GameTest
  */
 
 /**
@@ -78,6 +78,7 @@ bool ObserveAssignmentNominal()
 /**
  * @begin asset-created
  * @summary object's outer/owner.
+ * @topic Deferred
  */
 bool ObserveAssetCreatedNominal()
 {
@@ -116,6 +117,7 @@ bool ObserveResetNominal()
 /**
  * @begin load-all-blueprints-under-path
  * @summary borrows PathToLoadFrom and copies the optional regex.
+ * @topic Deferred
  */
 bool ObserveLoadAllBlueprintsUnderPathNominal()
 {
@@ -250,6 +252,7 @@ bool ObserveIsLoadingAssetsNominal(bool bExpectLoading)
 /**
  * @begin has-assets
  * @summary IsInstanceOf with a null BaseClass is the invalid-class diagnostic path.
+ * @topic Deferred
  */
 bool ObserveHasAssetsNominal()
 {
@@ -264,6 +267,7 @@ bool ObserveHasAssetsNominal()
 /**
  * @begin get-assets-by-package-name
  * @summary IsInstanceOf with a null BaseClass is the invalid-class diagnostic path.
+ * @topic Deferred
  */
 bool ObserveGetAssetsByPackageNameNominal()
 {
@@ -287,6 +291,7 @@ bool ObserveGetAssetsByPackageNameNominal()
 /**
  * @begin get-assets-by-path
  * @summary IsInstanceOf with a null BaseClass is the invalid-class diagnostic path.
+ * @topic Deferred
  */
 bool ObserveGetAssetsByPathNominal()
 {
@@ -352,6 +357,7 @@ bool ObserveGetBlueprintCDOsByParentClassNominal()
 /**
  * @begin get-widget-blueprint-cd-os-by-parent-class
  * @summary writebacks.
+ * @topic Deferred
  */
 bool ObserveGetWidgetBlueprintCDOsByParentClassNominal()
 {

@@ -1,6 +1,6 @@
 /**
  * @summary Sanitizes floating-point NaN and positive or negative infinity values into RFC-8259 safe JSON fields before emit.
- * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:NumericSanitization
+ * @topic CodeMode, GameTest, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:NumericSanitization
  */
 
 /**

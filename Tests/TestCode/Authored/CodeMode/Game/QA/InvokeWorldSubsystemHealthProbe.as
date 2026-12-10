@@ -1,6 +1,6 @@
 /**
  * @summary Probe live UWorld, GameModeBase, GameStateBase, and PlayerState telemetry to assert core runtime match-loop invariants.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:TelemetryProbe
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:TelemetryProbe
  */
 
 /**

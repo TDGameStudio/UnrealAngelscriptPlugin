@@ -1,6 +1,6 @@
 /**
  * @summary Audits NavMeshBoundsVolume coverage against active AI pawn locations to detect agents operating outside baked bounds.
- * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:Navigation
+ * @topic CodeMode, GameTest, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:Navigation
  */
 
 /**

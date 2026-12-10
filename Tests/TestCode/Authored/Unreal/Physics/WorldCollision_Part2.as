@@ -1,11 +1,12 @@
 /**
  * @summary WorldCollision fixture suite part 2 split from WorldCollision.as.
- * @topic Unreal, Physics, GameHost, Positive
+ * @topic Unreal, Physics, GameTest
  */
 
 /**
  * @begin overlap-any-test-by-channel
  * @summary owned by the query.
+ * @topic Deferred
  */
 bool ObserveOverlapAnyTestByChannelNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {
@@ -25,6 +26,7 @@ bool ObserveOverlapAnyTestByChannelNominal(const FVector& Start, const FVector& 
 /**
  * @begin overlap-any-test-by-object-type
  * @summary owned by the query.
+ * @topic Deferred
  */
 bool ObserveOverlapAnyTestByObjectTypeNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {
@@ -82,6 +84,7 @@ bool ObserveOverlapAnyTestByProfileNominal(const FVector& Start, const FVector& 
 /**
  * @begin overlap-multi-by-channel
  * @summary owned by the query.
+ * @topic Deferred
  */
 bool ObserveOverlapMultiByChannelNominal(const FVector& Start, const FVector& End, bool bExpectHit, TArray<FOverlapResult>& OutHits)
 {
@@ -108,6 +111,7 @@ bool ObserveOverlapMultiByChannelNominal(const FVector& Start, const FVector& En
 /**
  * @begin overlap-multi-by-object-type
  * @summary owned by the query.
+ * @topic Deferred
  */
 bool ObserveOverlapMultiByObjectTypeNominal(const FVector& Start, const FVector& End, bool bExpectHit, TArray<FOverlapResult>& OutHits)
 {
@@ -160,6 +164,7 @@ bool ObserveOverlapMultiByProfileNominal(const FVector& Start, const FVector& En
 /**
  * @begin component-sweep-multi
  * @summary owned by the query.
+ * @topic Deferred
  */
 bool ObserveComponentSweepMultiNominal(UPrimitiveComponent PrimComp, const FVector& Start, const FVector& End, bool bExpectHit, TArray<FHitResult>& OutHits)
 {
@@ -186,6 +191,7 @@ bool ObserveComponentSweepMultiNominal(UPrimitiveComponent PrimComp, const FVect
 /**
  * @begin WorldCollision-NamespaceAndGlobalFunctions_04-component-sweep-multi
  * @summary FixtureIsolated.
+ * @topic Deferred
  */
 bool ObserveComponentSweepMultiNominal(UPrimitiveComponent PrimComp, const FVector& Start, const FVector& End, bool bExpectHit, TArray<FHitResult>& OutHits)
 {
@@ -212,6 +218,7 @@ bool ObserveComponentSweepMultiNominal(UPrimitiveComponent PrimComp, const FVect
 /**
  * @begin component-sweep-multi-by-channel
  * @summary FixtureIsolated.
+ * @topic Deferred
  */
 bool ObserveComponentSweepMultiByChannelNominal(UPrimitiveComponent PrimComp, const FVector& Start, const FVector& End, bool bExpectHit, TArray<FHitResult>& OutHits)
 {
@@ -248,6 +255,7 @@ bool ObserveComponentSweepMultiByChannelNominal(UPrimitiveComponent PrimComp, co
 /**
  * @begin component-overlap-multi
  * @summary FixtureIsolated.
+ * @topic Deferred
  */
 bool ObserveComponentOverlapMultiNominal(UPrimitiveComponent PrimComp, const FVector& Start, const FVector& End, bool bExpectHit, TArray<FOverlapResult>& OutHits)
 {
@@ -286,6 +294,7 @@ bool ObserveComponentOverlapMultiNominal(UPrimitiveComponent PrimComp, const FVe
 /**
  * @begin component-overlap-multi-by-channel
  * @summary FixtureIsolated.
+ * @topic Deferred
  */
 bool ObserveComponentOverlapMultiByChannelNominal(UPrimitiveComponent PrimComp, const FVector& Start, const FVector& End, bool bExpectHit, TArray<FOverlapResult>& OutHits)
 {
@@ -349,6 +358,7 @@ bool ObserveIsValidNominal()
 /**
  * @begin query-trace-data
  * @summary frame-scoped.
+ * @topic Deferred
  */
 bool ObserveQueryTraceDataNominal(const FVector& Start, const FVector& End, bool bExpectHit, FTraceDatum& OutData)
 {
@@ -369,6 +379,7 @@ bool ObserveQueryTraceDataNominal(const FVector& Start, const FVector& End, bool
 /**
  * @begin query-overlap-data
  * @summary frame-scoped.
+ * @topic Deferred
  */
 bool ObserveQueryOverlapDataNominal(const FVector& Start, const FVector& End, bool bExpectHit, FOverlapDatum& OutData)
 {
@@ -390,6 +401,7 @@ bool ObserveQueryOverlapDataNominal(const FVector& Start, const FVector& End, bo
 /**
  * @begin is-trace-handle-valid
  * @summary frame-scoped.
+ * @topic Deferred
  */
 bool ObserveIsTraceHandleValidNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {

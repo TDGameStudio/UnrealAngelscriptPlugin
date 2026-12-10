@@ -1,6 +1,6 @@
 /**
  * @summary Reads active rendering scalability and screen percentage console variables to verify viewport preview parity against target quality tiers.
- * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:RuntimeDeepDebug
+ * @topic CodeMode, EditorTest, Editor, Viewport, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:RuntimeDeepDebug
  */
 
 /**

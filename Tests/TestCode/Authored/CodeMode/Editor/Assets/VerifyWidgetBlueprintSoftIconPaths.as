@@ -1,6 +1,6 @@
 /**
  * @summary Audits WidgetBlueprint assets under /Game/UI/ to confirm that soft icon texture references resolve to existing Texture2D packages.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
 
 /**

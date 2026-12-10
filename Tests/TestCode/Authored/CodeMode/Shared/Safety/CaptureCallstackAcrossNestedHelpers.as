@@ -1,6 +1,6 @@
 /**
  * @summary Captures a formatted AngelScript callstack across nested helper frames in FullSource mode to verify stack trace attribution.
- * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CallstackDiagnostics
+ * @topic CodeMode, GameTest, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CallstackDiagnostics
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Consolidates duplicate Texture2D variants under /Game/Art/Shared/ onto a single canonical texture asset using UEditorAssetSubsystem::ConsolidateAssets.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
 
 /**

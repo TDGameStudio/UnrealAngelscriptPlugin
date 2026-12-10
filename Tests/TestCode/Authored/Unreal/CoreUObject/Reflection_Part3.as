@@ -1,11 +1,12 @@
 /**
  * @summary Reflection fixture suite part 3 split from Reflection.as.
- * @topic Unreal, CoreUObject, GameHost, Positive
+ * @topic Unreal, CoreUObject, GameTest
  */
 
 /**
  * @begin int-container-edge-cases
  * @summary Empty, single-element, modified, overwritten and deduplicated int containers: an array trimmed by RemoveAt, a map whose key is overwritten, and a set that ignores a duplicate add.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageIntContainerEdgeActor : AActor
@@ -185,6 +186,7 @@ class ACoverageIntContainerEdgeActor : AActor
 /**
  * @begin int-container-properties
  * @summary Int-family members inside TArray and TMap containers, filled during BeginPlay: three int lanes, an int64 lane, a byte lane, and two maps keyed by int.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageIntContainerActor : AActor
@@ -301,6 +303,7 @@ class ACoverageIntContainerActor : AActor
 /**
  * @begin int-container-properties-extended
  * @summary The remaining int widths inside arrays, maps and sets: int8 through uint64, signed and unsigned, including extreme values like 127 and 65535.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageIntContainerExtActor : AActor
@@ -475,6 +478,7 @@ class ACoverageIntContainerExtActor : AActor
 /**
  * @begin int-container-width-completion
  * @summary Width completion for TMap and TSet: every int width not covered by the other container themes, both as map value, map key and set element.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageIntContainerWidthsActor : AActor

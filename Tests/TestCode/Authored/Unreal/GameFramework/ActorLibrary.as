@@ -1,6 +1,6 @@
 /**
  * @summary Verify AngelscriptActorLibrary ScriptMixin methods for quaternion transforms, construction script flags, and attached actor queries.
- * @topic Unreal, GameFramework, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, GameFramework, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

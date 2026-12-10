@@ -1,6 +1,6 @@
 /**
  * @summary Audits UMediaPlayer and UMediaPlaylist assets for empty playlists, unintended looping, and missing playback configuration.
- * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MediaTakeRecorder
+ * @topic CodeMode, EditorTest, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MediaTakeRecorder
  */
 
 /**

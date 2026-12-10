@@ -1,6 +1,6 @@
 /**
  * @summary Procedurally scatters static mesh prop markers inside a tagged scatter volume by sampling deterministic XY points and tracing to ground.
- * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, EditorTest, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

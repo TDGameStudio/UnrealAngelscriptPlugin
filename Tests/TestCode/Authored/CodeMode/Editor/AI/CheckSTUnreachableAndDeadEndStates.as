@@ -1,6 +1,6 @@
 /**
  * @summary Traverses UStateTreeEditorData SubTrees and transition graphs to detect unreachable states, dead-end leaves, and self-loop traps.
- * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:StateTreeInspect
+ * @topic CodeMode, EditorTest, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:StateTreeInspect
  */
 
 /**

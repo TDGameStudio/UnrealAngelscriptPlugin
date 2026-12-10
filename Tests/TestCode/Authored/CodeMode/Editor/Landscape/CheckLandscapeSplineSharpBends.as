@@ -1,6 +1,6 @@
 /**
  * @summary Evaluates horizontal curvature along landscape spline segments to flag hairpin turns that fold spline meshes or block vehicles.
- * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
+ * @topic CodeMode, EditorTest, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
 
 /**

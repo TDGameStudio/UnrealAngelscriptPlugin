@@ -1,6 +1,6 @@
 /**
  * @summary Component fixture suite part 4 split from Component.as.
- * @topic Unreal, World, GameHost, Positive
+ * @topic Unreal, World, GameTest
  */
 
 /**
@@ -280,6 +280,7 @@ class ATestActorGetComponent : AActor
 /**
  * @begin get-or-create-component
  * @summary GetOrCreateComponent reusing an existing root versus lazily creating named components. C++ calls the entrypoints by name, so the names are part of the contract and are kept verbatim. The observers cover the.
+ * @topic Deferred
  */
 UCLASS()
 class ATestActorGetOrCreateComponent : AActor
@@ -356,6 +357,7 @@ class ATestActorGetOrCreateComponent : AActor
 /**
  * @begin has-begun-play-transitions-in-world
  * @summary A component HasBegunPlay transition observed from inside its own BeginPlay override. C++ spawns the actor and reads the recorded flags and owner by path. The observers cover the local-construct defaults.
+ * @topic BeginPlay
  */
 UCLASS()
 class UTestComponentLifecycleBeginPlayProbe : UActorComponent
@@ -415,6 +417,7 @@ class ATestComponentLifecycleHasBegunPlay : AActor
 /**
  * @begin interface-component-and-input
  * @summary GetComponentsByClass alongside GetInputComponent, EnableInput and DisableInput. C++ calls CheckComponentsAndInput with a spawned player controller and expects 1. The observers cover the local-construct default and the.
+ * @topic Deferred
  */
 UCLASS()
 class UTestActorInterfaceRootComponent : USceneComponent
@@ -501,6 +504,7 @@ class ATestActorInterfaceComponentAndInput : AActor
 /**
  * @begin member-object-actor-component-references
  * @summary Member handles for a UObject, an AActor and a UActorComponent, assigned from NewObject, SpawnActor and CreateComponent. C++ verifies the four flags by path. The observers cover the local-construct default and copy.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageHandleMemberReferenceActor : AActor
@@ -610,6 +614,7 @@ class ACoverageHandleMemberReferenceActor : AActor
 /**
  * @begin multiple-shape-components
  * @summary Capsule, box and sphere default components, counted through a UShapeComponent query. C++ verifies the validity flag and the count. The observers cover the local-construct default and copy independence.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageSpecialMultipleShapesActor : AActor
@@ -703,6 +708,7 @@ class ACoverageSpecialMultipleShapesActor : AActor
 /**
  * @begin name-and-class-filtering-are-strict
  * @summary GetComponent requiring both a class and a name to agree. C++ runs RunNameClassFilterTest and expects 1. The observers cover the local-construct default and copy independence.
+ * @topic Deferred
  */
 UCLASS()
 class ATestActorComponentManagementNameClassFilter : AActor
@@ -780,6 +786,7 @@ class ATestActorComponentManagementNameClassFilter : AActor
 /**
  * @begin primitive-collision-channel-matrix-readback
  * @summary The built-in object-type and trace-channel collision matrix read back off a static mesh component. C++ verifies the three flags by path. The observers cover the local-construct default and copy independence.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoveragePrimitiveCollisionChannelMatrixActor : AActor
@@ -882,6 +889,7 @@ class ACoveragePrimitiveCollisionChannelMatrixActor : AActor
 /**
  * @begin primitive-collision-configuration-readback
  * @summary Collision enabled state, object type and channel response all read back off a sphere component. C++ verifies the three flags by path. The observers cover the local-construct default and copy independence.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoveragePrimitiveCollisionConfigurationReadbackActor : AActor

@@ -1,6 +1,6 @@
 /**
  * @summary Performance benchmark: Script-to-script call overhead (Empty, Add, Sub, Mul, Div).
- * @topic Performance, GameHost, Benchmark
+ * @topic Performance, GameTest, Benchmark
  */
 
 /**

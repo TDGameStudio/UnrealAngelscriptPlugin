@@ -1,6 +1,6 @@
 /**
  * @summary Checks UTexture platform-data DDC key residency across target cook platforms to identify textures that will stall cook with expensive compression.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DerivedDataCache
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DerivedDataCache
  */
 
 /**

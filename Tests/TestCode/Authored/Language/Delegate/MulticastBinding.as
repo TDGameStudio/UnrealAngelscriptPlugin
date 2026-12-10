@@ -1,6 +1,6 @@
 /**
  * @summary Ordinary multicast delegate Add, Remove, Broadcast, Clear, copy isolation, and reentrancy.
- * @topic Language, Delegate, CoreHost, Positive, JIT
+ * @topic Language, Delegate, CoreTest, JIT
  */
 
 /**

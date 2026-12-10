@@ -564,13 +564,13 @@ TEST_CASE("AngelscriptCore.FrameworkTests.Parser.OptionalVersionAndCommaTopics",
 	const ANSICHAR* Container =
 		"/**\n"
 		" * @summary Clean file omitting @version with comma topics.\n"
-		" * @topic Containers, TArray, GameHost\n"
+		" * @topic Containers, TArray, GameTest\n"
 		" */\n"
 		"\n"
 		"/**\n"
 		" * @begin AddPure\n"
 		" * @summary Pure value add.\n"
-		" * @topic Positive, JIT, Add\n"
+		" * @topic JIT, Add\n"
 		" */\n"
 		"bool Verify_AddPure() { return true; }\n"
 		"/** @end */\n";
@@ -585,9 +585,52 @@ TEST_CASE("AngelscriptCore.FrameworkTests.Parser.OptionalVersionAndCommaTopics",
 	REQUIRE(Case->GetFileMeta().Topics.Num() == 3);
 	CHECK(Case->GetFileMeta().Topics[0] == FString(TEXT("Containers")));
 	CHECK(Case->GetFileMeta().Topics[1] == FString(TEXT("TArray")));
-	CHECK(Case->GetFileMeta().Topics[2] == FString(TEXT("GameHost")));
-	REQUIRE(Case->GetVersionMeta().Topics.Num() == 3);
-	CHECK(Case->GetVersionMeta().Topics[0] == FString(TEXT("Positive")));
-	CHECK(Case->GetVersionMeta().Topics[1] == FString(TEXT("JIT")));
-	CHECK(Case->GetVersionMeta().Topics[2] == FString(TEXT("Add")));
+	CHECK(Case->GetFileMeta().Topics[2] == FString(TEXT("GameTest")));
+	REQUIRE(Case->GetVersionMeta().Topics.Num() == 2);
+	CHECK(Case->GetVersionMeta().Topics[0] == FString(TEXT("JIT")));
+	CHECK(Case->GetVersionMeta().Topics[1] == FString(TEXT("Add")));
+}
+
+TEST_CASE("AngelscriptCore.FrameworkTests.Parser.ExpectMetadataDirectives", "[FrameworkTests][Parser]")
+{
+	const ANSICHAR* Source =
+		"/**\n"
+		" * @summary Expect metadata test.\n"
+		" * @topic Language, CoreTest\n"
+		" */\n"
+		"\n"
+		"/**\n"
+		" * @begin ExpectCase\n"
+		" * @summary Case with @expect directives.\n"
+		" * @expect Compute = 42\n"
+		" * @expect AMyActor.Health = 100\n"
+		" * @expect RunSmoke = ok\n"
+		" * @expect DivZero = throw\n"
+		" */\n"
+		"int Compute() { return 42; }\n"
+		"/** @end */\n";
+
+	auto Result = AngelscriptTest::FAngelscriptTestSourceParser::Parse(
+		TEXT("Language/ExpectTest"), AsBytes(Source));
+	REQUIRE(Result.IsSuccess());
+
+	const auto* Case = FindCase(Result, TEXT("ExpectCase"));
+	REQUIRE(Case != nullptr);
+	const auto& Exps = Case->GetVersionMeta().Expectations;
+	REQUIRE(Exps.Num() == 4);
+	CHECK(Exps[0].Target == TEXT("Compute"));
+	CHECK(Exps[0].ExpectedValue == TEXT("42"));
+	CHECK_FALSE(Exps[0].bIsProperty);
+	CHECK_FALSE(Exps[0].bExpectOk);
+	CHECK_FALSE(Exps[0].bExpectThrow);
+
+	CHECK(Exps[1].Target == TEXT("AMyActor.Health"));
+	CHECK(Exps[1].ExpectedValue == TEXT("100"));
+	CHECK(Exps[1].bIsProperty);
+
+	CHECK(Exps[2].Target == TEXT("RunSmoke"));
+	CHECK(Exps[2].bExpectOk);
+
+	CHECK(Exps[3].Target == TEXT("DivZero"));
+	CHECK(Exps[3].bExpectThrow);
 }

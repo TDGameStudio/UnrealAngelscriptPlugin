@@ -1,11 +1,12 @@
 /**
  * @summary UObject host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreUObject, GameHost, Positive
+ * @topic Unreal, CoreUObject, GameTest
  */
 
 /**
  * @begin modify
  * @summary UObject.Modify records a transaction snapshot.
+ * @topic Deferred
  */
 //
 
@@ -22,6 +23,7 @@ bool ObserveModifyNominal(UObject Object, bool bExpectDefault, bool bExpectAlway
 /**
  * @begin mark-package-dirty
  * @summary MarkPackageDirty returns whether the package newly became dirty.
+ * @topic Deferred
  */
 //
 
@@ -40,6 +42,7 @@ bool ObserveMarkPackageDirtyNominal(UObject Object, bool bExpectFirst, bool bExp
 /**
  * @begin implements-interface
  * @summary ImplementsInterface is false for UInterface and UObject on a plain UObject.
+ * @topic Deferred
  */
 //
 
@@ -56,6 +59,7 @@ bool ObserveImplementsInterfaceNominal(UObject Object)
 /**
  * @begin reload-config
  * @summary ReloadConfig returns after reload.
+ * @topic Deferred
  */
 //
 
@@ -75,6 +79,7 @@ bool ObserveReloadConfigNominal(UObject Object)
 /**
  * @begin copy-script-properties-from
  * @summary CopyScriptPropertiesFrom copies StoredValue from Source onto Target.
+ * @topic Deferred
  */
 //
 
@@ -112,6 +117,7 @@ bool ObserveSurface047Nominal()
 /**
  * @begin new-object
  * @summary NewObject returns a live object of the requested class and name.
+ * @topic Deferred
  */
 //
 
@@ -133,6 +139,7 @@ bool ObserveNewObjectNominal()
 /**
  * @begin assignment
  * @summary representation into the existing FString.
+ * @topic Deferred
  */
 bool ObserveAssignmentNominal(UObject Object)
 {
@@ -152,6 +159,7 @@ bool ObserveAssignmentNominal(UObject Object)
 /**
  * @begin add-assign
  * @summary representation into the existing FString.
+ * @topic Deferred
  */
 bool ObserveAddAssignNominal(UObject Object)
 {
@@ -175,6 +183,7 @@ bool ObserveAddAssignNominal(UObject Object)
 /**
  * @begin to-string
  * @summary UObject.
+ * @topic Deferred
  */
 bool ObserveToStringNominal(UObject Object, const FString& ExpectedName)
 {
@@ -191,6 +200,7 @@ bool ObserveToStringNominal(UObject Object, const FString& ExpectedName)
 /**
  * @begin add-to-root
  * @summary Observe UObject add to root behavior.
+ * @topic Deferred
  */
 // Text.Append(Object);
 // UObject LoadObject(UObject Outer, const FString& Name);
@@ -224,6 +234,7 @@ bool ObserveAddToRootNominal(UObject Object)
 /**
  * @begin remove-from-root
  * @summary Outer as resolution context.
+ * @topic Deferred
  */
 // Text.Append(Object);
 
@@ -250,6 +261,7 @@ bool ObserveRemoveFromRootNominal(UObject Object)
 /**
  * @begin set-transactional
  * @summary Outer as resolution context.
+ * @topic Deferred
  */
 // Text.Append(Object);
 
@@ -270,6 +282,7 @@ bool ObserveSetTransactionalNominal(UObject Object)
 /**
  * @begin save-config
  * @summary Outer as resolution context.
+ * @topic Deferred
  */
 // Text.Append(Object);
 
@@ -289,6 +302,7 @@ bool ObserveSaveConfigNominal(UObject Object)
 /**
  * @begin load-config
  * @summary Outer as resolution context.
+ * @topic Deferred
  */
 // Text.Append(Object);
 
@@ -308,6 +322,7 @@ bool ObserveLoadConfigNominal(UObject Object)
 /**
  * @begin append
  * @summary Outer as resolution context.
+ * @topic Deferred
  */
 // Text.Append(Object);
 
@@ -333,6 +348,7 @@ bool ObserveAppendNominal(UObject Object)
 /**
  * @begin load-object
  * @summary Outer as resolution context.
+ * @topic Deferred
  */
 // Text.Append(Object);
 
@@ -354,6 +370,7 @@ bool ObserveLoadObjectNominal(UObject Object)
 /**
  * @begin static-class
  * @summary DefaultSafe.
+ * @topic Deferred
  */
 // Expected
 
@@ -371,6 +388,7 @@ bool ObserveStaticClassNominal()
 /**
  * @begin addition
  * @summary Verify UObject addition behavior.
+ * @topic Deferred
  */
 bool ObserveAdditionNominal(UObject Object)
 {
@@ -390,6 +408,7 @@ bool ObserveAdditionNominal(UObject Object)
 /**
  * @begin get-is-rooted
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 bool ObserveGetIsRootedNominal(UObject Object, bool bExpectRooted)
 {
@@ -404,6 +423,7 @@ bool ObserveGetIsRootedNominal(UObject Object, bool bExpectRooted)
 /**
  * @begin is-transient
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 bool ObserveIsTransientNominal(UObject Object, bool bExpectTransient)
 {
@@ -418,6 +438,7 @@ bool ObserveIsTransientNominal(UObject Object, bool bExpectTransient)
 /**
  * @begin is-editor-only
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 bool ObserveIsEditorOnlyNominal(UObject Object, bool bExpectEditorOnly)
 {
@@ -432,6 +453,7 @@ bool ObserveIsEditorOnlyNominal(UObject Object, bool bExpectEditorOnly)
 /**
  * @begin is-supported-for-networking
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 bool ObserveIsSupportedForNetworkingNominal(UObject Object, bool bExpectSupported)
 {
@@ -446,6 +468,7 @@ bool ObserveIsSupportedForNetworkingNominal(UObject Object, bool bExpectSupporte
 /**
  * @begin get-class
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 bool ObserveGetClassNominal(UObject Object, UClass Expected)
 {
@@ -460,6 +483,7 @@ bool ObserveGetClassNominal(UObject Object, UClass Expected)
 /**
  * @begin get-outer
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 bool ObserveGetOuterNominal(UObject Object, UObject Expected)
 {
@@ -474,6 +498,7 @@ bool ObserveGetOuterNominal(UObject Object, UObject Expected)
 /**
  * @begin get-typed-outer
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 bool ObserveGetTypedOuterNominal(UObject Child, UObject Parent)
 {
@@ -495,6 +520,7 @@ bool ObserveGetTypedOuterNominal(UObject Child, UObject Parent)
 /**
  * @begin get-outermost
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 bool ObserveGetOutermostNominal(UObject Object, UPackage Expected)
 {
@@ -513,6 +539,7 @@ bool ObserveGetOutermostNominal(UObject Object, UPackage Expected)
 /**
  * @begin get-package
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 bool ObserveGetPackageNominal(UObject Object, UPackage Expected)
 {
@@ -531,6 +558,7 @@ bool ObserveGetPackageNominal(UObject Object, UPackage Expected)
 /**
  * @begin get-world
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 bool ObserveGetWorldNominal(UObject Object, UWorld Expected)
 {
@@ -545,6 +573,7 @@ bool ObserveGetWorldNominal(UObject Object, UWorld Expected)
 /**
  * @begin get-name
  * @summary UClass is the invalid-class diagnostic path.
+ * @topic Deferred
  */
 // bool UObject.IsA(const UClass Class) const;
 
@@ -561,6 +590,7 @@ bool ObserveGetNameNominal(UObject Object, const FName& Expected)
 /**
  * @begin get-full-name
  * @summary UClass is the invalid-class diagnostic path.
+ * @topic Deferred
  */
 // bool UObject.IsA(const UClass Class) const;
 
@@ -580,6 +610,7 @@ bool ObserveGetFullNameNominal(UObject Object, UObject StopOuter, const FString&
 /**
  * @begin get-path-name
  * @summary UClass is the invalid-class diagnostic path.
+ * @topic Deferred
  */
 // bool UObject.IsA(const UClass Class) const;
 
@@ -599,6 +630,7 @@ bool ObserveGetPathNameNominal(UObject Object, UObject StopOuter, const FString&
 /**
  * @begin is-a
  * @summary UClass is the invalid-class diagnostic path.
+ * @topic Deferred
  */
 // bool UObject.IsA(const UClass Class) const;
 
@@ -623,6 +655,7 @@ bool ObserveIsANominal(UObject Object, UClass Matching, UClass NonMatching)
 /**
  * @begin is-valid
  * @summary UClass is the invalid-class diagnostic path.
+ * @topic Deferred
  */
 // bool UObject.IsA(const UClass Class) const;
 
@@ -640,6 +673,7 @@ bool ObserveIsValidNominal(UObject Object)
 /**
  * @begin get-default-object
  * @summary UClass is the invalid-class diagnostic path.
+ * @topic Deferred
  */
 // bool UObject.IsA(const UClass Class) const;
 
@@ -663,6 +697,7 @@ bool ObserveGetDefaultObjectNominal(UClass Class)
 /**
  * @begin get-source-file-path
  * @summary UClass is the invalid-class diagnostic path.
+ * @topic Deferred
  */
 // bool UObject.IsA(const UClass Class) const;
 
@@ -687,6 +722,7 @@ bool ObserveGetSourceFilePathNominal()
 /**
  * @begin get-script-module-name
  * @summary UClass is the invalid-class diagnostic path.
+ * @topic Deferred
  */
 // bool UObject.IsA(const UClass Class) const;
 
@@ -711,6 +747,7 @@ bool ObserveGetScriptModuleNameNominal()
 /**
  * @begin get-script-type-declaration
  * @summary UClass is the invalid-class diagnostic path.
+ * @topic Deferred
  */
 // bool UObject.IsA(const UClass Class) const;
 
@@ -735,6 +772,7 @@ bool ObserveGetScriptTypeDeclarationNominal()
 /**
  * @begin is-function-implemented-in-script
  * @summary UClass is the invalid-class diagnostic path.
+ * @topic Deferred
  */
 // bool UObject.IsA(const UClass Class) const;
 
@@ -761,6 +799,7 @@ bool ObserveIsFunctionImplementedInScriptNominal()
 /**
  * @begin find-function-by-name
  * @summary UClass handles.
+ * @topic Deferred
  */
 UCLASS()
 class UTSObjectQueries03Carrier : UObject
@@ -792,6 +831,7 @@ bool ObserveFindFunctionByNameNominal()
 /**
  * @begin is-child-of
  * @summary UClass handles.
+ * @topic Deferred
  */
 UCLASS()
 class UTSObjectQueries03Carrier : UObject
@@ -835,6 +875,7 @@ bool ObserveIsChildOfNominal()
 /**
  * @begin is-abstract
  * @summary UClass handles.
+ * @topic Deferred
  */
 UCLASS()
 class UTSObjectQueries03Carrier : UObject
@@ -872,6 +913,7 @@ bool ObserveIsAbstractNominal(UClass Class, bool bExpectAbstract)
 /**
  * @begin get-super-class
  * @summary UClass handles.
+ * @topic Deferred
  */
 UCLASS()
 class UTSObjectQueries03Carrier : UObject
@@ -913,6 +955,7 @@ bool ObserveGetSuperClassNominal()
 /**
  * @begin find-class
  * @summary UClass handles.
+ * @topic Deferred
  */
 UCLASS()
 class UTSObjectQueries03Carrier : UObject
@@ -976,6 +1019,7 @@ bool ObserveGetAllClassesNominal()
 /**
  * @begin get-all-subclasses-of
  * @summary UClass handles.
+ * @topic Deferred
  */
 UCLASS()
 class UTSObjectQueries03Carrier : UObject
@@ -1007,6 +1051,7 @@ bool ObserveGetAllSubclassesOfNominal()
 /**
  * @begin UObject-Queries_03-get-source-file-path
  * @summary UClass handles.
+ * @topic Deferred
  */
 UCLASS()
 class UTSObjectQueries03Carrier : UObject
@@ -1041,6 +1086,7 @@ bool ObserveGetSourceFilePathNominal()
 /**
  * @begin get-source-line-number
  * @summary UClass handles.
+ * @topic Deferred
  */
 UCLASS()
 class UTSObjectQueries03Carrier : UObject
@@ -1075,6 +1121,7 @@ bool ObserveGetSourceLineNumberNominal()
 /**
  * @begin get-script-function-declaration
  * @summary UClass handles.
+ * @topic Deferred
  */
 UCLASS()
 class UTSObjectQueries03Carrier : UObject
@@ -1109,6 +1156,7 @@ bool ObserveGetScriptFunctionDeclarationNominal()
 /**
  * @begin get-angelscript-package
  * @summary handles.
+ * @topic Deferred
  */
 // AS-facing API:
 
@@ -1163,6 +1211,7 @@ bool ObserveGetAllClassesNominal()
 /**
  * @begin find-object
  * @summary handles.
+ * @topic Deferred
  */
 // AS-facing API:
 

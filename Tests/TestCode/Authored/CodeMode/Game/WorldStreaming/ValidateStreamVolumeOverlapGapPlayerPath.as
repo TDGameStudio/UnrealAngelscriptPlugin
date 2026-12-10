@@ -1,6 +1,6 @@
 /**
  * @summary Samples points along active pawn forward trajectories to detect streaming volume dead-zone gaps that trigger sublevel unload thrashing.
- * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:LevelStreaming
+ * @topic CodeMode, GameTest, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:LevelStreaming
  */
 
 /**

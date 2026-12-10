@@ -1,6 +1,6 @@
 /**
  * @summary Inspects UBodySetup::AggGeom convex hull vertex counts and bounding volumes to catch degenerate hulls that destabilize GJK narrowphase.
- * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics
+ * @topic CodeMode, GameTest, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics
  */
 
 /**

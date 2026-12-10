@@ -1,6 +1,6 @@
 /**
  * @summary const auto locals inferred from a literal or a call.
- * @topic Language, Auto, CoreHost, Positive, JIT
+ * @topic Language, Auto, CoreTest, JIT
  */
 
 /**

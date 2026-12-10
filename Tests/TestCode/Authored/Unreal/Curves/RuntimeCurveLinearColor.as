@@ -1,6 +1,6 @@
 /**
  * @summary RuntimeCurveLinearColor mixin key insertion and UCurveFloat, UCurveVector, and UCurveLinearColor evaluation and range queries.
- * @topic Unreal, Curves, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, Curves, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

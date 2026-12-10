@@ -1,6 +1,6 @@
 /**
  * @summary Audits pre-compile EBlueprintStatus across project Blueprints without recompiling or dirtying packages.
- * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
+ * @topic CodeMode, EditorTest, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
 
 /**

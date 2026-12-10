@@ -1,6 +1,6 @@
 /**
  * @summary Generates decomposed convex hull simple collision on static meshes missing simple collision using GeometryScript.
- * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GeometryScript
+ * @topic CodeMode, EditorTest, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GeometryScript
  */
 
 /**

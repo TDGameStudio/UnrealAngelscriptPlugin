@@ -1,6 +1,6 @@
 /**
  * @summary Read [-1] throws Array index out of bounds.
- * @topic Containers, TArray, GameHost, RuntimeFail
+ * @topic Containers, TArray, GameTest, RuntimeFail
  */
 
 /**

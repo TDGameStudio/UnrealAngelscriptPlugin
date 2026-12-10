@@ -1,6 +1,6 @@
 /**
  * @summary Audits translucent and additive primitives visible in the Ray Tracing scene that trigger expensive ray-traced translucency bounces.
- * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
+ * @topic CodeMode, EditorTest, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
 
 /**

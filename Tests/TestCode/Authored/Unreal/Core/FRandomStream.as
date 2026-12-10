@@ -1,6 +1,6 @@
 /**
  * @summary FRandomStream host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, MathAndPrimitives, GameTest, JIT
  */
 
 /**
@@ -137,6 +137,7 @@ bool ObserveSurface001Nominal()
 /**
  * @begin add-assign
  * @summary Text += Stream appends formatted stream text.
+ * @topic Deferred
  */
 bool ObserveAddAssignNominal()
 {
@@ -184,6 +185,7 @@ bool ObserveResetNominal()
 /**
  * @begin append
  * @summary formatted text and does not mutate the stream.
+ * @topic Deferred
  */
 bool ObserveAppendNominal()
 {
@@ -201,6 +203,7 @@ bool ObserveAppendNominal()
 /**
  * @begin addition
  * @summary formatting.
+ * @topic Deferred
  */
 bool ObserveAdditionNominal()
 {

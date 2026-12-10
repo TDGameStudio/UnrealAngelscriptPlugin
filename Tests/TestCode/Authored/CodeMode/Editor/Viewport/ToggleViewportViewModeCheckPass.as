@@ -1,6 +1,6 @@
 /**
  * @summary Cycles the active editor viewport through diagnostic view modes and restores the original EViewModeIndex after verifying transitions.
- * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
+ * @topic CodeMode, EditorTest, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Audits UGroomAsset packages in the AssetRegistry to detect unreferenced orphan grooms and missing binding asset referencers.
- * @topic CodeMode, EditorHost, Editor, Groom, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
+ * @topic CodeMode, EditorTest, Editor, Groom, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
 
 /**

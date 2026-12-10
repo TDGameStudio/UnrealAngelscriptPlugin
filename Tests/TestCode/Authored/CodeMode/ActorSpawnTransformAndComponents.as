@@ -1,6 +1,6 @@
 /**
  * @summary Spawning actors, mutating USceneComponent relative transform and visibility, scaling actors, enumerating components, and cleaning up with DestroyActor.
- * @topic CodeMode, GameHost, Game, CodeModeGame
+ * @topic CodeMode, GameTest, Game, CodeModeGame
  */
 
 /**

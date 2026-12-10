@@ -1,6 +1,6 @@
 /**
  * @summary Verify UDataLayerManager, UDataLayerAsset, UDataLayerInstance, UWorldPartitionSubsystem, UWorldPartitionBlueprintLibrary, and ALocationVolume APIs.
- * @topic Unreal, World, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, World, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

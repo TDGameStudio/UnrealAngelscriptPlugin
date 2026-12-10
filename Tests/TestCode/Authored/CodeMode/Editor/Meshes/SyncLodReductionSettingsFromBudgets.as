@@ -1,6 +1,6 @@
 /**
  * @summary Synchronizes FStaticMeshSourceModel::ReductionSettings across LOD1 through LOD3 to enforce silhouette importance, welding threshold, and triangle budgets.
- * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
+ * @topic CodeMode, EditorTest, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
 
 /**

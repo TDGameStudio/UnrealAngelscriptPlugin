@@ -1,6 +1,6 @@
 /**
  * @summary Validates CoreRedirects PackageRedirects and PropertyRedirects targets against AssetRegistry packages and UClass FProperty definitions.
- * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:FPropertyBridge
+ * @topic CodeMode, EditorTest, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:FPropertyBridge
  */
 
 /**

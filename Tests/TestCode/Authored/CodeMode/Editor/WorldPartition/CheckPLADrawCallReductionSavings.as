@@ -1,6 +1,6 @@
 /**
  * @summary Calculates estimated draw-call savings delivered by APackedLevelActor ISM instancing versus unpacked StaticMeshComponents.
- * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, EditorTest, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

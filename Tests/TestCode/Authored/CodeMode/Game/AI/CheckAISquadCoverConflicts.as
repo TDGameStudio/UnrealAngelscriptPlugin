@@ -1,6 +1,6 @@
 /**
  * @summary Detects duplicate cover reservations and spatial overlap conflicts among tactical AI squad agents.
- * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AI, Cap:RuntimeDeepDebug
+ * @topic CodeMode, GameTest, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AI, Cap:RuntimeDeepDebug
  */
 
 /**

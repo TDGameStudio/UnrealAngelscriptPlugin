@@ -1,11 +1,12 @@
 /**
  * @summary BlueprintEvent host API observes merged from Bindings leftovers.
- * @topic Unreal, Features, GameHost, Positive
+ * @topic Unreal, Features, GameTest
  */
 
 /**
  * @begin evt-execute-delegate
  * @summary Ownership: delegates borrow Owner.
+ * @topic Deferred
  */
 //
 
@@ -35,6 +36,7 @@ bool ObserveEvtExecuteDelegateNominal()
 /**
  * @begin event-name
  * @summary Observe the container API.
+ * @topic Deferred
  */
 // Inputs: Compute(21) then Compute(0).
 // Oracle: 21 returns 42 with LastValue 21; 0 returns 21.
@@ -55,6 +57,7 @@ bool ObserveEventNameNominal()
 /**
  * @begin broadcast
  * @summary mutated integer.
+ * @topic Deferred
  */
 // event
 
@@ -88,6 +91,7 @@ bool ObserveBroadcastNominal()
 /**
  * @begin execute
  * @summary mutated integer.
+ * @topic Deferred
  */
 // event
 
@@ -115,6 +119,7 @@ bool ObserveExecuteNominal()
 /**
  * @begin execute-if-bound
  * @summary mutated integer.
+ * @topic Deferred
  */
 // event
 
@@ -145,6 +150,7 @@ bool ObserveExecuteIfBoundNominal()
 /**
  * @begin BlueprintEvent-NamespaceAndGlobalFunctions_01-event-name
  * @summary as a script-owned instance.
+ * @topic Deferred
  */
 UCLASS()
 class UTSBlueprintEventNamespaceOwner : UObject

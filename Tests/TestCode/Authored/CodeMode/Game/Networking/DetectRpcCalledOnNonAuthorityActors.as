@@ -1,6 +1,6 @@
 /**
  * @summary Audit runtime gameplay actors for role and replication mismatches that silently drop networked RPC invocations.
- * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, GameTest, Game, Networking, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

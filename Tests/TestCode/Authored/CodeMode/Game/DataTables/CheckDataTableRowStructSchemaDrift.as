@@ -1,6 +1,6 @@
 /**
  * @summary Compares UDataTable RowStruct schemas and flags rows that are completely identical to default struct values or use deprecated structs.
- * @topic CodeMode, GameHost, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataTables, Cap:FPropertyBridge
+ * @topic CodeMode, GameTest, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataTables, Cap:FPropertyBridge
  */
 
 /**

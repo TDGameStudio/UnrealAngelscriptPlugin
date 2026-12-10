@@ -1,6 +1,6 @@
 /**
  * @summary Validates FBIK solver bone settings on IK Rigs so knee and elbow joints define preferred angles to prevent IK flipping.
- * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
+ * @topic CodeMode, EditorTest, Editor, Animation, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
 
 /**

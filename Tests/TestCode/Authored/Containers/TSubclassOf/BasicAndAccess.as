@@ -1,6 +1,6 @@
 /**
  * @summary TSubclassOf construction, assignment, hierarchy queries, and CDO access tests.
- * @topic Containers, TSubclassOf, GameHost, Positive, UObject, BasicAndAccess
+ * @topic Containers, TSubclassOf, GameTest, UObject, BasicAndAccess
  */
 
 /**

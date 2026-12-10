@@ -1,6 +1,6 @@
 /**
  * @summary Combines actor scale and world bounding-box extent checks to flag zero-scale, inverted-scale, or oversized world actors.
- * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, GameTest, Game, Actors, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Detect stuck ACharacter instances whose movement input acceleration is active while world displacement remains near zero across CodeMode session snapshots.
- * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CharacterMovement
+ * @topic CodeMode, GameTest, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CharacterMovement
  */
 
 /**

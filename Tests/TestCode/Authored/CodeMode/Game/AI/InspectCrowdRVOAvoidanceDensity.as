@@ -1,6 +1,6 @@
 /**
  * @summary Audits CharacterMovementComponent RVO avoidance configuration and detects overcrowded AI clusters prone to deadlock.
- * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AIController
+ * @topic CodeMode, GameTest, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AIController
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary TSubclassOf<TSubclassOf<UObject>> is rejected as a nested container.
- * @topic Containers, TSubclassOf, GameHost, CompileFail
+ * @topic Containers, TSubclassOf, GameTest, CompileFail
  */
 
 /**

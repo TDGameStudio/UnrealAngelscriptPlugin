@@ -1,6 +1,6 @@
 /**
  * @summary Audits IGenericTeamAgentInterface team IDs and ETeamAttitude resolution for asymmetric hostility or unassigned combatants.
- * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AI, Cap:RuntimeDeepDebug
+ * @topic CodeMode, GameTest, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AI, Cap:RuntimeDeepDebug
  */
 
 /**

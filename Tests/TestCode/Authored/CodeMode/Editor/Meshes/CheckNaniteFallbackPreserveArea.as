@@ -1,6 +1,6 @@
 /**
  * @summary Audits Nanite fallback error, preserve-area, and keep-triangle settings across foliage and architecture static meshes.
- * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
+ * @topic CodeMode, EditorTest, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
 
 /**

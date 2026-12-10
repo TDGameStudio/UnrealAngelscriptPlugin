@@ -1,6 +1,6 @@
 /**
  * @summary Inspects Derived Data Cache backend nodes across local, shared, Zen, and cloud tiers to report hit ratios, throughput, and offline caches.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DerivedDataCache
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DerivedDataCache
  */
 
 /**

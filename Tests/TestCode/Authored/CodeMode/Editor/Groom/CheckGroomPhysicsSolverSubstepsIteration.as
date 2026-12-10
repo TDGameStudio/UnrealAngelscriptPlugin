@@ -1,6 +1,6 @@
 /**
  * @summary Audits UGroomAsset physics solver substeps, constraint iterations, and guide-to-strand ratios on simulated hair groups.
- * @topic CodeMode, EditorHost, Editor, Groom, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GroomInspect
+ * @topic CodeMode, EditorTest, Editor, Groom, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GroomInspect
  */
 
 /**

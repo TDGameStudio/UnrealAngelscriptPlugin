@@ -1,6 +1,6 @@
 /**
  * @summary TObjectPtr of a struct is rejected: subtype must be a class type.
- * @topic Containers, TObjectPtr, GameHost, CompileFail
+ * @topic Containers, TObjectPtr, GameTest, CompileFail
  */
 
 /**

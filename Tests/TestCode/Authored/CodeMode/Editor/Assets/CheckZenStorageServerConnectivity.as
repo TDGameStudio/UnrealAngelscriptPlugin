@@ -1,6 +1,6 @@
 /**
  * @summary Queries UE::Zen::FZenServiceInstance connectivity, disk quota utilization, and active project store namespaces to catch misconfigured Zen caches.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DerivedDataCache
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DerivedDataCache
  */
 
 /**

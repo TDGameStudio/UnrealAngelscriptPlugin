@@ -1,6 +1,6 @@
 /**
  * @summary Walk actor owner chains to verify whether replicated actors have a valid PlayerController owner for RPC routing.
- * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, GameTest, Game, Networking, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

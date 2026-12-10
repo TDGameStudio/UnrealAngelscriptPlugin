@@ -1,6 +1,6 @@
 /**
  * @summary Inspects FPackageFileSummary::GatherableTextDataCount via FPackageReader across UI and Dialogue packages to catch assets saved without localization gather headers.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:LocalizationGather
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:LocalizationGather
  */
 
 /**

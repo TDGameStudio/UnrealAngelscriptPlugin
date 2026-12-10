@@ -1,6 +1,6 @@
 /**
  * @summary Spawn multiple actors simultaneously at an identical world transform to verify valid transform initialization and absence of NaN corruption.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BugRepro
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BugRepro
  */
 
 /**

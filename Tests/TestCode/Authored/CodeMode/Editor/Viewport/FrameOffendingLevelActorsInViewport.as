@@ -1,6 +1,6 @@
 /**
  * @summary Locates level actors with negative scale or extreme elevation, selects the worst offender in the editor, and computes an ideal viewport framing camera pose.
- * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:ActorScene
+ * @topic CodeMode, EditorTest, Editor, Viewport, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:ActorScene
  */
 
 /**

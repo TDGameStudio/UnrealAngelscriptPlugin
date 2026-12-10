@@ -1,11 +1,12 @@
 /**
  * @summary FPlatformApplicationMisc host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive
+ * @topic Unreal, CoreStructs, PlatformAndIO, GameTest
  */
 
 /**
  * @begin clipboard-copy
  * @summary restores the snapshot via ClipboardCopy.
+ * @topic Deferred
  */
 bool ObserveClipboardCopyNominal(bool bAllowHostClipboardMutation)
 {
@@ -31,6 +32,7 @@ bool ObserveClipboardCopyNominal(bool bAllowHostClipboardMutation)
 /**
  * @begin clipboard-paste
  * @summary restores the snapshot via ClipboardCopy.
+ * @topic Deferred
  */
 bool ObserveClipboardPasteNominal(bool bAllowHostClipboardMutation)
 {

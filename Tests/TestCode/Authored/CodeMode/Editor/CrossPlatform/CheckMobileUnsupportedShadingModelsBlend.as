@@ -1,6 +1,6 @@
 /**
  * @summary Scans Materials for ShadingModels and BlendModes that are unsupported or prohibitively expensive under Mobile Forward Shading ES3.1 and Metal.
- * @topic CodeMode, EditorHost, Editor, CrossPlatform, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:FPropertyBridge
+ * @topic CodeMode, EditorTest, Editor, CrossPlatform, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:FPropertyBridge
  */
 
 /**

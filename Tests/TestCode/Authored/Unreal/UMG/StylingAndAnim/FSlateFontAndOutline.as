@@ -1,11 +1,12 @@
 /**
  * @summary Covers all ten FSlateFontInfo properties and all six FFontOutlineSettings properties.
- * @topic Unreal, UMG, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, UMG, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**
  * @begin slate-font-info-properties
  * @summary Verifies read and write round-trip for every bound FSlateFontInfo property.
+ * @topic Deferred
  */
 UCLASS()
 class UFontHolderProbe : UObject
@@ -64,6 +65,7 @@ int VerifyGroup()
 /**
  * @begin font-outline-settings-and-nesting
  * @summary Verifies all six FFontOutlineSettings properties standalone and nested inside FSlateFontInfo.
+ * @topic Deferred
  */
 int VerifyGroup()
 {

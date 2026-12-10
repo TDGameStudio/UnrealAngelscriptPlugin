@@ -1,6 +1,6 @@
 /**
  * @summary Validates that every ALevelInstance actor references a valid, existing WorldAsset map package in the Asset Registry.
- * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
+ * @topic CodeMode, EditorTest, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
 
 /**

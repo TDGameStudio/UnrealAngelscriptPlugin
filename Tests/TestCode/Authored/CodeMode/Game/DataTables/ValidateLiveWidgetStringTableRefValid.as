@@ -1,6 +1,6 @@
 /**
  * @summary Audits live UUserWidget text blocks via FTextInspector to verify StringTable references resolve and flag raw unlocalized strings.
- * @topic CodeMode, GameHost, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:StringTables, Cap:UMGTreeInspect
+ * @topic CodeMode, GameTest, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:StringTables, Cap:UMGTreeInspect
  */
 
 /**

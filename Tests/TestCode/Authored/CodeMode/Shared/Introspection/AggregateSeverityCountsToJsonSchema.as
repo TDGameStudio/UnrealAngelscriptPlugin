@@ -1,6 +1,6 @@
 /**
  * @summary Audits registered UClass naming prefixes and transient compilation artifacts (SKEL_, REINST_) into a normalized severity-counted JSON schema.
- * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EngineIntrospection
+ * @topic CodeMode, GameTest, Shared, Introspection, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EngineIntrospection
  */
 
 /**

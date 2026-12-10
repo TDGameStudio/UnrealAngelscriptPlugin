@@ -1,6 +1,6 @@
 /**
  * @summary Scans static mesh assets under /Game/Props and prunes unused material slots to eliminate redundant material table entries.
- * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
+ * @topic CodeMode, EditorTest, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
 
 /**

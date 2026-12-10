@@ -1,6 +1,6 @@
 /**
  * @summary Headless-safe SceneCaptureComponent2D configuration and TextureRenderTarget2D lifecycle bindings.
- * @topic Unreal, LightingAndRendering, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, LightingAndRendering, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

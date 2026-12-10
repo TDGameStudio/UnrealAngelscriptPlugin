@@ -1,6 +1,6 @@
 /**
  * @summary Perform near-camera sphere sweeps around active UCameraComponent world positions to detect cameras clipping into world geometry.
- * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CameraDiagnostics
+ * @topic CodeMode, GameTest, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CameraDiagnostics
  */
 
 /**

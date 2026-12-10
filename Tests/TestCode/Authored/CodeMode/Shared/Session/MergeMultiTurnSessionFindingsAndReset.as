@@ -1,6 +1,6 @@
 /**
  * @summary Merges accumulated multi-turn findings from the SessionId scratchpad into a final JSON report and clears session keys cleanly.
- * @topic CodeMode, GameHost, Shared, Session, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionScratchpad
+ * @topic CodeMode, GameTest, Shared, Session, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionScratchpad
  */
 
 /**

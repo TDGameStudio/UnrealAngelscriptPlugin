@@ -1,6 +1,6 @@
 /**
  * @summary Inspects package engine versions and native /Script/ C++ module dependencies to flag migration incompatibilities with an older or different target project.
- * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:ClangAutoBind
  */
 
 /**

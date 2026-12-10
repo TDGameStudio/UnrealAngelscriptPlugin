@@ -1,6 +1,6 @@
 /**
  * @summary Audits SoftClassPath references ending in _C across /Game/AI/ and /Game/Abilities/ to detect missing Blueprint class targets before cook.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Computes inheritance depth distribution for all registered AActor subclasses using UClass::GetAllSubclassesOf and GetSuperClass traversal.
- * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EngineIntrospection
+ * @topic CodeMode, GameTest, Shared, Introspection, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EngineIntrospection
  */
 
 /**

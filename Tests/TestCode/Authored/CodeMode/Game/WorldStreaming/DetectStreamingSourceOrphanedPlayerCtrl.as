@@ -1,6 +1,6 @@
 /**
  * @summary Detects active UWorldPartitionStreamingSourceComponent instances on hidden or unpossessed actors far from any player controller focal point.
- * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:WorldPartitionStreaming
+ * @topic CodeMode, GameTest, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:WorldPartitionStreaming
  */
 
 /**

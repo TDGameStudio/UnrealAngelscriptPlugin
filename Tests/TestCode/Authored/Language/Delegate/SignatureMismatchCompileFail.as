@@ -1,6 +1,6 @@
 /**
  * @summary Compile-fail diagnostics for delegate signature, arity, receiver, and assignment mismatches.
- * @topic Language, Delegate, CoreHost, CompileFail
+ * @topic Language, Delegate, CoreTest, CompileFail
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Pure composite TSet invariant scenarios (10 scenarios across 6 suites, JIT-eligible).
- * @topic Containers, TSet, GameHost, Advance, JIT
+ * @topic Containers, TSet, GameTest, Advance, JIT
  */
 
 /**

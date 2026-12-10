@@ -1,12 +1,12 @@
 /**
  * @summary FLinearColor host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive
+ * @topic Unreal, CoreStructs, Colors, GameTest
  */
 
 /**
  * @begin color
  * @summary FLinearColor(), RGB with omitted A=1, and copy.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 bool ObserveColorNominal()
 {
@@ -20,7 +20,7 @@ bool ObserveColorNominal()
 /**
  * @begin surface-004
  * @summary FLinearColor.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // R of (0.2,0.4,0.6,1) is 0.2. Query, no fixture.
 bool ObserveSurface004Nominal()
@@ -32,7 +32,7 @@ bool ObserveSurface004Nominal()
 /**
  * @begin surface-005
  * @summary FLinearColor.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // G of (0.2,0.4,0.6,1) is 0.4. Query, no fixture.
 bool ObserveSurface005Nominal()
@@ -44,7 +44,7 @@ bool ObserveSurface005Nominal()
 /**
  * @begin surface-006
  * @summary FLinearColor.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // B of (0.2,0.4,0.6,1) is 0.6. Query, no fixture.
 bool ObserveSurface006Nominal()
@@ -111,7 +111,7 @@ bool ObserveColorNominal()
 /**
  * @begin assignment
  * @summary Boundary/ownership: Compound operators mutate Color.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 bool ObserveAssignmentNominal()
 {
@@ -126,7 +126,7 @@ bool ObserveAssignmentNominal()
 /**
  * @begin add-assign
  * @summary Boundary/ownership: Compound operators mutate Color.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 bool ObserveAddAssignNominal()
 {
@@ -139,7 +139,7 @@ bool ObserveAddAssignNominal()
 /**
  * @begin subtract-assign
  * @summary Boundary/ownership: Compound operators mutate Color.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 bool ObserveSubtractAssignNominal()
 {
@@ -153,7 +153,7 @@ bool ObserveSubtractAssignNominal()
 /**
  * @begin multiply-assign
  * @summary Boundary/ownership: Compound operators mutate Color.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 bool ObserveMultiplyAssignNominal()
 {
@@ -170,7 +170,7 @@ bool ObserveMultiplyAssignNominal()
 /**
  * @begin divide-assign
  * @summary invoked in the nominal path.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // Inputs: (0.4,0.4,0.4,1)
 
@@ -463,7 +463,7 @@ bool ObserveIsAlmostBlackNominal()
 /**
  * @begin get-min
  * @summary Boundary/ownership: GetClamped returns a new color.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 bool ObserveGetMinNominal()
 {
@@ -475,7 +475,7 @@ bool ObserveGetMinNominal()
 /**
  * @begin get-max
  * @summary Boundary/ownership: GetClamped returns a new color.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 bool ObserveGetMaxNominal()
 {
@@ -513,7 +513,7 @@ bool EqualsWithinTolerance()
 /**
  * @begin linear-color-arithmetic-operators
  * @summary Scale a color in place.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 UFUNCTION()
 bool OpAddNominal()
@@ -538,7 +538,7 @@ bool OpEquals_True()
 /**
  * @begin linear-color-construction
  * @summary Read the yellow constant.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 UFUNCTION()
 bool ConstructDefaultNominal()
@@ -550,7 +550,7 @@ bool ConstructDefaultNominal()
 /**
  * @begin linear-color-member-access
  * @summary Observe that reading every component yields the expected values.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 bool GettersNominal()
 {
@@ -573,7 +573,7 @@ bool GettersNominal()
 /**
  * @begin linear-color-methods
  * @summary Observe that sRGB conversion of white is opaque white.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 bool ToFColorSRGBNominal()
 {
@@ -611,6 +611,7 @@ int PopulateCurve(FRuntimeCurveLinearColor& Curve)
 /**
  * @begin class-member-execution
  * @summary WorldStory: BeginPlay clamps the runtime tint against the editable color and records three history entries.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageFLinearColorClassMemberActor : AActor
@@ -642,6 +643,7 @@ class ACoverageFLinearColorClassMemberActor : AActor
 /**
  * @begin container-properties
  * @summary WorldStory: BeginPlay fills the array with red, green and blue and the map with white, black and yellow.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageFLinearColorContainerActor : AActor

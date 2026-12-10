@@ -1,6 +1,6 @@
 /**
  * @summary Dynamic material instance creation, parameter read-write round-trips, and override copying.
- * @topic Unreal, Material, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Material, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Audits project plugin .uplugin descriptor metadata for beta/experimental flags, missing VersionName, and empty SupportedTargetPlatforms.
- * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
+ * @topic CodeMode, EditorTest, Editor, EditorTools, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
 
 /**

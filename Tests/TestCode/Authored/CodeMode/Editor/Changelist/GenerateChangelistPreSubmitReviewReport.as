@@ -1,6 +1,6 @@
 /**
  * @summary Runs a composite incremental pre-submit audit over the active changelist and writes a Markdown plus JSON PR review report.
- * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:ClangAutoBind
  */
 
 /**

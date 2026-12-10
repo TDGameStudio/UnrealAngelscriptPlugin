@@ -1,6 +1,6 @@
 /**
  * @summary Detect multi-thread frame timing regressions by comparing current GameThread, RenderThread, RHIThread, and GPU times against session baselines.
- * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:RuntimeDeepDebug
+ * @topic CodeMode, GameTest, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:RuntimeDeepDebug
  */
 
 /**

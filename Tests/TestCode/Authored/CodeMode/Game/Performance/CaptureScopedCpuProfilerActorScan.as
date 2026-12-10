@@ -1,6 +1,6 @@
 /**
  * @summary Instrument a multi-pass runtime actor and primitive census with Unreal Insights CPU profiler scopes to measure scan overhead.
- * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:Profiling
+ * @topic CodeMode, GameTest, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:Profiling
  */
 
 /**

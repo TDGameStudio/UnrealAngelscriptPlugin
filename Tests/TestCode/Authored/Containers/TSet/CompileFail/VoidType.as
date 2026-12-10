@@ -1,6 +1,6 @@
 /**
  * @summary TSet with void element type is rejected.
- * @topic Containers, TSet, GameHost, CompileFail
+ * @topic Containers, TSet, GameTest, CompileFail
  */
 
 /**

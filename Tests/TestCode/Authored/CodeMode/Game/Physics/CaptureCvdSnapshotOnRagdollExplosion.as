@@ -1,6 +1,6 @@
 /**
  * @summary Detects severe skeletal ragdoll limb separation and triggers a focused FChaosVisualDebuggerTrace capture with joint channels enabled.
- * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics, Cap:RuntimeDeepDebug
+ * @topic CodeMode, GameTest, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosPhysics, Cap:RuntimeDeepDebug
  */
 
 /**

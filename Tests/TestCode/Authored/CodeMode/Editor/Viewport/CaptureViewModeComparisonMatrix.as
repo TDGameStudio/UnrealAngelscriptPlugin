@@ -1,6 +1,6 @@
 /**
  * @summary Captures a diagnostic screenshot comparison matrix across Lit, LightingOnly, LightComplexity, and ShaderComplexity from the current camera pose.
- * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
+ * @topic CodeMode, EditorTest, Editor, Viewport, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EditorWorkflow
  */
 
 /**

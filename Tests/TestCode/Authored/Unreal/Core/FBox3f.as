@@ -1,6 +1,6 @@
 /**
  * @summary FBox3f host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, Geometry, GameTest, JIT
  */
 
 /**
@@ -66,6 +66,7 @@ bool ObserveIntersectNominal()
 /**
  * @begin inverse-transform-by
  * @summary InverseTransformBy(Identity) on (0,0,0)-(2,2,2).
+ * @topic Deferred
  */
 //
 
@@ -106,6 +107,7 @@ bool ObserveSurface001Nominal()
 /**
  * @begin add-assign
  * @summary Box += OtherBox then += Point then Text += Box.
+ * @topic Deferred
  */
 bool ObserveAddAssignNominal()
 {
@@ -137,6 +139,7 @@ bool ObserveToStringNominal()
 /**
  * @begin append
  * @summary Boundary/ownership: Append copies formatted text.
+ * @topic Deferred
  */
 bool ObserveAppendNominal()
 {
@@ -171,6 +174,7 @@ bool ObserveBuildAABBNominal()
 /**
  * @begin addition
  * @summary Observe the container API.
+ * @topic Deferred
  */
 // Inputs: Identical (0,0,0)-(1,1,1), different max, point (2,2,2), index 0/1,
 // prefix "box:".

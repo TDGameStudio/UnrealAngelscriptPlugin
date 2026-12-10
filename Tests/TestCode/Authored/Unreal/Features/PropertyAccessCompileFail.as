@@ -1,11 +1,12 @@
 /**
  * @summary Migrated Features PropertyAccessCompileFail scenarios (9 cases).
- * @topic Unreal, Features, GameHost, CompileFail
+ * @topic Unreal, Features, GameTest, CompileFail
  */
 
 /**
  * @begin blueprint-getter-synthetic-alias-does-not-compile
  * @summary Isolated compile-fail: a synthetic GetScore alias is not generated for the BlueprintGetter. C++ compiles this as BlueprintGetterSyntheticAliasDoesNotCompile and expects bCompiled==false with a diagnostic mentioning.
+ * @topic Deferred
  */
 #if EDITOR
 UCLASS()
@@ -54,6 +55,7 @@ class AActorPAProperty : AActor
 /**
  * @begin raw-field-synthetic-getter-does-not-compile
  * @summary Isolated compile-fail: a synthetic GetField alias is not generated for a raw field. C++ compiles this as RawFieldSyntheticGetterDoesNotCompile and expects bCompiled==false with a diagnostic mentioning GetField.
+ * @topic Deferred
  */
 #if EDITOR
 UCLASS()

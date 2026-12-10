@@ -1,11 +1,12 @@
 /**
  * @summary AVolume host API observes merged from Bindings leftovers.
- * @topic Unreal, Gameplay, GameHost, Positive
+ * @topic Unreal, Gameplay, GameTest
  */
 
 /**
  * @begin encompasses-point
  * @summary CleanupOwner=Runner.
+ * @topic Deferred
  */
 bool ObserveEncompassesPointNominal(AVolume Volume, const FVector& Point, bool bExpectInside, float32& OutDistance)
 {
@@ -29,6 +30,7 @@ bool ObserveEncompassesPointNominal(AVolume Volume, const FVector& Point, bool b
 /**
  * @begin set-brush-color
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 bool ObserveSetBrushColorNominal(AVolume Volume)
 {
@@ -47,6 +49,7 @@ bool ObserveSetBrushColorNominal(AVolume Volume)
 /**
  * @begin get-bounds
  * @summary CleanupOwner=Runner.
+ * @topic Deferred
  */
 bool ObserveGetBoundsNominal(AVolume Volume)
 {

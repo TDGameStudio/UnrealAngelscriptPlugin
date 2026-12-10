@@ -1,6 +1,6 @@
 /**
  * @summary Analyzes landscape heightmap quads to detect extreme cliff slopes that cause severe texture stretching or traversal dead-ends.
- * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
+ * @topic CodeMode, EditorTest, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
 
 /**

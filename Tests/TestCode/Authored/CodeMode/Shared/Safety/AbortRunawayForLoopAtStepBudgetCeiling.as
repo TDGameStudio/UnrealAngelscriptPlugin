@@ -1,6 +1,6 @@
 /**
  * @summary Verifies deterministic MaxSteps termination on an oversized for loop while preserving periodic milestone logs.
- * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, CodeModeNegative, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:TimedOut, Cap:ExecutionGuard
+ * @topic CodeMode, GameTest, Shared, Safety, CodeModeBind, CodeModeNegative, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:TimedOut, Cap:ExecutionGuard
  */
 
 /**

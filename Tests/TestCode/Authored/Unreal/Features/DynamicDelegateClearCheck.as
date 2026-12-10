@@ -1,6 +1,6 @@
 /**
  * @summary Dynamic delegate IsBound and Clear state machine checks.
- * @topic Unreal, Features, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, Features, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

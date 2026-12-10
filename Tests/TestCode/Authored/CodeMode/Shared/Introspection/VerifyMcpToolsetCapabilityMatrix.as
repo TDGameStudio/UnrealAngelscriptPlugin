@@ -1,6 +1,6 @@
 /**
  * @summary Probes readiness and capability flags across Compile, Inspection, Debug, and Test AngelScript MCP toolsets.
- * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ToolsetDiagnostics
+ * @topic CodeMode, GameTest, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ToolsetDiagnostics
  */
 
 /**

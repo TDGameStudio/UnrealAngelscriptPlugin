@@ -1,6 +1,6 @@
 /**
  * @summary Audits configured UInterchangeProjectSettings pipeline stacks across asset categories to verify required studio validation pipelines are attached.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ImportPipeline
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ImportPipeline
  */
 
 /**

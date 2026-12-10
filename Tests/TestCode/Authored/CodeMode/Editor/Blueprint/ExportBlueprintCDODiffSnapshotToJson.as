@@ -1,6 +1,6 @@
 /**
  * @summary Exports a deterministic JSON snapshot of Blueprint CDO property diffs under /Game/Gameplay for CI regression tracking.
- * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
+ * @topic CodeMode, EditorTest, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
 
 /**

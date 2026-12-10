@@ -1,6 +1,6 @@
 /**
  * @summary Stabilize fixed delta time, teleport the player view across VisualBaseline POIs, and trigger deterministic FScreenshotRequest visual regression captures.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:VisualRegression
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:VisualRegression
  */
 
 /**

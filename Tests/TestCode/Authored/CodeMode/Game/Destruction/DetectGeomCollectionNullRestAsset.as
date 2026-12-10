@@ -1,6 +1,6 @@
 /**
  * @summary Detects GeometryCollection components with missing RestCollection assets, zero geometry transforms, or disabled physics simulation.
- * @topic CodeMode, GameHost, Game, Destruction, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosDestruction
+ * @topic CodeMode, GameTest, Game, Destruction, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosDestruction
  */
 
 /**

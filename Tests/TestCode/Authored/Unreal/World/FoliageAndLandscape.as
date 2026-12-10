@@ -1,6 +1,6 @@
 /**
  * @summary Verify UFoliageStatistics, UFoliageType_InstancedStaticMesh, ALandscapeProxy, ALandscape, and ULandscapeComponent APIs in a headless game world.
- * @topic Unreal, World, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, World, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

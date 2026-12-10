@@ -1,6 +1,6 @@
 /**
  * @summary Audits Chaos Cloth solver iteration and substep counts across active garments to flag assets exceeding per-frame animation-physics budgets.
- * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosCloth
+ * @topic CodeMode, GameTest, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosCloth
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Exercises runtime Throw propagation from a nested FullSource helper function to verify multi-frame exception line mapping.
- * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecutionException, CodeModeNegative, Cap:RuntimeExceptions
+ * @topic CodeMode, GameTest, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecutionException, CodeModeNegative, Cap:RuntimeExceptions
  */
 
 /**

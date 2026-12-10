@@ -1,6 +1,6 @@
 /**
  * @summary Inspects FStaticMeshSourceModel raw mesh-description bulk-data payloads across environment static meshes to identify oversized multi-LOD source storage bloat.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BulkData
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BulkData
  */
 
 /**

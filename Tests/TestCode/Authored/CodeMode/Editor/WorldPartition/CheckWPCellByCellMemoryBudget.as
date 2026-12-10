@@ -1,6 +1,6 @@
 /**
  * @summary Audits per-cell World Partition streaming memory budgets by aggregating actor counts and asset references cell by cell.
- * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:WorldPartitionStreaming
+ * @topic CodeMode, EditorTest, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:WorldPartitionStreaming
  */
 
 /**

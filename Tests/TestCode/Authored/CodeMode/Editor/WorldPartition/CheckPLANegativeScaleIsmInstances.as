@@ -1,6 +1,6 @@
 /**
  * @summary Detects negative-scale or inverted-winding ISM instances inside APackedLevelActor components.
- * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, EditorTest, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary ModuleBinding host API observes verifying UObject/UClass reflective and generated bindings.
- * @topic Unreal, Features, GameHost, Positive
+ * @topic Unreal, Features, GameTest
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Measures per-property DAG depth, reachable expression count, and expensive node counts across project materials to flag overly complex graphs.
- * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
+ * @topic CodeMode, EditorTest, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
 
 /**

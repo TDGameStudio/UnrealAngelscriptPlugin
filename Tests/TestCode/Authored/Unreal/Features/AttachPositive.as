@@ -1,11 +1,12 @@
 /**
  * @summary Migrated Features AttachPositive scenarios (14 cases).
- * @topic Unreal, Features, GameHost, Positive
+ * @topic Unreal, Features, GameTest
  */
 
 /**
  * @begin attach-socket-persists-at-runtime
  * @summary AttachSocket metadata persists on the runtime scene attachment. C++ spawns the actor and checks Child.GetAttachParent()==Root and GetAttachSocketName() == n"NamedSocket". The observers cover the local-construct default.
+ * @topic Deferred
  */
 UCLASS()
 class ATestDefaultComponentExtendedAttachSocket : AActor
@@ -65,6 +66,7 @@ class ATestDefaultComponentExtendedAttachSocket : AActor
 /**
  * @begin component-scene-attachment-rule-transforms
  * @summary KeepWorld / KeepRelative / SnapToTarget attachment rules on scene components. C++ compiles, spawns, and reads the attached flags and relative locations after BeginPlay. The observers cover the CDO defaults and copy.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageComponentSceneAttachmentRulesActor : AActor
@@ -190,6 +192,7 @@ class ACoverageComponentSceneAttachmentRulesActor : AActor
 /**
  * @begin create-scene-components-registers-root-and-attachment
  * @summary CreateComponent registers a runtime root then a second scene component. C++ executes CreateRuntimeComponents and checks FirstCreated/SecondCreated, so those names are part of the contract and are kept verbatim.
+ * @topic Deferred
  */
 UCLASS()
 class ATestActorComponentManagementCreateScene : AActor
@@ -263,6 +266,7 @@ class ATestActorComponentManagementCreateScene : AActor
 /**
  * @begin default-component-root-attach-socket-runtime-matrix
  * @summary DefaultComponent Root/Attach/AttachSocket runtime matrix. C++ spawns the actor and reads RootCreated, AttachmentsCreated and ScriptDefaultsCreated after BeginPlay. The observers cover CDO flags, script-component marker.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class UCoverageUClassDefaultComponentScriptScene : USceneComponent
@@ -395,6 +399,7 @@ class ACoverageUClassDefaultComponentRootActor : AActor
 /**
  * @begin override-component-materializes-replacement
  * @summary OverrideComponent materializes the base slot as UStaticMeshComponent. C++ verifies the Replacement property, so Root, BaseChild and Replacement are part of the contract and are kept verbatim.
+ * @topic Deferred
  */
 UCLASS()
 class ATestDefaultComponentExtendedOverrideBase : AActor
@@ -454,6 +459,7 @@ class ATestDefaultComponentExtendedOverrideChild : ATestDefaultComponentExtended
 /**
  * @begin override-component-metadata-multi-layer
  * @summary OverrideComponent metadata inheritance across three layers. C++ checks AMetaTopActor is a child of AMetaMidActor is a child of AMetaBaseActor. The observers cover the local-construct default, the mid replacement null.
+ * @topic Deferred
  */
 UCLASS()
 class AMetaBaseActor : AActor
@@ -523,6 +529,7 @@ class AMetaTopActor : AMetaMidActor
 /**
  * @begin override-component-multi-layer-inheritance
  * @summary OverrideComponent across base/mid/top actor layers. C++ materializes ATopLayerActor; MidReplacement overrides BaseChild; TopExtra is an extra default. The observers cover the local-construct default, the mid replacement.
+ * @topic Deferred
  */
 UCLASS()
 class ABaseLayerActor : AActor
@@ -592,6 +599,7 @@ class ATopLayerActor : AMidLayerActor
 /**
  * @begin positive-attach-socket
  * @summary DefaultComponent Attach + AttachSocket compiles. C++ AssertCompiles ADefCompSocketActor. The observers cover the local-construct default, the named-socket attachment when components materialize, and copy independence.
+ * @topic Deferred
  */
 UCLASS()
 class ADefCompSocketActor : AActor
@@ -651,6 +659,7 @@ class ADefCompSocketActor : AActor
 /**
  * @begin positive-root-component
  * @summary DefaultComponent + RootComponent compiles. C++ AssertCompiles ADefCompRootActor. The observers cover the local-construct null Root and copy independence.
+ * @topic Deferred
  */
 UCLASS()
 class ADefCompRootActor : AActor
@@ -681,6 +690,7 @@ class ADefCompRootActor : AActor
 /**
  * @begin scene-component-attachment
  * @summary AttachToComponent / DetachFromComponent lifecycle. C++ reads InitiallyAttached, AfterAttach and AfterDetach after BeginPlay. The observers cover the CDO defaults and copy independence.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageSceneComponentAttachmentActor : AActor
@@ -776,6 +786,7 @@ class ACoverageSceneComponentAttachmentActor : AActor
 /**
  * @begin scene-component-attachment-rules
  * @summary KeepWorld / KeepRelative / SnapToTarget on scene components. C++ reads the world and relative locations, attached/parent flags and RootChildrenCount after BeginPlay. The observers cover the CDO defaults and copy.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageSceneComponentAttachmentRulesActor : AActor
@@ -955,6 +966,7 @@ class ACoverageSceneComponentAttachmentRulesActor : AActor
 /**
  * @begin scene-component-socket-attachment
  * @summary AttachSocket on default and runtime attachments. C++ reads DefaultAttachSocket, RuntimeAttachSocket and the attached/location flags after BeginPlay. The observers cover the CDO defaults and copy independence.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageSceneComponentSocketAttachmentActor : AActor
@@ -1065,6 +1077,7 @@ class ACoverageSceneComponentSocketAttachmentActor : AActor
 /**
  * @begin u-class-native-parent-override-component-matrix
  * @summary OverrideComponent against ACharacter native components. C++ reads NativeOverridePropertiesAssigned and NativeOverrideTypesMaterialized after BeginPlay. The observers cover the CDO flags, the null-replacement boundary and.
+ * @topic Deferred
  */
 UCLASS()
 class UCoverageUClassOverrideCapsuleComponent : UCapsuleComponent
@@ -1157,6 +1170,7 @@ class ACoverageUClassNativeOverrideCharacter : ACharacter
 /**
  * @begin u-class-override-component-specifier-matrix
  * @summary OverrideComponent on a script parent plus a child default. C++ reads the replacement and child-default flags after BeginPlay. The observers cover the CDO flags, the null Camera boundary and copy independence.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class UCoverageUClassOverrideRootComponent : USceneComponent

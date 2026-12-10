@@ -1,6 +1,6 @@
 /**
  * @summary Inspects UInterchangeAssetImportData on imported meshes and textures to flag assets whose stored pipeline settings drifted from studio presets.
- * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:InterchangeReimport
+ * @topic CodeMode, EditorTest, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:InterchangeReimport
  */
 
 /**

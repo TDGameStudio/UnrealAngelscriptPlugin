@@ -1,11 +1,12 @@
 /**
  * @summary Migrated Features PropertyAccessPositive scenarios (13 cases).
- * @topic Unreal, Features, GameHost, Positive
+ * @topic Unreal, Features, GameTest
  */
 
 /**
  * @begin c-var-get-set-all-types
  * @summary FConsoleVariable get/set for int, float, bool, and string. C++ substitutes unique names for the runner parameters. The named entries ReadWriteInt, ReadWriteFloat, ReadWriteBool, and ReadWriteString are part of the.
+ * @topic Deferred
  */
 namespace PropertyAccessTest
 {
@@ -180,6 +181,7 @@ class AAutoAccessorGetterScriptActor : AAngelscriptPropertyAccessorCarrier
 /**
  * @begin explicit-methods-compile
  * @summary Explicit GetHealth/SetHealth methods on a script actor. C++ AssertCompiles this WorldStory. Default GetHealth() is 100; Test() writes 5. Observers cover SetHealth(0) and copy independence of two instances.
+ * @topic Deferred
  */
 class AActorPAExplicit : AActor
 {
@@ -248,6 +250,7 @@ class AActorPAExplicit : AActor
 /**
  * @begin property-accessor-callback-u-function-matrix
  * @summary BlueprintGetter/Setter UFUNCTION matrix on AccessorValue and ReadonlyValue. C++ spawns and checks GetAccessorValue==20; SetAccessorValue(35) then Get==35, SetterCallCount==1, GetReadonlyValue==42 (7+35). Keep.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageUFunctionAccessorActor : AActor
@@ -396,6 +399,7 @@ class AAutoAccessorRawFieldScriptActor : AAngelscriptPropertyAccessorCarrier
 /**
  * @begin t-set-advanced-operations
  * @summary TSet Contains/Remove/Empty on a spawned actor. C++ CompileScriptModule + spawn + BeginPlay, then VerifyByPath: bContainsElement==true, bRemoved20==true, bRemoved40==true, SizeBeforeEmpty==3, SizeAfterEmpty==0. Keep those.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageTSetAdvancedActor : AActor
@@ -490,6 +494,7 @@ class ACoverageTSetAdvancedActor : AActor
 /**
  * @begin t-set-array-conversion
  * @summary TSet.Append(TArray) on a spawned actor. C++ compiles, spawns, and checks SetSize==4 and bSetContainsAll==true. Keep UniqueSet / SourceArray / SetSize / bSetContainsAll.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageTSetArrayConversionActor : AActor
@@ -572,6 +577,7 @@ class ACoverageTSetArrayConversionActor : AActor
 /**
  * @begin t-set-as-parameter
  * @summary TSet as const-ref, inout, and return on a spawned actor. After BeginPlay: OriginalSet 3, SumFromConstRef==6, ModifiedSet 5, ReturnedSet 6. Keep OriginalSet / ModifiedSet / ReturnedSet / SumFromConstRef.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageTSetParameterActor : AActor
@@ -697,6 +703,7 @@ class ACoverageTSetParameterActor : AActor
 /**
  * @begin t-set-duplicate-dedupe-remove-reset
  * @summary TSet duplicate / Remove / Reset on a spawned actor. After BeginPlay: SizeAfterDuplicates==2, bContainsBeforeRemove==true, bRemoveExistingReturned==true, bRemoveMissingReturned==false, bContainsAfterRemove==false.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageTSetDuplicateDedupeRemoveResetActor : AActor
@@ -813,6 +820,7 @@ class ACoverageTSetDuplicateDedupeRemoveResetActor : AActor
 /**
  * @begin t-set-element-types
  * @summary TSet of FString/FName/enum/FVector on a spawned actor. After BeginPlay: StringSet 4 + bStringContains, NameSet 4 + bNameContains, EnumSet 3 + bEnumContains, VectorSet 3 + bVectorContains. Keep those VerifyByPath.
+ * @topic BeginPlay, Deferred
  */
 enum class ETestEnum
 {
@@ -945,6 +953,7 @@ class ACoverageTSetElementTypesActor : AActor
 /**
  * @begin t-set-iteration
  * @summary TSet for-each and explicit iterator on a spawned actor. After BeginPlay: Sum==120, IterationCount==4, MaxValue==45, ExplicitIteratorSum==120, ExplicitIteratorCount==4. Keep those VerifyByPath UPROPERTY names.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageTSetIterationActor : AActor
@@ -1044,6 +1053,7 @@ class ACoverageTSetIterationActor : AActor
 /**
  * @begin t-set-reset-and-capacity
  * @summary TSet Reset then re-add on a spawned actor. After BeginPlay: SizeBeforeReset==5, SizeAfterReset==0, bReAddSuccess==true. Keep SizeBeforeReset / SizeAfterReset / bReAddSuccess.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageTSetResetCapacityActor : AActor
@@ -1125,6 +1135,7 @@ class ACoverageTSetResetCapacityActor : AActor
 /**
  * @begin t-set-set-operations
  * @summary TSet Append union on a spawned actor. C++ compiles, spawns, and checks UnionResult size 7 containing 1 and 7. Keep UnionResult / SetA / SetB.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageTSetSetOperationsActor : AActor

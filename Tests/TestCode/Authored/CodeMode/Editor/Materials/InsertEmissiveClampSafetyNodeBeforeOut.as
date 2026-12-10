@@ -1,6 +1,6 @@
 /**
  * @summary Inserts an HDR Clamp safety node before MP_EmissiveColor on materials whose emissive chain lacks an output clamp.
- * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
+ * @topic CodeMode, EditorTest, Editor, Materials, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
 
 /**

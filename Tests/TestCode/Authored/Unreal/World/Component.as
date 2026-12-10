@@ -1,11 +1,12 @@
 /**
  * @summary World component attach, tick, collision, and accessors.
- * @topic Unreal, World, GameHost, Positive
+ * @topic Unreal, World, GameTest
  */
 
 /**
  * @begin component-query-entrypoint-smoke
  * @summary Sweep and overlap entrypoints driven from a world collision function library. C++ builds the blocking, overlap and query boxes, then calls both entrypoints by name through ExpectGlobalReturn. The names are part of the.
+ * @topic Deferred
  */
 namespace ComponentTest
 {
@@ -130,6 +131,7 @@ namespace ComponentTest
 /**
  * @begin actor-owner
  * @summary A component whose BeginPlay reads a value off its owning script actor. C++ spawns the owner, attaches the component and verifies ReadOwnerValue through its path. The observers cover the local-construct default and copy.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ATestComponentOwnerActor : AActor
@@ -183,6 +185,7 @@ class UTestComponentActorOwner : UActorComponent
 /**
  * @begin advanced-input-component-binding-collections
  * @summary A pawn whose SetupInput binds a chord, an axis key and a vector axis. C++ runs SetupInput once and counts one binding of each kind. The observers cover the local-construct default and copy independence.
+ * @topic Deferred
  */
 UCLASS()
 class AAdvancedInputBindingPawn : APawn
@@ -237,6 +240,7 @@ class AAdvancedInputBindingPawn : APawn
 /**
  * @begin audio-component-declaration-and-controls
  * @summary An actor whose UAudioComponent BeginPlay exercises the playback and parameter controls. C++ verifies the four outcome flags. A null audio component is the early-out vector: only the validity flag is written and the rest.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageAudioComponentActor : AActor
@@ -294,6 +298,7 @@ class ACoverageAudioComponentActor : AActor
 /**
  * @begin audio-component-fade-and-filter-controls
  * @summary An actor whose UAudioComponent BeginPlay exercises the fade and filter controls. C++ verifies both outcome flags by path. A null audio component is the early-out vector that leaves both flags false.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageAudioFadeActor : AActor
@@ -339,6 +344,7 @@ class ACoverageAudioFadeActor : AActor
 /**
  * @begin audio-component-routing-and-reflection-surface
  * @summary An actor whose UAudioComponent BeginPlay clears the sound and attenuation routing. C++ verifies the flag and reads the reflected Sound / Attenuation / Concurrency properties. A null audio component leaves the flag false.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageAudioRoutingActor : AActor
@@ -371,6 +377,7 @@ class ACoverageAudioRoutingActor : AActor
 /**
  * @begin begin-play
  * @summary A component whose BeginPlay sets bReady. C++ creates the component, runs BeginPlay and verifies bReady through its path. The observers cover the local-construct default and copy independence.
+ * @topic Deferred
  */
 UCLASS()
 class UTestComponentBeginPlay : UActorComponent
@@ -413,6 +420,7 @@ class UTestComponentBeginPlay : UActorComponent
 /**
  * @begin box-component
  * @summary An actor whose UBoxComponent BeginPlay records the extent before and after SetBoxExtent. The observers cover the local-construct default and copy independence.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageSpecialBoxActor : AActor
@@ -493,6 +501,7 @@ class ACoverageSpecialBoxActor : AActor
 /**
  * @begin camera-component
  * @summary An actor whose UCameraComponent BeginPlay writes and reads FieldOfView. The observers cover the local-construct default and copy independence.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageSpecialCameraActor : AActor
@@ -584,6 +593,7 @@ class ACoverageSpecialCameraActor : AActor
 /**
  * @begin capsule-component
  * @summary An actor whose UCapsuleComponent BeginPlay records radius and half-height before and after SetCapsuleSize. The observers cover the local-construct default and copy independence.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageSpecialCapsuleActor : AActor
@@ -673,6 +683,7 @@ class ACoverageSpecialCapsuleActor : AActor
 /**
  * @begin character-movement-component
  * @summary An actor whose UCharacterMovementComponent BeginPlay writes and reads MaxWalkSpeed, JumpZVelocity and GravityScale. The observers cover the local-construct default and copy independence.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageSpecialCharacterMovementActor : AActor
@@ -774,6 +785,7 @@ class ACoverageSpecialCharacterMovementActor : AActor
 /**
  * @begin component-activation
  * @summary A component whose BeginPlay walks IsActive through Deactivate and Activate. C++ verifies the three outcome flags by path. The observers cover the local-construct defaults and copy independence.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class UCoverageActivationComponent : UActorComponent
@@ -858,6 +870,7 @@ class ACoverageComponentActivationActor : AActor
 /**
  * @begin component-actor-multi-and-dynamic-lifecycle-ordering
  * @summary Root, child and later default components plus one runtime-created component, each recording the position at which its BeginPlay ran. C++ captures the default orders and creates the runtime probe, then compares the.
+ * @topic BeginPlay
  */
 /*
  * The root scene component, which records its BeginPlay position in the owner tag
@@ -1011,6 +1024,7 @@ class ACoverageComponentMultiDynamicLifecycleActor : AActor
 /**
  * @begin component-basic-declaration
  * @summary DefaultComponent declaration of a root, an attached child and a plain logic component. C++ verifies the four outcome flags by path. All flags stay false until BeginPlay runs.
+ * @topic BeginPlay
  */
 UCLASS()
 class UCoverageBasicLogicComponent : UActorComponent
@@ -1063,6 +1077,7 @@ class ACoverageComponentBasicActor : AActor
 /**
  * @begin component-special-type-declarations
  * @summary Arrow, audio and input components declared as default components. C++ reads the validity flags by path. All flags stay false until BeginPlay runs.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageComponentSpecialTypeActor : AActor

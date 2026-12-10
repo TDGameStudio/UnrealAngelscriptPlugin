@@ -1,6 +1,6 @@
 /**
  * @summary Audits console Texture2D compression formats for BC7, BC5, and BC1 efficiency, detecting wasteful RGBA8 or BC7 usage on opaque low-frequency masks.
- * @topic CodeMode, EditorHost, Editor, CrossPlatform, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
+ * @topic CodeMode, EditorTest, Editor, CrossPlatform, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
  */
 
 /**

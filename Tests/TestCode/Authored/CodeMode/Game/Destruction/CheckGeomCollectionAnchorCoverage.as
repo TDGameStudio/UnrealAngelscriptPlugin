@@ -1,6 +1,6 @@
 /**
  * @summary Audits GeometryCollection anchor field coverage to ensure anchored destructible buildings overlap at least one valid initialization field.
- * @topic CodeMode, GameHost, Game, Destruction, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosDestruction
+ * @topic CodeMode, GameTest, Game, Destruction, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosDestruction
  */
 
 /**

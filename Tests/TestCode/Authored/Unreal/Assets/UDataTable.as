@@ -1,11 +1,12 @@
 /**
  * @summary UDataTable host API observes merged from Bindings leftovers.
- * @topic Unreal, Assets, GameHost, Positive
+ * @topic Unreal, Assets, GameTest
  */
 
 /**
  * @begin to-debug-string
  * @summary selects whether the table's object path is included.
+ * @topic Deferred
  */
 bool ObserveToDebugStringNominal()
 {
@@ -37,6 +38,7 @@ bool ObserveToDebugStringNominal()
 /**
  * @begin empty-table
  * @summary struct value.
+ * @topic Deferred
  */
 USTRUCT()
 struct FTSDataTableMutationRow
@@ -72,6 +74,7 @@ bool ObserveEmptyTableNominal(UDataTable Table)
 /**
  * @begin remove-row
  * @summary struct value.
+ * @topic Deferred
  */
 USTRUCT()
 struct FTSDataTableMutationRow
@@ -110,6 +113,7 @@ bool ObserveRemoveRowNominal(UDataTable Table)
 /**
  * @begin add-row
  * @summary struct value.
+ * @topic Deferred
  */
 USTRUCT()
 struct FTSDataTableMutationRow
@@ -207,6 +211,7 @@ bool ObserveEqualityNominal()
 /**
  * @begin get-row-names
  * @summary type-mismatch diagnostic path.
+ * @topic Deferred
  */
 USTRUCT()
 struct FTSDataTableRow
@@ -255,6 +260,7 @@ bool ObserveGetRowNamesNominal(UDataTable Table)
 /**
  * @begin find-row
  * @summary type-mismatch diagnostic path.
+ * @topic Deferred
  */
 USTRUCT()
 struct FTSDataTableRow
@@ -307,6 +313,7 @@ bool ObserveFindRowNominal(UDataTable Table)
 /**
  * @begin get-all-rows
  * @summary type-mismatch diagnostic path.
+ * @topic Deferred
  */
 USTRUCT()
 struct FTSDataTableRow
@@ -353,6 +360,7 @@ bool ObserveGetAllRowsNominal(UDataTable Table)
 /**
  * @begin is-null
  * @summary type-mismatch diagnostic path.
+ * @topic Deferred
  */
 USTRUCT()
 struct FTSDataTableRow
@@ -393,6 +401,7 @@ bool ObserveIsNullNominal(UDataTable Table)
 /**
  * @begin get-row
  * @summary type-mismatch diagnostic path.
+ * @topic Deferred
  */
 USTRUCT()
 struct FTSDataTableRow
@@ -456,6 +465,7 @@ bool ObserveGetRowNominal(UDataTable Table)
 /**
  * @begin get-rows
  * @summary type-mismatch diagnostic path.
+ * @topic Deferred
  */
 USTRUCT()
 struct FTSDataTableRow

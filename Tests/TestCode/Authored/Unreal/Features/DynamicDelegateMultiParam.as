@@ -1,6 +1,6 @@
 /**
  * @summary Multi-parameter dynamic single-cast and multicast delegates (2, 4, 6, 9 params).
- * @topic Unreal, Features, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, Features, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

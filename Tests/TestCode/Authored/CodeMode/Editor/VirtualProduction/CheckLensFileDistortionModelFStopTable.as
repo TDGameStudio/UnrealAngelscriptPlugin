@@ -1,6 +1,6 @@
 /**
  * @summary Audits Camera Calibration ULensFile assets for missing lens metadata, sparse calibration tables, and unbounded distortion coefficients.
- * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:VirtualProduction
+ * @topic CodeMode, EditorTest, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:VirtualProduction
  */
 
 /**

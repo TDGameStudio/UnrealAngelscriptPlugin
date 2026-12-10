@@ -1,6 +1,6 @@
 /**
  * @summary Audits ALevelSequenceActor players in the world for sequences stuck paused at end frame or retaining RestoreState locks.
- * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:Sequencer, Cap:RuntimeDeepDebug
+ * @topic CodeMode, GameTest, Game, Character, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:Sequencer, Cap:RuntimeDeepDebug
  */
 
 /**

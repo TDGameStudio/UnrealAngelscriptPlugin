@@ -1,6 +1,6 @@
 /**
  * @summary Queries sphere overlaps along walkable path nodes to flag foliage or small decorative props with blocking collision.
- * @topic CodeMode, GameHost, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, GameTest, Game, Collision, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

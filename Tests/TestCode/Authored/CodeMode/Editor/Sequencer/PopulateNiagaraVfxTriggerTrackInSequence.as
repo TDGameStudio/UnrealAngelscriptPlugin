@@ -1,6 +1,6 @@
 /**
  * @summary Binds tagged Niagara VFX actors into a LevelSequence and inserts timed Niagara system activation and reset sections at spell impact frames.
- * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:AnimAudioNiagara, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:AnimAudioNiagara, Cap:ClangAutoBind
  */
 
 /**

@@ -1,11 +1,12 @@
 /**
  * @summary UCLASS actor declaration, inheritance, this, override, and super.
- * @topic Unreal, GameFramework, GameHost, Positive
+ * @topic Unreal, GameFramework, GameTest
  */
 
 /**
  * @begin operator-state-on-actor
  * @summary Operators applied to state held on a script actor, so the results survive across method calls and C++ can read them by path. The actor accumulates a score through compound assignment, guards a threshold with a.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageOperatorStateActor : AActor
@@ -361,6 +362,7 @@ class AClassMethodsActor : AActor
 /**
  * @begin actor-without-prefix-naming
  * @summary An actor subclass declared without the A prefix. C++ originally expected the naming convention to be enforced, but the live C++ wraps this in #if 0: the class compiles, so the CSV NegativeDiagnostic is not a.
+ * @topic Deferred
  */
 class MyActor : AActor
 {
@@ -479,6 +481,7 @@ class UCompilerClassLikeExecutionCarrier : UObject
 /**
  * @begin empty-actor-subclass
  * @summary An empty AActor subclass. The class must compile and behave as an AActor, with its handle null until assigned.
+ * @topic Deferred
  */
 class AClassBasicActor : AActor
 {
@@ -521,6 +524,7 @@ class AClassBasicActor : AActor
 /**
  * @begin final-actor-subclass
  * @summary A final AActor subclass. The modifier must yield a valid type whose handle is null until assigned and aliases correctly when copied.
+ * @topic Deferred
  */
 class AFinalClassActor : AActor final
 {
@@ -563,6 +567,7 @@ class AFinalClassActor : AActor final
 /**
  * @begin multiple-comma-separated-bases
  * @summary A class declaring two comma-separated base classes. C++ originally expected multi-base inheritance to be rejected, but the live C++ wraps this in #if 0 because structural validation is absent: the class compiles. The.
+ * @topic Deferred
  */
 class AClassMultiBaseActor : AActor, APawn
 {
@@ -659,6 +664,7 @@ class AClassCtorActor : AActor
 /**
  * @begin two-level-inheritance-chain
  * @summary A two-level inheritance chain. A child handle must upcast to its base, stay null until assigned, and alias correctly when copied.
+ * @topic Deferred
  */
 class ABaseChainActor : AActor
 {
@@ -706,6 +712,7 @@ class AChildChainActor : ABaseChainActor
 /**
  * @begin u-object-flag-mutation-and-transient-state
  * @summary UObject flag mutation: NewObject's transient flag, SetTransactional turning a flag on, and setting the same flag on and then off again.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageHandleUObjectFlagsActor : AActor
@@ -764,6 +771,7 @@ class ACoverageHandleUObjectFlagsActor : AActor
 /**
  * @begin u-object-outer-chain-and-path-matrix
  * @summary A three-level NewObject outer chain with its path matrix: each object's outer is its parent, the outermost is the transient package, the depth is two, and the name path spells out all three names.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageHandleUObjectOuterChainActor : AActor
@@ -896,6 +904,7 @@ class ACoverageHandleUObjectOuterChainActor : AActor
 /**
  * @begin final-class-modifier
  * @summary The final class modifier applied to an actor subclass. The modifier must produce a valid type without preventing the class from being used as an actor.
+ * @topic Deferred
  */
 class AFinalActorMisc : AActor final
 {
@@ -938,6 +947,7 @@ class AFinalActorMisc : AActor final
 /**
  * @begin super-call-in-blueprint-override
  * @summary A Super:: call made from inside a BlueprintOverride. C++ currently wraps this AssertCompiles in #if 0 because of how Super:: interacts with BlueprintOverride, but the source itself is the positive fixture.
+ * @topic BeginPlay, Deferred
  */
 class AActorSuper : AActor
 {

@@ -1,6 +1,6 @@
 /**
  * @summary Audit playing UAudioComponent attenuation settings, spatialization flags, and listener distance to catch unattenuated 3D world sounds.
- * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AudioRuntime
+ * @topic CodeMode, GameTest, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AudioRuntime
  */
 
 /**

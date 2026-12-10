@@ -1,6 +1,6 @@
 /**
  * @summary Batch replaces deprecated UMaterialFunction call nodes across all project materials with an updated replacement function and recompiles.
- * @topic CodeMode, EditorHost, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MaterialEditing
+ * @topic CodeMode, EditorTest, Editor, Materials, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MaterialEditing
  */
 
 /**

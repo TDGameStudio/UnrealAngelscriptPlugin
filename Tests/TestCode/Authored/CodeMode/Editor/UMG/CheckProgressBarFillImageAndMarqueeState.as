@@ -1,6 +1,6 @@
 /**
  * @summary Audit UProgressBar widgets in UWidgetBlueprint::WidgetTree for unintended marquee animation flags and missing fill brushes.
- * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect
+ * @topic CodeMode, EditorTest, Editor, UMG, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect
  */
 
 /**

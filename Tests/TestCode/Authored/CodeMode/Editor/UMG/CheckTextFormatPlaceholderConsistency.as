@@ -1,6 +1,6 @@
 /**
  * @summary Audits DataTable localization rows for unbalanced format braces and mixed positional or named placeholders.
- * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect
+ * @topic CodeMode, EditorTest, Editor, UMG, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect
  */
 
 /**

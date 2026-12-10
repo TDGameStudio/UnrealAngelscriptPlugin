@@ -1,6 +1,6 @@
 /**
  * @summary Incrementally compiles only modified Blueprint assets in the active changelist and gates submission on compile errors.
- * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:BPGraph, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:BPGraph, Cap:ClangAutoBind
  */
 
 /**

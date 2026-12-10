@@ -1,6 +1,6 @@
 /**
  * @summary Audit all ticking actors during an active playtest to flag hidden or distant actors still ticking every frame without a throttle interval.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:TelemetryProbe
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:TelemetryProbe
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Audit UWidgetBlueprint::WidgetTree for bIsVariable bloat on widgets that are never referenced by any Blueprint graph node.
- * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect, Cap:BPGraph
+ * @topic CodeMode, EditorTest, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect, Cap:BPGraph
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Audits UTakeRecorder preset sources and UTakeMetaData frame rates against target project cinematic frame rates.
- * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MediaTakeRecorder
+ * @topic CodeMode, EditorTest, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MediaTakeRecorder
  */
 
 /**

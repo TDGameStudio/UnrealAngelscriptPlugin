@@ -1,6 +1,6 @@
 /**
  * @summary Verifies that modified StaticMesh assets in the active changelist have valid simple collision hulls or intentional complex collision flags.
- * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:MeshDescription, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:MeshDescription, Cap:ClangAutoBind
  */
 
 /**

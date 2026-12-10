@@ -1,6 +1,6 @@
 /**
  * @summary Audit runtime garbage collection console variables against recommended production memory and hitch-prevention thresholds.
- * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ConsoleCVar
+ * @topic CodeMode, GameTest, Game, Memory, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ConsoleCVar
  */
 
 /**

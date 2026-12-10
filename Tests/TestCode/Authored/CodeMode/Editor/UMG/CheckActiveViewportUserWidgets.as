@@ -1,6 +1,6 @@
 /**
  * @summary Audit active runtime UUserWidget trees to summarize widget counts, visibility states, and disabled widgets per root.
- * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect
+ * @topic CodeMode, EditorTest, Editor, UMG, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect
  */
 
 /**

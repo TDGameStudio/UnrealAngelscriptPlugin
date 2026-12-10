@@ -1,11 +1,12 @@
 /**
  * @summary CollisionProfile host API observes merged from Bindings leftovers.
- * @topic Unreal, Physics, GameHost, Positive
+ * @topic Unreal, Physics, GameTest
  */
 
 /**
  * @begin ownership-bind-time-constants
  * @summary Ownership: bind-time constants.
+ * @topic Deferred
  */
 bool ObserveSurface001Nominal()
 {

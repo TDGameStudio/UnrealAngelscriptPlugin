@@ -1,6 +1,6 @@
 /**
  * @summary Audits total Ray Tracing TLAS instance counts in the active level grouped by primitive class and mobility against hardware RT budgets.
- * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, EditorTest, Editor, Rendering, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

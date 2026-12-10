@@ -1,6 +1,6 @@
 /**
  * @summary Dynamically tune Nanite MaxPixelsPerEdge and visible cluster budget console variables based on current runtime frame delta.
- * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:RuntimeCVar
+ * @topic CodeMode, GameTest, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:RuntimeCVar
  */
 
 /**

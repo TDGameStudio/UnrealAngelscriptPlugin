@@ -1,6 +1,6 @@
 /**
  * @summary Audits translucent and additive meshes in the active level that still enable distance field lighting and waste Lumen Surface Cache resources.
- * @topic CodeMode, EditorHost, Editor, Rendering, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
+ * @topic CodeMode, EditorTest, Editor, Rendering, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MeshDescription
  */
 
 /**

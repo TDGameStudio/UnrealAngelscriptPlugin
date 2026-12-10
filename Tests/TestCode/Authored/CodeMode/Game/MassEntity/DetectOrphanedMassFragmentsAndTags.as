@@ -1,6 +1,6 @@
 /**
  * @summary Detects orphaned MassEntity fragments and conflicting tag combinations in active archetypes.
- * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MassEntity
+ * @topic CodeMode, GameTest, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MassEntity
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Validates all placed level camera actors for valid field of view, aspect ratio constraints, and immediate foreground clipping obstacles.
- * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, EditorTest, Editor, Viewport, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Inspects PCG hierarchical generation settings and HiGen grid size nodes to catch mismatched cell sizes on open-world graphs.
- * @topic CodeMode, EditorHost, Editor, PCG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PCGGraph
+ * @topic CodeMode, EditorTest, Editor, PCG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PCGGraph
  */
 
 /**

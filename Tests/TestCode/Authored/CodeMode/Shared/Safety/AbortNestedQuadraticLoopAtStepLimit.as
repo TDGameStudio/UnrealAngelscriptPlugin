@@ -1,6 +1,6 @@
 /**
  * @summary Exercises step-limit abort inside a quadratic nested loop while verifying outer-loop progress logs are retained.
- * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:TimedOut, CodeModeNegative, Cap:ExecutionSafety
+ * @topic CodeMode, GameTest, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:TimedOut, CodeModeNegative, Cap:ExecutionSafety
  */
 
 /**

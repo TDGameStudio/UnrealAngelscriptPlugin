@@ -1,6 +1,6 @@
 /**
  * @summary Audits UAssetManagerSettings PrimaryAssetTypesToScan and PrimaryAssetRules to verify chunk IDs and cook rules are explicitly assigned.
- * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AssetRegistry
+ * @topic CodeMode, EditorTest, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AssetRegistry
  */
 
 /**

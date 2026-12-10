@@ -1,6 +1,6 @@
 /**
  * @summary Capture a baseline per-class actor and component count snapshot into Code Mode session storage for subsequent leak diffing.
- * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, GameTest, Game, Memory, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

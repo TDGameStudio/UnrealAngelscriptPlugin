@@ -1,6 +1,6 @@
 /**
  * @summary Audits FGameplayTag and FGameplayTagContainer properties on active world actors for unregistered or stale tag references.
- * @topic CodeMode, GameHost, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GameplayTags, Cap:FPropertyBridge
+ * @topic CodeMode, GameTest, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GameplayTags, Cap:FPropertyBridge
  */
 
 /**

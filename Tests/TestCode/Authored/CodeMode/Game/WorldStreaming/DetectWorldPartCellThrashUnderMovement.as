@@ -1,6 +1,6 @@
 /**
  * @summary Detects World Partition runtime cells oscillating rapidly between Loaded and Unloaded states along grid cell boundaries.
- * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
+ * @topic CodeMode, GameTest, Game, WorldStreaming, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
 
 /**

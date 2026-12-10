@@ -1,6 +1,6 @@
 /**
  * @summary Nested TSet<TArray<int>> as a UPROPERTY is rejected.
- * @topic Containers, TSet, GameHost, CompileFail
+ * @topic Containers, TSet, GameTest, CompileFail
  */
 
 /**

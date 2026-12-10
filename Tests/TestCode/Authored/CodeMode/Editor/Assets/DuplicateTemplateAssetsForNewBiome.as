@@ -1,6 +1,6 @@
 /**
  * @summary Duplicates a set of biome template materials and data assets into a new Volcanic biome folder while skipping already-existing destination assets.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
 
 /**

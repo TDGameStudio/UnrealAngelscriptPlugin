@@ -1,6 +1,6 @@
 /**
  * @summary Audits UInterchangeManager registered translators and supported file formats to verify FBX, glTF, USD, and Texture translator coverage.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ImportPipeline
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ImportPipeline
  */
 
 /**

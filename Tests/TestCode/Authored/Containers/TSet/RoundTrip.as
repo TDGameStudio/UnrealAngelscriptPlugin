@@ -1,6 +1,6 @@
 /**
  * @summary TSet C++ <-> AS round-trip tests via static UAngelscriptContainerTestLibrary across const&, out&, inout&, and return.
- * @topic Containers, TSet, GameHost, RoundTrip, UObject
+ * @topic Containers, TSet, GameTest, RoundTrip, UObject
  */
 
 /**

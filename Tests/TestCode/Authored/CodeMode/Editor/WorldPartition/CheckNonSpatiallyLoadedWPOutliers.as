@@ -1,6 +1,6 @@
 /**
  * @summary Checks persistent-level actors to catch props and decorative meshes accidentally kept always resident in memory.
- * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, EditorTest, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

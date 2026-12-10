@@ -1,6 +1,6 @@
 /**
  * @summary Verify UGameplayStatics actor spawning, world queries, time dilation, URL options, memory save games, and damage APIs in a headless world.
- * @topic Unreal, Kismet, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Kismet, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

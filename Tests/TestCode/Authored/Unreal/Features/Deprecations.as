@@ -1,11 +1,12 @@
 /**
  * @summary Deprecations host API observes merged from Bindings leftovers.
- * @topic Unreal, Features, GameHost, Positive
+ * @topic Unreal, Features, GameTest
  */
 
 /**
  * @begin expected-observations
  * @summary Observe Deprecations expected observations behavior.
+ * @topic Deferred
  */
 // Expected observations: The
 // replacement SetVariable(FName, float) is the

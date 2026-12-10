@@ -1,6 +1,6 @@
 /**
  * @summary TSubclassOf C++ <-> AS round-trip tests via static UAngelscriptContainerTestLibrary.
- * @topic Containers, TSubclassOf, GameHost, RoundTrip, UObject
+ * @topic Containers, TSubclassOf, GameTest, RoundTrip, UObject
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Derived classes inherit methods and fields from a declared base.
- * @topic Language, Inheritance, CoreHost, Positive, JIT
+ * @topic Language, Inheritance, CoreTest, JIT
  */
 
 /**

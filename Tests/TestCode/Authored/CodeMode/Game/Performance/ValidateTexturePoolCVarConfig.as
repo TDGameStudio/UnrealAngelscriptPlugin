@@ -1,6 +1,6 @@
 /**
  * @summary Audit runtime Texture Streaming console variable configuration for dangerous shipping overrides such as FullyLoadUsedTextures.
- * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:RuntimeCVar
+ * @topic CodeMode, GameTest, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:RuntimeCVar
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Capture live console dumpticks output alongside frame timing telemetry into a structured runtime profiling snapshot.
- * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:RuntimeDeepDebug
+ * @topic CodeMode, GameTest, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:RuntimeDeepDebug
  */
 
 /**

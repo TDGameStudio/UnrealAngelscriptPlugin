@@ -1,6 +1,6 @@
 /**
  * @summary Struct destructor forms that the live parser rejects.
- * @topic Language, Destructors, CoreHost, CompileFail
+ * @topic Language, Destructors, CoreTest, CompileFail
  */
 
 /**

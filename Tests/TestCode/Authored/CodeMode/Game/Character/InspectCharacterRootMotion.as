@@ -1,6 +1,6 @@
 /**
  * @summary Inspect active FRootMotionSourceGroup stacks on live characters via Clang auto-bind to detect stuck, expired, or conflicting root motion sources.
- * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:CharacterMovement
+ * @topic CodeMode, GameTest, Game, Character, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:CharacterMovement
  */
 
 /**

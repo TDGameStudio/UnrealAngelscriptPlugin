@@ -1,6 +1,6 @@
 /**
  * @summary Summarizes AngelScript compile diagnostics from UAngelscriptCompileToolset grouped by severity and failing script module.
- * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ToolsetDiagnostics
+ * @topic CodeMode, GameTest, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ToolsetDiagnostics
  */
 
 /**

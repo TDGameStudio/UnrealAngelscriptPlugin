@@ -1,6 +1,6 @@
 /**
  * @summary Migrated Features DefaultCompileFail scenarios (11 cases).
- * @topic Unreal, Features, GameHost, CompileFail
+ * @topic Unreal, Features, GameTest, CompileFail
  */
 
 /**
@@ -103,6 +103,7 @@ class AAttrNoSemiActor : AActor
 /**
  * @begin non-constant-expression-param-default
  * @summary A non-constant expression as a parameter default is rejected. Defaults must be compile-time constants, not GlobalVal + 1. This file is the illegal program itself; do not replace the expression with a literal.
+ * @topic Deferred
  */
 int GlobalVal = 5;
 
@@ -115,6 +116,7 @@ void Foo(int X = GlobalVal + 1)
 /**
  * @begin non-const-variable-param-default
  * @summary A non-const variable as a parameter default is rejected. Defaults must be compile-time constants, not a mutable global. This file is the illegal program itself; do not replace GlobalVal with a literal.
+ * @topic Deferred
  */
 int GlobalVal = 5;
 

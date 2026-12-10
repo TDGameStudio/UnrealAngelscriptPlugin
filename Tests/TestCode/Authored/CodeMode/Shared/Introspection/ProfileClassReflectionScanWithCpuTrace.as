@@ -1,6 +1,6 @@
 /**
  * @summary Profiles a full UClass inheritance depth scan inside FCpuProfilerTraceScoped and reports depth histogram metrics.
- * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DiagnosticsAndLogging
+ * @topic CodeMode, GameTest, Shared, Introspection, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DiagnosticsAndLogging
  */
 
 /**

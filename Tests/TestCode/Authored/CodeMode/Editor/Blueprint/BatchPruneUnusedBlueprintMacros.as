@@ -1,6 +1,6 @@
 /**
  * @summary Batch prunes unused local Blueprint MacroGraphs that are never instantiated by any UK2Node_MacroInstance in the owning Blueprint.
- * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:ClangAutoBind
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Composite TSubclassOf lifecycle sequence scenarios.
- * @topic Containers, TSubclassOf, GameHost, Advance, UObject
+ * @topic Containers, TSubclassOf, GameTest, Advance, UObject
  */
 
 /**

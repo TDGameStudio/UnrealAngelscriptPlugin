@@ -1,6 +1,6 @@
 /**
  * @summary Verify script-authored USaveGame subclass memory serialization roundtrip and ULocalPlayerSaveGame state queries without disk I/O.
- * @topic Unreal, GameFramework, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, GameFramework, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

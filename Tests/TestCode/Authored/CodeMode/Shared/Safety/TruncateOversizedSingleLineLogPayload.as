@@ -1,6 +1,6 @@
 /**
  * @summary Exercises MaxOutputChars single-line truncation by constructing and emitting a 64KB diagnostic payload string.
- * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:OutputTruncation
+ * @topic CodeMode, GameTest, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:OutputTruncation
  */
 
 /**

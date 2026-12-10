@@ -1,6 +1,6 @@
 /**
  * @summary Compares AIController focal points and focus actors against pawn facing direction to detect stale aim locks.
- * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AIController
+ * @topic CodeMode, GameTest, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AIController
  */
 
 /**

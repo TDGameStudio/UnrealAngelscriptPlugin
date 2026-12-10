@@ -1,6 +1,6 @@
 /**
  * @summary Composite TObjectPtr lifecycle sequence scenarios.
- * @topic Containers, TObjectPtr, GameHost, Advance, UObject
+ * @topic Containers, TObjectPtr, GameTest, Advance, UObject
  */
 
 /**

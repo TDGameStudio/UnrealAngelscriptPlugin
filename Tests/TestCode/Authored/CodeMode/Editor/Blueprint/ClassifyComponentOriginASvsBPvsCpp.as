@@ -1,6 +1,6 @@
 /**
  * @summary Audits UActorComponent subclasses to distinguish AngelScript, Blueprint, and C++ components and flag BP migration candidates.
- * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
+ * @topic CodeMode, EditorTest, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph
  */
 
 /**

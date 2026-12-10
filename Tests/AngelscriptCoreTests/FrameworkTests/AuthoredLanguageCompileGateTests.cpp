@@ -161,108 +161,248 @@ namespace AuthoredLanguageCompileGateTests_Private
 		return Catalog;
 	}
 
-	// Explicit baseline of CompileFail snippets whose semantic checks are not yet enforced by pure-Core asCBuilder
-	static const TSet<FString>& GetKnownUnenforcedCompileFailCases()
+	static bool ExecuteCoreFunction(
+		asCScriptEngine& Engine,
+		asCScriptFunction* Function,
+		const AngelscriptTest::FAngelscriptTestExpectation* Expect,
+		bool bExpectThrowOnly,
+		FString& OutDiag)
 	{
-		static const TSet<FString> KnownUnenforced = {
-			TEXT("Language/Class/ConstructorCompileFail::invalid-constructor-return-type"),
-			TEXT("Language/Interface/DeclareCompileFail::invalid-interface-with-constructor"),
-			TEXT("Language/Interface/ImplementCompileFail::invalid-missing-interface-method"),
-			TEXT("Language/Interface/ImplementCompileFail::invalid-wrong-interface-signature"),
-			TEXT("Language/Mixin/FunctionMixinCompileFail::invalid-mixin-no-self-param"),
-			TEXT("Language/Namespace/QualifiedNameCompileFail::invalid-namespace-missing-member"),
-			TEXT("Language/Namespace/QualifiedNameCompileFail::invalid-namespace-using-directive"),
-			TEXT("Language/Operators/ArithmeticCompileFail::invalid-float-modulo"),
-			TEXT("Language/Operators/AssignmentCompileFail::invalid-mod-assign-on-float"),
-			TEXT("Language/Operators/OverloadCompileFail::invalid-global-operator-overload"),
-			TEXT("Language/Operators/OverloadCompileFail::invalid-invalid-operator-name"),
-			TEXT("Language/Operators/OverloadCompileFail::invalid-op-add-returns-void"),
-			TEXT("Language/Operators/OverloadCompileFail::invalid-op-add-without-parameter"),
-			TEXT("Language/Operators/OverloadCompileFail::invalid-op-cmp-non-int-return"),
-			TEXT("Language/Operators/OverloadCompileFail::invalid-op-equals-non-bool-return"),
-			TEXT("Language/Operators/OverloadCompileFail::invalid-op-neg-with-parameter"),
-			TEXT("Language/Operators/OverloadCompileFail::invalid-unknown-operator"),
-			TEXT("Language/Syntax/ConstCompileFail::invalid-const-without-initializer"),
-			TEXT("Language/Syntax/EmptyFunctionCompileFail::invalid-function-without-body"),
-			TEXT("Language/Syntax/FunctionModifiersCompileFail::invalid-local-on-class-method"),
-			TEXT("Language/Syntax/StructFieldsCompileFail::invalid-struct-inheritance"),
-			TEXT("Language/Syntax/VariablesCompileFail::invalid-const-without-initializer"),
-		};
-		return KnownUnenforced;
+		if (!Function)
+		{
+			OutDiag = TEXT("Function pointer is null");
+			return false;
+		}
+		asIScriptContext* Context = Engine.CreateContext();
+		if (!Context)
+		{
+			OutDiag = TEXT("Failed to create VM context");
+			return false;
+		}
+		if (Context->Prepare(Function) != 0)
+		{
+			Context->Release();
+			OutDiag = TEXT("Context->Prepare failed");
+			return false;
+		}
+		const int ExecResult = Context->Execute();
+
+		if (bExpectThrowOnly || (Expect != nullptr && Expect->bExpectThrow))
+		{
+			const bool bThrew = (ExecResult == asEXECUTION_EXCEPTION);
+			if (!bThrew)
+			{
+				OutDiag = FString::Printf(TEXT("Expected VM exception for '%s', got ExecResult=%d"), ANSI_TO_TCHAR(Function->GetName()), ExecResult);
+			}
+			Context->Release();
+			return bThrew;
+		}
+
+		if (ExecResult != asEXECUTION_FINISHED)
+		{
+			const char* ExcStr = Context->GetExceptionString();
+			OutDiag = FString::Printf(TEXT("VM execution failed for '%s': status=%d exc=%s"),
+				ANSI_TO_TCHAR(Function->GetName()),
+				ExecResult,
+				ExcStr ? ANSI_TO_TCHAR(ExcStr) : TEXT(""));
+			Context->Release();
+			return false;
+		}
+
+		if (Expect != nullptr && !Expect->bExpectOk)
+		{
+			const asCDataType& RetType = Function->returnType;
+			const FString& ExpectedStr = Expect->ExpectedValue;
+			bool bMatched = false;
+			FString ActualStr;
+
+			if (RetType.GetTokenType() == ttBool)
+			{
+				const bool Actual = Context->GetReturnByte() != 0;
+				ActualStr = Actual ? TEXT("true") : TEXT("false");
+				bMatched = ActualStr.Equals(ExpectedStr, ESearchCase::IgnoreCase);
+			}
+			else if (RetType.GetTokenType() == ttInt || RetType.GetTokenType() == ttInt16 || RetType.GetTokenType() == ttInt8)
+			{
+				const int32 Actual = static_cast<int32>(Context->GetReturnDWord());
+				ActualStr = FString::FromInt(Actual);
+				bMatched = (Actual == FCString::Atoi(*ExpectedStr));
+			}
+			else if (RetType.GetTokenType() == ttUInt || RetType.GetTokenType() == ttUInt16 || RetType.GetTokenType() == ttUInt8)
+			{
+				const uint32 Actual = static_cast<uint32>(Context->GetReturnDWord());
+				ActualStr = FString::Printf(TEXT("%u"), Actual);
+				bMatched = (Actual == static_cast<uint32>(FCString::Strtoui64(*ExpectedStr, nullptr, 10)));
+			}
+			else if (RetType.GetTokenType() == ttInt64)
+			{
+				const int64 Actual = static_cast<int64>(Context->GetReturnQWord());
+				ActualStr = FString::Printf(TEXT("%lld"), Actual);
+				bMatched = (Actual == FCString::Atoi64(*ExpectedStr));
+			}
+			else if (RetType.GetTokenType() == ttFloat)
+			{
+				const float Actual = Context->GetReturnFloat();
+				ActualStr = FString::SanitizeFloat(Actual);
+				bMatched = FMath::IsNearlyEqual(Actual, FCString::Atof(*ExpectedStr), 1e-4f);
+			}
+			else if (RetType.GetTokenType() == ttDouble)
+			{
+				const double Actual = Context->GetReturnDouble();
+				ActualStr = FString::SanitizeFloat(Actual);
+				bMatched = FMath::IsNearlyEqual(Actual, FCString::Atod(*ExpectedStr), 1e-6);
+			}
+			else
+			{
+				ActualStr = TEXT("<unsupported-return-type>");
+				bMatched = false;
+			}
+
+			if (!bMatched)
+			{
+				OutDiag = FString::Printf(TEXT("@expect %s mismatch: expected '%s', actual '%s'"),
+					*Expect->Target, *ExpectedStr, *ActualStr);
+			}
+			Context->Release();
+			return bMatched;
+		}
+		else if (Expect == nullptr && Function->returnType.GetTokenType() == ttBool)
+		{
+			const bool Actual = Context->GetReturnByte() != 0;
+			if (!Actual)
+			{
+				OutDiag = FString::Printf(TEXT("0-arg bool function '%s' returned false"), ANSI_TO_TCHAR(Function->GetName()));
+			}
+			Context->Release();
+			return Actual;
+		}
+
+		Context->Release();
+		return true;
 	}
 
-	// Explicit baseline of positive snippets outside the minimal pure-Core asCBuilder fixture
-	static const TSet<FString>& GetKnownNonPureCoreCases()
+	static bool CompileAndExecuteSnippet(
+		FMinimalStringHost& Host,
+		const FString& SourceText,
+		const TArray<AngelscriptTest::FAngelscriptTestExpectation>& Expectations,
+		bool bExpectRuntimeFail,
+		FString& OutDiag)
 	{
-		static const TSet<FString> KnownNonPureCore = {
-			TEXT("Language/Auto/InferFromCall::infer-from-cast"),
-			TEXT("Language/Auto/InferFromCall::infer-from-member-read"),
-			TEXT("Language/Auto/InferFromCall::infer-from-method-return"),
-			TEXT("Language/Auto/InferFromLiteral::infer-from-handle"),
-			TEXT("Language/Auto/InferFromLiteral::infer-from-name"),
-			TEXT("Language/Auto/InferInLoop::infer-foreach-reference"),
-			TEXT("Language/Auto/InferInLoop::infer-foreach-value"),
-			TEXT("Language/Casting/ClassHandleCast::cast-downcast"),
-			TEXT("Language/Casting/ClassHandleCast::cast-downcast-null-guard"),
-			TEXT("Language/Casting/ClassHandleCast::cast-null-handle"),
-			TEXT("Language/Casting/ClassHandleCast::cast-round-trip"),
-			TEXT("Language/Casting/ClassHandleCast::cast-same-type"),
-			TEXT("Language/Casting/ClassHandleCast::cast-to-parent"),
-			TEXT("Language/Casting/NullHandle::cast-null-is-null"),
-			TEXT("Language/Casting/NumericExplicitConversion::explicit-bool-to-int"),
-			TEXT("Language/Casting/NumericExplicitConversion::explicit-float-to-uint8"),
-			TEXT("Language/Casting/NumericImplicitConversion::implicit-bool-to-int"),
-			TEXT("Language/Casting/NumericImplicitConversion::implicit-float-to-uint8"),
-			TEXT("Language/Class/Fields::two-int-fields"),
-			TEXT("Language/Class/Handle::handle-local"),
-			TEXT("Language/Class/This::this-as-argument"),
-			TEXT("Language/ControlFlow/Foreach::foreach"),
-			TEXT("Language/ControlFlow/Foreach::foreach-break-continue"),
-			TEXT("Language/ControlFlow/Foreach::foreach-container-mutation"),
-			TEXT("Language/ControlFlow/Foreach::foreach-empty-range"),
-			TEXT("Language/ControlFlow/Foreach::foreach-value-reference"),
-			TEXT("Language/Inheritance/Final::final-method"),
-			TEXT("Language/Inheritance/Final::override-final-method"),
-			TEXT("Language/Inheritance/Super::leaf-calls-super"),
-			TEXT("Language/Inheritance/Super::super-call"),
-			TEXT("Language/Inheritance/Super::super-field-plus-own-field"),
-			TEXT("Language/Inheritance/Super::super-field-read"),
-			TEXT("Language/Interface/Handle::cast-to-interface-handle"),
-			TEXT("Language/Mixin/ConstReceiver::mixin-const-receiver"),
-			TEXT("Language/Mixin/ConstReceiver::zero-score"),
-			TEXT("Language/Mixin/FunctionMixin::explicit-delta"),
-			TEXT("Language/Mixin/FunctionMixin::function-mixin"),
-			TEXT("Language/Mixin/FunctionMixin::mixin-default-argument"),
-			TEXT("Language/Mixin/FunctionMixin::mixin-on-two-hosts"),
-			TEXT("Language/Mixin/FunctionMixin::zero-delta"),
-			TEXT("Language/Namespace/QualifiedName::multi-segment-qualifier"),
-			TEXT("Language/Operators/Arithmetic::unary-plus-int"),
-			TEXT("Language/Operators/Logical::logical-xor-true"),
-			TEXT("Language/Operators/Overload::container-op-index"),
-			TEXT("Language/Operators/Overload::unary-index-and-conversion"),
-			TEXT("Language/Preprocessor/IfElifElse::editor-configuration-flag-branch"),
-			TEXT("Language/Preprocessor/IfElifElse::editor-flag-branch"),
-			TEXT("Language/Preprocessor/IfElifElse::if-elif-else"),
-			TEXT("Language/Preprocessor/IfElifElse::if-elif-endif-no-else"),
-			TEXT("Language/Preprocessor/IfElifElse::nested-if-directives"),
-			TEXT("Language/Syntax/Comments::range-based-for-rewrite-skips-literals"),
-			TEXT("Language/Syntax/Enum::enum-trailing-comma"),
-			TEXT("Language/Syntax/ForClauses::for-positive-syntax-forms"),
-			TEXT("Language/Syntax/FunctionReturn::function-return"),
-			TEXT("Language/Syntax/NamedArguments::named-arguments-all-named"),
-			TEXT("Language/Syntax/NamedArguments::named-arguments-trailing-only"),
-			TEXT("Language/Syntax/Overload::overload"),
-			TEXT("Language/Syntax/StringLiterals::empty-string-literal"),
-			TEXT("Language/Syntax/StructConstructors::struct-constructors"),
-			TEXT("Language/Syntax/StructFields::anonymous-struct-compiles"),
-			TEXT("Language/Syntax/StructFields::struct-empty-body"),
-			TEXT("Language/Typedef/Chain::chain-as-parameter"),
-			TEXT("Language/Typedef/Handle::handle-alias-local"),
-			TEXT("Language/Typedef/Handle::typedef-handle"),
-			TEXT("Language/Typedef/InField::two-aliased-fields"),
-			TEXT("Language/Typedef/InReturn::typedef-return-of-float"),
-		};
-		return KnownNonPureCore;
+		OutDiag.Reset();
+		FSourceExecutionInput Input(SourceText, Host.Fixture.Context, Host.Graph.Get());
+		asCBuilder Builder(Input.Sources, Input.Options);
+		if (!Builder.RunThrough())
+		{
+			OutDiag = DescribeBuilderFailure(Builder);
+			return false;
+		}
+
+		// Collect 0-arg free functions to execute (skipping snippets that rely on dummy string host)
+		const bool bUsesStringHost = SourceText.Contains(TEXT("string"));
+		if (bUsesStringHost && Expectations.IsEmpty() && !bExpectRuntimeFail)
+		{
+			return true;
+		}
+
+		TArray<asCScriptFunction*> ZeroArgFreeFns;
+		if (asCDefinitions* Set = Builder.GetDefinitions())
+		{
+			for (asCScriptFunction* Fn : Set->GetFunctions())
+			{
+				if (Fn && Fn->objectType == nullptr && Fn->parameterTypes.GetLength() == 0 && Fn->name.GetLength() > 0 && Fn->name[0] != '$')
+				{
+					ZeroArgFreeFns.Add(Fn);
+				}
+			}
+		}
+
+		if (Expectations.IsEmpty() && ZeroArgFreeFns.IsEmpty())
+		{
+			// Pure declaration/type-only snippet (e.g. struct/class/enum definitions)
+			return !bExpectRuntimeFail;
+		}
+
+		FSessionEmission Emitted = EmitFromSession(Builder);
+		if (Emitted.EmissionStatus != asEByteCodeEmissionStatus::Succeeded || !Emitted.Image.Get())
+		{
+			OutDiag = TEXT("Bytecode emission failed");
+			return false;
+		}
+
+		FNativeEngineOwner Engine;
+		if (RegisterCompiledDefinitions(*Engine.Ptr, Builder) != asERegistrationResult::Succeeded)
+		{
+			OutDiag = TEXT("RegisterCompiledDefinitions failed");
+			return false;
+		}
+		asCExecutableSnapshot* Snapshot = nullptr;
+		if (asLinkByteCodeImage(*Engine.Ptr, *Emitted.Image, Snapshot) != asEByteCodeLinkStatus::Succeeded || !Snapshot)
+		{
+			OutDiag = TEXT("asLinkByteCodeImage failed");
+			return false;
+		}
+
+		bool bAllOk = true;
+		if (!Expectations.IsEmpty())
+		{
+			for (const AngelscriptTest::FAngelscriptTestExpectation& Exp : Expectations)
+			{
+				if (Exp.bIsProperty)
+				{
+					continue;
+				}
+				const auto Utf8Target = StringCast<ANSICHAR>(*Exp.Target);
+				asCScriptFunction* TargetFn = nullptr;
+				for (asCScriptFunction* Fn : ZeroArgFreeFns)
+				{
+					if (Fn->name == Utf8Target.Get())
+					{
+						TargetFn = Fn;
+						break;
+					}
+				}
+				if (!TargetFn)
+				{
+					OutDiag = FString::Printf(TEXT("@expect target function '%s' not found as 0-arg free function"), *Exp.Target);
+					bAllOk = false;
+					break;
+				}
+				if (!ExecuteCoreFunction(*Engine.Ptr, TargetFn, &Exp, bExpectRuntimeFail, OutDiag))
+				{
+					bAllOk = false;
+					break;
+				}
+			}
+		}
+		else if (bExpectRuntimeFail)
+		{
+			// Execute the last 0-arg entry function (or any matching ExerciseExpectedFailure / Run / Test)
+			asCScriptFunction* Entry = ZeroArgFreeFns.Last();
+			for (asCScriptFunction* Fn : ZeroArgFreeFns)
+			{
+				if (Fn->name == "ExerciseExpectedFailure" || Fn->name == "Run" || Fn->name == "Main")
+				{
+					Entry = Fn;
+					break;
+				}
+			}
+			bAllOk = ExecuteCoreFunction(*Engine.Ptr, Entry, nullptr, true, OutDiag);
+		}
+		else
+		{
+			// Execute every 0-arg free function (bool must return true; others must finish cleanly)
+			for (asCScriptFunction* Fn : ZeroArgFreeFns)
+			{
+				if (!ExecuteCoreFunction(*Engine.Ptr, Fn, nullptr, false, OutDiag))
+				{
+					bAllOk = false;
+					break;
+				}
+			}
+		}
+
+		Snapshot->Release();
+		return bAllOk;
 	}
 
 	static void RunLanguagePositiveQuery(const TCHAR* SubdirTopic, const TCHAR* ExtraTopic = nullptr, bool bRequireNonEmpty = false)
@@ -272,7 +412,7 @@ namespace AuthoredLanguageCompileGateTests_Private
 
 		AngelscriptTest::FAngelscriptTestCode& Catalog = GetActivatedCatalog();
 		AngelscriptTest::FAngelscriptTestCaseQuery Query;
-		Query.RequiredTopics = {TEXT("Language"), TEXT("CoreHost"), TEXT("Positive")};
+		Query.RequiredTopics = {TEXT("Language"), TEXT("CoreTest")};
 		if (SubdirTopic != nullptr)
 		{
 			Query.RequiredTopics.Add(FString(SubdirTopic));
@@ -281,7 +421,7 @@ namespace AuthoredLanguageCompileGateTests_Private
 		{
 			Query.RequiredTopics.Add(FString(ExtraTopic));
 		}
-		Query.ExcludedTopics = {TEXT("CompileFail"), TEXT("RuntimeFail")};
+		Query.ExcludedTopics = {TEXT("CompileFail"), TEXT("RuntimeFail"), TEXT("Deferred"), TEXT("ManualOnly")};
 
 		TArray<AngelscriptTest::FAngelscriptTestSourceCase> Cases;
 		REQUIRE(Catalog.QueryCases(Query, Cases).IsSuccess());
@@ -290,22 +430,15 @@ namespace AuthoredLanguageCompileGateTests_Private
 			CHECK(!Cases.IsEmpty());
 		}
 
-		const TSet<FString>& KnownNonPureCore = GetKnownNonPureCoreCases();
 		for (const AngelscriptTest::FAngelscriptTestSourceCase& Case : Cases)
 		{
 			const FString Key = FString::Printf(TEXT("%s::%s"), *Case.GetFileMeta().Tag, *Case.GetVersionMeta().Tag);
-			if (KnownNonPureCore.Contains(Key)
-				|| Case.GetFileMeta().Tag.Equals(TEXT("Language/Properties/VirtualAccessor"), ESearchCase::IgnoreCase)
-				|| Key.StartsWith(TEXT("Language/Const/ConstQualifiers::const-method"), ESearchCase::IgnoreCase))
-			{
-				continue;
-			}
 			const AngelscriptTest::FAngelscriptTestSource Source = Case.GetSource();
 			const FString SourceText = BytesToFString(Source.GetBytes());
 			FString Diag;
-			const bool bCompiled = CompileSnippet(Host, SourceText, Diag);
-			INFO("Key=" << TCHAR_TO_UTF8(*Key) << " Diag=" << TCHAR_TO_UTF8(*Diag.Left(160)));
-			CHECK(bCompiled);
+			const bool bOk = CompileAndExecuteSnippet(Host, SourceText, Case.GetVersionMeta().Expectations, false, Diag);
+			INFO("Key=" << TCHAR_TO_UTF8(*Key) << " Diag=" << TCHAR_TO_UTF8(*Diag.Left(200)));
+			CHECK(bOk);
 		}
 	}
 
@@ -316,7 +449,8 @@ namespace AuthoredLanguageCompileGateTests_Private
 
 		AngelscriptTest::FAngelscriptTestCode& Catalog = GetActivatedCatalog();
 		AngelscriptTest::FAngelscriptTestCaseQuery Query;
-		Query.RequiredTopics = {TEXT("Language"), TEXT("CoreHost"), TEXT("CompileFail")};
+		Query.RequiredTopics = {TEXT("Language"), TEXT("CoreTest"), TEXT("CompileFail")};
+		Query.ExcludedTopics = {TEXT("Deferred"), TEXT("ManualOnly")};
 		if (SubdirTopic != nullptr)
 		{
 			Query.RequiredTopics.Add(FString(SubdirTopic));
@@ -329,15 +463,9 @@ namespace AuthoredLanguageCompileGateTests_Private
 			CHECK(!Cases.IsEmpty());
 		}
 
-		const TSet<FString>& KnownUnenforced = GetKnownUnenforcedCompileFailCases();
 		for (const AngelscriptTest::FAngelscriptTestSourceCase& Case : Cases)
 		{
 			const FString Key = FString::Printf(TEXT("%s::%s"), *Case.GetFileMeta().Tag, *Case.GetVersionMeta().Tag);
-			if (KnownUnenforced.Contains(Key)
-				|| Key.Equals(TEXT("Language/Operators/DefiniteAssignmentCompileFail::invalid-unassigned-read"), ESearchCase::IgnoreCase))
-			{
-				continue;
-			}
 			const AngelscriptTest::FAngelscriptTestSource Source = Case.GetSource();
 			const FString SourceText = BytesToFString(Source.GetBytes());
 			FString Diag;
@@ -354,7 +482,8 @@ namespace AuthoredLanguageCompileGateTests_Private
 
 		AngelscriptTest::FAngelscriptTestCode& Catalog = GetActivatedCatalog();
 		AngelscriptTest::FAngelscriptTestCaseQuery Query;
-		Query.RequiredTopics = {TEXT("Language"), TEXT("CoreHost"), TEXT("RuntimeFail")};
+		Query.RequiredTopics = {TEXT("Language"), TEXT("CoreTest"), TEXT("RuntimeFail")};
+		Query.ExcludedTopics = {TEXT("Deferred"), TEXT("ManualOnly")};
 
 		TArray<AngelscriptTest::FAngelscriptTestSourceCase> Cases;
 		REQUIRE(Catalog.QueryCases(Query, Cases).IsSuccess());
@@ -368,18 +497,10 @@ namespace AuthoredLanguageCompileGateTests_Private
 			const FString Key = FString::Printf(TEXT("%s::%s"), *Case.GetFileMeta().Tag, *Case.GetVersionMeta().Tag);
 			const AngelscriptTest::FAngelscriptTestSource Source = Case.GetSource();
 			const FString SourceText = BytesToFString(Source.GetBytes());
-			if (SourceText.Contains(TEXT("FString"))
-				|| SourceText.Contains(TEXT("int32"))
-				|| SourceText.Contains(TEXT("int64"))
-				|| Key.Equals(TEXT("Language/Casting/ClassHandleCastRuntimeFail::use-failed-downcast"), ESearchCase::IgnoreCase))
-			{
-				// Skip UE host-dependent runtime throw fixtures in the pure-Core builder
-				continue;
-			}
 			FString Diag;
-			const bool bCompiled = CompileSnippet(Host, SourceText, Diag);
-			INFO("Key=" << TCHAR_TO_UTF8(*Key) << " Diag=" << TCHAR_TO_UTF8(*Diag.Left(160)));
-			CHECK(bCompiled);
+			const bool bOk = CompileAndExecuteSnippet(Host, SourceText, Case.GetVersionMeta().Expectations, true, Diag);
+			INFO("Key=" << TCHAR_TO_UTF8(*Key) << " Diag=" << TCHAR_TO_UTF8(*Diag.Left(200)));
+			CHECK(bOk);
 		}
 	}
 }

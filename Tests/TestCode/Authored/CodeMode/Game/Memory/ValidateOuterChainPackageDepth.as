@@ -1,6 +1,6 @@
 /**
  * @summary Walk UObject outer chains on world actors and components to detect excessive outer depth or cross-world package ownership mismatches.
- * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CoreUObject
+ * @topic CodeMode, GameTest, Game, Memory, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CoreUObject
  */
 
 /**

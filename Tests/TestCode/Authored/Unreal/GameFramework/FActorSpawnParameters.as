@@ -1,6 +1,6 @@
 /**
  * @summary FActorSpawnParameters host API observes merged from Bindings leftovers.
- * @topic Unreal, GameFramework, GameHost, Positive
+ * @topic Unreal, GameFramework, GameTest
  */
 
 /**
@@ -55,6 +55,7 @@ bool ObserveSurface005Nominal()
 /**
  * @begin ownership-borrowed-actor-handle
  * @summary Ownership: borrowed actor handle.
+ * @topic Deferred
  */
 //
 
@@ -76,6 +77,7 @@ bool ObserveSurface006Nominal(AActor Template)
 /**
  * @begin FActorSpawnParameters-Behavior_01-ownership-borrowed-actor-handle
  * @summary Ownership: borrowed actor handle.
+ * @topic Deferred
  */
 //
 
@@ -97,6 +99,7 @@ bool ObserveSurface007Nominal(AActor Owner)
 /**
  * @begin ownership-borrowed-pawn-handle
  * @summary Ownership: borrowed pawn handle.
+ * @topic Deferred
  */
 //
 
@@ -118,6 +121,7 @@ bool ObserveSurface008Nominal(APawn Instigator)
 /**
  * @begin ownership-null-overridelevel-lets
  * @summary Ownership: null OverrideLevel lets the spawn helper resolve the level.
+ * @topic Deferred
  */
 //
 
@@ -135,6 +139,7 @@ bool ObserveSurface009Nominal()
 /**
  * @begin ownership-enum-stored-parameter
  * @summary Ownership: enum stored on the parameter object.
+ * @topic Deferred
  */
 //
 
@@ -152,6 +157,7 @@ bool ObserveSurface010Nominal()
 /**
  * @begin FActorSpawnParameters-Behavior_01-ownership-enum-stored-parameter
  * @summary Ownership: enum stored on the parameter object.
+ * @topic Deferred
  */
 //
 
@@ -180,6 +186,7 @@ bool ObserveSurface001Nominal()
 /**
  * @begin assignment
  * @summary Ownership: assignment copies the parameter object.
+ * @topic Deferred
  */
 bool ObserveAssignmentNominal()
 {

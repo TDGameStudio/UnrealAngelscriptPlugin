@@ -1,6 +1,6 @@
 /**
  * @summary Audits granted UGameplayAbility specs across active UAbilitySystemComponents for missing cooldown/cost effects and stuck active states.
- * @topic CodeMode, GameHost, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug, Cap:GAS
+ * @topic CodeMode, GameTest, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug, Cap:GAS
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary TSubclassOf without a template argument is rejected.
- * @topic Containers, TSubclassOf, GameHost, CompileFail
+ * @topic Containers, TSubclassOf, GameTest, CompileFail
  */
 
 /**

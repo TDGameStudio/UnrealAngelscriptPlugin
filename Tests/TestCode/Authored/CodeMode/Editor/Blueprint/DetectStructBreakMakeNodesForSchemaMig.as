@@ -1,6 +1,6 @@
 /**
  * @summary Audits consumer Blueprints of a target UserDefinedStruct for BreakStruct, MakeStruct, SetFieldsInStruct, and split sub-pin nodes before schema edits.
- * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:ClangAutoBind
  */
 
 /**

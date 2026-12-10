@@ -1,6 +1,6 @@
 /**
  * @summary External caller accessing a protected field is rejected at compile time.
- * @topic Language, Access, CoreHost, CompileFail
+ * @topic Language, Access, CoreTest, CompileFail
  */
 
 /**

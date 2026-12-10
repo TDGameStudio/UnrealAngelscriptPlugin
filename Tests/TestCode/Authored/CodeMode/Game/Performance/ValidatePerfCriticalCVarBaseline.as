@@ -1,6 +1,6 @@
 /**
  * @summary Audit performance-critical frame rate, sync, streaming pool, and async tick dispatch console variables against production defaults.
- * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:Profiling
+ * @topic CodeMode, GameTest, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:Profiling
  */
 
 /**

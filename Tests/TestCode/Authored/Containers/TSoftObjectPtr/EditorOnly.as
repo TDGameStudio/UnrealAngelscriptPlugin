@@ -1,6 +1,6 @@
 /**
  * @summary Editor-only TSoftObjectPtr synchronous load test.
- * @topic Containers, TSoftObjectPtr, EditorHost, Positive, UObject
+ * @topic Containers, TSoftObjectPtr, EditorTest, UObject
  */
 
 /**

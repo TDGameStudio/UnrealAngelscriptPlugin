@@ -1,6 +1,6 @@
 /**
  * @summary Implicit conversions that must not compile.
- * @topic Language, Casting, CoreHost, CompileFail
+ * @topic Language, Casting, CoreTest, CompileFail
  */
 
 /**

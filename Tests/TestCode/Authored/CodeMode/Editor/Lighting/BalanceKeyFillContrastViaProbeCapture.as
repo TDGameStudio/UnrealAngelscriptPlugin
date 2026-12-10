@@ -1,6 +1,6 @@
 /**
  * @summary Balances studio key-to-fill contrast ratio by comparing bright-side and shadow-side viewport luminance regions iteratively.
- * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:FPropertyBridge
+ * @topic CodeMode, EditorTest, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:FPropertyBridge
  */
 
 /**

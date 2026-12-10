@@ -1,6 +1,6 @@
 /**
  * @summary Audits WaterBodyIsland and WaterBodyExclusionVolume placement against owning ocean or lake bounds.
- * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:WaterSystem
+ * @topic CodeMode, EditorTest, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:WaterSystem
  */
 
 /**

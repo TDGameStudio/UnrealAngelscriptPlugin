@@ -1,6 +1,6 @@
 /**
  * @summary Inner-scope names that shadow outer namespace names.
- * @topic Language, Namespace, CoreHost, Positive, JIT
+ * @topic Language, Namespace, CoreTest, JIT
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Computes surface area, enclosed volume, and triangle-per-square-meter density to flag over-tessellated small clutter props.
- * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GeometryScript
+ * @topic CodeMode, EditorTest, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GeometryScript
  */
 
 /**

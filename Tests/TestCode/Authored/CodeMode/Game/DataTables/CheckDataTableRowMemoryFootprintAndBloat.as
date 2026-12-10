@@ -1,6 +1,6 @@
 /**
  * @summary Estimates runtime memory footprint of loaded UDataTable assets using RowStruct size and dynamic container allocations.
- * @topic CodeMode, GameHost, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataTables
+ * @topic CodeMode, GameTest, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataTables
  */
 
 /**

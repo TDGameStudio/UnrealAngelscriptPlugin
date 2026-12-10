@@ -1,6 +1,6 @@
 /**
  * @summary FIntVector host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, Vectors, GameTest, JIT
  */
 
 /**
@@ -149,6 +149,7 @@ bool ObserveAddAssignNominal()
 /**
  * @begin subtract-assign
  * @summary Vector -= (1,1,1) yields (1,3,5).
+ * @topic Deferred
  */
 bool ObserveSubtractAssignNominal()
 {
@@ -176,6 +177,7 @@ bool ObserveToStringNominal()
 /**
  * @begin append
  * @summary Boundary/ownership: Append copies formatted text.
+ * @topic Deferred
  */
 bool ObserveAppendNominal()
 {
@@ -194,6 +196,7 @@ bool ObserveAppendNominal()
 /**
  * @begin addition
  * @summary Vector +
+ * @topic Deferred
  */
 // Other is (3,5,7). FString + Vector is longer than "v:". Source unchanged.
 bool ObserveAdditionNominal()

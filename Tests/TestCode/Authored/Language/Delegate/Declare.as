@@ -1,6 +1,6 @@
 /**
  * @summary Ordinary single-cast and multicast DECLARE_* delegate declarations across arities 0..9.
- * @topic Language, Delegate, CoreHost, Positive, JIT
+ * @topic Language, Delegate, CoreTest, JIT
  */
 
 /**

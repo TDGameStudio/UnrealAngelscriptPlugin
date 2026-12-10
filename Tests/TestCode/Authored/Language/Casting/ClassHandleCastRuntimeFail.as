@@ -1,12 +1,12 @@
 /**
  * @summary Class handle casts that compile and fail when executed.
- * @topic Language, Casting, CoreHost, RuntimeFail
+ * @topic Language, Casting, RuntimeFail, RuntimeTest
  */
 
 /**
  * @begin use-failed-downcast
  * @summary A failed downcast is null; writing through it must not succeed.
- * @topic Negative
+ * @topic Negative, Deferred
  */
 class ABase
 {

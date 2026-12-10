@@ -1,6 +1,6 @@
 /**
  * @summary Audits custom FStreamingSourceShape radii and sector angles on runtime UWorldPartitionStreamingSourceComponent instances against cell memory budgets.
- * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
+ * @topic CodeMode, GameTest, Game, WorldStreaming, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldPartitionStreaming
  */
 
 /**

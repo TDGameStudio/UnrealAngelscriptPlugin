@@ -1,6 +1,6 @@
 /**
  * @summary Scans all UserDefinedEnum assets to quantify consumer fanout across Blueprints, DataTables, and DataAssets prior to C++ or AngelScript promotion.
- * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
+ * @topic CodeMode, EditorTest, Editor, Blueprint, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
 
 /**

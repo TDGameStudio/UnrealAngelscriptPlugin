@@ -1,6 +1,6 @@
 /**
  * @summary Buckets world actors into a 2D spatial grid heatmap to detect over-dense streaming cells.
- * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, EditorTest, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Audits bundled PSO cache artifacts across target shader platforms under Build/ and Content/PipelineCaches/ to flag missing platform caches.
- * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
+ * @topic CodeMode, EditorTest, Editor, EditorTools, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
 
 /**

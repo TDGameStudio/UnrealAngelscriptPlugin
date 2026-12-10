@@ -1,6 +1,6 @@
 /**
  * @summary Detects non-power-of-two Texture2D assets outside UI folders that break mipmap chain generation and GPU block compression.
- * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
+ * @topic CodeMode, EditorTest, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
  */
 
 /**

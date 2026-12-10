@@ -1,6 +1,6 @@
 /**
  * @summary Replay a recorded waypoint path from ReplayNode actors or saved script metadata, assert positional tolerance at each pose, and export a pass/fail JSON report.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:PlaytestPatrol
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:PlaytestPatrol
  */
 
 /**

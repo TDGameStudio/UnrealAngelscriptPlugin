@@ -1,6 +1,6 @@
 /**
  * @summary Prunes deprecated or scratch rows from project UDataTables using FDataTableEditorUtils::RemoveRow while preserving referenced tables.
- * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataTableAuthoring
+ * @topic CodeMode, EditorTest, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataTableAuthoring
  */
 
 /**

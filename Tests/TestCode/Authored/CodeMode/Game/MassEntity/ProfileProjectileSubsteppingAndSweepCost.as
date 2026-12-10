@@ -1,6 +1,6 @@
 /**
  * @summary Audits UProjectileMovementComponent substepping budgets and sweep settings to flag expensive per-frame physics costs.
- * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ProjectileMovement
+ * @topic CodeMode, GameTest, Game, MassEntity, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ProjectileMovement
  */
 
 /**

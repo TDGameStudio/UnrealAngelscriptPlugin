@@ -1,6 +1,6 @@
 /**
  * @summary Explicit host Throw(FString) aborts script execution with message.
- * @topic Language, Execution, CoreHost, RuntimeFail
+ * @topic Language, Execution, RuntimeFail, RuntimeTest
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Audits runtime sky atmosphere and volumetric cloud actors against the active WeatherManager preset via property reflection.
- * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
+ * @topic CodeMode, GameTest, Game, WorldStreaming, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
 
 /**

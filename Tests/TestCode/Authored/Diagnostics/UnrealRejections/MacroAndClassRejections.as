@@ -1,6 +1,6 @@
 /**
  * @summary Hand-authored Unreal macro and class compile rejection diagnostics covering invalid UCLASS, USTRUCT, UPROPERTY, and UFUNCTION usage.
- * @topic Diagnostics, DiagnosticsUnrealRejections, CoreHost
+ * @topic Diagnostics, DiagnosticsUnrealRejections, CoreTest
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Validates Time-of-Day lighting rig coherence across sun pitch, color temperature, skylight intensity, and auto-exposure bounds.
- * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:LightingBake
+ * @topic CodeMode, EditorTest, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:LightingBake
  */
 
 /**

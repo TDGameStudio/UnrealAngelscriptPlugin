@@ -1,6 +1,6 @@
 /**
  * @summary Migrated Features DelegatesCompileFail scenarios (23 cases).
- * @topic Unreal, Features, GameHost, CompileFail
+ * @topic Unreal, Features, GameTest, CompileFail
  */
 
 /**

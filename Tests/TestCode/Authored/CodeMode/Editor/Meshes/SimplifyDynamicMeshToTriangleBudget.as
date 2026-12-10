@@ -1,6 +1,6 @@
 /**
  * @summary Simplifies high-poly static mesh assets via GeometryScript to meet a target triangle budget and reports Hausdorff deviation.
- * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GeometryScript
+ * @topic CodeMode, EditorTest, Editor, Meshes, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GeometryScript
  */
 
 /**

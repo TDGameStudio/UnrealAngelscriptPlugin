@@ -1,6 +1,6 @@
 /**
  * @summary Audit CharacterMovementComponent network smoothing modes and interpolation budgets across active characters.
- * @topic CodeMode, GameHost, Game, Networking, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, GameTest, Game, Networking, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

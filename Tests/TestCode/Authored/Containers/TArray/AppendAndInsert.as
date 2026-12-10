@@ -1,6 +1,6 @@
 /**
  * @summary Pure value TArray Append and Insert tests.
- * @topic Containers, TArray, GameHost, Positive, JIT, AppendAndInsert
+ * @topic Containers, TArray, GameTest, JIT, AppendAndInsert
  */
 
 /**

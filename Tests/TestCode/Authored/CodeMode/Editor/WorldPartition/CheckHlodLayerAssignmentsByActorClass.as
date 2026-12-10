@@ -1,6 +1,6 @@
 /**
  * @summary Audits HLODLayer and bIncludeInHLOD assignments on static mesh actors to catch large architecture missing HLOD or tiny props bloating HLOD builds.
- * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:WorldPartitionStreaming
+ * @topic CodeMode, EditorTest, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:WorldPartitionStreaming
  */
 
 /**

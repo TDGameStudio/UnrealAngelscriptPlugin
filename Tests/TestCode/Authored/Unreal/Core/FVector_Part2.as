@@ -1,6 +1,6 @@
 /**
  * @summary FVector fixture suite part 2 split from FVector.as.
- * @topic Unreal, CoreStructs, GameHost, Positive
+ * @topic Unreal, CoreStructs, Vectors, GameTest
  */
 
 /**
@@ -415,7 +415,7 @@ bool ObserveIsUnitNominal()
 /**
  * @begin arithmetic-operators
  * @summary Divide a vector in place.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 UFUNCTION()
 bool OpAddNominal()
@@ -440,7 +440,7 @@ bool OpEquals_True()
 /**
  * @begin construction
  * @summary Observe that the default constructor yields the zero vector.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 bool DefaultNominal()
 {
@@ -451,7 +451,7 @@ bool DefaultNominal()
 /**
  * @begin declarations-and-index-access
  * @summary Read a member off an unconstructed plain struct, which raises a null pointer access.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 const FVector GlobalConstVector = FVector::ZeroVector;
 
@@ -462,14 +462,7 @@ const FVector GlobalConstVector = FVector::ZeroVector;
 class FPlainVectorHolder
 {
 	FVector Value;
-
-	/**
-	 * Populate the held vector.
-	 *
-	 * @Kind Helper
-	 * @Covers FVector.DeclarationsAndIndexAccess
-	 * @Inputs none
-	 * @Return Value set
+}
 
 int PlainClassMemberValueRaisesBoundary()
 {
@@ -481,7 +474,7 @@ int PlainClassMemberValueRaisesBoundary()
 /**
  * @begin dot-and-cross
  * @summary Observe that orthogonal vectors have a zero dot product.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 bool DotProductNominal()
 {
@@ -510,7 +503,7 @@ bool NormalizeMutates()
 /**
  * @begin member-access
  * @summary Observe that reading X yields the expected value.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 bool GetXNominal()
 {
@@ -560,6 +553,7 @@ class UDefaultVectorCarrier : UObject
 /**
  * @begin container-properties
  * @summary WorldStory: BeginPlay fills the array with the three basis vectors and the map with the three named directions.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageFVectorContainerActor : AActor

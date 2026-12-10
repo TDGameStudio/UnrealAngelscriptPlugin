@@ -1,6 +1,6 @@
 /**
  * @summary Verifies alert-state propagation among nearby AI squadmates so idle patrolling units are not left unalerted beside active combat.
- * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:AI
+ * @topic CodeMode, GameTest, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:AI
  */
 
 /**

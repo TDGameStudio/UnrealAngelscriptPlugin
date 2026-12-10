@@ -1,6 +1,6 @@
 /**
  * @summary Audits Chaos Cloth tether stiffness and ClothMaxDistanceScale values to detect over-stretched garments or locked zero-motion cloth.
- * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosCloth
+ * @topic CodeMode, GameTest, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosCloth
  */
 
 /**

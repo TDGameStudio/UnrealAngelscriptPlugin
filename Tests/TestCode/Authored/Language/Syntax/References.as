@@ -1,6 +1,6 @@
 /**
  * @summary Reference parameters and reference locals.
- * @topic Language, Syntax, CoreHost, Positive, JIT
+ * @topic Language, Syntax, CoreTest, JIT
  */
 
 /**

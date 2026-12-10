@@ -1,6 +1,6 @@
 /**
  * @summary Paginates a large FAngelscriptApiSearch method catalog for AActor using Offset and Limit until all pages or page cap are consumed.
- * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ApiSearch
+ * @topic CodeMode, GameTest, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ApiSearch
  */
 
 /**

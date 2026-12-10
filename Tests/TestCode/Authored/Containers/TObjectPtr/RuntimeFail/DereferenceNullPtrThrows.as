@@ -1,6 +1,6 @@
 /**
  * @summary Dereferencing an uninitialized TObjectPtr triggers runtime failure.
- * @topic Containers, TObjectPtr, GameHost, RuntimeFail
+ * @topic Containers, TObjectPtr, GameTest, RuntimeFail
  */
 
 /**

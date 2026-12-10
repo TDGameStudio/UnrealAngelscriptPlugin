@@ -1,6 +1,6 @@
 /**
  * @summary Compares package GatherableTextData entries against the localization gather manifest to detect missing keys, orphaned entries, and source-text collisions.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:LocalizationGather
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:LocalizationGather
  */
 
 /**

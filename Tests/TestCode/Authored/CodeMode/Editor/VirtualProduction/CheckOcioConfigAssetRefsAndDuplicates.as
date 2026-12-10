@@ -1,6 +1,6 @@
 /**
  * @summary Audits UOpenColorIOConfiguration assets via AssetRegistry to flag duplicate config assets and unreferenced orphans.
- * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
+ * @topic CodeMode, EditorTest, Editor, VirtualProduction, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
 
 /**

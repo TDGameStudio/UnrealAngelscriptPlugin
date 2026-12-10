@@ -1,6 +1,6 @@
 /**
  * @summary Detects runtime ULevelStreaming sublevels stuck in Loading, MakingVisible, or Unloading states beyond a wall-clock budget.
- * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:LevelStreaming
+ * @topic CodeMode, GameTest, Game, WorldStreaming, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:LevelStreaming
  */
 
 /**

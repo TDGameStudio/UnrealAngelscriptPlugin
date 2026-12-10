@@ -1,6 +1,6 @@
 /**
  * @summary Configures a cozy interior fireplace lighting rig contrasting warm amber hearth light against cool moonlight window fills.
- * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:EditorLevelEditing
+ * @topic CodeMode, EditorTest, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:EditorLevelEditing
  */
 
 /**

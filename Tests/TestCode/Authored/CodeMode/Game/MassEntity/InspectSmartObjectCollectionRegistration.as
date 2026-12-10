@@ -1,6 +1,6 @@
 /**
  * @summary Inspects ASmartObjectPersistentCollection actors and USmartObjectSubsystem registration parity across streaming levels.
- * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:SmartObjects
+ * @topic CodeMode, GameTest, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:SmartObjects
  */
 
 /**

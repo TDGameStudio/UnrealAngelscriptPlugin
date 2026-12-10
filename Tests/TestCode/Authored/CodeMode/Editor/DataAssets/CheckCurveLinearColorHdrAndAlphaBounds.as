@@ -1,6 +1,6 @@
 /**
  * @summary Audits UCurveLinearColor RGBA channels for negative RGB values, out-of-range alpha keys, and excessive HDR luminance spikes.
- * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:CurveAuthoring
+ * @topic CodeMode, EditorTest, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:CurveAuthoring
  */
 
 /**

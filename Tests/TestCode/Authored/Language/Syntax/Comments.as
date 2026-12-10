@@ -1,11 +1,12 @@
 /**
  * @summary Line, block, documentation, and escaped-annotation comment forms.
- * @topic Language, Syntax, CoreHost, Positive, JIT
+ * @topic Language, Syntax, JIT
  */
 
 /**
  * @begin comments
  * @summary A function preceded by line and block comments, with an inline comment.
+ * @topic CoreTest
  */
 // single-line comment before the function
 /* block comment
@@ -21,6 +22,7 @@ int Commented()
 /**
  * @begin escaped-annotation-comment
  * @summary An escaped annotation comment remains literal source text.
+ * @topic CoreTest
  */
 int Documented()
 {
@@ -33,6 +35,7 @@ int Documented()
 /**
  * @begin block-comment-before-function
  * @summary Positive language form retained from legacy block comment before function.
+ * @topic CoreTest
  */
 /* block comment before function */
 void Test()
@@ -44,6 +47,7 @@ void Test()
 /**
  * @begin block-comment-with-separate-markers
  * @summary Positive language form retained from legacy block comment with separate markers.
+ * @topic CoreTest
  */
 void Test()
 	{
@@ -53,6 +57,7 @@ void Test()
 /**
  * @begin comment-before-function
  * @summary Positive language form retained from legacy comment before function.
+ * @topic CoreTest
  */
 // line comment before function
 void Test()
@@ -64,6 +69,7 @@ void Test()
 /**
  * @begin documentation-comment
  * @summary Positive language form retained from legacy documentation comment.
+ * @topic CoreTest
  */
 int DocumentationCommented()
 	{
@@ -74,6 +80,7 @@ int DocumentationCommented()
 /**
  * @begin inline-comment-inside-function
  * @summary Positive language form retained from legacy inline comment inside function.
+ * @topic CoreTest
  */
 void Test()
 	{
@@ -85,6 +92,7 @@ void Test()
 /**
  * @begin multi-line-block-comment
  * @summary Positive language form retained from legacy multi line block comment.
+ * @topic CoreTest
  */
 int MultiLineCommented()
 	{
@@ -96,6 +104,7 @@ int MultiLineCommented()
 /**
  * @begin range-based-for-rewrite-skips-literals
  * @summary Positive language form retained from legacy range based for rewrite skips literals.
+ * @topic RuntimeTest, Deferred
  */
 int Entry()
 	{
@@ -125,6 +134,7 @@ int Entry()
 /**
  * @begin single-line-comment
  * @summary Positive language form retained from legacy single line comment.
+ * @topic CoreTest
  */
 int SingleLineCommented()
 	{
@@ -136,6 +146,7 @@ int SingleLineCommented()
 /**
  * @begin comment-in-string-is-literal
  * @summary Comment markers inside a string remain payload.
+ * @topic CoreTest
  */
 string Text()
 {

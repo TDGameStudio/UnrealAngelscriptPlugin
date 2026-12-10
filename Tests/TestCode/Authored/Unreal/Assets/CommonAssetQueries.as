@@ -1,6 +1,6 @@
 /**
  * @summary Verify common asset query APIs on transient UTexture2D, UStaticMesh, USkeletalMesh, USoundBase, and UStringTable objects.
- * @topic Unreal, Assets, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, Assets, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

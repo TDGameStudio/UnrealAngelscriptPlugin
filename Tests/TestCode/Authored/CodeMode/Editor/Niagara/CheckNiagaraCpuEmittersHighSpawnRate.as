@@ -1,6 +1,6 @@
 /**
  * @summary Identifies CPU-simulated Niagara emitters with high constant or burst spawn rates that are candidates for GPU simulation.
- * @topic CodeMode, EditorHost, Editor, Niagara, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
+ * @topic CodeMode, EditorTest, Editor, Niagara, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
 
 /**

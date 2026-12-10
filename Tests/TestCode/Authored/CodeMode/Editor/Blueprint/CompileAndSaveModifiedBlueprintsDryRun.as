@@ -1,6 +1,6 @@
 /**
  * @summary Performs a dry-run compile and source-control readiness check for dirty Blueprints before batch saving.
- * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:EditorWorkflow
+ * @topic CodeMode, EditorTest, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:EditorWorkflow
  */
 
 /**

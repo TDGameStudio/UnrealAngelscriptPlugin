@@ -1,6 +1,6 @@
 /**
  * @summary Audits Sequencer 3D transform tracks for over-dense unbaked mocap keyframe curves exceeding 120 keys per second.
- * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
 
 /**

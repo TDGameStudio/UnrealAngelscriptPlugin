@@ -1,6 +1,6 @@
 /**
  * @summary Fail-closed rejection of UE reflected and pure script type declarations inside transient Code Mode modules.
- * @topic CodeMode, GameHost, Shared, CodeModeBind
+ * @topic CodeMode, GameTest, Shared, CodeModeBind
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Audit runtime Texture Streaming pool wanted versus resident VRAM budgets via IStreamingManager telemetry.
- * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug, Cap:TexturePixelInspect
+ * @topic CodeMode, GameTest, Game, Performance, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:RuntimeDeepDebug, Cap:TexturePixelInspect
  */
 
 /**

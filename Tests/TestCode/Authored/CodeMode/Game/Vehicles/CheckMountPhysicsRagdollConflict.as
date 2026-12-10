@@ -1,6 +1,6 @@
 /**
  * @summary Detects conflicting physics simulation flags on mounted characters and their mount actors that cause tether impulses or ragdoll launches.
- * @topic CodeMode, GameHost, Game, Vehicles, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:Physics
+ * @topic CodeMode, GameTest, Game, Vehicles, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:Physics
  */
 
 /**

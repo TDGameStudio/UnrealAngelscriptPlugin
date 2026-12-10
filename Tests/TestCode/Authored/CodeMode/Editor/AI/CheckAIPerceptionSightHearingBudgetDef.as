@@ -1,6 +1,6 @@
 /**
  * @summary Audits UAISenseConfig_Sight and UAISenseConfig_Hearing defaults on Blueprint templates for inverted lose-sight radii, extreme ranges, and unbounded MaxAge.
- * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AIPerceptionInspect
+ * @topic CodeMode, EditorTest, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AIPerceptionInspect
  */
 
 /**

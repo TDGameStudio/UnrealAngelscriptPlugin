@@ -1,6 +1,6 @@
 /**
  * @summary Clamps subnormal floats, negative zero, and extreme finite double magnitudes into canonical JSON-safe bounds.
- * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:NumericSanitization
+ * @topic CodeMode, GameTest, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:NumericSanitization
  */
 
 /**

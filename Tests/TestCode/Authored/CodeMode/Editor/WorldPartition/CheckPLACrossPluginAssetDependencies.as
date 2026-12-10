@@ -1,6 +1,6 @@
 /**
  * @summary Audits APackedLevelActor Blueprint packages for disallowed dependencies on Developers, Temp, or external feature plugins.
- * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AssetRegistryTags
+ * @topic CodeMode, EditorTest, Editor, WorldPartition, CodeModeEditor, Status:SupportedNow, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AssetRegistryTags
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Headless verification of ULevelSequencePlayer creation and UMovieSceneSequencePlayer playback and timing APIs.
- * @topic Unreal, Cinematics, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Cinematics, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Fail-closed bytecode rejection of transient function pointer escapes (asBC_FuncPtr) in FullSource snippets.
- * @topic CodeMode, GameHost, Shared, CodeModeBind
+ * @topic CodeMode, GameTest, Shared, CodeModeBind
  */
 
 /**

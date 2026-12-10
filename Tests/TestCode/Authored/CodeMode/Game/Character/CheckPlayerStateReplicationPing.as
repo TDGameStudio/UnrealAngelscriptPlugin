@@ -1,6 +1,6 @@
 /**
  * @summary Audit APlayerState instances for duplicate or empty player names, high ping outliers, and spectator or bot classification health.
- * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:GameplayFramework
+ * @topic CodeMode, GameTest, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:GameplayFramework
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Audit character movement base attachments and dynamic platform velocities to detect stale bases or physics-platform drift.
- * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CharacterMovement
+ * @topic CodeMode, GameTest, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CharacterMovement
  */
 
 /**

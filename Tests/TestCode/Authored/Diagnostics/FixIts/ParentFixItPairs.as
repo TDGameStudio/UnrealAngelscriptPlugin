@@ -1,6 +1,6 @@
 /**
  * @summary Hand-authored Fix-It pairs linking initial diagnostic versions to @parent FixItGolden target versions.
- * @topic Diagnostics, DiagnosticsFixIts, CoreHost
+ * @topic Diagnostics, DiagnosticsFixIts, CoreTest
  */
 
 /**

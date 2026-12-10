@@ -1,6 +1,6 @@
 /**
  * @summary Spawns a 3-camera dialogue shot/reverse-shot CineCameraActor rig (OTS A, OTS B, Master Two-Shot) framed around two tagged speakers.
- * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:EditorWorkflow
+ * @topic CodeMode, EditorTest, Editor, Sequencer, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:EditorWorkflow
  */
 
 /**

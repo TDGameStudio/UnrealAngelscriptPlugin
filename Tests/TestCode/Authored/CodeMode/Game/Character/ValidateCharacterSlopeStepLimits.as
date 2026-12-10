@@ -1,6 +1,6 @@
 /**
  * @summary Audit walkable floor angle, maximum step height, and perch radius thresholds relative to each character capsule.
- * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CharacterMovement
+ * @topic CodeMode, GameTest, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CharacterMovement
  */
 
 /**

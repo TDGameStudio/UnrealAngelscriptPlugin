@@ -1,6 +1,6 @@
 /**
  * @summary Builds a structured reflection summary JSON report, writes it to a scratch file via FFileHelper, and verifies readback byte length.
- * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:EngineIntrospection
+ * @topic CodeMode, GameTest, Shared, Introspection, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:EngineIntrospection
  */
 
 /**

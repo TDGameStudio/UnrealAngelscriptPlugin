@@ -1,6 +1,6 @@
 /**
  * @summary Inspects source mip pixels via FTextureSource::LockMipReadOnly to detect solid-white alpha channels wasting VRAM and enables CompressionNoAlpha.
- * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
+ * @topic CodeMode, EditorTest, Editor, Textures, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:TexturePixelInspect
  */
 
 /**

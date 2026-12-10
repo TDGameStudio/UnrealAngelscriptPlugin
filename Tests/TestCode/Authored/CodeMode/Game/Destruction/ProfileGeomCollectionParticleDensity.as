@@ -1,6 +1,6 @@
 /**
  * @summary Audits Chaos GeometryCollection implicit collision sample density and particle-implicit budgets to prevent contact-manifold explosions.
- * @topic CodeMode, GameHost, Game, Destruction, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosDestruction
+ * @topic CodeMode, GameTest, Game, Destruction, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosDestruction
  */
 
 /**

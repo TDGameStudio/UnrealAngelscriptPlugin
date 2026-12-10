@@ -1,6 +1,6 @@
 /**
  * @summary Audits UGroomAsset LODs configured for Hair Cards or Meshes fallback geometry to ensure valid card and mesh assets exist.
- * @topic CodeMode, EditorHost, Editor, Groom, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GroomInspect
+ * @topic CodeMode, EditorTest, Editor, Groom, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GroomInspect
  */
 
 /**

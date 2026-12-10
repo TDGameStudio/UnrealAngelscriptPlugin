@@ -1,6 +1,6 @@
 /**
  * @summary Mixin class and unknown-host forms that do not compile.
- * @topic Language, Mixin, CoreHost, CompileFail
+ * @topic Language, Mixin, CoreTest, CompileFail
  */
 
 /**

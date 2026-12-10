@@ -1,6 +1,6 @@
 /**
  * @summary Audits UCurveTable assets to flag empty tables, curves with zero keys, and single-key constant curves.
- * @topic CodeMode, GameHost, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:CurveTables
+ * @topic CodeMode, GameTest, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:CurveTables
  */
 
 /**

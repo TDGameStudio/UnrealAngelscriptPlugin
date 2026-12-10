@@ -1,6 +1,6 @@
 /**
  * @summary Audit all live ACharacter instances for anomalous EMovementMode states and summarize per-mode distributions.
- * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CharacterMovement
+ * @topic CodeMode, GameTest, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CharacterMovement
  */
 
 /**

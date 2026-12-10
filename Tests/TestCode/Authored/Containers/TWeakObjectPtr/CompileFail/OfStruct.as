@@ -1,6 +1,6 @@
 /**
  * @summary TWeakObjectPtr of a struct is rejected.
- * @topic Containers, TWeakObjectPtr, GameHost, CompileFail
+ * @topic Containers, TWeakObjectPtr, GameTest, CompileFail
  */
 
 /**

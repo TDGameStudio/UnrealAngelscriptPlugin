@@ -1,6 +1,6 @@
 /**
  * @summary Merges selected modular building static mesh actors into a single combined static mesh asset with baked pivot and lightmap UVs.
- * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:MeshPipeline
+ * @topic CodeMode, EditorTest, Editor, Meshes, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:MeshPipeline
  */
 
 /**

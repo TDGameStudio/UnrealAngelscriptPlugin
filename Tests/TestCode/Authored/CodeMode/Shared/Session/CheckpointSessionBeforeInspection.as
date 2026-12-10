@@ -1,6 +1,6 @@
 /**
  * @summary Persists a serialized JSON checkpoint in the CodeMode session store before executing a high-risk inspection pass.
- * @topic CodeMode, GameHost, Shared, Session, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionIsolation
+ * @topic CodeMode, GameTest, Shared, Session, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionIsolation
  */
 
 /**

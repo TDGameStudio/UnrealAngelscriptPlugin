@@ -1,6 +1,6 @@
 /**
  * @summary Audits possessed AIControllers for missing, stopped, or paused BrainComponents that leave bots frozen in place.
- * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AIController
+ * @topic CodeMode, GameTest, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AIController
  */
 
 /**

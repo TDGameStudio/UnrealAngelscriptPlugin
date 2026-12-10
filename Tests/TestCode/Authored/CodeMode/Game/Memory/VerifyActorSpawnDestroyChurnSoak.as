@@ -1,6 +1,6 @@
 /**
  * @summary Execute a runtime spawn and destroy soak cycle to verify actors cleanly detach and leave zero lingering actor count delta.
- * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, GameTest, Game, Memory, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

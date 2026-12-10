@@ -1,12 +1,12 @@
 /**
  * @summary Compile-fail cases for DefiniteAssignment.
- * @topic Language, Operators, CoreHost, CompileFail
+ * @topic Language, Operators, CoreTest, CompileFail
  */
 
 /**
  * @begin invalid-unassigned-read
  * @summary Reading a local that is not definitely assigned is invalid.
- * @topic Negative
+ * @topic Negative, Deferred
  */
 int Test(bool Flag)
 {

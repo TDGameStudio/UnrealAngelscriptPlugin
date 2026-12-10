@@ -1,11 +1,12 @@
 /**
  * @summary Migrated Gameplay TimerPositive scenarios (18 cases).
- * @topic Unreal, Gameplay, GameHost, Positive
+ * @topic Unreal, Gameplay, GameTest
  */
 
 /**
  * @begin event-timer
  * @summary A function-name timer walked through set, pause, unpause and clear, with the paused state recorded after each transition. The CSV NegativeDiagnostic label is a heuristic: C++ compiles this and VerifyByPath the pause.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageEventTimerActor : AActor
@@ -153,6 +154,7 @@ class ACoverageEventTimerActor : AActor
 /**
  * @begin multiple-timers
  * @summary Three independent looping timers started from BeginPlay. C++ verifies bAllTimersActive and ActiveTimerCount by path after setup, so those UPROPERTY names are part of the contract and are kept verbatim. The observers.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageTimerMultipleTimersActor : AActor
@@ -287,6 +289,7 @@ class ACoverageTimerMultipleTimersActor : AActor
 /**
  * @begin timer-basic-usage
  * @summary SetTimer single-shot and looping setup from BeginPlay. C++ verifies bLoopingSetupComplete by path, so that UPROPERTY name is part of the contract and is kept verbatim. The observers cover the empty defaults and direct.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageTimerBasicUsageActor : AActor
@@ -380,6 +383,7 @@ class ACoverageTimerBasicUsageActor : AActor
 /**
  * @begin timer-clear-and-invalidate
  * @summary ClearAndInvalidateTimerHandle observed through active and exists queries before and after the clear. The CSV NegativeDiagnostic label is a heuristic: C++ compiles this and VerifyByPath the flags, so this is a lifecycle.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageTimerClearInvalidateActor : AActor
@@ -455,6 +459,7 @@ class ACoverageTimerClearInvalidateActor : AActor
 /**
  * @begin timer-clear-then-reuse-handle-variable
  * @summary Reusing the same script handle variable after ClearAndInvalidateTimerHandle. The CSV NegativeDiagnostic label is a heuristic: C++ compiles this and VerifyByPath the reuse flags, so this is a handle-reuse oracle rather.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageTimerClearThenReuseHandleActor : AActor
@@ -574,6 +579,7 @@ class ACoverageTimerClearThenReuseHandleActor : AActor
 /**
  * @begin timer-delay-execution
  * @summary Delayed single-shot and repeating timers started from BeginPlay. C++ verifies the three setup flags by path, so those UPROPERTY names are part of the contract and are kept verbatim. The observers cover the empty defaults.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageTimerDelayExecutionActor : AActor
@@ -683,6 +689,7 @@ class ACoverageTimerDelayExecutionActor : AActor
 /**
  * @begin timer-dynamic-function-name-reflection-lifecycle
  * @summary Configure, pause, resume and clear a timer by reflected function name. The CSV NegativeDiagnostic label is a heuristic: C++ compiles this and invokes those methods by reflection, so this is a lifecycle oracle rather than.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageTimerDynamicFunctionNameActor : AActor
@@ -827,6 +834,7 @@ class ACoverageTimerDynamicFunctionNameActor : AActor
 /**
  * @begin timer-handle-invalidation-and-supported-queries
  * @summary A looping timer walked through set, pause, unpause and clear, with exists and paused queries recorded after each transition. The CSV NegativeDiagnostic label is a heuristic: C++ compiles this and VerifyByPath the flags.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageTimerInvalidationActor : AActor
@@ -911,6 +919,7 @@ class ACoverageTimerInvalidationActor : AActor
 /**
  * @begin timer-handle-pause-unpause-and-clear
  * @summary A looping timer walked through set, pause, unpause and clear, with the paused state recorded after each transition. The CSV NegativeDiagnostic label is a heuristic: C++ compiles this and VerifyByPath the flags, so this.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageTimerHandleActor : AActor
@@ -995,6 +1004,7 @@ class ACoverageTimerHandleActor : AActor
 /**
  * @begin timer-immediate-execution
  * @summary A short-delay single-shot timer whose remaining time is queried immediately after SetTimer. C++ verifies the setup and remaining-bound flags by path, so those UPROPERTY names are part of the contract and are kept.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageTimerImmediateExecutionActor : AActor
@@ -1072,6 +1082,7 @@ class ACoverageTimerImmediateExecutionActor : AActor
 /**
  * @begin timer-invalid-handle-queries-stay-deterministic
  * @summary Queries against an unset timer handle stay deterministic: not exists, not active, not paused, and remaining/elapsed are non-positive. The CSV NegativeDiagnostic label is a heuristic: C++ compiles this and VerifyByPath.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageTimerInvalidHandleQueryActor : AActor
@@ -1167,6 +1178,7 @@ class ACoverageTimerInvalidHandleQueryActor : AActor
 /**
  * @begin timer-management
  * @summary A looping timer walked through set, pause, unpause and clear, with active and paused flags recorded after each transition. The CSV NegativeDiagnostic label is a heuristic: C++ compiles this and VerifyByPath the flags, so.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageTimerManagementActor : AActor
@@ -1262,6 +1274,7 @@ class ACoverageTimerManagementActor : AActor
 /**
  * @begin timer-remaining-and-elapsed
  * @summary Remaining and elapsed queries immediately after SetTimer. The CSV NegativeDiagnostic label is a heuristic: C++ compiles this and VerifyByPath the query flags, so this is a query oracle rather than a compile failure.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageTimerRemainingElapsedActor : AActor
@@ -1372,6 +1385,7 @@ class ACoverageTimerRemainingElapsedActor : AActor
 /**
  * @begin timer-repeated-function-name-replaces-existing-timer
  * @summary A second SetTimer with the same function name replaces the first handle. C++ verifies the replacement flags and remaining time by path, so those UPROPERTY names are part of the contract and are kept verbatim.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageTimerRepeatedFunctionNameActor : AActor
@@ -1453,6 +1467,7 @@ class ACoverageTimerRepeatedFunctionNameActor : AActor
 /**
  * @begin timer-ui-countdown-and-ai-state-patterns
  * @summary UI countdown and AI-state timer patterns on one actor. C++ compiles then verifies the setup flags by path, so those UPROPERTY names are part of the contract and are kept verbatim. CSV NegativeDiagnostic is a heuristic.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageTimerUiCountdownAiStateActor : AActor
@@ -1628,6 +1643,7 @@ class ACoverageTimerUiCountdownAiStateActor : AActor
 /**
  * @begin timer-use-case-buff-duration
  * @summary A buff-duration SetTimer pattern: ApplySpeedBuff arms a timer that later restores defaults. C++ verifies bHasSpeedBuff after BeginPlay ApplySpeedBuff(10), so those UPROPERTY names are part of the contract and are kept.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageTimerBuffDurationActor : AActor
@@ -1715,6 +1731,7 @@ class ACoverageTimerBuffDurationActor : AActor
 /**
  * @begin timer-use-case-periodic-check
  * @summary A periodic health-check SetTimer pattern. C++ compiles then verifies bHealthCheckActive after BeginPlay, so those UPROPERTY names are part of the contract and are kept verbatim. CSV NegativeDiagnostic is a heuristic.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageTimerPeriodicCheckActor : AActor
@@ -1796,6 +1813,7 @@ class ACoverageTimerPeriodicCheckActor : AActor
 /**
  * @begin timer-use-case-skill-cooldown
  * @summary A skill-cooldown SetTimer pattern: UseSkill arms a cooldown timer and a second use while cooling is a no-op. C++ verifies bSkillOnCooldown and SkillUseCount after BeginPlay, so those UPROPERTY names are part of the.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageTimerSkillCooldownActor : AActor

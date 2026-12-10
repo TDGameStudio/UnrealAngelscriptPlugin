@@ -1,12 +1,12 @@
 /**
  * @summary Preprocessor if, elif, else, and endif branch skeletons.
- * @topic Language, Preprocessor, CoreHost, Positive
+ * @topic Language, Preprocessor
  */
 
 /**
  * @begin if-elif-else
  * @summary A three-arm directive chain selecting among integer returns.
- * @topic SourceOnly
+ * @topic SourceOnly, RuntimeTest, Deferred
  */
 int Entry()
 {
@@ -23,7 +23,7 @@ int Entry()
 /**
  * @begin editor-flag-branch
  * @summary A single #if/#else pair guarded by an editor configuration flag.
- * @topic SourceOnly
+ * @topic SourceOnly, RuntimeTest, Deferred
  */
 int EditorBranch()
 {
@@ -38,7 +38,7 @@ int EditorBranch()
 /**
  * @begin editor-configuration-flag-branch
  * @summary Positive language form retained from legacy editor configuration flag branch.
- * @topic SourceOnly
+ * @topic SourceOnly, RuntimeTest
  */
 int Entry()
 	{
@@ -53,7 +53,7 @@ int Entry()
 /**
  * @begin if-elif-endif-no-else
  * @summary If/elif/endif chain without an else arm.
- * @topic SourceOnly
+ * @topic SourceOnly, RuntimeTest, Deferred
  */
 int Entry()
 {
@@ -69,7 +69,7 @@ int Entry()
 /**
  * @begin nested-if-directives
  * @summary An inner #if nested inside an outer #if/#endif.
- * @topic SourceOnly
+ * @topic SourceOnly, RuntimeTest, Deferred
  */
 int Entry()
 {
@@ -87,7 +87,7 @@ int Entry()
 /**
  * @begin if-zero-dead-branch
  * @summary A #if 0 branch is source text that is not selected.
- * @topic SourceOnly
+ * @topic SourceOnly, CoreTest
  */
 int Entry()
 {

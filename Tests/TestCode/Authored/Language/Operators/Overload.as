@@ -1,11 +1,12 @@
 /**
  * @summary Value-type operator overload declarations without observation wrappers.
- * @topic Language, Operators, CoreHost, Positive, JIT
+ * @topic Language, Operators, JIT
  */
 
 /**
  * @begin overload
  * @summary A two-axis value type with add, subtract, multiply, negate, and equality overloads.
+ * @topic CoreTest
  */
 struct FVec
 {
@@ -77,6 +78,7 @@ int UseOverloads()
 /**
  * @begin compare-overload
  * @summary A comparable value type with a dedicated less-than overload.
+ * @topic CoreTest
  */
 struct FVal
 {
@@ -96,6 +98,7 @@ struct FVal
 /**
  * @begin container-op-index
  * @summary Positive language form retained from legacy container op index.
+ * @topic RuntimeTest, Deferred
  */
 struct FMyContainer
 	{
@@ -111,6 +114,7 @@ struct FMyContainer
 /**
  * @begin f-val-cmp-overload
  * @summary Positive language form retained from legacy f val cmp overload.
+ * @topic CoreTest
  */
 struct FValCmp
 	{
@@ -126,6 +130,7 @@ struct FValCmp
 /**
  * @begin f-vec-add-assign-overload
  * @summary Positive language form retained from legacy f vec add assign overload.
+ * @topic CoreTest
  */
 struct FVecAddAssign
 	{
@@ -144,6 +149,7 @@ struct FVecAddAssign
 /**
  * @begin f-vec-add-overload
  * @summary Positive language form retained from legacy f vec add overload.
+ * @topic CoreTest
  */
 struct FVecAdd
 	{
@@ -163,6 +169,7 @@ struct FVecAdd
 /**
  * @begin f-vec-equals-overload
  * @summary Positive language form retained from legacy f vec equals overload.
+ * @topic CoreTest
  */
 struct FVecEquals
 	{
@@ -183,6 +190,7 @@ struct FVecEquals
 /**
  * @begin f-vec-mul-overload
  * @summary Positive language form retained from legacy f vec mul overload.
+ * @topic CoreTest
  */
 struct FVecMul
 	{
@@ -202,6 +210,7 @@ struct FVecMul
 /**
  * @begin f-vec-neg-overload
  * @summary Positive language form retained from legacy f vec neg overload.
+ * @topic CoreTest
  */
 struct FVecNeg
 	{
@@ -221,6 +230,7 @@ struct FVecNeg
 /**
  * @begin f-vec-sub-overload
  * @summary Positive language form retained from legacy f vec sub overload.
+ * @topic CoreTest
  */
 struct FVecSub
 	{
@@ -240,6 +250,7 @@ struct FVecSub
 /**
  * @begin f-vec-usage-overload
  * @summary Positive language form retained from legacy f vec usage overload.
+ * @topic CoreTest
  */
 struct FVecUsage
 	{
@@ -268,6 +279,7 @@ struct FVecUsage
 /**
  * @begin score-operator-suite
  * @summary Positive language form retained from legacy score operator suite.
+ * @topic CoreTest
  */
 struct FScoreValue
 	{
@@ -373,6 +385,7 @@ struct FScoreValue
 /**
  * @begin op-index-read-write
  * @summary A value type with opIndex used on both sides of assignment.
+ * @topic CoreTest
  */
 struct FCells
 {
@@ -401,6 +414,7 @@ int UseIndex()
 /**
  * @begin unary-index-and-conversion
  * @summary Positive language form retained from legacy unary index and conversion operators.
+ * @topic RuntimeTest, Deferred
  */
 struct FIndexedScores
 {

@@ -1,6 +1,6 @@
 /**
  * @summary Verify APawn and ACharacter control, movement input, crouching, jumping, and component queries in a headless world.
- * @topic Unreal, GameFramework, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, GameFramework, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

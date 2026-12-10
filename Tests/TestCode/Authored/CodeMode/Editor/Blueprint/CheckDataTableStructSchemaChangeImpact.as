@@ -1,6 +1,6 @@
 /**
  * @summary Audits DataTables bound to a UserDefinedStruct before schema edits and exports pre-migration JSON backups of affected rows.
- * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:AssetRegistry
+ * @topic CodeMode, EditorTest, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:AssetRegistry
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Calling a method on a null class handle triggers a runtime exception.
- * @topic Language, Execution, CoreHost, RuntimeFail
+ * @topic Language, Execution, RuntimeFail, RuntimeTest
  */
 
 /**

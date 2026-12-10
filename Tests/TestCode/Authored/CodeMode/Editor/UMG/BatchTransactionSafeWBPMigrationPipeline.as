@@ -1,6 +1,6 @@
 /**
  * @summary Runs a source-control-aware transactional UMG migration pipeline with MarkBlueprintAsStructurallyModified, compile verification, and rollback.
- * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:EditorWorkflow, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:EditorWorkflow, Cap:ClangAutoBind
  */
 
 /**

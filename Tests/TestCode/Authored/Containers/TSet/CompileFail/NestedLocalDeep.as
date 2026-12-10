@@ -1,6 +1,6 @@
 /**
  * @summary Nested TSet of TSet of TSet as a local is rejected.
- * @topic Containers, TSet, GameHost, CompileFail
+ * @topic Containers, TSet, GameTest, CompileFail
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Blocks changelist submission if newly created or modified UObjectRedirector assets remain unfixed in the active CL.
- * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:AssetRegistryTags
+ * @topic CodeMode, EditorTest, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:AssetRegistryTags
  */
 
 /**

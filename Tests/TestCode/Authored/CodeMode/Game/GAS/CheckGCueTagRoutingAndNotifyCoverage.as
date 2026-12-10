@@ -1,6 +1,6 @@
 /**
  * @summary Audits registered GameplayCue tags against UGameplayCueManager cue sets to detect cue tags with no bound GameplayCueNotify handler.
- * @topic CodeMode, GameHost, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GameplayTags, Cap:RuntimeDeepDebug
+ * @topic CodeMode, GameTest, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GameplayTags, Cap:RuntimeDeepDebug
  */
 
 /**

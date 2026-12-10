@@ -1,6 +1,6 @@
 /**
  * @summary Verifies that mission objective actors project onto the navmesh and are reachable by pathfinding from player starts.
- * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:Navigation
+ * @topic CodeMode, GameTest, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:Navigation
  */
 
 /**

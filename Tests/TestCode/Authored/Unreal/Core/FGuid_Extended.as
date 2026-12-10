@@ -1,6 +1,6 @@
 /**
  * @summary Extended FGuid host API coverage.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, TimeAndGuid, GameTest, JIT
  */
 
 /**

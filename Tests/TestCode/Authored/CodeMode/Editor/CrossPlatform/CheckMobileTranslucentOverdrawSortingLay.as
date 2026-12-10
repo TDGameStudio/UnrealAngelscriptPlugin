@@ -1,6 +1,6 @@
 /**
  * @summary Inspects level primitive components using translucent or additive materials to flag large screen-coverage overdraw risks and sort-priority collisions.
- * @topic CodeMode, EditorHost, Editor, CrossPlatform, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ActorScene
+ * @topic CodeMode, EditorTest, Editor, CrossPlatform, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ActorScene
  */
 
 /**

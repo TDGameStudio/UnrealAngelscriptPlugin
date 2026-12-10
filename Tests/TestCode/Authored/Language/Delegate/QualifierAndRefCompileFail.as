@@ -1,6 +1,6 @@
 /**
  * @summary Compile-fail diagnostics for receiver constness and incompatible member/signature bindings.
- * @topic Language, Delegate, CoreHost, CompileFail
+ * @topic Language, Delegate, CoreTest, CompileFail
  */
 
 /**

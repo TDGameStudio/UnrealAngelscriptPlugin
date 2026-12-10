@@ -1,6 +1,6 @@
 /**
  * @summary Audits MetaHuman eye, tearline, eyelash, and teeth material instances for excessive base pass shader instruction counts.
- * @topic CodeMode, EditorHost, Editor, MetaHuman, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MetaHumanRigLogic, Cap:MeshDescription
+ * @topic CodeMode, EditorTest, Editor, MetaHuman, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MetaHumanRigLogic, Cap:MeshDescription
  */
 
 /**

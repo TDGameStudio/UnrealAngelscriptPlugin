@@ -1,6 +1,6 @@
 /**
  * @summary Compares a saved pre-migration JSON package manifest against the receiving project's AssetRegistry to confirm every expected package arrived intact.
- * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
+ * @topic CodeMode, EditorTest, Editor, Changelist, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
 
 /**

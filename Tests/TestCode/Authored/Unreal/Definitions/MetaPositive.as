@@ -1,6 +1,6 @@
 /**
  * @summary Migrated Definitions MetaPositive scenarios (41 cases).
- * @topic Unreal, Definitions, GameHost, Positive
+ * @topic Unreal, Definitions, GameTest
  */
 
 /**
@@ -39,6 +39,7 @@ namespace MetaTest
 /**
  * @begin c-var-existing-variable-preserves-native-metadata
  * @summary FConsoleVariable reuses native CVar metadata when the name already exists, so a script default of 99 must not replace the native value. The runner owns the native CVar and supplies ExistingName.
+ * @topic Deferred
  */
 namespace MetaTest
 {
@@ -101,6 +102,7 @@ namespace MetaTest
 /**
  * @begin enhanced-input-action-and-mapping-metadata
  * @summary Enhanced Input action and mapping metadata helpers: value type, accumulation, MapKey, modifiers, triggers, clear and rebind. A null NewObject path returns 0.
+ * @topic Deferred
  */
 namespace MetaTest
 {
@@ -249,6 +251,7 @@ namespace MetaTest
 /**
  * @begin blueprint-event-default-implementations
  * @summary BlueprintEvent default implementations run from TestNativeEvents. After BeginPlay, NativeEventResult is 15 and NativeEventString is "Test Test Test". ProcessNativeEvent(0) is 0 and FormatNativeEvent("", 0) is empty.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageMacrosBlueprintEventDefaultsActor : AActor
@@ -338,6 +341,7 @@ class ACoverageMacrosBlueprintEventDefaultsActor : AActor
 /**
  * @begin blueprint-event-metadata-and-dispatch
  * @summary BlueprintEvent dispatch through TriggerEvent. BeginPlay calls TriggerEvent(21) so EventCallCount is 1 and EventValue is 42. CalculateValue(0) is 0.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoveragesMacrosBlueprintEventActor : AActor
@@ -420,6 +424,7 @@ class ACoveragesMacrosBlueprintEventActor : AActor
 /**
  * @begin clamp-min-max-meta
  * @summary ClampMin and ClampMax metadata on int, float and double properties. C++ reflects the meta keys on FProperty. The observers cover the declared defaults, a zero write and copy independence.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageMetaClampActor : AActor
@@ -506,6 +511,7 @@ class ACoverageMetaClampActor : AActor
 /**
  * @begin class-enum-meta-shapes
  * @summary UCLASS, UENUM and UMETA preprocessor macro shapes. Alpha is the default enumerator and Beta is the next value. An unset abstract carrier handle stays null.
+ * @topic Deferred
  */
 UENUM(BlueprintType)
 enum class EMacroState : uint8
@@ -549,6 +555,7 @@ class UMacroCarrier : UObject
 /**
  * @begin component-destroy-component-promote-children-and-k2-metadata
  * @summary DestroyComponent(true) promotes children. C++ verifies DestroyReturned, ParentBeingDestroyedAfterCall and ChildReattachedToRoot by path. Defaults are false and ChildProbe.EndPlayCount is 0.
+ * @topic Deferred
  */
 UCLASS()
 class UCoverageDestroyPromoteChildComponent : USceneComponent
@@ -643,6 +650,7 @@ class ACoverageComponentDestroyPromoteActor : AActor
 /**
  * @begin custom-metadata-keys-round-trip
  * @summary Custom meta keys round-trip on the class, a property and a function. C++ reads CoverageClassKey, CoveragePropertyKey and CoverageFunctionKey. The observers cover ReadValue, a zero write and a null default handle.
+ * @topic Deferred
  */
 UCLASS(meta=(CoverageClassKey="ClassValue", DisplayName="Coverage Metadata Actor"))
 class ACoverageMacrosMetadataActor : AActor
@@ -689,6 +697,7 @@ class ACoverageMacrosMetadataActor : AActor
 /**
  * @begin deprecated-component-warns-but-publishes-actor
  * @summary A Deprecated DefaultComponent warns but still compiles and publishes. The actor class is published with DeprecatedRoot present after spawn.
+ * @topic Deferred
  */
 UCLASS(Deprecated)
 class UComponentVerifyClassDeprecatedSceneComponent : USceneComponent
@@ -735,6 +744,7 @@ class AComponentVerifyClassDeprecatedActor : AActor
 /**
  * @begin developer-only-module-reports-editor-only-root-diagnostic-during-generation
  * @summary A developer-only module still publishes EditorRoot while reporting VerifyClass. bCompiled is true. Keep the EditorRoot name.
+ * @topic Deferred
  */
 UCLASS()
 class AComponentVerifyClassDeveloperOnlyBypassActor : AActor
@@ -849,6 +859,7 @@ class ACoverageMetaDisplayNameActor : AActor
 /**
  * @begin edit-condition-meta
  * @summary EditCondition metadata pointing at sibling bools. C++ reflects the EditCondition keys on FProperty. The observers cover the declared defaults, a disabled zero health write and copy independence.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageMetaEditConditionActor : AActor
@@ -934,6 +945,7 @@ class ACoverageMetaEditConditionActor : AActor
 /**
  * @begin editor-condition-active-branch-reflects
  * @summary #if EDITOR keeps ActiveBranchValue and GetBranchValue. GetBranchValue reports 57. InactiveBranchValue is not reflected in the editor build.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageMacrosEditorConditionActor : AActor
@@ -993,6 +1005,7 @@ class ACoverageMacrosEditorConditionActor : AActor
 /**
  * @begin editor-only-root-rejected-for-runtime-actor
  * @summary An #if EDITOR RootComponent still publishes the actor (handled compile plus diagnostic). CSV NegativeDiagnostic is wrong; bCompiled is true. EditorRoot is editor-only.
+ * @topic Deferred
  */
 UCLASS()
 class AComponentVerifyClassEditorOnlyRootActor : AActor
@@ -1037,6 +1050,7 @@ class AComponentVerifyClassEditorOnlyRootActor : AActor
 /**
  * @begin event-blueprint-event-metadata-and-execution
  * @summary BlueprintEvent wrappers execute the script implementation. RunEvents is ComputeEvent(37, "Event") plus CallableEvent(2), which is 48. LastInput becomes 37 and LastLabel becomes "Event".
+ * @topic Deferred
  */
 UCLASS()
 class UCoverageBlueprintEventObject : UObject
@@ -1125,6 +1139,7 @@ class UCoverageBlueprintEventObject : UObject
 /**
  * @begin event-declaration-metadata
  * @summary Plain event UPROPERTY declarations compile to multicast delegates. C++ looks up OnPlainEvent, OnAssignableEvent and OnCallableEvent on the generated class.
+ * @topic Deferred
  */
 // A parameterless multicast event used as a plain UPROPERTY.
 event void FCoverageEventPlain();
@@ -1174,6 +1189,7 @@ class ACoverageEventMetadataActor : AActor
 /**
  * @begin float-editor-meta-specifier-round-trip
  * @summary Float Clamp, UI and Units editor metadata round-trip together on one actor. C++ reflects the keys on FProperty. The observers cover the declared defaults, a zero heading write and copy independence.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageMetaFloatEditorActor : AActor
@@ -1259,6 +1275,7 @@ class ACoverageMetaFloatEditorActor : AActor
 /**
  * @begin generated-native-and-stale-metadata-are-classified
  * @summary Generated UASFunction and WorldContext property classification. ComputeValue(0) is 12 from StoredValue. CheckMetadataWorldContext still returns Value when the world context is null.
+ * @topic Deferred
  */
 UCLASS()
 class UASFunctionMetadataClassification : UObject
@@ -1388,6 +1405,7 @@ class ACoverageMetaInlineToggleActor : AActor
 /**
  * @begin is-function-implemented-in-script-turns-false-after-discard
  * @summary A generated script function exists before C++ discards the module. ComputeValue returns 7. The observers cover the nominal return, a repeated call and copy independence.
+ * @topic Deferred
  */
 UCLASS()
 class UMetadataDiscardCarrier : UObject
@@ -1441,6 +1459,7 @@ class UMetadataDiscardCarrier : UObject
 /**
  * @begin macro-expansion-ignores-comments-strings-and-inactive-branches
  * @summary Commented UPROPERTY, string literals and inactive #if COOK_COMMANDLET are not macros. GetLiteralLength is 32 for the declared literal. An empty literal has length 0.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageMacrosExpansionBoundaryActor : AActor
@@ -1540,6 +1559,7 @@ class UCompilerMetadataParenCarrier : UObject
 /**
  * @begin metadata-and-property-types
  * @summary BindWidget object properties plus Construct and Tick overrides. Defaults leave bConstructCalled false and LastTickDelta 0. BindWidget handles are null until the widget tree is built.
+ * @topic Deferred
  */
 UCLASS()
 class UFunctionalScoreWidget : UUserWidget
@@ -1712,6 +1732,7 @@ class AFunctionalPropertyMetaMatrixActor : AActor
 /**
  * @begin net-validate-caches-validate-function
  * @summary Server WithValidation caches the companion validate function. Validate(0) is true and Validate(-1) is false.
+ * @topic Deferred
  */
 UCLASS()
 class AASFunctionNetValidateCache : AActor
@@ -1767,6 +1788,7 @@ class AASFunctionNetValidateCache : AActor
 /**
  * @begin non-editor-component-cannot-attach-to-editor-only-parent
  * @summary A runtime Billboard attached to an #if EDITOR parent still compiles with a VerifyClass diagnostic. CSV is not a hard fail; bCompiled is true. RootScene remains the runtime root.
+ * @topic Deferred
  */
 UCLASS()
 class AComponentVerifyClassEditorOnlyParentActor : AActor
@@ -1814,6 +1836,7 @@ class AComponentVerifyClassEditorOnlyParentActor : AActor
 /**
  * @begin property-callback-metadata-round-trip
  * @summary ReplicatedUsing, BlueprintGetter and BlueprintSetter round-trip on TrackedValue. GetTrackedValue after SetTrackedValue(42) is 42. The default is 0.
+ * @topic Deferred
  */
 UCLASS()
 class UPropertyCallbackCarrier : UObject
@@ -1954,6 +1977,7 @@ class ACoverageMetaPropertyPresentationActor : AActor
 /**
  * @begin reflection-macro-combination
  * @summary UENUM, USTRUCT, delegate and UCLASS meta combined. After BeginPlay, RuntimeResult is 42 (20+21+1 Ready). Blocked skips the Ready bonus. Empty Amount and Bonus on Blocked is 0.
+ * @topic BeginPlay, Deferred
  */
 UENUM(BlueprintType)
 enum ECoverageMacroCombinedState
@@ -2049,6 +2073,7 @@ class ACoverageMacrosCombinedActor : AActor
 /**
  * @begin replication-conditions-metadata
  * @summary ReplicationCondition names on Replicated properties. Defaults are 1 through 13 for InitialOnlyValue through SkipReplayValue. COND_Never is omitted because it is rejected by the parser.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageNetworkingConditionsActor : AActor
@@ -2153,6 +2178,7 @@ class ACoverageNetworkingConditionsActor : AActor
 /**
  * @begin replication-metadata-static-surface
  * @summary Static replication surface with ReplicatedUsing and conditions. Defaults are UnconditionalValue 1 through CustomValue 8. OnRep_TrackedValue is a no-op.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageNetworkingStaticReplicationActor : AActor
@@ -2242,6 +2268,7 @@ class ACoverageNetworkingStaticReplicationActor : AActor
 /**
  * @begin rpc-metadata-flags
  * @summary Server, Client and NetMulticast plus WithValidation metadata. The companion validate returns true. default SetReplicates(true) is part of the surface.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageNetworkingRPCActor : AActor
@@ -2321,6 +2348,7 @@ class ACoverageNetworkingRPCActor : AActor
 /**
  * @begin rpc-specifier-flags-are-exclusive-static-metadata
  * @summary Server, Client and NetMulticast specifiers are exclusive flags. Validate(0) is true and Validate(-1) is false.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageNetworkingRPCSpecifierActor : AActor
@@ -2389,6 +2417,7 @@ class ACoverageNetworkingRPCSpecifierActor : AActor
 /**
  * @begin rpc-validation-signature-metadata
  * @summary The WithValidation companion shares the RPC parameter list. Validate(0, 0.0, ZeroVector, live Target) is true. Damage < 0, Scale < 0 or a null Target is false.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageNetworkingRPCValidationSignatureActor : AActor
@@ -2450,6 +2479,7 @@ class ACoverageNetworkingRPCValidationSignatureActor : AActor
 /**
  * @begin specifier-string-metadata-round-trip
  * @summary Specifier strings keep commas and escaped quotes on the class, property and function. Compute returns 7 independently of Count, which defaults to 0.
+ * @topic Deferred
  */
 UCLASS(meta=(DisplayName="Alpha, Beta", ToolTip="He said \"Hi\""))
 class USpecifierCarrier : UObject
@@ -2514,6 +2544,7 @@ class USpecifierCarrier : UObject
 /**
  * @begin ue-log-macros
  * @summary Print, PrintWarning and PrintError stand in for UE_LOG. BeginPlay emits the formatted Print line with Count 10, PlayerName Hero, Score 1500.75 and Winner true.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class AUELogTestActor : AActor
@@ -2562,6 +2593,7 @@ class AUELogTestActor : AActor
 /**
  * @begin ui-min-max-meta
  * @summary UIMin and UIMax metadata, including a combined Clamp plus UI range. C++ reflects the meta keys on FProperty. The observers cover the declared defaults, a zero write and copy independence.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageMetaUIRangeActor : AActor
@@ -2715,6 +2747,7 @@ class ACoverageMetaUnitsActor : AActor
 /**
  * @begin valid-root-and-attached-scene-components-publish-metadata
  * @summary RootComponent plus Attach=RootScene default components. RootScene is the root and Billboard attaches to it. Keep RootScene and Billboard names.
+ * @topic Deferred
  */
 UCLASS()
 class AComponentVerifyClassValidActor : AActor

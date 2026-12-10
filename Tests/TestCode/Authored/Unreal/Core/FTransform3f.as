@@ -1,6 +1,6 @@
 /**
  * @summary FTransform3f host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, TransformsAndMatrices, GameTest, JIT
  */
 
 /**
@@ -27,6 +27,7 @@ bool ObserveSurface001Nominal()
 /**
  * @begin ftransform3f-constructors-copy-translation
  * @summary FTransform3f constructors: copy, translation, quat, rotator, axes, FTransform conversion.
+ * @topic Deferred
  */
 // world axes plus translation, FTransform conversion,
 
@@ -281,6 +282,7 @@ bool ObserveInverseTransformVectorNoScaleNominal()
 /**
  * @begin transform-rotation
  * @summary receiver.
+ * @topic Deferred
  */
 // Equals ignores scale. Rotator of yaw
 
@@ -296,6 +298,7 @@ bool ObserveTransformRotationNominal()
 /**
  * @begin inverse-transform-rotation
  * @summary receiver.
+ * @topic Deferred
  */
 // Equals ignores scale. Rotator of yaw
 
@@ -390,6 +393,7 @@ bool ObserveConcatenateRotationNominal()
 /**
  * @begin init-from-string
  * @summary receiver.
+ * @topic Deferred
  */
 // Equals ignores scale. Rotator of yaw
 
@@ -603,6 +607,7 @@ bool ObserveValueNominal()
 /**
  * @begin ftransform3f-identity-zero-translation
  * @summary FTransform3f::Identity: zero translation, identity rotation, unit scale.
+ * @topic Deferred
  */
 //
 
@@ -802,6 +807,7 @@ bool ObserveGetScale3DNominal()
 /**
  * @begin get-rotation
  * @summary Boundary/ownership: Accessors return copies and do not mutate the transform.
+ * @topic Deferred
  */
 bool ObserveGetRotationNominal()
 {

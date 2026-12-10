@@ -1,6 +1,6 @@
 /**
  * @summary TObjectPtr without a template argument is rejected.
- * @topic Containers, TObjectPtr, GameHost, CompileFail
+ * @topic Containers, TObjectPtr, GameTest, CompileFail
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Reads compiled UNiagaraScript VM bytecode instruction counts and GPU compute shader register counts against VFX budgets.
- * @topic CodeMode, EditorHost, Editor, Niagara, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
+ * @topic CodeMode, EditorTest, Editor, Niagara, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AnimAudioNiagara
  */
 
 /**

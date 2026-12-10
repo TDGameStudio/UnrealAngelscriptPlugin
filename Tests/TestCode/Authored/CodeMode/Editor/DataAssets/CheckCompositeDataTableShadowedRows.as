@@ -1,6 +1,6 @@
 /**
  * @summary Audits UCompositeDataTable parent stacks to detect duplicate row keys silently shadowed by higher-priority parent tables.
- * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataTableAuthoring
+ * @topic CodeMode, EditorTest, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataTableAuthoring
  */
 
 /**

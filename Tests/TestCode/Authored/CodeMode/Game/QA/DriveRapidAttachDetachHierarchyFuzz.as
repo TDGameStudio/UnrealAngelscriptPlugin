@@ -1,6 +1,6 @@
 /**
  * @summary Fuzz rapid AttachToActor and DetachFromActor hierarchy cycles on spawned test actors to verify finite transforms and zero orphaned attachments.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SoakStress
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SoakStress
  */
 
 /**

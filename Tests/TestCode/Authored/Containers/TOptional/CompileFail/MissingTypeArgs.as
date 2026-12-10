@@ -1,6 +1,6 @@
 /**
  * @summary TOptional without a template argument is rejected.
- * @topic Containers, TOptional, GameHost, CompileFail
+ * @topic Containers, TOptional, GameTest, CompileFail
  */
 
 /**

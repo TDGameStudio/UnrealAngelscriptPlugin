@@ -1,6 +1,6 @@
 /**
  * @summary Adds a UMovieSceneFadeTrack to a LevelSequence with a 36-frame opening fade-in from black and a 48-frame closing fade-out with audio attenuation.
- * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Builds a flat adjacency graph of UBTTask_RunBehavior subtree references and detects circular UBehaviorTree dependencies via iterative 3-color DFS.
- * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BehaviorTreeInspect
+ * @topic CodeMode, EditorTest, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BehaviorTreeInspect
  */
 
 /**

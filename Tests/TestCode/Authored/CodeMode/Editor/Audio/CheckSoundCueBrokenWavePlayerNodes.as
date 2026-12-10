@@ -1,6 +1,6 @@
 /**
  * @summary Audits SoundCue node graphs for WavePlayer nodes with null or unresolved SoundWave references.
- * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara, Cap:ClangAutoBind
  */
 
 /**

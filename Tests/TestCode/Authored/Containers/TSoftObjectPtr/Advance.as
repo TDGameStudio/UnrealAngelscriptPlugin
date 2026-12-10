@@ -1,6 +1,6 @@
 /**
  * @summary Composite TSoftObjectPtr lifecycle sequence scenarios.
- * @topic Containers, TSoftObjectPtr, GameHost, Advance, UObject
+ * @topic Containers, TSoftObjectPtr, GameTest, Advance, UObject
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Mutating a TSet passed by value is rejected.
- * @topic Containers, TSet, GameHost, CompileFail
+ * @topic Containers, TSet, GameTest, CompileFail
  */
 
 /**

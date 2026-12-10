@@ -1,6 +1,6 @@
 /**
  * @summary Statements compile-error row mapping, bCompileOnly dry-run non-execution, and runtime Throw exception row mapping.
- * @topic CodeMode, GameHost, Shared, CodeModeBind
+ * @topic CodeMode, GameTest, Shared, CodeModeBind
  */
 
 /**

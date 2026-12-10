@@ -1,11 +1,12 @@
 /**
  * @summary Foreach over a script iterable using the opFor protocol.
- * @topic Language, ControlFlow, CoreHost, Positive, JIT
+ * @topic Language, ControlFlow, JIT
  */
 
 /**
  * @begin foreach
  * @summary Complete opForBegin/opForEnd/opForNext/opForValue range and a summing foreach.
+ * @topic RuntimeTest, Deferred
  */
 struct FIntRange
 {
@@ -50,6 +51,7 @@ int ForeachSum()
 /**
  * @begin foreach-break-continue
  * @summary Foreach that skips the first value and breaks on a negative sentinel.
+ * @topic RuntimeTest, Deferred
  */
 struct FIntRange
 {
@@ -104,6 +106,7 @@ int ForeachBreakContinue()
 /**
  * @begin foreach-container-mutation
  * @summary Foreach that writes through opForValue references into stored elements.
+ * @topic RuntimeTest, Deferred
  */
 struct FMutableRange
 {
@@ -159,6 +162,7 @@ int ForeachMutate()
 /**
  * @begin foreach-value-reference
  * @summary Value, reference, and const-reference foreach variables over one range.
+ * @topic RuntimeTest, Deferred
  */
 struct FMutableRange
 {
@@ -234,6 +238,7 @@ int ForeachByConstReference(FMutableRange Values)
 /**
  * @begin foreach-empty-range
  * @summary Foreach over an empty opFor range visits nothing.
+ * @topic RuntimeTest, Deferred
  */
 struct FEmptyRange
 {
@@ -273,6 +278,7 @@ int ForeachEmpty()
 /**
  * @begin foreach-identifier
  * @summary foreach is an ordinary identifier, not a reserved keyword.
+ * @topic CoreTest
  */
 int ForeachIdentifier()
 {

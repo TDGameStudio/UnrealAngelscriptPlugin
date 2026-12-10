@@ -1,11 +1,12 @@
 /**
  * @summary Ordinary, escaped, concatenated, and live heredoc string literals.
- * @topic Language, Syntax, CoreHost, Positive, JIT
+ * @topic Language, Syntax, JIT
  */
 
 /**
  * @begin string-literal-assignment
  * @summary A string local assigned from a quoted literal.
+ * @topic CoreTest
  */
 string Literal()
 {
@@ -17,6 +18,7 @@ string Literal()
 /**
  * @begin empty-string-literal
  * @summary An empty quoted string assigned to a local.
+ * @topic RuntimeTest, Deferred
  */
 string Empty()
 {
@@ -28,6 +30,7 @@ string Empty()
 /**
  * @begin string-escape-sequences
  * @summary Newline, tab, quote, and backslash escapes in a quoted string.
+ * @topic CoreTest
  */
 string Escapes()
 {
@@ -38,6 +41,7 @@ string Escapes()
 /**
  * @begin string-concat-in-declaration
  * @summary Adjacent quoted strings joined with plus in a declaration.
+ * @topic CoreTest
  */
 string Combined()
 {
@@ -49,6 +53,7 @@ string Combined()
 /**
  * @begin heredoc-string-literal
  * @summary A live triple-quoted heredoc assigned to a string local.
+ * @topic CoreTest
  */
 string Heredoc()
 {

@@ -1,6 +1,6 @@
 /**
  * @summary Ensures architectural static meshes have a dedicated second UV channel for baked lightmaps by adding and projecting UV channel 1 when missing.
- * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MeshPipeline
+ * @topic CodeMode, EditorTest, Editor, Meshes, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MeshPipeline
  */
 
 /**

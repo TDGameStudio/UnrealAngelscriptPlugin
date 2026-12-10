@@ -1,6 +1,6 @@
 /**
  * @summary FullSource-mode evaluation with FString Main() structured returns, local pure helpers, FTransform/FRotator/FLinearColor, and void Main() with CodeMode::SetResultJson.
- * @topic CodeMode, GameHost, Shared, CodeModeBind
+ * @topic CodeMode, GameTest, Shared, CodeModeBind
  */
 
 /**

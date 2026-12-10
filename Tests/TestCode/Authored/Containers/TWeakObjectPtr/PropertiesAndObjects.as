@@ -1,6 +1,6 @@
 /**
  * @summary TWeakObjectPtr UPROPERTY, cycle breaking, and garbage-collection invalidation tests.
- * @topic Containers, TWeakObjectPtr, GameHost, Positive, UObject, Properties
+ * @topic Containers, TWeakObjectPtr, GameTest, UObject, Properties
  */
 
 /**

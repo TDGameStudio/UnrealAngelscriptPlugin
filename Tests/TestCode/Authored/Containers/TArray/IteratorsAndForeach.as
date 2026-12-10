@@ -1,6 +1,6 @@
 /**
  * @summary Pure value TArray iterator and range-based for loop tests.
- * @topic Containers, TArray, GameHost, Positive, JIT, IteratorsAndForeach
+ * @topic Containers, TArray, GameTest, JIT, IteratorsAndForeach
  */
 
 /**

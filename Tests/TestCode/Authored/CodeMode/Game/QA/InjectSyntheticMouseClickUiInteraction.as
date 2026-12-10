@@ -1,6 +1,6 @@
 /**
  * @summary Inject synthetic mouse hover and click events via InputDebug::SimulateMouseClick across HUD viewport coordinates and verify UI interaction responsiveness.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:SyntheticInput
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:SyntheticInput
  */
 
 /**

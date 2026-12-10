@@ -1,6 +1,6 @@
 /**
  * @summary Compile-fail cases for NamedArguments.
- * @topic Language, Syntax, CoreHost, CompileFail
+ * @topic Language, Syntax, CoreTest, CompileFail
  */
 
 /**

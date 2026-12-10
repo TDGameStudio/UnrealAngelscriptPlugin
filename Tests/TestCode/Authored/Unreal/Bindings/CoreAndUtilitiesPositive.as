@@ -1,11 +1,12 @@
 /**
  * @summary Migrated unique Bindings CoreAndUtilitiesPositive scenarios (9 cases).
- * @topic Unreal, Bindings, GameHost, Positive
+ * @topic Unreal, Bindings, GameTest
  */
 
 /**
  * @begin core-globals-queries-01
  * @summary Observe Unreal process-mode globals for commandlet detection.
+ * @topic Deferred
  */
 // bool IsRunningDLCCookCommandlet(); UClass GetRunningCommandletClass();
 // Inputs: Runner-supplied expected commandlet flags for the current process.
@@ -51,6 +52,7 @@ namespace TS_CoreGlobals_Queries_01
 /**
  * @begin debugging-behavior-01
  * @summary Observe DebugBreak, ensure/ensureAlways return values, and throw as the diagnostic failure path.
+ * @topic Deferred
  */
 // bool ensure(bool Condition);
 // bool ensure(bool Condition, const FString& Message);
@@ -233,6 +235,7 @@ namespace TS_FBox_Queries_01
 /**
  * @begin f-math-mutation-and-lifecycle-01
  * @summary Observe closest-point projection onto a finite segment and onto the unbounded line through the same endpoints.
+ * @topic Deferred
  */
 // (15,5,0); a repeated call of the same arguments.
 // Expected observations: Interior closest point is (5,0,0). Finite segment
@@ -272,6 +275,7 @@ namespace TS_FMath_MutationAndLifecycle_01
 /**
  * @begin f-string-table-registry-behavior-01
  * @summary Observe runtime string-table creation, optional file loads, key mutation, metadata, and LOCTABLE lookup.
+ * @topic Deferred
  */
 // void LOCTABLE_FROMFILE_ENGINE(...); void LOCTABLE_FROMFILE_GAME(...);
 // void LOCTABLE_SETSTRING(...); void LOCTABLE_SETMETA(...);
@@ -341,6 +345,7 @@ namespace TS_FStringTableRegistry_Behavior_01
 /**
  * @begin logging-behavior-01
  * @summary Observe default-category Log/Error/Warning families and their Condition-gated If variants. Each function returns that the message text is unchanged after the void call.
+ * @topic Deferred
  */
 // void LogDisplay(const FString& Text); void Error(const FString& Text);
 // void Warning(const FString& Text); void LogIf(bool Condition, const FString& Text);
@@ -452,6 +457,7 @@ namespace TS_Logging_Behavior_01
 /**
  * @begin logging-behavior-02
  * @summary Observe named-category Log/Error/Warning families and If variants.
+ * @topic Deferred
  */
 // Each function returns that CategoryName and Text are unchanged after the
 // void call.
@@ -575,6 +581,7 @@ namespace TS_Logging_Behavior_02
 /**
  * @begin logging-namespace-and-global-functions-01
  * @summary Observe world/on-screen print helpers, including default-argument omission and null WorldContext. Each function returns that Text is unchanged after the void call.
+ * @topic Deferred
  */
 // void PrintFromObject(const UObject WorldContextObject, const FString& Text, float32 Duration = 0.f, FLinearColor Color = FLinearColor::LucBlue);
 // void PrintToScreen(const FString& Text, float32 Duration = 0.f, FLinearColor Color = FLinearColor::LucBlue);

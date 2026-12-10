@@ -1,6 +1,6 @@
 /**
  * @summary Gates active changelist Material and MaterialInstance assets against base-pass shader instruction and texture sampler ceilings.
- * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:MeshDescription, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:MeshDescription, Cap:ClangAutoBind
  */
 
 /**

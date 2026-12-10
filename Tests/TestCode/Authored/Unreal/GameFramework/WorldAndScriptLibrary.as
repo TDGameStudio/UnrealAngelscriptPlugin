@@ -1,6 +1,6 @@
 /**
  * @summary Verify AngelscriptScriptLibrary global initializer introspection, FQualifiedFrameTime::AsSeconds mixin, and UGameMapsSettings queries.
- * @topic Unreal, GameFramework, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, GameFramework, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

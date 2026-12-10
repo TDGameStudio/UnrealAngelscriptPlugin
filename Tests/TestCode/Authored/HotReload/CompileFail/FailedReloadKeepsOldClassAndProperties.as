@@ -1,12 +1,11 @@
 /**
  * @summary HotReload VersionPair Before. Last-good class before broken full reload.
- * @topic HotReload, GameHost
+ * @topic HotReload, GameTest
  */
 
 /**
  * @begin root
  * @summary HotReload VersionPair Before. Last-good class before broken full reload.
- * @topic Positive
  */
 // Retained after failed After: UClass identity; Value default 7; no PollutedValue.
 // Replaced in After (rejected): Value=99; PollutedValue=13; GetMissingValue.

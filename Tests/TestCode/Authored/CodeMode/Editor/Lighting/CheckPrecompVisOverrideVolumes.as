@@ -1,6 +1,6 @@
 /**
  * @summary Audits PrecomputedVisibilityOverrideVolume actors for empty override lists, stale null references, and conflicting visibility rules.
- * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:LightingBake
+ * @topic CodeMode, EditorTest, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:LightingBake
  */
 
 /**

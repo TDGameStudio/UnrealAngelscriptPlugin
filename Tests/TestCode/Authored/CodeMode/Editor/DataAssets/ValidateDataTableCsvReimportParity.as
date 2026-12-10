@@ -1,6 +1,6 @@
 /**
  * @summary Audits parity between UDataTable asset contents and their source CSV import files to catch unsynced editor edits.
- * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataTableAuthoring
+ * @topic CodeMode, EditorTest, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataTableAuthoring
  */
 
 /**

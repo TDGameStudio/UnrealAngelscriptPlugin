@@ -1,6 +1,6 @@
 /**
  * @summary Runs a three-stage FAngelscriptApiSearch chain from CharacterMovement classes to methods and properties to cross-reference getters.
- * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ApiSearch
+ * @topic CodeMode, GameTest, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ApiSearch
  */
 
 /**

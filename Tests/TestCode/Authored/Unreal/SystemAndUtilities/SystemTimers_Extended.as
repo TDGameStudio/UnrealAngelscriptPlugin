@@ -1,6 +1,6 @@
 /**
  * @summary Extended SystemTimers host API coverage.
- * @topic Unreal, SystemAndUtilities, GameHost, Positive
+ * @topic Unreal, SystemAndUtilities, GameTest
  */
 
 /**

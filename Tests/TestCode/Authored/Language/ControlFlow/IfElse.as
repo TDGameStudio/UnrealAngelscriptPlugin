@@ -1,6 +1,6 @@
 /**
  * @summary If-else and else-if ladder forms.
- * @topic Language, ControlFlow, CoreHost, Positive, JIT
+ * @topic Language, ControlFlow, CoreTest, JIT
  */
 
 /**

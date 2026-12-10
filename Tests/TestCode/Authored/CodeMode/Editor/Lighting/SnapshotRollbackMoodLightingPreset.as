@@ -1,6 +1,6 @@
 /**
  * @summary Snapshots current world lighting and post-process state into CodeMode session storage and supports verified rollback after mood preset trials.
- * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:EditorWorkflow
+ * @topic CodeMode, EditorTest, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:EditorWorkflow
  */
 
 /**

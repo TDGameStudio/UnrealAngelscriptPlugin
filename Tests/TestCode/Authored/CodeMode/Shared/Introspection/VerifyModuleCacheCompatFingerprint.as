@@ -1,6 +1,6 @@
 /**
  * @summary Inspects ModuleCache.aspack artifact headers to detect format version drift, compression mismatches, and compat fingerprint invalidations.
- * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ModuleCache, Cap:ClangAutoBind
+ * @topic CodeMode, GameTest, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ModuleCache, Cap:ClangAutoBind
  */
 
 /**

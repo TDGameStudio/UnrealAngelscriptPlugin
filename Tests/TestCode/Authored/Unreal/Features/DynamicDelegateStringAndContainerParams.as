@@ -1,6 +1,6 @@
 /**
  * @summary Dynamic delegates passing FString, FName, UENUM, TArray, TMap, and UObject parameters.
- * @topic Unreal, Features, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, Features, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

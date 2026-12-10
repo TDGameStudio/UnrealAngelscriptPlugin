@@ -1,6 +1,6 @@
 /**
  * @summary Negative declaration diagnostics for removed keywords and malformed DECLARE_* delegate forms.
- * @topic Language, Delegate, CoreHost, CompileFail
+ * @topic Language, Delegate, CoreTest, CompileFail
  */
 
 /**

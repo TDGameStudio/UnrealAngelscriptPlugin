@@ -1,11 +1,12 @@
 /**
  * @summary Subsystems host API observes merged from Bindings leftovers.
- * @topic Unreal, Subsystems, GameHost, Positive
+ * @topic Unreal, Subsystems, GameTest
  */
 
 /**
  * @begin get-engine-subsystem
  * @summary destroy them.
+ * @topic Deferred
  */
 // destroy them. Editor-
 // only Get() forms exist only for editor scripts.
@@ -112,6 +113,7 @@ bool ObserveGetLocalPlayerSubsystemFromPlayerControllerNominal()
 /**
  * @begin get
  * @summary destroy them.
+ * @topic Deferred
  */
 // destroy them. Editor-
 

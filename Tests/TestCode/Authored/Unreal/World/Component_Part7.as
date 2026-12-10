@@ -1,11 +1,12 @@
 /**
  * @summary Component fixture suite part 7 split from Component.as.
- * @topic Unreal, World, GameHost, Positive
+ * @topic Unreal, World, GameTest
  */
 
 /**
  * @begin timer-component-callbacks-run-on-owner-world
  * @summary A timer owned by a component, driven and snapshotted from the owning actor. The CSV NegativeDiagnostic label is a heuristic: C++ compiles this and verifies the flags by path after a pause and snapshot, so this is a value.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class UCoverageTimerRuntimeComponent : UActorComponent
@@ -157,6 +158,7 @@ class ACoverageTimerComponentOwnerActor : AActor
 /**
  * @begin timer-destroyed-component-stops-callbacks
  * @summary A component that owns a timer, destroyed to confirm its callbacks stop. C++ verifies the active flag before the destroy and the destroyed flag afterwards. The observers cover the declared defaults and copy independence.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class UCoverageTimerDestroyableComponent : UActorComponent

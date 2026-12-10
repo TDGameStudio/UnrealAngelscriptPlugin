@@ -1,6 +1,6 @@
 /**
  * @summary Cross-check quest reward DataTable row identifiers against the master item DataTable to ensure all quest rewards reference valid items.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DataTables
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DataTables
  */
 
 /**

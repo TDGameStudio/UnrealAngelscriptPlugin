@@ -1,6 +1,6 @@
 /**
  * @summary Pure composite TMap invariant scenarios (10 scenarios across 6 suites, JIT-eligible).
- * @topic Containers, TMap, GameHost, Advance, JIT
+ * @topic Containers, TMap, GameTest, Advance, JIT
  */
 
 /**

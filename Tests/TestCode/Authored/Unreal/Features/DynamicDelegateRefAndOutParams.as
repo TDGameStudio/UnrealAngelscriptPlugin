@@ -1,6 +1,6 @@
 /**
  * @summary Dynamic delegates with const-ref and mutable inout reference parameters.
- * @topic Unreal, Features, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, Features, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

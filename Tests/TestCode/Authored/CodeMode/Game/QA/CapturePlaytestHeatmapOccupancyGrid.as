@@ -1,6 +1,6 @@
 /**
  * @summary Quantize active pawns and characters into a 2D spatial heatmap grid to identify playtest density hotspots and export JSON occupancy telemetry.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:TelemetryProbe
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:TelemetryProbe
  */
 
 /**

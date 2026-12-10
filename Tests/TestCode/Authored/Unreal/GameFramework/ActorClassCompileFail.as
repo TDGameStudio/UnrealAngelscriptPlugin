@@ -1,6 +1,6 @@
 /**
  * @summary UCLASS actor declaration forms that do not compile.
- * @topic Unreal, GameFramework, GameHost, CompileFail
+ * @topic Unreal, GameFramework, GameTest, CompileFail
  */
 
 /**

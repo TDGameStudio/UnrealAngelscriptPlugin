@@ -1,6 +1,6 @@
 /**
  * @summary Verify AngelscriptComponentLibrary ScriptMixin methods for USceneComponent relative/world quaternion transforms, attachment, and bounds.
- * @topic Unreal, GameFramework, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, GameFramework, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

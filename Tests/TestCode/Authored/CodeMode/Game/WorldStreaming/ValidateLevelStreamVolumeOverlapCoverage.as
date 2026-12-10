@@ -1,6 +1,6 @@
 /**
  * @summary Audits runtime ALevelStreamingVolume actors for disabled states, degenerate brush bounds, and active pawn overlap coverage.
- * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:LevelStreaming
+ * @topic CodeMode, GameTest, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:LevelStreaming
  */
 
 /**

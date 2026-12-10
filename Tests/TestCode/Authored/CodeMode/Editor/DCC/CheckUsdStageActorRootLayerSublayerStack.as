@@ -1,6 +1,6 @@
 /**
  * @summary Audits AUsdStageActor instances in the current level for missing root layers, deep sublayer stacks, muted layers, and unresolved external references.
- * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AssetRegistryTags
+ * @topic CodeMode, EditorTest, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AssetRegistryTags
  */
 
 /**

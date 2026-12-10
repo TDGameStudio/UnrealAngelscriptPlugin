@@ -1,6 +1,6 @@
 /**
  * @summary HotReload VersionPair Before. Literal asset full-reload V1.
- * @topic HotReload, GameHost, Positive
+ * @topic HotReload, GameTest
  */
 
 /**

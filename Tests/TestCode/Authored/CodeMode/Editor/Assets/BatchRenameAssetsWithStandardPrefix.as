@@ -1,6 +1,6 @@
 /**
  * @summary Batch-renames staged StaticMesh, Texture2D, and MaterialInstanceConstant assets missing standard Unreal prefixes via UEditorAssetSubsystem.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
 
 /**

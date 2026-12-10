@@ -1,6 +1,6 @@
 /**
  * @summary Audit active UAudioComponent voice counts across the runtime world, grouping playing sounds by asset path and flagging budget spikes.
- * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AudioRuntime
+ * @topic CodeMode, GameTest, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AudioRuntime
  */
 
 /**

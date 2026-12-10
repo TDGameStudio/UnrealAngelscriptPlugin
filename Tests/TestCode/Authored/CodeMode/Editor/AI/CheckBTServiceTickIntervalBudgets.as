@@ -1,6 +1,6 @@
 /**
  * @summary Audits UBTService tick intervals and random deviations across UBehaviorTree assets to catch sub-100ms CPU spikes and unjittered ticks.
- * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BehaviorTreeInspect
+ * @topic CodeMode, EditorTest, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BehaviorTreeInspect
  */
 
 /**

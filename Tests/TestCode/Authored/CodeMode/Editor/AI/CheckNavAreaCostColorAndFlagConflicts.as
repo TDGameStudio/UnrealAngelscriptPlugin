@@ -1,6 +1,6 @@
 /**
  * @summary Audits all UNavArea native and Blueprint subclasses for duplicate DrawColor values, non-positive DefaultCost, and AreaFlags conflicts.
- * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:NavigationInspect
+ * @topic CodeMode, EditorTest, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:NavigationInspect
  */
 
 /**

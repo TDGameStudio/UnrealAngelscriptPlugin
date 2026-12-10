@@ -1,6 +1,6 @@
 /**
  * @summary Verify APlayerState, AGameStateBase, AGameState, and AGameMode match state APIs in a headless world.
- * @topic Unreal, GameFramework, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, GameFramework, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary TArray requires a subtype argument.
- * @topic Containers, TArray, GameHost, CompileFail
+ * @topic Containers, TArray, GameTest, CompileFail
  */
 
 /**

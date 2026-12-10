@@ -1,6 +1,6 @@
 /**
  * @summary Filters the active GEditor actor selection to retain only movable static mesh actors and updates the selection set cleanly.
- * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:EditorActor
+ * @topic CodeMode, EditorTest, Editor, EditorTools, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:EditorActor
  */
 
 /**

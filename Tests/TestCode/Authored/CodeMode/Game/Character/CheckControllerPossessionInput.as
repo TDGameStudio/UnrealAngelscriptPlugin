@@ -1,6 +1,6 @@
 /**
  * @summary Audit live APlayerController instances for missing pawn possession, disabled input, cursor lock state, and camera manager validity.
- * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:GameplayFramework
+ * @topic CodeMode, GameTest, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:GameplayFramework
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Validates a stored SessionId schema version tag and performs a safe reset fallback when stale session state is detected.
- * @topic CodeMode, GameHost, Shared, Session, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionScratchpad
+ * @topic CodeMode, GameTest, Shared, Session, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionScratchpad
  */
 
 /**

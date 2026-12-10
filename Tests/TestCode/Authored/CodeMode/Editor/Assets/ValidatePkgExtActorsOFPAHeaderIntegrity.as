@@ -1,6 +1,6 @@
 /**
  * @summary Uses FPackageReader on One-File-Per-Actor (__ExternalActors__) packages to verify PKG_ContainsMapData flags and detect orphaned external actor files whose owning map is missing.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PackageReader
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PackageReader
  */
 
 /**

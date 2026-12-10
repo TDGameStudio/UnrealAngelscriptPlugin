@@ -1,6 +1,6 @@
 /**
  * @summary Measures UObject outer-chain nesting depth and instanced subobject counts inside package export tables to flag deep graphs that slow FLinkerLoad::CreateExport.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:SerializationMemory
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:SerializationMemory
  */
 
 /**

@@ -1,12 +1,11 @@
 /**
  * @summary Failed soft reload must keep last-good code. Root GetValue returns 5; broken-type does not compile; live result stays 5.
- * @topic HotReload, GameHost
+ * @topic HotReload, GameTest
  */
 
 /**
  * @begin root
  * @summary Last-good GetValue returns 5 before broken soft reload.
- * @topic Positive
  */
 UCLASS()
 class UHotReloadFailureKeepsOldCode : UObject

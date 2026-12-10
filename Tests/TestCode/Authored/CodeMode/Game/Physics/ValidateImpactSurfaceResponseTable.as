@@ -1,6 +1,6 @@
 /**
  * @summary Audits active PhysicalMaterial surface types against runtime impact audio and decal response tables to catch silent bullet impacts.
- * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PhysicalSurface
+ * @topic CodeMode, GameTest, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PhysicalSurface
  */
 
 /**

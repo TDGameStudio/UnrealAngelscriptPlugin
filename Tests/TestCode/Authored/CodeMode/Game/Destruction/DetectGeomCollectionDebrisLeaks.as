@@ -1,6 +1,6 @@
 /**
  * @summary Detects fractured Chaos GeometryCollection debris shards that exceed maximum lifetime budgets and leak solver particles over long sessions.
- * @topic CodeMode, GameHost, Game, Destruction, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosDestruction
+ * @topic CodeMode, GameTest, Game, Destruction, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosDestruction
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Resolving an empty FSoftObjectPath returns nullptr and fails strict check.
- * @topic Containers, SoftObjectPath, GameHost, RuntimeFail
+ * @topic Containers, SoftObjectPath, GameTest, RuntimeFail
  */
 
 /**

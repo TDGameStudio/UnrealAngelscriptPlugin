@@ -1,6 +1,6 @@
 /**
  * @summary Build a structured runtime QA pass/fail report, write it to disk via FFileHelper::SaveStringToFile, read it back, and verify byte-exact integrity.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:TelemetryProbe
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:TelemetryProbe
  */
 
 /**

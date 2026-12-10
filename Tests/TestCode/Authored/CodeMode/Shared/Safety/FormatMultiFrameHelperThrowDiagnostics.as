@@ -1,6 +1,6 @@
 /**
  * @summary Verifies multi-frame AngelScript callstack capture when a nested FullSource helper invokes Throw on invariant failure.
- * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecutionException, CodeModeNegative, Cap:ExceptionDiagnostics
+ * @topic CodeMode, GameTest, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecutionException, CodeModeNegative, Cap:ExceptionDiagnostics
  */
 
 /**

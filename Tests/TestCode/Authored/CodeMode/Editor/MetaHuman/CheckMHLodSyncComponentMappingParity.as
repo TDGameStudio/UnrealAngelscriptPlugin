@@ -1,6 +1,6 @@
 /**
  * @summary Audits ULODSyncComponent component lists and custom LOD mappings across MetaHuman actors to prevent face, body, and hair LOD desync.
- * @topic CodeMode, EditorHost, Editor, MetaHuman, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MetaHumanRigLogic
+ * @topic CodeMode, EditorTest, Editor, MetaHuman, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MetaHumanRigLogic
  */
 
 /**

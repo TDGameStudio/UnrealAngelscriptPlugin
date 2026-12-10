@@ -1,6 +1,6 @@
 /**
  * @summary Evaluates every asset queued in /Game/RetirementQueue/ using UEditorAssetSubsystem::FindPackageReferencersForAsset to separate safe deletions from blocked assets.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
 
 /**

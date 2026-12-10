@@ -1,6 +1,6 @@
 /**
  * @summary Verifies UEditorLoadingSavingSettings autosave interval, backup retention, and auto-reimport flags against studio baseline preferences.
- * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:FPropertyBridge, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:FPropertyBridge, Cap:ClangAutoBind
  */
 
 /**

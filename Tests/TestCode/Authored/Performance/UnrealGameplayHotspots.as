@@ -1,6 +1,6 @@
 /**
  * @summary Performance benchmark: Real-world Unreal gameplay hotspots (TArray foreach/sort, TMap large lookup, FTransform/FQuat chain, f-string, TWeakObjectPtr).
- * @topic Performance, GameHost, Benchmark
+ * @topic Performance, GameTest, Benchmark
  */
 
 /**

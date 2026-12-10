@@ -1,6 +1,6 @@
 /**
  * @summary Audits placed static mesh components in the current level for excessive lightmap resolution overrides relative to world-space bounds.
- * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:MeshPipeline
+ * @topic CodeMode, EditorTest, Editor, Meshes, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:MeshPipeline
  */
 
 /**

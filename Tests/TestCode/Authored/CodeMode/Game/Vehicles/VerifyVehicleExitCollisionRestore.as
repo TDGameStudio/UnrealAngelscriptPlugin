@@ -1,6 +1,6 @@
 /**
  * @summary Verifies that dismounted characters have capsule collision and CharacterMovement properly re-enabled after exiting a vehicle or mount.
- * @topic CodeMode, GameHost, Game, Vehicles, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:CollisionTrace
+ * @topic CodeMode, GameTest, Game, Vehicles, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:CollisionTrace
  */
 
 /**

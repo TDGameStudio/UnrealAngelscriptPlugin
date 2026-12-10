@@ -1,6 +1,6 @@
 /**
  * @summary Verifies that CodeMode::SetResultJson establishes the canonical structured result alongside interleaved CodeMode::Emit lines.
- * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ResultChannelPrecedence
+ * @topic CodeMode, GameTest, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ResultChannelPrecedence
  */
 
 /**

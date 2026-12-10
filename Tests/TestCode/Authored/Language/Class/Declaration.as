@@ -1,6 +1,6 @@
 /**
  * @summary Empty class declaration forms.
- * @topic Language, Class, CoreHost, Positive, JIT
+ * @topic Language, Class, CoreTest, JIT
  */
 
 /**

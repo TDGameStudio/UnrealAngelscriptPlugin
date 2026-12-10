@@ -1,6 +1,6 @@
 /**
  * @summary Walks PCG graph reachability from Output nodes to identify orphaned dead branches, disabled nodes, and left-on debug overlays.
- * @topic CodeMode, EditorHost, Editor, PCG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PCGGraph
+ * @topic CodeMode, EditorTest, Editor, PCG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PCGGraph
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary HotReload VersionPair Version_01. Provider struct Value=1.
- * @topic HotReload, GameHost, Positive, MultiModule
+ * @topic HotReload, GameTest, MultiModule
  */
 
 /**

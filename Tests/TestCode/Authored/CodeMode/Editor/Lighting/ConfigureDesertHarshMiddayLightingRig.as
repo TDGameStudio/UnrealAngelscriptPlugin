@@ -1,6 +1,6 @@
 /**
  * @summary Configures a harsh desert midday lighting rig with steep high-lux sun, warm dust haze fog, and high-EV exposure compensation.
- * @topic CodeMode, EditorHost, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:EditorLevelEditing
+ * @topic CodeMode, EditorTest, Editor, Lighting, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:EditorLevelEditing
  */
 
 /**

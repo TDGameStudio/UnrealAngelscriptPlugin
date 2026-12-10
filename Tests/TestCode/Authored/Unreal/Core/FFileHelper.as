@@ -1,11 +1,12 @@
 /**
  * @summary FFileHelper host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive
+ * @topic Unreal, CoreStructs, PlatformAndIO, GameTest
  */
 
 /**
  * @begin append-replaces-uint32-none
  * @summary Append replaces, uint32(None) is 0, named flags differ from None.
+ * @topic Deferred
  */
 bool ObserveSurface001Nominal()
 {
@@ -27,6 +28,7 @@ bool ObserveSurface001Nominal()
 /**
  * @begin oracle-copy-equals-none
  * @summary Oracle: copy equals None, assignment to AllowWrite replaces, uint32(None) is 0.
+ * @topic Deferred
  */
 bool ObserveSurface002Nominal()
 {
@@ -45,6 +47,7 @@ bool ObserveSurface002Nominal()
 /**
  * @begin FFileHelper-ConstructionAndAssignment_01-oracle-copy-equals-none
  * @summary Oracle: copy equals None, assignment to EnableVerify replaces, ErrorMissingHash is distinct.
+ * @topic Deferred
  */
 bool ObserveSurface003Nominal()
 {
@@ -61,6 +64,7 @@ bool ObserveSurface003Nominal()
 /**
  * @begin forceutf8-replaces-named-encodings
  * @summary ForceUTF8 replaces, named encodings are distinct.
+ * @topic Deferred
  */
 bool ObserveSurface004Nominal()
 {
@@ -79,6 +83,7 @@ bool ObserveSurface004Nominal()
 /**
  * @begin load-file-to-string
  * @summary Verify FFileHelper load file to string behavior.
+ * @topic Deferred
  */
 bool ObserveLoadFileToStringNominal()
 {
@@ -101,6 +106,7 @@ bool ObserveLoadFileToStringNominal()
 /**
  * @begin save-string-to-file
  * @summary Verify FFileHelper save string to file behavior.
+ * @topic Deferred
  */
 bool ObserveSaveStringToFileNominal()
 {

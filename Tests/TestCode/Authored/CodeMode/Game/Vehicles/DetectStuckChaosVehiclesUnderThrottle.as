@@ -1,6 +1,6 @@
 /**
  * @summary Detects Chaos Vehicles wedged against level geometry by correlating sustained throttle input with near-zero forward displacement.
- * @topic CodeMode, GameHost, Game, Vehicles, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosVehicles
+ * @topic CodeMode, GameTest, Game, Vehicles, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosVehicles
  */
 
 /**

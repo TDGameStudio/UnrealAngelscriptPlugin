@@ -1,6 +1,6 @@
 /**
  * @summary Rebuilds AssetBundle metadata on UPrimaryDataAsset packages and refreshes the UAssetManager primary asset directory.
- * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AssetManagerInspect
+ * @topic CodeMode, EditorTest, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AssetManagerInspect
  */
 
 /**

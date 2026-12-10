@@ -1,6 +1,6 @@
 /**
  * @summary Audits runtime directional light pitch angles against intensity and shadow casting to detect Time-of-Day below-horizon sun lighting leaks.
- * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:LightingAndVolumes
+ * @topic CodeMode, GameTest, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:LightingAndVolumes
  */
 
 /**

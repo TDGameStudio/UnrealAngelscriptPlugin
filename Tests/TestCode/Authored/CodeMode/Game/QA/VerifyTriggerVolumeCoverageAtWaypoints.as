@@ -1,6 +1,6 @@
 /**
  * @summary Sweep PlaytestPOI waypoints against world trigger volumes to verify progression triggers generate overlaps and cover intended patrol points.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PlaytestPatrol
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PlaytestPatrol
  */
 
 /**

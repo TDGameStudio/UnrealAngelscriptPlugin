@@ -1,11 +1,12 @@
 /**
  * @summary UPackage host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreUObject, GameHost, Positive
+ * @topic Unreal, CoreUObject, GameTest
  */
 
 /**
  * @begin is-dirty
  * @summary is borrowed from the engine.
+ * @topic Deferred
  */
 bool ObserveIsDirtyNominal(UPackage Package, UObject Marker)
 {

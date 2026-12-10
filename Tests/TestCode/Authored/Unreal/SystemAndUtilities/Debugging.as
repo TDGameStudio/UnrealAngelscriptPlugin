@@ -1,11 +1,12 @@
 /**
  * @summary Debugging host API observes merged from Bindings leftovers.
- * @topic Unreal, SystemAndUtilities, GameHost, Positive
+ * @topic Unreal, SystemAndUtilities, GameTest
  */
 
 /**
  * @begin ensure
  * @summary failure.
+ * @topic Deferred
  */
 //
 
@@ -22,6 +23,7 @@ bool ObserveEnsureNominal()
 /**
  * @begin ensure-always
  * @summary failure.
+ * @topic Deferred
  */
 //
 

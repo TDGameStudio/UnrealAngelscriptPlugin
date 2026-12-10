@@ -1,11 +1,12 @@
 /**
  * @summary World streaming access and null guards.
- * @topic Unreal, World, GameHost, Positive
+ * @topic Unreal, World, GameTest
  */
 
 /**
  * @begin world-streaming-access
  * @summary Streaming-level access through a UWorld: the level count, their order, and each level's editor visibility. The check is reported as a bitmask rather than a single boolean, so a caller can tell which expectation failed —.
+ * @topic Deferred
  */
 namespace AccessTest
 {
@@ -111,6 +112,7 @@ namespace AccessTest
 /**
  * @begin world-streaming-null-guards
  * @summary World streaming getters compiled for both valid and null receivers: the C++ runner passes a valid world and level to the observers and separately exercises the null path, which throws at runtime rather than failing to.
+ * @topic Deferred
  */
 namespace StreamingTest
 {

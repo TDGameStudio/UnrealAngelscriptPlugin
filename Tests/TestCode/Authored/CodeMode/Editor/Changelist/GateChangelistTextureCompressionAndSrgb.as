@@ -1,6 +1,6 @@
 /**
  * @summary Validates texture compression settings and sRGB flags against asset naming suffixes for textures in the active changelist.
- * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:TexturePixelInspect, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:TexturePixelInspect, Cap:ClangAutoBind
  */
 
 /**

@@ -1,11 +1,12 @@
 /**
  * @summary Class field assignment and in-class initializers.
- * @topic Language, Class, CoreHost, Positive, JIT
+ * @topic Language, Class, JIT
  */
 
 /**
  * @begin field-assign
  * @summary Object.Value = 5 is read back as 5.
+ * @topic CoreTest
  */
 class AHolder
 {
@@ -23,6 +24,7 @@ int AssignThenRead()
 /**
  * @begin field-compound-assign
  * @summary A field accepts += after a first write.
+ * @topic CoreTest
  */
 class AHolder
 {
@@ -41,6 +43,7 @@ int Compound()
 /**
  * @begin field-initializer
  * @summary int Value = 3 is read back as 3 on a default-constructed instance.
+ * @topic CoreTest
  */
 class AHolder
 {
@@ -57,6 +60,7 @@ int ReadDefault()
 /**
  * @begin float-field-initializer
  * @summary A float field initializer is read back after default construction.
+ * @topic CoreTest
  */
 class AScale
 {
@@ -73,6 +77,7 @@ float ReadAmount()
 /**
  * @begin initializer-then-assign
  * @summary A later field write replaces the in-class initializer.
+ * @topic CoreTest
  */
 class AHolder
 {
@@ -90,6 +95,7 @@ int Overwrite()
 /**
  * @begin two-int-fields
  * @summary Two integer fields can be written and read independently.
+ * @topic RuntimeTest, Deferred
  */
 class APoint
 {
@@ -109,6 +115,7 @@ int UseTwoFields()
 /**
  * @begin bool-field-initializer
  * @summary A bool field initializer is read back after default construction.
+ * @topic CoreTest
  */
 class AFlag
 {

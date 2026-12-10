@@ -1,6 +1,6 @@
 /**
  * @summary Persists FAngelscriptApiSearch owner discovery results into CodeMode Session state to avoid redundant API scans across multi-turn workflows.
- * @topic CodeMode, GameHost, Shared, Session, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ApiSearch, Cap:SessionScratchpad
+ * @topic CodeMode, GameTest, Shared, Session, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ApiSearch, Cap:SessionScratchpad
  */
 
 /**

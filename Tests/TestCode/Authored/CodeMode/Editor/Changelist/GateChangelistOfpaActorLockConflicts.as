@@ -1,6 +1,6 @@
 /**
  * @summary Detects Perforce exclusive-checkout conflicts and out-of-date OFPA __ExternalActors__ files in the active changelist.
- * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:WorldPartitionStreaming, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:WorldPartitionStreaming, Cap:ClangAutoBind
  */
 
 /**

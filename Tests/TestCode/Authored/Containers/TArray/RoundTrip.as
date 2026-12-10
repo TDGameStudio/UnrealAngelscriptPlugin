@@ -1,6 +1,6 @@
 /**
  * @summary TArray C++ <-> AS round-trip tests via static UAngelscriptContainerTestLibrary across const&, out&, inout&, and return.
- * @topic Containers, TArray, GameHost, RoundTrip, UObject
+ * @topic Containers, TArray, GameTest, RoundTrip, UObject
  */
 
 /**

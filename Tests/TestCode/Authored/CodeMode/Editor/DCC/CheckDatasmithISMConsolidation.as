@@ -1,6 +1,6 @@
 /**
  * @summary Audits Datasmith-imported StaticMeshActors for repeated identical mesh and material signatures that should be consolidated into InstancedStaticMeshComponents.
- * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, EditorTest, Editor, DCC, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

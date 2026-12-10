@@ -1,6 +1,6 @@
 /**
  * @summary String text that looks like a directive but is only source characters.
- * @topic Language, Preprocessor, CoreHost, Positive, JIT
+ * @topic Language, Preprocessor, CoreTest, JIT
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Validate runtime loot table DataTables for empty row sets, duplicate row keys, and malformed loot entry naming before drop rolls occur.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DataTables
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DataTables
  */
 
 /**

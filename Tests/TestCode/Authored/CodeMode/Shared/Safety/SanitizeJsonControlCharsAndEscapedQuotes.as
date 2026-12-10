@@ -1,6 +1,6 @@
 /**
  * @summary Verifies JSON escaping of quotes, backslashes, newlines, tabs, and embedded JSON fragments in FJsonObject fields.
- * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:JsonUnicodeRoundTrip
+ * @topic CodeMode, GameTest, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:JsonUnicodeRoundTrip
  */
 
 /**

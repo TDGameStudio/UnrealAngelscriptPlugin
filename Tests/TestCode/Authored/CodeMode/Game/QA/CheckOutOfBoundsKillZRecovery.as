@@ -1,6 +1,6 @@
 /**
  * @summary Audit WorldSettings KillZ thresholds against PlayerStart elevations, active pawns, and EdgeProbe drop-offs to detect unsafe out-of-bounds traps.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PlaytestPatrol
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PlaytestPatrol
  */
 
 /**

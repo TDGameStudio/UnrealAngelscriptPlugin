@@ -1,6 +1,6 @@
 /**
  * @summary Audits RuntimeVirtualTextureVolume actors in the active level for missing virtual texture assignments, non-axis-aligned rotations, and landscape bounds gaps.
- * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, EditorTest, Editor, Textures, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

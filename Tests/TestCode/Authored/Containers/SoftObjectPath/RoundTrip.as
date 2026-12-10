@@ -1,6 +1,6 @@
 /**
  * @summary FSoftObjectPath C++ <-> AS round-trip tests via static UAngelscriptContainerTestLibrary.
- * @topic Containers, SoftObjectPath, GameHost, RoundTrip, UObject
+ * @topic Containers, SoftObjectPath, GameTest, RoundTrip, UObject
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary FVector4f host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, Vectors, GameTest, JIT
  */
 
 /**
@@ -121,6 +121,7 @@ bool ObserveMultiplyAssignNominal()
 /**
  * @begin add-assign
  * @summary FString += FVector4f appends formatted digits and leaves the vector unchanged.
+ * @topic Deferred
  */
 bool ObserveAddAssignNominal()
 {
@@ -148,6 +149,7 @@ bool ObserveToStringNominal()
 /**
  * @begin append
  * @summary Boundary/ownership: Append copies formatted text.
+ * @topic Deferred
  */
 bool ObserveAppendNominal()
 {
@@ -166,6 +168,7 @@ bool ObserveAppendNominal()
 /**
  * @begin addition
  * @summary Vector +
+ * @topic Deferred
  */
 // Other is (3,5,7,9). FString + Vector grows past the "v:" prefix.
 bool ObserveAdditionNominal()
@@ -217,6 +220,7 @@ bool ObserveSurface015Nominal()
 /**
  * @begin index
  * @summary Subscript [0] is X, [3] is W, and writing [1] mutates Y.
+ * @topic Deferred
  */
 bool ObserveIndexNominal()
 {

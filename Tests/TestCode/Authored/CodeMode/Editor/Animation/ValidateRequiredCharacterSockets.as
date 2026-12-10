@@ -1,6 +1,6 @@
 /**
  * @summary Validates that humanoid character skeletons define all required gameplay attachment sockets with valid scale transforms.
- * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara
+ * @topic CodeMode, EditorTest, Editor, Animation, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara
  */
 
 /**

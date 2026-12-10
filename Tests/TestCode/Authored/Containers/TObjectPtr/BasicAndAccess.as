@@ -1,6 +1,6 @@
 /**
  * @summary TObjectPtr construction, assignment, access, equality, and parameter-direction tests.
- * @topic Containers, TObjectPtr, GameHost, Positive, UObject, BasicAndAccess
+ * @topic Containers, TObjectPtr, GameTest, UObject, BasicAndAccess
  */
 
 /**

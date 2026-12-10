@@ -1,6 +1,6 @@
 /**
  * @summary Evaluates whether Character Blueprints are ready to reparent to an AngelScript base class without variable, SCS, or CDO conflicts.
- * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:FPropertyBridge
+ * @topic CodeMode, EditorTest, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:FPropertyBridge
  */
 
 /**

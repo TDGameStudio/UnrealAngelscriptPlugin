@@ -1,11 +1,12 @@
 /**
  * @summary FAnchors host API observes merged from Bindings leftovers.
- * @topic Unreal, UMG, GameHost, Positive
+ * @topic Unreal, UMG, GameTest
  */
 
 /**
  * @begin anchors
  * @summary Observe FAnchors anchors behavior.
+ * @topic Deferred
  */
 // AS-facing API:
 // FAnchors Anchors(float32 UnifromAnchors);
@@ -31,6 +32,7 @@ bool ObserveAnchorsNominal()
 /**
  * @begin equality
  * @summary Observe the container API.
+ * @topic Deferred
  */
 // Inputs: Identical (0.5, 0.5) point anchors, a stretched (0,0,1,1) range,
 // and a zero uniform 0.0 anchor.
@@ -50,6 +52,7 @@ bool ObserveEqualityNominal()
 /**
  * @begin is-stretched-horizontal
  * @summary mutate the anchors.
+ * @topic Deferred
  */
 // Inputs:
 

@@ -1,6 +1,6 @@
 /**
  * @summary TObjectPtr C++ <-> AS round-trip tests via static UAngelscriptContainerTestLibrary.
- * @topic Containers, TObjectPtr, GameHost, RoundTrip, UObject
+ * @topic Containers, TObjectPtr, GameTest, RoundTrip, UObject
  */
 
 /**

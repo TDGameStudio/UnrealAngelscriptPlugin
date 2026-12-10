@@ -1,6 +1,6 @@
 /**
  * @summary Compile-fail cases for QualifiedName.
- * @topic Language, Namespace, CoreHost, CompileFail
+ * @topic Language, Namespace, CoreTest, CompileFail
  */
 
 /**
@@ -28,7 +28,7 @@ namespace
 /**
  * @begin invalid-namespace-missing-member
  * @summary Compile-rejection form retained from legacy namespace missing member.
- * @topic Negative
+ * @topic Negative, Deferred
  */
 int X = 1;
 /** @end */
@@ -47,7 +47,7 @@ void Test()
 /**
  * @begin invalid-namespace-using-directive
  * @summary Compile-rejection form retained from legacy namespace using directive.
- * @topic Negative
+ * @topic Negative, Deferred
  */
 int Add(int A, int B)
 	{

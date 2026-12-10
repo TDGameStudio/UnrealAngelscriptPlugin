@@ -1,6 +1,6 @@
 /**
  * @summary Constructor forms that do not compile.
- * @topic Language, Class, CoreHost, CompileFail
+ * @topic Language, Class, CoreTest, CompileFail
  */
 
 /**
@@ -43,7 +43,7 @@ class APoint
 /**
  * @begin invalid-constructor-return-type
  * @summary A constructor cannot declare a return type.
- * @topic Negative
+ * @topic Negative, Deferred
  */
 class APoint
 {

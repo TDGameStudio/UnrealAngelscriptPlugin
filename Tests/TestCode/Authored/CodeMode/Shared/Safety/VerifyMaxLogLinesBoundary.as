@@ -1,6 +1,6 @@
 /**
  * @summary Exercises exact MaxLogLines boundary markers across mixed Log, Warning, and Error severities while preserving JSON output.
- * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:OutputTruncation
+ * @topic CodeMode, GameTest, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:OutputTruncation
  */
 
 /**

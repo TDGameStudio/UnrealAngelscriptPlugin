@@ -1,6 +1,6 @@
 /**
  * @summary Detects replicated Chaos GeometryCollection actors whose active fractured shard counts threaten multiplayer network bandwidth budgets.
- * @topic CodeMode, GameHost, Game, Destruction, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosDestruction
+ * @topic CodeMode, GameTest, Game, Destruction, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosDestruction
  */
 
 /**

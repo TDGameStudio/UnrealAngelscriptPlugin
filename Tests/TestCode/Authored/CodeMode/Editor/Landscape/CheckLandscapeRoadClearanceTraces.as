@@ -1,6 +1,6 @@
 /**
  * @summary Verifies vertical vehicle clearance above tagged road markers using downward line traces and landscape height comparisons.
- * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, EditorTest, Editor, Landscape, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

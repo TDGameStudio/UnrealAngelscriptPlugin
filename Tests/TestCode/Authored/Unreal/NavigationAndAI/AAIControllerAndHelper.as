@@ -1,6 +1,6 @@
 /**
  * @summary Verify AAIController focus, blackboard, task resource, UAIBlueprintHelperLibrary, UCrowdFollowingComponent, and UAvoidanceManager APIs.
- * @topic Unreal, NavigationAndAI, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, NavigationAndAI, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

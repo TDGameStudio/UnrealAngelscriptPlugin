@@ -1,6 +1,6 @@
 /**
  * @summary Audits UMovieSceneMediaTrack sections inside Level Sequences for missing MediaTexture targets, empty sources, or negative start offsets.
- * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MediaTakeRecorder
+ * @topic CodeMode, EditorTest, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MediaTakeRecorder
  */
 
 /**

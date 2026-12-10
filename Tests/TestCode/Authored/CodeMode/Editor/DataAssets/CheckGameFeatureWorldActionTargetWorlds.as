@@ -1,6 +1,6 @@
 /**
  * @summary Audits UGameFeatureAction_WorldActionBase subclasses for broken target world soft references and duplicate world bindings.
- * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GameFeaturesInspect
+ * @topic CodeMode, EditorTest, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GameFeaturesInspect
  */
 
 /**

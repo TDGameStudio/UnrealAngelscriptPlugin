@@ -1,11 +1,12 @@
 /**
  * @summary Auto infers a local type from a call, member, subscript, ternary, or cast.
- * @topic Language, Auto, CoreHost, Positive, JIT
+ * @topic Language, Auto, JIT
  */
 
 /**
  * @begin infer-from-constructor
  * @summary auto Object = AHost() infers AHost and writes Score.
+ * @topic CoreTest
  */
 class AHost
 {
@@ -28,6 +29,7 @@ int Constructed()
 /**
  * @begin default-score
  * @summary A default-constructed auto host keeps Score at 0.
+ * @topic CoreTest
  */
 class AHost
 {
@@ -49,6 +51,7 @@ int DefaultScore()
 /**
  * @begin infer-from-function-return
  * @summary auto Value = Make() infers the callee return type.
+ * @topic CoreTest
  */
 int Make()
 {
@@ -65,6 +68,7 @@ int FromFunction()
 /**
  * @begin infer-from-method-return
  * @summary auto Value = Object.Read() infers the method return type.
+ * @topic RuntimeTest, Deferred
  */
 class AHost
 {
@@ -88,6 +92,7 @@ int FromMethod()
 /**
  * @begin infer-from-member-read
  * @summary auto Value = Object.Score infers the field type.
+ * @topic RuntimeTest, Deferred
  */
 class AHost
 {
@@ -106,6 +111,7 @@ int FromMember()
 /**
  * @begin infer-from-subscript
  * @summary auto Value = Values[0] infers the opIndex result type.
+ * @topic CoreTest
  */
 struct FValues
 {
@@ -128,6 +134,7 @@ int FromSubscript()
 /**
  * @begin infer-from-ternary
  * @summary auto Value = Flag ? 1 : 2 infers the common arm type.
+ * @topic CoreTest
  */
 int FromTernary(bool Flag)
 {
@@ -139,6 +146,7 @@ int FromTernary(bool Flag)
 /**
  * @begin infer-from-cast
  * @summary auto Derived = Cast<ADerived>(Object) infers the cast target.
+ * @topic RuntimeTest
  */
 class ABase
 {

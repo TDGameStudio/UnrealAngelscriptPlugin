@@ -1,6 +1,6 @@
 /**
  * @summary Audits ChaosCacheCollection destruction recordings for excessive rigid-body particle counts, high sample tick rates, and oversized package footprints.
- * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AssetRegistryTags
+ * @topic CodeMode, EditorTest, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AssetRegistryTags
  */
 
 /**

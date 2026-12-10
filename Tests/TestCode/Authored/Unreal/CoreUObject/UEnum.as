@@ -1,11 +1,12 @@
 /**
  * @summary UEnum host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreUObject, GameHost, Positive
+ * @topic Unreal, CoreUObject, GameTest
  */
 
 /**
  * @begin generate-enum-prefix
  * @summary mutate enumerator names.
+ * @topic Deferred
  */
 bool ObserveGenerateEnumPrefixNominal()
 {
@@ -67,6 +68,7 @@ bool ObserveSurface002Nominal()
 /**
  * @begin get-name-by-index
  * @summary Observe UEnum get name by index behavior.
+ * @topic Deferred
  */
 // Inputs: UEnum for EAttachmentRule
 // via FindObject("/Script/Engine.EAttachmentRule"),
@@ -97,6 +99,7 @@ bool ObserveGetNameByIndexNominal()
 /**
  * @begin get-index-by-name
  * @summary missing name is the diagnostic path.
+ * @topic Deferred
  */
 // Inputs: UEnum for EAttachmentRule
 
@@ -124,6 +127,7 @@ bool ObserveGetIndexByNameNominal()
 /**
  * @begin get-name-string-by-index
  * @summary missing name is the diagnostic path.
+ * @topic Deferred
  */
 // Inputs: UEnum for EAttachmentRule
 
@@ -144,6 +148,7 @@ bool ObserveGetNameStringByIndexNominal()
 /**
  * @begin get-index-by-name-string
  * @summary missing name is the diagnostic path.
+ * @topic Deferred
  */
 // Inputs: UEnum for EAttachmentRule
 
@@ -171,6 +176,7 @@ bool ObserveGetIndexByNameStringNominal()
 /**
  * @begin get-display-name-text-by-index
  * @summary missing name is the diagnostic path.
+ * @topic Deferred
  */
 // Inputs: UEnum for EAttachmentRule
 
@@ -192,6 +198,7 @@ bool ObserveGetDisplayNameTextByIndexNominal()
 /**
  * @begin egetbynameflags-none-matches-getindexbyname
  * @summary EGetByNameFlags::None matches default GetIndexByName omission at index 0.
+ * @topic Deferred
  */
 bool ObserveSurface003Nominal()
 {
@@ -211,6 +218,7 @@ bool ObserveSurface003Nominal()
 /**
  * @begin egetbynameflags-errorifnotfound-still-finds
  * @summary EGetByNameFlags::ErrorIfNotFound still finds a present enumerator at index 0.
+ * @topic Deferred
  */
 bool ObserveSurface004Nominal()
 {
@@ -229,6 +237,7 @@ bool ObserveSurface004Nominal()
 /**
  * @begin egetbynameflags-casesensitive-finds-first
  * @summary EGetByNameFlags::CaseSensitive finds the first enumerator at index 0.
+ * @topic Deferred
  */
 bool ObserveSurface005Nominal()
 {
@@ -247,6 +256,7 @@ bool ObserveSurface005Nominal()
 /**
  * @begin egetbynameflags-checkauthoredname-finds-index
  * @summary EGetByNameFlags::CheckAuthoredName finds index 0 by name and by name string.
+ * @topic Deferred
  */
 bool ObserveSurface006Nominal()
 {
@@ -269,6 +279,7 @@ bool ObserveSurface006Nominal()
 /**
  * @begin get-name-by-value
  * @summary the UEnum object.
+ * @topic Deferred
  */
 bool ObserveGetNameByValueNominal()
 {
@@ -287,6 +298,7 @@ bool ObserveGetNameByValueNominal()
 /**
  * @begin get-value-by-name
  * @summary the UEnum object.
+ * @topic Deferred
  */
 bool ObserveGetValueByNameNominal()
 {
@@ -310,6 +322,7 @@ bool ObserveGetValueByNameNominal()
 /**
  * @begin get-name-string-by-value
  * @summary the UEnum object.
+ * @topic Deferred
  */
 bool ObserveGetNameStringByValueNominal()
 {
@@ -328,6 +341,7 @@ bool ObserveGetNameStringByValueNominal()
 /**
  * @begin get-value-by-name-string
  * @summary the UEnum object.
+ * @topic Deferred
  */
 bool ObserveGetValueByNameStringNominal()
 {
@@ -351,6 +365,7 @@ bool ObserveGetValueByNameStringNominal()
 /**
  * @begin get-display-name-text-by-value
  * @summary the UEnum object.
+ * @topic Deferred
  */
 bool ObserveGetDisplayNameTextByValueNominal()
 {
@@ -369,6 +384,7 @@ bool ObserveGetDisplayNameTextByValueNominal()
 /**
  * @begin get-max-enum-value
  * @summary the UEnum object.
+ * @topic Deferred
  */
 bool ObserveGetMaxEnumValueNominal()
 {
@@ -386,6 +402,7 @@ bool ObserveGetMaxEnumValueNominal()
 /**
  * @begin num-enums
  * @summary the UEnum object.
+ * @topic Deferred
  */
 bool ObserveNumEnumsNominal()
 {
@@ -401,6 +418,7 @@ bool ObserveNumEnumsNominal()
 /**
  * @begin is-valid-enum-value
  * @summary the UEnum object.
+ * @topic Deferred
  */
 bool ObserveIsValidEnumValueNominal()
 {
@@ -417,6 +435,7 @@ bool ObserveIsValidEnumValueNominal()
 /**
  * @begin is-valid-enum-name
  * @summary the UEnum object.
+ * @topic Deferred
  */
 bool ObserveIsValidEnumNameNominal()
 {
@@ -435,6 +454,7 @@ bool ObserveIsValidEnumNameNominal()
 /**
  * @begin contains-existing-max
  * @summary the UEnum object.
+ * @topic Deferred
  */
 bool ObserveContainsExistingMaxNominal()
 {

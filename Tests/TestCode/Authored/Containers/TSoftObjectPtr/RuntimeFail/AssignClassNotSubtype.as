@@ -1,6 +1,6 @@
 /**
  * @summary Assigning UObject::StaticClass() to TSoftClassPtr<AActor> throws Provided class is does not inherit from TSoftClassPtr subtype.
- * @topic Containers, TSoftObjectPtr, GameHost, RuntimeFail
+ * @topic Containers, TSoftObjectPtr, GameTest, RuntimeFail
  */
 
 /**

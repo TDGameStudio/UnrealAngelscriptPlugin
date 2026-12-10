@@ -1,6 +1,6 @@
 /**
  * @summary Compares FTextureSource uncompressed source bulk-data bytes against runtime GPU mip footprints to catch bloated high-bit-depth source textures wasting repository storage.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BulkData
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:BulkData
  */
 
 /**

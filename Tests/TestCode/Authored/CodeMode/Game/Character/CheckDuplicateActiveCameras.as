@@ -1,6 +1,6 @@
 /**
  * @summary Detect actors with multiple simultaneously active UCameraComponents or ViewTarget actors with zero active cameras.
- * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CameraDiagnostics
+ * @topic CodeMode, GameTest, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CameraDiagnostics
  */
 
 /**

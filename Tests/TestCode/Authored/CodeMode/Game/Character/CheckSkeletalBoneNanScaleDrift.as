@@ -1,6 +1,6 @@
 /**
  * @summary Audit runtime skeletal mesh root and bone transforms for NaN locations, degenerate bone scales, and excessive mesh-to-capsule drift.
- * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimRuntime
+ * @topic CodeMode, GameTest, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimRuntime
  */
 
 /**

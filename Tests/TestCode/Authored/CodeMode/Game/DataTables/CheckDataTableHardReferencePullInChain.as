@@ -1,6 +1,6 @@
 /**
  * @summary Audits UDataTable hard package dependencies via AssetRegistry to catch tables pulling heavy art or blueprint chains into memory.
- * @topic CodeMode, GameHost, Game, DataTables, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DataTables, Cap:AssetRegistry
+ * @topic CodeMode, GameTest, Game, DataTables, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DataTables, Cap:AssetRegistry
  */
 
 /**

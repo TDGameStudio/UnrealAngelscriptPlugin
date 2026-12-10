@@ -1,6 +1,6 @@
 /**
  * @summary Validate that all PlaytestPOI waypoints project onto the navigation mesh and remain reachable along consecutive patrol legs.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:NavigationQA
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:NavigationQA
  */
 
 /**

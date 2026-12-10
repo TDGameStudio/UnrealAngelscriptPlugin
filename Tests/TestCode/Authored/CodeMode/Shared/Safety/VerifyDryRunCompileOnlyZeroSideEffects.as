@@ -1,6 +1,6 @@
 /**
  * @summary Validates that a clean script compiled under bCompileOnly dry-run succeeds with zero runtime session or log side effects.
- * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:DryRunDiagnostics
+ * @topic CodeMode, GameTest, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:DryRunDiagnostics
  */
 
 /**

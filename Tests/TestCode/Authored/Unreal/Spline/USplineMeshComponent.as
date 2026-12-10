@@ -1,6 +1,6 @@
 /**
  * @summary SplineMeshComponent endpoint positions, tangents, scale, roll, and mesh update bindings.
- * @topic Unreal, Spline, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Spline, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

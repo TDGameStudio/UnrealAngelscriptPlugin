@@ -1,6 +1,6 @@
 /**
  * @summary FSphere3f host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, Geometry, GameTest, JIT
  */
 
 /**

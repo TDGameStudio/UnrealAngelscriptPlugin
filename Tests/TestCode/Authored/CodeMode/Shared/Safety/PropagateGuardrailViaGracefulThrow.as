@@ -1,6 +1,6 @@
 /**
  * @summary Verifies graceful Throw error propagation with structured diagnostic prefix and preserved pre-throw context logs.
- * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecutionException, CodeModeNegative, Cap:ExceptionDiagnostics
+ * @topic CodeMode, GameTest, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecutionException, CodeModeNegative, Cap:ExceptionDiagnostics
  */
 
 /**

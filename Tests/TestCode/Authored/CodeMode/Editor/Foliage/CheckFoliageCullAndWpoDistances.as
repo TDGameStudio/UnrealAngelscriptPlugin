@@ -1,6 +1,6 @@
 /**
  * @summary Audits foliage types for missing World Position Offset disable distance and unnecessary Lumen distance-field lighting contributions.
- * @topic CodeMode, EditorHost, Editor, Foliage, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:WorldPartitionStreaming
+ * @topic CodeMode, EditorTest, Editor, Foliage, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:WorldPartitionStreaming
  */
 
 /**

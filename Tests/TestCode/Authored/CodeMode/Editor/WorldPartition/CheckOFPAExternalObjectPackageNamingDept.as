@@ -1,6 +1,6 @@
 /**
  * @summary Audits OFPA __ExternalActors__ and __ExternalObjects__ package paths for Windows MAX_PATH risk and oversized actor files.
- * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AssetRegistryTags, Cap:WorldPartitionStreaming
+ * @topic CodeMode, EditorTest, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AssetRegistryTags, Cap:WorldPartitionStreaming
  */
 
 /**

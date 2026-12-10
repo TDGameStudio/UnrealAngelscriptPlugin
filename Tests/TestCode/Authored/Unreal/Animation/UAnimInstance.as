@@ -1,6 +1,6 @@
 /**
  * @summary Headless verification of all nine explicit UAnimInstance bindings on a spawned pawn and standalone instance.
- * @topic Unreal, Animation, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Animation, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Audits LevelSequence possessable object bindings against the active editor world to detect broken red tracks.
- * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
 
 /**

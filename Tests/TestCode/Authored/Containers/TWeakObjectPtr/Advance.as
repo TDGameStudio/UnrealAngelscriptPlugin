@@ -1,6 +1,6 @@
 /**
  * @summary Composite TWeakObjectPtr lifecycle sequence scenarios.
- * @topic Containers, TWeakObjectPtr, GameHost, Advance, UObject
+ * @topic Containers, TWeakObjectPtr, GameTest, Advance, UObject
  */
 
 /**

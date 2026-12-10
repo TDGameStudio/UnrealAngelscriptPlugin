@@ -1,6 +1,6 @@
 /**
  * @summary Value, reference, in, and inout parameter combinations.
- * @topic Language, Syntax, CoreHost, Positive, JIT
+ * @topic Language, Syntax, CoreTest, JIT
  */
 
 /**

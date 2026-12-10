@@ -1,6 +1,6 @@
 /**
  * @summary Audits UAIPerceptionStimuliSourceComponent Blueprint templates for bAutoRegisterAsSource enabled with empty or duplicate sense arrays.
- * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AIPerceptionInspect
+ * @topic CodeMode, EditorTest, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AIPerceptionInspect
  */
 
 /**

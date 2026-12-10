@@ -1,6 +1,6 @@
 /**
  * @summary Inspects RuntimeJIT compilation coverage, interpreter fallback counts, and deoptimization bailout reasons via UAngelscriptInspectionToolset.
- * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:RuntimeJit, Cap:ClangAutoBind
+ * @topic CodeMode, GameTest, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:RuntimeJit, Cap:ClangAutoBind
  */
 
 /**

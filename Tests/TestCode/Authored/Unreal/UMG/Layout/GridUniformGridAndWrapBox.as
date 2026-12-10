@@ -1,6 +1,6 @@
 /**
  * @summary Covers UGridPanel/UGridSlot, UUniformGridPanel/UUniformGridSlot, and UWrapBox/UWrapBoxSlot layout APIs.
- * @topic Unreal, UMG, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, UMG, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

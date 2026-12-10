@@ -1,11 +1,12 @@
 /**
  * @summary Method final is a live function modifier; class-level final is not.
- * @topic Language, Inheritance, CoreHost, Positive, JIT
+ * @topic Language, Inheritance, JIT, RuntimeTest
  */
 
 /**
  * @begin final-method
  * @summary A method marked final can be called on its declaring class.
+ * @topic Deferred
  */
 class ABase
 {
@@ -25,6 +26,7 @@ int UseFinal()
 /**
  * @begin override-final-method
  * @summary An override may itself be marked final.
+ * @topic Deferred
  */
 class ABase
 {

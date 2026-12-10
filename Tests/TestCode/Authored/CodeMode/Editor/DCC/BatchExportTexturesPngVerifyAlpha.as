@@ -1,6 +1,6 @@
 /**
  * @summary Batch-exports UI Texture2D assets to PNG via UAssetExportTask while skipping HDR formats and verifying source alpha channels.
- * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:InterchangeReimport
+ * @topic CodeMode, EditorTest, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:InterchangeReimport
  */
 
 /**

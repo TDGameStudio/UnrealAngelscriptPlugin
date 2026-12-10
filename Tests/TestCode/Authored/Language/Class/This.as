@@ -1,11 +1,12 @@
 /**
  * @summary This writes, compound writes, and this as an argument.
- * @topic Language, Class, CoreHost, Positive, JIT
+ * @topic Language, Class, JIT
  */
 
 /**
  * @begin this-keyword
  * @summary A method writes a field through this and reads it back.
+ * @topic CoreTest
  */
 class AHolder
 {
@@ -33,6 +34,7 @@ int UseThis()
 /**
  * @begin this-compound-write
  * @summary This can be the target of a compound assignment.
+ * @topic CoreTest
  */
 class ACounter
 {
@@ -55,6 +57,7 @@ int Tick()
 /**
  * @begin this-as-argument
  * @summary A method may pass this to another method.
+ * @topic RuntimeTest, Deferred
  */
 class AHolder
 {

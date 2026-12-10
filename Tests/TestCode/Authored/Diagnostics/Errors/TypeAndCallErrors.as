@@ -1,6 +1,6 @@
 /**
  * @summary Hand-authored semantic type mismatch, unresolved symbol, call resolution, and arity error diagnostics.
- * @topic Diagnostics, DiagnosticsErrors, CoreHost
+ * @topic Diagnostics, DiagnosticsErrors, CoreTest
  */
 
 /**

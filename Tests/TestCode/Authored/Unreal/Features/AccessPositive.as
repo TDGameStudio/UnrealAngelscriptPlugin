@@ -1,6 +1,6 @@
 /**
  * @summary Migrated Features AccessPositive scenarios (10 cases).
- * @topic Unreal, Features, GameHost, Positive
+ * @topic Unreal, Features, GameTest
  */
 
 /**
@@ -157,6 +157,7 @@ namespace AccessTest
 /**
  * @begin derived-protected-write
  * @summary A derived class may write a protected base field. BaseVal starts at 10; UseBase sets it to 20 from ADerivedActor. Two derived instances stay independent after one of them calls UseBase.
+ * @topic Deferred
  */
 class ABaseActor : AActor
 {
@@ -216,6 +217,7 @@ class ADerivedActorReader : ADerivedActor
 /**
  * @begin mixed-access-levels
  * @summary Mixed public, private, and protected members in one class. PubA starts at 0; PubMethod assigns PrivB from ProtC without changing PubA. Two instances stay independent after one of them is written.
+ * @topic Deferred
  */
 class AActorMixedLevels : AActor
 {
@@ -266,6 +268,7 @@ class AActorMixedLevels : AActor
 /**
  * @begin private-declarations-compile
  * @summary Private member and method declarations compile. SecretVal and SecretFunc stay private and are not called from outside. Construction succeeds, and two instances stay independent objects.
+ * @topic Deferred
  */
 class AActorPrivDecl : AActor
 {
@@ -303,6 +306,7 @@ class AActorPrivDecl : AActor
 /**
  * @begin private-u-property
  * @summary A UPROPERTY may be declared private. Health stays private at 100; construction succeeds without exposing Health. Two instances stay independent objects.
+ * @topic Deferred
  */
 class AActorUPropPriv : AActor
 {
@@ -332,6 +336,7 @@ class AActorUPropPriv : AActor
 /**
  * @begin protected-declarations-compile
  * @summary Protected member and method declarations compile. A derived type may read ProtectedVal, call ProtectedFunc, and write the field. Two derived instances stay independent after one of them is written.
+ * @topic Deferred
  */
 class AActorProtDecl : AActor
 {
@@ -399,6 +404,7 @@ class AActorProtDeclDerived : AActorProtDecl
 /**
  * @begin public-default-members
  * @summary Public members are the default on a script actor. PublicVar starts at 0 and PublicFunc is callable without changing that default. Two instances stay independent after one of them is written.
+ * @topic Deferred
  */
 class AActorPubDefault : AActor
 {
@@ -445,6 +451,7 @@ class AActorPubDefault : AActor
 /**
  * @begin self-private-read-write
  * @summary A class may read and write its own private field through public accessors. GetX starts at 0; SetX stores the given value, including a negative boundary. Two instances stay independent after one of them is written.
+ * @topic Deferred
  */
 class AActorSelfPriv : AActor
 {

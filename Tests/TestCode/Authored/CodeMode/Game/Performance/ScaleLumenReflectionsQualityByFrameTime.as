@@ -1,6 +1,6 @@
 /**
  * @summary Dynamically scale Lumen Reflections and Screen Probe Gather downsample factors based on runtime frame budget.
- * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:RuntimeCVar
+ * @topic CodeMode, GameTest, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:RuntimeCVar
  */
 
 /**

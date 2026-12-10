@@ -1,6 +1,6 @@
 /**
  * @summary FVector host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, Vectors, GameTest, JIT
  */
 
 /**
@@ -614,6 +614,7 @@ bool ObserveProjectOnToNormalNominal()
 /**
  * @begin heading-angle
  * @summary returns a new vector.
+ * @topic Deferred
  */
 bool ObserveHeadingAngleNominal()
 {
@@ -778,6 +779,7 @@ bool ObserveAddAssignNominal()
 /**
  * @begin subtract-assign
  * @summary Vector -= Other then Text += Vector: (2,4,6)-(1,1,1) is (1,3,5).
+ * @topic Deferred
  */
 bool ObserveSubtractAssignNominal()
 {
@@ -852,6 +854,7 @@ bool ObserveToStringNominal()
 /**
  * @begin add-bounded
  * @summary Observe the container API.
+ * @topic Deferred
  */
 // Inputs: Seeded (0,0,0) plus (100,0,0) with Radius 10, default-radius add of
 // (1,0,0), text "v:", vector (1,2,3), repeated append, Empty cleanup.
@@ -873,6 +876,7 @@ bool ObserveAddBoundedNominal()
 /**
  * @begin append
  * @summary symmetric cube.
+ * @topic Deferred
  */
 //
 

@@ -1,6 +1,6 @@
 /**
  * @summary Evaluates deprecated asset deletion candidates with 3-arg IAssetRegistry::GetReferencers and ObjectTools governance before executing headless ForceDeleteObjects.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ObjectTools
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ObjectTools
  */
 
 /**

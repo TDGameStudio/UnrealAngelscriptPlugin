@@ -1,6 +1,6 @@
 /**
  * @summary A debugger marker probe whose getter resolves the Health property address. The debug session reads Health through reflection and compares it against what the getter reports.
- * @topic Debugger, GameHost, Positive
+ * @topic Debugger, GameTest
  */
 
 /**

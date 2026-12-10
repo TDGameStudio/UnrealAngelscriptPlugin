@@ -1,6 +1,6 @@
 /**
  * @summary FNumberFormattingOptions host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, StringsAndFormatting, GameTest, JIT
  */
 
 /**

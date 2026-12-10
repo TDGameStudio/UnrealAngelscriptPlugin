@@ -1,6 +1,6 @@
 /**
  * @summary Builds a 30fps 360-degree product turntable LevelSequence with linear yaw rotation on a hero showcase mesh and a locked studio CineCamera cut.
- * @topic CodeMode, EditorHost, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, Sequencer, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SequencerPipeline, Cap:ClangAutoBind
  */
 
 /**

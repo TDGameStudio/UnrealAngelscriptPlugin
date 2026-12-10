@@ -1,6 +1,6 @@
 /**
  * @summary This forms that do not compile.
- * @topic Language, Class, CoreHost, CompileFail
+ * @topic Language, Class, CoreTest, CompileFail
  */
 
 /**

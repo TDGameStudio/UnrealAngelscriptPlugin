@@ -1,6 +1,6 @@
 /**
  * @summary Complete coverage of FRuntimeFloatCurve and UCurveFloat script mixin methods.
- * @topic Unreal, Curves, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, Curves, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

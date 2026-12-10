@@ -1,6 +1,6 @@
 /**
  * @summary Covers UDamageType properties, UForceFeedbackEffect duration, and UForceFeedbackComponent playback and attenuation.
- * @topic Unreal, Gameplay, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Gameplay, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

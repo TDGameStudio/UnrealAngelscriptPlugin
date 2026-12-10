@@ -1,6 +1,6 @@
 /**
  * @summary Typedef alias forms that do not compile.
- * @topic Language, Typedef, CoreHost, CompileFail
+ * @topic Language, Typedef, CoreTest, CompileFail
  */
 
 /**

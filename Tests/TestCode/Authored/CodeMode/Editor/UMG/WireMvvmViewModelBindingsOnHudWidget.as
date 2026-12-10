@@ -1,6 +1,6 @@
 /**
  * @summary Wires UMVVMBlueprintView and FieldNotify one-way ViewModel bindings onto an authored HUD WidgetBlueprint for vitals progress bars and text labels.
- * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:BPGraph, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:BPGraph, Cap:ClangAutoBind
  */
 
 /**

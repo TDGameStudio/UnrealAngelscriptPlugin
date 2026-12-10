@@ -1,6 +1,6 @@
 /**
  * @summary Combine LogDebug capture with rapid wave actor spawning and destruction to assert zero Ensure, Error, or LogScript warnings during lifecycle churn.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:LogCapture
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:LogCapture
  */
 
 /**

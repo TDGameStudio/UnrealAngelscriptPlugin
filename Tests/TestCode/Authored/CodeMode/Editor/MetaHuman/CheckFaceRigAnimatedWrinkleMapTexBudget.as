@@ -1,6 +1,6 @@
 /**
  * @summary Audits MetaHuman facial animated wrinkle and cavity map texture resolutions, streaming flags, and VRAM footprint.
- * @topic CodeMode, EditorHost, Editor, MetaHuman, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MetaHumanRigLogic, Cap:TexturePixelInspect
+ * @topic CodeMode, EditorTest, Editor, MetaHuman, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MetaHumanRigLogic, Cap:TexturePixelInspect
  */
 
 /**

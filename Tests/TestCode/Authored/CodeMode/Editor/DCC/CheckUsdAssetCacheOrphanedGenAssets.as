@@ -1,6 +1,6 @@
 /**
  * @summary Identifies orphaned USD-generated UE assets inside UUsdAssetCache packages that are no longer referenced by any active AUsdStageActor or level asset.
- * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AssetRegistryTags
+ * @topic CodeMode, EditorTest, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AssetRegistryTags
  */
 
 /**

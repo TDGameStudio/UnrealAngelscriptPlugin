@@ -1,6 +1,6 @@
 /**
  * @summary Audits World Partition grid cells for actor density hotspots and oversized spatially-loaded actor descriptors.
- * @topic CodeMode, GameHost, Game, Actors, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:WorldPartitionStreaming
+ * @topic CodeMode, GameTest, Game, Actors, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:WorldPartitionStreaming
  */
 
 /**

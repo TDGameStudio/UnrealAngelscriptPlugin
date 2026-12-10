@@ -1,6 +1,6 @@
 /**
  * @summary Validates assets under /Game/Data via UEditorAssetSubsystem and batch-saves loaded packages while reporting per-asset outcomes.
- * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
+ * @topic CodeMode, EditorTest, Editor, EditorTools, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
 
 /**

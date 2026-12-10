@@ -1,6 +1,6 @@
 /**
  * @summary Migrated unique Bindings expected-failure scenarios (65 cases).
- * @topic Unreal, Bindings, GameHost, RuntimeFail
+ * @topic Unreal, Bindings, GameTest, RuntimeFail, Deferred
  */
 
 /**

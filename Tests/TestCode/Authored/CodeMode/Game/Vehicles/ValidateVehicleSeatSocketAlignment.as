@@ -1,6 +1,6 @@
 /**
  * @summary Audits seated character attachments to vehicles or mounts for seat socket drift, missing attach parents, or duplicate seat occupancy.
- * @topic CodeMode, GameHost, Game, Vehicles, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:Attachment
+ * @topic CodeMode, GameTest, Game, Vehicles, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:Attachment
  */
 
 /**

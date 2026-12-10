@@ -1,6 +1,6 @@
 /**
  * @summary TextRenderComponent, BillboardComponent, and ArrowComponent property and setter bindings.
- * @topic Unreal, LightingAndRendering, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, LightingAndRendering, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

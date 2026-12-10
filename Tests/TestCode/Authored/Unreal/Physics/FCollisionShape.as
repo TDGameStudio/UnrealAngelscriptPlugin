@@ -1,6 +1,6 @@
 /**
  * @summary FCollisionShape host API observes merged from Bindings leftovers.
- * @topic Unreal, Physics, GameHost, Positive
+ * @topic Unreal, Physics, GameTest
  */
 
 /**
@@ -301,6 +301,7 @@ bool ObserveGetBoxNominal()
 /**
  * @begin get-sphere-radius
  * @summary mutually exclusive for a single shape.
+ * @topic Deferred
  */
 // IsBox true and
 
@@ -318,6 +319,7 @@ bool ObserveGetSphereRadiusNominal()
 /**
  * @begin get-capsule-radius
  * @summary mutually exclusive for a single shape.
+ * @topic Deferred
  */
 // IsBox true and
 
@@ -335,6 +337,7 @@ bool ObserveGetCapsuleRadiusNominal()
 /**
  * @begin get-capsule-half-height
  * @summary mutate a shape.
+ * @topic Deferred
  */
 bool ObserveGetCapsuleHalfHeightNominal()
 {

@@ -1,6 +1,6 @@
 /**
  * @summary Audits UGameFeatureAction_DataRegistry and DataRegistrySource actions for broken registry references and mismatched backing tables.
- * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GameFeaturesInspect
+ * @topic CodeMode, EditorTest, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GameFeaturesInspect
  */
 
 /**

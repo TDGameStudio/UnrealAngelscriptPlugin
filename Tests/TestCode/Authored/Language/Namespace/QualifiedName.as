@@ -1,11 +1,12 @@
 /**
  * @summary Qualified namespace names and qualified calls.
- * @topic Language, Namespace, CoreHost, Positive, JIT
+ * @topic Language, Namespace, JIT
  */
 
 /**
  * @begin qualified-name
  * @summary A named namespace function invoked through a qualified name.
+ * @topic CoreTest
  */
 namespace Tools
 {
@@ -24,6 +25,7 @@ int QualifiedCall()
 /**
  * @begin namespace-qualified-call
  * @summary A namespaced function is invoked with an argument through a qualifier.
+ * @topic CoreTest
  */
 namespace Tools
 {
@@ -42,6 +44,7 @@ int CallAdd()
 /**
  * @begin namespace-qualified-name
  * @summary A namespaced constant is read through a qualified name.
+ * @topic CoreTest
  */
 namespace Tools
 {
@@ -57,6 +60,7 @@ int ReadOffset()
 /**
  * @begin multi-segment-qualifier
  * @summary A three-segment qualified function call.
+ * @topic RuntimeTest
  */
 namespace Game
 {
@@ -78,6 +82,7 @@ int Use()
 /**
  * @begin qualified-enum-member
  * @summary An enumerator is selected through a namespace qualifier.
+ * @topic CoreTest
  */
 namespace Tools
 {
@@ -97,6 +102,7 @@ int ReadKind()
 /**
  * @begin qualified-struct-type
  * @summary A struct type is named through a namespace qualifier.
+ * @topic CoreTest
  */
 namespace Tools
 {

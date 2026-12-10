@@ -1,6 +1,6 @@
 /**
  * @summary Migrated Features InheritancePositive scenarios (46 cases).
- * @topic Unreal, Features, GameHost, Positive
+ * @topic Unreal, Features, GameTest
  */
 
 /**
@@ -56,6 +56,7 @@ namespace InheritanceTest
 /**
  * @begin begin-play-calls-another-script-u-function
  * @summary BeginPlay dispatches another script UFUNCTION that writes ScriptDispatchObserved. C++ verifies the count is 1 after BeginPlay. Direct RecordDispatch and copy independence cover the empty and second-instance boundaries.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ATestScriptActorBeginPlayCallsAnotherScriptUFunction : AActor
@@ -113,6 +114,7 @@ class ATestScriptActorBeginPlayCallsAnotherScriptUFunction : AActor
 /**
  * @begin begin-play-runs-in-world
  * @summary A BeginPlay override that writes BeginPlayObserved. C++ verifies the count is 1 after the world has begun play. The observer covers the pre-BeginPlay zero.
+ * @topic BeginPlay
  */
 UCLASS()
 class ATestScriptActorBeginPlayRunsInWorld : AActor
@@ -146,6 +148,7 @@ class ATestScriptActorBeginPlayRunsInWorld : AActor
 /**
  * @begin blueprint-override-begin-play-tick-and-super-execute
  * @summary BlueprintOverride BeginPlay/Tick Super chain. C++ verifies after BeginPlay and two 0.025 ticks: BeginPlayCount==1, ChildBeginPlayCount==1, TickCount==2, ChildTickCount==2, LastDeltaMillis==25. Tick(0.0) is the zero-delta.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageUFunctionOverrideBase : AActor
@@ -329,6 +332,7 @@ class ACoverageUFunctionMetadataChild : ACoverageUFunctionMetadataBase
 /**
  * @begin blueprint-override-native-actor-event-parameter-matrix
  * @summary Native actor event BlueprintOverride parameter matrix. C++ verifies OnReset ResetCount==1, self EndOverlap LastReason==22, ReadTransformByConstRef(10,20,12) LastTransformScore==42, and Destroy EndPlayCount==1.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageUFunctionNativeEventActor : AActor
@@ -455,6 +459,7 @@ class ACoverageUFunctionNativeEventActor : AActor
 /**
  * @begin blueprint-override-out-parameter-and-super-matrix
  * @summary BlueprintOverride out-param plus Super writeback. C++ verifies ComputeOutValue(20,"abc") return 51 out 27, DispatchOutValue(15,"abcd") return 43 out 23, and BaseCallCount==2 ChildCallCount==2. Input 0 / empty Label is.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageUFunctionOutOverrideBase : AActor
@@ -550,6 +555,7 @@ class ACoverageUFunctionOutOverrideChild : ACoverageUFunctionOutOverrideBase
 /**
  * @begin child-surface-includes-parent-methods
  * @summary A native child interface exposes inherited parent methods. C++ verifies after BeginPlay: ChildCastWorked==1, ChildParentResult==7, ChildAdjustedValue==29, ChildOwnResult==11 and NativeMarker==n"ChildRoute".
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ATestInterfaceNativeInheritedChildSurface : AActor, UAngelscriptNativeChildInterface
@@ -731,6 +737,7 @@ class ACoverageUFunctionPureOverrideChild : ACoverageUFunctionPureOverrideBase
 /**
  * @begin cross-instance-call-does-not-leak-state
  * @summary A cross-instance UFUNCTION call must not leak LocalState. C++ wires TargetActor and after BeginPlay verifies Source LocalState==11 and Target LocalState==29. An empty target leaves LocalState at 11.
+ * @topic BeginPlay
  */
 UCLASS()
 class ATestScriptActorCrossInstanceCallDoesNotLeakState : AActor
@@ -790,6 +797,7 @@ class ATestScriptActorCrossInstanceCallDoesNotLeakState : AActor
 /**
  * @begin custom-component-lifecycle-super-calls
  * @summary Component Super:: BeginPlay and Tick. C++ verifies after spawn+BeginPlay+two 0.025 ticks: SuperProbe BaseBeginPlayCount==1, DerivedBeginPlayCount==1, BaseTickCount==2, DerivedTickCount==2, LastDeltaMillis==25. Tick(0) is.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class UCoverageBaseLifecycleSuperComponent : UActorComponent
@@ -895,6 +903,7 @@ class ACoverageComponentLifecycleSuperActor : AActor
 /**
  * @begin custom-component-reuse-inheritance-and-instantiation
  * @summary Reusable default versus runtime component. C++ verifies after BeginPlay both flags true and CombinedValue==30 (ComputeDerivedValue 10+5 twice). CombinedValue is 0 and both flags false before BeginPlay.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class UCoverageReusableBaseComponent : UActorComponent
@@ -1006,6 +1015,7 @@ class ACoverageComponentReusableActor : AActor
 /**
  * @begin default-keyword-override
  * @summary Default keyword on a single class and on a leaf. C++ CDO Health==200, Speed==600, Name=="Single". The leaf InheritedHealth remains 100 (documented CDO boundary) while Armor==50.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageClassFeaturesSingleDefaultActor : AActor
@@ -1105,6 +1115,7 @@ class ACoverageClassFeaturesInheritedDefaultLeafActor : ACoverageClassFeaturesIn
 /**
  * @begin default-overrides-inline-initializer-priority
  * @summary A default keyword overrides the inline initializer. C++ GetScore returns 20 (default 20 beats inline 10). A zero assign and two locals cover independence.
+ * @topic Deferred
  */
 UCLASS()
 class UDefaultPriorityCarrier : UObject
@@ -1150,6 +1161,7 @@ class UDefaultPriorityCarrier : UObject
 /**
  * @begin default-statements-affect-component-cd-os
  * @summary Default statements write DefaultComponent CDO values. C++ verifies Sphere radius 128, Mesh hidden, CastShadow false and relative yaw 45. A zero radius mutation is copy-independent.
+ * @topic Deferred
  */
 UCLASS()
 class AFunctionalDefaultOverrideActor : AActor
@@ -1208,6 +1220,7 @@ class AFunctionalDefaultOverrideActor : AActor
 /**
  * @begin destroyed-actor-invocation-fails-safely
  * @summary A script IsValid guard after DestroyActor. C++ destroys the target then calls TriggerCallAfterDestroy and verifies FailedSafelyObserved==1 and UnexpectedInvocationObserved==0. A live target still receives 33.
+ * @topic Deferred
  */
 UCLASS()
 class ATestScriptActorDestroyedInvocationTarget : AActor
@@ -1289,6 +1302,7 @@ class ATestScriptActorDestroyedInvocationSource : AActor
 /**
  * @begin inheritance-chain
  * @summary Super:: chain on RunChain. C++ verifies after ExecuteDeepChain: CallChain==1234 and BaseValue==1, while MidValue/DerivedValue/DeepValue stay 0 (documented deep-inheritance initializer boundary). ExecuteChain on derived.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageClassFeaturesInheritanceBase : AActor
@@ -1412,6 +1426,7 @@ class ACoverageClassFeaturesInheritanceDeep : ACoverageClassFeaturesInheritanceD
 /**
  * @begin inheritance-child-overrides-blueprint-event
  * @summary A child BlueprintOverride replaces parent OnPickedUp. C++ verifies after child BeginPlay: ChildOnPickedUpCallCount==1, ChildLastCollectorHash==99, parent counts stay 0, PickupValue==10 and HealAmount==0 (current.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ATestInhParentBase2 : AActor
@@ -1518,6 +1533,7 @@ class ATestInhHealthPickup2 : ATestInhParentBase2
 /**
  * @begin inheritance-parent-blueprint-event-dispatches
  * @summary A parent BlueprintEvent dispatched from BeginPlay. C++ verifies OnPickedUpCallCount==1, LastPickedUpActorHash==42 and PickupValue==10. A zero collector is the boundary.
+ * @topic BeginPlay
  */
 UCLASS()
 class ATestInhParentBase1 : AActor
@@ -1656,6 +1672,7 @@ class ATestInhHealthPickup3 : ATestInhParentBase3
 /**
  * @begin inherited-replication-lifetime-list
  * @summary Inherited Replicated and ReplicatedUsing properties. C++ verifies parent/child compile, ParentReplicatedValue COND_None, ParentTrackedValue RepNotify OnRep_ParentTrackedValue, and child OwnerOnly/SkipOwner RepNotify.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageNetworkingReplicationParent : AActor
@@ -1735,6 +1752,7 @@ class ACoverageNetworkingReplicationChild : ACoverageNetworkingReplicationParent
 /**
  * @begin inherits-begin-play
  * @summary A Blueprint child inherits a script BeginPlay that increments BeginPlayCount. C++ verifies the count is 1 after the BP child has begun play.
+ * @topic BeginPlay
  */
 UCLASS()
 class ATestBPChildInheritsBeginPlayParent : AActor
@@ -1768,6 +1786,7 @@ class ATestBPChildInheritsBeginPlayParent : AActor
 /**
  * @begin inherits-tick
  * @summary A Blueprint child inherits a script Tick that increments TickCount. C++ verifies TickCount is at least DefaultTickCount (3) after world ticks. The zero-delta call still increments.
+ * @topic Deferred
  */
 UCLASS()
 class ATestBPChildInheritsTickParent : AActor
@@ -1855,6 +1874,7 @@ class ATestInheritanceIsADerived : ATestInheritanceIsABase
 /**
  * @begin lifetime-script-replication-list-includes-inherited-replicated-properties
  * @summary Inherited plus child replicated UPROPERTY surface. C++ verifies ParentValue 7, ChildValue 11, ChildNotifiedValue 29 and OnRep_ChildNotifiedValue exists. Zeroing a copy is independent of a second instance.
+ * @topic Deferred
  */
 UCLASS()
 class AReplicationParent : AActor
@@ -1930,6 +1950,7 @@ class AReplicationChild : AReplicationParent
 /**
  * @begin missing-function-reports-explicit-failure
  * @summary A missing UFUNCTION name fails closed while actor state stays readable. C++ compiles and spawns, then CallFunctionByNameWithArguments("DoesNotExist") returns false and StableValue stays 1. Copy independence covers a zero.
+ * @topic Deferred
  */
 UCLASS()
 class ATestScriptActorMissingFunctionReportsExplicitFailure : AActor
@@ -1965,6 +1986,7 @@ class ATestScriptActorMissingFunctionReportsExplicitFailure : AActor
 /**
  * @begin multi-level-inheritance-lifecycle
  * @summary Super:: BeginPlay/Tick/EndPlay order. C++ verifies after BeginPlay: BaseBeginPlayOrder==1, MidBeginPlayOrder==2, DeepBeginPlayOrder==3. Tick and EndPlay stay 0 unless the world dispatches them.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ABaseLifecycleActor : AActor
@@ -2133,6 +2155,7 @@ class ADeepLifecycleActor : AMidLifecycleActor
 /**
  * @begin multi-level-script-inheritance
  * @summary Multi-level script inheritance plus a Blueprint child CDO. C++ verifies GrandParentValue==100, GetGrandParentValue()==100, GetParentValue()==200 and child BeginPlay writes BeginPlayChain==10 (no Super).
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ATestBPMultiLevelGrandParent : AActor
@@ -2214,6 +2237,7 @@ class ATestBPMultiLevelParent : ATestBPMultiLevelGrandParent
 /**
  * @begin native-inherited-implement
  * @summary A script actor implements native child and parent interfaces. C++ verifies after BeginPlay: ParentCastWorked==1, ChildCastWorked==1, ParentResult==7, ChildResult==11 and NativeMarker==n"ParentRoute".
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ATestInterfaceNativeInheritedImplement : AActor, UAngelscriptNativeChildInterface
@@ -2326,6 +2350,7 @@ class ATestInterfaceNativeInheritedImplement : AActor, UAngelscriptNativeChildIn
 /**
  * @begin native-inherited-parent-bridge-setter-and-ref
  * @summary Parent Execute_ bridge through a child implementation. C++ verifies after Execute_SetNativeMarker("FromParentExecute") and AdjustNativeValue(9) on 20: NativeMarker==n"FromParentExecute", AdjustedValue==29.
+ * @topic Deferred
  */
 UCLASS()
 class ATestInterfaceNativeInheritedParentBridge : AActor, UAngelscriptNativeChildInterface
@@ -2458,6 +2483,7 @@ class ATestScriptActorNativeUFunctionCanBeInvoked : AActor
 /**
  * @begin override-chain
  * @summary Parent and child BeginPlay/Tick step chain. C++ verifies after BeginPlay ParentBeginPlayCount==1 and ChildBeginPlayCount==1, and after ticks both tick counts are at least OverrideChainTickCount. Tick(0.0) increments both.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ATestBPChildOverrideChainParent : AActor
@@ -2662,6 +2688,7 @@ class ACoverageUFunctionVirtualChild : ACoverageUFunctionVirtualBase
 /**
  * @begin script-inheritance-preserves-parent-property-and-override
  * @summary A parent UPROPERTY flows to the child and GetValue override dispatches. C++ verifies child ParentValue==21, parent GetValue()==21 and child GetValue()==217. A zero assign is copy-independent.
+ * @topic Deferred
  */
 UCLASS()
 class ATestScriptInheritanceParent : AActor
@@ -2729,6 +2756,7 @@ class ATestScriptInheritanceChild : ATestScriptInheritanceParent
 /**
  * @begin script-interface-inheritance
  * @summary Script methods remain on a Blueprint child. C++ verifies GetInterfaceValue()==42, GetLabel()=="InterfaceActor" and InterfaceResult==42. Zeroing InterfaceResult is copy-independent.
+ * @topic Deferred
  */
 UCLASS()
 class ATestBPChildScriptInterfaceActor : AActor
@@ -2864,6 +2892,7 @@ class ATestScriptActorTickRunsNTimes : AActor
 /**
  * @begin u-class-abstract-inheritance-and-casting-runtime
  * @summary Abstract UCLASS inheritance plus upcast/downcast at runtime. C++ CompileUClassFixture plus spawn plus VerifyByPath. After BeginPlay CallChain==123, UpcastWorked==1, DowncastWorked==1 and InvalidCastFailed==1.
+ * @topic BeginPlay
  */
 UCLASS(Abstract, Blueprintable)
 class ACoverageUClassRuntimeAbstractBase : AActor
@@ -2965,6 +2994,7 @@ class ACoverageUClassRuntimeLeaf : ACoverageUClassRuntimeMid
 /**
  * @begin u-class-default-inheritance-property-surface
  * @summary UCLASS default inheritance CDO versus spawned surface. C++ verifies leaf CDO Health==100, Label==n"Base", ActorClass CDO null, spawned leaf GetIsReplicated true and tags accumulate BaseTag/MidTag/LeafTag. Health 0 on a.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageUClassDefaultBaseActor : AActor
@@ -3044,6 +3074,7 @@ class ACoverageUClassDefaultLeafActor : ACoverageUClassDefaultMidActor
 /**
  * @begin u-class-inherited-flags-and-config
  * @summary Inherited class flags, Config and HideDropdown. C++ verifies CLASS_Config, DefaultConfig, Transient, Deprecated and DefaultToInstanced on the base, a child Config property, and HideDropdown base versus visible child.
+ * @topic Deferred
  */
 UCLASS(Transient, Deprecated, DefaultToInstanced, EditInlineNew, Config=Game, DefaultConfig)
 class UCoverageUClassInheritedFlagBaseObject : UObject
@@ -3287,6 +3318,7 @@ class ACoverageMacrosFunctionVirtualChild : ACoverageMacrosFunctionVirtualBase
 /**
  * @begin widget-input-event-override-reflection
  * @summary UUserWidget input-event BlueprintOverride reflection. C++ compiles and looks up the sentinel properties and UFunctions. Counts default to 0 until events fire. Copy independence covers a mutated MouseDownCount.
+ * @topic Deferred
  */
 UCLASS()
 class UCoverageInputEventWidget : UUserWidget
@@ -3400,6 +3432,7 @@ class UCoverageInputEventWidget : UUserWidget
 /**
  * @begin widget-lifecycle-and-animation-override-reflection
  * @summary UUserWidget lifecycle and animation BlueprintOverride reflection. C++ compiles and looks up the sentinel properties and UFunctions. Defaults are false/0/null until Construct, Tick or animation callbacks fire.
+ * @topic Deferred
  */
 UCLASS()
 class UCoverageLifecycleAnimationWidget : UUserWidget

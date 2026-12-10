@@ -1,6 +1,6 @@
 /**
  * @summary HotReload VersionPair Version_01. Structural parent NotEditable Value=10, GetValue=10.
- * @topic HotReload, GameHost, Positive
+ * @topic HotReload, GameTest
  */
 
 /**

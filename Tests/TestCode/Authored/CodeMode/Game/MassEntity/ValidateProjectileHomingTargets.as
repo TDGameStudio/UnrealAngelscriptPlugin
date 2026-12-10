@@ -1,6 +1,6 @@
 /**
  * @summary Validates homing UProjectileMovementComponent targets to detect null, hidden, or extreme-distance HomingTargetComponent references.
- * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ProjectileMovement
+ * @topic CodeMode, GameTest, Game, MassEntity, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ProjectileMovement
  */
 
 /**

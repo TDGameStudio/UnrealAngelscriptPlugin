@@ -1,6 +1,6 @@
 /**
  * @summary Generates a simplified HLOD proxy mesh actor for distant background static mesh actors tagged ProxyCluster.
- * @topic CodeMode, EditorHost, Editor, Meshes, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MeshPipeline
+ * @topic CodeMode, EditorTest, Editor, Meshes, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MeshPipeline
  */
 
 /**

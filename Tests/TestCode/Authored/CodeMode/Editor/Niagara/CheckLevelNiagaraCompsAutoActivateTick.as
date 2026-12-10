@@ -1,6 +1,6 @@
 /**
  * @summary Scans placed Niagara actors and components in the current editor level for always-active ticking VFX with missing assets or excessive bounds.
- * @topic CodeMode, EditorHost, Editor, Niagara, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, EditorTest, Editor, Niagara, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

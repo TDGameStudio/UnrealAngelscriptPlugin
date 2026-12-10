@@ -1,6 +1,6 @@
 /**
  * @summary Verifies fail-closed rejection of an AngelScript funcdef delegate type declaration inside a transient Code Mode module.
- * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, CodeModeNegative, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:CompileFailed, Cap:TypeDeclarationGuard
+ * @topic CodeMode, GameTest, Shared, Safety, CodeModeBind, CodeModeNegative, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:CompileFailed, Cap:TypeDeclarationGuard
  */
 
 /**

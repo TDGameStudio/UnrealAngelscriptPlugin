@@ -1,6 +1,6 @@
 /**
  * @summary Flattens single-child empty intermediate actors under Datasmith roots by reparenting leaf mesh actors directly to the root with world transform preservation.
- * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, EditorTest, Editor, DCC, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

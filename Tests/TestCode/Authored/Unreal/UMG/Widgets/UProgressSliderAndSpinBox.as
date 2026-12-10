@@ -1,6 +1,6 @@
 /**
  * @summary Covers UProgressBar, USlider range/value/delegate, and USpinBox numeric formatting, clamping, and slider bounds.
- * @topic Unreal, UMG, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, UMG, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**
@@ -121,6 +121,7 @@ int VerifyGroup(UWorld World)
 /**
  * @begin spinbox-value-digits-delta-and-bounds
  * @summary Verifies USpinBox value, fractional digits, delta snapping, min/max bounds, and slider limits.
+ * @topic Deferred
  */
 int VerifyGroup(UWorld World)
 {

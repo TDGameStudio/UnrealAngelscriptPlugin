@@ -1,6 +1,6 @@
 /**
  * @summary Writing a member field through a null handle triggers a runtime exception.
- * @topic Language, Execution, CoreHost, RuntimeFail
+ * @topic Language, Execution, RuntimeFail, RuntimeTest
  */
 
 /**

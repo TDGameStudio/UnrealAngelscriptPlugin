@@ -1,6 +1,6 @@
 /**
  * @summary TWeakObjectPtr of another TWeakObjectPtr is rejected as a nested container.
- * @topic Containers, TWeakObjectPtr, GameHost, CompileFail
+ * @topic Containers, TWeakObjectPtr, GameTest, CompileFail
  */
 
 /**

@@ -1,12 +1,12 @@
 /**
  * @summary Compile-fail cases for Overload.
- * @topic Language, Operators, CoreHost, CompileFail
+ * @topic Language, Operators, CoreTest, CompileFail
  */
 
 /**
  * @begin invalid-unknown-operator
  * @summary An unknown operator name is not a valid overload.
- * @topic Negative
+ * @topic Negative, Deferred
  */
 struct FBad
 {
@@ -96,7 +96,7 @@ struct FDuplicateOp
 /**
  * @begin invalid-global-operator-overload
  * @summary Compile-rejection form retained from legacy global operator overload.
- * @topic Negative
+ * @topic Negative, Deferred
  */
 int opAdd(int A, int B)
 {
@@ -107,7 +107,7 @@ int opAdd(int A, int B)
 /**
  * @begin invalid-invalid-operator-name
  * @summary Compile-rejection form retained from legacy invalid operator name.
- * @topic Negative
+ * @topic Negative, Deferred
  */
 struct FVecInvalid
 {
@@ -123,7 +123,7 @@ struct FVecInvalid
 /**
  * @begin invalid-op-add-returns-void
  * @summary Compile-rejection form retained from legacy op add returns void.
- * @topic Negative
+ * @topic Negative, Deferred
  */
 struct FVecAddVoid
 {
@@ -138,7 +138,7 @@ struct FVecAddVoid
 /**
  * @begin invalid-op-add-without-parameter
  * @summary Compile-rejection form retained from legacy op add without parameter.
- * @topic Negative
+ * @topic Negative, Deferred
  */
 struct FVecBadParams
 {
@@ -154,7 +154,7 @@ struct FVecBadParams
 /**
  * @begin invalid-op-cmp-non-int-return
  * @summary Compile-rejection form retained from legacy op cmp non int return.
- * @topic Negative
+ * @topic Negative, Deferred
  */
 struct FValCmpWrongRet
 {
@@ -170,7 +170,7 @@ struct FValCmpWrongRet
 /**
  * @begin invalid-op-equals-non-bool-return
  * @summary Compile-rejection form retained from legacy op equals non bool return.
- * @topic Negative
+ * @topic Negative, Deferred
  */
 struct FVecEqWrongRet
 {
@@ -201,7 +201,7 @@ struct FContainerBadRet
 /**
  * @begin invalid-op-neg-with-parameter
  * @summary Compile-rejection form retained from legacy op neg with parameter.
- * @topic Negative
+ * @topic Negative, Deferred
  */
 struct FVecNegParam
 {

@@ -1,6 +1,6 @@
 /**
  * @summary Profiles UTickableWorldSubsystem tick types and CPU durations to detect unconditionally ticking or expensive subsystems.
- * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:Subsystems, Cap:RuntimeDeepDebug
+ * @topic CodeMode, GameTest, Game, MassEntity, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:Subsystems, Cap:RuntimeDeepDebug
  */
 
 /**

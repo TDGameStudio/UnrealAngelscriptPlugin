@@ -1,11 +1,12 @@
 /**
  * @summary FMemoryReader host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive
+ * @topic Unreal, CoreStructs, PlatformAndIO, GameTest
  */
 
 /**
  * @begin tell
  * @summary Seeking or skipping past TotalSize is the out-of-bounds diagnostic path.
+ * @topic Deferred
  */
 //
 
@@ -26,6 +27,7 @@ bool ObserveTellNominal()
 /**
  * @begin seek
  * @summary Seeking or skipping past TotalSize is the out-of-bounds diagnostic path.
+ * @topic Deferred
  */
 //
 
@@ -47,6 +49,7 @@ bool ObserveSeekNominal()
 /**
  * @begin skip
  * @summary Seeking or skipping past TotalSize is the out-of-bounds diagnostic path.
+ * @topic Deferred
  */
 //
 
@@ -105,6 +108,7 @@ bool ObserveTotalSizeNominal()
 /**
  * @begin reader
  * @summary does not take ownership of Data.
+ * @topic Deferred
  */
 bool ObserveReaderNominal()
 {
@@ -120,6 +124,7 @@ bool ObserveReaderNominal()
 /**
  * @begin read-int-8
  * @summary does not take ownership of Data.
+ * @topic Deferred
  */
 bool ObserveReadInt8Nominal()
 {
@@ -133,6 +138,7 @@ bool ObserveReadInt8Nominal()
 /**
  * @begin read-u-int-8
  * @summary does not take ownership of Data.
+ * @topic Deferred
  */
 bool ObserveReadUInt8Nominal()
 {
@@ -147,6 +153,7 @@ bool ObserveReadUInt8Nominal()
 /**
  * @begin read-int-16
  * @summary does not take ownership of Data.
+ * @topic Deferred
  */
 bool ObserveReadInt16Nominal()
 {
@@ -160,6 +167,7 @@ bool ObserveReadInt16Nominal()
 /**
  * @begin read-u-int-16
  * @summary does not take ownership of Data.
+ * @topic Deferred
  */
 bool ObserveReadUInt16Nominal()
 {
@@ -174,6 +182,7 @@ bool ObserveReadUInt16Nominal()
 /**
  * @begin read-int-32
  * @summary does not take ownership of Data.
+ * @topic Deferred
  */
 bool ObserveReadInt32Nominal()
 {
@@ -188,6 +197,7 @@ bool ObserveReadInt32Nominal()
 /**
  * @begin read-u-int-32
  * @summary does not take ownership of Data.
+ * @topic Deferred
  */
 bool ObserveReadUInt32Nominal()
 {
@@ -202,6 +212,7 @@ bool ObserveReadUInt32Nominal()
 /**
  * @begin read-int-64
  * @summary does not take ownership of Data.
+ * @topic Deferred
  */
 bool ObserveReadInt64Nominal()
 {
@@ -216,6 +227,7 @@ bool ObserveReadInt64Nominal()
 /**
  * @begin read-u-int-64
  * @summary does not take ownership of Data.
+ * @topic Deferred
  */
 bool ObserveReadUInt64Nominal()
 {
@@ -247,6 +259,7 @@ bool ObserveReadFloatNominal()
 /**
  * @begin read-double
  * @summary observed by later Seek/Skip tests.
+ * @topic Deferred
  */
 // Expected
 
@@ -262,6 +275,7 @@ bool ObserveReadDoubleNominal()
 /**
  * @begin read-bytes
  * @summary observed by later Seek/Skip tests.
+ * @topic Deferred
  */
 // Expected
 
@@ -284,6 +298,7 @@ bool ObserveReadBytesNominal()
 /**
  * @begin read-ansi-string
  * @summary observed by later Seek/Skip tests.
+ * @topic Deferred
  */
 // Expected
 

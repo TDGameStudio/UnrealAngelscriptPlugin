@@ -1,6 +1,6 @@
 /**
  * @summary Audits MetaHuman character Blueprints in the AssetRegistry for expected face, body, groom, and DNA dependency completeness.
- * @topic CodeMode, EditorHost, Editor, MetaHuman, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
+ * @topic CodeMode, EditorTest, Editor, MetaHuman, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
 
 /**

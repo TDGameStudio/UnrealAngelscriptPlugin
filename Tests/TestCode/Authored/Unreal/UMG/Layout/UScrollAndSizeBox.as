@@ -1,6 +1,6 @@
 /**
  * @summary Covers UScrollBox scroll positioning and USizeBox width, height, and minimum desired width overrides.
- * @topic Unreal, UMG, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, UMG, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

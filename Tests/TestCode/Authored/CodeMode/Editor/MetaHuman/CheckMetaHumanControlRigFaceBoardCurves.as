@@ -1,6 +1,6 @@
 /**
  * @summary Audits MetaHuman face Control Rig curve mappings against RigLogic GUI and raw control names to catch dead facial channels.
- * @topic CodeMode, EditorHost, Editor, MetaHuman, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MetaHumanRigLogic
+ * @topic CodeMode, EditorTest, Editor, MetaHuman, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MetaHumanRigLogic
  */
 
 /**

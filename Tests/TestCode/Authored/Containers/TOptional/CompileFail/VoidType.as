@@ -1,6 +1,6 @@
 /**
  * @summary TOptional<void> is not a valid instantiation.
- * @topic Containers, TOptional, GameHost, CompileFail
+ * @topic Containers, TOptional, GameTest, CompileFail
  */
 
 /**

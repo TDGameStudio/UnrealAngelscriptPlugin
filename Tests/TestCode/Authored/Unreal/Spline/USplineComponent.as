@@ -1,6 +1,6 @@
 /**
  * @summary Spline component point editing, closed-loop topology, distance queries, polyline conversion, and float attribute channels.
- * @topic Unreal, Spline, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Spline, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

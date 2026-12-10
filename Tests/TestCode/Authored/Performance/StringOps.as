@@ -1,6 +1,6 @@
 /**
  * @summary Benchmark 5: FString concatenation, Len, ToUpper, and equality checks.
- * @topic Performance, GameHost, Benchmark
+ * @topic Performance, GameTest, Benchmark
  */
 
 /**

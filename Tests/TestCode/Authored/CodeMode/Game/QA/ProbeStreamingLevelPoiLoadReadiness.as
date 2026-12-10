@@ -1,6 +1,6 @@
 /**
  * @summary Inspect streaming sublevel load and visibility readiness alongside floor collision presence at every StreamingProbe anchor.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:StreamingQA
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:StreamingQA
  */
 
 /**

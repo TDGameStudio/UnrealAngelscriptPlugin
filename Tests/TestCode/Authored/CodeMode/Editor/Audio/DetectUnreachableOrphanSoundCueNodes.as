@@ -1,6 +1,6 @@
 /**
  * @summary Detects unreachable orphan USoundNode instances disconnected from the SoundCue output root.
- * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara, Cap:ClangAutoBind
  */
 
 /**

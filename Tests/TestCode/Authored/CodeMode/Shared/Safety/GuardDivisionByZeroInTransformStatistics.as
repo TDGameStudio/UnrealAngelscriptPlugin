@@ -1,6 +1,6 @@
 /**
  * @summary Guards transform scale inversion and bounding-box density calculations against zero-extent division by zero.
- * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:NumericSanitization
+ * @topic CodeMode, GameTest, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:NumericSanitization
  */
 
 /**

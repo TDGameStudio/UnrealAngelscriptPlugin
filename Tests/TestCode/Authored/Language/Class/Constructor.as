@@ -1,6 +1,6 @@
 /**
  * @summary Class constructors, two-argument calls, and overload sets.
- * @topic Language, Class, CoreHost, Positive, JIT
+ * @topic Language, Class, CoreTest, JIT
  */
 
 /**

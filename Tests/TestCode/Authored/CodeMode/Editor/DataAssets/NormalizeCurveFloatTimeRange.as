@@ -1,6 +1,6 @@
 /**
  * @summary Normalizes UCurveFloat key timestamps into the unit [0.0, 1.0] domain and recomputes smooth auto-tangents inside a transaction.
- * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:CurveAuthoring
+ * @topic CodeMode, EditorTest, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:CurveAuthoring
  */
 
 /**

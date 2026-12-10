@@ -1,6 +1,6 @@
 /**
  * @summary Read [0] on an empty array throws Array index out of bounds.
- * @topic Containers, TArray, GameHost, RuntimeFail
+ * @topic Containers, TArray, GameTest, RuntimeFail
  */
 
 /**

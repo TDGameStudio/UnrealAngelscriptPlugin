@@ -1,6 +1,6 @@
 /**
  * @summary Verifies lossless UTF-8 multilingual string serialization through FJsonObject and FJsonArray round-trip output.
- * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:JsonUnicodeRoundTrip
+ * @topic CodeMode, GameTest, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:JsonUnicodeRoundTrip
  */
 
 /**

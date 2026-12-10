@@ -1,6 +1,6 @@
 /**
  * @summary Const-Self mixin forms that do not compile.
- * @topic Language, Mixin, CoreHost, CompileFail
+ * @topic Language, Mixin, CoreTest, CompileFail
  */
 
 /**

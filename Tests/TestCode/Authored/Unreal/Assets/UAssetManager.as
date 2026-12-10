@@ -1,6 +1,6 @@
 /**
  * @summary UAssetManager host API observes merged from Bindings leftovers.
- * @topic Unreal, Assets, GameHost, Positive
+ * @topic Unreal, Assets, GameTest
  */
 
 /**
@@ -46,6 +46,7 @@ bool ObserveIdNominal()
 /**
  * @begin unload-primary-asset
  * @summary Null AssetManager is setup failure.
+ * @topic Deferred
  */
 //
 
@@ -68,6 +69,7 @@ bool ObserveUnloadPrimaryAssetNominal()
 /**
  * @begin unload-primary-assets
  * @summary Null AssetManager is setup failure.
+ * @topic Deferred
  */
 //
 
@@ -127,6 +129,7 @@ bool ObserveAssignmentNominal()
 /**
  * @begin load-primary-asset
  * @summary AssetManager is setup failure.
+ * @topic Deferred
  */
 UCLASS()
 class UTSAssetManagerLoadReceiver : UObject
@@ -165,6 +168,7 @@ bool ObserveLoadPrimaryAssetNominal()
 /**
  * @begin load-primary-assets
  * @summary AssetManager is setup failure.
+ * @topic Deferred
  */
 UCLASS()
 class UTSAssetManagerLoadReceiver : UObject
@@ -278,6 +282,7 @@ bool ObserveIsValidNominal()
 /**
  * @begin get-primary-asset-id-for-path
  * @summary referenced asset.
+ * @topic Deferred
  */
 //
 
@@ -301,6 +306,7 @@ bool ObserveGetPrimaryAssetIdForPathNominal(bool bExpectActorId)
 /**
  * @begin get-primary-asset-path
  * @summary referenced asset.
+ * @topic Deferred
  */
 //
 
@@ -322,6 +328,7 @@ bool ObserveGetPrimaryAssetPathNominal()
 /**
  * @begin get-primary-asset-id-for-data
  * @summary referenced asset.
+ * @topic Deferred
  */
 //
 

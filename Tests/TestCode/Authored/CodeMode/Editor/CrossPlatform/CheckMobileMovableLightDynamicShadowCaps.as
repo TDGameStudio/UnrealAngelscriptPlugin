@@ -1,6 +1,6 @@
 /**
  * @summary Audits movable local lights, dynamic shadow casters, and overlapping light volumes in the current level against Mobile Forward Shading hardware limits.
- * @topic CodeMode, EditorHost, Editor, CrossPlatform, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, EditorTest, Editor, CrossPlatform, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Covers UTimelineComponent playback controls, direction, looping, rate, length, and position mutators.
- * @topic Unreal, Gameplay, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Gameplay, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

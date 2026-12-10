@@ -1,6 +1,6 @@
 /**
  * @summary Audits UActorComponent subclasses using FindFunctionByName to report lifecycle function presence across registered component classes.
- * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EngineIntrospection
+ * @topic CodeMode, GameTest, Shared, Introspection, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EngineIntrospection
  */
 
 /**

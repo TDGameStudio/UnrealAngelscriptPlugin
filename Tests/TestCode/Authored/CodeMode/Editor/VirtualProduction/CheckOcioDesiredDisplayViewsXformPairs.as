@@ -1,6 +1,6 @@
 /**
  * @summary Audits UOpenColorIOConfiguration DesiredDisplayViews and verifies ACEScg-to-Rec709 color transforms compile cleanly.
- * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:OpenColorIO
+ * @topic CodeMode, EditorTest, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:OpenColorIO
  */
 
 /**

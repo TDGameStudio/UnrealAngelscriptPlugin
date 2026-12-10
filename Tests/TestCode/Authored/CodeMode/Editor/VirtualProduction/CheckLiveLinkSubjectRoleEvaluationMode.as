@@ -1,6 +1,6 @@
 /**
  * @summary Audits ULiveLinkComponentController bindings across level actors for empty subject names, role mismatches, and unsafe evaluation modes.
- * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:VirtualProduction
+ * @topic CodeMode, EditorTest, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:VirtualProduction
  */
 
 /**

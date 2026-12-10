@@ -1,6 +1,6 @@
 /**
  * @summary Compile-fail cases for Enum.
- * @topic Language, Namespace, CoreHost, CompileFail
+ * @topic Language, Namespace, CoreTest, CompileFail
  */
 
 /**

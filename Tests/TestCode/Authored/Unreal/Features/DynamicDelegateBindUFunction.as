@@ -1,6 +1,6 @@
 /**
  * @summary Dynamic delegate BindUFunction, constructor bind, rebind, and target inspection.
- * @topic Unreal, Features, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, Features, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

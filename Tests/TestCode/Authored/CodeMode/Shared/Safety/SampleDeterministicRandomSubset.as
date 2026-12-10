@@ -1,6 +1,6 @@
 /**
  * @summary Uses a fixed-seed FRandomStream to select a reproducible deterministic audit sample and verify repeatability.
- * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DeterministicReporting
+ * @topic CodeMode, GameTest, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DeterministicReporting
  */
 
 /**

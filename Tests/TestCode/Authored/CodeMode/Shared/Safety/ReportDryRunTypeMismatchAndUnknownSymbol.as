@@ -1,6 +1,6 @@
 /**
  * @summary Intentionally triggers type-mismatch and undeclared-identifier compile errors to verify multi-diagnostic dry-run reporting.
- * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, CodeModeNegative, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:CompileFailed, Cap:DryRunDiagnostics
+ * @topic CodeMode, GameTest, Shared, Safety, CodeModeBind, CodeModeNegative, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:CompileFailed, Cap:DryRunDiagnostics
  */
 
 /**

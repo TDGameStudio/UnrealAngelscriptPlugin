@@ -1,6 +1,6 @@
 /**
  * @summary USTRUCT holding a dynamic single-cast delegate UPROPERTY field.
- * @topic Unreal, Definitions, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, Definitions, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

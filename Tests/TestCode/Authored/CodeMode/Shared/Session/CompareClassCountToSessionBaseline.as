@@ -1,6 +1,6 @@
 /**
  * @summary Captures or compares current UClass and AActor subclass counts against a prior CodeMode Session baseline to detect post-reload class drift.
- * @topic CodeMode, GameHost, Shared, Session, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionScratchpad
+ * @topic CodeMode, GameTest, Shared, Session, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionScratchpad
  */
 
 /**

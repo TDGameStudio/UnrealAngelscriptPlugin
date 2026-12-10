@@ -1,6 +1,6 @@
 /**
  * @summary A derived handle can be viewed as its base handle.
- * @topic Language, Inheritance, CoreHost, Positive, JIT
+ * @topic Language, Inheritance, CoreTest, JIT
  */
 
 /**

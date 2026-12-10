@@ -1,6 +1,6 @@
 /**
  * @summary Pure value TMap empty construction and copy assignment tests.
- * @topic Containers, TMap, GameHost, Positive, JIT, CapacityAndCopy, IsolatedEngine
+ * @topic Containers, TMap, GameTest, JIT, CapacityAndCopy, IsolatedEngine
  */
 
 /**

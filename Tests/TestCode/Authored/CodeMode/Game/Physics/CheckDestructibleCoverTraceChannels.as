@@ -1,6 +1,6 @@
 /**
  * @summary Probes visibility trace channels across GeometryCollection bounds to detect invisible residual collision blocking shots on hidden destructibles.
- * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsQuery
+ * @topic CodeMode, GameTest, Game, Physics, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:PhysicsQuery
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary HotReload VersionPair Version_01. Soft sequence baseline ComputeBonus=0, GetValue=10.
- * @topic HotReload, GameHost, Positive
+ * @topic HotReload, GameTest
  */
 
 /**

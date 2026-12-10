@@ -1,6 +1,6 @@
 /**
  * @summary Benchmark 4: TArray<int32> Reserve/Add/Index + TMap<int32,int32> Contains/Num.
- * @topic Performance, GameHost, Benchmark
+ * @topic Performance, GameTest, Benchmark
  */
 
 /**

@@ -1,11 +1,12 @@
 /**
  * @summary Typed function returns including early and nested return.
- * @topic Language, Syntax, CoreHost, Positive, JIT
+ * @topic Language, Syntax, JIT
  */
 
 /**
  * @begin function-return
  * @summary A function that returns a constant integer.
+ * @topic RuntimeTest
  */
 int Answer()
 {
@@ -16,6 +17,7 @@ int Answer()
 /**
  * @begin return-bool
  * @summary A function that returns a boolean literal.
+ * @topic CoreTest
  */
 bool Ready()
 {
@@ -26,6 +28,7 @@ bool Ready()
 /**
  * @begin return-float
  * @summary A function that returns a float literal.
+ * @topic CoreTest
  */
 float Scale()
 {
@@ -36,6 +39,7 @@ float Scale()
 /**
  * @begin return-void-early
  * @summary A void function returns before later statements.
+ * @topic CoreTest
  */
 void EarlyExit(bool Flag)
 {
@@ -50,6 +54,7 @@ void EarlyExit(bool Flag)
 /**
  * @begin return-string
  * @summary A function that returns a string literal.
+ * @topic CoreTest
  */
 string Message()
 {
@@ -60,6 +65,7 @@ string Message()
 /**
  * @begin return-from-nested-if
  * @summary A return inside a nested if leaves the function.
+ * @topic CoreTest
  */
 int NestedReturn(bool Outer, bool Inner)
 {

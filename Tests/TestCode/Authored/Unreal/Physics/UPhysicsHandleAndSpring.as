@@ -1,6 +1,6 @@
 /**
  * @summary Covers UPhysicsHandleComponent grab and spring tuning, UPhysicsSpringComponent queries, and UPhysicsThrusterComponent.
- * @topic Unreal, Physics, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Physics, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

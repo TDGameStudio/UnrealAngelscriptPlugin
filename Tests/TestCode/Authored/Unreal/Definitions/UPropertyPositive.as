@@ -1,6 +1,6 @@
 /**
  * @summary Migrated Definitions UPropertyPositive scenarios (61 cases).
- * @topic Unreal, Definitions, GameHost, Positive
+ * @topic Unreal, Definitions, GameTest
  */
 
 /**
@@ -389,6 +389,7 @@ class AUPropCatActorEmpty : AActor
 /**
  * @begin component-property-specifiers
  * @summary DefaultComponent/ShowOnActor/Instanced flags plus BeginPlay assignment. C++ verifies named properties by path, so those UPROPERTY names are kept. The observers cover a null VisibleChild and a null InlineObject.
+ * @topic BeginPlay
  */
 UCLASS()
 class UCoverageInstancedLogicObject : UObject
@@ -820,6 +821,7 @@ class AUPropFloatActor : AActor
 /**
  * @begin f-rotator-property-specifier-flags
  * @summary EditAnywhere FRotator plus reflected TArray/TMap of rotators. C++ verifies named properties by path, so those UPROPERTY names are kept. The observers cover empty array Num 0 and that ZeroRotator is independent of the.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageFRotatorSpecifierActor : AActor
@@ -916,6 +918,7 @@ class AUPropStrActor : AActor
 /**
  * @begin f-transform-property-specifier-and-runtime-flow
  * @summary EditAnywhere FTransform plus runtime array/map/plain-member snapshot. C++ verifies named properties by path, so those UPROPERTY names are kept. The observers cover empty array Num 0 and that Identity is independent of.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageFTransformRuntimeFlowActor : AActor
@@ -1019,6 +1022,7 @@ class AUPropVecActor : AActor
 /**
  * @begin gcu-property-protection
  * @summary A UPROPERTY UObject member keeps the referent alive across GC. C++ verifies ObjectSurvivedGC by path, so that name is kept. The observers cover a null StrongRefObject and an empty weak ref.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageGCUPropertyProtectionActor : AActor
@@ -1066,6 +1070,7 @@ class ACoverageGCUPropertyProtectionActor : AActor
 /**
  * @begin gcu-property-reachability-chain
  * @summary A UPROPERTY chain keeps Root and Child alive, then releasing collects both. C++ verifies named properties by path, so those names are kept. The observers cover a null RootNode and an empty weak chain.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class UCoverageGCReachabilityNode : UObject
@@ -1475,6 +1480,7 @@ class AUPropMultiActor : AActor
 /**
  * @begin multi-variable-declaration
  * @summary A multi-variable UPROPERTY currently compiles because C++ wraps the failure in #if 0 (structural-validation-absent). The observers cover X and Y defaulting to 0 and that a Y write is independent of X.
+ * @topic Deferred
  */
 class AUPropMultiDeclActor : AActor
 {
@@ -1528,6 +1534,7 @@ class AUPropMultiDeclActor : AActor
 /**
  * @begin non-u-property-containers
  * @summary Local TArray/TMap that are not UPROPERTY still write reflected results. C++ verifies LocalArrayResult and TempMapResult by path, so those names are kept. The observers cover empty local array/map Num 0.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageContainerNonUPropActor : AActor
@@ -1663,6 +1670,7 @@ class AUPropNotEditActor : AActor
 /**
  * @begin reference-container-begin-play-fill
  * @summary MakeObject/BeginPlay fill the reference container matrix. C++ compiles this with the actor from the empty-defaults companion; named UPROPERTY members are kept. The observers cover an empty ObjectArray before fill and a.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class UCoverageUClassPropertyReferenceContainerObject : UObject
@@ -1906,6 +1914,7 @@ class ACoverageUClassPropertyReferenceContainerActor : AActor
 
 /**
  * @begin reference-container-empty-defaults
+ * @topic IsolatedEngine
  * @summary Reference container members default empty. C++ compiles the combined actor with TArray/TSet/TMap of actors, objects, weak, soft, and subclass pointers. Named UPROPERTY members are kept. The observers cover empty.
  */
 UCLASS()
@@ -2208,6 +2217,7 @@ class ACoverageFStringSpecifierActor : AActor
 /**
  * @begin subclass-registers-u-property-and-derives-from-u-anim-notify
  * @summary A script UAnimNotify subclass registers UPROPERTY defaults. C++ verifies the class is a child of UAnimNotify and that EffectTag/EffectStrength reflect, so those names are kept. The observers cover NAME_None versus.
+ * @topic Deferred
  */
 UCLASS()
 class UFunctionalAnimNotify_ScriptEffect : UAnimNotify
@@ -2277,6 +2287,7 @@ class UFunctionalAnimNotifyState_ScriptWindow : UAnimNotifyState
 /**
  * @begin t-array-property-specifiers-and-meta
  * @summary BlueprintReadWrite TArray plus ClampMin/ClampMax metadata array. C++ verifies named properties by path, so those UPROPERTY names are kept. The observers cover empty array Num 0 before Add.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageTArrayPropertySpecifierActor : AActor
@@ -2562,6 +2573,7 @@ class UCoverageUClassPropertyAccessLeafObject : UCoverageUClassPropertyAccessBas
 /**
  * @begin u-class-container-member-matrix
  * @summary TArray/TSet/TMap of scalars, names, text, vectors, and actors. C++ verifies named members by path, so those UPROPERTY names are kept. The observers cover empty IntArray Num 0 and a missing map key.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageUClassContainerTargetActor : AActor
@@ -2722,6 +2734,7 @@ class ACoverageUClassContainerMemberActor : AActor
 /**
  * @begin u-class-enum-container-member-matrix
  * @summary TArray/TSet/TMap of a BlueprintType UENUM. C++ verifies named members by path, so those UPROPERTY names are kept. The observers cover empty StateArray Num 0 and a missing Fired score lookup.
+ * @topic BeginPlay
  */
 UENUM(BlueprintType)
 enum EUClassPropertyContainerState
@@ -2807,6 +2820,7 @@ class ACoverageUClassEnumContainerMemberActor : AActor
 /**
  * @begin u-class-interface-member-matrix
  * @summary UCLASS native interface members default null, assign, dispatch, and reset. C++ verifies named flags and DispatchValue by path, so those names are kept. The observers cover a null interface ref and adjusting a zero value.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageUClassInterfaceMemberActor : AActor, UAngelscriptNativeParentInterface
@@ -2907,6 +2921,7 @@ class ACoverageUClassInterfaceMemberActor : AActor, UAngelscriptNativeParentInte
 /**
  * @begin u-class-non-u-property-member-matrix
  * @summary Plain members are usable; UPROPERTY copies are the observable oracle. C++ verifies ReflectedCounter/Label/ArraySum/FunctionResult by path, so those names are kept. The observers cover empty RuntimeValues Num 0 and the.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageUClassNonUPropertyMemberActor : AActor
@@ -2969,6 +2984,7 @@ class ACoverageUClassNonUPropertyMemberActor : AActor
 /**
  * @begin u-class-optional-member-matrix
  * @summary TOptional members including empty Reset and null UObject Set. C++ verifies named Maybe* properties by path, so those names are kept. The observers cover an unset optional and a null UObject boundary.
+ * @topic BeginPlay, Deferred
  */
 UENUM(BlueprintType)
 enum EUClassPropertyOptionalState
@@ -3161,6 +3177,7 @@ class ACoverageUClassOptionalMemberActor : AActor
 /**
  * @begin u-class-property-specifier-and-metadata-matrix
  * @summary UCLASS(Config=Game) specifier and metadata matrix including accessors. C++ verifies named members by path, so those UPROPERTY names are kept. The observers cover a null NoClearActor and an empty FixedArray.
+ * @topic Deferred
  */
 UCLASS(Config=Game)
 class ACoverageUClassPropertySpecifierActor : AActor
@@ -3308,6 +3325,7 @@ class ACoverageUClassPropertySpecifierActor : AActor
 /**
  * @begin u-class-reference-member-matrix
  * @summary UObject/TObjectPtr/TSubclassOf/TWeak/TSoft member matrix. C++ verifies named reference members by path, so those UPROPERTY names are kept. The observers cover a null ObjectRef default and an empty invalid TWeakObjectPtr.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class UCoverageUClassPropertyReferenceObject : UObject
@@ -3440,6 +3458,7 @@ class ACoverageUClassPropertyReferenceActor : AActor
 /**
  * @begin u-class-scalar-text-struct-member-matrix
  * @summary Scalar/text/struct UCLASS members reflect native property types. C++ verifies named members by path, so those UPROPERTY names are kept. The observers cover an empty FString versus MemberString and the Idle enum boundary.
+ * @topic BeginPlay, Deferred
  */
 UENUM()
 enum EUClassPropertyScalarState
@@ -3555,6 +3574,7 @@ class ACoverageUClassScalarTextStructActor : AActor
 /**
  * @begin u-class-script-struct-member-container-matrix
  * @summary A script USTRUCT as a direct member, TArray, and TMap value. C++ verifies DirectPayload/PayloadArray/PayloadMap by path, so those names are kept. The observers cover default payload ID 0 and copy independence of.
+ * @topic BeginPlay, Deferred
  */
 USTRUCT(BlueprintType)
 struct FUClassPropertyStructPayload

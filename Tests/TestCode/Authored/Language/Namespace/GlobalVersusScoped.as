@@ -1,6 +1,6 @@
 /**
  * @summary Global and scoped names that share a spelling.
- * @topic Language, Namespace, CoreHost, Positive, JIT
+ * @topic Language, Namespace, CoreTest, JIT
  */
 
 /**

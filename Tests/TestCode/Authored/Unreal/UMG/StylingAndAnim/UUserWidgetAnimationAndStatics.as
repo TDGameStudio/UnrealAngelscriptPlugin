@@ -1,6 +1,6 @@
 /**
  * @summary Covers UUserWidget animation playback and delegate APIs, FWidgetAnimationHandle, UWidgetBlueprintStatics::CreateWidget, and UWidgetLayoutLibrary::SlotAs* casts.
- * @topic Unreal, UMG, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, UMG, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**
@@ -148,6 +148,7 @@ int VerifyGroup(UWorld World)
 /**
  * @begin widget-layout-library-slot-casts
  * @summary Verifies UWidgetLayoutLibrary SlotAs* casts across all panel slot types without viewport or mouse calls.
+ * @topic Deferred
  */
 int VerifyGroup(UWorld World)
 {

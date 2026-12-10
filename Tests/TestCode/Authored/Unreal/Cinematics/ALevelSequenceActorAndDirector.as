@@ -1,6 +1,6 @@
 /**
  * @summary Headless verification of ALevelSequenceActor, UMovieSceneSection, ULevelSequenceDirector, and ULevelSequenceShotMetaDataLibrary.
- * @topic Unreal, Cinematics, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Cinematics, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

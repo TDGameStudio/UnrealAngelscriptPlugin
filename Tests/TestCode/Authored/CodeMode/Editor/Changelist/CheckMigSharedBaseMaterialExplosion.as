@@ -1,6 +1,6 @@
 /**
  * @summary Detects shared master material, material parameter collection, or mega-atlas dependency fan-out explosions during asset migration.
- * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
+ * @topic CodeMode, EditorTest, Editor, Changelist, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
 
 /**

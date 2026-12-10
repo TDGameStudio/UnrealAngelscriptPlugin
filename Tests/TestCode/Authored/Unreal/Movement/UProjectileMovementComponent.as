@@ -1,11 +1,12 @@
 /**
  * @summary UProjectileMovementComponent host API observes merged from Bindings leftovers.
- * @topic Unreal, Movement, GameHost, Positive
+ * @topic Unreal, Movement, GameTest
  */
 
 /**
  * @begin set-homing-target-component
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 bool ObserveSetHomingTargetComponentNominal(UProjectileMovementComponent Projectile, USceneComponent Target)
 {
@@ -32,6 +33,7 @@ bool ObserveSetHomingTargetComponentNominal(UProjectileMovementComponent Project
 /**
  * @begin get-homing-target-component
  * @summary keep the scene component alive.
+ * @topic Deferred
  */
 bool ObserveGetHomingTargetComponentNominal(UProjectileMovementComponent Projectile, USceneComponent Target)
 {

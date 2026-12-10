@@ -1,6 +1,6 @@
 /**
  * @summary Verify InputComponentScriptMixinLibrary, PlayerController input stack, UPlayerInput mixins, and UInputSettings action/axis mappings.
- * @topic Unreal, Input, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Input, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

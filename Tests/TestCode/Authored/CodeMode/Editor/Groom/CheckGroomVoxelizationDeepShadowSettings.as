@@ -1,6 +1,6 @@
 /**
  * @summary Audits UGroomAsset voxelization flags, hair width scales, and deep shadow density overrides for GPU rasterization cost.
- * @topic CodeMode, EditorHost, Editor, Groom, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GroomInspect
+ * @topic CodeMode, EditorTest, Editor, Groom, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GroomInspect
  */
 
 /**

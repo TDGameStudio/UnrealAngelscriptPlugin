@@ -1,6 +1,6 @@
 /**
  * @summary Audits SetDressing props for floating vertical gaps above floors and excessive local prop crowding density.
- * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:PhysicsQuery
+ * @topic CodeMode, EditorTest, Editor, LevelLayout, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:PhysicsQuery
  */
 
 /**

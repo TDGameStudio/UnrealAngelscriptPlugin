@@ -1,6 +1,6 @@
 /**
  * @summary Audits projectile actors for missing InitialLifeSpan or expired lifetimes that cause permanent world accumulation.
- * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ProjectileMovement
+ * @topic CodeMode, GameTest, Game, MassEntity, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ProjectileMovement
  */
 
 /**

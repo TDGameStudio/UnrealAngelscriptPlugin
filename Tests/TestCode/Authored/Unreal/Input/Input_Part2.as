@@ -1,6 +1,6 @@
 /**
  * @summary Input fixture suite part 2 split from Input.as.
- * @topic Unreal, Input, GameHost, Positive
+ * @topic Unreal, Input, GameTest
  */
 
 /**
@@ -266,6 +266,7 @@ class AActorThis : AActor
 /**
  * @begin equality
  * @summary Verify Input equality behavior.
+ * @topic Deferred
  */
 bool ObserveEqualityNominal()
 {
@@ -362,6 +363,7 @@ bool ObserveAddAssignNominal()
 
 /**
  * @begin multiply-assign
+ * @topic Deferred
  * @summary alias to it.
  */
 bool ObserveMultiplyAssignNominal()
@@ -498,6 +500,7 @@ bool ObserveGetAxis3DNominal()
 
 /**
  * @begin get-value-type-from-key
+ * @topic Deferred
  * @summary borrows the key.
  */
 bool ObserveGetValueTypeFromKeyNominal()
@@ -517,6 +520,7 @@ bool ObserveGetValueTypeFromKeyNominal()
 /**
  * @begin value-binding
  * @summary Observe the container API.
+ * @topic Deferred
  */
 // FEnhancedInputActionValueBinding ValueBinding(const UInputAction InAction);
 // Inputs: Default construction, a null UInputAction, and the UInputAction CDO
@@ -554,6 +558,7 @@ bool ObserveValueBindingNominal()
 /**
  * @begin execute
  * @summary bindings do not own a callback target.
+ * @topic Deferred
  */
 bool ObserveExecuteNominal()
 {
@@ -573,6 +578,7 @@ bool ObserveExecuteNominal()
 /**
  * @begin set-should-fire-with-editor-script-guard
  * @summary bindings do not own a callback target.
+ * @topic Deferred
  */
 bool ObserveSetShouldFireWithEditorScriptGuardNominal()
 {
@@ -587,6 +593,7 @@ bool ObserveSetShouldFireWithEditorScriptGuardNominal()
 /**
  * @begin equality-host
  * @summary independent values.
+ * @topic Deferred
  */
 bool ObserveEqualityNominal()
 {
@@ -610,6 +617,7 @@ bool ObserveEqualityNominal()
 
 /**
  * @begin get-handle
+ * @topic Deferred
  * @summary returns a copied FInputActionValue.
  */
 bool ObserveGetHandleNominal()
@@ -643,6 +651,7 @@ bool ObserveGetActionNominal()
 
 /**
  * @begin get-trigger-event
+ * @topic Deferred
  * @summary returns a copied FInputActionValue.
  */
 bool ObserveGetTriggerEventNominal()
@@ -656,6 +665,7 @@ bool ObserveGetTriggerEventNominal()
 /**
  * @begin is-bound-to-object
  * @summary returns a copied FInputActionValue.
+ * @topic Deferred
  */
 bool ObserveIsBoundToObjectNominal()
 {
@@ -689,6 +699,7 @@ bool ObserveGetValueNominal()
 /**
  * @begin add-action-mapping
  * @summary borrowed and not retained by a null receiver.
+ * @topic Deferred
  */
 bool ObserveAddActionMappingNominal()
 {
@@ -706,6 +717,7 @@ bool ObserveAddActionMappingNominal()
 /**
  * @begin add-axis-mapping
  * @summary borrowed and not retained by a null receiver.
+ * @topic Deferred
  */
 bool ObserveAddAxisMappingNominal()
 {
@@ -722,6 +734,7 @@ bool ObserveAddAxisMappingNominal()
 
 /**
  * @begin remove-action-mapping
+ * @topic Deferred
  * @summary borrowed and not retained by a null receiver.
  */
 bool ObserveRemoveActionMappingNominal()
@@ -739,6 +752,7 @@ bool ObserveRemoveActionMappingNominal()
 
 /**
  * @begin remove-axis-mapping
+ * @topic Deferred
  * @summary borrowed and not retained by a null receiver.
  */
 bool ObserveRemoveAxisMappingNominal()
@@ -758,6 +772,7 @@ bool ObserveRemoveAxisMappingNominal()
 /**
  * @begin key
  * @summary Observe the container API.
+ * @topic Deferred
  */
 // FInputChord Chord(const FKey& Key);
 // FInputChord Chord(const FKey& Key, bool bShift, bool bCtrl, bool bAlt, bool bCmd);
@@ -786,6 +801,7 @@ bool ObserveKeyNominal()
 /**
  * @begin chord
  * @summary Verify Input chord behavior.
+ * @topic Deferred
  */
 //
 
@@ -808,6 +824,7 @@ bool ObserveChordNominal()
 /**
  * @begin are-caps-locked
  * @summary Verify Input are caps locked behavior.
+ * @topic Deferred
  */
 //
 
@@ -822,6 +839,7 @@ bool ObserveAreCapsLockedNominal()
 /**
  * @begin prevent-throttling
  * @summary Verify Input prevent throttling behavior.
+ * @topic Deferred
  */
 //
 
@@ -839,6 +857,7 @@ bool ObservePreventThrottlingNominal()
 /**
  * @begin capture-mouse
  * @summary Verify Input capture mouse behavior.
+ * @topic Deferred
  */
 //
 
@@ -859,6 +878,7 @@ bool ObserveCaptureMouseNominal()
 /**
  * @begin use-high-precision-mouse-movement
  * @summary Verify Input use high precision mouse movement behavior.
+ * @topic Deferred
  */
 //
 
@@ -879,6 +899,7 @@ bool ObserveUseHighPrecisionMouseMovementNominal()
 /**
  * @begin release-mouse-capture
  * @summary Verify Input release mouse capture behavior.
+ * @topic Deferred
  */
 //
 
@@ -894,6 +915,7 @@ bool ObserveReleaseMouseCaptureNominal()
 /**
  * @begin lock-mouse-to-widget
  * @summary Verify Input lock mouse to widget behavior.
+ * @topic Deferred
  */
 //
 
@@ -914,6 +936,7 @@ bool ObserveLockMouseToWidgetNominal()
 /**
  * @begin release-mouse-lock
  * @summary require a widget.
+ * @topic Deferred
  */
 bool ObserveReleaseMouseLockNominal()
 {
@@ -929,6 +952,7 @@ bool ObserveReleaseMouseLockNominal()
 /**
  * @begin InputEvents-Behavior_02-are-caps-locked
  * @summary require a widget.
+ * @topic Deferred
  */
 bool ObserveAreCapsLockedNominal()
 {
@@ -941,6 +965,7 @@ bool ObserveAreCapsLockedNominal()
 /**
  * @begin assignment
  * @summary returns a new FString and does not own the key.
+ * @topic Deferred
  */
 bool ObserveAssignmentNominal()
 {
@@ -961,6 +986,7 @@ bool ObserveAssignmentNominal()
 /**
  * @begin get-user-index
  * @summary diagnostic on these getters.
+ * @topic Deferred
  */
 bool ObserveGetUserIndexNominal()
 {
@@ -980,6 +1006,7 @@ bool ObserveGetUserIndexNominal()
 /**
  * @begin get-pointer-index
  * @summary diagnostic on these getters.
+ * @topic Deferred
  */
 bool ObserveGetPointerIndexNominal()
 {
@@ -991,6 +1018,7 @@ bool ObserveGetPointerIndexNominal()
 /**
  * @begin get-touchpad-index
  * @summary diagnostic on these getters.
+ * @topic Deferred
  */
 bool ObserveGetTouchpadIndexNominal()
 {
@@ -1002,6 +1030,7 @@ bool ObserveGetTouchpadIndexNominal()
 /**
  * @begin set-user-focus
  * @summary a NewObject text block is a valid null-slate no-op destination.
+ * @topic Deferred
  */
 bool ObserveSetUserFocusNominal()
 {
@@ -1022,6 +1051,7 @@ bool ObserveSetUserFocusNominal()
 /**
  * @begin clear-user-focus
  * @summary a NewObject text block is a valid null-slate no-op destination.
+ * @topic Deferred
  */
 bool ObserveClearUserFocusNominal()
 {

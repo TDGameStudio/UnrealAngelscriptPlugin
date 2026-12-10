@@ -1,6 +1,6 @@
 /**
  * @summary Reads filter prefix and result cap parameters from CodeMode Session to query UClass::GetAllClasses with bounded JSON output.
- * @topic CodeMode, GameHost, Shared, Session, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionScratchpad
+ * @topic CodeMode, GameTest, Shared, Session, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionScratchpad
  */
 
 /**

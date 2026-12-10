@@ -1,6 +1,6 @@
 /**
  * @summary TSubclassOf UPROPERTY initialization, isolation, factory usage, and clearing tests.
- * @topic Containers, TSubclassOf, GameHost, Positive, UObject, Properties
+ * @topic Containers, TSubclassOf, GameTest, UObject, Properties
  */
 
 /**

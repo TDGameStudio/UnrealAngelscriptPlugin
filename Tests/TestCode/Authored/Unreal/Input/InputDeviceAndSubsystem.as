@@ -1,11 +1,12 @@
 /**
  * @summary Verify UInputDeviceLibrary and UInputDeviceSubsystem device queries and handle validation in a headless world.
- * @topic Unreal, Input, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Input, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**
  * @begin input-device-library-queries
  * @summary Verify UInputDeviceLibrary device enumeration, user lookup, and handle validity checks.
+ * @topic Deferred
  */
 int VerifyGroup(UWorld World)
 {
@@ -55,6 +56,7 @@ int VerifyGroup(UWorld World)
 /**
  * @begin input-device-subsystem-queries
  * @summary Verify UInputDeviceSubsystem lookup, active property checks, and hardware device queries.
+ * @topic Deferred
  */
 int VerifyGroup(UWorld World)
 {

@@ -1,6 +1,6 @@
 /**
  * @summary Audits core runtime gameplay framework actors (GameMode, GameState, PlayerControllers) and world tick state health.
- * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:WorldSubsystems
+ * @topic CodeMode, GameTest, Game, MassEntity, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:WorldSubsystems
  */
 
 /**

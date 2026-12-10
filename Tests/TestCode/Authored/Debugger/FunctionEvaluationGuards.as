@@ -1,6 +1,6 @@
 /**
  * @summary A debugger marker probe: a getter that counts each evaluation and a method that requires an argument and is therefore never auto-evaluated. C++ reads the counter through reflection to tell the two apart.
- * @topic Debugger, GameHost, Positive
+ * @topic Debugger, GameTest
  */
 
 /**

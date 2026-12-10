@@ -1,6 +1,6 @@
 /**
  * @summary Headless verification of APlayerCameraManager, UCameraModifier, UCameraShakeBase, and UCameraShakeSourceComponent APIs.
- * @topic Unreal, Camera, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Camera, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

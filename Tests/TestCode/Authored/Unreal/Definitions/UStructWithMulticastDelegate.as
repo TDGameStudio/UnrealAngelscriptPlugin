@@ -1,6 +1,6 @@
 /**
  * @summary USTRUCT holding a dynamic multicast delegate UPROPERTY field with copy isolation.
- * @topic Unreal, Definitions, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, Definitions, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

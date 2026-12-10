@@ -1,6 +1,6 @@
 /**
  * @summary Performance benchmark: Bound C++ property get/set across scalars, strings, math, and containers.
- * @topic Performance, GameHost, Benchmark
+ * @topic Performance, GameTest, Benchmark
  */
 
 /**

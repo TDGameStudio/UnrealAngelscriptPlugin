@@ -1,6 +1,6 @@
 /**
  * @summary Json host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreUObject, GameHost, Positive
+ * @topic Unreal, CoreUObject, GameTest
  */
 
 /**
@@ -66,6 +66,7 @@ bool ObserveSurface011Nominal()
 /**
  * @begin fjsonobjectfielditerator-canproceed-false
  * @summary Default FJsonObjectFieldIterator CanProceed is false.
+ * @topic Deferred
  */
 // FJsonObject Value; FJsonObjectFieldIterator Value;
 
@@ -92,6 +93,7 @@ bool ObserveValueNominal()
 /**
  * @begin try-get-number
  * @summary TryGetNumber writes 42 across float64/float32/int32/int64 and fails on a string.
+ * @topic Deferred
  */
 // FJsonObject Value; FJsonObjectFieldIterator Value;
 
@@ -130,6 +132,7 @@ bool ObserveTryGetNumberNominal()
 /**
  * @begin try-get-string
  * @summary Observe the container API.
+ * @topic Deferred
  */
 // FJsonObject Value(const FJsonObject& InObject); FJsonObject Value();
 // TryGetObjectField; TryGetArrayField; CanProceed.
@@ -157,6 +160,7 @@ bool ObserveTryGetStringNominal()
 /**
  * @begin try-get-bool
  * @summary TryGetBool writes true from a Boolean field value and fails on a string.
+ * @topic Deferred
  */
 //
 
@@ -181,6 +185,7 @@ bool ObserveTryGetBoolNominal()
 /**
  * @begin try-get-array
  * @summary TryGetArray fails on a string element.
+ * @topic Deferred
  */
 //
 
@@ -202,6 +207,7 @@ bool ObserveTryGetArrayNominal()
 /**
  * @begin try-get-object
  * @summary TryGetObject fails on a string value.
+ * @topic Deferred
  */
 //
 
@@ -227,6 +233,7 @@ bool ObserveTryGetObjectNominal()
 /**
  * @begin empty-array-num-0
  * @summary Empty array Num is 0, empty object IsValid, copy shares Name.
+ * @topic Deferred
  */
 //
 
@@ -244,6 +251,7 @@ bool ObserveValueNominal()
 /**
  * @begin try-get-object-field
  * @summary TryGetObjectField writes Nested Label and returns false for Missing.
+ * @topic Deferred
  */
 //
 
@@ -283,6 +291,7 @@ bool ObserveTryGetArrayFieldNominal()
 /**
  * @begin empty-fjsonobjectfielditerator-canproceed-false
  * @summary Empty FJsonObjectFieldIterator.CanProceed is false.
+ * @topic Deferred
  */
 //
 
@@ -297,6 +306,7 @@ bool ObserveSurface053Nominal()
 /**
  * @begin parse-string
  * @summary Verify Json parse string behavior.
+ * @topic Deferred
  */
 bool ObserveParseStringNominal()
 {
@@ -310,6 +320,7 @@ bool ObserveParseStringNominal()
 /**
  * @begin iterator
  * @summary last field is the diagnostic path.
+ * @topic Deferred
  */
 bool ObserveIteratorNominal()
 {
@@ -325,6 +336,7 @@ bool ObserveIteratorNominal()
 /**
  * @begin proceed
  * @summary last field is the diagnostic path.
+ * @topic Deferred
  */
 bool ObserveProceedNominal()
 {
@@ -359,6 +371,7 @@ bool ObserveEmptyNominal()
 /**
  * @begin add-string
  * @summary Remove of a missing field is a no-op.
+ * @topic Deferred
  */
 bool ObserveAddStringNominal()
 {
@@ -372,6 +385,7 @@ bool ObserveAddStringNominal()
 /**
  * @begin add-number
  * @summary Remove of a missing field is a no-op.
+ * @topic Deferred
  */
 bool ObserveAddNumberNominal()
 {
@@ -417,6 +431,7 @@ bool ObserveRemoveAllFieldsNominal()
 /**
  * @begin set-string-field
  * @summary Remove of a missing field is a no-op.
+ * @topic Deferred
  */
 bool ObserveSetStringFieldNominal()
 {
@@ -430,6 +445,7 @@ bool ObserveSetStringFieldNominal()
 /**
  * @begin set-number-field
  * @summary Remove of a missing field is a no-op.
+ * @topic Deferred
  */
 bool ObserveSetNumberFieldNominal()
 {
@@ -442,6 +458,7 @@ bool ObserveSetNumberFieldNominal()
 /**
  * @begin set-bool-field
  * @summary Remove of a missing field is a no-op.
+ * @topic Deferred
  */
 bool ObserveSetBoolFieldNominal()
 {
@@ -455,6 +472,7 @@ bool ObserveSetBoolFieldNominal()
 /**
  * @begin set-object-field
  * @summary Remove of a missing field is a no-op.
+ * @topic Deferred
  */
 bool ObserveSetObjectFieldNominal()
 {
@@ -470,6 +488,7 @@ bool ObserveSetObjectFieldNominal()
 /**
  * @begin set-array-field
  * @summary parse leaves an invalid or empty wrapper depending on the API.
+ * @topic Deferred
  */
 bool ObserveSetArrayFieldNominal()
 {
@@ -486,6 +505,7 @@ bool ObserveSetArrayFieldNominal()
 /**
  * @begin create-object-field
  * @summary parse leaves an invalid or empty wrapper depending on the API.
+ * @topic Deferred
  */
 bool ObserveCreateObjectFieldNominal()
 {
@@ -499,6 +519,7 @@ bool ObserveCreateObjectFieldNominal()
 /**
  * @begin load-from-string
  * @summary parse leaves an invalid or empty wrapper depending on the API.
+ * @topic Deferred
  */
 bool ObserveLoadFromStringNominal()
 {
@@ -611,6 +632,7 @@ bool ObserveValueTypeToStringNominal()
 /**
  * @begin get-type
  * @summary Boundary/ownership: Get*Field on a missing name is the diagnostic path.
+ * @topic Deferred
  */
 bool ObserveGetTypeNominal()
 {
@@ -625,6 +647,7 @@ bool ObserveGetTypeNominal()
 /**
  * @begin is-null
  * @summary Boundary/ownership: Get*Field on a missing name is the diagnostic path.
+ * @topic Deferred
  */
 bool ObserveIsNullNominal()
 {
@@ -654,6 +677,7 @@ bool ObserveNumNominal()
 /**
  * @begin get-value-at
  * @summary Boundary/ownership: Get*Field on a missing name is the diagnostic path.
+ * @topic Deferred
  */
 bool ObserveGetValueAtNominal()
 {
@@ -693,6 +717,7 @@ bool ObserveHasFieldNominal()
 /**
  * @begin get-string-field
  * @summary Boundary/ownership: Get*Field on a missing name is the diagnostic path.
+ * @topic Deferred
  */
 bool ObserveGetStringFieldNominal()
 {
@@ -705,6 +730,7 @@ bool ObserveGetStringFieldNominal()
 /**
  * @begin get-number-field
  * @summary Boundary/ownership: Get*Field on a missing name is the diagnostic path.
+ * @topic Deferred
  */
 bool ObserveGetNumberFieldNominal()
 {
@@ -717,6 +743,7 @@ bool ObserveGetNumberFieldNominal()
 /**
  * @begin get-bool-field
  * @summary Boundary/ownership: Get*Field on a missing name is the diagnostic path.
+ * @topic Deferred
  */
 bool ObserveGetBoolFieldNominal()
 {
@@ -730,6 +757,7 @@ bool ObserveGetBoolFieldNominal()
 /**
  * @begin get-object-field
  * @summary Boundary/ownership: Get*Field on a missing name is the diagnostic path.
+ * @topic Deferred
  */
 bool ObserveGetObjectFieldNominal()
 {
@@ -744,6 +772,7 @@ bool ObserveGetObjectFieldNominal()
 /**
  * @begin get-array-field
  * @summary array wrapper shares the object's field storage.
+ * @topic Deferred
  */
 bool ObserveGetArrayFieldNominal()
 {
@@ -759,6 +788,7 @@ bool ObserveGetArrayFieldNominal()
 /**
  * @begin get-field-name
  * @summary array wrapper shares the object's field storage.
+ * @topic Deferred
  */
 bool ObserveGetFieldNameNominal()
 {
@@ -773,6 +803,7 @@ bool ObserveGetFieldNameNominal()
 /**
  * @begin Json-Queries_02-get-type
  * @summary array wrapper shares the object's field storage.
+ * @topic Deferred
  */
 bool ObserveGetTypeNominal()
 {
@@ -787,6 +818,7 @@ bool ObserveGetTypeNominal()
 /**
  * @begin get-value
  * @summary array wrapper shares the object's field storage.
+ * @topic Deferred
  */
 bool ObserveGetValueNominal()
 {

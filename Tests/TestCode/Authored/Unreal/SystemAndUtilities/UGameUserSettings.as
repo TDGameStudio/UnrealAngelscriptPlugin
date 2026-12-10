@@ -1,6 +1,6 @@
 /**
  * @summary Verify UGameUserSettings in-memory scalability, resolution, VSync, frame rate limit, and default reset APIs without writing to disk.
- * @topic Unreal, SystemAndUtilities, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, SystemAndUtilities, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

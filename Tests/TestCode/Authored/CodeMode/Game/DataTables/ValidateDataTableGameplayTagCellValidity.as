@@ -1,6 +1,6 @@
 /**
  * @summary Audits FGameplayTag and FGameplayTagContainer cells across all UDataTable rows against UGameplayTagsManager registration.
- * @topic CodeMode, GameHost, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataTables, Cap:GameplayTags
+ * @topic CodeMode, GameTest, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataTables, Cap:GameplayTags
  */
 
 /**

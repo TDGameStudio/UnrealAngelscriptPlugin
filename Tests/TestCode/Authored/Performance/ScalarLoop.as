@@ -1,6 +1,6 @@
 /**
  * @summary Benchmark 1: Tight integer/float scalar loop with branching.
- * @topic Performance, GameHost, Benchmark
+ * @topic Performance, GameTest, Benchmark
  */
 
 /**

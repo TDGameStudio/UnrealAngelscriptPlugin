@@ -1,6 +1,6 @@
 /**
  * @summary Migrated Gameplay NetCompileFail scenarios (4 cases).
- * @topic Unreal, Gameplay, GameHost, CompileFail
+ * @topic Unreal, Gameplay, GameTest, CompileFail
  */
 
 /**

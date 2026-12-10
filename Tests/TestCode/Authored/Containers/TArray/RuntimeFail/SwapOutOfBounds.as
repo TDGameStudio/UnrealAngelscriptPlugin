@@ -1,6 +1,6 @@
 /**
  * @summary Swap with a negative first index throws Array index out of bounds.
- * @topic Containers, TArray, GameHost, RuntimeFail
+ * @topic Containers, TArray, GameTest, RuntimeFail
  */
 
 /**

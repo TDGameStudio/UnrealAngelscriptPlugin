@@ -1,6 +1,6 @@
 /**
  * @summary FVector instantiations that must not compile.
- * @topic Unreal, CoreStructs, GameHost, CompileFail
+ * @topic Unreal, CoreStructs, GameTest, CompileFail
  */
 
 /**

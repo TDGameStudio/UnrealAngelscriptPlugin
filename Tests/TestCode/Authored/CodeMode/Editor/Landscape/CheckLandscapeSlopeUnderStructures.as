@@ -1,6 +1,6 @@
 /**
  * @summary Evaluates terrain slope under placed building footprints by sampling four landscape corners to flag steep slope violations.
- * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, EditorTest, Editor, Landscape, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

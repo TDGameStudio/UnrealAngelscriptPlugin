@@ -1,6 +1,6 @@
 /**
  * @summary Audits PlayerController move/look input-lock refcounts and cursor state to catch input lockouts after cutscene skip or abort.
- * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:Input, Cap:RuntimeDeepDebug
+ * @topic CodeMode, GameTest, Game, Character, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:Input, Cap:RuntimeDeepDebug
  */
 
 /**

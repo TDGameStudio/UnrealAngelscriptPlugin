@@ -1,6 +1,6 @@
 /**
  * @summary Detects multi-channel stereo SoundWaves referenced by 3D spatialized SoundCues under /Game/Audio/SFX.
- * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AudioPipeline, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AudioPipeline, Cap:ClangAutoBind
  */
 
 /**

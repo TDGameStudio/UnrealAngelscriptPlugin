@@ -1,6 +1,6 @@
 /**
  * @summary Audits instanced foliage types for excessive instance counts, missing cull distances, and dynamic shadow casting on dense groundcover.
- * @topic CodeMode, EditorHost, Editor, Foliage, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:WorldPartitionStreaming
+ * @topic CodeMode, EditorTest, Editor, Foliage, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:WorldPartitionStreaming
  */
 
 /**

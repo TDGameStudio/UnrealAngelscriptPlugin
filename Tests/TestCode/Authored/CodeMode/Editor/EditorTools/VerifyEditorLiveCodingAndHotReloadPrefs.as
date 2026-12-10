@@ -1,6 +1,6 @@
 /**
  * @summary Audits ULiveCodingSettings for enabled state, startup mode, and precompiled header caching compliance with team C++ iteration guidelines.
- * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:FPropertyBridge, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:FPropertyBridge, Cap:ClangAutoBind
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Covers UCheatManager headless-safe commands including Slomo, God, Fly, Walk, Ghost, ChangeSize, Teleport, and FreezeFrame.
- * @topic Unreal, Gameplay, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Gameplay, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary HotReload VersionPair Before. Soft-reload parent ExampleValue=30, GetValue returns 30.
- * @topic HotReload, GameHost, Positive
+ * @topic HotReload, GameTest
  */
 
 /**

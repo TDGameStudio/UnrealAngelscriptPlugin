@@ -1,6 +1,6 @@
 /**
  * @summary Audit active UUserWidget instances in the live playtest world to flag null root widgets or visible child widgets nested under disabled parents.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UiRuntimeQA
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:UiRuntimeQA
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Audit Texture2D assets under /Game/Art for the required T_ prefix and standard PBR channel suffixes (_D, _BC, _N, _ORM, _R, _M, _AO, _E, _MSK).
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
 
 /**

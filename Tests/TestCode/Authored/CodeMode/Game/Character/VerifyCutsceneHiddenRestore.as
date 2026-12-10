@@ -1,6 +1,6 @@
 /**
  * @summary Audits actors tagged for cutscene hiding to verify visibility and collision were restored after sequence playback ends.
- * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:CollisionTrace
+ * @topic CodeMode, GameTest, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:CollisionTrace
  */
 
 /**

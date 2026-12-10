@@ -1,6 +1,6 @@
 /**
  * @summary Detect frozen or stalled UAnimMontage playbacks on live characters by comparing montage position and play rate across CodeMode snapshots.
- * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimRuntime
+ * @topic CodeMode, GameTest, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimRuntime
  */
 
 /**

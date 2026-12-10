@@ -1,6 +1,6 @@
 /**
  * @summary Pure composite TArray invariant scenarios (15 scenarios across 7 suites, JIT-eligible).
- * @topic Containers, TArray, GameHost, Advance, JIT
+ * @topic Containers, TArray, GameTest, Advance, JIT
  */
 
 /**

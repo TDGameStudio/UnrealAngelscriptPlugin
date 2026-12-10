@@ -1,6 +1,6 @@
 /**
  * @summary Enforces spatial attenuation assignment, falloff distance ceilings, and occlusion flags on SFX sound assets.
- * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AudioPipeline, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, Audio, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AudioPipeline, Cap:ClangAutoBind
  */
 
 /**

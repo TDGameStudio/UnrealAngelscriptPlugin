@@ -1,6 +1,6 @@
 /**
  * @summary Stats host API observes merged from Bindings leftovers.
- * @topic Unreal, SystemAndUtilities, GameHost, Positive
+ * @topic Unreal, SystemAndUtilities, GameTest
  */
 
 /**
@@ -28,6 +28,7 @@ bool ObserveStatNominal()
 /**
  * @begin scope
  * @summary The cycle counter does not own the UObject.
+ * @topic Deferred
  */
 //
 
@@ -62,6 +63,7 @@ bool ObserveScopeNominal()
 /**
  * @begin copying-fstatid-still-constructs
  * @summary Copying FStatID still constructs a usable FScopeCycleCounter.
+ * @topic Deferred
  */
 bool ObserveSurface001Nominal()
 {
@@ -80,6 +82,7 @@ bool ObserveSurface001Nominal()
 /**
  * @begin copying-fscopecyclecounter-still-completes
  * @summary Copying FScopeCycleCounter still completes independently of the source.
+ * @topic Deferred
  */
 bool ObserveSurface002Nominal()
 {

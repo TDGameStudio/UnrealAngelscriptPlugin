@@ -1,6 +1,6 @@
 /**
  * @summary Audits nDisplay LightCard and ChromaCard actors in the active editor world for shadow-casting leaks, scale anomalies, and hierarchy hygiene.
- * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, EditorTest, Editor, VirtualProduction, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

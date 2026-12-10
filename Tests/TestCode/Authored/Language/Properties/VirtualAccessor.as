@@ -1,11 +1,12 @@
 /**
  * @summary Virtual property get_/set_ accessors, const getters, getter-only, indexed, and handle properties.
- * @topic Language, Properties, CoreHost, Positive, JIT
+ * @topic Language, Properties, JIT, RuntimeTest
  */
 
 /**
  * @begin const-getter
  * @summary A const getter can be read from a const handle.
+ * @topic Deferred
  */
 class AHolder
 {
@@ -26,6 +27,7 @@ int ReadConst(const AHolder@ Object)
 /**
  * @begin getter-only
  * @summary Constructor stores 7; Object.Value reads 7 through get_Value.
+ * @topic Deferred
  */
 class AHolder
 {
@@ -52,6 +54,7 @@ int ReadOnly()
 /**
  * @begin getter-only-on-handle
  * @summary A getter-only property can be read through a handle.
+ * @topic Deferred
  */
 class AHolder
 {
@@ -72,6 +75,7 @@ int ReadHandle(AHolder@ Object)
 /**
  * @begin getter-only-from-field
  * @summary Writing the backing field is visible through the getter-only property.
+ * @topic Deferred
  */
 class AHolder
 {
@@ -94,6 +98,7 @@ int ReadAfterFieldWrite()
 /**
  * @begin getter-only-write
  * @summary Reading a getter-only property is legal.
+ * @topic Deferred
  */
 class AHolder
 {
@@ -115,6 +120,7 @@ int ReadOnly()
 /**
  * @begin indexed
  * @summary Object.Value[i] reads and writes indexed accessors.
+ * @topic Deferred
  */
 class ASlots
 {
@@ -155,6 +161,7 @@ int UseIndexed()
 /**
  * @begin indexed-overwrite
  * @summary A later indexed write replaces the value at that index.
+ * @topic Deferred
  */
 class ASlots
 {
@@ -195,6 +202,7 @@ int UseOverwrite()
 /**
  * @begin property-handle
  * @summary Object.Value = 6 through a handle reads back 6.
+ * @topic Deferred
  */
 class AHolder
 {
@@ -221,6 +229,7 @@ int UseHandle(AHolder@ Object)
 /**
  * @begin handle-property-overwrite
  * @summary A later handle write replaces the earlier property value.
+ * @topic Deferred
  */
 class AHolder
 {
@@ -248,6 +257,7 @@ int UseOverwrite(AHolder@ Object)
 /**
  * @begin setter-only-read
  * @summary Writing a setter-only property is legal.
+ * @topic Deferred
  */
 class AHolder
 {
@@ -269,6 +279,7 @@ void WriteOnly()
 /**
  * @begin setter-wrong-type
  * @summary set_Value(int) stores 4; reading the backing field returns 4.
+ * @topic Deferred
  */
 class AHolder
 {
@@ -291,6 +302,7 @@ int WriteInt()
 /**
  * @begin virtual-accessor
  * @summary Object.Value reads and writes through the accessors.
+ * @topic Deferred
  */
 class AHolder
 {
@@ -318,6 +330,7 @@ int UseProperty()
 /**
  * @begin compound-assignment
  * @summary A read-write property accepts compound assignment.
+ * @topic Deferred
  */
 class AHolder
 {
@@ -346,6 +359,7 @@ int UseCompound()
 /**
  * @begin property-overwrite
  * @summary A later property write replaces the earlier stored value.
+ * @topic Deferred
  */
 class AHolder
 {

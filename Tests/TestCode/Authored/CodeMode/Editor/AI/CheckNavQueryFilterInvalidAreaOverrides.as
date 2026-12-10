@@ -1,6 +1,6 @@
 /**
  * @summary Audits UNavigationQueryFilter Blueprints and subclasses for null AreaClass entries, duplicate area overrides, and negative cost overrides.
- * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:NavigationInspect
+ * @topic CodeMode, EditorTest, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:NavigationInspect
  */
 
 /**

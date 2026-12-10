@@ -1,6 +1,6 @@
 /**
  * @summary Mixed-operator precedence chains without observation wrappers.
- * @topic Language, Operators, CoreHost, Positive, JIT
+ * @topic Language, Operators, CoreTest, JIT
  */
 
 /**
@@ -89,6 +89,7 @@ int TernaryInsideAdd()
 /**
  * @begin and-versus-or
  * @summary Logical and binds tighter than logical or.
+ * @expect AndBeforeOr = false
  */
 bool AndBeforeOr()
 {

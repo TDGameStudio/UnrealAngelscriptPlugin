@@ -1,6 +1,6 @@
 /**
  * @summary FMath fixture suite part 2 split from FMath.as.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, MathAndPrimitives, GameTest, JIT
  */
 
 /**
@@ -456,6 +456,7 @@ bool ObserveCosNominal()
 /**
  * @begin acos
  * @summary Angles are radians.
+ * @topic Deferred
  */
 //
 
@@ -484,6 +485,7 @@ bool ObserveTanNominal()
 /**
  * @begin atan
  * @summary Angles are radians.
+ * @topic Deferred
  */
 //
 
@@ -498,6 +500,7 @@ bool ObserveAtanNominal()
 /**
  * @begin atan-2
  * @summary Observe the container API.
+ * @topic Deferred
  */
 // Inputs: Atan2(1,0) and Atan2(0,1); Sqrt(4); Pow(2,3); float32 Exp(0)/Exp2(3);
 // Loge(1); Log2(8); LogX(10,100); Fmod(5,2); Sin(0) and Sin(HALF_PI).
@@ -993,6 +996,7 @@ bool ObserveSegmentIntersection2DNominal()
 /**
  * @begin float-spring-interp
  * @summary out_IntersectionPoint is written on success.
+ * @topic Deferred
  */
 // Inputs: Noise at
 
@@ -1017,6 +1021,7 @@ bool ObserveFloatSpringInterpNominal()
 /**
  * @begin vector-spring-interp
  * @summary out_IntersectionPoint is written on success.
+ * @topic Deferred
  */
 // Inputs: Noise at
 
@@ -1041,6 +1046,7 @@ bool ObserveVectorSpringInterpNominal()
 /**
  * @begin quaternion-spring-interp
  * @summary out_IntersectionPoint is written on success.
+ * @topic Deferred
  */
 // Inputs: Noise at
 

@@ -1,6 +1,6 @@
 /**
  * @summary Private, public, and protected member prefixes.
- * @topic Language, Class, CoreHost, Positive, JIT
+ * @topic Language, Class, CoreTest, JIT
  */
 
 /**

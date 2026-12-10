@@ -1,6 +1,6 @@
 /**
  * @summary Cross-checks runtime weather state tags against post-process volume blend weights and exponential height fog density to detect desynchronized transitions.
- * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:LightingAndVolumes
+ * @topic CodeMode, GameTest, Game, WorldStreaming, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:LightingAndVolumes
  */
 
 /**

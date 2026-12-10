@@ -1,6 +1,6 @@
 /**
  * @summary Detects runaway stray projectiles that have escaped playable world bounds or drifted far from active players.
- * @topic CodeMode, GameHost, Game, MassEntity, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ProjectileMovement
+ * @topic CodeMode, GameTest, Game, MassEntity, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ProjectileMovement
  */
 
 /**

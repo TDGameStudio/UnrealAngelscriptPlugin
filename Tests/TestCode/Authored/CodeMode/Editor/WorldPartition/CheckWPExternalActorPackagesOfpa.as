@@ -1,6 +1,6 @@
 /**
  * @summary Audits One File Per Actor external package consistency and runtime grid metadata across World Partition cells.
- * @topic CodeMode, EditorHost, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:WorldPartitionStreaming, Cap:FPropertyBridge
+ * @topic CodeMode, EditorTest, Editor, WorldPartition, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:WorldPartitionStreaming, Cap:FPropertyBridge
  */
 
 /**

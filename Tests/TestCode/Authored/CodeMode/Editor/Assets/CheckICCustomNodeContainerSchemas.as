@@ -1,6 +1,6 @@
 /**
  * @summary Validates UInterchangeBaseNodeContainer metadata attributes preserved on imported assets to ensure DCC provenance fields survive translation.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ImportPipeline
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ImportPipeline
  */
 
 /**

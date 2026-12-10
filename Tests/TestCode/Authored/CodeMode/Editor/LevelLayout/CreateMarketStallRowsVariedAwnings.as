@@ -1,6 +1,6 @@
 /**
  * @summary Generates opposing bazaar market stall rows with varied awning color material parameters and overhead festoon lights.
- * @topic CodeMode, EditorHost, Editor, LevelLayout, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:EditorLevelEditing
+ * @topic CodeMode, EditorTest, Editor, LevelLayout, CodeModeEditor, Status:PendingBind, Fixture:EditorHybrid, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:EditorLevelEditing
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Temporarily boosts texture streaming pool CVars for high-resolution capture while caching restore values and guarding against VRAM overcommit.
- * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ConsoleCVar
+ * @topic CodeMode, EditorTest, Editor, CVar, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ConsoleCVar
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Covers UCanvasPanel child addition and UCanvasPanelSlot position, size, and anchor configuration.
- * @topic Unreal, UMG, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, UMG, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

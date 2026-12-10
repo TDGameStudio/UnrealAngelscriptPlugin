@@ -1,6 +1,6 @@
 /**
  * @summary Compile-fail cases for virtual properties: non-const getter on const, write without setter, read without getter, setter type mismatch, and invalid indexed/handle access.
- * @topic Language, Properties, CoreHost, CompileFail
+ * @topic Language, Properties, CoreTest, CompileFail
  */
 
 /**

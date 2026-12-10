@@ -1,6 +1,6 @@
 /**
  * @summary Performs runtime line traces from ranged AI squadmates toward enemy targets to detect friendly-fire line-of-fire obstructions.
- * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:CollisionTrace, Cap:AI
+ * @topic CodeMode, GameTest, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:CollisionTrace, Cap:AI
  */
 
 /**

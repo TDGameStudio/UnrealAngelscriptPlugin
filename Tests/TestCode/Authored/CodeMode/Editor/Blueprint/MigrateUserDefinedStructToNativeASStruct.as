@@ -1,6 +1,6 @@
 /**
  * @summary Automates migrating Blueprint variables and struct operation nodes from a UserDefinedStruct to a native AngelScript UScriptStruct.
- * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:FPropertyBridge, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BPGraph, Cap:FPropertyBridge, Cap:ClangAutoBind
  */
 
 /**

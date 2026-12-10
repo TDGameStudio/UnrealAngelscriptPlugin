@@ -1,11 +1,12 @@
 /**
  * @summary Migrated Definitions UInterfacePositive scenarios (11 cases).
- * @topic Unreal, Definitions, GameHost, Positive
+ * @topic Unreal, Definitions, GameTest
  */
 
 /**
  * @begin call-interface-method-dispatches-to-implementing-u-function
  * @summary Production dispatch bridge routes Get/Adjust/Set to the implementing UFunction. C++ verifies ScriptObservedValue 55, ScriptAdjustedValue 15 and ScriptObservedMarker BridgeHit, so those UPROPERTY names are part of the.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class AInterfaceDispatchBridgeCarrier : AActor, UAngelscriptNativeParentInterface
@@ -82,6 +83,7 @@ class AInterfaceDispatchBridgeCarrier : AActor, UAngelscriptNativeParentInterfac
 /**
  * @begin cpp-implementer-script-call
  * @summary Script casts a C++ native implementer and dispatches Get/Adjust/Set. C++ verifies bCastSucceeded, ReadValue, AdjustedValue and NativeMarker, so those UPROPERTY names are part of the contract and are kept verbatim.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ATestInterfaceNativeCppImplementerBridge : AActor
@@ -140,6 +142,7 @@ class ATestInterfaceNativeCppImplementerBridge : AActor
 /**
  * @begin multi-interface-cast
  * @summary Script casts one C++ multi-interface actor to the parent and secondary interfaces. C++ verifies the success flags and read values, so those UPROPERTY names are part of the contract and are kept verbatim.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ATestInterfaceNativePointerOffset : AActor
@@ -201,6 +204,7 @@ class ATestInterfaceNativePointerOffset : AActor
 /**
  * @begin native-implement
  * @summary A script implementer of the native parent interface that self-casts in BeginPlay. C++ reads ParentCastWorked 1, NativeValue 123 and NativeMarker FromScript, then overwrites the marker through Execute_.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ATestInterfaceNativeImplement : AActor, UAngelscriptNativeParentInterface
@@ -277,6 +281,7 @@ class ATestInterfaceNativeImplement : AActor, UAngelscriptNativeParentInterface
 /**
  * @begin native-interface-polymorphic-references-and-parameters
  * @summary Parent and child implementers dispatch through one collector. C++ verifies the assignment/dispatch flags and PolymorphicSum 57, so those UPROPERTY names are part of the contract and are kept verbatim.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageNativeInterfaceBaseActor : AActor, UAngelscriptNativeParentInterface
@@ -452,6 +457,7 @@ class ACoverageNativeInterfacePolymorphicCollector : AActor
 /**
  * @begin native-interface-reference-member-and-dispatch
  * @summary A native interface member defaults null, assigns, dispatches, then resets. C++ verifies DefaultNullWorked, AssignmentWorked, InterfaceCallWorked and NullResetWorked, so those UPROPERTY names are part of the contract and.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageNativeInterfaceReferenceActor : AActor, UAngelscriptNativeParentInterface
@@ -539,6 +545,7 @@ class ACoverageNativeInterfaceReferenceActor : AActor, UAngelscriptNativeParentI
 /**
  * @begin native-multiple-interface-metadata-and-independent-dispatch
  * @summary Parent and secondary native interfaces dispatch independently on one actor. C++ verifies ParentCastWorked, SecondaryCastWorked, ParentResult and SecondaryResult, so those UPROPERTY names are part of the contract and are.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageNativeMultipleInterfaceActor : AActor, UAngelscriptNativeParentInterface, UAngelscriptNativeSecondaryInterface
@@ -654,6 +661,7 @@ class ACoverageNativeMultipleInterfaceActor : AActor, UAngelscriptNativeParentIn
 /**
  * @begin native-reference-round-trip
  * @summary Script AdjustNativeValue round-trips the int& payload. C++ verifies ScriptAdjustedValue 15, so that UPROPERTY name is part of the contract and is kept verbatim.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ATestInterfaceNativeReferenceRoundTrip : AActor, UAngelscriptNativeParentInterface
@@ -719,6 +727,7 @@ class ATestInterfaceNativeReferenceRoundTrip : AActor, UAngelscriptNativeParentI
 /**
  * @begin native-reference-round-trip-cpp-bridge-mutates-actor-state
  * @summary Script AdjustNativeValue also persists call count and last value. C++ verifies ScriptAdjustedValue, AdjustCallCount and LastAdjustedValue, so those UPROPERTY names are part of the contract and are kept verbatim.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ATestInterfaceNativeReferenceRoundTripCppBridgeState : AActor, UAngelscriptNativeParentInterface
@@ -803,6 +812,7 @@ class ATestInterfaceNativeReferenceRoundTripCppBridgeState : AActor, UAngelscrip
 /**
  * @begin native-single-interface-metadata-and-reflected-dispatch
  * @summary A self-cast native parent interface dispatches Get/Set/Adjust. C++ verifies SelfCastWorked, SelfDispatchWorked, AdjustedValue and NativeMarker, so those UPROPERTY names are part of the contract and are kept verbatim.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageNativeSingleInterfaceActor : AActor, UAngelscriptNativeParentInterface
@@ -884,6 +894,7 @@ class ACoverageNativeSingleInterfaceActor : AActor, UAngelscriptNativeParentInte
 /**
  * @begin script-class-still-zero-offset
  * @summary A script-implemented native parent keeps PointerOffset 0. C++ verifies bSelfCastSucceeded, DispatchedValue and NativeMarker, so those UPROPERTY names are part of the contract and are kept verbatim.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ATestInterfaceNativePointerOffsetScriptZero : AActor, UAngelscriptNativeParentInterface

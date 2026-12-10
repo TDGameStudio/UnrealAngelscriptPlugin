@@ -1,11 +1,12 @@
 /**
  * @summary FGeometry host API observes merged from Bindings leftovers.
- * @topic Unreal, UMG, GameHost, Positive
+ * @topic Unreal, UMG, GameTest
  */
 
 /**
  * @begin absolute-to-local
  * @summary mutate the parent.
+ * @topic Deferred
  */
 bool ObserveAbsoluteToLocalNominal()
 {
@@ -19,6 +20,7 @@ bool ObserveAbsoluteToLocalNominal()
 /**
  * @begin local-to-absolute
  * @summary mutate the parent.
+ * @topic Deferred
  */
 bool ObserveLocalToAbsoluteNominal()
 {
@@ -32,6 +34,7 @@ bool ObserveLocalToAbsoluteNominal()
 /**
  * @begin make-child
  * @summary mutate the parent.
+ * @topic Deferred
  */
 bool ObserveMakeChildNominal()
 {
@@ -46,6 +49,7 @@ bool ObserveMakeChildNominal()
 /**
  * @begin get-local-size
  * @summary Verify FGeometry get local size behavior.
+ * @topic Deferred
  */
 // (0,0)
 // with size (10,20) from MakeChild.
@@ -66,6 +70,7 @@ bool ObserveGetLocalSizeNominal()
 /**
  * @begin get-absolute-size
  * @summary geometry.
+ * @topic Deferred
  */
 // (0,0)
 

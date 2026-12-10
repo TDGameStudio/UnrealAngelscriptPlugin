@@ -1,6 +1,6 @@
 /**
  * @summary Scaffolds missing biome PrimaryDataAsset packages under /Game/Data/Biomes/ using UAssetToolsStatics::CreateAsset without overwriting existing assets.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
 
 /**

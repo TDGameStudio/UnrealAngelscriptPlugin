@@ -1,6 +1,6 @@
 /**
  * @summary World blueprint spawn and class stories.
- * @topic Unreal, World, GameHost, Positive
+ * @topic Unreal, World, GameTest
  */
 
 /**
@@ -110,6 +110,7 @@ class ATestBPImpactFilterBEmpty : AActor
 /**
  * @begin recreate-does-not-leak-state
  * @summary A script parent whose state must not leak from one created child to the next. C++ bumps the state on a first actor, creates a second and verifies that the second only carries the BeginPlay increment.
+ * @topic BeginPlay
  */
 UCLASS()
 class ATestBPChildRecreateNoLeakParent : AActor

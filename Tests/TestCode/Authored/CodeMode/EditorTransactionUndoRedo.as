@@ -1,6 +1,6 @@
 /**
  * @summary Editor FScopedTransaction Undo/Redo mutation snippet and transaction-free ReadOnly query snippet.
- * @topic CodeMode, EditorHost, Editor, CodeModeEditor
+ * @topic CodeMode, EditorTest, Editor, CodeModeEditor
  */
 
 /**

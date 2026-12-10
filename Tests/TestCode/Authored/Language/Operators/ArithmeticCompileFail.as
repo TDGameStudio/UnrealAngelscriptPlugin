@@ -1,6 +1,6 @@
 /**
  * @summary Compile-fail cases for Arithmetic.
- * @topic Language, Operators, CoreHost, CompileFail
+ * @topic Language, Operators, CoreTest, CompileFail
  */
 
 /**
@@ -19,7 +19,7 @@ void Test()
 /**
  * @begin invalid-float-modulo
  * @summary Float modulo is not a valid arithmetic form.
- * @topic Negative
+ * @topic Negative, Deferred
  */
 void Test()
 {

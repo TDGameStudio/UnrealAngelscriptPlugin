@@ -1,6 +1,6 @@
 /**
  * @summary Nested TSet<TSet<int>> as a return type is rejected.
- * @topic Containers, TSet, GameHost, CompileFail
+ * @topic Containers, TSet, GameTest, CompileFail
  */
 
 /**

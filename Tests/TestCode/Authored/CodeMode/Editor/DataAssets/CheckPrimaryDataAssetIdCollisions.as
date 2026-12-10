@@ -1,6 +1,6 @@
 /**
  * @summary Audits UPrimaryDataAsset GetPrimaryAssetId values across /Game to catch invalid IDs and duplicate PrimaryAssetId collisions.
- * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetManagerInspect
+ * @topic CodeMode, EditorTest, Editor, DataAssets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetManagerInspect
  */
 
 /**

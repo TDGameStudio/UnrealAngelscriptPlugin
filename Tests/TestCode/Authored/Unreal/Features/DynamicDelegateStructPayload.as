@@ -1,6 +1,6 @@
 /**
  * @summary Dynamic delegates passing plain and nested USTRUCT payloads by value and const ref.
- * @topic Unreal, Features, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, Features, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

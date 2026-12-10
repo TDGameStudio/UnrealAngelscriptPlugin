@@ -1,6 +1,6 @@
 /**
  * @summary Hand-authored syntax error recovery corpus verifying bounded diagnostics without runaway cascades.
- * @topic Diagnostics, DiagnosticsRecovery, CoreHost
+ * @topic Diagnostics, DiagnosticsRecovery, CoreTest
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Pure value TOptional construction, copy assignment, and value semantics tests.
- * @topic Containers, TOptional, GameHost, Positive, JIT, IsolatedEngine, ConstructionAndAssign
+ * @topic Containers, TOptional, GameTest, JIT, IsolatedEngine, ConstructionAndAssign
  */
 
 /**

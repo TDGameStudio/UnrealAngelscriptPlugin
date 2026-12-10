@@ -1,6 +1,6 @@
 /**
  * @summary Covers UChildActorComponent lifecycle, ATriggerBase collision access, APlayerStart tags, and physics or pain volumes.
- * @topic Unreal, Gameplay, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Gameplay, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

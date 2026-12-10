@@ -1,6 +1,6 @@
 /**
  * @summary Audits UDataAsset hard package dependencies via IAssetRegistry::GetDependencies to catch unintended hard references to heavy art assets.
- * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetManagerInspect
+ * @topic CodeMode, EditorTest, Editor, DataAssets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetManagerInspect
  */
 
 /**

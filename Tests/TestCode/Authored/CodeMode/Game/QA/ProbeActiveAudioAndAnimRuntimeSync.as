@@ -1,6 +1,6 @@
 /**
  * @summary Inspect live characters for active animation montages and playing audio components to flag desynchronized audio on hidden actors or stalled montages.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:TelemetryProbe
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:TelemetryProbe
  */
 
 /**

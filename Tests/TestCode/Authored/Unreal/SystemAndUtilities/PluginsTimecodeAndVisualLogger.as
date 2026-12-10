@@ -1,6 +1,6 @@
 /**
  * @summary Verify UPluginBlueprintLibrary, UTimecodeProvider, UVisualLoggerKismetLibrary, UUniversalObjectLocatorScriptingExtensions, and UFieldNotificationLibrary.
- * @topic Unreal, SystemAndUtilities, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, SystemAndUtilities, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

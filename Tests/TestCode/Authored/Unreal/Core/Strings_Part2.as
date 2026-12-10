@@ -1,6 +1,6 @@
 /**
  * @summary Strings fixture suite part 2 split from Strings.as.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, StringsAndFormatting, GameTest, JIT
  */
 
 /**
@@ -223,6 +223,7 @@ bool ObserveTrimEndNominal()
 /**
  * @begin trim-char
  * @summary a writeback bool.
+ * @topic Deferred
  */
 //
 
@@ -237,6 +238,7 @@ bool ObserveTrimCharNominal()
 /**
  * @begin FString-Behavior_02-text
  * @summary a writeback bool.
+ * @topic Deferred
  */
 //
 
@@ -338,6 +340,7 @@ bool ObserveToBoolNominal()
 /**
  * @begin to-display-name
  * @summary unchanged.
+ * @topic Deferred
  */
 bool ObserveToDisplayNameNominal()
 {
@@ -816,6 +819,7 @@ bool ObserveChrNNominal()
 /**
  * @begin equality-host
  * @summary access is the expected failure.
+ * @topic Deferred
  */
 bool ObserveEqualityNominal()
 {
@@ -830,6 +834,7 @@ bool ObserveEqualityNominal()
 /**
  * @begin addition
  * @summary access is the expected failure.
+ * @topic Deferred
  */
 bool ObserveAdditionNominal()
 {
@@ -908,6 +913,7 @@ bool ObserveIsNumericNominal()
 /**
  * @begin find
  * @summary successful FindChar/FindLastChar.
+ * @topic Deferred
  */
 // Inputs: "", "7", "AlphaBetaAlpha", needle "Alpha",
 

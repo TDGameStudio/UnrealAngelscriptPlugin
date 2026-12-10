@@ -1,6 +1,6 @@
 /**
  * @summary Traces MetaSoundPatch dependency chains from MetaSoundSource assets to detect deep nesting or circular references.
- * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, Audio, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara, Cap:ClangAutoBind
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Aggregates a large TMap of module memory budgets and extracts top hotspots using flat parallel arrays without nested containers.
- * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ContainerBoundary
+ * @topic CodeMode, GameTest, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ContainerBoundary
  */
 
 /**

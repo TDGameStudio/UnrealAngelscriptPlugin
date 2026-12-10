@@ -1,6 +1,6 @@
 /**
  * @summary Strips per-frame UMG property polling bindings from WidgetBlueprints and emits MVVM FieldNotify migration descriptors.
- * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:BPGraph, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:UMGTreeInspect, Cap:BPGraph, Cap:ClangAutoBind
  */
 
 /**

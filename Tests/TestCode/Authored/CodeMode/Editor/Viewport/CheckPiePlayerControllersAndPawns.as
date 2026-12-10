@@ -1,6 +1,6 @@
 /**
  * @summary Audits all active PlayerControllers and Pawns in the current PIE or game world, checking possession links, network authority, and spawn positions.
- * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:RuntimeDeepDebug
+ * @topic CodeMode, EditorTest, Editor, Viewport, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:RuntimeDeepDebug
  */
 
 /**

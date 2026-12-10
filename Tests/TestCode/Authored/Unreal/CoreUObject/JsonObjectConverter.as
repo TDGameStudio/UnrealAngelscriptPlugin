@@ -1,11 +1,12 @@
 /**
  * @summary JsonObjectConverter host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreUObject, GameHost, Positive
+ * @topic Unreal, CoreUObject, GameTest
  */
 
 /**
  * @begin append-u-struct-to-json-object-string
  * @summary not consumed.
+ * @topic Deferred
  */
 USTRUCT()
 struct FTSJsonConverterPayload

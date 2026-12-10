@@ -1,6 +1,6 @@
 /**
  * @summary Audits ChaosClothAsset Dataflow collision config nodes for expensive self-collision on secondary garments and unsafe collision thickness values.
- * @topic CodeMode, EditorHost, Editor, PCG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataflowCloth
+ * @topic CodeMode, EditorTest, Editor, PCG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataflowCloth
  */
 
 /**

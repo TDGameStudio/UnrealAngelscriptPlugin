@@ -1,6 +1,6 @@
 /**
  * @summary Detects material instance texture parameters referencing temporary or deprecated folders and remaps them to approved fallback textures.
- * @topic CodeMode, EditorHost, Editor, Textures, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
+ * @topic CodeMode, EditorTest, Editor, Textures, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MaterialEditing
  */
 
 /**

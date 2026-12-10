@@ -1,6 +1,6 @@
 /**
  * @summary Covers UThrobber, UCircularThrobber, UExpandableArea, UMenuAnchor, UBackgroundBlur, and UInputKeySelector APIs.
- * @topic Unreal, UMG, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, UMG, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**
@@ -102,6 +102,7 @@ int VerifyGroup(UWorld World)
 /**
  * @begin background-blur-and-input-key-selector
  * @summary Verifies UBackgroundBlur blur radius, strength, corner radius, alpha flag, and UInputKeySelector key binding options.
+ * @topic Deferred
  */
 int VerifyGroup(UWorld World)
 {

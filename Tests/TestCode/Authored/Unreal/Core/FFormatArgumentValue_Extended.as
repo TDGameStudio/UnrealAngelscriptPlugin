@@ -1,11 +1,12 @@
 /**
  * @summary Extended FFormatArgumentValue host API coverage.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, StringsAndFormatting, GameTest, JIT
  */
 
 /**
  * @begin format-arg-int-and-text
  * @summary Verify FFormatArgumentValue construction from int and FText.
+ * @topic Deferred
  */
 bool TestFormatArgIntAndText()
 {
@@ -18,6 +19,7 @@ bool TestFormatArgIntAndText()
 /**
  * @begin format-arg-float
  * @summary Verify FFormatArgumentValue construction from float.
+ * @topic Deferred
  */
 bool TestFormatArgFloat()
 {

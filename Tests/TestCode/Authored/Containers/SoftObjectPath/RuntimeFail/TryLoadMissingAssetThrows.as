@@ -1,6 +1,6 @@
 /**
  * @summary TryLoad on a nonexistent asset path triggers runtime guard.
- * @topic Containers, SoftObjectPath, GameHost, RuntimeFail
+ * @topic Containers, SoftObjectPath, GameTest, RuntimeFail
  */
 
 /**

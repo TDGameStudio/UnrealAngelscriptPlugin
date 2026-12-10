@@ -1,6 +1,6 @@
 /**
  * @summary Audits WaterBody and WaterZone World Partition spatial loading flags and HLOD layer assignments.
- * @topic CodeMode, EditorHost, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:WorldPartitionStreaming, Cap:WaterSystem
+ * @topic CodeMode, EditorTest, Editor, Landscape, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:WorldPartitionStreaming, Cap:WaterSystem
  */
 
 /**

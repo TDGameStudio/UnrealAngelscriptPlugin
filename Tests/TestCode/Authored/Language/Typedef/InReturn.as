@@ -1,11 +1,12 @@
 /**
  * @summary Typedef aliases used as function and method return types.
- * @topic Language, Typedef, CoreHost, Positive, JIT
+ * @topic Language, Typedef, JIT
  */
 
 /**
  * @begin typedef-in-return
  * @summary Make returns Count 8, which assigns to int as 8.
+ * @topic CoreTest
  */
 typedef int Count;
 
@@ -24,6 +25,7 @@ int UseReturn()
 /**
  * @begin typedef-return-of-float
  * @summary A float alias can be returned from a function.
+ * @topic RuntimeTest
  */
 typedef float Scale;
 
@@ -41,6 +43,7 @@ float UseScale()
 /**
  * @begin typedef-return-from-method
  * @summary A method may return a typedef alias.
+ * @topic CoreTest
  */
 typedef int Count;
 

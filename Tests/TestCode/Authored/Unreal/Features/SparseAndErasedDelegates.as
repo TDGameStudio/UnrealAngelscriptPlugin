@@ -1,6 +1,6 @@
 /**
  * @summary Signature-erased _FScriptDelegate / _FMulticastScriptDelegate and __DelegateSignature coverage.
- * @topic Unreal, Features, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, Features, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

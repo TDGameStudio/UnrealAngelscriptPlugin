@@ -1,6 +1,6 @@
 /**
  * @summary Headless verification of UMediaSoundComponent media player binding, spectral analysis, and envelope following.
- * @topic Unreal, Media, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Media, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

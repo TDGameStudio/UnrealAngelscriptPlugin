@@ -1,6 +1,6 @@
 /**
  * @summary Audits GameplayTag redirect tables in UGameplayTagsManager for chained redirects, circular loops, and stale unregistered targets.
- * @topic CodeMode, GameHost, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GameplayTags
+ * @topic CodeMode, GameTest, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GameplayTags
  */
 
 /**

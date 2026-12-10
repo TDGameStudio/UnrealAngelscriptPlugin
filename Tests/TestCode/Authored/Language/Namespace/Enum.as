@@ -1,6 +1,6 @@
 /**
  * @summary Enumerations declared inside a namespace.
- * @topic Language, Namespace, CoreHost, Positive, JIT
+ * @topic Language, Namespace, CoreTest, JIT
  */
 
 /**

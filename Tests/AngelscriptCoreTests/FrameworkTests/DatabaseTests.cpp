@@ -264,13 +264,13 @@ TEST_CASE("AngelscriptCore.FrameworkTests.Database.QueryCasesAndReloadChain", "[
 	const ANSICHAR* ArraySource =
 		"/**\n"
 		" * @summary TArray add cases.\n"
-		" * @topic Containers, TArray, GameHost\n"
+		" * @topic Containers, TArray, GameTest\n"
 		" */\n"
 		"\n"
 		"/**\n"
 		" * @begin AddPure\n"
 		" * @summary Pure value add.\n"
-		" * @topic Positive, JIT, Add\n"
+		" * @topic JIT, Add\n"
 		" */\n"
 		"void Verify_AddPure() {}\n"
 		"/** @end */\n"
@@ -278,7 +278,7 @@ TEST_CASE("AngelscriptCore.FrameworkTests.Database.QueryCasesAndReloadChain", "[
 		"/**\n"
 		" * @begin AddUObject\n"
 		" * @summary UObject add.\n"
-		" * @topic Positive, UObject, Add\n"
+		" * @topic UObject, Add\n"
 		" */\n"
 		"void Verify_AddUObject() {}\n"
 		"/** @end */\n"
@@ -299,7 +299,7 @@ TEST_CASE("AngelscriptCore.FrameworkTests.Database.QueryCasesAndReloadChain", "[
 	const ANSICHAR* FailSource =
 		"/**\n"
 		" * @summary Compile fail.\n"
-		" * @topic Containers, TArray, GameHost, CompileFail\n"
+		" * @topic Containers, TArray, GameTest, CompileFail\n"
 		" */\n"
 		"\n"
 		"/**\n"
@@ -317,7 +317,7 @@ TEST_CASE("AngelscriptCore.FrameworkTests.Database.QueryCasesAndReloadChain", "[
 	const ANSICHAR* ReloadSource =
 		"/**\n"
 		" * @summary Reload chain.\n"
-		" * @topic HotReload, GameHost\n"
+		" * @topic HotReload, GameTest\n"
 		" */\n"
 		"\n"
 		"/**\n"
@@ -372,7 +372,7 @@ TEST_CASE("AngelscriptCore.FrameworkTests.Database.QueryCasesAndReloadChain", "[
 	// 2. AnyTopics (OR) + ExcludedTopics (NOT)
 	AngelscriptTest::FAngelscriptTestCaseQuery OrNotQuery;
 	OrNotQuery.RequiredTopics = {TEXT("Containers"), TEXT("TArray")};
-	OrNotQuery.AnyTopics = {TEXT("Positive"), TEXT("RoundTrip")};
+	OrNotQuery.AnyTopics = {TEXT("Add"), TEXT("RoundTrip")};
 	OrNotQuery.ExcludedTopics = {TEXT("UObject")};
 	REQUIRE(Code->QueryCases(OrNotQuery, Matches).IsSuccess());
 	REQUIRE(Matches.Num() == 1);
@@ -384,6 +384,24 @@ TEST_CASE("AngelscriptCore.FrameworkTests.Database.QueryCasesAndReloadChain", "[
 	NonFailQuery.ExcludedTopics = {TEXT("CompileFail")};
 	REQUIRE(Code->QueryCases(NonFailQuery, Matches).IsSuccess());
 	CHECK(Matches.Num() == 3);
+
+	// 4. QueryCasesByExpression supports &&, ||, !, and parentheses
+	REQUIRE(Code->QueryCasesByExpression(
+		TEXT("Containers && TArray && (JIT || RoundTrip) && !UObject"),
+		Matches).IsSuccess());
+	REQUIRE(Matches.Num() == 1);
+	CHECK(Matches[0].GetVersionMeta().Tag == FString(TEXT("AddPure")));
+
+	REQUIRE(Code->QueryCasesByExpression(
+		TEXT("(TArray && !CompileFail) || HotReload"),
+		Matches).IsSuccess());
+	CHECK(Matches.Num() == 6);
+
+	// 5. Malformed expressions fail cleanly with InvalidTopicExpression
+	const auto BadStatus = Code->QueryCasesByExpression(TEXT("Containers && (TArray || "), Matches);
+	CHECK_FALSE(BadStatus.IsSuccess());
+	REQUIRE(!BadStatus.GetErrors().IsEmpty());
+	CHECK(BadStatus.GetErrors()[0].Code == TEXT("InvalidTopicExpression"));
 
 	// 4. FileTagPrefix narrows scope
 	AngelscriptTest::FAngelscriptTestCaseQuery PrefixQuery;

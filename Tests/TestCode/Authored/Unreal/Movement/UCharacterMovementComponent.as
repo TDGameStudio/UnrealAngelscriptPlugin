@@ -1,6 +1,6 @@
 /**
  * @summary Covers UCharacterMovementComponent explicit properties and methods plus UMovementComponent base queries and constraints.
- * @topic Unreal, Movement, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Movement, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

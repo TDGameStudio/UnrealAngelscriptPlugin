@@ -1,6 +1,6 @@
 /**
  * @summary TSoftObjectPtr UPROPERTY, synchronous load, and async load delegate tests.
- * @topic Containers, TSoftObjectPtr, GameHost, Positive, UObject, Properties
+ * @topic Containers, TSoftObjectPtr, GameTest, UObject, Properties
  */
 
 /**

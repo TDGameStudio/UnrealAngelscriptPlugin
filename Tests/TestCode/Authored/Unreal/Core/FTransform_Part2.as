@@ -1,12 +1,12 @@
 /**
  * @summary FTransform fixture suite part 2 split from FTransform.as.
- * @topic Unreal, CoreStructs, GameHost, Positive
+ * @topic Unreal, CoreStructs, TransformsAndMatrices, GameTest
  */
 
 /**
  * @begin transform-position-and-vector
  * @summary Observe that TransformPosition matches the native conversion.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 bool TransformPositionNominal()
 {
@@ -18,6 +18,7 @@ bool TransformPositionNominal()
 /**
  * @begin container-properties
  * @summary WorldStory: BeginPlay fills the array and the map with three transforms each, one per axis.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageFTransformContainerActor : AActor
@@ -94,6 +95,7 @@ class ACoverageFTransformDefaultsActor : AActor
 /**
  * @begin member-access
  * @summary SetLocation and SetScale3D writing a FTransform UPROPERTY during BeginPlay.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageFTransformMemberActor : AActor

@@ -1,11 +1,12 @@
 /**
  * @summary FMessageDialog host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive
+ * @topic Unreal, CoreStructs, PlatformAndIO, GameTest
  */
 
 /**
  * @begin open
  * @summary The returned enumerator is a value.
+ * @topic Deferred
  */
 bool ObserveOpenNominal()
 {

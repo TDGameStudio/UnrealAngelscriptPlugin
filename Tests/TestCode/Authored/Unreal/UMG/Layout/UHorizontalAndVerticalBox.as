@@ -1,6 +1,6 @@
 /**
  * @summary Covers UHorizontalBox, UVerticalBox, USpacer size configuration, and UWindowTitleBarArea layout APIs.
- * @topic Unreal, UMG, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, UMG, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

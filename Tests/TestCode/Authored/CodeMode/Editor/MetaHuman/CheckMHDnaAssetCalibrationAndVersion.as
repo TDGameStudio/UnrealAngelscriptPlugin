@@ -1,6 +1,6 @@
 /**
  * @summary Validates MetaHuman UDNAAsset file versions, RigLogic behavior layer completeness, and source DNA path hygiene.
- * @topic CodeMode, EditorHost, Editor, MetaHuman, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MetaHumanRigLogic
+ * @topic CodeMode, EditorTest, Editor, MetaHuman, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:MetaHumanRigLogic
  */
 
 /**

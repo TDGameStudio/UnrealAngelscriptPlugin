@@ -1,6 +1,6 @@
 /**
  * @summary Proceed on an empty iterator throws Iterator out of bounds.
- * @topic Containers, TMap, GameHost, RuntimeFail
+ * @topic Containers, TMap, GameTest, RuntimeFail
  */
 
 /**

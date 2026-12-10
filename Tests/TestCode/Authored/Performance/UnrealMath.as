@@ -1,6 +1,6 @@
 /**
  * @summary Benchmark 3: High-frequency FVector arithmetic, DotProduct, CrossProduct, and Size.
- * @topic Performance, GameHost, Benchmark
+ * @topic Performance, GameTest, Benchmark
  */
 
 /**

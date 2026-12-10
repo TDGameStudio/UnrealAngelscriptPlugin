@@ -1,6 +1,6 @@
 /**
  * @summary Performance benchmarks: Single-cast dynamic delegate Execute, ExecuteIfBound, RetVal, and Bind/Clear churn.
- * @topic Performance, GameHost, Benchmark
+ * @topic Performance, GameTest, Benchmark
  */
 
 /**

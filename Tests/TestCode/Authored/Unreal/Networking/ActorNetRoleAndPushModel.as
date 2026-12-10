@@ -1,6 +1,6 @@
 /**
  * @summary Verify AActor networking role, dormancy, ownership, tick/tag/lifespan APIs, UNetPushModelHelpers, and UVOIPTalker in a headless world.
- * @topic Unreal, Networking, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Networking, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

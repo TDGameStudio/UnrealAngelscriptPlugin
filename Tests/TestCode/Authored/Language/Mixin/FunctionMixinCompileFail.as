@@ -1,6 +1,6 @@
 /**
  * @summary Function mixin call and declaration forms that do not compile.
- * @topic Language, Mixin, CoreHost, CompileFail
+ * @topic Language, Mixin, CoreTest, CompileFail
  */
 
 /**
@@ -50,7 +50,7 @@ void Test()
 /**
  * @begin invalid-mixin-no-self-param
  * @summary A function mixin with no Self parameter has no type to attach to.
- * @topic Negative
+ * @topic Negative, Deferred
  */
 mixin void NoReceiver(int Delta)
 {

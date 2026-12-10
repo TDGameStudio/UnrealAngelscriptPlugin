@@ -1,11 +1,12 @@
 /**
  * @summary Input fixture suite part 3 split from Input.as.
- * @topic Unreal, Input, GameHost, Positive
+ * @topic Unreal, Input, GameTest
  */
 
 /**
  * @begin set-mouse-pos
  * @summary a NewObject text block is a valid null-slate no-op destination.
+ * @topic Deferred
  */
 bool ObserveSetMousePosNominal()
 {
@@ -23,6 +24,7 @@ bool ObserveSetMousePosNominal()
 /**
  * @begin set-navigation
  * @summary a NewObject text block is a valid null-slate no-op destination.
+ * @topic Deferred
  */
 bool ObserveSetNavigationNominal()
 {
@@ -43,6 +45,7 @@ bool ObserveSetNavigationNominal()
 /**
  * @begin handled
  * @summary FEventReply::Handled() returns a reply that accepts fluent PreventThrottling/ReleaseMouseCapture aliases.
+ * @topic Deferred
  */
 bool ObserveHandledNominal()
 {
@@ -56,6 +59,7 @@ bool ObserveHandledNominal()
 /**
  * @begin unhandled
  * @summary Observe Input unhandled behavior.
+ * @topic Deferred
  */
 // from Handled() via ReleaseMouseLock.
 bool ObserveUnhandledNominal()
@@ -69,6 +73,7 @@ bool ObserveUnhandledNominal()
 
 /**
  * @begin every-bind-ekeys-token
+ * @topic Deferred
  * @summary Every BIND_EKEYS token plus Virtual_Accept/Virtual_Back is valid.
  */
 bool ObserveSurface127Nominal()
@@ -317,6 +322,7 @@ bool ObserveEqualityNominal()
 
 /**
  * @begin is-valid
+ * @topic Deferred
  * @summary Verify Input is valid behavior.
  */
 bool ObserveIsValidNominal()
@@ -328,6 +334,7 @@ bool ObserveIsValidNominal()
 
 /**
  * @begin is-modifier-key
+ * @topic Deferred
  * @summary Verify Input is modifier key behavior.
  */
 bool ObserveIsModifierKeyNominal()
@@ -339,6 +346,7 @@ bool ObserveIsModifierKeyNominal()
 
 /**
  * @begin is-gamepad-key
+ * @topic Deferred
  * @summary Verify Input is gamepad key behavior.
  */
 bool ObserveIsGamepadKeyNominal()
@@ -350,6 +358,7 @@ bool ObserveIsGamepadKeyNominal()
 
 /**
  * @begin is-touch
+ * @topic Deferred
  * @summary Verify Input is touch behavior.
  */
 bool ObserveIsTouchNominal()
@@ -369,6 +378,7 @@ bool ObserveIsTouchNominal()
 
 /**
  * @begin is-mouse-button
+ * @topic Deferred
  * @summary Verify Input is mouse button behavior.
  */
 bool ObserveIsMouseButtonNominal()
@@ -380,6 +390,7 @@ bool ObserveIsMouseButtonNominal()
 
 /**
  * @begin is-axis-1-d
+ * @topic Deferred
  * @summary Verify Input is axis 1 d behavior.
  */
 bool ObserveIsAxis1DNominal()
@@ -391,6 +402,7 @@ bool ObserveIsAxis1DNominal()
 
 /**
  * @begin is-axis-2-d
+ * @topic Deferred
  * @summary Verify Input is axis 2 d behavior.
  */
 bool ObserveIsAxis2DNominal()
@@ -402,6 +414,7 @@ bool ObserveIsAxis2DNominal()
 
 /**
  * @begin is-axis-3-d
+ * @topic Deferred
  * @summary Verify Input is axis 3 d behavior.
  */
 bool ObserveIsAxis3DNominal()
@@ -437,6 +450,7 @@ bool ObserveGetKeyNameNominal()
 /**
  * @begin is-repeat
  * @summary the native event payload, not to a copied FKey.
+ * @topic Deferred
  */
 bool ObserveIsRepeatNominal()
 {
@@ -448,6 +462,7 @@ bool ObserveIsRepeatNominal()
 /**
  * @begin is-shift-down
  * @summary the native event payload, not to a copied FKey.
+ * @topic Deferred
  */
 bool ObserveIsShiftDownNominal()
 {
@@ -459,6 +474,7 @@ bool ObserveIsShiftDownNominal()
 /**
  * @begin is-left-shift-down
  * @summary the native event payload, not to a copied FKey.
+ * @topic Deferred
  */
 bool ObserveIsLeftShiftDownNominal()
 {
@@ -470,6 +486,7 @@ bool ObserveIsLeftShiftDownNominal()
 /**
  * @begin is-right-shift-down
  * @summary the native event payload, not to a copied FKey.
+ * @topic Deferred
  */
 bool ObserveIsRightShiftDownNominal()
 {
@@ -481,6 +498,7 @@ bool ObserveIsRightShiftDownNominal()
 /**
  * @begin is-control-down
  * @summary the native event payload, not to a copied FKey.
+ * @topic Deferred
  */
 bool ObserveIsControlDownNominal()
 {
@@ -492,6 +510,7 @@ bool ObserveIsControlDownNominal()
 /**
  * @begin is-left-control-down
  * @summary the native event payload, not to a copied FKey.
+ * @topic Deferred
  */
 bool ObserveIsLeftControlDownNominal()
 {
@@ -503,6 +522,7 @@ bool ObserveIsLeftControlDownNominal()
 /**
  * @begin is-right-control-down
  * @summary the native event payload, not to a copied FKey.
+ * @topic Deferred
  */
 bool ObserveIsRightControlDownNominal()
 {
@@ -514,6 +534,7 @@ bool ObserveIsRightControlDownNominal()
 /**
  * @begin is-alt-down
  * @summary the native event payload, not to a copied FKey.
+ * @topic Deferred
  */
 bool ObserveIsAltDownNominal()
 {
@@ -525,6 +546,7 @@ bool ObserveIsAltDownNominal()
 /**
  * @begin is-left-alt-down
  * @summary the native event payload, not to a copied FKey.
+ * @topic Deferred
  */
 bool ObserveIsLeftAltDownNominal()
 {
@@ -536,6 +558,7 @@ bool ObserveIsLeftAltDownNominal()
 /**
  * @begin is-right-alt-down
  * @summary the native event payload, not to a copied FKey.
+ * @topic Deferred
  */
 bool ObserveIsRightAltDownNominal()
 {
@@ -547,6 +570,7 @@ bool ObserveIsRightAltDownNominal()
 /**
  * @begin is-command-down
  * @summary identify the event source and do not own hardware.
+ * @topic Deferred
  */
 bool ObserveIsCommandDownNominal()
 {
@@ -558,6 +582,7 @@ bool ObserveIsCommandDownNominal()
 /**
  * @begin is-left-command-down
  * @summary identify the event source and do not own hardware.
+ * @topic Deferred
  */
 bool ObserveIsLeftCommandDownNominal()
 {
@@ -569,6 +594,7 @@ bool ObserveIsLeftCommandDownNominal()
 /**
  * @begin is-right-command-down
  * @summary identify the event source and do not own hardware.
+ * @topic Deferred
  */
 bool ObserveIsRightCommandDownNominal()
 {
@@ -580,6 +606,7 @@ bool ObserveIsRightCommandDownNominal()
 /**
  * @begin get-platform-userid
  * @summary identify the event source and do not own hardware.
+ * @topic Deferred
  */
 bool ObserveGetPlatformUseridNominal()
 {
@@ -593,6 +620,7 @@ bool ObserveGetPlatformUseridNominal()
 /**
  * @begin get-input-device-id
  * @summary identify the event source and do not own hardware.
+ * @topic Deferred
  */
 bool ObserveGetInputDeviceIdNominal()
 {
@@ -606,6 +634,7 @@ bool ObserveGetInputDeviceIdNominal()
 /**
  * @begin get-key
  * @summary identify the event source and do not own hardware.
+ * @topic Deferred
  */
 bool ObserveGetKeyNominal()
 {
@@ -618,6 +647,7 @@ bool ObserveGetKeyNominal()
 /**
  * @begin get-character
  * @summary identify the event source and do not own hardware.
+ * @topic Deferred
  */
 bool ObserveGetCharacterNominal()
 {
@@ -629,6 +659,7 @@ bool ObserveGetCharacterNominal()
 /**
  * @begin get-key-code
  * @summary identify the event source and do not own hardware.
+ * @topic Deferred
  */
 bool ObserveGetKeyCodeNominal()
 {
@@ -640,6 +671,7 @@ bool ObserveGetKeyCodeNominal()
 /**
  * @begin InputEvents-Queries_03-is-repeat
  * @summary identify the event source and do not own hardware.
+ * @topic Deferred
  */
 bool ObserveIsRepeatNominal()
 {
@@ -651,6 +683,7 @@ bool ObserveIsRepeatNominal()
 /**
  * @begin InputEvents-Queries_03-is-shift-down
  * @summary identify the event source and do not own hardware.
+ * @topic Deferred
  */
 bool ObserveIsShiftDownNominal()
 {
@@ -662,6 +695,7 @@ bool ObserveIsShiftDownNominal()
 /**
  * @begin InputEvents-Queries_04-is-left-shift-down
  * @summary Boundary/ownership: Queries do not mutate the pointer event.
+ * @topic Deferred
  */
 bool ObserveIsLeftShiftDownNominal()
 {
@@ -673,6 +707,7 @@ bool ObserveIsLeftShiftDownNominal()
 /**
  * @begin InputEvents-Queries_04-is-right-shift-down
  * @summary Boundary/ownership: Queries do not mutate the pointer event.
+ * @topic Deferred
  */
 bool ObserveIsRightShiftDownNominal()
 {
@@ -684,6 +719,7 @@ bool ObserveIsRightShiftDownNominal()
 /**
  * @begin InputEvents-Queries_04-is-control-down
  * @summary Boundary/ownership: Queries do not mutate the pointer event.
+ * @topic Deferred
  */
 bool ObserveIsControlDownNominal()
 {
@@ -695,6 +731,7 @@ bool ObserveIsControlDownNominal()
 /**
  * @begin InputEvents-Queries_04-is-left-control-down
  * @summary Boundary/ownership: Queries do not mutate the pointer event.
+ * @topic Deferred
  */
 bool ObserveIsLeftControlDownNominal()
 {
@@ -706,6 +743,7 @@ bool ObserveIsLeftControlDownNominal()
 /**
  * @begin InputEvents-Queries_04-is-right-control-down
  * @summary Boundary/ownership: Queries do not mutate the pointer event.
+ * @topic Deferred
  */
 bool ObserveIsRightControlDownNominal()
 {
@@ -717,6 +755,7 @@ bool ObserveIsRightControlDownNominal()
 /**
  * @begin InputEvents-Queries_04-is-alt-down
  * @summary Boundary/ownership: Queries do not mutate the pointer event.
+ * @topic Deferred
  */
 bool ObserveIsAltDownNominal()
 {
@@ -728,6 +767,7 @@ bool ObserveIsAltDownNominal()
 /**
  * @begin InputEvents-Queries_04-is-left-alt-down
  * @summary Boundary/ownership: Queries do not mutate the pointer event.
+ * @topic Deferred
  */
 bool ObserveIsLeftAltDownNominal()
 {
@@ -739,6 +779,7 @@ bool ObserveIsLeftAltDownNominal()
 /**
  * @begin InputEvents-Queries_04-is-right-alt-down
  * @summary Boundary/ownership: Queries do not mutate the pointer event.
+ * @topic Deferred
  */
 bool ObserveIsRightAltDownNominal()
 {
@@ -750,6 +791,7 @@ bool ObserveIsRightAltDownNominal()
 /**
  * @begin InputEvents-Queries_04-is-command-down
  * @summary Boundary/ownership: Queries do not mutate the pointer event.
+ * @topic Deferred
  */
 bool ObserveIsCommandDownNominal()
 {
@@ -761,6 +803,7 @@ bool ObserveIsCommandDownNominal()
 /**
  * @begin InputEvents-Queries_04-is-left-command-down
  * @summary Boundary/ownership: Queries do not mutate the pointer event.
+ * @topic Deferred
  */
 bool ObserveIsLeftCommandDownNominal()
 {
@@ -772,6 +815,7 @@ bool ObserveIsLeftCommandDownNominal()
 /**
  * @begin InputEvents-Queries_05-is-right-command-down
  * @summary consumed 2D values.
+ * @topic Deferred
  */
 // consumed 2D values. Cursor and gesture
 // deltas are (0,0) on the empty event.
@@ -789,6 +833,7 @@ bool ObserveIsRightCommandDownNominal()
 /**
  * @begin InputEvents-Queries_05-get-platform-userid
  * @summary mutate the pointer event.
+ * @topic Deferred
  */
 // consumed 2D values. Cursor and gesture
 
@@ -804,6 +849,7 @@ bool ObserveGetPlatformUseridNominal()
 /**
  * @begin InputEvents-Queries_05-get-input-device-id
  * @summary mutate the pointer event.
+ * @topic Deferred
  */
 // consumed 2D values. Cursor and gesture
 
@@ -819,6 +865,7 @@ bool ObserveGetInputDeviceIdNominal()
 /**
  * @begin get-screen-space-position
  * @summary mutate the pointer event.
+ * @topic Deferred
  */
 // consumed 2D values. Cursor and gesture
 
@@ -833,6 +880,7 @@ bool ObserveGetScreenSpacePositionNominal()
 /**
  * @begin get-last-screen-space-position
  * @summary mutate the pointer event.
+ * @topic Deferred
  */
 // consumed 2D values. Cursor and gesture
 
@@ -847,6 +895,7 @@ bool ObserveGetLastScreenSpacePositionNominal()
 /**
  * @begin get-cursor-delta
  * @summary mutate the pointer event.
+ * @topic Deferred
  */
 // consumed 2D values. Cursor and gesture
 
@@ -861,6 +910,7 @@ bool ObserveGetCursorDeltaNominal()
 /**
  * @begin get-gesture-delta
  * @summary mutate the pointer event.
+ * @topic Deferred
  */
 // consumed 2D values. Cursor and gesture
 
@@ -875,6 +925,7 @@ bool ObserveGetGestureDeltaNominal()
 /**
  * @begin is-mouse-button-down
  * @summary mutate the pointer event.
+ * @topic Deferred
  */
 // consumed 2D values. Cursor and gesture
 
@@ -891,6 +942,7 @@ bool ObserveIsMouseButtonDownNominal()
 /**
  * @begin get-effecting-button
  * @summary mutate the pointer event.
+ * @topic Deferred
  */
 // consumed 2D values. Cursor and gesture
 
@@ -904,6 +956,7 @@ bool ObserveGetEffectingButtonNominal()
 /**
  * @begin get-wheel-delta
  * @summary mutate the pointer event.
+ * @topic Deferred
  */
 // consumed 2D values. Cursor and gesture
 
@@ -917,6 +970,7 @@ bool ObserveGetWheelDeltaNominal()
 /**
  * @begin get-touch-force
  * @summary not mutate either event.
+ * @topic Deferred
  */
 bool ObserveGetTouchForceNominal()
 {
@@ -928,6 +982,7 @@ bool ObserveGetTouchForceNominal()
 /**
  * @begin is-touch-event
  * @summary not mutate either event.
+ * @topic Deferred
  */
 bool ObserveIsTouchEventNominal()
 {
@@ -939,6 +994,7 @@ bool ObserveIsTouchEventNominal()
 /**
  * @begin is-touch-force-changed-event
  * @summary not mutate either event.
+ * @topic Deferred
  */
 bool ObserveIsTouchForceChangedEventNominal()
 {
@@ -950,6 +1006,7 @@ bool ObserveIsTouchForceChangedEventNominal()
 /**
  * @begin is-touch-first-move-event
  * @summary not mutate either event.
+ * @topic Deferred
  */
 bool ObserveIsTouchFirstMoveEventNominal()
 {
@@ -961,6 +1018,7 @@ bool ObserveIsTouchFirstMoveEventNominal()
 /**
  * @begin is-direction-inverted-from-device
  * @summary not mutate either event.
+ * @topic Deferred
  */
 bool ObserveIsDirectionInvertedFromDeviceNominal()
 {
@@ -972,6 +1030,7 @@ bool ObserveIsDirectionInvertedFromDeviceNominal()
 /**
  * @begin InputEvents-Queries_06-is-repeat
  * @summary not mutate either event.
+ * @topic Deferred
  */
 bool ObserveIsRepeatNominal()
 {
@@ -983,6 +1042,7 @@ bool ObserveIsRepeatNominal()
 /**
  * @begin InputEvents-Queries_06-is-shift-down
  * @summary not mutate either event.
+ * @topic Deferred
  */
 bool ObserveIsShiftDownNominal()
 {
@@ -994,6 +1054,7 @@ bool ObserveIsShiftDownNominal()
 /**
  * @begin InputEvents-Queries_06-is-left-shift-down
  * @summary not mutate either event.
+ * @topic Deferred
  */
 bool ObserveIsLeftShiftDownNominal()
 {
@@ -1005,6 +1066,7 @@ bool ObserveIsLeftShiftDownNominal()
 /**
  * @begin InputEvents-Queries_06-is-right-shift-down
  * @summary not mutate either event.
+ * @topic Deferred
  */
 bool ObserveIsRightShiftDownNominal()
 {
@@ -1016,6 +1078,7 @@ bool ObserveIsRightShiftDownNominal()
 /**
  * @begin InputEvents-Queries_06-is-control-down
  * @summary not mutate either event.
+ * @topic Deferred
  */
 bool ObserveIsControlDownNominal()
 {

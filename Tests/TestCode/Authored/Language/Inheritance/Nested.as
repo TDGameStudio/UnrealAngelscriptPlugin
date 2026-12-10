@@ -1,6 +1,6 @@
 /**
  * @summary Fields inherited through an intermediate class.
- * @topic Language, Inheritance, CoreHost, Positive, JIT
+ * @topic Language, Inheritance, CoreTest, JIT
  */
 
 /**

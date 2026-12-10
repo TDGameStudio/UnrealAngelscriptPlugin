@@ -1,6 +1,6 @@
 /**
  * @summary Audits numeric columns across UDataTable rows for NaN, infinity, negative balance costs, and extreme statistical outliers.
- * @topic CodeMode, GameHost, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataTables, Cap:FPropertyBridge
+ * @topic CodeMode, GameTest, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataTables, Cap:FPropertyBridge
  */
 
 /**

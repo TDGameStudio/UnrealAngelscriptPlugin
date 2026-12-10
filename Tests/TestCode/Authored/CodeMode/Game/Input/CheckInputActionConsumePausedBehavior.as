@@ -1,6 +1,6 @@
 /**
  * @summary Audits UInputAction consumption and paused-execution flags to catch pause-menu actions blocked during pause or combat actions firing while paused.
- * @topic CodeMode, GameHost, Game, Input, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EnhancedInput
+ * @topic CodeMode, GameTest, Game, Input, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EnhancedInput
  */
 
 /**

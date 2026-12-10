@@ -1,11 +1,12 @@
 /**
  * @summary Migrated unique Bindings DelegatesAndEventsPositive scenarios (8 cases).
- * @topic Unreal, Bindings, GameHost, Positive
+ * @topic Unreal, Bindings, GameTest
  */
 
 /**
  * @begin blueprint-event-behavior-01
  * @summary Observe typed and type-erased event argument push helpers, pending reflected-event execution, and both instance and mixin EventName expansion.
+ * @topic Deferred
  */
 // void __Evt_PushArgumentRef__<TypeName>(const <Type>& Value);
 // void __Evt_PushArgument(const ?& Value);
@@ -171,6 +172,7 @@ namespace TS_BlueprintEvent_Behavior_01
 /**
  * @begin delegates-behavior-01
  * @summary Observe default, copy, and bind constructors for typed single-cast and multicast delegates, empty sparse construction, and signature-erased single-cast/multicast default construction.
+ * @topic Deferred
  */
 // <SingleCastDelegate> Delegate(const <SingleCastDelegate>& Other);
 // <SingleCastDelegate> Delegate(UObject Object, const FName& FunctionName);
@@ -320,6 +322,7 @@ namespace TS_Delegates_Behavior_01
 /**
  * @begin delegates-behavior-02
  * @summary Observe signature-erased multicast copy construction and __DelegateSignature lookup for typed single-cast and multicast values.
+ * @topic Deferred
  */
 // UDelegateFunction Signature = __DelegateSignature(?& Delegate);
 // Inputs: An empty erased multicast, a bound erased multicast targeting
@@ -402,6 +405,7 @@ namespace TS_Delegates_Behavior_02
 /**
  * @begin delegates-mutation-and-lifecycle-01
  * @summary Observe typed single-cast bind/clear/execute, multicast add/unbind/broadcast, and sparse Clear from seeded receivers.
+ * @topic Deferred
  */
 // Delegate.BindUFunction(UObject Object, const FName& FunctionName);
 // ReturnType Result = Delegate.Execute(Arguments...);
@@ -662,6 +666,7 @@ namespace TS_Delegates_MutationAndLifecycle_01
 /**
  * @begin delegates-mutation-and-lifecycle-02
  * @summary Observe sparse add/unbind/broadcast and signature-erased bind/clear/add/unbind, including repeated calls and cleanup.
+ * @topic Deferred
  */
 // Delegate.Unbind(UObject Object, const FName& FunctionName);
 // Delegate.UnbindObject(UObject Object);
@@ -892,6 +897,7 @@ namespace TS_Delegates_MutationAndLifecycle_02
 /**
  * @begin delegates-queries-01
  * @summary Observe IsBound, GetUObject, and GetFunctionName on typed single-cast, typed multicast, sparse, and signature-erased delegates.
+ * @topic Deferred
  */
 // UObject Object = Delegate.GetUObject() const;
 // FName Name = Delegate.GetFunctionName() const;
@@ -1054,6 +1060,7 @@ namespace TS_Delegates_Queries_01
 /**
  * @begin f-angelscript-delegate-with-payload-mutation-and-lifecycle-01
  * @summary Observe ExecuteIfBound, BindUFunction, and BindWithPayload on a payload delegate, including unbound no-op and payload-clearing rebind.
+ * @topic Deferred
  */
 // The bool return is the runner-readable oracle.
 // AS-facing API: void FAngelscriptDelegateWithPayload.ExecuteIfBound() const;
@@ -1174,6 +1181,7 @@ namespace TS_FAngelscriptDelegateWithPayload_MutationAndLifecycle_01
 /**
  * @begin f-angelscript-delegate-with-payload-queries-01
  * @summary Observe FAngelscriptDelegateWithPayload.IsBound for empty, bound, and rebound receivers. The bool return is the runner-readable oracle.
+ * @topic Deferred
  */
 // BindWithPayload to OnIntPayload with 41.
 // Expected observations: Default IsBound is false. After BindUFunction it is

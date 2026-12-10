@@ -1,6 +1,6 @@
 /**
  * @summary Headless verification of UCameraComponent, USpringArmComponent, and UCineCameraComponent APIs.
- * @topic Unreal, Camera, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Camera, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary World actor spawn, query, and lifecycle stories.
- * @topic Unreal, World, GameHost, Positive
+ * @topic Unreal, World, GameTest
  */
 
 /**
@@ -349,6 +349,7 @@ class ATestOverlapTrigger : AActor
 /**
  * @begin actor-collision-events
  * @summary The three actor-level collision delegates bound through AddUFunction. C++ broadcasts each once and verifies the binding flag and the three counts. Nothing is recorded until BeginPlay binds the delegates.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoveragePhysicsActorCollisionEventsActor : AActor
@@ -535,6 +536,7 @@ class ACoverageNetworkingRoleQueryActorUnreplicated : AActor
 /**
  * @begin actor-overlap-generated-by-movement
  * @summary The begin and end overlap overrides counted when another actor is moved into and out of the sphere, with each handler also checking that the payload names the other actor rather than this one. C++ moves the other actor.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoveragePhysicsActorOverlapGeneratedByMovementActor : AActor
@@ -690,6 +692,7 @@ class ATestActorAnyDamage : AActor
 /**
  * @begin begin-play
  * @summary A BeginPlay override counting how many times the engine dispatched it. C++ verifies the count is 1 after the world has begun play.
+ * @topic BeginPlay
  */
 UCLASS()
 class ATestActorBeginPlay : AActor
@@ -716,6 +719,7 @@ class ATestActorBeginPlay : AActor
 /**
  * @begin begin-play-idempotent
  * @summary A BeginPlay override that must not increment a second time when the engine dispatches BeginPlay again. C++ attempts two BeginPlay dispatches and verifies the count is still 1.
+ * @topic BeginPlay
  */
 UCLASS()
 class ATestActorBeginPlayIdempotent : AActor

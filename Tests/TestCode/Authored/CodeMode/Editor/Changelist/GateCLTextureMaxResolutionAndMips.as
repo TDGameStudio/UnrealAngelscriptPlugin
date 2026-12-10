@@ -1,6 +1,6 @@
 /**
  * @summary Enforces power-of-two dimensions, mipmap generation, and LOD-group resolution ceilings on textures in the active changelist.
- * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:TexturePixelInspect, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow, Cap:TexturePixelInspect, Cap:ClangAutoBind
  */
 
 /**

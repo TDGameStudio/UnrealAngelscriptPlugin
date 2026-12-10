@@ -1,11 +1,12 @@
 /**
  * @summary Covers UButton appearance setters, WidgetStyle property round-trip, and all five dynamic button event delegates.
- * @topic Unreal, UMG, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, UMG, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**
  * @begin button-colors-and-style
  * @summary Verifies UButton color, background color, and FButtonStyle assignment and readback.
+ * @topic Deferred
  */
 int VerifyGroup(UWorld World)
 {

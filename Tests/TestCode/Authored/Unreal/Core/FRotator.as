@@ -1,6 +1,6 @@
 /**
  * @summary FRotator host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive
+ * @topic Unreal, CoreStructs, RotatorsAndQuats, GameTest
  */
 
 /**
@@ -213,7 +213,7 @@ bool ObserveSurface001Nominal()
 /**
  * @begin assignment
  * @summary Assignment copies components independently; Text += Rotator grows the prefix.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // length. The copied
 
@@ -312,7 +312,7 @@ bool ObserveToStringNominal()
 /**
  * @begin append
  * @summary The FRotator value is not mutated.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 bool ObserveAppendNominal()
 {
@@ -407,7 +407,7 @@ bool ObserveMakeFromXNominal()
 /**
  * @begin make-from-y
  * @summary MakeFromY(Right) is ZeroRotator.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // Boundary/ownership:
 
@@ -421,7 +421,7 @@ bool ObserveMakeFromYNominal()
 /**
  * @begin make-from-z
  * @summary MakeFromZ(Up) is ZeroRotator.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // Boundary/ownership:
 
@@ -551,7 +551,7 @@ bool ObserveSubtractionNominal()
 /**
  * @begin prefix-rot
  * @summary Verify FRotator prefix rot behavior.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // Expected observations: + is (11,22,33). - is (9,18,27). *
 // Scaled is (20,40,60); concat length exceeds 4.
@@ -749,7 +749,7 @@ bool ObserveGetUpVectorNominal()
 /**
  * @begin rotator-arithmetic-operators
  * @summary Compound-multiply a rotator by a scalar.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 UFUNCTION()
 bool OpAddNominal()
@@ -774,7 +774,7 @@ bool OpEquals_True()
 /**
  * @begin rotator-construction
  * @summary Construct a rotator with only roll set.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // Observe that the default constructor yields the zero rotator.
 UFUNCTION()
@@ -787,7 +787,7 @@ bool DefaultIsZero()
 /**
  * @begin rotator-conversion-methods
  * @summary Observe that a zero rotator converts to the forward vector.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 bool RotatorToVectorNominal()
 {
@@ -825,7 +825,7 @@ bool WindingAndRemainder()
 /**
  * @begin rotator-member-access
  * @summary Observe that all three getters read their own component.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 bool GettersNominal()
 {
@@ -856,7 +856,7 @@ bool IsZero()
 /**
  * @begin rotator-static-methods
  * @summary Observe that MakeFromEuler matches the native conversion.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 bool MakeFromEulerNominal()
 {
@@ -867,6 +867,7 @@ bool MakeFromEulerNominal()
 /**
  * @begin container-properties
  * @summary WorldStory: BeginPlay fills the array and the map with three rotators each.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageFRotatorContainerActor : AActor

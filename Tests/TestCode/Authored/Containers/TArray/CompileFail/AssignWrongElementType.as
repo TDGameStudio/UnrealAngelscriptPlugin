@@ -1,6 +1,6 @@
 /**
  * @summary Assigning TArray<FString> onto TArray<int> is rejected.
- * @topic Containers, TArray, GameHost, CompileFail
+ * @topic Containers, TArray, GameTest, CompileFail
  */
 
 /**

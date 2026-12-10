@@ -1,6 +1,6 @@
 /**
  * @summary Swap whose second index is past Num throws Array index out of bounds.
- * @topic Containers, TArray, GameHost, RuntimeFail
+ * @topic Containers, TArray, GameTest, RuntimeFail
  */
 
 /**

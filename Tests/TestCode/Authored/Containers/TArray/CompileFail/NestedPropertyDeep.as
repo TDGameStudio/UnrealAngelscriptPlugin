@@ -1,6 +1,6 @@
 /**
  * @summary Three-level nested TArray as a UPROPERTY is rejected.
- * @topic Containers, TArray, GameHost, CompileFail
+ * @topic Containers, TArray, GameTest, CompileFail
  */
 
 /**

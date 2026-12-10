@@ -1,6 +1,6 @@
 /**
  * @summary Audit USpringArmComponent collision probe configuration and camera lag settings to catch disabled collision probes or sluggish lag parameters.
- * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CameraDiagnostics
+ * @topic CodeMode, GameTest, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CameraDiagnostics
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Applies a named rendering quality CVar preset while caching previous values in CodeMode session state for safe rollback.
- * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ConsoleCVar
+ * @topic CodeMode, EditorTest, Editor, CVar, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ConsoleCVar
  */
 
 /**

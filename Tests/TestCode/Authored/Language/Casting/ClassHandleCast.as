@@ -1,11 +1,12 @@
 /**
  * @summary Upcast, downcast, and round-trip class handle casts.
- * @topic Language, Casting, CoreHost, Positive, JIT
+ * @topic Language, Casting, JIT
  */
 
 /**
  * @begin implicit-derived-to-base
  * @summary Implicit derived handle converts to base.
+ * @topic CoreTest
  */
 class ABase
 {
@@ -27,6 +28,7 @@ ABase@ ImplicitDerivedToBase(ADerived@ Child)
 /**
  * @begin cast-to-parent
  * @summary Explicit Cast to the parent class.
+ * @topic RuntimeTest
  */
 class ABase
 {
@@ -47,6 +49,7 @@ ABase@ CastToParent(ADerived@ Child)
 /**
  * @begin cast-downcast
  * @summary Explicit downcast from a base handle.
+ * @topic RuntimeTest
  */
 class ABase
 {
@@ -68,6 +71,7 @@ ADerived@ CastDowncast(ABase@ Parent)
  * @begin cast-downcast-null-guard
  * @parent cast-downcast
  * @summary Same downcast, then reject a nullptr result.
+ * @topic RuntimeTest
  */
 class ABase
 {
@@ -93,6 +97,7 @@ ADerived@ CastDowncast(ABase@ Parent)
 /**
  * @begin cast-round-trip
  * @summary Upcast then downcast, with a nullptr check.
+ * @topic RuntimeTest
  */
 class ABase
 {
@@ -119,6 +124,7 @@ ADerived@ CastRoundTrip(ADerived@ Child)
 /**
  * @begin cast-null-handle
  * @summary Cast a nullptr base handle to derived.
+ * @topic RuntimeTest
  */
 class ABase
 {
@@ -140,6 +146,7 @@ ADerived@ CastNullHandle()
 /**
  * @begin cast-same-type
  * @summary Cast a handle to its own class.
+ * @topic RuntimeTest
  */
 class ABase
 {

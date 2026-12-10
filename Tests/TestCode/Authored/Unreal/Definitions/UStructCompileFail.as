@@ -1,6 +1,6 @@
 /**
  * @summary Migrated Definitions UStructCompileFail scenarios (33 cases).
- * @topic Unreal, Definitions, GameHost, CompileFail
+ * @topic Unreal, Definitions, GameTest, CompileFail
  */
 
 /**
@@ -289,6 +289,7 @@ struct FNoExportStruct
 /**
  * @begin optional-array-of-struct-rejected
  * @summary TOptional of a TArray of USTRUCT is a nested container, so this program is rejected.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FOptionalArrayPayloadStruct
@@ -396,6 +397,7 @@ class ACoverageStructOptionalInoutParameterActor : AActor
 /**
  * @begin optional-map-of-struct-rejected
  * @summary TOptional of a TMap of USTRUCT is a nested container, so this program is rejected.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FOptionalMapPayloadStruct

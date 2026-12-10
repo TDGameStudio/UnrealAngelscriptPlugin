@@ -1,6 +1,6 @@
 /**
  * @summary Capture paired before and after FScreenshotRequest frames around a runtime visibility toggle on a VisualToggleSubject actor for offline pixel diffing.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:VisualRegression
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:VisualRegression
  */
 
 /**

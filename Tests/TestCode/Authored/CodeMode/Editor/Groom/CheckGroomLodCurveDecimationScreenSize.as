@@ -1,6 +1,6 @@
 /**
  * @summary Audits UGroomAsset per-LOD curve decimation ratios and screen size thresholds for monotonic progression.
- * @topic CodeMode, EditorHost, Editor, Groom, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GroomInspect
+ * @topic CodeMode, EditorTest, Editor, Groom, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GroomInspect
  */
 
 /**

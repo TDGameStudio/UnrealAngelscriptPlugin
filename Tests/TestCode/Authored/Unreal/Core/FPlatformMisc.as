@@ -1,11 +1,12 @@
 /**
  * @summary FPlatformMisc host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive
+ * @topic Unreal, CoreStructs, PlatformAndIO, GameTest
  */
 
 /**
  * @begin request-exit
  * @summary Missing allow-flag is setup failure.
+ * @topic Deferred
  */
 bool ObserveRequestExitNominal(bool bAllowHostExit)
 {

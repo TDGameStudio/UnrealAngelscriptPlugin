@@ -1,6 +1,6 @@
 /**
  * @summary SetNumZeroed with a negative size throws Invalid negative Num.
- * @topic Containers, TArray, GameHost, RuntimeFail
+ * @topic Containers, TArray, GameTest, RuntimeFail
  */
 
 /**

@@ -1,11 +1,12 @@
 /**
  * @summary UStruct host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreUObject, GameHost, Positive
+ * @topic Unreal, CoreUObject, GameTest
  */
 
 /**
  * @begin copy-construct-fvector-ftsbindstructbehaviorpayload
  * @summary Default/copy construct FVector and FTSBindStructBehaviorPayload.
+ * @topic Deferred
  */
 //
 
@@ -32,6 +33,7 @@ bool ObserveValueNominal()
 /**
  * @begin reflected-count-label-x
  * @summary Reflected Count/Label/X writes are visible on later reads.
+ * @topic Deferred
  */
 //
 
@@ -55,6 +57,7 @@ bool ObserveSurface004Nominal()
 /**
  * @begin assignment
  * @summary the reflective fallback.
+ * @topic Deferred
  */
 // Expected observations: Assigned FVector equals Other
 

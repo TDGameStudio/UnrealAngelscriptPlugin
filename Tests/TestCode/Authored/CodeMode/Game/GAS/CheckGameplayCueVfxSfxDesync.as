@@ -1,6 +1,6 @@
 /**
  * @summary Audits active AGameplayCueNotify_Actor instances for desynchronized Niagara VFX and AudioComponent playback states.
- * @topic CodeMode, GameHost, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GAS, Cap:AnimAudioNiagara
+ * @topic CodeMode, GameTest, Game, GAS, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:GAS, Cap:AnimAudioNiagara
  */
 
 /**

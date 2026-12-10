@@ -1,11 +1,13 @@
 /**
  * @summary Defaulted function parameters for bool, int, and float.
- * @topic Language, Syntax, CoreHost, Positive, JIT
+ * @topic Language, Syntax, CoreTest, JIT
  */
 
 /**
  * @begin default-parameters
  * @summary Trailing defaults on mixed primitive parameters.
+ * @expect CallAllDefaults = 2
+ * @expect CallPartialDefaults = 4
  */
 int WithDefaults(int Count = 1, bool Flag = true, float Scale = 1.0f)
 {
@@ -27,6 +29,8 @@ int CallPartialDefaults()
 /**
  * @begin bool-default-parameters
  * @summary Positive language form retained from legacy bool default parameters.
+ * @expect CallDefaultFalse = false
+ * @expect CallDefaultTrue = true
  */
 bool EchoDefaultTrue(bool b = true)
 	{

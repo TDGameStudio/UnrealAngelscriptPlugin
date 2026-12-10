@@ -1,6 +1,6 @@
 /**
  * @summary Reading an unset TWeakObjectPtr triggers runtime failure.
- * @topic Containers, TWeakObjectPtr, GameHost, RuntimeFail
+ * @topic Containers, TWeakObjectPtr, GameTest, RuntimeFail
  */
 
 /**

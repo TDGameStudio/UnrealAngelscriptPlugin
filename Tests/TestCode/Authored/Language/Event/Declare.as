@@ -1,6 +1,6 @@
 /**
  * @summary DECLARE-based multicast event callable-type declarations.
- * @topic Language, Event, CoreHost, Positive, JIT
+ * @topic Language, Event, CoreTest, JIT
  */
 
 /**

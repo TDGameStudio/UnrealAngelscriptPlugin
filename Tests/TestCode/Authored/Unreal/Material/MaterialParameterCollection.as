@@ -1,6 +1,6 @@
 /**
  * @summary Material parameter collection metadata queries and MaterialLibrary runtime parameter safety checks.
- * @topic Unreal, Material, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Material, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

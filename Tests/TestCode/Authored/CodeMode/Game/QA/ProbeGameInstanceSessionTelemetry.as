@@ -1,6 +1,6 @@
 /**
  * @summary Inspect live GameInstance and local player controller bindings while persisting cross-run QA telemetry counters in CodeMode session storage.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:TelemetryProbe
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:TelemetryProbe
  */
 
 /**

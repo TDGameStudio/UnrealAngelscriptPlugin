@@ -1,6 +1,6 @@
 /**
  * @summary Inspects reflected UStruct sizes, alignment requirements, and property counts to surface oversized gameplay structs and padding waste.
- * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:ClangAutoBind
+ * @topic CodeMode, GameTest, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge, Cap:ClangAutoBind
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Hash host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, MathAndPrimitives, GameTest, JIT
  */
 
 /**

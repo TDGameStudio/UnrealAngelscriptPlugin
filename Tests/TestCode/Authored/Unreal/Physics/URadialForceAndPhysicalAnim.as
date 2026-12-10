@@ -1,6 +1,6 @@
 /**
  * @summary Covers URadialForceComponent, UPhysicalAnimationComponent, and UClusterUnionComponent gameplay physics APIs.
- * @topic Unreal, Physics, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Physics, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

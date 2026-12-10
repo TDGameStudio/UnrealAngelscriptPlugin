@@ -1,6 +1,6 @@
 /**
  * @summary ConfigEnums host API observes merged from Bindings leftovers.
- * @topic Unreal, SystemAndUtilities, GameHost, Positive
+ * @topic Unreal, SystemAndUtilities, GameTest
  */
 
 /**
@@ -22,6 +22,7 @@ bool ObserveSurface001Nominal()
 /**
  * @begin ConfigEnums-ConstructionAndAssignment_01-ownership-enum-values
  * @summary Ownership: enum values.
+ * @topic Deferred
  */
 bool ObserveSurface002Nominal()
 {

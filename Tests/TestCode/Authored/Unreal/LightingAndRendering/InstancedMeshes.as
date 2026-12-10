@@ -1,6 +1,6 @@
 /**
  * @summary Instanced static mesh, hierarchical instanced static mesh, and instanced skinned mesh component bindings.
- * @topic Unreal, LightingAndRendering, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, LightingAndRendering, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

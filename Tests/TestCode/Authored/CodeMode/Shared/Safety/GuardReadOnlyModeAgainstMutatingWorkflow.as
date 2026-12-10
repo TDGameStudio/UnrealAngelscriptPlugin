@@ -1,6 +1,6 @@
 /**
  * @summary Guards a mutating workflow against read-only Code Mode execution policy and returns a structured refusal report when blocked.
- * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:AccessPolicyGuard
+ * @topic CodeMode, GameTest, Shared, Safety, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:AccessPolicyGuard
  */
 
 /**

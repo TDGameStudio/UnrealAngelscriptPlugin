@@ -1,6 +1,6 @@
 /**
  * @summary FMath host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, MathAndPrimitives, GameTest, JIT
  */
 
 /**
@@ -298,6 +298,7 @@ bool ObserveFastAsinNominal()
 /**
  * @begin radians-to-degrees
  * @summary ClampAngle uses wrapped degree bounds.
+ * @topic Deferred
  */
 bool ObserveRadiansToDegreesNominal()
 {
@@ -317,6 +318,7 @@ bool ObserveRadiansToDegreesNominal()
 /**
  * @begin degrees-to-radians
  * @summary ClampAngle uses wrapped degree bounds.
+ * @topic Deferred
  */
 bool ObserveDegreesToRadiansNominal()
 {
@@ -483,6 +485,7 @@ bool ObserveVLerpNominal()
 /**
  * @begin cubic-interp
  * @summary are new FQuat/FQuat4f values.
+ * @topic Deferred
  */
 bool ObserveCubicInterpNominal()
 {
@@ -626,6 +629,7 @@ bool ObserveVInterpNormalRotationToNominal()
 /**
  * @begin v-interp-constant-to
  * @summary Call FMath::.
+ * @topic Deferred
  */
 bool ObserveVInterpConstantToNominal()
 {
@@ -660,6 +664,7 @@ bool ObserveVInterpToNominal()
 /**
  * @begin vector-2-d-interp-constant-to
  * @summary Call FMath::.
+ * @topic Deferred
  */
 bool ObserveVector2DInterpConstantToNominal()
 {
@@ -813,6 +818,7 @@ bool ObserveQInterpToNominal()
 /**
  * @begin f-interp-constant-to
  * @summary Verify FMath f interp constant to behavior.
+ * @topic Deferred
  */
 // to Target. Nearby sphere intersects; far sphere does not.
 // Ray hits (0,0,0).
@@ -917,6 +923,7 @@ bool ObserveSphereAABBIntersectionNominal()
 /**
  * @begin ray-plane-intersection
  * @summary Boundary/ownership: RadiusSquared is the squared radius.
+ * @topic Deferred
  */
 // to Target. Nearby sphere intersects; far sphere does not.
 

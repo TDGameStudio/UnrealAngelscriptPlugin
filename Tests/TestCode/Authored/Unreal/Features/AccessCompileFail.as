@@ -1,6 +1,6 @@
 /**
  * @summary Migrated Features AccessCompileFail scenarios (15 cases).
- * @topic Unreal, Features, GameHost, CompileFail
+ * @topic Unreal, Features, GameTest, CompileFail
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Verifies last-write-wins replacement semantics when CodeMode::SetResultJson is called multiple times across execution phases.
- * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ResultChannelPrecedence
+ * @topic CodeMode, GameTest, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ResultChannelPrecedence
  */
 
 /**

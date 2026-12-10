@@ -1,11 +1,12 @@
 /**
  * @summary Actor fixture suite part 3 split from Actor.as.
- * @topic Unreal, World, GameHost, Positive
+ * @topic Unreal, World, GameTest
  */
 
 /**
  * @begin timer-delayed-spawn-use-case-runs-from-world-timer
  * @summary A delayed world timer that spawns an actor when it fires. C++ verifies the timer went active, that nothing had spawned yet immediately after setup, and that the remaining time fell inside the requested delay.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageTimerDelayedSpawnActor : AActor
@@ -95,6 +96,7 @@ class ACoverageTimerDelayedSpawnActor : AActor
 /**
  * @begin set-actor-scale-3-d
  * @summary Observe Actor set actor scale 3 d behavior.
+ * @topic Deferred
  */
 // Expected observations:
 // Scale becomes (2,3,4). Tick interval becomes 0.25
@@ -120,6 +122,7 @@ bool ObserveSetActorScale3DNominal(AActor Actor)
 /**
  * @begin set-actor-tick-interval
  * @summary Source via DestroyActor.
+ * @topic Deferred
  */
 // Expected observations:
 
@@ -142,6 +145,7 @@ bool ObserveSetActorTickIntervalNominal(AActor Actor)
 /**
  * @begin enable-input
  * @summary Source via DestroyActor.
+ * @topic Deferred
  */
 // Expected observations:
 
@@ -165,6 +169,7 @@ bool ObserveEnableInputNominal(AActor Actor, APlayerController Controller)
 /**
  * @begin disable-input
  * @summary Source via DestroyActor.
+ * @topic Deferred
  */
 // Expected observations:
 
@@ -189,6 +194,7 @@ bool ObserveDisableInputNominal(AActor Actor, APlayerController Controller)
 /**
  * @begin set-replicates
  * @summary Source via DestroyActor.
+ * @topic Deferred
  */
 // Expected observations:
 
@@ -209,6 +215,7 @@ bool ObserveSetReplicatesNominal(AActor Actor)
 /**
  * @begin spawn-actor
  * @summary Source via DestroyActor.
+ * @topic Deferred
  */
 // Expected observations:
 
@@ -282,6 +289,7 @@ bool ObserveSpawnActorNominal()
 /**
  * @begin spawn-persistent-actor
  * @summary Source via DestroyActor.
+ * @topic Deferred
  */
 // Expected observations:
 
@@ -330,6 +338,7 @@ bool ObserveSpawnPersistentActorNominal()
 /**
  * @begin spawn
  * @summary Observe Actor spawn behavior.
+ * @topic Deferred
  */
 // Inputs:
 // Default Spawn(), location (100,0,0), NAME_None, explicit name
@@ -399,6 +408,7 @@ bool ObserveSpawnNominal()
 /**
  * @begin finish-spawning-actor
  * @summary Observe Actor finish spawning actor behavior.
+ * @topic Deferred
  */
 // handle, current actor transform, and
 // FTransform at (350,0,0).
@@ -452,6 +462,7 @@ bool ObserveFinishSpawningActorNominal()
 /**
  * @begin is-actor-initialized
  * @summary Observe Actor is actor initialized behavior.
+ * @topic Deferred
  */
 // keeps a sentinel at
 // index 0 (append-without-clear).
@@ -469,6 +480,7 @@ bool ObserveIsActorInitializedNominal(AActor Actor, bool bExpectInitialized)
 /**
  * @begin has-actor-begun-play
  * @summary Boundary/ownership: SetupOwner=Runner.
+ * @topic Deferred
  */
 // keeps a sentinel at
 
@@ -485,6 +497,7 @@ bool ObserveHasActorBegunPlayNominal(AActor Actor, bool bExpectBegunPlay)
 /**
  * @begin is-hidden
  * @summary Boundary/ownership: SetupOwner=Runner.
+ * @topic Deferred
  */
 // keeps a sentinel at
 
@@ -501,6 +514,7 @@ bool ObserveIsHiddenNominal(AActor Actor, bool bExpectHidden)
 /**
  * @begin get-actor-location
  * @summary Boundary/ownership: SetupOwner=Runner.
+ * @topic Deferred
  */
 // keeps a sentinel at
 
@@ -517,6 +531,7 @@ bool ObserveGetActorLocationNominal(AActor Actor, const FVector& Expected)
 /**
  * @begin get-actor-rotation
  * @summary Boundary/ownership: SetupOwner=Runner.
+ * @topic Deferred
  */
 // keeps a sentinel at
 
@@ -533,6 +548,7 @@ bool ObserveGetActorRotationNominal(AActor Actor, const FRotator& Expected)
 /**
  * @begin get-actor-name-or-label
  * @summary Boundary/ownership: SetupOwner=Runner.
+ * @topic Deferred
  */
 // keeps a sentinel at
 
@@ -549,6 +565,7 @@ bool ObserveGetActorNameOrLabelNominal(AActor Actor)
 /**
  * @begin get-game-instance
  * @summary Boundary/ownership: SetupOwner=Runner.
+ * @topic Deferred
  */
 // keeps a sentinel at
 
@@ -570,6 +587,7 @@ bool ObserveGetGameInstanceNominal(AActor Actor, bool bExpectInstance)
 /**
  * @begin get-components-by-class
  * @summary Boundary/ownership: SetupOwner=Runner.
+ * @topic Deferred
  */
 // keeps a sentinel at
 
@@ -594,6 +612,7 @@ bool ObserveGetComponentsByClassNominal(AActor Actor, UActorComponent Sentinel)
 /**
  * @begin get-instigator
  * @summary Boundary/ownership: SetupOwner=Runner.
+ * @topic Deferred
  */
 // keeps a sentinel at
 
@@ -610,6 +629,7 @@ bool ObserveGetInstigatorNominal(AActor Actor, APawn Expected)
 /**
  * @begin get-instigator-controller
  * @summary Null required fixtures throw.
+ * @topic Deferred
  */
 bool ObserveGetInstigatorControllerNominal(AActor Actor, AController Expected)
 {
@@ -627,6 +647,7 @@ bool ObserveGetInstigatorControllerNominal(AActor Actor, AController Expected)
 /**
  * @begin get-input-component
  * @summary Null required fixtures throw.
+ * @topic Deferred
  */
 bool ObserveGetInputComponentNominal(AActor Actor, APlayerController Controller)
 {
@@ -652,6 +673,7 @@ bool ObserveGetInputComponentNominal(AActor Actor, APlayerController Controller)
 /**
  * @begin get-all-actors-of-class
  * @summary Null required fixtures throw.
+ * @topic Deferred
  */
 bool ObserveGetAllActorsOfClassNominal(AActor Actor)
 {
@@ -694,6 +716,7 @@ bool ObserveGetAllActorsOfClassNominal(AActor Actor)
 /**
  * @begin get-all-actors-of-class-with-tag
  * @summary Null required fixtures throw.
+ * @topic Deferred
  */
 bool ObserveGetAllActorsOfClassWithTagNominal(AActor Actor)
 {
@@ -751,6 +774,7 @@ bool ObserveWorldContextNominal(bool bExpectContext)
 /**
  * @begin server-travel
  * @summary ServerTravel changes the running map.
+ * @topic Deferred
  */
 // Boundary/ownership: ServerTravel can change the
 
@@ -771,6 +795,7 @@ bool ObserveServerTravelNominal(UWorld World, bool bAllowTravel, const FString& 
 /**
  * @begin world-worldtype-published-eworldtype
  * @summary World.WorldType is the published EWorldType field.
+ * @topic Deferred
  */
 // Boundary/ownership: ServerTravel can change the
 
@@ -825,6 +850,7 @@ bool ObserveSurface010Nominal()
 /**
  * @begin set-game-instance
  * @summary Missing World or GameInstance is setup failure.
+ * @topic Deferred
  */
 bool ObserveSetGameInstanceNominal(UWorld World, UGameInstance GameInstance)
 {
@@ -992,6 +1018,7 @@ bool ObserveSurface015Nominal()
 /**
  * @begin get-current-world
  * @summary Observe Actor get current world behavior.
+ * @topic Deferred
  */
 // AS-facing API:
 // UWorld GetCurrentWorld();
@@ -1022,6 +1049,7 @@ bool ObserveGetCurrentWorldNominal(UWorld World)
 /**
  * @begin is-game-world
  * @summary Clock values are copies.
+ * @topic Deferred
  */
 // AS-facing API:
 
@@ -1038,6 +1066,7 @@ bool ObserveIsGameWorldNominal(UWorld World, bool bExpectGameWorld)
 /**
  * @begin is-editor-world
  * @summary Clock values are copies.
+ * @topic Deferred
  */
 // AS-facing API:
 
@@ -1054,6 +1083,7 @@ bool ObserveIsEditorWorldNominal(UWorld World, bool bExpectEditorWorld)
 /**
  * @begin is-preview-world
  * @summary Clock values are copies.
+ * @topic Deferred
  */
 // AS-facing API:
 
@@ -1070,6 +1100,7 @@ bool ObserveIsPreviewWorldNominal(UWorld World, bool bExpectPreviewWorld)
 /**
  * @begin get-net-mode
  * @summary Clock values are copies.
+ * @topic Deferred
  */
 // AS-facing API:
 
@@ -1086,6 +1117,7 @@ bool ObserveGetNetModeNominal(UWorld World, ENetMode Expected)
 /**
  * @begin get-game-state
  * @summary Clock values are copies.
+ * @topic Deferred
  */
 // AS-facing API:
 
@@ -1107,6 +1139,7 @@ bool ObserveGetGameStateNominal(UWorld World, bool bExpectGameState)
 /**
  * @begin get-time-seconds
  * @summary Clock values are copies.
+ * @topic Deferred
  */
 // AS-facing API:
 

@@ -1,6 +1,6 @@
 /**
  * @summary Dynamic delegate reentrant Broadcast across chained events.
- * @topic Unreal, Features, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, Features, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

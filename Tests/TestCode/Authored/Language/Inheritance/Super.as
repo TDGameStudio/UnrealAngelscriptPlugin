@@ -1,11 +1,12 @@
 /**
  * @summary Super names the immediate base from a derived method.
- * @topic Language, Inheritance, CoreHost, Positive, JIT
+ * @topic Language, Inheritance, JIT, RuntimeTest
  */
 
 /**
  * @begin super-call
  * @summary An override calls the base method through super.
+ * @topic Deferred
  */
 class ABase
 {
@@ -33,6 +34,7 @@ int UseSuper()
 /**
  * @begin super-field-read
  * @summary A derived method reads super.Value after writing 4 and returns 4.
+ * @topic Deferred
  */
 class ABase
 {
@@ -58,6 +60,7 @@ int UseSuperField()
 /**
  * @begin super-field-plus-own-field
  * @summary Super field read can be added to a field declared on the child.
+ * @topic Deferred
  */
 class ABase
 {
@@ -86,6 +89,7 @@ int UseSum()
 /**
  * @begin leaf-calls-super
  * @summary The leaf override calls super and receives the middle result 2, then returns 5.
+ * @topic Deferred
  */
 class ARoot
 {

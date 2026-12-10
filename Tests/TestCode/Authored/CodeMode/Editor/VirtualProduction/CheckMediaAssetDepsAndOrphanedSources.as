@@ -1,6 +1,6 @@
 /**
  * @summary Audits FileMediaSource and ImgMediaSource assets via AssetRegistry referencers to identify orphaned media sources.
- * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
+ * @topic CodeMode, EditorTest, Editor, VirtualProduction, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
 
 /**

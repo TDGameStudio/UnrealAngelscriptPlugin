@@ -1,11 +1,12 @@
 /**
  * @summary Migrated Gameplay InputPositive scenarios (4 cases).
- * @topic Unreal, Gameplay, GameHost, Positive
+ * @topic Unreal, Gameplay, GameTest
  */
 
 /**
  * @begin chord-action-exposed
  * @summary Value oracle: UInputTriggerChordAction preserves ChordAction. C++ compiles the module ASCoverageInput_ChordActionExposed and executes ChordActionTriggerIsExposed expecting 1. The observers cover the positive result and a.
+ * @topic Deferred
  */
 namespace InputTest
 {
@@ -50,6 +51,7 @@ namespace InputTest
 /**
  * @begin enhanced-input-modifiers-and-triggers
  * @summary Value oracle: mapping lists accept AS-created modifiers and triggers. C++ compiles the module ASCoverageInput_EnhancedModifiersAndTriggers and executes ModifierAndTriggerLists expecting 1. The observers cover the.
+ * @topic Deferred
  */
 namespace InputTest
 {
@@ -132,6 +134,7 @@ namespace InputTest
 /**
  * @begin fov-scaling-exposed
  * @summary Value oracle: UInputModifierFOVScaling stays exposed. C++ compiles the module ASCoverageInput_FOVScalingExposed; FOVScalingIsExposed returns 1 when the modifier is not null. The observers cover the positive result and an.
+ * @topic Deferred
  */
 namespace InputTest
 {
@@ -163,6 +166,7 @@ namespace InputTest
 /**
  * @begin enhanced-input-trigger-event-reflection-preservation
  * @summary WorldStory: BindAction preserves all five ETriggerEvent values. C++ compiles and spawns ATriggerEventReflectionActor, then Configure creates five bindings. The observer covers a default-constructed actor; OnAction.
+ * @topic Deferred
  */
 UCLASS()
 class ATriggerEventReflectionActor : AActor

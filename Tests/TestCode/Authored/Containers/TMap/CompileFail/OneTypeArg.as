@@ -1,6 +1,6 @@
 /**
  * @summary TMap with only one template parameter is rejected.
- * @topic Containers, TMap, GameHost, CompileFail
+ * @topic Containers, TMap, GameTest, CompileFail
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Profiles per-UEnvQueryTest scoring durations in UEnvQueryManager to pinpoint expensive trace and pathfinding tests.
- * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EQS, Cap:RuntimeDeepDebug
+ * @topic CodeMode, GameTest, Game, AI, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:EQS, Cap:RuntimeDeepDebug
  */
 
 /**

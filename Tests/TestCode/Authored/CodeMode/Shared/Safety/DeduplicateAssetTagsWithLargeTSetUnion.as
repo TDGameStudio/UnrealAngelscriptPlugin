@@ -1,6 +1,6 @@
 /**
  * @summary Computes deduplicated union, intersection, and symmetric difference across two large TSet tag collections.
- * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ContainerBoundary
+ * @topic CodeMode, GameTest, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ContainerBoundary
  */
 
 /**

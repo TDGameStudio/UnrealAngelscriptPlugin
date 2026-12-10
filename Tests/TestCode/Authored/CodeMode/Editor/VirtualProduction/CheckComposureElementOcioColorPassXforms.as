@@ -1,6 +1,6 @@
 /**
  * @summary Audits Composure ACompositingElement transform passes for missing or inconsistent UCompositingOpenColorIOPass configurations.
- * @topic CodeMode, EditorHost, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:OpenColorIO, Cap:VirtualProduction
+ * @topic CodeMode, EditorTest, Editor, VirtualProduction, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:OpenColorIO, Cap:VirtualProduction
  */
 
 /**

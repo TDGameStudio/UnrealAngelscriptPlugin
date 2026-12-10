@@ -1,6 +1,6 @@
 /**
  * @summary Migrated Definitions UInterfaceCompileFail scenarios (13 cases).
- * @topic Unreal, Definitions, GameHost, CompileFail
+ * @topic Unreal, Definitions, GameTest, CompileFail
  */
 
 /**
@@ -17,6 +17,7 @@ interface ICoverageUnsupportedGeneratedBodyInterface
 /**
  * @begin macros-script-interface-keyword-rejected
  * @summary A bare script interface keyword is rejected in the Macros coverage block. This isolated program is ICoverageMacrosScriptInterface. Do not rewrite the interface as a class.
+ * @topic Deferred
  */
 interface ICoverageMacrosScriptInterface
 {
@@ -28,6 +29,7 @@ interface ICoverageMacrosScriptInterface
 /**
  * @begin macros-u-function-inside-script-interface-rejected
  * @summary A UFUNCTION inside a script interface is rejected in the Macros coverage block. The interface keyword itself is unsupported. Do not rewrite the interface as a class or drop the UFUNCTION.
+ * @topic Deferred
  */
 interface ICoverageMacrosInterfaceFunction
 {
@@ -64,6 +66,7 @@ interface ICoverageMacrosBlueprintTypeInterface
 /**
  * @begin script-interface-keyword-rejected
  * @summary The script interface keyword is rejected on this AS 2.33 fork. This is the UInterface coverage program for ICoverageUnsupportedInterface. Do not rewrite it as a class.
+ * @topic Deferred
  */
 interface ICoverageUnsupportedInterface
 {
@@ -75,6 +78,7 @@ interface ICoverageUnsupportedInterface
 /**
  * @begin script-interface-methods-rejected
  * @summary Pure, default, and UFUNCTION methods on a script interface are rejected. Keep all three forms; stripping any of them would change the boundary.
+ * @topic Deferred
  */
 interface ICoverageUnsupportedMethodInterface
 {

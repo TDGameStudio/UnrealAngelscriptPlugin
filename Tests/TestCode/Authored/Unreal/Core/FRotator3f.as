@@ -1,6 +1,6 @@
 /**
  * @summary FRotator3f host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, RotatorsAndQuats, GameTest, JIT
  */
 
 /**
@@ -89,6 +89,7 @@ bool ObserveVectorNominal()
 /**
  * @begin quaternion
  * @summary Expected observations: Zero Quaternion is Identity.
+ * @topic Deferred
  */
 // Expected observations: Zero Quaternion is Identity.
 // Euler of (10,20,30) is

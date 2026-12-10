@@ -1,11 +1,12 @@
 /**
  * @summary FFormatArgumentValue host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, StringsAndFormatting, GameTest, JIT
  */
 
 /**
  * @begin container-api
  * @summary Observe the container API.
+ * @topic Deferred
  */
 // FFormatArgumentValue Value(const int32 Value);
 // FFormatArgumentValue Value(const uint32 Value);
@@ -52,6 +53,7 @@ bool ObserveValueNominal()
 /**
  * @begin oracle-ftext-format-0
  * @summary Oracle: FText::Format("{0}", Numeric) is "7".
+ * @topic Deferred
  */
 bool ObserveSurface001Nominal()
 {

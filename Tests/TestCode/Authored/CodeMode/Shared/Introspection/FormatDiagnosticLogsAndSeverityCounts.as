@@ -1,6 +1,6 @@
 /**
  * @summary Demonstrates structured Log, Warning, Error, CodeMode::Emit, and CodeMode::SetResultJson severity reporting during a class naming check.
- * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DiagnosticsAndLogging
+ * @topic CodeMode, GameTest, Shared, Introspection, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DiagnosticsAndLogging
  */
 
 /**

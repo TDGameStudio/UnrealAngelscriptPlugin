@@ -1,11 +1,12 @@
 /**
  * @summary Migrated Features DefaultPositive scenarios (22 cases).
- * @topic Unreal, Features, GameHost, Positive
+ * @topic Unreal, Features, GameTest
  */
 
 /**
  * @begin function-defaults-and-class-like-compile
  * @summary Function defaults plus class-like UFUNCTION signatures. Entry() uses both defaults on SumWithDefault and returns 42. The carrier echoes a plain UClass, a TSubclassOf, and a TSoftClassPtr, including the null and empty.
+ * @topic Deferred
  */
 UCLASS()
 class UCompilerFunctionCarrier : UObject
@@ -300,6 +301,7 @@ namespace DefaultTest
 /**
  * @begin param-default-type-mismatch
  * @summary A string default on an int parameter currently compiles: C++ wraps the AssertFailsToCompile in #if 0 (#as-engine-behavior: structural-validation-absent). Foo stays void. Calling Foo() and Foo(0) complete without writing.
+ * @topic Deferred
  */
 namespace DefaultTest
 {
@@ -331,6 +333,7 @@ namespace DefaultTest
 /**
  * @begin default-bool-property
  * @summary A default statement overrides a bool UPROPERTY initializer. The CDO value is false after `default bEnabled = false`, even though the inline initializer is true. Instances stay independent.
+ * @topic Deferred
  */
 class AAttrBoolActor : AActor
 {
@@ -371,6 +374,7 @@ class AAttrBoolActor : AActor
 /**
  * @begin default-inherited-set-replicates
  * @summary A default statement calling inherited SetReplicates(true) on a pawn. The pawn reports GetIsReplicated() true. Two spawned handles remain distinct.
+ * @topic Deferred
  */
 class AMyPawn : APawn
 {
@@ -408,6 +412,7 @@ class AMyPawn : APawn
 /**
  * @begin default-int-property
  * @summary A default statement overrides an int UPROPERTY initializer. The CDO value is 100 after `default Health = 100`, even though the inline initializer is 0. Instances stay independent.
+ * @topic Deferred
  */
 class AAttrIntActor : AActor
 {
@@ -456,6 +461,7 @@ class AAttrIntActor : AActor
 /**
  * @begin default-multiple-properties
  * @summary Multiple default statements on one class. X becomes 10 and Y becomes 20, overriding both inline zeros. Instances stay independent.
+ * @topic Deferred
  */
 class AAttrMultiActor : AActor
 {
@@ -525,6 +531,7 @@ class AAttrMultiActor : AActor
 /**
  * @begin default-replicated-property
  * @summary A default statement on a Replicated bool. The CDO value is true after `default bReplicates = true`, even though the inline initializer is false. Instances stay independent.
+ * @topic Deferred
  */
 class AAttrRepActor : AActor
 {
@@ -565,6 +572,7 @@ class AAttrRepActor : AActor
 /**
  * @begin defaults-and-helper-function
  * @summary Actor default statements plus a helper UFUNCTION. The CDO sets replicates, adds a FunctionalActor tag, and a 0.25 tick interval. Health is 125, DisplayName is "FunctionalActor", and GetHealthValue() returns Health. Keep.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ATestActorDefaultsAndHelperFunction : AActor
@@ -642,6 +650,7 @@ class ATestActorDefaultsAndHelperFunction : AActor
 /**
  * @begin defaults-only-from-default-statement
  * @summary A method marked `defaults` may be called from a default statement. The CDO Value becomes 7 after `default Value = BuildDefaultValue()`. Instances stay independent.
+ * @topic Deferred
  */
 UCLASS()
 class UDefaultsOnlyOkTarget : UObject
@@ -690,6 +699,7 @@ class UDefaultsOnlyOkTarget : UObject
 /**
  * @begin default-without-value
  * @summary A valueless default statement currently compiles: C++ wraps the AssertFailsToCompile in #if 0 (#as-engine-behavior: structural-validation-absent). X stays at its inline 0. Keep X.
+ * @topic Deferred
  */
 class AAttrNoValActor : AActor
 {
@@ -729,6 +739,7 @@ class AAttrNoValActor : AActor
 /**
  * @begin duplicate-default
  * @summary Duplicate default assignments currently compile: C++ wraps the AssertFailsToCompile in #if 0 (#as-engine-behavior: structural-validation-absent). The last default wins, so X is 10. Keep X. Instances stay independent.
+ * @topic Deferred
  */
 class AAttrDupActor : AActor
 {
@@ -770,6 +781,7 @@ class AAttrDupActor : AActor
 /**
  * @begin reflected-defaults-and-function
  * @summary A UObject whose reflected defaults plus a helper UFUNCTION are observed. Counter starts at 9, ObjectLabel at "FunctionalObject", and ComputeMarker() returns Counter + 5. Keep Counter and ObjectLabel.
+ * @topic Deferred
  */
 UCLASS()
 class UObjectReflectedDefaultsAndFunction : UObject
@@ -840,6 +852,7 @@ class UObjectReflectedDefaultsAndFunction : UObject
 /**
  * @begin u-class-default-object-and-instance-state-independence
  * @summary A UObject CDO whose Counter is 12 and Label is "Seed". Fresh instances carry those defaults and stay independent of each other. Keep Counter/Label.
+ * @topic Deferred
  */
 UCLASS(BlueprintType)
 class UCoverageUClassDefaultObjectProbe : UObject
@@ -894,6 +907,7 @@ class UCoverageUClassDefaultObjectProbe : UObject
 /**
  * @begin u-class-default-value-and-cdo-matrix
  * @summary Inherited default statements, CDO zeros, and BeginPlay copies. The leaf actor overrides Health, Label, SpawnOffset, tags, and container defaults, then copies them into Runtime* UPROPERTYs from BeginPlay. Keep every.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageUClassPropertyDefaultBaseActor : AActor
@@ -1108,6 +1122,7 @@ class ACoverageUClassPropertyDefaultLeafActor : ACoverageUClassPropertyDefaultBa
 /**
  * @begin u-function-specifier-defaults-and-out-parameters
  * @summary Int UFUNCTION specifiers, a defaulted parameter, and &out edges. CallableAdd, PureDouble, DefaultInt, and SplitOut keep their names. DefaultInt() uses 10; SplitOut writes A = Input + 1 and B = Input + 2.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageIntFunctionEdgesActor : AActor

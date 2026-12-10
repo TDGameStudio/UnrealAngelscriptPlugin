@@ -1,11 +1,12 @@
 /**
  * @summary Migrated unique Bindings FrameworkAndUMGPositive scenarios (2 cases).
- * @topic Unreal, Bindings, GameHost, Positive
+ * @topic Unreal, Bindings, GameTest
  */
 
 /**
  * @begin f-anchors-queries-01
  * @summary Observe stretched-vertical and stretched-horizontal queries.
+ * @topic Deferred
  */
 // The bool return is the runner-readable oracle.
 // AS-facing API: bool Anchors.IsStretchedVertical() const;
@@ -41,6 +42,7 @@ namespace TS_FAnchors_Queries_01
 /**
  * @begin u-actor-component-behavior-01
  * @summary Observe render dirtying, activate/deactivate, tag lookup, compiler component helpers, and the optional raw component factory.
+ * @topic Deferred
  */
 // Runner owns the Actor/Component fixtures and teardown. Null fixtures are
 // setup failure.

@@ -1,6 +1,6 @@
 /**
  * @summary TObjectPtr UPROPERTY initialization, isolation, clearing, actor assignment, and GC retention tests.
- * @topic Containers, TObjectPtr, GameHost, Positive, UObject, Properties
+ * @topic Containers, TObjectPtr, GameTest, UObject, Properties
  */
 
 /**

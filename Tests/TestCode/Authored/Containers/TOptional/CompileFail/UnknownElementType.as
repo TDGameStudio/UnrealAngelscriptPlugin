@@ -1,6 +1,6 @@
 /**
  * @summary TOptional with an unknown element type is rejected.
- * @topic Containers, TOptional, GameHost, CompileFail
+ * @topic Containers, TOptional, GameTest, CompileFail
  */
 
 /**

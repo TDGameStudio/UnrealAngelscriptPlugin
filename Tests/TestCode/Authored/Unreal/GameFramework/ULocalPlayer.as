@@ -1,11 +1,12 @@
 /**
  * @summary ULocalPlayer host API observes merged from Bindings leftovers.
- * @topic Unreal, GameFramework, GameHost, Positive
+ * @topic Unreal, GameFramework, GameTest
  */
 
 /**
  * @begin get-game-instance
  * @summary is setup failure.
+ * @topic Deferred
  */
 bool ObserveGetGameInstanceNominal(ULocalPlayer LocalPlayer, UGameInstance ExpectedInstance)
 {
@@ -20,6 +21,7 @@ bool ObserveGetGameInstanceNominal(ULocalPlayer LocalPlayer, UGameInstance Expec
 /**
  * @begin get-controller-id
  * @summary is setup failure.
+ * @topic Deferred
  */
 bool ObserveGetControllerIdNominal(ULocalPlayer LocalPlayer, int32 ExpectedControllerId)
 {

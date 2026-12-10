@@ -1,6 +1,6 @@
 /**
  * @summary Audits ANavLinkProxy Blueprint CDOs for degenerate zero-length PointLinks, null AreaClass assignments, and tiny SnapRadius defaults.
- * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:NavigationInspect
+ * @topic CodeMode, EditorTest, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:NavigationInspect
  */
 
 /**

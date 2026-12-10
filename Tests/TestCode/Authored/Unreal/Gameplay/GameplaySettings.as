@@ -1,6 +1,6 @@
 /**
  * @summary GameplaySettings host API observes merged from Bindings leftovers.
- * @topic Unreal, Gameplay, GameHost, Positive
+ * @topic Unreal, Gameplay, GameTest
  */
 
 /**
@@ -51,6 +51,7 @@ class ACoverageNetworkingOwnerRelevancyActor : AActor
 /**
  * @begin character-movement-physics-settings
  * @summary DefaultSafe.
+ * @topic Deferred
  */
 //
 
@@ -124,6 +125,7 @@ class ACoverageNetworkingOwnerRelevancyActor : AActor
 /**
  * @begin f-vector-specifier-and-set-properties
  * @summary FixtureIsolated.
+ * @topic Deferred
  */
 // CompileScriptModule + spawn + BeginPlay.
 
@@ -198,6 +200,7 @@ int InputSettingsReadApi()
 /**
  * @begin physics-constraint-component-settings
  * @summary FixtureIsolated.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoveragePhysicsConstraintActor : AActor
@@ -266,6 +269,7 @@ class ACoveragePhysicsConstraintActor : AActor
 /**
  * @begin physics-constraint-preset-recipes
  * @summary FixtureIsolated.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoveragePhysicsConstraintPresetRecipesActor : AActor
@@ -344,6 +348,7 @@ class ACoveragePhysicsConstraintPresetRecipesActor : AActor
 /**
  * @begin primitive-collision-setup
  * @summary FixtureIsolated.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoveragePrimitiveCollisionSetupActor : AActor
@@ -434,6 +439,7 @@ class ACoveragePrimitiveCollisionSetupActor : AActor
 /**
  * @begin projectile-movement-settings
  * @summary FixtureIsolated.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoveragePhysicsProjectileMovementActor : AActor
@@ -480,6 +486,7 @@ class ACoveragePhysicsProjectileMovementActor : AActor
 /**
  * @begin setup-player-input-component
  * @summary Isolate the failing pawn.
+ * @topic Deferred
  */
 UCLASS()
 class AInputSetupPawn : APawn
@@ -502,6 +509,7 @@ class AInputSetupPawn : APawn
 /**
  * @begin text-block-set-font-applies-slate-font-info-fields
  * @summary Observe GameplaySettings text block set font applies slate font info fields behavior.
+ * @topic Deferred
  */
 // Optional font/outline C++ tokens
 // stay omitted (empty substitution); only always-present fields.

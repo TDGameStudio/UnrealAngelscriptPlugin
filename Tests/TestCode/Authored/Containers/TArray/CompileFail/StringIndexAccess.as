@@ -1,6 +1,6 @@
 /**
  * @summary String index on TArray is rejected.
- * @topic Containers, TArray, GameHost, CompileFail
+ * @topic Containers, TArray, GameTest, CompileFail
  */
 
 /**

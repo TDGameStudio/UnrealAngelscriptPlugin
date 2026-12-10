@@ -1,6 +1,6 @@
 /**
  * @summary Compile-fail cases for DirectiveInString.
- * @topic Language, Preprocessor, CoreHost, CompileFail
+ * @topic Language, Preprocessor, CoreTest, CompileFail
  */
 
 /**

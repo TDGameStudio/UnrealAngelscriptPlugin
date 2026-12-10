@@ -1,6 +1,6 @@
 /**
  * @summary Subclass invoking a private base method is rejected at compile time.
- * @topic Language, Access, CoreHost, CompileFail
+ * @topic Language, Access, CoreTest, CompileFail
  */
 
 /**

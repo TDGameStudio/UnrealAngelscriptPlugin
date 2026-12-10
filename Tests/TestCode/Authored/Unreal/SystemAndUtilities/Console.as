@@ -1,11 +1,12 @@
 /**
  * @summary Console host API observes merged from Bindings leftovers.
- * @topic Unreal, SystemAndUtilities, GameHost, Positive
+ * @topic Unreal, SystemAndUtilities, GameTest
  */
 
 /**
  * @begin variable
  * @summary second registration.
+ * @topic Deferred
  */
 //
 
@@ -35,6 +36,7 @@ bool ObserveVariableNominal()
 /**
  * @begin command
  * @summary second registration.
+ * @topic Deferred
  */
 //
 
@@ -50,6 +52,7 @@ bool ObserveCommandNominal()
 /**
  * @begin inputs-named-int-handle
  * @summary Observe Console inputs named int handle behavior.
+ * @topic Deferred
  */
 // Expected observations: A copied FConsoleVariable
 // then SetInt(9) on the copy.
@@ -72,6 +75,7 @@ bool ObserveSurface001Nominal()
 /**
  * @begin oracle-probe-console-variable
  * @summary Observe Console oracle probe console variable behavior.
+ * @topic Deferred
  */
 // Expected observations: A copied FConsoleVariable
 // still GetInt()s 4 after assignment.
@@ -114,6 +118,7 @@ bool ObserveSetBoolNominal()
 /**
  * @begin set-float
  * @summary script handle.
+ * @topic Deferred
  */
 // Inputs:
 
@@ -185,6 +190,7 @@ bool ObserveGetBoolNominal()
 /**
  * @begin get-float
  * @summary follows the console variable's stored type rather than allocating a new object.
+ * @topic Deferred
  */
 bool ObserveGetFloatNominal()
 {

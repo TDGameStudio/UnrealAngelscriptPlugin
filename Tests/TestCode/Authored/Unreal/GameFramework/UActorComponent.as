@@ -1,11 +1,12 @@
 /**
  * @summary UActorComponent host API observes merged from Bindings leftovers.
- * @topic Unreal, GameFramework, GameHost, Positive
+ * @topic Unreal, GameFramework, GameTest
  */
 
 /**
  * @begin activate
  * @summary treated as no tag.
+ * @topic Deferred
  */
 //
 
@@ -25,6 +26,7 @@ bool ObserveActivateNominal(UActorComponent Component, AActor ExpectedOwner)
 /**
  * @begin deactivate
  * @summary treated as no tag.
+ * @topic Deferred
  */
 //
 
@@ -44,6 +46,7 @@ bool ObserveDeactivateNominal(UActorComponent Component, AActor ExpectedOwner)
 /**
  * @begin component-has-tag
  * @summary treated as no tag.
+ * @topic Deferred
  */
 //
 
@@ -65,6 +68,7 @@ bool ObserveComponentHasTagNominal(UActorComponent Component)
 /**
  * @begin actor-get-component-by-class
  * @summary treated as no tag.
+ * @topic Deferred
  */
 //
 
@@ -85,6 +89,7 @@ bool ObserveActorGetComponentByClassNominal(AActor Actor, USceneComponent Expect
 /**
  * @begin actor-get-or-create-component-by-class
  * @summary treated as no tag.
+ * @topic Deferred
  */
 //
 
@@ -112,6 +117,7 @@ bool ObserveActorGetOrCreateComponentByClassNominal(AActor Actor)
 /**
  * @begin actor-get-all-components-by-class
  * @summary treated as no tag.
+ * @topic Deferred
  */
 //
 
@@ -132,6 +138,7 @@ bool ObserveActorGetAllComponentsByClassNominal(AActor Actor, USceneComponent Se
 /**
  * @begin actor-create-component-by-class
  * @summary treated as no tag.
+ * @topic Deferred
  */
 //
 
@@ -161,6 +168,7 @@ bool ObserveActorCreateComponentByClassNominal(AActor Actor)
 /**
  * @begin treated-as-no-tag
  * @summary treated as no tag.
+ * @topic Deferred
  */
 //
 
@@ -193,6 +201,7 @@ bool ObserveValueNominal(AActor Actor)
 /**
  * @begin destroy-component
  * @summary this file.
+ * @topic Deferred
  */
 bool ObserveDestroyComponentNominal(AActor Actor)
 {
@@ -231,6 +240,7 @@ bool ObserveDestroyComponentNominal(AActor Actor)
 /**
  * @begin setb-tick-in-editor
  * @summary this file.
+ * @topic Deferred
  */
 bool ObserveSetbTickInEditorNominal(UActorComponent Component, AActor ExpectedOwner)
 {
@@ -248,6 +258,7 @@ bool ObserveSetbTickInEditorNominal(UActorComponent Component, AActor ExpectedOw
 /**
  * @begin setb-is-editor-only
  * @summary this file.
+ * @topic Deferred
  */
 bool ObserveSetbIsEditorOnlyNominal(UActorComponent Component)
 {
@@ -270,6 +281,7 @@ bool ObserveSetbIsEditorOnlyNominal(UActorComponent Component)
 /**
  * @begin set-is-visualization-component
  * @summary this file.
+ * @topic Deferred
  */
 bool ObserveSetIsVisualizationComponentNominal(UActorComponent Component, bool bExpectVisualizationTrue)
 {
@@ -290,6 +302,7 @@ bool ObserveSetIsVisualizationComponentNominal(UActorComponent Component, bool b
 /**
  * @begin create-component
  * @summary this file.
+ * @topic Deferred
  */
 bool ObserveCreateComponentNominal(AActor Actor)
 {
@@ -321,6 +334,7 @@ bool ObserveCreateComponentNominal(AActor Actor)
 /**
  * @begin create
  * @summary this file.
+ * @topic Deferred
  */
 bool ObserveCreateNominal(AActor Actor)
 {
@@ -351,6 +365,7 @@ bool ObserveCreateNominal(AActor Actor)
 /**
  * @begin has-begun-play
  * @summary Verify UActorComponent has begun play behavior.
+ * @topic Deferred
  */
 bool ObserveHasBegunPlayNominal(UActorComponent Component, bool bExpectBegunPlay)
 {
@@ -365,6 +380,7 @@ bool ObserveHasBegunPlayNominal(UActorComponent Component, bool bExpectBegunPlay
 /**
  * @begin get-owner
  * @summary Verify UActorComponent get owner behavior.
+ * @topic Deferred
  */
 bool ObserveGetOwnerNominal(UActorComponent Component, AActor ExpectedOwner)
 {
@@ -379,6 +395,7 @@ bool ObserveGetOwnerNominal(UActorComponent Component, AActor ExpectedOwner)
 /**
  * @begin get-component-creation-method
  * @summary Verify UActorComponent get component creation method behavior.
+ * @topic Deferred
  */
 bool ObserveGetComponentCreationMethodNominal(UActorComponent Component, EComponentCreationMethod Expected)
 {
@@ -393,6 +410,7 @@ bool ObserveGetComponentCreationMethodNominal(UActorComponent Component, ECompon
 /**
  * @begin is-visualization-component
  * @summary Verify UActorComponent is visualization component behavior.
+ * @topic Deferred
  */
 bool ObserveIsVisualizationComponentNominal(UActorComponent Component, bool bExpectVisualization)
 {
@@ -407,6 +425,7 @@ bool ObserveIsVisualizationComponentNominal(UActorComponent Component, bool bExp
 /**
  * @begin get-component
  * @summary Verify UActorComponent get component behavior.
+ * @topic Deferred
  */
 bool ObserveGetComponentNominal(AActor Actor, UActorComponent ExpectedAny, UActorComponent ExpectedRoot)
 {
@@ -432,6 +451,7 @@ bool ObserveGetComponentNominal(AActor Actor, UActorComponent ExpectedAny, UActo
 /**
  * @begin get-or-create-component
  * @summary Verify UActorComponent get or create component behavior.
+ * @topic Deferred
  */
 bool ObserveGetOrCreateComponentNominal(AActor Actor)
 {
@@ -455,6 +475,7 @@ bool ObserveGetOrCreateComponentNominal(AActor Actor)
 /**
  * @begin get-all-components
  * @summary Verify UActorComponent get all components behavior.
+ * @topic Deferred
  */
 bool ObserveGetAllComponentsNominal(AActor Actor, UActorComponent Sentinel)
 {
@@ -473,6 +494,7 @@ bool ObserveGetAllComponentsNominal(AActor Actor, UActorComponent Sentinel)
 /**
  * @begin get
  * @summary Verify UActorComponent get behavior.
+ * @topic Deferred
  */
 bool ObserveGetNominal(AActor Actor, USceneComponent ExpectedAny, USceneComponent ExpectedRoot)
 {
@@ -490,6 +512,7 @@ bool ObserveGetNominal(AActor Actor, USceneComponent ExpectedAny, USceneComponen
 /**
  * @begin get-or-create
  * @summary Verify UActorComponent get or create behavior.
+ * @topic Deferred
  */
 bool ObserveGetOrCreateNominal(AActor Actor)
 {

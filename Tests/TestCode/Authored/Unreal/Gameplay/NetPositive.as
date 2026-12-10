@@ -1,6 +1,6 @@
 /**
  * @summary Migrated Gameplay NetPositive scenarios (18 cases).
- * @topic Unreal, Gameplay, GameHost, Positive
+ * @topic Unreal, Gameplay, GameTest
  */
 
 /**
@@ -102,6 +102,7 @@ namespace NetTest
 /**
  * @begin client-declaration-compiles
  * @summary A Client RPC declaration on a replicating actor. C++ compiles the class and checks that ClientReceiveUpdate carries FUNC_Net and FUNC_NetClient, so those names are part of the contract and are kept verbatim. The observer.
+ * @topic Deferred
  */
 UCLASS()
 class AClientRPCTestActor : AActor
@@ -127,6 +128,7 @@ class AClientRPCTestActor : AActor
 /**
  * @begin complex-replicated-types
  * @summary Complex replicated types including arrays, vector, rotator, transform, string, name, text and an actor reference with RepNotify. C++ compiles the class, so the UPROPERTY names are part of the contract and are kept.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageNetworkingComplexTypesActor : AActor
@@ -310,6 +312,7 @@ class ACoverageNetworkingStaticPlayerState : APlayerState
 /**
  * @begin mixed-declarations-compile
  * @summary Mixed RPC and replication declarations on one replicating actor. C++ compiles the class and checks ReplicatedScore, Health, ServerApplyDamage and the WithValidation companion, so those names are part of the contract and.
+ * @topic Deferred
  */
 UCLASS()
 class AMixedRPCTestActor : AActor
@@ -388,6 +391,7 @@ class AMixedRPCTestActor : AActor
 /**
  * @begin multiple-rp-cs-in-single-class
  * @summary Multiple Server, Client, NetMulticast and WithValidation RPCs on one replicating actor. C++ compiles the class and checks the flags, so those names are part of the contract and are kept verbatim. The observer covers both.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageNetworkingMultiRPCActor : AActor
@@ -472,6 +476,7 @@ class ACoverageNetworkingMultiRPCActor : AActor
 /**
  * @begin network-debug-logging-patterns
  * @summary Network debug logging from BeginPlay, OnRep and an RPC helper. The CSV NegativeDiagnostic label is a heuristic: C++ compiles this and verifies the flags by path after BeginPlay, so this is a value oracle. The UPROPERTY.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ANetworkDebugLogTestActor : AActor
@@ -673,6 +678,7 @@ class APropertyReplicationConditionCarrier : AActor
 /**
  * @begin replicated-properties-and-lifetime-list
  * @summary Replicated lifetime metadata: plain Net, RepNotify Health, OwnerOnly ammo and SkipReplay frame. C++ compiles the class and checks CPF_Net plus the conditions, so the UPROPERTY names are part of the contract and are kept.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageNetworkingReplicationActor : AActor
@@ -746,6 +752,7 @@ class ACoverageNetworkingReplicationActor : AActor
 /**
  * @begin replicated-properties-with-defaults
  * @summary Replicated CDO defaults for health, speed, alive, player name and score. C++ compiles the class and checks those values, so the UPROPERTY names are part of the contract and are kept verbatim. The observers cover the CDO.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageNetworkingDefaultsActor : AActor
@@ -819,6 +826,7 @@ class ACoverageNetworkingDefaultsActor : AActor
 /**
  * @begin rpc-reliability-variations
  * @summary Server, Client and NetMulticast RPCs in both reliable and Unreliable forms. C++ compiles the class and checks the six entry points, so those names are part of the contract and are kept verbatim. The observer covers a.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageNetworkingRPCReliabilityActor : AActor
@@ -874,6 +882,7 @@ class ACoverageNetworkingRPCReliabilityActor : AActor
 /**
  * @begin rpc-with-parameters
  * @summary RPCs with typed parameters and a validation companion. C++ compiles the class and checks the signatures, so those names are part of the contract and are kept verbatim. The observers cover negative damage, a null target.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageNetworkingRPCParamsActor : AActor
@@ -949,6 +958,7 @@ class ACoverageNetworkingRPCParamsActor : AActor
 /**
  * @begin server-declaration-compiles
  * @summary A Server RPC declaration on a replicating actor. C++ compiles the class and checks that ServerDoAction carries FUNC_Net, FUNC_NetServer and FUNC_NetReliable, so those names are part of the contract and are kept verbatim.
+ * @topic Deferred
  */
 UCLASS()
 class AServerRPCTestActor : AActor
@@ -977,6 +987,7 @@ class AServerRPCTestActor : AActor
 /**
  * @begin unreliable-declaration-compiles
  * @summary A Client Unreliable RPC declaration on a replicating actor. C++ compiles the class and checks that ClientUnreliableUpdate carries FUNC_NetClient without FUNC_NetReliable, so those names are part of the contract and are.
+ * @topic Deferred
  */
 UCLASS()
 class AUnreliableRPCTestActor : AActor
@@ -1002,6 +1013,7 @@ class AUnreliableRPCTestActor : AActor
 /**
  * @begin with-validation-declaration-compiles
  * @summary A Server WithValidation RPC and its Validate companion. C++ compiles the class and checks FUNC_NetValidate on ServerValidatedAction, so those names are part of the contract and are kept verbatim. The observer covers.
+ * @topic Deferred
  */
 UCLASS()
 class AValidationRPCTestActor : AActor
@@ -1080,6 +1092,7 @@ namespace NetTest
 /**
  * @begin world-net-mode-query-is-visible
  * @summary UWorld.GetNetMode as a compile-visible helper. C++ compiles the module and looks up IsNetMode by name, so that name is part of the contract and is kept verbatim. The observers cover a null world against Standalone and.
+ * @topic Deferred
  */
 namespace NetTest
 {

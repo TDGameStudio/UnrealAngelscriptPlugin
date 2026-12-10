@@ -1,11 +1,12 @@
 /**
  * @summary Component fixture suite part 5 split from Component.as.
- * @topic Unreal, World, GameHost, Positive
+ * @topic Unreal, World, GameTest
  */
 
 /**
  * @begin primitive-collision-events
  * @summary OnComponentBeginOverlap and OnComponentEndOverlap bound on a sphere component. C++ spawns an overlapping actor and verifies the counts and the recorded name by path. The observers cover the local-construct default and.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoveragePrimitiveCollisionEventsActor : AActor
@@ -108,6 +109,7 @@ class ACoveragePrimitiveCollisionEventsActor : AActor
 /**
  * @begin primitive-collision-response
  * @summary Per-channel and all-channel collision responses plus the object type, all read back off a static mesh component. C++ verifies the six flags by path. The observers cover the local-construct default and copy independence.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoveragePrimitiveCollisionResponseActor : AActor
@@ -225,6 +227,7 @@ class ACoveragePrimitiveCollisionResponseActor : AActor
 /**
  * @begin primitive-hidden-in-game
  * @summary SetHiddenInGame accepted on a static mesh component. C++ verifies the flag and the native bHiddenInGame by path. The observers cover the declared defaults and copy independence.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoveragePrimitiveHiddenInGameActor : AActor
@@ -295,6 +298,7 @@ class ACoveragePrimitiveHiddenInGameActor : AActor
 /**
  * @begin primitive-hit-events
  * @summary An OnComponentHit binding whose handler records the count and the hit normal. The C++ oracle in this method is HitCount == 0, because no hit is dispatched here. The observers cover the local-construct default and copy.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoveragePrimitiveHitEventsActor : AActor
@@ -381,6 +385,7 @@ class ACoveragePrimitiveHitEventsActor : AActor
 /**
  * @begin primitive-physics
  * @summary Physics simulation, gravity, an impulse and a force applied to a sphere component. C++ verifies the four flags by path. The observers cover the local-construct default and copy independence.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoveragePrimitivePhysicsActor : AActor
@@ -480,6 +485,7 @@ class ACoveragePrimitivePhysicsActor : AActor
 /**
  * @begin primitive-physics-state-readback
  * @summary Simulation, gravity, mass and both velocity components read back off a sphere component. C++ verifies the six flags by path. The observers cover the local-construct default and copy independence.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoveragePrimitivePhysicsStateReadbackActor : AActor
@@ -607,6 +613,7 @@ class ACoveragePrimitivePhysicsStateReadbackActor : AActor
 /**
  * @begin primitive-rendering
  * @summary Visibility, shadow casting and the custom depth setters on a static mesh component. C++ verifies the flags by path. The observers cover the local-construct default and copy independence.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoveragePrimitiveRenderingActor : AActor
@@ -707,6 +714,7 @@ class ACoveragePrimitiveRenderingActor : AActor
 /**
  * @begin primitive-trace-object-query-readback
  * @summary FCollisionObjectQueryParams and FCollisionResponseContainer round-tripped, plus the trace channel enums read. C++ verifies the four flags by path. The observers cover the local-construct default and copy independence.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoveragePrimitiveTraceObjectQueryActor : AActor
@@ -821,6 +829,7 @@ class ACoveragePrimitiveTraceObjectQueryActor : AActor
 /**
  * @begin receive-end-play
  * @summary A component whose EndPlay sets bCleanedUp. C++ begins play, destroys the host and ticks the world, then verifies bCleanedUp through its path. The observers cover the local-construct default and copy independence.
+ * @topic Deferred
  */
 UCLASS()
 class UTestComponentReceiveEndPlay : UActorComponent
@@ -1019,6 +1028,7 @@ class ATestActorReturnComponentsToCpp : AActor
 /**
  * @begin scene-component-complete-transform
  * @summary A complete world transform set on a scene component and read back through GetComponentTransform. C++ verifies the final location, rotation and scale. The observers cover the local-construct default and copy independence.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageSceneComponentCompleteTransformActor : AActor

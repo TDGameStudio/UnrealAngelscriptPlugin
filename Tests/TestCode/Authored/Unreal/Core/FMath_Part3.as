@@ -1,6 +1,6 @@
 /**
  * @summary FMath fixture suite part 3 split from FMath.as.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, MathAndPrimitives, GameTest, JIT
  */
 
 /**
@@ -726,6 +726,7 @@ bool ObserveIsNearlyZeroNominal()
 /**
  * @begin is-power-of-two
  * @summary SMALL_NUMBER.
+ * @topic Deferred
  */
 //
 
@@ -847,6 +848,7 @@ bool ObserveIsWithinInclusiveNominal()
 /**
  * @begin is-na-n
  * @summary IsWithinInclusive Max is inclusive.
+ * @topic Deferred
  */
 bool ObserveIsNaNNominal()
 {
@@ -871,6 +873,7 @@ bool ObserveIsNaNNominal()
 /**
  * @begin is-finite
  * @summary IsWithinInclusive Max is inclusive.
+ * @topic Deferred
  */
 bool ObserveIsFiniteNominal()
 {

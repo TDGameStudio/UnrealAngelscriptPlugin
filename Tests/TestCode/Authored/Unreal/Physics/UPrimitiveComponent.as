@@ -1,11 +1,12 @@
 /**
  * @summary UPrimitiveComponent host API observes merged from Bindings leftovers.
- * @topic Unreal, Physics, GameHost, Positive
+ * @topic Unreal, Physics, GameTest
  */
 
 /**
  * @begin setb-selectable
  * @summary Observe UPrimitiveComponent setb selectable behavior.
+ * @topic Deferred
  */
 // Expected
 // observations: SetbSelectable(false) is visible on GetbSelectable.
@@ -34,6 +35,7 @@ bool ObserveSetbSelectableNominal(UPrimitiveComponent Primitive)
 /**
  * @begin set-lightmap-type
  * @summary the component; it does not allocate a lightmap.
+ * @topic Deferred
  */
 // Expected
 
@@ -53,6 +55,7 @@ bool ObserveSetLightmapTypeNominal(UPrimitiveComponent Primitive)
 /**
  * @begin get-bounding-box-extents
  * @summary Expected.
+ * @topic Deferred
  */
 // Expected. Radius is >= 0. GetbSelectable is false
 // after SetbSelectable(false)
@@ -73,6 +76,7 @@ bool ObserveGetBoundingBoxExtentsNominal(UPrimitiveComponent Primitive)
 /**
  * @begin get-bounds-origin
  * @summary Verify UPrimitiveComponent get bounds origin behavior.
+ * @topic Deferred
  */
 // Expected. Radius is >= 0. GetbSelectable is false
 
@@ -89,6 +93,7 @@ bool ObserveGetBoundsOriginNominal(UPrimitiveComponent Primitive, const FVector&
 /**
  * @begin get-bounds-extent
  * @summary Verify UPrimitiveComponent get bounds extent behavior.
+ * @topic Deferred
  */
 // Expected. Radius is >= 0. GetbSelectable is false
 
@@ -106,6 +111,7 @@ bool ObserveGetBoundsExtentNominal(UPrimitiveComponent Primitive)
 /**
  * @begin get-bounds-radius
  * @summary Verify UPrimitiveComponent get bounds radius behavior.
+ * @topic Deferred
  */
 // Expected. Radius is >= 0. GetbSelectable is false
 
@@ -122,6 +128,7 @@ bool ObserveGetBoundsRadiusNominal(UPrimitiveComponent Primitive)
 /**
  * @begin getb-selectable
  * @summary Verify UPrimitiveComponent getb selectable behavior.
+ * @topic Deferred
  */
 // Expected. Radius is >= 0. GetbSelectable is false
 

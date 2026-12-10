@@ -1,6 +1,6 @@
 /**
  * @summary UObject, UPROPERTY, USTRUCT, Actor reference, and promoted nested-container TMap tests.
- * @topic Containers, TMap, GameHost, Positive, UObject, IsolatedEngine
+ * @topic Containers, TMap, GameTest, UObject, IsolatedEngine
  */
 
 /**

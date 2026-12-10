@@ -1,6 +1,6 @@
 /**
  * @summary Audit save slot atomic backup presence and detect lingering temporary write artifacts that indicate interrupted save operations.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FileIO
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FileIO
  */
 
 /**

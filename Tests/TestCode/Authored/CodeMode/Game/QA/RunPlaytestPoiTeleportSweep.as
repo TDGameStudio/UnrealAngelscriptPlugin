@@ -1,6 +1,6 @@
 /**
  * @summary Teleport the local player pawn across tagged PlaytestPOI waypoints, verify ground clearance and overlap safety, and export a JSON pass/fail report.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:PlaytestPatrol
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:PlaytestPatrol
  */
 
 /**

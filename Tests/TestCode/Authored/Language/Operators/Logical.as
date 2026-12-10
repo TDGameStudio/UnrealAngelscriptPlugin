@@ -1,11 +1,12 @@
 /**
  * @summary Logical conjunction, disjunction, negation, xor, and short-circuit forms.
- * @topic Language, Operators, CoreHost, Positive, JIT
+ * @topic Language, Operators, JIT
  */
 
 /**
  * @begin logical-and-true
  * @summary Logical and of two true operands.
+ * @topic CoreTest
  */
 bool LogicalAndTrue()
 {
@@ -16,6 +17,8 @@ bool LogicalAndTrue()
 /**
  * @begin logical-and-false
  * @summary Logical and with a false operand.
+ * @topic CoreTest
+ * @expect LogicalAndFalse = false
  */
 bool LogicalAndFalse()
 {
@@ -26,6 +29,7 @@ bool LogicalAndFalse()
 /**
  * @begin logical-or-true
  * @summary Logical or that holds because one operand is true.
+ * @topic CoreTest
  */
 bool LogicalOrTrue()
 {
@@ -36,6 +40,8 @@ bool LogicalOrTrue()
 /**
  * @begin logical-or-false
  * @summary Logical or of two false operands.
+ * @topic CoreTest
+ * @expect LogicalOrFalse = false
  */
 bool LogicalOrFalse()
 {
@@ -46,6 +52,8 @@ bool LogicalOrFalse()
 /**
  * @begin logical-not-true
  * @summary Logical not applied to true.
+ * @topic CoreTest
+ * @expect LogicalNotTrue = false
  */
 bool LogicalNotTrue()
 {
@@ -56,6 +64,7 @@ bool LogicalNotTrue()
 /**
  * @begin logical-not-false
  * @summary Logical not applied to false.
+ * @topic CoreTest
  */
 bool LogicalNotFalse()
 {
@@ -66,6 +75,7 @@ bool LogicalNotFalse()
 /**
  * @begin logical-xor-true
  * @summary Logical xor using the live ^^ token, true against false.
+ * @topic RuntimeTest, Deferred
  */
 bool LogicalXorTrue()
 {
@@ -76,6 +86,7 @@ bool LogicalXorTrue()
 /**
  * @begin short-circuit-and
  * @summary Logical and skips the right operand when the left is false.
+ * @topic CoreTest
  */
 int ProbeAnd()
 {
@@ -88,6 +99,7 @@ int ProbeAnd()
 /**
  * @begin short-circuit-or
  * @summary Logical or skips the right operand when the left is true.
+ * @topic CoreTest
  */
 int ProbeOr()
 {

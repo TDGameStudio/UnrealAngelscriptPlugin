@@ -1,6 +1,6 @@
 /**
  * @summary Audits AnimBlueprint hard package dependencies to flag bloated references to cinematics or oversized montage libraries.
- * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara, Cap:AssetPipeline
+ * @topic CodeMode, EditorTest, Editor, Animation, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara, Cap:AssetPipeline
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Samples UCurveFloat assets across a uniform time grid using GetFloatValue to catch negative gameplay multipliers and flat curves.
- * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CurveAuthoring
+ * @topic CodeMode, EditorTest, Editor, DataAssets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CurveAuthoring
  */
 
 /**

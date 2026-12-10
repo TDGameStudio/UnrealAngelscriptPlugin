@@ -1,6 +1,6 @@
 /**
  * @summary TSet of a script USTRUCT without native hash specialization is rejected at compile time.
- * @topic Containers, TSet, GameHost, CompileFail
+ * @topic Containers, TSet, GameTest, CompileFail
  */
 
 /**

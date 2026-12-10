@@ -1,6 +1,6 @@
 /**
  * @summary Nested TObjectPtr<TObjectPtr<UObject>> is rejected.
- * @topic Containers, TObjectPtr, GameHost, CompileFail
+ * @topic Containers, TObjectPtr, GameTest, CompileFail
  */
 
 /**

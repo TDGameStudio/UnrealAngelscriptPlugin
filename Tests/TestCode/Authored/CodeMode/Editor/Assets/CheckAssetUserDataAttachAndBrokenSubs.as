@@ -1,6 +1,6 @@
 /**
  * @summary Audits IInterface_AssetUserData attachments across meshes, textures, and animations to detect null entries, duplicate UAssetUserData classes, or missing studio metadata.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AssetUserData
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AssetUserData
  */
 
 /**

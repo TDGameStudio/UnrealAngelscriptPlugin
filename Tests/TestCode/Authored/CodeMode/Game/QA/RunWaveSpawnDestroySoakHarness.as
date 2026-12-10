@@ -1,6 +1,6 @@
 /**
  * @summary Execute a multi-wave actor spawn and destroy soak driver in concentric rings, verify world actor count returns to baseline, and save JSON soak results.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SoakStress
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SoakStress
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Restores previously snapshotted console variables from CodeMode session state and verifies every value returned to baseline.
- * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ConsoleCVar
+ * @topic CodeMode, EditorTest, Editor, CVar, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ConsoleCVar
  */
 
 /**

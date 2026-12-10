@@ -1,6 +1,6 @@
 /**
  * @summary Inspects persistent and streaming sublevels in the current world to verify which sublevels are loaded and visible during PIE or Editor preview.
- * @topic CodeMode, EditorHost, Editor, Viewport, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:RuntimeDeepDebug
+ * @topic CodeMode, EditorTest, Editor, Viewport, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:RuntimeDeepDebug
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Detect corrupted, zero-byte, or truncated save slot files inside the project SaveGames directory during runtime QA checks.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FileIO
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:FileIO
  */
 
 /**

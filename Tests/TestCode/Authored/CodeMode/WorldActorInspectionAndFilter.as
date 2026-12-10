@@ -1,6 +1,6 @@
 /**
  * @summary Read-only world and actor scene inspection filtering by location, hidden state, and actor tags into a structured JSON summary.
- * @topic CodeMode, GameHost, Game, CodeModeGame
+ * @topic CodeMode, GameTest, Game, CodeModeGame
  */
 
 /**

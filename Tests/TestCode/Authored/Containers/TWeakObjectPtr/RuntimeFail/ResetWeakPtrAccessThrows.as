@@ -1,6 +1,6 @@
 /**
  * @summary Reading a TWeakObjectPtr after Reset triggers runtime failure.
- * @topic Containers, TWeakObjectPtr, GameHost, RuntimeFail
+ * @topic Containers, TWeakObjectPtr, GameTest, RuntimeFail
  */
 
 /**

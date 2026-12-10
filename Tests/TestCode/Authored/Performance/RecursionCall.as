@@ -1,6 +1,6 @@
 /**
  * @summary Benchmark 2: Recursive Fibonacci stressing function call overhead.
- * @topic Performance, GameHost, Benchmark
+ * @topic Performance, GameTest, Benchmark
  */
 
 /**

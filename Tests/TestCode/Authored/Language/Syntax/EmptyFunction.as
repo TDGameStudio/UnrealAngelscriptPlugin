@@ -1,6 +1,6 @@
 /**
  * @summary Empty function bodies without observation wrappers.
- * @topic Language, Syntax, CoreHost, Positive, JIT
+ * @topic Language, Syntax, CoreTest, JIT
  */
 
 /**

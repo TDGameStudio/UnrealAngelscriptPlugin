@@ -1,6 +1,6 @@
 /**
  * @summary Set of an unrelated class throws Class set to TSubclassOf<> was not a child of templated class.
- * @topic Containers, TSubclassOf, GameHost, RuntimeFail
+ * @topic Containers, TSubclassOf, GameTest, RuntimeFail
  */
 
 /**

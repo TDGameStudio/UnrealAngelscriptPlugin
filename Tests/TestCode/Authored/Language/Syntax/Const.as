@@ -1,6 +1,6 @@
 /**
  * @summary Const locals and a const method that only reads.
- * @topic Language, Syntax, CoreHost, Positive, JIT
+ * @topic Language, Syntax, CoreTest, JIT
  */
 
 /**

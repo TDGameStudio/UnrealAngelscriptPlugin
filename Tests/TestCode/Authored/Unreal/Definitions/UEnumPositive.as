@@ -1,11 +1,12 @@
 /**
  * @summary Migrated Definitions UEnumPositive scenarios (14 cases).
- * @topic Unreal, Definitions, GameHost, Positive
+ * @topic Unreal, Definitions, GameTest
  */
 
 /**
  * @begin u-enum-advanced-declaration
  * @summary UENUM(BlueprintType) plus DisplayName/Hidden metadata on enumerators. C++ reads TestResult, AdvancedValue, and DisplayValue by path after BeginPlay, so those names are kept.
+ * @topic BeginPlay, Deferred
  */
 UENUM(BlueprintType)
 enum EAdvancedEnum
@@ -130,6 +131,7 @@ class ACoverageMacrosUEnumActor : AActor
 /**
  * @begin u-enum-basic-declaration
  * @summary Plain enum, default-increment UENUM, explicit values, and a namespace enum. C++ reads DefaultValue and ExplicitValue by path after BeginPlay, so those property names are kept. The observers cover first enumerators, the.
+ * @topic BeginPlay
  */
 enum EPlainEnum
 {
@@ -255,6 +257,7 @@ class ACoverageUEnumBasicActor : AActor
 /**
  * @begin u-enum-bitflag-metadata-and-runtime-operators
  * @summary Bitflags metadata plus integer-backed bitwise operators on a UENUM. C++ reads OrResult, AndResult, XorResult, NotResult, and CompoundResult by path after BeginPlay, so those names are kept.
+ * @topic BeginPlay, Deferred
  */
 UENUM(meta=(Bitflags, BitmaskEnum="ECoverageMacroFlagState"))
 enum ECoverageMacroFlagState
@@ -356,6 +359,7 @@ class ACoverageMacrosEnumBitflagActor : AActor
 /**
  * @begin u-enum-bitflags
  * @summary Integer-backed bitwise operators on a permission UENUM. C++ compiles these bitwise enum ops (the CSV NegativeDiagnostic is wrong) and reads OrResult, AndResult, XorResult, NotResult, and CompoundOrResult by path after.
+ * @topic BeginPlay, Deferred
  */
 UENUM()
 enum EPermissionFlags
@@ -467,6 +471,7 @@ class ACoverageUEnumBitflagsActor : AActor
 /**
  * @begin u-enum-class-usage
  * @summary An enum class : uint16 with explicit values and GetNextState. C++ reads CurrentState, ScopedValue, and ReturnedValue by path after BeginPlay, so those names are kept.
+ * @topic BeginPlay, Deferred
  */
 UENUM(BlueprintType)
 enum class EClassScopedState : uint16
@@ -557,6 +562,7 @@ class ACoverageUEnumClassUsageActor : AActor
 /**
  * @begin u-enum-conversion
  * @summary Enum-to-int and int-to-enum conversion through ValueTwenty and ValueTen. C++ reads EnumToIntResult and IntToEnumResult by path after BeginPlay, so those names are kept.
+ * @topic BeginPlay, Deferred
  */
 UENUM()
 enum EConversionEnum
@@ -697,6 +703,7 @@ class ACoverageMacrosEnumCustomMetadataActor : AActor
 /**
  * @begin u-enum-in-containers
  * @summary TArray, TSet, and TMap of a UENUM. C++ reads ArraySize, MapSize, MapLookupResult, and bSetContainsItem2 by path after BeginPlay, so those names are kept.
+ * @topic BeginPlay, Deferred
  */
 UENUM()
 enum EContainerEnum
@@ -855,6 +862,7 @@ class ACoverageUEnumContainersActor : AActor
 /**
  * @begin u-enum-meta
  * @summary UMETA DisplayName, ToolTip, and Hidden on enumerators. Metadata is C++ reflection-side. C++ reads Value by path, so that name is kept.
+ * @topic Deferred
  */
 UENUM(BlueprintType)
 enum EMetaEnum
@@ -918,6 +926,7 @@ class ACoverageUEnumMetaActor : AActor
 /**
  * @begin u-enum-meta-bitflags
  * @summary meta=(Bitflags, BitmaskEnum) plus a UPROPERTY Bitmask integer. Metadata is C++ reflection-side. C++ reads Value and ActiveFlags by path, so those names are kept.
+ * @topic Deferred
  */
 UENUM(meta = (Bitflags, BitmaskEnum = "EFlagMetaEnum"))
 enum EFlagMetaEnum
@@ -987,6 +996,7 @@ class ACoverageUEnumMetaBitflagsActor : AActor
 /**
  * @begin u-enum-reflection-query
  * @summary Explicit enumerator values plus a UMETA query surface. C++ reads Value and MetaValue by path, so those names are kept. Metadata is C++ reflection-side.
+ * @topic Deferred
  */
 UENUM(BlueprintType)
 enum EReflectionValueEnum
@@ -1141,6 +1151,7 @@ class ACoverageUEnumSpecifiersActor : AActor
 /**
  * @begin u-enum-switch
  * @summary A switch on a UENUM that counts Red, Green, and Blue, with Yellow falling through to default. C++ reads RedCount, GreenCount, BlueCount, and DefaultCount by path after BeginPlay, so those names are kept.
+ * @topic BeginPlay, Deferred
  */
 UENUM()
 enum EColorEnum
@@ -1275,6 +1286,7 @@ class ACoverageUEnumSwitchActor : AActor
 /**
  * @begin u-enum-usage
  * @summary Enum parameter and return through SetState and GetNextState, plus an if-chain that walks Idle → Running → Paused → Stopped → Idle. C++ reads CurrentState and FunctionCallCount by path after BeginPlay, so those names are.
+ * @topic BeginPlay, Deferred
  */
 UENUM()
 enum EUsageEnum

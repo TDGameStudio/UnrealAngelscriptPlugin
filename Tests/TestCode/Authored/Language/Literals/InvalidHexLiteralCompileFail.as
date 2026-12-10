@@ -1,6 +1,6 @@
 /**
  * @summary Compile-fail verification for Literals InvalidHexLiteralCompileFail (cf_hex).
- * @topic Language, Literals, CoreHost, CompileFail
+ * @topic Language, Literals, CoreTest, CompileFail
  */
 
 /**

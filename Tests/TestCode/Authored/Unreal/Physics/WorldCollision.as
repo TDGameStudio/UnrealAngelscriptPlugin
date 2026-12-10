@@ -1,6 +1,6 @@
 /**
  * @summary WorldCollision host API observes merged from Bindings leftovers.
- * @topic Unreal, Physics, GameHost, Positive
+ * @topic Unreal, Physics, GameTest
  */
 
 /**
@@ -75,6 +75,7 @@ bool ObserveSurface012Nominal()
 /**
  * @begin data
  * @summary Default FTraceDatum OutHits is empty.
+ * @topic Deferred
  */
 // uint32 FTraceHandle._Index;
 
@@ -89,6 +90,7 @@ bool ObserveDataNominal()
 /**
  * @begin ftracedatum-start-defaults-zero
  * @summary FTraceDatum.Start defaults to zero and round-trips (0,0,100).
+ * @topic Deferred
  */
 // uint32 FTraceHandle._Index;
 
@@ -105,6 +107,7 @@ bool ObserveSurface015Nominal()
 /**
  * @begin ftracedatum-end-defaults-zero
  * @summary FTraceDatum.End defaults to zero and round-trips (0,0,0).
+ * @topic Deferred
  */
 // uint32 FTraceHandle._Index;
 
@@ -121,6 +124,7 @@ bool ObserveSurface016Nominal()
 /**
  * @begin ftracedatum-rot-defaults-identity
  * @summary FTraceDatum.Rot defaults to identity and round-trips FQuat::Identity.
+ * @topic Deferred
  */
 // uint32 FTraceHandle._Index;
 
@@ -179,6 +183,7 @@ bool ObserveSurface019Nominal()
 /**
  * @begin ftracedatum-tracechannel-round-trips
  * @summary FTraceDatum.TraceChannel round-trips ECollisionChannel::WorldStatic.
+ * @topic Deferred
  */
 //
 
@@ -193,6 +198,7 @@ bool ObserveSurface020Nominal()
 /**
  * @begin ftracedatum-userdata-defaults-0
  * @summary FTraceDatum.UserData defaults to 0 and round-trips 7.
+ * @topic Deferred
  */
 //
 
@@ -209,6 +215,7 @@ bool ObserveSurface021Nominal()
 /**
  * @begin WorldCollision-Behavior_02-data
  * @summary Default FOverlapDatum OutOverlaps is empty.
+ * @topic Deferred
  */
 //
 
@@ -223,6 +230,7 @@ bool ObserveDataNominal()
 /**
  * @begin foverlapdatum-pos-defaults-zero
  * @summary FOverlapDatum.Pos defaults to zero and round-trips (7,8,9).
+ * @topic Deferred
  */
 //
 
@@ -239,6 +247,7 @@ bool ObserveSurface024Nominal()
 /**
  * @begin foverlapdatum-rot-defaults-identity
  * @summary FOverlapDatum.Rot defaults to identity and round-trips FQuat::Identity.
+ * @topic Deferred
  */
 //
 
@@ -275,6 +284,7 @@ bool ObserveSurface026Nominal()
 /**
  * @begin foverlapdatum-tracechannel-round-trips
  * @summary FOverlapDatum.TraceChannel round-trips ECollisionChannel::WorldDynamic.
+ * @topic Deferred
  */
 //
 
@@ -289,6 +299,7 @@ bool ObserveSurface027Nominal()
 /**
  * @begin foverlapdatum-userdata-defaults-0
  * @summary FOverlapDatum.UserData defaults to 0 and round-trips 8.
+ * @topic Deferred
  */
 //
 
@@ -333,6 +344,7 @@ bool ObserveSurface005Nominal()
 /**
  * @begin ftracedatum-copy-keeps-empty
  * @summary FTraceDatum copy keeps empty OutHits.
+ * @topic Deferred
  */
 bool ObserveSurface013Nominal()
 {
@@ -348,6 +360,7 @@ bool ObserveSurface013Nominal()
 /**
  * @begin foverlapdatum-copy-keeps-empty
  * @summary FOverlapDatum copy keeps empty OutOverlaps.
+ * @topic Deferred
  */
 bool ObserveSurface022Nominal()
 {
@@ -363,6 +376,7 @@ bool ObserveSurface022Nominal()
 /**
  * @begin async-line-trace-by-channel
  * @summary Verify WorldCollision async line trace by channel behavior.
+ * @topic Deferred
  */
 bool ObserveAsyncLineTraceByChannelNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {
@@ -384,6 +398,7 @@ bool ObserveAsyncLineTraceByChannelNominal(const FVector& Start, const FVector& 
 /**
  * @begin async-line-trace-by-object-type
  * @summary Verify WorldCollision async line trace by object type behavior.
+ * @topic Deferred
  */
 bool ObserveAsyncLineTraceByObjectTypeNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {
@@ -405,6 +420,7 @@ bool ObserveAsyncLineTraceByObjectTypeNominal(const FVector& Start, const FVecto
 /**
  * @begin async-line-trace-by-profile
  * @summary Verify WorldCollision async line trace by profile behavior.
+ * @topic Deferred
  */
 bool ObserveAsyncLineTraceByProfileNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {
@@ -426,6 +442,7 @@ bool ObserveAsyncLineTraceByProfileNominal(const FVector& Start, const FVector& 
 /**
  * @begin async-sweep-by-channel
  * @summary Verify WorldCollision async sweep by channel behavior.
+ * @topic Deferred
  */
 bool ObserveAsyncSweepByChannelNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {
@@ -456,6 +473,7 @@ bool ObserveAsyncSweepByChannelNominal(const FVector& Start, const FVector& End,
 /**
  * @begin async-sweep-by-object-type
  * @summary Verify WorldCollision async sweep by object type behavior.
+ * @topic Deferred
  */
 bool ObserveAsyncSweepByObjectTypeNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {
@@ -486,6 +504,7 @@ bool ObserveAsyncSweepByObjectTypeNominal(const FVector& Start, const FVector& E
 /**
  * @begin async-sweep-by-profile
  * @summary Verify WorldCollision async sweep by profile behavior.
+ * @topic Deferred
  */
 bool ObserveAsyncSweepByProfileNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {
@@ -516,6 +535,7 @@ bool ObserveAsyncSweepByProfileNominal(const FVector& Start, const FVector& End,
 /**
  * @begin async-overlap-by-channel
  * @summary Verify WorldCollision async overlap by channel behavior.
+ * @topic Deferred
  */
 bool ObserveAsyncOverlapByChannelNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {
@@ -538,6 +558,7 @@ bool ObserveAsyncOverlapByChannelNominal(const FVector& Start, const FVector& En
 /**
  * @begin async-overlap-by-object-type
  * @summary Verify WorldCollision async overlap by object type behavior.
+ * @topic Deferred
  */
 bool ObserveAsyncOverlapByObjectTypeNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {
@@ -612,6 +633,7 @@ bool ObserveSurface004Nominal()
 /**
  * @begin line-trace-test-by-channel
  * @summary LineTraceTestByChannel default WorldStatic vs explicit Visibility.
+ * @topic Deferred
  */
 bool ObserveLineTraceTestByChannelNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {
@@ -629,6 +651,7 @@ bool ObserveLineTraceTestByChannelNominal(const FVector& Start, const FVector& E
 /**
  * @begin line-trace-test-by-object-type
  * @summary LineTraceTestByObjectType WorldStatic object query.
+ * @topic Deferred
  */
 bool ObserveLineTraceTestByObjectTypeNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {
@@ -655,6 +678,7 @@ bool ObserveLineTraceTestByProfileNominal(const FVector& Start, const FVector& E
 /**
  * @begin line-trace-single-by-channel
  * @summary LineTraceSingleByChannel writes OutHit.
+ * @topic Deferred
  */
 bool ObserveLineTraceSingleByChannelNominal(const FVector& Start, const FVector& End, bool bExpectHit, FHitResult& OutHit)
 {
@@ -678,6 +702,7 @@ bool ObserveLineTraceSingleByChannelNominal(const FVector& Start, const FVector&
 /**
  * @begin line-trace-single-by-object-type
  * @summary LineTraceSingleByObjectType writes OutHit.
+ * @topic Deferred
  */
 bool ObserveLineTraceSingleByObjectTypeNominal(const FVector& Start, const FVector& End, bool bExpectHit, FHitResult& OutHit)
 {
@@ -724,6 +749,7 @@ bool ObserveLineTraceSingleByProfileNominal(const FVector& Start, const FVector&
 /**
  * @begin line-trace-multi-by-channel
  * @summary LineTraceMultiByChannel appends OutHits.
+ * @topic Deferred
  */
 bool ObserveLineTraceMultiByChannelNominal(const FVector& Start, const FVector& End, bool bExpectHit, TArray<FHitResult>& OutHits)
 {
@@ -748,6 +774,7 @@ bool ObserveLineTraceMultiByChannelNominal(const FVector& Start, const FVector& 
 /**
  * @begin line-trace-multi-by-object-type
  * @summary caller-owned.
+ * @topic Deferred
  */
 bool ObserveLineTraceMultiByObjectTypeNominal(const FVector& Start, const FVector& End, bool bExpectHit, TArray<FHitResult>& OutHits)
 {
@@ -796,6 +823,7 @@ bool ObserveLineTraceMultiByProfileNominal(const FVector& Start, const FVector& 
 /**
  * @begin sweep-test-by-channel
  * @summary caller-owned.
+ * @topic Deferred
  */
 bool ObserveSweepTestByChannelNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {
@@ -816,6 +844,7 @@ bool ObserveSweepTestByChannelNominal(const FVector& Start, const FVector& End, 
 /**
  * @begin sweep-test-by-object-type
  * @summary caller-owned.
+ * @topic Deferred
  */
 bool ObserveSweepTestByObjectTypeNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {
@@ -856,6 +885,7 @@ bool ObserveSweepTestByProfileNominal(const FVector& Start, const FVector& End, 
 /**
  * @begin sweep-single-by-channel
  * @summary caller-owned.
+ * @topic Deferred
  */
 bool ObserveSweepSingleByChannelNominal(const FVector& Start, const FVector& End, bool bExpectHit, FHitResult& OutHit)
 {
@@ -882,6 +912,7 @@ bool ObserveSweepSingleByChannelNominal(const FVector& Start, const FVector& End
 /**
  * @begin sweep-single-by-object-type
  * @summary caller-owned.
+ * @topic Deferred
  */
 bool ObserveSweepSingleByObjectTypeNominal(const FVector& Start, const FVector& End, bool bExpectHit, FHitResult& OutHit)
 {
@@ -934,6 +965,7 @@ bool ObserveSweepSingleByProfileNominal(const FVector& Start, const FVector& End
 /**
  * @begin sweep-multi-by-channel
  * @summary caller-owned.
+ * @topic Deferred
  */
 bool ObserveSweepMultiByChannelNominal(const FVector& Start, const FVector& End, bool bExpectHit, TArray<FHitResult>& OutHits)
 {
@@ -961,6 +993,7 @@ bool ObserveSweepMultiByChannelNominal(const FVector& Start, const FVector& End,
 /**
  * @begin sweep-multi-by-object-type
  * @summary caller-owned.
+ * @topic Deferred
  */
 bool ObserveSweepMultiByObjectTypeNominal(const FVector& Start, const FVector& End, bool bExpectHit, TArray<FHitResult>& OutHits)
 {
@@ -1015,6 +1048,7 @@ bool ObserveSweepMultiByProfileNominal(const FVector& Start, const FVector& End,
 /**
  * @begin overlap-blocking-test-by-channel
  * @summary owned by the query.
+ * @topic Deferred
  */
 bool ObserveOverlapBlockingTestByChannelNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {

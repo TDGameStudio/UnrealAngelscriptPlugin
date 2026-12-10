@@ -1,6 +1,6 @@
 /**
  * @summary Multicast delegate targeting namespaced handler functions.
- * @topic Unreal, Definitions, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, Definitions, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

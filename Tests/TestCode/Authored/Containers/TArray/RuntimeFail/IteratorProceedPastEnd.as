@@ -1,6 +1,6 @@
 /**
  * @summary Proceed after the last element throws Iterator out of bounds.
- * @topic Containers, TArray, GameHost, RuntimeFail
+ * @topic Containers, TArray, GameTest, RuntimeFail
  */
 
 /**

@@ -1,11 +1,12 @@
 /**
  * @summary UCollisionProfile host API observes merged from Bindings leftovers.
- * @topic Unreal, Physics, GameHost, Positive
+ * @topic Unreal, Physics, GameTest
  */
 
 /**
  * @begin convert-to-collision-channel
  * @summary Observe UCollisionProfile convert to collision channel behavior.
+ * @topic Deferred
  */
 // Expected
 // observations: ConvertToObjectType(WorldStatic) round-trips through
@@ -31,6 +32,7 @@ bool ObserveConvertToCollisionChannelNominal()
 /**
  * @begin convert-to-object-type
  * @summary expected-failure path.
+ * @topic Deferred
  */
 // Expected
 
@@ -45,6 +47,7 @@ bool ObserveConvertToObjectTypeNominal()
 /**
  * @begin convert-to-trace-type
  * @summary expected-failure path.
+ * @topic Deferred
  */
 // Expected
 

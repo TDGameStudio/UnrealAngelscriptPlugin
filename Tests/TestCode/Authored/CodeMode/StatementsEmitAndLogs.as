@@ -1,6 +1,6 @@
 /**
  * @summary Statements-mode evaluation with structured emit, JSON payload, log/warning separation, math clamping, vectors, arrays, and maps.
- * @topic CodeMode, GameHost, Shared, CodeModeBind
+ * @topic CodeMode, GameTest, Shared, CodeModeBind
  */
 
 /**

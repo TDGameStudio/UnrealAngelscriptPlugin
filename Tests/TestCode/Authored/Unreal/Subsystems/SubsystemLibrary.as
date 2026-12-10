@@ -1,6 +1,6 @@
 /**
  * @summary Verify all six USubsystemLibrary lookup functions and script-authored UScriptWorldSubsystem and UScriptGameInstanceSubsystem classes.
- * @topic Unreal, Subsystems, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Subsystems, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

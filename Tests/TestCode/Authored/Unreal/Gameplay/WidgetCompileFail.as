@@ -1,6 +1,6 @@
 /**
  * @summary Migrated Gameplay WidgetCompileFail scenarios (1 cases).
- * @topic Unreal, Gameplay, GameHost, CompileFail
+ * @topic Unreal, Gameplay, GameTest, CompileFail
  */
 
 /**

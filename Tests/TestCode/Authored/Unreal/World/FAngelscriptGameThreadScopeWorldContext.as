@@ -1,11 +1,12 @@
 /**
  * @summary FAngelscriptGameThreadScopeWorldContext host API observes merged from Bindings leftovers.
- * @topic Unreal, World, GameHost, Positive
+ * @topic Unreal, World, GameTest
  */
 
 /**
  * @begin scope
  * @summary Observe FAngelscriptGameThreadScopeWorldContext scope behavior.
+ * @topic Deferred
  */
 // AS-facing API:
 // FAngelscriptGameThreadScopeWorldContext Scope(UObject WorldContext);

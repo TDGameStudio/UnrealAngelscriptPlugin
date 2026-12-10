@@ -1,6 +1,6 @@
 /**
  * @summary Resets unauthorized bAlwaysRelevant and InitialLifeSpan CDO overrides on prop Blueprints back to parent defaults.
- * @topic CodeMode, EditorHost, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
+ * @topic CodeMode, EditorTest, Editor, Blueprint, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:FPropertyBridge
  */
 
 /**

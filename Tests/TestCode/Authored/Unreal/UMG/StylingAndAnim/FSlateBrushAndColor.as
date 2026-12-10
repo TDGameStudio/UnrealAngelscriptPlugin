@@ -1,11 +1,12 @@
 /**
  * @summary Covers FSlateBrush constructors and properties, FSlateColor conversions, and UWidgetBlueprintLibrary brush and EventReply helpers.
- * @topic Unreal, UMG, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, UMG, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**
  * @begin slate-brush-constructors-and-properties
  * @summary Verifies FSlateBrush color, style name, and texture constructors along with ImageSize, DrawAs, TintColor, and Margin.
+ * @topic Deferred
  */
 int VerifyGroup()
 {
@@ -56,6 +57,7 @@ int VerifyGroup()
 /**
  * @begin slate-color-constructors
  * @summary Verifies FSlateColor implicit construction from FLinearColor, FColor, and EStyleColor table entries.
+ * @topic Deferred
  */
 int VerifyGroup()
 {
@@ -94,6 +96,7 @@ int VerifyGroup()
 /**
  * @begin widget-blueprint-library-brush-and-event-reply
  * @summary Verifies UWidgetBlueprintLibrary MakeBrush, resource swap, NoResourceBrush, EventReply, and drag-drop helpers.
+ * @topic Deferred
  */
 int VerifyGroup()
 {

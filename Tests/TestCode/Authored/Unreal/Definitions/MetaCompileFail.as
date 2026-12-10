@@ -1,6 +1,6 @@
 /**
  * @summary Migrated Definitions MetaCompileFail scenarios (10 cases).
- * @topic Unreal, Definitions, GameHost, CompileFail
+ * @topic Unreal, Definitions, GameTest, CompileFail
  */
 
 /**
@@ -48,6 +48,7 @@ class UPropertyCallbackCarrier : UObject
 /**
  * @begin invalid-attach-parent-fails-closed
  * @summary A DefaultComponent Attach parent must exist, so attaching Billboard to the missing MissingParent name is rejected. Isolate this failing program; do not add MissingParent.
+ * @topic Deferred
  */
 UCLASS()
 class UComponentInvalidAttachParentRoot : USceneComponent
@@ -69,6 +70,7 @@ class AComponentInvalidAttachParent : AActor
 /**
  * @begin rep-notify-too-many-args
  * @summary A ReplicatedUsing OnRep callback may not take two arguments, so this program is rejected. C++ compiles the module Tests.Compiler.PropertyCallbackValidation.RepNotifyTooManyArgs and expects "can not have more than 1.
+ * @topic Deferred
  */
 UCLASS()
 class UPropertyCallbackCarrier : UObject
@@ -105,6 +107,7 @@ class UPropertyCallbackCarrier : UObject
 /**
  * @begin ue-log-macro-unsupported
  * @summary Native UE_LOG is not an AngelScript API, so this program is rejected. C++ compiles it as the module ASCoverageLogging_UELogMacroUnsupported and expects fragments naming LogTemp, Verbose and TEXT.
+ * @topic Deferred
  */
 // The isolated failing program: UE_LOG has no script-facing signature.
 void TryNativeUELogMacro()

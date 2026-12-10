@@ -1,6 +1,6 @@
 /**
  * @summary Derived methods marked override replace matching base methods.
- * @topic Language, Inheritance, CoreHost, Positive, JIT
+ * @topic Language, Inheritance, CoreTest, JIT
  */
 
 /**

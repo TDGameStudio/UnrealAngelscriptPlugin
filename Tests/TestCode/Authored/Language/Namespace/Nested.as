@@ -1,6 +1,6 @@
 /**
  * @summary Nested namespace scope and qualified access.
- * @topic Language, Namespace, CoreHost, Positive, JIT
+ * @topic Language, Namespace, CoreTest, JIT
  */
 
 /**

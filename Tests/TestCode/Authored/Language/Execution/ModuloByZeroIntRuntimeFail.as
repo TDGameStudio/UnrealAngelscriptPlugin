@@ -1,15 +1,16 @@
 /**
  * @summary Integer modulo by zero triggers a runtime exception.
- * @topic Language, Execution, CoreHost, RuntimeFail
+ * @topic Language, Execution, RuntimeFail, CoreTest
  */
 
 /**
  * @begin ModuloByZeroIntRuntimeFail
  * @summary Integer modulo by zero triggers a runtime exception.
+ * @expect EntryIntModZero = throw
  */
-int32 RunIntModZero(int32 Denominator)
+int RunIntModZero(int Denominator)
 {
 	return 42 % Denominator;
 }
-int32 EntryIntModZero() { return RunIntModZero(0); }
+int EntryIntModZero() { return RunIntModZero(0); }
 /** @end */

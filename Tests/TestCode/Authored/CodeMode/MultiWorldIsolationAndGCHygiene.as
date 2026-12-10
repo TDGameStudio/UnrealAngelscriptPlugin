@@ -1,6 +1,6 @@
 /**
  * @summary Multi-world isolation verification and repeated-evaluation garbage collection hygiene without lingering UObject references.
- * @topic CodeMode, GameHost, Game, CodeModeGame
+ * @topic CodeMode, GameTest, Game, CodeModeGame
  */
 
 /**

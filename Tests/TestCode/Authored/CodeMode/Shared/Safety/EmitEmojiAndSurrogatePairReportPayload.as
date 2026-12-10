@@ -1,6 +1,6 @@
 /**
  * @summary Verifies four-byte UTF-8 emoji and surrogate-pair markers serialize cleanly through FJsonObject and CodeMode::Emit.
- * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:JsonUnicodeRoundTrip
+ * @topic CodeMode, GameTest, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:JsonUnicodeRoundTrip
  */
 
 /**

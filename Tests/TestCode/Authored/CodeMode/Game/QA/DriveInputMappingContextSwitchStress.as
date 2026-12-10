@@ -1,6 +1,6 @@
 /**
  * @summary Stress PlayerController input enable/disable and pawn possess/unpossess transitions to verify input state and pawn ownership recover cleanly.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:InputQA
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:InputQA
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Measures ModuleCache early-cutoff savings by inspecting ExportedInterfaceHash stability across cached AngelScript modules.
- * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ModuleCache
+ * @topic CodeMode, GameTest, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ModuleCache
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Detects duplicate-named same-class assets across /Game/ and prepares a validated ObjectTools::ConsolidateObjects governance plan checking referencers and locks.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ObjectTools
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ObjectTools
  */
 
 /**

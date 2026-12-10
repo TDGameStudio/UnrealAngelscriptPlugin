@@ -1,12 +1,12 @@
 /**
  * @summary Compile-fail cases for Interface Implement.
- * @topic Language, Interface, CoreHost, CompileFail
+ * @topic Language, Interface, CoreTest, CompileFail
  */
 
 /**
  * @begin invalid-missing-interface-method
  * @summary A class that lists an interface but omits its method is rejected.
- * @topic Negative
+ * @topic Negative, Deferred
  */
 interface INamed
 {
@@ -21,7 +21,7 @@ class APerson : INamed
 /**
  * @begin invalid-wrong-interface-signature
  * @summary A class method that does not match the interface signature is rejected.
- * @topic Negative
+ * @topic Negative, Deferred
  */
 interface INamed
 {

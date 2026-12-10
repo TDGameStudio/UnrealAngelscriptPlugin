@@ -1,6 +1,6 @@
 /**
  * @summary Audits UInputMappingContext assets to verify keyboard-and-mouse versus gamepad binding parity across all mapped UInputAction assets.
- * @topic CodeMode, GameHost, Game, Input, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EnhancedInput
+ * @topic CodeMode, GameTest, Game, Input, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:EnhancedInput
  */
 
 /**

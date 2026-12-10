@@ -1,6 +1,6 @@
 /**
  * @summary TArray<void> is not a valid instantiation.
- * @topic Containers, TArray, GameHost, CompileFail
+ * @topic Containers, TArray, GameTest, CompileFail
  */
 
 /**

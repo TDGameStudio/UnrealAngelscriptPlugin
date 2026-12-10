@@ -1,6 +1,6 @@
 /**
  * @summary TSet without template parameters is rejected.
- * @topic Containers, TSet, GameHost, CompileFail
+ * @topic Containers, TSet, GameTest, CompileFail
  */
 
 /**

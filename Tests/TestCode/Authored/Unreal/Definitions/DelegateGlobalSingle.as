@@ -1,6 +1,6 @@
 /**
  * @summary Global dynamic single-cast delegate declaration, binding, execution, inspection, and clearing.
- * @topic Unreal, Definitions, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, Definitions, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

@@ -1,11 +1,12 @@
 /**
  * @summary Relational and equality comparison forms without observation wrappers.
- * @topic Language, Operators, CoreHost, Positive, JIT
+ * @topic Language, Operators, JIT
  */
 
 /**
  * @begin equal-int
  * @summary Integer equality comparison.
+ * @topic CoreTest
  */
 bool EqualInt()
 {
@@ -16,6 +17,7 @@ bool EqualInt()
 /**
  * @begin not-equal-int
  * @summary Integer inequality comparison.
+ * @topic CoreTest
  */
 bool NotEqualInt()
 {
@@ -26,6 +28,7 @@ bool NotEqualInt()
 /**
  * @begin less-int
  * @summary Integer less-than comparison.
+ * @topic CoreTest
  */
 bool LessInt()
 {
@@ -36,6 +39,7 @@ bool LessInt()
 /**
  * @begin less-equal-int
  * @summary Integer less-or-equal comparison.
+ * @topic CoreTest
  */
 bool LessEqualInt()
 {
@@ -46,6 +50,7 @@ bool LessEqualInt()
 /**
  * @begin greater-int
  * @summary Integer greater-than comparison.
+ * @topic CoreTest
  */
 bool GreaterInt()
 {
@@ -56,6 +61,7 @@ bool GreaterInt()
 /**
  * @begin greater-equal-int
  * @summary Integer greater-or-equal comparison.
+ * @topic CoreTest
  */
 bool GreaterEqualInt()
 {
@@ -66,6 +72,7 @@ bool GreaterEqualInt()
 /**
  * @begin equal-float
  * @summary Float equality comparison.
+ * @topic CoreTest
  */
 bool EqualFloat()
 {
@@ -76,6 +83,7 @@ bool EqualFloat()
 /**
  * @begin equal-bool
  * @summary Bool equality comparison.
+ * @topic CoreTest
  */
 bool EqualBool()
 {
@@ -86,6 +94,7 @@ bool EqualBool()
 /**
  * @begin string-equality-operator
  * @summary String equality.
+ * @topic RuntimeTest
  */
 bool Equal()
 {

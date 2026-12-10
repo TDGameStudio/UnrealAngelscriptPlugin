@@ -1,6 +1,6 @@
 /**
  * @summary Repro deferred actor spawn initialization by configuring tags, scale, and tick settings before FinishSpawningActor and asserting post-finish state.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BugRepro
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BugRepro
  */
 
 /**

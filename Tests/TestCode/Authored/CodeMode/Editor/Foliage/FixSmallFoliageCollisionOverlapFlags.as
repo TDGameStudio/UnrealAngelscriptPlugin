@@ -1,6 +1,6 @@
 /**
  * @summary Disables unnecessary overlap event generation on InstancedFoliageActor primitive components with editor transaction support.
- * @topic CodeMode, EditorHost, Editor, Foliage, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, EditorTest, Editor, Foliage, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

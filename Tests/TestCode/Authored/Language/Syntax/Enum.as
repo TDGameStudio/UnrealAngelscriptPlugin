@@ -1,11 +1,12 @@
 /**
  * @summary Enum declarations, explicit values, and local use.
- * @topic Language, Syntax, CoreHost, Positive, JIT
+ * @topic Language, Syntax, JIT
  */
 
 /**
  * @begin enum
  * @summary An implicit enum and an explicitly numbered enum used as a local.
+ * @topic CoreTest
  */
 enum EColor
 {
@@ -37,6 +38,7 @@ int LocalEnum()
 /**
  * @begin basic-enum-values
  * @summary Positive language form retained from legacy basic enum values.
+ * @topic CoreTest
  */
 enum EEnumBasic
 {
@@ -49,6 +51,7 @@ enum EEnumBasic
 /**
  * @begin empty-enum-declaration
  * @summary Positive language form retained from legacy empty enum declaration.
+ * @topic CoreTest
  */
 enum EEnumEmpty
 {
@@ -58,6 +61,7 @@ enum EEnumEmpty
 /**
  * @begin enum-explicit-values
  * @summary Positive language form retained from legacy enum explicit values.
+ * @topic CoreTest
  */
 enum EEnumExplicit
 {
@@ -70,6 +74,7 @@ enum EEnumExplicit
 /**
  * @begin enum-local-usage
  * @summary Positive language form retained from legacy enum local usage.
+ * @topic CoreTest
  */
 enum EEnumUsage
 {
@@ -91,6 +96,7 @@ namespace SyntaxTest
 /**
  * @begin enum-trailing-comma
  * @summary An enumerator list that ends with a trailing comma.
+ * @topic RuntimeTest
  */
 enum ELane
 {

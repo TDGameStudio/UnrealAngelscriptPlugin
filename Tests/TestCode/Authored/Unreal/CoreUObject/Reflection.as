@@ -1,11 +1,12 @@
 /**
  * @summary UCLASS numeric, bool, quat, and default properties.
- * @topic Unreal, CoreUObject, GameHost, Positive
+ * @topic Unreal, CoreUObject, GameTest
  */
 
 /**
  * @begin container-as-return-value
  * @summary A container can be returned by value from a function, so the caller receives the filled container rather than a handle to one. The returned array and map arrive with their elements intact, and a default-constructed.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageContainerReturnActor : AActor
@@ -125,6 +126,7 @@ namespace ControlFlowTest
 /**
  * @begin bool-container-properties
  * @summary Boolean members inside UE containers, filled during BeginPlay: an array, three maps keyed and valued on bool in both directions, and a set that must dedupe a repeated true. A locally constructed actor leaves all of them.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageBoolContainerActor : AActor
@@ -308,6 +310,7 @@ class ACoverageBoolContainerActor : AActor
 /**
  * @begin bool-declaration-defaults
  * @summary Boolean UPROPERTY defaults: an explicit true, an explicit false, and one left without an initializer. The observers confirm the defaults and that writing one actor leaves another untouched.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageBoolDefaultsActor : AActor
@@ -377,6 +380,7 @@ class ACoverageBoolDefaultsActor : AActor
 /**
  * @begin bool-replicated-properties
  * @summary Replicated boolean properties: one plain Replicated flag defaulting to true and one ReplicatedUsing flag that invokes an OnRep handler. The observers confirm the defaults and that writing one actor leaves another.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageBoolReplicationActor : AActor
@@ -448,6 +452,7 @@ class ACoverageBoolReplicationActor : AActor
 /**
  * @begin bool-write-round-trip
  * @summary A boolean UPROPERTY written through the true/false/true cycle. The observers confirm the starting default, that each write reads back, and that writing one actor leaves another untouched.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageBoolWriteActor : AActor
@@ -564,6 +569,7 @@ class UCompilerClassLikeShapeCarrier : UObject
 /**
  * @begin compiles-and-registers-properties
  * @summary A UDataAsset whose properties must register and carry their CDO defaults, together with an actor holding a pointer to that asset. The observers read the asset's defaults and confirm the actor's config pointer starts.
+ * @topic Deferred
  */
 UCLASS()
 class UFunctionalWeaponData : UDataAsset
@@ -657,6 +663,7 @@ class AFunctionalWeaponActor : AActor
 /**
  * @begin container-as-parameter
  * @summary Containers passed by value, by reference and as an out parameter. BeginPlay exercises all three and records the resulting element counts; a locally constructed actor leaves all counters at zero.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageContainerParameterActor : AActor
@@ -782,6 +789,7 @@ class ACoverageContainerParameterActor : AActor
 /**
  * @begin container-iterator-advanced-operations
  * @summary Advanced container iterators: copying and assigning array, map and set iterators, writing through an array iterator, and mutating a map while iterating it by removing and updating entries.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageContainerIteratorAdvancedActor : AActor
@@ -1089,6 +1097,7 @@ class ACoverageContainerIteratorAdvancedActor : AActor
 /**
  * @begin default-enum-property-applied
  * @summary An enum UPROPERTY whose CDO default is set with a `default` statement. The observers confirm the default lands, that the zero member is the unset value, and that instances do not share state.
+ * @topic Deferred
  */
 enum ETestDirection
 {

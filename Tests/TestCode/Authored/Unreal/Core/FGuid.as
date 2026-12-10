@@ -1,6 +1,6 @@
 /**
  * @summary FGuid host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, TimeAndGuid, GameTest, JIT
  */
 
 /**
@@ -28,6 +28,7 @@ bool ObserveGuidNominal()
 /**
  * @begin ordering
  * @summary Ordering uses the same opCmp surface for <=, >, and >=.
+ * @topic Deferred
  */
 //
 

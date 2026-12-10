@@ -1,6 +1,6 @@
 /**
  * @summary Cross-checks active dialogue voiceover AudioComponents against visible subtitle widgets to detect silent lines or lingering subtitles.
- * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:Audio, Cap:UMG
+ * @topic CodeMode, GameTest, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:Audio, Cap:UMG
  */
 
 /**

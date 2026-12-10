@@ -1,6 +1,6 @@
 /**
  * @summary Compile-fail cases for Const.
- * @topic Language, Syntax, CoreHost, CompileFail
+ * @topic Language, Syntax, CoreTest, CompileFail
  */
 
 /**
@@ -18,7 +18,7 @@ void Test()
 /**
  * @begin invalid-const-without-initializer
  * @summary A const local requires an initializer.
- * @topic Negative
+ * @topic Negative, Deferred
  */
 void Test()
 {

@@ -1,6 +1,6 @@
 /**
  * @summary Compile-fail cases for If.
- * @topic Language, ControlFlow, CoreHost, CompileFail
+ * @topic Language, ControlFlow, CoreTest, CompileFail
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Headless verification of all nineteen explicit UAudioComponent bindings.
- * @topic Unreal, Audio, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Audio, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

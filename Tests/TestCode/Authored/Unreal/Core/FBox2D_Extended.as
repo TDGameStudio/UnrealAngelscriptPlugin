@@ -1,11 +1,12 @@
 /**
  * @summary Extended FBox2D host API coverage.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, Geometry, GameTest, JIT
  */
 
 /**
  * @begin box2d-expand-and-size
  * @summary Verify FBox2D construction, size, center, and containment.
+ * @topic Deferred
  */
 bool TestBox2DExpandAndSize()
 {
@@ -19,6 +20,7 @@ bool TestBox2DExpandAndSize()
 /**
  * @begin box2d-intersect-and-shift
  * @summary Verify FBox2D intersection and ShiftBy behavior.
+ * @topic Deferred
  */
 bool TestBox2DIntersectShift()
 {
@@ -32,6 +34,7 @@ bool TestBox2DIntersectShift()
 /**
  * @begin box2d-closest-point
  * @summary Verify FBox2D GetClosestPointTo clamps exterior coordinates.
+ * @topic Deferred
  */
 bool TestBox2DClosestPoint()
 {

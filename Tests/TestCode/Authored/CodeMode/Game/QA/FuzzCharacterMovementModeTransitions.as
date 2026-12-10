@@ -1,6 +1,6 @@
 /**
  * @summary Fuzz UCharacterMovementComponent mode transitions across walking, falling, flying, swimming, and crouch states while asserting finite velocity and valid capsule bounds.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MovementFuzz
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MovementFuzz
  */
 
 /**

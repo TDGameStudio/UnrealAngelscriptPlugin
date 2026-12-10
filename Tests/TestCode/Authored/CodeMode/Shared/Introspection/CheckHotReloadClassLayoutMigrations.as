@@ -1,6 +1,6 @@
 /**
  * @summary Audits HotReload class layout patch outcomes via UAngelscriptCompileToolset to surface classes blocked from in-place instance migration.
- * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ToolsetDiagnostics, Cap:ClangAutoBind
+ * @topic CodeMode, GameTest, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ToolsetDiagnostics, Cap:ClangAutoBind
  */
 
 /**

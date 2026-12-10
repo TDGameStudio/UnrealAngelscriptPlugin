@@ -1,6 +1,6 @@
 /**
  * @summary Verify AngelScript replicated UPROPERTY declarations, ReplicatedUsing callbacks, replication conditions, and Server/Client/NetMulticast RPC execution.
- * @topic Unreal, Networking, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Networking, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

@@ -1,11 +1,12 @@
 /**
  * @summary Migrated Gameplay PhysicsPositive scenarios (19 cases).
- * @topic Unreal, Gameplay, GameHost, Positive
+ * @topic Unreal, Gameplay, GameTest
  */
 
 /**
  * @begin accessors
  * @summary FHitResult function-library populate and reset masks. C++ calls both entrypoints by name, so those names are part of the contract and are kept verbatim. The observers cover an empty reset and a null actor/component.
+ * @topic Deferred
  */
 namespace PhysicsTest
 {
@@ -108,6 +109,7 @@ namespace PhysicsTest
 /**
  * @begin trace-function-library-entrypoint-smoke
  * @summary Trace, sweep and overlap function-library dispatch against world blockers. C++ calls VerifyTraceFunctionLibraryEntrypointSmoke by name, so that name is part of the contract and is kept verbatim. The observer covers empty.
+ * @topic Deferred
  */
 namespace PhysicsTest
 {
@@ -199,6 +201,7 @@ namespace PhysicsTest
 /**
  * @begin collision-channel-matrix
  * @summary Remaining built-in and game trace channels, plus object-query acceptance of a game trace channel. C++ verifies the three flags by path after BeginPlay, so those UPROPERTY names are part of the contract and are kept.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoveragePhysicsChannelMatrixActor : AActor
@@ -286,6 +289,7 @@ class ACoveragePhysicsChannelMatrixActor : AActor
 /**
  * @begin collision-channels-and-responses
  * @summary Collision object type, standard channels, profile conversions and per-channel plus all-channel responses. C++ verifies the seven flags by path after BeginPlay, so those UPROPERTY names are part of the contract and are.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoveragePhysicsChannelsActor : AActor
@@ -406,6 +410,7 @@ class ACoveragePhysicsChannelsActor : AActor
 /**
  * @begin collision-events
  * @summary Hit and overlap event bindings on a sphere component. C++ verifies HitEventBound and OverlapEventBound by path after BeginPlay, so those UPROPERTY names are part of the contract and are kept verbatim. The observers cover.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoveragePhysicsCollisionEventsActor : AActor
@@ -625,6 +630,7 @@ class UCoveragePhysicsObjectQueryHarness : UObject
 /**
  * @begin collision-profiles-and-enabled-modes
  * @summary Collision-enabled modes and named collision profiles, plus component query settings. C++ verifies the four flags by path after BeginPlay, so those UPROPERTY names are part of the contract and are kept verbatim. The.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoveragePhysicsCollisionProfilesActor : AActor
@@ -730,6 +736,7 @@ class ACoveragePhysicsCollisionProfilesActor : AActor
 /**
  * @begin collision-query-parameter-containers
  * @summary Collision query, component-query, object-query and response parameter containers, plus a collision-enabled mask. C++ verifies the five flags by path after BeginPlay, so those UPROPERTY names are part of the contract and.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoveragePhysicsQueryParameterActor : AActor
@@ -976,6 +983,7 @@ class UCoveragePhysicsResponseContainerHarness : UObject
 /**
  * @begin event-collision
  * @summary Overlap and hit handlers bound on a sphere component. C++ compiles and spawns the class, then checks BeginOverlapCount after a begin-overlap broadcast, so those UPROPERTY names are part of the contract and are kept.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageEventCollisionActor : AActor
@@ -1086,6 +1094,7 @@ class ACoverageEventCollisionActor : AActor
 /**
  * @begin hit-result-extended-accessors
  * @summary Extended FHitResult index, trace-range, penetration and reset accessors. C++ treats Run() == 1 as the oracle, so the UCLASS, UFUNCTION and UPROPERTY names are part of the contract and are kept verbatim. The observers.
+ * @topic Deferred
  */
 UCLASS()
 class UCoveragePhysicsHitResultExtendedHarness : UObject
@@ -1213,6 +1222,7 @@ class UCoveragePhysicsHitResultExtendedHarness : UObject
 /**
  * @begin hit-result-fields
  * @summary FHitResult field accessors on a manually constructed hit, plus a visibility line trace. C++ verifies the twelve flags by path after BeginPlay, so those UPROPERTY names are part of the contract and are kept verbatim. The.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoveragePhysicsHitResultActor : AActor
@@ -1379,6 +1389,7 @@ class ACoveragePhysicsHitResultActor : AActor
 /**
  * @begin overlap-detection
  * @summary OverlapMultiByChannel with sphere, box and capsule shapes. C++ verifies the three executed flags by path after BeginPlay, so those UPROPERTY names are part of the contract and are kept verbatim. The observer covers the.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoveragePhysicsOverlapActor : AActor
@@ -1455,6 +1466,7 @@ class ACoveragePhysicsOverlapActor : AActor
 /**
  * @begin physics-forces
  * @summary Force, impulse, torque, radial force, radial impulse and angular impulse applied to a simulating sphere. C++ verifies the six flags by path after BeginPlay, so those UPROPERTY names are part of the contract and are kept.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoveragePhysicsForcesActor : AActor
@@ -1643,6 +1655,7 @@ class UCoveragePhysicsMaterialHarness : UObject
 /**
  * @begin physics-simulation
  * @summary Simulate, gravity, mass, center of mass and damping round-trips on a sphere. C++ verifies the flags by path after BeginPlay, so those UPROPERTY names are part of the contract and are kept verbatim. The observer covers.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoveragePhysicsSimulationActor : AActor
@@ -1774,6 +1787,7 @@ class ACoveragePhysicsSimulationActor : AActor
 /**
  * @begin physics-velocity
  * @summary Linear and angular velocity set flags on a simulating sphere. C++ verifies LinearVelocitySet and AngularVelocitySet by path after BeginPlay, so those UPROPERTY names are part of the contract and are kept verbatim. The.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoveragePhysicsVelocityActor : AActor
@@ -1843,6 +1857,7 @@ class ACoveragePhysicsVelocityActor : AActor
 /**
  * @begin trace-object-profile-and-sweep-variants
  * @summary Object, profile, sweep, overlap and component-query variants. C++ verifies the seven flags by path after BeginPlay, so those UPROPERTY names are part of the contract and are kept verbatim. The observers cover the.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoveragePhysicsTraceVariantActor : AActor
@@ -1989,6 +2004,7 @@ class ACoveragePhysicsTraceVariantActor : AActor
 /**
  * @begin trace-operations
  * @summary System:: line, sweep and overlap traces plus collision-shape round-trips. C++ verifies the executed flags by path after BeginPlay, so those UPROPERTY names are part of the contract and are kept verbatim. The observers.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoveragePhysicsTraceActor : AActor

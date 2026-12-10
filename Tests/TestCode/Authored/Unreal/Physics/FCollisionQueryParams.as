@@ -1,11 +1,12 @@
 /**
  * @summary FCollisionQueryParams host API observes merged from Bindings leftovers.
- * @topic Unreal, Physics, GameHost, Positive
+ * @topic Unreal, Physics, GameTest
  */
 
 /**
  * @begin params
  * @summary Observe FCollisionQueryParams params behavior.
+ * @topic Deferred
  */
 // AS-facing API:
 // FCollisionQueryParams Params();
@@ -79,6 +80,7 @@ bool ObserveSurface020Nominal()
 /**
  * @begin FCollisionQueryParams-Behavior_02-params
  * @summary Observe FCollisionQueryParams FCollisionQueryParams Behavior 02 params behavior.
+ * @topic Deferred
  */
 // AS-facing API:
 // FCollisionObjectQueryParams Params();
@@ -307,6 +309,7 @@ bool ObserveSurface043Nominal()
 /**
  * @begin FCollisionQueryParams-Behavior_03-params
  * @summary FComponentQueryParams(n"ConstructorComponent", IgnoreActor, QueryOnly).
+ * @topic Deferred
  */
 //
 
@@ -595,6 +598,7 @@ bool ObserveSurface086Nominal()
 /**
  * @begin do-verify
  * @summary FCollisionObjectQueryParams.DoVerify on empty, WorldStatic, and AllObjects.
+ * @topic Deferred
  */
 //
 
@@ -613,6 +617,7 @@ bool ObserveDoVerifyNominal()
 /**
  * @begin responses
  * @summary FCollisionResponseContainer(ECR_Ignore/Block/Overlap).
+ * @topic Deferred
  */
 //
 
@@ -631,6 +636,7 @@ bool ObserveResponsesNominal()
 /**
  * @begin replace-channels
  * @summary ReplaceChannels Ignore->Block then Block->Overlap then missing Block.
+ * @topic Deferred
  */
 //
 
@@ -712,6 +718,7 @@ bool ObserveSurface011Nominal()
 /**
  * @begin struct-fcollisionresponseparams-construction-vs
  * @summary struct FCollisionResponseParams default construction vs engine DefaultResponseParam.
+ * @topic Deferred
  */
 bool ObserveSurface012Nominal()
 {
@@ -776,6 +783,7 @@ bool ObserveToStringNominal()
 /**
  * @begin clear-ignored-components
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 bool ObserveClearIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
 {
@@ -794,6 +802,7 @@ bool ObserveClearIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
 /**
  * @begin clear-ignored-actors
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 bool ObserveClearIgnoredActorsNominal(AActor IgnoreActor)
 {
@@ -812,6 +821,7 @@ bool ObserveClearIgnoredActorsNominal(AActor IgnoreActor)
 /**
  * @begin set-num-ignored-components
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 bool ObserveSetNumIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
 {
@@ -832,6 +842,7 @@ bool ObserveSetNumIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
 /**
  * @begin add-ignored-actor
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 bool ObserveAddIgnoredActorNominal(AActor IgnoreActor)
 {
@@ -863,6 +874,7 @@ bool ObserveAddIgnoredActorNominal(AActor IgnoreActor)
 /**
  * @begin add-ignored-actors
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 bool ObserveAddIgnoredActorsNominal(AActor IgnoreActor)
 {
@@ -889,6 +901,7 @@ bool ObserveAddIgnoredActorsNominal(AActor IgnoreActor)
 /**
  * @begin add-ignored-component
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 bool ObserveAddIgnoredComponentNominal(UPrimitiveComponent IgnoreComponent)
 {
@@ -909,6 +922,7 @@ bool ObserveAddIgnoredComponentNominal(UPrimitiveComponent IgnoreComponent)
 /**
  * @begin add-ignored-components
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 bool ObserveAddIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
 {
@@ -930,6 +944,7 @@ bool ObserveAddIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
 /**
  * @begin add-ignored-component-likely-duplicated-root
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 bool ObserveAddIgnoredComponentLikelyDuplicatedRootNominal(UPrimitiveComponent IgnoreComponent)
 {
@@ -952,6 +967,7 @@ bool ObserveAddIgnoredComponentLikelyDuplicatedRootNominal(UPrimitiveComponent I
 /**
  * @begin FCollisionQueryParams-MutationAndLifecycle_02-clear-ignored-components
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 bool ObserveClearIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
 {
@@ -970,6 +986,7 @@ bool ObserveClearIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
 /**
  * @begin FCollisionQueryParams-MutationAndLifecycle_02-clear-ignored-actors
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 bool ObserveClearIgnoredActorsNominal(AActor Actor)
 {
@@ -988,6 +1005,7 @@ bool ObserveClearIgnoredActorsNominal(AActor Actor)
 /**
  * @begin FCollisionQueryParams-MutationAndLifecycle_02-set-num-ignored-components
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 bool ObserveSetNumIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
 {
@@ -1008,6 +1026,7 @@ bool ObserveSetNumIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
 /**
  * @begin FCollisionQueryParams-MutationAndLifecycle_02-add-ignored-component
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 bool ObserveAddIgnoredComponentNominal(UPrimitiveComponent IgnoreComponent)
 {

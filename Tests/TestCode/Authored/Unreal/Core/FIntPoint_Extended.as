@@ -1,6 +1,6 @@
 /**
  * @summary Extended FIntPoint host API coverage.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, Vectors, GameTest, JIT
  */
 
 /**
@@ -20,6 +20,7 @@ bool TestIntPointArithmetic()
 /**
  * @begin intpoint-size-and-zero
  * @summary Verify FIntPoint ZeroValue and equality.
+ * @topic Deferred
  */
 bool TestIntPointZeroValue()
 {

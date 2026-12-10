@@ -1,6 +1,6 @@
 /**
  * @summary Covers UEditableText, UEditableTextBox, UMultiLineEditableText, and UMultiLineEditableTextBox APIs.
- * @topic Unreal, UMG, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, UMG, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**
@@ -136,6 +136,7 @@ int VerifyGroup(UWorld World)
 /**
  * @begin multiline-editable-text-and-box
  * @summary Verifies UMultiLineEditableText and UMultiLineEditableTextBox text, hint text, font, read-only, and error APIs.
+ * @topic Deferred
  */
 int VerifyGroup(UWorld World)
 {

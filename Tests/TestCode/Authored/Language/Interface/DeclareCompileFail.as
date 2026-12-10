@@ -1,6 +1,6 @@
 /**
  * @summary Compile-fail cases for Interface Declare.
- * @topic Language, Interface, CoreHost, CompileFail
+ * @topic Language, Interface, CoreTest, CompileFail
  */
 
 /**
@@ -28,7 +28,7 @@ interface IBad
 /**
  * @begin invalid-interface-with-constructor
  * @summary An interface may not declare a constructor.
- * @topic Negative
+ * @topic Negative, Deferred
  */
 interface IBad
 {

@@ -1,6 +1,6 @@
 /**
  * @summary FTransform host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, TransformsAndMatrices, GameTest, JIT
  */
 
 /**
@@ -504,6 +504,7 @@ bool ObserveRotatorNominal()
 /**
  * @begin init-from-string
  * @summary receiver.
+ * @topic Deferred
  */
 // Rotator of yaw
 
@@ -522,6 +523,7 @@ bool ObserveInitFromStringNominal()
 /**
  * @begin assignment
  * @summary Boundary/ownership: * returns a new transform.
+ * @topic Deferred
  */
 //
 
@@ -864,6 +866,7 @@ bool ObserveGetRotationNominal()
 /**
  * @begin construction
  * @summary Observe that the default constructor yields the identity.
+ * @topic Deferred
  */
 bool DefaultConstructionIsIdentity()
 {
@@ -874,6 +877,7 @@ bool DefaultConstructionIsIdentity()
 /**
  * @begin render-transform-null-guard
  * @summary Read a widget render transform and return a code for the matching fields.
+ * @topic Deferred
  */
 int ReadWidgetTransform(UWidget Widget)
 {
@@ -921,6 +925,7 @@ bool CompareIdentity()
 /**
  * @begin transform-composition
  * @summary Observe that two-transform composition matches the native product.
+ * @topic Deferred
  */
 bool ComposeTransformsNominal()
 {
@@ -933,6 +938,7 @@ bool ComposeTransformsNominal()
 /**
  * @begin transform-construction
  * @summary Construct a transform from a rotator and a location.
+ * @topic Deferred
  */
 // Observe that the default constructor yields the identity transform.
 UFUNCTION()
@@ -945,6 +951,7 @@ bool DefaultIsIdentity()
 /**
  * @begin transform-interpolation
  * @summary Observe that the mid-point blend matches the native Blend.
+ * @topic Deferred
  */
 bool BlendTransformsNominal()
 {
@@ -959,6 +966,7 @@ bool BlendTransformsNominal()
 /**
  * @begin transform-inverse
  * @summary Observe that GetInverse matches the native inverse.
+ * @topic Deferred
  */
 bool GetInverseNominal()
 {
@@ -970,6 +978,7 @@ bool GetInverseNominal()
 /**
  * @begin transform-member-access
  * @summary Write a yaw-90 rotation onto the identity.
+ * @topic Deferred
  */
 UFUNCTION()
 bool GetLocationNominal()

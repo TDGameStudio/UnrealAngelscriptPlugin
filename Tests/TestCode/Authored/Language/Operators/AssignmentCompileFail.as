@@ -1,6 +1,6 @@
 /**
  * @summary Compile-fail cases for Assignment.
- * @topic Language, Operators, CoreHost, CompileFail
+ * @topic Language, Operators, CoreTest, CompileFail
  */
 
 /**
@@ -104,7 +104,7 @@ void Test()
 /**
  * @begin invalid-mod-assign-on-float
  * @summary Compile-rejection form retained from legacy mod assign on float.
- * @topic Negative
+ * @topic Negative, Deferred
  */
 void Test()
 {

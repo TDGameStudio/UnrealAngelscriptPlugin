@@ -1,6 +1,6 @@
 /**
  * @summary Nested TMap of TMap of TMap as a UPROPERTY is rejected.
- * @topic Containers, TMap, GameHost, CompileFail
+ * @topic Containers, TMap, GameTest, CompileFail
  */
 
 /**

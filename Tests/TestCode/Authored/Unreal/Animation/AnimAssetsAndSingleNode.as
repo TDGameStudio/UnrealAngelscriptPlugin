@@ -1,6 +1,6 @@
 /**
  * @summary Headless verification of animation assets, sockets, anim bank, and UAnimSingleNodeInstance APIs.
- * @topic Unreal, Animation, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Animation, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

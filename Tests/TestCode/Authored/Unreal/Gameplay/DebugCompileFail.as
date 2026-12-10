@@ -1,6 +1,6 @@
 /**
  * @summary Migrated Gameplay DebugCompileFail scenarios (22 cases).
- * @topic Unreal, Gameplay, GameHost, CompileFail
+ * @topic Unreal, Gameplay, GameTest, CompileFail
  */
 
 /**
@@ -248,6 +248,7 @@ int TriggerSyntaxCompileFailure()
 /**
  * @begin unsupported-error-payload-boundary
  * @summary A nested container used as an error payload, which must stay a deterministic compile-failure boundary. C++ compiles this as the module ASCoverageErrorHandling_UnsupportedErrorPayloadBoundary and expects the diagnostic to.
+ * @topic Deferred
  */
 // The isolated failing program: a TArray of TMap cannot be declared.
 class FCoverageErrorPayload

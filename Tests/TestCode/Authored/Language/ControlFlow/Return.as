@@ -1,6 +1,6 @@
 /**
  * @summary Integer, boolean, float, and void return forms.
- * @topic Language, ControlFlow, CoreHost, Positive, JIT
+ * @topic Language, ControlFlow, CoreTest, JIT
  */
 
 /**
@@ -58,6 +58,8 @@ int ReturnExpression(int Left, int Right)
 /**
  * @begin function-return-bool-values
  * @summary Positive language form retained from legacy function return bool values.
+ * @expect TrueReturn = true
+ * @expect FalseReturn = false
  */
 bool TrueReturn()
 	{

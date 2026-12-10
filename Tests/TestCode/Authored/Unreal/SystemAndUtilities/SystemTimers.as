@@ -1,11 +1,12 @@
 /**
  * @summary SystemTimers host API observes merged from Bindings leftovers.
- * @topic Unreal, SystemAndUtilities, GameHost, Positive
+ * @topic Unreal, SystemAndUtilities, GameTest
  */
 
 /**
  * @begin set-timer
  * @summary object is borrowed by the world timer manager until cleared.
+ * @topic Deferred
  */
 UCLASS()
 class UTSSystemTimersMutationHost : UObject
@@ -30,6 +31,7 @@ bool ObserveSetTimerNominal()
 /**
  * @begin clear-and-invalidate-timer-handle
  * @summary object is borrowed by the world timer manager until cleared.
+ * @topic Deferred
  */
 UCLASS()
 class UTSSystemTimersMutationHost : UObject
@@ -53,6 +55,7 @@ bool ObserveClearAndInvalidateTimerHandleNominal()
 /**
  * @begin pause-timer-handle
  * @summary Verify SystemTimers pause timer handle behavior.
+ * @topic Deferred
  */
 UCLASS()
 class UTSSystemTimersPauseHost : UObject
@@ -77,6 +80,7 @@ bool ObservePauseTimerHandleNominal()
 /**
  * @begin un-pause-timer-handle
  * @summary Verify SystemTimers un pause timer handle behavior.
+ * @topic Deferred
  */
 UCLASS()
 class UTSSystemTimersPauseHost : UObject
@@ -103,6 +107,7 @@ bool ObserveUnPauseTimerHandleNominal()
 /**
  * @begin is-timer-paused-handle
  * @summary Verify SystemTimers is timer paused handle behavior.
+ * @topic Deferred
  */
 UCLASS()
 class UTSSystemTimersQueryHost : UObject

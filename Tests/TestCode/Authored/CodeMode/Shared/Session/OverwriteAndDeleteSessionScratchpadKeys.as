@@ -1,6 +1,6 @@
 /**
  * @summary Exercises CodeMode session scratchpad key creation, overwrite, existence checks, and full clear lifecycle.
- * @topic CodeMode, GameHost, Shared, Session, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionIsolation
+ * @topic CodeMode, GameTest, Shared, Session, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionIsolation
  */
 
 /**

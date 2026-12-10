@@ -1,6 +1,6 @@
 /**
  * @summary Verify UKismetStringTableLibrary read-only queries and UKismetInternationalizationLibrary culture inspection without disk I/O or global culture mutation.
- * @topic Unreal, SystemAndUtilities, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, SystemAndUtilities, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Hand-authored diagnostic note corpus covering duplicate declaration, did-you-mean, overload candidate, and property access notes.
- * @topic Diagnostics, DiagnosticsNotes, CoreHost
+ * @topic Diagnostics, DiagnosticsNotes, CoreTest
  */
 
 /**

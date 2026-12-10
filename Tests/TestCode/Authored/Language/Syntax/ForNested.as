@@ -1,6 +1,6 @@
 /**
  * @summary Nested for loops without observation wrappers.
- * @topic Language, Syntax, CoreHost, Positive, JIT
+ * @topic Language, Syntax, CoreTest, JIT
  */
 
 /**

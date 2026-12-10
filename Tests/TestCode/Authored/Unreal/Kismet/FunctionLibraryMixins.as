@@ -1,6 +1,6 @@
 /**
  * @summary FunctionLibraryMixins host API observes merged from Bindings leftovers.
- * @topic Unreal, Kismet, GameHost, Positive
+ * @topic Unreal, Kismet, GameTest
  */
 
 /**
@@ -30,6 +30,7 @@ bool ObserveAddDefaultKeyNominal()
 /**
  * @begin add-auto-curve-key
  * @summary is only valid for that asset.
+ * @topic Deferred
  */
 bool ObserveAddAutoCurveKeyNominal()
 {
@@ -50,6 +51,7 @@ bool ObserveAddAutoCurveKeyNominal()
 /**
  * @begin set-key-interp-mode
  * @summary is only valid for that asset.
+ * @topic Deferred
  */
 bool ObserveSetKeyInterpModeNominal()
 {
@@ -71,6 +73,7 @@ bool ObserveSetKeyInterpModeNominal()
 /**
  * @begin get-should-be-visible-in-editor
  * @summary access and lives in ExerciseExpectedFailure.
+ * @topic Deferred
  */
 bool ObserveGetShouldBeVisibleInEditorNominal()
 {

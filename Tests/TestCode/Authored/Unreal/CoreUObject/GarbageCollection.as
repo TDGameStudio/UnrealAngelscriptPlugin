@@ -1,11 +1,12 @@
 /**
  * @summary UObject reachability, weak pointers, and collectability.
- * @topic Unreal, CoreUObject, GameHost, Positive
+ * @topic Unreal, CoreUObject, GameTest
  */
 
 /**
  * @begin g-c-basic-reclaim
  * @summary A basic GC reclaim: a UObject held only by a local variable, whose reference is cleared before collection, must be collected and its weak reference invalidated.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageGCBasicReclaimActor : AActor
@@ -51,6 +52,7 @@ class ACoverageGCBasicReclaimActor : AActor
 /**
  * @begin g-c-collection-methods
  * @summary The two GC entry points, CollectGarbageNow and ForceGarbageCollectionNow, both reclaim an object whose only reference was a cleared local. The flags record each outcome separately.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageGCCollectionMethodsActor : AActor
@@ -111,6 +113,7 @@ class ACoverageGCCollectionMethodsActor : AActor
 /**
  * @begin g-c-container-protection
  * @summary UPROPERTY containers keep UObjects alive across collection: one object held in a TArray and one in a TMap both survive a forced GC after their locals are cleared.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageGCContainerProtectionActor : AActor
@@ -189,6 +192,7 @@ class ACoverageGCContainerProtectionActor : AActor
 /**
  * @begin g-c-cross-frame-hold
  * @summary A UPROPERTY hold surviving multi-frame collection: the object is held in BeginPlay and verified alive after three ticks and a forced GC at the third.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageGCCrossFrameHoldActor : AActor
@@ -254,6 +258,7 @@ class ACoverageGCCrossFrameHoldActor : AActor
 /**
  * @begin g-c-is-valid-check
  * @summary IsValid behaviour across a collection cycle: it reports true for a live object before GC, and reports false once the object has been collected and retrieved through a weak reference.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageGCIsValidCheckActor : AActor
@@ -311,6 +316,7 @@ class ACoverageGCIsValidCheckActor : AActor
 /**
  * @begin g-c-new-object-outer-and-collection
  * @summary NewObject with a named outer plus the reclaim of the unreferenced result: the object is created with GetTransientPackage as outer, verified, then collected once its only reference is cleared.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageGCNewObjectOuterActor : AActor
@@ -355,6 +361,7 @@ class ACoverageGCNewObjectOuterActor : AActor
 /**
  * @begin g-c-root-reachability
  * @summary GC root reachability: an object added to the root set survives collection, and removing it from the root set allows collection again.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageGCRootReachabilityActor : AActor
@@ -406,6 +413,7 @@ class ACoverageGCRootReachabilityActor : AActor
 /**
  * @begin g-c-strong-cycle-reclaim
  * @summary A two-node UObject cycle held only by its own UPROPERTY edges is collected once the external locals are cleared, because the GC resolves reference cycles.
+ * @topic BeginPlay
  */
 // A cycle node whose single edge points back at its partner.
 UCLASS()
@@ -464,6 +472,7 @@ class ACoverageGCStrongCycleActor : AActor
 /**
  * @begin g-c-weak-ptr-invalidation
  * @summary Weak pointer invalidation across collection: the weak reference is valid while a strong local exists and becomes invalid once that local is cleared and GC runs.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageGCWeakPtrInvalidationActor : AActor
@@ -520,6 +529,7 @@ class ACoverageGCWeakPtrInvalidationActor : AActor
 /**
  * @begin g-c-local-variable-no-protection
  * @summary A local variable in AngelScript does not keep a UObject alive across garbage collection, unlike a C++ stack variable. BeginPlay holds an object only in a local, forces collection, and records whether a weak reference to.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageGCLocalVariableNoProtectionActor : AActor

@@ -1,6 +1,6 @@
 /**
  * @summary TWeakObjectPtr Angelscript-native const&, inout&, and return round-trip tests.
- * @topic Containers, TWeakObjectPtr, GameHost, RoundTrip, UObject
+ * @topic Containers, TWeakObjectPtr, GameTest, RoundTrip, UObject
  */
 
 /**

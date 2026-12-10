@@ -1,6 +1,6 @@
 /**
  * @summary Migrated Features MixinCompileFail scenarios (9 cases).
- * @topic Unreal, Features, GameHost, CompileFail
+ * @topic Unreal, Features, GameTest, CompileFail
  */
 
 /**

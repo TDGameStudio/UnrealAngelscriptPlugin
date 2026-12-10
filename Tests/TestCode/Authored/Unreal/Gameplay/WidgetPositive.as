@@ -1,11 +1,12 @@
 /**
  * @summary Migrated Gameplay WidgetPositive scenarios (18 cases).
- * @topic Unreal, Gameplay, GameHost, Positive
+ * @topic Unreal, Gameplay, GameTest
  */
 
 /**
  * @begin border-and-margin-state-round-trips
  * @summary UBorder setters plus FMargin totals. C++ executes BorderAndMarginOperations and expects 1, so that name is part of the contract and is kept verbatim. The observers cover the empty FMargin totals; a missed MakeWidget.
+ * @topic Deferred
  */
 namespace WidgetTest
 {
@@ -58,6 +59,7 @@ namespace WidgetTest
 /**
  * @begin button-style-round-trip
  * @summary UButton WidgetStyle and SetStyle round-trip of an FButtonStyle. C++ executes ButtonStyleRoundTrip and expects 1, so that name is part of the contract and is kept verbatim. The observers cover a copied style that does not.
+ * @topic Deferred
  */
 namespace WidgetTest
 {
@@ -108,6 +110,7 @@ namespace WidgetTest
 /**
  * @begin combo-panel-size-box-and-brush-state-round-trips
  * @summary ComboBoxString options, PanelWidget children, SizeBox overrides and an FSlateBrush field write. C++ executes each helper and expects 1, so those names are part of the contract and are kept verbatim. Removing Medium.
+ * @topic Deferred
  */
 namespace WidgetTest
 {
@@ -219,6 +222,7 @@ namespace WidgetTest
 /**
  * @begin common-control-property-methods
  * @summary Common control property methods for text, editable text, progress, slider, checkbox, image and button. C++ executes each helper and expects 1, so those names are part of the contract and are kept verbatim. Slider.
+ * @topic Deferred
  */
 namespace WidgetTest
 {
@@ -374,6 +378,7 @@ namespace WidgetTest
 /**
  * @begin container-layout-operations
  * @summary Canvas, vertical-box, horizontal-box, overlay, scroll-box and size-box layout operations. C++ executes each helper and expects 1, so those names are part of the contract and are kept verbatim. A missed MakeWidget returns.
+ * @topic Deferred
  */
 namespace WidgetTest
 {
@@ -479,6 +484,7 @@ namespace WidgetTest
 /**
  * @begin create-widget-and-viewport-surface
  * @summary The compile surface for WidgetBlueprint::CreateWidget plus AddToViewport and RemoveFromViewport. C++ looks up both helpers by declaration and does not execute them, so those names are part of the contract and are kept.
+ * @topic Deferred
  */
 namespace WidgetTest
 {
@@ -502,6 +508,7 @@ namespace WidgetTest
 /**
  * @begin image-resource-brush-round-trip
  * @summary UImage texture brush resource round-trip. C++ executes ImageResourceBrushRoundTrip(Texture) and expects 1, so that name is part of the contract and is kept verbatim. A null texture returns 0.
+ * @topic Deferred
  */
 namespace WidgetTest
 {
@@ -533,6 +540,7 @@ namespace WidgetTest
 /**
  * @begin overlay-layer-order-operations
  * @summary UOverlay multi-child layer order plus slot padding and alignment. C++ executes OverlayLayerOrderOperations and expects 1, so that name is part of the contract and is kept verbatim. A missed MakeWidget returns 0.
+ * @topic Deferred
  */
 namespace WidgetTest
 {
@@ -576,6 +584,7 @@ namespace WidgetTest
 /**
  * @begin slate-style-value-types
  * @summary FSlateColor and FSlateBrush constructors applied to an image and a text block. C++ executes SlateColorAndBrushConstructors and expects 1, so that name is part of the contract and is kept verbatim. A missed MakeWidget.
+ * @topic Deferred
  */
 namespace WidgetTest
 {
@@ -607,6 +616,7 @@ namespace WidgetTest
 /**
  * @begin text-block-text-and-color-round-trip
  * @summary UTextBlock SetText, GetText and SetColorAndOpacity. C++ executes TextBlockTextAndColor and expects 1, so that name is part of the contract and is kept verbatim. A missed MakeWidget returns 0.
+ * @topic Deferred
  */
 namespace WidgetTest
 {
@@ -641,6 +651,7 @@ namespace WidgetTest
 /**
  * @begin additional-widget-dynamic-events-invoke-script-handlers
  * @summary A harness whose Bind attaches commit, slider and combo handlers that C++ then broadcasts. C++ compiles the class and looks up Bind plus the UPROPERTY names, so those names are part of the contract and are kept verbatim.
+ * @topic Deferred
  */
 UCLASS()
 class UCoverageWidgetAdditionalEventHarness : UObject
@@ -831,6 +842,7 @@ class UCoverageCreateWidgetTarget : UUserWidget
 /**
  * @begin event-widget-event-instances
  * @summary A harness whose Bind attaches button, slider and editable-text handlers that C++ then broadcasts. C++ compiles the class and looks up Bind plus the UPROPERTY names, so those names are part of the contract and are kept.
+ * @topic Deferred
  */
 UCLASS()
 class UCoverageEventWidgetHarness : UObject
@@ -993,6 +1005,7 @@ class UCoverageRuntimeApiWidget : UUserWidget
 /**
  * @begin widget-class-and-bind-widget-reflection
  * @summary A user widget whose BindWidget UPROPERTYs are found by C++ through reflection, alongside the Construct and Tick overrides. C++ compiles the widget class and looks up the three bound widgets and both functions by name, so.
+ * @topic Deferred
  */
 UCLASS()
 class UCoverageScoreWidget : UUserWidget
@@ -1084,6 +1097,7 @@ class UCoverageScoreWidget : UUserWidget
 /**
  * @begin widget-dynamic-events-invoke-script-handlers
  * @summary A harness whose Bind attaches button, checkbox and editable-text handlers that C++ then broadcasts. C++ compiles the class and looks up Bind plus the UPROPERTY names, so those names are part of the contract and are kept.
+ * @topic Deferred
  */
 UCLASS()
 class UCoverageWidgetEventHarness : UObject
@@ -1310,6 +1324,7 @@ class UCoverageRuntimeWidget : UUserWidget
 /**
  * @begin widget-visibility-enabled-and-focus-queries
  * @summary Widget visibility, enabled-state and keyboard-focus queries. C++ executes each helper and expects 1, so those names are part of the contract and are kept verbatim. A null widget refuses SetAndReadVisibility.
+ * @topic Deferred
  */
 namespace WidgetTest
 {

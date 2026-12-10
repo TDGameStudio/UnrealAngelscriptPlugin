@@ -1,6 +1,6 @@
 /**
  * @summary Executes a scoped AngelScript unit test filter via UAngelscriptTestToolset and returns pass, fail, skip, and timing telemetry.
- * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ScriptTestToolset
+ * @topic CodeMode, GameTest, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ScriptTestToolset
  */
 
 /**

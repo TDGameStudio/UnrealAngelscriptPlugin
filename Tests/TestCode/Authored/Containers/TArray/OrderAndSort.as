@@ -1,6 +1,6 @@
 /**
  * @summary Pure value TArray Sort, Swap, and Shuffle tests.
- * @topic Containers, TArray, GameHost, Positive, JIT, OrderAndSort
+ * @topic Containers, TArray, GameTest, JIT, OrderAndSort
  */
 
 /**

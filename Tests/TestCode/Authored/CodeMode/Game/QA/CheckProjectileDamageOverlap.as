@@ -1,6 +1,6 @@
 /**
  * @summary Audit active projectile and damage volume actors for degenerate collision bounds, disabled overlap events, or tunneling velocities.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:SpatialQueries
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:SpatialQueries
  */
 
 /**

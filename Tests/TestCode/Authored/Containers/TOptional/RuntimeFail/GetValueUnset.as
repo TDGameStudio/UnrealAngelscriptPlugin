@@ -1,6 +1,6 @@
 /**
  * @summary GetValue on an unset optional throws GetValue() called on Optional when not set! Check the optional with IsSet() first.
- * @topic Containers, TOptional, GameHost, RuntimeFail
+ * @topic Containers, TOptional, GameTest, RuntimeFail
  */
 
 /**

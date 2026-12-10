@@ -1,12 +1,12 @@
 /**
  * @summary Compile-fail cases for EmptyFunction.
- * @topic Language, Syntax, CoreHost, CompileFail
+ * @topic Language, Syntax, CoreTest, CompileFail
  */
 
 /**
  * @begin invalid-function-without-body
  * @summary A function declaration without a body is invalid in this corpus.
- * @topic Negative
+ * @topic Negative, Deferred
  */
 void MissingBody();
 /** @end */

@@ -1,6 +1,6 @@
 /**
  * @summary Migrated Gameplay GameplayMisc scenarios (4 cases).
- * @topic Unreal, Gameplay, GameHost, Positive
+ * @topic Unreal, Gameplay, GameTest
  */
 
 /**
@@ -168,6 +168,7 @@ class UAssetManagerMissingScanReceiver : UObject
 /**
  * @begin c-var-safe-access-and-existing-variable
  * @summary Reusing an existing native console variable versus registering a generated fallback. C++ substitutes unique names for the arguments, so the entry names ReadExisting, UpdateExisting and SafeFallback are part of the.
+ * @topic Deferred
  */
 namespace CVarTest
 {
@@ -232,6 +233,7 @@ namespace CVarTest
 /**
  * @begin script-compiles-dynamic-material-api
  * @summary A dynamic material actor that creates a UMaterialInstanceDynamic on its mesh and writes Opacity and Color. C++ compiles the class and verifies Mesh and DynamicMaterial by path, so those UPROPERTY names are part of the.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class AFunctionalDynamicMaterialActor : AActor

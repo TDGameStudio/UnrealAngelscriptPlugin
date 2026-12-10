@@ -1,6 +1,6 @@
 /**
  * @summary Audit all QuestObjective world markers for ground support, ceiling clearance, and KillZ safety to ensure objectives are physically reachable.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:SpatialQueries
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:SpatialQueries
  */
 
 /**

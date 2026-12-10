@@ -1,6 +1,6 @@
 /**
  * @summary Performance benchmarks: Multicast dynamic delegate fan-out (0/1/4/16 listeners) and Add/Clear churn.
- * @topic Performance, GameHost, Benchmark
+ * @topic Performance, GameTest, Benchmark
  */
 
 /**

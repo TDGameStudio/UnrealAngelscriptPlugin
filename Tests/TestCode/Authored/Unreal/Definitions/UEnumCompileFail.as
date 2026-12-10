@@ -1,6 +1,6 @@
 /**
  * @summary Migrated Definitions UEnumCompileFail scenarios (2 cases).
- * @topic Unreal, Definitions, GameHost, CompileFail
+ * @topic Unreal, Definitions, GameTest, CompileFail
  */
 
 /**

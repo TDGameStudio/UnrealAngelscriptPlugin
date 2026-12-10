@@ -1,6 +1,6 @@
 /**
  * @summary Captures all Unreal scalability group CVars and exports a portable JSON baseline snapshot under the project saved directory.
- * @topic CodeMode, EditorHost, Editor, CVar, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ConsoleCVar
+ * @topic CodeMode, EditorTest, Editor, CVar, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ConsoleCVar
  */
 
 /**

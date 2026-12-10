@@ -1,6 +1,6 @@
 /**
  * @summary TSoftObjectPtr without a template argument is rejected.
- * @topic Containers, TSoftObjectPtr, GameHost, CompileFail
+ * @topic Containers, TSoftObjectPtr, GameTest, CompileFail
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Ordinary single-cast delegate binding, execution, copy semantics, and higher-order usage.
- * @topic Language, Delegate, CoreHost, Positive, JIT
+ * @topic Language, Delegate, CoreTest, JIT
  */
 
 /**

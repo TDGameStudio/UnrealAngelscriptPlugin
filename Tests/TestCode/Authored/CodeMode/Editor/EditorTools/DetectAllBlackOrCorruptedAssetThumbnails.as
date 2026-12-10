@@ -1,6 +1,6 @@
 /**
  * @summary Inspects uncompressed RGBA pixel buffers of cached asset thumbnails to flag all-black, uniform-color, or corrupted previews.
- * @topic CodeMode, EditorHost, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:TexturePixelInspect, Cap:ClangAutoBind
+ * @topic CodeMode, EditorTest, Editor, EditorTools, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:TexturePixelInspect, Cap:ClangAutoBind
  */
 
 /**

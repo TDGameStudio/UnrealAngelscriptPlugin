@@ -1,6 +1,6 @@
 /**
  * @summary Single-parameter dynamic delegates across int32, float32, bool, FName, and FVector.
- * @topic Unreal, Features, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, Features, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

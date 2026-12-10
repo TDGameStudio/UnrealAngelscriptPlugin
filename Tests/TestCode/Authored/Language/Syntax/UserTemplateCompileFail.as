@@ -1,6 +1,6 @@
 /**
  * @summary User-defined script template declarations are rejected at compile time.
- * @topic Language, Syntax, CoreHost, CompileFail
+ * @topic Language, Syntax, CoreTest, CompileFail
  */
 
 /**

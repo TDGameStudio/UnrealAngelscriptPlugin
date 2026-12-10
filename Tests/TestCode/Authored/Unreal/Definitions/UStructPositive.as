@@ -1,6 +1,6 @@
 /**
  * @summary Migrated Definitions UStructPositive scenarios (64 cases).
- * @topic Unreal, Definitions, GameHost, Positive
+ * @topic Unreal, Definitions, GameTest
  */
 
 /**
@@ -98,6 +98,7 @@ namespace UStructTest
 /**
  * @begin map-primitive-key-value-structs
  * @summary Primitive map key and value structs used by later TMap parameter/return fragments. C++ compiles FMapPrimitiveKey and FMapPrimitiveValue as a complete program.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FMapPrimitiveKey
@@ -203,6 +204,7 @@ namespace UStructTest
 /**
  * @begin reloadable-capability-struct-with-hash
  * @summary Hot-reload Before: FReloadableCapabilityStruct publishes opEquals, Hash, and ToString. C++ freezes this identical+hash capability set on the original version.
+ * @topic Deferred
  */
 USTRUCT()
 struct FReloadableCapabilityStruct
@@ -459,6 +461,7 @@ namespace UStructTest
 /**
  * @begin script-struct-hot-reload-version-chain-v2
  * @summary Hot-reload version chain V2: Value plus AddedValue. TailValue is still absent. C++ treats this as the first full-reload result.
+ * @topic Deferred
  */
 USTRUCT()
 struct FScriptStructHotReloadVersionChain
@@ -526,6 +529,7 @@ namespace UStructTest
 /**
  * @begin script-struct-hot-reload-version-chain-v3
  * @summary Hot-reload version chain V3: Value, AddedValue, and TailValue. C++ treats this as the newest GetNewestVersion target after the second full reload.
+ * @topic Deferred
  */
 USTRUCT()
 struct FScriptStructHotReloadVersionChain
@@ -723,6 +727,7 @@ namespace UStructTest
 /**
  * @begin bool-struct-map-parameter-and-return
  * @summary TMap of bool to FStruct as value/in/out/inout/return. Find(false) Score 102 Label BoolValueFalse. Inout mutates true to 231. Empty count 0.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FMapPrimitiveKey
@@ -1164,6 +1169,7 @@ class ACoverageDeepNestedActor : AActor
 /**
  * @begin empty-container-array-and-int-map-call-shapes
  * @summary Empty USTRUCT TArray and TMap<int,FStruct> UFUNCTION call shapes. C++ counts, fills, mutates, and returns those containers.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FEmptyContainerStruct
@@ -1352,6 +1358,7 @@ class ACoverageEmptyStructContainerActor : AActor
 /**
  * @begin empty-container-member-shapes
  * @summary An empty USTRUCT stored as TArray/TMap/TSet members. C++ reflects those properties; spawn defaults Num 0 before BeginPlay. Keep EmptyArray, IntToEmpty, EmptyToInt, EmptyToEmpty, and EmptySet.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FEmptyContainerStruct
@@ -1514,6 +1521,7 @@ class ACoverageEmptyStructContainerActor : AActor
 /**
  * @begin empty-container-set-call-shapes
  * @summary Empty USTRUCT TSet call shapes plus BeginPlay fills of array/map/set members. C++ reads EmptySetDeduplicated after BeginPlay. Keep EmptyArray, IntToEmpty, EmptyToInt, EmptyToEmpty, EmptySet, and the.
+ * @topic BeginPlay, Deferred
  */
 USTRUCT(BlueprintType)
 struct FEmptyContainerStruct
@@ -1688,6 +1696,7 @@ class ACoverageEmptyStructContainerActor : AActor
 /**
  * @begin empty-container-struct-key-map-call-shapes
  * @summary Empty USTRUCT as a TMap key and as a struct-to-struct map. Equivalent empty keys overwrite so Num is 1. Keep the Count/Fill/Mutate/Return UFUNCTION names.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FEmptyContainerStruct
@@ -1901,6 +1910,7 @@ class ACoverageEmptyStructContainerActor : AActor
 /**
  * @begin f-instanced-struct-coverage-semantics
  * @summary FInstancedStruct Reset, array storage, and EchoPayload on an actor. C++ compiles the module, spawns, and VerifyByPath bResetInvalid. Keep the UPROPERTY names Payload, Payloads, and bResetInvalid.
+ * @topic BeginPlay
  */
 USTRUCT()
 struct FInstancedStructPayload
@@ -2079,6 +2089,7 @@ class ACoverageFlatStructActor : AActor
 /**
  * @begin float-and-object-struct-map-parameter-and-return
  * @summary TMap of float to FStruct and UObject to FStruct as value/in/out/inout/return. Float 102.5 Score 102. Object key Value 202 Score 202. Empty 0.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FMapPrimitiveValue
@@ -2450,6 +2461,7 @@ class ACoverageStructMapPrimitiveMatrixActor : AActor
 /**
  * @begin map-key-value-parameter-member-shapes
  * @summary Actor storage for TMap key/value parameter shapes: Name/String to struct and struct to String/Name/Object. C++ reads the default counts and empty inout maps. Keep the UPROPERTY names on.
+ * @topic Deferred
  */
 UCLASS()
 class UCoverageStructMapParamValueObject : UObject
@@ -2704,6 +2716,7 @@ class ACoverageStructMapParamMatrixActor : AActor
 /**
  * @begin name-to-struct-map-parameter-and-return
  * @summary TMap of FName to FStruct as value/in/out/inout/return. C++ counts two entries and checks Score 102 preserved, inout mutated to 231, and return 142.
+ * @topic Deferred
  */
 UCLASS()
 class UCoverageStructMapParamValueObject : UObject
@@ -3081,6 +3094,7 @@ class ACoverageNestedStructActor : AActor
 /**
  * @begin string-struct-map-parameter-and-return
  * @summary TMap of FString to FStruct and TMap of FStruct to FString as value/in/out/inout/return. C++ checks StringStruct value 202 and StructString value StructStringValueB.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FMapParamKey
@@ -3577,6 +3591,7 @@ class ACoverageBoundaryStructActor : AActor
 /**
  * @begin struct-to-bool-map-call-shapes
  * @summary TMap<FStruct,bool> value/in/out/inout/return call shapes. C++ counts, fills, mutates, and returns those maps. Keep StructBool* UPROPERTY names.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FMapPrimitiveKey
@@ -3795,6 +3810,7 @@ class ACoverageStructMapPrimitiveMatrixActor : AActor
 /**
  * @begin struct-to-float-map-call-shapes
  * @summary TMap<FStruct,float> value/in/out/inout/return call shapes. C++ counts, fills, mutates, and returns those maps. Keep StructFloat* UPROPERTY names.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FMapPrimitiveKey
@@ -4023,6 +4039,7 @@ class ACoverageStructMapPrimitiveMatrixActor : AActor
 /**
  * @begin struct-to-name-map-parameter-and-return
  * @summary TMap of FStruct to FName as value/in/out/inout/return. C++ checks ValueB n"StructNameValueB" and inout mutation to n"StructNameInoutMutated".
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FMapParamKey
@@ -4243,6 +4260,7 @@ class ACoverageStructMapParamMatrixActor : AActor
 /**
  * @begin struct-to-object-map-parameter-and-return
  * @summary TMap of FStruct to UObject as value/in/out/inout/return. C++ checks ValueB object Value 502 and inout mutation to 631. A null object is not preserved.
+ * @topic Deferred
  */
 UCLASS()
 class UCoverageStructMapParamValueObject : UObject
@@ -4477,6 +4495,7 @@ class ACoverageStructMapParamMatrixActor : AActor
 /**
  * @begin summary-consumer-fixture
  * @summary Preprocessor summary consumer fixture. C++ counts the import of the shared module and ConsumerValue as the second UPROPERTY.
+ * @topic Deferred
  */
 // Import the shared summary provider counted by the preprocessor summary.
 import Tests.Preprocessor.Summary.Shared;
@@ -4507,6 +4526,7 @@ class USummaryConsumer : UObject
 /**
  * @begin summary-shared-fixture
  * @summary Preprocessor summary shared fixture: one enum, one delegate, one class, one function, and two properties. C++ counts those summary rows. Keep GetAmount, SharedValue, and ESummaryState.
+ * @topic Deferred
  */
 UENUM()
 enum ESummaryState
@@ -4661,6 +4681,7 @@ class ACoverageStructMetadataActor : AActor
 /**
  * @begin u-struct-advanced-usage
  * @summary Constructors, opEquals, opCmp, opAdd, and nested containers on an advanced USTRUCT. C++ reads ComparisonResult, AdditionValue, and ComplexData.Inner after BeginPlay.
+ * @topic BeginPlay, Deferred
  */
 USTRUCT(BlueprintType)
 struct FAdvancedStruct
@@ -4865,6 +4886,7 @@ class ACoverageMacrosUStructActor : AActor
 /**
  * @begin u-struct-as-parameter
  * @summary Value, const &in, &out, and &inout USTRUCT parameters. C++ reads the four result fields after BeginPlay. Keep the UPROPERTY names ValueParam, InParam, OutParam, and InoutParam.
+ * @topic BeginPlay, Deferred
  */
 USTRUCT()
 struct FParamStruct
@@ -5017,6 +5039,7 @@ class ACoverageStructParamActor : AActor
 /**
  * @begin u-struct-as-return
  * @summary Returning a USTRUCT from CreateStruct into Result. C++ reads Result after BeginPlay. Keep the UPROPERTY names ID, Description, Position, and Result.
+ * @topic BeginPlay, Deferred
  */
 USTRUCT()
 struct FReturnStruct
@@ -5106,6 +5129,7 @@ class ACoverageStructReturnActor : AActor
 /**
  * @begin u-struct-basic-declaration
  * @summary A USTRUCT, a plain script struct, and a nested USTRUCT on an actor. C++ reads SimpleData and NestedData by path after BeginPlay.
+ * @topic BeginPlay
  */
 USTRUCT()
 struct FSimpleStruct
@@ -5203,6 +5227,7 @@ class ACoverageStructBasicActor : AActor
 /**
  * @begin u-struct-blueprint-generated-class-boundary
  * @summary A BlueprintType struct inherited by a Blueprint child. C++ reads Payload and RuntimeCopy after BeginPlay. Keep those UPROPERTY names and RuntimeCount.
+ * @topic BeginPlay
  */
 USTRUCT(BlueprintType)
 struct FBlueprintBoundaryStruct
@@ -5304,6 +5329,7 @@ class ACoverageStructBlueprintBoundaryActor : AActor
 /**
  * @begin u-struct-container-member-shape-matrix
  * @summary USTRUCT members that are TArray/TMap/TSet of structs. C++ reads KeyToScoreFindWorked, KeyToValueFoundScore, and KeySet flags after BeginPlay. Keep Data and the find/remove UPROPERTY names.
+ * @topic BeginPlay, Deferred
  */
 USTRUCT(BlueprintType)
 struct FStructMemberContainerKey
@@ -5534,6 +5560,7 @@ class ACoverageStructContainerMemberActor : AActor
 /**
  * @begin u-struct-container-parameter-shape-matrix
  * @summary TArray/TMap/TSet of USTRUCT as value/in/out/inout/return. ArrayValueCount 2, ArrayInCount 2, MapValueCount 2, MapInCount 2, SetReturnContains true. Empty out/inout/return containers before BeginPlay.
+ * @topic BeginPlay, Deferred
  */
 USTRUCT(BlueprintType)
 struct FStructContainerParamItem
@@ -5862,6 +5889,7 @@ class ACoverageStructContainerParamActor : AActor
 /**
  * @begin u-struct-declaration-and-construction-edge-matrix
  * @summary Empty USTRUCT, constructors, copy-init versus assign, and an empty-struct delegate. C++ reads DefaultConstructed, ExplicitConstructed, CopyInitialized, Assigned, and the empty-delegate counts after BeginPlay.
+ * @topic BeginPlay, Deferred
  */
 USTRUCT(BlueprintType)
 struct FEmptyCoverageStruct
@@ -6091,6 +6119,7 @@ class ACoverageStructConstructionEdgeActor : AActor
 /**
  * @begin u-struct-default-value-type-matrix
  * @summary CDO defaults plus an empty-container runtime mask. C++ reads Count, Weight, Label, Tag, State, and RuntimeEmptyContainerMask after BeginPlay.
+ * @topic BeginPlay, Deferred
  */
 UENUM(BlueprintType)
 enum EStructDefaultState
@@ -6258,6 +6287,7 @@ class ACoverageStructDefaultValueActor : AActor
 /**
  * @begin u-struct-enum-text-and-property-flags
  * @summary Enum and FText members plus SaveGame and Transient flags. C++ reads State, Description, SavedScore, and RuntimeScratch after BeginPlay.
+ * @topic BeginPlay, Deferred
  */
 UENUM(BlueprintType)
 enum EStructMemberState
@@ -6359,6 +6389,7 @@ class ACoverageStructMemberReflectionActor : AActor
 /**
  * @begin u-struct-extended-map-member-permutation-matrix
  * @summary USTRUCT TMap permutations of name/string/bool/float/object keys. NameToValueFoundScore 102, String 202, Bool 302, Float 402, Object 422, KeyToString StringValue, KeyToBool true, KeyToFloat 72.5, KeyToObject 802. Empty.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class UCoverageStructExtendedMemberMapObject : UObject
@@ -6721,6 +6752,7 @@ class ACoverageStructExtendedMapMemberActor : AActor
 /**
  * @begin u-struct-extended-member-type-matrix
  * @summary Extended USTRUCT member types: double, FText, math structs, object/soft/weak. C++ reads Data after BeginPlay. Keep the UPROPERTY names on FStructExtendedMemberData.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class UCoverageStructMemberObject : UObject
@@ -6853,6 +6885,7 @@ class ACoverageStructExtendedMemberActor : AActor
 /**
  * @begin u-struct-function-shape-matrix
  * @summary Function-shape matrix for local/value/in/out/inout/return/array/map USTRUCT usage. C++ reads LocalResult through MapResult after BeginPlay. Keep those UPROPERTY names.
+ * @topic BeginPlay, Deferred
  */
 USTRUCT(BlueprintType)
 struct FShapeStruct
@@ -7088,6 +7121,7 @@ class ACoverageStructFunctionShapeActor : AActor
 /**
  * @begin u-struct-hashable-map-key-and-set-element
  * @summary A hashable USTRUCT used as a TMap key and TSet element. C++ reads the contains/find/overwrite/dedup/remove flags after BeginPlay.
+ * @topic BeginPlay, Deferred
  */
 USTRUCT(BlueprintType)
 struct FHashableStructKey
@@ -7257,6 +7291,7 @@ class ACoverageStructHashableContainerActor : AActor
 /**
  * @begin u-struct-in-containers
  * @summary TArray and TMap of FItemStruct with opEquals and opCmp. C++ reads three items Sword/Shield/Potion after BeginPlay. Keep ItemArray, IDToItemMap, and NameToItemMap.
+ * @topic BeginPlay, Deferred
  */
 USTRUCT()
 struct FItemStruct
@@ -7414,6 +7449,7 @@ class ACoverageStructContainerActor : AActor
 /**
  * @begin u-struct-key-container-parameter-and-return-matrix
  * @summary TMap/TSet of hashable struct keys as parameters and returns. CountStructKeyMapValue Contains key 11. ReturnStructValueMap score 441. Set out two keys. Empty map/set counts 0.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FStructContainerKey
@@ -7751,6 +7787,7 @@ class ACoverageStructKeyContainerMatrixActor : AActor
 /**
  * @begin u-struct-map-key-value-shape-matrix
  * @summary TMap shapes from Name/Struct keys to struct/string/name/object values. C++ reads NameFoundScore 11, overwrite 31, StructString StringValue, StructObject 77, and StructRemoveWorked after BeginPlay.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class UCoverageStructMapValueObject : UObject
@@ -8013,6 +8050,7 @@ class ACoverageStructMapShapeActor : AActor
 /**
  * @begin u-struct-member-method-invocation-matrix
  * @summary Member methods Score, Describe, Add, Rename, WithBonus, and CopyFrom on a USTRUCT. C++ reads InitialScore, InitialDescription, Data, MutatedScore, and BonusData after BeginPlay.
+ * @topic BeginPlay, Deferred
  */
 USTRUCT(BlueprintType)
 struct FStructMethodPayload
@@ -8197,6 +8235,7 @@ class ACoverageStructMethodActor : AActor
 /**
  * @begin u-struct-members
  * @summary Mixed USTRUCT member types filled in BeginPlay. C++ reads each field by path after the actor has begun play. Keep the UPROPERTY names on FComplexStruct.
+ * @topic BeginPlay, Deferred
  */
 USTRUCT(BlueprintType)
 struct FComplexStruct
@@ -8463,6 +8502,7 @@ class ACoverageStructMetadataAliasActor : AActor
 /**
  * @begin u-struct-namespaced-declaration-and-reflection
  * @summary A namespaced USTRUCT used as a property, parameter, and return. C++ reads Data and LastAccepted after BeginPlay. Keep CoverageStructNS::FNamespacedStruct.
+ * @topic BeginPlay, Deferred
  */
 namespace CoverageStructNS
 {
@@ -8567,6 +8607,7 @@ class ACoverageStructNamespacedActor : AActor
 /**
  * @begin u-struct-nested
  * @summary Nested FInner/FMiddle/FOuter structs and arrays on an actor. C++ reads the nested paths after BeginPlay. Keep the UPROPERTY names on each layer.
+ * @topic BeginPlay, Deferred
  */
 USTRUCT()
 struct FInnerStruct
@@ -8754,6 +8795,7 @@ class ACoverageStructNestedActor : AActor
 /**
  * @begin u-struct-nested-container-copy-semantics
  * @summary Nested TArray/TMap/TSet copy independence on a USTRUCT. C++ VerifyByPath bArrayIndependent/bMapIndependent/bSetIndependent. Keep those UPROPERTY names.
+ * @topic BeginPlay
  */
 USTRUCT()
 struct FNestedContainerCopyStruct
@@ -8974,6 +9016,7 @@ class ACoverageStructNestedDefaultsActor : AActor
 /**
  * @begin u-struct-operator-expansion
  * @summary Expanded USTRUCT operators and compound assign. C++ VerifyByPath Results==25 (C=9, D=24, E=4, F=-12). Keep the UPROPERTY name Results.
+ * @topic BeginPlay, Deferred
  */
 USTRUCT()
 struct FExpandedOperatorStruct
@@ -9125,6 +9168,7 @@ class AExpandedOperatorActor : AActor
 /**
  * @begin u-struct-operators
  * @summary opEquals, opAdd, opCmp, opIndex, and opAssign on USTRUCTs. C++ reads Sum, AreEqual, AssignedViaOperator, ALessThanB, and IndexedSum after BeginPlay.
+ * @topic BeginPlay, Deferred
  */
 USTRUCT()
 struct FOperatorStruct
@@ -9334,6 +9378,7 @@ class ACoverageStructOperatorActor : AActor
 /**
  * @begin u-struct-optional-return-matrix
  * @summary TOptional of a USTRUCT returned set versus empty. C++ reads bSetReturnObserved and the last set Count/Label. Keep those UPROPERTY names.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FOptionalReturnPayload
@@ -9447,6 +9492,7 @@ class ACoverageStructOptionalReturnActor : AActor
 /**
  * @begin u-struct-reflected-container-parameter-invocation
  * @summary Reflected TArray/TMap/TSet UFUNCTION parameter invocation. CountArrayValue 2 with Items[1] ID 11. CountMapValue Find 12. CountSetValue Contains 11. Empty containers count 0. Fill*Out writes two entries.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FReflectedContainerItem
@@ -9761,6 +9807,7 @@ class ACoverageStructReflectedContainerActor : AActor
 /**
  * @begin u-struct-specifiers
  * @summary A USTRUCT(BlueprintType) member on an actor. C++ reads BPData.Value after BeginPlay and checks BlueprintType metadata.
+ * @topic BeginPlay
  */
 USTRUCT(BlueprintType)
 struct FBlueprintTypeStruct
@@ -9818,6 +9865,7 @@ class ACoverageStructSpecifierActor : AActor
 /**
  * @begin u-struct-struct-to-struct-map-parameter-and-return-matrix
  * @summary TMap of FStruct to FStruct as value/in/out/inout/return. C++ preserves Score 111 Label ValueB, inout mutates 430/InoutMutated, and return 441/ReturnB.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FStructToStructMapKey
@@ -10065,6 +10113,7 @@ class ACoverageStructToStructMapMatrixActor : AActor
 /**
  * @begin u-struct-type-identity-across-reflection-sites
  * @summary Shared FIdentityStruct across property, array, map, set, and UFUNCTION sites. C++ reads AcceptValue/AcceptConstRef scores and ReturnValueMatchesDirect.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FIdentityStruct
@@ -10230,6 +10279,7 @@ class ACoverageStructIdentityActor : AActor
 /**
  * @begin u-struct-value-semantics
  * @summary Copy, assign, and explicit opEquals on a USTRUCT. Script USTRUCTs do not auto-generate ==, so value equality is defined on FValueStruct. Keep the UPROPERTY names Original, CopyConstructed, Assigned, AreEqual.
+ * @topic BeginPlay, Deferred
  */
 USTRUCT()
 struct FValueStruct

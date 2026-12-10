@@ -1,6 +1,6 @@
 /**
  * @summary Validates USD-imported light intensities and CineCamera focal/sensor dimensions for meters-versus-centimeters unit scale conversion errors.
- * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, EditorTest, Editor, DCC, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

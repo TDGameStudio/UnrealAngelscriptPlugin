@@ -1,6 +1,6 @@
 /**
  * @summary Verify UAssetManagerMixinLibrary methods and UAssetRegistryHelpers asset data creation and metadata queries.
- * @topic Unreal, Assets, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, Assets, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Add with an element of the wrong type is rejected.
- * @topic Containers, TSet, GameHost, CompileFail
+ * @topic Containers, TSet, GameTest, CompileFail
  */
 
 /**

@@ -1,12 +1,12 @@
 /**
  * @summary Auto infers a local type from a literal or other non-call initializer.
- * @topic Language, Auto, CoreHost, Positive
+ * @topic Language, Auto
  */
 
 /**
  * @begin infer-from-bool
  * @summary auto Flag = true infers bool and returns that value.
- * @topic JIT
+ * @topic JIT, CoreTest
  */
 bool InferredTrue()
 {
@@ -18,7 +18,8 @@ bool InferredTrue()
 /**
  * @begin infer-from-false
  * @summary auto Flag = false infers bool and returns that value.
- * @topic JIT
+ * @topic JIT, CoreTest
+ * @expect InferredFalse = false
  */
 bool InferredFalse()
 {
@@ -30,7 +31,7 @@ bool InferredFalse()
 /**
  * @begin infer-from-int
  * @summary auto Value = 3 infers int from a decimal literal.
- * @topic JIT
+ * @topic JIT, CoreTest
  */
 int InferredInt()
 {
@@ -42,7 +43,7 @@ int InferredInt()
 /**
  * @begin infer-from-int-hex
  * @summary A hex literal infers unsigned; auto Value = 0x2A is uint.
- * @topic JIT
+ * @topic JIT, CoreTest
  */
 uint InferredHex()
 {
@@ -54,7 +55,7 @@ uint InferredHex()
 /**
  * @begin infer-from-uint
  * @summary A based binary literal infers unsigned without a u suffix.
- * @topic JIT
+ * @topic JIT, CoreTest
  */
 uint InferredUint()
 {
@@ -66,7 +67,7 @@ uint InferredUint()
 /**
  * @begin infer-from-float
  * @summary auto Value = 1.5f infers float and returns that value.
- * @topic JIT
+ * @topic JIT, CoreTest
  */
 float InferredFloat()
 {
@@ -78,7 +79,7 @@ float InferredFloat()
 /**
  * @begin infer-from-double
  * @summary A fractional literal without f infers double.
- * @topic JIT
+ * @topic JIT, CoreTest
  */
 double InferredDouble()
 {
@@ -90,7 +91,7 @@ double InferredDouble()
 /**
  * @begin infer-from-string
  * @summary auto Text = "hello" infers the string literal type.
- * @topic JIT
+ * @topic JIT, CoreTest
  */
 string InferredString()
 {
@@ -102,6 +103,7 @@ string InferredString()
 /**
  * @begin infer-from-name
  * @summary auto Name = n"Ready" infers the name literal type.
+ * @topic RuntimeTest
  */
 FName InferredName()
 {
@@ -113,7 +115,7 @@ FName InferredName()
 /**
  * @begin infer-from-enum
  * @summary auto Color = EColor::Green infers the enum type.
- * @topic JIT
+ * @topic JIT, CoreTest
  */
 enum EColor
 {
@@ -136,7 +138,7 @@ int InferredEnum()
 /**
  * @begin infer-from-handle
  * @summary auto Copy = Object infers the handle type of the initializer.
- * @topic JIT
+ * @topic JIT, RuntimeTest
  */
 class AHost
 {
@@ -153,7 +155,7 @@ int InferredHandle(AHost@ Object)
 /**
  * @begin infer-multiple-declarators
  * @summary One auto declaration can introduce two initialized locals.
- * @topic JIT
+ * @topic JIT, CoreTest
  */
 int MultipleDeclarators()
 {
@@ -165,7 +167,8 @@ int MultipleDeclarators()
 /**
  * @begin reassign-same-type-bool
  * @summary An auto bool local can be reassigned another bool.
- * @topic JIT
+ * @topic JIT, CoreTest
+ * @expect ReassignedBool = false
  */
 bool ReassignedBool()
 {
@@ -178,7 +181,7 @@ bool ReassignedBool()
 /**
  * @begin reassign-same-type-int
  * @summary An auto int local can be reassigned another int.
- * @topic JIT
+ * @topic JIT, CoreTest
  */
 int ReassignedInt()
 {
@@ -191,7 +194,7 @@ int ReassignedInt()
 /**
  * @begin reassign-same-type-float
  * @summary An auto float local can be reassigned another float.
- * @topic JIT
+ * @topic JIT, CoreTest
  */
 float ReassignedFloat()
 {
@@ -204,7 +207,7 @@ float ReassignedFloat()
 /**
  * @begin auto-int-in-expression
  * @summary An inferred int participates in arithmetic.
- * @topic JIT
+ * @topic JIT, CoreTest
  */
 int Added()
 {
@@ -216,7 +219,7 @@ int Added()
 /**
  * @begin auto-as-argument
  * @summary An inferred local can be passed as a function argument.
- * @topic JIT
+ * @topic JIT, CoreTest
  */
 int Add(int Left, int Right)
 {
@@ -233,7 +236,7 @@ int AsArgument()
 /**
  * @begin auto-as-return
  * @summary An inferred local can be returned from the function that owns it.
- * @topic JIT
+ * @topic JIT, CoreTest
  */
 int AsReturn()
 {

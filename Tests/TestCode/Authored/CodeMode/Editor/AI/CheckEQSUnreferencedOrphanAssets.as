@@ -1,6 +1,6 @@
 /**
  * @summary Identifies unreferenced orphan UEnvQuery assets under /Game using hard and soft AssetRegistry referencer lookups.
- * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
+ * @topic CodeMode, EditorTest, Editor, AI, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
 
 /**

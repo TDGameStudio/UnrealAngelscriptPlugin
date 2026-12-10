@@ -1,6 +1,6 @@
 /**
  * @summary Class methods, const methods, and ordinary get_Value accessors.
- * @topic Language, Class, CoreHost, Positive, JIT
+ * @topic Language, Class, CoreTest, JIT
  */
 
 /**

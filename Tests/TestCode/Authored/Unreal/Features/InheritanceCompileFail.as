@@ -1,6 +1,6 @@
 /**
  * @summary Migrated Features InheritanceCompileFail scenarios (5 cases).
- * @topic Unreal, Features, GameHost, CompileFail
+ * @topic Unreal, Features, GameTest, CompileFail
  */
 
 /**
@@ -35,6 +35,7 @@ struct FDerivedStruct : FBaseStruct
 /**
  * @begin missing-override-target-fails-closed
  * @summary OverrideComponent naming a base component that does not exist is rejected. The isolated failure is OverrideComponent = MissingScene; dropping that specifier would make the program compile.
+ * @topic Deferred
  */
 UCLASS()
 class UBaseOverrideMissingRoot : USceneComponent

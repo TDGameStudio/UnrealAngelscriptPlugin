@@ -1,11 +1,12 @@
 /**
  * @summary Migrated Features DefaultComponentPositive scenarios (26 cases).
- * @topic Unreal, Features, GameHost, Positive
+ * @topic Unreal, Features, GameTest
  */
 
 /**
  * @begin override-mixed-positive-override-parent
  * @summary OverrideComponent from a parent Root compiles as a script class pair. The child replaces Root with a static mesh; a local construct leaves that handle null. C++ AssertCompiles is currently #if 0 (#as-engine-behavior).
+ * @topic Deferred
  */
 namespace DefaultComponentTest
 {
@@ -33,6 +34,7 @@ namespace DefaultComponentTest
 /**
  * @begin positive-attach
  * @summary A RootComponent plus an attached DefaultComponent compiles. Mesh names Root as its Attach parent; a local construct leaves that handle null.
+ * @topic Deferred
  */
 namespace DefaultComponentTest
 {
@@ -57,6 +59,7 @@ namespace DefaultComponentTest
 /**
  * @begin positive-basic-default-component
  * @summary A basic DefaultComponent on an actor compiles. Root is a scene component created with the actor; a local construct leaves that handle null.
+ * @topic Deferred
  */
 namespace DefaultComponentTest
 {
@@ -78,6 +81,7 @@ namespace DefaultComponentTest
 /**
  * @begin positive-multiple-components
  * @summary Two children attached to one root compile. Child1 and Child2 both name Root as their Attach parent; a local construct leaves those handles null.
+ * @topic Deferred
  */
 namespace DefaultComponentTest
 {
@@ -109,6 +113,7 @@ namespace DefaultComponentTest
 /**
  * @begin additional-default-component-types
  * @summary Extra native DefaultComponent types on one actor. C++ checks after BeginPlay that ArrowValid, AudioValid, InputValid, PointLightValid, SkeletalMeshValid and SceneTypesAttached are all true. The observers cover the local.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageSpecialAdditionalTypesActor : AActor
@@ -217,6 +222,7 @@ class ACoverageSpecialAdditionalTypesActor : AActor
 /**
  * @begin asset-with-default-component-coexist
  * @summary A literal asset coexists with a DefaultComponent actor. C++ materializes AAssetAndComponentActor and UAssetCarrier; MyCoexistAsset CoexistMarker is 99. The observers cover the local construct default of both types.
+ * @topic Deferred
  */
 UCLASS()
 class UAssetCarrier : UObject
@@ -308,6 +314,7 @@ class ADeepAttachActor : AActor
 /**
  * @begin default-component-implicit-root-and-delayed-attach-matrix
  * @summary Implicit root, delayed Attach, and non-scene ownership. C++ checks after BeginPlay that FirstSceneBecameRoot, SecondSceneAttachedToRoot, LogicHasNoSceneAttachment and DelayedAttachResolved are all true. The observers.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class UCoverageUClassDefaultComponentImplicitLogic : UActorComponent
@@ -408,6 +415,7 @@ class ACoverageUClassDefaultComponentImplicitRoot : AActor
 /**
  * @begin default-component-inheritance-and-forward-attach-matrix
  * @summary Inherited and forward-declared Attach targets. C++ checks after BeginPlay that BaseAttachmentsPreserved and ImplicitSceneAttached are true. The observers cover the local construct default, the forward-child socket, and.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageUClassDefaultComponentBaseActor : AActor
@@ -566,6 +574,7 @@ class AMetadataDerivedActor : AMetadataBaseActor
 /**
  * @begin default-component-native-component-type-matrix
  * @summary A native DefaultComponent type matrix. C++ checks after BeginPlay that AllNativeComponentsCreated, NativeSceneAttachmentsValid and NativeNonSceneComponentValid are true. The observers cover the local construct default.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class UCoverageUClassNativeMatrixLogic : UActorComponent
@@ -694,6 +703,7 @@ class ACoverageUClassDefaultComponentNativeTypes : AActor
 /**
  * @begin default-component-properties-point-to-instances
  * @summary Root and Child DefaultComponent properties point at instances. C++ checks Root == GetRootComponent(), Child.GetAttachParent() == Root, and names Root/Child. The observers cover the local construct default, those instance.
+ * @topic Deferred
  */
 UCLASS()
 class ATestDefaultComponentExtendedProperties : AActor
@@ -784,6 +794,7 @@ class ATestDefaultComponentExtendedProperties : AActor
 /**
  * @begin default-component-show-on-actor-specifier-surface
  * @summary ShowOnActor, hidden and editable default components. C++ checks after BeginPlay that VisibleArrowAttached, HiddenSceneAttached and EditableSceneAttached are all true. The observers cover the local construct default and.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageUClassDefaultComponentShowOnActor : AActor
@@ -965,6 +976,7 @@ class ATestDefaultComponentNativeTypes : AActor
 /**
  * @begin scripted-root-and-attached-billboard-materialize
  * @summary A scripted root plus an attached billboard. C++ checks ScriptedRoot == GetRootComponent() and AttachedBillboard.GetAttachParent() == ScriptedRoot. The observers cover the local construct default, those instance links.
+ * @topic Deferred
  */
 UCLASS()
 class UTestCoverageRootComponent : USceneComponent
@@ -1124,6 +1136,7 @@ class ASoftMetadataDerivedActor : ASoftMetadataBaseActor
 /**
  * @begin soft-reload-metadata-version2
  * @summary HotReload version pair V2. C++ records that default/override metadata counts stay 2/1 and GetVersion() == 2. The layout RootScene / Billboard / ReplacementBillboard is retained; only the GetVersion body changes from 1 to.
+ * @topic Deferred
  */
 UCLASS()
 class USoftMetadataRootComponent : USceneComponent
@@ -1175,6 +1188,7 @@ class ASoftMetadataDerivedActor : ASoftMetadataBaseActor
 /**
  * @begin spline-default-component-registers-and-materializes
  * @summary A spline DefaultComponent attached to a scripted root. C++ checks after BeginPlay that RootChildCountAtBeginPlay >= 1 and bSawSplineAtBeginPlay is true. The observers cover the local construct default.
+ * @topic BeginPlay
  */
 UCLASS()
 class AFunctionalSplineActor : AActor
@@ -1235,6 +1249,7 @@ class AFunctionalSplineActor : AActor
 /**
  * @begin u-class-default-component-implicit-root-permutation
  * @summary An implicit-root DefaultComponent permutation. C++ checks after BeginPlay that FirstSceneBecameRoot, SecondSceneAttachedToRoot, LogicHasNoSceneAttachment and DelayedAttachResolved are all true. The observers cover the.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class UCoverageUClassImplicitLogicComponent : UActorComponent
@@ -1331,6 +1346,7 @@ class ACoverageUClassImplicitDefaultComponentActor : AActor
 /**
  * @begin u-class-default-component-specifier-permutation-matrix
  * @summary A DefaultComponent specifier permutation matrix. C++ checks after BeginPlay that AllComponentsCreated, AttachmentPermutationValid, NonSceneComponentsValid and ScriptComponentsValid are all true. The observers cover the.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class UCoverageUClassPermutationSceneComponent : USceneComponent
@@ -1498,6 +1514,7 @@ class ACoverageUClassDefaultComponentPermutationsActor : AActor
 /**
  * @begin u-class-default-component-tree-and-reference-surface
  * @summary A default-component tree plus object and class references. C++ checks after BeginPlay that RootValid, ChildAttached, GrandchildAttached, GrandchildReadable, LogicValid, ObjectReferenceValid, ActorReferenceValid.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class UCoverageUClassReferenceObject : UObject

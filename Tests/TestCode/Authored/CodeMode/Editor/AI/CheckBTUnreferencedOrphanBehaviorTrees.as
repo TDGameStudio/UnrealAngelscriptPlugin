@@ -1,6 +1,6 @@
 /**
  * @summary Identifies unreferenced orphan UBehaviorTree assets across /Game using hard and soft AssetRegistry referencer queries.
- * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
+ * @topic CodeMode, EditorTest, Editor, AI, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
 
 /**

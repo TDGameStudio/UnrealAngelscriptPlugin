@@ -1,11 +1,12 @@
 /**
  * @summary FCollisionQueryParams fixture suite part 2 split from FCollisionQueryParams.as.
- * @topic Unreal, Physics, GameHost, Positive
+ * @topic Unreal, Physics, GameTest
  */
 
 /**
  * @begin FCollisionQueryParams-MutationAndLifecycle_02-add-ignored-actor
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 bool ObserveAddIgnoredActorNominal(AActor Actor)
 {
@@ -37,6 +38,7 @@ bool ObserveAddIgnoredActorNominal(AActor Actor)
 /**
  * @begin FCollisionQueryParams-MutationAndLifecycle_02-add-ignored-actors
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 bool ObserveAddIgnoredActorsNominal(AActor Actor)
 {
@@ -63,6 +65,7 @@ bool ObserveAddIgnoredActorsNominal(AActor Actor)
 /**
  * @begin FCollisionQueryParams-MutationAndLifecycle_02-add-ignored-components
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 bool ObserveAddIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
 {
@@ -84,6 +87,7 @@ bool ObserveAddIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
 /**
  * @begin FCollisionQueryParams-MutationAndLifecycle_02-add-ignored-component-likely-duplicated-root
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 bool ObserveAddIgnoredComponentLikelyDuplicatedRootNominal(UPrimitiveComponent IgnoreComponent)
 {
@@ -106,6 +110,7 @@ bool ObserveAddIgnoredComponentLikelyDuplicatedRootNominal(UPrimitiveComponent I
 /**
  * @begin add-object-types-to-query
  * @summary returns a new container.
+ * @topic Deferred
  */
 bool ObserveAddObjectTypesToQueryNominal()
 {
@@ -122,6 +127,7 @@ bool ObserveAddObjectTypesToQueryNominal()
 /**
  * @begin remove-object-types-to-query
  * @summary returns a new container.
+ * @topic Deferred
  */
 bool ObserveRemoveObjectTypesToQueryNominal()
 {
@@ -156,6 +162,7 @@ bool ObserveSetObjectTypesToQueryNominal()
 /**
  * @begin set-response
  * @summary returns a new container.
+ * @topic Deferred
  */
 bool ObserveSetResponseNominal()
 {
@@ -170,6 +177,7 @@ bool ObserveSetResponseNominal()
 /**
  * @begin set-all-channels
  * @summary returns a new container.
+ * @topic Deferred
  */
 bool ObserveSetAllChannelsNominal()
 {
@@ -185,6 +193,7 @@ bool ObserveSetAllChannelsNominal()
 /**
  * @begin create-min-container
  * @summary returns a new container.
+ * @topic Deferred
  */
 bool ObserveCreateMinContainerNominal()
 {
@@ -269,6 +278,7 @@ bool ObserveSurface008Nominal()
 /**
  * @begin oracle-tostring-non-empty
  * @summary Oracle: ToString is non-empty.
+ * @topic Deferred
  */
 bool ObserveSurface017Nominal()
 {
@@ -281,6 +291,7 @@ bool ObserveSurface017Nominal()
 /**
  * @begin FCollisionQueryParams-NamespaceAndGlobalFunctions_01-oracle-tostring-non-empty
  * @summary Oracle: ToString is non-empty.
+ * @topic Deferred
  */
 bool ObserveSurface024Nominal()
 {
@@ -293,6 +304,7 @@ bool ObserveSurface024Nominal()
 /**
  * @begin surface-028
  * @summary container.
+ * @topic Deferred
  */
 bool ObserveSurface028Nominal()
 {
@@ -318,6 +330,7 @@ bool ObserveSurface031Nominal()
 /**
  * @begin equality
  * @summary Equality does not mutate either container.
+ * @topic Deferred
  */
 bool ObserveEqualityNominal()
 {
@@ -336,6 +349,7 @@ bool ObserveEqualityNominal()
 /**
  * @begin get-ignored-components
  * @summary is a namespace helper.
+ * @topic Deferred
  */
 bool ObserveGetIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
 {
@@ -359,6 +373,7 @@ bool ObserveGetIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
 /**
  * @begin get-ignored-actors
  * @summary is a namespace helper.
+ * @topic Deferred
  */
 bool ObserveGetIgnoredActorsNominal(AActor Actor)
 {
@@ -396,6 +411,7 @@ bool ObserveGetObjectTypesToQueryNominal()
 /**
  * @begin get-query-bitfield-64
  * @summary is a namespace helper.
+ * @topic Deferred
  */
 bool ObserveGetQueryBitfield64Nominal()
 {
@@ -410,6 +426,7 @@ bool ObserveGetQueryBitfield64Nominal()
 /**
  * @begin is-valid
  * @summary is a namespace helper.
+ * @topic Deferred
  */
 bool ObserveIsValidNominal()
 {
@@ -426,6 +443,7 @@ bool ObserveIsValidNominal()
 /**
  * @begin is-valid-object-query
  * @summary is a namespace helper.
+ * @topic Deferred
  */
 bool ObserveIsValidObjectQueryNominal()
 {
@@ -453,6 +471,7 @@ bool ObserveGetCollisionChannelFromOverlapFilterNominal()
 /**
  * @begin get-response
  * @summary is a namespace helper.
+ * @topic Deferred
  */
 bool ObserveGetResponseNominal()
 {
@@ -468,6 +487,7 @@ bool ObserveGetResponseNominal()
 /**
  * @begin get-default-response-container
  * @summary Do not assume exclusive ownership.
+ * @topic Deferred
  */
 bool ObserveGetDefaultResponseContainerNominal()
 {

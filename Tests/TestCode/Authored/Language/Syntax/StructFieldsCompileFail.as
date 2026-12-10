@@ -1,6 +1,6 @@
 /**
  * @summary Compile-fail cases for StructFields.
- * @topic Language, Syntax, CoreHost, CompileFail
+ * @topic Language, Syntax, CoreTest, CompileFail
  */
 
 /**
@@ -34,7 +34,7 @@ struct FDup
 /**
  * @begin invalid-struct-inheritance
  * @summary Compile-rejection form retained from legacy struct inheritance.
- * @topic Negative
+ * @topic Negative, Deferred
  */
 struct FBase
 {

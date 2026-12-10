@@ -1,6 +1,6 @@
 /**
  * @summary Verify UDataTable in-memory CSV/JSON roundtrip via UDataTableFunctionLibrary and UCurveTable evaluation without file I/O.
- * @topic Unreal, Assets, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, Assets, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Verify script-authored UPrimaryDataAsset subclasses, primary asset ID resolution, and object duplication.
- * @topic Unreal, Assets, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, Assets, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

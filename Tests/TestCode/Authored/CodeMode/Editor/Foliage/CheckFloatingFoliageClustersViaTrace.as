@@ -1,6 +1,6 @@
 /**
  * @summary Compares instanced foliage component bounds against sampled landscape terrain elevation to detect foliage clusters detached after terrain sculpting.
- * @topic CodeMode, EditorHost, Editor, Foliage, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, EditorTest, Editor, Foliage, CodeModeEditor, Status:SupportedNow, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

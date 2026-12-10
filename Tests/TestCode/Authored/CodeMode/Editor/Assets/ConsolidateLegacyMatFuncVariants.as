@@ -1,6 +1,6 @@
 /**
  * @summary Consolidates deprecated MF_Legacy_RimLight MaterialFunction variants onto the canonical MF_Core_RimLight asset via UEditorAssetSubsystem::ConsolidateAssets.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
 
 /**

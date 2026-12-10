@@ -1,6 +1,6 @@
 /**
  * @summary Pure value TSet Remove, Empty, and Reset tests.
- * @topic Containers, TSet, GameHost, Positive, JIT, RemoveAndEmpty, IsolatedEngine
+ * @topic Containers, TSet, GameTest, JIT, RemoveAndEmpty, IsolatedEngine
  */
 
 /**

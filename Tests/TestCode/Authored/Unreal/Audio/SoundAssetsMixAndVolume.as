@@ -1,6 +1,6 @@
 /**
  * @summary Headless verification of sound assets, sound mixes, and audio volume APIs.
- * @topic Unreal, Audio, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Audio, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

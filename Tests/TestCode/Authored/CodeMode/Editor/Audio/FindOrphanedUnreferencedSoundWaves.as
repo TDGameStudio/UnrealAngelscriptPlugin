@@ -1,6 +1,6 @@
 /**
  * @summary Finds orphaned SoundWave assets under /Game/Audio that have zero hard or soft package referencers.
- * @topic CodeMode, EditorHost, Editor, Audio, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
+ * @topic CodeMode, EditorTest, Editor, Audio, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
 
 /**

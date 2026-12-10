@@ -1,6 +1,6 @@
 /**
  * @summary TSoftObjectPtr construction, assignment, state predicates, and path inspection tests.
- * @topic Containers, TSoftObjectPtr, GameHost, Positive, UObject, BasicAndAccess
+ * @topic Containers, TSoftObjectPtr, GameTest, UObject, BasicAndAccess
  */
 
 /**

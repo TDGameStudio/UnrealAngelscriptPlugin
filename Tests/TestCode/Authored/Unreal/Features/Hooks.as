@@ -1,11 +1,12 @@
 /**
  * @summary Preprocessor and compilation hooks on UCLASS carriers.
- * @topic Unreal, Features, GameHost, Positive
+ * @topic Unreal, Features, GameTest
  */
 
 /**
  * @begin async-load-consumer-actor
  * @summary The consumer half of the async-load comparison: an actor that references the async provider and initialises a property from the provider multiplier. The same module must preprocess identically whether loaded synchronously.
+ * @topic Deferred
  */
 class AAsyncLoadMacroActor : AActor
 {
@@ -67,6 +68,7 @@ class UClassAnalyzeHookCarrier : UObject
 /**
  * @begin default-blueprint-access-uses-settings
  * @summary A UPROPERTY carrying no explicit access specifier inherits the default Blueprint access from project settings, while one marked BlueprintReadWrite opts out of that default. The observers construct carriers and check that.
+ * @topic Deferred
  */
 UCLASS()
 class UBlueprintAccessDefaultSpecifierCarrier : UObject
@@ -179,6 +181,7 @@ class UEditorConditionalCarrier : UObject
 /**
  * @begin explicit-context-controls-flags-and-defaults
  * @summary An explicit preprocessor context selects which of two class definitions is live: with CONTEXT_ENABLED set, only the first carrier is detected, and the one in the #else branch never exists. The observers check the live.
+ * @topic Deferred
  */
 #if CONTEXT_ENABLED
 UCLASS()
@@ -255,6 +258,7 @@ class UCompilationEventsHookMoments : UObject
 /**
  * @begin macro-detection
  * @summary Macro detection on a script class: the preprocessor records the property macro Mesh and the function macro BeginPlay. The mesh is left at its default, and the empty BeginPlay override is a no-op that does not assign it.
+ * @topic BeginPlay, Deferred
  */
 class AMacroActor : AActor
 {
@@ -287,6 +291,7 @@ class AMacroActor : AActor
 /**
  * @begin summary-available-at-existing-hook-points
  * @summary A minimal UCLASS used as a summary fixture: the preprocessor summary must count exactly one class and one property, and the PostProcessCode hook must receive non-empty code. The observers confirm the property default and.
+ * @topic Deferred
  */
 UCLASS()
 class USummaryHookCarrier : UObject

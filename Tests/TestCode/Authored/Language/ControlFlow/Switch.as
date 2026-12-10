@@ -1,6 +1,6 @@
 /**
  * @summary Integer and enum switch forms with break.
- * @topic Language, ControlFlow, CoreHost, Positive, JIT
+ * @topic Language, ControlFlow, CoreTest, JIT
  */
 
 /**

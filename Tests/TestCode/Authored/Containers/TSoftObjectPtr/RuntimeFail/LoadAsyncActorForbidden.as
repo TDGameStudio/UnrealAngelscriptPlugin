@@ -1,6 +1,6 @@
 /**
  * @summary LoadAsync of TSoftObjectPtr<AActor> throws Actor soft references cannot be loaded, stream the level in instead.
- * @topic Containers, TSoftObjectPtr, GameHost, RuntimeFail
+ * @topic Containers, TSoftObjectPtr, GameTest, RuntimeFail
  */
 
 /**

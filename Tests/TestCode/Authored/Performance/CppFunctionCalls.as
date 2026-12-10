@@ -1,6 +1,6 @@
 /**
  * @summary Performance benchmark: Bound C++ static and member function call overhead.
- * @topic Performance, GameHost, Benchmark
+ * @topic Performance, GameTest, Benchmark
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Verify FInstancedStruct and UBlueprintInstancedStructLibrary value lifecycle, equality, reset, and script struct reflection.
- * @topic Unreal, CoreUObject, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, CoreUObject, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

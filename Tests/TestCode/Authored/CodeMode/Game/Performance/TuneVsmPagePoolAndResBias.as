@@ -1,6 +1,6 @@
 /**
  * @summary Apply a reversible runtime Virtual Shadow Map GPU relief profile by adjusting resolution LOD bias and SMRT ray count CVars.
- * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:RuntimeCVar
+ * @topic CodeMode, GameTest, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:RuntimeCVar
  */
 
 /**

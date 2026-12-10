@@ -1,6 +1,6 @@
 /**
  * @summary A debugger marker probe whose getter reads a property declared only on the base class. The derived class must not redeclare Health, so the getter resolves the inherited property address.
- * @topic Debugger, GameHost, Positive
+ * @topic Debugger, GameTest
  */
 
 /**

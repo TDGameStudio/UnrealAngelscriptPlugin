@@ -24,14 +24,10 @@ namespace AuthoredContainerTests_Private
 	static void RunContainerPositive(const TCHAR* ContainerName, const TCHAR* ExtraTopic = nullptr)
 	{
 		FAngelscriptTestCaseQuery Query;
-		Query.RequiredTopics = { TEXT("Containers"), FString(ContainerName), TEXT("GameHost") };
+		Query.RequiredTopics = { TEXT("Containers"), FString(ContainerName), TEXT("GameTest") };
 		if (ExtraTopic != nullptr)
 		{
 			Query.RequiredTopics.Add(FString(ExtraTopic));
-		}
-		else
-		{
-			Query.RequiredTopics.Add(TEXT("Positive"));
 		}
 		Query.ExcludedTopics = { TEXT("CompileFail"), TEXT("RuntimeFail") };
 
@@ -43,7 +39,7 @@ namespace AuthoredContainerTests_Private
 	static void RunContainerRuntimeFail(const TCHAR* ContainerName)
 	{
 		FAngelscriptTestCaseQuery Query;
-		Query.RequiredTopics = { TEXT("Containers"), FString(ContainerName), TEXT("GameHost"), TEXT("RuntimeFail") };
+		Query.RequiredTopics = { TEXT("Containers"), FString(ContainerName), TEXT("GameTest"), TEXT("RuntimeFail") };
 
 		FHostConfig Host;
 		Host.PackagePrefix = FString::Printf(TEXT("Cont_%s"), ContainerName);
@@ -53,7 +49,7 @@ namespace AuthoredContainerTests_Private
 	static void RunContainerCompileFail(const TCHAR* ContainerName)
 	{
 		FAngelscriptTestCaseQuery Query;
-		Query.RequiredTopics = { TEXT("Containers"), FString(ContainerName), TEXT("GameHost"), TEXT("CompileFail") };
+		Query.RequiredTopics = { TEXT("Containers"), FString(ContainerName), TEXT("GameTest"), TEXT("CompileFail") };
 
 		FHostConfig Host;
 		Host.PackagePrefix = FString::Printf(TEXT("Cont_%s"), ContainerName);

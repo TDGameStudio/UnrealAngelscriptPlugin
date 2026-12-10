@@ -1,12 +1,12 @@
 /**
  * @summary FVector2D host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive
+ * @topic Unreal, CoreStructs, Vectors, GameTest
  */
 
 /**
  * @begin vector
  * @summary Observe FVector2D vector behavior.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // Expected observations:
 // Default is (0,0). Copy preserves (3,4). FVector2f
@@ -67,7 +67,7 @@ bool ObserveSurface017Nominal()
 /**
  * @begin cross-product
  * @summary 2D CrossProduct is a scalar: (1,0)x(0,1) is 1.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // Expected observations:
 
@@ -110,7 +110,7 @@ bool ObserveSizeNominal()
 /**
  * @begin size-squared
  * @summary Observe FVector2D size squared behavior.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // Expected observations:
 // SizeSquared of (3,4) is 25. Normalize of (3,0)
@@ -127,7 +127,7 @@ bool ObserveSizeSquaredNominal()
 /**
  * @begin normalize
  * @summary Distance helpers do not mutate.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // Expected observations:
 
@@ -157,7 +157,7 @@ bool ObserveDistanceNominal()
 /**
  * @begin dist-squared
  * @summary Distance helpers do not mutate.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // Expected observations:
 
@@ -170,7 +170,7 @@ bool ObserveDistSquaredNominal()
 /**
  * @begin init-from-string
  * @summary Distance helpers do not mutate.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // Expected observations:
 
@@ -225,7 +225,7 @@ bool ObserveAssignmentNominal()
 /**
  * @begin multiply-assign
  * @summary Vector *= Scale then *= Other: (2,4)
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // Inputs: (2,4), Other (1,1), Scale 2, Divisor 2,
 // 2 is (4,8); *0.5 restores (2,4). Mutates receiver.
@@ -242,7 +242,7 @@ bool ObserveMultiplyAssignNominal()
 /**
  * @begin divide-assign
  * @summary Observe FVector2D divide assign behavior.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // Inputs: (2,4), Other (1,1), Scale 2, Divisor 2,
 // 2 is (1,2); /(1,2) is (1,1). Mutates receiver.
@@ -275,7 +275,7 @@ bool ObserveAddAssignNominal()
 /**
  * @begin subtract-assign
  * @summary Vector -= Other then Text += Vector: (2,4)-(1,1) is (1,3).
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // Inputs: (2,4), Other (1,1), Scale 2, Divisor 2,
 
@@ -306,7 +306,7 @@ bool ObserveToStringNominal()
 /**
  * @begin append
  * @summary Boundary/ownership: Append copies formatted text.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 bool ObserveAppendNominal()
 {
@@ -354,7 +354,7 @@ bool ObserveSurface047Nominal()
 /**
  * @begin addition
  * @summary Expected observations: + is (3,5).
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // Expected observations: + is (3,5). Component * is (2,8). *
 // 2 is (4,8).
@@ -374,7 +374,7 @@ bool ObserveAdditionNominal()
 /**
  * @begin subtraction
  * @summary Observe FVector2D subtraction behavior.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // Expected observations: + is (3,5). Component * is (2,8). *
 // 1 are (1,3).
@@ -390,7 +390,7 @@ bool ObserveSubtractionNominal()
 /**
  * @begin vector-other-per-component
  * @summary Vector * Other is per-component: (2,4)*(1,2) is (2,8).
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // Expected observations: + is (3,5). Component * is (2,8). *
 
@@ -405,7 +405,7 @@ bool ObserveSurface011Nominal()
 /**
  * @begin FVector2D-Operators_01-vector-other-per-component
  * @summary Vector / Other is per-component: (2,4)/(2,2) is (1,2).
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // Expected observations: + is (3,5). Component * is (2,8). *
 
@@ -450,7 +450,7 @@ bool ObserveSurface014Nominal()
 /**
  * @begin index
  * @summary Vector[Index]: [0] is X, [1] is Y, write [1] mutates Y.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // Expected observations: + is (3,5). Component * is (2,8). *
 
@@ -483,7 +483,7 @@ bool ObserveEqualityNominal()
 /**
  * @begin FVector2D-Operators_02-addition
  * @summary Boundary/ownership: Equality is exact.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 bool ObserveAdditionNominal()
 {
@@ -496,7 +496,7 @@ bool ObserveAdditionNominal()
 /**
  * @begin equals
  * @summary Observe FVector2D equals behavior.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // Expected observations:
 // GetMax of (2,-8) is 2. GetAbsMax is 8. GetMin is
@@ -517,7 +517,7 @@ bool ObserveEqualsNominal()
 /**
  * @begin get-max
  * @summary below Tolerance.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // Expected observations:
 
@@ -530,7 +530,7 @@ bool ObserveGetMaxNominal()
 /**
  * @begin get-abs-max
  * @summary below Tolerance.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // Expected observations:
 
@@ -543,7 +543,7 @@ bool ObserveGetAbsMaxNominal()
 /**
  * @begin get-min
  * @summary below Tolerance.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // Expected observations:
 
@@ -556,7 +556,7 @@ bool ObserveGetMinNominal()
 /**
  * @begin get-abs
  * @summary below Tolerance.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // Expected observations:
 
@@ -570,7 +570,7 @@ bool ObserveGetAbsNominal()
 /**
  * @begin is-nearly-zero
  * @summary below Tolerance.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // Expected observations:
 
@@ -584,7 +584,7 @@ bool ObserveIsNearlyZeroNominal()
 /**
  * @begin is-zero
  * @summary below Tolerance.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // Expected observations:
 
@@ -597,7 +597,7 @@ bool ObserveIsZeroNominal()
 /**
  * @begin get-safe-normal
  * @summary below Tolerance.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // Expected observations:
 
@@ -612,7 +612,7 @@ bool ObserveGetSafeNormalNominal()
 /**
  * @begin contains-na-n
  * @summary below Tolerance.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // Expected observations:
 
@@ -627,7 +627,7 @@ bool ObserveContainsNaNNominal()
 /**
  * @begin get-sign-vector
  * @summary below Tolerance.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // Expected observations:
 
@@ -641,7 +641,7 @@ bool ObserveGetSignVectorNominal()
 /**
  * @begin get-clamped-to-max-size
  * @summary Verify FVector2D get clamped to max size behavior.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 bool ObserveGetClampedToMaxSizeNominal()
 {
@@ -655,6 +655,7 @@ bool ObserveGetClampedToMaxSizeNominal()
 /**
  * @begin container-properties
  * @summary WorldStory: BeginPlay fills the array with three axis vectors and the map with two populated entries and a zero vector.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageFVector2DContainerActor : AActor
@@ -738,7 +739,7 @@ class ACoverageFVector2DWriteActor : AActor
 /**
  * @begin vector-2-d-arithmetic-operators
  * @summary Divide a vector in place.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 UFUNCTION()
 bool OpAddNominal()
@@ -763,7 +764,7 @@ bool OpEquals_True()
 /**
  * @begin vector-2-d-construction
  * @summary Observe that the default constructor yields the zero vector.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 bool DefaultNominal()
 {
@@ -774,7 +775,7 @@ bool DefaultNominal()
 /**
  * @begin vector-2-d-dot-product
  * @summary Observe that orthogonal vectors have a zero dot product.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 bool DotProductOrthogonalNominal()
 {
@@ -785,7 +786,7 @@ bool DotProductOrthogonalNominal()
 /**
  * @begin vector-2-d-member-access
  * @summary Observe that reading X yields the expected value.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 bool GetXNominal()
 {
@@ -796,7 +797,7 @@ bool GetXNominal()
 /**
  * @begin function-default-parameters
  * @summary A defaulted vector parameter, exercised both with and without the caller supplying it. C++ executes each entrypoint and checks the value it produces, so those names are part of the contract and are kept verbatim. The.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 namespace FVector2DTest
 {
@@ -850,7 +851,7 @@ namespace FVector2DTest
 /**
  * @begin function-parameters-in
  * @summary A FVector2D passed by read-only reference, where the callee reads through the caller's value without taking a copy. C++ executes the entrypoint and checks the value it produces, so the name is part of the contract and is.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 namespace FVector2DTest
 {
@@ -896,7 +897,7 @@ namespace FVector2DTest
 /**
  * @begin function-parameters-in-out
  * @summary A FVector2D passed by mutable reference and scaled in place. C++ executes the entrypoint and checks the value written back, so the name is part of the contract and is kept verbatim. The observers cover the empty argument.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 namespace FVector2DTest
 {
@@ -945,7 +946,7 @@ namespace FVector2DTest
 /**
  * @begin function-parameters-out
  * @summary FVector2Ds written through out parameters, where the callee fills in the caller's variable. C++ executes each entrypoint and checks the values written, so those names are part of the contract and are kept verbatim. The.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 namespace FVector2DTest
 {
@@ -1012,7 +1013,7 @@ namespace FVector2DTest
 /**
  * @begin function-parameters-value
  * @summary FVector2Ds passed by value, where the callee receives its own copy. C++ executes each entrypoint and checks the value it produces, so those names are part of the contract and are kept verbatim. The observers cover the.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 namespace FVector2DTest
 {
@@ -1066,7 +1067,7 @@ namespace FVector2DTest
 /**
  * @begin function-return-values
  * @summary Vectors returned from functions: a constant, a literal and a computed sum. C++ executes each entrypoint and compares the result with the native equivalent, so those names are part of the contract and are kept verbatim.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 namespace FVector2DTest
 {

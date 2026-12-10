@@ -1,6 +1,6 @@
 /**
  * @summary Retired virtual property get/set block syntax is rejected at compile time.
- * @topic Language, Syntax, CoreHost, CompileFail
+ * @topic Language, Syntax, CoreTest, CompileFail
  */
 
 /**

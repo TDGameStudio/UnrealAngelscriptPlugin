@@ -1,6 +1,6 @@
 /**
  * @summary Interface type declarations, methods, const methods, and interface bases.
- * @topic Language, Interface, CoreHost, Positive, JIT
+ * @topic Language, Interface, CoreTest, JIT
  */
 
 /**

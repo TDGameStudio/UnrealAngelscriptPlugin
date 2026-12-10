@@ -91,7 +91,7 @@ TEST_CASE("Authored.HotReload.TopologyAndParentChains", "[Authored][HotReload][T
 	REQUIRE(EnsureCatalogActivated(ActivationError));
 
 	FAngelscriptTestCaseQuery Query;
-	Query.RequiredTopics = {TEXT("HotReload"), TEXT("GameHost")};
+	Query.RequiredTopics = {TEXT("HotReload"), TEXT("GameTest")};
 	Query.FileTagPrefix = TEXT("HotReload/");
 
 	TArray<FAngelscriptTestSourceCase> Cases;
@@ -143,8 +143,8 @@ TEST_CASE("Authored.HotReload.PositiveChains", "[Authored][HotReload][Positive]"
 	};
 
 	FAngelscriptTestCaseQuery Query;
-	Query.RequiredTopics = {TEXT("HotReload"), TEXT("GameHost"), TEXT("Positive")};
-	Query.ExcludedTopics = {TEXT("CompileFail"), TEXT("MultiModule")};
+	Query.RequiredTopics = {TEXT("HotReload"), TEXT("GameTest")};
+	Query.ExcludedTopics = {TEXT("CompileFail"), TEXT("RuntimeFail"), TEXT("MultiModule")};
 	Query.FileTagPrefix = TEXT("HotReload/");
 
 	TArray<FAngelscriptTestSourceCase> Cases;
@@ -234,7 +234,7 @@ TEST_CASE("Authored.HotReload.CompileFailChains", "[Authored][HotReload][Compile
 	};
 
 	FAngelscriptTestCaseQuery Query;
-	Query.RequiredTopics = {TEXT("HotReload"), TEXT("GameHost"), TEXT("CompileFail")};
+	Query.RequiredTopics = {TEXT("HotReload"), TEXT("GameTest"), TEXT("CompileFail")};
 	Query.FileTagPrefix = TEXT("HotReload/");
 
 	TArray<FAngelscriptTestSourceCase> Cases;

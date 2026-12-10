@@ -1,6 +1,6 @@
 /**
  * @summary Dynamic RetVal delegates returning int32, float32, bool, and UObject.
- * @topic Unreal, Features, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, Features, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

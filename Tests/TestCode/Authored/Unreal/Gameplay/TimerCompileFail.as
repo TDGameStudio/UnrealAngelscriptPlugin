@@ -1,6 +1,6 @@
 /**
  * @summary Migrated Gameplay TimerCompileFail scenarios (6 cases).
- * @topic Unreal, Gameplay, GameHost, CompileFail
+ * @topic Unreal, Gameplay, GameTest, CompileFail
  */
 
 /**

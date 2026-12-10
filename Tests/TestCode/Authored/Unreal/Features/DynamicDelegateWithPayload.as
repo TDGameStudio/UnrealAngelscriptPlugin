@@ -1,6 +1,6 @@
 /**
  * @summary FAngelscriptDelegateWithPayload bind, payload forwarding, rebind, and ExecuteIfBound.
- * @topic Unreal, Features, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, Features, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Multi-turn SessionId string/JSON scratchpad handoff and oversized log/output truncation guardrails.
- * @topic CodeMode, GameHost, Shared, CodeModeBind
+ * @topic CodeMode, GameTest, Shared, CodeModeBind
  */
 
 /**

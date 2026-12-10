@@ -1,6 +1,6 @@
 /**
  * @summary Compile-fail verification for Preprocessor UnmatchedElseCompileFail (cf_else).
- * @topic Language, Preprocessor, CoreHost, CompileFail
+ * @topic Language, Preprocessor, CoreTest, CompileFail
  */
 
 /**

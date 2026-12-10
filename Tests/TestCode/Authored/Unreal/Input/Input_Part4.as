@@ -1,11 +1,12 @@
 /**
  * @summary Input fixture suite part 4 split from Input.as.
- * @topic Unreal, Input, GameHost, Positive
+ * @topic Unreal, Input, GameTest
  */
 
 /**
  * @begin InputEvents-Queries_07-is-left-control-down
  * @summary Boundary/ownership: Queries do not mutate the navigation event.
+ * @topic Deferred
  */
 bool ObserveIsLeftControlDownNominal()
 {
@@ -17,6 +18,7 @@ bool ObserveIsLeftControlDownNominal()
 /**
  * @begin InputEvents-Queries_07-is-right-control-down
  * @summary Boundary/ownership: Queries do not mutate the navigation event.
+ * @topic Deferred
  */
 bool ObserveIsRightControlDownNominal()
 {
@@ -28,6 +30,7 @@ bool ObserveIsRightControlDownNominal()
 /**
  * @begin InputEvents-Queries_07-is-alt-down
  * @summary Boundary/ownership: Queries do not mutate the navigation event.
+ * @topic Deferred
  */
 bool ObserveIsAltDownNominal()
 {
@@ -39,6 +42,7 @@ bool ObserveIsAltDownNominal()
 /**
  * @begin InputEvents-Queries_07-is-left-alt-down
  * @summary Boundary/ownership: Queries do not mutate the navigation event.
+ * @topic Deferred
  */
 bool ObserveIsLeftAltDownNominal()
 {
@@ -50,6 +54,7 @@ bool ObserveIsLeftAltDownNominal()
 /**
  * @begin InputEvents-Queries_07-is-right-alt-down
  * @summary Boundary/ownership: Queries do not mutate the navigation event.
+ * @topic Deferred
  */
 bool ObserveIsRightAltDownNominal()
 {
@@ -61,6 +66,7 @@ bool ObserveIsRightAltDownNominal()
 /**
  * @begin InputEvents-Queries_07-is-command-down
  * @summary Boundary/ownership: Queries do not mutate the navigation event.
+ * @topic Deferred
  */
 bool ObserveIsCommandDownNominal()
 {
@@ -72,6 +78,7 @@ bool ObserveIsCommandDownNominal()
 /**
  * @begin InputEvents-Queries_07-is-left-command-down
  * @summary Boundary/ownership: Queries do not mutate the navigation event.
+ * @topic Deferred
  */
 bool ObserveIsLeftCommandDownNominal()
 {
@@ -83,6 +90,7 @@ bool ObserveIsLeftCommandDownNominal()
 /**
  * @begin InputEvents-Queries_07-is-right-command-down
  * @summary Boundary/ownership: Queries do not mutate the navigation event.
+ * @topic Deferred
  */
 bool ObserveIsRightCommandDownNominal()
 {
@@ -94,6 +102,7 @@ bool ObserveIsRightCommandDownNominal()
 /**
  * @begin InputEvents-Queries_07-get-platform-userid
  * @summary Boundary/ownership: Queries do not mutate the navigation event.
+ * @topic Deferred
  */
 bool ObserveGetPlatformUseridNominal()
 {
@@ -107,6 +116,7 @@ bool ObserveGetPlatformUseridNominal()
 /**
  * @begin InputEvents-Queries_07-get-input-device-id
  * @summary Boundary/ownership: Queries do not mutate the navigation event.
+ * @topic Deferred
  */
 bool ObserveGetInputDeviceIdNominal()
 {
@@ -120,6 +130,7 @@ bool ObserveGetInputDeviceIdNominal()
 /**
  * @begin get-navigation-type
  * @summary is a scalar, not a 2D stick vector.
+ * @topic Deferred
  */
 bool ObserveGetNavigationTypeNominal()
 {
@@ -131,6 +142,7 @@ bool ObserveGetNavigationTypeNominal()
 /**
  * @begin get-navigation-genesis
  * @summary is a scalar, not a 2D stick vector.
+ * @topic Deferred
  */
 bool ObserveGetNavigationGenesisNominal()
 {
@@ -142,6 +154,7 @@ bool ObserveGetNavigationGenesisNominal()
 /**
  * @begin get-analog-value
  * @summary is a scalar, not a 2D stick vector.
+ * @topic Deferred
  */
 bool ObserveGetAnalogValueNominal()
 {
@@ -153,6 +166,7 @@ bool ObserveGetAnalogValueNominal()
 /**
  * @begin InputEvents-Queries_08-get-platform-userid
  * @summary is a scalar, not a 2D stick vector.
+ * @topic Deferred
  */
 bool ObserveGetPlatformUseridNominal()
 {
@@ -166,6 +180,7 @@ bool ObserveGetPlatformUseridNominal()
 /**
  * @begin InputEvents-Queries_08-get-input-device-id
  * @summary is a scalar, not a 2D stick vector.
+ * @topic Deferred
  */
 bool ObserveGetInputDeviceIdNominal()
 {
@@ -179,6 +194,7 @@ bool ObserveGetInputDeviceIdNominal()
 /**
  * @begin InputEvents-Queries_08-get-key
  * @summary is a scalar, not a 2D stick vector.
+ * @topic Deferred
  */
 bool ObserveGetKeyNominal()
 {
@@ -190,6 +206,7 @@ bool ObserveGetKeyNominal()
 /**
  * @begin InputEvents-Queries_08-get-key-code
  * @summary is a scalar, not a 2D stick vector.
+ * @topic Deferred
  */
 bool ObserveGetKeyCodeNominal()
 {
@@ -201,6 +218,7 @@ bool ObserveGetKeyCodeNominal()
 /**
  * @begin get-cause
  * @summary is a scalar, not a 2D stick vector.
+ * @topic Deferred
  */
 bool ObserveGetCauseNominal()
 {
@@ -212,6 +230,7 @@ bool ObserveGetCauseNominal()
 /**
  * @begin get-user
  * @summary is a scalar, not a 2D stick vector.
+ * @topic Deferred
  */
 bool ObserveGetUserNominal()
 {
@@ -223,6 +242,7 @@ bool ObserveGetUserNominal()
 /**
  * @begin InputEvents-Queries_08-is-repeat
  * @summary is a scalar, not a 2D stick vector.
+ * @topic Deferred
  */
 bool ObserveIsRepeatNominal()
 {
@@ -234,6 +254,7 @@ bool ObserveIsRepeatNominal()
 /**
  * @begin InputEvents-Queries_09-is-shift-down
  * @summary Boundary/ownership: Queries do not mutate the character event.
+ * @topic Deferred
  */
 bool ObserveIsShiftDownNominal()
 {
@@ -245,6 +266,7 @@ bool ObserveIsShiftDownNominal()
 /**
  * @begin InputEvents-Queries_09-is-left-shift-down
  * @summary Boundary/ownership: Queries do not mutate the character event.
+ * @topic Deferred
  */
 bool ObserveIsLeftShiftDownNominal()
 {
@@ -256,6 +278,7 @@ bool ObserveIsLeftShiftDownNominal()
 /**
  * @begin InputEvents-Queries_09-is-right-shift-down
  * @summary Boundary/ownership: Queries do not mutate the character event.
+ * @topic Deferred
  */
 bool ObserveIsRightShiftDownNominal()
 {
@@ -267,6 +290,7 @@ bool ObserveIsRightShiftDownNominal()
 /**
  * @begin InputEvents-Queries_09-is-control-down
  * @summary Boundary/ownership: Queries do not mutate the character event.
+ * @topic Deferred
  */
 bool ObserveIsControlDownNominal()
 {
@@ -278,6 +302,7 @@ bool ObserveIsControlDownNominal()
 /**
  * @begin InputEvents-Queries_09-is-left-control-down
  * @summary Boundary/ownership: Queries do not mutate the character event.
+ * @topic Deferred
  */
 bool ObserveIsLeftControlDownNominal()
 {
@@ -289,6 +314,7 @@ bool ObserveIsLeftControlDownNominal()
 /**
  * @begin InputEvents-Queries_09-is-right-control-down
  * @summary Boundary/ownership: Queries do not mutate the character event.
+ * @topic Deferred
  */
 bool ObserveIsRightControlDownNominal()
 {
@@ -300,6 +326,7 @@ bool ObserveIsRightControlDownNominal()
 /**
  * @begin InputEvents-Queries_09-is-alt-down
  * @summary Boundary/ownership: Queries do not mutate the character event.
+ * @topic Deferred
  */
 bool ObserveIsAltDownNominal()
 {
@@ -311,6 +338,7 @@ bool ObserveIsAltDownNominal()
 /**
  * @begin InputEvents-Queries_09-is-left-alt-down
  * @summary Boundary/ownership: Queries do not mutate the character event.
+ * @topic Deferred
  */
 bool ObserveIsLeftAltDownNominal()
 {
@@ -322,6 +350,7 @@ bool ObserveIsLeftAltDownNominal()
 /**
  * @begin InputEvents-Queries_09-is-right-alt-down
  * @summary Boundary/ownership: Queries do not mutate the character event.
+ * @topic Deferred
  */
 bool ObserveIsRightAltDownNominal()
 {
@@ -333,6 +362,7 @@ bool ObserveIsRightAltDownNominal()
 /**
  * @begin InputEvents-Queries_09-is-command-down
  * @summary Boundary/ownership: Queries do not mutate the character event.
+ * @topic Deferred
  */
 bool ObserveIsCommandDownNominal()
 {
@@ -344,6 +374,7 @@ bool ObserveIsCommandDownNominal()
 /**
  * @begin InputEvents-Queries_10-is-left-command-down
  * @summary Verify Input InputEvents Queries 10 is left command down behavior.
+ * @topic Deferred
  */
 bool ObserveIsLeftCommandDownNominal()
 {
@@ -355,6 +386,7 @@ bool ObserveIsLeftCommandDownNominal()
 /**
  * @begin InputEvents-Queries_10-is-right-command-down
  * @summary Verify Input InputEvents Queries 10 is right command down behavior.
+ * @topic Deferred
  */
 bool ObserveIsRightCommandDownNominal()
 {
@@ -366,6 +398,7 @@ bool ObserveIsRightCommandDownNominal()
 /**
  * @begin InputEvents-Queries_10-get-platform-userid
  * @summary Verify Input InputEvents Queries 10 get platform userid behavior.
+ * @topic Deferred
  */
 bool ObserveGetPlatformUseridNominal()
 {
@@ -379,6 +412,7 @@ bool ObserveGetPlatformUseridNominal()
 /**
  * @begin InputEvents-Queries_10-get-input-device-id
  * @summary Verify Input InputEvents Queries 10 get input device id behavior.
+ * @topic Deferred
  */
 bool ObserveGetInputDeviceIdNominal()
 {
@@ -392,6 +426,7 @@ bool ObserveGetInputDeviceIdNominal()
 /**
  * @begin InputEvents-Queries_10-get-character
  * @summary Verify Input InputEvents Queries 10 get character behavior.
+ * @topic Deferred
  */
 bool ObserveGetCharacterNominal()
 {
@@ -403,6 +438,7 @@ bool ObserveGetCharacterNominal()
 /**
  * @begin get-string
  * @summary Verify Input get string behavior.
+ * @topic Deferred
  */
 bool ObserveGetStringNominal()
 {
@@ -414,6 +450,7 @@ bool ObserveGetStringNominal()
 /**
  * @begin should-fire-delegates-in-editor
  * @summary mutate bindings.
+ * @topic Deferred
  */
 // component
 
@@ -436,6 +473,7 @@ bool ObserveShouldFireDelegatesInEditorNominal(UEnhancedInputComponent Component
 /**
  * @begin set-should-fire-delegates-in-editor
  * @summary object; clears do not destroy the host.
+ * @topic Deferred
  */
 UCLASS()
 class UTSEnhancedInputMutationHost : UObject
@@ -462,6 +500,7 @@ bool ObserveSetShouldFireDelegatesInEditorNominal(UEnhancedInputComponent Compon
 /**
  * @begin clear-action-event-bindings
  * @summary object; clears do not destroy the host.
+ * @topic Deferred
  */
 UCLASS()
 class UTSEnhancedInputMutationHost : UObject
@@ -495,6 +534,7 @@ bool ObserveClearActionEventBindingsNominal(UEnhancedInputComponent Component)
 /**
  * @begin clear-action-value-bindings
  * @summary object; clears do not destroy the host.
+ * @topic Deferred
  */
 UCLASS()
 class UTSEnhancedInputMutationHost : UObject
@@ -526,6 +566,7 @@ bool ObserveClearActionValueBindingsNominal(UEnhancedInputComponent Component)
 /**
  * @begin clear-debug-key-bindings
  * @summary object; clears do not destroy the host.
+ * @topic Deferred
  */
 UCLASS()
 class UTSEnhancedInputMutationHost : UObject
@@ -554,6 +595,7 @@ bool ObserveClearDebugKeyBindingsNominal(UEnhancedInputComponent Component)
 /**
  * @begin clear-action-bindings
  * @summary object; clears do not destroy the host.
+ * @topic Deferred
  */
 UCLASS()
 class UTSEnhancedInputMutationHost : UObject
@@ -588,6 +630,7 @@ bool ObserveClearActionBindingsNominal(UEnhancedInputComponent Component)
 /**
  * @begin clear-bindings-for-object
  * @summary object; clears do not destroy the host.
+ * @topic Deferred
  */
 UCLASS()
 class UTSEnhancedInputMutationHost : UObject
@@ -624,6 +667,7 @@ bool ObserveClearBindingsForObjectNominal(UEnhancedInputComponent Component)
 /**
  * @begin remove-action-event-binding
  * @summary object; clears do not destroy the host.
+ * @topic Deferred
  */
 UCLASS()
 class UTSEnhancedInputMutationHost : UObject
@@ -655,6 +699,7 @@ bool ObserveRemoveActionEventBindingNominal(UEnhancedInputComponent Component)
 /**
  * @begin remove-debug-key-binding
  * @summary object; clears do not destroy the host.
+ * @topic Deferred
  */
 UCLASS()
 class UTSEnhancedInputMutationHost : UObject
@@ -680,6 +725,7 @@ bool ObserveRemoveDebugKeyBindingNominal(UEnhancedInputComponent Component)
 /**
  * @begin remove-action-value-binding
  * @summary object; clears do not destroy the host.
+ * @topic Deferred
  */
 UCLASS()
 class UTSEnhancedInputMutationHost : UObject
@@ -708,6 +754,7 @@ bool ObserveRemoveActionValueBindingNominal(UEnhancedInputComponent Component)
 /**
  * @begin remove-binding-by-handle
  * @summary object; clears do not destroy the host.
+ * @topic Deferred
  */
 UCLASS()
 class UTSEnhancedInputMutationHost : UObject
@@ -740,6 +787,7 @@ bool ObserveRemoveBindingByHandleNominal(UEnhancedInputComponent Component)
 /**
  * @begin remove-binding
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 UCLASS()
 class UTSEnhancedInputBindHost : UObject
@@ -799,6 +847,7 @@ bool ObserveRemoveBindingNominal(UEnhancedInputComponent Component)
 /**
  * @begin bind-action
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 UCLASS()
 class UTSEnhancedInputBindHost : UObject
@@ -836,6 +885,7 @@ bool ObserveBindActionNominal(UEnhancedInputComponent Component)
 /**
  * @begin bind-action-value
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 UCLASS()
 class UTSEnhancedInputBindHost : UObject
@@ -870,6 +920,7 @@ bool ObserveBindActionValueNominal(UEnhancedInputComponent Component)
 /**
  * @begin bind-debug-key
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 UCLASS()
 class UTSEnhancedInputBindHost : UObject
@@ -901,6 +952,7 @@ bool ObserveBindDebugKeyNominal(UEnhancedInputComponent Component)
 /**
  * @begin has-bindings
  * @summary HasBindings does not mutate the component.
+ * @topic Deferred
  */
 UCLASS()
 class UTSEnhancedInputQueryHost : UObject
@@ -932,6 +984,7 @@ bool ObserveHasBindingsNominal(UEnhancedInputComponent Component)
 /**
  * @begin get-bound-action-value
  * @summary HasBindings does not mutate the component.
+ * @topic Deferred
  */
 UCLASS()
 class UTSEnhancedInputQueryHost : UObject
@@ -966,6 +1019,7 @@ bool ObserveGetBoundActionValueNominal(UEnhancedInputComponent Component)
 /**
  * @begin mapping
  * @summary failure.
+ * @topic Deferred
  */
 bool ObserveMappingNominal()
 {
@@ -987,6 +1041,7 @@ bool ObserveMappingNominal()
 /**
  * @begin map-key
  * @summary failure.
+ * @topic Deferred
  */
 bool ObserveMapKeyNominal()
 {
@@ -1020,6 +1075,7 @@ bool ObserveMapKeyNominal()
 /**
  * @begin unmap-key
  * @summary failure.
+ * @topic Deferred
  */
 bool ObserveUnmapKeyNominal()
 {
@@ -1046,6 +1102,7 @@ bool ObserveUnmapKeyNominal()
 /**
  * @begin unmap-all-keys-from-action
  * @summary failure.
+ * @topic Deferred
  */
 bool ObserveUnmapAllKeysFromActionNominal()
 {

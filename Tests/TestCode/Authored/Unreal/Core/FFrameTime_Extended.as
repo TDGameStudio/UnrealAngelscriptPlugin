@@ -1,6 +1,6 @@
 /**
  * @summary Extended FFrameTime host API coverage.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, TimeAndGuid, GameTest, JIT
  */
 
 /**
@@ -17,6 +17,7 @@ bool TestFrameTimeRounding()
 /**
  * @begin frame-time-decimal
  * @summary Verify FFrameTime AsDecimal and FromDecimal conversions.
+ * @topic Deferred
  */
 bool TestFrameTimeDecimal()
 {
@@ -28,6 +29,7 @@ bool TestFrameTimeDecimal()
 /**
  * @begin frame-time-rate-conversion
  * @summary Verify FFrameRate AsSeconds and AsInterval calculations.
+ * @topic Deferred
  */
 bool TestFrameRateSeconds()
 {

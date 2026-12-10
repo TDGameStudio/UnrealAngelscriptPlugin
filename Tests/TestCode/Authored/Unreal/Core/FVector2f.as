@@ -1,6 +1,6 @@
 /**
  * @summary FVector2f host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, Vectors, GameTest, JIT
  */
 
 /**
@@ -24,6 +24,7 @@ bool ObserveSurface001Nominal()
 /**
  * @begin fvector2f-constructors-copy-fvector3f
  * @summary FVector2f constructors: copy, FVector3f (drops Z), FVector2D.
+ * @topic Deferred
  */
 // Expected observations:
 
@@ -71,6 +72,7 @@ bool ObserveSurface008Nominal()
 /**
  * @begin cross-product
  * @summary 2D CrossProduct is a scalar: (1,0)x(0,1) is 1.
+ * @topic Deferred
  */
 // Expected observations:
 
@@ -85,6 +87,7 @@ bool ObserveCrossProductNominal()
 /**
  * @begin dot-product
  * @summary DotProduct: orthogonal axes are 0.
+ * @topic Deferred
  */
 // Expected observations:
 
@@ -99,6 +102,7 @@ bool ObserveDotProductNominal()
 /**
  * @begin size
  * @summary Observe FVector2f size behavior.
+ * @topic Deferred
  */
 // Expected observations:
 // Size of (3,4) is 5. SizeSquared is 25. Normalize of
@@ -115,6 +119,7 @@ bool ObserveSizeNominal()
 /**
  * @begin size-squared
  * @summary Components are float32.
+ * @topic Deferred
  */
 // Expected observations:
 
@@ -127,6 +132,7 @@ bool ObserveSizeSquaredNominal()
 /**
  * @begin normalize
  * @summary Components are float32.
+ * @topic Deferred
  */
 // Expected observations:
 
@@ -143,6 +149,7 @@ bool ObserveNormalizeNominal()
 /**
  * @begin distance
  * @summary Components are float32.
+ * @topic Deferred
  */
 // Expected observations:
 
@@ -156,6 +163,7 @@ bool ObserveDistanceNominal()
 /**
  * @begin dist-squared
  * @summary Components are float32.
+ * @topic Deferred
  */
 // Expected observations:
 
@@ -168,6 +176,7 @@ bool ObserveDistSquaredNominal()
 /**
  * @begin init-from-string
  * @summary Components are float32.
+ * @topic Deferred
  */
 // Expected observations:
 
@@ -184,6 +193,7 @@ bool ObserveInitFromStringNominal()
 /**
  * @begin assignment
  * @summary + is (3,5).
+ * @topic Deferred
  */
 // + is (3,5). Component * is (2,8). *
 // 2 is (4,8). / 2 is (1,2). Negation
@@ -224,6 +234,7 @@ bool ObserveAssignmentNominal()
 /**
  * @begin multiply-assign
  * @summary float32.
+ * @topic Deferred
  */
 bool ObserveMultiplyAssignNominal()
 {
@@ -238,6 +249,7 @@ bool ObserveMultiplyAssignNominal()
 /**
  * @begin divide-assign
  * @summary float32.
+ * @topic Deferred
  */
 bool ObserveDivideAssignNominal()
 {
@@ -253,6 +265,7 @@ bool ObserveDivideAssignNominal()
 /**
  * @begin add-assign
  * @summary float32.
+ * @topic Deferred
  */
 bool ObserveAddAssignNominal()
 {
@@ -266,6 +279,7 @@ bool ObserveAddAssignNominal()
 /**
  * @begin subtract-assign
  * @summary float32.
+ * @topic Deferred
  */
 bool ObserveSubtractAssignNominal()
 {
@@ -278,6 +292,7 @@ bool ObserveSubtractAssignNominal()
 /**
  * @begin to-direction-and-length
  * @summary produce a zero direction rather than an exception.
+ * @topic Deferred
  */
 bool ObserveToDirectionAndLengthNominal()
 {
@@ -295,6 +310,7 @@ bool ObserveToDirectionAndLengthNominal()
 /**
  * @begin inputs-each-published-constant
  * @summary Observe FVector2f inputs each published constant behavior.
+ * @topic Deferred
  */
 // Inputs: Each published constant
 // compared against (0,0) and (1,1).
@@ -310,6 +326,7 @@ bool ObserveSurface048Nominal()
 /**
  * @begin container-api
  * @summary Observe the container API.
+ * @topic Deferred
  */
 // Inputs: Each published constant
 // FVector2f::UnitVector is (1,1). Shared constant, not a factory.
@@ -322,6 +339,7 @@ bool ObserveSurface049Nominal()
 /**
  * @begin index
  * @summary Boundary/ownership: Index 0/1 are X/Y.
+ * @topic Deferred
  */
 bool ObserveIndexNominal()
 {
@@ -349,6 +367,7 @@ bool ObserveEqualityNominal()
 /**
  * @begin equals
  * @summary Observe FVector2f equals behavior.
+ * @topic Deferred
  */
 // Expected observations:
 // GetMax of (2,-8) is 2. GetAbsMax is 8. GetMin is
@@ -369,6 +388,7 @@ bool ObserveEqualsNominal()
 /**
  * @begin get-max
  * @summary uses __SMALL_NUMBER_flt.
+ * @topic Deferred
  */
 // Expected observations:
 
@@ -381,6 +401,7 @@ bool ObserveGetMaxNominal()
 /**
  * @begin get-abs-max
  * @summary uses __SMALL_NUMBER_flt.
+ * @topic Deferred
  */
 // Expected observations:
 
@@ -393,6 +414,7 @@ bool ObserveGetAbsMaxNominal()
 /**
  * @begin get-min
  * @summary uses __SMALL_NUMBER_flt.
+ * @topic Deferred
  */
 // Expected observations:
 
@@ -405,6 +427,7 @@ bool ObserveGetMinNominal()
 /**
  * @begin get-abs
  * @summary uses __SMALL_NUMBER_flt.
+ * @topic Deferred
  */
 // Expected observations:
 
@@ -418,6 +441,7 @@ bool ObserveGetAbsNominal()
 /**
  * @begin is-nearly-zero
  * @summary uses __SMALL_NUMBER_flt.
+ * @topic Deferred
  */
 // Expected observations:
 
@@ -431,6 +455,7 @@ bool ObserveIsNearlyZeroNominal()
 /**
  * @begin is-zero
  * @summary uses __SMALL_NUMBER_flt.
+ * @topic Deferred
  */
 // Expected observations:
 
@@ -443,6 +468,7 @@ bool ObserveIsZeroNominal()
 /**
  * @begin get-safe-normal
  * @summary uses __SMALL_NUMBER_flt.
+ * @topic Deferred
  */
 // Expected observations:
 
@@ -457,6 +483,7 @@ bool ObserveGetSafeNormalNominal()
 /**
  * @begin contains-na-n
  * @summary uses __SMALL_NUMBER_flt.
+ * @topic Deferred
  */
 // Expected observations:
 
@@ -471,6 +498,7 @@ bool ObserveContainsNaNNominal()
 /**
  * @begin get-sign-vector
  * @summary uses __SMALL_NUMBER_flt.
+ * @topic Deferred
  */
 // Expected observations:
 
@@ -484,6 +512,7 @@ bool ObserveGetSignVectorNominal()
 /**
  * @begin get-clamped-to-max-size
  * @summary Verify FVector2f get clamped to max size behavior.
+ * @topic Deferred
  */
 bool ObserveGetClampedToMaxSizeNominal()
 {

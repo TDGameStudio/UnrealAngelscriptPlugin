@@ -1,11 +1,12 @@
 /**
  * @summary Named argument calls with mixed positional order.
- * @topic Language, Syntax, CoreHost, Positive, JIT
+ * @topic Language, Syntax, JIT
  */
 
 /**
  * @begin named-arguments
  * @summary A call that names later arguments and keeps one positional.
+ * @topic CoreTest
  */
 int Mix(int First, int Second, int Third)
 {
@@ -21,6 +22,7 @@ int NamedPartial()
 /**
  * @begin named-arguments-all-named
  * @summary A call that names every argument.
+ * @topic RuntimeTest, Deferred
  */
 int Combine(int Left, int Right)
 {
@@ -36,6 +38,7 @@ int CallNamed()
 /**
  * @begin named-arguments-trailing-only
  * @summary A call that names only the trailing argument.
+ * @topic RuntimeTest, Deferred
  */
 int Combine(int Left, int Right)
 {
@@ -51,6 +54,7 @@ int CallPartial()
 /**
  * @begin named-arguments-mixed-positional-then-named
  * @summary A call that keeps a leading positional then names the rest.
+ * @topic CoreTest
  */
 int Mix(int First, int Second, int Third)
 {
@@ -66,6 +70,7 @@ int CallMixed()
 /**
  * @begin named-arguments-default-skipped
  * @summary A named later argument skips a defaulted middle parameter.
+ * @topic CoreTest
  */
 int Mix(int First, int Second = 2, int Third = 3)
 {

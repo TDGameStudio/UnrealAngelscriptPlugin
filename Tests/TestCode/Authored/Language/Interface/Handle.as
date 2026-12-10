@@ -1,11 +1,12 @@
 /**
  * @summary Interface handles, class-to-interface assignment, nullptr, and Cast.
- * @topic Language, Interface, CoreHost, Positive, JIT
+ * @topic Language, Interface, JIT
  */
 
 /**
  * @begin interface-handle-local
  * @summary A local variable typed as an interface handle.
+ * @topic CoreTest
  */
 interface INamed
 {
@@ -21,6 +22,7 @@ void Use()
 /**
  * @begin class-to-interface-handle
  * @summary A class handle assigns to an interface handle of an implemented type.
+ * @topic CoreTest
  */
 interface INamed
 {
@@ -44,6 +46,7 @@ void Use(APerson@ Object)
 /**
  * @begin interface-handle-null
  * @summary An interface handle may be initialized with nullptr.
+ * @topic CoreTest
  */
 interface INamed
 {
@@ -59,6 +62,7 @@ void Use()
 /**
  * @begin cast-to-interface-handle
  * @summary Cast converts a class handle to an interface handle.
+ * @topic RuntimeTest, Deferred
  */
 interface INamed
 {

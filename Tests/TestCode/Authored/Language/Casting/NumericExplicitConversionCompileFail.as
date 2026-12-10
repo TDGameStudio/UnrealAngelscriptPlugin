@@ -1,6 +1,6 @@
 /**
  * @summary Explicit numeric casts that must not compile.
- * @topic Language, Casting, CoreHost, CompileFail
+ * @topic Language, Casting, CoreTest, CompileFail
  */
 
 /**

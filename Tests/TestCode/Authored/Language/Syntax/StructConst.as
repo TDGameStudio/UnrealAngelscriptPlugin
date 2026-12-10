@@ -1,6 +1,6 @@
 /**
  * @summary Const methods on structs.
- * @topic Language, Syntax, CoreHost, Positive, JIT
+ * @topic Language, Syntax, CoreTest, JIT
  */
 
 /**

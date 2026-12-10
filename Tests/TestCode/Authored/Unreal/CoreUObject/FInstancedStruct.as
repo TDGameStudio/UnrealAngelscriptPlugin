@@ -1,11 +1,12 @@
 /**
  * @summary FInstancedStruct host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreUObject, GameHost, Positive
+ * @topic Unreal, CoreUObject, GameTest
  */
 
 /**
  * @begin parameter
  * @summary storage.
+ * @topic Deferred
  */
 //
 
@@ -29,6 +30,7 @@ bool ObserveParameterNominal()
 /**
  * @begin initialize-as
  * @summary storage.
+ * @topic Deferred
  */
 //
 
@@ -85,6 +87,7 @@ bool ObserveResetNominal()
 /**
  * @begin make
  * @summary The source payload remains an independent local.
+ * @topic Deferred
  */
 USTRUCT()
 struct FTSInstancedStructMakePayload
@@ -143,6 +146,7 @@ bool ObserveEqualityNominal()
 /**
  * @begin get
  * @summary Verify FInstancedStruct get behavior.
+ * @topic Deferred
  */
 USTRUCT()
 struct FTSInstancedStructQueryPayload
@@ -177,6 +181,7 @@ bool ObserveGetNominal()
 /**
  * @begin get-mutable
  * @summary Verify FInstancedStruct get mutable behavior.
+ * @topic Deferred
  */
 USTRUCT()
 struct FTSInstancedStructQueryPayload

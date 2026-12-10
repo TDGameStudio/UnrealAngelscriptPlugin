@@ -1,6 +1,6 @@
 /**
  * @summary Audits Source Control file states for all currently selected Content Browser assets, classifying checked-out, locked, out-of-date, and untracked files.
- * @topic CodeMode, EditorHost, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
+ * @topic CodeMode, EditorTest, Editor, Changelist, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:EditorWorkflow
  */
 
 /**

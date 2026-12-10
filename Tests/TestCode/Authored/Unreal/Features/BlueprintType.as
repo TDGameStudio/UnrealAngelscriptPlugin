@@ -1,11 +1,12 @@
 /**
  * @summary BlueprintType host API observes merged from Bindings leftovers.
- * @topic Unreal, Features, GameHost, Positive
+ * @topic Unreal, Features, GameTest
  */
 
 /**
  * @begin ownership-script-owned-uobject
  * @summary Ownership: script-owned UObject handle.
+ * @topic Deferred
  */
 // TSubclassOf<T> Value;
 
@@ -23,6 +24,7 @@ bool ObserveSurface001Nominal()
 /**
  * @begin container-api
  * @summary Observe the container API.
+ * @topic Deferred
  */
 // TSubclassOf<T> Value;
 // Oracle: Get() identity equals StaticClass().
@@ -38,6 +40,7 @@ bool ObserveSurface003Nominal()
 /**
  * @begin ownership-property-storage-script
  * @summary Ownership: property storage on the script object.
+ * @topic Deferred
  */
 // TSubclassOf<T> Value;
 
@@ -58,6 +61,7 @@ bool ObserveSurface004Nominal()
 /**
  * @begin ownership-call-borrows-object
  * @summary Ownership: call borrows Object.
+ * @topic Deferred
  */
 // TSubclassOf<T> Value;
 
@@ -76,6 +80,7 @@ bool ObserveSurface005Nominal()
 /**
  * @begin ownership-borrowed-uclass-handle
  * @summary Ownership: borrowed UClass handle.
+ * @topic Deferred
  */
 // TSubclassOf<T> Value;
 
@@ -120,6 +125,7 @@ bool ObserveValueNominal()
 /**
  * @begin BlueprintType-Behavior_01-container-api
  * @summary Observe the container API.
+ * @topic Deferred
  */
 // TSubclassOf<T> Value;
 // Oracle: Get() is null for both.
@@ -137,6 +143,7 @@ bool ObserveSurface022Nominal()
 /**
  * @begin BlueprintType-Behavior_02-container-api
  * @summary Observe the container API.
+ * @topic Deferred
  */
 // TObjectPtr<T> Value(T Object);
 // TWeakObjectPtr<T> Value;
@@ -177,6 +184,7 @@ bool ObserveValueNominal()
 /**
  * @begin ownership-weak-wrapper-does
  * @summary Ownership: weak wrapper does not keep the object alive.
+ * @topic Deferred
  */
 //
 
@@ -212,6 +220,7 @@ bool ObserveSurface032Nominal()
 /**
  * @begin assignment
  * @summary Verify BlueprintType assignment behavior.
+ * @topic Deferred
  */
 bool ObserveAssignmentNominal()
 {
@@ -280,6 +289,7 @@ bool ObserveAssignmentNominal()
 /**
  * @begin set
  * @summary Observe BlueprintType set behavior.
+ * @topic Deferred
  */
 // Expected observations:
 // After Set(APawn) Get() identity is APawn. A second
@@ -323,6 +333,7 @@ bool ObserveStaticClassNominal()
 /**
  * @begin inputs-aactor-staticclass
  * @summary Inputs: AActor::StaticClass()
+ * @topic Deferred
  */
 // then GetName().
 // Oracle: class name is "Actor".
@@ -342,6 +353,7 @@ bool ObserveSurface006Nominal()
 /**
  * @begin equality
  * @summary are value-returning and do not mutate either operand.
+ * @topic Deferred
  */
 bool ObserveEqualityNominal()
 {
@@ -388,6 +400,7 @@ bool ObserveEqualityNominal()
 /**
  * @begin get
  * @summary Observe BlueprintType get behavior.
+ * @topic Deferred
  */
 // Expected observations:
 // Empty Get() is null and IsValid() is false. Pawn
@@ -439,6 +452,7 @@ bool ObserveGetNominal()
 /**
  * @begin is-valid
  * @summary incompatible UClass is the expected-failure path.
+ * @topic Deferred
  */
 // Expected observations:
 
@@ -502,6 +516,7 @@ bool ObserveGetDefaultObjectNominal()
 /**
  * @begin is-stale
  * @summary incompatible UClass is the expected-failure path.
+ * @topic Deferred
  */
 // Expected observations:
 
@@ -523,6 +538,7 @@ bool ObserveIsStaleNominal()
 /**
  * @begin is-explicitly-null
  * @summary incompatible UClass is the expected-failure path.
+ * @topic Deferred
  */
 // Expected observations:
 

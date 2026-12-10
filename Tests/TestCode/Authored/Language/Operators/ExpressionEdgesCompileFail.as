@@ -1,6 +1,6 @@
 /**
  * @summary Compile-fail cases for ExpressionEdges.
- * @topic Language, Operators, CoreHost, CompileFail
+ * @topic Language, Operators, CoreTest, CompileFail
  */
 
 /**

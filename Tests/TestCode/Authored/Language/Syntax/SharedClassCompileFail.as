@@ -1,6 +1,6 @@
 /**
  * @summary Retired shared class modifier is rejected at compile time.
- * @topic Language, Syntax, CoreHost, CompileFail
+ * @topic Language, Syntax, CoreTest, CompileFail
  */
 
 /**

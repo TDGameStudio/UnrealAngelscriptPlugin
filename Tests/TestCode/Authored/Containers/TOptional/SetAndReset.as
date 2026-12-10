@@ -1,6 +1,6 @@
 /**
  * @summary Pure value TOptional Set, Reset, and IsSet tests.
- * @topic Containers, TOptional, GameHost, Positive, JIT, IsolatedEngine, SetAndReset
+ * @topic Containers, TOptional, GameTest, JIT, IsolatedEngine, SetAndReset
  */
 
 /**

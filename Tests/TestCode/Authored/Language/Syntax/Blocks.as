@@ -1,6 +1,6 @@
 /**
  * @summary Nested blocks, chained addition, and short-circuit skip forms.
- * @topic Language, Syntax, CoreHost, Positive, JIT
+ * @topic Language, Syntax, CoreTest, JIT
  */
 
 /**

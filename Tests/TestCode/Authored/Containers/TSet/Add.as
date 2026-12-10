@@ -1,6 +1,6 @@
 /**
  * @summary Pure value TSet Add, duplicate rejection, and Append tests.
- * @topic Containers, TSet, GameHost, Positive, JIT, Add, IsolatedEngine
+ * @topic Containers, TSet, GameTest, JIT, Add, IsolatedEngine
  */
 
 /**

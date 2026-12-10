@@ -1,11 +1,12 @@
 /**
  * @summary UPoseableMeshComponent host API observes merged from Bindings leftovers.
- * @topic Unreal, Animation, GameHost, Positive
+ * @topic Unreal, Animation, GameTest
  */
 
 /**
  * @begin allocate-transform-data
  * @summary rebuilds component-space bones from that storage.
+ * @topic Deferred
  */
 bool ObserveAllocateTransformDataNominal(UPoseableMeshComponent Component)
 {
@@ -22,6 +23,7 @@ bool ObserveAllocateTransformDataNominal(UPoseableMeshComponent Component)
 /**
  * @begin refresh-bone-transforms
  * @summary rebuilds component-space bones from that storage.
+ * @topic Deferred
  */
 bool ObserveRefreshBoneTransformsNominal(UPoseableMeshComponent Component)
 {

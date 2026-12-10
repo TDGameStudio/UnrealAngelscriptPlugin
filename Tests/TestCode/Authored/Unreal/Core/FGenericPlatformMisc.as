@@ -1,11 +1,12 @@
 /**
  * @summary FGenericPlatformMisc host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive
+ * @topic Unreal, CoreStructs, PlatformAndIO, GameTest
  */
 
 /**
  * @begin request-exit
  * @summary Observe FGenericPlatformMisc request exit behavior.
+ * @topic Deferred
  */
 // Expected
 // observations: RequestExit(false) returns to the caller. The

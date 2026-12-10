@@ -1,6 +1,6 @@
 /**
  * @summary Compile-fail diagnostics for delegate payload errors and anonymous function rejection.
- * @topic Language, Delegate, CoreHost, CompileFail
+ * @topic Language, Delegate, CoreTest, CompileFail
  */
 
 /**

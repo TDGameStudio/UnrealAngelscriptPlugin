@@ -1,11 +1,12 @@
 /**
  * @summary Migrated Features DelegatesPositive scenarios (104 cases).
- * @topic Unreal, Features, GameHost, Positive
+ * @topic Unreal, Features, GameTest
  */
 
 /**
  * @begin add-u-function
  * @summary AddUFunction binds a named handler onto a multicast event. The event starts unbound, becomes bound after Setup, and binding on one actor leaves another unbound.
+ * @topic Deferred
  */
 // A multicast event that reports an integer change.
 event void FOnChangedBind(int Val);
@@ -78,6 +79,7 @@ namespace DelegatesTest
 /**
  * @begin bind-to-non-existent-function
  * @summary BindUFunction is a runtime dynamic bind and does not validate the function name at compile time. C++ compile-fail is DISABLED (#as-engine-behavior); this program compiles. Setup is kept as declared and is not invoked.
+ * @topic Deferred
  */
 // A parameterless void unicast bound to a missing handler name.
 delegate void FOnActionBadFunc();
@@ -135,6 +137,7 @@ namespace DelegatesTest
 /**
  * @begin bind-u-function
  * @summary BindUFunction binds a named handler onto a unicast delegate. The delegate starts unbound, becomes bound after Setup, and binding on one actor leaves another unbound.
+ * @topic Deferred
  */
 // A parameterless void unicast.
 delegate void FOnActionBind();
@@ -206,6 +209,7 @@ namespace DelegatesTest
 /**
  * @begin broadcast
  * @summary Broadcast(42) on a multicast event. The event starts unbound; Fire on an unbound event is a no-op; Broadcast(0) is the zero boundary; two instances stay independent.
+ * @topic Deferred
  */
 // A multicast event that reports an integer value.
 event void FOnChangedBroadcast(int Val);
@@ -272,6 +276,7 @@ namespace DelegatesTest
 /**
  * @begin delegate-declaration-parsed
  * @summary The preprocessor records event and delegate descriptors. Entry returns 7 so the module is executable; both declared types start unbound.
+ * @topic Deferred
  */
 // A multicast event that reports a new health value.
 event void FOnHealthChanged(float NewHealth);
@@ -316,6 +321,7 @@ namespace DelegatesTest
 /**
  * @begin delegate-execute-if-bound-returns-default-value
  * @summary ExecuteIfBound on an unbound unicast returns the type's default. Entry returns 0 for int; EntryBool returns 0 for false; two unbound int delegates stay 0 independently.
+ * @topic Deferred
  */
 // A unicast that returns int.
 delegate int FRuntimeValueDelegate();
@@ -369,6 +375,7 @@ namespace DelegatesTest
 /**
  * @begin delegate-execute-reports-unbound-runtime-error
  * @summary Execute on an unbound unicast compiles, then raises a script exception at runtime. Entry is the C++ execution oracle.
+ * @topic Deferred
  */
 // A unicast that returns int.
 delegate int FRuntimeValueDelegate();
@@ -388,6 +395,7 @@ namespace DelegatesTest
 /**
  * @begin delegate-void
  * @summary A void unicast delegate declared at script scope and stored on an actor. The member starts unbound, and two actor instances do not share that state.
+ * @topic Deferred
  */
 // A parameterless void unicast.
 delegate void FOnActionBasic();
@@ -439,6 +447,7 @@ namespace DelegatesTest
 /**
  * @begin delegate-without-f-prefix
  * @summary AngelScript does not enforce an F prefix on delegate type names. C++ compile-fail is DISABLED (#as-engine-behavior); this program compiles. OnAction starts unbound, and two locals stay independent.
+ * @topic Deferred
  */
 // A void unicast whose type name has no F prefix.
 delegate void OnAction();
@@ -471,6 +480,7 @@ namespace DelegatesTest
 /**
  * @begin delegate-with-params
  * @summary A unicast delegate with an int and an AActor parameter, stored on an actor. The member starts unbound, and two actor instances do not share that state.
+ * @topic Deferred
  */
 // A unicast that reports damage amount and instigator.
 delegate void FOnDamage(int Amount, AActor Instigator);
@@ -522,6 +532,7 @@ namespace DelegatesTest
 /**
  * @begin delegate-with-return
  * @summary A unicast delegate that returns bool from an action id, stored on an actor. The member starts unbound, and two actor instances do not share that state.
+ * @topic Deferred
  */
 // A unicast that validates an action id.
 delegate bool FValidateAction(int ActionId);
@@ -573,6 +584,7 @@ namespace DelegatesTest
 /**
  * @begin event-multicast
  * @summary A multicast event carrying a float health payload, stored on an actor. The member starts unbound; an unbound Broadcast is a no-op; two instances stay independent after a Broadcast on one of them.
+ * @topic Deferred
  */
 // A multicast event that reports a new health value.
 event void FOnHealthChanged(float NewHealth);
@@ -632,6 +644,7 @@ namespace DelegatesTest
 /**
  * @begin event-multi-param
  * @summary A multicast event with FString, int, and bool parameters, stored on an actor. The member starts unbound; an empty-string Broadcast is a no-op; two instances stay independent after a Broadcast on one of them.
+ * @topic Deferred
  */
 // A multicast event carrying a name, a data integer, and an importance flag.
 event void FOnGameEvent(FString EventName, int Data, bool bImportant);
@@ -691,6 +704,7 @@ namespace DelegatesTest
 /**
  * @begin event-without-f-prefix
  * @summary AngelScript does not enforce an F prefix on event type names. C++ compile-fail is DISABLED (#as-engine-behavior); this program compiles. OnChanged starts unbound; Broadcast(0) is the zero boundary; two locals stay.
+ * @topic Deferred
  */
 // A multicast event whose type name has no F prefix.
 event void OnChanged(int X);
@@ -732,6 +746,7 @@ namespace DelegatesTest
 /**
  * @begin execute-if-bound
  * @summary ExecuteIfBound on an unbound unicast is a no-op. The delegate starts unbound; Fire does not throw; two instances stay independent.
+ * @topic Deferred
  */
 // A parameterless void unicast.
 delegate void FOnActionExec();
@@ -797,6 +812,7 @@ namespace DelegatesTest
 /**
  * @begin add-u-function-and-broadcast-from-script
  * @summary AddUFunction plus Broadcast accumulation. RunMulticastTest returns 1 after totals of 50 then 75. A second local stays at TotalReceived 0.
+ * @topic Deferred
  */
 // A multicast event that reports a score.
 event void FOnScoreChanged(int32 Score);
@@ -882,6 +898,7 @@ class ATestDelegateMulticastScript : AActor
 /**
  * @begin async-delegates
  * @summary Soft-reference async LoadAsync harness. After four Start*Load calls, each callback count is 1; success payloads are non-null and typed; failure payloads are null; LastObjectName is "DefaultTexture". Substitutions.
+ * @topic Deferred
  */
 UCLASS()
 class USoftReferenceAsyncScriptHarness : UObject
@@ -1047,6 +1064,7 @@ class USoftReferenceAsyncScriptHarness : UObject
 /**
  * @begin async-save-load-delegates
  * @summary An async save/load delegate harness. StartAsyncSave and StartAsyncLoad bind n"OnSaveComplete" / n"OnLoadComplete" and forward SlotName and UserIndex to UGameplayLibrary. Local construct has no pending async work.
+ * @topic Deferred
  */
 UCLASS()
 class UAsyncSaveLoadScriptHarness : UObject
@@ -1098,6 +1116,7 @@ class UAsyncSaveLoadScriptHarness : UObject
 /**
  * @begin broadcast-invokes-script-handler
  * @summary Multicast AddUFunction; C++ ProcessDelegate after BeginPlay. EventTriggerCount is 0 until HandleDamaged runs. C++ owns the later Broadcast.
+ * @topic BeginPlay, Deferred
  */
 // A multicast event that reports health and a label.
 event void FOnDamaged(int32 NewHealth, const FString&in Label);
@@ -1165,6 +1184,7 @@ class ATestDelegateMulticast : AActor
 /**
  * @begin clear-removes-all-subscribers
  * @summary Multicast Clear drops every subscriber so a later Broadcast does not increment Count. C++ executes RunClearTest, so that name is part of the contract and is kept verbatim.
+ * @topic Deferred
  */
 // Multicast ping event used by the clear test.
 event void FOnPing();
@@ -1255,6 +1275,7 @@ class ATestDelegateMCClear : AActor
 /**
  * @begin clear-removes-binding
  * @summary BindUFunction, Execute, then Clear. RunClearTest returns 1 when the handler ran once and the delegate is unbound afterwards. A second local stays at CallCount 0.
+ * @topic Deferred
  */
 // A parameterless void unicast.
 delegate void FSimpleNotify();
@@ -1343,6 +1364,7 @@ class ATestDelegateClear : AActor
 /**
  * @begin delegate-basics
  * @summary IsBound, BindUFunction, Execute, and Clear on a unicast. After BeginPlay, Counter is 3 and DelegateWasCalled is true. Before BeginPlay, Counter is 0 and DelegateWasCalled is false.
+ * @topic BeginPlay, Deferred
  */
 // A parameterless void unicast.
 delegate void FCoverageSimpleDelegate();
@@ -1417,6 +1439,7 @@ class ACoverageDelegateBasicsActor : AActor
 /**
  * @begin delegate-broadcast
  * @summary Multicast broadcast from Tick to a listener. After spawn, link, and Tick, EventCallCount is at least 1 and LastFloatValue is 99.0. Local construct leaves both at 0 and Broadcaster null.
+ * @topic BeginPlay, Deferred
  */
 // A multicast event that reports a float.
 event void FOnTestEvent(float Value);
@@ -1513,6 +1536,7 @@ class ATestDelegateListener : AActor
 /**
  * @begin delegate-container-array-map-handler-round-trip
  * @summary Array/map/key-map handler round-trips. HandleArrayValue Num 2 preserves ID 11. HandleArrayIn 12. Empty array Num 0. Zero-ID item Hash 0+Tag.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FDelegateContainerStruct
@@ -1751,6 +1775,7 @@ class ACoverageStructDelegateContainerActor : AActor
 /**
  * @begin delegate-container-array-map-key-map-begin-play
  * @summary BeginPlay binds and executes array/map/key-map delegates. ArrayValueResult 2, ArrayInResult 12, bKeyMapOutPreserved / bKeyMapReturnPreserved. Empty array Num 0. Zero-ID item.
+ * @topic BeginPlay, Deferred
  */
 USTRUCT(BlueprintType)
 struct FDelegateContainerStruct
@@ -2376,6 +2401,7 @@ class ACoverageStructDelegateContainerActor : AActor
 /**
  * @begin delegate-container-key-map-set-storage
  * @summary Key-map/set delegates and actor storage. Default ArrayValueResult 0 and empty containers. Empty TSet Num 0. Default ID 0.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FDelegateContainerStruct
@@ -2673,6 +2699,7 @@ class ACoverageStructDelegateContainerActor : AActor
 /**
  * @begin delegate-container-struct-map-set-begin-play
  * @summary BeginPlay struct-map and set executes. StructMapValueResult 2, bStructMapOutPreserved / bStructMapReturnPreserved, SetValueResult 2. Empty TMap/TSet Num 0. Zero-ID miss.
+ * @topic BeginPlay, Deferred
  */
 USTRUCT(BlueprintType)
 struct FDelegateContainerStruct
@@ -3026,6 +3053,7 @@ class ACoverageStructDelegateContainerActor : AActor
 /**
  * @begin delegate-container-struct-map-set-handler-round-trip
  * @summary Struct-map and set handler round-trips. HandleStructMapValue preserves ID 161. HandleSetValue Contains SetValueB. Empty TMap/TSet Num 0. Zero-ID key miss.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FDelegateContainerStruct
@@ -3217,6 +3245,7 @@ class ACoverageStructDelegateContainerActor : AActor
 /**
  * @begin delegate-enum-class-compile
  * @summary An enum class plus a unicast, a multicast, and an abstract UCLASS. Alpha is 0, Beta is 4, and Gamma follows Beta. FCompilerTransferDelegate is single-cast; FCompilerTransferEvent is multicast; Score and GetScore exist.
+ * @topic Deferred
  */
 UENUM(BlueprintType)
 enum class ECompilerTransferState : uint16
@@ -3279,6 +3308,7 @@ class UCompilerTransferObject : UObject
 /**
  * @begin delegate-execute-if-bound
  * @summary ExecuteIfBound unbound, bound, then cleared. After BeginPlay, Counter is 3. Before BeginPlay, Counter is 0.
+ * @topic BeginPlay, Deferred
  */
 // A parameterless void unicast.
 delegate void FCoverageExecuteIfBoundDelegate();
@@ -3333,6 +3363,7 @@ class ACoverageDelegateExecuteIfBoundActor : AActor
 /**
  * @begin delegate-member-and-parameter-reflection
  * @summary Delegate UPROPERTY and UFUNCTION parameter reflection. ExecuteCallbackPath returns 42 from DoubleValue(21). An unbound ConsumeCallback returns -1.
+ * @topic Deferred
  */
 // A multicast that reports a value and a label.
 delegate void FCoverageDelegateMemberSignal(int Value, const FString&in Label);
@@ -3402,6 +3433,7 @@ class UCoverageDelegateReflectionObject : UObject
 /**
  * @begin delegate-member-runtime-clear-boundary
  * @summary UPROPERTY bind, Execute, Clear, then ExecuteIfBound. After BeginPlay, bInitialBound is false, bBoundAfterBind is true, LastWeight is 2.5, LastLabel is "member", bBoundAfterClear is false, and CallCount is 1.
+ * @topic BeginPlay, Deferred
  */
 // A unicast that reports a weight and a label.
 delegate void FCoverageDelegateAction(float Weight, const FString&in Label);
@@ -3481,6 +3513,7 @@ class ACoverageDelegateMemberRuntimeActor : AActor
 /**
  * @begin delegate-object-and-enum-return-values
  * @summary AActor and UENUM delegate returns. After BeginPlay, ReturnedActor is self, bReturnedSelf is true, and ReturnedRoute is Matched.
+ * @topic BeginPlay, Deferred
  */
 UENUM()
 enum ECoverageDelegateObjectRoute
@@ -3568,6 +3601,7 @@ class ACoverageDelegateObjectEnumReturnActor : AActor
 /**
  * @begin delegate-parameter-reflection-and-runtime-matrix
  * @summary A UFUNCTION delegate parameter execute plus reflection. ExerciseDelegateParameter returns 42 (20 + "DelegateLabel".Len() + 9). Unbound AcceptDelegate returns -1.
+ * @topic Deferred
  */
 // A unicast that computes from a value and a label.
 delegate int FCoverageUFunctionComputeDelegate(int Value, const FString&in Label);
@@ -3643,6 +3677,7 @@ class ACoverageUFunctionDelegateActor : AActor
 /**
  * @begin delegate-parameters
  * @summary One-param then two-param Execute. After BeginPlay, ReceivedInt is 100 and ReceivedString is "Test". Before BeginPlay, ReceivedInt is 0 and the string is empty.
+ * @topic BeginPlay, Deferred
  */
 // A unicast that takes one int.
 delegate void FCoverageIntDelegate(int Value);
@@ -3715,6 +3750,7 @@ class ACoverageDelegateParamsActor : AActor
 /**
  * @begin delegate-parameter-types
  * @summary Primitive, FString, and FVector unicast parameters. After BeginPlay, IntValue is 42, FloatValue is 3.14, BoolValue is true, StringValue is "Hello", and VectorValue is (1,2,3).
+ * @topic BeginPlay, Deferred
  */
 // A unicast that takes int, float, and bool.
 delegate void FCoverageIntFloatBoolDelegate(int I, float F, bool B);
@@ -3811,6 +3847,7 @@ class ACoverageDelegateParamTypesActor : AActor
 /**
  * @begin delegate-rebinding
  * @summary BindUFunction replaces the previous handler. After BeginPlay, Result is 2. Before BeginPlay, Result is 0.
+ * @topic BeginPlay, Deferred
  */
 // A parameterless void unicast.
 delegate void FCoverageRebindingDelegate();
@@ -3868,6 +3905,7 @@ class ACoverageDelegateRebindingActor : AActor
 /**
  * @begin delegate-return-value
  * @summary Bool-return and int-return unicast delegates. After BeginPlay, BoolResult is true and IntResult is 100 (50*2). Before BeginPlay, BoolResult is false and IntResult is 0.
+ * @topic BeginPlay, Deferred
  */
 // A unicast that returns bool.
 delegate bool FCoverageBoolRetDelegate();
@@ -3939,6 +3977,7 @@ class ACoverageDelegateRetValActor : AActor
 /**
  * @begin delegate-script-struct-parameter-executes
  * @summary A script USTRUCT passed through Execute. After BeginPlay, DelegateWasBound is true and Result is 42 (19+23). An empty payload sums to 0.
+ * @topic BeginPlay, Deferred
  */
 USTRUCT()
 struct FCoverageDelegatePayload
@@ -4105,6 +4144,7 @@ class UCoverageDelegateFunctionPayloadReceiver : UObject
 /**
  * @begin delegate-signature-consistency
  * @summary Single-cast versus multicast signature consistency. FCompilerSingleCastSignature is not multicast; FCompilerMultiCastSignature is multicast. The carrier is an empty UObject so reflection can name the types.
+ * @topic Deferred
  */
 // A unicast that takes an int.
 delegate void FCompilerSingleCastSignature(int Value);
@@ -4128,6 +4168,7 @@ class UCompilerDelegateCarrier : UObject
 /**
  * @begin delegate-signature-dependency-consumer
  * @summary HotReload version pair After: the payload adds AddedValue. After a full reload, Payload and Owner exist, Signal is kept, and the Payload parameter retargets the reloaded class.
+ * @topic Deferred
  */
 UCLASS()
 class UClassGeneratorPropagationSignalPayload : UObject
@@ -4192,6 +4233,7 @@ class UClassGeneratorPropagationSignalOwner : UObject
 /**
  * @begin delegate-signature-dependency-provider
  * @summary HotReload version pair Before: the payload has Value only. The initial compile keeps Signal; the payload parameter targets this class. A later full reload adds AddedValue on the consumer version.
+ * @topic Deferred
  */
 UCLASS()
 class UClassGeneratorPropagationSignalPayload : UObject
@@ -4236,6 +4278,7 @@ class UClassGeneratorPropagationSignalOwner : UObject
 /**
  * @begin delegate-signature-matrix
  * @summary Parameter-count, type, and return-value delegate matrix. After BeginPlay, CountResult is 15, TypeIntValue 42, TypeFloatValue 3.5, TypeBoolValue true, TypeStringValue Label, TypeNameValue NameTag, TypeVectorValue (1,2,3).
+ * @topic BeginPlay, Deferred
  */
 UENUM()
 enum ECoverageDelegateState
@@ -4525,6 +4568,7 @@ class ACoverageDelegateSignatureMatrixActor : AActor
 /**
  * @begin delegate-signature-metadata-round-trip
  * @summary Delegate and event signature metadata round-trip. The single-cast and multicast type names are substituted into C++; this carrier exists so the module compiles with zero diagnostics.
+ * @topic Deferred
  */
 // A unicast whose name is the single-cast metadata substitution.
 delegate void FCompilerSingleMetadataRoundTrip(int Value);
@@ -4548,6 +4592,7 @@ class UCompilerDelegateMetadataCarrier : UObject
 /**
  * @begin delegate-with-struct-key-map-parameter-compiles
  * @summary A TMap of struct key to int as a delegate parameter and return. Default Hash is 0, same-id keys compare equal, and copies are independent.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FCompilerDelegateMapKey
@@ -4633,6 +4678,7 @@ class UCompilerDelegateStructKeyMapCarrier : UObject
 /**
  * @begin dynamic-delegate-basics
  * @summary Dynamic single-cast IsBound, BindUFunction, Execute, and Clear. After BeginPlay, Counter is 3 and DelegateWasCalled is true. Before BeginPlay, Counter is 0 and DelegateWasCalled is false.
+ * @topic BeginPlay, Deferred
  */
 // A parameterless void unicast used as a dynamic delegate.
 delegate void FCoverageDynamicSimpleDelegate();
@@ -4707,6 +4753,7 @@ class ACoverageDynamicDelegateBasicsActor : AActor
 /**
  * @begin dynamic-delegate-clear
  * @summary Multicast Clear removes all dynamic bindings. After BeginPlay, Counter is 1111. Before BeginPlay, Counter is 0 and the event is unbound.
+ * @topic BeginPlay, Deferred
  */
 // A parameterless multicast event.
 event void FCoverageDynamicClearEvent();
@@ -4779,6 +4826,7 @@ class ACoverageDynamicClearActor : AActor
 /**
  * @begin dynamic-delegate-complex-parameters
  * @summary FVector, FString, and int pass through dynamic delegates. After BeginPlay, ReceivedVector is (10,20,30), ReceivedString is "Complex", and ReceivedInt is 42.
+ * @topic BeginPlay, Deferred
  */
 // A unicast that takes an FVector.
 delegate void FCoverageDynamicVectorEvent(FVector V);
@@ -4870,6 +4918,7 @@ class ACoverageDynamicComplexParamsActor : AActor
 /**
  * @begin dynamic-delegate-declaration-metadata
  * @summary Delegate versus event metadata on a UObject carrier. Single-cast delegates, multicast events, and named members are the reflection oracle.
+ * @topic Deferred
  */
 // A parameterless void unicast.
 delegate void FCoverageDynamicNoParam();
@@ -4925,6 +4974,7 @@ class UCoverageDynamicDelegateMetadataObject : UObject
 /**
  * @begin dynamic-delegate-declared-single-cast-runtime
  * @summary Declared single-cast delegates bind and execute. After BeginPlay, the bound flags are true, Counter is 18, ReceivedValue is 17, and ReturnResult is 36.
+ * @topic BeginPlay, Deferred
  */
 // A parameterless void unicast.
 delegate void FCoverageDeclaredNoParam();
@@ -5038,6 +5088,7 @@ class ACoverageDynamicDeclaredRuntimeActor : AActor
 /**
  * @begin dynamic-delegate-parameters
  * @summary Dynamic single Execute then multicast Broadcast. After BeginPlay, ReceivedInt is 100 and ReceivedString is "Test". Before BeginPlay, ReceivedInt is 0 and the string is empty.
+ * @topic BeginPlay, Deferred
  */
 // A unicast that takes one int.
 delegate void FCoverageDynamicIntEvent(int Value);
@@ -5110,6 +5161,7 @@ class ACoverageDynamicParamsActor : AActor
 /**
  * @begin dynamic-delegate-return-value
  * @summary Single-cast dynamic delegates return values. After BeginPlay, BoolResult is true and IntResult is 100. Before BeginPlay, BoolResult is false and IntResult is 0.
+ * @topic BeginPlay, Deferred
  */
 // A unicast that returns bool.
 delegate bool FCoverageDynamicBoolRetEvent();
@@ -5180,6 +5232,7 @@ class ACoverageDynamicRetValActor : AActor
 /**
  * @begin dynamic-delegate-serialization-round-trip
  * @summary Serialize bound single and multicast delegates. BindDelegates binds Single and Multi to Handler; serialized bytes restore those bindings.
+ * @topic Deferred
  */
 // A parameterless void unicast that is serialized.
 delegate void FCoverageSerializedSingle();
@@ -5223,6 +5276,7 @@ class UCoverageDynamicDelegateSerializationObject : UObject
 /**
  * @begin dynamic-delegate-struct-payload-property-executes
  * @summary A USTRUCT payload crosses a multicast event. After BeginPlay, EventWasBound is true, ReceivedValue is 19, ReceivedBonus is 23, and Result is 42.
+ * @topic BeginPlay, Deferred
  */
 USTRUCT()
 struct FCoverageDynamicPayload
@@ -5322,6 +5376,7 @@ class ACoverageDynamicStructPayloadActor : AActor
 /**
  * @begin dynamic-multicast-delegate
  * @summary Multicast AddUFunction, Broadcast, and Unbind. After BeginPlay, Counter is 212 and Result is "ABCAC". Before BeginPlay, Counter is 0 and Result is empty.
+ * @topic BeginPlay, Deferred
  */
 // A parameterless multicast event.
 event void FCoverageDynamicMulticastEvent();
@@ -5403,6 +5458,7 @@ class ACoverageDynamicMulticastActor : AActor
 /**
  * @begin event-broadcast-fan-outs-to-all-listeners-and-delegate-execute-returns-value
  * @summary Multicast fan-out plus unicast Execute. After BeginPlay, ListenerOneCount is 2, ListenerTwoCount is 1, LastDamage is 7.0, DelegateWasBound is true, and LastCanInteractResult is true. ResolveCanInteract(0) is the false.
+ * @topic BeginPlay, Deferred
  */
 // A multicast event that reports damage, a crit flag, and an origin.
 event void FFunctionalDamageEvent(float Damage, bool bWasCrit, FVector Origin);
@@ -5531,6 +5587,7 @@ class AFunctionalBroadcastActor : AActor
 /**
  * @begin executes-delegate-with-script-struct-value-argument
  * @summary A script USTRUCT value argument through Execute. RunScriptStructDelegate returns 42 (19+23). An empty payload sums to 0.
+ * @topic Deferred
  */
 USTRUCT()
 struct FDelegateScriptStructPayload
@@ -5614,6 +5671,7 @@ class UDelegateScriptStructReceiver : UObject
 /**
  * @begin execute-with-bound-native-callback
  * @summary Unicast Execute of a bound native callback. Script only Executes if IsBound. The native bind is runner-owned. An unbound TriggerHealthChanged is a no-op.
+ * @topic Deferred
  */
 // A unicast that reports health and a label.
 delegate void FOnHealthChanged(int32 NewHealth, const FString&in Label);
@@ -5701,6 +5759,7 @@ class UCompilationEventsDelegates : UObject
 /**
  * @begin extended-map-bool-float-begin-play
  * @summary BeginPlay executes bool/float map delegates. BoolStructValueResult 2, BoolStructOutPreserved Score 122, StructFloatReturn 342.5f. Empty maps Num 0. False-key miss.
+ * @topic BeginPlay, Deferred
  */
 USTRUCT(BlueprintType)
 struct FDelegateExtendedMapKey
@@ -6244,6 +6303,7 @@ class ACoverageStructExtendedMapDelegateActor : AActor
 /**
  * @begin extended-map-bool-float-delegate-storage
  * @summary Bool/float map-delegate types and storage. Default BoolStructValueResult 0, empty maps, preserved flags false. Default key ID 0. Empty TMap Num 0.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FDelegateExtendedMapKey
@@ -6518,6 +6578,7 @@ class ACoverageStructExtendedMapDelegateActor : AActor
 /**
  * @begin extended-map-bool-struct-and-struct-bool-handlers
  * @summary Bool-struct and struct-bool handlers. HandleBoolStructValue preserves Score 102 / BoolValueFalse. HandleStructBoolValue !Found for false value. Empty map Num 0. False-key lookup.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FDelegateExtendedMapKey
@@ -6759,6 +6820,7 @@ class ACoverageStructExtendedMapDelegateActor : AActor
 /**
  * @begin extended-map-struct-float-handlers
  * @summary Struct-float map handlers. HandleStructFloatValue preserves 302.5f. Inout mutates 331.5f to 431.5f. Empty TMap Num 0. 0.0f key miss.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FDelegateExtendedMapKey
@@ -6904,6 +6966,7 @@ class ACoverageStructExtendedMapDelegateActor : AActor
 /**
  * @begin get-u-object-returns-target
  * @summary GetUObject is null when unbound and this when bound. RunGetUObjectTest returns 1. A second local stays unbound.
+ * @topic Deferred
  */
 // A parameterless void unicast.
 delegate void FSimpleNotify();
@@ -6978,6 +7041,7 @@ class ATestDelegateGetUObject : AActor
 /**
  * @begin is-bound-returns-false-when-unbound
  * @summary Unicast IsBound on an empty delegate. RunIsBoundTest returns 1 on the unbound path. A second local stays unbound.
+ * @topic Deferred
  */
 // A parameterless void unicast.
 delegate void FSimpleNotify();
@@ -7033,6 +7097,7 @@ class ATestDelegateIsBound : AActor
 /**
  * @begin map-float-to-struct-results
  * @summary Float-key map result storage. FloatStructValueResult defaults to 0, flags default false, and maps start empty. A 0.0f key misses.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FDelegateKeyValueMapValue
@@ -7113,6 +7178,7 @@ class ACoverageStructMapKeyValueDelegateActor : AActor
 /**
  * @begin map-key-value-float-object-struct-begin-play
  * @summary BeginPlay float-struct and object-struct executes. FloatStructValueResult 2. FloatOutB Score 622. ObjectOutB Key.Value 722. Empty maps Num 0. 0.0f miss.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class UCoverageStructDelegateMapKeyObject : UObject
@@ -7528,6 +7594,7 @@ class ACoverageStructMapKeyValueDelegateActor : AActor
 /**
  * @begin map-key-value-float-struct-and-object-struct-handlers
  * @summary Float-struct and object-struct handlers. HandleFloatStructValue preserves 602.5f Score 602. HandleObjectStructValue Key.Value 702. Empty maps Num 0. 0.0f miss. Null key skip.
+ * @topic Deferred
  */
 UCLASS()
 class UCoverageStructDelegateMapKeyObject : UObject
@@ -7778,6 +7845,7 @@ class ACoverageStructMapKeyValueDelegateActor : AActor
 /**
  * @begin map-key-value-make-helpers
  * @summary MakeKey, MakeValue, MakeKeyObject, and MakeObject helpers. MakeKey(0) has ID 0; MakeObject(0) has Value 0. A nullptr object is the null boundary.
+ * @topic Deferred
  */
 UCLASS()
 class UCoverageStructDelegateMapKeyObject : UObject
@@ -7911,6 +7979,7 @@ class ACoverageStructMapKeyValueDelegateActor : AActor
 /**
  * @begin map-key-value-name-string-float-object-struct-delegate-types
  * @summary Name/string/float/object/struct map-delegate types. Default NameStructValueSignal unbound. Empty TMap Num 0.
+ * @topic Deferred
  */
 UCLASS()
 class UCoverageStructDelegateMapKeyObject : UObject
@@ -8128,6 +8197,7 @@ class ACoverageStructMapKeyValueDelegateActor : AActor
 /**
  * @begin map-key-value-name-struct-and-string-struct-handlers
  * @summary Name-struct and string-struct handlers. HandleNameStructValue preserves Score 102. Inout mutates 131 to 231. Empty TMap Num 0. Missing name Find false.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FDelegateKeyValueMapValue
@@ -8335,6 +8405,7 @@ class ACoverageStructMapKeyValueDelegateActor : AActor
 /**
  * @begin map-key-value-object-string-name-object-value-storage
  * @summary Object/string/name/object-value map storage. ObjectStructValueResult 0, flags false, empty maps. Empty TMap Num 0. Null object boundary.
+ * @topic Deferred
  */
 UCLASS()
 class UCoverageStructDelegateMapKeyObject : UObject
@@ -8549,6 +8620,7 @@ class ACoverageStructMapKeyValueDelegateActor : AActor
 /**
  * @begin map-key-value-remaining-signals-and-name-string-results
  * @summary Remaining signals plus name/string result storage. Defaults NameStructValueResult 0, flags false, empty maps. Empty TMap Num 0.
+ * @topic Deferred
  */
 UCLASS()
 class UCoverageStructDelegateMapKeyObject : UObject
@@ -8845,6 +8917,7 @@ class ACoverageStructMapKeyValueDelegateActor : AActor
 /**
  * @begin map-key-value-struct-and-object-types
  * @summary Map-key UObject and hashable key/value structs. Defaults are key ID 0, value Score 0, and object Value 0. Copies of Score are independent.
+ * @topic Deferred
  */
 UCLASS()
 class UCoverageStructDelegateMapKeyObject : UObject
@@ -8952,6 +9025,7 @@ class ACoverageStructMapKeyValueDelegateActor : AActor
 /**
  * @begin map-key-value-struct-name-and-struct-object-begin-play
  * @summary BeginPlay struct-name and struct-object executes. StructNameValueResult 2. StructNameOutB preserved. StructObjectOutB Value 522. StructObjectInout mutated 631. StructObjectReturnB 542. Empty maps Num 0. Null object miss.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class UCoverageStructDelegateMapValueObject : UObject
@@ -9335,6 +9409,7 @@ class ACoverageStructMapKeyValueDelegateActor : AActor
 /**
  * @begin map-key-value-struct-object-handlers-and-name-string-begin-play
  * @summary Struct-object handlers plus name/string BeginPlay. HandleStructObjectValue Found.Value 502. NameStructValueResult 2. NameOutB Score 122. Empty maps Num 0. Null object miss.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class UCoverageStructDelegateMapValueObject : UObject
@@ -9815,6 +9890,7 @@ class ACoverageStructMapKeyValueDelegateActor : AActor
 /**
  * @begin map-key-value-struct-string-and-struct-name-handlers
  * @summary Struct-string and struct-name handlers. HandleStructStringValue preserves StructStringValueB. HandleStructNameValue preserves StructNameValueB. Empty TMap Num 0. Zero-key miss.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FDelegateKeyValueMapKey
@@ -10031,6 +10107,7 @@ class ACoverageStructMapKeyValueDelegateActor : AActor
 /**
  * @begin map-key-value-struct-string-begin-play
  * @summary BeginPlay struct-string map executes. StructStringValueResult 2. StructStringOutB preserved. Empty TMap Num 0. Zero-key miss.
+ * @topic BeginPlay, Deferred
  */
 USTRUCT(BlueprintType)
 struct FDelegateKeyValueMapKey
@@ -10256,6 +10333,7 @@ class ACoverageStructMapKeyValueDelegateActor : AActor
 /**
  * @begin multicast-basics
  * @summary Multicast IsBound, AddUFunction, Broadcast, and Clear. After BeginPlay, Counter is 4. Before BeginPlay, Counter is 0 and the event is unbound.
+ * @topic BeginPlay, Deferred
  */
 // A parameterless multicast event.
 event void FCoverageMulticastBasicsSignal();
@@ -10320,6 +10398,7 @@ class ACoverageMulticastBasicsActor : AActor
 /**
  * @begin multicast-clear
  * @summary Multicast Clear drops every listener. After BeginPlay, Counter is 1111. Before BeginPlay, Counter is 0 and the event is unbound.
+ * @topic BeginPlay, Deferred
  */
 // A parameterless multicast event.
 event void FCoverageMulticastClearSignal();
@@ -10393,6 +10472,7 @@ class ACoverageMulticastClearActor : AActor
 /**
  * @begin multicast-event-declaration-metadata
  * @summary Event declarations register multicast metadata. FCoverageMetadataEvent and FCoverageMetadataValueEvent are multicast; OnNoParam and OnValue are FMulticastDelegateProperty.
+ * @topic Deferred
  */
 // A parameterless multicast event.
 event void FCoverageMetadataEvent();
@@ -10430,6 +10510,7 @@ class ACoverageMulticastMetadataActor : AActor
 /**
  * @begin multicast-event-parameter-type-matrix
  * @summary Multicast event parameter type matrix. After BeginPlay, PrimitiveScore is 132 (7+100+25), TextResult Score_handled, NameResult ReadyTag, VectorValueResult (11,12,13), VectorRefResult (8,10,12), bObjectMatched true.
+ * @topic BeginPlay, Deferred
  */
 // A multicast of int, bool, and float.
 event void FCoveragePrimitiveSignal(int Value, bool bEnabled, float Scale);
@@ -10592,6 +10673,7 @@ class ACoverageMulticastParameterTypeMatrixActor : AActor
 /**
  * @begin multicast-mixed-u-function-listeners
  * @summary Mixed UFUNCTION listeners then a targeted Unbind. After BeginPlay, Counter is 21 (1+10, then Handler2 only +10). Before BeginPlay, Counter is 0 and the event is unbound.
+ * @topic BeginPlay, Deferred
  */
 // A parameterless multicast event.
 event void FCoverageMixedUFunctionSignal();
@@ -10650,6 +10732,7 @@ class ACoverageMulticastMixedUFunctionActor : AActor
 /**
  * @begin multicast-multiple-listeners
  * @summary Three multicast listeners run in add order. After BeginPlay, Counter is 111 and Result is "ABC". Before BeginPlay, Counter is 0 and Result is empty.
+ * @topic BeginPlay, Deferred
  */
 // A parameterless multicast event.
 event void FCoverageMulticastMultipleSignal();
@@ -10734,6 +10817,7 @@ class ACoverageMulticastMultipleActor : AActor
 /**
  * @begin multicast-parameters
  * @summary Multicast broadcasts of int and FString payloads. After BeginPlay, IntSum is 190 and ConcatenatedString is "TestTest".
+ * @topic BeginPlay, Deferred
  */
 // A multicast that takes one int.
 event void FCoverageMcIntSignal(int Value);
@@ -10834,6 +10918,7 @@ class ACoverageMulticastParamsActor : AActor
 /**
  * @begin multicast-remove-all
  * @summary Unbind removes one (object, function) pair. After BeginPlay, Counter is 201 (Handler once plus OtherHandler twice; AddUFunction is unique). Before BeginPlay, Counter is 0 and the event is unbound.
+ * @topic BeginPlay, Deferred
  */
 // A parameterless multicast event.
 event void FCoverageMulticastRemoveAllSignal();
@@ -10897,6 +10982,7 @@ class ACoverageMulticastRemoveAllActor : AActor
 /**
  * @begin multicast-unbind-object-removes-target-listeners
  * @summary UnbindObject removes every listener on the target. After BeginPlay, WasBoundBeforeUnbind is true, WasBoundAfterUnbind is false, and CountA/B/C are each 1 because the second broadcast is a no-op.
+ * @topic BeginPlay, Deferred
  */
 // A parameterless multicast event.
 event void FCoverageUnbindObjectSignal();
@@ -10981,6 +11067,7 @@ class ACoverageMulticastUnbindObjectActor : AActor
 /**
  * @begin multiple-subscribers
  * @summary Two multicast subscribers both fire on each Broadcast. C++ executes RunMultiSubTest, so that name is part of the contract and is kept verbatim.
+ * @topic Deferred
  */
 // Multicast tick event used by the multi-subscriber test.
 event void FOnTick();
@@ -11061,6 +11148,7 @@ class ATestDelegateMultiSub : AActor
 /**
  * @begin net-multicast-declaration-compiles
  * @summary A NetMulticast RPC declaration. The class compiles and MulticastBroadcastEvent carries FUNC_Net, FUNC_NetMulticast, and FUNC_NetReliable. An empty multicast body is a no-op.
+ * @topic Deferred
  */
 UCLASS()
 class AMulticastRPCTestActor : AActor
@@ -11109,6 +11197,7 @@ class AMulticastRPCTestActor : AActor
 /**
  * @begin script-delegate-reflects-u-delegate-function
  * @summary A script delegate materializes a UDelegateFunction. FCoverageMacroSignal is single-cast; Signal is an FDelegateProperty whose signature exposes int Value.
+ * @topic Deferred
  */
 // A unicast that carries an int payload.
 delegate void FCoverageMacroSignal(int Value);
@@ -11140,6 +11229,7 @@ class ACoverageMacrosDelegateActor : AActor
 /**
  * @begin signature-mismatch-does-not-invoke
  * @summary C++ compiles this harness then binds a mismatched native. TriggerHealthChanged with a zero-arg native does not set bNativeFlag. This is a runtime signature mismatch, not a compile-fail.
+ * @topic Deferred
  */
 // A unicast that reports health and a label.
 delegate void FOnHealthChanged(int32 NewHealth, const FString&in Label);
@@ -11196,6 +11286,7 @@ class ATestDelegateUnicastSigMismatch : AActor
 /**
  * @begin signature-mismatch-does-not-invoke-multicast
  * @summary C++ compiles this multicast harness then binds a mismatched native. TriggerDamaged with a zero-arg native does not set bNativeFlag. This is a runtime signature mismatch, not a compile-fail.
+ * @topic Deferred
  */
 // A multicast event that reports health and a label.
 event void FOnDamaged(int32 NewHealth, const FString&in Label);
@@ -11249,6 +11340,7 @@ class ATestDelegateMulticastSigMismatch : AActor
 /**
  * @begin u-class-delegate-container-payload-member-matrix
  * @summary TArray/TMap/TSet payloads through delegates. After BeginPlay, ComputeValueCount/VectorCount/ScoreCount/TagCount 2, bComputeHasReadyTag true, ComputeResult 129 (5+6+1+2+7+8+100), SignalValueCount 2, SignalScoreCount 2.
+ * @topic BeginPlay, Deferred
  */
 // A unicast of array/map/set payloads that returns int.
 delegate int FUClassPropertyContainerComputeDelegate(TArray<int> Values, TArray<FVector> Vectors, TMap<FString, int> Scores, TSet<FName> Tags);
@@ -11408,6 +11500,7 @@ class ACoverageUClassDelegateContainerPayloadActor : AActor
 /**
  * @begin u-class-delegate-member-matrix
  * @summary UCLASS single-cast and multicast member delegates. After BeginPlay, bComputeBound true, ComputeInput 5, ComputeResult 42, bPlainSignalBound true, PlainSignalCount 2, bSignalBound true, SignalCountA 3, SignalCountB 30.
+ * @topic BeginPlay, Deferred
  */
 // A unicast that computes from an int.
 delegate int FUClassPropertyComputeDelegate(int Value);
@@ -11560,6 +11653,7 @@ class ACoverageUClassDelegateMemberActor : AActor
 /**
  * @begin u-class-delegate-parameter-member-matrix
  * @summary Delegate members passed by value and const-ref. After BeginPlay, ValueParameterResult 25 (11+"ValueParameter".Len()), ConstRefParameterResult 34, CopiedCallbackResult 25, HandlerInputTotal 39, LastHandlerLabel.
+ * @topic BeginPlay, Deferred
  */
 // A unicast that computes from a value and a label.
 delegate int FUClassPropertyDelegateParameterCallback(int Value, FString Label);
@@ -11685,6 +11779,7 @@ class ACoverageUClassDelegateParameterActor : AActor
 /**
  * @begin u-class-delegate-return-member-matrix
  * @summary UCLASS delegate members returning typed values. After BeginPlay, bBoolReturnValue true, IntReturnInput 12, IntReturnValue 36, FloatReturnInput 2.0, FloatReturnValue 2.75, StringReturnValue UClassDelegateString.
+ * @topic BeginPlay, Deferred
  */
 // A unicast that returns bool.
 delegate bool FUClassPropertyBoolReturnDelegate();
@@ -11864,6 +11959,7 @@ class ACoverageUClassDelegateReturnActor : AActor
 /**
  * @begin u-class-delegate-struct-payload-member-matrix
  * @summary USTRUCT payload through compute and multicast. After BeginPlay, bPayloadComputeBound true, ComputePayloadValue 19, Bonus 23, Tag Compute, ComputePayloadResult 42; signal Value 29 Bonus 31 Tag Signal Result 60. Default.
+ * @topic BeginPlay, Deferred
  */
 USTRUCT(BlueprintType)
 struct FUClassPropertyDelegatePayload
@@ -12017,6 +12113,7 @@ class ACoverageUClassDelegateStructPayloadActor : AActor
 /**
  * @begin u-class-delegate-typed-payload-member-matrix
  * @summary Typed payload (bool/float/string/name/vector/actor/enum) through compute and multicast. After BeginPlay, bComputeBound true, bComputeEnabled true, ComputeWeight 2.5, ComputeLabel ComputeLabel, ComputeTag ComputeTag.
+ * @topic BeginPlay, Deferred
  */
 UENUM(BlueprintType)
 enum EUClassPropertyDelegateTypedState
@@ -12185,6 +12282,7 @@ class ACoverageUClassDelegateTypedPayloadActor : AActor
 /**
  * @begin unbind-object-removes-all-for-target
  * @summary UnbindObject removes every handler on this actor so a later Broadcast does not fire. C++ executes RunUnbindObjTest, so that name is part of the contract and is kept verbatim.
+ * @topic Deferred
  */
 // Multicast signal event used by the UnbindObject test.
 event void FOnSignal();
@@ -12299,6 +12397,7 @@ class ATestDelegateUnbindObj : AActor
 /**
  * @begin unbind-removes-specific-subscriber
  * @summary Unbind removes only HandlerA so HandlerB still receives the second Broadcast. C++ executes RunUnbindTest, so that name is part of the contract and is kept verbatim.
+ * @topic Deferred
  */
 // Multicast pulse event used by the unbind test.
 event void FOnPulse();
@@ -12502,6 +12601,7 @@ class ACoverageStructDelegateContainerActor : AActor
 /**
  * @begin u-struct-delegate-parameter-round-trip
  * @summary USTRUCT payload value/in/out/inout/return delegates. After BeginPlay, DelegateResult 37, ConstRefDelegateResult 137, LastPayload Count 31 Label Signal, LastOutPayload 41/OutSignal, LastInoutPayload 50/Signal_InoutSignal.
+ * @topic BeginPlay, Deferred
  */
 USTRUCT(BlueprintType)
 struct FDelegateStructPayload
@@ -12701,6 +12801,7 @@ class ACoverageStructDelegateActor : AActor
 /**
  * @begin u-struct-delegate-array-and-map-types
  * @summary A hashable USTRUCT plus array and int-to-struct map delegate types. Defaults are ID 0, Hash of a zero-ID empty Tag, empty TArray Num 0, and copy independence of ID and Tag.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FDelegateContainerStruct

@@ -1,6 +1,6 @@
 /**
  * @summary Timeout and MaxSteps abort guardrails preserving partial logs emitted before runaway loops terminate.
- * @topic CodeMode, GameHost, Shared, CodeModeBind
+ * @topic CodeMode, GameTest, Shared, CodeModeBind
  */
 
 /**

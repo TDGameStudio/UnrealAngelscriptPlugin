@@ -1,6 +1,6 @@
 /**
  * @summary FSoftObjectPath and FSoftClassPath object/class resolution and TryLoad tests.
- * @topic Containers, SoftObjectPath, GameHost, Positive, UObject, ResolveAndLoad
+ * @topic Containers, SoftObjectPath, GameTest, UObject, ResolveAndLoad
  */
 
 /**

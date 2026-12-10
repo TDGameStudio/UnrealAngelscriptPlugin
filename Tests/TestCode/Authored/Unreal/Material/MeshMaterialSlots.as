@@ -1,6 +1,6 @@
 /**
  * @summary Static mesh component configuration, material slot management, and custom primitive data bindings.
- * @topic Unreal, Material, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Material, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

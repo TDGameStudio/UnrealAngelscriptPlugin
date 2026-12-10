@@ -60,18 +60,17 @@ TEST_CASE("AngelscriptCore.FrameworkTests.GeneratedSources.GeneratedFixture", "[
 			AddFieldSource.GetBytes(), GeneratedStructFieldsAddField)));
 		CHECK((FString(FieldsTwoSource.GetOriginMap().GetHostFile())) == (FString(TEXT("Authored/Language/Syntax/StructFields.as"))));
 		CHECK((FieldsTwo.GetCase()->GetFileMeta().Summary) == (FString(TEXT("Struct field declaration, in-class initializers, and annotated insertion points."))));
-		CHECK((FieldsTwo.GetCase()->GetFileMeta().Topics.Num()) == (5));
+		CHECK((FieldsTwo.GetCase()->GetFileMeta().Topics.Num()) == (3));
 		CHECK((FieldsTwo.GetCase()->GetFileMeta().Topics[0]) == (FString(TEXT("Language"))));
 		CHECK((FieldsTwo.GetCase()->GetFileMeta().Topics[1]) == (FString(TEXT("Syntax"))));
-		CHECK((FieldsTwo.GetCase()->GetFileMeta().Topics[2]) == (FString(TEXT("CoreHost"))));
-		CHECK((FieldsTwo.GetCase()->GetFileMeta().Topics[3]) == (FString(TEXT("Positive"))));
-		CHECK((FieldsTwo.GetCase()->GetFileMeta().Topics[4]) == (FString(TEXT("JIT"))));
+		CHECK((FieldsTwo.GetCase()->GetFileMeta().Topics[2]) == (FString(TEXT("JIT"))));
 		CHECK((FieldsTwo.GetCase()->GetVersionMeta().Summary) == (FString(TEXT("Two-field struct with integer and float in-class initializers."))));
-		CHECK((FieldsTwo.GetCase()->GetVersionMeta().Topics.Num()) == (0));
+		CHECK((FieldsTwo.GetCase()->GetVersionMeta().Topics.Num()) == (1));
+		CHECK((FieldsTwo.GetCase()->GetVersionMeta().Topics[0]) == (FString(TEXT("CoreTest"))));
 		const int32* InitialValue = FieldsTwoSource.GetAnnotations().GetPoint(TEXT("initial-value"));
 		CHECK((InitialValue) != nullptr);
 		CHECK((InitialValue != nullptr ? *InitialValue : INDEX_NONE) == (32));
-		CHECK((FieldsTwoSource.GetOriginMap().MapToOriginalByteOffset(32)) == (317));
+		CHECK((FieldsTwoSource.GetOriginMap().MapToOriginalByteOffset(32)) == (316));
 	}
 
 TEST_CASE("AngelscriptCore.FrameworkTests.GeneratedSources.GeneratedChildRemainsDirectlyAddressable", "[FrameworkTests][GeneratedSources]")
@@ -95,7 +94,8 @@ TEST_CASE("AngelscriptCore.FrameworkTests.GeneratedSources.GeneratedChildRemains
 		CHECK((GeneratedBytesEqual(AgainSource.GetBytes(), GeneratedStructFieldsAddField)));
 		CHECK((AddFieldFirst.GetCase()->GetVersionMeta().Parent.GetValue()) == (FString(TEXT("fields-two"))));
 		CHECK((AddFieldFirst.GetCase()->GetVersionMeta().Summary) == (FString(TEXT("Insert a third annotated integer field after the first two members."))));
-		CHECK((AddFieldFirst.GetCase()->GetVersionMeta().Topics.Num()) == (0));
+		CHECK((AddFieldFirst.GetCase()->GetVersionMeta().Topics.Num()) == (1));
+		CHECK((AddFieldFirst.GetCase()->GetVersionMeta().Topics[0]) == (FString(TEXT("CoreTest"))));
 		const int32* BeforeAdd = FirstSource.GetAnnotations().GetBreakpoint(TEXT("before-add"));
 		const auto* Delta = FirstSource.GetAnnotations().GetRange(TEXT("delta"));
 		CHECK((BeforeAdd) != nullptr);
@@ -103,8 +103,8 @@ TEST_CASE("AngelscriptCore.FrameworkTests.GeneratedSources.GeneratedChildRemains
 		CHECK((BeforeAdd != nullptr ? *BeforeAdd : INDEX_NONE) == (53));
 		CHECK((Delta != nullptr ? Delta->Begin : INDEX_NONE) == (61));
 		CHECK((Delta != nullptr ? Delta->End : INDEX_NONE) == (62));
-		CHECK((FirstSource.GetOriginMap().MapToOriginalByteOffset(53)) == (564));
-		CHECK((FirstSource.GetOriginMap().MapToOriginalByteOffset(61)) == (597));
+		CHECK((FirstSource.GetOriginMap().MapToOriginalByteOffset(53)) == (582));
+		CHECK((FirstSource.GetOriginMap().MapToOriginalByteOffset(61)) == (615));
 		for (int32 Offset = 0; Offset <= FirstSource.GetBytes().Num(); ++Offset)
 		{
 			CHECK((AgainSource.GetOriginMap().MapToOriginalByteOffset(Offset)) == (FirstSource.GetOriginMap().MapToOriginalByteOffset(Offset)));

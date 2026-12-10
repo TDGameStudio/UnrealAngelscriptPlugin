@@ -1,11 +1,12 @@
 /**
  * @summary Covers all six bound FButtonStyle brush and padding properties and value-copy semantics.
- * @topic Unreal, UMG, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, UMG, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**
  * @begin button-style-brushes-and-paddings
  * @summary Verifies Normal, Hovered, Pressed, Disabled brushes and NormalPadding/PressedPadding on FButtonStyle.
+ * @topic Deferred
  */
 int VerifyGroup()
 {
@@ -56,6 +57,7 @@ int VerifyGroup()
 /**
  * @begin button-style-value-copy-isolation
  * @summary Verifies copying FButtonStyle produces an independent value whose mutations do not alias the original.
+ * @topic Deferred
  */
 int VerifyGroup()
 {

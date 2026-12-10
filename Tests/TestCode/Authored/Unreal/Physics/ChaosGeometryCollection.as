@@ -1,6 +1,6 @@
 /**
  * @summary Covers UGeometryCollectionComponent, UGeometryCollectionBlueprintLibrary, and UChaosDestructionListener APIs.
- * @topic Unreal, Physics, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Physics, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

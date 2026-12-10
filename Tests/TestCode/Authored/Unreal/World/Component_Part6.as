@@ -1,11 +1,12 @@
 /**
  * @summary Component fixture suite part 6 split from Component.as.
- * @topic Unreal, World, GameHost, Positive
+ * @topic Unreal, World, GameTest
  */
 
 /**
  * @begin scene-component-hierarchy
  * @summary GetAttachParent and GetChildrenComponents across a root with two children and one grandchild. C++ verifies both parent links and both child counts. The observers cover the local-construct default and copy independence.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageSceneComponentHierarchyActor : AActor
@@ -122,6 +123,7 @@ class ACoverageSceneComponentHierarchyActor : AActor
 /**
  * @begin scene-component-relative-transform
  * @summary A child component's relative location and rotation versus the world location it resolves to. C++ verifies all three. The observers cover the local-construct default and copy independence.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageSceneComponentRelativeTransformActor : AActor
@@ -208,6 +210,7 @@ class ACoverageSceneComponentRelativeTransformActor : AActor
 /**
  * @begin scene-component-tags
  * @summary Component tags added to a root and a child scene component, then queried and counted. The CSV NegativeDiagnostic label is a heuristic: C++ compiles this actor and verifies the results by path, so this is a value oracle.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageSceneComponentTagsActor : AActor
@@ -313,6 +316,7 @@ class ACoverageSceneComponentTagsActor : AActor
 /**
  * @begin scene-component-world-transform
  * @summary World location, rotation and scale set with explicit sweep arguments, then read back. SetWorldLocation and SetWorldRotation are reflective K2_ binds whose FHitResult& sweep parameter has no script default, so all four.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageSceneComponentWorldTransformActor : AActor
@@ -409,6 +413,7 @@ class ACoverageSceneComponentWorldTransformActor : AActor
 /**
  * @begin special-component-operations
  * @summary Arrow, audio and input components tagged and looked up by class, plus a runtime arrow built with NewObject that is attached, activated, deactivated and destroyed. C++ verifies the flags and the tagged count. The.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageSpecialComponentOperationsActor : AActor
@@ -605,6 +610,7 @@ class ACoverageSpecialComponentOperationsActor : AActor
 /**
  * @begin sphere-component
  * @summary SetSphereRadius and GetUnscaledSphereRadius on a sphere component. C++ verifies the new radius. The observers cover the local-construct default and copy independence.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageSpecialSphereActor : AActor
@@ -669,6 +675,7 @@ class ACoverageSpecialSphereActor : AActor
 /**
  * @begin spring-arm-component
  * @summary TargetArmLength and CameraLagSpeed written and read on a spring arm component. C++ verifies both. The observers cover the local-construct default and copy independence.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageSpecialSpringArmActor : AActor
@@ -761,6 +768,7 @@ class ACoverageSpecialSpringArmActor : AActor
 /**
  * @begin static-mesh-component
  * @summary GetNumMaterials on a static mesh component that has no asset assigned. C++ verifies the count and the native null mesh. The observers cover the declared defaults and copy independence.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageSpecialStaticMeshActor : AActor
@@ -831,6 +839,7 @@ class ACoverageSpecialStaticMeshActor : AActor
 /**
  * @begin static-typed-accessors-create-get-and-reuse
  * @summary Typed Create, Get and GetOrCreate accessors, where the latter two must return the same object the first one made. C++ runs the entrypoint and expects 1. The observers cover the local-construct default and copy.
+ * @topic Deferred
  */
 UCLASS()
 class UTestActorComponentManagementTypedScene : USceneComponent
@@ -922,6 +931,7 @@ class ATestActorComponentManagementTypedAccessors : AActor
 /**
  * @begin tick
  * @summary A component Tick override incrementing a counter. C++ enables ticking, ticks the world five times and verifies the count by path. The observers cover the local-construct default and copy independence.
+ * @topic Deferred
  */
 UCLASS()
 class UTestComponentTick : UActorComponent
@@ -965,6 +975,7 @@ class UTestComponentTick : UActorComponent
 /**
  * @begin timer-compile-stable-actor-and-component-call-sites
  * @summary UKismetSystemLibrary::SetTimer call sites on both a component and an actor, compiled and run to confirm the call shapes stay stable. The CSV NegativeDiagnostic label is a heuristic: C++ compiles these and verifies the flags by path.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class UCoverageTimerComponentCallSite : UActorComponent

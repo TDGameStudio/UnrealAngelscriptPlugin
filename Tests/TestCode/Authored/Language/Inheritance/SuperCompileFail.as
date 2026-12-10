@@ -1,6 +1,6 @@
 /**
  * @summary Super forms that do not compile.
- * @topic Language, Inheritance, CoreHost, CompileFail
+ * @topic Language, Inheritance, CoreTest, CompileFail
  */
 
 /**

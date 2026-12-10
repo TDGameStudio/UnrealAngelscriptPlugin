@@ -1,11 +1,12 @@
 /**
  * @summary For-loop clause shapes including omitted and comma clauses.
- * @topic Language, Syntax, CoreHost, Positive, JIT
+ * @topic Language, Syntax, JIT
  */
 
 /**
  * @begin for-clauses
  * @summary A basic for, omitted clauses, and a comma increment.
+ * @topic CoreTest
  */
 int ForBasic()
 {
@@ -42,6 +43,7 @@ int ForCommaClauses()
 /**
  * @begin for-basic-shapes
  * @summary Positive language form retained from legacy for basic shapes.
+ * @topic CoreTest
  */
 int ForCountUp()
 	{
@@ -95,6 +97,7 @@ int ForCountUp()
 /**
  * @begin for-comma-clauses
  * @summary Positive language form retained from legacy for comma clauses.
+ * @topic CoreTest
  */
 int ForCommaClauses()
 	{
@@ -110,6 +113,7 @@ int ForCommaClauses()
 /**
  * @begin for-omitted-clauses
  * @summary Positive language form retained from legacy for omitted clauses.
+ * @topic CoreTest
  */
 int ForNoInit()
 	{
@@ -175,6 +179,7 @@ int ForNoInit()
 /**
  * @begin for-positive-syntax-forms
  * @summary Positive language form retained from legacy for positive syntax forms.
+ * @topic RuntimeTest
  */
 int BasicFor()
 	{
@@ -237,6 +242,7 @@ int BasicFor()
 /**
  * @begin for-infinite-with-break
  * @summary A for with omitted clauses that exits by break.
+ * @topic CoreTest
  */
 int UntilThree()
 {

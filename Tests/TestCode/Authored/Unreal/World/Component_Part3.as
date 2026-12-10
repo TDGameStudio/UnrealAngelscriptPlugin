@@ -1,11 +1,12 @@
 /**
  * @summary Component fixture suite part 3 split from Component.as.
- * @topic Unreal, World, GameHost, Positive
+ * @topic Unreal, World, GameTest
  */
 
 /**
  * @begin component-tick-configuration-and-prerequisites
  * @summary Tick prerequisites added and removed against both a component and an actor, alongside the starting tick-enabled state. C++ verifies the four flags and then sets the interval and tick group itself. The observers cover the.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class UCoverageTickConfigComponent : UActorComponent
@@ -124,6 +125,7 @@ class ACoverageComponentTickConfigurationActor : AActor
 /**
  * @begin component-tick-control
  * @summary Component ticking disabled once the component has ticked three times. C++ verifies DisableTickCount 2 by path. Nothing is recorded until BeginPlay and Tick have run.
+ * @topic BeginPlay
  */
 UCLASS()
 class UTickControlComponent : UActorComponent
@@ -178,6 +180,7 @@ class ACoverageComponentTickControlActor : AActor
 /**
  * @begin component-tick-dispatch-is-exact
  * @summary A component Tick override counted across an exact number of direct dispatches. C++ dispatches four ticks and compares the count against its expected value. The observers cover the local-construct defaults and copy.
+ * @topic Deferred
  */
 UCLASS()
 class UTestComponentLifecycleExactTickProbe : UActorComponent
@@ -311,6 +314,7 @@ class ATestActorCreateComponent : AActor
 /**
  * @begin custom-script-component
  * @summary A script-derived actor component carrying a value, a name and a doubling method. C++ reads the retrieved value, name and doubled value by path. The observers cover the local-construct default and the doubling method at.
+ * @topic BeginPlay
  */
 UCLASS()
 class UCustomLogicComponent : UActorComponent
@@ -398,6 +402,7 @@ class ACoverageComponentCustomScriptActor : AActor
 /**
  * @begin custom-script-scene-component
  * @summary A script-derived scene component carrying a radius, a colour and an area method. C++ reads the retrieved radius, colour, calculated area and validity flag by path. The observers cover the local-construct default and the.
+ * @topic BeginPlay
  */
 UCLASS()
 class UCustomSceneComponent : USceneComponent
@@ -482,6 +487,7 @@ class ACoverageSpecialCustomSceneActor : AActor
 /**
  * @begin destroy-component-unregisters-runtime-component
  * @summary DestroyComponent on a runtime script component, which must leave it both destroying and unregistered. C++ spawns the actor, calls DestroySelf and then inspects the probe. The observers cover the local-construct default.
+ * @topic Deferred
  */
 UCLASS()
 class UTestComponentLifecycleDestroyProbe : UActorComponent
@@ -528,6 +534,7 @@ class ATestComponentLifecycleDestroy : AActor
 /**
  * @begin end-play-receives-destroyed-reason
  * @summary A component EndPlay override recording how many times it ran and the reason it last received. C++ destroys the actor and verifies the count and reason by path. The observers cover the local-construct default and copy.
+ * @topic Deferred
  */
 UCLASS()
 class UTestComponentLifecycleEndPlayProbe : UActorComponent
@@ -596,6 +603,7 @@ class ATestComponentLifecycleEndPlayReason : AActor
 /**
  * @begin enhanced-input-component-binding-events-and-removal
  * @summary Enhanced Input action, action-value and debug-key bindings, followed by the three Clear*Bindings calls. C++ verifies the four flags by path. The observers cover the local-construct default and copy independence.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class AEnhancedInputCoverageActor : AActor
@@ -730,6 +738,7 @@ class AEnhancedInputCoverageActor : AActor
 /**
  * @begin event-built-in-actor-and-component-instances
  * @summary AddUFunction bindings on both the actor-level and the component-level built-in overlap, hit, click and release delegates. C++ broadcasts once and compares the handler counts. The observers cover the local-construct.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageEventBuiltInActor : AActor
@@ -902,6 +911,7 @@ class ACoverageEventBuiltInActor : AActor
 /**
  * @begin four-level-attach-chain-resolves
  * @summary A four-level DefaultComponent attach chain. C++ spawns the actor and walks the parents of Root, Middle, LeafMesh and DeepLight. The observers cover the local-construct default and copy independence.
+ * @topic Deferred
  */
 UCLASS()
 class AFunctionalMultiLevelActor : AActor

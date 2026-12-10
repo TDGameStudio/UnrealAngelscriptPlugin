@@ -1,11 +1,12 @@
 /**
  * @summary USceneComponent host API observes merged from Bindings leftovers.
- * @topic Unreal, GameFramework, GameHost, Positive
+ * @topic Unreal, GameFramework, GameTest
  */
 
 /**
  * @begin scope
  * @summary Observe USceneComponent scope behavior.
+ * @topic Deferred
  */
 // AS-facing API:
 // FScopedMovementUpdate Scope(USceneComponent Component);
@@ -36,6 +37,7 @@ bool ObserveScopeNominal(USceneComponent Component)
 /**
  * @begin fscopedmovementupdate-borrows-component
  * @summary FScopedMovementUpdate borrows the component.
+ * @topic Deferred
  */
 bool ObserveSurface010Nominal(USceneComponent Component)
 {
@@ -51,6 +53,7 @@ bool ObserveSurface010Nominal(USceneComponent Component)
 /**
  * @begin set-relative-location
  * @summary space UU/s.
+ * @topic Deferred
  */
 bool ObserveSetRelativeLocationNominal(USceneComponent Component)
 {
@@ -68,6 +71,7 @@ bool ObserveSetRelativeLocationNominal(USceneComponent Component)
 /**
  * @begin set-relative-rotation
  * @summary space UU/s.
+ * @topic Deferred
  */
 bool ObserveSetRelativeRotationNominal(USceneComponent Component)
 {
@@ -85,6 +89,7 @@ bool ObserveSetRelativeRotationNominal(USceneComponent Component)
 /**
  * @begin set-component-velocity
  * @summary space UU/s.
+ * @topic Deferred
  */
 bool ObserveSetComponentVelocityNominal(USceneComponent Component)
 {
@@ -104,6 +109,7 @@ bool ObserveSetComponentVelocityNominal(USceneComponent Component)
 /**
  * @begin set-sphere-radius
  * @summary space UU/s.
+ * @topic Deferred
  */
 bool ObserveSetSphereRadiusNominal(USphereComponent Sphere)
 {
@@ -124,6 +130,7 @@ bool ObserveSetSphereRadiusNominal(USphereComponent Sphere)
 /**
  * @begin get-num-children-components
  * @summary Observe USceneComponent get num children components behavior.
+ * @topic Deferred
  */
 // keeps a sentinel at
 // index 0 (append-without-clear).
@@ -142,6 +149,7 @@ bool ObserveGetNumChildrenComponentsNominal(USceneComponent Component, int32 Exp
 /**
  * @begin get-child-component-by-class
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 // keeps a sentinel at
 
@@ -162,6 +170,7 @@ bool ObserveGetChildComponentByClassNominal(USceneComponent Component, USceneCom
 /**
  * @begin get-children-components-by-class
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 // keeps a sentinel at
 
@@ -186,6 +195,7 @@ bool ObserveGetChildrenComponentsByClassNominal(USceneComponent Component, UScen
 /**
  * @begin get-component-transform
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 // keeps a sentinel at
 
@@ -202,6 +212,7 @@ bool ObserveGetComponentTransformNominal(USceneComponent Component, const FTrans
 /**
  * @begin get-component-velocity
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 // keeps a sentinel at
 

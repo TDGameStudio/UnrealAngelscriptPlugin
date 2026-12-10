@@ -1,6 +1,6 @@
 /**
  * @summary Unsupported anonymous lambda syntax is rejected at compile time.
- * @topic Language, Callable, CoreHost, CompileFail
+ * @topic Language, Callable, CoreTest, CompileFail
  */
 
 /**

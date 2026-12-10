@@ -1,11 +1,12 @@
 /**
  * @summary Migrated Gameplay DebugPositive scenarios (27 cases).
- * @topic Unreal, Gameplay, GameHost, Positive
+ * @topic Unreal, Gameplay, GameTest
  */
 
 /**
  * @begin callstack-and-throw-bindings
  * @summary The Angelscript callstack bindings plus the throw path. The CSV NegativeDiagnostic label is a heuristic: C++ compiles this module and executes EntryCallstack expecting 1, so this is a value oracle. ThrowEntry raises.
+ * @topic Deferred
  */
 namespace DebugTest
 {
@@ -109,6 +110,7 @@ namespace DebugTest
 /**
  * @begin conditional-log-functions-gate-output
  * @summary The conditional log helpers, where only a true condition is allowed to emit. The CSV NegativeDiagnostic label is a heuristic: C++ compiles this and executes EmitConditionalLogs expecting 1, so this is a value oracle. The.
+ * @topic Deferred
  */
 namespace DebugTest
 {
@@ -165,6 +167,7 @@ namespace DebugTest
 /**
  * @begin cpu-profiler-scoped-event-is-script-facing
  * @summary FCpuProfilerTraceScoped is reachable from script, so a named profiler scope can be opened and closed around a block. C++ executes the entrypoint and expects 1 once the scope has exited.
+ * @topic Deferred
  */
 namespace DebugTest
 {
@@ -196,6 +199,7 @@ namespace DebugTest
 /**
  * @begin debug-break-binding-can-be-disabled-for-automation
  * @summary DebugBreak is reachable from script and safe under automation, where the C++ harness installs an override that turns it into a no-op. C++ executes the entrypoint and expects 7 regardless of whether the break did.
+ * @topic Deferred
  */
 namespace DebugTest
 {
@@ -227,6 +231,7 @@ namespace DebugTest
 /**
  * @begin debug-error-handling-patterns
  * @summary The defensive error-handling patterns: an out-parameter division guard, an index validation returning an enum, and ensure-guarded helpers that fall back rather than proceeding. The CSV NegativeDiagnostic label is a.
+ * @topic Deferred
  */
 enum ECoverageDebugErrorCode
 {
@@ -376,6 +381,7 @@ namespace DebugTest
 /**
  * @begin ensure-and-check-bindings
  * @summary ensure, ensureAlways and check, each observed through the condition state they return. The CSV NegativeDiagnostic label is a heuristic: C++ compiles this and executes AssertBindingSmoke expecting 31, so this is a value.
+ * @topic Deferred
  */
 namespace DebugTest
 {
@@ -435,6 +441,7 @@ namespace DebugTest
 /**
  * @begin formatted-debug-logging-surface-includes-values-and-context
  * @summary The formatted debug log surface, where the emitted line carries both a value and the branch it selected. C++ executes the entrypoint expecting 3 and then checks the log capture for the assembled line, so the message.
+ * @topic Deferred
  */
 namespace DebugTest
 {
@@ -506,6 +513,7 @@ namespace DebugTest
 /**
  * @begin guarded-negative-boundaries-preserve-fallbacks
  * @summary Guarded map and array reads that fall back rather than proceeding on a miss. The CSV NegativeDiagnostic label is a heuristic: C++ compiles this and executes each entrypoint expecting its fallback or hit value, so this is.
+ * @topic Deferred
  */
 namespace DebugTest
 {
@@ -627,6 +635,7 @@ namespace DebugTest
 /**
  * @begin log-severity-helpers-emit-expected-verbosity
  * @summary The debug log severity helpers in both their plain and their category-taking forms. The CSV NegativeDiagnostic label is a heuristic: C++ compiles this and executes EmitDebugLogSeverity expecting 9, so this is a value.
+ * @topic Deferred
  */
 namespace DebugTest
 {
@@ -668,6 +677,7 @@ namespace DebugTest
 /**
  * @begin log-verbosity-functions-emit-expected-categories
  * @summary The log verbosity helpers in both their plain and their custom-category forms. C++ executes EmitLogVerbosityMessages expecting 1. The observers cover the nominal run and the empty message.
+ * @topic Deferred
  */
 namespace DebugTest
 {
@@ -708,6 +718,7 @@ namespace DebugTest
 /**
  * @begin negative-runtime-and-compile-boundaries
  * @summary Six runtime exception oracles. The module compiles; what C++ asserts is that each entrypoint raises a specific script exception at run time, so this is not a compile failure. No observer calls any of these entrypoints.
+ * @topic Deferred
  */
 namespace DebugTest
 {
@@ -786,6 +797,7 @@ namespace DebugTest
 /**
  * @begin null-bounds-early-return-and-retry
  * @summary The null, bounds, early-return and retry fallback patterns, each observed through the value it produces. The CSV NegativeDiagnostic label is a heuristic: C++ compiles this and executes each entrypoint expecting its.
+ * @topic Deferred
  */
 namespace DebugTest
 {
@@ -942,6 +954,7 @@ namespace DebugTest
 /**
  * @begin profiler-debug-patterns-use-scoped-events-counters-and-scratch-memory
  * @summary A profiled debug path combining a function-level scoped event, per-iteration scoped events, a counter and a scratch buffer. C++ executes ProfiledDebugPath expecting 7. The observers cover the nominal run and the empty.
+ * @topic Deferred
  */
 namespace DebugTest
 {
@@ -1007,6 +1020,7 @@ namespace DebugTest
 /**
  * @begin return-patterns-and-out-results
  * @summary The three return patterns: a bool with an out result, a ternary over the out result, and an error-code enum folded into an integer. The CSV NegativeDiagnostic label is a heuristic: C++ compiles this and executes each.
+ * @topic Deferred
  */
 enum ECoverageErrorCode
 {
@@ -1126,6 +1140,7 @@ namespace DebugTest
 /**
  * @begin stat-and-show-command-names-dispatch-through-registered-console-command
  * @summary The stat and show command names dispatch through a registered console command, which reports each recognised name as its own score through a console variable. C++ supplies the command and output names so the runner can.
+ * @topic Deferred
  */
 namespace DebugTest
 {
@@ -1306,6 +1321,7 @@ namespace DebugTest
 /**
  * @begin throw-if-reports-script-exception
  * @summary ThrowIf, where a false condition lets execution continue and a true condition raises a script exception. The CSV NegativeDiagnostic label is a heuristic: C++ compiles this and executes ThrowIfFalseContinues expecting 11.
+ * @topic Deferred
  */
 namespace DebugTest
 {
@@ -1339,6 +1355,7 @@ namespace DebugTest
 /**
  * @begin conditional-logging
  * @summary Prints gated behind a debug-mode flag and a log level. The CSV NegativeDiagnostic label is a heuristic: C++ compiles this and verifies the flag and level by path, so this is a value oracle. The UPROPERTY names are part.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class AConditionalLogTestActor : AActor
@@ -1429,6 +1446,7 @@ class AConditionalLogTestActor : AActor
 /**
  * @begin context-rich-logging
  * @summary Prints assembled with actor name, session id and player id context. C++ verifies the player id and session id by path, so the UPROPERTY names and the LogWithContext entrypoint are part of the contract and are kept.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class AContextLogTestActor : AActor
@@ -1510,6 +1528,7 @@ class AContextLogTestActor : AActor
 /**
  * @begin debugging-workflow-patterns-use-callable-script-helpers
  * @summary Callable workflow helpers that log their own branches and record what they probed. C++ calls both entrypoints and checks the returned counts against the recorded state, so those names and the UPROPERTY names are part of.
+ * @topic Deferred
  */
 UCLASS()
 class ADebugWorkflowCoverageActor : AActor
@@ -1626,6 +1645,7 @@ class ADebugWorkflowCoverageActor : AActor
 /**
  * @begin draw-debug-string-from-object
  * @summary DrawDebugStringFromObject called from an actor's BeginPlay, recording that the draw happened. C++ verifies the flag by path, so the UPROPERTY name is part of the contract and is kept verbatim.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ADebugStringCoverageActor : AActor
@@ -1653,6 +1673,7 @@ class ADebugStringCoverageActor : AActor
 /**
  * @begin draw-debug-string-parameters
  * @summary DrawDebugStringFromObject called with default parameters and with an explicit offset, colour and duration. C++ calls both entrypoints and checks their return codes and flags, so those names and the UPROPERTY names are.
+ * @topic Deferred
  */
 UCLASS()
 class ADebugStringParameterCoverageActor : AActor
@@ -1720,6 +1741,7 @@ class ADebugStringParameterCoverageActor : AActor
 /**
  * @begin function-entry-exit-logging
  * @summary The function entry and exit print pattern, where each function announces its entry, its work and its exit. C++ spawns the actor and lets BeginPlay drive both entrypoints. The observers cover the nominal validation, the.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class AFunctionLogTestActor : AActor
@@ -1795,6 +1817,7 @@ class AFunctionLogTestActor : AActor
 /**
  * @begin log-categories
  * @summary Bracketed category prefixes applied to printed lines. C++ verifies the actor compiles, spawns and prints. The observer covers the empty prefix.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ALogCategoryTestActor : AActor
@@ -1827,6 +1850,7 @@ class ALogCategoryTestActor : AActor
 /**
  * @begin log-formatting
  * @summary Print formatting across ints, floats, bools, vectors, rotators and colours, plus names pulled off the actor itself. C++ verifies the actor compiles, spawns and prints. The observer covers the empty message, the zero.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ALogFormattingTestActor : AActor
@@ -1896,6 +1920,7 @@ class ALogFormattingTestActor : AActor
 /**
  * @begin object-inspection-helpers-expose-names-and-outer
  * @summary The object inspection helpers read the actor's name, class, full name and outer, and record that inspection completed. C++ verifies the flag and the three name strings by path, so the UPROPERTY names are part of the.
+ * @topic BeginPlay
  */
 UCLASS()
 class AObjectInspectionCoverageActor : AActor
@@ -1966,6 +1991,7 @@ class AObjectInspectionCoverageActor : AActor
 /**
  * @begin performance-conscious-logging
  * @summary Interval-based Tick logging, where the actor only prints every N ticks plus at a milestone. C++ verifies the counter and interval by path before any tick, so the UPROPERTY names are part of the contract and are kept.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class APerformanceLogTestActor : AActor
@@ -2034,6 +2060,7 @@ class APerformanceLogTestActor : AActor
 /**
  * @begin print-functions
  * @summary The Print family exercised from a spawned actor's BeginPlay, covering plain prints, coloured on-screen prints, the object-context variant and the warning and error channels. C++ verifies the actor compiles, spawns and.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class APrintTestActor : AActor

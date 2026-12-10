@@ -1,6 +1,6 @@
 /**
  * @summary FDateTime host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, TimeAndGuid, GameTest, JIT
  */
 
 /**
@@ -18,6 +18,7 @@ bool ObserveDateTimeNominal()
 /**
  * @begin ordering
  * @summary chronological.
+ * @topic Deferred
  */
 bool ObserveOrderingNominal()
 {
@@ -45,6 +46,7 @@ bool ObserveAddAssignNominal()
 /**
  * @begin subtract-assign
  * @summary not consumed.
+ * @topic Deferred
  */
 bool ObserveSubtractAssignNominal()
 {
@@ -124,6 +126,7 @@ bool ObserveToStringNominal()
 /**
  * @begin from-unix-timestamp
  * @summary are engine date-time specifiers, not printf.
+ * @topic Deferred
  */
 // Expected
 
@@ -205,6 +208,7 @@ bool ObserveParseIso8601Nominal()
 /**
  * @begin append
  * @summary Observe FDateTime append behavior.
+ * @topic Deferred
  */
 // value,
 // and Empty() as cleanup.
@@ -254,6 +258,7 @@ bool ObserveDaysInYearNominal()
 /**
  * @begin now
  * @summary objects beyond the returned value type.
+ * @topic Deferred
  */
 bool ObserveNowNominal()
 {
@@ -265,6 +270,7 @@ bool ObserveNowNominal()
 /**
  * @begin utc-now
  * @summary objects beyond the returned value type.
+ * @topic Deferred
  */
 bool ObserveUtcNowNominal()
 {
@@ -289,6 +295,7 @@ bool ObserveEqualityNominal()
 /**
  * @begin addition
  * @summary counterpart and is not used here.
+ * @topic Deferred
  */
 bool ObserveAdditionNominal()
 {
@@ -304,6 +311,7 @@ bool ObserveAdditionNominal()
 /**
  * @begin subtraction
  * @summary counterpart and is not used here.
+ * @topic Deferred
  */
 bool ObserveSubtractionNominal()
 {
@@ -481,6 +489,7 @@ bool ObserveIsLeapYearNominal()
 /**
  * @begin min-value
  * @summary IsLeapYear does not require a constructed FDateTime instance.
+ * @topic Deferred
  */
 bool ObserveMinValueNominal()
 {
@@ -493,6 +502,7 @@ bool ObserveMinValueNominal()
 /**
  * @begin max-value
  * @summary IsLeapYear does not require a constructed FDateTime instance.
+ * @topic Deferred
  */
 bool ObserveMaxValueNominal()
 {

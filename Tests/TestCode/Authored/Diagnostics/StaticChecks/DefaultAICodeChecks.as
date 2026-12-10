@@ -1,6 +1,6 @@
 /**
  * @summary Hand-authored static analysis and AI code audit corpus covering AS8001-AS8006 plus AS4201, AS4204, and AS4205 with positive and negative cases.
- * @topic Diagnostics, DiagnosticsStaticChecks, CoreHost
+ * @topic Diagnostics, DiagnosticsStaticChecks, CoreTest
  */
 
 /**

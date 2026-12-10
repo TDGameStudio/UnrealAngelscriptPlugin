@@ -1,6 +1,6 @@
 /**
  * @summary Audits Chaos FieldSystem metadata filters to catch broad Field_Object_All targets that needlessly evaluate static world geometry.
- * @topic CodeMode, GameHost, Game, Destruction, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosFieldSystem
+ * @topic CodeMode, GameTest, Game, Destruction, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ChaosFieldSystem
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Validates syntax and formatting of SoftObjectPath and SoftClassPath metadata tags under /Game/Data/ to catch spaces, missing mount prefixes, or truncated object suffixes.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistryTags
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Compile-fail cases for Foreach.
- * @topic Language, ControlFlow, CoreHost, CompileFail
+ * @topic Language, ControlFlow, CoreTest, CompileFail
  */
 
 /**

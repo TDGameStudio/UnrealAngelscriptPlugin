@@ -1,6 +1,6 @@
 /**
  * @summary Primitives host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, MathAndPrimitives, GameTest, JIT
  */
 
 /**
@@ -82,6 +82,7 @@ bool ObserveSurface006Nominal()
 /**
  * @begin min-dbl-negative-max
  * @summary MIN_dbl is negative, MAX_dbl is positive, NAN_dbl is not equal to itself.
+ * @topic Deferred
  */
 bool ObserveSurface007Nominal()
 {
@@ -93,6 +94,7 @@ bool ObserveSurface007Nominal()
 /**
  * @begin min-flt-negative-max
  * @summary MIN_flt is negative, MAX_flt is positive, NAN_flt is not equal to itself.
+ * @topic Deferred
  */
 bool ObserveSurface008Nominal()
 {

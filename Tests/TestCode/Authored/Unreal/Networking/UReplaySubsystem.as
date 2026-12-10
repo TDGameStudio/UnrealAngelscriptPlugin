@@ -1,6 +1,6 @@
 /**
  * @summary Verify UReplaySubsystem state queries and checkpoint requests in a headless world.
- * @topic Unreal, Networking, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Networking, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

@@ -1,13 +1,14 @@
 /**
  * @summary Unbounded mutual recursion hits the VM call stack limit.
- * @topic Language, Execution, CoreHost, RuntimeFail
+ * @topic Language, Execution, RuntimeFail, CoreTest
  */
 
 /**
  * @begin StackOverflowRecursionRuntimeFail
  * @summary Unbounded mutual recursion hits the VM call stack limit.
+ * @expect EntryStackOverflow = throw
  */
-int32 RecurseA(int32 Depth) { return RecurseB(Depth + 1) + 1; }
-int32 RecurseB(int32 Depth) { return RecurseA(Depth + 1) + 1; }
-int32 EntryStackOverflow() { return RecurseA(0); }
+int RecurseA(int Depth) { return RecurseB(Depth + 1) + 1; }
+int RecurseB(int Depth) { return RecurseA(Depth + 1) + 1; }
+int EntryStackOverflow() { return RecurseA(0); }
 /** @end */

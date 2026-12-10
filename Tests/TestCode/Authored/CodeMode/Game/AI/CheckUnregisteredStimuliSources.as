@@ -1,6 +1,6 @@
 /**
  * @summary Audits player and combat pawns for missing AIPerceptionStimuliSourceComponents that prevent AI senses from detecting them.
- * @topic CodeMode, GameHost, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AIPerception
+ * @topic CodeMode, GameTest, Game, AI, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AIPerception
  */
 
 /**

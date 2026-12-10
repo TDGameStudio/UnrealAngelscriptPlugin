@@ -1,11 +1,12 @@
 /**
  * @summary Integer and float arithmetic forms without observation wrappers.
- * @topic Language, Operators, CoreHost, Positive, JIT
+ * @topic Language, Operators, JIT
  */
 
 /**
  * @begin add-int
  * @summary Integer addition of two literals.
+ * @topic CoreTest
  */
 int AddInt()
 {
@@ -16,6 +17,7 @@ int AddInt()
 /**
  * @begin sub-int
  * @summary Integer subtraction of two literals.
+ * @topic CoreTest
  */
 int SubInt()
 {
@@ -26,6 +28,7 @@ int SubInt()
 /**
  * @begin mul-int
  * @summary Integer multiplication of two literals.
+ * @topic CoreTest
  */
 int MulInt()
 {
@@ -36,6 +39,7 @@ int MulInt()
 /**
  * @begin div-int
  * @summary Integer division of two literals.
+ * @topic CoreTest
  */
 int DivInt()
 {
@@ -46,6 +50,7 @@ int DivInt()
 /**
  * @begin mod-int
  * @summary Integer remainder of two literals.
+ * @topic CoreTest
  */
 int ModInt()
 {
@@ -56,6 +61,7 @@ int ModInt()
 /**
  * @begin add-float
  * @summary Float addition of two literals.
+ * @topic CoreTest
  */
 float AddFloat()
 {
@@ -66,6 +72,7 @@ float AddFloat()
 /**
  * @begin sub-float
  * @summary Float subtraction of two literals.
+ * @topic CoreTest
  */
 float SubFloat()
 {
@@ -76,6 +83,7 @@ float SubFloat()
 /**
  * @begin mul-float
  * @summary Float multiplication of two literals.
+ * @topic CoreTest
  */
 float MulFloat()
 {
@@ -86,6 +94,7 @@ float MulFloat()
 /**
  * @begin div-float
  * @summary Float division of two literals.
+ * @topic CoreTest
  */
 float DivFloat()
 {
@@ -96,6 +105,7 @@ float DivFloat()
 /**
  * @begin unary-minus-int
  * @summary Unary minus applied to an integer local.
+ * @topic CoreTest
  */
 int UnaryMinusInt()
 {
@@ -107,6 +117,7 @@ int UnaryMinusInt()
 /**
  * @begin unary-plus-int
  * @summary Unary plus applied to an integer local.
+ * @topic RuntimeTest, Deferred
  */
 int UnaryPlusInt()
 {
@@ -118,6 +129,7 @@ int UnaryPlusInt()
 /**
  * @begin power-int
  * @summary Integer power using the live ** token.
+ * @topic CoreTest
  */
 int PowerInt()
 {
@@ -128,6 +140,7 @@ int PowerInt()
 /**
  * @begin prefix-increment
  * @summary Prefix increment of an integer local.
+ * @topic CoreTest
  */
 int PrefixIncrement()
 {
@@ -140,6 +153,7 @@ int PrefixIncrement()
 /**
  * @begin postfix-increment
  * @summary Postfix increment of an integer local.
+ * @topic CoreTest
  */
 int PostfixIncrement()
 {
@@ -152,6 +166,7 @@ int PostfixIncrement()
 /**
  * @begin prefix-decrement
  * @summary Prefix decrement of an integer local.
+ * @topic CoreTest
  */
 int PrefixDecrement()
 {
@@ -164,6 +179,7 @@ int PrefixDecrement()
 /**
  * @begin postfix-decrement
  * @summary Postfix decrement of an integer local.
+ * @topic CoreTest
  */
 int PostfixDecrement()
 {
@@ -176,6 +192,7 @@ int PostfixDecrement()
 /**
  * @begin string-concatenation-plus
  * @summary String concatenation with plus.
+ * @topic CoreTest
  */
 string Concat()
 {

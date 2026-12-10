@@ -1,6 +1,6 @@
 /**
  * @summary Actor fixture suite part 2 split from Actor.as.
- * @topic Unreal, World, GameHost, Positive
+ * @topic Unreal, World, GameTest
  */
 
 /**
@@ -148,6 +148,7 @@ class ATestActorDestroyLifecycleOrder : AActor
 /**
  * @begin handle-destroy-actor-invalidates-reference
  * @summary An actor handle invalidated by DestroyActor. C++ verifies DestroyCalled and InvalidAfterDestroy by path. The CSV NegativeDiagnostic label is a heuristic: the method is a lifecycle oracle, not a compile failure. A missing.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageHandleDestroyActor : AActor
@@ -292,6 +293,7 @@ class ATestActorInterfaceBoundMethods : AActor
 /**
  * @begin interface-spawn-and-query
  * @summary Every spawn syntax followed by the three GetAllActorsOfClass query shapes. C++ runs the entrypoint and expects 1. The spawned class carries a tag and a default marker so both the class and tag queries can resolve it.
+ * @topic Deferred
  */
 UCLASS()
 class ATestActorInterfaceSpawned : AActor
@@ -395,6 +397,7 @@ class ATestActorInterfaceSpawnAndQuery : AActor
 /**
  * @begin multiple-spawn-syntaxes-produce-valid-actors
  * @summary Positional, named-argument, deferred and TSubclassOf SpawnActor calls, each counted separately. C++ verifies all four counts by path. The deferred spawn also writes a tag onto the actor before finishing it.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class AFunctionalSpawnTargetActor : AActor
@@ -491,6 +494,7 @@ class AFunctionalSpawnSourceActor : AActor
 /**
  * @begin multi-spawn
  * @summary A BeginPlay override counted on every spawned instance. C++ spawns three instances and verifies each count reaches 1. The spawn is the C++ fixture oracle rather than a script-side SpawnActor.
+ * @topic BeginPlay
  */
 UCLASS()
 class ATestActorMultiSpawn : AActor
@@ -517,6 +521,7 @@ class ATestActorMultiSpawn : AActor
 /**
  * @begin pause-unpause-and-clear-transitions-are-observable
  * @summary A looping timer walked through set, pause, unpause and clear, with the paused state recorded after each transition. The CSV NegativeDiagnostic label is a heuristic: the method is a timer state-machine oracle, not a.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class AFunctionalTimerActor : AActor
@@ -882,6 +887,7 @@ class ATestActorReset : AActor
 /**
  * @begin spawn-actor-invalid-class-throws-exception
  * @summary SpawnActor called with a null class, which must raise a script exception at runtime. C++ compiles this actor and then invokes the entrypoint expecting the exception, so this is a runtime exception oracle rather than a.
+ * @topic Deferred
  */
 UCLASS()
 class ATestActorSpawnInvalidClass : AActor
@@ -901,6 +907,7 @@ class ATestActorSpawnInvalidClass : AActor
 /**
  * @begin spawn-parameters-drive-transform-typed-and-deferred-spawns
  * @summary FActorSpawnParameters driving typed, deferred, world and persistent spawns. C++ verifies the result code is 1 after the owner, transform and tag checks. The deferred spawn writes a tag onto the actor before it is.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ASpawnParametersTargetActor : AActor
@@ -1067,6 +1074,7 @@ class ATestActorTickRegisteredDispatch : AActor
 /**
  * @begin timer-actor-destroy-stops-callbacks
  * @summary A looping timer on an actor, whose callbacks must stop once the actor is destroyed. C++ verifies the timer was active before the destroy and that the callback count stayed at zero throughout.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageTimerDestroyCleanupActor : AActor

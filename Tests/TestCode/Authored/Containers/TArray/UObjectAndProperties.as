@@ -1,6 +1,6 @@
 /**
  * @summary UObject, UPROPERTY, USTRUCT, math struct, and promoted nested-container TArray tests.
- * @topic Containers, TArray, GameHost, Positive, UObject
+ * @topic Containers, TArray, GameTest, UObject
  */
 
 /**

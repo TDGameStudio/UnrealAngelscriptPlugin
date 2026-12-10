@@ -1,6 +1,6 @@
 /**
  * @summary Classes that implement one or more interfaces.
- * @topic Language, Interface, CoreHost, Positive, JIT
+ * @topic Language, Interface, CoreTest, JIT
  */
 
 /**

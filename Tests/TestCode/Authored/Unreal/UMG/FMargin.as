@@ -1,11 +1,12 @@
 /**
  * @summary FMargin host API observes merged from Bindings leftovers.
- * @topic Unreal, UMG, GameHost, Positive
+ * @topic Unreal, UMG, GameTest
  */
 
 /**
  * @begin margin
  * @summary Observe FMargin margin behavior.
+ * @topic Deferred
  */
 // Expected observations: Uniform desired
 // size is (8,8). HV horizontal total
@@ -33,6 +34,7 @@ bool ObserveMarginNominal()
 /**
  * @begin inputs-uniform-4-scale
  * @summary Observe FMargin inputs uniform 4 scale behavior.
+ * @topic Deferred
  */
 // Inputs: Uniform 4, Scale 2,
 // InScale FMargin(2,1,2,1) or FVector? The
@@ -53,6 +55,7 @@ bool ObserveSurface006Nominal()
 /**
  * @begin margin-inscale-component
  * @summary Observe FMargin margin inscale component behavior.
+ * @topic Deferred
  */
 // Inputs: Uniform 4, Scale 2,
 // wise: HV(4,2) * HV(2,1) horizontal total is 16.
@@ -68,6 +71,7 @@ bool ObserveSurface007Nominal()
 /**
  * @begin addition
  * @summary Margin + Other of uniform 4 and 1 has desired width 10.
+ * @topic Deferred
  */
 // Inputs: Uniform 4, Scale 2,
 
@@ -83,6 +87,7 @@ bool ObserveAdditionNominal()
 /**
  * @begin subtraction
  * @summary Margin - Other of uniform 4 and 1 has desired width 6.
+ * @topic Deferred
  */
 // Inputs: Uniform 4, Scale 2,
 
@@ -98,6 +103,7 @@ bool ObserveSubtractionNominal()
 /**
  * @begin equality
  * @summary Verify FMargin equality behavior.
+ * @topic Deferred
  */
 // Inputs: Uniform 4, Scale 2,
 // of HV(4,2) compare true; uniform 0 compares false.
@@ -129,6 +135,7 @@ bool ObserveGetTopLeftNominal()
 /**
  * @begin get-desired-size
  * @summary Boundary/ownership: Queries do not mutate the margin.
+ * @topic Deferred
  */
 //
 

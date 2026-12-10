@@ -1,6 +1,6 @@
 /**
  * @summary Compile-fail cases for Variables.
- * @topic Language, Syntax, CoreHost, CompileFail
+ * @topic Language, Syntax, CoreTest, CompileFail
  */
 
 /**
@@ -43,7 +43,7 @@ void Test()
 /**
  * @begin invalid-const-without-initializer
  * @summary Compile-rejection form retained from legacy const without initializer.
- * @topic Negative
+ * @topic Negative, Deferred
  */
 void Test()
 {

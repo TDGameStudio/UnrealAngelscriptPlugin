@@ -1,6 +1,6 @@
 /**
  * @summary Verify AGameModeBase configuration/queries and AHUD headless properties and hit box registration without Canvas draw calls.
- * @topic Unreal, GameFramework, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, GameFramework, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

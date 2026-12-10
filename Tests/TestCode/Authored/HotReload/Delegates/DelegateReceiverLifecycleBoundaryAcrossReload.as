@@ -1,6 +1,6 @@
 /**
  * @summary HotReload VersionPair Before. Destroyed receiver must not keep accumulating.
- * @topic HotReload, GameHost, Positive
+ * @topic HotReload, GameTest
  */
 
 /**

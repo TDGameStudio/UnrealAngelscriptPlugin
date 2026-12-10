@@ -1,6 +1,6 @@
 /**
  * @summary Standard access specifiers and freed identifiers (access, local, mixin).
- * @topic Language, Syntax, CoreHost, Positive, JIT
+ * @topic Language, Syntax, CoreTest, JIT
  */
 
 /**

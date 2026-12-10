@@ -1,11 +1,12 @@
 /**
  * @summary USkinnedMeshComponent host API observes merged from Bindings leftovers.
- * @topic Unreal, Animation, GameHost, Positive
+ * @topic Unreal, Animation, GameTest
  */
 
 /**
  * @begin invalidate-cached-bounds
  * @summary Verify USkinnedMeshComponent invalidate cached bounds behavior.
+ * @topic Deferred
  */
 bool ObserveInvalidateCachedBoundsNominal(USkinnedMeshComponent Mesh)
 {
@@ -24,6 +25,7 @@ bool ObserveInvalidateCachedBoundsNominal(USkinnedMeshComponent Mesh)
 /**
  * @begin update-lod-status
  * @summary Boundary/ownership: LOD status is stored on the component.
+ * @topic Deferred
  */
 bool ObserveUpdateLODStatusNominal(USkinnedMeshComponent Mesh)
 {

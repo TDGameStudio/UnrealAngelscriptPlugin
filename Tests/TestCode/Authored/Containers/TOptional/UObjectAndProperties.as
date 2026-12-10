@@ -1,6 +1,6 @@
 /**
  * @summary TOptional<UObject> and UPROPERTY lifecycle tests.
- * @topic Containers, TOptional, GameHost, Positive, UObject, IsolatedEngine
+ * @topic Containers, TOptional, GameTest, UObject, IsolatedEngine
  */
 
 /**

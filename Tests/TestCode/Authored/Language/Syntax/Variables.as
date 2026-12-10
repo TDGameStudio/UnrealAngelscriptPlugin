@@ -1,6 +1,6 @@
 /**
  * @summary Primitive locals, a module-level int, and width-specific declarators.
- * @topic Language, Syntax, CoreHost, Positive, JIT
+ * @topic Language, Syntax, CoreTest, JIT
  */
 
 /**

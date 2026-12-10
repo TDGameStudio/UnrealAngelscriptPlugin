@@ -1,6 +1,6 @@
 /**
  * @summary Migrated Features AttachCompileFail scenarios (4 cases).
- * @topic Unreal, Features, GameHost, CompileFail
+ * @topic Unreal, Features, GameTest, CompileFail
  */
 
 /**
@@ -24,6 +24,7 @@ class AComponentVerifyClassNonSceneParentActor : AActor
 /**
  * @begin negative-attach-socket-without-attach
  * @summary AttachSocket without Attach is rejected. Socket names only apply to an attachment, so this DefaultComponent is illegal. Do not add Attach.
+ * @topic Deferred
  */
 class ADefCompSocketNoAttachActor : AActor
 {
@@ -35,6 +36,7 @@ class ADefCompSocketNoAttachActor : AActor
 /**
  * @begin negative-multiple-root-components
  * @summary More than one RootComponent on an actor is rejected. An actor already has a root. Do not drop RootComponent from Root2.
+ * @topic Deferred
  */
 class ADefCompMultiRootActor : AActor
 {

@@ -1,6 +1,6 @@
 /**
  * @summary Compile-fail verification for Preprocessor MissingEndifCompileFail (cf_endif).
- * @topic Language, Preprocessor, CoreHost, CompileFail
+ * @topic Language, Preprocessor, CoreTest, CompileFail
  */
 
 /**

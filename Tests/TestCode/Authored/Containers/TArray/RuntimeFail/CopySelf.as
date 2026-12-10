@@ -1,6 +1,6 @@
 /**
  * @summary Copy from the same array into itself throws Cannot copy an array into itself.
- * @topic Containers, TArray, GameHost, RuntimeFail
+ * @topic Containers, TArray, GameTest, RuntimeFail
  */
 
 /**

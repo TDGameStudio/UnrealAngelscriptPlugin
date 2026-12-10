@@ -1,6 +1,6 @@
 /**
  * @summary Insert an element by reference from the same array throws Cannot Insert an element from the same array by reference.
- * @topic Containers, TArray, GameHost, RuntimeFail
+ * @topic Containers, TArray, GameTest, RuntimeFail
  */
 
 /**

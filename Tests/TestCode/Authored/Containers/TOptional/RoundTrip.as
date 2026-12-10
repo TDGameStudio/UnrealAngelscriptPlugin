@@ -1,6 +1,6 @@
 /**
  * @summary TOptional Angelscript-native const&, inout&, and return round-trip tests.
- * @topic Containers, TOptional, GameHost, RoundTrip
+ * @topic Containers, TOptional, GameTest, RoundTrip
  */
 
 /**

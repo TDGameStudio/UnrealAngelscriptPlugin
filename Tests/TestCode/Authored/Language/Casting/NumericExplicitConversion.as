@@ -1,11 +1,12 @@
 /**
  * @summary Explicit numeric cast forms without observation wrappers.
- * @topic Language, Casting, CoreHost, Positive, JIT
+ * @topic Language, Casting, JIT
  */
 
 /**
  * @begin explicit-float-to-int
  * @summary Authored language form for explicit float to int.
+ * @topic CoreTest
  */
 int ExplicitFloatToInt()
 {
@@ -16,6 +17,7 @@ int ExplicitFloatToInt()
 /**
  * @begin explicit-int-to-float
  * @summary Authored language form for explicit int to float.
+ * @topic CoreTest
  */
 float ExplicitIntToFloat()
 {
@@ -26,6 +28,7 @@ float ExplicitIntToFloat()
 /**
  * @begin explicit-int-to-uint8
  * @summary Authored language form for explicit int to uint8.
+ * @topic CoreTest
  */
 uint8 ExplicitIntToUint8()
 {
@@ -36,6 +39,7 @@ uint8 ExplicitIntToUint8()
 /**
  * @begin explicit-float-to-uint8
  * @summary Authored language form for explicit float to uint8.
+ * @topic RuntimeTest, Deferred
  */
 uint8 ExplicitFloatToUint8()
 {
@@ -46,6 +50,7 @@ uint8 ExplicitFloatToUint8()
 /**
  * @begin explicit-int64-to-int
  * @summary Authored language form for explicit int64 to int.
+ * @topic CoreTest
  */
 int ExplicitInt64ToInt()
 {
@@ -57,6 +62,7 @@ int ExplicitInt64ToInt()
 /**
  * @begin explicit-bool-to-int
  * @summary Authored language form for explicit bool to int.
+ * @topic RuntimeTest, Deferred
  */
 int ExplicitBoolToInt()
 {

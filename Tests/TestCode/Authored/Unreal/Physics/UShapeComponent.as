@@ -1,6 +1,6 @@
 /**
  * @summary Covers UBoxComponent, USphereComponent, and UCapsuleComponent dimension mutators and unscaled accessors.
- * @topic Unreal, Physics, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Physics, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

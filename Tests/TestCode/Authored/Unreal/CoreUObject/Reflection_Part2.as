@@ -1,6 +1,6 @@
 /**
  * @summary Reflection fixture suite part 2 split from Reflection.as.
- * @topic Unreal, CoreUObject, GameHost, Positive
+ * @topic Unreal, CoreUObject, GameTest
  */
 
 /**
@@ -65,6 +65,7 @@ class UDefaultFloatBoolCarrier : UObject
 /**
  * @begin default-f-name-property-applied
  * @summary An FName UPROPERTY whose CDO default is set with a `default` statement. The observers confirm the default name, that it is not NAME_None, and that clearing one instance leaves another intact.
+ * @topic Deferred
  */
 UCLASS()
 class UDefaultFNameCarrier : UObject
@@ -167,6 +168,7 @@ class ADefaultTagsActor : AActor
 /**
  * @begin float-container-properties
  * @summary Float and double members inside TArray and TMap containers, filled during BeginPlay. The observers confirm the defaults are empty and that a script-side fill lands the expected values.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageFloatContainerActor : AActor
@@ -621,6 +623,7 @@ class ACoverageFloatReplicationActor : AActor
 /**
  * @begin f-quat-class-member-runtime-flow
  * @summary FQuat class-member runtime flow: a quarter turn is assigned, copied, inverted and used to rotate a vector, with each intermediate recorded in a history array and three boolean outcomes.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageFQuatRuntimeFlowActor : AActor
@@ -724,6 +727,7 @@ class ACoverageFQuatRuntimeFlowActor : AActor
 /**
  * @begin f-quat-container-properties
  * @summary FQuat members inside TArray and TMap containers, filled during BeginPlay. The observers confirm the defaults are empty and that a script-side fill lands the identity and yawed values.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageFQuatContainerActor : AActor
@@ -906,6 +910,7 @@ class ACoverageFQuatWriteActor : AActor
 /**
  * @begin geometric-struct-reflection-properties-and-containers
  * @summary Geometric structs under reflection: FBox and FPlane as UPROPERTY defaults, and both inside TArray and TMap containers filled during BeginPlay.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageMathGeometricStructActor : AActor

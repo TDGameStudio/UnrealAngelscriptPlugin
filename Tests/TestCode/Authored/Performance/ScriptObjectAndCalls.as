@@ -1,6 +1,6 @@
 /**
  * @summary Performance benchmark: Script OOP, properties, globals, virtual/interface dispatch, SRET, assign, alloc churn, dense switch, int64/math.
- * @topic Performance, GameHost, Benchmark
+ * @topic Performance, GameTest, Benchmark
  */
 
 /**

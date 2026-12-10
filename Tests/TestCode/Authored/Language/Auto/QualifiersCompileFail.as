@@ -1,6 +1,6 @@
 /**
  * @summary const auto forms that do not compile.
- * @topic Language, Auto, CoreHost, CompileFail
+ * @topic Language, Auto, CoreTest, CompileFail
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary TMap whose value is TArray as a UPROPERTY is rejected.
- * @topic Containers, TMap, GameHost, CompileFail
+ * @topic Containers, TMap, GameTest, CompileFail
  */
 
 /**

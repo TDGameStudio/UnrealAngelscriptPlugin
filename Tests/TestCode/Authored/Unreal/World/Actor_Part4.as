@@ -1,11 +1,12 @@
 /**
  * @summary Actor fixture suite part 4 split from Actor.as.
- * @topic Unreal, World, GameHost, Positive
+ * @topic Unreal, World, GameTest
  */
 
 /**
  * @begin get-unpaused-time-seconds
  * @summary Clock values are copies.
+ * @topic Deferred
  */
 // AS-facing API:
 
@@ -22,6 +23,7 @@ bool ObserveGetUnpausedTimeSecondsNominal(UWorld World, float64 ExpectedMinimum)
 /**
  * @begin get-real-time-seconds
  * @summary Clock values are copies.
+ * @topic Deferred
  */
 // AS-facing API:
 
@@ -38,6 +40,7 @@ bool ObserveGetRealTimeSecondsNominal(UWorld World, float64 ExpectedMinimum)
 /**
  * @begin get-audio-time-seconds
  * @summary Clock values are copies.
+ * @topic Deferred
  */
 // AS-facing API:
 
@@ -54,6 +57,7 @@ bool ObserveGetAudioTimeSecondsNominal(UWorld World, float64 ExpectedMinimum)
 /**
  * @begin get-delta-seconds
  * @summary Observe Actor get delta seconds behavior.
+ * @topic Deferred
  */
 // expected game-instance presence, and a follow-
 // up Num() read on the returned
@@ -75,6 +79,7 @@ bool ObserveGetDeltaSecondsNominal(UWorld World, float32 ExpectedMinimum)
 /**
  * @begin is-starting-up
  * @summary GetGameInstance does not transfer ownership.
+ * @topic Deferred
  */
 // expected game-instance presence, and a follow-
 
@@ -91,6 +96,7 @@ bool ObserveIsStartingUpNominal(UWorld World, bool bExpectStartingUp)
 /**
  * @begin is-tearing-down
  * @summary GetGameInstance does not transfer ownership.
+ * @topic Deferred
  */
 // expected game-instance presence, and a follow-
 
@@ -107,6 +113,7 @@ bool ObserveIsTearingDownNominal(UWorld World, bool bExpectTearingDown)
 /**
  * @begin get-game-instance-host
  * @summary GetGameInstance does not transfer ownership.
+ * @topic Deferred
  */
 // expected game-instance presence, and a follow-
 
@@ -128,6 +135,7 @@ bool ObserveGetGameInstanceNominal(UWorld World, bool bExpectInstance)
 /**
  * @begin get-level-script-actor
  * @summary GetGameInstance does not transfer ownership.
+ * @topic Deferred
  */
 // expected game-instance presence, and a follow-
 
@@ -166,6 +174,7 @@ bool ObserveGetLevelScriptActorNominal(UWorld World, bool bExpectWorldScript, bo
 /**
  * @begin get-persistent-level
  * @summary GetGameInstance does not transfer ownership.
+ * @topic Deferred
  */
 // expected game-instance presence, and a follow-
 
@@ -183,6 +192,7 @@ bool ObserveGetPersistentLevelNominal(UWorld World)
 /**
  * @begin is-visible
  * @summary GetGameInstance does not transfer ownership.
+ * @topic Deferred
  */
 // expected game-instance presence, and a follow-
 
@@ -204,6 +214,7 @@ bool ObserveIsVisibleNominal(UWorld World, bool bExpectVisible)
 /**
  * @begin is-being-removed
  * @summary GetGameInstance does not transfer ownership.
+ * @topic Deferred
  */
 // expected game-instance presence, and a follow-
 
@@ -225,6 +236,7 @@ bool ObserveIsBeingRemovedNominal(UWorld World, bool bExpectBeingRemoved)
 /**
  * @begin get-actors
  * @summary GetGameInstance does not transfer ownership.
+ * @topic Deferred
  */
 // expected game-instance presence, and a follow-
 

@@ -1,6 +1,6 @@
 /**
  * @summary Audit UWidgetBlueprint assets for EWidgetTickFrequency::Auto on widgets that neither implement Event Tick nor require ticking.
- * @topic CodeMode, EditorHost, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect, Cap:BPGraph
+ * @topic CodeMode, EditorTest, Editor, UMG, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:UMGTreeInspect, Cap:BPGraph
  */
 
 /**

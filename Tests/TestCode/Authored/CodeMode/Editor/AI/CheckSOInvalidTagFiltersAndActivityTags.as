@@ -1,6 +1,6 @@
 /**
  * @summary Audits USmartObjectDefinition ActivityTags, UserTagFilter, and ObjectTagFilter for unregistered GameplayTags and empty tag configurations.
- * @topic CodeMode, EditorHost, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:SmartObjectInspect
+ * @topic CodeMode, EditorTest, Editor, AI, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:SmartObjectInspect
  */
 
 /**

@@ -1,11 +1,12 @@
 /**
  * @summary LandscapeProxy host API observes merged from Bindings leftovers.
- * @topic Unreal, World, GameHost, Positive
+ * @topic Unreal, World, GameTest
  */
 
 /**
  * @begin get-height-at-location
  * @summary landscape does not transfer ownership.
+ * @topic Deferred
  */
 bool ObserveGetHeightAtLocationNominal(ALandscapeProxy Landscape, const FVector& Location, bool bExpectSample)
 {

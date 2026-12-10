@@ -1,11 +1,12 @@
 /**
  * @summary Migrated Definitions UFunctionPositive scenarios (78 cases).
- * @topic Unreal, Definitions, GameHost, Positive
+ * @topic Unreal, Definitions, GameTest
  */
 
 /**
  * @begin basic-u-function
  * @summary A basic UFUNCTION() on an actor method. DoSomething is a valid empty method, a default handle is null, and assigning one handle to another aliases the same object.
+ * @topic Deferred
  */
 class AUFuncBasicActor : AActor
 {
@@ -57,6 +58,7 @@ namespace UFunctionTest
 /**
  * @begin blueprint-callable-specifier
  * @summary BlueprintCallable on an actor method. DoWork is a valid callable UFUNCTION, a default handle is null, and assigning one handle to another aliases the same object.
+ * @topic Deferred
  */
 class AUFuncBPCallActor : AActor
 {
@@ -108,6 +110,7 @@ namespace UFunctionTest
 /**
  * @begin blueprint-event-specifier
  * @summary BlueprintEvent on an actor method. OnDamageReceived is a valid event UFUNCTION, a default handle is null, and assigning one handle to another aliases the same object.
+ * @topic Deferred
  */
 class AUFuncBPEventActor : AActor
 {
@@ -159,6 +162,7 @@ namespace UFunctionTest
 /**
  * @begin blueprint-override-receive-begin-play
  * @summary BlueprintOverride of ReceiveBeginPlay on an actor. The class is an AActor subclass, a default handle is null, and assigning one handle to another aliases the same object.
+ * @topic Deferred
  */
 class AUFuncBPOverrideActor : AActor
 {
@@ -369,6 +373,7 @@ namespace UFunctionTest
 /**
  * @begin category-specifier
  * @summary Category on an actor method. Attack is a valid Category = "Combat" UFUNCTION, a default handle is null, and assigning one handle to another aliases the same object.
+ * @topic Deferred
  */
 class AUFuncCategoryActor : AActor
 {
@@ -420,6 +425,7 @@ namespace UFunctionTest
 /**
  * @begin client-specifier
  * @summary Client on an actor method. ClientReceiveData is a valid Client UFUNCTION, a default handle is null, and assigning one handle to another aliases the same object.
+ * @topic Deferred
  */
 class AUFuncClientActor : AActor
 {
@@ -471,6 +477,7 @@ namespace UFunctionTest
 /**
  * @begin combined-callable-and-category
  * @summary BlueprintCallable combined with Category. MoveForward is a valid multi-specifier UFUNCTION, a default handle is null, and assigning one handle to another aliases the same object.
+ * @topic Deferred
  */
 class AUFuncMultiSpecActor : AActor
 {
@@ -604,6 +611,7 @@ namespace UFunctionTest
 /**
  * @begin net-multicast-specifier
  * @summary NetMulticast on an actor method. MulticastEffect is a valid NetMulticast UFUNCTION, a default handle is null, and assigning one handle to another aliases the same object.
+ * @topic Deferred
  */
 class AUFuncNetMCActor : AActor
 {
@@ -655,6 +663,7 @@ namespace UFunctionTest
 /**
  * @begin server-specifier
  * @summary Server on an actor method. ServerDoAction is a valid Server UFUNCTION, a default handle is null, and assigning one handle to another aliases the same object.
+ * @topic Deferred
  */
 class AUFuncServerActor : AActor
 {
@@ -706,6 +715,7 @@ namespace UFunctionTest
 /**
  * @begin static-global-advanced-metadata-and-namespace-matrix
  * @summary Static UFUNCTION metadata plus a helper namespace. StaticMetadataAction(20) is 42, StaticPureAlias(30, 9) is 42, and StaticOutAction(16) writes 42. Scale(0) is 0, Mix(0, 0) is 3, StaticPureAlias default Bias Mix(0, 1) is.
+ * @topic Deferred
  */
 namespace CoverageUFunctionStaticHelpers
 {
@@ -803,6 +813,7 @@ namespace UFunctionTest
 /**
  * @begin static-global-complex-parameter-matrix
  * @summary Global UFUNCTION struct, array, out, and return matrix. Scoring a live payload with Count 10, "Payload", and {7,8,9} yields 42. Filling a live payload writes Count 17, Label GlobalPayload, and OutScore 30. Returning a.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FUFunctionGlobalPayload
@@ -1409,6 +1420,7 @@ class ACoverageUFunctionCallableOrderActor : AActor
 /**
  * @begin blueprint-event-callable-pure-and-out-parameter-matrix
  * @summary BlueprintEvent callable, pure, and out combinations. Direct OutEvent(25, "Direct") returns 36 and writes 31. DispatchEventCombinationMatrix returns 131. After dispatch-only, each call count is 1. PureConstEvent(0) is 20.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageUFunctionEventCombinationActor : AActor
@@ -1533,6 +1545,7 @@ class ACoverageUFunctionEventCombinationActor : AActor
 /**
  * @begin blueprint-event-default-arguments-and-ref-parameter-matrix
  * @summary BlueprintEvent defaults and a mutable ref. EventWithDefaults() is 23 and LastLabel DefaultLabel. EventWithMutableRef(20) writes 25 and returns 26. DispatchDefaultEvents is 74. EventWithDefaults(0,"") is 0. Default.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageUFunctionEventDefaultRefActor : AActor
@@ -1722,6 +1735,7 @@ class ACoverageUFunctionEventActor : AActor
 /**
  * @begin blueprint-pure-out-only-and-inout-runtime-matrix
  * @summary BlueprintPure out-only and inout with no return property. FillPureOut(5) writes 22 / "Base:5". MutatePureInout(4,"Seed") writes 21 / "Seed:Base". DispatchPureOutMatrix is 59 and StoredLabel "Base:5|Input:Base".
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageUFunctionPureOutActor : AActor
@@ -1872,6 +1886,7 @@ class UCallInEditorTestObj : UObject
 /**
  * @begin component-begin-overlap-add-u-function
  * @summary AddUFunction binds a component begin-overlap handler. After BeginPlay and a broadcast, BeginOverlapCount is 1 and LastOtherActor is the other actor. Defaults are count 0 / LastOtherActor null, and a direct handler with a.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class UTestComponentBeginOverlapReceiver : USphereComponent
@@ -2017,6 +2032,7 @@ class ACoverageUFunctionConstBoundaryChildActor : ACoverageUFunctionConstBoundar
 /**
  * @begin const-u-function-and-property-reflection
  * @summary A const UFUNCTION plus a const &in parameter. After BeginPlay, Observed is 21 + (21+8) == 50 and Value stays 21. AddConstParam(0) is the empty addend, a nullptr actor is the empty handle, and mutating Observed does not.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageConstActor : AActor
@@ -2098,6 +2114,7 @@ class ACoverageConstActor : AActor
 /**
  * @begin container-parameter-and-return-reflection-matrix
  * @summary TArray/TMap/TSet in, out, inout, and return. CountArray({10,15,17}) is 42 and LastArrayCount 3. FillArray writes 7,11,13. ScoreMap Alpha20+Beta20 is 42 and LastMapScore 40. FillMap writes Gamma17 Delta19. MutateSet({5}).
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageUFunctionContainerActor : AActor
@@ -2349,6 +2366,7 @@ class ACoverageUFunctionContainerActor : AActor
 /**
  * @begin default-arguments-and-out-flag-layout
  * @summary Default arguments plus int &out writeback. AddDefaults(20,11,11) is 42 and LastInput 42. WriteOutput(37) writes LastOutput 42. Omitted defaults are 20+7+3==30. AddDefaults(0,0,0) is 0. Default LastInput is 0.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageUFunctionDefaultOutActor : AActor
@@ -2421,6 +2439,7 @@ class ACoverageUFunctionDefaultOutActor : AActor
 /**
  * @begin default-argument-type-conversion-matrix
  * @summary Default conversion for bool, name, string, enum, object, and struct. ApplyDefaultTypeMatrix(false, RuntimeName, RuntimeLabel, Third, this, class) is 56 and LastSummary RuntimeName:RuntimeLabel.
+ * @topic Deferred
  */
 UENUM(BlueprintType)
 enum EUFunctionDefaultChoice
@@ -2521,6 +2540,7 @@ class ACoverageUFunctionDefaultTypeActor : AActor
 /**
  * @begin enum-parameter-return-and-container-matrix
  * @summary UENUM parameter, return, and container matrix. EvaluateEnumMatrix(Ready=4, {Armed=10, Fired=28}) is 42 and LastScore 42. ReturnState(true) is Fired. ReturnStateArray is Ready+Fired. ReturnStateMap is Armed 14 Fired 28.
+ * @topic Deferred
  */
 UENUM(BlueprintType)
 enum ECoverageUFunctionState
@@ -2712,6 +2732,7 @@ class UExecTestObj : UObject
 /**
  * @begin function-dispatch-subclass-shape-matrix
  * @summary Dispatch subclass shapes by return and argument type. ReturnVoid writes StoredValue 1. ReturnBool is true. ReturnByte/Int are 42. ReturnFloat/Double are 42. ReturnString is "shape". AcceptInt 39, AcceptDouble 40.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageUFunctionDispatchShapeActor : AActor
@@ -3082,6 +3103,7 @@ class ACoverageUFunctionHandleActor : AActor
 /**
  * @begin mixed-parameter-reflection-and-runtime-call
  * @summary Mixed UObject/FName/FText/FVector/USTRUCT/default int parameters. AcceptMixedParameters(this, InputName, InputText, (3,4,5), Count 11 Label PayloadLabel, 7) returns 21 LastScore 21 LastLabel PayloadLabel:InputText.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FUFunctionPayload
@@ -3270,6 +3292,7 @@ class ACoverageUFunctionMixedParameterActor : AActor
 /**
  * @begin network-specifier-callable-authority-and-metadata-matrix
  * @summary Network specifiers plus callable/authority metadata. Runtime oracle is ClientValidatedNotify_Validate. Empty Label is false. Value 0 with a non-empty Label is true. Negative Value is false.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageUFunctionNetworkMetaActor : AActor
@@ -3337,6 +3360,7 @@ class ACoverageUFunctionNetworkMetaActor : AActor
 /**
  * @begin network-specifier-flag-matrix
  * @summary Server/Client/NetMulticast reliability and WithValidation. Runtime oracle lives on ServerValidatedReliable_Validate. Validate(0) is true. Validate(-1) is false. RPC bodies are empty and leave no state.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageUFunctionNetworkActor : AActor
@@ -3418,6 +3442,7 @@ class ACoverageUFunctionNetworkActor : AActor
 /**
  * @begin object-and-class-parameter-reflection-matrix
  * @summary UObject/AActor/UClass/TSubclassOf parameter matrix. AcceptObjectClassMatrix(this, this, self class, self class) is 15. ReturnSelfAsObject aliases this. ReturnSelfClass and ReturnActorSubclass are the generated class.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageUFunctionObjectBaseActor : AActor
@@ -3542,6 +3567,7 @@ class ACoverageUFunctionObjectClassActor : ACoverageUFunctionObjectBaseActor
 /**
  * @begin optional-return-reflection-matrix
  * @summary TOptional<int>/USTRUCT set versus empty returns. ReturnSetInt IsSet 42 and bSetIntObserved true. ReturnEmptyInt unset and bEmptyIntObserved true. ReturnSetPayload Count 42 Label OptionalPayload. ReturnEmptyPayload unset.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FUFunctionOptionalPayload
@@ -3696,6 +3722,7 @@ class ACoverageUFunctionOptionalReturnActor : AActor
 /**
  * @begin param-display-name-and-ref-matrix
  * @summary &out and const &in parameter matrix. ProcessWithOutParam(7,5) returns 37 with Adjusted 35 and LastResult 37. SplitWithRefs(41) writes 20 and 21. TransformString("Input") writes "Input:processed" to LastOutput.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageUFunctionParamRefActor : AActor
@@ -3897,6 +3924,7 @@ class ACoverageBoolFunctionActor : AActor
 /**
  * @begin parameters-and-return-f-linear-color
  * @summary FLinearColor mix, luminance, out, clamp, and packed convert. MixColors of Red and Blue has R>0.4 and B>0.4. White luminance is >0.9. WriteOut writes Yellow. Clamp of (-0.25,0.5,1.5,2) is (0,0.5,1,1). MixColors of Black.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageFLinearColorFunctionActor : AActor
@@ -4005,6 +4033,7 @@ class ACoverageFLinearColorFunctionActor : AActor
 /**
  * @begin parameters-and-return-float-double
  * @summary Float and double value, &out, and &inout UFUNCTION paths. AddFloats(10.5,1.5) is 12, MultiplyDoubles(4.25,2) is 8.5, WriteFloatOut writes 20.75, WriteDoubleOut writes 31.25, MutateFloat 7 becomes inout 14 return 15, and.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageFloatFunctionActor : AActor
@@ -4133,6 +4162,7 @@ class ACoverageFloatFunctionActor : AActor
 /**
  * @begin parameters-and-return-f-quat
  * @summary FQuat multiply, axis, &out, and rotator convert. MultiplyQuats of two yaw-45 quats equals the product. WriteOut writes FQuat(FRotator(0,90,0)). QuatToRotator of yaw-90 equals that rotator. Identity * Identity is empty.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageFQuatFunctionActor : AActor
@@ -4211,6 +4241,7 @@ class ACoverageFQuatFunctionActor : AActor
 /**
  * @begin parameters-and-return-f-rotator
  * @summary FRotator add, Vector(), and &out. AddRotators((10,20,30),(5,10,15)) is (15,30,45). WriteOut writes (30,60,90). ZeroRotator+ZeroRotator is empty, a nullptr actor is the empty handle, and addends are unchanged after the.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageFRotatorFunctionActor : AActor
@@ -4293,6 +4324,7 @@ class ACoverageFRotatorFunctionActor : AActor
 /**
  * @begin parameters-and-return-f-string-name-text
  * @summary FString, FName, and FText UFUNCTION in, out, inout, and defaults. ConcatStrings("Hello"," World") is "Hello World". DefaultString omitted yields "UFunctionDefaultString|Seen". Empty concat is empty, a nullptr actor is.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageFStringFunctionActor : AActor
@@ -4466,6 +4498,7 @@ class ACoverageFStringFunctionActor : AActor
 /**
  * @begin parameters-and-return-f-transform
  * @summary FTransform compose, location, &out, and TransformPosition. ComposeTransforms of T1*T2 equals the product. GetTransformLocation of (50,100,150) returns that location. WriteTransformOut writes (10,20,30). TransformPoint of.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageFTransformFunctionActor : AActor
@@ -4554,6 +4587,7 @@ class ACoverageFTransformFunctionActor : AActor
 /**
  * @begin parameters-and-return-f-vector
  * @summary FVector add, Size, and &out UpVector. AddVectors((1,2,3),(4,5,6)) is (5,7,9). VectorLength(3,4,0) is 5. WriteOut writes UpVector. ZeroVector add is empty, a nullptr actor is the empty handle, and addends are unchanged.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageFVectorFunctionActor : AActor
@@ -4639,6 +4673,7 @@ class ACoverageFVectorFunctionActor : AActor
 /**
  * @begin parameters-and-return-f-vector2-d
  * @summary FVector2D add, Size, and &out. AddVectors((10,20),(5,10)) is (15,30). VectorLength(3,4) is 5. WriteOut writes (99,88). ZeroVector add is empty, a nullptr actor is the empty handle, and addends are unchanged after the.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageFVector2DFunctionActor : AActor
@@ -4724,6 +4759,7 @@ class ACoverageFVector2DFunctionActor : AActor
 /**
  * @begin parameters-and-return-int-int64-u-int
  * @summary Int, int64, and uint UFUNCTION plus &out. AddInts(20,22) is 42, MultiplyInt64(5000000000,2) is 10000000000, SubtractUInt(3000000042,42) is 3000000000, and WriteOut writes 999. AddInts(0,0) is empty, a nullptr actor is.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageIntFunctionActor : AActor
@@ -4819,6 +4855,7 @@ class ACoverageIntFunctionActor : AActor
 /**
  * @begin primitive-parameter-order-and-out-layout-matrix
  * @summary Ordered primitive/enum/object parameters plus an out score. C++ verifies ConsumeOrdered(true, 4, Active=2, 25.0, this) writes LastOutScore 42, so those names are part of the contract and are kept verbatim.
+ * @topic Deferred
  */
 UENUM(BlueprintType)
 enum ECoverageUFunctionOrderState
@@ -4888,6 +4925,7 @@ class ACoverageUFunctionPrimitiveOrderActor : AActor
 /**
  * @begin reference-direction-flag-and-runtime-matrix
  * @summary Const &in, &out, and &inout reference directions. ReadConstRefs(30, "Input", (7,8,9)) is 42 LastLabel Input. FillOutRefs writes 42 / "OutLabel" / (4,5,6). MutateInoutRefs(10, "InLabel", (1,2,3)) returns 37, writes 15 /.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageUFunctionReferenceDirectionActor : AActor
@@ -5029,6 +5067,7 @@ class ACoverageUFunctionReferenceDirectionActor : AActor
 /**
  * @begin return-and-out-parameter-permutation-matrix
  * @summary Return plus primitive/struct out/inout permutation. ReturnAndWritePrimitiveOuts(21) is 65 OutInt 31 bOutBool true OutLabel PrimitiveOut. ReturnStructAndWriteMixedOuts(11, InOutScore 0) LastScore 42 LastLabel.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FUFunctionReturnOutPayload
@@ -5269,6 +5308,7 @@ class ACoverageUFunctionReturnMatrixActor : AActor
 /**
  * @begin script-struct-parameter-direction-and-return-matrix
  * @summary AS USTRUCT value, const-ref, out, inout, and return. AcceptValue(Count 37, "Value") is 42. AcceptConstRef(Count 34, "ConstRef") is 42. FillOut writes 42/"OutPayload". MutateInout(10, "Input") returns 42 and.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FUFunctionDirectionPayload
@@ -5519,6 +5559,7 @@ class ATestBPChildScriptUFunctionCallableParent : AActor
 /**
  * @begin string-u-function-property-round-trip
  * @summary FString, FName, and FText stored properties plus default parameters. StoreAndReturnString("RuntimeString") yields "RuntimeString_Stored". CallDefaultString yields "DefaultString_Returned". Empty StoredText is the.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageFStringUFunctionActor : AActor
@@ -6014,6 +6055,7 @@ class ACoverageMetaUFunctionFlagsActor : AActor
 /**
  * @begin u-function-const-array-and-out-paths
  * @summary Const FQuat&in, TArray<FQuat> in/out, and a stored member. ReadConstQuat returns GetAngle, StoreAndReturn writes StoredQuat and returns Inverse, and AcceptQuatArray counts 2. An empty TArray counts 0, a nullptr actor is.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageFQuatFunctionConstArrayActor : AActor
@@ -6148,6 +6190,7 @@ class ACoverageFQuatFunctionConstArrayActor : AActor
 /**
  * @begin u-function-display-and-parameter-meta
  * @summary DisplayName, Keywords, ToolTip, AdvancedDisplay, and AutoCreateRefTerm. ApplyMetaValue(Input, Scale, Offset, Label) is Input*Scale + Offset + Label.Len(). An empty label has Len 0, a nullptr actor is the empty handle.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageMetaUFunctionMetaActor : AActor
@@ -6208,6 +6251,7 @@ class ACoverageMetaUFunctionMetaActor : AActor
 /**
  * @begin u-function-parameter-metadata
  * @summary AdvancedDisplay, DefaultToSelf, HidePin, and AutoCreateRefTerm metadata on a UFUNCTION. ConfigureAdvanced generates with those keys; the body is a no-op. An empty call uses a null Target and empty label, and a nullptr.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageUFunctionParameterActor : AActor
@@ -6464,6 +6508,7 @@ class ACoverageUFunctionSpecifiersActor : AActor
 /**
  * @begin u-function-specifiers-metadata-and-const-reflection
  * @summary Specifier metadata plus a const getter and Exec. SetStoredValue writes StoredValue, GetStoredValue and ReadValue return it, and CoverageConsoleCommand writes 77. StoredValue defaults to 5, a nullptr actor is the empty.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageMacrosFunctionSpecifiersActor : AActor
@@ -6633,6 +6678,7 @@ class ACoverageMetaPinMetaActor : AActor
 /**
  * @begin u-struct-u-function-parameter-invocation
  * @summary USTRUCT UFUNCTION value, const-ref, out, and inout parameters. Incoming 10 writes LastValue 11/"Incoming_Value". Borrowed 20 writes LastConstRef 22/"Borrowed_Ref". FillStructOut writes 55/"OutValue". MutateStructInout.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FInvokedStructParam
@@ -6844,6 +6890,7 @@ class ACoverageStructUFunctionParamActor : AActor
 /**
  * @begin u-struct-u-function-return-invocation
  * @summary A USTRUCT UFUNCTION return payload. MakePayload(35, "Payload") writes Count 42, Label "Payload_Returned", and Location (35, 36, 37) into LastReturned. Empty payload defaults are 0 / empty / zero vector. BaseValue 0 /.
+ * @topic Deferred
  */
 USTRUCT(BlueprintType)
 struct FReturnedStructPayload

@@ -156,7 +156,7 @@ TEST_CASE("AngelscriptBind.AuthoredUnrealApi.ExecutePositiveSuites", "[Bindings]
 	}
 
 	TArray<AngelscriptTest::FAngelscriptTestFileMeta> Files;
-	REQUIRE(Catalog.FindFiles({ TEXT("Unreal"), TEXT("UnrealApiBind") }, Files).IsSuccess());
+	REQUIRE(Catalog.FindFiles({ TEXT("Unreal"), TEXT("UnrealApiBind"), TEXT("RuntimeTest") }, Files).IsSuccess());
 	REQUIRE(Files.Num() > 0);
 
 	ON_SCOPE_EXIT
@@ -221,7 +221,7 @@ TEST_CASE("AngelscriptBind.AuthoredUnrealApi.ExecuteRuntimeFailSuites", "[Bindin
 	}
 
 	TArray<AngelscriptTest::FAngelscriptTestFileMeta> Files;
-	REQUIRE(Catalog.FindFiles({ TEXT("Unreal"), TEXT("UnrealApiBind") }, Files).IsSuccess());
+	REQUIRE(Catalog.FindFiles({ TEXT("Unreal"), TEXT("UnrealApiBind"), TEXT("RuntimeTest") }, Files).IsSuccess());
 
 	ON_SCOPE_EXIT
 	{

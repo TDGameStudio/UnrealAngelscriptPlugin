@@ -1,6 +1,6 @@
 /**
  * @summary Pure value TArray construction, Reserve, Shrink, SetNum, Copy, and MoveAssign tests.
- * @topic Containers, TArray, GameHost, Positive, JIT, CapacityAndCopy
+ * @topic Containers, TArray, GameTest, JIT, CapacityAndCopy
  */
 
 /**

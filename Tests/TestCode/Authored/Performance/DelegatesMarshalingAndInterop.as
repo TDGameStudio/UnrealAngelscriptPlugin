@@ -1,6 +1,6 @@
 /**
  * @summary Performance benchmarks: Delegate parameter marshaling (NoParam, MultiPrim, FString, FVector, UStruct+out) and Payload.
- * @topic Performance, GameHost, Benchmark
+ * @topic Performance, GameTest, Benchmark
  */
 
 /**

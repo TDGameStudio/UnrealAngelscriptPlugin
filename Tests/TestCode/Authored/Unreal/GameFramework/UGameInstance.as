@@ -1,11 +1,12 @@
 /**
  * @summary UGameInstance host API observes merged from Bindings leftovers.
- * @topic Unreal, GameFramework, GameHost, Positive
+ * @topic Unreal, GameFramework, GameTest
  */
 
 /**
  * @begin get-local-player-by-index
  * @summary Observe UGameInstance get local player by index behavior.
+ * @topic Deferred
  */
 // Expected
 // observations: GetLocalPlayerByIndex(Index) equals Expected.
@@ -31,6 +32,7 @@ bool ObserveGetLocalPlayerByIndexNominal(UGameInstance GameInstance, int32 Index
 /**
  * @begin create-initial-player
  * @summary RemoveLocalPlayer does not delete the UObject immediately.
+ * @topic Deferred
  */
 bool ObserveCreateInitialPlayerNominal(UGameInstance GameInstance, bool bExpectPlayer)
 {
@@ -54,6 +56,7 @@ bool ObserveCreateInitialPlayerNominal(UGameInstance GameInstance, bool bExpectP
 /**
  * @begin create-local-player
  * @summary RemoveLocalPlayer does not delete the UObject immediately.
+ * @topic Deferred
  */
 bool ObserveCreateLocalPlayerNominal(UGameInstance GameInstance, bool bExpectPlayer)
 {
@@ -96,6 +99,7 @@ bool ObserveCreateLocalPlayerNominal(UGameInstance GameInstance, bool bExpectPla
 /**
  * @begin add-local-player
  * @summary RemoveLocalPlayer does not delete the UObject immediately.
+ * @topic Deferred
  */
 bool ObserveAddLocalPlayerNominal(UGameInstance GameInstance)
 {
@@ -124,6 +128,7 @@ bool ObserveAddLocalPlayerNominal(UGameInstance GameInstance)
 /**
  * @begin remove-local-player
  * @summary RemoveLocalPlayer does not delete the UObject immediately.
+ * @topic Deferred
  */
 bool ObserveRemoveLocalPlayerNominal(UGameInstance GameInstance)
 {
@@ -150,6 +155,7 @@ bool ObserveRemoveLocalPlayerNominal(UGameInstance GameInstance)
 /**
  * @begin get-num-local-players
  * @summary is the expected-failure path.
+ * @topic Deferred
  */
 bool ObserveGetNumLocalPlayersNominal(UGameInstance GameInstance, int32 ExpectedCount)
 {
@@ -164,6 +170,7 @@ bool ObserveGetNumLocalPlayersNominal(UGameInstance GameInstance, int32 Expected
 /**
  * @begin get-first-local-player-controller
  * @summary is the expected-failure path.
+ * @topic Deferred
  */
 bool ObserveGetFirstLocalPlayerControllerNominal(UGameInstance GameInstance, UWorld World, APlayerController Expected)
 {
@@ -180,6 +187,7 @@ bool ObserveGetFirstLocalPlayerControllerNominal(UGameInstance GameInstance, UWo
 /**
  * @begin find-local-player-from-controller-id
  * @summary is the expected-failure path.
+ * @topic Deferred
  */
 bool ObserveFindLocalPlayerFromControllerIdNominal(UGameInstance GameInstance, int32 ControllerId, ULocalPlayer Expected)
 {
@@ -196,6 +204,7 @@ bool ObserveFindLocalPlayerFromControllerIdNominal(UGameInstance GameInstance, i
 /**
  * @begin find-local-player-from-unique-net-id
  * @summary is the expected-failure path.
+ * @topic Deferred
  */
 bool ObserveFindLocalPlayerFromUniqueNetIdNominal(UGameInstance GameInstance)
 {
@@ -212,6 +221,7 @@ bool ObserveFindLocalPlayerFromUniqueNetIdNominal(UGameInstance GameInstance)
 /**
  * @begin get-first-game-player
  * @summary is the expected-failure path.
+ * @topic Deferred
  */
 bool ObserveGetFirstGamePlayerNominal(UGameInstance GameInstance, ULocalPlayer Expected)
 {

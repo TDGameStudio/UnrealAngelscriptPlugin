@@ -1,11 +1,12 @@
 /**
  * @summary Extended UProjectileMovementComponent host API coverage.
- * @topic Unreal, Movement, GameHost, Positive
+ * @topic Unreal, Movement, GameTest
  */
 
 /**
  * @begin projectile-defaults
  * @summary Verify UProjectileMovementComponent class reflection and default properties.
+ * @topic Deferred
  */
 class AProjectileTestActor : AActor
 {
@@ -27,6 +28,7 @@ bool VerifyProjectileClass()
 /**
  * @begin projectile-gravity-scale
  * @summary Verify UProjectileMovementComponent gravity and homing defaults.
+ * @topic Deferred
  */
 class AHomingProjectileActor : AActor
 {

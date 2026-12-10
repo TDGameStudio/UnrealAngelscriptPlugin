@@ -1,6 +1,6 @@
 /**
  * @summary Detects animation sequences with extreme or negative playback rate scales and normalizes out-of-policy combat clips to 1.0.
- * @topic CodeMode, EditorHost, Editor, Animation, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara
+ * @topic CodeMode, EditorTest, Editor, Animation, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:AnimAudioNiagara
  */
 
 /**

@@ -1,11 +1,12 @@
 /**
  * @summary Extended FRange host API coverage.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, Geometry, GameTest, JIT
  */
 
 /**
  * @begin float-range-contains
  * @summary Verify FFloatRange closed bounds containment.
+ * @topic Deferred
  */
 bool TestFloatRangeClosed()
 {
@@ -21,6 +22,7 @@ bool TestFloatRangeClosed()
 /**
  * @begin int32-range-bounds
  * @summary Verify FInt32Range bound types and values.
+ * @topic Deferred
  */
 bool TestInt32RangeBounds()
 {

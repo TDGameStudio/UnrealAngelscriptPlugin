@@ -1,11 +1,12 @@
 /**
  * @summary FHitResult host API observes merged from Bindings leftovers.
- * @topic Unreal, Physics, GameHost, Positive
+ * @topic Unreal, Physics, GameTest
  */
 
 /**
  * @begin hit
  * @summary Observe the container API.
+ * @topic Deferred
  */
 // FHitResult Hit(const FVector& TraceStart, const FVector& TraceEnd);
 // int Hit.FaceIndex; uint8 Hit.ElementIndex; int Hit.Item; int Hit.MyItem;
@@ -283,6 +284,7 @@ bool ObserveSurface017Nominal()
 /**
  * @begin set-component
  * @summary hit without destroying the value.
+ * @topic Deferred
  */
 bool ObserveSetComponentNominal()
 {
@@ -304,6 +306,7 @@ bool ObserveSetComponentNominal()
 /**
  * @begin set-actor
  * @summary hit without destroying the value.
+ * @topic Deferred
  */
 bool ObserveSetActorNominal()
 {
@@ -325,6 +328,7 @@ bool ObserveSetActorNominal()
 /**
  * @begin reset
  * @summary hit without destroying the value.
+ * @topic Deferred
  */
 bool ObserveResetNominal()
 {
@@ -394,6 +398,7 @@ bool ObserveSetbStartPenetratingNominal()
 /**
  * @begin get-component
  * @summary Observe FHitResult get component behavior.
+ * @topic Deferred
  */
 // Inputs: Trace-
 // segment hit (0,0,0)-(100,0,0), actor/component constructor
@@ -427,6 +432,7 @@ bool ObserveGetComponentNominal()
 /**
  * @begin get-actor
  * @summary Null means no associated primitive or actor.
+ * @topic Deferred
  */
 // Inputs: Trace-
 

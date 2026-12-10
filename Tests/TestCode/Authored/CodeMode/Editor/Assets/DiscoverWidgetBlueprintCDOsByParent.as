@@ -1,6 +1,6 @@
 /**
  * @summary Discover all WidgetBlueprint CDOs derived from UUserWidget via IAssetRegistry::GetWidgetBlueprintCDOsByParentClass and audit naming and focusability defaults.
- * @topic CodeMode, EditorHost, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
+ * @topic CodeMode, EditorTest, Editor, Assets, CodeModeEditor, Status:SupportedNow, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:AssetRegistry
  */
 
 /**

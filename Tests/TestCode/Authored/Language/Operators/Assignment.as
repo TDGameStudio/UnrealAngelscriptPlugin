@@ -1,6 +1,6 @@
 /**
  * @summary Assignment and compound assignment forms without observation wrappers.
- * @topic Language, Operators, CoreHost, Positive, JIT
+ * @topic Language, Operators, CoreTest, JIT
  */
 
 /**

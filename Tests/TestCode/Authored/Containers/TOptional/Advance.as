@@ -1,6 +1,6 @@
 /**
  * @summary Pure composite TOptional lifecycle sequence scenarios (JIT-eligible).
- * @topic Containers, TOptional, GameHost, Advance, JIT
+ * @topic Containers, TOptional, GameTest, Advance, JIT, IsolatedEngine
  */
 
 /**

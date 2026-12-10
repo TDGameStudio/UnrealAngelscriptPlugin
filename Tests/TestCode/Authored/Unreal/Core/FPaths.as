@@ -1,6 +1,6 @@
 /**
  * @summary FPaths host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive
+ * @topic Unreal, CoreStructs, PlatformAndIO, GameTest
  */
 
 /**
@@ -300,6 +300,7 @@ bool ObserveFileExistsNominal()
 /**
  * @begin directory-exists
  * @summary unchanged when it returns false.
+ * @topic Deferred
  */
 bool ObserveDirectoryExistsNominal()
 {
@@ -363,6 +364,7 @@ bool ObserveCollapseRelativeDirectoriesNominal()
 /**
  * @begin make-standard-filename
  * @summary unchanged when it returns false.
+ * @topic Deferred
  */
 bool ObserveMakeStandardFilenameNominal()
 {
@@ -470,6 +472,7 @@ bool ObserveGetPathLeafNominal()
 /**
  * @begin is-drive
  * @summary The other getters return new FStrings.
+ * @topic Deferred
  */
 bool ObserveIsDriveNominal()
 {
@@ -483,6 +486,7 @@ bool ObserveIsDriveNominal()
 /**
  * @begin is-relative
  * @summary The other getters return new FStrings.
+ * @topic Deferred
  */
 bool ObserveIsRelativeNominal()
 {

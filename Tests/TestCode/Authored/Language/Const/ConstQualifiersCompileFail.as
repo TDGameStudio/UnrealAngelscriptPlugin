@@ -1,6 +1,6 @@
 /**
  * @summary Compile-fail cases for mutating const locals, const method members, and const value parameters via assignment, compound assignment, and increment.
- * @topic Language, Const, CoreHost, CompileFail
+ * @topic Language, Const, CoreTest, CompileFail
  */
 
 /**

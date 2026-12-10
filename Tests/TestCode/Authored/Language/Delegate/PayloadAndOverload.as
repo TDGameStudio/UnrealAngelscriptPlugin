@@ -1,6 +1,6 @@
 /**
  * @summary Ordinary delegate payload binding and overload resolution.
- * @topic Language, Delegate, CoreHost, Positive, JIT
+ * @topic Language, Delegate, CoreTest, JIT
  */
 
 /**

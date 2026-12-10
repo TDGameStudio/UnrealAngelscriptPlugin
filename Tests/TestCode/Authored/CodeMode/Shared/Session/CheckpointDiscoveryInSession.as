@@ -1,6 +1,6 @@
 /**
  * @summary Checkpoints an initial UClass discovery sweep into the Code Mode SessionId scratchpad as pure JSON for multi-turn pipelines.
- * @topic CodeMode, GameHost, Shared, Session, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionScratchpad
+ * @topic CodeMode, GameTest, Shared, Session, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionScratchpad
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Audits all UDataTable assets in the project to flag empty tables, missing row structs, and extreme row-count outliers.
- * @topic CodeMode, GameHost, Game, DataTables, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DataTables
+ * @topic CodeMode, GameTest, Game, DataTables, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DataTables
  */
 
 /**

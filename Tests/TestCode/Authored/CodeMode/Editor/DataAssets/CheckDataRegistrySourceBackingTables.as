@@ -1,6 +1,6 @@
 /**
  * @summary Audits UDataRegistry DataSources to verify backing DataTable and CurveTable soft pointers resolve and match the registry ItemStruct.
- * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataRegistryInspect
+ * @topic CodeMode, EditorTest, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataRegistryInspect
  */
 
 /**

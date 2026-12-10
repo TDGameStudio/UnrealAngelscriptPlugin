@@ -1,6 +1,6 @@
 /**
  * @summary Logging host API observes merged from Bindings leftovers.
- * @topic Unreal, SystemAndUtilities, GameHost, Positive
+ * @topic Unreal, SystemAndUtilities, GameTest
  */
 
 /**
@@ -315,6 +315,7 @@ bool ObserveThrowIfNominal()
 /**
  * @begin kismet-print-string
  * @summary verify UKismetSystemLibrary::PrintString is callable directly from script.
+ * @topic Deferred
  */
 //
 

@@ -1,6 +1,6 @@
 /**
  * @summary FPlatformProcess host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive
+ * @topic Unreal, CoreStructs, PlatformAndIO, GameTest
  */
 
 /**
@@ -76,6 +76,7 @@ bool ObserveCurrentWorkingDirectoryNominal()
 /**
  * @begin launch-url
  * @summary setup failure.
+ * @topic Deferred
  */
 bool ObserveLaunchURLNominal(bool bAllowLaunch)
 {
@@ -131,6 +132,7 @@ bool ObserveGameBundleIdNominal()
 /**
  * @begin can-launch-url
  * @summary borrowed.
+ * @topic Deferred
  */
 bool ObserveCanLaunchURLNominal()
 {

@@ -1,11 +1,12 @@
 /**
  * @summary UUserWidget host API observes merged from Bindings leftovers.
- * @topic Unreal, UMG, GameHost, Positive
+ * @topic Unreal, UMG, GameTest
  */
 
 /**
  * @begin draw-box
  * @summary Observe the container API.
+ * @topic Deferred
  */
 // FSlateColor Color(const FLinearColor& InColor); FSlateColor Color(const FColor& InColor);
 // FSlateColor Color(EStyleColor InColorTableId);
@@ -36,6 +37,7 @@ bool ObserveDrawBoxNominal()
 /**
  * @begin draw-line
  * @summary value type.
+ * @topic Deferred
  */
 //
 
@@ -55,6 +57,7 @@ bool ObserveDrawLineNominal()
 /**
  * @begin draw-lines
  * @summary value type.
+ * @topic Deferred
  */
 //
 
@@ -76,6 +79,7 @@ bool ObserveDrawLinesNominal()
 /**
  * @begin draw-text
  * @summary value type.
+ * @topic Deferred
  */
 //
 
@@ -96,6 +100,7 @@ bool ObserveDrawTextNominal()
 /**
  * @begin color
  * @summary value type.
+ * @topic Deferred
  */
 //
 
@@ -114,6 +119,7 @@ bool ObserveColorNominal()
 /**
  * @begin brush
  * @summary value type.
+ * @topic Deferred
  */
 //
 
@@ -130,6 +136,7 @@ bool ObserveBrushNominal()
 /**
  * @begin construct-widget
  * @summary SetupOwner=Runner.
+ * @topic Deferred
  */
 UCLASS()
 class UTSUserWidgetConstructProbe : UUserWidget
@@ -154,6 +161,7 @@ bool ObserveConstructWidgetNominal(UUserWidget Widget)
 /**
  * @begin set-palette-category
  * @summary borrows WorldContext and OwningPlayer.
+ * @topic Deferred
  */
 UCLASS()
 class UTSUserWidgetMutationProbe : UUserWidget
@@ -181,6 +189,7 @@ bool ObserveSetPaletteCategoryNominal(UUserWidget Widget)
 /**
  * @begin set-root-widget
  * @summary borrows WorldContext and OwningPlayer.
+ * @topic Deferred
  */
 UCLASS()
 class UTSUserWidgetMutationProbe : UUserWidget
@@ -211,6 +220,7 @@ bool ObserveSetRootWidgetNominal(UUserWidget Widget)
 /**
  * @begin remove-widget
  * @summary borrows WorldContext and OwningPlayer.
+ * @topic Deferred
  */
 UCLASS()
 class UTSUserWidgetMutationProbe : UUserWidget
@@ -240,6 +250,7 @@ bool ObserveRemoveWidgetNominal(UUserWidget Widget)
 /**
  * @begin add-to-viewport
  * @summary borrows WorldContext and OwningPlayer.
+ * @topic Deferred
  */
 UCLASS()
 class UTSUserWidgetMutationProbe : UUserWidget
@@ -262,6 +273,7 @@ bool ObserveAddToViewportNominal(UUserWidget Widget)
 /**
  * @begin create-widget
  * @summary borrows WorldContext and OwningPlayer.
+ * @topic Deferred
  */
 UCLASS()
 class UTSUserWidgetMutationProbe : UUserWidget
@@ -286,6 +298,7 @@ bool ObserveCreateWidgetNominal(APlayerController OwningPlayer)
 /**
  * @begin UUserWidget-NamespaceAndGlobalFunctions_01-draw-box
  * @summary Observe the container API.
+ * @topic Deferred
  */
 // FSlateBrush Brush(UTexture2D Texture, const FVector2D& ImageSize, const FLinearColor& Tint = FLinearColor::White);
 // FSlateBrush Brush(UMaterialInterface Material, const FVector2D& ImageSize, const FLinearColor& Tint = FLinearColor::White);
@@ -328,6 +341,7 @@ bool ObserveDrawBoxNominal(USlateBrushAsset BrushAsset)
 /**
  * @begin draw-rotated-box
  * @summary Null USlateBrushAsset is a no-op draw.
+ * @topic Deferred
  */
 //
 
@@ -347,6 +361,7 @@ bool ObserveDrawRotatedBoxNominal()
 /**
  * @begin UUserWidget-NamespaceAndGlobalFunctions_01-brush
  * @summary Null USlateBrushAsset is a no-op draw.
+ * @topic Deferred
  */
 //
 
@@ -370,6 +385,7 @@ bool ObserveBrushNominal(UTexture2D Texture)
 /**
  * @begin get-palette-category
  * @summary paint/style data.
+ * @topic Deferred
  */
 UCLASS()
 class UTSUserWidgetQueryProbe : UUserWidget
@@ -389,6 +405,7 @@ bool ObserveGetPaletteCategoryNominal(UUserWidget Widget, const FString& Expecte
 /**
  * @begin get-root-widget
  * @summary paint/style data.
+ * @topic Deferred
  */
 UCLASS()
 class UTSUserWidgetQueryProbe : UUserWidget
@@ -418,6 +435,7 @@ bool ObserveGetRootWidgetNominal(UUserWidget Widget)
 /**
  * @begin get-all-widgets
  * @summary paint/style data.
+ * @topic Deferred
  */
 UCLASS()
 class UTSUserWidgetQueryProbe : UUserWidget
@@ -451,6 +469,7 @@ bool ObserveGetAllWidgetsNominal(UUserWidget Widget, UWidget Sentinel)
 /**
  * @begin get-allotted-geometry
  * @summary paint/style data.
+ * @topic Deferred
  */
 UCLASS()
 class UTSUserWidgetQueryProbe : UUserWidget
@@ -472,6 +491,7 @@ bool ObserveGetAllottedGeometryNominal()
 /**
  * @begin get-style-color
  * @summary paint/style data.
+ * @topic Deferred
  */
 UCLASS()
 class UTSUserWidgetQueryProbe : UUserWidget
@@ -491,6 +511,7 @@ bool ObserveGetStyleColorNominal()
 /**
  * @begin get-style-brush
  * @summary paint/style data.
+ * @topic Deferred
  */
 UCLASS()
 class UTSUserWidgetQueryProbe : UUserWidget
@@ -510,6 +531,7 @@ bool ObserveGetStyleBrushNominal()
 /**
  * @begin get-style-font
  * @summary paint/style data.
+ * @topic Deferred
  */
 UCLASS()
 class UTSUserWidgetQueryProbe : UUserWidget

@@ -1,6 +1,6 @@
 /**
  * @summary Single-cast delegate invoked from namespaced helper functions.
- * @topic Unreal, Definitions, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, Definitions, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

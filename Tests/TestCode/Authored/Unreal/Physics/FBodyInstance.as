@@ -1,6 +1,6 @@
 /**
  * @summary FBodyInstance host API observes merged from Bindings leftovers.
- * @topic Unreal, Physics, GameHost, Positive
+ * @topic Unreal, Physics, GameTest
  */
 
 /**
@@ -58,6 +58,7 @@ bool ObserveSetUseCCDNominal()
 /**
  * @begin get-body-setup
  * @summary collision geometry asset is attached.
+ * @topic Deferred
  */
 bool ObserveGetBodySetupNominal(bool bExpectBoxSetup)
 {

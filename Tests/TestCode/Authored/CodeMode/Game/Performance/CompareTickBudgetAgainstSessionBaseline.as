@@ -1,6 +1,6 @@
 /**
  * @summary Compare current runtime ticking actor and component counts against a session-stored baseline to detect tick budget regressions.
- * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:Profiling
+ * @topic CodeMode, GameTest, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:Profiling
  */
 
 /**

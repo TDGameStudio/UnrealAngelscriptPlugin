@@ -1,6 +1,6 @@
 /**
  * @summary Headless verification of USkeletalMeshComponent, USkinnedMeshComponent, and UPoseableMeshComponent APIs.
- * @topic Unreal, Animation, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Animation, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

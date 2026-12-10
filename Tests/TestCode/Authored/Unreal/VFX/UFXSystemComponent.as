@@ -1,6 +1,6 @@
 /**
  * @summary UFXSystemComponent activation, immediate deactivation, parameter setters, and lifecycle flags.
- * @topic Unreal, VFX, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, VFX, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

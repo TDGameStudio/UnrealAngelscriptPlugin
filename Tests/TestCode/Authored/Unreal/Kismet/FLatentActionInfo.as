@@ -1,11 +1,12 @@
 /**
  * @summary FLatentActionInfo host API observes merged from Bindings leftovers.
- * @topic Unreal, Kismet, GameHost, Positive
+ * @topic Unreal, Kismet, GameTest
  */
 
 /**
  * @begin info
  * @summary FLatentActionInfo(Linkage, UUID, FunctionName, Target) stores every argument.
+ * @topic Deferred
  */
 bool ObserveInfoNominal()
 {
@@ -71,6 +72,7 @@ bool ObserveSurface004Nominal()
 /**
  * @begin info-callbacktarget-stores-cdo
  * @summary Info.CallbackTarget stores the CDO then accepts a null write-back.
+ * @topic Deferred
  */
 bool ObserveSurface005Nominal()
 {

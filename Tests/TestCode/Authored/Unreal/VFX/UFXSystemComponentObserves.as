@@ -1,6 +1,6 @@
 /**
  * @summary UFXSystemComponent host API observes merged from Bindings leftovers.
- * @topic Unreal, VFX, GameHost, Positive
+ * @topic Unreal, VFX, GameTest
  */
 
 /**

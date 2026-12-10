@@ -1,6 +1,6 @@
 /**
  * @summary HotReload VersionPair Version_01. GetValue returns 1.
- * @topic HotReload, GameHost, Positive
+ * @topic HotReload, GameTest
  */
 
 /**

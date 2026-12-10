@@ -1,11 +1,12 @@
 /**
  * @summary Input fixture suite part 5 split from Input.as.
- * @topic Unreal, Input, GameHost, Positive
+ * @topic Unreal, Input, GameTest
  */
 
 /**
  * @begin unmap-all
  * @summary failure.
+ * @topic Deferred
  */
 bool ObserveUnmapAllNominal()
 {
@@ -32,6 +33,7 @@ bool ObserveUnmapAllNominal()
 /**
  * @begin set-value-type
  * @summary results are setup failure.
+ * @topic Deferred
  */
 bool ObserveSetValueTypeNominal()
 {
@@ -55,6 +57,7 @@ bool ObserveSetValueTypeNominal()
 /**
  * @begin set-accumulation-behavior
  * @summary results are setup failure.
+ * @topic Deferred
  */
 bool ObserveSetAccumulationBehaviorNominal()
 {
@@ -78,6 +81,7 @@ bool ObserveSetAccumulationBehaviorNominal()
 /**
  * @begin set-action
  * @summary results are setup failure.
+ * @topic Deferred
  */
 bool ObserveSetActionNominal()
 {
@@ -104,6 +108,7 @@ bool ObserveSetActionNominal()
 /**
  * @begin set-key
  * @summary results are setup failure.
+ * @topic Deferred
  */
 bool ObserveSetKeyNominal()
 {
@@ -128,6 +133,7 @@ bool ObserveSetKeyNominal()
 /**
  * @begin add-modifier
  * @summary results are setup failure.
+ * @topic Deferred
  */
 bool ObserveAddModifierNominal()
 {
@@ -164,6 +170,7 @@ bool ObserveAddModifierNominal()
 /**
  * @begin clear-modifiers
  * @summary results are setup failure.
+ * @topic Deferred
  */
 bool ObserveClearModifiersNominal()
 {
@@ -195,6 +202,7 @@ bool ObserveClearModifiersNominal()
 /**
  * @begin add-trigger
  * @summary results are setup failure.
+ * @topic Deferred
  */
 bool ObserveAddTriggerNominal()
 {
@@ -231,6 +239,7 @@ bool ObserveAddTriggerNominal()
 /**
  * @begin clear-triggers
  * @summary results are setup failure.
+ * @topic Deferred
  */
 bool ObserveClearTriggersNominal()
 {
@@ -262,6 +271,7 @@ bool ObserveClearTriggersNominal()
 /**
  * @begin equality-host-x-x
  * @summary take ownership of the action.
+ * @topic Deferred
  */
 bool ObserveEqualityNominal()
 {
@@ -288,6 +298,7 @@ bool ObserveEqualityNominal()
 /**
  * @begin get-value-type
  * @summary Observe Input get value type behavior.
+ * @topic Deferred
  */
 // a
 // later GetMapping(0).
@@ -315,6 +326,7 @@ bool ObserveGetValueTypeNominal()
 /**
  * @begin get-accumulation-behavior
  * @summary setup failure.
+ * @topic Deferred
  */
 // a
 
@@ -339,6 +351,7 @@ bool ObserveGetAccumulationBehaviorNominal()
 /**
  * @begin get-action-host
  * @summary setup failure.
+ * @topic Deferred
  */
 // a
 
@@ -358,6 +371,7 @@ bool ObserveGetActionNominal()
 /**
  * @begin get-key-host
  * @summary setup failure.
+ * @topic Deferred
  */
 // a
 
@@ -377,6 +391,7 @@ bool ObserveGetKeyNominal()
 /**
  * @begin get-modifier-count
  * @summary setup failure.
+ * @topic Deferred
  */
 // a
 
@@ -408,6 +423,7 @@ bool ObserveGetModifierCountNominal()
 /**
  * @begin get-trigger-count
  * @summary setup failure.
+ * @topic Deferred
  */
 // a
 
@@ -439,6 +455,7 @@ bool ObserveGetTriggerCountNominal()
 /**
  * @begin has-mapping-for-input-action
  * @summary setup failure.
+ * @topic Deferred
  */
 // a
 
@@ -468,6 +485,7 @@ bool ObserveHasMappingForInputActionNominal()
 /**
  * @begin get-mapping-count
  * @summary setup failure.
+ * @topic Deferred
  */
 // a
 
@@ -495,6 +513,7 @@ bool ObserveGetMappingCountNominal()
 /**
  * @begin get-mapping
  * @summary setup failure.
+ * @topic Deferred
  */
 // a
 
@@ -526,6 +545,7 @@ bool ObserveGetMappingNominal()
 /**
  * @begin does-action-exist
  * @summary lookup is the legacy speech-mapping table.
+ * @topic Deferred
  */
 bool ObserveDoesActionExistNominal()
 {
@@ -548,6 +568,7 @@ bool ObserveDoesActionExistNominal()
 /**
  * @begin does-axis-exist
  * @summary lookup is the legacy speech-mapping table.
+ * @topic Deferred
  */
 bool ObserveDoesAxisExistNominal()
 {
@@ -570,6 +591,7 @@ bool ObserveDoesAxisExistNominal()
 /**
  * @begin does-speech-exist
  * @summary lookup is the legacy speech-mapping table.
+ * @topic Deferred
  */
 bool ObserveDoesSpeechExistNominal()
 {
@@ -587,6 +609,7 @@ bool ObserveDoesSpeechExistNominal()
 /**
  * @begin get-unique-action-name
  * @summary failure.
+ * @topic Deferred
  */
 bool ObserveGetUniqueActionNameNominal()
 {
@@ -605,6 +628,7 @@ bool ObserveGetUniqueActionNameNominal()
 /**
  * @begin get-unique-axis-name
  * @summary failure.
+ * @topic Deferred
  */
 bool ObserveGetUniqueAxisNameNominal()
 {
@@ -623,6 +647,7 @@ bool ObserveGetUniqueAxisNameNominal()
 /**
  * @begin get-action-mappings
  * @summary failure.
+ * @topic Deferred
  */
 bool ObserveGetActionMappingsNominal()
 {
@@ -645,6 +670,7 @@ bool ObserveGetActionMappingsNominal()
 /**
  * @begin get-axis-mappings
  * @summary failure.
+ * @topic Deferred
  */
 bool ObserveGetAxisMappingsNominal()
 {
@@ -667,6 +693,7 @@ bool ObserveGetAxisMappingsNominal()
 /**
  * @begin get-speech-mappings
  * @summary failure.
+ * @topic Deferred
  */
 bool ObserveGetSpeechMappingsNominal()
 {

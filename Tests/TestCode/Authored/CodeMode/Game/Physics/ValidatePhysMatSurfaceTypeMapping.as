@@ -1,6 +1,6 @@
 /**
  * @summary Audits runtime world primitives for assigned PhysicalMaterials and EPhysicalSurface types to detect unmapped default walkable surfaces.
- * @topic CodeMode, GameHost, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PhysicalSurface
+ * @topic CodeMode, GameTest, Game, Physics, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:PhysicalSurface
  */
 
 /**

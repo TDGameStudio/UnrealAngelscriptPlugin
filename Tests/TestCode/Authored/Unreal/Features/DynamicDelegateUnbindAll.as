@@ -1,6 +1,6 @@
 /**
  * @summary Multicast RemoveAll and Clear checks.
- * @topic Unreal, Features, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, Features, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

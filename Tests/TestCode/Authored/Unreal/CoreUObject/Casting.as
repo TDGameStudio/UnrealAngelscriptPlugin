@@ -1,11 +1,12 @@
 /**
  * @summary UCLASS object casts, handle casts, and handle comparison.
- * @topic Unreal, CoreUObject, GameHost, Positive
+ * @topic Unreal, CoreUObject, GameTest
  */
 
 /**
  * @begin object-cast-and-type-checks
  * @summary Object casting and type checks on generated actors: Cast<T> between a base and a derived script class, IsA, IsChildOf, and GetClass. A downcast to a type the object is not yields null rather than throwing, which is what.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageCastBaseActor : AActor
@@ -132,6 +133,7 @@ namespace CastingTest
 /**
  * @begin handle-comparison
  * @summary Object handles compare with == and != by reference identity, not by value: two handles to the same actor are equal, a handle compared against nullptr reports whether it is null, and handles to two different actors are.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageHandleComparisonActor : AActor
@@ -249,6 +251,7 @@ namespace OperatorsTest
 /**
  * @begin handle-as-parameter
  * @summary Actor handles flowing through all three parameter directions: by value, as a return value, and through an out parameter.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageHandleParameterActor : AActor
@@ -328,6 +331,7 @@ class ACoverageHandleParameterActor : AActor
 /**
  * @begin handle-as-property
  * @summary Handle UPROPERTYs carrying different specifiers: an EditAnywhere actor handle, a BlueprintReadWrite pawn handle, and a categorized component handle. BeginPlay assigns the first two from the world.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageHandlePropertyActor : AActor
@@ -384,6 +388,7 @@ class ACoverageHandlePropertyActor : AActor
 /**
  * @begin handle-basics
  * @summary Actor handle basics: null by default, valid after assignment, and null again after clearing. The results encode the last observed state of each check.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageHandleBasicsActor : AActor
@@ -531,6 +536,7 @@ class ACoverageHandleCastActor : APawn
 /**
  * @begin handle-in-containers
  * @summary Actor handles stored in containers: a TArray holding a null handle mid-sequence, and two TMaps keyed by int and string. A stored null is a value, not a missing key.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageHandleContainerActor : AActor
@@ -608,6 +614,7 @@ class ACoverageHandleContainerActor : AActor
 /**
  * @begin handle-operations
  * @summary Handle introspection: GetClass, GetName and IsA on an actor handle, with the observed name stored for C++ to verify.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageHandleOperationsActor : AActor
@@ -678,6 +685,7 @@ class ACoverageHandleOperationsActor : AActor
 /**
  * @begin member-reference-and-nullable-handle-conversions
  * @summary UPROPERTY object handles, upcasting, TSubclassOf and nullptr conversions. BeginPlay assigns each handle, upcasts a derived actor to its base, and exercises the nullable path by assigning nullptr and then casting back.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageReferenceBaseActor : AActor

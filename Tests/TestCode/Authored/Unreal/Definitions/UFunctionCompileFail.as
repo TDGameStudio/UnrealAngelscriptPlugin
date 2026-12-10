@@ -1,6 +1,6 @@
 /**
  * @summary Migrated Definitions UFunctionCompileFail scenarios (50 cases).
- * @topic Unreal, Definitions, GameHost, CompileFail
+ * @topic Unreal, Definitions, GameTest, CompileFail
  */
 
 /**
@@ -62,6 +62,7 @@ class ACoverageUFunctionConflictActor : AActor
 /**
  * @begin blueprint-event-non-void-return
  * @summary A BlueprintEvent UFUNCTION must return void. GetVal returning int is illegal. This file is the illegal program itself.
+ * @topic Deferred
  */
 class AUFuncBPEvNVActor : AActor
 {
@@ -219,6 +220,7 @@ class AUFuncPNDupNameActor : AActor
 /**
  * @begin duplicate-specifier
  * @summary A UFUNCTION specifier may not be repeated. BlueprintCallable listed twice is illegal. This file is the illegal program itself.
+ * @topic Deferred
  */
 class AUFuncDupSpecActor : AActor
 {
@@ -305,6 +307,7 @@ void BadGlobalOverride()
 /**
  * @begin global-scope-u-function
  * @summary A UFUNCTION at global scope is rejected. UFUNCTION methods belong on a UCLASS or the generated statics class, not as a bare global. This file is the illegal program itself.
+ * @topic Deferred
  */
 // Illegal global UFUNCTION with no owning class.
 UFUNCTION()
@@ -375,6 +378,7 @@ class AUFuncPNKeywordActor : AActor
 /**
  * @begin lowercase-specifier
  * @summary UFUNCTION specifiers are case-sensitive. blueprintcallable is not the BlueprintCallable specifier, so the declaration is illegal. This file is the illegal program itself.
+ * @topic Deferred
  */
 class AUFuncCaseActor : AActor
 {
@@ -507,6 +511,7 @@ class AUFuncPNRefBadActor : AActor
 /**
  * @begin server-and-client-conflict
  * @summary Server and Client may not appear on the same UFUNCTION. Those specifiers select exclusive RPC endpoints, so combining them is illegal. This file is the illegal program itself.
+ * @topic Deferred
  */
 class AUFuncSvrCliActor : AActor
 {
@@ -521,6 +526,7 @@ class AUFuncSvrCliActor : AActor
 /**
  * @begin server-and-net-multicast-conflict
  * @summary Server and NetMulticast may not appear on the same UFUNCTION. Those specifiers select exclusive RPC endpoints, so combining them is illegal. This file is the illegal program itself.
+ * @topic Deferred
  */
 class AUFuncSvrMCActor : AActor
 {
@@ -688,6 +694,7 @@ class ACoverageUFunctionUnknownSpecifierActor : AActor
 /**
  * @begin u-param-macro-syntax
  * @summary UPARAM is not AngelScript parameter syntax. The C++ macro form UPARAM(DisplayName="Input Value") int Value is rejected by the parser. This file is the illegal program itself.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageUFunctionInvalidUParamActor : AActor

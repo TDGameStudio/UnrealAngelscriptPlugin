@@ -1,6 +1,6 @@
 /**
  * @summary FTimespan host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, TimeAndGuid, GameTest, JIT
  */
 
 /**
@@ -29,6 +29,7 @@ bool ObserveValueNominal()
 /**
  * @begin ordering
  * @summary sub-second nanoseconds added to the duration.
+ * @topic Deferred
  */
 //
 
@@ -250,6 +251,7 @@ bool ObserveRatioNominal()
 /**
  * @begin FTimespan-Operators_01-ordering
  * @summary Boundary/ownership: Equality is by tick count.
+ * @topic Deferred
  */
 bool ObserveOrderingNominal()
 {
@@ -464,6 +466,7 @@ bool ObserveIsZeroNominal()
 /**
  * @begin max-value
  * @summary not an empty optional.
+ * @topic Deferred
  */
 bool ObserveMaxValueNominal()
 {
@@ -475,6 +478,7 @@ bool ObserveMaxValueNominal()
 /**
  * @begin min-value
  * @summary not an empty optional.
+ * @topic Deferred
  */
 bool ObserveMinValueNominal()
 {

@@ -1,6 +1,6 @@
 /**
  * @summary Post-process component volume settings, blendables, and decal component configuration bindings.
- * @topic Unreal, LightingAndRendering, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, LightingAndRendering, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

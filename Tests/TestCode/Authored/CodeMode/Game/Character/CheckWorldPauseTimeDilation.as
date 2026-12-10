@@ -1,6 +1,6 @@
 /**
  * @summary Audits world pause state, global time dilation, and per-actor CustomTimeDilation for stuck freeze side effects after cutscene resume.
- * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:WorldTime
+ * @topic CodeMode, GameTest, Game, Character, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:WorldTime
  */
 
 /**

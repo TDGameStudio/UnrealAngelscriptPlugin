@@ -1,6 +1,6 @@
 /**
  * @summary Audits FieldSystem actors for unnecessary per-frame ticking after one-shot impulses or anchor initialization have completed.
- * @topic CodeMode, GameHost, Game, Destruction, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, GameTest, Game, Destruction, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

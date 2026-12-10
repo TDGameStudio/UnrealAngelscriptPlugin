@@ -1,11 +1,12 @@
 /**
  * @summary Function overload sets resolved by arity and numeric type.
- * @topic Language, Syntax, CoreHost, Positive, JIT
+ * @topic Language, Syntax, JIT
  */
 
 /**
  * @begin overload
  * @summary Overloads distinguished by arity and by int versus float.
+ * @topic RuntimeTest, Deferred
  */
 int Combine(int Value)
 {
@@ -36,6 +37,7 @@ int PickNumeric()
 /**
  * @begin bool-int-overload-resolution
  * @summary Positive language form retained from legacy bool int overload resolution.
+ * @topic CoreTest
  */
 int Pick(bool b)
 	{
@@ -61,6 +63,7 @@ int Pick(bool b)
 /**
  * @begin float-double-overload-resolution
  * @summary Positive language form retained from legacy float double overload resolution.
+ * @topic CoreTest
  */
 int ProcessFloat(float X, bool bUseFloatPath)
 	{
@@ -86,6 +89,7 @@ int ProcessFloat(float X, bool bUseFloatPath)
 /**
  * @begin function-overload-arity-and-numeric-resolution
  * @summary Positive language form retained from legacy function overload arity and numeric resolution.
+ * @topic CoreTest
  */
 int Choose(int A)
 	{
@@ -141,6 +145,7 @@ int Choose(int A)
 /**
  * @begin int-width-overload-resolution
  * @summary Positive language form retained from legacy int width overload resolution.
+ * @topic CoreTest
  */
 int Process(int x)
 	{
@@ -176,6 +181,7 @@ int Process(int x)
 /**
  * @begin void-overload-set
  * @summary Positive language form retained from legacy void overload set.
+ * @topic CoreTest
  */
 void Foo(int X)
 	{
@@ -193,6 +199,7 @@ void Foo(int X)
 /**
  * @begin string-function-overloading
  * @summary Overloads distinguished by string versus int.
+ * @topic CoreTest
  */
 int Describe(string Text)
 {

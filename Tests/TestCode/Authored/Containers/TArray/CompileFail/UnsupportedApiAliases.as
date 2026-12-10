@@ -1,6 +1,6 @@
 /**
  * @summary UE aliases Find, FindLast, Reverse, and RemoveAll are not bound.
- * @topic Containers, TArray, GameHost, CompileFail
+ * @topic Containers, TArray, GameTest, CompileFail
  */
 
 /**

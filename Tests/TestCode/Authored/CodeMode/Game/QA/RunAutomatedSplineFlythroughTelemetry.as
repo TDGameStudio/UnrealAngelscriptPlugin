@@ -1,6 +1,6 @@
 /**
  * @summary Sample QA_Flythrough spline tracks at uniform intervals to record nearby actor density and overlapping volume counts along the patrol route.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:PlaytestPatrol
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:PlaytestPatrol
  */
 
 /**

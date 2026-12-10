@@ -418,7 +418,7 @@ TEST_CASE("AngelscriptCore.FrameworkTests.LanguageFixtureCorpus.CorpusHasSyntaxC
 		CHECK(!(bHasClassCast));
 	}
 
-TEST_CASE("AngelscriptCore.FrameworkTests.LanguageFixtureCorpus.QueryCasesDiscoversCoreHostTopics", "[FrameworkTests][LanguageFixtureCorpus][Authored][Language]")
+TEST_CASE("AngelscriptCore.FrameworkTests.LanguageFixtureCorpus.QueryCasesDiscoversCoreTestTopics", "[FrameworkTests][LanguageFixtureCorpus][Authored][Language]")
 {
 	auto& Code = AngelscriptTest::FAngelscriptTestCode::GetInstance();
 	if (!Code.IsActivated())
@@ -438,10 +438,10 @@ TEST_CASE("AngelscriptCore.FrameworkTests.LanguageFixtureCorpus.QueryCasesDiscov
 		CHECK(!Cases.IsEmpty());
 	};
 
-	CheckNonEmptyQuery({ TEXT("Language"), TEXT("CoreHost"), TEXT("Positive") });
-	CheckNonEmptyQuery({ TEXT("Language"), TEXT("CoreHost"), TEXT("CompileFail") });
-	CheckNonEmptyQuery({ TEXT("Language"), TEXT("CoreHost"), TEXT("RuntimeFail") });
-	CheckNonEmptyQuery({ TEXT("Language"), TEXT("CoreHost"), TEXT("Positive"), TEXT("JIT") });
+	CheckNonEmptyQuery({ TEXT("Language"), TEXT("CoreTest") });
+	CheckNonEmptyQuery({ TEXT("Language"), TEXT("CoreTest"), TEXT("CompileFail") });
+	CheckNonEmptyQuery({ TEXT("Language"), TEXT("CoreTest"), TEXT("RuntimeFail") });
+	CheckNonEmptyQuery({ TEXT("Language"), TEXT("CoreTest"), TEXT("JIT") });
 }
 
 

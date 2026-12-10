@@ -1,6 +1,6 @@
 /**
  * @summary Inject synthetic keyboard movement and jump key events via InputDebug::SimulateKeyEvent under fixed delta time and assert pawn displacement response.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:SyntheticInput
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:SyntheticInput
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Capture live engine logs via LogDebug::BeginCapture and EndCapture during a gameplay sweep and assert zero Error or Ensure log entries occur.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:LogCapture
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:LogCapture
  */
 
 /**

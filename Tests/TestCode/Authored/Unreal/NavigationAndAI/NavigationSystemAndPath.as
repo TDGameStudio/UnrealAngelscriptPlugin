@@ -1,6 +1,6 @@
 /**
  * @summary Verify NavigationSystemV1, NavigationPath, NavModifier, NavInvoker, NavLinkProxy, and NavLocalGridManager APIs in a headless game world.
- * @topic Unreal, NavigationAndAI, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, NavigationAndAI, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

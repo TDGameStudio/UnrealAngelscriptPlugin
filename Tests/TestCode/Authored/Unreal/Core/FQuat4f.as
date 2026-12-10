@@ -1,6 +1,6 @@
 /**
  * @summary FQuat4f host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, RotatorsAndQuats, GameTest, JIT
  */
 
 /**
@@ -47,6 +47,7 @@ bool ObserveValueNominal()
 /**
  * @begin fquat4f-x-stores-constructed
  * @summary Observe FQuat4f fquat4f x stores constructed behavior.
+ * @topic Deferred
  */
 // X of (0.1, 0.2, 0.3, 0.9). Oracle: X == 0.1. Value copy.
 bool ObserveSurface008Nominal()
@@ -58,6 +59,7 @@ bool ObserveSurface008Nominal()
 /**
  * @begin fquat4f-y-stores-constructed
  * @summary Observe FQuat4f fquat4f y stores constructed behavior.
+ * @topic Deferred
  */
 // Y of (0.1, 0.2, 0.3, 0.9). Oracle: Y == 0.2. Value copy.
 bool ObserveSurface009Nominal()
@@ -69,6 +71,7 @@ bool ObserveSurface009Nominal()
 /**
  * @begin fquat4f-z-stores-constructed
  * @summary Observe FQuat4f fquat4f z stores constructed behavior.
+ * @topic Deferred
  */
 // Z of (0.1, 0.2, 0.3, 0.9). Oracle: Z == 0.3. Value copy.
 bool ObserveSurface010Nominal()
@@ -80,6 +83,7 @@ bool ObserveSurface010Nominal()
 /**
  * @begin FQuat4f-Behavior_02-container-api
  * @summary Observe the container API.
+ * @topic Deferred
  */
 // Inputs: Components (0.1,0.2,0.3,0.9), (0,0,0,2), SMALL_NUMBER omitted and
 // explicit, Identity, yaw 90, and flipped Identity.
@@ -99,6 +103,7 @@ bool ObserveSurface011Nominal()
 /**
  * @begin normalize
  * @summary Observe the container API.
+ * @topic Deferred
  */
 // Normalize of (0,0,0,2) with default and SMALL_NUMBER yields W=1. Mutates the receiver.
 bool ObserveNormalizeNominal()
@@ -151,6 +156,7 @@ bool ObserveLogNominal()
 /**
  * @begin exp
  * @summary Exp of Identity.Log() round-trips to Identity.
+ * @topic Deferred
  */
 //
 
@@ -164,6 +170,7 @@ bool ObserveExpNominal()
 /**
  * @begin inverse
  * @summary Inverse of Identity is Identity; yaw * inverse(yaw) is identity.
+ * @topic Deferred
  */
 //
 
@@ -273,6 +280,7 @@ bool ObserveRotatorNominal()
 /**
  * @begin init-from-string
  * @summary Vector/Rotator return new values.
+ * @topic Deferred
  */
 bool ObserveInitFromStringNominal()
 {
@@ -389,6 +397,7 @@ bool ObserveToAxisAndAngleNominal()
 /**
  * @begin to-swing-twist
  * @summary receiver quaternion is not mutated.
+ * @topic Deferred
  */
 bool ObserveToSwingTwistNominal()
 {
@@ -438,6 +447,7 @@ bool ObserveMakeFromEulerNominal()
 /**
  * @begin fast-lerp
  * @summary FastLerp at 0/1 matches endpoints; mid has non-zero size.
+ * @topic Deferred
  */
 // Expected observations:
 
@@ -455,6 +465,7 @@ bool ObserveFastLerpNominal()
 /**
  * @begin fast-bilerp
  * @summary Observe FQuat4f fast bilerp behavior.
+ * @topic Deferred
  */
 // Expected observations:
 // identity at (0,0) and non-zero at (0.5,0.5). New values.
@@ -470,6 +481,7 @@ bool ObserveFastBilerpNominal()
 /**
  * @begin slerp-not-normalized
  * @summary Slerp_NotNormalized at 0/1 matches endpoints.
+ * @topic Deferred
  */
 // Expected observations:
 
@@ -486,6 +498,7 @@ bool ObserveSlerpNotNormalizedNominal()
 /**
  * @begin slerp
  * @summary Slerp at 0/1 matches endpoints; mid is normalized.
+ * @topic Deferred
  */
 // Expected observations:
 
@@ -532,6 +545,7 @@ bool ObserveErrorAutoNormalizeNominal()
 /**
  * @begin slerp-full-path-not-normalized
  * @summary SlerpFullPath_NotNormalized at 0/1 matches endpoints.
+ * @topic Deferred
  */
 // Expected observations:
 
@@ -548,6 +562,7 @@ bool ObserveSlerpFullPathNotNormalizedNominal()
 /**
  * @begin slerp-full-path
  * @summary SlerpFullPath at 0/1 matches endpoints.
+ * @topic Deferred
  */
 // Expected observations:
 
@@ -564,6 +579,7 @@ bool ObserveSlerpFullPathNominal()
 /**
  * @begin squad
  * @summary Verify FQuat4f squad behavior.
+ * @topic Deferred
  */
 // and OutTan
 // seeded to (0,0,0,2) before CalcTangents.
@@ -584,6 +600,7 @@ bool ObserveSquadNominal()
 /**
  * @begin squad-full-path
  * @summary writeback.
+ * @topic Deferred
  */
 // and OutTan
 
@@ -628,6 +645,7 @@ bool ObserveEqualityNominal()
 /**
  * @begin equals
  * @summary Boundary/ownership: GetNormalized returns a copy.
+ * @topic Deferred
  */
 bool ObserveEqualsNominal()
 {
@@ -646,6 +664,7 @@ bool ObserveEqualsNominal()
 /**
  * @begin is-identity
  * @summary Boundary/ownership: GetNormalized returns a copy.
+ * @topic Deferred
  */
 bool ObserveIsIdentityNominal()
 {
@@ -660,6 +679,7 @@ bool ObserveIsIdentityNominal()
 /**
  * @begin get-normalized
  * @summary Boundary/ownership: GetNormalized returns a copy.
+ * @topic Deferred
  */
 bool ObserveGetNormalizedNominal()
 {
@@ -695,6 +715,7 @@ bool ObserveGetAngleNominal()
 /**
  * @begin contains-na-n
  * @summary Boundary/ownership: GetNormalized returns a copy.
+ * @topic Deferred
  */
 bool ObserveContainsNaNNominal()
 {
@@ -801,6 +822,7 @@ bool ObserveGetTwistAngleNominal()
 /**
  * @begin find-between
  * @summary new vectors.
+ * @topic Deferred
  */
 bool ObserveFindBetweenNominal()
 {

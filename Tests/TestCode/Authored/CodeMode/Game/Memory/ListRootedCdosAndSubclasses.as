@@ -1,6 +1,6 @@
 /**
  * @summary Audit loaded UClass definitions for rooted CDOs, transient generated classes, and excessive runtime Blueprint class proliferation.
- * @topic CodeMode, GameHost, Game, Memory, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CoreUObject
+ * @topic CodeMode, GameTest, Game, Memory, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:CoreUObject
  */
 
 /**

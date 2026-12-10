@@ -1,6 +1,6 @@
 /**
  * @summary Class-declared destructors that match the enclosing type name.
- * @topic Language, Destructors, CoreHost, Positive, JIT
+ * @topic Language, Destructors, CoreTest, JIT
  */
 
 /**

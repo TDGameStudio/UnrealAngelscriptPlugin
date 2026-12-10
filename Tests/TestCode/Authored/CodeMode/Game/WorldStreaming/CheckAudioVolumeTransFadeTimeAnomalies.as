@@ -1,6 +1,6 @@
 /**
  * @summary Audits runtime AAudioVolume reverb fade times and ambient zone interior transition durations to catch jarring audio pops or sluggish fades.
- * @topic CodeMode, GameHost, Game, WorldStreaming, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AudioRuntime
+ * @topic CodeMode, GameTest, Game, WorldStreaming, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:AudioRuntime
  */
 
 /**

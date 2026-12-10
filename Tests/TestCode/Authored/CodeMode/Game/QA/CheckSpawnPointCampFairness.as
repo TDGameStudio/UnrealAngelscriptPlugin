@@ -1,6 +1,6 @@
 /**
  * @summary Audit all APlayerStart spawn points for enemy proximity and unobstructed enemy line-of-sight to detect spawn-camping vulnerabilities.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:SpatialQueries
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:SpatialQueries
  */
 
 /**

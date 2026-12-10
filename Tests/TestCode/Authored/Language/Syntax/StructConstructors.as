@@ -1,11 +1,12 @@
 /**
  * @summary Struct constructors and constructed locals.
- * @topic Language, Syntax, CoreHost, Positive, JIT
+ * @topic Language, Syntax, JIT
  */
 
 /**
  * @begin struct-constructors
  * @summary A struct with a default constructor and a two-argument constructor.
+ * @topic RuntimeTest
  */
 struct FPoint
 {
@@ -36,6 +37,7 @@ int Constructed()
 /**
  * @begin default-constructor-only
  * @summary A struct with only a default constructor.
+ * @topic CoreTest
  */
 struct FOrigin
 {
@@ -59,6 +61,7 @@ int UseDefault()
 /**
  * @begin constructor-overload-set
  * @summary Default and one-argument constructors on one struct.
+ * @topic CoreTest
  */
 struct FScale
 {
@@ -86,6 +89,7 @@ int UseBoth()
 /**
  * @begin constructor-with-two-args
  * @summary A struct constructor that takes two integer arguments.
+ * @topic CoreTest
  */
 struct FOffset
 {
@@ -109,6 +113,7 @@ int UseTwoArgs()
 /**
  * @begin constructor-initializes-two-fields
  * @summary A constructor body assigns both members.
+ * @topic CoreTest
  */
 struct FPair
 {

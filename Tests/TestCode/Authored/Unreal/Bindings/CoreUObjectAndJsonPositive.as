@@ -1,6 +1,6 @@
 /**
  * @summary Migrated unique Bindings CoreUObjectAndJsonPositive scenarios (6 cases).
- * @topic Unreal, Bindings, GameHost, Positive
+ * @topic Unreal, Bindings, GameTest
  */
 
 /**
@@ -26,6 +26,7 @@ namespace TS_Json_ConversionAndFormatting_01
 /**
  * @begin json-mutation-and-lifecycle-02
  * @summary Observe array-field storage, nested object creation, and load/save round-trip including pretty-print omission. Each function returns the exact comparison for the C++ runner.
+ * @topic Deferred
  */
 // malformed "{", and bPrettyPrint false.
 // Expected observations: CreateObjectField returns a valid nested object.
@@ -80,6 +81,7 @@ namespace TS_Json_MutationAndLifecycle_02
 /**
  * @begin json-queries-01
  * @summary Observe JSON value type/null, array count/index, and object field getters. Each function returns the exact comparison for the C++ runner.
+ * @topic Deferred
  */
 // int32 FJsonArray.Num() const; FJsonValue FJsonArray.GetValueAt(int32 Index) const;
 // bool FJsonObject.IsValid() const; bool FJsonObject.HasField(const FString& FieldName) const;
@@ -238,6 +240,7 @@ namespace TS_JsonObjectConverter_NamespaceAndGlobalFunctions_01
 /**
  * @begin u-object-behavior-01
  * @summary Observe UObject editor/config/script-copy behavior, the canonical null handle, NewObject, and internal asset-literal helpers.
+ * @topic Deferred
  */
 // Runner owns mutation fixtures except NewObject / literal-asset helpers,
 // which are the APIs under test.
@@ -386,6 +389,7 @@ namespace TS_UObject_Behavior_01
 /**
  * @begin u-object-queries-04
  * @summary Observe global package getters, script-name class lookup, global GetAllClasses, and FindObject overloads.
+ * @topic Deferred
  */
 // Runner owns the created object used for FindObject identity.
 // AS-facing API: UPackage GetTransientPackage(); UPackage GetAngelscriptPackage();

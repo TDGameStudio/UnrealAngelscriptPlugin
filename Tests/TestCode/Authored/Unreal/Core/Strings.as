@@ -1,11 +1,12 @@
 /**
  * @summary FString, FName, and FText properties on UCLASS types.
- * @topic Unreal, CoreStructs, GameHost, Positive
+ * @topic Unreal, CoreStructs, StringsAndFormatting, GameTest
  */
 
 /**
  * @begin string-name-text-conversion-round-trips
  * @summary The same FString, FName, and FText round trips as ../Function/StringNameTextConversions, but carried on an actor so C++ can read the results off UPROPERTYs by path after BeginPlay runs. The name and text round trips each.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageStringNameTextActor : AActor
@@ -139,6 +140,7 @@ class UDefaultStringCarrier : UObject
 /**
  * @begin f-string-interpolation-and-f-name-literal-runtime-values
  * @summary An actor builds strings through f-string interpolation and compares n"" FName literals against constructor-built names. The observers confirm the interpolated greeting and composite, the empty-name interpolation, and the.
+ * @topic BeginPlay
  */
 UCLASS()
 class AFunctionalStringInterpolationActor : AActor
@@ -210,6 +212,7 @@ class AFunctionalStringInterpolationActor : AActor
 /**
  * @begin string-container-properties
  * @summary String-family members inside UE containers on an actor: TArray of FString, FName, and FText; TMap with string-family keys and values; and TSet of FString and FName. The observers confirm array order, empty text elements.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageFStringContainerActor : AActor
@@ -511,6 +514,7 @@ class ACoverageFStringReplicationActorUnreplicated : AActor
 /**
  * @begin string-family-script-special-text-values
  * @summary A text member stores an escaped string built from newlines, tabs, quotes, and backslashes; a source member is grown to 1050 characters and converted to text. Both read back losslessly. The UPROPERTY names EscapedText.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageFStringSpecialTextActor : AActor
@@ -706,6 +710,7 @@ class ACoverageFStringScriptApiSurfaceActor : AActor
 /**
  * @begin string-special-values
  * @summary A script actor seeds string-family members with special values: an empty string, a 1024-character long string, escaped characters, unicode text, an empty name, a dotted name, and unicode text. The observer confirms the.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageFStringSpecialActor : AActor
@@ -855,7 +860,7 @@ class UCompilerStringDefaultCarrier : UObject
 /**
  * @begin name
  * @summary Observe the container API.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 // FName Name(const FString& Other); const FName NAME_None;
 // const FName& Name = __STATIC_NAME(int Id);
@@ -924,7 +929,7 @@ bool ObserveAssignmentNominal()
 /**
  * @begin add-assign
  * @summary string buffer.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 bool ObserveAddAssignNominal()
 {
@@ -1008,7 +1013,7 @@ bool ObserveIsNoneNominal()
 /**
  * @begin get-number
  * @summary numeric suffix.
- * @topic JIT
+ * @topic JIT, Deferred
  */
 bool ObserveGetNumberNominal()
 {

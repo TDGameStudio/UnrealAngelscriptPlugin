@@ -1,6 +1,6 @@
 /**
  * @summary Add of FString into TArray<int> is rejected.
- * @topic Containers, TArray, GameHost, CompileFail
+ * @topic Containers, TArray, GameTest, CompileFail
  */
 
 /**

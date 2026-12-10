@@ -1,6 +1,6 @@
 /**
  * @summary Retired coroutine yield syntax is rejected at compile time.
- * @topic Language, ControlFlow, CoreHost, CompileFail
+ * @topic Language, ControlFlow, CoreTest, CompileFail
  */
 
 /**

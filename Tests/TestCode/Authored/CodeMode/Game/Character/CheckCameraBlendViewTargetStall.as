@@ -1,6 +1,6 @@
 /**
  * @summary Inspects APlayerCameraManager PendingViewTarget blends for stalled or excessively long transitions left by aborted cutscenes.
- * @topic CodeMode, GameHost, Game, Character, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:Camera, Cap:RuntimeDeepDebug
+ * @topic CodeMode, GameTest, Game, Character, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:Camera, Cap:RuntimeDeepDebug
  */
 
 /**

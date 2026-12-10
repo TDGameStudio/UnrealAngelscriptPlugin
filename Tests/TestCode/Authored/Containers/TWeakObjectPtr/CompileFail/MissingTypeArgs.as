@@ -1,6 +1,6 @@
 /**
  * @summary TWeakObjectPtr without a template argument is rejected.
- * @topic Containers, TWeakObjectPtr, GameHost, CompileFail
+ * @topic Containers, TWeakObjectPtr, GameTest, CompileFail
  */
 
 /**

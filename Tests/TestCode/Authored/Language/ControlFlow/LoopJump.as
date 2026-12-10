@@ -1,6 +1,6 @@
 /**
  * @summary Break and continue inside loops.
- * @topic Language, ControlFlow, CoreHost, Positive, JIT
+ * @topic Language, ControlFlow, CoreTest, JIT
  */
 
 /**

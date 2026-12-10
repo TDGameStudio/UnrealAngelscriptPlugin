@@ -1,6 +1,6 @@
 /**
  * @summary Auto inference forms from literals that do not compile.
- * @topic Language, Auto, CoreHost, CompileFail
+ * @topic Language, Auto, CoreTest, CompileFail
  */
 
 /**

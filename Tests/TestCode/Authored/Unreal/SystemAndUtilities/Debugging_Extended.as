@@ -1,11 +1,12 @@
 /**
  * @summary Extended Debugging host API coverage.
- * @topic Unreal, SystemAndUtilities, GameHost, Positive
+ * @topic Unreal, SystemAndUtilities, GameTest
  */
 
 /**
  * @begin ensure-true-passes
  * @summary Verify ensure returns true when condition holds.
+ * @topic Deferred
  */
 bool TestEnsureTruePasses()
 {
@@ -17,6 +18,7 @@ bool TestEnsureTruePasses()
 /**
  * @begin ensure-always-true-passes
  * @summary Verify ensureAlways returns true when condition holds.
+ * @topic Deferred
  */
 bool TestEnsureAlwaysTruePasses()
 {

@@ -1,6 +1,6 @@
 /**
  * @summary Verifies USD prim purpose flags and payload load states on AUsdStageActor instances so guide or proxy geometry does not leak into shipping renders.
- * @topic CodeMode, EditorHost, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ActorScene
+ * @topic CodeMode, EditorTest, Editor, DCC, CodeModeEditor, Status:PendingBind, Fixture:EditorSceneLevel, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:ActorScene
  */
 
 /**

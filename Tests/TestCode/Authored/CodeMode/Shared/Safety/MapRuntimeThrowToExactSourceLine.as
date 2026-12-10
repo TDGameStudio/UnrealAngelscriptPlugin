@@ -1,6 +1,6 @@
 /**
  * @summary Exercises runtime Throw exception reporting and verifies exact source line mapping alongside pre-throw diagnostic logs.
- * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecutionException, CodeModeNegative, Cap:RuntimeExceptions
+ * @topic CodeMode, GameTest, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecutionException, CodeModeNegative, Cap:RuntimeExceptions
  */
 
 /**

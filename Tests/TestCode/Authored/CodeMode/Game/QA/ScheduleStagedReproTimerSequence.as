@@ -1,6 +1,6 @@
 /**
  * @summary Schedule a multi-stage timed QA repro sequence via UKismetSystemLibrary::SetTimer on a world target and persist stage progression metadata in CodeMode session state.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:TimerHarness
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:TimerHarness
  */
 
 /**

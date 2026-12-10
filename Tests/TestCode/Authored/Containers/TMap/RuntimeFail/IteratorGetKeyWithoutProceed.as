@@ -1,6 +1,6 @@
 /**
  * @summary GetKey before Proceed throws Iterator out of bounds.
- * @topic Containers, TMap, GameHost, RuntimeFail
+ * @topic Containers, TMap, GameTest, RuntimeFail
  */
 
 /**

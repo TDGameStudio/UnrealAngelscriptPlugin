@@ -1,11 +1,12 @@
 /**
  * @summary APlayerController host API observes merged from Bindings leftovers.
- * @topic Unreal, GameFramework, GameHost, Positive
+ * @topic Unreal, GameFramework, GameTest
  */
 
 /**
  * @begin set-control-rotation
  * @summary Verify APlayerController set control rotation behavior.
+ * @topic Deferred
  */
 bool ObserveSetControlRotationNominal(APlayerController Controller)
 {
@@ -25,6 +26,7 @@ bool ObserveSetControlRotationNominal(APlayerController Controller)
 /**
  * @begin set-player
  * @summary Verify APlayerController set player behavior.
+ * @topic Deferred
  */
 bool ObserveSetPlayerNominal(APlayerController Controller)
 {
@@ -47,6 +49,7 @@ bool ObserveSetPlayerNominal(APlayerController Controller)
 /**
  * @begin set-view-target-with-blend
  * @summary Verify APlayerController set view target with blend behavior.
+ * @topic Deferred
  */
 bool ObserveSetViewTargetWithBlendNominal(APlayerController Controller, AActor ViewTarget)
 {
@@ -74,6 +77,7 @@ bool ObserveSetViewTargetWithBlendNominal(APlayerController Controller, AActor V
 /**
  * @begin add-movement-input
  * @summary Verify APlayerController add movement input behavior.
+ * @topic Deferred
  */
 bool ObserveAddMovementInputNominal(APawn Pawn)
 {
@@ -94,6 +98,7 @@ bool ObserveAddMovementInputNominal(APawn Pawn)
 /**
  * @begin add-controller-yaw-input
  * @summary Verify APlayerController add controller yaw input behavior.
+ * @topic Deferred
  */
 bool ObserveAddControllerYawInputNominal(APawn Pawn)
 {
@@ -121,6 +126,7 @@ bool ObserveAddControllerYawInputNominal(APawn Pawn)
 /**
  * @begin add-controller-pitch-input
  * @summary Verify APlayerController add controller pitch input behavior.
+ * @topic Deferred
  */
 bool ObserveAddControllerPitchInputNominal(APawn Pawn)
 {
@@ -148,6 +154,7 @@ bool ObserveAddControllerPitchInputNominal(APawn Pawn)
 /**
  * @begin get-pawn
  * @summary borrowed.
+ * @topic Deferred
  */
 bool ObserveGetPawnNominal(APlayerController Controller, APawn Expected)
 {
@@ -168,6 +175,7 @@ bool ObserveGetPawnNominal(APlayerController Controller, APawn Expected)
 /**
  * @begin get-character
  * @summary borrowed.
+ * @topic Deferred
  */
 bool ObserveGetCharacterNominal(APlayerController Controller, ACharacter Expected)
 {
@@ -188,6 +196,7 @@ bool ObserveGetCharacterNominal(APlayerController Controller, ACharacter Expecte
 /**
  * @begin is-local-controller
  * @summary borrowed.
+ * @topic Deferred
  */
 bool ObserveIsLocalControllerNominal(APlayerController Controller, bool bExpectLocal)
 {
@@ -208,6 +217,7 @@ bool ObserveIsLocalControllerNominal(APlayerController Controller, bool bExpectL
 /**
  * @begin is-player-controller
  * @summary borrowed.
+ * @topic Deferred
  */
 bool ObserveIsPlayerControllerNominal(APlayerController Controller)
 {
@@ -228,6 +238,7 @@ bool ObserveIsPlayerControllerNominal(APlayerController Controller)
 /**
  * @begin is-local-player-controller
  * @summary borrowed.
+ * @topic Deferred
  */
 bool ObserveIsLocalPlayerControllerNominal(APlayerController Controller, bool bExpectLocalPlayer)
 {
@@ -248,6 +259,7 @@ bool ObserveIsLocalPlayerControllerNominal(APlayerController Controller, bool bE
 /**
  * @begin get-control-rotation
  * @summary borrowed.
+ * @topic Deferred
  */
 bool ObserveGetControlRotationNominal(APlayerController Controller, const FRotator& Expected)
 {
@@ -262,6 +274,7 @@ bool ObserveGetControlRotationNominal(APlayerController Controller, const FRotat
 /**
  * @begin get-local-player
  * @summary borrowed.
+ * @topic Deferred
  */
 bool ObserveGetLocalPlayerNominal(APlayerController Controller, ULocalPlayer Expected)
 {
@@ -282,6 +295,7 @@ bool ObserveGetLocalPlayerNominal(APlayerController Controller, ULocalPlayer Exp
 /**
  * @begin get-player-state
  * @summary borrowed.
+ * @topic Deferred
  */
 bool ObserveGetPlayerStateNominal(APlayerController Controller, APlayerState Expected)
 {
@@ -302,6 +316,7 @@ bool ObserveGetPlayerStateNominal(APlayerController Controller, APlayerState Exp
 /**
  * @begin get-player-camera-manager
  * @summary borrowed.
+ * @topic Deferred
  */
 bool ObserveGetPlayerCameraManagerNominal(APlayerController Controller, APlayerCameraManager Expected)
 {
@@ -322,6 +337,7 @@ bool ObserveGetPlayerCameraManagerNominal(APlayerController Controller, APlayerC
 /**
  * @begin get-controller
  * @summary borrowed.
+ * @topic Deferred
  */
 bool ObserveGetControllerNominal(APawn Pawn, AController Expected)
 {
@@ -342,6 +358,7 @@ bool ObserveGetControllerNominal(APawn Pawn, AController Expected)
 /**
  * @begin get-player-controller
  * @summary borrowed.
+ * @topic Deferred
  */
 bool ObserveGetPlayerControllerNominal(APawn Pawn, APlayerController Expected)
 {
@@ -362,6 +379,7 @@ bool ObserveGetPlayerControllerNominal(APawn Pawn, APlayerController Expected)
 /**
  * @begin is-locally-controlled
  * @summary borrowed.
+ * @topic Deferred
  */
 bool ObserveIsLocallyControlledNominal(APawn Pawn, bool bExpectLocal)
 {
@@ -382,6 +400,7 @@ bool ObserveIsLocallyControlledNominal(APawn Pawn, bool bExpectLocal)
 /**
  * @begin is-player-controlled
  * @summary borrowed.
+ * @topic Deferred
  */
 bool ObserveIsPlayerControlledNominal(APawn Pawn, bool bExpectPlayerControlled)
 {
@@ -402,6 +421,7 @@ bool ObserveIsPlayerControlledNominal(APawn Pawn, bool bExpectPlayerControlled)
 /**
  * @begin is-bot-controlled
  * @summary borrowed.
+ * @topic Deferred
  */
 bool ObserveIsBotControlledNominal(APawn Pawn, bool bExpectBotControlled)
 {
@@ -422,6 +442,7 @@ bool ObserveIsBotControlledNominal(APawn Pawn, bool bExpectBotControlled)
 /**
  * @begin APlayerController-Queries_02-get-player-state
  * @summary borrowed.
+ * @topic Deferred
  */
 bool ObserveGetPlayerStateNominal(APawn Pawn, APlayerState Expected)
 {

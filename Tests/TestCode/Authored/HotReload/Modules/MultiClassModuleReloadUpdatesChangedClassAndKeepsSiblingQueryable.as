@@ -1,6 +1,6 @@
 /**
  * @summary HotReload VersionPair Before. Multi-class module; A changes, B stays queryable.
- * @topic HotReload, GameHost, Positive
+ * @topic HotReload, GameTest
  */
 
 /**

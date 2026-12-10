@@ -1,6 +1,6 @@
 /**
  * @summary Migrated Definitions UClassCompileFail scenarios (43 cases).
- * @topic Unreal, Definitions, GameHost, CompileFail
+ * @topic Unreal, Definitions, GameTest, CompileFail
  */
 
 /**
@@ -71,6 +71,7 @@ class ACoverageUClassAttachWithoutDefaultActor : AActor
 /**
  * @begin class-name-conflict-with-non-class-object-fails-closed
  * @summary A UCLASS whose name already belongs to a non-class Unreal object is rejected. Do not rename the class; that would make the program compile under the C++ fixture.
+ * @topic Deferred
  */
 UCLASS()
 class UClassGeneratorNameConflictObject : UObject
@@ -127,6 +128,7 @@ class ULifecycleComponentUnsupportedTickSurface : UActorComponent
 /**
  * @begin duplicate-root
  * @summary Two RootComponent default components are rejected. An actor already has root component Root.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageUClassDuplicateRootActor : AActor
@@ -142,6 +144,7 @@ class ACoverageUClassDuplicateRootActor : AActor
 /**
  * @begin fixing-rejected-reload-rejected
  * @summary SoftReload of a UCLASS module into a USTRUCT is rejected. The type-kind swap requires a full reload instead of publishing the struct.
+ * @topic Deferred
  */
 USTRUCT()
 struct FClassGeneratorNameConflictRecovery
@@ -175,6 +178,7 @@ class UCoverageUClassPrivateDerivedObject : UCoverageUClassPrivateBaseObject
 /**
  * @begin missing-attach-parent
  * @summary Attach parent name that does not exist is rejected. The parent must name a DefaultComponent on the same actor.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageUClassMissingAttachParentActor : AActor
@@ -190,6 +194,7 @@ class ACoverageUClassMissingAttachParentActor : AActor
 /**
  * @begin missing-override-target
  * @summary OverrideComponent target missing on the base is rejected. The override name must match a component on the base class.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageUClassMissingOverrideBaseActor : AActor
@@ -340,6 +345,7 @@ class ACoverageUClassOverrideWithRootChildActor : ACoverageUClassOverrideWithRoo
 /**
  * @begin override-wrong-type
  * @summary OverrideComponent type that does not inherit the base component is rejected. The replacement must be a subclass of the overridden component type.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageUClassOverrideWrongTypeBaseActor : AActor
@@ -458,6 +464,7 @@ class ACoverageUClassRootWithoutDefaultActor : AActor
 /**
  * @begin script-interface-boundary
  * @summary A script-level interface declaration is rejected. This fork does not support AngelScript interface types.
+ * @topic Deferred
  */
 interface IClassFeaturesScriptInterface
 {
@@ -498,6 +505,7 @@ class ACoverageUClassShowOnActorWithoutDefaultActor : AActor
 /**
  * @begin struct-name-conflict-with-non-struct-object-fails-closed
  * @summary A USTRUCT whose name already belongs to a non-struct Unreal object is rejected. Do not rename the struct; that would make the program compile under the C++ fixture.
+ * @topic Deferred
  */
 USTRUCT()
 struct FClassGeneratorNameConflictStruct

@@ -1,6 +1,6 @@
 /**
  * @summary Verify AController and APlayerController headless rotation, possession, view target, input, and camera/cheat queries.
- * @topic Unreal, GameFramework, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, GameFramework, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

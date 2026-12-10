@@ -1,6 +1,6 @@
 /**
  * @summary Compile-fail cases for Logical.
- * @topic Language, Operators, CoreHost, CompileFail
+ * @topic Language, Operators, CoreTest, CompileFail
  */
 
 /**

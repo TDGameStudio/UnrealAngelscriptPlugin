@@ -1,6 +1,6 @@
 /**
  * @summary UE algorithm aliases (StableSort, Heap, predicate, Bound) are not bound.
- * @topic Containers, TArray, GameHost, CompileFail
+ * @topic Containers, TArray, GameTest, CompileFail
  */
 
 /**

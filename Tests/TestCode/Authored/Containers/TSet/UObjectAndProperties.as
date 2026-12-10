@@ -1,6 +1,6 @@
 /**
  * @summary UObject, UPROPERTY, USTRUCT, and AActor reference TSet tests.
- * @topic Containers, TSet, GameHost, Positive, UObject, IsolatedEngine
+ * @topic Containers, TSet, GameTest, UObject, IsolatedEngine
  */
 
 /**

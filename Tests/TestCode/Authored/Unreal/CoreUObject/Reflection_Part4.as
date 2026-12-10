@@ -1,6 +1,6 @@
 /**
  * @summary Reflection fixture suite part 4 split from Reflection.as.
- * @topic Unreal, CoreUObject, GameHost, Positive
+ * @topic Unreal, CoreUObject, GameTest
  */
 
 /**
@@ -186,6 +186,7 @@ class ACoverageIntStructNestedWidthsActor : AActor
 /**
  * @begin mixed-container-parameters
  * @summary One function receiving all three container kinds by const reference, plus a converter from TSet to TArray. The recorded result is the sum of all three element counts.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageContainerParamMixedActor : AActor
@@ -285,6 +286,7 @@ class ACoverageContainerParamMixedActor : AActor
 /**
  * @begin property-defaults-compile
  * @summary CDO default overrides: a `default` statement replacing an inline initializer, and another filling a Tags array. The CDO values must survive into fresh instances and stay independent across them.
+ * @topic Deferred
  */
 UCLASS()
 class UCompilerDefaultsCarrier : UObject
@@ -412,6 +414,7 @@ class AClassUCLASSActor : AActor
 /**
  * @begin vector4-int-point-int-vector-reflection
  * @summary FVector4, FIntPoint and FIntVector under reflection: scalar UPROPERTY defaults beside TArrays of each type, filled during BeginPlay.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageMathVector4IntStructActor : AActor
@@ -511,6 +514,7 @@ class ACoverageMathVector4IntStructActor : AActor
 /**
  * @begin container-reference-return
  * @summary A member TArray returned by reference. Writing through the returned reference must reach the member itself, which BeginPlay verifies by adding through the reference and then reading the member's size and first element.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACoverageContainerReferenceReturnActor : AActor

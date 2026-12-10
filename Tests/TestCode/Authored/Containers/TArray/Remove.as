@@ -1,6 +1,6 @@
 /**
  * @summary Pure value TArray Remove, Empty, and Reset tests.
- * @topic Containers, TArray, GameHost, Positive, JIT, Remove
+ * @topic Containers, TArray, GameTest, JIT, Remove
  */
 
 /**

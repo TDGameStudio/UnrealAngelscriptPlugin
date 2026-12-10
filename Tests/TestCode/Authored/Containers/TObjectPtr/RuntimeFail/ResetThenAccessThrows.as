@@ -1,6 +1,6 @@
 /**
  * @summary Accessing a TObjectPtr after clearing it triggers runtime failure.
- * @topic Containers, TObjectPtr, GameHost, RuntimeFail
+ * @topic Containers, TObjectPtr, GameTest, RuntimeFail
  */
 
 /**

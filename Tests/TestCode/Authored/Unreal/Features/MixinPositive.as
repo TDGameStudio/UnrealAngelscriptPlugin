@@ -1,6 +1,6 @@
 /**
  * @summary Migrated Features MixinPositive scenarios (18 cases).
- * @topic Unreal, Features, GameHost, Positive
+ * @topic Unreal, Features, GameTest
  */
 
 /**
@@ -47,6 +47,7 @@ namespace MixinTest
 /**
  * @begin free-function-mixin-dispatch-and-defaults
  * @summary Free-function mixins dispatch onto an actor, including default arguments. C++ expects after BeginPlay: bReady==true, Score==12 (5+7), OtherScore==15 (12+3). The observers cover the empty handle, pre-BeginPlay zeros, and.
+ * @topic BeginPlay, Deferred
  */
 // Mixin that marks the host ready.
 mixin void MarkReady(ACoverageMixinHostActor Self)
@@ -159,6 +160,7 @@ class ACoverageMixinPeerActor : ACoverageMixinHostActor
 /**
  * @begin get-attached-actors
  * @summary A parent actor that enumerates attached children through GetAttachedActors. C++ expects RunGetAttachedTest() to return 1 when the list is empty then holds two attached children. The observers cover the empty handle and.
+ * @topic Deferred
  */
 UCLASS()
 class ATestMixinAttachChild : AActor
@@ -230,6 +232,7 @@ class ATestMixinAttachParent : AActor
 /**
  * @begin get-attached-actors-of-class-null-guards
  * @summary A parent actor that filters attached children through GetAttachedActorsOfClass. C++ expects RunValidClassFilter() and RunNullClass() to return 1. The observers cover the empty handle and the default null-class filter.
+ * @topic Deferred
  */
 UCLASS()
 class ATestMixinAttachedFilterChild : AActor
@@ -320,6 +323,7 @@ class ATestMixinAttachedFilterParent : AActor
 /**
  * @begin mix-apply
  * @summary A mixin applied to an actor subclass. C++ currently wraps the compile in #if 0 because mixin class syntax is unsupported. The observers cover default Health 100, writing Health to 0, and instance independence.
+ * @topic Deferred
  */
 mixin class UHealthMixinApply
 {
@@ -367,6 +371,7 @@ class AMixApplyActor : AActor
 /**
  * @begin mix-basic-decl
  * @summary A mixin class declaring Health and TakeDamage, applied to an actor host. C++ currently wraps the compile in #if 0 because mixin class syntax is unsupported. The observers cover TakeDamage(30) leaving 70, default Health.
+ * @topic Deferred
  */
 mixin class UHealthMixinBasic
 {
@@ -428,6 +433,7 @@ class AMixBasicHost : AActor
 /**
  * @begin mixin-conflict-resolution-uses-explicit-base-receiver-view
  * @summary An explicit parent-typed view selects the parent mixin overload. C++ expects after BeginPlay: ParentViewTrace==1, ChildViewTrace==12, ParentRouteCount==1, ChildRouteCount==1. The observers cover the empty handle and.
+ * @topic BeginPlay, Deferred
  */
 // Parent-receiver mixin that records a 1 into RouteTrace and counts the parent route.
 mixin void RouteConflict(ACoverageMixinBaseReceiverParent Self)
@@ -519,6 +525,7 @@ class ACoverageMixinBaseReceiverChild : ACoverageMixinBaseReceiverParent
 /**
  * @begin mixin-dispatches-virtual-calls-to-overrides
  * @summary A mixin virtual call dispatches to BlueprintOverride. C++ expects parent MixinResult==11 DirectResult==11 and child MixinResult==77 DirectResult==77. The observers cover the empty handle, pre-BeginPlay zeros, and the.
+ * @topic BeginPlay, Deferred
  */
 // Mixin that reads the virtual value through GetVirtualValue.
 mixin int ReadVirtualValue(ACoverageMixinVirtualParent Self)
@@ -624,6 +631,7 @@ class ACoverageMixinVirtualChild : ACoverageMixinVirtualParent
 /**
  * @begin mixin-methods-can-be-composed
  * @summary A query mixin and a mutating mixin compose on one actor. C++ expects after BeginPlay: bBelowBeforeClamp==false, Score==20, bWithinAfterClamp==true. The observers cover the empty handle, a default Score still below 30.
+ * @topic BeginPlay, Deferred
  */
 // Mixin that asks whether Score is at least a threshold.
 mixin bool IsScoreAtLeast(ACoverageMixinCompositionActor Self, int Threshold)
@@ -714,6 +722,7 @@ class ACoverageMixinCompositionActor : AActor
 /**
  * @begin mixin-overloads-resolve-across-script-inheritance
  * @summary Mixin overloads resolve by receiver type across script inheritance. C++ expects parent RouteValue==10 LayerTotal==2; child RouteValue==20 ChildRouteValue==30 LayerTotal==30 ChildLayerTotal==3; grandchild RouteValue==20.
+ * @topic BeginPlay, Deferred
  */
 // Parent-receiver mixin that sets RouteValue to 10.
 mixin void MarkSource(ACoverageMixinConflictParent Self)
@@ -877,6 +886,7 @@ class ACoverageMixinConflictGrandchild : ACoverageMixinConflictChild
 /**
  * @begin mixin-reads-and-writes-u-property-boundaries
  * @summary A mixin reads and writes UPROPERTY state, first through a null link then a spawned peer. C++ expects after BeginPlay: bSawNullLinkedActor==true, bCopiedLinkedScore==true, Score==43, LinkedScoreAfterMixin==44.
+ * @topic BeginPlay, Deferred
  */
 // Mixin that copies LinkedActor.Score plus Bonus, then adds 4 to the linked score.
 mixin bool CopyLinkedScore(ACoverageMixinPropertyActor Self)
@@ -1009,6 +1019,7 @@ class ACoverageMixinPropertyPeerActor : ACoverageMixinPropertyActor
 /**
  * @begin mixin-signatures-compile-and-dispatch-at-runtime
  * @summary Mixin signatures with defaults dispatch from BeginPlay. C++ expects after BeginPlay: SimpleTagged==true, AccumulatedScore==12, PairResult==true. The observers cover the empty handle, pre-BeginPlay false/0, and.
+ * @topic BeginPlay, Deferred
  */
 // Mixin that sets SimpleTagged on the host.
 mixin void TagMixin(AFunctionalMixinHostActor Self)
@@ -1103,6 +1114,7 @@ class AFunctionalMixinHostActor : AActor
 /**
  * @begin mix-method
  * @summary A mixin method GetDamage. C++ currently wraps the compile in #if 0 because mixin class syntax is unsupported. The observers cover GetDamage()==10, writing Damage to 0, and instance independence.
+ * @topic Deferred
  */
 mixin class UCombatMixin
 {
@@ -1155,6 +1167,7 @@ class AMixCombatHost : AActor
 /**
  * @begin mix-multiple
  * @summary Two mixins on one actor. C++ currently wraps the compile in #if 0 because mixin class syntax is unsupported. The observers cover default Health 100, default Speed 5.0, writing both to zero, and instance independence.
+ * @topic Deferred
  */
 mixin class UHealthMixinMulti
 {
@@ -1220,6 +1233,7 @@ class AMixMultiActor : AActor
 /**
  * @begin script-mixin-calls-from-angelscript
  * @summary UAssetManager script mixin probes. C++ expects each Run*Probe to return 1 after the initial scan, and CallbackCount==1. The observers cover a null probe handle, default CallbackCount, a null AssetManager, and a null.
+ * @topic Deferred
  */
 UCLASS()
 class UAssetManagerScriptCallProbe : UObject
@@ -1402,6 +1416,7 @@ class UAssetManagerScriptCallProbe : UObject
 /**
  * @begin set-actor-location-and-rotation
  * @summary An actor that applies the SetActorLocationAndRotation mixin to (100,200,300) and yaw 90. C++ expects RunSetLocAndRotTest() to return 1. The observers cover the empty handle and the default location.
+ * @topic Deferred
  */
 UCLASS()
 class ATestActorMixinSetLocAndRot : AActor
@@ -1519,6 +1534,7 @@ class ATestActorMixinSetLocSweep : AActor
 /**
  * @begin set-actor-quat
  * @summary An actor that applies the SetActorQuat mixin, first to yaw 90 then to yaw 45. C++ expects RunSetQuatTest() to return 1 when each yaw is within one degree. The observers cover the empty handle and the default rotation.
+ * @topic Deferred
  */
 UCLASS()
 class ATestActorMixinSetQuat : AActor

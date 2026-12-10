@@ -1,6 +1,6 @@
 /**
  * @summary Retired AngelScript funcdef syntax is rejected by the UE dialect.
- * @topic Language, Callable, CoreHost, CompileFail
+ * @topic Language, Callable, CoreTest, CompileFail
  */
 
 /**

@@ -1,11 +1,12 @@
 /**
  * @summary Struct field declaration, in-class initializers, and annotated insertion points.
- * @topic Language, Syntax, CoreHost, Positive, JIT
+ * @topic Language, Syntax, JIT
  */
 
 /**
  * @begin fields-two
  * @summary Two-field struct with integer and float in-class initializers.
+ * @topic CoreTest
  */
 struct FStructFields
 {
@@ -18,6 +19,7 @@ struct FStructFields
  * @begin add-field
  * @parent fields-two
  * @summary Insert a third annotated integer field after the first two members.
+ * @topic CoreTest
  */
 struct FStructFields
 {
@@ -30,6 +32,7 @@ struct FStructFields
 /**
  * @begin anonymous-struct-compiles
  * @summary Positive language form retained from legacy anonymous struct compiles.
+ * @topic RuntimeTest, Deferred
  */
 struct
 {
@@ -40,6 +43,7 @@ struct
 /**
  * @begin struct-member-defaults
  * @summary Positive language form retained from legacy struct member defaults.
+ * @topic CoreTest
  */
 struct FStructDefaults
 {
@@ -51,6 +55,7 @@ struct FStructDefaults
 /**
  * @begin struct-empty-body
  * @summary A struct with no members.
+ * @topic RuntimeTest
  */
 struct FEmpty
 {
@@ -66,6 +71,7 @@ int Use()
 /**
  * @begin three-fields
  * @summary A struct with three integer members.
+ * @topic CoreTest
  */
 struct FTriple
 {
@@ -78,6 +84,7 @@ struct FTriple
 /**
  * @begin struct-bool-field
  * @summary A struct whose only member is a bool.
+ * @topic CoreTest
  */
 struct FFlag
 {

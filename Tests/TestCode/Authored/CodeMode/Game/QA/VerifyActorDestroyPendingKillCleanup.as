@@ -1,6 +1,6 @@
 /**
  * @summary Spawn tagged parent-child repro actors, invoke DestroyActor, and verify immediate pending-destroy state and absence of dangling attached orphans.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BugRepro
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:BugRepro
  */
 
 /**

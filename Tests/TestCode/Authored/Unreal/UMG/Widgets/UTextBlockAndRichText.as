@@ -1,11 +1,12 @@
 /**
  * @summary Covers UTextBlock, UTextLayoutWidget justification, and URichTextBlock styling, layout, and decorator APIs.
- * @topic Unreal, UMG, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, UMG, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**
  * @begin textblock-and-layout-widget
  * @summary Verifies UTextBlock text, color, font, size, minimum desired width, and UTextLayoutWidget justification.
+ * @topic Deferred
  */
 int VerifyGroup(UWorld World)
 {
@@ -52,6 +53,7 @@ int VerifyGroup(UWorld World)
 /**
  * @begin rich-text-block-default-style
  * @summary Verifies URichTextBlock text round-trip, default color, shadow, font, wrapping, and transform policies.
+ * @topic Deferred
  */
 int VerifyGroup(UWorld World)
 {

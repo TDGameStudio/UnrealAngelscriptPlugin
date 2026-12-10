@@ -1,11 +1,12 @@
 /**
  * @summary Implicit numeric widening and narrowing conversion forms.
- * @topic Language, Casting, CoreHost, Positive, JIT
+ * @topic Language, Casting, JIT
  */
 
 /**
  * @begin implicit-int-to-float
  * @summary Authored language form for implicit int to float.
+ * @topic CoreTest
  */
 float ImplicitIntToFloat()
 {
@@ -18,6 +19,7 @@ float ImplicitIntToFloat()
 /**
  * @begin implicit-float-to-int
  * @summary Authored language form for implicit float to int.
+ * @topic CoreTest
  */
 int ImplicitFloatToInt()
 {
@@ -30,6 +32,7 @@ int ImplicitFloatToInt()
 /**
  * @begin implicit-int-to-int64
  * @summary Authored language form for implicit int to int64.
+ * @topic CoreTest
  */
 int64 ImplicitIntToInt64()
 {
@@ -42,6 +45,7 @@ int64 ImplicitIntToInt64()
 /**
  * @begin implicit-int64-to-int
  * @summary Authored language form for implicit int64 to int.
+ * @topic CoreTest
  */
 int ImplicitInt64ToInt()
 {
@@ -54,6 +58,7 @@ int ImplicitInt64ToInt()
 /**
  * @begin implicit-uint8-to-int
  * @summary Authored language form for implicit uint8 to int.
+ * @topic CoreTest
  */
 int ImplicitUint8ToInt()
 {
@@ -66,6 +71,7 @@ int ImplicitUint8ToInt()
 /**
  * @begin implicit-float-to-uint8
  * @summary Authored language form for implicit float to uint8.
+ * @topic RuntimeTest, Deferred
  */
 uint8 ImplicitFloatToUint8()
 {
@@ -78,6 +84,7 @@ uint8 ImplicitFloatToUint8()
 /**
  * @begin implicit-literal-to-float
  * @summary Authored language form for implicit literal to float.
+ * @topic CoreTest
  */
 float ImplicitLiteralToFloat()
 {
@@ -89,6 +96,7 @@ float ImplicitLiteralToFloat()
 /**
  * @begin implicit-bool-to-int
  * @summary Authored language form for implicit bool to int.
+ * @topic RuntimeTest, Deferred
  */
 int ImplicitBoolToInt()
 {
@@ -101,6 +109,7 @@ int ImplicitBoolToInt()
 /**
  * @begin numeric-enum-conversions
  * @summary Authored language form for numeric enum conversions.
+ * @topic CoreTest
  */
 enum ELane
 {

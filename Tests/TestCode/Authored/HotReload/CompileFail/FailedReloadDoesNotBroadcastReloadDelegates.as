@@ -1,12 +1,11 @@
 /**
  * @summary HotReload VersionPair Before. Last-good GetValue 5.
- * @topic HotReload, GameHost
+ * @topic HotReload, GameTest
  */
 
 /**
  * @begin root
  * @summary HotReload VersionPair Before. Last-good GetValue 5.
- * @topic Positive
  */
 // Retained after failed After: UFailedReloadEventTarget, GetValue 5, generated class identity.
 // Replaced in After: MissingType GetValue (does not compile).

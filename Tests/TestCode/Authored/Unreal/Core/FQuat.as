@@ -1,6 +1,6 @@
 /**
  * @summary FQuat host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, RotatorsAndQuats, GameTest, JIT
  */
 
 /**
@@ -730,6 +730,7 @@ bool ObserveGetAngleNominal()
 /**
  * @begin contains-na-n
  * @summary tolerance.
+ * @topic Deferred
  */
 bool ObserveContainsNaNNominal()
 {
@@ -892,6 +893,7 @@ bool CopyAssignAndEquality()
 /**
  * @begin quat-construction
  * @summary Construct a quaternion from an axis and an angle in radians.
+ * @topic Deferred
  */
 // Observe that the default constructor yields the identity rotation.
 UFUNCTION()
@@ -904,6 +906,7 @@ bool DefaultIsIdentity()
 /**
  * @begin quat-conversion-methods
  * @summary Read the up axis of an unrotated quaternion.
+ * @topic Deferred
  */
 UFUNCTION()
 bool QuatToRotatorNominal()
@@ -926,6 +929,7 @@ bool IsNormalized()
 /**
  * @begin quat-member-access
  * @summary Observe that all four getters read their own component.
+ * @topic Deferred
  */
 bool GettersNominal()
 {
@@ -948,6 +952,7 @@ bool GettersNominal()
 /**
  * @begin quat-multiplication-operator
  * @summary Observe that composing two rotations matches the native product.
+ * @topic Deferred
  */
 bool MultiplyQuatsNominal()
 {
@@ -960,6 +965,7 @@ bool MultiplyQuatsNominal()
 /**
  * @begin quat-rotate-vector
  * @summary Observe that the rotation matches the native RotateVector result.
+ * @topic Deferred
  */
 bool RotateForwardBy90Nominal()
 {
@@ -971,6 +977,7 @@ bool RotateForwardBy90Nominal()
 /**
  * @begin quat-static-methods
  * @summary Observe that the interpolation matches the native Slerp result.
+ * @topic Deferred
  */
 bool SlerpQuatsNominal()
 {

@@ -1,6 +1,6 @@
 /**
  * @summary FVector3f host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, Vectors, GameTest, JIT
  */
 
 /**
@@ -755,6 +755,7 @@ bool ObserveToOrientationQuatNominal()
 /**
  * @begin add-bounded
  * @summary symmetric cube even though the bind table marks the method const.
+ * @topic Deferred
  */
 bool ObserveAddBoundedNominal()
 {
@@ -1058,6 +1059,7 @@ bool ObserveGetClampedToMaxSize2DNominal()
 /**
  * @begin is-uniform
  * @summary tolerance is KINDA_SMALL_NUMBER.
+ * @topic Deferred
  */
 // Expected observations: Unsafe
 

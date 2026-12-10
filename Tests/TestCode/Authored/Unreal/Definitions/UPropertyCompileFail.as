@@ -1,11 +1,12 @@
 /**
  * @summary Migrated Definitions UPropertyCompileFail scenarios (19 cases).
- * @topic Unreal, Definitions, GameHost, CompileFail
+ * @topic Unreal, Definitions, GameTest, CompileFail
  */
 
 /**
  * @begin auto-property-type
  * @summary auto is not a UPROPERTY type. This file is the illegal program itself; do not replace auto with an explicit type.
+ * @topic Deferred
  */
 class AUPropAutoActor : AActor
 {
@@ -93,6 +94,7 @@ class AUPropNumSpecActor : AActor
 /**
  * @begin reference-type-property
  * @summary A reference type is not a UPROPERTY type. This file is the illegal program itself; do not replace int& with a value type.
+ * @topic Deferred
  */
 class AUPropRefTypeActor : AActor
 {
@@ -169,6 +171,7 @@ class AUPropInvalidActor : AActor
 /**
  * @begin u-property-at-global-scope
  * @summary A UPROPERTY at global scope is rejected. This file is the illegal program itself; do not wrap the variable in a UCLASS.
+ * @topic Deferred
  */
 UPROPERTY() int GlobalVar = 0;
 /** @end */

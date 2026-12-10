@@ -1,6 +1,6 @@
 /**
  * @summary Verify Enhanced Input component bindings, input mapping contexts, action values, and binding handle lifecycle in a headless world.
- * @topic Unreal, Input, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, Input, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

@@ -1,11 +1,12 @@
 /**
  * @summary AssetManagerScriptMixins host API observes merged from Bindings leftovers.
- * @topic Unreal, Assets, GameHost, Positive
+ * @topic Unreal, Assets, GameTest
  */
 
 /**
  * @begin call-or-register-on-completed-initial-scan
  * @summary A null manager or receiver is setup failure.
+ * @topic Deferred
  */
 UCLASS()
 class UTSAssetManagerScanReceiver : UObject
@@ -47,6 +48,7 @@ bool ObserveCallOrRegisterOnCompletedInitialScanNominal()
 /**
  * @begin get-primary-asset-data
  * @summary Observe AssetManagerScriptMixins get primary asset data behavior.
+ * @topic Deferred
  */
 // FPrimaryAssetId,
 // and FPrimaryAssetId("MissingType:MissingName") as a
@@ -84,6 +86,7 @@ bool ObserveGetPrimaryAssetDataNominal()
 /**
  * @begin get-primary-asset-object
  * @summary A null manager is setup failure.
+ * @topic Deferred
  */
 // FPrimaryAssetId,
 

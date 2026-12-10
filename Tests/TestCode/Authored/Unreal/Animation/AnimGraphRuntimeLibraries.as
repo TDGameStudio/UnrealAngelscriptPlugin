@@ -1,6 +1,6 @@
 /**
  * @summary World-free verification of AnimGraphRuntime and animation blueprint function libraries.
- * @topic Unreal, Animation, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, Animation, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Verify player checkpoint state parity across save-and-reload steps using CodeMode session state storage for transform and tag comparison.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionState
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SessionState
  */
 
 /**

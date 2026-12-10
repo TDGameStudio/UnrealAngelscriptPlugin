@@ -1,6 +1,6 @@
 /**
  * @summary Base and derived classes may each declare a matching destructor.
- * @topic Language, Destructors, CoreHost, Positive, JIT
+ * @topic Language, Destructors, CoreTest, JIT
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Verify UEnvQueryManager, UEnvQueryInstanceBlueprintWrapper, UEnvQueryGenerator_BlueprintBase, UGameplayTasksComponent, and UGameplayTask APIs.
- * @topic Unreal, NavigationAndAI, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, NavigationAndAI, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

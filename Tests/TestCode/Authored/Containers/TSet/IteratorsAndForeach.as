@@ -1,6 +1,6 @@
 /**
  * @summary Pure value TSet iterator and range-based for loop tests.
- * @topic Containers, TSet, GameHost, Positive, JIT, IteratorsAndForeach, IsolatedEngine
+ * @topic Containers, TSet, GameTest, JIT, IteratorsAndForeach, IsolatedEngine
  */
 
 /**

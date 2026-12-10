@@ -1,11 +1,12 @@
 /**
  * @summary Migrated Definitions UClassPositive scenarios (79 cases).
- * @topic Unreal, Definitions, GameHost, Positive
+ * @topic Unreal, Definitions, GameTest
  */
 
 /**
  * @begin plain-script-class-const-method-boundary
  * @summary A plain script class with const methods compiles. ConstMethodPlainClassBoundary is the runtime entry C++ invokes, and a null-pointer access is the expected exception when the const path is exercised against an unset.
+ * @topic Deferred
  */
 class ConstCounter
 {
@@ -143,6 +144,7 @@ class ACoverageClassFeaturesConcreteGameplayActor : ACoverageClassFeaturesAbstra
 /**
  * @begin abstract-class-specifier-sets-flag
  * @summary UCLASS(Abstract) sets CLASS_Abstract. The generated object is not instantiated; an unset handle is null. Value remains an exposed UPROPERTY.
+ * @topic Deferred
  */
 UCLASS(Abstract)
 class UAbstractTestObj : UObject
@@ -167,6 +169,7 @@ class UAbstractTestObj : UObject
 /**
  * @begin access-modifiers
  * @summary Private, protected, and public access inside a UCLASS. After BeginPlay, TestResult is 1 on the base and DerivedTestResult is 1 on the derived actor. Keep those UPROPERTY names; C++ VerifyByPath reads them.
+ * @topic BeginPlay
  */
 UCLASS()
 class AAccessModifierBase : AActor
@@ -252,6 +255,7 @@ class AAccessModifierDerived : AAccessModifierBase
 /**
  * @begin actor-component-initialization
  * @summary A DefaultComponent is available at BeginPlay. BeginPlayCalled and RootComponentAvailableAtBeginPlay become 1; RootComp is owned and registered.
+ * @topic BeginPlay
  */
 UCLASS()
 class AComponentInitActor : AActor
@@ -296,6 +300,7 @@ class AComponentInitActor : AActor
 /**
  * @begin actor-construction-script
  * @summary UserConstructionScript then BeginPlay. ConstructionScriptCalled is >0 on spawn and BeginPlaySawConstruction becomes 1.
+ * @topic BeginPlay
  */
 UCLASS()
 class AConstructionActor : AActor
@@ -343,6 +348,7 @@ class AConstructionActor : AActor
 /**
  * @begin actor-lifecycle
  * @summary Actor BeginPlay/Tick/EndPlay/Destroyed overrides. After spawn+BeginPlay, BeginPlayCalled is 1. Pre-BeginPlay counters stay 0.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ALifecycleActor : AActor
@@ -419,6 +425,7 @@ class ALifecycleActor : AActor
 /**
  * @begin blueprint-child-compiles
  * @summary A Blueprint child of a script actor preserves BeginPlay. BeginPlayCount defaults to 0 and becomes 1 after the runner's BeginPlay. Keep BeginPlayCount.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ATestScriptClassBlueprintChildCompiles : AActor
@@ -465,6 +472,7 @@ class ATestScriptClassBlueprintChildCompiles : AActor
 /**
  * @begin blueprint-type-class-specifier-sets-meta
  * @summary UCLASS(BlueprintType) publishes BlueprintType meta. Value defaults to 0, writing 0 stays 0, and a second instance stays independent.
+ * @topic Deferred
  */
 UCLASS(BlueprintType)
 class UBlueprintTypeTestObj : UObject
@@ -508,6 +516,7 @@ class UBlueprintTypeTestObj : UObject
 /**
  * @begin body-only-provider-initial
  * @summary Body-only soft-reload initial source. GetValue returns 1; a live Consumer Provider property is null. The reload file replaces the GetValue body with 2.
+ * @topic Deferred
  */
 UCLASS()
 class UClassGeneratorPropagationSoftProvider : UObject
@@ -557,6 +566,7 @@ class UClassGeneratorPropagationSoftConsumer : UObject
 /**
  * @begin body-only-provider-reload
  * @summary Body-only soft-reload source. GetValue returns 2; a live Consumer Provider property is still null.
+ * @topic Deferred
  */
 UCLASS()
 class UClassGeneratorPropagationSoftProvider : UObject
@@ -606,6 +616,7 @@ class UClassGeneratorPropagationSoftConsumer : UObject
 /**
  * @begin can-spawn-in-test-world
  * @summary A spawned script actor observes BeginPlay. BeginPlayObserved becomes 1 after the runner enters the world and defaults to 0 before play. Keep BeginPlayObserved.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ATestScriptClassCanSpawnInTestWorld : AActor
@@ -652,6 +663,7 @@ class ATestScriptClassCanSpawnInTestWorld : AActor
 /**
  * @begin cdo-has-expected-defaults
  * @summary CDO and spawned-instance defaults: DefaultCounter=21, bDefaultFlag=true, DefaultLabel="CDOStable". Keep those UPROPERTY names.
+ * @topic Deferred
  */
 UCLASS()
 class ATestScriptClassCDOHasExpectedDefaults : AActor
@@ -715,6 +727,7 @@ class ATestScriptClassCDOHasExpectedDefaults : AActor
 /**
  * @begin class-casting
  * @summary Generated-class Cast<T> upcast, downcast, and invalid cast. After BeginPlay, UpcastSuccess, DowncastSuccess, and InvalidCastFailed are 1. Keep those UPROPERTY names; C++ VerifyByPath reads them.
+ * @topic BeginPlay
  */
 UCLASS()
 class ACastBase : AActor
@@ -805,6 +818,7 @@ class ACastTester : AActor
 /**
  * @begin compiles-to-u-class
  * @summary A script actor compiles to a generated UClass. Spawned SpawnMarker is 7 and the class is AActor-derived. Keep SpawnMarker for VerifyByPath.
+ * @topic Deferred
  */
 UCLASS()
 class ATestScriptClassCompilesToUClass : AActor
@@ -853,6 +867,7 @@ class ATestScriptClassCompilesToUClass : AActor
 /**
  * @begin component-declaration
  * @summary DefaultComponent attach tree. After BeginPlay, ComponentCount is 23 (3 created + 10+10 attach). Keep ComponentCount.
+ * @topic BeginPlay
  */
 UCLASS()
 class AComponentActor : AActor
@@ -906,6 +921,7 @@ class AComponentActor : AActor
 /**
  * @begin component-lifecycle
  * @summary Component BeginPlay/Tick/EndPlay on a DefaultComponent. After play, LifecycleComp.BeginPlayCalled is 1; TickCount and AccumulatedDeltaTime record ticks; EndPlayCalled becomes 1 after DestroyComponent.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ULifecycleComponent : UActorComponent
@@ -987,6 +1003,7 @@ class AComponentOwnerActor : AActor
 /**
  * @begin component-specifier-metadata
  * @summary DefaultComponent AttachSocket/ShowOnActor metadata. After BeginPlay, ChildAttachedToRoot is true. Keep ChildAttachedToRoot and ChildAttachSocket.
+ * @topic BeginPlay
  */
 UCLASS()
 class AComponentSpecifierMetadataActor : AActor
@@ -1031,6 +1048,7 @@ class AComponentSpecifierMetadataActor : AActor
 /**
  * @begin component-types
  * @summary Mixed DefaultComponent types including a script UActorComponent. After BeginPlay, ComponentTypeCount is 4. Keep ComponentTypeCount.
+ * @topic BeginPlay
  */
 UCLASS()
 class UCoverageComponentTypesLogicComponent : UActorComponent
@@ -1096,6 +1114,7 @@ class AComponentTypesActor : AActor
 /**
  * @begin composition-references
  * @summary UObject, actor, component, and TSubclassOf member references. After BeginPlay, MemberObjectAssigned/ActorReferenceAssigned/ComponentReferenceAssigned/SubclassAssigned are all true. Keep those UPROPERTY names.
+ * @topic BeginPlay
  */
 UCLASS()
 class UCoverageMemberObject : UObject
@@ -1191,6 +1210,7 @@ class ACoverageCompositionReferenceActor : AActor
 /**
  * @begin container-subtype-initial
  * @summary TArray inner-type dependency initial source. Item.Value defaults to 1; live Container.Items is empty.
+ * @topic Deferred
  */
 UCLASS()
 class UClassGeneratorPropagationItem : UObject
@@ -1244,6 +1264,7 @@ class UClassGeneratorPropagationContainer : UObject
 /**
  * @begin container-subtype-reload
  * @summary TArray inner-type dependency reload source. Item.Value stays 1; AddedValue defaults to 2; live Container.Items is still empty.
+ * @topic Deferred
  */
 UCLASS()
 class UClassGeneratorPropagationItem : UObject
@@ -1299,6 +1320,7 @@ class UClassGeneratorPropagationContainer : UObject
 /**
  * @begin cyclic-property-initial
  * @summary Cyclic property dependency initial source. Live CycleA.Other and CycleB.Other default to null.
+ * @topic Deferred
  */
 UCLASS()
 class UClassGeneratorPropagationCycleA : UObject
@@ -1348,6 +1370,7 @@ class UClassGeneratorPropagationCycleB : UObject
 /**
  * @begin cyclic-property-reload
  * @summary Cyclic property dependency reload source. AddedValue defaults to 2; Other properties remain null on live nodes.
+ * @topic Deferred
  */
 UCLASS()
 class UClassGeneratorPropagationCycleA : UObject
@@ -1404,6 +1427,7 @@ class UClassGeneratorPropagationCycleB : UObject
 /**
  * @begin default-keyword-containers-and-components
  * @summary default Tags/DefaultNames/Mesh configuration. After BeginPlay, NameCount is 3, HasBaseName and HasDerivedName are true, and MeshVisible is false. Keep those UPROPERTY names.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ACoverageClassFeaturesDefaultContainerComponentActor : AActor
@@ -1483,6 +1507,7 @@ class ACoverageClassFeaturesDefaultContainerComponentActor : AActor
 /**
  * @begin default-keyword-methods
  * @summary default SetReplicates/SetReplicateMovement. A spawned actor reports GetIsReplicated and IsReplicatingMovement true; ReplicatedValue is CPF_Net default 1.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageClassFeaturesDefaultMethodActor : AActor
@@ -1521,6 +1546,7 @@ class ACoverageClassFeaturesDefaultMethodActor : AActor
 /**
  * @begin default-to-instanced-class-specifier-sets-flag
  * @summary DefaultToInstanced sets CLASS_DefaultToInstanced. The generated UInstancedTestObj exists; Value defaults to 0 and assigned values are copy-independent.
+ * @topic Deferred
  */
 UCLASS(DefaultToInstanced)
 class UInstancedTestObj : UObject
@@ -1564,6 +1590,7 @@ class UInstancedTestObj : UObject
 /**
  * @begin deprecated-class-specifier-sets-flag
  * @summary Deprecated sets CLASS_Deprecated. The generated UDeprecatedTestObj exists; Value defaults to 0 and assigned values are copy-independent.
+ * @topic Deferred
  */
 UCLASS(Deprecated)
 class UDeprecatedTestObj : UObject
@@ -1607,6 +1634,7 @@ class UDeprecatedTestObj : UObject
 /**
  * @begin empty-actor-compiles-and-spawns
  * @summary An empty actor compiles, spawns, BeginPlay, and Destroy. C++ counts 0 declared user properties, so this class must not grow a UPROPERTY.
+ * @topic Deferred
  */
 UCLASS()
 class AEmptyScriptActor : AActor
@@ -1642,6 +1670,7 @@ class AEmptyScriptActor : AActor
 /**
  * @begin fixing-rejected-reload-fixed
  * @summary Reload pair fixed full-reload source: the corrected UCLASS publishes Value default 3.
+ * @topic Deferred
  */
 UCLASS()
 class UClassGeneratorNameConflictRecovery : UObject
@@ -1681,6 +1710,7 @@ class UClassGeneratorNameConflictRecovery : UObject
 /**
  * @begin fixing-rejected-reload-initial
  * @summary Reload pair initial source: CompileAnnotatedModuleFromMemory publishes UClassGeneratorNameConflictRecovery with Value default 1.
+ * @topic Deferred
  */
 UCLASS()
 class UClassGeneratorNameConflictRecovery : UObject
@@ -1757,6 +1787,7 @@ class UFunctionOnlyScriptClass : UObject
 /**
  * @begin generated-class-consistency
  * @summary An abstract BlueprintType generated class keeps Score and GetScore. The class is Abstract so NewObject of this type is unavailable; an unset handle is null.
+ * @topic Deferred
  */
 UCLASS(Abstract, BlueprintType)
 class UCompilerConsistencyCarrier : UObject
@@ -1788,6 +1819,7 @@ class UCompilerConsistencyCarrier : UObject
 /**
  * @begin hide-categories-class-specifier-sets-meta
  * @summary HideCategories="Rendering" publishes HideCategories metadata. The generated UHideCategoriesTestObj exists; Value defaults to 0 and assigned values are copy-independent.
+ * @topic Deferred
  */
 UCLASS(HideCategories = "Rendering")
 class UHideCategoriesTestObj : UObject
@@ -1831,6 +1863,7 @@ class UHideCategoriesTestObj : UObject
 /**
  * @begin interface-implementation
  * @summary A native interface implementer. After BeginPlay, InterfaceCastWorked is true, NativeValue is 100, NativeMarker is FromClassFeatures, and AdjustedValue is 12. Keep those UPROPERTY names.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class ANativeInterfaceFeatureActor : AActor, UAngelscriptNativeParentInterface
@@ -1922,6 +1955,7 @@ class ANativeInterfaceFeatureActor : AActor, UAngelscriptNativeParentInterface
 /**
  * @begin method-signature-initial
  * @summary Method-signature dependency initial source. Echo returns the same Payload handle; Payload.Value defaults to 1.
+ * @topic Deferred
  */
 UCLASS()
 class UClassGeneratorPropagationPayload : UObject
@@ -1978,6 +2012,7 @@ class UClassGeneratorPropagationSignatureUser : UObject
 /**
  * @begin method-signature-reload
  * @summary Method-signature dependency reload source. Echo still returns the same Payload handle; AddedValue defaults to 2.
+ * @topic Deferred
  */
 UCLASS()
 class UClassGeneratorPropagationPayload : UObject
@@ -2037,6 +2072,7 @@ class UClassGeneratorPropagationSignatureUser : UObject
 /**
  * @begin multi-hop-property-initial
  * @summary Multi-hop chain initial source. Leaf.Value defaults to 1; Middle.Leaf and Root.Middle are null on live owners.
+ * @topic Deferred
  */
 UCLASS()
 class UClassGeneratorPropagationLeaf : UObject
@@ -2097,6 +2133,7 @@ class UClassGeneratorPropagationRoot : UObject
 /**
  * @begin multi-hop-property-reload
  * @summary Multi-hop chain reload source. Leaf.Value stays 1; AddedValue defaults to 2; Middle.Leaf and Root.Middle still null on live owners.
+ * @topic Deferred
  */
 UCLASS()
 class UClassGeneratorPropagationLeaf : UObject
@@ -2160,6 +2197,7 @@ class UClassGeneratorPropagationRoot : UObject
 /**
  * @begin multi-spawn-keeps-state-isolation
  * @summary Two spawned instances keep isolated LocalState. LocalState defaults to 3; after First=11, Second stays 3. Keep LocalState.
+ * @topic Deferred
  */
 UCLASS()
 class ATestScriptClassMultiSpawnKeepsStateIsolation : AActor
@@ -2199,6 +2237,7 @@ class ATestScriptClassMultiSpawnKeepsStateIsolation : AActor
 /**
  * @begin namespaced-u-class-publishes-reflection-artifacts
  * @summary A namespaced UObject publishes StoredValue and GetStoredValue. StoredValue CDO default is 29. Keep StoredValue.
+ * @topic Deferred
  */
 namespace ScriptClassNamespace
 {
@@ -2256,6 +2295,7 @@ namespace ScriptClassNamespace
 /**
  * @begin non-u-class-type-cannot-spawn
  * @summary A UObject script class compiles but is not actor-derived. NewObject succeeds and world SpawnActor returns null. Keep Value.
+ * @topic Deferred
  */
 UCLASS()
 class UTestScriptClassNonUClassTypeCannotSpawn : UObject
@@ -2375,6 +2415,7 @@ class ALifecyclePawn : APawn
 /**
  * @begin recompile-class-switch-initial
  * @summary Recompile pair BEFORE class switch. GenerationValue defaults to 1. Keep GenerationValue; the after file replaces the default with 2.
+ * @topic Deferred
  */
 UCLASS()
 class ATestScriptClassRecompileDoesNotCrashClassSwitch : AActor
@@ -2414,6 +2455,7 @@ class ATestScriptClassRecompileDoesNotCrashClassSwitch : AActor
 /**
  * @begin recompile-class-switch-reloaded
  * @summary Recompile pair AFTER class switch. GenerationValue is 2 and AddedAfterRecompile is 17. Keep those UPROPERTY names.
+ * @topic Deferred
  */
 UCLASS()
 class ATestScriptClassRecompileDoesNotCrashClassSwitch : AActor
@@ -2465,6 +2507,7 @@ class ATestScriptClassRecompileDoesNotCrashClassSwitch : AActor
 /**
  * @begin rename-replaces-new-class
  * @summary Rename pair AFTER replacement. ATestScriptClassRenameNew Version=2 on the renamed CDO. Keep Version.
+ * @topic Deferred
  */
 UCLASS()
 class ATestScriptClassRenameNew : AActor
@@ -2504,6 +2547,7 @@ class ATestScriptClassRenameNew : AActor
 /**
  * @begin rename-replaces-old-class
  * @summary Rename pair BEFORE replacement. ATestScriptClassRenameOld Version=1 is the retained-then-replaced class. Keep Version.
+ * @topic Deferred
  */
 UCLASS()
 class ATestScriptClassRenameOld : AActor
@@ -2543,6 +2587,7 @@ class ATestScriptClassRenameOld : AActor
 /**
  * @begin single-hop-property-initial
  * @summary Single-hop full-reload initial source. Provider.Value defaults to 1; Consumer.Provider is null on a live consumer.
+ * @topic Deferred
  */
 UCLASS()
 class UClassGeneratorPropagationProvider : UObject
@@ -2596,6 +2641,7 @@ class UClassGeneratorPropagationConsumer : UObject
 /**
  * @begin single-hop-property-reload
  * @summary Single-hop full-reload source. Provider.Value stays 1; AddedValue defaults to 2; Consumer.Provider is still null on a live consumer.
+ * @topic Deferred
  */
 UCLASS()
 class UClassGeneratorPropagationProvider : UObject
@@ -2652,6 +2698,7 @@ class UClassGeneratorPropagationConsumer : UObject
 /**
  * @begin subsystem-lifecycle-reflection-boundaries
  * @summary Script subsystem Initialize/Deinitialize/OnWorldBeginPlay. C++ looks up BP_Initialize / BP_Deinitialize / BP_OnWorldBeginPlay UFunctions on the generated classes.
+ * @topic Deferred
  */
 UCLASS()
 class UCoverageLifecycleWorldSubsystem : UScriptWorldSubsystem
@@ -2747,6 +2794,7 @@ class UCoverageLifecycleGameInstanceSubsystem : UScriptGameInstanceSubsystem
 /**
  * @begin super-class-dependency-initial
  * @summary Super-class dependency initial source. ReadValue returns Value (default 1).
+ * @topic Deferred
  */
 UCLASS()
 class UClassGeneratorPropagationBase : UObject
@@ -2805,6 +2853,7 @@ class UClassGeneratorPropagationChild : UClassGeneratorPropagationBase
 /**
  * @begin super-class-dependency-reload
  * @summary Super-class dependency reload source. ReadValue returns Value + AddedValue (1 + 2 == 3). The child inherits AddedValue from the reloaded base.
+ * @topic Deferred
  */
 UCLASS()
 class UClassGeneratorPropagationBase : UObject
@@ -2866,6 +2915,7 @@ class UClassGeneratorPropagationChild : UClassGeneratorPropagationBase
 
 /**
  * @begin t-subclass-of-parameter-and-u-class-conversions
+ * @topic IsolatedEngine
  * @summary TSubclassOf parameter and UClass conversions. StaticClassToSubclassParameter, TSubclassOfToUClassParameter, NullSubclassParameter, and DefaultObjectMatchesSubclass are the global names C++ InvokeGlobal uses.
  */
 UCLASS()
@@ -2956,6 +3006,7 @@ int DefaultObjectMatchesSubclass()
 /**
  * @begin u-class-abstract-actor-spawn-is-rejected
  * @summary An abstract actor compiles but SpawnActor rejects it. AbstractValue defaults to 19 on a concrete spawn; ConcreteValue defaults to 23.
+ * @topic Deferred
  */
 UCLASS(Abstract)
 class ACoverageUClassUnspawnableAbstractActor : AActor
@@ -3015,6 +3066,7 @@ class ACoverageUClassSpawnableConcreteActor : ACoverageUClassUnspawnableAbstract
 /**
  * @begin u-class-base-type-declarations
  * @summary UObject, AActor, UActorComponent, and USceneComponent UCLASS bases. Each generated class is a child of the matching native base.
+ * @topic Deferred
  */
 UCLASS()
 class UCoverageUClassBaseObject : UObject
@@ -3078,6 +3130,7 @@ class UCoverageUClassBaseSceneComponent : USceneComponent
 /**
  * @begin u-class-behavior-flags
  * @summary Transient/Deprecated/NotPlaceable versus a default-placeable actor. C++ checks CLASS_Transient, CLASS_Deprecated, CLASS_NotPlaceable, and placeable.
+ * @topic Deferred
  */
 UCLASS(Transient, Deprecated)
 class UCoverageUClassTransientDeprecatedObject : UObject
@@ -3129,6 +3182,7 @@ class ACoverageUClassDefaultPlaceableActor : AActor
 /**
  * @begin u-class-blueprint-and-abstract-specifiers
  * @summary Blueprintable Abstract versus NotBlueprintable BlueprintType. The abstract class is CLASS_Abstract and IsBlueprintBase; the variable-only class is BlueprintType and not a blueprint base.
+ * @topic Deferred
  */
 UCLASS(Blueprintable, Abstract)
 class ACoverageUClassAbstractBlueprintableActor : AActor
@@ -3263,6 +3317,7 @@ class UCoverageUClassLocalPlayerSubsystem : UScriptLocalPlayerSubsystem
 /**
  * @begin u-class-common-lifecycle-function-surface
  * @summary AHUD DrawHUD plus UUserWidget lifecycle override surface. ReceiveDrawHUD exposes SizeX/SizeY; OnInitialized/Construct/Destruct/Tick UFunctions exist.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageUClassSurfaceHUD : AHUD
@@ -3429,6 +3484,7 @@ class UCoverageUClassDerivedCharacterMovementComponent : UCharacterMovementCompo
 /**
  * @begin u-class-component-runtime-operation-surface
  * @summary Runtime NewObject/attach/detach/DestroyComponent on script components. After BeginPlay, DefaultSceneFoundByClass/DefaultLogicFoundByClass and the runtime created/attached/detached flags are set. Keep those UPROPERTY.
+ * @topic BeginPlay, Deferred
  */
 UCLASS()
 class UCoverageUClassRuntimeSceneComponent : USceneComponent
@@ -3644,6 +3700,7 @@ class UCoverageUClassEditorConfigObject : UObject
 /**
  * @begin u-class-display-and-blueprint-meta
  * @summary DisplayName/ShortTooltip/ToolTip/IsBlueprintBase class meta. DisplayName is "Coverage Metadata Actor". Keep the UCLASS meta block C++ reads.
+ * @topic Deferred
  */
 UCLASS(meta = (
 	DisplayName = "Coverage Metadata Actor",
@@ -3677,6 +3734,7 @@ class ACoverageMetaUClassActor : AActor
 /**
  * @begin u-class-display-and-category-metadata
  * @summary ClassGroup/HideCategories/DisplayName/ShowCategories metadata. ClassGroupNames is Coverage; HideCategories is Rendering.
+ * @topic Deferred
  */
 UCLASS(ClassGroup="Coverage", HideCategories="Rendering", meta=(DisplayName="Coverage Metadata Object", ToolTip="Full class tooltip", ShortTooltip="Short class tooltip", IsBlueprintBase="true", ChildCanTick, IgnoreCategoryKeywordsInSubclasses))
 class UCoverageUClassDisplayMetadataObject : UObject
@@ -3728,6 +3786,7 @@ class UCoverageUClassShownCategoryObject : UCoverageUClassHiddenCategoryBaseObje
 /**
  * @begin u-class-game-framework-event-function-surface
  * @summary Character/GameMode/PlayerState/GameState event override surface. K2_OnStartCrouch/OnEndCrouch/UpdateCustomMovement exist; OnRep_CoverageFlag is generated. Keep bCoverageFlag and OnRep_CoverageFlag.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageUClassEventCharacter : ACharacter
@@ -3867,6 +3926,7 @@ class ACoverageUClassEventGameState : AGameStateBase
 /**
  * @begin u-class-game-framework-reference-surface
  * @summary Game-framework UCLASS methods and object references. Generated classes inherit Character/PlayerState/PlayerController/GameModeBase/GameStateBase. ReadHealth is 44; BuildPlayerLabel("X") is "CoveragePlayer_X".
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageUClassFrameworkCharacter : ACharacter
@@ -4000,6 +4060,7 @@ class ACoverageUClassFrameworkGameState : AGameStateBase
 /**
  * @begin u-class-hud-draw-hud-reflection-dispatch-boundary
  * @summary AHUD DrawHUD BlueprintOverride dispatch. After ReceiveDrawHUD(640, 360), DrawHUDCount is 1, DrawHUDMarker is 77, LastDrawHUDSizeX is 640, and LastDrawHUDSizeY is 360. Keep those UPROPERTY names.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageUClassDispatchHUD : AHUD
@@ -4062,6 +4123,7 @@ class ACoverageUClassDispatchHUD : AHUD
 /**
  * @begin u-class-ignore-category-keywords-in-subclasses
  * @summary IgnoreCategoryKeywordsInSubclasses inheritance cut-off. The base publishes HideCategories/AutoExpand/AutoCollapse; the child does not inherit those keys.
+ * @topic Deferred
  */
 UCLASS(HideCategories="Rendering", meta=(AutoExpandCategories="Coverage", AutoCollapseCategories="Advanced", IgnoreCategoryKeywordsInSubclasses, HideFunctions="CoverageIgnoredFunction", SparseClassDataTypes="CoverageIgnoredSparseData"))
 class UCoverageUClassIgnoredCategoryBaseObject : UObject
@@ -4140,6 +4202,7 @@ class UCoverageUClassNonActorComponentSpecifierBaseOwner : UObject
 /**
  * @begin u-class-private-allow-private-access-property-visibility
  * @summary AllowPrivateAccess versus hidden private UPROPERTY visibility. ReadValues returns 37+41+43=121. Keep ReadValues and the three private property names.
+ * @topic Deferred
  */
 UCLASS()
 class UCoverageUClassPrivatePropertyVisibilityObject : UObject
@@ -4393,6 +4456,7 @@ class UCoverageUClassRepeatedBlueprintSpecifiersObject : UObject
 /**
  * @begin u-class-specifier-list-syntax-boundary-matrix
  * @summary List-syntax UCLASS specifiers. The current fork does not serialize lists; CLASS_DefaultConfig stays false and ClassGroupNames/HideCategories/DisplayName stay empty.
+ * @topic Deferred
  */
 UCLASS(ClassGroup=(ListGroup), HideCategories=(Rendering,Input), DefaultConfig=(Ignored), ComponentWrapperClass=(Ignored), meta=(DisplayName=("List Display"), ShortTooltip=("List Short"), ToolTip=("List ToolTip"), ShowCategories=(Rendering,Input), AutoExpandCategories=(Coverage,Advanced), AutoCollapseCategories=(Collapsed), HideFunctions=(HiddenA,HiddenB), SparseClassDataTypes=(SparseA,SparseB), ConversionRoot=(Ignored), ChildCanTick=(Ignored), CollapseCategories=(Ignored), DontCollapseCategories=(Ignored)))
 class UCoverageUClassListSyntaxObject : UObject
@@ -4532,6 +4596,7 @@ class UCoverageSpecifierObject : UObject
 /**
  * @begin u-class-subsystem-function-surface
  * @summary Script subsystem ShouldCreateSubsystem plus lifecycle ticks. C++ looks up BP_ShouldCreateSubsystem / BP_Initialize / BP_Deinitialize / BP_PostInitialize / BP_OnWorldBeginPlay. ShouldCreateSubsystem(nullptr) is false.
+ * @topic Deferred
  */
 UCLASS()
 class UCoverageUClassSurfaceWorldSubsystem : UScriptWorldSubsystem
@@ -4683,6 +4748,7 @@ class UCoverageUClassSurfaceLocalPlayerSubsystem : UScriptLocalPlayerSubsystem
 /**
  * @begin u-class-u-object-default-object-and-method-dispatch
  * @summary UObject CDO defaults plus UFUNCTION dispatch. CDO Counter is 12 and Label is Seed; AddCounter(8) returns 20; BuildLabel("Done") is "Seed_Done". Keep Counter, Label, AddCounter, and BuildLabel.
+ * @topic Deferred
  */
 UCLASS(BlueprintType)
 class UCoverageUClassPlainDataObject : UObject
@@ -4753,6 +4819,7 @@ class UCoverageUClassPlainDataObject : UObject
 /**
  * @begin widget-lifecycle
  * @summary UUserWidget OnInitialized/Construct/Destruct/Tick overrides. NewObject widgets expose those UFunctions; default counters stay 0 until called.
+ * @topic Deferred
  */
 UCLASS()
 class ULifecycleWidget : UUserWidget

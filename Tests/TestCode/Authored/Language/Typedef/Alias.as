@@ -1,6 +1,6 @@
 /**
  * @summary Typedef aliases of primitive types used as locals and parameters.
- * @topic Language, Typedef, CoreHost, Positive, JIT
+ * @topic Language, Typedef, CoreTest, JIT
  */
 
 /**

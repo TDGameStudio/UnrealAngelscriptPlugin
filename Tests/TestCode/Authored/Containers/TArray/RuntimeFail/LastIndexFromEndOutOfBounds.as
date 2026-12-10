@@ -1,6 +1,6 @@
 /**
  * @summary Last(1) on a one-element array throws Array index out of bounds.
- * @topic Containers, TArray, GameHost, RuntimeFail
+ * @topic Containers, TArray, GameTest, RuntimeFail
  */
 
 /**

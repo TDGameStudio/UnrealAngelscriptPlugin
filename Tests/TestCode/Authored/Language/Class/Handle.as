@@ -1,11 +1,12 @@
 /**
  * @summary Class handle locals, member reads, and nullptr then construct.
- * @topic Language, Class, CoreHost, Positive, JIT
+ * @topic Language, Class, JIT
  */
 
 /**
  * @begin handle-local
  * @summary A local handle produced by Cast<> can read the same field.
+ * @topic RuntimeTest, Deferred
  */
 class AHolder
 {
@@ -25,6 +26,7 @@ int UseLocal()
 /**
  * @begin handle-member-read
  * @summary A handle parameter can read a member.
+ * @topic CoreTest
  */
 class AHolder
 {
@@ -47,6 +49,7 @@ int UseMemberRead()
 /**
  * @begin handle-null-then-construct
  * @summary A handle starts as nullptr and then refers to a constructed instance.
+ * @topic CoreTest
  */
 class AHolder
 {

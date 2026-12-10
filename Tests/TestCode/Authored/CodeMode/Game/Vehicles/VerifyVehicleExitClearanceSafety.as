@@ -1,6 +1,6 @@
 /**
  * @summary Sweeps left, right, and rear dismount offsets around active vehicles to detect blocked exit positions that would trap players in geometry.
- * @topic CodeMode, GameHost, Game, Vehicles, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:CollisionTrace
+ * @topic CodeMode, GameTest, Game, Vehicles, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:CollisionTrace
  */
 
 /**

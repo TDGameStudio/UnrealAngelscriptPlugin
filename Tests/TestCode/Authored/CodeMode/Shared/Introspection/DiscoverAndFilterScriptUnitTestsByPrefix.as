@@ -1,6 +1,6 @@
 /**
  * @summary Discovers registered AngelScript tests via UAngelscriptTestToolset and categorizes unit versus integration tests by suite prefix.
- * @topic CodeMode, GameHost, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ScriptTestToolset
+ * @topic CodeMode, GameTest, Shared, Introspection, CodeModeBind, Status:PendingBind, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ScriptTestToolset
  */
 
 /**

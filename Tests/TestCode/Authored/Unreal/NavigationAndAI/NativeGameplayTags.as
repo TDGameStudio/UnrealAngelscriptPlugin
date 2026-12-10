@@ -1,6 +1,6 @@
 /**
  * @summary Verify native UE GameplayTags module APIs through UBlueprintGameplayTagLibrary without AngelscriptGameplayTags plugin mixins.
- * @topic Unreal, NavigationAndAI, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, NavigationAndAI, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

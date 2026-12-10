@@ -1,6 +1,6 @@
 /**
  * @summary TWeakObjectPtr construction, assignment, validity, and equality tests.
- * @topic Containers, TWeakObjectPtr, GameHost, Positive, UObject, BasicAndAccess
+ * @topic Containers, TWeakObjectPtr, GameTest, UObject, BasicAndAccess
  */
 
 /**

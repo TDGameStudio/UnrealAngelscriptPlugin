@@ -1,6 +1,6 @@
 /**
  * @summary TSoftObjectPtr<TSoftObjectPtr<UObject>> is rejected as a nested container.
- * @topic Containers, TSoftObjectPtr, GameHost, CompileFail
+ * @topic Containers, TSoftObjectPtr, GameTest, CompileFail
  */
 
 /**

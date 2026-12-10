@@ -1,6 +1,6 @@
 /**
  * @summary Detects active FieldSystem actors with excessive world-space bounding extents that inadvertently affect distant Chaos destruction clusters.
- * @topic CodeMode, GameHost, Game, Destruction, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
+ * @topic CodeMode, GameTest, Game, Destruction, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene
  */
 
 /**

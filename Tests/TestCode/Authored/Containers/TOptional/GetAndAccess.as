@@ -1,6 +1,6 @@
 /**
  * @summary Pure value TOptional Get and GetValue access tests.
- * @topic Containers, TOptional, GameHost, Positive, JIT, IsolatedEngine, GetAndAccess
+ * @topic Containers, TOptional, GameTest, JIT, IsolatedEngine, GetAndAccess
  */
 
 /**

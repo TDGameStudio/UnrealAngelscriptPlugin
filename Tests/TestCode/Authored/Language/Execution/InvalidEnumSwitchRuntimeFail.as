@@ -1,6 +1,6 @@
 /**
  * @summary Explicit Throw on unhandled out-of-range enum value triggers runtime exception.
- * @topic Language, Execution, CoreHost, RuntimeFail
+ * @topic Language, Execution, RuntimeFail, RuntimeTest
  */
 
 /**

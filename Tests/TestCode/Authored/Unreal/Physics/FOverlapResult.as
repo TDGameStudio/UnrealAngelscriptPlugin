@@ -1,6 +1,6 @@
 /**
  * @summary FOverlapResult host API observes merged from Bindings leftovers.
- * @topic Unreal, Physics, GameHost, Positive
+ * @topic Unreal, Physics, GameTest
  */
 
 /**
@@ -21,6 +21,7 @@ bool ObserveSurface001Nominal()
 /**
  * @begin set-component
  * @summary actor handle.
+ * @topic Deferred
  */
 // actor handle. SetBlockingHit(true)
 // then SetBlockingHit(false) is visible on
@@ -49,6 +50,7 @@ bool ObserveSetComponentNominal()
 /**
  * @begin set-actor
  * @summary nullptr leaves the overlap value intact.
+ * @topic Deferred
  */
 // actor handle. SetBlockingHit(true)
 
@@ -92,6 +94,7 @@ bool ObserveSetBlockingHitNominal()
 /**
  * @begin get-component
  * @summary target is gone.
+ * @topic Deferred
  */
 bool ObserveGetComponentNominal()
 {
@@ -117,6 +120,7 @@ bool ObserveGetComponentNominal()
 /**
  * @begin get-actor
  * @summary target is gone.
+ * @topic Deferred
  */
 bool ObserveGetActorNominal()
 {

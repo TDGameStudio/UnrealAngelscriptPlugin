@@ -1,6 +1,6 @@
 /**
  * @summary TMap with void value type is rejected.
- * @topic Containers, TMap, GameHost, CompileFail
+ * @topic Containers, TMap, GameTest, CompileFail
  */
 
 /**

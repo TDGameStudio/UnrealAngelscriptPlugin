@@ -1,11 +1,12 @@
 /**
  * @summary Extended AssetBundleData host API coverage.
- * @topic Unreal, Assets, GameHost, Positive
+ * @topic Unreal, Assets, GameTest
  */
 
 /**
  * @begin bundle-data-default-empty
  * @summary Verify default FAssetBundleData starts with zero bundles.
+ * @topic Deferred
  */
 bool TestAssetBundleDataDefaultEmpty()
 {
@@ -17,6 +18,7 @@ bool TestAssetBundleDataDefaultEmpty()
 /**
  * @begin bundle-data-add-reset
  * @summary Verify FAssetBundleData Reset clears added entries.
+ * @topic Deferred
  */
 bool TestAssetBundleDataReset()
 {

@@ -1,6 +1,6 @@
 /**
  * @summary Compile-fail cases for Interface Handle.
- * @topic Language, Interface, CoreHost, CompileFail
+ * @topic Language, Interface, CoreTest, CompileFail
  */
 
 /**

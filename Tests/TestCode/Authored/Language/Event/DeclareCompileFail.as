@@ -1,6 +1,6 @@
 /**
  * @summary Compile-fail cases for leftover event introducers.
- * @topic Language, Event, CoreHost, CompileFail
+ * @topic Language, Event, CoreTest, CompileFail
  */
 
 /**

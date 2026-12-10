@@ -1,12 +1,12 @@
 /**
  * @summary Compile-fail cases for FunctionModifiers.
- * @topic Language, Syntax, CoreHost, CompileFail
+ * @topic Language, Syntax, CoreTest, CompileFail
  */
 
 /**
  * @begin invalid-local-on-class-method
  * @summary The local prefix is not valid on a class method.
- * @topic Negative
+ * @topic Negative, Deferred
  */
 class AItem
 {

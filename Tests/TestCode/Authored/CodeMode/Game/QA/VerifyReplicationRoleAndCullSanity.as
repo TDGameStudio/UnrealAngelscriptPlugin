@@ -1,6 +1,6 @@
 /**
  * @summary Audit replicated actors in the live world for valid authority/role pairings, net update frequency bounds, and sane net cull distances.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:NetworkQA
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:NetworkQA
  */
 
 /**

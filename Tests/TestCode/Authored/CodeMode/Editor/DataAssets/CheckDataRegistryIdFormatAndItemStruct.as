@@ -1,6 +1,6 @@
 /**
  * @summary Validates UDataRegistry RegistryType uniqueness, non-null ItemStruct declarations, and GameplayTag IdFormat prefixes.
- * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataRegistryInspect
+ * @topic CodeMode, EditorTest, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DataRegistryInspect
  */
 
 /**

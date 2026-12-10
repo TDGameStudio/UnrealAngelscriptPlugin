@@ -1,11 +1,12 @@
 /**
  * @summary Typedef aliases of class handle types.
- * @topic Language, Typedef, CoreHost, Positive, JIT
+ * @topic Language, Typedef, JIT, RuntimeTest
  */
 
 /**
  * @begin typedef-handle
  * @summary typedef AHolder@ HolderRef can be passed and used to read Value.
+ * @topic Deferred
  */
 class AHolder
 {
@@ -23,6 +24,7 @@ int Read(HolderRef Object)
 /**
  * @begin handle-alias-local
  * @summary A HolderRef local can alias a constructed AHolder and read 6.
+ * @topic Deferred
  */
 class AHolder
 {

@@ -1,6 +1,6 @@
 /**
  * @summary Exponential height fog, sky atmosphere, and volumetric cloud component configuration bindings.
- * @topic Unreal, LightingAndRendering, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, LightingAndRendering, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

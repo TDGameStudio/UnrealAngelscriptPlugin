@@ -1,6 +1,6 @@
 /**
  * @summary World-free verification of UMediaPlayer and UMediaPlaylist properties and playlist navigation.
- * @topic Unreal, Media, GameHost, Positive, UnrealApiBind
+ * @topic Unreal, Media, GameTest, UnrealApiBind, RuntimeTest
  */
 
 /**

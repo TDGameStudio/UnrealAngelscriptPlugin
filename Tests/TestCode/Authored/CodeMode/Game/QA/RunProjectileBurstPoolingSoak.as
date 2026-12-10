@@ -1,6 +1,6 @@
 /**
  * @summary Fire directional ballistic trace bursts from QA_Muzzle markers toward target ranges to validate hit registration and burst-cleanup metrics.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SoakStress
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:SoakStress
  */
 
 /**

@@ -1,11 +1,12 @@
 /**
  * @summary USkeletalMeshComponent host API observes merged from Bindings leftovers.
- * @topic Unreal, Animation, GameHost, Positive
+ * @topic Unreal, Animation, GameTest
  */
 
 /**
  * @begin set-skeletal-mesh-asset
  * @summary Verify USkeletalMeshComponent set skeletal mesh asset behavior.
+ * @topic Deferred
  */
 bool ObserveSetSkeletalMeshAssetNominal(USkeletalMeshComponent Mesh, USkeletalMesh Asset)
 {
@@ -32,6 +33,7 @@ bool ObserveSetSkeletalMeshAssetNominal(USkeletalMeshComponent Mesh, USkeletalMe
 /**
  * @begin get-linked-anim-instances
  * @summary Observe USkeletalMeshComponent get linked anim instances behavior.
+ * @topic Deferred
  */
 // asset, and a follow-
 // up Num() read on the returned array reference.
@@ -57,6 +59,7 @@ bool ObserveGetLinkedAnimInstancesNominal(USkeletalMeshComponent Mesh)
 /**
  * @begin get-skeletal-mesh-asset
  * @summary GetSkeletalMeshAsset does not transfer mesh ownership.
+ * @topic Deferred
  */
 // asset, and a follow-
 

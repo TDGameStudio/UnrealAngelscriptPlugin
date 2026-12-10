@@ -1,6 +1,6 @@
 /**
  * @summary RuntimeFail exception cases for dynamic single-cast, multicast, and erased delegates.
- * @topic Unreal, Features, GameHost, RuntimeFail, UnrealApiBind
+ * @topic Unreal, Features, GameTest, RuntimeFail, UnrealApiBind, RuntimeTest
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Audits vehicle and rider camera booms and active CameraComponents to catch dual-active cameras or broken boom handoffs.
- * @topic CodeMode, GameHost, Game, Vehicles, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:Camera
+ * @topic CodeMode, GameTest, Game, Vehicles, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ActorScene, Cap:Camera
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Strings fixture suite part 3 split from Strings.as.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, StringsAndFormatting, GameTest, JIT
  */
 
 /**
@@ -61,6 +61,7 @@ bool ObserveGetHashNominal()
 /**
  * @begin loctable-fromfile-engine
  * @summary Verify Strings loctable fromfile engine behavior.
+ * @topic Deferred
  */
 //
 
@@ -75,6 +76,7 @@ bool ObserveLOCTABLEFROMFILEENGINENominal()
 /**
  * @begin loctable-fromfile-game
  * @summary Verify Strings loctable fromfile game behavior.
+ * @topic Deferred
  */
 //
 
@@ -94,10 +96,11 @@ bool ObserveLOCTABLEFROMFILEGAMENominal()
 
 bool ObserveLOCTABLESETSTRINGNominal()
 {
-	LOCTABLE_NEW(FName("TestSource.LocTable.SetString"), "TestSource");
-	LOCTABLE_SETSTRING(FName("TestSource.LocTable.SetString"), "Greeting", "Hello");
-	LOCTABLE_SETSTRING(FName("TestSource.LocTable.SetString"), "Greeting", "Hello");
-	FText Found = LOCTABLE(FName("TestSource.LocTable.SetString"), "Greeting");
+	FName TableId = FName("TestSource.LocTable.SetString." + FGuid::NewGuid().ToString());
+	LOCTABLE_NEW(TableId, "TestSource");
+	LOCTABLE_SETSTRING(TableId, "Greeting", "Hello");
+	LOCTABLE_SETSTRING(TableId, "Greeting", "Hello");
+	FText Found = LOCTABLE(TableId, "Greeting");
 	return Found.ToString().Contains("Hello");
 }
 /** @end */
@@ -110,10 +113,11 @@ bool ObserveLOCTABLESETSTRINGNominal()
 
 bool ObserveLOCTABLESETMETANominal()
 {
-	LOCTABLE_NEW(FName("TestSource.LocTable.SetMeta"), "TestSource");
-	LOCTABLE_SETSTRING(FName("TestSource.LocTable.SetMeta"), "Greeting", "Hello");
-	LOCTABLE_SETMETA(FName("TestSource.LocTable.SetMeta"), "Greeting", FName("Comment"), "nominal");
-	FText Found = LOCTABLE(FName("TestSource.LocTable.SetMeta"), "Greeting");
+	FName TableId = FName("TestSource.LocTable.SetMeta." + FGuid::NewGuid().ToString());
+	LOCTABLE_NEW(TableId, "TestSource");
+	LOCTABLE_SETSTRING(TableId, "Greeting", "Hello");
+	LOCTABLE_SETMETA(TableId, "Greeting", FName("Comment"), "nominal");
+	FText Found = LOCTABLE(TableId, "Greeting");
 	return Found.ToString().Contains("Hello");
 }
 /** @end */
@@ -126,10 +130,11 @@ bool ObserveLOCTABLESETMETANominal()
 
 bool ObserveLOCTABLENominal()
 {
-	LOCTABLE_NEW(FName("TestSource.LocTable.Lookup"), "TestSource");
-	LOCTABLE_SETSTRING(FName("TestSource.LocTable.Lookup"), "Greeting", "Hello");
-	FText Found = LOCTABLE(FName("TestSource.LocTable.Lookup"), "Greeting");
-	FText Missing = LOCTABLE(FName("TestSource.LocTable.Lookup"), "");
+	FName TableId = FName("TestSource.LocTable.Lookup." + FGuid::NewGuid().ToString());
+	LOCTABLE_NEW(TableId, "TestSource");
+	LOCTABLE_SETSTRING(TableId, "Greeting", "Hello");
+	FText Found = LOCTABLE(TableId, "Greeting");
+	FText Missing = LOCTABLE(TableId, "");
 	return Found.ToString().Contains("Hello") && Missing.ToString() != Found.ToString();
 }
 /** @end */
@@ -151,6 +156,7 @@ bool ObserveSurface001Nominal()
 /**
  * @begin find-never-loads
  * @summary Find never loads.
+ * @topic Deferred
  */
 bool ObserveSurface002Nominal()
 {
@@ -163,6 +169,7 @@ bool ObserveSurface002Nominal()
 /**
  * @begin or-not-string-table
  * @summary Verify Strings or not string table behavior.
+ * @topic Deferred
  */
 bool ObserveSurface003Nominal()
 {
@@ -175,6 +182,7 @@ bool ObserveSurface003Nominal()
 /**
  * @begin lookup-empty-or-not
  * @summary lookup is empty or not from a string table.
+ * @topic Deferred
  */
 bool ObserveSurface004Nominal()
 {
@@ -208,6 +216,7 @@ bool ObserveTextNominal()
 /**
  * @begin nsloctext
  * @summary arguments so the gatherer can collect them.
+ * @topic Deferred
  */
 //
 
@@ -237,6 +246,7 @@ bool ObserveSurface001Nominal()
 /**
  * @begin surface-002
  * @summary ownership.
+ * @topic Deferred
  */
 bool ObserveSurface002Nominal()
 {
@@ -271,6 +281,7 @@ bool ObserveAssignmentNominal()
 /**
  * @begin from-string-table
  * @summary Observe Strings from string table behavior.
+ * @topic Deferred
  */
 // Expected
 // observations: FromString("Hello") is not empty. FromName text
@@ -330,6 +341,7 @@ bool ObserveAsCultureInvariantNominal()
 /**
  * @begin as-date
  * @summary Formatters return new FText values.
+ * @topic Deferred
  */
 // Expected
 
@@ -345,6 +357,7 @@ bool ObserveAsDateNominal()
 /**
  * @begin as-date-time
  * @summary Formatters return new FText values.
+ * @topic Deferred
  */
 // Expected
 
@@ -360,6 +373,7 @@ bool ObserveAsDateTimeNominal()
 /**
  * @begin as-time
  * @summary Formatters return new FText values.
+ * @topic Deferred
  */
 // Expected
 
@@ -374,6 +388,7 @@ bool ObserveAsTimeNominal()
 /**
  * @begin as-timespan
  * @summary Formatters return new FText values.
+ * @topic Deferred
  */
 // Expected
 
@@ -389,6 +404,7 @@ bool ObserveAsTimespanNominal()
 /**
  * @begin as-number
  * @summary Formatters return new FText values.
+ * @topic Deferred
  */
 // Expected
 
@@ -404,6 +420,7 @@ bool ObserveAsNumberNominal()
 /**
  * @begin FText-ConversionAndFormatting_02-as-number
  * @summary new FText and does not mutate the pattern.
+ * @topic Deferred
  */
 bool ObserveAsNumberNominal()
 {
@@ -423,6 +440,7 @@ bool ObserveAsNumberNominal()
 /**
  * @begin as-memory
  * @summary new FText and does not mutate the pattern.
+ * @topic Deferred
  */
 bool ObserveAsMemoryNominal()
 {
@@ -435,6 +453,7 @@ bool ObserveAsMemoryNominal()
 /**
  * @begin format-host
  * @summary new FText and does not mutate the pattern.
+ * @topic Deferred
  */
 bool ObserveFormatNominal()
 {
@@ -448,6 +467,7 @@ bool ObserveFormatNominal()
 /**
  * @begin FText-ConversionAndFormatting_03-format
  * @summary argument collections leave placeholders unresolved or empty.
+ * @topic Deferred
  */
 bool ObserveFormatNominal()
 {
@@ -496,6 +516,7 @@ bool ObserveIdenticalToNominal()
 /**
  * @begin join-host
  * @summary strings, when DeepCompare is requested.
+ * @topic Deferred
  */
 // Inputs:
 
@@ -533,6 +554,7 @@ bool ObserveIsEmptyNominal()
 /**
  * @begin is-empty-or-whitespace
  * @summary not mutate the FText.
+ * @topic Deferred
  */
 bool ObserveIsEmptyOrWhitespaceNominal()
 {
@@ -546,6 +568,7 @@ bool ObserveIsEmptyOrWhitespaceNominal()
 /**
  * @begin is-transient
  * @summary not mutate the FText.
+ * @topic Deferred
  */
 bool ObserveIsTransientNominal()
 {
@@ -557,6 +580,7 @@ bool ObserveIsTransientNominal()
 /**
  * @begin is-culture-invariant
  * @summary not mutate the FText.
+ * @topic Deferred
  */
 bool ObserveIsCultureInvariantNominal()
 {
@@ -581,6 +605,7 @@ bool ObserveIsInitializedFromStringNominal()
 /**
  * @begin is-from-string-table
  * @summary not mutate the FText.
+ * @topic Deferred
  */
 bool ObserveIsFromStringTableNominal()
 {

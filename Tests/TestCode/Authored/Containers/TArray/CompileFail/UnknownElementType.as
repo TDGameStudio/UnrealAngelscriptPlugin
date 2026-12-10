@@ -1,6 +1,6 @@
 /**
  * @summary TArray of an undeclared element type is rejected.
- * @topic Containers, TArray, GameHost, CompileFail
+ * @topic Containers, TArray, GameTest, CompileFail
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Verify ULevelStreaming, ULevelStreamingDynamic, ALevelStreamingVolume, AWorldSettings, and UWorld GetStreamingLevels APIs.
- * @topic Unreal, World, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, World, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

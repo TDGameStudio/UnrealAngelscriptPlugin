@@ -1,6 +1,6 @@
 /**
  * @summary Hand-authored tooling corpus with @point and @range markers for Hover, Complete, SignatureHelp, and FindDefinition on valid and partially-incomplete code.
- * @topic Diagnostics, DiagnosticsTooling, CoreHost
+ * @topic Diagnostics, DiagnosticsTooling, CoreTest
  */
 
 /**

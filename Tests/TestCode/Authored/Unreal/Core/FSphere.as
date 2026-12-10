@@ -1,6 +1,6 @@
 /**
  * @summary FSphere host API observes merged from Bindings leftovers.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, Geometry, GameTest, JIT
  */
 
 /**
@@ -133,6 +133,7 @@ bool ObserveIsInsideNominal()
 /**
  * @begin get-volume
  * @summary Boundary/ownership: Queries do not mutate the sphere.
+ * @topic Deferred
  */
 bool ObserveGetVolumeNominal()
 {

@@ -1,6 +1,6 @@
 /**
  * @summary Extended FMatrix host API coverage.
- * @topic Unreal, CoreStructs, GameHost, Positive, JIT
+ * @topic Unreal, CoreStructs, TransformsAndMatrices, GameTest, JIT
  */
 
 /**
@@ -19,6 +19,7 @@ bool TestMatrixTransposeInverse()
 /**
  * @begin determinant-and-axes
  * @summary Verify FMatrix Determinant and basis axes on identity.
+ * @topic Deferred
  */
 bool TestMatrixDeterminantAxes()
 {
@@ -32,6 +33,7 @@ bool TestMatrixDeterminantAxes()
 /**
  * @begin origin-and-scale
  * @summary Verify FMatrix GetOrigin and GetScaleVector on identity.
+ * @topic Deferred
  */
 bool TestMatrixOriginScale()
 {
@@ -45,6 +47,7 @@ bool TestMatrixOriginScale()
 /**
  * @begin matrix-multiply
  * @summary Verify FMatrix multiplication preserves identity.
+ * @topic Deferred
  */
 bool TestMatrixMultiplyIdentity()
 {

@@ -1,6 +1,6 @@
 /**
  * @summary Monitor runtime frame delta time against hitch thresholds and maintain rolling peak hitch telemetry in CodeMode session state.
- * @topic CodeMode, GameHost, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:Profiling
+ * @topic CodeMode, GameTest, Game, Performance, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:Profiling
  */
 
 /**

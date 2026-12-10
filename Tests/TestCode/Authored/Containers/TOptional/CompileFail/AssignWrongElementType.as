@@ -1,6 +1,6 @@
 /**
  * @summary Assigning a value of the wrong element type onto TOptional<int32> is rejected.
- * @topic Containers, TOptional, GameHost, CompileFail
+ * @topic Containers, TOptional, GameTest, CompileFail
  */
 
 /**

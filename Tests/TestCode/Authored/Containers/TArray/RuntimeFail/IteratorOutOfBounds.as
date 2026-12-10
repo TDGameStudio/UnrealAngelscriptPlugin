@@ -1,6 +1,6 @@
 /**
  * @summary Iterator.Proceed on an empty array throws Iterator out of bounds.
- * @topic Containers, TArray, GameHost, RuntimeFail
+ * @topic Containers, TArray, GameTest, RuntimeFail
  */
 
 /**

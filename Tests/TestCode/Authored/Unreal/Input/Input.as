@@ -1,6 +1,6 @@
 /**
  * @summary Key, mouse, gamepad, action, and axis bindings on actors.
- * @topic Unreal, Input, GameHost, Positive
+ * @topic Unreal, Input, GameTest
  */
 
 /**
@@ -731,6 +731,7 @@ class ALegacyInputPriorityActor : AActor
 /**
  * @begin override-keyword-on-child-method
  * @summary The override keyword applied to a child method that shadows a parent method. Both the empty parent body and the empty child body must complete.
+ * @topic Deferred
  */
 class ABaseActorOvrd : AActor
 {

@@ -1,6 +1,6 @@
 /**
  * @summary Covers UListViewBase entry widget class and regeneration alongside UListView item list management APIs.
- * @topic Unreal, UMG, GameHost, Positive, UnrealApiGame
+ * @topic Unreal, UMG, GameTest, UnrealApiGame, UnrealApiBind
  */
 
 /**

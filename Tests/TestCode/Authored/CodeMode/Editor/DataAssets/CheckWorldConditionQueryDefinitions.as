@@ -1,6 +1,6 @@
 /**
  * @summary Audits FWorldConditionQueryDefinition properties on gameplay assets for missing schemas, invalid expressions, and disallowed condition structs.
- * @topic CodeMode, EditorHost, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldConditionsInspect
+ * @topic CodeMode, EditorTest, Editor, DataAssets, CodeModeEditor, Status:PendingBind, Fixture:EditorAssetSandbox, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:WorldConditionsInspect
  */
 
 /**

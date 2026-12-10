@@ -1,6 +1,6 @@
 /**
  * @summary Audits FScalableFloat properties on active world actors to verify CurveTable handles resolve and evaluate to finite gameplay values.
- * @topic CodeMode, GameHost, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:CurveTables, Cap:RuntimeDeepDebug
+ * @topic CodeMode, GameTest, Game, DataTables, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:CurveTables, Cap:RuntimeDeepDebug
  */
 
 /**

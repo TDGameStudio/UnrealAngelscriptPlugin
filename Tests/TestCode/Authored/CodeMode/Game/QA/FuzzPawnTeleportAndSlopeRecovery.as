@@ -1,6 +1,6 @@
 /**
  * @summary Probe character teleportation and walkable slope angle checks across SlopeTest markers to detect steep-surface tunneling or invalid floor normals.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MovementFuzz
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:SupportedNow, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:MovementFuzz
  */
 
 /**

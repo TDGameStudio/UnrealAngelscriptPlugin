@@ -1,6 +1,6 @@
 /**
  * @summary Migrated Features DefaultComponentCompileFail scenarios (23 cases).
- * @topic Unreal, Features, GameHost, CompileFail
+ * @topic Unreal, Features, GameTest, CompileFail
  */
 
 /**
@@ -35,6 +35,7 @@ class ACoverageUClassDefaultComponentAttachSocketWithoutDefault : AActor
 /**
  * @begin attach-to-non-scene-parent
  * @summary Attach whose parent is not a SceneComponent is rejected. The named Attach parent must itself be a scene component; this file is the illegal program.
+ * @topic Deferred
  */
 UCLASS()
 class UCoverageUClassDefaultComponentAttachParentLogic : UActorComponent
@@ -67,6 +68,7 @@ class ACoverageUClassDefaultComponentAttachWithoutDefault : AActor
 /**
  * @begin duplicate-root
  * @summary Two RootComponent default components on one actor are rejected. An actor may only name one root; this file is the illegal program itself.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageUClassDefaultComponentDuplicateRoot : AActor
@@ -82,6 +84,7 @@ class ACoverageUClassDefaultComponentDuplicateRoot : AActor
 /**
  * @begin missing-attach-parent
  * @summary Attach to a parent that does not exist is rejected. The named Attach parent must be a declared DefaultComponent; this file is the illegal program itself.
+ * @topic Deferred
  */
 UCLASS()
 class ACoverageUClassDefaultComponentMissingAttachParent : AActor
@@ -97,6 +100,7 @@ class ACoverageUClassDefaultComponentMissingAttachParent : AActor
 /**
  * @begin negative-attach-to-non-existent
  * @summary Attach to a component that does not exist is rejected. The named Attach target must be a declared default component; this file is the illegal program.
+ * @topic Deferred
  */
 class ADefCompBadAttachActor : AActor
 {
@@ -108,6 +112,7 @@ class ADefCompBadAttachActor : AActor
 /**
  * @begin negative-attach-to-self
  * @summary Attach to self is rejected. A DefaultComponent may not name itself as its Attach parent; this file is the illegal program itself.
+ * @topic Deferred
  */
 class ADefCompSelfActor : AActor
 {
@@ -130,6 +135,7 @@ class ADefCompBadTypeActor : AActor
 /**
  * @begin negative-circular-attach
  * @summary Circular attachment is rejected. Two DefaultComponents may not Attach to each other; this file is the illegal program itself.
+ * @topic Deferred
  */
 class ADefCompCircularActor : AActor
 {
@@ -166,6 +172,7 @@ class ADefCompNoUPropActor : AActor
 /**
  * @begin negative-in-non-actor-class
  * @summary DefaultComponent in a non-Actor class is rejected. The specifier is only valid on actor properties; this file is the illegal program itself.
+ * @topic Deferred
  */
 struct FDefCompStruct
 {
@@ -188,6 +195,7 @@ class ADefCompNonCompActor : AActor
 /**
  * @begin negative-outside-class
  * @summary DefaultComponent at global scope is rejected. The specifier belongs on a class property, not a file-scope declaration; this file is the illegal program.
+ * @topic Deferred
  */
 UPROPERTY(DefaultComponent) USceneComponent Root;
 /** @end */
@@ -261,6 +269,7 @@ class AComponentVerifyClassNotSpawnableActor : AActor
 /**
  * @begin override-mixed-negative-override-non-existent
  * @summary OverrideComponent of a name that does not exist is rejected. The override target must be a parent default component; this file is the illegal program.
+ * @topic Deferred
  */
 class ADefCompBaseBadActor : AActor
 {

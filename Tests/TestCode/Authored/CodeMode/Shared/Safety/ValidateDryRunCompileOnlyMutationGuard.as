@@ -1,6 +1,6 @@
 /**
  * @summary Validates a FullSource actor transform mutation script under bCompileOnly dry-run mode without executing side effects.
- * @topic CodeMode, GameHost, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DryRunValidation
+ * @topic CodeMode, GameTest, Shared, Safety, CodeModeBind, Status:SupportedNow, Fixture:SharedOnly, Access:ReadOnly, ExpectedOutcome:ExecPassed, Cap:DryRunValidation
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * @summary Execute a fixed-delta repro sequence twice from identical JSON property state and assert both runs converge to identical post-run property dumps.
- * @topic CodeMode, GameHost, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DeterministicStepping
+ * @topic CodeMode, GameTest, Game, QA, CodeModeGame, Status:PendingBind, Fixture:RuntimeGameWorld, Access:Mutate, ExpectedOutcome:ExecPassed, Cap:ClangAutoBind, Cap:DeterministicStepping
  */
 
 /**
