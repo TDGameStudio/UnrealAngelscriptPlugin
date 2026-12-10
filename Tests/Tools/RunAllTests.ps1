@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-	[string[]]$Tiers = @("Core", "Bind", "Game", "Editor"),
+	[string[]]$Tiers = @("Core", "Runtime", "Game", "Editor"),
 	[ValidateRange(1, 64)]
 	[int]$Jobs = 16,
 	[switch]$Build,
@@ -58,7 +58,7 @@ foreach ($Tier in $SelectedTiers)
 			& (Join-Path $ScriptDir "RunCoreTests.ps1") @CmdArgs
 			$ExitCode = $LASTEXITCODE
 		}
-		"bind"
+		{ $_ -in @("runtime", "bind") }
 		{
 			$CmdArgs = @{
 				Jobs = $Jobs
@@ -66,8 +66,8 @@ foreach ($Tier in $SelectedTiers)
 				ReportOut = $ReportPath
 			}
 			if ($Build) { $CmdArgs["Build"] = $true }
-			Write-Host "`n=== [Tier: Bind] ===" -ForegroundColor Cyan
-			& (Join-Path $ScriptDir "RunBindTests.ps1") @CmdArgs
+			Write-Host "`n=== [Tier: Runtime] ===" -ForegroundColor Cyan
+			& (Join-Path $ScriptDir "RunRuntimeTests.ps1") @CmdArgs
 			$ExitCode = $LASTEXITCODE
 		}
 		"game"
@@ -96,7 +96,7 @@ foreach ($Tier in $SelectedTiers)
 		}
 		default
 		{
-			throw "Unknown tier '$Tier'. Supported tiers: Core, Bind, Game, Editor."
+			throw "Unknown tier '$Tier'. Supported tiers: Core, Runtime (or Bind), Game, Editor."
 		}
 	}
 

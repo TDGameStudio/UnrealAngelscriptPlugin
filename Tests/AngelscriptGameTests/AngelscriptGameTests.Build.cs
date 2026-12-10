@@ -19,7 +19,7 @@ public class AngelscriptGameTests : TestModuleRules
 		bAllowUETypesInNamespaces = true;
 
 		PrivateIncludePaths.Add(ModuleDirectory);
-		PrivateIncludePaths.Add(Path.Combine(ModuleDirectory, "..", "AngelscriptBindTests"));
+		PrivateIncludePaths.Add(Path.Combine(ModuleDirectory, "..", "AngelscriptRuntimeTests"));
 
 		PrivateDependencyModuleNames.AddRange(new string[]
 		{

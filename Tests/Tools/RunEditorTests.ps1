@@ -17,7 +17,7 @@ $WorkspaceRoot = Resolve-Path (Join-Path $ProjectDir "..")
 
 if ([string]::IsNullOrWhiteSpace($ProjectFile))
 {
-	$ProjectFile = Join-Path $ProjectDir "AngelscriptProject.uproject"
+	$DetectedProject = Get-ChildItem -Path $ProjectDir -Filter "*.uproject" -File | Select-Object -First 1; $ProjectFile = if ($DetectedProject) { $DetectedProject.FullName } else { Join-Path $ProjectDir "TestProject.uproject" }
 }
 
 function Resolve-EditorEngineRoot([string]$ExplicitRoot, [string]$UProjectPath)

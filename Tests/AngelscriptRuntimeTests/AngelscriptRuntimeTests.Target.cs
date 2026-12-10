@@ -2,9 +2,9 @@ using UnrealBuildBase;
 using UnrealBuildTool;
 
 [SupportedPlatforms(UnrealPlatformClass.Desktop)]
-public class AngelscriptBindTestsTarget : TestTargetRules
+public class AngelscriptRuntimeTestsTarget : TestTargetRules
 {
-	public AngelscriptBindTestsTarget(TargetInfo Target) : base(Target)
+	public AngelscriptRuntimeTestsTarget(TargetInfo Target) : base(Target)
 	{
 		bCompileAgainstCoreUObject = true;
 		bCompileAgainstEngine = true;

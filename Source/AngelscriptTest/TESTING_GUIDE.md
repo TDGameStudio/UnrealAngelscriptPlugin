@@ -47,7 +47,10 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\
 # 5) StaticJIT two-stage Gen + Run (supports -Stage All|Gen|Run, -CorpusProfile Default|Full, -Build)
 pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\Tools\RunJITTests.ps1 -Build
 
-# 6) RuntimeJIT & Perf benchmarks (supports -Build, -Filter, -CaseFilter, -Config, -Scale, -Configuration)
+# 6) Unified all-backend perf suite (C++ / VM / MIR / LLVM / BytecodeJIT / TypedASTJIT + CompilePerf -> Saved/AgentTemp/perf-runs/latest/)
+pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\Tools\RunFullPerfSuite.ps1 -Build
+
+# 6b) RuntimeJIT & Perf benchmarks (supports -Build, -Filter, -CaseFilter, -Config, -Scale, -Configuration, -ReportDir)
 pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\Tools\RunRuntimeJITTests.ps1 -Build
 pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\Tools\RunPerfTests.ps1 -Build
 pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\Tools\RunPerfTests.ps1 -CaseFilter "Script" -Scale "0.2"

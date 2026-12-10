@@ -1,18 +1,18 @@
 using UnrealBuildTool;
 
-public class AngelscriptBindTests : TestModuleRules
+public class AngelscriptRuntimeTests : TestModuleRules
 {
-	static AngelscriptBindTests()
+	static AngelscriptRuntimeTests()
 	{
 		if (InTestMode)
 		{
 			TestMetadata = new Metadata();
-			TestMetadata.TestName = "AngelscriptBind";
-			TestMetadata.TestShortName = "Angelscript Bind";
+			TestMetadata.TestName = "AngelscriptRuntime";
+			TestMetadata.TestShortName = "Angelscript Runtime";
 		}
 	}
 
-	public AngelscriptBindTests(ReadOnlyTargetRules Target) : base(Target, true)
+	public AngelscriptRuntimeTests(ReadOnlyTargetRules Target) : base(Target, true)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		bAllowUETypesInNamespaces = true;

@@ -25,12 +25,12 @@ if ([string]::IsNullOrWhiteSpace($EngineRoot))
 }
 if ([string]::IsNullOrWhiteSpace($ProjectFile))
 {
-	$ProjectFile = Join-Path $ProjectDir "AngelscriptProject.uproject"
+	$DetectedProject = Get-ChildItem -Path $ProjectDir -Filter "*.uproject" -File | Select-Object -First 1; $ProjectFile = if ($DetectedProject) { $DetectedProject.FullName } else { Join-Path $ProjectDir "TestProject.uproject" }
 }
 if ([string]::IsNullOrWhiteSpace($ExePath))
 {
 	$Suffix = if ($Configuration -eq "Development") { "" } else { "-Win64-$Configuration" }
-	$ExePath = Join-Path $ProjectDir "Binaries\Win64\AngelscriptBindTests\AngelscriptBindTests$Suffix.exe"
+	$ExePath = Join-Path $ProjectDir "Binaries\Win64\AngelscriptRuntimeTests\AngelscriptRuntimeTests$Suffix.exe"
 }
 
 if ($Build)
@@ -43,8 +43,8 @@ if ($Build)
 		throw "Could not find win-x64 dotnet.exe under $EngineRoot"
 	}
 	$Ubt = Join-Path $EngineRoot "Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll"
-	Write-Host "[RunBindTests] Building AngelscriptBindTests ($Configuration)..."
-	& $Dotnet $Ubt AngelscriptBindTests Win64 $Configuration "-Project=$ProjectFile" -Mode=Test -NoMutex -NoUBA -Progress
+	Write-Host "[RunRuntimeTests] Building AngelscriptRuntimeTests ($Configuration)..."
+	& $Dotnet $Ubt AngelscriptRuntimeTests Win64 $Configuration "-Project=$ProjectFile" -Mode=Test -NoMutex -NoUBA -NoXGE -Progress
 	if ($LASTEXITCODE -ne 0)
 	{
 		exit $LASTEXITCODE
@@ -53,7 +53,7 @@ if ($Build)
 
 if (-not (Test-Path $ExePath))
 {
-	throw "AngelscriptBindTests executable not found: $ExePath (pass -Build to compile it)"
+	throw "AngelscriptRuntimeTests executable not found: $ExePath (pass -Build to compile it)"
 }
 
 # Discover matching test cases first so zero-match filters fail explicitly and shard count is bounded.
@@ -246,7 +246,7 @@ if (-not [string]::IsNullOrWhiteSpace($ReportOut))
 	$Report | ConvertTo-Json -Depth 6 | Set-Content -Path $ReportOut -Encoding UTF8
 }
 
-Write-Host "[RunBindTests] Filter='$Filter' Shards=$ShardCount Discovered=$($MatchedTests.Count) Executed=$($AllCases.Count) Passed=$PassedCount Failed=$FailedCount WallClock=$($TotalSw.ElapsedMilliseconds) ms"
+Write-Host "[RunRuntimeTests] Filter='$Filter' Shards=$ShardCount Discovered=$($MatchedTests.Count) Executed=$($AllCases.Count) Passed=$PassedCount Failed=$FailedCount WallClock=$($TotalSw.ElapsedMilliseconds) ms"
 
 if ($Failures.Count -gt 0)
 {
@@ -258,7 +258,7 @@ if ($Failures.Count -gt 0)
 
 if (-not $KeepScratch)
 {
-	$FallbackProgramDir = Join-Path $ProjectDir "Engine\Programs\AngelscriptProject"
+	$FallbackProgramDir = Join-Path $ProjectDir ("Engine\Programs\" + [System.IO.Path]::GetFileNameWithoutExtension($ProjectFile))
 	if (Test-Path $FallbackProgramDir)
 	{
 		Remove-Item -Recurse -Force $FallbackProgramDir -ErrorAction SilentlyContinue

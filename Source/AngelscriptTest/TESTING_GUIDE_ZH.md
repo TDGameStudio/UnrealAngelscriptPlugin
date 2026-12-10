@@ -47,7 +47,10 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\
 # 5) StaticJIT 两阶段 Gen + Run（支持 -Stage All|Gen|Run、-CorpusProfile Default|Full、-Build）
 pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\Tools\RunJITTests.ps1 -Build
 
-# 6) RuntimeJIT 与 Perf 性能基准（支持 -Build / -Filter / -CaseFilter / -Config / -Scale / -Configuration）
+# 6) 一键全后端统一性能基准（C++ / VM / MIR / LLVM / BytecodeJIT / TypedASTJIT + CompilePerf，归档至 Saved/AgentTemp/perf-runs/latest/）
+pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\Tools\RunFullPerfSuite.ps1 -Build
+
+# 6b) RuntimeJIT 与 Perf 性能基准（支持 -Build / -Filter / -CaseFilter / -Config / -Scale / -Configuration / -ReportDir）
 pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\Tools\RunRuntimeJITTests.ps1 -Build
 pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\Tools\RunPerfTests.ps1 -Build
 pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\Tools\RunPerfTests.ps1 -CaseFilter "Script" -Scale "0.2"

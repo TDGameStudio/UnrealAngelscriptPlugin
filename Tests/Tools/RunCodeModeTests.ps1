@@ -45,7 +45,7 @@ $WorkspaceRoot = (Resolve-Path (Join-Path $ProjectDir "..")).Path
 
 if ([string]::IsNullOrWhiteSpace($ProjectFile))
 {
-	$ProjectFile = Join-Path $ProjectDir "AngelscriptProject.uproject"
+	$DetectedProject = Get-ChildItem -Path $ProjectDir -Filter "*.uproject" -File | Select-Object -First 1; $ProjectFile = if ($DetectedProject) { $DetectedProject.FullName } else { Join-Path $ProjectDir "TestProject.uproject" }
 }
 
 if (-not [System.IO.Path]::IsPathRooted($OutDir))
@@ -473,7 +473,7 @@ if ($SelectedScenarios.Count -eq 0)
 
 # Resolve required worker executables only for tiers that have selected scenarios
 $Suffix = if ($Configuration -eq "Development") { "" } else { "-Win64-$Configuration" }
-$BindTestsExe = Join-Path $ProjectDir "Binaries\Win64\AngelscriptBindTests\AngelscriptBindTests$Suffix.exe"
+$BindTestsExe = Join-Path $ProjectDir "Binaries\Win64\AngelscriptRuntimeTests\AngelscriptRuntimeTests$Suffix.exe"
 $GameTestsExe = Join-Path $ProjectDir "Binaries\Win64\AngelscriptGameTests\AngelscriptGameTests$Suffix.exe"
 $EditorCmdExe = ""
 
@@ -485,7 +485,7 @@ $TierGroups = @{
 
 if ($TierGroups["Shared"].Count -gt 0 -and -not (Test-Path -LiteralPath $BindTestsExe))
 {
-	throw "AngelscriptBindTests executable not found: $BindTestsExe"
+	throw "AngelscriptRuntimeTests executable not found: $BindTestsExe"
 }
 if ($TierGroups["Game"].Count -gt 0 -and -not (Test-Path -LiteralPath $GameTestsExe))
 {

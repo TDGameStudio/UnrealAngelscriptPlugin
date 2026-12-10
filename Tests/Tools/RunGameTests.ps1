@@ -25,7 +25,7 @@ if ([string]::IsNullOrWhiteSpace($EngineRoot))
 }
 if ([string]::IsNullOrWhiteSpace($ProjectFile))
 {
-	$ProjectFile = Join-Path $ProjectDir "AngelscriptProject.uproject"
+	$DetectedProject = Get-ChildItem -Path $ProjectDir -Filter "*.uproject" -File | Select-Object -First 1; $ProjectFile = if ($DetectedProject) { $DetectedProject.FullName } else { Join-Path $ProjectDir "TestProject.uproject" }
 }
 if ([string]::IsNullOrWhiteSpace($ExePath))
 {
@@ -258,7 +258,7 @@ if ($Failures.Count -gt 0)
 
 if (-not $KeepScratch)
 {
-	$FallbackProgramDir = Join-Path $ProjectDir "Engine\Programs\AngelscriptProject"
+	$FallbackProgramDir = Join-Path $ProjectDir ("Engine\Programs\" + [System.IO.Path]::GetFileNameWithoutExtension($ProjectFile))
 	if (Test-Path $FallbackProgramDir)
 	{
 		Remove-Item -Recurse -Force $FallbackProgramDir -ErrorAction SilentlyContinue

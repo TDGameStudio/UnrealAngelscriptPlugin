@@ -1,4 +1,4 @@
-﻿[CmdletBinding()]
+[CmdletBinding()]
 param(
 	[ValidateSet("All", "Gen", "Run")]
 	[string]$Stage = "All",
@@ -31,7 +31,7 @@ if ([string]::IsNullOrWhiteSpace($EngineRoot))
 }
 if ([string]::IsNullOrWhiteSpace($ProjectFile))
 {
-	$ProjectFile = Join-Path $ProjectDir "AngelscriptProject.uproject"
+	$DetectedProject = Get-ChildItem -Path $ProjectDir -Filter "*.uproject" -File | Select-Object -First 1; $ProjectFile = if ($DetectedProject) { $DetectedProject.FullName } else { Join-Path $ProjectDir "TestProject.uproject" }
 }
 
 $Suffix = if ($Configuration -eq "Development") { "" } else { "-Win64-$Configuration" }
