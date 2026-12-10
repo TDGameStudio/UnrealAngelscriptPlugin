@@ -69,6 +69,9 @@ class asCBuilderState
 		TArray<asSSemanticSourceInput> Inputs;
 		TArray<asSDirectiveProcessResult> Preprocessed;
 		TArray<FString> PreprocessedKeys;
+		// Frozen definitions published to a shared symbol index must outlive concurrent Phase 2
+		// sibling workers even if this builder fails; retain them until ~asCBuilder().
+		TUniquePtr<asCDefinitions> DeferredFailedDefinitions;
 		TUniquePtr<asCCompilationSession> Session;
 		TUniquePtr<asCDefinitions> ModuleDefinitions;
 		TUniquePtr<asCCompileOutput> CompileOutput;
@@ -249,7 +252,17 @@ class asCBuilderState
 			Writer->Close();
 			Results.Add(MoveTemp(Result));
 			Stage = Success ? Attempt : asEBuilderStage::Failed;
-			if (!Success) ModuleDefinitions.Reset();
+			if (!Success)
+			{
+				if (Options.bTwoPhaseDeclarationFirst && ModuleDefinitions && ModuleDefinitions->IsFrozen())
+				{
+					DeferredFailedDefinitions = MoveTemp(ModuleDefinitions);
+				}
+				else
+				{
+					ModuleDefinitions.Reset();
+				}
+			}
 			RefreshCompileOutput();
 			return Success;
 		}
